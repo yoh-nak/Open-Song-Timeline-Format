@@ -116,6 +116,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixt
 
 在 VST3 和 CLAP 原生测试命令中的 `vst3_clap_checkpoint_adapter.py` 后添加 `--direct-ostfp`，即可将检查点直接保存为 OSTFP 归档。测试程序将存储修订号和操作回执保存在相邻的 SQLite 日志中。重新打开时，先读取 OSTFP 并核对内容与日志逐字节一致，然后才恢复插件。请将两个文件配套使用。此测试只允许单个写入进程，正常重新打开时会拒绝不匹配的文件。要完成中断的编辑或撤销，请使用 `--direct-ostfp --reopen --recover-publication` 重新打开。仅当旧文件与记录的前一版本完全一致，且日志包含当前检查点的提交回执时，才会替换旧文件。
 
+在 macOS 上，可在 `au_parameter_checkpoint_adapter.py` 后添加同一个 `--direct-ostfp` 选项。运行 `python3 examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native-au AU_PARAMETER_TREE_PROBE` 可重现 AUv3 的 Undo 中断测试。
+
 Windows 原生 Undo 中断测试先将 Undo 提交到日志，再中断文件替换。测试确认首次请求和重试均要求重新打开，并将恢复后的 OSTFP 与伴奏轨增益修改前的文件逐字节比对。主机重启后恢复两路 PCM，拒绝前一会话的编辑，并以新的回执范围和 Undo 历史开始。
 
 在 `--host-adapter` 前添加 `--evidence FILE --host-build LABEL`，即可将请求、响应、实测 PCM 和 SHA-256 标识写入新的 JSON 文件。使用 `--identify LABEL FILE` 可记录各适配器脚本或插件二进制文件的标识。检查失败时不会生成报告。原生测试会分别记录 SQLite 文件和其中的 OSTFP 的标识。

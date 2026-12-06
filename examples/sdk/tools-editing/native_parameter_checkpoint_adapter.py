@@ -8,8 +8,8 @@ import sys
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
-from native_plugin_state_package import LIMITS, DeviceBinding, NativeState, build_package
 from native_state_checkpoint import PROJECT
+from native_plugin_state_package import LIMITS, DeviceBinding, NativeState, build_package
 from ostf_sdk import ByteSequence, EfficientCheckpointRecord, SdkError, SqliteEfficientCheckpointStorage
 from parameter_pipe import serve_parameter_pipe
 from plugin_parameter_host import ReferenceParameterClient
@@ -166,6 +166,18 @@ class ObservedClient(ReferenceParameterClient):
             return {"status": "reopen-required"}
         previous = self.store.read(PROJECT)
         return self.observe("undo-change", previous, super().undo_change(instance_id, **options))
+
+
+def parse_checkpoint_arguments(parser):
+    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--reopen", action="store_true")
+    parser.add_argument("--direct-ostfp", action="store_true")
+    parser.add_argument("--recover-publication", action="store_true",
+                        help="Finish an interrupted direct OSTFP publication before reopening")
+    args = parser.parse_args()
+    if args.recover_publication and not (args.direct_ostfp and args.reopen):
+        parser.error("--recover-publication requires --direct-ostfp and --reopen")
+    return args
 
 
 def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False, recover_publication=False):

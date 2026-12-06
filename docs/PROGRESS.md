@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3をOSTFP直接保存とUndo中断の共通試験に接続する
+
+developの `f38ef698` から、AUv3とVST3・CLAPの参照アダプターで直接保存・再読込の引数を共用した。macOS CIに実AUv3の直接保存とUndo中断を追加し、WindowsとmacOSの直接保存の試験記録もLinuxの照合対象にした。手元のWindowsでは保存単体試験2件、実VST3・CLAPのUndo中断、AUv3のコマンド起動と4言語の手順を確認した。前回のWindows、macOS、Linux証跡照合は通過した。今回追加した実AUv3と直接保存の証跡照合はCIでの検証待ち。独立DAWは未確認で、正式リリースは保留。 [AUv3試験手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605083741)
+
 ## 実VST3・CLAPでUndoの保存中断と再起動を照合する
 
 developの `2de26a7e` から、Undoの確定直後にOSTFPの書き出しを中断する試験をWindows CIに追加した。手元のWindowsで、元の要求と再送が再読込を要求し、復旧したOSTFPが変更前とバイト単位で一致し、両トラックのPCMが戻ることを確認した。古い提案と受付結果、以前のUndo履歴も再起動後には使えない。前回のWindows CIは保存試験の後でSDKの読み込みに失敗したため、試験の読み込み順を修正し、Pythonの環境設定を無視した状態でストレージ試験2件とネイティブ試験を再実行した。4言語の手順を更新。前回のmacOS AUv3は通過。今回のCIと独立DAWは未確認で、正式リリースは保留。 [試験手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のWindows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604792830/job/145940858599)

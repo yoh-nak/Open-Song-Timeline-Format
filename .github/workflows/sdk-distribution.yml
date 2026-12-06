@@ -58,6 +58,12 @@ jobs:
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py \
             --verify-evidence "$RUNNER_TEMP/auv3-checkpoint-trace.json" --require-saved-ostfp --require-device-bindings \
             --source-commit "$GITHUB_SHA" --identify probe "$probe"
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture \
+            --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA" \
+            --host-build "AUv3 direct OSTFP reference" --evidence "$RUNNER_TEMP/auv3-direct-ostfp.json" \
+            --identify probe "$probe" \
+            --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py --direct-ostfp "$probe"
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native-au "$probe"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -72,7 +78,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: macos-tools-checkpoint
-          path: ${{ runner.temp }}/auv3-checkpoint-trace.json
+          path: |
+            ${{ runner.temp }}/auv3-checkpoint-trace.json
+            ${{ runner.temp }}/auv3-direct-ostfp.json
           if-no-files-found: error
 
   portable-dsp-clap:
@@ -183,7 +191,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows-tools-checkpoint
-          path: ${{ runner.temp }}/portable-dsp-validator/windows-tools-checkpoint.json
+          path: |
+            ${{ runner.temp }}/portable-dsp-validator/windows-tools-checkpoint.json
+            ${{ runner.temp }}/portable-dsp-validator/windows-tools-direct-ostfp.json
           if-no-files-found: error
 
   tools-checkpoint-evidence:
@@ -205,6 +215,10 @@ jobs:
           python3 "$checker" --verify-evidence "$evidence/macos-tools-checkpoint/auv3-checkpoint-trace.json" \
             --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-checkpoint.json" \
+            --expect-fixture vst3-clap --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
+          python3 "$checker" --verify-evidence "$evidence/macos-tools-checkpoint/auv3-direct-ostfp.json" \
+            --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
+          python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-direct-ostfp.json" \
             --expect-fixture vst3-clap --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
 
   portable-dsp-standalone:

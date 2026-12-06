@@ -200,6 +200,8 @@ The direct-file fixture can explicitly resume interrupted publication when the f
 
 The Windows native Undo replay also interrupts file replacement after the journal commits Undo. On explicit recovery, both PCM streams and the exact pre-edit OSTFP return. The new session rejects old proposals and exposes a fresh receipt scope and Undo history. [Undo interruption replay](../examples/sdk/tools-editing/test_direct_checkpoint_publication.py)
 
+The AUv3 reference adapter exposes the same direct-file and recovery operations, and macOS CI exercises the corresponding fixture PCM and Undo interruption. Linux CI rechecks both platforms' direct-file reports alongside their SQLite reports. The additional macOS runtime and Linux evidence results are pending. [Checkpoint CI](../.github/workflows/sdk-distribution.yml)
+
 The saved typed parameter reference applies one live numeric device value, saves its native state to an OSTFP checkpoint, and only then publishes the Project Sync view. Windows VST3 and CLAP both verify the observer's saved gains, exact ZIP Undo, and no new notices for preview, rejection or receipt retries. [Saved edit example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 
 The four Tools editing guides document the reference edit and the nine-stage procedure for an external DAW. The reader generator preserves the trace field names and example commands in all four editions. The checker tests cover trace scope and saved project evidence with a test adapter. Independent DAW results require an actual host run. [External DAW procedure](read/en/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
