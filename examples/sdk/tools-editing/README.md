@@ -116,7 +116,9 @@ Use `--verify-evidence FILE` to recheck a report without running the host. The c
 
 If an external host uses its own opaque instance IDs, pass `--instance-ids LEAD_ID BACKING_ID` before `--host-adapter`. Use the IDs from the host's catalog. The two IDs must be distinct and remain stable across the fixture's restarts. Keep the PCM observation keys `lead` and `backing` because those labels identify the test signals. The evidence records the ID mapping and uses it during offline verification. Earlier reports use the default IDs `lead` and `backing`.
 
-New evidence uses revision 2. At opening and after each restart, the checker calls `list-instances` and compares each selected instance’s format and product ID with its catalog. Duplicate IDs and a changed product stop the check before the checker sends an edit. Revision 1 reports still replay with their original request sequence.
+Native checkpoint evidence uses revision 3. The checker reads the current catalogs in the same host process before preparing an Apply. It still verifies revision 1 and 2 reports with their original request sequences. The JavaScript fixture produces revision 2. In revisions 2 and 3 the checker calls `list-instances` at discovery and after restart and compares each selected instance’s format and product ID with its catalog.
+
+The live native check also opens the same saved OSTFP twice without an intervening save. A proposal previewed in the first process returns `wrong-target` in the second, even though its live revision starts at 1 again and the saved content is identical. The checker compares both PCM streams and, when supplied, the saved OSTFP identifiers. This additional live check is outside the five recorded evidence stages.
 
 Use `--require-saved-ostfp` with `--evidence` or `--verify-evidence` when the test must prove OSTFP persistence. This mode requires saved archive observations at every stage and checks that the first Apply changes the archive and advances storage revision once. An audio-and-protocol trace without saved OSTFP identities still works in the default mode.
 

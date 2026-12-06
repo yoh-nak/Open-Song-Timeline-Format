@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じ保存版を開き直しても前の提案を拒否する
+
+developの `bf016ddf` から、同じ保存版のOSTFPを開き直すと以前の提案を適用できる問題をWindowsのVST3・CLAPで再現した。参照ホストは起動ごとに新しい識別子を発行するようにした。新しいホストで以前の提案は `wrong-target` になり、操作結果、保存版、OSTFPのSHA-256と音声は変わらなかった。ネイティブ試験の記録をrevision 3にし、以前の記録も検証できるようにした。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## 承認中に別のクライアントが保存したOSTFPを保つ
 
 developの `93e5b2c0` から、MCP経由のVST3変更が承認を待つ間に、同じホストの別クライアントがCLAPのゲインを50%から12.5%にする試験を追加した。承認後のVST3変更は `stale` になり、CLAPの確定結果は操作したクライアントだけが取得できた。保存済みOSTFPを新しいCLAPインスタンスで開き直し、12.5%の音声出力を確認した。CLAP側のUndoで変更直前のOSTFPにバイト単位で戻った。WindowsでSQLiteのrollback journalとWALを照合した。 [再現手順](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)

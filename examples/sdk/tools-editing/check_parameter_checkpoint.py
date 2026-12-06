@@ -253,7 +253,7 @@ def discover(replay, initial_pcm, instance_ids):
     return catalogs
 
 
-def check(replay, fixture, instance_ids):
+def check(replay, fixture, instance_ids, *, independent_openings=False):
     initial_pcm, lead_pcm, both_pcm = FIXTURE_PCM[fixture]
     fresh_sessions = fixture != "javascript"
     lead_id, backing_id = instance_ids
@@ -265,12 +265,27 @@ def check(replay, fixture, instance_ids):
     original_receipt = frame("read-change-receipt", instanceId=lead_id, requestId="lead-apply")
     missing = {"status": "not-found"}
 
-    replies, pcm = replay("save-failure", [original_edit, original_receipt, *read_catalogs])
+    def initial_edit(stage, before_receipt):
+        if not independent_openings:
+            replies, pcm = replay(stage, [*([original_edit] * before_receipt), original_receipt, *read_catalogs])
+            return replies, pcm, original
+
+        def current_edit(replies):
+            return edit(replies[0]["catalog"], "lead-apply")
+
+        requests = [*read_catalogs, *([current_edit] * before_receipt), original_receipt, *read_catalogs]
+        replies, pcm = replay(stage, requests)
+        current = {key: {**row, "projectId": replies[0]["catalog"]["projectId"]} for key, row in original.items()}
+        check_catalogs(replies[:2], current, start, 75, 50)
+        return replies[2:], pcm, current
+
+    replies, pcm, failed_open = initial_edit("save-failure", 1)
     assert replies[:2] == [{"status": "checkpoint-failed"}, missing]
-    check_catalogs(replies[2:], original, start, 75, 50)
+    check_catalogs(replies[2:], failed_open, start, 75, 50)
     assert pcm == [observation("open", start, initial_pcm)]
 
-    replies, pcm = replay("apply-and-retry", [original_edit, original_edit, original_receipt, *read_catalogs])
+    replies, pcm, original = initial_edit("apply-and-retry", 2)
+    original_edit = edit(original["lead"], "lead-apply")
     assert replies[:3] == [applied(after_lead, 25)] * 3
     check_catalogs(replies[3:], original, after_lead, 25, 50)
     assert pcm == [observation("open", start, initial_pcm), observation("apply-change", after_lead, lead_pcm)]
@@ -320,7 +335,36 @@ def check(replay, fixture, instance_ids):
     assert pcm == [observation("open", final["projectRevision"], lead_pcm)]
 
 
-def check_live(directory, adapter, timeout, *, reference, fixture, evidence, instance_ids, require_device_bindings):
+def check_reopen_same_checkpoint(adapter, path, timeout, fixture, instance_ids, *, require_saved):
+    _, backing_id = instance_ids
+    reads = read_catalog_requests(instance_ids)
+
+    def preview(replies):
+        proposal = edit(replies[1]["catalog"], "previous-host")["proposal"]
+        return frame("preview-change", instanceId=backing_id, proposal=proposal)
+
+    first_record = {}
+    first, first_pcm = run(adapter, path, [*reads, preview], reopen=True, timeout=timeout, record=first_record)
+    assert first[2] == {"status": "checked"}, "proposal was not eligible in its original host"
+    old_edit = edit(first[1]["catalog"], "previous-host")
+    receipt = frame("read-change-receipt", instanceId=backing_id, requestId="previous-host")
+    second_record = {}
+    second, second_pcm = run(adapter, path, [old_edit, receipt, *reads], reopen=True, timeout=timeout,
+                             record=second_record)
+    assert second[:2] == [{"status": "wrong-target"}, {"status": "not-found"}], (
+        "reopening the same saved revision accepted a previous host's proposal", second[:2])
+    rebound = second[2]["catalog"]["projectId"]
+    assert rebound != first[0]["catalog"]["projectId"], "reopened host reused the previous project identity"
+    original = {"lead": {**first[0]["catalog"], "projectId": rebound},
+                "backing": {**first[1]["catalog"], "projectId": rebound}}
+    check_catalogs(second[2:], original, 1, 25, 50)
+    assert first_pcm == second_pcm == [observation("open", 1, FIXTURE_PCM[fixture][1])]
+    old_saved, new_saved = (row.get("adapterSavedObservations") for row in (first_record, second_record))
+    assert old_saved == new_saved and (old_saved or not require_saved), "reopen changed the saved OSTFP or its revision"
+
+
+def check_live(directory, adapter, timeout, *, reference, fixture, evidence, instance_ids, require_device_bindings,
+               require_saved_ostfp):
     path = directory / "project.state"
     locations = {"discover": directory / "discovery", "save-failure": directory / "missing" / "project.state"}
 
@@ -339,7 +383,10 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
                                                     "gains": {"lead": 25, "backing": 50}}
         return replies, pcm
 
-    check(with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings), fixture, instance_ids)
+    check(with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings), fixture,
+          instance_ids, independent_openings=fixture != "javascript")
+    if fixture != "javascript":
+        check_reopen_same_checkpoint(adapter, path, timeout, fixture, instance_ids, require_saved=require_saved_ostfp)
     if reference:
         assert list(directory.iterdir()) == [path]
 
@@ -361,8 +408,8 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
                    require_device_bindings=False):
     report = json.loads(path.read_bytes())
     version = report["version"]
-    assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2), "unsupported trace"
-    assert not require_device_bindings or version == 2, "saved device binding evidence needs trace revision 2"
+    assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2, 3), "unsupported trace"
+    assert not require_device_bindings or version >= 2, "saved device binding evidence needs trace revision 2 or later"
     fixture = report["fixture"]
     assert fixture in FIXTURE_PCM, "unknown fixture"
     assert expected_fixture is None or fixture == expected_fixture, f"expected fixture {expected_fixture}, got {fixture}"
@@ -403,9 +450,9 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
             saved_observations(row["adapterSavedObservations"], row["pcm"])
         return replies, row["pcm"]
 
-    if version == 2:
+    if version >= 2:
         replay = with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings)
-    check(replay, fixture, instance_ids)
+    check(replay, fixture, instance_ids, independent_openings=version == 3)
     check_saved_trace(stages, require_saved_ostfp=require_saved_ostfp)
 
 
@@ -477,7 +524,7 @@ if __name__ == "__main__":
             parser.error("cannot identify the host adapter executable")
         evidence = {
             "kind": TRACE_KIND,
-            "version": 2,
+            "version": 2 if options.fixture == "javascript" else 3,
             "fixture": options.fixture,
             "hostBuild": options.host_build,
             "checker": file_identity(Path(__file__)),
@@ -492,7 +539,7 @@ if __name__ == "__main__":
     with TemporaryDirectory(prefix="ostf-gain-checkpoint-") as temporary:
         check_live(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
                    evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids,
-                   require_device_bindings=options.require_device_bindings)
+                   require_device_bindings=options.require_device_bindings, require_saved_ostfp=options.require_saved_ostfp)
     if evidence is not None:
         check_saved_trace(evidence["stages"], require_saved_ostfp=options.require_saved_ostfp)
         with options.evidence.open("x", encoding="utf-8") as output:

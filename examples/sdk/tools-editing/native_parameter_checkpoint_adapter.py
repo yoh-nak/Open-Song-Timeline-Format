@@ -3,6 +3,7 @@
 from contextlib import closing
 import json
 import sys
+from uuid import uuid4
 
 from native_plugin_state_package import LIMITS, DeviceBinding, NativeState, build_package
 from native_state_checkpoint import PROJECT
@@ -95,7 +96,7 @@ def serve(instances, checkpoint, reopen, render):
             return {"project": ByteSequence.capture(archive, LIMITS.max_archive_bytes)}
 
         # Project Sync gets a fresh live identity distinct from the saved project revision.
-        project_id = "native-checkpoint-" + store.read(PROJECT).revision
+        project_id = f"native-checkpoint-{uuid4().hex}"
         session, sync = open_saved_plugin_session(project_id, instances, store, capture_views,
                                                    lambda _: True, lambda *_: True, bindings=bindings)
         serve_parameter_pipe(ObservedClient(session, sync, store, render, bindings), sys.stdin.buffer, sys.stdout.buffer)
