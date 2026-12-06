@@ -1,4 +1,184 @@
 {
+  "Phrase APIリファレンスから2小節の実行例を開く": {
+    "ja": "Phrase APIリファレンスから2小節の実行例を開く",
+    "en": "Open the two-bar example from the Phrase API reference",
+    "es": "Abrir el ejemplo de dos compases desde la referencia de Phrase",
+    "zh": "从 Phrase API 参考打开两小节示例"
+  },
+  "developの8e306e67から、JavaScript・TypeScript・PythonのPhrase APIリファレンスと4言語版を再生成した。作例の追加後、CIでは索引に残っていた旧サンプルへのリンクを検出していた。ローカルでAPI索引の照合と、対象168ページ・195図・2,538翻訳項目の検証が通過した。このコミットのホストCIは確認待ち。正式リリースは保留。 [2小節の作例](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)": {
+    "ja": "developの8e306e67から、JavaScript・TypeScript・PythonのPhrase APIリファレンスと4言語版を再生成した。作例の追加後、CIでは索引に残っていた旧サンプルへのリンクを検出していた。ローカルでAPI索引の照合と、対象168ページ・195図・2,538翻訳項目の検証が通過した。このコミットのホストCIは確認待ち。正式リリースは保留。 [2小節の作例](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)",
+    "en": "From develop 8e306e67, the Phrase API references for JavaScript, TypeScript and Python and their four reader editions were regenerated. After adding the example, CI had detected links in the index that still pointed to the old example. Local checks passed for the API index, 168 pages, 195 figures and 2,538 translation entries. Hosted CI for this commit was pending. Formal release stayed on hold. [Two-bar example](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)",
+    "es": "Desde develop 8e306e67 se regeneraron las referencias de Phrase para JavaScript, TypeScript y Python y sus ediciones en cuatro idiomas. Tras añadir el ejemplo, la CI detectó enlaces del índice que aún apuntaban al anterior. Pasaron las comprobaciones locales del índice de API, 168 páginas, 195 figuras y 2538 entradas de traducción. La CI alojada del commit seguía pendiente. El lanzamiento formal seguía en pausa. [Ejemplo de dos compases](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)",
+    "zh": "从 develop 8e306e67 起，重新生成 JavaScript、TypeScript 和 Python 的 Phrase API 参考及四语版本。增加示例后，CI 检测到索引仍有指向旧示例的链接。本地通过了 API 索引、168 页、195 张图和 2,538 个翻译条目的检查。该提交的托管 CI 待确认。正式发布暂缓。 [两小节示例](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)"
+  },
+  "次はMCPの機能一覧を、共有ライブラリが実際に処理できる即時停止イベントに合わせる。": {
+    "ja": "次はMCPの機能一覧を、共有ライブラリが実際に処理できる即時停止イベントに合わせる。",
+    "en": "Next was exposing immediate-stop events in MCP discovery according to what the shared library actually processes.",
+    "es": "Después se ajustarían los eventos de detención inmediata que ofrece MCP a lo que realmente procesa la biblioteca compartida.",
+    "zh": "下一步让 MCP 能力列表按实际共享库支持的立即停止事件确定。"
+  },
+  "MCPがライブラリごとに即時停止を公開する": {
+    "ja": "MCPがライブラリごとに即時停止を公開する",
+    "en": "Expose immediate stopping per library in MCP",
+    "es": "Anunciar la detención inmediata según la biblioteca en MCP",
+    "zh": "在 MCP 中按库公开立即停止能力"
+  },
+  "developのfeb5940cから、ローカルMCPの単音・ディレイセンド・複音のツールが、共有ライブラリの実際の停止動作を調べて `note-choke` を公開する。Windowsで新DLL、停止イベント追加前の複音DLL、単音のみの旧DLLを照合した。新DLLの3ツールはフレーム3から無音のPCM16を返し、旧DLLではスキーマに出さず、要求を `invalid_request` としてWAVを作らず拒否した。リモート接続、実DAW、他OSは未検証。正式リリースは保留。 [ローカルMCPの利用手順](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)": {
+    "ja": "developのfeb5940cから、ローカルMCPの単音・ディレイセンド・複音のツールが、共有ライブラリの実際の停止動作を調べて `note-choke` を公開する。Windowsで新DLL、停止イベント追加前の複音DLL、単音のみの旧DLLを照合した。新DLLの3ツールはフレーム3から無音のPCM16を返し、旧DLLではスキーマに出さず、要求を `invalid_request` としてWAVを作らず拒否した。リモート接続、実DAW、他OSは未検証。正式リリースは保留。 [ローカルMCPの利用手順](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)",
+    "en": "From develop feb5940c, the local monophonic, delay-send and polyphonic MCP tools probe the shared library's stop behavior before exposing `note-choke`. Windows checks covered a new DLL, a polyphonic DLL predating the event, and a monophonic-only DLL. On the new DLL all three tools produced PCM16 silent from frame 3. Older DLLs omit the event from their schemas and reject it with `invalid_request` without creating a WAV. Remote connections, real DAWs and other OSes were unverified. Formal release stayed on hold. [Local MCP instructions](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)",
+    "es": "Desde develop feb5940c, las herramientas MCP locales mono, polifónica y de envío a retardo comprueban la detención de la biblioteca antes de ofrecer `note-choke`. En Windows se verificaron una DLL nueva, una polifónica anterior al evento y otra solo monofónica. Las tres herramientas con la DLL nueva dieron PCM16 en silencio desde el cuadro 3. Las DLL anteriores omiten el evento del esquema y lo rechazan con `invalid_request` sin crear WAV. Las conexiones remotas, los DAW reales y otros sistemas seguían sin verificar. El lanzamiento formal seguía en pausa. [Instrucciones de MCP local](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)",
+    "zh": "从 develop feb5940c 起，本地 MCP 的单音、延迟发送和复音工具先检查共享库的停止行为，再公开 `note-choke`。Windows 核对新 DLL、加入停止事件之前的复音 DLL，以及只支持单音的旧 DLL。新 DLL 的三个工具均返回从第 3 帧开始静音的 PCM16。旧 DLL 的模式不列出该事件，并以 `invalid_request` 拒绝，不生成 WAV。远程连接、真实 DAW 和其他系统尚未验证。正式发布暂缓。 [本地 MCP 使用步骤](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)"
+  },
+  "次は再生成後の配布CIを確認し、生成したPhraseのメロディーとベースを独立Portable DSPで試聴する作例を進める。": {
+    "ja": "次は再生成後の配布CIを確認し、生成したPhraseのメロディーとベースを独立Portable DSPで試聴する作例を進める。",
+    "en": "Next was checking distribution CI after regeneration and preparing an example to audition generated Phrase melody and bass with standalone Portable DSP.",
+    "es": "Después se revisaría la CI de distribución tras la regeneración y se prepararía un ejemplo para escuchar la melodía y el bajo de Phrase con Portable DSP independiente.",
+    "zh": "下一步核查重新生成后的分发 CI，并准备通过独立 Portable DSP 试听生成的 Phrase 旋律和贝斯的示例。"
+  },
+  "生成した2小節のメロディーとベースを試聴する": {
+    "ja": "生成した2小節のメロディーとベースを試聴する",
+    "en": "Audition two bars of generated melody and bass",
+    "es": "Escuchar dos compases de melodía y bajo generados",
+    "zh": "试听生成的两小节旋律和贝斯"
+  },
+  "developの5542fba9から、生成後のCoreのリード8音・ベース6音をサンプル位置に変換し、独立Portable DSPでWAVにする作例を追加した。112 BPMで2小節目は102,857フレームから始まり、48 kHzステレオPCM16で全205,714フレーム。257・4,096フレームの処理単位で全バイトが一致し、各小節末は無音だった。WindowsでHarmonyとPhraseの試聴テスト5件が通過し、空のCoreでは出力しないことを確認した。実DAWと他のOSは未検証。正式リリースは保留。 [2パートの試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-phrase)": {
+    "ja": "developの5542fba9から、生成後のCoreのリード8音・ベース6音をサンプル位置に変換し、独立Portable DSPでWAVにする作例を追加した。112 BPMで2小節目は102,857フレームから始まり、48 kHzステレオPCM16で全205,714フレーム。257・4,096フレームの処理単位で全バイトが一致し、各小節末は無音だった。WindowsでHarmonyとPhraseの試聴テスト5件が通過し、空のCoreでは出力しないことを確認した。実DAWと他のOSは未検証。正式リリースは保留。 [2パートの試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-phrase)",
+    "en": "From develop 5542fba9, an example converts eight lead and six bass notes from generated Core to sample positions and renders WAV with standalone Portable DSP. At 112 BPM bar two starts at frame 102,857 and the 48 kHz stereo PCM16 output has 205,714 frames. WAV bytes matched at 257- and 4,096-frame blocks, with silence at each bar end. Five Harmony and Phrase audition tests passed on Windows, including no output for empty Core. Real DAWs and other OSes were unverified. Formal release stayed on hold. [Audition instructions for two parts](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-phrase)",
+    "es": "Desde develop 5542fba9, un ejemplo convierte ocho notas principales y seis de bajo del Core generado en posiciones de muestra y escribe WAV con Portable DSP independiente. A 112 BPM el segundo compás empieza en el cuadro 102 857 y la salida PCM16 estéreo a 48 kHz tiene 205 714 cuadros. Los WAV coincidieron con bloques de 257 y 4096 cuadros y silencio al final de cada compás. En Windows pasaron cinco pruebas de escucha de Harmony y Phrase, incluido que un Core vacío no produce salida. Los DAW reales y otros sistemas seguían sin verificar. El lanzamiento formal seguía en pausa. [Instrucciones de escucha de dos partes](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-phrase)",
+    "zh": "从 develop 5542fba9 起，示例把生成的 Core 中主奏八音和贝斯六音换算为采样位置，并用独立 Portable DSP 写出 WAV。112 BPM 下第二小节从第 102,857 帧开始，48 kHz 立体声 PCM16 共 205,714 帧。以 257 和 4,096 帧分块时输出逐字节一致，每小节末尾静音。Windows 上 Harmony 和 Phrase 的五项试听测试通过，空 Core 不生成输出。真实 DAW 和其他系统尚未验证。正式发布暂缓。 [双声部试听步骤](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-phrase)"
+  },
+  "次は独立Portable DSPのハードクリップを実装し、Float32のしきい値と分割処理を検証する。": {
+    "ja": "次は独立Portable DSPのハードクリップを実装し、Float32のしきい値と分割処理を検証する。",
+    "en": "Next was implementing standalone Portable DSP hard clipping and verifying Float32 thresholds and block splitting.",
+    "es": "Después se implementaría el recorte duro de Portable DSP independiente y se comprobarían el umbral Float32 y la división en bloques.",
+    "zh": "下一步实现独立 Portable DSP 硬削波，验证 Float32 阈值和分块处理。"
+  },
+  "独立Portable DSPでウェット信号をハードクリップする": {
+    "ja": "独立Portable DSPでウェット信号をハードクリップする",
+    "en": "Hard-clip the wet signal with standalone Portable DSP",
+    "es": "Aplicar recorte duro a la señal procesada con Portable DSP independiente",
+    "zh": "用独立 Portable DSP 对湿声做硬削波"
+  },
+  "developのa5cc9622から、ドライブ、ウェット上限、原音との混合を指定できるC++処理を追加した。WindowsのClang 23.1.6でネイティブCTest 13件と、インストールしたライブラリを使う単体C++のCTestが通過した。しきい値、ブロック分割、チャンネル別の入出力、非有限値を含むときの入力保持を確認した。試験例の設定では入力±1が±0.75になった。別途、参照リンク再生成後のGitHub Actions 47483668296で3 OSの独立SDKパッケージ試験が成功した。Ubuntuの全資料チェックには未翻訳項目が残る。正式リリースは保留。 [ハードクリップの利用手順](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)": {
+    "ja": "developのa5cc9622から、ドライブ、ウェット上限、原音との混合を指定できるC++処理を追加した。WindowsのClang 23.1.6でネイティブCTest 13件と、インストールしたライブラリを使う単体C++のCTestが通過した。しきい値、ブロック分割、チャンネル別の入出力、非有限値を含むときの入力保持を確認した。試験例の設定では入力±1が±0.75になった。別途、参照リンク再生成後のGitHub Actions 47483668296で3 OSの独立SDKパッケージ試験が成功した。Ubuntuの全資料チェックには未翻訳項目が残る。正式リリースは保留。 [ハードクリップの利用手順](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)",
+    "en": "From develop a5cc9622, C++ processing supports drive, a wet ceiling and blending with the dry signal. Windows Clang 23.1.6 passed 13 native CTests and the installed-library standalone C++ test. Checks covered threshold, block splitting, per-channel I/O and input preservation with nonfinite values. In the example, input ±1 became ±0.75. With regenerated reference links, GitHub Actions 47483668296 passed isolated SDK package checks on three OSes. The Ubuntu full documentation check still had untranslated entries. Formal release stayed on hold. [Hard-clipping instructions](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)",
+    "es": "Desde develop a5cc9622, el procesamiento C++ admite excitación, techo de la señal procesada y mezcla con la señal original. Clang 23.1.6 en Windows pasó 13 CTest nativos y la prueba C++ independiente con la biblioteca instalada. Se comprobaron umbral, división en bloques, E/S por canal y conservación de entrada con valores no finitos. En el ejemplo, la entrada ±1 pasó a ±0,75. Tras regenerar enlaces, GitHub Actions 47483668296 aprobó los paquetes SDK aislados en tres sistemas. La comprobación completa de documentación de Ubuntu aún tenía traducciones pendientes. El lanzamiento formal seguía en pausa. [Instrucciones de recorte duro](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)",
+    "zh": "从 develop a5cc9622 起，C++ 处理支持驱动、湿声上限及与原声的混合。Windows Clang 23.1.6 通过 13 项原生 CTest 和使用已安装库的独立 C++ CTest。检查了阈值、分块、逐声道输入输出和出现非有限值时保留输入。示例将输入 ±1 变为 ±0.75。重新生成参考链接后，GitHub Actions 47483668296 通过三系统独立 SDK 包测试。Ubuntu 全量文档检查仍有未译条目。正式发布暂缓。 [硬削波使用步骤](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)"
+  },
+  "次は同じ処理をC ABIから利用できるようにし、既存エクスポートとの互換性を照合する。": {
+    "ja": "次は同じ処理をC ABIから利用できるようにし、既存エクスポートとの互換性を照合する。",
+    "en": "Next was exposing the same processing through the C ABI and checking compatibility with existing exports.",
+    "es": "Después se expondría el mismo proceso mediante la ABI C y se comprobaría la compatibilidad con las exportaciones existentes.",
+    "zh": "下一步通过 C ABI 提供相同处理，并核对与现有导出函数的兼容性。"
+  },
+  "独立C APIにハードクリップを追加する": {
+    "ja": "独立C APIにハードクリップを追加する",
+    "en": "Add hard clipping to the standalone C API",
+    "es": "Añadir recorte duro a la API C independiente",
+    "zh": "为独立 C API 增加硬削波"
+  },
+  "developの4e14884cから、Cの `portable_dsp_c_process_hard_clip` を追加した。WindowsでネイティブCTest 13件と、独立インストールしたCコンシューマーのCTest 1件が通過した。ステレオ出力、不正な上限、非有限値を含むときの入力保持を確認した。既存の37公開関数を維持し、新関数だけを追加した。ABIは引き続き1。PythonバインディングとホストCIは別途確認する。正式リリースは保留。 [C APIと設定](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)": {
+    "ja": "developの4e14884cから、Cの `portable_dsp_c_process_hard_clip` を追加した。WindowsでネイティブCTest 13件と、独立インストールしたCコンシューマーのCTest 1件が通過した。ステレオ出力、不正な上限、非有限値を含むときの入力保持を確認した。既存の37公開関数を維持し、新関数だけを追加した。ABIは引き続き1。PythonバインディングとホストCIは別途確認する。正式リリースは保留。 [C APIと設定](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)",
+    "en": "From develop 4e14884c, C exposes `portable_dsp_c_process_hard_clip`. Windows passed 13 native CTests and one installed-library C consumer CTest. Checks covered stereo output, invalid ceilings and input preservation when a nonfinite value is present. All 37 existing exports stayed available and only the new function was added. ABI remains 1. Python bindings and hosted CI were separate checks. Formal release stayed on hold. [C API and settings](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)",
+    "es": "Desde develop 4e14884c, C ofrece `portable_dsp_c_process_hard_clip`. En Windows pasaron 13 CTest nativos y uno de un consumidor C con la biblioteca instalada. Se comprobaron la salida estéreo, techos inválidos y la conservación de la entrada ante valores no finitos. Se mantuvieron 37 exportaciones y se añadió solo una. La ABI sigue en 1. El enlace Python y la CI alojada quedaban para otra comprobación. El lanzamiento formal seguía en pausa. [API C y ajustes](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)",
+    "zh": "从 develop 4e14884c 起，C 增加 `portable_dsp_c_process_hard_clip`。Windows 通过 13 项原生 CTest 和一项使用已安装库的 C 消费者 CTest。检查了立体声输出、无效上限以及出现非有限值时保留输入。保留原有 37 个导出函数，只新增一个，ABI 仍为 1。Python 绑定和托管 CI 另行验证。正式发布暂缓。 [C API 与设置](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)"
+  },
+  "次は独立Pythonラッパーから呼び出し、旧ライブラリの扱いとバッファー境界を確認する。": {
+    "ja": "次は独立Pythonラッパーから呼び出し、旧ライブラリの扱いとバッファー境界を確認する。",
+    "en": "Next was calling it from the standalone Python wrapper and checking old-library behavior and buffer bounds.",
+    "es": "Después se llamaría desde el adaptador Python independiente y se comprobarían las bibliotecas antiguas y los límites del búfer.",
+    "zh": "下一步从独立 Python 封装调用它，验证旧库行为及缓冲区边界。"
+  },
+  "独立Pythonからハードクリップを使う": {
+    "ja": "独立Pythonからハードクリップを使う",
+    "en": "Use hard clipping from standalone Python",
+    "es": "Usar el recorte duro desde Python independiente",
+    "zh": "在独立 Python 中使用硬削波"
+  },
+  "developの675b2d3fから、Python標準ライブラリだけでインストール済みPortable DSPのハードクリップを呼ぶ例を追加した。Windowsのハードクリップ3件・ゲイン4件が通過した。Float32バッファーの指定部分だけが変わり、不正な入力では書き換えず、既存DLLでは関数がないことを明示して、従来のゲインは使えた。正式リリースは保留。 [Pythonの利用例](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)": {
+    "ja": "developの675b2d3fから、Python標準ライブラリだけでインストール済みPortable DSPのハードクリップを呼ぶ例を追加した。Windowsのハードクリップ3件・ゲイン4件が通過した。Float32バッファーの指定部分だけが変わり、不正な入力では書き換えず、既存DLLでは関数がないことを明示して、従来のゲインは使えた。正式リリースは保留。 [Pythonの利用例](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)",
+    "en": "From develop 675b2d3f, a Python standard-library example calls hard clipping in installed Portable DSP. Windows passed three hard-clip and four gain tests. Only the selected portion of the Float32 buffer changed, and invalid input left it intact. An earlier DLL reported the missing function while its existing gain still worked. Formal release stayed on hold. [Python example](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)",
+    "es": "Desde develop 675b2d3f, un ejemplo de la biblioteca estándar de Python llama al recorte duro de Portable DSP instalado. En Windows pasaron tres pruebas de recorte duro y cuatro de ganancia. Solo cambió la parte seleccionada del búfer Float32 y la entrada inválida la dejó intacta. Una DLL anterior informó de la función ausente y conservó la ganancia existente. El lanzamiento formal seguía en pausa. [Ejemplo de Python](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)",
+    "zh": "从 develop 675b2d3f 起，使用 Python 标准库的示例可调用已安装 Portable DSP 的硬削波。Windows 通过三项硬削波与四项增益测试。只有 Float32 缓冲区的指定部分改变，无效输入不写入。旧 DLL 会明确报告缺少该函数，既有增益仍可用。正式发布暂缓。 [Python 示例](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)"
+  },
+  "次はPCM16 WAVを処理するCLIを追加し、同じ処理の出力と説明を外部ツールから利用できるようにする。": {
+    "ja": "次はPCM16 WAVを処理するCLIを追加し、同じ処理の出力と説明を外部ツールから利用できるようにする。",
+    "en": "Next was adding a PCM16 WAV CLI so external tools could use the description and output of the same processing.",
+    "es": "Después se añadiría una CLI de WAV PCM16 para que herramientas externas consumieran la descripción y la salida del mismo proceso.",
+    "zh": "下一步增加 PCM16 WAV CLI，让外部工具使用同一处理的输出与说明。"
+  },
+  "PCM16 WAVにハードクリップをかける": {
+    "ja": "PCM16 WAVにハードクリップをかける",
+    "en": "Hard-clip a PCM16 WAV",
+    "es": "Aplicar recorte duro a un WAV PCM16",
+    "zh": "对 PCM16 WAV 做硬削波"
+  },
+  "developのfb5bc8afから、PCM16 WAVを独立Portable DSPでハードクリップし、設定と結果をJSONで確認できるCLIを追加した。WindowsでWAV試験3件と基礎ラッパー試験3件が通過した。drive 2、ceiling 0.5、mix 0.5で±24,576・±12,288・±6,144のサンプルが、1・2・4,096フレームの3種類の処理単位で一致した。途中で切れたWAVを拒否した場合の出力なし、元ファイルの保持、既存出力の非上書きも確認した。正式リリースは保留。 [WAV CLIの使い方](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-wav)": {
+    "ja": "developのfb5bc8afから、PCM16 WAVを独立Portable DSPでハードクリップし、設定と結果をJSONで確認できるCLIを追加した。WindowsでWAV試験3件と基礎ラッパー試験3件が通過した。drive 2、ceiling 0.5、mix 0.5で±24,576・±12,288・±6,144のサンプルが、1・2・4,096フレームの3種類の処理単位で一致した。途中で切れたWAVを拒否した場合の出力なし、元ファイルの保持、既存出力の非上書きも確認した。正式リリースは保留。 [WAV CLIの使い方](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-wav)",
+    "en": "From develop fb5bc8af, a CLI hard-clips PCM16 WAV with standalone Portable DSP and reports settings and results in JSON. Windows passed three WAV and three base-wrapper tests. With drive 2, ceiling 0.5 and mix 0.5, samples ±24,576, ±12,288 and ±6,144 matched across 1-, 2- and 4,096-frame blocks. Rejecting a truncated WAV left no output, and checks confirmed original preservation and no overwrite of existing output. Formal release stayed on hold. [WAV CLI usage](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-wav)",
+    "es": "Desde develop fb5bc8af, una CLI aplica recorte duro a WAV PCM16 con Portable DSP independiente y devuelve ajustes y resultados en JSON. En Windows pasaron tres pruebas WAV y tres del adaptador básico. Con drive 2, ceiling 0,5 y mix 0,5, las muestras ±24 576, ±12 288 y ±6144 coincidieron con bloques de 1, 2 y 4096 cuadros. Rechazar un WAV truncado no creó salida. Se verificaron la conservación del original y el rechazo de sobrescrituras. El lanzamiento formal seguía en pausa. [Uso de la CLI para WAV](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-wav)",
+    "zh": "从 develop fb5bc8af 起，CLI 可用独立 Portable DSP 对 PCM16 WAV 做硬削波，并用 JSON 查询设置与结果。Windows 通过三项 WAV 与三项基础封装测试。drive 2、ceiling 0.5、mix 0.5 时，±24,576、±12,288、±6,144 的样本在 1、2、4,096 帧三种分块下相同。也确认拒绝截断 WAV 时不输出、保留原件和不覆盖既有输出。正式发布暂缓。 [WAV CLI 用法](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-wav)"
+  },
+  "次は、インストール済みライブラリに該当関数がある場合だけ、この処理をローカルMCPの機能一覧に出す。": {
+    "ja": "次は、インストール済みライブラリに該当関数がある場合だけ、この処理をローカルMCPの機能一覧に出す。",
+    "en": "Next was exposing the operation in local MCP discovery only when the installed library provides the function.",
+    "es": "Después se anunciaría la operación en MCP local solo si la biblioteca instalada ofrece la función.",
+    "zh": "下一步仅在已安装库提供该函数时，将此操作列入本地 MCP 能力列表。"
+  },
+  "ローカルMCPからハードクリップを呼ぶ": {
+    "ja": "ローカルMCPからハードクリップを呼ぶ",
+    "en": "Call hard clipping over local MCP",
+    "es": "Llamar al recorte duro mediante MCP local",
+    "zh": "通过本地 MCP 调用硬削波"
+  },
+  "developのe75a9e06から、独立Cライブラリがハードクリップを提供する場合に、ローカルMCPの `portable_dsp_wav_hard_clip` が使えるようになった。Windowsで新旧3種類のDLLを試し、新DLLは処理単位を変えた直接CLIと同じWAVとメタデータを返した。不正な上限、既存ファイルの上書き拒否、旧DLLでツールを公開しないことも確認した。正式リリースは保留。 [ローカルMCPによる呼び出し](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-over-mcp)": {
+    "ja": "developのe75a9e06から、独立Cライブラリがハードクリップを提供する場合に、ローカルMCPの `portable_dsp_wav_hard_clip` が使えるようになった。Windowsで新旧3種類のDLLを試し、新DLLは処理単位を変えた直接CLIと同じWAVとメタデータを返した。不正な上限、既存ファイルの上書き拒否、旧DLLでツールを公開しないことも確認した。正式リリースは保留。 [ローカルMCPによる呼び出し](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-over-mcp)",
+    "en": "From develop e75a9e06, local MCP provides `portable_dsp_wav_hard_clip` when the standalone C library supports it. Windows checks used three DLL versions. The new DLL returned the same WAV and metadata as the direct CLI with different block sizes. Checks covered invalid ceilings, overwrite refusal and no tool exposure for old DLLs. Formal release stayed on hold. [Local MCP invocation](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-over-mcp)",
+    "es": "Desde develop e75a9e06, MCP local ofrece `portable_dsp_wav_hard_clip` si la biblioteca C independiente lo admite. Las pruebas en Windows usaron tres versiones de DLL. La nueva devolvió el mismo WAV y metadatos que la CLI directa con bloques de tamaño distinto. Se comprobaron los techos inválidos, el rechazo de sobrescrituras y la ausencia de la herramienta con DLL antiguas. El lanzamiento formal seguía en pausa. [Invocación mediante MCP local](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-over-mcp)",
+    "zh": "从 develop e75a9e06 起，若独立 C 库支持硬削波，本地 MCP 就提供 `portable_dsp_wav_hard_clip`。Windows 测试了三个 DLL 版本。新 DLL 与使用不同分块的直接 CLI 返回相同的 WAV 和元数据。还检查了无效上限、拒绝覆盖以及旧 DLL 不公开工具。正式发布暂缓。 [通过本地 MCP 调用](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-over-mcp)"
+  },
+  "次は処理前後を独立のWAV検査ツールに渡し、ピークとRMSの変化を照合する。": {
+    "ja": "次は処理前後を独立のWAV検査ツールに渡し、ピークとRMSの変化を照合する。",
+    "en": "Next was passing both WAVs to a separate inspector to compare peak and RMS changes.",
+    "es": "Después se pasarían ambos WAV a un inspector independiente para comparar los cambios de pico y RMS.",
+    "zh": "下一步把处理前后的 WAV 交给独立检测工具，核对峰值和 RMS 变化。"
+  },
+  "ハードクリップ前後のピークとRMSを別のツールで比較する": {
+    "ja": "ハードクリップ前後のピークとRMSを別のツールで比較する",
+    "en": "Compare peak and RMS before and after hard clipping with another tool",
+    "es": "Comparar pico y RMS antes y después del recorte duro con otra herramienta",
+    "zh": "用另一工具比较硬削波前后的峰值和 RMS"
+  },
+  "developの116936e7から、ハードクリップで作ったWAVを別プロセスの検査ツールに渡し、同じフレーム範囲のピークとRMSを返す作例を追加した。Windowsで新旧DLLのローカルMCP試験が通過。新DLLのステレオ試験では先頭2フレームの左ピークが1.0から0.75、RMSが0.790569から0.637377に変化し、最後の1フレームも別窓で比較した。元WAVは全バイト一致。GitHub Actions 47484790251では直前のPythonバインディングを含む3 OSの独立DSPジョブが通過した。正式リリースは保留。 [処理・計測の実行例](read/ja/sdk/portable-dsp/README.md#compare-standalone-hard-clip)": {
+    "ja": "developの116936e7から、ハードクリップで作ったWAVを別プロセスの検査ツールに渡し、同じフレーム範囲のピークとRMSを返す作例を追加した。Windowsで新旧DLLのローカルMCP試験が通過。新DLLのステレオ試験では先頭2フレームの左ピークが1.0から0.75、RMSが0.790569から0.637377に変化し、最後の1フレームも別窓で比較した。元WAVは全バイト一致。GitHub Actions 47484790251では直前のPythonバインディングを含む3 OSの独立DSPジョブが通過した。正式リリースは保留。 [処理・計測の実行例](read/ja/sdk/portable-dsp/README.md#compare-standalone-hard-clip)",
+    "en": "From develop 116936e7, an example passes the clipped WAV to a separate inspection process and returns peak and RMS over the same frame range. Windows local MCP tests passed on old and new DLLs. In the new-DLL stereo test the first two left frames went from peak 1.0 to 0.75 and RMS 0.790569 to 0.637377. The final frame was compared in its own window. The original WAV matched byte for byte. GitHub Actions 47484790251 passed standalone DSP jobs on three OSes including the preceding Python binding. Formal release stayed on hold. [Processing and measurement example](read/ja/sdk/portable-dsp/README.md#compare-standalone-hard-clip)",
+    "es": "Desde develop 116936e7, un ejemplo pasa el WAV recortado a otro proceso de inspección que devuelve pico y RMS para el mismo intervalo. Pasaron las pruebas MCP locales de Windows con DLL nuevas y antiguas. Con la DLL nueva, el canal izquierdo de los dos primeros cuadros pasó de pico 1,0 a 0,75 y de RMS 0,790569 a 0,637377. El último cuadro se comparó en una ventana aparte. El WAV original coincidió byte a byte. GitHub Actions 47484790251 aprobó el DSP independiente en tres sistemas, incluido el enlace Python anterior. El lanzamiento formal seguía en pausa. [Ejemplo de procesamiento y medición](read/ja/sdk/portable-dsp/README.md#compare-standalone-hard-clip)",
+    "zh": "从 develop 116936e7 起，示例把硬削波后的 WAV 交给另一个检测进程，返回相同帧区间的峰值和 RMS。Windows 新旧 DLL 的本地 MCP 通过。新 DLL 的立体声测试中，前两帧的左侧峰值从 1.0 降为 0.75，RMS 从 0.790569 降为 0.637377，最后一帧另用一个窗口比较。原 WAV 字节不变。GitHub Actions 47484790251 的三系统独立 DSP 任务通过，含上一阶段 Python 绑定。正式发布暂缓。 [处理和测量示例](read/ja/sdk/portable-dsp/README.md#compare-standalone-hard-clip)"
+  },
+  "次はFloat32の入出力検証と原音の混合処理を再利用し、独立C++のtanhサチュレーションを追加する。": {
+    "ja": "次はFloat32の入出力検証と原音の混合処理を再利用し、独立C++のtanhサチュレーションを追加する。",
+    "en": "Next was reusing Float32 I/O validation and dry mixing to add standalone C++ tanh saturation.",
+    "es": "Después se reutilizarían la validación de E/S Float32 y la mezcla con la señal original para añadir saturación tanh a C++ independiente.",
+    "zh": "下一步复用 Float32 输入输出验证和原声混合，增加独立 C++ tanh 饱和。"
+  },
+  "独立C++ライブラリにtanhサチュレーションを追加する": {
+    "ja": "独立C++ライブラリにtanhサチュレーションを追加する",
+    "en": "Add tanh saturation to the standalone C++ library",
+    "es": "Añadir saturación tanh a la biblioteca C++ independiente",
+    "zh": "为独立 C++ 库增加 tanh 饱和"
+  },
+  "developの158df102から、ウェット信号にtanhカーブを適用し、原音の混合比を指定できる処理を追加した。Windows Clang 23.1.6でネイティブCTest 14件、独立インストールしたハードクリップとtanhのCTest 2件が通過。tanhのステレオ試聴用サンプル値は±0.7498323、±0.3153985、±0.1780293だった。同一ビルド内の分割処理、チャンネル別のバッファー、非有限値を含むときの処理停止も確認した。正式リリースは保留。 [C++の設定と実行例](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)": {
+    "ja": "developの158df102から、ウェット信号にtanhカーブを適用し、原音の混合比を指定できる処理を追加した。Windows Clang 23.1.6でネイティブCTest 14件、独立インストールしたハードクリップとtanhのCTest 2件が通過。tanhのステレオ試聴用サンプル値は±0.7498323、±0.3153985、±0.1780293だった。同一ビルド内の分割処理、チャンネル別のバッファー、非有限値を含むときの処理停止も確認した。正式リリースは保留。 [C++の設定と実行例](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)",
+    "en": "From develop 158df102, the wet signal can use a tanh curve with adjustable dry mix. Windows Clang 23.1.6 passed 14 native CTests and two installed-library CTests for hard clipping and tanh. The stereo tanh audition samples were ±0.7498323, ±0.3153985 and ±0.1780293. Checks covered splitting within a single build, planar buffers and stopping processing on nonfinite input. Formal release stayed on hold. [C++ settings and example](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)",
+    "es": "Desde develop 158df102, la señal procesada admite una curva tanh con mezcla ajustable de la señal original. Clang 23.1.6 en Windows pasó 14 CTest nativos y dos CTest con la biblioteca instalada, para recorte duro y tanh. Las muestras estéreo de escucha fueron ±0,7498323, ±0,3153985 y ±0,1780293. Se comprobaron la división en bloques dentro de una compilación, los búferes por canal y la detención ante entradas no finitas. El lanzamiento formal seguía en pausa. [Ajustes y ejemplo de C++](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)",
+    "zh": "从 develop 158df102 起，湿声可应用 tanh 曲线并调整原声混合比例。Windows Clang 23.1.6 通过 14 项原生 CTest，以及独立安装后硬削波和 tanh 的两项 CTest。tanh 立体声试听样本为 ±0.7498323、±0.3153985、±0.1780293。还核对同一构建内的分块、逐声道缓冲区以及遇到非有限值时停止处理。正式发布暂缓。 [C++ 设置与示例](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)"
+  },
+  "次は独立tanh処理をC ABIに追加し、既存の利用側との互換性を照合する。": {
+    "ja": "次は独立tanh処理をC ABIに追加し、既存の利用側との互換性を照合する。",
+    "en": "Next was adding standalone tanh to the C ABI and checking compatibility with existing consumers.",
+    "es": "Después se añadiría tanh independiente a la ABI C y se comprobaría la compatibilidad con los consumidores existentes.",
+    "zh": "下一步向 C ABI 添加独立 tanh 处理并检查现有调用方的兼容性。"
+  },
   "終止形と調を選んでPortable DSPで試聴する": {
     "ja": "終止形と調を選んでPortable DSPで試聴する",
     "en": "Choose a cadence and key to audition with Portable DSP",
