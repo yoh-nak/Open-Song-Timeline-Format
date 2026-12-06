@@ -465,24 +465,79 @@ Windowsの試験では、それぞれが独立に記録した改訂1のビュー
 
 開き直したホストは作業中の曲名も変更し、改訂2を報告します。ネイティブのToolは新しい接続で一度ずつ取得します。曲名が変わってもノートのベロシティは90のままで、紐付いたWAVの内容も一致します。SQLiteに保存済みのチェックポイントはそのままです。
 
-条件付き保存の例では、開き直したホストが曲名を保存します。元のホストの古い保存要求を拒否し、別プロセスで新しい曲名と同じベロシティ・WAVを確認します。
+<a id="verify-which-save-committed-after-reopening"></a>
+#### 再読込後にどの保存が確定したか確認する
 
-元のホストはローカルのUndoを明示的に破棄し、新しい保存版を採用できます。採用した保存改訂を使って次の曲名を保存でき、ノートとWAVは維持されます。
+条件付き保存の試験では、保存済みのベロシティ編集を復元し、開き直したホストが、読み取ったSQLiteの保存改訂を条件に曲名の変更を保存します。元のホストのUndoは、手元の作業改訂24になります。SQLiteの保存改訂が進んでいるため、元のホストの保存は拒否されます。手元のUndoはメモリに残り、保存拒否による追加通知はありません。別の読み取りプロセスは、保存済みOSTFPに新しい曲名、元のベロシティ90、同一のWAVが含まれることを確認します。
 
-Windows VST3 Toolは拒否された操作の間は表示を維持し、再読込の確定とその後の曲名編集で1回ずつ取得します。
+元のホストでは、確認した改訂24のUndoを明示的に破棄できます。先に確定したOSTFPを読み込み、その読み取りで得た保存改訂を引き継ぎます。既存の曲名とノートの購読に改訂25が届き、以前のUndo・Redo履歴が消えます。改訂26で行った新しい曲名編集は、引き継いだ保存改訂を条件に保存できます。両SDKは選択ノートとWAVを保持します。
 
-後から別の曲名を保存しても、独立した読み取りプロセスで、開き直したホストの以前の保存結果を確認できます。保存記録と現在の保存版は別々に照合します。
+ネイティブの試験では、接続し直さずに元の購読を確認します。別ホストの保存、古い保存要求、拒否された再読込はいずれもビューの取得を生じさせません。改訂25で再読込を確定したときと、改訂26で曲名を編集したときに、両方のビューを一度ずつ更新します。確定した再読込でベロシティ90に戻るまで、ノートのビューには手元のUndoの結果が表示されます。
 
-別プロセスが保存の確定後に応答せず終了しても、保持していたOSTFPの識別情報から保存記録を照会し、再送せずに結果を確認できます。
-書き込み前に終了した場合は保存記録がなく、保存済みOSTFPはそのままです。明示的に再試行すると、準備したパッケージを保存できます。
+開き直したホストの条件付き保存は、同じSQLiteトランザクションで操作の確定記録を残します。元のホストがさらに別の曲名を保存したあとでも、独立したプロセスが、以前の操作ID、期待していた保存改訂、そのときのOSTFPの正確な識別情報を使って記録を照会できます。以前に確定した保存改訂と現在の保存内容は、別々に報告されます。現在のバイト列を使って以前の操作を照会すると識別情報が一致せず、保存内容は変わりません。
 
-別プロセスが同じOSTFPを別の操作IDで先に保存した場合、保存記録があるのは先に保存した操作だけです。中断した操作を古い保存改訂で再試行すると競合になり、先に保存されたOSTFPが残ります。
+元のホストは、保存を行う前に、保存予定のOSTFPの正確な識別情報を準備します。書き込みプロセスはこれを照合し、パッケージと確定記録を保存した後、応答を送らずに終了します。元のホストは、保持した識別情報、操作ID、期待していた保存改訂を使って記録を照会します。パッケージを再送せずに確定を確認し、その保存時点を引き継ぎます。
 
-SQLiteの参照試験では、保存が確定を待つ間、読み取り中の接続には元のOSTFPが見え、新しい保存記録はまだありません。確定後に読み直すと、同じ保存改訂のOSTFPと保存記録を確認できます。タイムアウトして保存が取り消された場合は、元のOSTFPが残り、新しい保存記録も作られません。
+書き込む前に中断する試験では、同じ応答待ちの時点で、SQLiteに条件付き書き込みが届く前にプロセスが終了します。元のホストの照会では記録が見つからず、保存改訂とバイト列は以前の保存時点に一致します。同じ操作ID、保存予定の識別情報、期待していた保存改訂を使って明示的に再試行します。
 
-準備済みの2つのプロセスが同じ操作IDとOSTFPで保存を開始すると、保存改訂は1回だけ進み、両方に同じ改訂が返ります。同じ操作IDで異なるOSTFPを渡すと `SDK.IDEMPOTENCY_CONFLICT` が返り、保存済みの内容は維持されます。
+別の試験も同じOSTFPから始めます。最初の書き込みプロセスが書き込む前に終了した後、別プロセスが正確に同じバイト列を独自の操作IDで保存します。確定記録があるのは2つ目の操作だけです。最初の操作を元の保存改訂で再試行すると競合が返り、先に確定した保存改訂とZIPを維持します。
 
-未使用の操作IDで異なる2つのOSTFPを同時に保存する場合は、片方だけが確定します。保存記録には確定したOSTFPが対応します。
+```mermaid
+sequenceDiagram
+    participant Host as Host awaiting Save A
+    participant Store as SQLite
+    participant Writer as Independent writer B
+    Note over Host: Save A stops before writing
+    Writer->>Store: Save byte-identical OSTFP using operation B
+    Store-->>Writer: Commit the OSTFP and receipt B
+    Host->>Store: Look up operation A
+    Store-->>Host: No receipt for A
+    Host->>Store: Retry A against the old storage revision
+    Store-->>Host: Conflict
+    Note over Store: Preserve the revision, OSTFP and receipt from B
+```
+
+SQLiteの参照試験では、別の書き込みプロセスが変更済みOSTFPと確定記録をコミットしようとしている間、既存の読み取りトランザクションを維持します。読み取り側には以前の保存バイト列が見え、処理中の操作の記録は見えません。書き込みがタイムアウトする前に読み取りを終了すると、新たな読み取りで新しいOSTFPと、同じ保存改訂に対応する確定記録を取得できます。書き込みがタイムアウトしてロールバックした場合、新たな読み取りでは元のOSTFPが見え、記録はありません。Windows上のSQLiteのロールバックジャーナルを使い、両SDKで書き込みを実行します。
+
+参照試験は、同じ操作ID、期待する保存改訂、OSTFPの正確なバイト列を渡した2つのプロセスも開始します。先に書き込みを確定した側が保存改訂を一度進め、もう一方には確定記録からその改訂が返ります。確定後に同じIDで別の有効なOSTFPを送ると `SDK.IDEMPOTENCY_CONFLICT` が返り、保存済みパッケージと記録は維持されます。
+
+```mermaid
+sequenceDiagram
+    participant A as Prepared writer A
+    participant Store as SQLite
+    participant B as Prepared writer B
+    Note over A,B: Both submit operation X with the same OSTFP and expected revision N
+    A->>Store: Commit operation X
+    Store-->>A: Saved at N+1 and receipt recorded
+    B->>Store: Submit the same operation X
+    Store-->>B: Return saved revision N+1 from receipt X
+    B->>Store: Submit a different OSTFP under X
+    Store-->>B: SDK.IDEMPOTENCY_CONFLICT
+    Note over Store: Preserve revision N+1, the saved OSTFP and receipt X
+```
+
+未使用の操作IDを共有し、それぞれ異なる有効なOSTFPを用意した2つの書き込みプロセスを同時に開始する試験もあります。最初に成功したトランザクションで操作IDとそのバイト列が結び付き、もう一方には `SDK.IDEMPOTENCY_CONFLICT` が返ります。保存済みZIPは成功した要求のものとバイト単位で一致します。もう一方の要求のバイト列で確定記録を照会しても、同じ競合が返ります。
+
+```mermaid
+sequenceDiagram
+    participant Reader as Existing read connection
+    participant Store as SQLite
+    participant Writer as Independent writer
+    Reader->>Store: Hold a read transaction at revision N
+    Writer->>Store: Write edited OSTFP and receipt, then wait to commit
+    Reader->>Store: Read again in the same transaction
+    Store-->>Reader: Existing read sees revision N and no new receipt
+    alt Reader finishes before the write timeout
+        Reader->>Store: End the read transaction
+        Store-->>Writer: Commit both at revision N+1
+        Reader->>Store: Read the latest checkpoint and receipt
+        Store-->>Reader: Fresh read sees the edited OSTFP and its receipt
+    else Writer times out while the reader still holds its transaction
+        Store-->>Writer: Commit fails and the writer rolls back
+        Reader->>Store: End the read transaction and read again
+        Store-->>Reader: Fresh read sees revision N and no new receipt
+    end
+```
 
 WALモードでは、既存の読み取りを続けながら別の接続で保存を確定できます。新しい接続には確定済みのOSTFPと保存記録が見え、元の接続では読み取りをやり直すまで以前のOSTFPが見えます。
 

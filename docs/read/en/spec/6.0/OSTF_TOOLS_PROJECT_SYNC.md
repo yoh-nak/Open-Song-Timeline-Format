@@ -448,24 +448,78 @@ The Windows replay attaches the title and note Tools to these independently reco
 
 The reopened hosts also change the title in their working projects and report revision 2. The native Tools refresh on their new attachments once each. The title changes, the note stays at velocity 90 and the bound WAV remains identical. The hosts leave the saved SQLite checkpoint intact.
 
-In the conditional-save example, the reopened host saves its title. The original host's stale Save is rejected, and a separate reader verifies the new title, the same velocity and the same WAV.
+#### Verify which save committed after reopening
 
-After explicitly discarding its local Undo, the original host adopts the winning package. A later title edit saves using the adopted storage revision, while the note and WAV stay intact.
+The conditional-save run restores the saved velocity edit, then has the reopened host save its local title edit against the observed SQLite revision. The original host's Undo creates a local revision 24. Its Save is rejected because the storage revision has advanced. The original host keeps that Undo in memory without an extra notice. A separate reader confirms the new title, the original velocity 90 and the identical WAV in the saved OSTFP.
 
-The Windows VST3 Tools retain their views through rejected operations and refresh once on confirmed reload and once on the later title edit.
+The original host can explicitly discard its reviewed revision-24 Undo. It loads the winning OSTFP and adopts the storage revision from that read. Revision 25 reaches the existing title and note subscriptions, and the earlier Undo and Redo entries are cleared. A new title edit at revision 26 saves against the newly adopted storage revision. Both SDKs preserve the selected note and WAV.
 
-A separate reader can verify the reopened host's earlier save receipt even after a newer title is stored. It reports the receipt and the current saved project separately.
+The native replay checks the original attachments without reconnecting. Neither the competing Save nor the stale Save and rejected reload attempts trigger captures. The confirmed reload at revision 25 and the next title edit at revision 26 each refresh both views once. The note view reflects the local Undo until the confirmed reload restores velocity 90.
 
-If the writer exits after committing but before answering, the host can confirm the Save using the retained package identity and receipt. No repeat Save is needed.
-If the writer exits before the write, the lookup finds no receipt and the saved OSTFP is unchanged. An explicit retry can commit the prepared package.
+The reopened host's conditional Save records an operation receipt in the same SQLite transaction. After the original host saves another title, an independent process looks up the earlier receipt using its operation ID, expected storage revision and exact OSTFP identity. It reports the earlier committed storage revision separately from the current saved package. Substituting the current bytes into the earlier query fails the identity check and leaves storage intact.
 
-If another process saves the exact same OSTFP using its own operation ID, only that operation has a receipt. Retrying the interrupted operation with the old storage revision returns a conflict and preserves the winning OSTFP.
+The host first prepares the proposed OSTFP's exact identity without saving. The writer verifies that identity, saves the package and receipt, and exits without sending the response. The original host looks up the receipt using its retained identity, operation ID and expected storage revision. It confirms the commit without resubmitting the package, then adopts the saved checkpoint.
 
-In the SQLite reference test, an existing reader sees the previous OSTFP and no new receipt while the writer is waiting to commit. After a successful commit, a fresh read sees the new OSTFP and its receipt at the same storage revision. After a timeout and rollback, the original OSTFP remains and there is no new receipt.
+The before-write variant ends at the same response boundary before SQLite receives a conditional write. The original host's lookup returns no receipt, and the stored revision and bytes still match the previous checkpoint. The example explicitly retries with the same operation ID, proposed identity and expected revision.
 
-The example also submits the same save from two prepared processes. The storage revision advances once and both processes receive that saved revision. Reusing the operation ID for different OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` and preserves the saved package.
+A separate reference case starts from the same OSTFP. After the first writer exits before writing, another process saves the exact proposed bytes with its own operation ID. Only the second operation has a receipt. Retrying the first operation with its previous storage revision returns a conflict and preserves the winning revision and ZIP.
 
-When the writers start with an unused shared ID and different OSTFPs, only one Save succeeds. Only that package matches the resulting receipt.
+```mermaid
+sequenceDiagram
+    participant Host as Host awaiting Save A
+    participant Store as SQLite
+    participant Writer as Independent writer B
+    Note over Host: Save A stops before writing
+    Writer->>Store: Save byte-identical OSTFP using operation B
+    Store-->>Writer: Commit the OSTFP and receipt B
+    Host->>Store: Look up operation A
+    Store-->>Host: No receipt for A
+    Host->>Store: Retry A against the old storage revision
+    Store-->>Host: Conflict
+    Note over Store: Preserve the revision, OSTFP and receipt from B
+```
+
+The SQLite reference test holds an existing read transaction open while a separate writer tries to commit the changed OSTFP and its receipt. The reader still sees the previous saved bytes and no receipt for the pending operation. When the reader ends its transaction before the writer's timeout, a fresh read sees the new OSTFP and its receipt for the same storage revision. When the writer times out and rolls back, a fresh read sees the original OSTFP and no receipt. The test uses SQLite's rollback journal on Windows and runs both SDK writers.
+
+The reference also starts two prepared processes with the same operation ID, expected storage revision and exact OSTFP. Whichever writer commits first advances the revision once. The other writer receives the committed revision from the receipt. Submitting a different valid OSTFP under that ID after the commit returns `SDK.IDEMPOTENCY_CONFLICT` and preserves the saved package and receipt.
+
+```mermaid
+sequenceDiagram
+    participant A as Prepared writer A
+    participant Store as SQLite
+    participant B as Prepared writer B
+    Note over A,B: Both submit operation X with the same OSTFP and expected revision N
+    A->>Store: Commit operation X
+    Store-->>A: Saved at N+1 and receipt recorded
+    B->>Store: Submit the same operation X
+    Store-->>B: Return saved revision N+1 from receipt X
+    B->>Store: Submit a different OSTFP under X
+    Store-->>B: SDK.IDEMPOTENCY_CONFLICT
+    Note over Store: Preserve revision N+1, the saved OSTFP and receipt X
+```
+
+The fixture also releases two prepared writers with different valid OSTFPs and a previously unused shared operation ID. The first successful transaction binds the ID to its proposed bytes. The second writer receives `SDK.IDEMPOTENCY_CONFLICT`. The stored ZIP matches the winning request exactly, and receipt lookup with the other request's bytes returns the same conflict.
+
+```mermaid
+sequenceDiagram
+    participant Reader as Existing read connection
+    participant Store as SQLite
+    participant Writer as Independent writer
+    Reader->>Store: Hold a read transaction at revision N
+    Writer->>Store: Write edited OSTFP and receipt, then wait to commit
+    Reader->>Store: Read again in the same transaction
+    Store-->>Reader: Existing read sees revision N and no new receipt
+    alt Reader finishes before the write timeout
+        Reader->>Store: End the read transaction
+        Store-->>Writer: Commit both at revision N+1
+        Reader->>Store: Read the latest checkpoint and receipt
+        Store-->>Reader: Fresh read sees the edited OSTFP and its receipt
+    else Writer times out while the reader still holds its transaction
+        Store-->>Writer: Commit fails and the writer rolls back
+        Reader->>Store: End the read transaction and read again
+        Store-->>Reader: Fresh read sees revision N and no new receipt
+    end
+```
 
 In WAL mode, the writer can commit while an earlier read transaction remains open. A fresh connection sees the saved OSTFP and receipt. The earlier reader sees the previous OSTFP until it starts a new read.
 

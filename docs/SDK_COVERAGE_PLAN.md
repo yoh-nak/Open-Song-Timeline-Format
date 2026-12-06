@@ -652,7 +652,7 @@ With a separate SQLite database in WAL mode, both SDK writers commit while an ex
 
 A fixture-induced receipt insertion failure in WAL mode rolls the checkpoint update back too. Existing and fresh readers both see the earlier exact OSTFP and no new receipt. Removing the fault and retrying the same Save advances the revision once in each SDK.
 
-The four reader editions document read-only recovery by operation ID and the verified differences in reader visibility between the default rollback journal and WAL. [Save receipts and SQLite isolation](read/en/examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)
+The four reader editions document read-only recovery by operation ID and the verified differences in reader visibility between the default rollback journal and WAL. [Save receipts and SQLite isolation](read/en/examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id) · [Reopened Project Sync host and competing saves](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-which-save-committed-after-reopening)
 
 The four reader editions also cover restoration in fresh VST3 and CLAP instances, replacing only the VST3 state in a shared OSTFP, and preserving the winning checkpoint when an old Undo conflicts with a concurrent save. [Native state walkthrough](read/en/examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
 

@@ -459,6 +459,8 @@ The Windows replay attaches the title and note Tools to these independently reco
 
 The reopened hosts also change the title in their working projects and report revision 2. The native Tools refresh on their new attachments once each. The title changes, the note stays at velocity 90 and the bound WAV remains identical. The hosts leave the saved SQLite checkpoint intact.
 
+#### Verify which save committed after reopening
+
 The conditional-save run restores the saved velocity edit, then has the reopened host save its local title edit against the observed SQLite revision. The original host's Undo creates a local revision 24. Its Save is rejected because the storage revision has advanced. The original host keeps that Undo in memory without an extra notice. A separate reader confirms the new title, the original velocity 90 and the identical WAV in the saved OSTFP.
 
 The original host can explicitly discard its reviewed revision-24 Undo. It loads the winning OSTFP and adopts the storage revision from that read. Revision 25 reaches the existing title and note subscriptions, and the earlier Undo and Redo entries are cleared. A new title edit at revision 26 saves against the newly adopted storage revision. Both SDKs preserve the selected note and WAV.

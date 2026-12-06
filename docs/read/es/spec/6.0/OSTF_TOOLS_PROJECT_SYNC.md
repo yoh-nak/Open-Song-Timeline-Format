@@ -465,24 +465,79 @@ La prueba en Windows conecta los Tools de título y nota a las vistas registrada
 
 Los hosts reabiertos también cambian el título de trabajo y anuncian la revisión 2. Los Tools nativos se actualizan una vez a través de sus nuevas conexiones. Cambia el título, la velocidad se mantiene en 90 y el WAV vinculado sigue siendo idéntico. Los hosts dejan intacto el punto de control guardado en SQLite.
 
-En el ejemplo de guardado condicional, el anfitrión reabierto guarda su título. El guardado obsoleto se rechaza y otro lector verifica el nuevo título, la misma velocidad y el mismo WAV.
+<a id="verify-which-save-committed-after-reopening"></a>
+#### Comprobar qué guardado se confirmó tras reabrir
 
-Tras descartar expresamente su acción local de deshacer, el anfitrión original adopta el paquete guardado. Puede guardar otro título usando la revisión adoptada y conservar la nota y el WAV.
+La prueba de guardado condicional restaura la edición de velocidad guardada. El host reabierto guarda su cambio local de título contra la revisión SQLite que leyó. El Undo del host original crea la revisión local 24. Su guardado se rechaza porque avanzó la revisión de almacenamiento. El host conserva ese Undo en memoria sin emitir otro aviso. Un lector separado confirma el nuevo título, la velocidad original de 90 y el WAV idéntico en el OSTFP guardado.
 
-Las herramientas VST3 conservan sus vistas tras un rechazo y leen una vez al confirmarse la recarga y otra tras la edición del título.
+El host original puede descartar explícitamente su Undo revisado en la revisión 24. Carga el OSTFP ganador y adopta la revisión de almacenamiento de esa lectura. La revisión 25 llega a las suscripciones existentes de título y nota, y se borran las entradas anteriores de Undo y Redo. Una nueva edición de título en la revisión 26 se guarda contra la revisión adoptada. Ambos SDK conservan la nota seleccionada y el WAV.
 
-Otro lector puede verificar el recibo anterior del anfitrión reabierto incluso tras guardarse un título posterior. Informa por separado del recibo y del proyecto guardado actual.
+La prueba nativa comprueba las conexiones originales sin reconectar. El guardado competidor, el guardado obsoleto y los intentos de recarga rechazados no generan lecturas. La recarga confirmada en la revisión 25 y la siguiente edición de título en la 26 actualizan cada vista una vez. La vista de nota refleja el Undo local hasta que la recarga confirmada restituye la velocidad 90.
 
-Si el escritor termina tras confirmar el guardado y antes de responder, el anfitrión puede consultar el recibo con la identidad del paquete que retuvo, sin repetir el guardado.
-Si el proceso termina antes de escribir, la consulta no encuentra un recibo y el OSTFP guardado se conserva. El reintento explícito puede guardar el paquete preparado.
+El guardado condicional del host reabierto registra un recibo en la misma transacción SQLite. Aunque el host original guarde otro título después, un proceso independiente puede consultar el recibo anterior con su ID de operación, la revisión esperada y la identidad exacta de aquel OSTFP. El proceso informa por separado de la revisión confirmada anteriormente y del paquete guardado actual. Usar los bytes actuales en la consulta anterior falla por identidad y deja intacto el almacén.
 
-Si otro proceso guarda un OSTFP idéntico con su propio ID de operación, solo esa operación tiene recibo. Reintentar la operación interrumpida con la revisión anterior devuelve un conflicto y conserva el OSTFP ya guardado.
+El host prepara primero la identidad exacta del OSTFP propuesto sin guardarlo. El escritor verifica esa identidad, guarda el paquete y su recibo y termina sin enviar respuesta. El host original consulta el recibo con la identidad conservada, el ID de operación y la revisión esperada. Confirma el guardado sin reenviar el paquete y adopta el punto de control guardado.
 
-En la prueba de referencia con SQLite, un lector que ya está activo ve el OSTFP anterior y ningún recibo nuevo mientras el escritor espera la confirmación. Tras confirmar, una nueva lectura obtiene el OSTFP actualizado y su recibo con la misma revisión. Si se agota el tiempo de espera y se revierte la transacción, se conserva el OSTFP anterior y no hay un recibo nuevo.
+En la variante anterior a la escritura, el escritor termina en el mismo punto sin respuesta, antes de que SQLite reciba una escritura condicional. La consulta del host original no encuentra recibo, y la revisión y los bytes siguen correspondiendo al punto de control anterior. El ejemplo reintenta explícitamente con el mismo ID de operación, la identidad propuesta y la revisión esperada.
 
-El ejemplo también envía el mismo guardado desde dos procesos preparados. La revisión avanza una sola vez y ambos reciben esa misma revisión. Reutilizar el ID de operación con bytes de otro OSTFP devuelve `SDK.IDEMPOTENCY_CONFLICT` y conserva el paquete guardado.
+Otro caso de referencia parte del mismo OSTFP. El primer escritor termina antes de escribir y otro proceso guarda exactamente los bytes propuestos con su propio ID de operación. Solo la segunda operación tiene recibo. Reintentar la primera con su revisión anterior devuelve un conflicto y conserva la revisión y el ZIP ganadores.
 
-Si los procesos parten de un ID compartido sin usar y envían OSTFP distintos, solo se confirma uno. El recibo corresponde únicamente a ese paquete.
+```mermaid
+sequenceDiagram
+    participant Host as Host awaiting Save A
+    participant Store as SQLite
+    participant Writer as Independent writer B
+    Note over Host: Save A stops before writing
+    Writer->>Store: Save byte-identical OSTFP using operation B
+    Store-->>Writer: Commit the OSTFP and receipt B
+    Host->>Store: Look up operation A
+    Store-->>Host: No receipt for A
+    Host->>Store: Retry A against the old storage revision
+    Store-->>Host: Conflict
+    Note over Store: Preserve the revision, OSTFP and receipt from B
+```
+
+La referencia SQLite mantiene abierta una transacción de lectura mientras otro escritor intenta confirmar el OSTFP modificado y su recibo. El lector sigue viendo los bytes guardados anteriores y ningún recibo de la operación pendiente. Si cierra la transacción antes del tiempo límite del escritor, una lectura nueva ve el OSTFP y el recibo de la nueva revisión de almacenamiento. Si el escritor agota el tiempo y revierte, una nueva lectura ve el OSTFP original y ningún recibo. La prueba usa el diario de reversión SQLite en Windows y ejecuta escritores con ambos SDK.
+
+La referencia también inicia dos procesos preparados con el mismo ID de operación, revisión esperada y OSTFP exacto. El primero que confirma avanza la revisión una sola vez. El otro recibe del recibo esa revisión ya confirmada. Tras la confirmación, enviar otro OSTFP válido bajo el mismo ID devuelve `SDK.IDEMPOTENCY_CONFLICT` y conserva el paquete guardado y su recibo.
+
+```mermaid
+sequenceDiagram
+    participant A as Prepared writer A
+    participant Store as SQLite
+    participant B as Prepared writer B
+    Note over A,B: Both submit operation X with the same OSTFP and expected revision N
+    A->>Store: Commit operation X
+    Store-->>A: Saved at N+1 and receipt recorded
+    B->>Store: Submit the same operation X
+    Store-->>B: Return saved revision N+1 from receipt X
+    B->>Store: Submit a different OSTFP under X
+    Store-->>B: SDK.IDEMPOTENCY_CONFLICT
+    Note over Store: Preserve revision N+1, the saved OSTFP and receipt X
+```
+
+Otra prueba pone en marcha dos escritores preparados con OSTFP válidos distintos y un ID de operación compartido que todavía no se ha usado. La primera transacción exitosa vincula el ID a sus bytes. El otro escritor recibe `SDK.IDEMPOTENCY_CONFLICT`. El ZIP guardado coincide byte a byte con la solicitud ganadora, y consultar el recibo con los bytes de la otra solicitud devuelve el mismo conflicto.
+
+```mermaid
+sequenceDiagram
+    participant Reader as Existing read connection
+    participant Store as SQLite
+    participant Writer as Independent writer
+    Reader->>Store: Hold a read transaction at revision N
+    Writer->>Store: Write edited OSTFP and receipt, then wait to commit
+    Reader->>Store: Read again in the same transaction
+    Store-->>Reader: Existing read sees revision N and no new receipt
+    alt Reader finishes before the write timeout
+        Reader->>Store: End the read transaction
+        Store-->>Writer: Commit both at revision N+1
+        Reader->>Store: Read the latest checkpoint and receipt
+        Store-->>Reader: Fresh read sees the edited OSTFP and its receipt
+    else Writer times out while the reader still holds its transaction
+        Store-->>Writer: Commit fails and the writer rolls back
+        Reader->>Store: End the read transaction and read again
+        Store-->>Reader: Fresh read sees revision N and no new receipt
+    end
+```
 
 En modo WAL, el escritor puede confirmar el guardado mientras sigue abierta una lectura anterior. Una conexión nueva ve el OSTFP guardado y su recibo. La lectura anterior conserva el OSTFP previo hasta iniciar una nueva lectura.
 

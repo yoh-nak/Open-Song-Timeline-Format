@@ -465,24 +465,79 @@ Windows 测试把标题和音符 Tool 连接到独立记录的修订 1 视图。
 
 重新打开的主机还会修改工作项目的标题并报告修订 2。两个原生 Tool 都通过新连接刷新一次。标题改变，音符力度仍为 90，绑定的 WAV 仍完全一致。主机保留 SQLite 中已保存的检查点。
 
-在条件保存示例中，重新打开项目的宿主保存新标题。原宿主的过期保存被拒绝，另一进程确认新标题、相同力度和相同 WAV。
+<a id="verify-which-save-committed-after-reopening"></a>
+#### 重新打开后核验哪次保存已提交
 
-原宿主明确丢弃本地撤销后可采用已保存的项目，并用新采用的存储修订保存后续标题编辑，同时保留音符和 WAV。
+条件保存测试先恢复已保存的力度编辑，再由重新打开的主机以读到的 SQLite 修订号为条件保存其本地标题。原主机的撤销创建本地修订 24。存储修订已推进，因此原主机的保存被拒绝。该撤销仍保留在内存中，保存失败不产生额外通知。独立读取器确认已保存 OSTFP 包含新标题、原来的力度 90 和完全相同的 WAV。
 
-Windows VST3 工具在操作被拒绝时保留视图，在确认重新加载和后续标题编辑后各读取一次。
+原主机可以明确丢弃已确认的修订 24 撤销结果。它加载胜出的 OSTFP，并采用此次读取返回的存储修订。修订 25 送达已有标题和音符订阅，之前的撤销与重做条目被清除。修订 26 的新标题编辑以新采用的存储修订为条件保存。两个 SDK 均保留选中的音符与 WAV。
 
-即使随后保存了新标题，独立读取进程仍可验证重新打开项目的宿主先前的保存回执，并分别报告该回执和当前保存的项目。
+原生测试保留原绑定，不重新连接。竞争保存、过期保存和被拒绝的重新加载均不触发读取。确认重新加载至修订 25 以及修订 26 的后续标题编辑，各刷新两个视图一次。在确认重新加载恢复力度 90 之前，音符视图反映本地撤销结果。
 
-如果写入进程提交后未返回响应即可退出，宿主可以用保留的 OSTFP 标识查询回执，无须重发保存。
-如果进程在写入前退出，查询不会找到回执，已保存的 OSTFP 保持不变。明确重试后即可提交准备好的项目。
+重新打开的主机在同一 SQLite 事务中记录条件保存的操作回执。即使原主机后来保存另一个标题，独立进程仍可凭旧操作 ID、当时预期的存储修订和该 OSTFP 的精确标识查询回执。它分别报告先前提交的存储修订和当前归档。用当前字节查询旧操作时，标识核对失败，存储保持原样。
 
-如果另一个进程用自己的操作 ID 保存了完全相同的 OSTFP，只有该操作有回执。用旧的存储修订重试中断的操作会返回冲突，已保存的 OSTFP 保持不变。
+主机先准备拟保存 OSTFP 的精确标识，暂不保存。写入进程核对标识，保存归档和回执，然后不发送响应便退出。原主机凭保留的标识、操作 ID 和预期存储修订查询回执，无需重发归档即可确认提交，再采用已保存的检查点。
 
-在 SQLite 参考测试中，写入进程等待提交时，已有读取连接仍看到旧的 OSTFP，且没有新回执。提交成功后，新读取能看到同一存储修订下的新 OSTFP 和回执。如果等待超时并回滚，旧 OSTFP 保持不变，也不会生成新回执。
+写入前中断的测试同样停在没有响应的阶段，但 SQLite 尚未收到条件写入。原主机查询不到回执，存储修订和字节仍与上一个检查点一致。示例明确使用同一操作 ID、拟保存内容标识和预期修订重试。
 
-示例还让两个已就绪的进程提交同一次保存。存储修订只前进一次，两个进程都收到同一个已保存修订。用同一个操作 ID 提交不同的 OSTFP 字节会返回 `SDK.IDEMPOTENCY_CONFLICT`，原先保存的项目保持不变。
+另一个参考案例从相同 OSTFP 开始。第一个写入进程在写入前退出，另一进程使用自己的操作 ID 保存完全相同的拟写入字节。只有第二个操作有回执。用过期存储修订重试第一个操作会返回冲突，并保留胜出的修订和 ZIP。
 
-如果两个进程用尚未使用的同一个操作 ID 提交不同的 OSTFP，只有一个保存会成功，回执只对应成功保存的项目。
+```mermaid
+sequenceDiagram
+    participant Host as Host awaiting Save A
+    participant Store as SQLite
+    participant Writer as Independent writer B
+    Note over Host: Save A stops before writing
+    Writer->>Store: Save byte-identical OSTFP using operation B
+    Store-->>Writer: Commit the OSTFP and receipt B
+    Host->>Store: Look up operation A
+    Store-->>Host: No receipt for A
+    Host->>Store: Retry A against the old storage revision
+    Store-->>Host: Conflict
+    Note over Store: Preserve the revision, OSTFP and receipt from B
+```
+
+SQLite 参考测试在独立写入进程尝试提交修改后的 OSTFP 和回执时，保持已有读取事务打开。读取器仍看到先前保存的字节，看不到等待中的操作回执。如果读取事务在写入超时前结束，新读取得到新 OSTFP 以及同一存储修订的回执。如果写入超时并回滚，新读取只能看到原 OSTFP，没有新回执。测试使用 Windows 上的 SQLite 回滚日志，由两个 SDK 分别执行写入。
+
+参考测试还启动两个已准备好的进程，它们使用相同操作 ID、预期存储修订和完全相同的 OSTFP。先提交的进程将修订推进一次，另一进程从回执取得该已提交修订。提交后以同一 ID 发送另一份有效 OSTFP 会返回 `SDK.IDEMPOTENCY_CONFLICT`，保存的归档与回执保持不变。
+
+```mermaid
+sequenceDiagram
+    participant A as Prepared writer A
+    participant Store as SQLite
+    participant B as Prepared writer B
+    Note over A,B: Both submit operation X with the same OSTFP and expected revision N
+    A->>Store: Commit operation X
+    Store-->>A: Saved at N+1 and receipt recorded
+    B->>Store: Submit the same operation X
+    Store-->>B: Return saved revision N+1 from receipt X
+    B->>Store: Submit a different OSTFP under X
+    Store-->>B: SDK.IDEMPOTENCY_CONFLICT
+    Note over Store: Preserve revision N+1, the saved OSTFP and receipt X
+```
+
+另一项测试同时启动两个已准备好的写入进程，它们持有不同的有效 OSTFP，并共享同一个未使用的操作 ID。第一个成功事务把 ID 绑定到自身提交的字节。另一进程收到 `SDK.IDEMPOTENCY_CONFLICT`。已保存 ZIP 与胜出请求逐字节一致，使用另一请求的字节查询回执也返回同样的冲突。
+
+```mermaid
+sequenceDiagram
+    participant Reader as Existing read connection
+    participant Store as SQLite
+    participant Writer as Independent writer
+    Reader->>Store: Hold a read transaction at revision N
+    Writer->>Store: Write edited OSTFP and receipt, then wait to commit
+    Reader->>Store: Read again in the same transaction
+    Store-->>Reader: Existing read sees revision N and no new receipt
+    alt Reader finishes before the write timeout
+        Reader->>Store: End the read transaction
+        Store-->>Writer: Commit both at revision N+1
+        Reader->>Store: Read the latest checkpoint and receipt
+        Store-->>Reader: Fresh read sees the edited OSTFP and its receipt
+    else Writer times out while the reader still holds its transaction
+        Store-->>Writer: Commit fails and the writer rolls back
+        Reader->>Store: End the read transaction and read again
+        Store-->>Reader: Fresh read sees revision N and no new receipt
+    end
+```
 
 在 WAL 模式下，已有读取事务仍然打开时，写入进程可以提交保存。新连接可以读取已保存的 OSTFP 和回执。原有连接会继续看到之前的 OSTFP，直到开始新的读取。
 
