@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2276
+[All entries](PROGRESS.md) · 2201–2277
+
+<a id="mcpの再接続で失敗した編集の応答記録を照合する"></a>
+## Check an interrupted edit receipt after MCP reconnect
+
+After both the Apply save and native rollback failed, the MCP host process exited and a new host reopened the same OSTFP. The failed Apply had no success receipt, and proposals addressed to the old session were rejected. A fresh proposal could save, and Undo restored the previous OSTFP byte for byte. Windows VST3 and CLAP passed with both SQLite rollback journal and WAL.
 
 <a id="適用undoの保存に失敗し復元できないセッションを閉じる"></a>
 ## Close the session if a failed Apply or Undo cannot roll back

@@ -160,6 +160,8 @@ A failed saved Apply or Undo can leave a staged native change. If the native dev
 
 Revoking a client's write grant after native staging can also require rollback. The same session closure and reopen-required reply apply if that rollback fails.
 
+The saved MCP replay restarts the host process after an interrupted Apply that cannot roll back. The reopened session reads the last committed OSTFP, finds no success receipt for the interrupted write, and rejects proposals addressed to the closed session. A proposal created for the reopened session can save and Undo against the same committed archive.
+
 Both SDKs expose the typed proposal check before native dispatch. Shared callers compare 23 immediate and 26 block-scoped decisions, including access precedence, stale catalog data, typed values and the frame boundary. [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 When a host constructs the request directly, the revision must be numeric 1. A boolean revision returns `invalid-proposal` in both SDKs.

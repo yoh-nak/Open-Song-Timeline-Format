@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPの再接続で失敗した編集の応答記録を照合する
+
+適用の保存とネイティブ状態の復元が失敗した後、MCPのホストプロセスを終了して同じOSTFPを開き直した。失敗した適用の成功記録は存在せず、旧セッション宛ての提案は拒否された。新しいセッションで提案を作り直すと保存でき、Undoで直前のOSTFPをバイト単位で復元した。WindowsのVST3・CLAPを使い、SQLiteのロールバックジャーナルとWALで確認した。
+
 ## 適用・Undoの保存に失敗し、復元できないセッションを閉じる
 
 保存に失敗した適用またはUndoでプラグインも元に戻せないと、参照ホストは例外を返し、カタログとProject Syncを開いたままにしていた。再オープンが必要との応答を返し、既存の接続と購読を閉じるよう修正した。Windowsの実VST3・CLAPで適用・Undoの計8件を検証し、最後に保存したOSTFPから値を復元できた。

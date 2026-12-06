@@ -165,6 +165,8 @@ AUv3 参考测试通过在适配器中映射已知增益值，检验相同的两
 
 在写入原生设备后撤销客户端的写入权限也可能需要回滚。如果回滚失败，同样关闭会话并返回 reopen-required。
 
+MCP 保存回放在应用中断且无法回滚后重启宿主进程。重新打开的会话读取最后一次提交的 OSTFP，没有找到中断写入的成功回执，并拒绝发往已关闭会话的提案。为新会话创建的提案可以基于同一个已提交归档进行保存和撤销。
+
 两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。

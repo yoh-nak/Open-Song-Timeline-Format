@@ -1,4 +1,22 @@
 {
+  "The saved MCP replay restarts the host process after an interrupted Apply that cannot roll back. The reopened session reads the last committed OSTFP, finds no success receipt for the interrupted write, and rejects proposals addressed to the closed session. A proposal created for the reopened session can save and Undo against the same committed archive.": {
+    "en": "The saved MCP replay restarts the host process after an interrupted Apply that cannot roll back. The reopened session reads the last committed OSTFP, finds no success receipt for the interrupted write, and rejects proposals addressed to the closed session. A proposal created for the reopened session can save and Undo against the same committed archive.",
+    "ja": "MCPの保存試験では、適用の保存に失敗して元に戻せない場合に、ホストプロセスを再起動します。開き直したセッションは最後に保存したOSTFPを読み込み、失敗した書き込みの成功記録は見つからず、閉じたセッション宛ての提案を拒否します。新しいセッション向けに作った提案は同じ保存済みOSTFPを基準に保存とUndoを実行できます。",
+    "es": "La prueba de guardado por MCP reinicia el proceso anfitrión tras una aplicación interrumpida que no se puede revertir. La sesión reabierta carga el último OSTFP confirmado, comprueba que la escritura interrumpida carece de recibo de éxito y rechaza propuestas destinadas a la sesión cerrada. Una propuesta dirigida a la nueva sesión puede guardarse y deshacerse tomando como base el mismo archivo confirmado.",
+    "zh": "MCP 保存回放在应用中断且无法回滚后重启宿主进程。重新打开的会话读取最后一次提交的 OSTFP，没有找到中断写入的成功回执，并拒绝发往已关闭会话的提案。为新会话创建的提案可以基于同一个已提交归档进行保存和撤销。"
+  },
+  "MCPの再接続で失敗した編集の応答記録を照合する": {
+    "ja": "MCPの再接続で失敗した編集の応答記録を照合する",
+    "en": "Check an interrupted edit receipt after MCP reconnect",
+    "es": "Comprobar el recibo de una edición interrumpida tras reconectar MCP",
+    "zh": "重新连接 MCP 后核验中断编辑的回执"
+  },
+  "適用の保存とネイティブ状態の復元が失敗した後、MCPのホストプロセスを終了して同じOSTFPを開き直した。失敗した適用の成功記録は存在せず、旧セッション宛ての提案は拒否された。新しいセッションで提案を作り直すと保存でき、Undoで直前のOSTFPをバイト単位で復元した。WindowsのVST3・CLAPを使い、SQLiteのロールバックジャーナルとWALで確認した。": {
+    "ja": "適用の保存とネイティブ状態の復元が失敗した後、MCPのホストプロセスを終了して同じOSTFPを開き直した。失敗した適用の成功記録は存在せず、旧セッション宛ての提案は拒否された。新しいセッションで提案を作り直すと保存でき、Undoで直前のOSTFPをバイト単位で復元した。WindowsのVST3・CLAPを使い、SQLiteのロールバックジャーナルとWALで確認した。",
+    "en": "After both the Apply save and native rollback failed, the MCP host process exited and a new host reopened the same OSTFP. The failed Apply had no success receipt, and proposals addressed to the old session were rejected. A fresh proposal could save, and Undo restored the previous OSTFP byte for byte. Windows VST3 and CLAP passed with both SQLite rollback journal and WAL.",
+    "es": "Tras fallar tanto el guardado de la aplicación como la reversión nativa, se cerró el proceso MCP y un nuevo anfitrión abrió el mismo OSTFP. La aplicación fallida no tenía recibo de éxito y se rechazaron las propuestas dirigidas a la sesión anterior. Una nueva propuesta se pudo guardar y su reversión restauró byte por byte el OSTFP anterior. La prueba con VST3 y CLAP en Windows pasó con el diario de reversión de SQLite y WAL.",
+    "zh": "应用保存和原生回滚均失败后，退出 MCP 宿主进程，由新宿主重新打开同一个 OSTFP。失败的应用没有成功回执，发往旧会话的提案遭到拒绝。新提案可以保存，撤销时逐字节还原了之前的 OSTFP。Windows 上的 VST3 和 CLAP 测试在 SQLite 回滚日志和 WAL 模式下均通过。"
+  },
   "Revoking a client's write grant after native staging can also require rollback. The same session closure and reopen-required reply apply if that rollback fails.": {
     "en": "Revoking a client's write grant after native staging can also require rollback. The same session closure and reopen-required reply apply if that rollback fails.",
     "ja": "ネイティブに値を書き込んだ後でクライアントの書き込み権限を取り消す場合も、元の状態に戻す必要があります。復元できなければ、同じ再オープン応答を返してセッションを閉じます。",

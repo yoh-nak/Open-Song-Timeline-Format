@@ -10,6 +10,7 @@ import sqlite3
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from jsonschema import Draft202012Validator
@@ -18,13 +19,38 @@ from check_native_parameter import check_reopen, make_typed_request, open_native
 from check_parameter_mcp import exchange, receive, send
 from native_plugin_state_package import LIMITS, SOURCE_WAV, NativeState, build_package, read_states
 from native_state_checkpoint import PROJECT, _store, _undo, _undo_key
-from ostf_sdk import ByteSequence
+from ostf_sdk import ArtifactIdentity, ByteSequence
 from parameter_mcp import serve_parameter_mcp
 from plugin_parameter_host import ReferenceParameterClient
 from saved_parameter_backend import open_saved_plugin_session
 
 
-async def serve_fixture(directory, journal, paths):
+def setup_recovery(stack, directory, store, backends, *, interrupt_save):
+    session, sync = open_saved_plugin_session(
+        "interrupted-write" if interrupt_save else "reopened-write", backends, store,
+        lambda _, gains: {"gain": ByteSequence.capture(json.dumps(gains).encode(), 4096)},
+        lambda _: True, lambda *_: True,
+    )
+    stack.callback(sync.close)
+    client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+    if interrupt_save:
+        replace = store.replace
+        previous = backends["bass"].capture_state()
+
+        def fail_save(namespace, expected, candidate, operation):
+            if namespace == PROJECT:
+                assert expected == "7" and backends["bass"].capture_state() != previous
+                witness = {"operation": operation, "expected": expected, "candidate": candidate.identify().as_dict()}
+                (directory / "interrupted-save.json").write_text(json.dumps(witness), encoding="utf-8")
+                raise TimeoutError("simulated interruption before project commit")
+            return replace(namespace, expected, candidate, operation)
+
+        stack.enter_context(patch.object(store, "replace", side_effect=fail_save))
+        stack.enter_context(patch.object(backends["bass"], "restore_state", return_value=False))
+    return client, lambda: None
+
+
+async def serve_fixture(directory, journal, paths, *, recovery=None):
     with ThreadPoolExecutor(max_workers=1) as owner:
         stack = ExitStack()
         cancelled = None
@@ -54,6 +80,8 @@ async def serve_fixture(directory, journal, paths):
             vst = stack.enter_context(open_native(paths[:2], clap=False))
             clap = stack.enter_context(open_native(paths[2:], clap=True))
             backends = {"vocal": vst, "bass": clap}
+            if recovery is not None:
+                return setup_recovery(stack, directory, store, backends, interrupt_save=recovery == "--interrupt-server")
             seed_path = directory.parent / "seed.ostfp"
             if not seed_path.exists():
                 states = tuple(NativeState(native.format, native.plugin_id, native.capture_state())
@@ -149,7 +177,7 @@ def preserved_members(source):
         return archive.read(manifest["score"]["path"]), archive.read(SOURCE_WAV)
 
 
-async def check_client(process, directory, paths):
+async def connect(process, directory):
     await exchange(process, "initialize", {
         "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "ostf-saved", "version": "1"},
     }, 1)
@@ -181,6 +209,11 @@ async def check_client(process, directory, paths):
         cancelled = await receive(process)
         assert cancelled["id"] == request and "error" in cancelled, cancelled
 
+    return call, interrupt
+
+
+async def check_client(process, directory, paths):
+    call, interrupt = await connect(process, directory)
     vocal_catalog = (await call("read_catalog", instanceId="vocal"))["catalog"]
     original = saved_archive(directory, 1)
     initial_bass = (await call("read_catalog", instanceId="bass"))["catalog"]
@@ -294,24 +327,77 @@ async def check_client(process, directory, paths):
     return original, vocal_saved, saved, later, winner
 
 
+async def check_recovery_client(process, directory, *, reopen, saved):
+    call, _ = await connect(process, directory)
+    lookup = {"instanceId": "bass", "requestId": "interrupted-bass"}
+    catalog = (await call("read_catalog", instanceId="bass"))["catalog"]
+    assert catalog["parameters"][0]["value"] == 50 and catalog["projectRevision"] == 1
+    proposal = make_typed_request(catalog, 37.5).decode()
+    if not reopen:
+        assert await call("apply_change", **lookup, proposal=proposal) == {"status": "reopen-required"}
+        assert await call("list_instances") == {"instances": []}
+        assert await call("read_change_receipt", **lookup) == {"status": "denied"}
+        assert await call("apply_change", **lookup, proposal=proposal) == {"status": "denied"}
+        assert saved_archive(directory, 7) == saved
+        return
+
+    witness = json.loads((directory / "interrupted-save.json").read_text(encoding="utf-8"))
+    candidate = ArtifactIdentity(witness["candidate"]["sha256"], witness["candidate"]["byteLength"])
+    with closing(_store(directory / "session.sqlite")) as store:
+        assert store.read_save_receipt(PROJECT, witness["expected"], candidate, witness["operation"]) is None
+        assert _undo(store, witness["operation"]) == {"state": "uncommitted"}
+    assert await call("read_change_receipt", **lookup) == {"status": "not-found"}
+    stale_proposal = make_typed_request({**catalog, "projectId": "interrupted-write"}, 37.5).decode()
+    assert await call("apply_change", **lookup, proposal=stale_proposal) == {"status": "wrong-target"}
+    assert await call("undo_change", instanceId="bass", requestId="uncommitted-undo", projectRevision=1) == {
+        "status": "no-undo",
+    }
+    assert saved_archive(directory, 7) == saved
+    applied = {"status": "applied", "revision": 2, "value": 37.5}
+    assert await call("apply_change", **lookup, proposal=proposal) == applied
+    assert await call("read_change_receipt", **lookup) == applied
+    changed = saved_archive(directory, 8)
+    assert preserved_members(changed) == preserved_members(saved)
+    assert read_states(changed)[0] == read_states(saved)[0]
+    with closing(_store(directory / "session.sqlite")) as store:
+        receipt = store.read_save_receipt(PROJECT, witness["expected"], candidate, witness["operation"])
+        assert receipt is not None and receipt.revision == "8"
+    assert await call("undo_change", instanceId="bass", requestId="retry-undo", projectRevision=2) == {
+        "status": "applied", "revision": 3, "value": 50,
+    }
+    assert saved_archive(directory, 9) == saved
+
+
+async def run_server(mode, directory, journal, paths, check_client):
+    process = await asyncio.create_subprocess_exec(
+        sys.executable, str(Path(__file__).resolve()), mode, str(directory), journal, *paths,
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+    )
+    try:
+        result = await check_client(process)
+        process.stdin.close()
+        assert await asyncio.wait_for(process.wait(), timeout=10) == 0
+        return result
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+
+
 async def check(paths):
     rollback_archives = None
     with TemporaryDirectory(prefix="ostf-saved-mcp-") as workspace:
         for journal in ("delete", "wal"):
             directory = Path(workspace) / journal
             directory.mkdir()
-            process = await asyncio.create_subprocess_exec(
-                sys.executable, str(Path(__file__).resolve()), "--server", str(directory), journal, *paths,
-                stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+            archives = await run_server(
+                "--server", directory, journal, paths, lambda process: check_client(process, directory, paths),
             )
-            try:
-                archives = await check_client(process, directory, paths)
-                process.stdin.close()
-                assert await asyncio.wait_for(process.wait(), timeout=10) == 0
-            finally:
-                if process.returncode is None:
-                    process.kill()
-                    await process.wait()
+            saved = saved_archive(directory, 7)
+            for mode, reopen in (("--interrupt-server", False), ("--reopen-server", True)):
+                await run_server(mode, directory, journal, paths, lambda process: check_recovery_client(
+                    process, directory, reopen=reopen, saved=saved,
+                ))
             if rollback_archives is None:
                 rollback_archives = archives
             else:
@@ -320,12 +406,13 @@ async def check(paths):
             print(f"{journal}: revocation after durable Undo preparation left the plan inactive; a fresh grant allowed the same Apply.")
             print(f"{journal}: recovered committed Apply and Undo, restored exact OSTFP bytes, and preserved a later edit.")
             print(f"{journal}: the competing client saved during approval and its Undo restored the exact prior OSTFP.")
+            print(f"{journal}: closed-session Apply had no durable receipt; reopening allowed a fresh edit and exact Undo.")
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if len(args) == 7 and args[0] == "--server" and args[2] in {"delete", "wal"}:
-        asyncio.run(serve_fixture(Path(args[1]), args[2], args[3:]))
+    if len(args) == 7 and args[0] in {"--server", "--interrupt-server", "--reopen-server"} and args[2] in {"delete", "wal"}:
+        asyncio.run(serve_fixture(Path(args[1]), args[2], args[3:], recovery=None if args[0] == "--server" else args[0]))
     elif len(args) == 4:
         asyncio.run(check(args))
     else:

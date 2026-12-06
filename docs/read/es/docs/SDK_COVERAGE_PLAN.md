@@ -165,6 +165,8 @@ Una aplicación o reversión cuyo guardado falla puede dejar un cambio provision
 
 Revocar el permiso de escritura de un cliente tras preparar el cambio nativo también puede requerir una reversión. Si falla, se cierra la sesión y se devuelve reopen-required.
 
+La prueba de guardado por MCP reinicia el proceso anfitrión tras una aplicación interrumpida que no se puede revertir. La sesión reabierta carga el último OSTFP confirmado, comprueba que la escritura interrumpida carece de recibo de éxito y rechaza propuestas destinadas a la sesión cerrada. Una propuesta dirigida a la nueva sesión puede guardarse y deshacerse tomando como base el mismo archivo confirmado.
+
 Ambos SDK permiten comprobar propuestas tipadas antes de enviarlas al código nativo. Las pruebas compartidas comparan 23 decisiones inmediatas y 26 por bloque, incluidos el orden de permisos, los datos obsoletos del catálogo, los valores tipados y el límite de fotogramas. [API del SDK](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Prueba de referencia](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.

@@ -69,6 +69,8 @@ Una aplicación o reversión cuyo guardado falla puede dejar un cambio provision
 
 Revocar el permiso de escritura de un cliente tras preparar el cambio nativo también puede requerir una reversión. Si falla, se cierra la sesión y se devuelve reopen-required.
 
+La prueba de guardado por MCP reinicia el proceso anfitrión tras una aplicación interrumpida que no se puede revertir. La sesión reabierta carga el último OSTFP confirmado, comprueba que la escritura interrumpida carece de recibo de éxito y rechaza propuestas destinadas a la sesión cerrada. Una propuesta dirigida a la nueva sesión puede guardarse y deshacerse tomando como base el mismo archivo confirmado.
+
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas
 

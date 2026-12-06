@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2276
+[Todos los registros](PROGRESS.md) · 2201–2277
+
+<a id="mcpの再接続で失敗した編集の応答記録を照合する"></a>
+## Comprobar el recibo de una edición interrumpida tras reconectar MCP
+
+Tras fallar tanto el guardado de la aplicación como la reversión nativa, se cerró el proceso MCP y un nuevo anfitrión abrió el mismo OSTFP. La aplicación fallida no tenía recibo de éxito y se rechazaron las propuestas dirigidas a la sesión anterior. Una nueva propuesta se pudo guardar y su reversión restauró byte por byte el OSTFP anterior. La prueba con VST3 y CLAP en Windows pasó con el diario de reversión de SQLite y WAL.
 
 <a id="適用undoの保存に失敗し復元できないセッションを閉じる"></a>
 ## Cerrar la sesión si no se puede revertir una aplicación o reversión fallida
