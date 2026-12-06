@@ -5,9 +5,7 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-
-
-**发展规格。** Project Sync 修订 1 是一个可选的运行时间功能,以及 [编辑个人资料](OSTF_TOOLS_EDITING_PROFILE.md)是的主机和工具都必须在广告同步操作之前支持它。它定义了一个运输中立的合同。下面的可选 VST3 连接器使用单独的界面。Core、OSTFP 和 Plugin Context 文件格式不变。
+**开发规范。** Project Sync 修订版 1 是可与 [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) 配合使用的可选运行时能力。只有主机和 Tool 均支持时，才可声明能同步运行。该契约独立于传输方式。下文的可选 VST3 绑定使用独立接口。Core、OSTFP 和 Plugin Context 文件格式保持不变。
 
 <a id="update-every-open-tool"></a>
 ## 更新每個開放工具
@@ -57,10 +55,13 @@ flowchart LR
 
 双重通知不会产生额外的工作。延迟回复只能完成阅读,如果它属于当前订阅,并满足最近观察到的修订。创建一个新的客户端后重新连接与新订阅和其初始截图。SDK 不安排 I/O,处理时间出,或取代主机的最终编辑审查检查。
 
+TypeScript 和 Python 主机可在串行控制路径上替换活动订阅。主机会先验证新的读取范围，再发出快照。替换成功会结束旧订阅，项目修订号保持不变。Tool 使用返回的快照创建新客户端。 [替换读取和编辑授权的图示及示例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 <a id="vst3-binding"></a>
+
 ## VST3 连接
 
-实验性 [C++ 宣言](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) 在现场工具组件上展示一个可选的界面。主机将此界面从编辑支持中分开,并提供一个单一订阅的阅读源链接。关闭或取消订阅将取消来源。该工具取代其来源,当主机添加一个新的来源时,将所有旧的截图都放下。一个零源分开。
+实验性的 [C++ 声明](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) 在已加载的 Tool 组件上公开一个可选接口。主机独立于编辑能力发现该接口，并提供绑定到一个订阅的只读源。关闭或撤销订阅会使该源失效。主机接入新源时，Tool 替换源并丢弃旧快照。传入空源时解除连接。
 
 只有主机控制路径通话添加并更改通知。该工具记录了收到的最高审查和时间表捕获后,呼叫回来,没有等待UI焦点。在附件上,计划从修订1或更新的初始捕获。成功地,该消息来源引用了一个不可变的 UTF-8 JSON 视图,适用于同一修订中多个有限的阅读。订阅者必须拒绝观点,如果订阅变更。授权视图的形状属于阅读奖金,而全分数奖金返回原始承诺的核心JSON比特。
 
@@ -72,10 +73,6 @@ Attach 成功保留非零源。Detach 释放它,即使项目结束时也必须�
 在同一项目上测试两个开放工具,加上另一个开放项目上的工具。一个显示和谐的工具,另一个显示笔记,执行一个规模编辑。检查第二个工具可以阅读其背景视图中的更新和谐,同时保持其选择。此外,练习Undo,一个等待的钢板编辑,加热和延迟的消息,重新连接,以及一个狭窄的阅读授权。确保未相关项目没有收到通知,而狭窄的补贴则没有提供额外的数据。
 
 TypeScript 和 Python SDK 提供一个过程中的 Project Sync 主机。DAW 根据授权范围提供不可变的视图,在其控制路线上进行主机通话和调查通知。通知保持在订阅者进行审查之前可用。主持人不承诺编辑 DAW 或安排调查。参考示例使用相同的规模编辑和 Undo 在两个 SDK。一个 Windows 参考测试加载了相同的本地测试 VST3 的两个例子,并检查了在控制路通知后阅读编辑和无视视图。这是一个实验性强制性。独立的 DAW 互动性仍然开放。
-
-Windows 参考测试在通知排队期间切换工具的订阅。宿主丢弃旧通知，工具从新授权的工程刷新段落视图。 [流程图和参考测试](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
-
-JavaScript 和 Python 宿主可在一次操作中替换有效的读取授权。旧订阅随即结束，工具用返回的授权视图初始化新客户端。 [权限切换示例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
 <a id="read-views-from-a-saved-edit-and-undo"></a>
 
@@ -258,7 +255,7 @@ Windows VST3 参考测试会重放两个 SDK 记录的 WAL 通知。标题工具
 
 重做会逐字节恢复编辑后的 OSTFP，并生成另一份回执。即使字节相同，使用该编辑的旧存储修订写入仍会返回冲突。
 
-具有独立编辑权限的音符编辑器修改所选音符的力度。编辑器读到新力度，只订阅音高的工具在新修订中仍只读到相同的音高。项目保存时逐字节保留原 WAV，并生成单独的保存回执。 [时序图](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+具有独立编辑权限的音符编辑器修改所选音符的力度。编辑器读到新力度，只订阅音高的工具在新修订中仍只读到相同的音高。项目保存时逐字节保留原 WAV，并生成单独的保存回执。 [时序图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
 先从仅订阅音高的工具提交同一提案时，宿主会在执行编辑处理前拒绝它。项目仍停留在已保存的重做修订，音符编辑器可以继续使用同一提案 ID。
 
@@ -276,6 +273,37 @@ Windows 参考测试中的两个 VST3 实例各从新连接读取一次修订 1�
 
 重做后，Windows VST3 提议将音符力度从 75 改为 65。两个参考宿主都会拒绝以仅音高权限提交的同一提案，并在具有音符编辑权限时应用一次。WAV 保持不变，仅音高视图仍只包含原来的音高。
 
-测试外部 DAW 时，检查器提供含音频的 OSTFP，并核对 DAW 记录的通知和读取、保存的项目以及重新打开后的导出文件。 [外部 DAW 验证步骤](../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
-
 指定 `--python` 后，Python 编辑期间，另一个 JavaScript 管理器先保存。Python 的旧修订保存被拒绝后，显式放弃并重新加载，再按新修订保存。新的 JavaScript 管理器核对 ZIP、未变的 WAV、三次成功的保存回执，并确认被拒绝的操作没有回执。
+
+<a id="verify-a-queued-notice-across-a-subscription-change"></a>
+### 验证切换订阅时队列中的通知
+
+Windows 参考主机将队列中的通知标记为来自对应的绑定。测试保留修订版 4 的不可变视图，撤销其读取源，然后连接一个分段视图从修订版 1 开始的新项目。主机丢弃先前排队的修订版 4 通知。Tool 读取新项目的分段视图，收到新项目的修订版 2 通知后刷新。 [构建并运行原生参考测试](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
+
+```mermaid
+sequenceDiagram
+    participant Host as Host control queue
+    participant Tool as VST3 Tool
+    Note over Host: Old attachment has a revision 4 notice waiting
+    Host->>Tool: Attach the new project's section source
+    Note over Host: Drop the queued notice for the old attachment
+    Tool->>Host: Capture the new project's section view
+    Host-->>Tool: New project revision 1
+    Host->>Tool: Notify new project revision 2
+    Tool->>Host: Refresh the section view
+```
+
+<a id="check-an-external-daws-project-sync-trace"></a>
+### 验证外部 DAW 的 Project Sync 记录
+
+外部主机验证器向适配器提供带音频的 OSTFP 和原生 Tool 的路径。适配器运行测试编辑，导出 DAW 实际观测到的记录以及保存和重新打开后的两个包。验证器根据参考场景比对通知对象与修订号、完整音符和仅音高视图、旧订阅重放以及两个 ZIP 导出。应将 DAW 端的实际记录与报告一并保存。 [运行外部 Project Sync 验证器](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+```mermaid
+flowchart LR
+    Fixture["OSTFP with WAV and test selection"] --> DAW["DAW adapter and two VST3 instances"]
+    DAW --> Trace["Notices and authorized reads"]
+    DAW --> Packages["Saved and reopened OSTFP"]
+    Trace --> Check["Check the evidence"]
+    Packages --> Check
+    Check --> Report["Report with trace and file hashes"]
+```

@@ -5,9 +5,7 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-
-
-**開発仕様。** Project Sync改訂1は、 [編集プロファイル](OSTF_TOOLS_EDITING_PROFILE.md)」ホストとツールは、広告が同期作業を開始する前にサポートしなければなりません。輸送中立契約を定義する。オプションの VST3 接続は、別々のインターフェイスを使用します。Core、OSTFP、Plugin Context ファイルフォーマットは変わらず。
+**開発仕様。** Project Syncのrevision 1は、[Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md)と併用できる任意の実行時機能です。同期を提供すると宣言するにはホストとToolの両方が対応している必要があります。契約は搬送方法から独立しています。以下の任意のVST3接続では専用インターフェースを使います。Core、OSTFP、Plugin Contextのファイル形式は変わりません。
 
 <a id="update-every-open-tool"></a>
 ## 開いているToolをすべて更新する
@@ -57,10 +55,13 @@ flowchart LR
 
 通知が重複しても新しい読み取りは発生しません。遅れて届いた応答を採用できるのは、現在の購読に属し、最後に把握した改訂以上の場合だけです。再接続時は新しい購読と初回スナップショットを使ってクライアントを作り直します。I/Oの実行、タイムアウト、編集確定時の最終照合はホスト側が扱います。
 
+TypeScriptとPythonのホストは、直列化された制御経路で有効な購読を置き換えられます。ホストはスナップショットを発行する前に新しい読み取り範囲を検証します。置き換えに成功すると旧購読を終了し、プロジェクト改訂は維持します。Toolは返されたスナップショットから新しいクライアントを作ります。 [読み取りと編集の権限を置き換える図と例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 <a id="vst3-binding"></a>
+
 ## VST3の接続仕様
 
-実験的な [C++ 宣言](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) Live Tool コンポーネントに 1 つのオプションインターフェイスを表示します。ホストは、編集サポートから別々にこのインターフェイスを発見し、単一のサブスクリプションに読書ソースリンクを提供します。サブスクリプションの終了または撤回は、ソースを無効にします。ツールはそのソースを置き換え、ホストが新しいソースを追加したときにすべての古いスナップショットを落とします。ゼロの源が消える。
+実験的な[C++宣言](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp)では、読み込み済みのToolコンポーネントが1つの任意インターフェースを公開します。ホストは編集機能とは別にこのインターフェースを発見し、1つの購読に結び付く読み取り専用ソースを渡します。購読が終了または失効すると、そのソースは無効になります。ホストが新しいソースを接続すると、Toolはソースを置き換えて以前のスナップショットをすべて破棄します。nullのソースを渡すと接続を解除します。
 
 接続と変更通知はホストの制御経路で行います。Toolは受け取った最新改訂を控え、通知の呼び出しが戻った後に取得を予約します。画面が選ばれるのを待つ必要はありません。接続時は改訂1以上の初回取得を予約します。取得に成功すると、読み取り元は同じ改訂から複数回読み出せる、不変なUTF-8 JSONビューの参照を渡します。購読が変わったら以前のビューは破棄します。ビューの形は読み取り権限で決まり、スコア全体の読み取りが許可された場合は、確定したCore JSONの原本バイト列を返します。
 
@@ -72,10 +73,6 @@ flowchart LR
 同じプロジェクトで2つのToolを開き、別のプロジェクトでもう1つのToolを開きます。片方で和声、もう片方でノートを表示してスケールの編集を確定します。ノート側のToolが選択を維持しながら、更新された和声を背景データから読めることを確認します。Undo、古い提案の保留、通知の集約や遅延、再接続、制限された読み取り権限も試します。別プロジェクトには通知が届かず、権限を越えたデータを取得できないことも確認します。
 
 TypeScriptとPythonのSDKは、プロセス内のProject Syncホストを提供します。DAWは読み取り権限ごとの不変ビューを用意し、制御経路で各呼び出しを順番に処理して通知を取得します。購読側が把握する改訂を進めるまで、通知は取得できます。実際の確定と通知取得の実行はDAWが管理します。両SDKの参照例では同じスケール編集とUndoを使います。Windowsでは匿名の実VST3を2インスタンス開き、通知後に両方が編集済みとUndo後のビューを取得できることを確認しました。ABIは試作段階です。独立DAWでの相互運用は未検証です。
-
-Windowsの参照試験では、通知の待機中にToolの購読先を切り替えました。旧プロジェクトの改訂4の通知をホストが破棄し、Toolが新しいプロジェクトのセクションを改訂1から読み直せることを確認しました。 [通知の流れと参照試験](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
-
-JavaScriptとPythonのホストSDKは、読み取り範囲の差し替えを一度の操作で行えます。旧購読を終了し、新しい許可範囲のビューを返します。Toolはそのビューから新しいクライアントを初期化します。 [権限切り替えの図と実行例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
 <a id="read-views-from-a-saved-edit-and-undo"></a>
 
@@ -258,7 +255,7 @@ Redoが遅延したUndoより先に届く場合、両Toolは最新の改訂を�
 
 Redoを保存すると、編集後のOSTFPもバイト単位で復元され、別の保存記録が残ります。同じ内容だった過去の保存改訂での書き込みは拒否されます。
 
-別のノート編集権限で、選択したノートのベロシティを変更します。編集側は新しい値を読み取れます。音程のみを購読するToolは新しい改訂でも同じ音程だけを受け取ります。保存時には元のWAVがそのまま残り、今回の保存記録が作成されます。 [シーケンス図](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+別のノート編集権限で、選択したノートのベロシティを変更します。編集側は新しい値を読み取れます。音程のみを購読するToolは新しい改訂でも同じ音程だけを受け取ります。保存時には元のWAVがそのまま残り、今回の保存記録が作成されます。 [シーケンス図](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
 先に同じ変更提案を音程のみの購読から送ると、編集処理の実行前に拒否されます。プロジェクトは保存済みのRedoの改訂を保ち、ノート編集権限からは同じ提案IDで適用できます。
 
@@ -276,6 +273,37 @@ Redoでは、曲名編集後のOSTFPがバイト単位で戻り、両Toolが改�
 
 Redo後にWindows VST3が、ノートのベロシティを75から65に変える編集を提案します。両SDKの参照ホストは、音程のみの権限では同じ提案を拒否し、ノート編集権限で一度だけ適用します。元のWAVは保持され、音程用Toolには同じ音程だけが届きます。
 
-第三者DAWで試す場合は、検証コマンドが音声付きOSTFPを渡し、DAWが記録した通知と読み取り、保存時と再読込時のOSTFPを照合します。 [第三者DAWでの検証手順](../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
-
 `--python` を付けると、Pythonの編集中に別のJavaScript管理役が先に保存します。Pythonは競合を検知し、明示的な破棄と再読込の後、新しい改訂を条件に保存します。新しいJavaScript管理プロセスがZIP、変更されていないWAV、3件の保存記録と、拒否された操作の記録がないことを確認します。
+
+<a id="verify-a-queued-notice-across-a-subscription-change"></a>
+### 購読を切り替えたときの待機中の通知を検証する
+
+Windowsの参照ホストは、キュー内の通知に、その通知を発行した接続を記録します。試験では改訂4の不変ビューを保持したまま読み取り元を失効させ、セクションのビューが改訂1から始まる新しいプロジェクトに接続します。ホストは待機中だった改訂4の通知を破棄します。Toolは新しいプロジェクトのセクションを読み、そのプロジェクトの改訂2の通知を受けて再取得します。 [ネイティブ参照試験のビルドと実行](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
+
+```mermaid
+sequenceDiagram
+    participant Host as Host control queue
+    participant Tool as VST3 Tool
+    Note over Host: Old attachment has a revision 4 notice waiting
+    Host->>Tool: Attach the new project's section source
+    Note over Host: Drop the queued notice for the old attachment
+    Tool->>Host: Capture the new project's section view
+    Host-->>Tool: New project revision 1
+    Host->>Tool: Notify new project revision 2
+    Tool->>Host: Refresh the section view
+```
+
+<a id="check-an-external-daws-project-sync-trace"></a>
+### 外部DAWのProject Sync記録を検証する
+
+外部ホストの検証ツールは、音声を含むOSTFPとネイティブToolのパスをアダプターに渡します。アダプターは試験の編集を実行し、DAWで観測した記録と、保存時・再読込時の両パッケージを書き出します。検証ツールは通知先と改訂、ノート全体と音程だけのビュー、失効済み購読での再送、両方のZIP出力を参照シナリオと比較します。レポートと一緒に、DAW側で実際に記録したデータを保持します。 [外部DAW用Project Sync検証を実行する](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+```mermaid
+flowchart LR
+    Fixture["OSTFP with WAV and test selection"] --> DAW["DAW adapter and two VST3 instances"]
+    DAW --> Trace["Notices and authorized reads"]
+    DAW --> Packages["Saved and reopened OSTFP"]
+    Trace --> Check["Check the evidence"]
+    Packages --> Check
+    Check --> Report["Report with trace and file hashes"]
+```

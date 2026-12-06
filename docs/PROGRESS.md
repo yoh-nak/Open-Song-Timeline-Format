@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Project Syncの購読切り替えと外部DAWの検証手順を揃える
+
+developの `e9e6276a` から、購読の置き換え、新しいVST3読み取り元への接続、待機中の旧通知の破棄と、外部DAWが保存・再読込した記録を比較する手順を4言語の読者版に反映した。既存の見出し参照先を保持し、各言語で2つのシーケンス・検証図と24件のローカルリンクを照合した。Project Sync文書の未収録翻訳は384件から360件に減った。直前のAUv3と保存記録の再検証は通過した。 [購読切り替えの検証](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change) · [外部DAWの検証](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#check-an-external-daws-project-sync-trace)
+
 ## Parameter Catalog全体を4言語で再生成できるようにする
 
 developの `395d4408` から、型付き提案、複数デバイスへの振り分け、ブロック単位のオートメーション、保存後の同期ビューを4言語に反映した。対象文書の未収録翻訳177件を解消し、4言語すべてを再生成した。各言語で15の見出し、169個のAPI・JSON表記、31件のローカルリンクを照合し、ほかのページからの21件の見出し参照も確認した。前回のAUv3と保存記録の再検証は通過し、Ubuntu配布はリポジトリ全体の翻訳検査で停止した。 [Parameter Catalog日本語版](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)

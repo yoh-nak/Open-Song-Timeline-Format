@@ -5,9 +5,7 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-
-
-**Especificaciones de desarrollo.** Project Sync Revision 1 es una capacidad de tiempo de trabajo opcional junto con el [Editar el perfil](OSTF_TOOLS_EDITING_PROFILE.md). Tanto el anfitrión como la herramienta deben apoyarlo antes de que la publicidad funcione sincronizado. Se define un contrato de transporte-neutral. El enlace opcional VST3 a continuación utiliza una interfaz separada. Los formatos de archivo Core, OSTFP y Plugin Context están inalterados.
+**Especificación en desarrollo.** La revisión 1 de Project Sync es una capacidad opcional en tiempo de ejecución que acompaña al [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md). Tanto el host como el Tool deben admitirla antes de anunciar operación sincronizada. El contrato es independiente del transporte. La integración opcional VST3 usa una interfaz separada. Los formatos de archivo Core, OSTFP y Plugin Context se mantienen.
 
 <a id="update-every-open-tool"></a>
 ## Actualiza cada herramienta abierta
@@ -57,10 +55,13 @@ Crea un ProjectSyncClient desde la imagen inicial autorizada. La alimentación q
 
 Un duplicado no crea trabajo adicional. Una respuesta retardada sólo puede completar una lectura si pertenece a la suscripción actual y cumple con la revisión más reciente observada. Crea un nuevo cliente después de conectarse con una nueva suscripción y su snapshot inicial. El SDK no planifica I/O, mantiene temporadas o reemplaza el control de revisión de edición final del anfitrión.
 
+Los hosts de TypeScript y Python pueden reemplazar una suscripción activa en la ruta de control serializada. El host valida el nuevo alcance de lectura antes de emitir su instantánea. Si el reemplazo se completa, termina la suscripción anterior y conserva la revisión del proyecto. El Tool crea un cliente nuevo a partir de la instantánea recibida. [Diagrama y ejemplos de reemplazo de permisos](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 <a id="vst3-binding"></a>
+
 ## VST3 de vinculación
 
-El experimento [Declaraciones C++](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) Exponer una interfaz opcional en el componente de la herramienta en vivo. El anfitrión descubre esta interfaz separadamente del soporte de edición y proporciona un enlace de fuente leído a una sola suscripción. El cierre o revocación de la suscripción invalida la fuente. La herramienta reemplaza su fuente y cae todos los viejos snapshots cuando el anfitrión adhiere a una nueva fuente. Una fuente nula se desprende.
+Las [declaraciones experimentales de C++](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) exponen una interfaz opcional en el componente Tool cargado. El host la descubre por separado del soporte de edición y proporciona una fuente de solo lectura vinculada a una suscripción. Cerrar o revocar la suscripción invalida la fuente. Al conectar una fuente nueva, el Tool reemplaza la anterior y descarta todas sus instantáneas. Una fuente nula desconecta el Tool.
 
 Sólo la vía de control del anfitrión llama a añadir y cambiar la notificación. La herramienta registra la revisión más alta recibida y los horarios se captan después de que el llamamiento vuelva, sin esperar por el foco de UI. En el anexo se planifica una captura inicial de la revisión 1 o más reciente. En éxito, la fuente emite una referencia a una vista UTF-8 JSON inmutable, válida para múltiples lecturas limitadas en la misma revisión. El suscriptor debe rechazar la opinión si la suscripción cambia. La forma de la vista autorizada pertenece a la licencia de lectura, y una licencia de puntuación entera devuelve los bajos JSON core originales comprometidos.
 
@@ -72,10 +73,6 @@ El éxito de Attach mantiene la fuente no nula. Detach lo libera y debe funciona
 Testar dos herramientas abiertas en el mismo proyecto, más una herramienta en un proyecto abierto diferente. Con una herramienta que muestra armonía y la otra que muestra Notas, comete un edito de escala. Verificar la segunda herramienta puede leer la armonía actualizada en su vista de fondo mientras mantiene su selección. También ejercitar Undo, una edición pendiente, mensajes congelados y retrasados, reconectar, y una concesión de lectura estrecha. Verifique que el proyecto no relacionado no reciba ningún aviso y que la concesión estrecha no proporciona datos adicionales.
 
 Los SDK de TypeScript y Python proporcionan un alojamiento de Project Sync en el proceso. El DAW proporciona vistas inmutables por alcance autorizado, serializan las llamadas de alojamiento y los avisos de encuentro en su ruta de control. Un aviso permanece disponible hasta que el abogado avance su revisión. El anfitrión no se compromete a editar o planificar la encuesta. Los ejemplos de referencia utilizan la misma escala edit y Undo en ambos SDKs. Un test de referencia de Windows carga dos instantes del mismo test nativo VST3 y verifica que tanto las vistas editadas como las vistas no editadas después de la notificación de control-path. Es una obligación experimental. La interoperabilidad independiente de DAW permanece abierta.
-
-La prueba de referencia de Windows cambia la suscripción de la herramienta mientras hay un aviso en cola. El anfitrión descarta el aviso anterior y la herramienta actualiza la vista de secciones del nuevo proyecto. [Diagrama y prueba de referencia](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
-
-Los anfitriones de JavaScript y Python pueden sustituir un permiso de lectura activo en una sola operación. La suscripción anterior termina y la herramienta inicializa un nuevo cliente a partir de la vista autorizada que recibe. [Ejemplo de cambio de permisos](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
 <a id="read-views-from-a-saved-edit-and-undo"></a>
 
@@ -258,7 +255,7 @@ Deshacer esa edición restaura, byte por byte, el OSTFP del guardado intermedio.
 
 Rehacer restaura byte por byte el OSTFP editado con otro recibo. Una escritura basada en la revisión anterior de esa edición sigue devolviendo un conflicto.
 
-Un editor de notas con su propio permiso cambia la velocidad de la nota seleccionada. El editor ve el valor nuevo y la herramienta que solo recibe la altura vuelve a leer la misma altura en la nueva revisión. El proyecto conserva el WAV original byte por byte y el guardado genera un recibo propio. [Diagrama de secuencia](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+Un editor de notas con su propio permiso cambia la velocidad de la nota seleccionada. El editor ve el valor nuevo y la herramienta que solo recibe la altura vuelve a leer la misma altura en la nueva revisión. El proyecto conserva el WAV original byte por byte y el guardado genera un recibo propio. [Diagrama de secuencia](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
 Si la misma propuesta llega primero desde la suscripción de solo altura, se rechaza antes de ejecutar la edición. El proyecto conserva la revisión guardada de Rehacer y el editor de notas puede enviar el mismo ID de propuesta.
 
@@ -276,6 +273,37 @@ Rehacer restaura byte por byte el OSTFP con el título editado. Ambas herramient
 
 Tras Rehacer, el VST3 de Windows propone cambiar la velocidad de 75 a 65. Ambos anfitriones rechazan esa propuesta con el permiso de solo altura y la aplican una vez con el permiso de edición de notas. Se conservan el WAV y la altura original en la vista de solo altura.
 
-Para probar un DAW externo, el verificador proporciona un OSTFP con audio y compara las notificaciones y lecturas observadas, el proyecto guardado y la exportación tras volver a abrirlo. [Verificación en un DAW externo](../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
-
 Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.
+
+<a id="verify-a-queued-notice-across-a-subscription-change"></a>
+### Verificar un aviso en cola al cambiar de suscripción
+
+El host de referencia Windows etiqueta cada aviso en cola con el vínculo que lo originó. La prueba conserva una vista inmutable en revisión 4, revoca su fuente y conecta otro proyecto cuya vista de secciones empieza en revisión 1. El host descarta el aviso anterior de revisión 4. El Tool lee las secciones del proyecto nuevo y las actualiza al recibir su aviso de revisión 2. [Compilar y ejecutar la prueba nativa](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
+
+```mermaid
+sequenceDiagram
+    participant Host as Host control queue
+    participant Tool as VST3 Tool
+    Note over Host: Old attachment has a revision 4 notice waiting
+    Host->>Tool: Attach the new project's section source
+    Note over Host: Drop the queued notice for the old attachment
+    Tool->>Host: Capture the new project's section view
+    Host-->>Tool: New project revision 1
+    Host->>Tool: Notify new project revision 2
+    Tool->>Host: Refresh the section view
+```
+
+<a id="check-an-external-daws-project-sync-trace"></a>
+### Verificar el registro de Project Sync de un DAW externo
+
+El verificador externo proporciona al adaptador un OSTFP con audio y las rutas de los Tools nativos. El adaptador ejecuta las ediciones de la prueba y exporta el registro observado por el DAW y los paquetes guardado y reabierto. El verificador coteja con el escenario de referencia los destinatarios y revisiones de los avisos, las vistas de nota completa y de solo altura, la repetición de una suscripción retirada y ambas exportaciones ZIP. Conserva los registros reales del DAW junto con el informe. [Ejecutar el verificador externo de Project Sync](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+```mermaid
+flowchart LR
+    Fixture["OSTFP with WAV and test selection"] --> DAW["DAW adapter and two VST3 instances"]
+    DAW --> Trace["Notices and authorized reads"]
+    DAW --> Packages["Saved and reopened OSTFP"]
+    Trace --> Check["Check the evidence"]
+    Packages --> Check
+    Check --> Report["Report with trace and file hashes"]
+```

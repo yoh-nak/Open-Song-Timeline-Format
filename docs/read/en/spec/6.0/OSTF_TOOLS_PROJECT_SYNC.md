@@ -4,8 +4,6 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-
-
 **Development specification.** Project Sync revision 1 is an optional runtime capability alongside the [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md). Both host and Tool must support it before advertising synchronized operation. It defines a transport-neutral contract. The optional VST3 binding below uses a separate interface. Core, OSTFP and Plugin Context file formats are unchanged.
 
 ## Update every open Tool
@@ -52,6 +50,8 @@ Create a ProjectSyncClient from the initial authorized snapshot. Feed it notices
 
 A duplicate notice does not create additional work. A delayed reply may complete a read only if it belongs to the current subscription and meets the most recently observed revision. Create a new client after reconnecting with a new subscription and its initial snapshot. The SDK does not schedule I/O, handle timeouts, or replace the host's final edit revision check.
 
+The TypeScript and Python hosts can replace an active subscription on the serialized control path. The host validates the new read scope before issuing its snapshot. Successful replacement ends the old subscription and leaves the project revision unchanged. The Tool creates a new client from the returned snapshot. [Grant replacement diagram and examples](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
 ## VST3 binding
 
 The experimental [C++ declarations](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) expose one optional interface on the live Tool component. The host discovers this interface separately from editing support and provides a read-only source bound to a single subscription. Closing or revoking the subscription invalidates the source. The Tool replaces its source and drops all old snapshots when the host attaches a new source. A null source detaches.
@@ -65,10 +65,6 @@ Attach success retains the non-null source. Detach releases it and must work eve
 Test two open Tools on the same project, plus a Tool on a different open project. With one Tool showing harmony and the other showing Notes, commit a scale edit. Verify the second Tool can read the updated harmony in its background view while keeping its selection. Also exercise Undo, a pending stale edit, coalesced and delayed messages, reconnect, and a narrow read grant. Verify that the unrelated project receives no notice and the narrow grant yields no additional data.
 
 The TypeScript and Python SDKs provide an in-process Project Sync host. The DAW supplies immutable views per authorized scope, serializes the host calls and polls notices on its control path. A notice stays available until the subscriber advances its revision. The host does not commit the DAW edit or schedule the poll. The reference examples use the same scale edit and Undo in both SDKs. A Windows reference test loads two instances of the same native test VST3 and checks that both read the edited and undone views after control-path notification. This is an experimental binding. Independent DAW interoperability remains open.
-
-The Windows reference test also changes a Tool's attachment while a revision notice is queued. The host drops the old notice and the Tool refreshes from the newly authorized section view. [Sequence diagram and reference test](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
-
-The JavaScript and Python hosts can replace an active read grant in one operation. The old subscription ends and the Tool initializes a new client from the returned authorized view. [Grant replacement example](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
 <a id="read-views-from-a-saved-edit-and-undo"></a>
 
@@ -251,7 +247,7 @@ Undo of that edit restores the intervening OSTFP byte for byte. Saving the Undo 
 
 Redo restores the edited OSTFP byte for byte under another receipt. A write based on the earlier matching edit revision still conflicts.
 
-A separate note editor changes the selected note's velocity. The editor sees the new value, and the pitch-only Tool refreshes to the same pitch at the new revision. The project keeps the exact WAV and records this Save separately. [Sequence diagram](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+A separate note editor changes the selected note's velocity. The editor sees the new value, and the pitch-only Tool refreshes to the same pitch at the new revision. The project keeps the exact WAV and records this Save separately. [Sequence diagram](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
 The same proposal sent first through the pitch-only subscription is rejected before the edit handler runs. The project stays at the saved Redo revision, and the note editor can still submit the same proposal ID.
 
@@ -269,6 +265,35 @@ Redo restores the title-edited OSTFP byte for byte. Both Tools read revision 4 o
 
 The Windows VST3 then proposes changing the note's velocity from 75 to 65. Both reference hosts reject that proposal through the pitch-only grant and apply it once through the note grant. The WAV is retained and the pitch-only view still contains only the original pitch.
 
-For an external DAW, the checker supplies an audio-bearing project and compares the DAW's observed notification and read trace, saved project and reopened export. [External DAW verification](../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
-
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.
+
+### Verify a queued notice across a subscription change
+
+The Windows reference host tags a queued notice with the attachment that produced it. The test holds an immutable view at revision 4, revokes its source, and attaches a new project whose section view starts at revision 1. The host discards the queued revision-4 notice. The Tool reads the section view from the new project and refreshes it after the new project's revision 2 notice. [Build and run the native reference test](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
+
+```mermaid
+sequenceDiagram
+    participant Host as Host control queue
+    participant Tool as VST3 Tool
+    Note over Host: Old attachment has a revision 4 notice waiting
+    Host->>Tool: Attach the new project's section source
+    Note over Host: Drop the queued notice for the old attachment
+    Tool->>Host: Capture the new project's section view
+    Host-->>Tool: New project revision 1
+    Host->>Tool: Notify new project revision 2
+    Tool->>Host: Refresh the section view
+```
+
+### Check an external DAW's Project Sync trace
+
+The external-host checker supplies an audio-bearing OSTFP and the native Tool paths to the adapter. The adapter runs the staged edits and exports the DAW's observed trace and both saved and reopened packages. The checker compares notification recipients and revisions, full-note and pitch-only views, the retired subscription replay, and both ZIP exports with the reference scenario. Preserve the actual DAW-side records alongside the resulting report. [Run the external Project Sync checker](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+```mermaid
+flowchart LR
+    Fixture["OSTFP with WAV and test selection"] --> DAW["DAW adapter and two VST3 instances"]
+    DAW --> Trace["Notices and authorized reads"]
+    DAW --> Packages["Saved and reopened OSTFP"]
+    Trace --> Check["Check the evidence"]
+    Packages --> Check
+    Check --> Report["Report with trace and file hashes"]
+```
