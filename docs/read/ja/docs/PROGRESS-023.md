@@ -9,7 +9,7 @@
 
 ## 真偽値・選択肢の編集をOSTFPに保存して照合
 
-WindowsのVST3・CLAPの4試験で、編集後のOSTFPの再読込、Project Syncでの型の保持、別デバイスの状態と音声の維持、Undoでの元のZIPの完全復元を確認した。AUv3の保存試験はWindowsで模擬実行し、macOS CIに実インスタンスの検証を追加した。
+WindowsのVST3・CLAPの4試験で、編集後のOSTFPの再読込、Project Syncでの型の保持、別デバイスの状態と音声の維持、Undoでの元のZIPの完全復元を確認した。macOS CIでは実AUv3の真偽値・選択肢の両方で、同じ保存・再読込・Undoの照合が通過した。
 
 ## AUv3の真偽値・選択肢の参照試験を追加
 

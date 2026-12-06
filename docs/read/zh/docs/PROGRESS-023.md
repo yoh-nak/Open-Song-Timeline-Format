@@ -10,7 +10,7 @@
 <a id="真偽値選択肢の編集をostfpに保存して照合"></a>
 ## 将布尔和选项编辑保存到 OSTFP 并验证
 
-Windows 上的四项原生 VST3、CLAP 测试验证了重新打开编辑后的 OSTFP、Project Sync 保留类型、另一设备的状态和音频不变，以及撤销后精确恢复原始 ZIP。AUv3 保存测试已在 Windows 模拟运行，并加入 macOS CI 进行原生验证。
+Windows 上的四项原生 VST3、CLAP 测试验证了重新打开编辑后的 OSTFP、Project Sync 保留类型、另一设备的状态和音频不变，以及撤销后精确恢复原始 ZIP。两项原生 AUv3 测试在 macOS CI 中通过了相同的保存、重开和撤销检查。
 
 <a id="auv3の真偽値選択肢の参照試験を追加"></a>
 ## 新增 AUv3 布尔和选项参考回放

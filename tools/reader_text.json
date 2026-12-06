@@ -1,4 +1,10 @@
 {
+  "WindowsのVST3・CLAPの4試験で、編集後のOSTFPの再読込、Project Syncでの型の保持、別デバイスの状態と音声の維持、Undoでの元のZIPの完全復元を確認した。macOS CIでは実AUv3の真偽値・選択肢の両方で、同じ保存・再読込・Undoの照合が通過した。": {
+    "ja": "WindowsのVST3・CLAPの4試験で、編集後のOSTFPの再読込、Project Syncでの型の保持、別デバイスの状態と音声の維持、Undoでの元のZIPの完全復元を確認した。macOS CIでは実AUv3の真偽値・選択肢の両方で、同じ保存・再読込・Undoの照合が通過した。",
+    "en": "Four native VST3 and CLAP tests on Windows verified reopening the edited OSTFP, preserving types in Project Sync, keeping the peer device state and audio, and restoring the exact original ZIP on Undo. Both native AUv3 cases passed the same save, reopen and Undo checks in macOS CI.",
+    "es": "Cuatro pruebas nativas de VST3 y CLAP en Windows verificaron la reapertura del OSTFP editado, la conservación de tipos en Project Sync, el estado y audio del otro dispositivo y la restauración exacta del ZIP al deshacer. Ambos casos nativos de AUv3 pasaron las mismas comprobaciones de guardado, reapertura y reversión en CI de macOS.",
+    "zh": "Windows 上的四项原生 VST3、CLAP 测试验证了重新打开编辑后的 OSTFP、Project Sync 保留类型、另一设备的状态和音频不变，以及撤销后精确恢复原始 ZIP。两项原生 AUv3 测试在 macOS CI 中通过了相同的保存、重开和撤销检查。"
+  },
   "The saved reference replays Boolean and choice edits with two instances of the same plug-in product. The host saves the edited device state in OSTFP, publishes the typed values through Project Sync, and reopens both devices on fresh instances. Undo restores the original OSTFP bytes. The second device, Score and source WAV retain their original bytes throughout the edit.": {
     "en": "The saved reference replays Boolean and choice edits with two instances of the same plug-in product. The host saves the edited device state in OSTFP, publishes the typed values through Project Sync, and reopens both devices on fresh instances. Undo restores the original OSTFP bytes. The second device, Score and source WAV retain their original bytes throughout the edit.",
     "ja": "保存の参照試験では、同一製品を2つ読み込んで真偽値と選択肢を編集します。ホストは変更したデバイス状態をOSTFPに保存し、Project Syncで型付きの値を公開して、両デバイスを新しいインスタンスで開き直します。Undoで元のOSTFPのバイト列を復元します。もう一方のデバイス、スコア、元のWAVのバイト列は編集を通して保持されます。",
