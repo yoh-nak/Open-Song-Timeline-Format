@@ -314,6 +314,8 @@ Design a first-order high-pass for streaming DC removal and process through the 
 
 The independent Portable DSP C++ library and shared C ABI preview can also design a bell EQ from center frequency, Q and signed dB gain. The standalone Python example applies the returned coefficients through the installed C library. Windows verified the center response, exact zero-dB bypass coefficients, invalid design handling and block-invariant Float32 output. [Peaking EQ example](../sdk/portable-dsp/README.md#boost-or-cut-one-frequency-band)
 
+The standalone library also designs a notch from center frequency and Q in C++ and the shared C preview. Windows verified the Python consumer against synthetic 60 Hz and 120 Hz tones, with gains of −153.6281 dB and −0.0765 dB respectively after settling. Float32 output agreed across processing block sizes. [Notch example](../sdk/portable-dsp/README.md#remove-a-narrow-tone-with-a-notch-filter)
+
 Standalone PCM16 WAV and local MCP can apply that same design and report the requested center, Q and gain. Windows measured +6.000 dB at 1,200 Hz and +0.241 dB at 6,000 Hz and verified byte-identical CLI and MCP output across different block sizes. The adapter discovers the EQ only when the installed C library exports its designer and processing functions. [WAV EQ and MCP](../sdk/portable-dsp/README.md#apply-a-bell-eq-to-a-pcm16-wav)
 
 Reuse the normalized native coefficient record in an existing OSTF `biquad` document node. Windows verified equal Float64 bytes across the two SDKs and equal Float32 bytes after rounding against the independent runtime on the same finite input. [Project Biquad comparison](../sdk/portable-dsp/README.md#high-pass-biquad-project)

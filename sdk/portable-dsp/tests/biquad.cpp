@@ -110,6 +110,10 @@ bool check_first_order_high_pass() {
            std::abs(response(std::polar(1.0, -tau * cutoff / rate)) - std::sqrt(0.5)) < 1e-12;
 }
 
+double response_magnitude(portable_dsp::BiquadCoefficients c, std::complex<double> z) {
+    return std::abs((c.b0 + c.b1 * z + c.b2 * z * z) / (1.0 + c.a1 * z + c.a2 * z * z));
+}
+
 bool check_peaking_eq() {
     using portable_dsp::design_peaking_eq;
     constexpr double rate = 48000;
@@ -124,22 +128,40 @@ bool check_peaking_eq() {
         design_peaking_eq(rate, 1e-30, 1, 6) || design_peaking_eq(rate, center, 1e20, 6)) {
         return false;
     }
-    const auto response = [](portable_dsp::BiquadCoefficients c, std::complex<double> z) {
-        return std::abs((c.b0 + c.b1 * z + c.b2 * z * z) / (1.0 + c.a1 * z + c.a2 * z * z));
-    };
     const auto at_center = std::polar(1.0, -tau * center / rate);
     const auto away = std::polar(1.0, -tau * center / (rate * 3));
-    return std::abs(response(*boost, 1.0) - 1) < 1e-12 && std::abs(response(*boost, -1.0) - 1) < 1e-12 &&
-           std::abs(response(*boost, at_center) - std::pow(10.0, .3)) < 1e-12 &&
-           std::abs(response(*cut, at_center) - std::pow(10.0, -.3)) < 1e-12 &&
-           std::abs(response(*boost, away) * response(*cut, away) - 1) < 1e-12;
+    return std::abs(response_magnitude(*boost, 1.0) - 1) < 1e-12 &&
+           std::abs(response_magnitude(*boost, -1.0) - 1) < 1e-12 &&
+           std::abs(response_magnitude(*boost, at_center) - std::pow(10.0, .3)) < 1e-12 &&
+           std::abs(response_magnitude(*cut, at_center) - std::pow(10.0, -.3)) < 1e-12 &&
+           std::abs(response_magnitude(*boost, away) * response_magnitude(*cut, away) - 1) < 1e-12;
+}
+
+bool check_notch() {
+    using portable_dsp::design_notch;
+    constexpr double rate = 48000;
+    constexpr double center = 60;
+    constexpr double tau = 6.28318530717958647692;
+    const auto broad = design_notch(rate, center, 1);
+    const auto narrow = design_notch(rate, center, 5);
+    if (!broad || !narrow || design_notch(0, center, 5) || design_notch(rate, rate / 2, 5) ||
+        design_notch(rate, center, 0) || design_notch(rate, center, std::numeric_limits<double>::infinity()) ||
+        design_notch(rate, 1e-30, 5) || design_notch(rate, center, 1e20)) {
+        return false;
+    }
+    const auto at_center = std::polar(1.0, -tau * center / rate);
+    const auto nearby = std::polar(1.0, -tau * 75 / rate);
+    return response_magnitude(*narrow, at_center) < 1e-9 &&
+           std::abs(response_magnitude(*narrow, 1.0) - 1) < 1e-10 &&
+           std::abs(response_magnitude(*narrow, -1.0) - 1) < 1e-12 &&
+           response_magnitude(*narrow, nearby) > response_magnitude(*broad, nearby);
 }
 
 }  // namespace
 
 int main() {
     if (!check_impulse() || !check_failed_block() || !check_denominator_boundaries() ||
-        !check_first_order_high_pass() || !check_peaking_eq()) {
+        !check_first_order_high_pass() || !check_peaking_eq() || !check_notch()) {
         std::fputs("Biquad impulse, transactional block or coefficient verification failed.\n", stderr);
         return 1;
     }

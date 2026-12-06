@@ -31,6 +31,11 @@ std::optional<BiquadCoefficients> design_first_order_high_pass(
 std::optional<BiquadCoefficients> design_peaking_eq(
     double sample_rate_hz, double center_hz, double quality_factor, double gain_db) noexcept;
 
+// Designs a notch at center_hz with positive quality_factor and unity at DC and Nyquist.
+// Returns no coefficients for invalid or numerically unstable settings.
+std::optional<BiquadCoefficients> design_notch(
+    double sample_rate_hz, double center_hz, double quality_factor) noexcept;
+
 class Biquad final {
 public:
     Biquad() = default;

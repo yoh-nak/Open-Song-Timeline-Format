@@ -21,6 +21,18 @@ bool valid_coefficients(BiquadCoefficients coefficients) noexcept {
            std::abs(a2) < 1 && inside;
 }
 
+std::optional<double> center_angle(double sample_rate_hz, double center_hz, double quality_factor) noexcept {
+    if (!std::isfinite(sample_rate_hz) || sample_rate_hz <= 0 || !std::isfinite(center_hz) || center_hz <= 0 ||
+        !std::isfinite(quality_factor) || quality_factor <= 0) {
+        return std::nullopt;
+    }
+    const double ratio = center_hz / sample_rate_hz;
+    if (!(0 < ratio && ratio < 0.5)) {
+        return std::nullopt;
+    }
+    return 2 * pi * ratio;
+}
+
 }  // namespace
 
 std::optional<BiquadCoefficients> design_first_order_high_pass(
@@ -44,12 +56,8 @@ std::optional<BiquadCoefficients> design_first_order_high_pass(
 
 std::optional<BiquadCoefficients> design_peaking_eq(
     double sample_rate_hz, double center_hz, double quality_factor, double gain_db) noexcept {
-    if (!std::isfinite(sample_rate_hz) || sample_rate_hz <= 0 || !std::isfinite(center_hz) || center_hz <= 0 ||
-        !std::isfinite(quality_factor) || quality_factor <= 0 || !std::isfinite(gain_db)) {
-        return std::nullopt;
-    }
-    const double ratio = center_hz / sample_rate_hz;
-    if (!(0 < ratio && ratio < 0.5)) {
+    const auto omega = center_angle(sample_rate_hz, center_hz, quality_factor);
+    if (!omega || !std::isfinite(gain_db)) {
         return std::nullopt;
     }
     if (gain_db == 0) {
@@ -57,17 +65,37 @@ std::optional<BiquadCoefficients> design_peaking_eq(
     }
     // Peaking response from the W3C Audio EQ Cookbook.
     const double amplitude = std::pow(10.0, gain_db / 40.0);
-    const double omega = 2 * pi * ratio;
-    const double alpha = (std::sin(omega) / 2) / quality_factor;
+    const double alpha = (std::sin(*omega) / 2) / quality_factor;
     if (!(0 < amplitude && std::isfinite(amplitude) && 0 < alpha && std::isfinite(alpha))) {
         return std::nullopt;
     }
     const double feedback = alpha / amplitude;
     const double numerator = alpha * amplitude;
     const double scale = 1 + feedback;
-    const double middle = -2 * std::cos(omega) / scale;
+    const double middle = -2 * std::cos(*omega) / scale;
     const BiquadCoefficients coefficients{(1 + numerator) / scale, middle, (1 - numerator) / scale,
                                           middle, (1 - feedback) / scale};
+    if (!valid_coefficients(coefficients)) {
+        return std::nullopt;
+    }
+    return coefficients;
+}
+
+std::optional<BiquadCoefficients> design_notch(
+    double sample_rate_hz, double center_hz, double quality_factor) noexcept {
+    const auto omega = center_angle(sample_rate_hz, center_hz, quality_factor);
+    if (!omega) {
+        return std::nullopt;
+    }
+    // Notch response from the W3C Audio EQ Cookbook.
+    const double alpha = (std::sin(*omega) / 2) / quality_factor;
+    if (!(0 < alpha && std::isfinite(alpha))) {
+        return std::nullopt;
+    }
+    const double scale = 1 + alpha;
+    const double edge = 1 / scale;
+    const double middle = -2 * std::cos(*omega) / scale;
+    const BiquadCoefficients coefficients{edge, middle, edge, middle, (1 - alpha) / scale};
     if (!valid_coefficients(coefficients)) {
         return std::nullopt;
     }

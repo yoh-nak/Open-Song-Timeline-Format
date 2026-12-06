@@ -197,6 +197,10 @@ En el ejemplo los bloques de salida son [0.25, 0.625] y [0.5, 0.09375, −0.0781
 <a name="c-abi-fir"></a>
 
 <a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
+### Atenúa un tono con un filtro de muesca
+
+Usa `design_notch(48000, 60, 5)` para centrar la muesca en 60 Hz con Q 5. Un Q mayor produce una muesca más estrecha. Prepara `Biquad` con la misma frecuencia de muestreo. La ABI C ofrece `portable_dsp_c_design_notch` y el ejemplo de Python ofrece `design_notch`. Los diseños inestables se rechazan.
+
 ### Aplica una ecualización de campana
 
 Usa `design_peaking_eq(48000, 1200, 1, 6)` para calcular los coeficientes de un realce de 6 dB centrado en 1.200 Hz. El Q positivo regula el ancho de banda. Prepara `Biquad` con la misma frecuencia de muestreo. La ABI C ofrece `portable_dsp_c_design_peaking_eq` y el ejemplo de Python ofrece `design_peaking_eq`. Los ajustes no válidos dan error y 0 dB produce coeficientes de bypass exacto.

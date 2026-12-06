@@ -197,6 +197,10 @@ int main(void) {
 <a name="c-abi-fir"></a>
 
 <a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
+### 用陷波滤波器抑制窄带音调
+
+使用 `design_notch(48000, 60, 5)` 可计算中心频率为 60 Hz、Q 为 5 的系数。Q 越高，抑制频带越窄。请以相同采样率准备 `Biquad`。C 预览版提供 `portable_dsp_c_design_notch`，独立 Python 示例提供 `design_notch`。不稳定的设计会返回错误。
+
 ### 对指定频带应用钟形均衡
 
 使用 `design_peaking_eq(48000, 1200, 1, 6)` 计算以 1,200 Hz 为中心、提升 6 dB 的归一化系数。正数 Q 用于控制带宽。处理前请以相同采样率准备 `Biquad`。C 预览版提供 `portable_dsp_c_design_peaking_eq`，Python 示例提供 `design_peaking_eq`。无效参数会返回错误，0 dB 产生精确旁路系数。

@@ -42,6 +42,12 @@ def design_peaking_eq(library_path, *, sample_rate_hz, center_hz, quality_factor
                    "Expected a stable peaking EQ with a center below Nyquist, positive Q and finite gain.")
 
 
+def design_notch(library_path, *, sample_rate_hz, center_hz, quality_factor):
+    """Return normalized coefficients for a notch centered at center_hz."""
+    return _design(library_path, "notch", "notch", (sample_rate_hz, center_hz, quality_factor),
+                   "Expected a stable notch with a positive Q and a center above zero and below Nyquist.")
+
+
 class Biquad(PreparedStream):
     """Own one prepared biquad filter with normalized coefficients."""
 

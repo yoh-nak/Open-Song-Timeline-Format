@@ -188,6 +188,10 @@ In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.0
 
 <a name="c-abi-fir"></a>
 
+### Remove a narrow tone with a notch filter
+
+Call `design_notch(48000, 60, 5)` to design a 60 Hz notch with Q 5. A higher Q makes the notch narrower. Use the coefficients to prepare a `Biquad` at the same rate. The C ABI preview exposes `portable_dsp_c_design_notch`, and the standalone Python example exposes `design_notch`. A design outside stable limits returns an error.
+
 ### Apply a bell EQ to one frequency band
 
 Use `design_peaking_eq(48000, 1200, 1, 6)` to compute normalized Biquad coefficients for a 6 dB boost centered at 1,200 Hz. The positive Q sets bell width. Prepare `Biquad` at the same sample rate before processing. The shared C preview exports `portable_dsp_c_design_peaking_eq` and the Python example exposes `design_peaking_eq`. Invalid settings return an error, and zero dB produces exact bypass coefficients.

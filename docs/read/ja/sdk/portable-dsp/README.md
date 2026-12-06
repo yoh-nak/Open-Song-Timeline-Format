@@ -197,6 +197,10 @@ int main(void) {
 <a name="c-abi-fir"></a>
 
 <a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
+### ノッチフィルターで狭い帯域を抑える
+
+`design_notch(48000, 60, 5)` は60 Hzを抑えるQ 5の係数を計算します。Qを上げると抑える帯域が狭くなります。同じサンプルレートで `Biquad` を準備します。共有Cライブラリでは `portable_dsp_c_design_notch`、Pythonの利用例では `design_notch` を使えます。安定性を満たさない設定はエラーになります。
+
 ### 特定の周波数帯域をブースト・カットする
 
 `design_peaking_eq(48000, 1200, 1, 6)` は、1,200 Hzを中心に6 dB持ち上げる係数を計算します。正のQで帯域幅を調整し、同じサンプルレートで `Biquad` を準備します。共有Cライブラリでは `portable_dsp_c_design_peaking_eq`、Pythonの利用例では `design_peaking_eq` を使えます。不正な設定はエラーになり、0 dBでは入力と同じ値を返す係数が得られます。

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPでノッチフィルターの係数を作る
+
+developの `a6281992` から、周波数とQを指定するノッチ設計をC++、C ABIプレビュー、Pythonの利用例に追加した。Windows Releaseでネイティブ14件とPython 8件が通過した。旧DLLでノッチが未対応と分かることも確認した。48 kHzのステレオ試験音の末尾100 msでは、60 Hzは−153.6281 dB、別チャンネルの120 Hzは−0.0765 dBだった。257・1024フレームの処理結果は全バイト一致した。新しいDLLでも従来のピーキングEQ OSTFP再生ハッシュは一致した。前回のUbuntu CIでは両SDKのOSTFP再生とValidatorが通過した。次は今回のCIを確認し、ノッチをWAVとMCPから使えるようにする。 [ノッチの利用例](../sdk/portable-dsp/README.md#remove-a-narrow-tone-with-a-notch-filter) · [前回のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47590128450/job/145894312007)
+
 ## ピーキングEQをOSTFプロジェクトに保存して再生する
 
 developの `757ed729` から、既存のBiquad比較例に `--peaking-eq` を追加した。独立ライブラリで設計した係数を既存ノードに書き込み、48 kHzのOSTFPを作る。Windowsでは2回の実行でOSTFPと入出力が一致し、PythonとJavaScriptの4800ステレオフレームはFloat64で全バイト一致した。Float32に丸めると独立C ABIとも全バイト一致した。両Validatorの診断は0件で、従来のハイパス比較も通過した。前回のUbuntu CIではWAVとMCPのEQが通過した。次は新しいプロジェクト再生をUbuntu CIで確認する。 [再現手順](../sdk/portable-dsp/README.md#peaking-eq-biquad-project) · [前回のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47589739274/job/145893052590)

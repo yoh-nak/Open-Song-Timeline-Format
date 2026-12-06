@@ -4,7 +4,7 @@ from math import sin, sqrt, tau
 import sys
 import unittest
 
-from portable_dsp_biquad import Biquad, design_first_order_high_pass, design_peaking_eq
+from portable_dsp_biquad import Biquad, design_first_order_high_pass, design_notch, design_peaking_eq
 
 
 class BiquadTests(unittest.TestCase):
@@ -106,12 +106,42 @@ class BiquadTests(unittest.TestCase):
                 rendered.append(samples.tobytes())
         self.assertEqual(rendered[0], rendered[1])
 
+    def test_notch_rejects_hum_across_blocks(self):
+        settings = {"sample_rate_hz": 48000, "center_hz": 60, "quality_factor": 5}
+        if without_notch_design:
+            with self.assertRaisesRegex(RuntimeError, "does not expose notch design"):
+                design_notch(library_path, **settings)
+            return
+        coefficients = design_notch(library_path, **settings)
+        signal = array("f", (.125 * sin(tau * frame * hz / 48000)
+                             for frame in range(48000) for hz in (60, 120)))
+        outputs = []
+        with self.open_filter(coefficients=coefficients, max_block_frames=1024, channels=2) as biquad:
+            for block_frames in (257, 1024):
+                width = 2 * block_frames
+                biquad.reset()
+                output = array("f")
+                for start in range(0, len(signal), width):
+                    block = signal[start:start + width]
+                    biquad.process(block)
+                    output.extend(block)
+                outputs.append(output)
+        self.assertEqual(outputs[0].tobytes(), outputs[1].tobytes())
+        tail_start = len(signal) - 9600
+        gains = [sqrt(sum(x * x for x in outputs[0][tail_start + channel::2]) /
+                      sum(x * x for x in signal[tail_start + channel::2])) for channel in range(2)]
+        self.assertLess(gains[0], 1e-6)
+        self.assertGreater(gains[1], .99)
+
 
 if __name__ == "__main__":
     without_high_pass_design = "--without-high-pass-design" in sys.argv
     if without_high_pass_design:
         sys.argv.remove("--without-high-pass-design")
+    without_notch_design = without_high_pass_design or "--without-notch-design" in sys.argv
+    if "--without-notch-design" in sys.argv:
+        sys.argv.remove("--without-notch-design")
     if len(sys.argv) != 2:
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [--without-high-pass-design]")
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [--without-high-pass-design] [--without-notch-design]")
     library_path = sys.argv.pop()
     unittest.main()

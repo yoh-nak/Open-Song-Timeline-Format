@@ -453,6 +453,16 @@ static int check_peaking_eq_design(void) {
     return valid;
 }
 
+static int check_notch_design(void) {
+    portable_dsp_c_biquad_coefficients coefficients = {1, 2, 3, 4, 5};
+    return portable_dsp_c_design_notch(48000, 24000, 5, &coefficients) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+           coefficients.b0 == 1 && coefficients.b1 == 2 && coefficients.b2 == 3 &&
+           coefficients.a1 == 4 && coefficients.a2 == 5 &&
+           portable_dsp_c_design_notch(48000, 60, 5, NULL) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+           portable_dsp_c_design_notch(48000, 60, 5, &coefficients) == PORTABLE_DSP_C_OK &&
+           coefficients.b0 > 0 && coefficients.b0 < 1 && coefficients.b0 == coefficients.b2;
+}
+
 static int check_gain_smoother(void) {
     portable_dsp_c_gain_smoother* gain = NULL;
     if (portable_dsp_c_gain_smoother_create(4, 0, 2, .75f, &gain) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
@@ -567,7 +577,7 @@ int main(void) {
         fputs("Unexpected biquad output, status or history.\n", stderr);
         return 1;
     }
-    if (!check_high_pass_design() || !check_peaking_eq_design()) {
+    if (!check_high_pass_design() || !check_peaking_eq_design() || !check_notch_design()) {
         fputs("Unexpected biquad design or output.\n", stderr);
         return 1;
     }

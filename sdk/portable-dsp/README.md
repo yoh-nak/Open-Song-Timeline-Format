@@ -183,6 +183,23 @@ In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.0
 
 <a name="c-abi-fir"></a>
 
+### Remove a narrow tone with a notch filter
+
+Use `portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor)` to suppress a known hum or whistle while preserving nearby material. The center must be strictly between DC and Nyquist. Higher Q makes a narrower notch. Prepare a `Biquad` at the same sample rate and retain it across consecutive blocks. The filter rejects a design whose normalized poles round outside the stable interval. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)
+
+The optional C ABI symbol `portable_dsp_c_design_notch(48000, 60, 5, &coefficients)` fills the same five-coefficient record used by `portable_dsp_c_biquad_create`. On invalid settings it returns `PORTABLE_DSP_C_INVALID_ARGUMENT` and preserves a supplied record. In a standalone Python application, use the installed shared library as follows.
+
+```python
+from portable_dsp_biquad import Biquad, design_notch
+
+coefficients = design_notch(library_path, sample_rate_hz=48000, center_hz=60, quality_factor=5)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=2,
+            coefficients=coefficients) as notch:
+    notch.process(block)
+```
+
+The stereo test `test_portable_dsp_biquad.py SHARED_LIBRARY` passes a 60 Hz tone on one channel and a 120 Hz tone on the other. It measures the last tenth of a second after the filter has settled and compares the output at two block sizes. Choose the notch frequency from the measured source. A single notch targets one frequency.
+
 ### Boost or cut one frequency band
 
 Design a bell EQ for a microphone or instrument track with `portable_dsp::design_peaking_eq(sample_rate_hz, center_hz, quality_factor, gain_db)`. The center is in Hz strictly between DC and Nyquist. The positive quality factor uses the Audio EQ Cookbook's peaking Q; a higher Q makes a narrower bell. Positive gain boosts and negative gain cuts. A zero gain gives exact bypass coefficients. Design and prepare outside the audio callback, at the same sample rate. Nonfinite inputs and settings whose normalized coefficients cannot represent a stable filter are rejected. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)

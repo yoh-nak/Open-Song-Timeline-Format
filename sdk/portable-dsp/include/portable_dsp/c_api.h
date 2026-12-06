@@ -166,6 +166,11 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_peaking_eq(
     double sample_rate_hz, double center_hz, double quality_factor, double gain_db,
     portable_dsp_c_biquad_coefficients* result);
 
+/* Design a notch at center_hz using a positive Q. Prepare the biquad at the
+   same sample rate. Invalid settings preserve result. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_notch(
+    double sample_rate_hz, double center_hz, double quality_factor, portable_dsp_c_biquad_coefficients* result);
+
 typedef struct portable_dsp_c_biquad portable_dsp_c_biquad;
 
 /* Copy the coefficients and prepare a stream off the audio callback.

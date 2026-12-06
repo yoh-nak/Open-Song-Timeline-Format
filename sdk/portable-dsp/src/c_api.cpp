@@ -268,6 +268,19 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_peaking_eq(
     return PORTABLE_DSP_C_OK;
 }
 
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_notch(
+    double sample_rate_hz, double center_hz, double quality_factor, portable_dsp_c_biquad_coefficients* result) {
+    if (result == nullptr) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    const auto coefficients = portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor);
+    if (!coefficients) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    *result = {coefficients->b0, coefficients->b1, coefficients->b2, coefficients->a1, coefficients->a2};
+    return PORTABLE_DSP_C_OK;
+}
+
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_create(
     double sample_rate_hz, size_t max_block_frames, size_t channels,
     const portable_dsp_c_biquad_coefficients* coefficients, portable_dsp_c_biquad** result) {
