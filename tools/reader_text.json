@@ -1,4 +1,448 @@
 {
+  "Check a DAW's saved OSTFPs and isolated audio": {
+    "en": "Check a DAW's saved OSTFPs and isolated audio",
+    "ja": "DAWが保存したOSTFPと個別の音声を照合する",
+    "es": "Verificar los OSTFP guardados y el audio aislado de un DAW",
+    "zh": "核验 DAW 保存的 OSTFP 与隔离音频"
+  },
+  "`prepare` writes the input OSTFP, the MusicXML for a 100 BPM opening tempo and a capture request. `verify` reads a separate folder of DAW outputs and uses Python's native Visit inspection. Add `--compare-javascript` after building the TypeScript SDK to check both bindings on the same submitted ZIP bytes. The optional check compares window boundaries and archive hashes. `self-check` uses synthetic channel audio and ZIPs read from the reference host's SQLite storage. Its `referenceStorageTrace` records the rejected competing Save and the subsequent Save, Undo and Redo.": {
+    "en": "`prepare` writes the input OSTFP, the MusicXML for a 100 BPM opening tempo and a capture request. `verify` reads a separate folder of DAW outputs and uses Python's native Visit inspection. Add `--compare-javascript` after building the TypeScript SDK to check both bindings on the same submitted ZIP bytes. The optional check compares window boundaries and archive hashes. `self-check` uses synthetic channel audio and ZIPs read from the reference host's SQLite storage. Its `referenceStorageTrace` records the rejected competing Save and the subsequent Save, Undo and Redo.",
+    "ja": "`prepare` は入力OSTFP、冒頭100 BPMのMusicXML、採取依頼を書き出します。`verify` は別フォルダーのDAW出力をPythonのネイティブVisit検査で確認します。TypeScript SDKをビルドして `--compare-javascript` を追加すると、同じZIPで両SDKの範囲境界とハッシュを比較します。`self-check` は合成したチャンネル音声と参照ホストのSQLiteから読んだZIPを使い、`referenceStorageTrace` に競合拒否とその後の保存・Undo・Redoを記録します。",
+    "es": "`prepare` escribe el OSTFP inicial, el MusicXML con 100 BPM y la solicitud. `verify` lee los archivos del DAW por separado y usa la inspección nativa de Visit en Python. Tras compilar TypeScript, `--compare-javascript` compara ventanas y hashes sobre el mismo ZIP. `self-check` usa audio sintético y ZIP leídos del SQLite de referencia. `referenceStorageTrace` registra el guardado rechazado, el posterior, Undo y Redo.",
+    "zh": "`prepare` 写出输入 OSTFP、开头为 100 BPM 的 MusicXML 和采集请求。`verify` 读取单独目录的 DAW 输出，通过 Python 检查原生 Visit。构建 TypeScript SDK 后加 `--compare-javascript`，在同一 ZIP 上比较窗口边界和哈希。`self-check` 使用合成声道音频和从参考宿主 SQLite 读出的 ZIP。`referenceStorageTrace` 记录竞争保存遭拒及其后的保存、撤销和重做。"
+  },
+  "For each stage shown, save `<stage>.ostfp` and export `<stage>-recording.wav` and `<stage>-overdub.wav`. Export each channel before the fader from tick 0, at the source rate of 12,000 Hz, mono PCM16, for exactly 28,800 frames (2.4 seconds). Preserve leading and trailing silence, use unity gain, and disable normalization and dither. When testing the tempo edit, re-review the MusicXML against the peer's OSTFP and accept the new timing. Transport, mix playback and application UI are outside this capture.": {
+    "en": "For each stage shown, save `<stage>.ostfp` and export `<stage>-recording.wav` and `<stage>-overdub.wav`. Export each channel before the fader from tick 0, at the source rate of 12,000 Hz, mono PCM16, for exactly 28,800 frames (2.4 seconds). Preserve leading and trailing silence, use unity gain, and disable normalization and dither. When testing the tempo edit, re-review the MusicXML against the peer's OSTFP and accept the new timing. Transport, mix playback and application UI are outside this capture.",
+    "ja": "各段階で `<stage>.ostfp` を保存し、`<stage>-recording.wav` と `<stage>-overdub.wav` を出力します。各チャンネルはtick 0からフェーダー前、素材の12,000 Hz、モノラルPCM16、正確に28,800フレーム（2.4秒）です。前後の無音を残し、ゲインは1、正規化とディザは無効にします。テンポ変更の試験前に相手のOSTFPでMusicXMLを再確認し、新しいタイミングを承認します。トランスポート、ミックス再生、UIはこの採取の範囲外です。",
+    "es": "En cada etapa guarda `<stage>.ostfp` y exporta `<stage>-recording.wav` y `<stage>-overdub.wav`. Cada canal sale prefader desde tick 0, a 12 000 Hz, PCM16 mono y exactamente 28 800 fotogramas (2,4 s). Conserva el silencio inicial y final, con ganancia unitaria y sin normalización ni dither. Vuelve a revisar el MusicXML con el OSTFP del otro editor y acepta el nuevo tiempo. Transporte, mezcla e interfaz quedan fuera de la captura.",
+    "zh": "每个阶段保存 `<stage>.ostfp`，导出 `<stage>-recording.wav` 和 `<stage>-overdub.wav`。各声道从 tick 0 在推子前导出，以源采样率 12,000 Hz、单声道 PCM16 保存恰好 28,800 帧（2.4 秒）。保留开头和末尾静音，增益为 1，关闭归一化和抖动。测试速度编辑时，用另一编辑者的 OSTFP 重新复核 MusicXML 并接受新时序。走带、混音播放与应用界面不在采集范围内。"
+  },
+  "In the output folder, add `capture.json` with `\"profile\": \"OSTF-Native-Tempo-DAW-Capture-1\"`, `\"source\": \"daw-export\"` and a `\"producer\"` string with the DAW name and version. The verifier checks the stored musical state, both original WAVs, source-frame offset, placement and silence. The result reports digests and peak PCM error. If a sample exceeds the tolerance, the error identifies the first mismatched frame, playback segment and both sample values. Frame numbering begins at zero. The source and producer fields describe the submitted files. An independent DAW capture is pending.": {
+    "en": "In the output folder, add `capture.json` with `\"profile\": \"OSTF-Native-Tempo-DAW-Capture-1\"`, `\"source\": \"daw-export\"` and a `\"producer\"` string with the DAW name and version. The verifier checks the stored musical state, both original WAVs, source-frame offset, placement and silence. The result reports digests and peak PCM error. If a sample exceeds the tolerance, the error identifies the first mismatched frame, playback segment and both sample values. Frame numbering begins at zero. The source and producer fields describe the submitted files. An independent DAW capture is pending.",
+    "ja": "出力先の `capture.json` に `\"profile\": \"OSTF-Native-Tempo-DAW-Capture-1\"`、`\"source\": \"daw-export\"`、DAW名と版を文字列の `\"producer\"` に記録します。検証器は楽曲の保存状態、元WAV 2つ、ソースフレームのオフセット、配置、無音を確認し、ダイジェストとPCMの最大誤差を返します。許容差を超えると、最初の不一致フレーム、再生区間、両サンプル値を報告します。フレーム番号は0からです。sourceとproducerは提出ファイルの申告です。独立したDAWでの採取は未実施です。",
+    "es": "En `capture.json` añade `\"profile\": \"OSTF-Native-Tempo-DAW-Capture-1\"`, `\"source\": \"daw-export\"` y `\"producer\"` con el nombre y versión del DAW. Verifica estado guardado, WAV originales, desplazamiento, posición y silencio. Informa hashes y error PCM máximo. Si excede la tolerancia, identifica el primer fotograma, tramo de reproducción y ambos valores. Los fotogramas empiezan en cero. Los campos de origen y productor describen los archivos entregados. Falta una captura de DAW independiente.",
+    "zh": "在输出目录的 `capture.json` 中记录 `\"profile\": \"OSTF-Native-Tempo-DAW-Capture-1\"`、`\"source\": \"daw-export\"`，并在字符串 `\"producer\"` 中填写 DAW 名称与版本。核验器检查已保存乐曲状态、两个原 WAV、源帧偏移、位置和静音，报告摘要及 PCM 峰值误差。超差时指出首个不匹配帧、播放区段及两个样本值。帧从零开始。来源和生产者字段描述所提交的文件。独立 DAW 采集待完成。"
+  },
+  "各時点のOSTFPと、フェーダー前の2チャンネルを別々に書き出したWAVをそろえます。WAVは12,000 Hz、モノラルPCM16、曲頭から28,800フレームです。テンポ変更のUndoでは120 BPMに戻り、相手が選んだtick 720と元の音声素材は維持されます。自動試験は合成音声を使っており、実DAWでの出音は未確認です。": {
+    "en": "For each stage, supply the saved OSTFP and two separate prefader WAVs. Use 12,000 Hz mono PCM16 and 28,800 frames from the start. Undo restores 120 BPM and preserves the peer's tick 720 and source audio. Automated checks use synthetic audio; DAW output remains unverified.",
+    "ja": "各時点のOSTFPと、フェーダー前の2チャンネルを別々に書き出したWAVをそろえます。WAVは12,000 Hz、モノラルPCM16、曲頭から28,800フレームです。テンポ変更のUndoでは120 BPMに戻り、相手が選んだtick 720と元の音声素材は維持されます。自動試験は合成音声を使っており、実DAWでの出音は未確認です。",
+    "es": "Por etapa, entrega el OSTFP guardado y dos WAV prefader separados. Usa PCM16 mono a 12 000 Hz y 28 800 fotogramas desde el inicio. Undo restaura 120 BPM y conserva el tick 720 y el audio del otro editor. Las pruebas usan audio sintético; la salida del DAW sigue sin verificarse.",
+    "zh": "每阶段提供已保存 OSTFP 及两个独立推子前 WAV。从开头导出 12,000 Hz、单声道 PCM16 的 28,800 帧。撤销恢复 120 BPM 并保留对方选定的 tick 720 和原音频。自动试验使用合成音频，尚未检验 DAW 音频输出。"
+  },
+  "Capture at 48 kHz": {
+    "en": "Capture at 48 kHz",
+    "ja": "48 kHzで採取する",
+    "es": "Capturar a 48 kHz",
+    "zh": "按 48 kHz 采集"
+  },
+  "Use the 48 kHz seed and write 115,200 mono PCM16 frames per channel. Set `capture.json`'s profile to `OSTF-Native-Tempo-DAW-Capture-2`, as shown in the exported `request.json`. The capture duration stays at 2.4 seconds. The two source WAVs are authored at 48 kHz, so the checker can compare samples directly. In the saved overdub the audible range is `[43200,59200)` in the capture.": {
+    "en": "Use the 48 kHz seed and write 115,200 mono PCM16 frames per channel. Set `capture.json`'s profile to `OSTF-Native-Tempo-DAW-Capture-2`, as shown in the exported `request.json`. The capture duration stays at 2.4 seconds. The two source WAVs are authored at 48 kHz, so the checker can compare samples directly. In the saved overdub the audible range is `[43200,59200)` in the capture.",
+    "ja": "48 kHzの初期プロジェクトから各チャンネル115,200フレームのモノラルPCM16を出力します。`capture.json` のプロファイルは出力された `request.json` に従い `OSTF-Native-Tempo-DAW-Capture-2` にします。採取時間は2.4秒です。元WAV 2つも48 kHzなのでサンプルを直接比較できます。保存後のオーバーダブの可聴範囲は `[43200,59200)` です。",
+    "es": "Usa el proyecto inicial de 48 kHz y exporta 115 200 fotogramas PCM16 mono por canal. En `capture.json` usa `OSTF-Native-Tempo-DAW-Capture-2`, como indica `request.json`. La duración sigue siendo 2,4 s. Los dos WAV de origen están a 48 kHz y permiten cotejo directo. La sobregrabación guardada suena en `[43200,59200)`.",
+    "zh": "使用 48 kHz 初始项目，每声道写出 115,200 帧单声道 PCM16。按导出的 `request.json` 将 `capture.json` 配置设为 `OSTF-Native-Tempo-DAW-Capture-2`。时长仍为 2.4 秒。两个源 WAV 本身均为 48 kHz，可直接逐样本比较。保存后的加录可听范围为 `[43200,59200)`。"
+  },
+  "48 kHzで書き出すDAWでは、専用のOSTFPを開き、曲頭から115,200フレームを書き出します。`capture.json` のプロファイル名は同梱の `request.json` に合わせてください。48 kHz版も曲頭から2.4秒を検証します。": {
+    "en": "For 48 kHz DAWs, open the matching OSTFP and export 115,200 frames from the song start. Match the `capture.json` profile to `request.json`. The verifier still checks the first 2.4 seconds.",
+    "ja": "48 kHzで書き出すDAWでは、専用のOSTFPを開き、曲頭から115,200フレームを書き出します。`capture.json` のプロファイル名は同梱の `request.json` に合わせてください。48 kHz版も曲頭から2.4秒を検証します。",
+    "es": "Para un DAW a 48 kHz abre el OSTFP correspondiente y exporta 115 200 fotogramas. Ajusta el perfil de `capture.json` a `request.json`. Se siguen verificando los primeros 2,4 s.",
+    "zh": "对于 48 kHz DAW，打开相应 OSTFP 并从开头导出 115,200 帧。按 `request.json` 设置 `capture.json` 配置。仍核验从曲首起的 2.4 秒。"
+  },
+  "The self-check uses SDK-staged OSTFPs for Save and Redo. A DAW can compress the ZIP differently while preserving the project content and OSTFP member ordering. It must keep `mimetype` first and uncompressed, with `manifest.json` second. The result records the submitted ZIP SHA-256, original WAV SHA-256 by channel, and rendered WAV SHA-256 separately. A project with replaced source audio is refused even when its updated digest declarations are valid.": {
+    "en": "The self-check uses SDK-staged OSTFPs for Save and Redo. A DAW can compress the ZIP differently while preserving the project content and OSTFP member ordering. It must keep `mimetype` first and uncompressed, with `manifest.json` second. The result records the submitted ZIP SHA-256, original WAV SHA-256 by channel, and rendered WAV SHA-256 separately. A project with replaced source audio is refused even when its updated digest declarations are valid.",
+    "ja": "自己検証の保存とRedoはSDKが作ったOSTFPを使います。DAWは内容とメンバー順を保持する限り再圧縮できます。先頭の `mimetype` は無圧縮、`manifest.json` は2番目です。結果に、提出ZIP、チャンネルごとの元WAV、書き出したWAVのSHA-256を別々に記録します。元音声を差し替えたプロジェクトはハッシュ宣言が有効でも拒否します。",
+    "es": "La autocomprobación usa OSTFP preparados por el SDK para Guardar y Rehacer. Se admite otra compresión si conserva el contenido y orden: `mimetype` primero y sin comprimir, `manifest.json` segundo. El resultado separa SHA-256 del ZIP, WAV de origen por canal y WAV renderizado. Se rechaza el audio sustituido aunque sus hashes sean válidos.",
+    "zh": "自检保存与重做使用 SDK 暂存的 OSTFP。DAW 可重新压缩 ZIP，但须保留项目内容和顺序：`mimetype` 无压缩且为首成员，`manifest.json` 第二。结果分别记录提交 ZIP、各声道原 WAV 和渲染 WAV 的 SHA-256。即使新摘要声明有效，也拒绝替换了源音频的项目。"
+  },
+  "自己検証では、競合で古い候補を拒否したあと、再確認してSQLiteに保存したOSTFPを開きます。UndoとRedoでも、SQLiteから読み出したファイルを照合します。OSTFPの先頭メンバーの規則と中身を保った再圧縮は許容します。結果にはZIP、各チャンネルの元WAV、出音のWAVそれぞれのSHA-256が載ります。": {
+    "en": "After refusing the stale candidate, self-check reviews again and reads the saved OSTFP from SQLite. Undo and Redo also use SQLite exports. Recompression may preserve the required initial members and content. The report includes separate ZIP, source WAV and rendered WAV SHA-256s.",
+    "ja": "自己検証では、競合で古い候補を拒否したあと、再確認してSQLiteに保存したOSTFPを開きます。UndoとRedoでも、SQLiteから読み出したファイルを照合します。OSTFPの先頭メンバーの規則と中身を保った再圧縮は許容します。結果にはZIP、各チャンネルの元WAV、出音のWAVそれぞれのSHA-256が載ります。",
+    "es": "Tras rechazar el candidato antiguo, la autocomprobación vuelve a revisar y lee el OSTFP guardado en SQLite. Undo y Redo también se leen de SQLite. Se admite otra compresión si conserva miembros iniciales y contenido. El informe separa los SHA-256 del ZIP, WAV de origen y WAV de salida.",
+    "zh": "自检拒绝旧候选后重新复核并读取 SQLite 中保存的 OSTFP。撤销与重做也核对 SQLite 读出的文件。允许保持首成员规则和内容的重新压缩。结果分别包含 ZIP、各声道源 WAV 和输出 WAV 的 SHA-256。"
+  },
+  "Compare a submitted save trace": {
+    "en": "Compare a submitted save trace",
+    "ja": "提出された保存履歴を比較する",
+    "es": "Comparar un registro de guardado entregado",
+    "zh": "比较提交的保存轨迹"
+  },
+  "Use a JSON object with `kind: \"OSTF-Tempo-Capture-Save-Trace\"`, `version: 1` and a `steps` array. The table shows the fields for a capture starting at storage revision 11. In the two SHA-256 columns, substitute the hash of the named captured OSTFP. Use JSON `null` where shown.": {
+    "en": "Use a JSON object with `kind: \"OSTF-Tempo-Capture-Save-Trace\"`, `version: 1` and a `steps` array. The table shows the fields for a capture starting at storage revision 11. In the two SHA-256 columns, substitute the hash of the named captured OSTFP. Use JSON `null` where shown.",
+    "ja": "JSONに `kind: \"OSTF-Tempo-Capture-Save-Trace\"`、`version: 1`、`steps` 配列を入れます。表はストレージの改訂11から始まる例です。SHA-256の2列には指定名の採取済みOSTFPのハッシュを入れます。該当箇所はJSONの `null` を使います。",
+    "es": "Usa un objeto JSON con `kind: \"OSTF-Tempo-Capture-Save-Trace\"`, `version: 1` y un array `steps`. La tabla parte de la revisión 11. En las dos columnas SHA-256 pon el hash del OSTFP nombrado. Usa `null` de JSON donde se indique.",
+    "zh": "JSON 对象包含 `kind: \"OSTF-Tempo-Capture-Save-Trace\"`、`version: 1` 及 `steps` 数组。表中采集自存储修订 11 开始。两个 SHA-256 列填所列 OSTFP 文件哈希；指明处用 JSON `null`。"
+  },
+  "The submitted trace appears as `reportedSaveTrace`; the synthetic harness reports `referenceStorageTrace` separately. The capture can start at any nonnegative integer revision. In this controlled sequence each successful write advances it once. The rejected write leaves the peer's revision and ZIP current. If a checkpoint was recompressed, use the SHA-256 of the actual output file.": {
+    "en": "The submitted trace appears as `reportedSaveTrace`; the synthetic harness reports `referenceStorageTrace` separately. The capture can start at any nonnegative integer revision. In this controlled sequence each successful write advances it once. The rejected write leaves the peer's revision and ZIP current. If a checkpoint was recompressed, use the SHA-256 of the actual output file.",
+    "ja": "提出履歴は `reportedSaveTrace`、合成試験は別に `referenceStorageTrace` を報告します。採取は任意の非負整数の改訂から始められ、成功した書き込みごとに改訂が1つ進みます。拒否された場合、相手側の改訂とZIPが最新のままです。再圧縮していれば実際の出力ファイルのSHA-256を使います。",
+    "es": "La traza entregada aparece en `reportedSaveTrace` y la sintética aparte en `referenceStorageTrace`. Se admite cualquier revisión inicial entera no negativa. Cada escritura correcta avanza una vez. El rechazo deja vigentes el ZIP y la revisión del otro editor. Si se recomprime, usa el SHA-256 del archivo de salida real.",
+    "zh": "提交轨迹显示为 `reportedSaveTrace`，合成测试单独报告 `referenceStorageTrace`。可从任意非负整数修订开始，每次成功写入推进一次。被拒写入保留对方修订与 ZIP。检查点重新压缩时，应使用实际提交文件的 SHA-256。"
+  },
+  "保存履歴を提出する場合は、表の順に各操作を記録します。競合を拒否した直後は、相手の改訂番号とOSTFPが残ります。Undoは保存後の改訂とZIPを指定します。再圧縮した時点には、実際に提出するファイルのSHA-256を記録してください。": {
+    "en": "Record operations in table order. A rejected conflict leaves the peer's revision and OSTFP current. Undo names the saved revision and ZIP. For recompressed checkpoints record the SHA-256 of the submitted file.",
+    "ja": "保存履歴を提出する場合は、表の順に各操作を記録します。競合を拒否した直後は、相手の改訂番号とOSTFPが残ります。Undoは保存後の改訂とZIPを指定します。再圧縮した時点には、実際に提出するファイルのSHA-256を記録してください。",
+    "es": "Registra las operaciones en el orden de la tabla. Tras rechazar la escritura rigen la revisión y el OSTFP del otro editor. Undo indica la revisión y el ZIP guardados. Para un archivo recomprimido anota el SHA-256 del entregado.",
+    "zh": "按表中顺序记录操作。竞争遭拒后仍保留对方修订与 OSTFP。撤销指定保存后的修订和 ZIP。若重新压缩，记录实际提交文件的 SHA-256。"
+  },
+  "Verify the review receipts from before and after the conflict": {
+    "en": "Verify the review receipts from before and after the conflict",
+    "ja": "保存競合前と再確認後の承認記録を検証する",
+    "es": "Verificar la aceptación antes y después del conflicto",
+    "zh": "核验竞争前后的复核回执"
+  },
+  "Put the MusicXML used for both reviews in the capture directory as `tempo.musicxml`. In `review-proof.json`, set `kind` to `OSTF-Tempo-Capture-Review-Proof`, `version` to 1, and include the complete all-recordings acceptance objects as `beforeConflict` and `afterConflict`. The first receipt must belong to the submitted `seed.ostfp`, and the second to `peer.ostfp`. The verifier recomputes both reviews and compares the accepted placement and source ranges with Save and Redo.": {
+    "en": "Put the MusicXML used for both reviews in the capture directory as `tempo.musicxml`. In `review-proof.json`, set `kind` to `OSTF-Tempo-Capture-Review-Proof`, `version` to 1, and include the complete all-recordings acceptance objects as `beforeConflict` and `afterConflict`. The first receipt must belong to the submitted `seed.ostfp`, and the second to `peer.ostfp`. The verifier recomputes both reviews and compares the accepted placement and source ranges with Save and Redo.",
+    "ja": "両方の確認に使ったMusicXMLを採取先に `tempo.musicxml` として置きます。`review-proof.json` の `kind` を `OSTF-Tempo-Capture-Review-Proof`、`version` を1とし、全録音の完全な承認オブジェクトを `beforeConflict` と `afterConflict` に入れます。前者は提出する `seed.ostfp`、後者は `peer.ostfp` に対応します。検証器は両方のレビューを再計算し、承認した配置とソース範囲を保存・Redoと照合します。",
+    "es": "Incluye el MusicXML de ambas revisiones como `tempo.musicxml`. En `review-proof.json`, usa `kind` igual a `OSTF-Tempo-Capture-Review-Proof`, `version` 1 y los objetos completos en `beforeConflict` y `afterConflict`. Deben corresponder a `seed.ostfp` y `peer.ostfp`, respectivamente. Se recalculan ambas revisiones y se comprueban las posiciones y rangos aceptados contra Guardar y Redo.",
+    "zh": "将两次复核使用的 MusicXML 以 `tempo.musicxml` 放入采集目录。`review-proof.json` 的 `kind` 为 `OSTF-Tempo-Capture-Review-Proof`，`version` 为 1。在 `beforeConflict` 和 `afterConflict` 放入完整的全录音接受对象，分别须属于 `seed.ostfp` 和 `peer.ostfp`。验证器重算两次复核，将接受的位置与源范围和保存、重做比较。"
+  },
+  "競合前と再確認後の受け入れ記録を、対応するOSTFPと取り込みに使ったMusicXMLに照合します。確認後にどちらかの原本が変わった場合は、その原本から新しい確認記録が必要です。受け入れ記録と保存履歴はそれぞれ任意で、同じ検証コマンドで指定できます。": {
+    "en": "The verifier matches acceptance before the conflict and after rereview against the corresponding OSTFP and import MusicXML. Any later change to an original requires a fresh review. Acceptance and save trace are optional and can be checked by the same command.",
+    "ja": "競合前と再確認後の受け入れ記録を、対応するOSTFPと取り込みに使ったMusicXMLに照合します。確認後にどちらかの原本が変わった場合は、その原本から新しい確認記録が必要です。受け入れ記録と保存履歴はそれぞれ任意で、同じ検証コマンドで指定できます。",
+    "es": "Se cotejan ambas aceptaciones con el OSTFP correspondiente y el MusicXML. Si cualquiera de los originales cambia, hay que revisar de nuevo. Las aceptaciones y la traza son opcionales y se pueden verificar en un mismo comando.",
+    "zh": "将竞争前和重新复核后的接受记录与对应 OSTFP 和导入的 MusicXML 核对。若复核后的任一原始文件变化，须重新复核。接受记录与保存历史均可选，同一命令可同时核验。"
+  },
+  "Export the reference capture": {
+    "en": "Export the reference capture",
+    "ja": "参照ホストの採取結果を書き出す",
+    "es": "Exportar la captura de referencia",
+    "zh": "导出参考采集结果"
+  },
+  "The new output directory contains 19 files. The five OSTFPs come from SQLite. The ten WAVs are synthetic. The remaining files are `capture.json`, `tempo.musicxml`, `save-trace.json` and `review-proof.json`. The export keeps the `reference` source label. Choose a new directory for each run.": {
+    "en": "The new output directory contains 19 files. The five OSTFPs come from SQLite. The ten WAVs are synthetic. The remaining files are `capture.json`, `tempo.musicxml`, `save-trace.json` and `review-proof.json`. The export keeps the `reference` source label. Choose a new directory for each run.",
+    "ja": "新しい出力フォルダーには19点が入ります。OSTFP 5点はSQLiteから取り出し、WAV 10点は合成です。残りは `capture.json`、`tempo.musicxml`、`save-trace.json`、`review-proof.json` です。ソースラベルは `reference` のままです。実行ごとに新規フォルダーを選びます。",
+    "es": "El directorio nuevo contiene 19 archivos. Cinco OSTFP proceden de SQLite y diez WAV son sintéticos. Los restantes son `capture.json`, `tempo.musicxml`, `save-trace.json` y `review-proof.json`. Se conserva la etiqueta `reference`. Elige un directorio nuevo en cada ejecución.",
+    "zh": "新目录含 19 个文件：5 个 OSTFP 来自 SQLite，10 个 WAV 是合成数据。其余为 `capture.json`、`tempo.musicxml`、`save-trace.json` 和 `review-proof.json`。保留 `reference` 来源标签。每次运行使用新目录。"
+  },
+  "参照ホストが保存したOSTFPと合成WAV、MusicXML、保存履歴、受け入れ記録をまとめて出力し、外部から提出されたデータと同じコマンドで再検証できます。出力先には新しいフォルダーを指定します。": {
+    "en": "Export the reference host's OSTFPs, synthetic WAVs, MusicXML, save trace and acceptance receipts together. Use the same command as for a submitted capture to verify them. Choose a new output directory.",
+    "ja": "参照ホストが保存したOSTFPと合成WAV、MusicXML、保存履歴、受け入れ記録をまとめて出力し、外部から提出されたデータと同じコマンドで再検証できます。出力先には新しいフォルダーを指定します。",
+    "es": "Exporta juntos los OSTFP del host, los WAV sintéticos, el MusicXML, la traza y los recibos. Verifica con el mismo comando que una captura entregada. Usa un directorio de salida nuevo.",
+    "zh": "一并导出参考宿主保存的 OSTFP、合成 WAV、MusicXML、保存历史与接受记录。用和外部提交相同的命令重新核验。请指定新输出目录。"
+  },
+  "Read the capture request in a DAW adapter": {
+    "en": "Read the capture request in a DAW adapter",
+    "ja": "DAWアダプターで採取依頼を読む",
+    "es": "Leer la solicitud de captura en un adaptador de DAW",
+    "zh": "在 DAW 适配器中读取采集请求"
+  },
+  "`prepare` generates `request.json` with kind `OSTF-Tempo-Capture-Request` and version 1. The paths in `inputs` are relative to this request. Check each input SHA-256 before opening it. Output paths in `captureMetadata` and `operations[].capture` are relative to the adapter's capture directory.": {
+    "en": "`prepare` generates `request.json` with kind `OSTF-Tempo-Capture-Request` and version 1. The paths in `inputs` are relative to this request. Check each input SHA-256 before opening it. Output paths in `captureMetadata` and `operations[].capture` are relative to the adapter's capture directory.",
+    "ja": "`prepare` は種類 `OSTF-Tempo-Capture-Request`、バージョン1の `request.json` を作ります。`inputs` のパスは依頼ファイルからの相対パスです。開く前に各入力のSHA-256を確認します。`captureMetadata` と `operations[].capture` の出力パスはアダプターの採取フォルダーからの相対パスです。",
+    "es": "`prepare` genera `request.json` de tipo `OSTF-Tempo-Capture-Request` y versión 1. Las rutas de `inputs` son relativas a la solicitud. Comprueba cada SHA-256 antes de abrir. Las salidas en `captureMetadata` y `operations[].capture` son relativas al directorio de captura.",
+    "zh": "`prepare` 生成 `request.json`，类型为 `OSTF-Tempo-Capture-Request`，版本为 1。`inputs` 路径相对于请求文件。打开前核对各输入的 SHA-256。`captureMetadata` 与 `operations[].capture` 的输出路径相对于适配器采集目录。"
+  },
+  "| Operation | Expected result |": {
+    "en": "| Operation | Expected result |",
+    "ja": "| 操作 | 期待する結果 |",
+    "es": "| Operación | Resultado esperado |",
+    "zh": "| 操作 | 预期结果 |"
+  },
+  "| `open-input-and-stage-tempo` | Capture the input and hold a candidate based on its saved revision. |": {
+    "en": "| `open-input-and-stage-tempo` | Capture the input and hold a candidate based on its saved revision. |",
+    "ja": "| `open-input-and-stage-tempo` | 入力を採取し、保存済み改訂に基づく候補を用意します。 |",
+    "es": "| `open-input-and-stage-tempo` | Captura la entrada y conserva un candidato basado en su revisión guardada. |",
+    "zh": "| `open-input-and-stage-tempo` | 采集输入并保留基于其已保存修订的候选。 |"
+  },
+  "| `move-audio-region` | Have the peer save the overdub at tick 720 and capture the peer's state. |": {
+    "en": "| `move-audio-region` | Have the peer save the overdub at tick 720 and capture the peer's state. |",
+    "ja": "| `move-audio-region` | 別の編集者がオーバーダブをtick 720で保存した状態を採取します。 |",
+    "es": "| `move-audio-region` | El otro editor guarda la sobregrabación en tick 720. Captura su estado. |",
+    "zh": "| `move-audio-region` | 由另一编辑者将加录保存到 tick 720 并采集其状态。 |"
+  },
+  "| `save-stale-candidate` | Reject the older candidate. The peer's state stays saved. This step has `capture: null`. |": {
+    "en": "| `save-stale-candidate` | Reject the older candidate. The peer's state stays saved. This step has `capture: null`. |",
+    "ja": "| `save-stale-candidate` | 古い候補を拒否します。相手が保存した状態を維持します。この段階は `capture: null` です。 |",
+    "es": "| `save-stale-candidate` | Rechaza el candidato antiguo. Se mantiene el estado del otro editor. Usa `capture: null`. |",
+    "zh": "| `save-stale-candidate` | 拒绝旧候选并保留对方已保存状态。此步为 `capture: null`。 |"
+  },
+  "| `review-and-save-tempo` | Review the peer's saved state, accept 100 BPM at tick 0, then save and capture it. |": {
+    "en": "| `review-and-save-tempo` | Review the peer's saved state, accept 100 BPM at tick 0, then save and capture it. |",
+    "ja": "| `review-and-save-tempo` | 相手の保存状態を確認し、tick 0の100 BPMを承認して保存・採取します。 |",
+    "es": "| `review-and-save-tempo` | Revisa el estado guardado por el otro editor, acepta 100 BPM en tick 0, guarda y captura. |",
+    "zh": "| `review-and-save-tempo` | 复核对方的保存状态，接受 tick 0 的 100 BPM，随后保存并采集。 |"
+  },
+  "| `undo-tempo` | Capture the peer's placement and the original opening tempo. |": {
+    "en": "| `undo-tempo` | Capture the peer's placement and the original opening tempo. |",
+    "ja": "| `undo-tempo` | 相手が保存した配置と元の冒頭テンポを採取します。 |",
+    "es": "| `undo-tempo` | Captura la posición del otro editor y el tempo inicial original. |",
+    "zh": "| `undo-tempo` | 采集对方的位置和原初始速度。 |"
+  },
+  "| `redo-tempo` | Capture the accepted tempo and peer placement again. |": {
+    "en": "| `redo-tempo` | Capture the accepted tempo and peer placement again. |",
+    "ja": "| `redo-tempo` | 承認済みのテンポと相手の配置を再び採取します。 |",
+    "es": "| `redo-tempo` | Vuelve a capturar el tempo aceptado y la posición del otro editor. |",
+    "zh": "| `redo-tempo` | 再次采集已接受速度与对方的位置。 |"
+  },
+  "Each captured step gives the OSTFP filename and the WAV filename for each channel ID. Use the request's PCM settings. The optional trace and review proof describe which saved states their records refer to.": {
+    "en": "Each captured step gives the OSTFP filename and the WAV filename for each channel ID. Use the request's PCM settings. The optional trace and review proof describe which saved states their records refer to.",
+    "ja": "採取する段階はOSTFPと各チャンネルIDのWAV名を指定します。依頼のPCM設定を使用します。任意の履歴と承認証跡には、対応する保存済み状態を記録します。",
+    "es": "Cada etapa indica el OSTFP y el WAV de cada ID de canal. Usa los ajustes PCM de la solicitud. La traza y las pruebas opcionales refieren los estados guardados correspondientes.",
+    "zh": "每个采集步骤指定 OSTFP 文件名和各通道 ID 的 WAV 文件名。使用请求中的 PCM 设置。可选轨迹与复核证明记录所对应的保存状态。"
+  },
+  "`request.json` には、実行する順序と各時点の出力名が入っています。競合の操作だけは出力ファイルがなく、直前に相手が保存した状態を維持します。入力のSHA-256は出力先の指定と別に記録されています。": {
+    "en": "`request.json` gives the operation order and output filenames. The conflict alone expects no output and retains the peer's last save. Input SHA-256s are recorded separately from output paths.",
+    "ja": "`request.json` には、実行する順序と各時点の出力名が入っています。競合の操作だけは出力ファイルがなく、直前に相手が保存した状態を維持します。入力のSHA-256は出力先の指定と別に記録されています。",
+    "es": "`request.json` indica el orden y los nombres de salida. El conflicto es el único paso sin archivo y conserva el último guardado del otro editor. Los SHA-256 de entrada se registran aparte.",
+    "zh": "`request.json` 包含操作顺序与各阶段输出名。仅冲突步骤没有输出，并保留对方上次保存的状态。输入 SHA-256 与输出路径分别记录。"
+  },
+  "Run a local capture adapter": {
+    "en": "Run a local capture adapter",
+    "ja": "ローカルの採取アダプターを実行する",
+    "es": "Ejecutar un adaptador local de captura",
+    "zh": "运行本地采集适配器"
+  },
+  "The command runs the supplied Python script or local executable with two positional arguments. The first is the path to a verified copy of `request.json`, with its input files next to it. The second is the new output directory. Retain the exact input bytes as `seed.ostfp`. If the adapter writes `review-proof.json`, also include the unchanged MusicXML as `tempo.musicxml`. If it writes `save-trace.json`, the verifier checks the trace automatically.": {
+    "en": "The command runs the supplied Python script or local executable with two positional arguments. The first is the path to a verified copy of `request.json`, with its input files next to it. The second is the new output directory. Retain the exact input bytes as `seed.ostfp`. If the adapter writes `review-proof.json`, also include the unchanged MusicXML as `tempo.musicxml`. If it writes `save-trace.json`, the verifier checks the trace automatically.",
+    "ja": "コマンドは指定のPythonスクリプトかローカル実行ファイルを2つの位置引数で起動します。第1引数は入力ファイルと同じ場所にある照合済みの `request.json`、第2引数は新しい出力フォルダーです。入力のバイト列を `seed.ostfp` として保持します。`review-proof.json` を出力するなら元のMusicXMLも `tempo.musicxml` として添えます。`save-trace.json` があれば自動で照合します。",
+    "es": "El comando ejecuta el script Python o binario local con dos argumentos posicionales. Primero, el `request.json` verificado junto a sus entradas; segundo, el nuevo directorio de salida. Conserva los bytes de entrada como `seed.ostfp`. Si se escribe `review-proof.json`, incluye el MusicXML intacto como `tempo.musicxml`. Si se escribe `save-trace.json`, se comprueba automáticamente.",
+    "zh": "命令用两个位置参数运行指定的 Python 脚本或本地可执行文件。第一个参数是已验证的 `request.json` 路径，输入文件在其旁边；第二个是新输出目录。将输入原始字节保留为 `seed.ostfp`。若写 `review-proof.json`，还须附上未改动的 `tempo.musicxml`。输出 `save-trace.json` 时验证器会自动核对轨迹。"
+  },
+  "The default timeout is 900 seconds. Use `--timeout SECONDS` to change it. The report includes the adapter and request SHA-256s. The source label comes from `capture.json`. The runner has been exercised with synthetic output.": {
+    "en": "The default timeout is 900 seconds. Use `--timeout SECONDS` to change it. The report includes the adapter and request SHA-256s. The source label comes from `capture.json`. The runner has been exercised with synthetic output.",
+    "ja": "既定のタイムアウトは900秒です。`--timeout SECONDS` で変更できます。レポートにアダプターと依頼のSHA-256が入ります。ソースラベルは `capture.json` から取得します。ランナーの試験には合成出力を使いました。",
+    "es": "El plazo predeterminado es de 900 segundos. Cámbialo con `--timeout SECONDS`. El informe incluye los SHA-256 del adaptador y la solicitud. La etiqueta de origen viene de `capture.json`. El ejecutor se probó con salida sintética.",
+    "zh": "默认超时 900 秒，可用 `--timeout SECONDS` 修改。报告包含适配器和请求的 SHA-256，来源标签取自 `capture.json`。运行器使用合成输出进行了测试。"
+  },
+  "指定したアダプターへ、照合済みの依頼ファイルと新しい出力先を渡します。終了後にOSTFPとWAVを検証し、保存履歴や受け入れ記録もあれば照合します。アダプターが正常終了しても、古い受け入れ記録が返れば検証は失敗します。": {
+    "en": "The adapter receives a verified request and a new output directory. The runner checks OSTFP, WAV and any supplied trace or acceptance record. A successful exit with stale acceptance still fails verification.",
+    "ja": "指定したアダプターへ、照合済みの依頼ファイルと新しい出力先を渡します。終了後にOSTFPとWAVを検証し、保存履歴や受け入れ記録もあれば照合します。アダプターが正常終了しても、古い受け入れ記録が返れば検証は失敗します。",
+    "es": "El adaptador recibe una solicitud verificada y un nuevo directorio. Se cotejan OSTFP, WAV y cualquier traza o aceptación entregada. Salir correctamente con una aceptación obsoleta también falla.",
+    "zh": "适配器收到已核验的请求和新输出目录。随后核验 OSTFP、WAV 和随附的保存历史或接受记录。即使适配器成功退出，旧接受记录仍会导致核验失败。"
+  },
+  "If an adapter exits successfully with an incomplete set, the error lists all missing files. For a timeout or a nonzero exit status, the runner reports the failure and keeps any files written to the output directory.": {
+    "en": "If an adapter exits successfully with an incomplete set, the error lists all missing files. For a timeout or a nonzero exit status, the runner reports the failure and keeps any files written to the output directory.",
+    "ja": "出力が不完全でもアダプターが正常終了した場合は、不足するファイルをすべて報告します。時間切れや終了コードが0以外の場合は失敗を報告し、すでに出力されたファイルを保持します。",
+    "es": "Si el adaptador termina correctamente con un conjunto incompleto, el error enumera todos los archivos que faltan. Ante un plazo agotado o salida no nula, se informa del fallo y se conservan los archivos escritos.",
+    "zh": "若适配器成功退出但输出不完整，错误会列出所有缺失文件。超时或退出码非零时报告失败，并保留已写入输出目录的文件。"
+  },
+  "[Require save and timing evidence from the adapter](DAW_DIAGNOSTICS.md#require-adapter-evidence)": {
+    "en": "[Require save and timing evidence from the adapter](DAW_DIAGNOSTICS.md#require-adapter-evidence)",
+    "ja": "[保存とタイミングの証跡をアダプターに要求する](DAW_DIAGNOSTICS.md#require-adapter-evidence)",
+    "es": "[Exigir al adaptador evidencia de guardado y tiempos](DAW_DIAGNOSTICS.md#require-adapter-evidence)",
+    "zh": "[要求适配器提供保存和时序证据](DAW_DIAGNOSTICS.md#require-adapter-evidence)"
+  },
+  "書き出しが途中までの場合は、不足しているファイル名をまとめて表示します。時間切れや異常終了でも、書き出されたファイルは出力先に残ります。": {
+    "en": "Incomplete output lists all missing files. Files already written remain available after timeout or abnormal exit.",
+    "ja": "書き出しが途中までの場合は、不足しているファイル名をまとめて表示します。時間切れや異常終了でも、書き出されたファイルは出力先に残ります。",
+    "es": "Se enumeran todos los archivos que faltan. Lo ya escrito se conserva incluso tras agotar el plazo o una salida anormal.",
+    "zh": "输出不完整时会一次列出所有缺失文件。即使超时或异常退出，已写文件仍留在输出目录。"
+  },
+  "Identify a mismatched channel or stage": {
+    "en": "Identify a mismatched channel or stage",
+    "ja": "不一致が出たチャンネルや段階を特定する",
+    "es": "Identificar el canal o etapa que no coincide",
+    "zh": "定位不匹配的通道或阶段"
+  },
+  "For a changed source WAV inside the OSTFP, the verifier reports its member path, channel and the expected and observed SHA-256s. It names another channel when the bytes match that channel's source. For a mismatched stem, it reports the first differing PCM frame and lists any other reference stems that match all frames within the tolerance. Several matches can occur when operations produce the same sound, such as the peer save and Undo.": {
+    "en": "For a changed source WAV inside the OSTFP, the verifier reports its member path, channel and the expected and observed SHA-256s. It names another channel when the bytes match that channel's source. For a mismatched stem, it reports the first differing PCM frame and lists any other reference stems that match all frames within the tolerance. Several matches can occur when operations produce the same sound, such as the peer save and Undo.",
+    "ja": "OSTFPの元WAVが変わると、メンバーのパス、チャンネル、期待したSHA-256と観測値を報告します。他チャンネルの素材と同じならそのチャンネル名も出します。ステム音声が異なると、最初にずれたPCMフレームと、全区間で許容差内に収まる他の参照ステムを列挙します。相手の保存とUndoなど同じ音になる段階では複数候補が出ます。",
+    "es": "Si cambió un WAV de origen, informa ruta, canal y SHA-256 esperado y observado. Identifica otro canal si coincide con su origen. Si una pista de salida difiere, indica el primer fotograma PCM y las demás referencias que coinciden dentro de la tolerancia en todo el tramo. Puede haber varias, como el guardado del otro editor y Undo.",
+    "zh": "OSTFP 内源 WAV 变更时报告成员路径、通道及预期和观测 SHA-256；若与其他通道的源一致，会指出该通道。分轨不匹配时报告最先偏离的 PCM 帧，并列出全帧均在容差内的其他参考分轨。不同操作可能产生相同声音，例如对方保存和撤销，因而可能匹配多项。"
+  },
+  "元WAVの差し替えは、ファイル名、チャンネル、2つのSHA-256で確認できます。出音が異なる場合は、最初にずれたフレームと、全区間が一致する別の出力名を表示します。競合相手の保存とUndoのように同じ音になる段階は、該当する名前をすべて表示します。": {
+    "en": "A source WAV mismatch gives the path, channel and both digests. A stem mismatch gives the first differing frame and other outputs that match end to end. Equal-sounding stages such as peer Save and Undo are all listed.",
+    "ja": "元WAVの差し替えは、ファイル名、チャンネル、2つのSHA-256で確認できます。出音が異なる場合は、最初にずれたフレームと、全区間が一致する別の出力名を表示します。競合相手の保存とUndoのように同じ音になる段階は、該当する名前をすべて表示します。",
+    "es": "Si se sustituyó un WAV, se indica archivo, canal y ambos SHA-256. Si difiere la salida, se indica el primer fotograma y otros archivos que coinciden por completo. Se enumeran todos los pasos que suenan igual, como el guardado del otro editor y Undo.",
+    "zh": "源 WAV 被替换时可查看文件路径、通道及两个 SHA-256。输出音频不同时显示首个偏离帧和全程匹配的其他输出。对方保存与撤销等声音相同的阶段会全部列出。"
+  },
+  "A valid OSTFP placed at the wrong stage reports which reference states it matches, including when the submitted ZIP was recompressed. A region that points at the wrong source asset reports both asset IDs, even if both original source WAVs remain intact.": {
+    "en": "A valid OSTFP placed at the wrong stage reports which reference states it matches, including when the submitted ZIP was recompressed. A region that points at the wrong source asset reports both asset IDs, even if both original source WAVs remain intact.",
+    "ja": "有効なOSTFPを別の段階に提出した場合は、再圧縮されていても一致する参照状態を示します。リージョンの参照先が異なる場合は、両方の元WAVが同じでも実際と期待の素材IDを報告します。",
+    "es": "Un OSTFP válido en una etapa equivocada indica los estados de referencia coincidentes, incluso recompreso. Una región con un origen incorrecto muestra ambos ID aunque los WAV originales sigan intactos.",
+    "zh": "有效 OSTFP 被放到错误阶段时，即使重新压缩，也会报告匹配的参考状态。区域指向错误源素材时，即使两个原 WAV 完好，也会报告两个素材 ID。"
+  },
+  "別の段階のOSTFPを提出した場合は、再圧縮されていても中身が一致する段階を表示します。元WAVが変わらず録音リージョンの参照先だけが変わった場合は、該当するリージョンと実際・期待の素材IDを表示します。": {
+    "en": "An OSTFP from the wrong stage reports matching reference stages even after recompression. If WAVs are unchanged and only the region's source differs, the report identifies the region and both expected and observed asset IDs.",
+    "ja": "別の段階のOSTFPを提出した場合は、再圧縮されていても中身が一致する段階を表示します。元WAVが変わらず録音リージョンの参照先だけが変わった場合は、該当するリージョンと実際・期待の素材IDを表示します。",
+    "es": "Un OSTFP de otra etapa indica las etapas coincidentes incluso recompreso. Si solo cambió el origen de la región, el informe muestra la región y los ID esperado y observado.",
+    "zh": "提交其他阶段的 OSTFP 时，即使重新压缩也会显示内容匹配的阶段。若源 WAV 不变而只改了区域指向，则报告对应区域及预期和实际素材 ID。"
+  },
+  "Read a JSON diagnostic": {
+    "en": "Read a JSON diagnostic",
+    "ja": "JSON診断を読む",
+    "es": "Leer un diagnóstico JSON",
+    "zh": "读取 JSON 诊断"
+  },
+  "With this option, `verify` and `run-adapter` return exit status 2 and one JSON object on stderr when verification fails. The object always includes `code` and `message`. The JSON mode keeps the adapter's own stderr out of the result.": {
+    "en": "With this option, `verify` and `run-adapter` return exit status 2 and one JSON object on stderr when verification fails. The object always includes `code` and `message`. The JSON mode keeps the adapter's own stderr out of the result.",
+    "ja": "このオプションを付けると、検証失敗時に `verify` と `run-adapter` は終了コード2で標準エラーにJSONオブジェクトを1つ返します。必ず `code` と `message` が入ります。アダプター自身の標準エラーは混ざりません。",
+    "es": "Con esta opción, si falla la verificación, `verify` y `run-adapter` devuelven código 2 y un objeto JSON por stderr. Siempre incluye `code` y `message`. El stderr del adaptador no se mezcla con el diagnóstico.",
+    "zh": "启用此选项时，`verify` 和 `run-adapter` 在核验失败时返回状态码 2，并向 stderr 写一个 JSON 对象，始终含 `code` 和 `message`。适配器自己的 stderr 不混入诊断。"
+  },
+  "| Code | Details |": {
+    "en": "| Code | Details |",
+    "ja": "| コード | 詳細 |",
+    "es": "| Código | Detalles |",
+    "zh": "| 代码 | 详情 |"
+  },
+  "| `archive-state-mismatch` | `stage` and the mismatched `part` |": {
+    "en": "| `archive-state-mismatch` | `stage` and the mismatched `part` |",
+    "ja": "| `archive-state-mismatch` | `stage` と不一致の `part` |",
+    "es": "| `archive-state-mismatch` | `stage` y `part` discrepante |",
+    "zh": "| `archive-state-mismatch` | `stage` 及不匹配的 `part` |"
+  },
+  "| `source-wav-mismatch` | `stage`, `channelId`, `memberPath` and the expected and observed SHA-256s |": {
+    "en": "| `source-wav-mismatch` | `stage`, `channelId`, `memberPath` and the expected and observed SHA-256s |",
+    "ja": "| `source-wav-mismatch` | `stage`、`channelId`、`memberPath`、期待・実測のSHA-256 |",
+    "es": "| `source-wav-mismatch` | `stage`, `channelId`, `memberPath` y SHA-256 esperado y observado |",
+    "zh": "| `source-wav-mismatch` | `stage`、`channelId`、`memberPath` 及预期和观测 SHA-256 |"
+  },
+  "| `region-source-mismatch` | `stage`, `regionId`, `channelId` and both asset IDs |": {
+    "en": "| `region-source-mismatch` | `stage`, `regionId`, `channelId` and both asset IDs |",
+    "ja": "| `region-source-mismatch` | `stage`、`regionId`、`channelId`、両方の素材ID |",
+    "es": "| `region-source-mismatch` | `stage`, `regionId`, `channelId` y ambos ID de recurso |",
+    "zh": "| `region-source-mismatch` | `stage`、`regionId`、`channelId` 及两个素材 ID |"
+  },
+  "| `stem-pcm-mismatch` | `stage`, `channelId`, `stemPath`, first mismatched `frame`, sample values and error limits |": {
+    "en": "| `stem-pcm-mismatch` | `stage`, `channelId`, `stemPath`, first mismatched `frame`, sample values and error limits |",
+    "ja": "| `stem-pcm-mismatch` | `stage`、`channelId`、`stemPath`、最初の不一致 `frame`、サンプル値、誤差上限 |",
+    "es": "| `stem-pcm-mismatch` | `stage`, `channelId`, `stemPath`, primer `frame` distinto, muestras y límites de error |",
+    "zh": "| `stem-pcm-mismatch` | `stage`、`channelId`、`stemPath`、首个不匹配 `frame`、样本值及误差限制 |"
+  },
+  "| `wav-format-mismatch` | `wavPath`, `expected`, `observed` and `mismatchedFields` for rate, channel count, bit depth and frame count |": {
+    "en": "| `wav-format-mismatch` | `wavPath`, `expected`, `observed` and `mismatchedFields` for rate, channel count, bit depth and frame count |",
+    "ja": "| `wav-format-mismatch` | `wavPath`、レート・チャンネル数・ビット深度・フレーム数に対する `expected`、`observed`、`mismatchedFields` |",
+    "es": "| `wav-format-mismatch` | `wavPath`, `expected`, `observed` y `mismatchedFields` para frecuencia, canales, profundidad y fotogramas |",
+    "zh": "| `wav-format-mismatch` | `wavPath` 及采样率、声道数、位深和帧数的 `expected`、`observed`、`mismatchedFields` |"
+  },
+  "| `wav-invalid` / `wav-truncated` | `wavPath`; truncated PCM reports expected and observed byte counts |": {
+    "en": "| `wav-invalid` / `wav-truncated` | `wavPath`; truncated PCM reports expected and observed byte counts |",
+    "ja": "| `wav-invalid` / `wav-truncated` | `wavPath`。PCMが途中で終わった場合は期待・実測のバイト数も含みます。 |",
+    "es": "| `wav-invalid` / `wav-truncated` | `wavPath`; si el PCM está truncado, bytes esperados y observados |",
+    "zh": "| `wav-invalid` / `wav-truncated` | `wavPath`；PCM 截断时还报告预期和观测字节数 |"
+  },
+  "| `capture-files-missing` | `missingFiles` |": {
+    "en": "| `capture-files-missing` | `missingFiles` |",
+    "ja": "| `capture-files-missing` | `missingFiles` |",
+    "es": "| `capture-files-missing` | `missingFiles` |",
+    "zh": "| `capture-files-missing` | `missingFiles` |"
+  },
+  "| `adapter-exit` / `adapter-timeout` | `exitStatus` or `timeoutSeconds` |": {
+    "en": "| `adapter-exit` / `adapter-timeout` | `exitStatus` or `timeoutSeconds` |",
+    "ja": "| `adapter-exit` / `adapter-timeout` | `exitStatus` または `timeoutSeconds` |",
+    "es": "| `adapter-exit` / `adapter-timeout` | `exitStatus` o `timeoutSeconds` |",
+    "zh": "| `adapter-exit` / `adapter-timeout` | `exitStatus` 或 `timeoutSeconds` |"
+  },
+  "| `save-trace-invalid` / `review-proof-invalid` | Invalid evidence shape, kind or version |": {
+    "en": "| `save-trace-invalid` / `review-proof-invalid` | Invalid evidence shape, kind or version |",
+    "ja": "| `save-trace-invalid` / `review-proof-invalid` | 証跡の構造、種類、バージョンが不正 |",
+    "es": "| `save-trace-invalid` / `review-proof-invalid` | Forma, tipo o versión de evidencia inválidos |",
+    "zh": "| `save-trace-invalid` / `review-proof-invalid` | 证据的形状、类型或版本无效 |"
+  },
+  "| `save-trace-mismatch` | `step`, `field`, `expected` and `observed` revision, hash or outcome |": {
+    "en": "| `save-trace-mismatch` | `step`, `field`, `expected` and `observed` revision, hash or outcome |",
+    "ja": "| `save-trace-mismatch` | `step`、`field`、改訂・ハッシュ・結果の `expected` と `observed` |",
+    "es": "| `save-trace-mismatch` | `step`, `field`, revisión, hash o resultado `expected` y `observed` |",
+    "zh": "| `save-trace-mismatch` | `step`、`field` 及修订、哈希或结果的 `expected` 和 `observed` |"
+  },
+  "| `review-acceptance-failed` | Receipt `step`, capture `stage`, `reason`, and expected and observed OSTFP and MusicXML hashes |": {
+    "en": "| `review-acceptance-failed` | Receipt `step`, capture `stage`, `reason`, and expected and observed OSTFP and MusicXML hashes |",
+    "ja": "| `review-acceptance-failed` | 承認記録の `step`、採取の `stage`、`reason`、OSTFPとMusicXMLの期待・実測ハッシュ |",
+    "es": "| `review-acceptance-failed` | `step` del recibo, `stage` de captura, `reason` y hashes esperados y observados del OSTFP y MusicXML |",
+    "zh": "| `review-acceptance-failed` | 回执 `step`、采集 `stage`、`reason` 及 OSTFP 与 MusicXML 的预期和观测哈希 |"
+  },
+  "| `review-timing-mismatch` | `stage` and the accepted and observed tempo and recording timing |": {
+    "en": "| `review-timing-mismatch` | `stage` and the accepted and observed tempo and recording timing |",
+    "ja": "| `review-timing-mismatch` | `stage`、承認・観測したテンポと録音タイミング |",
+    "es": "| `review-timing-mismatch` | `stage`, tempo y tiempos de grabación aceptados y observados |",
+    "zh": "| `review-timing-mismatch` | `stage` 及已接受和实际观测的速度与录音时序 |"
+  },
+  "| `capture-json-invalid` | `file` and, for syntax errors, `line`, `column` and `characterOffset` |": {
+    "en": "| `capture-json-invalid` | `file` and, for syntax errors, `line`, `column` and `characterOffset` |",
+    "ja": "| `capture-json-invalid` | `file`。構文エラーは `line`、`column`、`characterOffset` も報告します。 |",
+    "es": "| `capture-json-invalid` | `file` y, para errores de sintaxis, `line`, `column` y `characterOffset` |",
+    "zh": "| `capture-json-invalid` | `file`；语法错误还包括 `line`、`column` 和 `characterOffset` |"
+  },
+  "| `capture-json-encoding` | `file`, `encoding` and `byteOffset` |": {
+    "en": "| `capture-json-encoding` | `file`, `encoding` and `byteOffset` |",
+    "ja": "| `capture-json-encoding` | `file`、`encoding`、`byteOffset` |",
+    "es": "| `capture-json-encoding` | `file`, `encoding` y `byteOffset` |",
+    "zh": "| `capture-json-encoding` | `file`、`encoding` 和 `byteOffset` |"
+  },
+  "| `capture-file-too-large` | `file`, `limitBytes` and `observedAtLeastBytes` |": {
+    "en": "| `capture-file-too-large` | `file`, `limitBytes` and `observedAtLeastBytes` |",
+    "ja": "| `capture-file-too-large` | `file`、`limitBytes`、`observedAtLeastBytes` |",
+    "es": "| `capture-file-too-large` | `file`, `limitBytes` y `observedAtLeastBytes` |",
+    "zh": "| `capture-file-too-large` | `file`、`limitBytes` 和 `observedAtLeastBytes` |"
+  },
+  "| `capture-verification-failed` | Other verification errors |": {
+    "en": "| `capture-verification-failed` | Other verification errors |",
+    "ja": "| `capture-verification-failed` | その他の検証エラー |",
+    "es": "| `capture-verification-failed` | Otros errores de verificación |",
+    "zh": "| `capture-verification-failed` | 其他核验错误 |"
+  },
+  "`referenceMatches` is present when the mismatched output matches another reference. It contains filenames for OSTFP and PCM mismatches and channel IDs for source WAV mismatches.": {
+    "en": "`referenceMatches` is present when the mismatched output matches another reference. It contains filenames for OSTFP and PCM mismatches and channel IDs for source WAV mismatches.",
+    "ja": "不一致の出力が別の参照データと同じ場合は `referenceMatches` が入ります。OSTFP・PCMの不一致ではファイル名、元WAVの不一致ではチャンネルIDが入ります。",
+    "es": "Si la salida coincide con otra referencia, aparece `referenceMatches`. Contiene archivos para diferencias de OSTFP o PCM, e ID de canal para diferencias del WAV de origen.",
+    "zh": "不匹配输出若与其他参考匹配，会出现 `referenceMatches`。OSTFP 或 PCM 不匹配时列出文件名，源 WAV 不匹配时列出通道 ID。"
+  },
+  "JSONでは、エラーコードから書き出しの問題を判別できます。出音がずれた場合は最初にずれたフレーム番号を取得でき、他の出力と一致した場合は `referenceMatches` に候補が入ります。": {
+    "en": "Use the JSON error code to identify export issues. PCM mismatch gives the first differing frame; other matching outputs appear in `referenceMatches`.",
+    "ja": "JSONでは、エラーコードから書き出しの問題を判別できます。出音がずれた場合は最初にずれたフレーム番号を取得でき、他の出力と一致した場合は `referenceMatches` に候補が入ります。",
+    "es": "Usa el código JSON para identificar el problema. Si difiere el PCM, se indica el primer fotograma y las coincidencias están en `referenceMatches`.",
+    "zh": "用 JSON 错误代码识别导出问题。PCM 偏离时可获取第一处不一致帧，其他匹配输出列在 `referenceMatches`。"
+  },
+  "WAVの設定が違う場合は、`expected` と `observed` に4項目の設定が入り、`mismatchedFields` に違った項目だけが入ります。ヘッダーが読めない場合とPCMの途中で終わる場合は別のコードです。": {
+    "en": "If WAV settings differ, `expected` and `observed` contain all four settings, while `mismatchedFields` lists only the differences. An unreadable header and truncated PCM have different codes.",
+    "ja": "WAVの設定が違う場合は、`expected` と `observed` に4項目の設定が入り、`mismatchedFields` に違った項目だけが入ります。ヘッダーが読めない場合とPCMの途中で終わる場合は別のコードです。",
+    "es": "Si el formato WAV difiere, `expected` y `observed` contienen los cuatro ajustes y `mismatchedFields` solo los distintos. Una cabecera ilegible y un PCM truncado tienen códigos diferentes.",
+    "zh": "WAV 设置不同时，`expected` 和 `observed` 含四项设置，`mismatchedFields` 仅含差异项。无法读取头部与 PCM 截断使用不同错误代码。"
+  },
+  "保存履歴の不一致では失敗した操作と項目を返します。たとえばUndoが古い改訂を参照した場合は、`step` が `undo`、`field` が `expectedStorageRevision` になり、必要だった改訂番号と提出された番号が入ります。": {
+    "en": "A save-trace mismatch names the failed operation and field. For stale Undo, `step` is `undo` and `field` is `expectedStorageRevision`, with the required and supplied revisions.",
+    "ja": "保存履歴の不一致では失敗した操作と項目を返します。たとえばUndoが古い改訂を参照した場合は、`step` が `undo`、`field` が `expectedStorageRevision` になり、必要だった改訂番号と提出された番号が入ります。",
+    "es": "Un desacuerdo en la traza identifica operación y campo. Para Undo obsoleto, `step` es `undo` y `field` es `expectedStorageRevision`; se incluyen la revisión exigida y la entregada.",
+    "zh": "保存历史不一致会返回失败操作和字段。例如撤销引用旧修订时，`step` 为 `undo`，`field` 为 `expectedStorageRevision`，并报告所需和已提交修订。"
+  },
+  "JSONの行・列は1から、文字位置とバイト位置は0から数えます。サイズ超過では上限を超えることが分かったところで読み取りを止めるため、`observedAtLeastBytes` はファイル全体のサイズの下限です。": {
+    "en": "JSON lines and columns start at 1; character and byte offsets start at 0. Reading stops once oversize is detected, so `observedAtLeastBytes` is a lower bound on file size.",
+    "ja": "JSONの行・列は1から、文字位置とバイト位置は0から数えます。サイズ超過では上限を超えることが分かったところで読み取りを止めるため、`observedAtLeastBytes` はファイル全体のサイズの下限です。",
+    "es": "Las líneas y columnas empiezan en 1; los desplazamientos de caracteres y bytes, en 0. Se deja de leer al detectar exceso de tamaño, por lo que `observedAtLeastBytes` es un límite inferior del tamaño.",
+    "zh": "JSON 行号和列号从 1 起，字符及字节偏移从 0 起。确定超过上限即停止读取，因此 `observedAtLeastBytes` 是整个文件大小的下界。"
+  },
+  "Try the diagnostics without a DAW": {
+    "en": "Try the diagnostics without a DAW",
+    "ja": "DAWを起動せずに診断を試す",
+    "es": "Probar los diagnósticos sin un DAW",
+    "zh": "无需 DAW 试用诊断"
+  },
+  "[DAW capture diagnostics in four languages](DAW_DIAGNOSTICS.md)": {
+    "en": "[DAW capture diagnostics in four languages](DAW_DIAGNOSTICS.md)",
+    "ja": "[DAW採取の診断を4言語で読む](DAW_DIAGNOSTICS.md)",
+    "es": "[Diagnósticos de captura DAW en cuatro idiomas](DAW_DIAGNOSTICS.md)",
+    "zh": "[用四种语言阅读 DAW 采集诊断](DAW_DIAGNOSTICS.md)"
+  },
+  "The version-1 fixture exports six synthetic 12 kHz captures. Each directory contains one intentional defect, covering a missing stem, a wrong sample rate, a wrong OSTFP checkpoint, a stale Undo revision, reused acceptance and malformed JSON. The exported `expectations.json` gives the expected exit status and required diagnostic fields for each case. Set the matching `--save-trace` or `--review-proof` option when its flag is present. Expected object fields are a subset of the returned diagnostic.": {
+    "en": "The version-1 fixture exports six synthetic 12 kHz captures. Each directory contains one intentional defect, covering a missing stem, a wrong sample rate, a wrong OSTFP checkpoint, a stale Undo revision, reused acceptance and malformed JSON. The exported `expectations.json` gives the expected exit status and required diagnostic fields for each case. Set the matching `--save-trace` or `--review-proof` option when its flag is present. Expected object fields are a subset of the returned diagnostic.",
+    "ja": "バージョン1の素材は12 kHzの合成採取例を6件出力します。フォルダーごとに、ステム欠落、レート不一致、異なるOSTFP、古いUndo改訂、古い承認の再利用、不正なJSONのいずれかを1件含みます。`expectations.json` に終了コードと必要な診断フィールドが入ります。対応のフラグがあれば `--save-trace` または `--review-proof` を付けます。期待フィールドは実際の診断の一部です。",
+    "es": "El fixture de versión 1 exporta seis capturas sintéticas a 12 kHz: pista ausente, frecuencia incorrecta, punto OSTFP erróneo, revisión Undo obsoleta, aceptación reutilizada y JSON inválido. `expectations.json` indica el código de salida y campos requeridos. Activa `--save-trace` o `--review-proof` según la marca del caso. Los campos esperados son un subconjunto del diagnóstico.",
+    "zh": "版本 1 测试素材导出六个 12 kHz 合成采集。每个目录只含一种缺陷：缺失分轨、采样率错误、OSTFP 检查点错误、撤销修订过期、重复使用接受记录或 JSON 格式错误。`expectations.json` 给出退出状态及必需字段。存在相应标志时加 `--save-trace` 或 `--review-proof`。预期字段是返回诊断的子集。"
+  },
+  "合成データで、DAWを起動せずに診断を試せます。各フォルダーには1つの異常だけを入れてあります。`expectations.json` に終了コードと必要な診断項目があるので、アダプターで受け取ったJSONと照合できます。": {
+    "en": "Synthetic files let you exercise diagnostics without starting a DAW. Each folder has one defect. Use `expectations.json` to compare the exit status and required fields with the adapter's JSON.",
+    "ja": "合成データで、DAWを起動せずに診断を試せます。各フォルダーには1つの異常だけを入れてあります。`expectations.json` に終了コードと必要な診断項目があるので、アダプターで受け取ったJSONと照合できます。",
+    "es": "Los archivos sintéticos permiten probar sin abrir un DAW. Cada carpeta tiene un defecto. Usa `expectations.json` para cotejar la salida y los campos exigidos con el JSON del adaptador.",
+    "zh": "可用合成数据试用诊断，无需启动 DAW。每个目录仅含一个异常。用 `expectations.json` 中的退出码和必需字段核对适配器收到的 JSON。"
+  },
+  "`--check` runs the capture verifier for every exported case. It checks that each returns the expected exit status, leaves stdout empty and writes one JSON diagnostic with the required fields on stderr. The fixture checker returns one report on stdout. It exits with status 1 when a case differs, including when a defect has been repaired and the verifier now succeeds.": {
+    "en": "`--check` runs the capture verifier for every exported case. It checks that each returns the expected exit status, leaves stdout empty and writes one JSON diagnostic with the required fields on stderr. The fixture checker returns one report on stdout. It exits with status 1 when a case differs, including when a defect has been repaired and the verifier now succeeds.",
+    "ja": "`--check` は出力済みの全事例で検証器を動かします。期待する終了コード、空の標準出力、必要項目を含む標準エラーのJSON 1件を確認します。試験ランナー自体は標準出力にレポートを1件返します。修復されて検証が通る場合を含め、期待から外れた例があれば終了コード1です。",
+    "es": "`--check` ejecuta el verificador en todos los casos exportados. Exige el código previsto, stdout vacío y un diagnóstico JSON con los campos requeridos por stderr. El ejecutor emite un informe por stdout y termina con código 1 si algún caso difiere, incluso si el defecto fue corregido y ahora pasa.",
+    "zh": "`--check` 对每个导出用例运行核验器，检查预期退出状态、空 stdout 和 stderr 上含必需字段的单一 JSON 诊断。测试运行器本身向 stdout 返回一份报告。若任一结果不符，包括缺陷已修复而验证成功的情况，退出码为 1。"
+  },
+  "`--check` を付けると、全例の結果を1つのJSONで取得できます。期待したエラーが出ない例が1つでもある場合は終了コードが1になります。": {
+    "en": "`--check` returns one JSON report for all cases. The exit status is 1 if any case misses its expected error.",
+    "ja": "`--check` を付けると、全例の結果を1つのJSONで取得できます。期待したエラーが出ない例が1つでもある場合は終了コードが1になります。",
+    "es": "`--check` devuelve un informe JSON para todos los casos y termina con código 1 si falta algún error esperado.",
+    "zh": "`--check` 为所有示例返回一个 JSON 报告。任一用例未触发预期错误时退出码为 1。"
+  },
+  "The independent Ubuntu diagnostic jobs in the develop SDK conformance workflow run both sample rates using synthetic reference captures. They retain `ostf-tempo-diagnostic-report` at 12 kHz and `ostf-tempo-diagnostic-report-48k` at 48 kHz.": {
+    "en": "The independent Ubuntu diagnostic jobs in the develop SDK conformance workflow run both sample rates using synthetic reference captures. They retain `ostf-tempo-diagnostic-report` at 12 kHz and `ostf-tempo-diagnostic-report-48k` at 48 kHz.",
+    "ja": "developのSDK適合性ワークフローでは、独立したUbuntuの診断ジョブが合成の参照採取で両レートを検証します。12 kHzの結果は `ostf-tempo-diagnostic-report`、48 kHzは `ostf-tempo-diagnostic-report-48k` に保管されます。",
+    "es": "Las tareas independientes de diagnóstico en Ubuntu del flujo SDK de develop ejecutan ambas frecuencias con capturas sintéticas. Conservan `ostf-tempo-diagnostic-report` a 12 kHz y `ostf-tempo-diagnostic-report-48k` a 48 kHz.",
+    "zh": "develop SDK 一致性流程的独立 Ubuntu 诊断任务使用合成参考采集检验两种采样率。12 kHz 保留 `ostf-tempo-diagnostic-report`，48 kHz 保留 `ostf-tempo-diagnostic-report-48k`。"
+  },
   "Preview the effect on several recordings": {
     "en": "Preview the effect on several recordings",
     "ja": "複数の録音への影響をプレビューする",

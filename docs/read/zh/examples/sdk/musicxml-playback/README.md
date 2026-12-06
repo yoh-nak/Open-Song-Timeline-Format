@@ -1,0 +1,716 @@
+<a id="musicxml-notation-and-playback-fixture"></a>
+# MusicXML 记谱与播放示例
+
+[![English](../../../../../images/nav/lang-en.svg)](../../../../en/examples/sdk/musicxml-playback/README.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/examples/sdk/musicxml-playback/README.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/examples/sdk/musicxml-playback/README.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](README.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../examples/sdk/musicxml-playback/README.md)
+
+
+
+[MusicXML 记谱与播放指南](../../../../../guides/zh/score.md#exchange-notation-control)
+
+[两个结尾](../../../../../../examples/sdk/musicxml-playback/two-endings.musicxml)是供长笛和大提琴使用的三小节 MusicXML 4.0 乐谱。[预期结果](../../../../../../examples/sdk/musicxml-playback/expected.json)记录导入器应保留的区别，请与原谱对照阅读。
+
+```mermaid
+flowchart LR
+    T["Dotted quarter = 90"] --> M["Notation mark: quarter, one dot, 90"]
+    T --> Q["Calculated: 90 × 3/2 = 135"]
+    S["MusicXML sound tempo = 135"] --> B["Core playback: 135 quarter-note BPM"]
+    H["Flute wedge: first beat only"] --> N["Notation span: flute, staff 1, voice 1"]
+    N --> A["Playback intensity pending a mapping"]
+    R["Written measures: common bar, 1st ending, 2nd ending"] --> V["Core Visits: 1 → 2 → 1 → 3"]
+```
+
+| MusicXML 输入 | 要核对的 OSTF 映射 |
+| --- | --- |
+| `metronome` 和 `sound tempo` | 在 `notation.marks[].tempo` 中保留显示的拍单位。将显式播放速度用于 `timeline.tempoChanges[].bpm`。单独记录换算为四分音符速度的结果。 |
+| 长笛 `wedge` 的起止 | 在 `notation.spans[]` 保留声部和谱表锚点，大提琴不在范围内。映射提供起止值和目标之前，播放力度保持未确定。 |
+| `repeat` 和编号 `ending` | 在 `notation.navigation[]` 保留写入的小节线，包括未闭合的第二结尾括号。使用 `performancePlans[].visits[]` 展开演奏顺序，并保留各 Visit 的源位置。 |
+
+验证器还运行两个内存变体。三者均保留谱面上的附点四分音符 = 90，折算后为每分钟 135 个四分音符。映射建议优先用显式的正 `sound tempo`，否则换算谱面速度。
+
+| MusicXML 播放指令 | 选定的四分音符 BPM | 2/4 拍的第一小节 |
+| --- | ---: | ---: |
+| `sound tempo="135"` | 135 | 8/9 s |
+| `sound tempo="108"` | 108 | 10/9 s |
+| 无 `sound` 元素 | 135 | 8/9 秒 |
+
+安装本仓库的 Python SDK 后运行。
+
+```sh
+python examples/sdk/musicxml-playback/check.py
+```
+
+验证器读取该测试 XML 并与编写的预期结果比较。还会在按预期 Visit 构造的小型 Core 计划中读取有代表性的音符发音区间。检查仅覆盖此乐谱；通用导入、导出和播放渲染仍待开发。[W3C MusicXML 4.0 参考](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+
+<a id="initial-tempo-reader"></a>
+
+<a id="inspect-the-initial-tempo-before-importing"></a>
+## 导入前检查初始速度
+
+Python 参考读取器提取 Source Tick 0 的速度并说明采用了哪条 MusicXML 指令。使用 Python 3.11 或更高版本。
+
+```sh
+python examples/sdk/musicxml-playback/read_initial_tempo.py examples/sdk/musicxml-playback/two-endings.musicxml
+python examples/sdk/musicxml-playback/test_initial_tempo.py
+```
+
+JSON 结果标识声部、小节编号及小节内从 1 开始的子元素位置。`printedMark` 保留拍单位、附点和十进制原文；若有显式播放速度，`soundQuarterBpm` 保留该值。`quarterBpmFromPrintedMark` 与 `selectedQuarterBpm` 使用精确有理数字符串，如 `"135"` 或 `"865/8"`。`selectedFrom` 记录选择来自 `sound` 还是节拍器换算。调用方可保留原始 XML，之后映射至 Notation 与 Core。
+
+示例接受未压缩、无命名空间的 UTF-8 MusicXML 4.0 `score-partwise` 文档，最大 1 MiB，且无 DTD 或实体声明。只支持第一个声部第一小节中，首个音符、backup 或 forward 之前的一条速度指示。该指示可含一个 `sound tempo`、一个可见 `metronome`，或二者都含。拍单位支持全音符、二分、四分、八分或十六分音符，带零到三个附点。速度为最长 32 字符的正十进制字面值。“Allegro”等文字留在原 XML 中。排版、其余乐谱及完整架构验证不在此次提取范围内。
+
+| 诊断 | 触发条件 |
+| --- | --- |
+| `input-limit`, `input-read` | 输入超出参考上限，或命令无法读取文件。 |
+| `unsupported-document`, `invalid-xml` | 编码、根元素、版本或声明不在范围内，或 XML 解析失败。 |
+| `tempo-absent` | 没有节拍器标记或显式播放速度。 |
+| `tempo-outside-scope` | 速度在其他位置声明，或指示指定了偏移、声部、谱表或遍次。小节下独立 `sound` 也超出范围。 |
+| `tempo-multiple` | 起始指示有冲突，或初始指示中有多个同类声明。 |
+| `invalid-location` | 速度来源缺少声部 ID 或小节编号。 |
+| `unsupported-metronome`, `unsupported-sound-tempo` | 读取器无法应用速度，例如节拍器范围、节拍调制或请求暂停的 `sound tempo="0"`。 |
+
+失败时以状态码 2 退出，将 JSON 诊断写入标准错误。读取器为一条速度提供参考数据，后续适配器负责写入项目。[MusicXML direction](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/direction/) · [Metronome](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)
+
+<a id="tempo-placement"></a>
+
+<a id="see-where-the-two-values-live-in-core"></a>
+## 两个速度值在 Core 中的位置
+
+[速度放置示例](../../../../../../examples/sdk/musicxml-playback/tempo-placement.ostf)是显式指定 108.125 BPM 的 Core 样例。验证器将其与读取器报告对照，并使用 Python SDK 打开。
+
+| 用途 | 在乐曲数据中的位置 | 值 |
+| --- | --- | --- |
+| 源时间起点的播放速度 | `timeline.tempoChanges[0]` | `at: 0`、`bpm: 108.125`（精确为 865/8） |
+| 谱面拍单位与速度 | `notation.marks[0].tempo` | 附点四分音符，每分钟 90 |
+| 谱面位置 | `notation.marks[0].anchor` | `opening-measure` 开头，四分音符偏移 0/1 |
+
+```sh
+python examples/sdk/musicxml-playback/check_tempo_placement.py
+```
+
+参考报告记录 MusicXML 位置及选择 108.125 BPM 的理由。Core 示例显示两个目标字段。
+
+<a id="tempo-import-preview"></a>
+
+<a id="preview-an-import-into-an-existing-score"></a>
+## 预览导入到已有乐曲数据
+
+使用源 MusicXML 和目标 Core 6.0.0 运行 Python 预览。源包含谱面速度时，传入映射到 Notation 的开头小节 ID。插入新标记时提供未使用的 Notation ID。
+
+```sh
+python examples/sdk/musicxml-playback/plan_initial_tempo.py examples/sdk/musicxml-playback/two-endings.musicxml examples/sdk/musicxml-playback/tempo-placement.ostf --measure-id opening-measure --mark-id imported-tempo
+python examples/sdk/musicxml-playback/test_tempo_plan.py
+```
+
+第一个命令演示冲突：源要求 135 BPM，目标 tick 0 已有 108.125 BPM。命令以状态码 2 退出，向标准错误写入 JSON `playback-conflict`。测试也覆盖速度相符时成功复用和插入。
+
+```mermaid
+flowchart LR
+    X["MusicXML: playback value and printed mark"] --> P["Preview reads the two values"]
+    C["Existing Core: tick 0 and mapped measure ID"] --> P
+    P --> N["Missing → propose insertion"]
+    P --> S["Equivalent → reuse"]
+    P --> F["Different or ambiguous → diagnose"]
+```
+
+| 目标 | 提议的处理 |
+| --- | --- |
+| tick 0 的 Core | 复用一条完全相等的 BPM，缺失时插入。不同 BPM 或多个 tick 0 事件会触发诊断。后续速度不在编辑范围。 |
+| 映射开头小节中的 Notation | 复用一条同小节偏移锚点、可见且无范围限制的等效节拍器标记。不同、带范围或锚定于事件的开头标记会触发诊断。没有速度标记时，用所提供的未用 ID 插入。 |
+| 仅含播放速度的 MusicXML | 规划 Core 速度，跳过 Notation。 |
+
+调用方提供小节绑定。预览核对 ID 及其为该声部首小节。不从声部名、小节标签或数组顺序推断标识。保留源出处，记录两个输入的 SHA-256 并输出提议数值的精确十进制字符串。JSON 说明计划。打开乐曲数据和模拟插入是独立验证步骤。命令不会写入任一输入或替换 Core。
+
+<a id="tempo-import-staging"></a>
+
+<a id="generate-and-reopen-a-core-candidate"></a>
+## 生成并重新打开 Core 候选
+
+在仓库检出中准备好 Python SDK 后运行暂存示例。传入成功预览的 `sourceSha256` 和 `baseSha256`，以及相同的小节和标记 ID。命令向标准输出写出候选的 UTF-8 字节。
+
+```sh
+python examples/sdk/musicxml-playback/stage_initial_tempo.py SOURCE.musicxml BASE.ostf \
+  --source-sha256 SOURCE_SHA256 --base-sha256 BASE_SHA256 \
+  --measure-id MEASURE_ID --mark-id NEW_MARK_ID
+python examples/sdk/musicxml-playback/test_tempo_stage.py
+```
+
+暂存核对两个原始字节序列、重新检测冲突，只插入缺少的项目。BPM 和谱面速度写为精确 JSON 十进制标记，已有速度事件、记谱内容及无关 JSON 字节均保留。两值均可复用时返回原始 Core 字节。
+
+命令先使用 Python SDK 重新打开候选再输出。源或基准已变更时返回 `source-changed` 或 `base-changed`，以状态码 2 退出，标准输出为空。候选为独立 Core 乐曲数据。
+
+<a id="tempo-import-save"></a>
+
+<a id="follow-a-competing-save-then-undo-and-redo"></a>
+## 观察保存竞争以及撤销与重做
+
+Python 参考宿主使用两个临时 SQLite 连接，将初始播放速度和谱面标记暂存为一次编辑。在第一连接预读和条件更新之间，第二连接保存标题修改。
+
+```sh
+python examples/sdk/musicxml-playback/check_tempo_save.py
+```
+
+```mermaid
+sequenceDiagram
+    participant A as Tempo editor
+    participant S as SQLite checkpoint
+    participant B as Second editor
+    A->>A: Stage the tempo and mark against the current Core
+    A->>S: Read saved revision 1
+    B->>S: Save the title at revision 2
+    A->>S: Check revision 1 and attempt Save
+    S-->>A: Reject the outdated Save
+    A->>S: Reload revision 2 and stage a fresh candidate
+    A->>S: Save tempo and mark together at revision 3
+    A->>S: Undo and save exact title-only bytes at revision 4
+    A->>S: Redo and save exact imported bytes at revision 5
+```
+
+验证器确认落败的保存不会生成回执，重新加载后即使使用新项目修订，旧提案仍被拒绝。撤销精确恢复第二编辑方保存的字节。即使这些字节再次与导入基准相同，带旧项目修订的提案仍过期。重做恢复导入后的字节，包含第二编辑方的标题和后续速度变更。新的 SQLite 连接重新打开最终检查点。此例使用独立 Core 和临时数据库。
+
+构建 TypeScript SDK 后，用提供 `node:sqlite` 的 Node.js 在 JavaScript 参考宿主执行同一序列。Python 提供暂存候选字节；JavaScript 宿主独立执行标题编辑、保存竞争、重新加载、撤销和重做。运行器比较两者记录，并用 Python 重新打开 JavaScript 数据库校验保存回执。
+
+```sh
+python examples/sdk/musicxml-playback/check_tempo_save.py --compare-javascript
+```
+
+<a id="tempo-import-ostfp"></a>
+
+<a id="stage-the-import-inside-an-ostfp"></a>
+## 暂存导入到 OSTFP
+
+Python 参考命令接受内嵌 Core 6.0 的 OSTFP 2.0。用 `--preview` 获取整个 ZIP、内嵌 Core 和 MusicXML 的 SHA-256，以及会变化的成员路径。传入三项摘要与相同的小节和标记 ID，即可输出新的 OSTFP 候选。
+
+```sh
+python examples/sdk/musicxml-playback/stage_ostfp_initial_tempo.py SOURCE.musicxml BASE.ostfp --preview \
+  --measure-id MEASURE_ID --mark-id NEW_MARK_ID
+python examples/sdk/musicxml-playback/stage_ostfp_initial_tempo.py SOURCE.musicxml BASE.ostfp \
+  --package-sha256 PACKAGE_SHA256 --base-sha256 CORE_SHA256 --source-sha256 MUSICXML_SHA256 \
+  --measure-id MEASURE_ID --mark-id NEW_MARK_ID
+python examples/sdk/musicxml-playback/test_ostfp_tempo_stage.py
+```
+
+```mermaid
+flowchart LR
+    C["Core: initial tempo and Notation mark"] --> H["New Score SHA-256"]
+    H --> M["Manifest score.sha256"]
+    H --> P["Routing-only Production score.sha256"]
+    P --> D["Manifest documents[].sha256"]
+    A["Local WAV and its resource binding"] --> K["Same member bytes and binding"]
+```
+
+| 包内容 | 处理结果 |
+| --- | --- |
+| Core、本地素材，以及可选的一个仅含静态路由的 Production Session | 暂存 Core 更改，更新受支持的哈希绑定，保留本地素材和资源绑定，再重新打开新 ZIP。 |
+| 所有现有值均可复用 | 返回原始 ZIP 字节。 |
+| 音频编排、自动化、Production 使用的插件状态、其他配套文档、带版本的 Core 标识、Manifest 历史、未声明成员或外部素材 | 若请求变更，则停止并报告需要复核的依赖。 |
+
+输出 ZIP 使用不压缩的成员。即使 ZIP 打包方式变更，未变成员的内容仍逐字节保留。命令通过标准输出写候选，并保留输入。
+
+<a id="tempo-import-ostfp-save"></a>
+
+<a id="save-the-ostfp-candidate-and-restore-it-with-undo"></a>
+## 保存 OSTFP 候选并通过撤销恢复
+
+运行 Python 参考宿主，在临时 SQLite 数据库中使用两个独立连接。
+
+```sh
+python examples/sdk/musicxml-playback/check_ostfp_tempo_save.py
+```
+
+```mermaid
+flowchart LR
+    A["Stage tempo against the original ZIP"] --> B["Peer saves a new Manifest title"]
+    B --> C["Reject the old ZIP candidate"]
+    C --> D["Reload and stage against the peer's ZIP"]
+    D --> E["Save tempo and mark together"]
+    E --> F["Undo restores the peer's exact ZIP"]
+    F --> G["Redo restores the imported ZIP"]
+```
+
+竞争编辑改变 Manifest 而保留内嵌 Core 字节。旧提案仍因绑定旧 ZIP 标识而被拒绝。导入、撤销、重做后，验证器打开已保存包，解析同一 WAV 字节与同一路长笛到主输出的路由，并将 Core、Production 哈希与 Manifest 对照，检查 Production 的乐曲引用。此测试使用临时存储与静态路由。DAW 集成和涉及时间依赖配套文档的包需另行验证。
+
+构建 TypeScript SDK 后，使用提供 `node:sqlite` 的 Node.js 运行两个宿主。
+
+```sh
+python examples/sdk/musicxml-playback/check_ostfp_tempo_save.py --compare-javascript
+```
+
+JavaScript 宿主独立编辑 Manifest 标题，并在单独数据库保存 Python 暂存的候选。运行器比较修订、ZIP、Core、Production、WAV 摘要和输出路由。Python 也读取 JavaScript 数据库，检查四条成功保存回执及被拒保存没有回执。
+
+<a id="native-region-tempo"></a>
+
+<a id="compare-tempo-changes-with-a-native-audio-region"></a>
+## 比较原生音频区域中的速度变更
+
+OSTFP 示例都将同一个 8,000 Hz WAV 区域放在源 tick `[480, 1440)`，每四分音符 480 tick。选取源帧 `[2000, 10400)`，以 WAV 原生采样率播放。速度决定编排时钟上的区域起止，源窗口决定 WAV 的可用范围。
+
+```mermaid
+flowchart LR
+    T["Saved region: ticks 480–1440"] --> S["120 BPM: 0.500–1.500 s"]
+    T --> R["108.125 BPM: 0.555–1.665 s"]
+    W["Same WAV: frames 2000–10399"] --> S
+    W --> R
+    R --> E["Source window runs out before the region ends"]
+```
+
+| 保存速度 | 编排起点 | 编排终点 | 区域结束时理想源帧 | 源窗口 |
+| --- | ---: | ---: | ---: | --- |
+| 120 BPM | 1/2 秒 | 3/2 秒 | 10,000 | 播放结束时仍有可用帧。 |
+| 108.125 BPM | 96/173 秒 | 288/173 秒 | 1,882,000/173 | 所选窗口在帧 10,400 结束。按原生播放规则，剩余 207/3460 秒为静音。 |
+| 120.1 BPM | 600/1201 秒 | 1800/1201 秒 | 12,002,000/1201 | 播放结束时仍有可用帧。 |
+
+```sh
+python examples/sdk/musicxml-playback/check_native_region_tempo.py
+python examples/sdk/musicxml-playback/check_native_region_tempo.py --compare-javascript
+```
+
+检查通过 SDK 读取理想帧坐标，并用精确运算另算编排秒数。原生 Visit 相位和 Comp 裁切检查使用原 Core JSON 的十进制速度。另一个 9,608 Hz、120.1 BPM 示例每 tick 恰好推进十帧，因此 tick 720 至 840 的裁切对应 `[4400, 5600)`。JavaScript 对比使用已构建的 TypeScript SDK。检查还验证含已写入 Audio Region 的 OSTFP 在预览和暂存时均需复核。使用临时素材，描述预期原生播放，不渲染音频。
+
+<a id="native-region-tempo-review"></a>
+
+<a id="review-timing-before-changing-a-project-with-a-recording"></a>
+## 修改带录音的项目之前复核时序
+
+只读复核比较已保存的初始速度和从 MusicXML 选出的速度，假定区域保持原有 tick 和源帧窗口，并保留时间轴上的后续速度变更，包括区域内部的变更。
+
+```sh
+python examples/sdk/musicxml-playback/review_native_region_tempo.py SOURCE.musicxml BASE.ostfp
+python examples/sdk/musicxml-playback/test_native_region_tempo_review.py
+```
+
+报告通过 SHA-256 标识原始 OSTFP、内嵌 Core、MusicXML 和 WAV，提供原 BPM、提议 BPM、区域 tick 和声明的源窗口。开始和结束秒数、最后到达的源帧边界、源音频覆盖时长及静音尾段均给出变更前后的精确有理数。这些值描述混音前的理想时序。
+
+| 复核项目 | 120 → 108.125 BPM 示例 |
+| --- | --- |
+| 编排位置 | 首个样本从 1/2 秒移到 96/173 秒。 |
+| 可用源窗口 | 声明范围保持 `[2000, 10400)`。变更前到区域结束时抵达帧 10,000；变更后在帧 10,400 耗尽，留下 207/3460 秒静音尾段。 |
+
+复核适用于一个未静音的原生区域、一个本地绑定的 PCM WAVE 素材、静态路由及 tick 0 的有效已保存速度。淡变、音高策略、自动化、Takes/Comps、其他配套文档和未解析的源声明需单独复核。工具核对 WAVE 采样率、声道和可用帧。若采用该时序，须明确决定保留 tick 与帧锚点并接受计算得到的位置和静音尾段。报告不会暂存项目或替换输入。
+
+<a id="native-region-tempo-acceptance"></a>
+
+<a id="record-acceptance-of-the-reviewed-timing"></a>
+## 记录对已复核时序的接受
+
+复核位置及静音尾段后，传入显示的 `reviewSha256` 记录决定。执行后续操作前，用同一组源文件验证此记录。
+
+```sh
+python examples/sdk/musicxml-playback/review_native_region_tempo.py SOURCE.musicxml BASE.ostfp \
+  --accept-review-sha256 REVIEW_SHA256 > acceptance.json
+python examples/sdk/musicxml-playback/review_native_region_tempo.py SOURCE.musicxml BASE.ostfp \
+  --verify-acceptance acceptance.json
+```
+
+记录固定完整复核和 OSTFP、内嵌 Core、MusicXML、WAV 字节。验证用当前文件重新计算报告。即使提议 BPM 不变，只修改 Manifest 或重新序列化 MusicXML 也需要新复核。记录将决定绑定到已复核内容，应用负责用户身份和授权。参考工具验证接受，不写 OSTFP 或发布候选。
+
+<a id="native-region-tempo-candidate"></a>
+
+<a id="stage-the-accepted-recording-tempo"></a>
+## 暂存已接受的录音速度
+
+将原始文件和接受记录传给独立的暂存命令，它向标准输出写出 OSTFP 候选字节。
+
+```sh
+python examples/sdk/musicxml-playback/stage_reviewed_native_region_tempo.py SOURCE.musicxml BASE.ostfp acceptance.json
+python examples/sdk/musicxml-playback/test_reviewed_native_region_tempo_stage.py
+```
+
+```mermaid
+flowchart LR
+    R["Current files and accepted timing"] --> V["Verify the review and input digests"]
+    V --> T["Replace playback BPM at tick 0"]
+    T --> P["Update the Score and Production hashes"]
+    P --> C["Reopen the OSTFP and recheck timing"]
+    W["Same WAV, region ticks and source frames"] --> C
+```
+
+候选修改 Core tick 0 的播放 BPM，并更新受影响的 Manifest 和 Production 哈希。后续速度、书面速度标记、录音的 tick 与帧锚点、资源绑定和 WAV 字节均保留。重新打开候选后，参考命令核对新保存速度下的时序是否符合已接受的比较。BPM 相同则返回原 ZIP。过期或无效接受只产生诊断。覆盖项目保存和接入实际 DAW 是独立步骤。
+
+<a id="native-region-tempo-save"></a>
+
+<a id="save-accepted-recording-timing-and-undo-it"></a>
+## 保存已接受的录音时序并撤销
+
+Python 参考宿主使用临时 SQLite 数据库的两个连接演练竞争保存。
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py
+```
+
+第一连接持有候选时，第二连接保存 Manifest 标题变更。条件写入失败，旧接受也无法用于新 ZIP。示例明确接受新复核再生成候选。撤销精确恢复带另一编辑方标题及旧录音时序的 ZIP，重做精确恢复已导入 ZIP 与已接受时序。检查重开每个已保存 OSTFP，对比 WAV、区域锚点、时序及谱面速度标记。保留原始输入。
+
+构建 TypeScript SDK 后，用含 `node:sqlite` 的 Node.js 比较参考宿主。
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py --compare-javascript
+```
+
+```mermaid
+flowchart LR
+    A["Two accepted reviews and Python-staged ZIPs"] --> P["Python host and SQLite"]
+    A --> J["JavaScript host and separate SQLite"]
+    P --> R["ZIP identity, Save receipts, Undo and Redo"]
+    J --> R
+    J --> T["Native Visit frame phase and silent tail"]
+    T --> C["Compare with accepted timing"]
+```
+
+JavaScript 检查每条接受记录均标识精确的输入 ZIP、Core、MusicXML 和 WAV，并从 SDK 的原生 Visit 相位重算录音时序。两宿主独立运行竞争保存，比较已保存 ZIP 的哈希和时序。各语言重新打开另一方数据库，检查成功保存回执以及被拒保存没有回执。
+
+对录音内部存在后续速度变更的情况运行同一检查。
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py --inside-region --compare-javascript
+```
+
+```mermaid
+flowchart LR
+    A["Tick 480 · recording starts"] -->|"108.125 BPM · 96/173 s"| B["Tick 960 · later tempo change"]
+    B -->|"144 BPM · 5/12 s"| C["Tick 1440 · recording ends"]
+```
+
+保存后区域从 `96/173` 秒开始，到 `3169/2076` 秒结束。两种时长均在 WAV 源窗口内，无静音尾段。撤销恢复歌曲开头的 120 BPM，使录音结束回到 `17/12` 秒。保存、撤销和重做保留 144 BPM 事件、源锚点和 WAV 字节。测试测量已保存项目及 SDK 帧位置。尚未验证 DAW 音频输出。
+
+录音区域从 tick 480 到 1440。保存后到 tick 960 以 108.125 BPM 计算，其后用 144 BPM。录音结束在保存后为 `3169/2076` 秒，撤销后为 `17/12` 秒。两参考宿主在保留后续速度、源帧范围和 WAV 内容的同时核对保存及恢复。
+
+<a id="multiple-recordings"></a>
+
+<a id="preview-the-effect-on-several-recordings"></a>
+## 预览对多段录音的影响
+
+```sh
+python examples/sdk/musicxml-playback/review_native_region_tempo.py tempo.musicxml song.ostfp --all-recordings
+```
+
+`recordings` 数组遵循 Production Session 的区域顺序。每项标识音频通道、tick 和源帧窗口、WAV 摘要及变更前后的时序。示例使用本地绑定的 PCM WAV，原生区域未静音且没有淡变或音高策略。
+
+```mermaid
+flowchart LR
+    A["Initial BPM changes at tick 0"] --> B["Recording · ticks 480–1440"]
+    A --> C["Overdub · ticks 1440–1920"]
+    B --> D["Crosses the 144 BPM boundary at tick 960"]
+    C --> E["Both ends move on the time axis"]
+    E --> F["Still 5/12 s · same source end frame"]
+```
+
+可在不编辑项目的情况下比较多段录音。复核显示各区域的通道、秒位置、WAV 和源帧窗口。图中的第二段原本就位于 144 BPM 区间，因此改变初始速度不会改变读取的帧范围。
+
+构建 TypeScript SDK 后，运行与 JavaScript 原生 Visit 检查的比较。
+
+```sh
+python examples/sdk/musicxml-playback/check_native_region_tempo.py --compare-javascript
+```
+
+示例将不同 WAV 绑定到各通道。两套 SDK 对各素材摘要及变速前后时序达成一致。11,025 Hz 加录仍播放源帧 `[1000,5000)`，随后静音 `95/1764` 秒。8,000 Hz 录音没有静音尾段。检查比较帧位置与 WAV 头。
+
+该命令在两个 SDK 中为各通道解析不同 WAV，并核对播放位置和静音区间。11,025 Hz 录音在帧 5000 用完素材，区域末尾静音 `95/1764` 秒。8,000 Hz 录音无静音尾段。
+
+<a id="multiple-recordings-acceptance"></a>
+
+<a id="accept-and-recheck-all-reviewed-recordings"></a>
+## 接受并复核所有已检查的录音
+
+复核所有录音后，用报告中的摘要替换 `REVIEW_SHA256`，并保存结果回执。
+
+```sh
+python examples/sdk/musicxml-playback/review_native_region_tempo.py tempo.musicxml song.ostfp --all-recordings --accept-review-sha256 REVIEW_SHA256 > accepted.json
+python examples/sdk/musicxml-playback/review_native_region_tempo.py tempo.musicxml song.ostfp --all-recordings --verify-acceptance accepted.json
+```
+
+```mermaid
+flowchart LR
+    A["OSTFP + MusicXML"] --> B["Review every region and bound WAV"]
+    B --> C["User accepts the exact report"]
+    C --> D["Recompute against current inputs"]
+    D -->|Same report and WAVs| E["Return verified report"]
+    D -->|Any input changed| F["Review again"]
+```
+
+版本 1 记录使用类型 `OSTF-Native-Recordings-Tempo-Review-Acceptance`。`recordingWavSha256` 数组按区域顺序排列，共用 WAV 时包含重复项。核验输入和报告 SHA-256 及有序列表。仅变更一个 WAV 样本或 Manifest 标题也需要复核。
+
+复核所有区域后，传入报告的 `reviewSha256` 创建接受记录。若仅替换第二个 WAV 或仅改变 Manifest 标题，重新验证也要求重新复核。
+
+<a id="multiple-recordings-stage"></a>
+
+<a id="stage-a-candidate-for-all-reviewed-recordings"></a>
+## 为所有已复核录音暂存候选
+
+```sh
+python examples/sdk/musicxml-playback/stage_reviewed_native_region_tempo.py tempo.musicxml song.ostfp accepted.json --all-recordings > candidate.ostfp
+```
+
+使用保留原生命令字节的 shell 将二进制输出重定向至单独文件。暂存命令验证回执、更新初始播放 BPM 和必要摘要，再重开候选核对所有区域的已接受时序。两个 WAV 和谱面速度标记均逐字节保留。
+
+使用多录音接受记录将候选写入单独文件。重新打开并核对每个已复核区域的时序和 WAV。
+
+<a id="multiple-recordings-save"></a>
+
+<a id="save-the-tempo-change-and-restore-both-recordings"></a>
+## 保存速度变更并恢复两段录音
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py --all-recordings --compare-javascript
+```
+
+```mermaid
+sequenceDiagram
+    participant Editor
+    participant Peer
+    participant SQLite
+    Peer->>SQLite: Save the new Manifest title
+    Editor->>SQLite: Try to save the older candidate
+    SQLite-->>Editor: Reject the older package revision
+    Editor->>Editor: Review both recordings and accept again
+    Editor->>SQLite: Save the candidate from the new revision
+    Editor->>SQLite: Undo to the peer's exact OSTFP
+    Editor->>SQLite: Redo to the accepted OSTFP
+```
+
+Python 和 JavaScript 宿主保留同样的两个 WAV 与后续速度事件。11,025 Hz 加录在保存后从 `3169/2076` 秒开始，撤销后回到 `17/12` 秒，重做后再次前移。源终点仍为帧 5000，静音尾段仍为 `95/1764` 秒。宿主核对各保存修订的完整 ZIP 和双方的成功回执，并确认被拒保存不创建回执。
+
+若另一编辑者先保存标题，保存速度变更之前重新复核两段录音。撤销恢复对方标题和此前的播放位置，重做恢复已复核的位置。尚未验证 DAW 音频输出。
+
+<a id="multiple-recordings-replacement"></a>
+
+<a id="keep-a-wav-replaced-by-the-other-editor"></a>
+### 保留另一编辑者替换的 WAV
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py --replace-overdub --compare-javascript
+```
+
+另一编辑者修改加录源窗口第 1200 帧的一个 PCM 样本，并更新 Production 与 Manifest 摘要。Core 和第一个 WAV 字节不变。虽然两段时序不变，第二个 WAV 的摘要已变化。新的接受覆盖更改后的 WAV；导入、撤销和重做均保留对方替换的 WAV。
+
+修改第二个 WAV 的一个样本，即使播放位置不变也会使旧复核失效。重新复核后保存速度，撤销时仍保留对方替换的 WAV。
+
+<a id="multiple-recordings-move"></a>
+
+<a id="keep-the-other-editors-placement-when-undoing-tempo"></a>
+### 撤销速度变更时保留另一编辑者的位置
+
+```sh
+python examples/sdk/musicxml-playback/check_reviewed_native_region_tempo_save.py --move-overdub --compare-javascript
+```
+
+另一编辑者将加录从 tick 1440 移到 720，跨过 tick 960 的 144 BPM 变更。WAV 和源帧窗口不变。新复核更改加录起点和静音尾段。保存初始 108.125 BPM 后，加录起点为 `144/173` 秒。撤销恢复开头的 120 BPM，且保留对方的 tick 720，起点为 `3/4` 秒。重做恢复已接受的时序。两 SDK 比较完整 ZIP 和双方的 SQLite 回执。
+
+将第二段录音移到 tick 720 会使其跨越后续速度变更，因此须重新核对秒位置及静音尾段。撤销速度变更仍保留对方选择的 tick 720 和 WAV。
+
+<a id="daw-tempo-capture"></a>
+
+<a id="check-a-daws-saved-ostfps-and-isolated-audio"></a>
+## 核验 DAW 保存的 OSTFP 与隔离音频
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py prepare tempo-input
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture --compare-javascript
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --compare-javascript
+```
+
+`prepare` 写出输入 OSTFP、开头为 100 BPM 的 MusicXML 和采集请求。`verify` 读取单独目录的 DAW 输出，通过 Python 检查原生 Visit。构建 TypeScript SDK 后加 `--compare-javascript`，在同一 ZIP 上比较窗口边界和哈希。`self-check` 使用合成声道音频和从参考宿主 SQLite 读出的 ZIP。`referenceStorageTrace` 记录竞争保存遭拒及其后的保存、撤销和重做。
+
+```mermaid
+flowchart LR
+    A["seed · open the original OSTFP"] --> B["peer · move the overdub to tick 720"]
+    B --> C["saved · confirm 100 BPM and save"]
+    C --> D["undo · restore 120 BPM and keep tick 720"]
+    D --> E["redo · restore 100 BPM"]
+    B --> F["Each stage · OSTFP + 2 isolated WAVs"]
+    E --> F
+```
+
+每个阶段保存 `<stage>.ostfp`，导出 `<stage>-recording.wav` 和 `<stage>-overdub.wav`。各声道从 tick 0 在推子前导出，以源采样率 12,000 Hz、单声道 PCM16 保存恰好 28,800 帧（2.4 秒）。保留开头和末尾静音，增益为 1，关闭归一化和抖动。测试速度编辑时，用另一编辑者的 OSTFP 重新复核 MusicXML 并接受新时序。走带、混音播放与应用界面不在采集范围内。
+
+在输出目录的 `capture.json` 中记录 `"profile": "OSTF-Native-Tempo-DAW-Capture-1"`、`"source": "daw-export"`，并在字符串 `"producer"` 中填写 DAW 名称与版本。核验器检查已保存乐曲状态、两个原 WAV、源帧偏移、位置和静音，报告摘要及 PCM 峰值误差。超差时指出首个不匹配帧、播放区段及两个样本值。帧从零开始。来源和生产者字段描述所提交的文件。独立 DAW 采集待完成。
+
+每阶段提供已保存 OSTFP 及两个独立推子前 WAV。从开头导出 12,000 Hz、单声道 PCM16 的 28,800 帧。撤销恢复 120 BPM 并保留对方选定的 tick 720 和原音频。自动试验使用合成音频，尚未检验 DAW 音频输出。
+
+<a id="capture-at-48-khz"></a>
+### 按 48 kHz 采集
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py prepare tempo-input-48k --sample-rate 48000
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check --sample-rate 48000 --compare-javascript
+```
+
+使用 48 kHz 初始项目，每声道写出 115,200 帧单声道 PCM16。按导出的 `request.json` 将 `capture.json` 配置设为 `OSTF-Native-Tempo-DAW-Capture-2`。时长仍为 2.4 秒。两个源 WAV 本身均为 48 kHz，可直接逐样本比较。保存后的加录可听范围为 `[43200,59200)`。
+
+对于 48 kHz DAW，打开相应 OSTFP 并从开头导出 115,200 帧。按 `request.json` 设置 `capture.json` 配置。仍核验从曲首起的 2.4 秒。
+
+自检保存与重做使用 SDK 暂存的 OSTFP。DAW 可重新压缩 ZIP，但须保留项目内容和顺序：`mimetype` 无压缩且为首成员，`manifest.json` 第二。结果分别记录提交 ZIP、各声道原 WAV 和渲染 WAV 的 SHA-256。即使新摘要声明有效，也拒绝替换了源音频的项目。
+
+自检拒绝旧候选后重新复核并读取 SQLite 中保存的 OSTFP。撤销与重做也核对 SQLite 读出的文件。允许保持首成员规则和内容的重新压缩。结果分别包含 ZIP、各声道源 WAV 和输出 WAV 的 SHA-256。
+
+<a id="submitted-save-trace"></a>
+
+<a id="compare-a-submitted-save-trace"></a>
+### 比较提交的保存轨迹
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture --save-trace daw-capture/save-trace.json --compare-javascript
+```
+
+JSON 对象包含 `kind: "OSTF-Tempo-Capture-Save-Trace"`、`version: 1` 及 `steps` 数组。表中采集自存储修订 11 开始。两个 SHA-256 列填所列 OSTFP 文件哈希；指明处用 JSON `null`。
+
+| `step` | `outcome` | `expectedStorageRevision` | `storageRevision` | `baseSha256` | `ostfpSha256` |
+| --- | --- | ---: | ---: | --- | --- |
+| `seed` | `saved` | `null` | 11 | `null` | `seed.ostfp` |
+| `peer` | `saved` | 11 | 12 | `seed.ostfp` | `peer.ostfp` |
+| `conflict` | `rejected` | 11 | 12 | `seed.ostfp` | `peer.ostfp` |
+| `saved` | `saved` | 12 | 13 | `peer.ostfp` | `saved.ostfp` |
+| `undo` | `saved` | 13 | 14 | `saved.ostfp` | `undo.ostfp` |
+| `redo` | `saved` | 14 | 15 | `undo.ostfp` | `redo.ostfp` |
+
+提交轨迹显示为 `reportedSaveTrace`，合成测试单独报告 `referenceStorageTrace`。可从任意非负整数修订开始，每次成功写入推进一次。被拒写入保留对方修订与 ZIP。检查点重新压缩时，应使用实际提交文件的 SHA-256。
+
+按表中顺序记录操作。竞争遭拒后仍保留对方修订与 OSTFP。撤销指定保存后的修订和 ZIP。若重新压缩，记录实际提交文件的 SHA-256。
+
+<a id="submitted-review-proof"></a>
+
+<a id="verify-the-review-receipts-from-before-and-after-the-conflict"></a>
+### 核验竞争前后的复核回执
+
+将两次复核使用的 MusicXML 以 `tempo.musicxml` 放入采集目录。`review-proof.json` 的 `kind` 为 `OSTF-Tempo-Capture-Review-Proof`，`version` 为 1。在 `beforeConflict` 和 `afterConflict` 放入完整的全录音接受对象，分别须属于 `seed.ostfp` 和 `peer.ostfp`。验证器重算两次复核，将接受的位置与源范围和保存、重做比较。
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture \
+  --save-trace daw-capture/save-trace.json --review-proof daw-capture/review-proof.json --compare-javascript
+```
+
+将竞争前和重新复核后的接受记录与对应 OSTFP 和导入的 MusicXML 核对。若复核后的任一原始文件变化，须重新复核。接受记录与保存历史均可选，同一命令可同时核验。
+
+<a id="export-the-reference-capture"></a>
+
+<a id="export-the-reference-capture"></a>
+### 导出参考采集结果
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py self-check \
+  --sample-rate 48000 --compare-javascript --output reference-capture
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify reference-capture \
+  --save-trace reference-capture/save-trace.json --review-proof reference-capture/review-proof.json --compare-javascript
+```
+
+新目录含 19 个文件：5 个 OSTFP 来自 SQLite，10 个 WAV 是合成数据。其余为 `capture.json`、`tempo.musicxml`、`save-trace.json` 和 `review-proof.json`。保留 `reference` 来源标签。每次运行使用新目录。
+
+一并导出参考宿主保存的 OSTFP、合成 WAV、MusicXML、保存历史与接受记录。用和外部提交相同的命令重新核验。请指定新输出目录。
+
+<a id="capture-adapter-request"></a>
+
+<a id="read-the-capture-request-in-a-daw-adapter"></a>
+### 在 DAW 适配器中读取采集请求
+
+`prepare` 生成 `request.json`，类型为 `OSTF-Tempo-Capture-Request`，版本为 1。`inputs` 路径相对于请求文件。打开前核对各输入的 SHA-256。`captureMetadata` 与 `operations[].capture` 的输出路径相对于适配器采集目录。
+
+| 操作 | 预期结果 |
+| --- | --- |
+| `open-input-and-stage-tempo` | 采集输入并保留基于其已保存修订的候选。 |
+| `move-audio-region` | 由另一编辑者将加录保存到 tick 720 并采集其状态。 |
+| `save-stale-candidate` | 拒绝旧候选并保留对方已保存状态。此步为 `capture: null`。 |
+| `review-and-save-tempo` | 复核对方的保存状态，接受 tick 0 的 100 BPM，随后保存并采集。 |
+| `undo-tempo` | 采集对方的位置和原初始速度。 |
+| `redo-tempo` | 再次采集已接受速度与对方的位置。 |
+
+每个采集步骤指定 OSTFP 文件名和各通道 ID 的 WAV 文件名。使用请求中的 PCM 设置。可选轨迹与复核证明记录所对应的保存状态。
+
+`request.json` 包含操作顺序与各阶段输出名。仅冲突步骤没有输出，并保留对方上次保存的状态。输入 SHA-256 与输出路径分别记录。
+
+<a id="run-a-local-capture-adapter"></a>
+
+<a id="run-a-local-capture-adapter"></a>
+### 运行本地采集适配器
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py run-adapter tempo-input-48k daw-capture \
+  --adapter ./my-daw-adapter.py --compare-javascript
+```
+
+命令用两个位置参数运行指定的 Python 脚本或本地可执行文件。第一个参数是已验证的 `request.json` 路径，输入文件在其旁边；第二个是新输出目录。将输入原始字节保留为 `seed.ostfp`。若写 `review-proof.json`，还须附上未改动的 `tempo.musicxml`。输出 `save-trace.json` 时验证器会自动核对轨迹。
+
+默认超时 900 秒，可用 `--timeout SECONDS` 修改。报告包含适配器和请求的 SHA-256，来源标签取自 `capture.json`。运行器使用合成输出进行了测试。
+
+适配器收到已核验的请求和新输出目录。随后核验 OSTFP、WAV 和随附的保存历史或接受记录。即使适配器成功退出，旧接受记录仍会导致核验失败。
+
+若适配器成功退出但输出不完整，错误会列出所有缺失文件。超时或退出码非零时报告失败，并保留已写入输出目录的文件。
+
+[要求适配器提供保存和时序证据](DAW_DIAGNOSTICS.md#require-adapter-evidence)
+
+输出不完整时会一次列出所有缺失文件。即使超时或异常退出，已写文件仍留在输出目录。
+
+<a id="capture-mismatch-diagnostics"></a>
+
+<a id="identify-a-mismatched-channel-or-stage"></a>
+### 定位不匹配的通道或阶段
+
+OSTFP 内源 WAV 变更时报告成员路径、通道及预期和观测 SHA-256；若与其他通道的源一致，会指出该通道。分轨不匹配时报告最先偏离的 PCM 帧，并列出全帧均在容差内的其他参考分轨。不同操作可能产生相同声音，例如对方保存和撤销，因而可能匹配多项。
+
+源 WAV 被替换时可查看文件路径、通道及两个 SHA-256。输出音频不同时显示首个偏离帧和全程匹配的其他输出。对方保存与撤销等声音相同的阶段会全部列出。
+
+有效 OSTFP 被放到错误阶段时，即使重新压缩，也会报告匹配的参考状态。区域指向错误源素材时，即使两个原 WAV 完好，也会报告两个素材 ID。
+
+提交其他阶段的 OSTFP 时，即使重新压缩也会显示内容匹配的阶段。若源 WAV 不变而只改了区域指向，则报告对应区域及预期和实际素材 ID。
+
+<a id="capture-json-diagnostics"></a>
+
+<a id="read-a-json-diagnostic"></a>
+### 读取 JSON 诊断
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify daw-capture --diagnostics-json
+```
+
+启用此选项时，`verify` 和 `run-adapter` 在核验失败时返回状态码 2，并向 stderr 写一个 JSON 对象，始终含 `code` 和 `message`。适配器自己的 stderr 不混入诊断。
+
+| 代码 | 详情 |
+| --- | --- |
+| `archive-state-mismatch` | `stage` 及不匹配的 `part` |
+| `source-wav-mismatch` | `stage`、`channelId`、`memberPath` 及预期和观测 SHA-256 |
+| `region-source-mismatch` | `stage`、`regionId`、`channelId` 及两个素材 ID |
+| `stem-pcm-mismatch` | `stage`、`channelId`、`stemPath`、首个不匹配 `frame`、样本值及误差限制 |
+| `wav-format-mismatch` | `wavPath` 及采样率、声道数、位深和帧数的 `expected`、`observed`、`mismatchedFields` |
+| `wav-invalid` / `wav-truncated` | `wavPath`；PCM 截断时还报告预期和观测字节数 |
+| `capture-files-missing` | `missingFiles` |
+| `adapter-exit` / `adapter-timeout` | `exitStatus` 或 `timeoutSeconds` |
+| `save-trace-invalid` / `review-proof-invalid` | 证据的形状、类型或版本无效 |
+| `save-trace-mismatch` | `step`、`field` 及修订、哈希或结果的 `expected` 和 `observed` |
+| `review-acceptance-failed` | 回执 `step`、采集 `stage`、`reason` 及 OSTFP 与 MusicXML 的预期和观测哈希 |
+| `review-timing-mismatch` | `stage` 及已接受和实际观测的速度与录音时序 |
+| `capture-json-invalid` | `file`；语法错误还包括 `line`、`column` 和 `characterOffset` |
+| `capture-json-encoding` | `file`、`encoding` 和 `byteOffset` |
+| `capture-file-too-large` | `file`、`limitBytes` 和 `observedAtLeastBytes` |
+| `capture-verification-failed` | 其他核验错误 |
+
+不匹配输出若与其他参考匹配，会出现 `referenceMatches`。OSTFP 或 PCM 不匹配时列出文件名，源 WAV 不匹配时列出通道 ID。
+
+用 JSON 错误代码识别导出问题。PCM 偏离时可获取第一处不一致帧，其他匹配输出列在 `referenceMatches`。
+
+WAV 设置不同时，`expected` 和 `observed` 含四项设置，`mismatchedFields` 仅含差异项。无法读取头部与 PCM 截断使用不同错误代码。
+
+保存历史不一致会返回失败操作和字段。例如撤销引用旧修订时，`step` 为 `undo`，`field` 为 `expectedStorageRevision`，并报告所需和已提交修订。
+
+JSON 行号和列号从 1 起，字符及字节偏移从 0 起。确定超过上限即停止读取，因此 `observedAtLeastBytes` 是整个文件大小的下界。
+
+<a id="diagnostic-fixture"></a>
+
+<a id="try-the-diagnostics-without-a-daw"></a>
+### 无需 DAW 试用诊断
+
+[用四种语言阅读 DAW 采集诊断](DAW_DIAGNOSTICS.md)
+
+```sh
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics
+python examples/sdk/musicxml-playback/check_daw_tempo_diagnostics.py tempo-diagnostics --check
+python examples/sdk/musicxml-playback/check_daw_tempo_capture.py verify tempo-diagnostics/stale-undo \
+  --save-trace tempo-diagnostics/stale-undo/save-trace.json --diagnostics-json
+```
+
+版本 1 测试素材导出六个 12 kHz 合成采集。每个目录只含一种缺陷：缺失分轨、采样率错误、OSTFP 检查点错误、撤销修订过期、重复使用接受记录或 JSON 格式错误。`expectations.json` 给出退出状态及必需字段。存在相应标志时加 `--save-trace` 或 `--review-proof`。预期字段是返回诊断的子集。
+
+可用合成数据试用诊断，无需启动 DAW。每个目录仅含一个异常。用 `expectations.json` 中的退出码和必需字段核对适配器收到的 JSON。
+
+`--check` 对每个导出用例运行核验器，检查预期退出状态、空 stdout 和 stderr 上含必需字段的单一 JSON 诊断。测试运行器本身向 stdout 返回一份报告。若任一结果不符，包括缺陷已修复而验证成功的情况，退出码为 1。
+
+`--check` 为所有示例返回一个 JSON 报告。任一用例未触发预期错误时退出码为 1。
+
+develop SDK 一致性流程的独立 Ubuntu 诊断任务使用合成参考采集检验两种采样率。12 kHz 保留 `ostf-tempo-diagnostic-report`，48 kHz 保留 `ostf-tempo-diagnostic-report-48k`。

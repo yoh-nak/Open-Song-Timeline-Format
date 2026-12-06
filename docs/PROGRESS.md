@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXML再生ガイドの4言語版を公開する
+
+developの `9f025721` から、DAW採取、12 kHzと48 kHzの出力、保存履歴と承認、採取アダプター、JSON診断を翻訳した。4言語の全ページを生成し、ガイドの未登録363件を解消した。図とコマンド45ブロック、表、ローカルリンク60件を照合した。合成音声とSQLiteの保存済みOSTFPを両レートで書き出し、保存履歴・承認記録を添えた別の検証と、各レートの診断6件が通過した。次は配布CIとリポジトリ全体の翻訳集計を確認する。独立DAWでの出音は未確認で、正式リリースは保留。 [日本語のMusicXML再生ガイド](read/ja/examples/sdk/musicxml-playback/README.md)
+
 ## MusicXMLの複数録音と競合時の保存手順を4言語に揃える
 
 developの `ef34f516` から、複数録音のタイミング比較、承認、候補の作成、条件付き保存、WAV差し替え・配置移動後のUndo・Redoまでを4言語に反映した。対象範囲では翻訳の代替表示がなく、図とコマンド36ブロックは原文と一致した。未登録箇所は462件から363件に減った。複数録音の標準例、別の編集者によるWAV差し替え、tick 720への移動の3例で、PythonとJavaScriptの保存済みOSTFPのタイミング、操作記録、SQLite確定記録が一致した。次はDAW採取と診断の節を翻訳する。4言語全ページの生成、独立DAWでの実測、正式リリースは保留。 [複数録音の取り込み手順](../examples/sdk/musicxml-playback/README.md#multiple-recordings)

@@ -1,5 +1,7 @@
 # MusicXML notation and playback fixture
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/examples/sdk/musicxml-playback/README.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/examples/sdk/musicxml-playback/README.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/examples/sdk/musicxml-playback/README.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/examples/sdk/musicxml-playback/README.md)
+
 [English guide](../../../docs/guides/en/score.md#exchange-notation-control) · [日本語ガイド](../../../docs/guides/ja/score.md#exchange-notation-control) · [Guía en español](../../../docs/guides/es/score.md#exchange-notation-control) · [简体中文指南](../../../docs/guides/zh/score.md#exchange-notation-control)
 
 [Two endings](two-endings.musicxml) is a three-measure MusicXML 4.0 score for flute and cello. [Expected results](expected.json) records the distinctions that an importer will need to preserve. Read it alongside the source score.
