@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXMLの記譜・再生テンポと単体Coreの保存手順を翻訳する
+
+developの `d473f956` から、表示テンポと再生テンポの区別、初期テンポの抽出、Core内の保存先、既存スコアへの取り込み、保存競合とUndo・Redoまでを4言語で確認した。図とコマンドの10ブロックは原文と一致し、各版から対応言語のスコアガイドへリンクできる。未登録箇所は906件から645件に減った。ローカルでMusicXML例とテンポ配置を検証し、初期テンポ4件、候補計画10件、候補作成7件が通過した。単体Coreの保存競合、再読込、Undo・Redo、SQLiteの確定記録はPythonとJavaScriptで一致した。次はOSTFPへの取り込みと録音タイミングの確認を翻訳する。4言語の全ページ生成と独立DAWでの実測は未完了。正式リリースは保留。 [MusicXML再生ガイドの原文](../examples/sdk/musicxml-playback/README.md)
+
 ## SDK APIリファレンスの4言語版を再生成する
 
 developの `ebeb3813` から、プラグイン状態の保存、型付きパラメーターの照会・提案、オートメーション点の編集などを翻訳し、未登録240件を解消した。4言語版を原文から再生成し、ローカルリンク684件と図・実行例10ブロックを照合した。TypeScriptのカタログ試験19件、Pythonのカタログ試験3件、提案検証3件が通過した。実VST3・CLAPの試験用モジュールで保存済みオートメーションの再生・シーク、点の挿入・削除、Project Sync、ZIPのUndoによる完全復元を確認した。次は配布CIとMusicXML再生ガイドを確認する。独立DAWの検証と正式リリースは保留。 [日本語のAPIリファレンス](read/ja/sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)

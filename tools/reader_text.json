@@ -1,4 +1,292 @@
 {
+  "[English guide](../../../docs/guides/en/score.md#exchange-notation-control) · [日本語ガイド](../../../docs/guides/ja/score.md#exchange-notation-control) · [Guía en español](../../../docs/guides/es/score.md#exchange-notation-control) · [简体中文指南](../../../docs/guides/zh/score.md#exchange-notation-control)": {
+    "en": "[MusicXML notation and playback guide](../../../docs/guides/en/score.md#exchange-notation-control)",
+    "ja": "[MusicXMLと記譜・再生のガイド](../../../docs/guides/ja/score.md#exchange-notation-control)",
+    "es": "[Guía de MusicXML, notación y reproducción](../../../docs/guides/es/score.md#exchange-notation-control)",
+    "zh": "[MusicXML 记谱与播放指南](../../../docs/guides/zh/score.md#exchange-notation-control)"
+  },
+  "MusicXML notation and playback fixture": {
+    "en": "MusicXML notation and playback fixture",
+    "ja": "MusicXMLの記譜と再生を確認するサンプル",
+    "es": "Ejemplo de notación y reproducción de MusicXML",
+    "zh": "MusicXML 记谱与播放示例"
+  },
+  "[Two endings](two-endings.musicxml) is a three-measure MusicXML 4.0 score for flute and cello. [Expected results](expected.json) records the distinctions that an importer will need to preserve. Read it alongside the source score.": {
+    "en": "[Two endings](two-endings.musicxml) is a three-measure MusicXML 4.0 score for flute and cello. [Expected results](expected.json) records the distinctions that an importer will need to preserve. Read it alongside the source score.",
+    "ja": "[2つのエンディング](two-endings.musicxml)はフルートとチェロのための3小節のMusicXML 4.0楽譜です。[期待結果](expected.json)には、読み込み時に保持すべき情報を記録しています。元の楽譜と合わせて参照してください。",
+    "es": "[Dos finales](two-endings.musicxml) es una partitura MusicXML 4.0 de tres compases para flauta y violonchelo. Los [resultados esperados](expected.json) registran las distinciones que debe preservar el importador. Consúltalos junto a la partitura.",
+    "zh": "[两个结尾](two-endings.musicxml)是供长笛和大提琴使用的三小节 MusicXML 4.0 乐谱。[预期结果](expected.json)记录导入器应保留的区别，请与原谱对照阅读。"
+  },
+  "| MusicXML input | OSTF mapping to verify |": {
+    "en": "| MusicXML input | OSTF mapping to verify |",
+    "ja": "| MusicXMLの入力 | 確認するOSTFへの対応 |",
+    "es": "| Entrada MusicXML | Correspondencia que se comprueba en OSTF |",
+    "zh": "| MusicXML 输入 | 要核对的 OSTF 映射 |"
+  },
+  "| `metronome` and `sound tempo` | Preserve the displayed beat in `notation.marks[].tempo`. Use the explicit sound tempo in `timeline.tempoChanges[].bpm`. Quarter-note conversion is recorded separately. |": {
+    "en": "| `metronome` and `sound tempo` | Preserve the displayed beat in `notation.marks[].tempo`. Use the explicit sound tempo in `timeline.tempoChanges[].bpm`. Quarter-note conversion is recorded separately. |",
+    "ja": "| `metronome` と `sound tempo` | 表示上の拍を `notation.marks[].tempo` に保持します。明示的な再生テンポを `timeline.tempoChanges[].bpm` に使います。4分音符基準への換算は別途記録します。 |",
+    "es": "| `metronome` y `sound tempo` | Conserva el pulso mostrado en `notation.marks[].tempo`. Usa el tempo explícito en `timeline.tempoChanges[].bpm`. Registra por separado la conversión a negras por minuto. |",
+    "zh": "| `metronome` 和 `sound tempo` | 在 `notation.marks[].tempo` 中保留显示的拍单位。将显式播放速度用于 `timeline.tempoChanges[].bpm`。单独记录换算为四分音符速度的结果。 |"
+  },
+  "| Flute `wedge` start and stop | Preserve `notation.spans[]` with voice and staff anchors. The cello remains outside the scope. Leave the playback intensity unresolved until a mapping supplies endpoints and a target. |": {
+    "en": "| Flute `wedge` start and stop | Preserve `notation.spans[]` with voice and staff anchors. The cello remains outside the scope. Leave the playback intensity unresolved until a mapping supplies endpoints and a target. |",
+    "ja": "| フルートの `wedge` の開始と終了 | 声部・譜表のアンカー付きで `notation.spans[]` に保持します。チェロは範囲外です。両端の値と対象が決まるまで、再生の強さは未確定です。 |",
+    "es": "| Inicio y fin del `wedge` de la flauta | Conserva `notation.spans[]` con anclajes de voz y pentagrama. El violonchelo queda fuera del ámbito. La intensidad de reproducción queda sin resolver hasta definir los extremos y el destino. |",
+    "zh": "| 长笛 `wedge` 的起止 | 在 `notation.spans[]` 保留声部和谱表锚点，大提琴不在范围内。映射提供起止值和目标之前，播放力度保持未确定。 |"
+  },
+  "| `repeat` and numbered `ending` | Preserve written barlines in `notation.navigation[]`, including the open second bracket. Use `performancePlans[].visits[]` for the unfolded order, keeping each Visit's source position. |": {
+    "en": "| `repeat` and numbered `ending` | Preserve written barlines in `notation.navigation[]`, including the open second bracket. Use `performancePlans[].visits[]` for the unfolded order, keeping each Visit's source position. |",
+    "ja": "| `repeat` と番号付きの `ending` | 開いたままの2番括弧も含め、楽譜上の小節線を `notation.navigation[]` に保持します。展開した演奏順は `performancePlans[].visits[]` で表し、各Visitの元の位置を保持します。 |",
+    "es": "| `repeat` y `ending` numerado | Conserva las barras escritas en `notation.navigation[]`, incluido el segundo corchete abierto. Usa `performancePlans[].visits[]` para el orden desplegado y conserva el origen de cada Visit. |",
+    "zh": "| `repeat` 和编号 `ending` | 在 `notation.navigation[]` 保留写入的小节线，包括未闭合的第二结尾括号。使用 `performancePlans[].visits[]` 展开演奏顺序，并保留各 Visit 的源位置。 |"
+  },
+  "The checker also runs two in-memory variants. All three preserve the printed dotted quarter = 90, which converts to 135 quarter-note BPM. The proposed mapping uses a positive explicit `sound tempo` when present and the printed tempo conversion otherwise.": {
+    "en": "The checker also runs two in-memory variants. All three preserve the printed dotted quarter = 90, which converts to 135 quarter-note BPM. The proposed mapping uses a positive explicit `sound tempo` when present and the printed tempo conversion otherwise.",
+    "ja": "検証器はメモリ上の2つの変化例も実行します。3例とも楽譜の付点4分音符＝90を保持し、4分音符基準では135 BPMになります。対応案では正の `sound tempo` があれば優先し、なければ表示テンポから換算します。",
+    "es": "El verificador ejecuta dos variantes adicionales en memoria. Las tres conservan la indicación de negra con puntillo = 90, equivalente a 135 negras por minuto. La propuesta usa el `sound tempo` positivo explícito si existe y, si falta, la conversión de la indicación impresa.",
+    "zh": "验证器还运行两个内存变体。三者均保留谱面上的附点四分音符 = 90，折算后为每分钟 135 个四分音符。映射建议优先用显式的正 `sound tempo`，否则换算谱面速度。"
+  },
+  "| MusicXML playback instruction | Selected quarter-note BPM | First measure at 2/4 |": {
+    "en": "| MusicXML playback instruction | Selected quarter-note BPM | First measure at 2/4 |",
+    "ja": "| MusicXMLの再生指示 | 選択する4分音符BPM | 2/4拍子の第1小節 |",
+    "es": "| Instrucción de reproducción MusicXML | BPM en negras seleccionado | Primer compás en 2/4 |",
+    "zh": "| MusicXML 播放指令 | 选定的四分音符 BPM | 2/4 拍的第一小节 |"
+  },
+  "| No `sound` element | 135 | 8/9 s |": {
+    "en": "| No `sound` element | 135 | 8/9 s |",
+    "ja": "| `sound` 要素なし | 135 | 8/9秒 |",
+    "es": "| Sin elemento `sound` | 135 | 8/9 s |",
+    "zh": "| 无 `sound` 元素 | 135 | 8/9 秒 |"
+  },
+  "Run after installing the repository's Python SDK.": {
+    "en": "Run after installing the repository's Python SDK.",
+    "ja": "リポジトリのPython SDKをインストールしてから実行します。",
+    "es": "Ejecuta la comprobación tras instalar el SDK de Python del repositorio.",
+    "zh": "安装本仓库的 Python SDK 后运行。"
+  },
+  "The check reads this fixture's XML and compares it with the authored expectations. It also reads representative note gates from a small Core plan constructed from the expected Visits. The check is limited to this score. General import, export, and playback rendering remain future work. [W3C MusicXML 4.0 reference](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)": {
+    "en": "The check reads this fixture's XML and compares it with the authored expectations. It also reads representative note gates from a small Core plan constructed from the expected Visits. The check is limited to this score. General import, export, and playback rendering remain future work. [W3C MusicXML 4.0 reference](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)",
+    "ja": "検証器は試験用のXMLを読み、作成済みの期待結果と比較します。期待されるVisitから作った小さなCoreのプランで、代表的なノートの発音区間も確認します。対象はこの楽譜です。汎用の読み込み・書き出しと音声レンダーは今後の開発対象です。[W3C MusicXML 4.0リファレンス](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)",
+    "es": "El verificador lee este XML y lo compara con los resultados esperados. Comprueba también duraciones activas de notas representativas en un pequeño plan Core basado en los Visit esperados. Se limita a esta partitura. La importación, exportación y renderización generales quedan pendientes. [Referencia de W3C MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)",
+    "zh": "验证器读取该测试 XML 并与编写的预期结果比较。还会在按预期 Visit 构造的小型 Core 计划中读取有代表性的音符发音区间。检查仅覆盖此乐谱；通用导入、导出和播放渲染仍待开发。[W3C MusicXML 4.0 参考](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)"
+  },
+  "Inspect the initial tempo before importing": {
+    "en": "Inspect the initial tempo before importing",
+    "ja": "読み込み前に先頭のテンポを確認する",
+    "es": "Inspeccionar el tempo inicial antes de importar",
+    "zh": "导入前检查初始速度"
+  },
+  "The Python reference reader extracts the tempo at source tick 0 and explains which MusicXML instruction supplied the result. Run it with Python 3.11 or later.": {
+    "en": "The Python reference reader extracts the tempo at source tick 0 and explains which MusicXML instruction supplied the result. Run it with Python 3.11 or later.",
+    "ja": "Pythonの参照リーダーはSource Tick 0のテンポを抽出し、どのMusicXML指示を採用したかを示します。Python 3.11以降で実行します。",
+    "es": "El lector de referencia de Python extrae el tempo del Source Tick 0 e indica qué instrucción MusicXML dio el resultado. Usa Python 3.11 o posterior.",
+    "zh": "Python 参考读取器提取 Source Tick 0 的速度并说明采用了哪条 MusicXML 指令。使用 Python 3.11 或更高版本。"
+  },
+  "The JSON result identifies the part, measure number and one-based child position within that measure. `printedMark` keeps the beat unit, dots and decimal text. `soundQuarterBpm` keeps the explicit playback value when present. `quarterBpmFromPrintedMark` and `selectedQuarterBpm` are exact rational strings, such as `\"135\"` or `\"865/8\"`. `selectedFrom` records whether the selected value came from `sound` or the metronome calculation. A caller can retain the original XML and later map these values to Notation and Core.": {
+    "en": "The JSON result identifies the part, measure number and one-based child position within that measure. `printedMark` keeps the beat unit, dots and decimal text. `soundQuarterBpm` keeps the explicit playback value when present. `quarterBpmFromPrintedMark` and `selectedQuarterBpm` are exact rational strings, such as `\"135\"` or `\"865/8\"`. `selectedFrom` records whether the selected value came from `sound` or the metronome calculation. A caller can retain the original XML and later map these values to Notation and Core.",
+    "ja": "JSON結果にはパート、小節番号、小節内の子要素の1始まりの位置が入ります。`printedMark` は拍の単位、付点、元の10進表記を、`soundQuarterBpm` は明示的な再生テンポを保持します。`quarterBpmFromPrintedMark` と `selectedQuarterBpm` は `\"135\"` や `\"865/8\"` のような正確な有理数文字列です。`selectedFrom` は `sound` とメトロノーム換算のどちらを使ったかを記録します。呼び出し側は元XMLを保管し、後でNotationとCoreに割り当てられます。",
+    "es": "El resultado JSON identifica parte, compás y posición del elemento hijo desde uno. `printedMark` conserva unidad, puntillos y texto decimal. `soundQuarterBpm` conserva el tempo explícito si existe. `quarterBpmFromPrintedMark` y `selectedQuarterBpm` son cadenas racionales exactas, como `\"135\"` o `\"865/8\"`. `selectedFrom` indica si el valor procede de `sound` o del cálculo de metrónomo. El llamador puede conservar el XML y trasladar los valores a Notation y Core después.",
+    "zh": "JSON 结果标识声部、小节编号及小节内从 1 开始的子元素位置。`printedMark` 保留拍单位、附点和十进制原文；若有显式播放速度，`soundQuarterBpm` 保留该值。`quarterBpmFromPrintedMark` 与 `selectedQuarterBpm` 使用精确有理数字符串，如 `\"135\"` 或 `\"865/8\"`。`selectedFrom` 记录选择来自 `sound` 还是节拍器换算。调用方可保留原始 XML，之后映射至 Notation 与 Core。"
+  },
+  "The example accepts an uncompressed, unnamespaced MusicXML 4.0 `score-partwise` document in UTF-8, up to 1 MiB, without DTD or entity declarations. It supports a single tempo direction in the first measure of the first part, before the first note, backup or forward. That direction can contain a single `sound tempo`, a single visible `metronome` mark, or both. The metronome beat may be a whole, half, quarter, eighth or sixteenth note with zero to three dots. Tempo values are positive decimal tokens of at most 32 characters. Words such as “Allegro” remain part of the supplied XML. Layout, the remaining score, and a complete MusicXML schema validation are outside this extraction.": {
+    "en": "The example accepts an uncompressed, unnamespaced MusicXML 4.0 `score-partwise` document in UTF-8, up to 1 MiB, without DTD or entity declarations. It supports a single tempo direction in the first measure of the first part, before the first note, backup or forward. That direction can contain a single `sound tempo`, a single visible `metronome` mark, or both. The metronome beat may be a whole, half, quarter, eighth or sixteenth note with zero to three dots. Tempo values are positive decimal tokens of at most 32 characters. Words such as “Allegro” remain part of the supplied XML. Layout, the remaining score, and a complete MusicXML schema validation are outside this extraction.",
+    "ja": "対象は非圧縮、名前空間なし、UTF-8、1 MiB以下で、DTDや実体宣言を含まないMusicXML 4.0 `score-partwise` です。最初のパートの第1小節でノート、backup、forwardより前にあるテンポ指示1つに対応します。1つの `sound tempo`、表示される `metronome` 1つ、または両方を含められます。拍単位は全・2分・4分・8分・16分音符で、付点は0〜3個です。テンポは32文字以内の正の10進表記です。「Allegro」などの語は元XMLに残ります。レイアウト、残りの楽譜、完全なスキーマ検証は抽出範囲外です。",
+    "es": "El ejemplo admite un `score-partwise` MusicXML 4.0 UTF-8 sin comprimir ni espacio de nombres, de hasta 1 MiB, sin DTD ni declaraciones de entidades. Admite una dirección de tempo en el primer compás de la primera parte, antes de la primera nota, backup o forward. Puede incluir un `sound tempo`, una marca visible `metronome` o ambos. Admite redonda, blanca, negra, corchea o semicorchea con hasta tres puntillos. Los tempos son decimales positivos de hasta 32 caracteres. Palabras como «Allegro» permanecen en el XML. El diseño, el resto de la partitura y la validación de esquema completa quedan fuera de la extracción.",
+    "zh": "示例接受未压缩、无命名空间的 UTF-8 MusicXML 4.0 `score-partwise` 文档，最大 1 MiB，且无 DTD 或实体声明。只支持第一个声部第一小节中，首个音符、backup 或 forward 之前的一条速度指示。该指示可含一个 `sound tempo`、一个可见 `metronome`，或二者都含。拍单位支持全音符、二分、四分、八分或十六分音符，带零到三个附点。速度为最长 32 字符的正十进制字面值。“Allegro”等文字留在原 XML 中。排版、其余乐谱及完整架构验证不在此次提取范围内。"
+  },
+  "| Diagnostic | When it applies |": {
+    "en": "| Diagnostic | When it applies |",
+    "ja": "| 診断 | 該当する条件 |",
+    "es": "| Diagnóstico | Cuándo se aplica |",
+    "zh": "| 诊断 | 触发条件 |"
+  },
+  "| `input-limit`, `input-read` | Input is over the reference limit or the command cannot read the file. |": {
+    "en": "| `input-limit`, `input-read` | Input is over the reference limit or the command cannot read the file. |",
+    "ja": "| `input-limit`, `input-read` | 入力が上限を超えているか、ファイルを読み込めません。 |",
+    "es": "| `input-limit`, `input-read` | La entrada supera el límite o no se puede leer el archivo. |",
+    "zh": "| `input-limit`, `input-read` | 输入超出参考上限，或命令无法读取文件。 |"
+  },
+  "| `unsupported-document`, `invalid-xml` | The encoding, root, version or declaration is outside scope, or XML parsing fails. |": {
+    "en": "| `unsupported-document`, `invalid-xml` | The encoding, root, version or declaration is outside scope, or XML parsing fails. |",
+    "ja": "| `unsupported-document`, `invalid-xml` | 文字コード、ルート、バージョン、宣言が対象外か、XMLの解析に失敗しました。 |",
+    "es": "| `unsupported-document`, `invalid-xml` | Codificación, raíz, versión o declaración fuera del ámbito, o error de análisis XML. |",
+    "zh": "| `unsupported-document`, `invalid-xml` | 编码、根元素、版本或声明不在范围内，或 XML 解析失败。 |"
+  },
+  "| `tempo-absent` | No metronome mark or explicit playback tempo is present. |": {
+    "en": "| `tempo-absent` | No metronome mark or explicit playback tempo is present. |",
+    "ja": "| `tempo-absent` | メトロノーム記号も明示的な再生テンポもありません。 |",
+    "es": "| `tempo-absent` | No hay marca metronómica ni tempo de reproducción explícito. |",
+    "zh": "| `tempo-absent` | 没有节拍器标记或显式播放速度。 |"
+  },
+  "| `tempo-outside-scope` | A tempo is declared elsewhere, or the direction specifies an offset, voice, staff or pass. Standalone measure-level `sound` is also outside this scope. |": {
+    "en": "| `tempo-outside-scope` | A tempo is declared elsewhere, or the direction specifies an offset, voice, staff or pass. Standalone measure-level `sound` is also outside this scope. |",
+    "ja": "| `tempo-outside-scope` | 別の位置にテンポがあるか、指示にオフセット、声部、譜表、周回が指定されています。小節直下の `sound` も対象外です。 |",
+    "es": "| `tempo-outside-scope` | Hay tempo en otra posición, o la dirección especifica desplazamiento, voz, pentagrama o pasada. Un `sound` independiente en el compás también queda fuera. |",
+    "zh": "| `tempo-outside-scope` | 速度在其他位置声明，或指示指定了偏移、声部、谱表或遍次。小节下独立 `sound` 也超出范围。 |"
+  },
+  "| `tempo-multiple` | Competing start directions or multiple declarations of the same kind share the initial direction. |": {
+    "en": "| `tempo-multiple` | Competing start directions or multiple declarations of the same kind share the initial direction. |",
+    "ja": "| `tempo-multiple` | 開始テンポの指示が競合しているか、先頭の指示に同じ種類の宣言が複数あります。 |",
+    "es": "| `tempo-multiple` | Hay instrucciones iniciales en conflicto o varias declaraciones del mismo tipo en la dirección inicial. |",
+    "zh": "| `tempo-multiple` | 起始指示有冲突，或初始指示中有多个同类声明。 |"
+  },
+  "| `invalid-location` | The tempo source lacks a part ID or a measure number. |": {
+    "en": "| `invalid-location` | The tempo source lacks a part ID or a measure number. |",
+    "ja": "| `invalid-location` | テンポの位置にパートIDか小節番号がありません。 |",
+    "es": "| `invalid-location` | Falta el ID de parte o el número de compás del tempo. |",
+    "zh": "| `invalid-location` | 速度来源缺少声部 ID 或小节编号。 |"
+  },
+  "| `unsupported-metronome`, `unsupported-sound-tempo` | The reader cannot apply the tempo. Examples include a metronome range, a metric modulation, and `sound tempo=\"0\"` requesting a pause. |": {
+    "en": "| `unsupported-metronome`, `unsupported-sound-tempo` | The reader cannot apply the tempo. Examples include a metronome range, a metric modulation, and `sound tempo=\"0\"` requesting a pause. |",
+    "ja": "| `unsupported-metronome`, `unsupported-sound-tempo` | テンポを適用できません。範囲指定、拍の等価変換、一時停止を表す `sound tempo=\"0\"` などが該当します。 |",
+    "es": "| `unsupported-metronome`, `unsupported-sound-tempo` | El lector no puede aplicar el tempo. Por ejemplo, un rango metronómico, una modulación métrica o `sound tempo=\"0\"` para una pausa. |",
+    "zh": "| `unsupported-metronome`, `unsupported-sound-tempo` | 读取器无法应用速度，例如节拍器范围、节拍调制或请求暂停的 `sound tempo=\"0\"`。 |"
+  },
+  "On failure the command exits with status 2 and writes a JSON diagnostic to standard error. The reader emits advisory data for one tempo and leaves project writing to a later adapter. [MusicXML direction](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/direction/) · [Metronome](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)": {
+    "en": "On failure the command exits with status 2 and writes a JSON diagnostic to standard error. The reader emits advisory data for one tempo and leaves project writing to a later adapter. [MusicXML direction](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/direction/) · [Metronome](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)",
+    "ja": "失敗時は終了コード2で標準エラーにJSON診断を出します。リーダーはテンポ1件の参考情報を返し、プロジェクトの書き込みは後続アダプターが担当します。[MusicXML direction](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/direction/) · [Metronome](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)",
+    "es": "Si falla, termina con código 2 y escribe un diagnóstico JSON en la salida de error. El lector informa sobre un tempo; un adaptador posterior se encarga de escribir el proyecto. [MusicXML direction](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/direction/) · [Metronome](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)",
+    "zh": "失败时以状态码 2 退出，将 JSON 诊断写入标准错误。读取器为一条速度提供参考数据，后续适配器负责写入项目。[MusicXML direction](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/direction/) · [Metronome](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/metronome/) · [Sound](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/sound/)"
+  },
+  "See where the two values live in Core": {
+    "en": "See where the two values live in Core",
+    "ja": "Coreのどこに2つの値を置くか",
+    "es": "Dónde se guardan los dos valores en Core",
+    "zh": "两个速度值在 Core 中的位置"
+  },
+  "[Tempo placement score](tempo-placement.ostf) is an authored Core example for the variant with explicit 108.125 BPM. The checker compares it with the reader's report and opens it with the Python SDK.": {
+    "en": "[Tempo placement score](tempo-placement.ostf) is an authored Core example for the variant with explicit 108.125 BPM. The checker compares it with the reader's report and opens it with the Python SDK.",
+    "ja": "[テンポ配置のスコア](tempo-placement.ostf)は、明示的に108.125 BPMを指定した場合のCoreの例です。検証器は参照リーダーの結果と比較し、Python SDKで開きます。",
+    "es": "La [partitura de colocación del tempo](tempo-placement.ostf) es un Core preparado para la variante explícita de 108.125 BPM. El verificador lo compara con el informe del lector y lo abre con el SDK de Python.",
+    "zh": "[速度放置示例](tempo-placement.ostf)是显式指定 108.125 BPM 的 Core 样例。验证器将其与读取器报告对照，并使用 Python SDK 打开。"
+  },
+  "| Purpose | Where to look in the score | Value |": {
+    "en": "| Purpose | Where to look in the score | Value |",
+    "ja": "| 用途 | スコアの参照先 | 値 |",
+    "es": "| Propósito | Dónde buscar | Valor |",
+    "zh": "| 用途 | 在乐曲数据中的位置 | 值 |"
+  },
+  "| Playback tempo at the source origin | `timeline.tempoChanges[0]` | `at: 0`, `bpm: 108.125` (865/8 exactly) |": {
+    "en": "| Playback tempo at the source origin | `timeline.tempoChanges[0]` | `at: 0`, `bpm: 108.125` (865/8 exactly) |",
+    "ja": "| ソースの起点の再生テンポ | `timeline.tempoChanges[0]` | `at: 0`、`bpm: 108.125`（正確には865/8） |",
+    "es": "| Tempo de reproducción en el origen | `timeline.tempoChanges[0]` | `at: 0`, `bpm: 108.125` (exactamente 865/8) |",
+    "zh": "| 源时间起点的播放速度 | `timeline.tempoChanges[0]` | `at: 0`、`bpm: 108.125`（精确为 865/8） |"
+  },
+  "| Printed beat and speed | `notation.marks[0].tempo` | Quarter, one dot, 90 per minute |": {
+    "en": "| Printed beat and speed | `notation.marks[0].tempo` | Quarter, one dot, 90 per minute |",
+    "ja": "| 表示する拍と速さ | `notation.marks[0].tempo` | 付点4分音符、毎分90 |",
+    "es": "| Pulso y velocidad impresos | `notation.marks[0].tempo` | Negra con un puntillo, 90 por minuto |",
+    "zh": "| 谱面拍单位与速度 | `notation.marks[0].tempo` | 附点四分音符，每分钟 90 |"
+  },
+  "| Written position | `notation.marks[0].anchor` | Start of `opening-measure`, with quarter-note offset 0/1 |": {
+    "en": "| Written position | `notation.marks[0].anchor` | Start of `opening-measure`, with quarter-note offset 0/1 |",
+    "ja": "| 楽譜上の位置 | `notation.marks[0].anchor` | `opening-measure` の開始、4分音符基準のオフセット0/1 |",
+    "es": "| Posición escrita | `notation.marks[0].anchor` | Inicio de `opening-measure`, desplazamiento de 0/1 negras |",
+    "zh": "| 谱面位置 | `notation.marks[0].anchor` | `opening-measure` 开头，四分音符偏移 0/1 |"
+  },
+  "The reference report carries the MusicXML location and the reason for choosing 108.125 BPM. The authored example shows the two destination fields.": {
+    "en": "The reference report carries the MusicXML location and the reason for choosing 108.125 BPM. The authored example shows the two destination fields.",
+    "ja": "参照リーダーのレポートにはMusicXML内の位置と108.125 BPMを選んだ理由が入り、Coreの例には2つの保存先が入っています。",
+    "es": "El informe lleva la ubicación MusicXML y la razón para elegir 108.125 BPM. El Core de ejemplo muestra los dos campos de destino.",
+    "zh": "参考报告记录 MusicXML 位置及选择 108.125 BPM 的理由。Core 示例显示两个目标字段。"
+  },
+  "Preview an import into an existing score": {
+    "en": "Preview an import into an existing score",
+    "ja": "既存スコアへの取り込みをプレビューする",
+    "es": "Previsualizar la importación en una partitura existente",
+    "zh": "预览导入到已有乐曲数据"
+  },
+  "Run the Python preview with a MusicXML source and a Core 6.0.0 destination. When the source has a printed tempo, pass the ID of its mapped opening measure in Notation. When inserting a new mark, supply an unused Notation ID.": {
+    "en": "Run the Python preview with a MusicXML source and a Core 6.0.0 destination. When the source has a printed tempo, pass the ID of its mapped opening measure in Notation. When inserting a new mark, supply an unused Notation ID.",
+    "ja": "Pythonのプレビューに元のMusicXMLと取り込み先のCore 6.0.0を渡します。元に表示テンポがある場合は、Notationで対応する冒頭小節のIDを指定します。記号を追加する場合は未使用のNotation IDを渡します。",
+    "es": "Ejecuta la vista previa de Python con MusicXML de origen y Core 6.0.0 de destino. Si el origen tiene un tempo impreso, pasa el ID del compás inicial correspondiente en Notation. Para insertar una marca, indica un ID de Notation libre.",
+    "zh": "使用源 MusicXML 和目标 Core 6.0.0 运行 Python 预览。源包含谱面速度时，传入映射到 Notation 的开头小节 ID。插入新标记时提供未使用的 Notation ID。"
+  },
+  "The first command demonstrates a conflict. The source requests 135 BPM and the destination already has 108.125 BPM at tick 0. It exits with status 2 and prints `playback-conflict` as JSON to standard error. The tests also exercise successful reuse and insertion with matching source tempo.": {
+    "en": "The first command demonstrates a conflict. The source requests 135 BPM and the destination already has 108.125 BPM at tick 0. It exits with status 2 and prints `playback-conflict` as JSON to standard error. The tests also exercise successful reuse and insertion with matching source tempo.",
+    "ja": "最初のコマンドは、元が135 BPMを要求し、取り込み先のtick 0にはすでに108.125 BPMがある競合例です。終了コード2で標準エラーに `playback-conflict` のJSONを出します。試験では、テンポが一致したときの再利用と追加も確認します。",
+    "es": "El primer comando demuestra un conflicto entre 135 BPM de origen y 108.125 BPM ya guardados en el tick 0. Termina con código 2 y emite `playback-conflict` en JSON en la salida de error. Las pruebas también verifican reutilización e inserción cuando el tempo coincide.",
+    "zh": "第一个命令演示冲突：源要求 135 BPM，目标 tick 0 已有 108.125 BPM。命令以状态码 2 退出，向标准错误写入 JSON `playback-conflict`。测试也覆盖速度相符时成功复用和插入。"
+  },
+  "| Destination | Proposed outcome |": {
+    "en": "| Destination | Proposed outcome |",
+    "ja": "| 保存先 | 提案する処理 |",
+    "es": "| Destino | Resultado de la propuesta |",
+    "zh": "| 目标 | 提议的处理 |"
+  },
+  "| Core at tick 0 | Reuse one exactly equal BPM. Insert when absent. Diagnose a different BPM or multiple tick-0 events. Later tempo events stay outside the edit. |": {
+    "en": "| Core at tick 0 | Reuse one exactly equal BPM. Insert when absent. Diagnose a different BPM or multiple tick-0 events. Later tempo events stay outside the edit. |",
+    "ja": "| tick 0のCore | 同じBPMが1件なら再利用し、なければ追加します。BPMが異なるかtick 0のイベントが複数あれば診断します。後続のテンポは変更範囲外です。 |",
+    "es": "| Core en el tick 0 | Reutiliza un BPM exactamente igual e inserta si falta. Diagnostica un BPM distinto o varios eventos en el tick 0. Los tempos posteriores quedan fuera. |",
+    "zh": "| tick 0 的 Core | 复用一条完全相等的 BPM，缺失时插入。不同 BPM 或多个 tick 0 事件会触发诊断。后续速度不在编辑范围。 |"
+  },
+  "| Notation at the mapped opening measure | Reuse one equivalent, visible, unscoped metronome mark with the same measure-offset anchor. Diagnose a different, scoped or event-anchored opening mark. Insert with the supplied unused ID when no tempo mark occupies the opening. |": {
+    "en": "| Notation at the mapped opening measure | Reuse one equivalent, visible, unscoped metronome mark with the same measure-offset anchor. Diagnose a different, scoped or event-anchored opening mark. Insert with the supplied unused ID when no tempo mark occupies the opening. |",
+    "ja": "| 対応先の冒頭小節のNotation | 同じ小節内位置アンカーを持つ、対象範囲指定のない同等の表示記号が1件なら再利用します。異なる記号、範囲付き、イベントに結び付く開始記号は診断します。冒頭にテンポ記号がなければ、指定の未使用IDで追加します。 |",
+    "es": "| Notation del compás inicial asignado | Reutiliza una sola marca visible equivalente, sin limitar el ámbito y con el mismo anclaje de compás y desplazamiento. Diagnostica una marca inicial distinta, acotada o anclada a un evento. Si falta, inserta con el ID libre indicado. |",
+    "zh": "| 映射开头小节中的 Notation | 复用一条同小节偏移锚点、可见且无范围限制的等效节拍器标记。不同、带范围或锚定于事件的开头标记会触发诊断。没有速度标记时，用所提供的未用 ID 插入。 |"
+  },
+  "| MusicXML carrying only a playback tempo | Plan the Core tempo and skip Notation. |": {
+    "en": "| MusicXML carrying only a playback tempo | Plan the Core tempo and skip Notation. |",
+    "ja": "| 再生テンポだけのMusicXML | Coreのテンポだけを計画し、Notationは更新対象から外します。 |",
+    "es": "| MusicXML con tempo solo de reproducción | Planifica el tempo Core y omite Notation. |",
+    "zh": "| 仅含播放速度的 MusicXML | 规划 Core 速度，跳过 Notation。 |"
+  },
+  "The caller supplies the measure binding. The preview checks its ID and that it is the first measure in its part. Part names, measure labels and array order are never used to infer identity. The preview keeps source provenance, records SHA-256 of both input files, and emits exact decimal strings for the proposed numbers. The JSON describes a plan. Opening the score and simulating insertions are separate verification steps. The command never writes either input or a replacement Core file.": {
+    "en": "The caller supplies the measure binding. The preview checks its ID and that it is the first measure in its part. Part names, measure labels and array order are never used to infer identity. The preview keeps source provenance, records SHA-256 of both input files, and emits exact decimal strings for the proposed numbers. The JSON describes a plan. Opening the score and simulating insertions are separate verification steps. The command never writes either input or a replacement Core file.",
+    "ja": "呼び出し側が小節の対応関係を指定します。プレビューはそのIDと、パートの先頭小節であることを確認します。パート名、小節のラベル、配列上の順番からIDを推定しません。元資料の出典を保持し、両入力のSHA-256と候補値の正確な10進文字列を出力します。JSONは計画です。スコアの再読込や挿入のシミュレーションは別の検証で行います。このコマンドは元ファイルや差し替え用Coreを書き込みません。",
+    "es": "El llamador aporta la correspondencia de compás. La vista previa verifica su ID y que sea primero en su parte. No infiere identidad por nombres, etiquetas ni orden del array. Conserva la procedencia, registra SHA-256 de ambas entradas y emite decimales exactos. El JSON describe el plan. Abrir el Core y simular las inserciones son comprobaciones separadas. El comando no escribe las entradas ni un Core nuevo.",
+    "zh": "调用方提供小节绑定。预览核对 ID 及其为该声部首小节。不从声部名、小节标签或数组顺序推断标识。保留源出处，记录两个输入的 SHA-256 并输出提议数值的精确十进制字符串。JSON 说明计划。打开乐曲数据和模拟插入是独立验证步骤。命令不会写入任一输入或替换 Core。"
+  },
+  "Generate and reopen a Core candidate": {
+    "en": "Generate and reopen a Core candidate",
+    "ja": "Coreの候補を生成して開き直す",
+    "es": "Generar y reabrir un candidato Core",
+    "zh": "生成并重新打开 Core 候选"
+  },
+  "Run the staging example from the repository checkout with its Python SDK available. Pass the `sourceSha256` and `baseSha256` from a successful preview, along with the same measure and mark IDs. The command emits the candidate's UTF-8 bytes to standard output.": {
+    "en": "Run the staging example from the repository checkout with its Python SDK available. Pass the `sourceSha256` and `baseSha256` from a successful preview, along with the same measure and mark IDs. The command emits the candidate's UTF-8 bytes to standard output.",
+    "ja": "リポジトリからPython SDKを使える状態で候補作成例を実行します。成功したプレビューの `sourceSha256` と `baseSha256`、同じ小節と記号のIDを渡します。候補のUTF-8バイト列が標準出力に出ます。",
+    "es": "Ejecuta la preparación en el repositorio con su SDK de Python disponible. Pasa `sourceSha256` y `baseSha256` de una vista previa correcta y los mismos ID de compás y marca. El comando emite los bytes UTF-8 del candidato por la salida estándar.",
+    "zh": "在仓库检出中准备好 Python SDK 后运行暂存示例。传入成功预览的 `sourceSha256` 和 `baseSha256`，以及相同的小节和标记 ID。命令向标准输出写出候选的 UTF-8 字节。"
+  },
+  "Staging checks both original byte sequences, repeats conflict detection, and inserts only the missing items. It writes the BPM and printed tempo as exact JSON decimal tokens. The existing tempo events, notation content and unrelated JSON bytes remain intact. When both values can be reused, the output is the original Core byte sequence.": {
+    "en": "Staging checks both original byte sequences, repeats conflict detection, and inserts only the missing items. It writes the BPM and printed tempo as exact JSON decimal tokens. The existing tempo events, notation content and unrelated JSON bytes remain intact. When both values can be reused, the output is the original Core byte sequence.",
+    "ja": "候補作成では両方の元のバイト列を照合し、競合を再検出して不足分だけを挿入します。BPMと表示テンポは正確なJSONの10進表記にし、既存のテンポイベント、記譜内容、無関係なJSONバイトを保持します。両方の値を再利用できれば元のCoreのバイト列をそのまま出力します。",
+    "es": "La preparación verifica ambas secuencias originales, repite la detección de conflictos e inserta solo lo que falta. Escribe el BPM y el tempo impreso como tokens JSON decimales exactos. Conserva eventos, notación y demás bytes JSON. Si reutiliza ambos valores, devuelve exactamente los bytes originales de Core.",
+    "zh": "暂存核对两个原始字节序列、重新检测冲突，只插入缺少的项目。BPM 和谱面速度写为精确 JSON 十进制标记，已有速度事件、记谱内容及无关 JSON 字节均保留。两值均可复用时返回原始 Core 字节。"
+  },
+  "The command reopens the candidate through the Python SDK before emitting it. A changed source or base produces `source-changed` or `base-changed`, exits with status 2, and leaves standard output empty. The candidate is for a standalone Core score.": {
+    "en": "The command reopens the candidate through the Python SDK before emitting it. A changed source or base produces `source-changed` or `base-changed`, exits with status 2, and leaves standard output empty. The candidate is for a standalone Core score.",
+    "ja": "標準出力に書く前にPython SDKで候補を開き直します。元または取り込み先が変わっている場合は `source-changed` または `base-changed` を報告し、終了コード2で標準出力は空になります。候補は単体のCoreスコアです。",
+    "es": "El comando reabre el candidato con el SDK de Python antes de emitirlo. Si cambió el origen o la base, devuelve `source-changed` o `base-changed`, termina con código 2 y deja vacía la salida estándar. El candidato es una partitura Core independiente.",
+    "zh": "命令先使用 Python SDK 重新打开候选再输出。源或基准已变更时返回 `source-changed` 或 `base-changed`，以状态码 2 退出，标准输出为空。候选为独立 Core 乐曲数据。"
+  },
+  "Follow a competing Save, then Undo and Redo": {
+    "en": "Follow a competing Save, then Undo and Redo",
+    "ja": "保存競合からUndo・Redoまでをたどる",
+    "es": "Seguir un guardado concurrente, Undo y Redo",
+    "zh": "观察保存竞争以及撤销与重做"
+  },
+  "The Python reference host uses two connections to a temporary SQLite database. It stages both the initial playback tempo and the printed mark as one edit. A second connection saves a title change between the first connection's preflight read and its conditional update.": {
+    "en": "The Python reference host uses two connections to a temporary SQLite database. It stages both the initial playback tempo and the printed mark as one edit. A second connection saves a title change between the first connection's preflight read and its conditional update.",
+    "ja": "Python参照ホストは一時SQLiteデータベースに2接続を開き、先頭の再生テンポと表示記号を1回の編集にまとめます。最初の接続が保存前に読み取ってから条件付き更新を試みるまでの間に、別の接続で曲名変更を保存します。",
+    "es": "El host Python abre dos conexiones a una base SQLite temporal. Prepara el tempo inicial y la marca impresa como una única edición. La segunda conexión guarda un cambio de título entre la lectura preliminar y la actualización condicional de la primera.",
+    "zh": "Python 参考宿主使用两个临时 SQLite 连接，将初始播放速度和谱面标记暂存为一次编辑。在第一连接预读和条件更新之间，第二连接保存标题修改。"
+  },
+  "The check verifies that the losing Save creates no receipt, and that the old proposal is refused after reload even if submitted with the new project revision. Undo restores the exact bytes from the second editor's Save. Even when those bytes match the import's base again, a proposal carrying the old project revision is stale. Redo restores the imported bytes, including the second editor's title and the later tempo change. A new SQLite connection reopens the final checkpoint. This reference example covers standalone Core and uses a temporary database.": {
+    "en": "The check verifies that the losing Save creates no receipt, and that the old proposal is refused after reload even if submitted with the new project revision. Undo restores the exact bytes from the second editor's Save. Even when those bytes match the import's base again, a proposal carrying the old project revision is stale. Redo restores the imported bytes, including the second editor's title and the later tempo change. A new SQLite connection reopens the final checkpoint. This reference example covers standalone Core and uses a temporary database.",
+    "ja": "検証器は、競合に負けた保存には確定記録が作られず、再読込後は新しいプロジェクト改訂で送っても古い提案が拒否されることを確認します。Undoは別の編集側が保存した完全なバイト列を復元します。復元したバイト列が元の取り込み条件と一致しても、旧プロジェクト改訂の提案は古いままです。Redoは別の編集側の曲名と後続のテンポ変更も含め、取り込み済みのバイト列を復元します。最終保存は別のSQLite接続で開き直します。この例は単体Coreと一時データベースを使います。",
+    "es": "La prueba verifica que el guardado perdedor no crea recibo y que, al recargar, se rechaza la propuesta anterior incluso con la revisión nueva. Undo recupera los bytes exactos guardados por el segundo editor. Aunque vuelvan a coincidir con la base de importación, una propuesta con revisión antigua sigue obsoleta. Redo recupera los bytes importados, incluido el título del segundo editor y el tempo posterior. Otra conexión SQLite reabre el punto final. El ejemplo usa Core independiente y una base temporal.",
+    "zh": "验证器确认落败的保存不会生成回执，重新加载后即使使用新项目修订，旧提案仍被拒绝。撤销精确恢复第二编辑方保存的字节。即使这些字节再次与导入基准相同，带旧项目修订的提案仍过期。重做恢复导入后的字节，包含第二编辑方的标题和后续速度变更。新的 SQLite 连接重新打开最终检查点。此例使用独立 Core 和临时数据库。"
+  },
+  "After building the TypeScript SDK, run the same sequence in the JavaScript reference host with a Node.js version that provides `node:sqlite`. Python supplies the staged candidate bytes. The JavaScript host independently performs the title edit, Save conflict, reload, Undo and Redo. The runner compares the traces and uses Python to reopen the JavaScript database and verify its Save receipts.": {
+    "en": "After building the TypeScript SDK, run the same sequence in the JavaScript reference host with a Node.js version that provides `node:sqlite`. Python supplies the staged candidate bytes. The JavaScript host independently performs the title edit, Save conflict, reload, Undo and Redo. The runner compares the traces and uses Python to reopen the JavaScript database and verify its Save receipts.",
+    "ja": "TypeScript SDKのビルド後、`node:sqlite` があるNode.jsでJavaScript参照ホストを実行できます。候補のバイト列はPythonが作り、JavaScriptホストはタイトル変更、保存競合、再読込、Undo・Redoを独立して実行します。ランナーは両方の記録を比較し、PythonでJavaScriptのデータベースを再度開いて保存確定記録を照合します。",
+    "es": "Tras compilar el SDK de TypeScript, ejecuta la secuencia en el host JavaScript con una versión de Node.js que incluya `node:sqlite`. Python aporta los bytes del candidato. El host JavaScript realiza por separado el cambio de título, el conflicto, la recarga, Undo y Redo. El ejecutor coteja las trazas y reabre con Python la base JavaScript para verificar los recibos.",
+    "zh": "构建 TypeScript SDK 后，用提供 `node:sqlite` 的 Node.js 在 JavaScript 参考宿主执行同一序列。Python 提供暂存候选字节；JavaScript 宿主独立执行标题编辑、保存竞争、重新加载、撤销和重做。运行器比较两者记录，并用 Python 重新打开 JavaScript 数据库校验保存回执。"
+  },
   "Map saved Source Ticks to sample frames": {
     "en": "Map saved Source Ticks to sample frames",
     "ja": "保存済みのSource Tickをサンプルフレームに変換する",
