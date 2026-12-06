@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## パラメーターの識別と値の変換を4言語で揃える
+
+developの `edcdece3` から、Parameter Catalogの冒頭を仕様本文に揃えた。プロジェクト改訂とカタログ改訂の使い分け、読み取り・書き込み・オートメーション・モジュレーションの4権限、数値・真偽値・選択式、線形変換と65,536バイトの入力上限を説明した。4言語で38個のAPI・JSON表記、10行の表、言語切り替えと参照リンクを照合した。未収録翻訳は264件から177件に減った。直前のAUv3と保存記録の再検証は通過した。 [識別情報と対応機能](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#identity-and-capabilities)
+
 ## 保存点の置き換えとVST3提案の7項目を4言語で揃える
 
 developの `462e862b` から、Parameter Catalogの読者版で保存点の置き換えを仕様本文と揃えた。正の10進数を表す改訂文字列、小文字のSHA-256、置き換え前後の正規化値など7項目を表にした。VST3のToolに送る6項目と、返る7項目、ホストの確定とUndoの条件を明記した。4言語で13個のインライン表記と4件の再現手順リンクを照合し、同文書の未収録翻訳は336件から264件に減った。直前のAUv3と保存記録の再検証は通過した。 [置き換えの仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)

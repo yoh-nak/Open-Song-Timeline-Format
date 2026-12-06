@@ -4,17 +4,35 @@
 
 **开发草案 · 辅助翻译**
 
-宿主提供项目中一个插件实例的授权参数视图。
+**开发草案。** 目录修订版 1 描述主机对一个已加载插件实例授权公开的视图。这是可与 [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) 和 [Project Sync](OSTF_TOOLS_PROJECT_SYNC.md) 配合的可选运行时交换。其修订号独立于 Core 和 OSTFP 的版本。既有 Tool 的发现和编辑请求继续沿用原有契约。
 
-`revision` 标识目录契约版本（1）。`projectId` 和 `instanceId` 标识目标。`projectRevision` 和 `catalogRevision` 分别表示项目和目录的当前修订号。`plugin.format` 和 `plugin.pluginId` 标识格式和产品。
+<a id="identity-and-capabilities"></a>
+## 标识与能力
 
-`parameters[]` 中的每项都有 `id`、`name` 和可选的 `description`。可选的 `semantic` 记录语义 ID 和来源（`vendor`、`adapter`、`host`）。`access` 具有独立的 `read`、`write`、`automate` 和 `modulate` 权限。有读取权限时才提供当前值 `value`。
+| 字段 | 含义 |
+|---|---|
+| `revision` | 目录契约的修订号。本草案接受 1。 |
+| `projectId`、`instanceId` | 当前打开的项目及其中已加载的插件实例。主机管理其范围。 |
+| `projectRevision`、`catalogRevision` | 正的安全整数。主机提交编辑时推进项目修订号，描述或能力映射变化时推进目录修订号。客户端提出写入前必须重新读取并核对当前授权。 |
+| `plugin.format`、`plugin.pluginId` | 格式和产品的不透明标识。参数 ID 是在此目录内唯一的不透明字符串。 |
+| `parameters[].id`、`name`、`description` | 目录中稳定的参数 ID、显示名称及可选说明。供人阅读的标签可以独立于 ID 变化。 |
+| `parameters[].semantic` | 可选的 `id` 和 `source`。来源为 `vendor`、`adapter` 或 `host`，用于说明语义声明来自何处。省略表示语义未知。仅有相同语义 ID 无法确定声音等效，也不授权替换。 |
+| `parameters[].access` | 此视图的四个独立布尔标志：`read`、`write`、`automate` 和 `modulate`。有读取授权时必须包含当前值，无读取授权时省略该值。主机根据当前授权和已实现操作计算实际访问权限。 |
 
-`number` 具有有限的 `minimum`、`maximum` 和 `unit`。可选的 `conversion` 用 `kind: "linear"`、`nativeUnit`、`nativeMinimum` 和 `nativeMaximum` 描述线性映射。`boolean` 使用布尔值。`choice` 使用 `choices` 中的 `id`，`label` 用于显示。
+<a id="values-and-conversion"></a>
+## 值与转换
 
-SDK 最多读取 65,536 字节的 UTF-8 JSON，并拒绝重复键或 ID、未知字段及与类型或权限不符的值。应用前，宿主核对目标、修订号和权限，适配器检查原生范围和精度。
+| 参数类型 | 值与取值域 |
+|---|---|
+| `number` | 有限数值，具有有限且包含端点的 `minimum`、`maximum` 和非空 `unit`。区间宽度必须有限。固定值可使用相等的最小值和最大值。 |
+| `boolean` | JSON 的 `true` 或 `false`。 |
+| `choice` | `choices` 中声明的某个字符串 ID。每项都有 `id` 和显示用 `label`。标签可以重复，ID 不可重复。 |
 
-Windows 参考示例把 VST3 归一化值和 CLAP 线性增益比表示为百分比。两个 SDK 核对应用前、应用后和撤销后的值。共享 JSON 用例覆盖布尔和选项类型。 [运行示例](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+数值参数可声明 `conversion`，其中包含 `kind: "linear"`、`nativeUnit`、`nativeMinimum` 和 `nativeMaximum`。原生区间端点必须递增且区间宽度有限，并映射到递增的公开区间 `[minimum, maximum]`。对于原生区间内部的值，取它在原生区间中的相对比例，并映射到公开区间的相同比例处。省略时仅公布公开的值域。适配器可显式公开原生范围的子集；应用编辑时负责实际转换，并检查原生精度、范围和当前状态。
+
+解析器最多接受 65,536 个 UTF-8 字节，并拒绝重复 JSON 键、重复 ID、未知字段、无效修订号和与声明类型或授权不符的值。空参数数组有效。目录数据描述可用操作；主机仍需核对授权和信息是否最新，并报告原生操作的结果。
+
+TypeScript 和 Python SDK 解码数值型、布尔型和选择型描述符。Windows 参考测试比较运行中的一个 VST3 增益与一个 CLAP 增益目录；两者在共同值域中均以百分比表示。适配器内部，VST3 使用归一化值，CLAP 使用线性增益比值。此参考测试应用即时数值写入。 [重放实际增益目录](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 [源文](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 

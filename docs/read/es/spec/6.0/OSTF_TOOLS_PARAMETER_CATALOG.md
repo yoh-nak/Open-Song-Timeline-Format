@@ -4,17 +4,35 @@
 
 **Borrador de desarrollo · Traducción asistida**
 
-El host expone la vista autorizada de los parámetros de una instancia en un proyecto.
+**Borrador de desarrollo.** La revisión 1 del catálogo describe la vista autorizada por el host de una instancia de plug-in cargada. Es un intercambio opcional en tiempo de ejecución que puede usarse junto con el [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) y [Project Sync](OSTF_TOOLS_PROJECT_SYNC.md). Su revisión es independiente de las versiones de Core y OSTFP. El descubrimiento y las solicitudes de edición de los Tools existentes conservan sus contratos.
 
-`revision` identifica el contrato del catálogo (1). `projectId` e `instanceId` identifican el destino. `projectRevision` y `catalogRevision` indican las revisiones actuales. `plugin.format` y `plugin.pluginId` identifican el formato y el producto.
+<a id="identity-and-capabilities"></a>
+## Identidad y capacidades
 
-Cada elemento de `parameters[]` tiene `id`, `name` y un `description` opcional. `semantic` puede indicar el ID semántico y su procedencia (`vendor`, `adapter`, `host`). `access` contiene permisos independientes `read`, `write`, `automate` y `modulate`. `value` aparece cuando se autoriza la lectura.
+| Campo | Significado |
+|---|---|
+| `revision` | Revisión del contrato del catálogo. Este borrador acepta 1. |
+| `projectId`, `instanceId` | El proyecto abierto actualmente y su instancia de plug-in cargada. El host controla su alcance. |
+| `projectRevision`, `catalogRevision` | Enteros positivos seguros. El host avanza la revisión del proyecto al confirmar ediciones y la del catálogo cuando cambia su descripción o la asignación de capacidades. Antes de proponer una escritura, el cliente debe volver a leer y comprobar el permiso vigente. |
+| `plugin.format`, `plugin.pluginId` | Identificadores opacos del formato y del producto. Los ID de parámetros son cadenas opacas únicas en este catálogo. |
+| `parameters[].id`, `name`, `description` | ID de parámetro estable dentro del catálogo, nombre visible y descripción opcional. Los textos para personas pueden cambiar sin afectar a los ID. |
+| `parameters[].semantic` | `id` y `source` opcionales. El origen puede ser `vendor`, `adapter` o `host` e indica de dónde procede la afirmación semántica. Su omisión indica que el significado es desconocido. Compartir un ID semántico por sí solo no demuestra equivalencia sonora ni autoriza una sustitución. |
+| `parameters[].access` | Cuatro indicadores booleanos independientes en esta vista: `read`, `write`, `automate` y `modulate`. El permiso de lectura exige un valor actual; sin ese permiso, la vista omite el valor. El host calcula el acceso efectivo con los permisos vigentes y las operaciones implementadas. |
 
-`number` tiene `minimum` y `maximum` finitos y `unit`. Una `conversion` opcional usa `kind: "linear"`, `nativeUnit`, `nativeMinimum` y `nativeMaximum` para describir la correspondencia lineal. `boolean` tiene un valor lógico. `choice` usa un `id` de `choices` y muestra su `label`.
+<a id="values-and-conversion"></a>
+## Valores y conversión
 
-El SDK lee hasta 65 536 bytes de JSON UTF-8 y rechaza claves o ID duplicados, campos desconocidos y valores incompatibles con el tipo o el permiso. Antes de aplicar el cambio, el host comprueba el destino, las revisiones y los permisos, y el adaptador comprueba el intervalo y la precisión nativos.
+| Tipo de parámetro | Valor y dominio |
+|---|---|
+| `number` | Número finito con `minimum` y `maximum` finitos e inclusivos y un `unit` no vacío. La amplitud del intervalo debe ser finita. Para un valor fijo, el mínimo y el máximo pueden coincidir. |
+| `boolean` | `true` o `false` de JSON. |
+| `choice` | Uno de los ID de cadena declarados en `choices`. Cada entrada tiene un `id` y un `label` visible. Se admiten etiquetas repetidas y se rechazan ID duplicados. |
 
-La referencia de Windows expresa en porcentaje el valor normalizado de VST3 y la ganancia lineal de CLAP. Los dos SDK cotejan los valores antes y después de aplicar el cambio y tras deshacerlo. Un JSON compartido cubre los tipos lógico y de selección. [Ejemplo ejecutable](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+Un parámetro numérico puede declarar `conversion` con `kind: "linear"`, `nativeUnit`, `nativeMinimum` y `nativeMaximum`. Los extremos nativos deben estar en orden creciente y formar un intervalo de amplitud finita. Corresponden al intervalo publicado creciente `[minimum, maximum]`. Para un valor interior, se usa su proporción en el intervalo nativo para localizar la misma proporción en el publicado. Si se omite, solo se anuncia el dominio expuesto. El adaptador puede publicar un subconjunto explícito del rango nativo. Al aplicar un cambio, realiza la conversión y comprueba la precisión nativa, los límites y el estado actual.
+
+El analizador acepta hasta 65,536 bytes UTF-8. Rechaza claves JSON o ID duplicados, campos desconocidos, revisiones inválidas y valores incompatibles con el tipo o permiso declarado. Una lista vacía de parámetros es válida. El catálogo describe las operaciones disponibles. El host comprueba la autorización y vigencia y devuelve el resultado de la operación nativa.
+
+Los SDK de TypeScript y Python decodifican descriptores numéricos, booleanos y de selección. La referencia de Windows compara los catálogos de un control de ganancia VST3 activo y uno CLAP activo. Ambos expresan el valor compartido en porcentaje. Dentro de los adaptadores, VST3 utiliza valores normalizados y CLAP proporciones de ganancia lineal. Esta prueba de referencia aplica escrituras numéricas inmediatas. [Reproducir el catálogo de ganancia activo](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 [Texto original](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 

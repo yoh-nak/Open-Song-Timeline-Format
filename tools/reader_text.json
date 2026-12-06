@@ -1,4 +1,106 @@
 {
+  "**Development draft.** Catalog revision 1 describes a host's authorized view of one loaded plug-in instance. It is an optional runtime exchange alongside the [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) and [Project Sync](OSTF_TOOLS_PROJECT_SYNC.md). Its revision is independent of the Core and OSTFP versions. Existing Tool discovery and edit requests keep their existing contracts.": {
+    "en": "**Development draft.** Catalog revision 1 describes a host's authorized view of one loaded plug-in instance. It is an optional runtime exchange alongside the [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) and [Project Sync](OSTF_TOOLS_PROJECT_SYNC.md). Its revision is independent of the Core and OSTFP versions. Existing Tool discovery and edit requests keep their existing contracts.",
+    "ja": "**開発草案。** カタログrevision 1は、ホストが許可した、読み込み済みプラグイン1インスタンス分のビューを定義します。[Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md)と[Project Sync](OSTF_TOOLS_PROJECT_SYNC.md)と併用できる任意の実行時通信です。改訂はCoreとOSTFPのバージョンから独立しています。既存Toolの発見と編集要求は従来の契約に従います。",
+    "es": "**Borrador de desarrollo.** La revisión 1 del catálogo describe la vista autorizada por el host de una instancia de plug-in cargada. Es un intercambio opcional en tiempo de ejecución que puede usarse junto con el [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) y [Project Sync](OSTF_TOOLS_PROJECT_SYNC.md). Su revisión es independiente de las versiones de Core y OSTFP. El descubrimiento y las solicitudes de edición de los Tools existentes conservan sus contratos.",
+    "zh": "**开发草案。** 目录修订版 1 描述主机对一个已加载插件实例授权公开的视图。这是可与 [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) 和 [Project Sync](OSTF_TOOLS_PROJECT_SYNC.md) 配合的可选运行时交换。其修订号独立于 Core 和 OSTFP 的版本。既有 Tool 的发现和编辑请求继续沿用原有契约。"
+  },
+  "Identity and capabilities": {
+    "en": "Identity and capabilities",
+    "ja": "識別情報と対応機能",
+    "es": "Identidad y capacidades",
+    "zh": "标识与能力"
+  },
+  "| `revision` | Catalog contract revision. This draft accepts 1. |": {
+    "en": "| `revision` | Catalog contract revision. This draft accepts 1. |",
+    "ja": "| `revision` | カタログ契約の改訂。この草案は1を受け付けます。 |",
+    "es": "| `revision` | Revisión del contrato del catálogo. Este borrador acepta 1. |",
+    "zh": "| `revision` | 目录契约的修订号。本草案接受 1。 |"
+  },
+  "| `projectId`, `instanceId` | The current open project and its loaded plug-in instance. The host controls their scope. |": {
+    "en": "| `projectId`, `instanceId` | The current open project and its loaded plug-in instance. The host controls their scope. |",
+    "ja": "| `projectId`、`instanceId` | 現在開いているプロジェクトと、読み込み済みのプラグインインスタンス。スコープはホストが管理します。 |",
+    "es": "| `projectId`, `instanceId` | El proyecto abierto actualmente y su instancia de plug-in cargada. El host controla su alcance. |",
+    "zh": "| `projectId`、`instanceId` | 当前打开的项目及其中已加载的插件实例。主机管理其范围。 |"
+  },
+  "| `projectRevision`, `catalogRevision` | Positive safe integers. The host changes the project revision on committed edits and the catalog revision when its description or capability mapping changes. A client must re-read and validate against the current grant before proposing a write. |": {
+    "en": "| `projectRevision`, `catalogRevision` | Positive safe integers. The host changes the project revision on committed edits and the catalog revision when its description or capability mapping changes. A client must re-read and validate against the current grant before proposing a write. |",
+    "ja": "| `projectRevision`、`catalogRevision` | 正の安全な整数。確定した編集でプロジェクトの改訂が進み、記述や機能の割り当てが変わるとカタログの改訂が進みます。書き込みを提案する前に、クライアントは再読込し、現在の権限と照合します。 |",
+    "es": "| `projectRevision`, `catalogRevision` | Enteros positivos seguros. El host avanza la revisión del proyecto al confirmar ediciones y la del catálogo cuando cambia su descripción o la asignación de capacidades. Antes de proponer una escritura, el cliente debe volver a leer y comprobar el permiso vigente. |",
+    "zh": "| `projectRevision`、`catalogRevision` | 正的安全整数。主机提交编辑时推进项目修订号，描述或能力映射变化时推进目录修订号。客户端提出写入前必须重新读取并核对当前授权。 |"
+  },
+  "| `plugin.format`, `plugin.pluginId` | Opaque format and product identifiers. Parameter IDs are opaque strings unique within this catalog. |": {
+    "en": "| `plugin.format`, `plugin.pluginId` | Opaque format and product identifiers. Parameter IDs are opaque strings unique within this catalog. |",
+    "ja": "| `plugin.format`、`plugin.pluginId` | 形式と製品を示す不透明な識別子。パラメーターIDは、このカタログ内で一意の不透明な文字列です。 |",
+    "es": "| `plugin.format`, `plugin.pluginId` | Identificadores opacos del formato y del producto. Los ID de parámetros son cadenas opacas únicas en este catálogo. |",
+    "zh": "| `plugin.format`、`plugin.pluginId` | 格式和产品的不透明标识。参数 ID 是在此目录内唯一的不透明字符串。 |"
+  },
+  "| `parameters[].id`, `name`, `description` | Stable parameter ID within its catalog, display name and optional description. Human-readable labels can change independently of IDs. |": {
+    "en": "| `parameters[].id`, `name`, `description` | Stable parameter ID within its catalog, display name and optional description. Human-readable labels can change independently of IDs. |",
+    "ja": "| `parameters[].id`、`name`、`description` | カタログ内で安定したパラメーターID、表示名、任意の説明。人向けの表示名や説明はIDと独立して変更できます。 |",
+    "es": "| `parameters[].id`, `name`, `description` | ID de parámetro estable dentro del catálogo, nombre visible y descripción opcional. Los textos para personas pueden cambiar sin afectar a los ID. |",
+    "zh": "| `parameters[].id`、`name`、`description` | 目录中稳定的参数 ID、显示名称及可选说明。供人阅读的标签可以独立于 ID 变化。 |"
+  },
+  "| `parameters[].semantic` | Optional `id` and `source`. The source is `vendor`, `adapter` or `host`. The source describes the origin of the claim. Omission represents unknown semantics. A shared semantic ID alone does not establish equivalent sound or authorize substitution. |": {
+    "en": "| `parameters[].semantic` | Optional `id` and `source`. The source is `vendor`, `adapter` or `host`. The source describes the origin of the claim. Omission represents unknown semantics. A shared semantic ID alone does not establish equivalent sound or authorize substitution. |",
+    "ja": "| `parameters[].semantic` | 任意の `id` と `source`。出所は `vendor`、`adapter`、`host` のいずれかで、意味の主張の出所を示します。省略は意味が不明であることを示します。意味IDが同じという情報だけでは、音が等価だと判断したり置換を許可したりできません。 |",
+    "es": "| `parameters[].semantic` | `id` y `source` opcionales. El origen puede ser `vendor`, `adapter` o `host` e indica de dónde procede la afirmación semántica. Su omisión indica que el significado es desconocido. Compartir un ID semántico por sí solo no demuestra equivalencia sonora ni autoriza una sustitución. |",
+    "zh": "| `parameters[].semantic` | 可选的 `id` 和 `source`。来源为 `vendor`、`adapter` 或 `host`，用于说明语义声明来自何处。省略表示语义未知。仅有相同语义 ID 无法确定声音等效，也不授权替换。 |"
+  },
+  "| `parameters[].access` | Four independent boolean flags for this view, `read`, `write`, `automate` and `modulate`. A read grant requires a current value. A view without the read grant omits the value. The host computes effective access from current grants and implemented operations. |": {
+    "en": "| `parameters[].access` | Four independent boolean flags for this view, `read`, `write`, `automate` and `modulate`. A read grant requires a current value. A view without the read grant omits the value. The host computes effective access from current grants and implemented operations. |",
+    "ja": "| `parameters[].access` | このビューの独立した4つの真偽値 `read`、`write`、`automate`、`modulate`。読み取りが許可されているときは現在値が必須で、権限がなければ値を省きます。ホストが現在の権限と実装済みの操作から有効なアクセスを求めます。 |",
+    "es": "| `parameters[].access` | Cuatro indicadores booleanos independientes en esta vista: `read`, `write`, `automate` y `modulate`. El permiso de lectura exige un valor actual; sin ese permiso, la vista omite el valor. El host calcula el acceso efectivo con los permisos vigentes y las operaciones implementadas. |",
+    "zh": "| `parameters[].access` | 此视图的四个独立布尔标志：`read`、`write`、`automate` 和 `modulate`。有读取授权时必须包含当前值，无读取授权时省略该值。主机根据当前授权和已实现操作计算实际访问权限。 |"
+  },
+  "Values and conversion": {
+    "en": "Values and conversion",
+    "ja": "値と変換",
+    "es": "Valores y conversión",
+    "zh": "值与转换"
+  },
+  "| Parameter type | Value and domain |": {
+    "en": "| Parameter type | Value and domain |",
+    "ja": "| パラメーター型 | 値と範囲 |",
+    "es": "| Tipo de parámetro | Valor y dominio |",
+    "zh": "| 参数类型 | 值与取值域 |"
+  },
+  "| `number` | A finite number with finite inclusive `minimum` and `maximum` and a nonempty `unit`. The interval width must be finite. A fixed value may have equal minimum and maximum. |": {
+    "en": "| `number` | A finite number with finite inclusive `minimum` and `maximum` and a nonempty `unit`. The interval width must be finite. A fixed value may have equal minimum and maximum. |",
+    "ja": "| `number` | 有限な数値です。有限で両端を含む `minimum` と `maximum`、空でない `unit` を持ちます。区間幅も有限である必要があります。固定値では最小値と最大値が同じでも構いません。 |",
+    "es": "| `number` | Número finito con `minimum` y `maximum` finitos e inclusivos y un `unit` no vacío. La amplitud del intervalo debe ser finita. Para un valor fijo, el mínimo y el máximo pueden coincidir. |",
+    "zh": "| `number` | 有限数值，具有有限且包含端点的 `minimum`、`maximum` 和非空 `unit`。区间宽度必须有限。固定值可使用相等的最小值和最大值。 |"
+  },
+  "| `boolean` | JSON `true` or `false`. |": {
+    "en": "| `boolean` | JSON `true` or `false`. |",
+    "ja": "| `boolean` | JSONの `true` または `false`。 |",
+    "es": "| `boolean` | `true` o `false` de JSON. |",
+    "zh": "| `boolean` | JSON 的 `true` 或 `false`。 |"
+  },
+  "| `choice` | One of the declared string IDs in `choices`. Each entry has an `id` and a display `label`. Duplicate labels are allowed and duplicate IDs are rejected. |": {
+    "en": "| `choice` | One of the declared string IDs in `choices`. Each entry has an `id` and a display `label`. Duplicate labels are allowed and duplicate IDs are rejected. |",
+    "ja": "| `choice` | `choices` に宣言した文字列IDのいずれか。各選択肢は `id` と表示用の `label` を持ちます。ラベルの重複は許可し、IDの重複は拒否します。 |",
+    "es": "| `choice` | Uno de los ID de cadena declarados en `choices`. Cada entrada tiene un `id` y un `label` visible. Se admiten etiquetas repetidas y se rechazan ID duplicados. |",
+    "zh": "| `choice` | `choices` 中声明的某个字符串 ID。每项都有 `id` 和显示用 `label`。标签可以重复，ID 不可重复。 |"
+  },
+  "A numeric parameter may declare `conversion` with `kind: \"linear\"`, `nativeUnit`, `nativeMinimum` and `nativeMaximum`. The native endpoints must increase with finite width. They map to the increasing published interval `[minimum, maximum]`. For an interior native value, use its fraction along the native interval to find the same fraction along the published interval. Omission advertises only the exposed value domain. An adapter can expose an explicit subset of a native range. It supplies the actual conversion and checks native precision, bounds and current state when applying an edit.": {
+    "en": "A numeric parameter may declare `conversion` with `kind: \"linear\"`, `nativeUnit`, `nativeMinimum` and `nativeMaximum`. The native endpoints must increase with finite width. They map to the increasing published interval `[minimum, maximum]`. For an interior native value, use its fraction along the native interval to find the same fraction along the published interval. Omission advertises only the exposed value domain. An adapter can expose an explicit subset of a native range. It supplies the actual conversion and checks native precision, bounds and current state when applying an edit.",
+    "ja": "数値パラメーターは、`kind: \"linear\"`、`nativeUnit`、`nativeMinimum`、`nativeMaximum` を持つ `conversion` を宣言できます。ネイティブの下限は上限より小さく、幅は有限です。両端は昇順の公開区間 `[minimum, maximum]` に対応します。ネイティブ値の区間内での比率を使い、公開区間の同じ比率にある値を求めます。省略時に公開されるのは表に出す値域のみです。アダプターはネイティブ範囲の明示的な部分区間を公開でき、編集の適用時に実際の変換を行い、ネイティブ側の精度、範囲、現在の状態を確認します。",
+    "es": "Un parámetro numérico puede declarar `conversion` con `kind: \"linear\"`, `nativeUnit`, `nativeMinimum` y `nativeMaximum`. Los extremos nativos deben estar en orden creciente y formar un intervalo de amplitud finita. Corresponden al intervalo publicado creciente `[minimum, maximum]`. Para un valor interior, se usa su proporción en el intervalo nativo para localizar la misma proporción en el publicado. Si se omite, solo se anuncia el dominio expuesto. El adaptador puede publicar un subconjunto explícito del rango nativo. Al aplicar un cambio, realiza la conversión y comprueba la precisión nativa, los límites y el estado actual.",
+    "zh": "数值参数可声明 `conversion`，其中包含 `kind: \"linear\"`、`nativeUnit`、`nativeMinimum` 和 `nativeMaximum`。原生区间端点必须递增且区间宽度有限，并映射到递增的公开区间 `[minimum, maximum]`。对于原生区间内部的值，取它在原生区间中的相对比例，并映射到公开区间的相同比例处。省略时仅公布公开的值域。适配器可显式公开原生范围的子集；应用编辑时负责实际转换，并检查原生精度、范围和当前状态。"
+  },
+  "The parser accepts at most 65,536 UTF-8 bytes and rejects duplicate JSON keys, duplicate IDs, unknown fields, invalid revisions and values that disagree with the declared type or grant. An empty parameter array is valid. Catalog data describes available operations. The host still checks authorization and freshness and reports the result of a native action.": {
+    "en": "The parser accepts at most 65,536 UTF-8 bytes and rejects duplicate JSON keys, duplicate IDs, unknown fields, invalid revisions and values that disagree with the declared type or grant. An empty parameter array is valid. Catalog data describes available operations. The host still checks authorization and freshness and reports the result of a native action.",
+    "ja": "パーサーはUTF-8で最大65,536バイトを受け付けます。JSONキーやIDの重複、未知のフィールド、不正な改訂、宣言された型や権限と合わない値は拒否します。パラメーターの空配列は有効です。カタログは利用できる操作を記述し、ホストが適用時の権限と情報の鮮度を確認して、ネイティブ操作の結果を返します。",
+    "es": "El analizador acepta hasta 65,536 bytes UTF-8. Rechaza claves JSON o ID duplicados, campos desconocidos, revisiones inválidas y valores incompatibles con el tipo o permiso declarado. Una lista vacía de parámetros es válida. El catálogo describe las operaciones disponibles. El host comprueba la autorización y vigencia y devuelve el resultado de la operación nativa.",
+    "zh": "解析器最多接受 65,536 个 UTF-8 字节，并拒绝重复 JSON 键、重复 ID、未知字段、无效修订号和与声明类型或授权不符的值。空参数数组有效。目录数据描述可用操作；主机仍需核对授权和信息是否最新，并报告原生操作的结果。"
+  },
+  "The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. The Windows reference compares catalogs for one live VST3 gain and one live CLAP gain. Both report percent in the shared domain. In the adapters, VST3 uses normalized values and CLAP uses linear gain ratios. The live reference applies only immediate numeric writes. [Reproduce the live gain catalog](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)": {
+    "en": "The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. The Windows reference compares catalogs for one live VST3 gain and one live CLAP gain. Both report percent in the shared domain. In the adapters, VST3 uses normalized values and CLAP uses linear gain ratios. The live reference applies only immediate numeric writes. [Reproduce the live gain catalog](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)",
+    "ja": "TypeScriptとPythonのSDKは数値、真偽値、選択式の記述子を読み取ります。Windowsの参照試験では、実VST3と実CLAPのゲインのカタログを比較し、共通の値域では両方をパーセントで表します。アダプター内部ではVST3は正規化値、CLAPは線形ゲイン比率を使います。この参照試験で適用するのは即時の数値書き込みです。 [実ゲインのカタログを照合する](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)",
+    "es": "Los SDK de TypeScript y Python decodifican descriptores numéricos, booleanos y de selección. La referencia de Windows compara los catálogos de un control de ganancia VST3 activo y uno CLAP activo. Ambos expresan el valor compartido en porcentaje. Dentro de los adaptadores, VST3 utiliza valores normalizados y CLAP proporciones de ganancia lineal. Esta prueba de referencia aplica escrituras numéricas inmediatas. [Reproducir el catálogo de ganancia activo](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)",
+    "zh": "TypeScript 和 Python SDK 解码数值型、布尔型和选择型描述符。Windows 参考测试比较运行中的一个 VST3 增益与一个 CLAP 增益目录；两者在共同值域中均以百分比表示。适配器内部，VST3 使用归一化值，CLAP 使用线性增益比值。此参考测试应用即时数值写入。 [重放实际增益目录](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)"
+  },
   "Editing a persisted device step point": {
     "en": "Editing a persisted device step point",
     "ja": "保存済みデバイスのステップ点を編集する",

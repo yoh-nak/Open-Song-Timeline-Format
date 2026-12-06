@@ -4,17 +4,35 @@
 
 **開発草案 · 翻訳支援あり**
 
-ホストが許可した、プロジェクト内のプラグイン1インスタンス分のパラメーターを照会します。
+**開発草案。** カタログrevision 1は、ホストが許可した、読み込み済みプラグイン1インスタンス分のビューを定義します。[Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md)と[Project Sync](OSTF_TOOLS_PROJECT_SYNC.md)と併用できる任意の実行時通信です。改訂はCoreとOSTFPのバージョンから独立しています。既存Toolの発見と編集要求は従来の契約に従います。
 
-`revision` はカタログ契約の版（1）です。`projectId` と `instanceId` で対象を示し、`projectRevision` と `catalogRevision` でプロジェクトとカタログの現在の改訂を示します。`plugin.format` と `plugin.pluginId` は形式と製品を識別します。
+<a id="identity-and-capabilities"></a>
+## 識別情報と対応機能
 
-`parameters[]` の各項目は `id`、`name`、任意の `description` を持ちます。任意の `semantic` は意味のIDとその出所（`vendor`、`adapter`、`host`）を示します。`access` の `read`、`write`、`automate`、`modulate` は独立した権限です。現在値 `value` は `read` が有効なときだけ入ります。
+| フィールド | 意味 |
+|---|---|
+| `revision` | カタログ契約の改訂。この草案は1を受け付けます。 |
+| `projectId`、`instanceId` | 現在開いているプロジェクトと、読み込み済みのプラグインインスタンス。スコープはホストが管理します。 |
+| `projectRevision`、`catalogRevision` | 正の安全な整数。確定した編集でプロジェクトの改訂が進み、記述や機能の割り当てが変わるとカタログの改訂が進みます。書き込みを提案する前に、クライアントは再読込し、現在の権限と照合します。 |
+| `plugin.format`、`plugin.pluginId` | 形式と製品を示す不透明な識別子。パラメーターIDは、このカタログ内で一意の不透明な文字列です。 |
+| `parameters[].id`、`name`、`description` | カタログ内で安定したパラメーターID、表示名、任意の説明。人向けの表示名や説明はIDと独立して変更できます。 |
+| `parameters[].semantic` | 任意の `id` と `source`。出所は `vendor`、`adapter`、`host` のいずれかで、意味の主張の出所を示します。省略は意味が不明であることを示します。意味IDが同じという情報だけでは、音が等価だと判断したり置換を許可したりできません。 |
+| `parameters[].access` | このビューの独立した4つの真偽値 `read`、`write`、`automate`、`modulate`。読み取りが許可されているときは現在値が必須で、権限がなければ値を省きます。ホストが現在の権限と実装済みの操作から有効なアクセスを求めます。 |
 
-`number` は有限の `minimum` と `maximum`、`unit` を持ちます。任意の `conversion` は `kind: "linear"` と `nativeUnit`、`nativeMinimum`、`nativeMaximum` で、ネイティブ値の区間から公開値の区間への線形対応を説明します。`boolean` は真偽値です。`choice` は `choices` にある `id` を使い、`label` は表示用です。
+<a id="values-and-conversion"></a>
+## 値と変換
 
-SDKは最大65,536バイトのUTF-8 JSONを読み込み、重複キー・ID、未知の項目、型や権限と合わない値を拒否します。適用直前にホストが対象、改訂、権限を確認し、アダプターが実際の精度と範囲を検証します。
+| パラメーター型 | 値と範囲 |
+|---|---|
+| `number` | 有限な数値です。有限で両端を含む `minimum` と `maximum`、空でない `unit` を持ちます。区間幅も有限である必要があります。固定値では最小値と最大値が同じでも構いません。 |
+| `boolean` | JSONの `true` または `false`。 |
+| `choice` | `choices` に宣言した文字列IDのいずれか。各選択肢は `id` と表示用の `label` を持ちます。ラベルの重複は許可し、IDの重複は拒否します。 |
 
-Windowsの参照例では、VST3の正規化値とCLAPのゲイン比を公開値のパーセントにそろえ、適用前・適用後・Undo後の現在値を両SDKで照合します。真偽値と選択式は共通JSONで検証します。 [実行例](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+数値パラメーターは、`kind: "linear"`、`nativeUnit`、`nativeMinimum`、`nativeMaximum` を持つ `conversion` を宣言できます。ネイティブの下限は上限より小さく、幅は有限です。両端は昇順の公開区間 `[minimum, maximum]` に対応します。ネイティブ値の区間内での比率を使い、公開区間の同じ比率にある値を求めます。省略時に公開されるのは表に出す値域のみです。アダプターはネイティブ範囲の明示的な部分区間を公開でき、編集の適用時に実際の変換を行い、ネイティブ側の精度、範囲、現在の状態を確認します。
+
+パーサーはUTF-8で最大65,536バイトを受け付けます。JSONキーやIDの重複、未知のフィールド、不正な改訂、宣言された型や権限と合わない値は拒否します。パラメーターの空配列は有効です。カタログは利用できる操作を記述し、ホストが適用時の権限と情報の鮮度を確認して、ネイティブ操作の結果を返します。
+
+TypeScriptとPythonのSDKは数値、真偽値、選択式の記述子を読み取ります。Windowsの参照試験では、実VST3と実CLAPのゲインのカタログを比較し、共通の値域では両方をパーセントで表します。アダプター内部ではVST3は正規化値、CLAPは線形ゲイン比率を使います。この参照試験で適用するのは即時の数値書き込みです。 [実ゲインのカタログを照合する](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 [原文](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
