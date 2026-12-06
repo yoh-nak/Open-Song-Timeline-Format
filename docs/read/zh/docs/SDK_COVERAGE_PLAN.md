@@ -5,70 +5,847 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
-已安装 SDK 的固定 Distributed Session 0.7 检查覆盖 SQLite 确认响应丢失后的恢复。等价 JSON 重试返回已提交的结果，使用相同事件 ID 更改分配会被拒绝。两个进程基于同一存储修订提交不同的有效检查点，最终保存的字节与获胜方一致。 [保存恢复](../../../guides/zh/sessions.md#session-save-recovery)
+
+OSTF Tools 检查点检查器会在新的宿主进程中发送首次编辑前核对两个初始参数目录。Windows 上的 VST3 和 CLAP 参考宿主通过了 OSTFP 保存及离线重放验证。独立 DAW 的验证仍待完成。
+
+Windows 独立测试将 CLI 裁剪后的 PCM24 WAV 依次交给 MCP 进行直流校正、增益处理和检测。独立客户端验证已发布的输入输出架构，跟踪返回的文件名，并将最终峰值、RMS 和偏移与独立编制的样本核对。 [独立 WAV 工具](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+Python 和 JavaScript 即时编辑参考宿主共用输出架构。Windows 上，独立 Python 客户端核对了 Node 宿主对可编辑设备和只读设备的声明及实际响应。macOS CI 用五种即时编辑响应架构验证了使用实机 AUv3 的 MCP 保存客户端。 [目录和编辑响应](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+参考管道和可选 MCP 适配器发布授权参数目录、即时 Preview、Apply、回执查询和撤销的输出架构。Windows 独立客户端验证实机 VST3 与 CLAP 响应，包括只读及不可用实例，以及两种 SQLite 日志模式下保存的 OSTFP 结果。macOS CI 核对了 AUv3 目录查询。跨字段约束仍由 SDK 解析器验证。 [响应架构查询](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+已安装 SDK 的固定 Distributed Session 0.7 检查点测试涵盖 SQLite 确认响应丢失后的恢复。重试等价 JSON 可取回原结果；使用相同事件 ID 变更分配内容会被拒绝。两个进程以同一存储修订提交不同有效检查点，保存字节仅与获胜者一致。核验 macOS CI 构建的 npm 与 wheel 后，在 Windows 离线安装。两套 SDK 均保留原检查点标识，通过精确重发、接管、写入竞争、丢失响应及生命周期乱序投递测试。 [保存结果恢复](../../../guides/zh/sessions.md#session-save-recovery) · [macOS 候选分发包](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623951466/artifacts/15976218749)
 
 使用 MinGW 构建的 Windows 可选 CLAP 模块静态链接编译器运行库。在 `PATH` 仅包含 Windows 系统目录时，增益和限幅效果器、单音和八音乐器，以及三个测试插件均通过了 clap-validator 0.4.1。 [构建与分发](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+同进程 OSTF Tools 参考宿主在读取原生状态后再次检查本地客户端权限。Windows VST3 和 CLAP 测试核对目录读取、Preview、Apply、回执恢复和撤销期间断开连接的情况。Project Sync 待发布时，获授权的重发仍能取回已提交结果并报告待发布状态。新写入与已确认的撤销等待发布。独立 DAW 接入与外部传输尚未验证。 [实机插件复现](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+四种语言阅读版从首次模拟参数编辑引导至 Windows 实机 VST3 和 CLAP 复现步骤，涵盖目录变更后过期的提案、按调用方隔离回执及 Project Sync 发布恢复。 [共用客户端步骤](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+独立 Portable DSP 的 WAV 检查与对齐比较支持单声道或立体声的打包 PCM24 RIFF WAVE。Windows CLI 与 MCP 核对有符号采样解码、归一化的范围与窗口测量及 PCM16 和 PCM24 比较。PCM16 端点计数要求 PCM16 输入。 [WAV 检查](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+独立 WAV 增益在舍入和饱和前通过同一 Portable DSP Float32 阶段。支持打包 PCM24 和 32 位容器内含 24 个有效位且低位填充为零的 WAVE_FORMAT_EXTENSIBLE，两者均输出打包 PCM24。Windows CLI 与 MCP 测试核对位宽元数据、单位增益、中间值舍入、削波和块边界。 [WAV 增益](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+独立峰值归一化接受打包 PCM24 及 32 位容器内 24 个有效位，写出打包 PCM24。Windows CLI 和 MCP 核对目标与实测峰值，包括小于 PCM16 一步的 PCM24 两步峰值。CLI 还检查非对称端点、静音、空 WAV 及后续立体声块中的峰值。 [WAV 归一化](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
+独立淡变支持打包 PCM24 和 32 位容器内的 24 个有效位，两者按相同淡变计划输出打包 PCM24。Windows CLI 核对两个端点及跨块立体声淡变的每个采样。MCP 验证报告峰值和输入容器位宽。 [WAV 淡变](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
+独立首尾裁剪支持打包 PCM24 和 32 位容器内 24 个有效位，均写出打包 PCM24 并报告源起点与帧数。Windows CLI 验证严格阈值比较及范围内安静帧的保留，MCP 在裁剪到淡变的链路中验证打包输出。 [WAV 裁剪](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
+
+独立降混和声道选择读取立体声打包 PCM24 或 32 位容器内的 24 个有效位，写出单声道打包 PCM24。Windows CLI 核对降混正负中间值、所选采样精确值、端点、块边界及空音频。MCP 检查单声道采样、峰值和源容器位宽。 [WAV 降混](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono) · [声道选择](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
+
+独立极性反转读取打包 PCM24 或 32 位容器内的 24 个有效位，可作用于全部声道或立体声的任一声道，输出打包 PCM24。Windows CLI 检查最小值饱和、未饱和采样的可逆性及任一声道填充无效时的拒绝。MCP 验证仅反转右声道再降混后的一步残差。 [WAV 极性反转](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
+独立直流偏移去除读取打包 PCM24 或 32 位容器内的 24 个有效位，在舍入与削波前减去各声道的精确均值，并输出打包 PCM24。Windows CLI 验证两端值、半步舍入和跨块立体声。MCP 核对输入偏移并单独检测校正后的 WAV。 [直流偏移去除](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
+当有效位数等于容器位宽，且声道掩码为前置中央单声道或前置左右立体声时，独立 WAV 工具还可读取 WAVE_FORMAT_EXTENSIBLE PCM16 与打包 PCM24。Windows CLI 验证两种位宽和布局，MCP 处理扩展格式单声道 PCM24。WAV 输出使用传统 PCM 头。 [WAV 输入格式](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+独立检查和提取也支持扩展 PCM 的 32 位容器中 24 个有效位。提取时以打包 PCM24 保留有效采样。Windows CLI 与 MCP 核对元数据、有符号端点、范围和字节一致性。CLI 拒绝非零低位字节并清理中断输出。 [导入 PCM24](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+Ubuntu 24.04 也通过 3ea4320c 独立源码分发的 CLI 和 MCP WAV 测试，包括打包 PCM24 与 32 位容器中的 PCM24。 [Ubuntu 独立作业](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47543538585/job/145746952747)
+
+独立 WAV 区间提取保留所选帧范围内的打包 PCM24 采样字节和源格式。Windows CLI 核对单声道奇数字节填充、空区间及跨多个复制块的立体声范围。MCP 响应通过验证，写出的 WAV 与 CLI 逐字节相同。 [提取 WAV 区间](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
+独立反转对打包 PCM24 或 32 位容器内 24 个有效位的帧重新排序，输出打包 PCM24。Windows CLI 验证单声道、空文件与跨块立体声，包括暂存输出后才发现的填充错误。CLI 与 MCP 核对两次反转后打包采样完全恢复。 [WAV 帧反转](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
+独立补静音支持打包 PCM24 与 32 位容器内的 24 个有效位，输出打包 PCM24。Windows CLI 检查包含对齐字节的 RIFF 大小上限。CLI 和 MCP 验证静音帧、源容器位宽以及重新提取的采样与原始值完全一致。 [WAV 补静音](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
+独立 WAV 工具可在打包 PCM24 和 32 位容器之间拼接兼容文件。Windows CLI 和 MCP 验证采样顺序、源帧数、拒绝 PCM16 与 PCM24 不匹配、拒绝后段发现的无效填充，并检查在拼接点提取时可精确恢复原采样。 [WAV 拼接](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+独立立体声合并接受兼容的单声道输入，可为打包 PCM24 或 32 位容器内 24 个有效位。两侧容器位宽可不同，输出统一为打包 PCM24。Windows CLI 和 MCP 核对采样交错正确，并报告每个带填充输入的容器位宽。CLI 还核对奇数字节单声道、字节率限制、帧数不匹配及拒绝混合 PCM16 与 PCM24。 [立体声合并](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
+
+独立 Portable DSP WAV 检查可选报告选定范围和连续窗口的逐声道峰值因数。Windows CLI 与 MCP 报告一致。静音或空声道报告 null。 [峰值因数测量](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
+
+Portable DSP 对齐 WAV 比较可为全范围及各窗口报告处理前后峰值因数和差值。Windows CLI 和 MCP 核对增益缩放、削波及静音时差值未定义。 [峰值因数比较](../sdk/portable-dsp/README.md#compare-crest-factor-before-and-after-processing)
+
+
 [读取持续音期间的 MIDI 消息](../../../guides/zh/score.md#midi-messages) · [读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
 
-SDK 0.5.0 将 Core 6.0.0 的有限播放顺序搜索扩展到另一个固定播放和无声的 track。包括未解决的开放部分、未指定的轨道、Clip Choices等视觉诊断以及相应的语言和版本。 [火灾合同](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [Score 和 描述](../../../guides/zh/score.md#visit-parts)
+独立 Portable DSP 的可选 CLAP 正弦波示例支持对明确指定的持续发音 MIDI 音符应用音量表情。Windows 参考宿主验证逐音符隔离、整块与分块处理一致以及拒绝事件后输出和接收端状态不变。 [CLAP 音符音量](../sdk/portable-dsp/README.md#clap-sine-note-volume)
 
-SDK 0.4.0 的TypeScript/JavaScript 和 Python 是 Core 6.0.0 的固定和有限计划,将重定向的笔记与原始笔记相匹配。Visit 不同Comp,明确无声,连续Section和切割的目标。部分不同实现方式、Clip Choices、直播、外部发动机、C++ 和 Rust 的同等 API 是持续的挑战。 [范围与诊断](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+可选的八声部计时测试在 128 个连续立体声块中核对直接处理与 CLAP 采样一致，每块包含 128 个指定目标的音量事件。文档中的 Windows 用时包含操作系统调度。 [高密度音符音量基准测试](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
-选择公开API时,请参见语言的另一个目的指数。图表处理选区、发音、速度、代码、速度和PCM的变化。[SDK 0.3.0 目的不同 API 参考](../../../../sdk/reference/README.zh.md)
+OSTF Tools 的 Node.js 参考宿主使用模拟后端验证一个插件参数的编辑与撤销。示例复用 SDK 提案格式。原生适配器及已保存项目的互操作仍待验证。 [范围和示例](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
 
-SDK 0.3.0 的 TypeScript 和 Python 用 Source Tick 提取单一 Core 6.0.0 的存储笔记。共24个案例。C++ 和 Rust 的预览都有一个独立的响应范围。 [语言 API](../../../../sdk/reference/README.zh.md) · [合同](../sdk/API_REFERENCE.md#read-a-core-note-window)
+JavaScript 与 Python 参考宿主回放相同的 19 个模拟混响编辑步骤，请求字节和观测结果一致。 [共用测试用例](../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
-SDK 0.2.0 允许两种语言在单一 Lite 1.0.0 的指定区域之间获得重复的笔记。将所有歌曲分发到一个边界,并返回源点的开始和结束、clip ID、note ID、MIDI 点和随机速度。Core 多 track ・Comp 選擇及播放順序,這項項目不適用。 [描述](../../../guides/zh/score.md#note-window) · [API](../sdk/API_REFERENCE.md#read-a-lite-note-window)
+Windows VST3 测试模块使用原生控制器和音频处理器验证公开增益参数。块起点写入影响四个单声道 Float32 采样。原生测试和 JavaScript、Python 参考宿主测试分别运行。 [原生探针](../sdk/cpp/README.md#windows-native-module-smoke-test)
 
-6.0 分散0.8、生成1.2.0、再生性1.1.0的通用下载,确认与角色、版本和Score的连接、生成的活跃ID和资产声明、Snapshot的授权人、明确的资产链接。兩個Validator `--auto` 和 `--candidate` 打开一个新的角色组合,并查看无历史的生成ZIP的音乐状态和播放性参考图。适用于所有事件的会议引擎、生成模型的运行以及所有声明的实质性,无法从此下载结果中显示。[独立制作例子](../../../../examples/sdk/full_companions.py)
+Python 参考宿主也可用 JavaScript 和 Python 编码器生成的相同提案驱动实机 VST3 增益测试模块。Windows 测试在同一实际实例中检查 Apply、撤销及保留后续手动编辑。 [原生桥接](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)
 
-C++ 和 Rust 开发预览版支持核对独立 Core 5.4.0 和 6.0.0 的资源。宿主可将用户选择的录音与保存的摘要比对，若未保存摘要，可记录实测的标识。 [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
+同一宿主驱动 VST3 测试模块及独立构建的 Portable DSP CLAP 增益。Windows 上相同请求的块起点即时值、原生读回、音频和撤销结果一致。精确读回会话拒绝 CLAP Float32 增益无法往返无损的百分比。 [VST3 与 CLAP 比较](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
-JavaScript 和 Python SDK 开发版可渲染 Portable DSP 1.0.0 与 1.1.0 的静态 tanh 饱和。两个版本均验证了 11 组基准数据，覆盖传输曲线、独立声道、干湿混合及出错时的完整帧。本操作不含自动化及过采样。 [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
+一个 Python 参考项目会话向 JavaScript 提案客户端提供两个 Windows 测试模块，枚举获授权实例并共享项目修订。两个目标的 Preview、原生 Apply、读回与撤销均使用同一个带类型提案契约。这是同进程即时数值编辑参考。 [双实例示例](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
-TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串联图中渲染固定归一化二阶滤波器。两版均用共享样本核对了脉冲、立体声、次正规数和数值错误的 float64 输出。 [脉冲响应](../../../guides/zh/audio.md#biquad) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+同一参考会话中的多个本地客户端获得权限限定的实例发现和请求回执。Windows 回放拒绝其他客户端的撤销、只读写入、过期编辑及断开后的操作。仍连接的客户端可继续编辑、读取和撤销。 [多客户端复现](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
-两个版本的串联渲染器均支持共享内联卷积核的 FIR 卷积。共享样本校验了精确的 float64 输出、抽头顺序、独立声道历史和精确上限。 [FIR 脉冲响应](../../../guides/zh/audio.md#inline-fir) · [测试数据](../../../../sdk/fixtures/serial-inline-fir.json)
+双设备参考示例将发现、编辑与撤销权限绑定到 Project Sync 订阅，验证替换、重连、显式断开及项目关闭。Apply 或撤销在宿主串行控制路径中只发布一次。状态捕获失败会留下一个待发布修订，宿主无需再次写入实机插件即可发布。 [客户端连接与恢复](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
-两个版本均支持由 OSTFP 绑定的有限 binary64 FIR 系数。渲染前检查种类、系数数及实际字节。 [资源绑定](../../../guides/zh/audio.md#resource-fir) · [JSON](../../../../sdk/fixtures/serial-resource-fir.json)
+Windows 保存项目参考示例从同一 OSTFP 检查点打开一个 VST3 和一个 CLAP。交错编辑后两套 SDK 解析出的绑定仍相同。最近一次撤销精确恢复先前 ZIP，含另一设备已保存状态；重开可恢复两台设备。 [共用检查点](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
-两个版本均支持固定 Production Session 中 audioSource 绑定的 PCM16 WAV 区间。卷积前校验采样率、声道映射及可用帧。 [WAV 区间图](../../../guides/zh/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
+共享检查点也支持同一 Production 通道上的两个相同 VST3 产品实例。参考实现按通道和设备 ID 路由，拒绝两个实例指向同一保存设备，并在保存、撤销与重开时保持另一实例。 [同一产品双实例测试](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
+外部检查点检查器接受宿主签发的两个实例 ID，并记录各 ID 对应的角色供离线复查。在 Windows 上，独立 JavaScript 宿主验证了自定义 ID 在 Apply、重启和撤销过程中的表现，检查器拒绝了角色互换的记录。独立 DAW 的证据仍待补充。 [外部检查点回放](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+可选的 `--require-instance-scope` 检查宿主是否只列出获准的两台测试实例。JavaScript 检查点回放已通过。离线验证拒绝了初次发现以及撤销后重启时多出的实例。独立 DAW 的验证证据仍待补充。
+
+修订版 6 检查点测试在 Windows VST3 与 CLAP 及 macOS AUv3 与 CLAP 的 CI 中均通过了保存、重新打开和撤销检查。独立宿主指南记录了路由、测试输入和证据要求。独立 DAW 的证据仍待补充。
+
+修订版 2 在打开及每次重启后记录当前连接获准查看的实例。检查器在发送请求前将格式与产品身份同参数目录核对。Windows 的 JavaScript 证据复查拒绝重复 ID、目录不匹配和重启前后替换产品。修订版 1 的报告沿用原重放顺序。 [证据复查](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+重新构建的 Windows VST3 与 CLAP 原生参考实现使用 `--require-saved-ostfp` 通过了修订版 2 的发现、PCM 与 OSTFP 复查。此模式要求每个阶段都有观测数据，并检查首次 Apply 是否改变归档身份且只推进一次存储修订。此前的 macOS AUv3 试验通过了修订版 2 复查。独立 DAW 尚未验证。 [证据复查](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47585811976/job/145880439336)
+
+Windows 分发 CI 使用固定版本的 Steinberg VST3 与 CLAP 接口构建原生模块，验证严格检查点配置并保留 `windows-tools-checkpoint`。本地相同的 Visual Studio Release 构建通过了双路 PCM、已保存 OSTFP 及四个二进制文件身份的核验。macOS 通过了严格的 AUv3 检查点验证。 [Windows 回放](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS 测试](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586323707/job/145882077366)
+
+托管 Linux 复查核对 Windows VST3/CLAP 和 macOS AUv3 产物、报告中的源提交及检查器身份。两份报告均通过 `--require-device-bindings`。Windows 测试在产品 ID 不变的情况下，拒绝重启后缺失、重复或互换的保存设备。独立 DAW 的证据仍待补充。 [托管 CI 设备绑定检查](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47587740191/job/145887014969) · [证据验证](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+共享会话先从下一个外部检查点恢复两台设备，再发布新视图。原生测试令第二台设备恢复失败，观察到回滚且没有通知，然后验证重试成功。 [多设备重载](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+在 Windows VST3/CLAP 和 VST3/VST3 回放中，竞争进程在两台设备的原生恢复之间保存更新的 ZIP。实时状态回滚且不发布，重新打开的会话从已先行提交的持久化修订继续编辑。 [重载期间的保存竞争](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+若一台设备拒绝恢复保存状态且第一台设备拒绝回滚，参考实现会关闭会话。Windows 测试验证订阅、直接本地读取、提案、撤销及历史回执的权限均被撤销。新实例恢复已持久化 ZIP 后继续编辑。 [回滚失败](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+两个原生增益测试模块都可在 Windows 的新实例中恢复自身记录的状态。参考测试核对原生回读、渲染采样、原始字节，并验证拒绝无效或外来的状态。测试使用独立的临时文件。 [状态恢复](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+双格式参考测试生成一个包含两种原生状态的 OSTFP。JavaScript 与 Python 重新打开设备链并解析声明的状态绑定，随后 Windows 在新实例中恢复。在原生恢复前检查绑定互换、绑定缺失及包成员被修改的情况。 [OSTFP 状态回放](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+TypeScript 与 Python 可在带一份 Production 文档的 OSTFP 2.0.0 中暂存对独占绑定的 VST3、CLAP 或 AU 状态的替换。Windows 原生参考测试替换 VST3 状态、保留 CLAP 状态和无关 WAV，并在新实例中恢复两种状态。macOS 测试替换两个同产品 AUv3 实例之一的状态后，两个 SDK 生成相同 OSTFP，并在新进程中核对选定参数和 PCM。 [参数与错误码](../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [macOS 原生回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47562233292/job/145805911324)
+
+Windows 参考测试使用现有 SQLite 检查点存储，覆盖预备撤销、持久化保存回执与竞争写入。回滚日志与 WAL 重新打开后得到相同字节。另一进程可撤销已确认的编辑，过时的保存或撤销请求会保留之后的检查点。 [保存与撤销示意图](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)
+
+JavaScript 与 Python 的 Project Sync 参考宿主回放八个原生状态检查点。CLAP 保持选中时，编辑器刷新获准查看的 VST3 值。在同一进程内验证了缩小范围及拒绝过期通知。 [插件视图回放](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)
+
+乐曲编辑比较通过标准输入输出和原生 VST3 提案接口验证独立 OSTF 与 OSTFP。独立的 JavaScript 和 Python Project Sync 示例保留所选 Note，在修订 2 发布新和声并在修订 3 撤销。 [乐曲编辑与后台和声示例](../examples/sdk/tools-editing/README.md#compare-score-edits)
+
+Windows VST3 ABI 探针在两个运行中的测试 Tool 实例中回放各 SDK 导出的参数视图。它拒绝旧修订应答及范围缩小前的通知。重复通知和被拒绝的写入不产生额外快照。 [原生回放](../examples/sdk/tools-editing/README.md#replay-the-parameter-views-through-vst3)
+
+TypeScript 与 Python 解码类型化参数目录草案。共享用例覆盖数值、布尔值、选项、有效权限、修订及无效目录。Windows 参考测试用两个 SDK 在 Apply 前后及撤销后读取 VST3 与 CLAP 增益。布尔值和选项的即时写入各有原生试验。macOS 使用 Apple Multichannel Mixer 验证即时增益编辑及 OSTFP 打开值的恢复。样本 375 的计划变更被接受，PCM 从样本 376 开始渐变。AU 逐采样精确阶跃、第三方 AU、调制与 AAX 仍待验证。 [参数目录](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [macOS 测量](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
+
+两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+macOS 参考测试在同一进程注册带分组参数树的 AUv3 子类。Node.js 中的 TypeScript SDK 与 Python 以低 32 位相同但整体不同的两个参数地址生成等价即时提案。应用并撤销 Node.js 对地址 `9007199254740993` 的编辑后，地址 `1` 不变。参考试验覆盖已注册测试单元的即时控制。 [macOS 测试](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560386833/job/145800053616)
+
+两个原生 AUv3 测试实例使用相同产品、ID 与打开值。参考宿主拒绝发往另一实例的即时提案，并隔离编辑回执和撤销。目标实例的离线 48 kHz 单声道 Float32 输出反映 Apply 与撤销。预览期间及另一实例的 PCM 保持不变。 [双实例回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561031584/job/145802106374)
+
+同一个 OSTFP 中，两个面向不同设备的 Production 初始点使用相同的完整 AUv3 地址。参考测试更新其中一点、重开包，并在撤销后显式重新应用 25% 的值。只有绑定实例的离线输出随之变化。 [OSTFP AUv3 回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561401633/job/145803270777)
+
+macOS 的独立试验捕获已注册 AUv3 单元的二进制文档状态，并读取绑定 OSTFP 成员的精确字节。在新进程恢复后，重现了保存的参数与目标实例的 PCM。外部 AUv3 插件及状态迁移尚未验证。 [AUv3 原生状态回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561739861/job/145804337211)
+
+共享保存宿主使用 SQLite DELETE 和 WAL 应用与撤销 AUv3 编辑。独立 SQLite 连接核对更新后的工程及撤销后与原始归档逐字节相同。Project Sync 准备视图时检查双路原生 PCM。提交前中断会保留已提交的字节与音频；提交成功后响应丢失可通过持久化回执恢复，重放同一请求不改变已提交修订或 PCM。 [AUv3 SQLite 回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563320967/job/145809342418)
+
+AUv3 的 MCP 保存试验通过同一连接操作可写混音及其只读副本。试验检查拒绝编辑时没有回执、跨检查点时副本保持一致，并在宿主两次确认时核对 PCM。本地模拟增益和托管 macOS 原生试验均通过，包括精确恢复 OSTFP、PCM、在授权范围内找回回执与重开。 [AUv3 原生 MCP 证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630174612/job/146020665501) [AUv3 MCP 测试](../../../../examples/sdk/tools-editing/check_saved_au_mcp.py)
+
+独立的 MCP 标准输入输出客户端在 SQLite 提交后取消 AUv3 Apply 与撤销的响应，并在同一连接找回两个结果。撤销一台设备的权限后，其旧回执不可用，另一台仍可见。新打开的项目不继承已关闭连接的回执或撤销记录。回放验证归档身份与原生 PCM。 [AUv3 MCP 回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564082507/job/145811765690)
+
+专用 AUv3 增益测试在帧 188 和 375 渲染两个已保存的阶跃点，与协商块的全部 512 个样本匹配。Node.js 客户端使用 TypeScript SDK 构造提案。离线宿主只允许渲染该块一次，确认后重新检查授权并拒绝无效的阶跃列表。Apple Multichannel Mixer 对已调度的增益事件表现出平滑过渡。 [AUv3 协商离线阶跃](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47565610749/job/145816567105) · [Apple 混音器测量](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
+
+下一个 AUv3 离线块以原生参数树回读的 50% 为提案基准，拒绝过期的 75% 输入。两个 TypeScript 提案与全部 1024 个样本匹配，包括跨块的四个阶跃位置。独立的速度变化测试验证样本 511 和 512 的相邻阶跃，并拒绝舍入后落在同一样本的 Source Tick。 [连续 AUv3 块](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47566064106/job/145817965317) · [边界回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47566815528/job/145820330487)
+
+专用 AUv3 测试还在两个离线块之间处理了从帧 508 至 516 的原生增益斜坡。在负责离线处理的线程上刷新测试缓存后，全部 1024 个 PCM 样本及参数树最终回读值匹配。通用类型化自动化提案仍传递离散点。 [AUv3 原生斜坡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47567459244/job/145822365727)
+
+AUv3 测试读取已保存的线性 Production 轨道，并转换为原生离线斜坡。在块边界及块内发生速度变化时，均核对两台设备的输出与 1024 个样本。探针在调度前验证两个条目，拒绝重叠斜坡或块外起点。非整数采样位置的端点不在验证范围内。 [块边界速度拆分](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47568344087/job/145825181873) · [块内速度拆分](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47568799687/job/145826598408)
+
+TypeScript 与 Python 检查已签发块上单独协商的草案斜坡操作。共享用例覆盖数值参数的显式权限、时长、重叠及与阶跃提案的兼容性。参考宿主确认后复查请求，且每个处理授权仅使用一次。Windows 用模拟处理器回放三个已保存的增益方案。macOS AUv3 试验接受通用提案，并核对每个方案的全部 1024 个样本。其他原生试验拒绝在确认时撤权后的调度，也拒绝下一块中在活动斜坡终点前开始的阶跃或斜坡。在这一阶段，定时渲染授权仅在离线参考宿主内部使用。 [斜坡操作草案](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block) · [原生通用提案回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47569769465/job/145829663450) · [撤权回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47569976619/job/145830331465) · [跨块预约](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47570284976/job/145831312430)
+
+可选的本地管道和 MCP 路径签发带范围及时间约束的块，先预览，再经宿主确认后渲染。macOS AUv3 试验通过标准输入输出验证发现与失效。后续原生试验通过 MCP 核对 512 个 PCM 样本，并拒绝错误实例及重复执行。Windows 原生 VST3 与 CLAP 经本地管道核对帧 1 和 3 的变化及最终 25% 增益，并拒绝未授权连接和重复执行。证据仅覆盖参考插件的离线处理。 [定时发现与渲染](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [AUv3 原生发现](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571099333/job/145833858263) · [AUv3 原生渲染](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [VST3 与 CLAP 回放](../../../../examples/sdk/tools-editing/check_native_automation.py)
+
+独立的 MCP 标准输入输出进程验证 Windows 原生 VST3 与 CLAP 的阶跃测试。二者都以 48 kHz 渲染四帧供试听，返回保持增益并拒绝重复使用授权。VST3 检查单声道，CLAP 检查左右两声道。 [MCP 阶跃回放](../../../../examples/sdk/tools-editing/check_timed_step_mcp.py)
+
+参考渲染授权和结果带有 PCM 采样率、帧数、通道数及排列方式。Windows 原生 MCP 测试验证单声道和平面式立体声结果，macOS 验证 AUv3 单声道。本地测试还验证了交错立体声和拒绝无效 PCM。定时管道描述符与 MCP 注册表公布相同的输出模式，Windows VST3 和 CLAP 客户端据此验证实际原生响应。 [PCM 契约](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [AUv3 元数据与 PCM](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47572640777/job/145838740860)
+
+定时 PCM 超出响应上限时，参考实现返回限量且仅当前连接可访问的快照。Windows 与 macOS 的 MCP 测试重组了合成立体声结果的全部 768000 字节并核对 SHA-256。取消已完成的渲染响应后，通过实例 ID 和块 ID 恢复原始音频描述而无需再次渲染。本地用例覆盖拒绝其他连接、权限撤销、过期及重复范围读取。macOS 原生 AUv3 在 96 个块中渲染 49152 个单声道帧，取消响应后取回全部 393216 字节。第二个实例保持原增益。 [分块 PCM 契约](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit) · [长音频原生回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574272185/job/145843937062)
+
+外部 MCP 参考测试还在没有插件宿主的情况下运行已安装的 Portable DSP C ABI。Windows 与 Linux 对 48000 帧试听数据应用两次固定增益阶跃，取回全部 768000 字节的交错立体声，核对摘要并拒绝重复执行。 [Portable DSP 试听回放](../../../../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [Linux 验证](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574815923/job/145845614831)
+
+宿主侧斜坡回放使用独立 C++ GainTimeline 示例。Windows 与 Linux 以 511 和 512 帧的处理块检查相邻斜坡，并在取消 MCP 响应后验证全部立体声 PCM 字节。独立测试还比较 1、257、1024 和 48000 帧。适配器将 OSTF 中保持起始值的帧映射到 Portable DSP 的首个插值帧。 [独立斜坡示例](../../../../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp) · [Linux 块大小验证](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47575605533/job/145848084822)
+
+Portable DSP ABI 1 提供有状态的可选交错增益斜坡。Windows 和 Linux 上使用已安装 ABI 的 C 测试验证跨块斜坡、拒绝输入时音频和状态不变、空输入及重置。Windows Python 绑定检测四个可选符号。新 C ABI 以 511 帧分块完成 MCP 试听渲染，取消响应后取回全部 768000 字节的立体声 PCM。固定增益动态链接测试仍在新旧共享库上通过。 [C 增益斜坡](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-c-audio-blocks) · [Python 增益斜坡](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks)
+
+可选的平面式 C 入口对每个声道接收输入和输出缓冲区。Windows 和 Linux 验证原位写入与独立输出混用，以及从交错输入延续的斜坡。无效重叠或声道数不符时，样本与斜坡历史均保留。Windows Python 包装层直接借用可写 Float32 平面，也处理平面符号不可用的情况。参考 MCP 路径在取消响应后取得 768000 字节平面 PCM。 [C 使用方](../../../../sdk/portable-dsp/examples/c-api/main.c) · [Python 使用方](../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+
+定时 MCP 参考实现的 C ABI 渲染器也接受宿主提供的立体声信号。`--dsp-vary-input` 测试为每个声道使用不同的重复信号，包含静音及正负振幅。Windows 和 Linux 对两种排列分别逐样本核对取回的全部 768000 字节与预期增益。 [定时 MCP 参考](../../../../examples/sdk/tools-editing/check_timed_audio_mcp.py)
+
+四种语言的阅读版也记录了 Windows VST3 和 CLAP 在 Apply 前、Apply 后及撤销后的目录回放，涵盖限定于调用方的回执及原生 Project Sync 视图。 [类型化目录回放](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+Python 参考宿主从两个 SDK 收到相同字节的类型化提案，将一个已确认的数值提案路由至 Windows VST3 或 CLAP 增益。适配器提供相同的当前快照与比较后写入接口。拒绝未公开 ID、错误单位、已撤权请求与过期重放，并检查实际音频与撤销。 [原生回放](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+Windows VST3 与 CLAP 参考适配器还公开注明来源的增益语义及百分比单位。客户端在获准的目录中发现该条目，并为返回的 ID 提议编辑。两个 SDK 的目录在 Apply 前、回读后和撤销后均一致。该映射用于试验。 [语义发现示例](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+同一回放在一个工程中找到两个语义匹配且可写的项。参考客户端在选定实例前不生成提案，两台设备原生状态与修订保持不变。只读客户端和无权访问选定设备的客户端也不生成提案。 [多设备示例](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+参考回放对两台实时插件模拟预览后及适配器调度时的目录修订变化。拒绝过期修订和从授权目录移除的标识符。读取刷新后的目录后，客户端可应用并撤销编辑。 [目录刷新回放](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+在编辑确认后模拟重新映射也会拦截旧撤销，且不发生原生写入或工程修订变化。新编辑拥有自己的撤销记录，可在两种格式中精确恢复该次编辑前的原生状态。 [重新映射后的撤销](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+Windows CLAP 参考测试在恢复状态时观察到实际的仅值重扫回调。重读授权目录不会改变其修订，基于先前值的提案被拒绝。新的 Apply 与撤销可恢复召回的状态字节。 [CLAP 重扫回放](../examples/sdk/tools-editing/README.md#clap-value-rescan)
+
+Windows CLAP 元数据专用测试在标签变化时发出信息和值的合并通知。重读描述符会推进授权目录修订，工程修订和值保持不变。旧提案被拒绝，随后的仅值通知不改变目录修订。 [CLAP 元数据回放](../examples/sdk/tools-editing/README.md#clap-metadata-rescan)
+
+Windows VST3 专用测试使用原生标题变化回调驱动同一共享目录路径。参考试验验证新标题、拒绝旧提案，并在进行新编辑并撤销后确认精确恢复原生状态。 [VST3 元数据回放](../examples/sdk/tools-editing/README.md#vst3-metadata-rescan)
+
+两个原生元数据测试还共享一个参考工程。每个标题回调只使自身目录失效，另一设备的已预览提案仍可应用。确认编辑会推进共享工程修订。 [多设备元数据回放](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+项目参考实现公开订阅范围内的目录轮询。VST3 和 CLAP 的实际标题变更只送达具有目录读取权限的客户端，并未发布 Project Sync 修订。替换绑定会关闭旧轮询，重连从新的授权基准开始。 [目录轮询回放](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+若目录轮询期间无法读取设备，参考实现保留上一次成功读取的基准，恢复后返回尚未交付的变更。即使进行中的读取失败，权限撤销仍优先。 [目录轮询恢复](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+阅读指南区分两种情况：CLAP 恢复只改值且保留两种修订；元数据或标题回调仅推进通知来源设备的目录修订。 [原生通知检查](../examples/sdk/tools-editing/README.md#clap-value-rescan)
+
+无法准确回读原生值时，CLAP 试验拒绝已确认的 25.5% 类型化提案。预览接受位于公开范围内的该值。原生拒绝会保留已确认的 25% 增益、修订、状态字节和可用的撤销。 [原生精度用例](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+类型化提案参考宿主在一个会话中保留已确认 Apply 的回执。Windows 上两种插件格式对获准且字节完全相同的重试返回原回执，撤销后也如此。复用 ID 但提案字节不同会冲突，撤权将阻止找回回执。Windows 回放让首次原生写入等待两个额外请求到达，两个适配器均只提交一次 Apply 并保留一个撤销。 [回执示例](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+参考宿主按本地调用方范围隔离回执。Windows VST3 与 CLAP 验证同一请求 ID 可独立使用、拒绝只读或已撤权调用方，并在两次各自的编辑后精确撤销。范围句柄仅在进程内有效。 [调用方范围示例](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+Python 参数绑定将调用方访问权限关联到 Project Sync 订阅。Windows VST3 和 CLAP 测试验证解绑、替换订阅及关闭工程都会撤销旧参数路径的权限。首个客户端解绑后，第二个客户端的订阅和回执仍可使用。 [关联订阅示例](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+VST3、CLAP 和 AUv3 参考客户端共用即时数值回放，涵盖发现、拒绝错误目标、预览、Apply、找回回执和撤销。Windows 验证原生回读、另一设备状态不变及每个目标恰好两次原生写入，并覆盖独立 JSON 管道进程。macOS 的进程内与独立 JSON 管道 AUv3 回放均核对了 Apply 前后及撤销后的目标和另一设备 PCM。 [共享客户端回放](../../../../examples/sdk/tools-editing/immediate_parameter_replay.py) · [macOS AUv3 验证](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47579210436/job/145859536667)
+
+本地 JSON 管道客户端验证返回的目录，共享回放在 Apply、找回回执和撤销期间核对两个实例的工程修订及可读值。Windows VST3/CLAP 与 JavaScript 参考回放均通过。JavaScript 回放接受额外不可读描述项，并拒绝泄露其值或报告另一实例过期修订的注入响应。macOS 原生 AUv3 与 MCP 回放也通过目录和修订检查。 [外部宿主检查器](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623283800/job/145998982667)
+
+发现前，即时编辑管道检查器借助 SDK 在宿主公告的提案能力中协商修订 1 和类型化编辑操作。本地参考试验在读取目录前拒绝不支持的修订、缺失的操作、不同的目标与不可用的前置能力。JavaScript 和 Windows 原生测试模块通过同一发现检查。托管 macOS 作业通过了更新的外部试验与原生 AUv3 用例。 [操作协商与回放](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623560697/job/145999834785)
+
+可选的跨格式即时编辑草案规定宿主侧契约，声明支持某插件格式需要原生证据。参考证据覆盖所列测试范围内的 VST3、CLAP 和 AUv3。外部管道检查器还可测试同一连接下两个增益可读但仅一个可写的情况。在 Windows 上，只读 CLAP 拒绝预览和 Apply，不产生回执、修订变更、原生写入或确认请求，并在 VST3 编辑与撤销期间保持精确原状态。macOS CI 中的原生 AUv3 回放使用两个实例，其中一个只读，并核对撤销前后的双路 PCM。外部检查器在协商前使用 SDK 验证宿主能力声明，拒绝不完整或超限的响应、重复 JSON 键和非 JSON 数值常量。 [AUv3 原生证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629092352/job/146017228033) 独立 DAW 运行和 AAX 宿主支持仍待验证。 [跨格式即时编辑配置](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#cross-format-immediate-edit-profile) · [混合权限回放](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+一个参考会话可将即时编辑路由至两种不同原生插件格式中的任一个。Windows VST3 与 CLAP 和 macOS AUv3 与 CLAP 回放分别将设备 PCM 同其参考样本比较，并验证预览、Apply、重试与撤销期间另一设备的状态精确保留。Windows 组合还通过本地 JSON 管道测试，在批准时及独立客户端退出后采集原生 PCM。macOS JSON 管道试验已接入 CI。 [混合格式原生回放](../../../../examples/sdk/tools-editing/check_mixed_native_parameter.py) · [macOS 进程内结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651053669/job/146086954271)
+
+Windows MCP 标准输入输出回放也在同一连接测试可写 VST3 和可见的只读 CLAP。只读侧预览与 Apply 均被拒绝且没有回执。在 VST3 Apply 和撤销过程中，CLAP 目录值和原生状态始终不变。 [MCP 测试](../../../../examples/sdk/tools-editing/check_parameter_mcp.py)
+
+macOS AUv3 与 CLAP 组合通过了即时 JSON 管道回放及独立的 OSTFP 检查点试验。保存测试在进程重启和撤销后核对每台设备的 PCM 与稳定的保存设备绑定。作业在发布证据前重新验证所记录的检查点和测试模块身份。 [macOS 保存回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/job/146088777144) · [保存参考适配器](../../../../examples/sdk/tools-editing/au_clap_checkpoint_adapter.py)
+
+Windows 原生 MCP 回放还在宿主确认 VST3 Apply 和 CLAP 撤销时撤销写权限。两项操作均被拒绝，重试不会再次提示确认。被拒绝的撤销之前已经提交的 CLAP 编辑保持精确原生状态，两个目录均仍可读取。 [MCP 测试](../../../../examples/sdk/tools-editing/check_parameter_mcp.py)
+
+支持保存的参考宿主在准备原生变更后、提交检查点前重新核对有效读写权限。Windows 实际 VST3 与 CLAP 的 MCP 回放在 SQLite 回滚日志及 WAL 下验证了准备阶段撤权会拒绝编辑、回滚原生状态并逐字节保留 OSTFP。恢复写入权限后仍可完成撤销。 [MCP 保存回放](../../../../examples/sdk/tools-editing/check_parameter_mcp_saved.py)
+
+Windows 原生保存回放还在持久化的撤销计划已存在、对应保存回执尚未生成时撤销写入权限。独立 SQLite 读取方验证计划本身不能提交撤销。若工程修订不变，恢复权限后同一请求可提交，且回执与准备好的操作一致。 [MCP 保存回放](../../../../examples/sdk/tools-editing/check_parameter_mcp_saved.py) · [Windows DELETE 与 WAL 证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631180097/job/146023848553)
+
+Windows VST3 与 CLAP 经 JSON 管道及 MCP 找回已完成的撤销，并用原工程修订和请求 ID 重试。响应及工程修订与首次撤销一致，宿主不会再次请求批准或写入。macOS AUv3 的 JSON 管道回放也通过了同一撤销重试。 [MCP 客户端回放](../../../../examples/sdk/tools-editing/check_parameter_mcp.py) · [macOS AUv3 验证](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47579490334/job/145860427208)
+
+外部管道检查器接受调用方提供的宿主可执行文件及参数。Windows 使用启动的原生 VST3/CLAP 测试模块验证按语义 ID 自动发现增益和显式指定公开 ID。独立 JavaScript 宿主使用 TypeScript SDK 和内存增益渲染器。每次写入后双路 Float32 PCM 匹配，每台设备记录两次写入，同时 Python 客户端检查回执及撤销。独立 DAW 的原生音频和持久化仍需另行验证。 [外部宿主说明](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+JavaScript 宿主检查点测试在发布每次编辑前保存内部 JSON 快照。Windows 与 macOS 在 Apply 和撤销后用新进程核对增益及 PCM，验证变更前拒绝保存、拒绝过期提案及会话结束导致回执失效。检查器也接受外部适配器命令并发现其工程及参数身份。Windows 另用不同工程 ID、两个不同增益 ID 与不同起始修订验证此入口。 [检查点回放](../../../../examples/sdk/tools-editing/check_parameter_checkpoint.py) · [macOS 验证](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47580689410/job/145864194431)
+
+AUv3 检查点适配器将外部检查器接入 SQLite 存储的 OSTFP，重开时启动新 Project Sync 会话，并在每次保存成功及重开时报告 PCM。macOS 验证两个原生 AUv3 实例、拒绝旧会话请求及逐字节恢复 OSTFP 的撤销。Windows 使用替代 DSP 验证存储与协议，包括直接比较保存失败后的 PCM。 [AUv3 适配器](../../../../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py) · [macOS AUv3 原生验证](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47581791624/job/145867670213)
+
+Windows 也验证了实际 VST3 与 CLAP 使用 SQLite 支持的 OSTFP。原生探针为 VST3 单声道与 CLAP 双声道各公开四帧 Float32 渲染结果。外部检查器核对重开、Apply 和撤销后的 PCM；适配器确认拒绝保存后 PCM 不变，撤销后的 OSTFP 逐字节一致。 [VST3 与 CLAP 检查点适配器](../../../../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py)
+
+检查点检查器在所有检查通过后可写入 JSON 证据。Windows 核对 VST3/CLAP 已记录的协议响应、PCM、文件身份及原生适配器的 OSTFP 身份，也核对 JavaScript 测试的检查点文件身份。失败运行不生成报告，并保留已有报告。 [检查点证据检查器](../../../../examples/sdk/tools-editing/check_parameter_checkpoint.py)
+
+离线证据回放使用相同的测试预期，无需启动宿主。Windows 验证 VST3/CLAP 与 JavaScript 报告，并拒绝更改的请求、响应、PCM、检查点身份、阶段顺序及不匹配的输入文件。macOS 验证原生 AUv3 证据生成。 [macOS 证据生成](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47582947717/job/145871365846)
+
+严格检查点证据要求每个持久化阶段之后均有非空保存文件，并且保存失败的目标路径不存在检查点。直接输出 OSTFP 时，将保存文件身份与最后报告的归档身份核对。Windows 验证了实际 VST3/CLAP 的 SQLite 保存证据，以及用模拟报告进行的直接文件离线验证。 [检查点回放](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+Windows 原生 VST3/CLAP 适配器还完成了直接文件保存的实际回放。核对相邻 SQLite 日志后从 OSTFP 文件恢复插件状态，并拒绝被更改的归档或缺失日志。此测试仅用单一写入方，独立 DAW 的实测尚未进行。 [直接文件保存回放](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+直接文件试验可以显式恢复中断的发布，条件是现有文件与记录中的前一版本完全一致，且日志持有当前保存修订的回执。Windows VST3/CLAP 验证 Apply 提交后中断的恢复、目标回读及另一设备 PCM 不变。专项测试也验证提交前中断及拒绝替换无关字节。 [恢复选项](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+Windows 原生撤销回放在日志提交撤销后中断文件替换。显式恢复后，两路 PCM 与编辑前的 OSTFP 均精确恢复。新会话拒绝旧提案，并启用新的回执范围和撤销历史。 [撤销中断回放](../../../../examples/sdk/tools-editing/test_direct_checkpoint_publication.py)
+
+AUv3 参考适配器公开相同的直接文件和恢复操作。macOS CI 通过 AUv3 直接文件及撤销中断回放，Linux CI 将两个平台的直接文件报告与各自的 SQLite 报告一并复查。 [检查点结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605368621)
+
+在单写入方试验中，已提交回执与尚未发布的暂存文件匹配时也可恢复中断的首次发布。Windows 和 macOS CI 恢复了插件的原始 PCM。暂存不匹配、暂存未提交或首次成功发布后删除文件时均拒绝恢复。 [首次发布 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605665560)
+
+外部检查点回放可按公开参数 ID 为每个宿主实例选择可读写的百分比增益。Windows 验证无语义标签的 JavaScript 测试模块及明确指定 ID 的原生 VST3/CLAP 模块的实时与离线回放。检查器拒绝互换的值及配置实例范围外的 ID。 [外部检查点回放](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+类型化保存参考试验修改运行中设备的一个数值，将原生状态保存到 OSTFP 后再发布 Project Sync 视图。Windows VST3 和 CLAP 均验证观察方的已保存增益及撤销后 ZIP 逐字节一致。预览、拒绝和重试获取回执不发出新通知。 [保存编辑示例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+四种语言的 Tools 编辑指南记录参考编辑及外部 DAW 的九步流程。阅读版生成器在四种语言中保留证据字段名和示例命令。检查器测试以测试适配器核对证据范围与已保存工程证据。独立 DAW 的结果需要在真实宿主运行。 [外部 DAW 流程](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+编辑证据检查器也接受 Node.js 参考宿主作为适配器。Windows 核对 30 个原生 VST3 用例、三种撤销深度及预期导出。生成的报告标识参考构建。 [参考适配器命令](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
+
+在 Windows 的两种格式下，另一个 SQLite 写入方在检查点竞争中先提交。未获提交的类型化编辑恢复实时状态，不产生通知或可用撤销。参考宿主重载胜出的后继修订，只发布一次其保存值，并接受新编辑及精确恢复 ZIP 的撤销。错过多个修订时要求重开。 [保存冲突及重载示例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+带保存的类型化 Apply 使用精确的检查点回执恢复故意丢弃的 SQLite 响应。Windows VST3 和 CLAP 分别验证已提交尝试只发生一次写入与一次修订发布。提交前中断会恢复原生状态，不产生撤销或通知。 [保存恢复示例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+带保存的类型化撤销使用相同的精确回执恢复。Windows VST3 和 CLAP 分别验证撤销保存响应丢失后只发布一次还原，且原始 Apply 和持久化撤销的回执仍可取得。独立进程无需再写检查点即可找回撤销修订。 [撤销恢复示例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+Windows 两种格式还验证了找回已被另一 SQLite 进程后续保存覆盖的历史 Apply。存储保留较新的 ZIP，不发送旧通知，并要求重新打开后才能预览或应用下一次编辑。 [已有更新保存的示例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+新的 VST3 与 CLAP 进程重开 SQLite 修订 8，创建从视图修订 1 开始的 Project Sync 实例，并继续保存 SQLite 修订 9 与 10。重开后的宿主拒绝旧实例提案，撤销逐字节恢复重开时的归档。 [重开示例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+类型化保存检查器用 JavaScript 回放 VST3 与 CLAP 检查点归档。对每台设备，Python 的 17 个实际阶段与 JavaScript 的归档身份、参数值、视图修订和通知结果一致，包括重开后新建的连接。 [跨语言回放](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+Windows 原生 VST3 Project Sync 探针针对每个 17 阶段的类型化历史回放两种语言的视图字节。两个运行中的 Tool 测试实例在重开时替换订阅，拒绝已停用订阅的通知及低于请求修订的响应。重复和被拒请求不增加快照读取。 [原生类型化保存回放](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+已保存乐曲和带音频工程示例使用原生 VST3 Project Sync 探针，比对 JavaScript 与 Python 参考宿主记录的视图。Windows 验证独立重开时使用新订阅、保留归档与 WAV，并拒绝已失效授权。 [原生 Project Sync 构建与回放](../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
+
+带音频工程的保存回放记录撤销后的延迟响应、授权范围视图生成失败后重试成功，以及两个 SDK 重新打开力度编辑分支。参考试验验证检查点精确恢复，并在重开时每个新订阅仅抓取一次。 [恢复与重开](../examples/sdk/tools-editing/README.md#handle-delayed-notifications-and-retry-undo)
+
+Windows CLAP 开关试验检查两个 SDK 对实时布尔参数的判定。确认编辑后立体声输出静音。撤销恢复原始字节和样本，新实例重开已保存的静音状态。 [布尔值回放](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+Windows VST3 开关试验使用同一布尔提案并检查单声道音频。类标识及二进制状态属于 VST3 专用。 [双格式布尔值回放](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+Windows CLAP 与 VST3 的选项试验将同样三个稳定 ID 映射到各自的原生枚举值。两个 SDK 均检查判定。原生探针验证 CLAP 立体声与 VST3 单声道输出、撤销及保存状态恢复。 [选项回放](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+四种阅读版保留布尔值和选项回放的相同调用、VST3 构建参数及稳定提案 ID。Windows 参考试验验证复原保存的开关后增益为零，复原保存的选项后为 200%。 [本地化回放](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+两个 SDK 验证宿主签发的渲染块中的类型化阶跃自动化。26 个共享用例覆盖偏移、修订、块身份，以及独立于写入权限的自动化权限。检查在原生调度前运行。 [自动化提案](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+CLAP 增益回放将已确认的两点计划送入四帧立体声块，核对采样偏移与最终增益。参考试验也检查权限撤销、块重复使用和原生增益过期的情况。 [原生自动化回放](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+VST3 自动化试验将同一已核验计划载入原生参数队列，结果与 CLAP 左声道一致。探针核对上一块延续的增益，并在修改输出前拒绝后续无效点。独立插件和宿主中的原生行为仍待验证。 [双格式自动化回放](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+保存轨道回放用两个 SDK 重开同一个 OSTFP，按原生设备 ID 计算归一化阶跃值及跨速度变化的精确帧位置。两个适配器在各自的原生测试模块中生成相同增益计划。块终点上的点不属于该块，舍入至同一帧的点被拒绝。 [保存轨道回放](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+两个 SDK 均在空闲 Source Tick 插入一个归一化点，并保留已有点及无关成员的原始字节。Windows 核对样本帧 2 的插入值、CLAP 轨道不变及竞争保存前后的精确撤销。 [插入示例](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+
+两个 SDK 删除一个现有数值设备的阶跃点，并保留相邻 JSON 记号。Windows VST3 与 CLAP 在删除后继续保持前一个增益值，撤销恢复原始 ZIP 和 VST3 输出。写入方拒绝删除轨道中的最后一个点。 [删除示例](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
+
+Windows VST3 Tool 试验协商删除已保存点，并返回与两个 SDK 相同范围的提议。并发修改点的请求先提交，优先于此前已审阅的删除。新的删除可提交，撤销会精确恢复先提交的 ZIP。 [删除提案回放](../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
+两个 SDK 和两个 Windows VST3 Tool 测试模块在 12 个持久化删除检查点中重现限定范围的点视图。预览和拒绝的提案不产生额外快照读取。 [删除同步回放](../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
+Windows 保存自动化检查器使用支持自动化的 VST3 增益测试模块、CLAP 增益模块，以及可选的 VST3 原生提案与 Project Sync 探针。四种阅读版保留相同命令，区分实时音频、保存的 ZIP 和订阅方视图。 [已保存自动化指南](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+保存插入参考试验协商专用宿主能力，要求固定 ZIP 中的目标 Tick 为空。TypeScript 与 Python 生成相同字节的提案。同 Tick 的 SQLite 竞争写入先提交时，失败的插入不会获得撤销记录，对已占用 Tick 的新请求也会被拒绝。 [插入提案回放](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+Windows VST3 Tool 测试模块公告插入能力，返回与两个 SDK 字节相同的限定范围提案。参考宿主使用该原生提议测试 SQLite 提交、冲突与撤销。Tool 拒绝无关轨道或使用替换结构的上下文。 [原生插入提议](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+两个 SDK 回放已保存点插入的 13 个阶段，涵盖提交及未发生变更的阶段。Windows 上的两个 VST3 Tool 读取相同范围的视图，包括撤销后明确为空的位置与同 Tick 保存竞争中胜出的值。被拒提案与重复通知不产生额外读取。 [插入同步](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+同一试验在两个 SDK 中比较五种块起点，涵盖延续增益、左边界变化及空窗口。首个窗口在原生测试模块中渲染。 [块比较](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+相邻窗口回放在每种格式的同一原生实例中渲染三个块并核对处理器实际延续的值。测试涵盖边界事件、无事件块及拒绝第二块的过期增益。 [相邻窗口](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+Windows 保存轨道回放还会在新实例中恢复准备好的 50% 增益状态，然后从样本 2 开始。两种格式均检查音频，并在渲染前拒绝未经准备、过期或外来的状态。验证范围是无需信号历史的测试增益。 [定位回放](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+四种阅读版说明提案时间轴与原生样本时间轴的区别、Source Tick 2 的速度变化，以及从保存轨道的其他位置开始回放。 [自动化操作指南](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+TypeScript 与 Python 可准备修改已有数值设备阶跃点。参考测试检查其他包成员字节不变、原生音频更新、提交值回读，以及从独立进程撤销后恢复原始字节。 [已保存点 API 与示例](../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
+
+保存点参考编辑协商独立的持久化操作，比对编码字节，检查当前权限与修订，并测试检查点保存竞争。Python 宿主管理条件提交及撤销。 [持久化编辑协商](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
+两个 SDK 的 Project Sync 参考测试回放 SQLite 已提交检查点中获准查看的保存点视图。编辑器保留 CLAP 选择，在后台刷新 VST3 点，并可撤销该视图权限。提交和撤销发出通知，输掉竞争的编辑不发送额外通知。 [保存点同步](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+Windows 参考命令同时运行 VST3 原生提案与 Project Sync 探针。四种阅读版分别展示已保存修订、增益及观测到的 Project Sync 通知。 [组合验证命令](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+Windows VST3 ABI 探针在两个 Tool 实例中回放各 SDK 的七阶段保存点证据，核对视图精确字节、范围撤销、延迟响应和快照读取次数。 [原生保存点同步](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+Windows 配置测试模块通过共享 VST3 Tool ABI 生成保存编辑提案。响应与两个 SDK 编码器输出一致，用于宿主保存、音频及撤销试验。 [VST3 提案回放](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+保存点回放在竞争的 CLAP 保存后以及精确到字节的撤销后刷新原生提案。两个 SDK 比较提交及拒绝在内的七种状态，并通过原生音频确认另一轨道保留。 [修订与音频比较](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+Windows VST3 探针回放各 SDK 独立的七阶段刷新证据。冲突与过期重试不增加快照读取。已提交的修订 2 至 5 更新两个 Tool 实例。 [原生冲突与刷新回放](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+SDK 0.5.0 扩展 Core 6.0.0 的有限播放顺序查询，支持逐轨固定演奏与显式静音。文档记录未解析的开放 Part、未指定轨道及含 Clip Choices 查询的诊断，并列出支持的语言和版本。 [API 契约](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [乐曲与图解](../../../guides/zh/score.md#visit-parts)
+
+SDK 0.4.0 的 TypeScript/JavaScript 与 Python 在 Core 6.0.0 的固定有限计划中，将与播放位置重叠的音符对应到原始音符。涵盖逐 Visit 的 Comp、显式静音以及相邻 Section 与切点。逐 Part 实现、Clip Choices、现场演奏、外部引擎和 C++、Rust 等效 API 仍待完善。 [范围与诊断](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+可从各语言的用途索引查找公开 API。图示展示所选区间、发音、力度、和弦、速度及 PCM 变化。 [SDK 0.3.0 用途分类 API 参考](../../../../sdk/reference/README.zh.md)
+
+SDK 0.3.0 的 TypeScript 与 Python 按 Source Tick 提取独立 Core 6.0.0 中已保存的音符。共享乐曲覆盖 24 个用例。C++ 与 Rust 预览分别具有自己的支持范围。 [按语言分类的 API](../../../../sdk/reference/README.zh.md) · [契约](../sdk/API_REFERENCE.md#read-a-core-note-window)
+
+SDK 0.2.0 的两种语言均可读取独立 Lite 1.0.0 中与指定区间重叠的音符。整曲在限定范围内展开，返回 Source Tick 起止、片段 ID、音符 ID、MIDI 音高与可选力度。不覆盖 Core 多轨、Comp 选择及播放顺序。 [图解](../../../guides/zh/score.md#note-window) · [API](../sdk/API_REFERENCE.md#read-a-lite-note-window)
+
+6.0 对 Distributed Session 0.8、Generation 1.2.0 与 Reproducibility 1.1.0 的读取检查角色、版本和 Score 关联、生成活动 ID 与素材声明、Snapshot 权限方及显式素材绑定。两个 Validator 的 `--auto` 和 `--candidate` 可打开新的角色组合，并检查无历史生成 ZIP 的音乐状态和可复现性引用图。读取测试不覆盖应用全部事件的会话引擎、执行生成模型或逐项实测全部声明。 [独立创建示例](../../../../examples/sdk/full_companions.py)
+
+C++ 与 Rust 开发预览支持识别独立 Core 5.4.0 和 6.0.0 的资源。宿主可以核对用户选定录音与保存摘要；没有保存摘要时，可保留实际计算的身份。 [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
+
+JavaScript 与 Python SDK 开发版可渲染 Portable DSP 1.0.0 和 1.1.0 的静态 tanh 饱和。11 个参考用例覆盖两个版本，包括传递曲线、独立立体声通道、干湿混合与部分帧处理。此操作不含自动化或过采样。 [PCM](../../../guides/zh/audio.md#soft-saturation) · [JSON](../../../../sdk/fixtures/serial-tanh.json)
+
+TypeScript/JavaScript 与 Python SDK 开发版在 Portable DSP 1.0.0 和 1.1.0 串行图中渲染静态归一化双二阶滤波器。共享脉冲、立体声、次正规数及数值故障检查比较两个版本的精确 float64 输出。 [脉冲响应](../../../guides/zh/audio.md#biquad) · [API](../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph)
+
+两个配置的同一串行渲染器均支持使用共享内联卷积核的 FIR 卷积。共享测试核对精确 float64 输出、抽头顺序、交错声道各自的历史及精确预算边界。 [FIR 脉冲响应](../../../guides/zh/audio.md#inline-fir) · [测试向量](../../../../sdk/fixtures/serial-inline-fir.json)
+
+两个配置的串行渲染器也支持通过 OSTFP 绑定的有限 binary64 值 FIR 资源。渲染前检查声明的资源种类、系数数量和实际字节。 [资源绑定](../../../guides/zh/audio.md#resource-fir) · [测试向量](../../../../sdk/fixtures/serial-resource-fir.json)
+
+两个配置均支持绑定至固定 Production Session 中 audioSource 素材的 PCM16 WAV 窗口。渲染器在卷积前检查采样率、声道映射和可用帧数。 [WAV 窗口图](../../../guides/zh/audio.md#wav-fir) · [测试向量](../../../../sdk/fixtures/serial-wav-fir.json)
 
 基于 WAV 的 FIR 示例可通过 `--candidate` 显式打开 6.0 候选 OSTFP。在 Windows 上，两种已安装的 SDK 对原始 5.4 OSTFP、候选版及投影回 5.4 的文件产生了相同的 Float64 样本，包含尾音。对于另一个带参数的反馈图，两种渲染器均报告 `SDK.UNSUPPORTED_FORMAT`。 [投影与回放](../../../guides/zh/audio.md#wav-fir-projection)
 
-两个版本均读取紧凑 PCM24 WAV 区间，包括全有效位宽的扩展 PCM。测试核对等效 PCM16 和 PCM24 响应、有符号边界和不支持的有效位宽。 [PCM24 示例](../../../guides/zh/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
+两个配置均读取打包 PCM24 WAV 窗口，包括有效位数与容器宽度相同的扩展 PCM。测试比对等效 PCM16 与 PCM24 响应、有符号极值及不受支持的有效位宽。 [PCM24 示例](../../../guides/zh/audio.md#wav24-fir) · [测试向量](../../../../sdk/fixtures/serial-wav24-fir.json)
 
-两个版本均读取有符号整数 PCM32 WAV 区间。新示例比较等效的 PCM16、PCM24 和 PCM32，并展示有符号 PCM32 端点。 [整数 PCM32 示例](../../../guides/zh/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)
+两个配置均读取有符号整数 PCM32 WAV 窗口。示例比较等效 PCM16、PCM24 与 PCM32 窗口并展示有符号 PCM32 端点。 [PCM32 示例](../../../guides/zh/audio.md#wav32-fir) · [测试向量](../../../../sdk/fixtures/serial-wav32-fir.json)
 
-两个 FIR 渲染器均读取常规或扩展的有限 IEEE Float32 WAV 区间。测试覆盖大于一的振幅及所选位置内的非有限值。 [IEEE Float32 示例](../../../guides/zh/audio.md#float32-fir) · [JSON](../../../../sdk/fixtures/serial-wav-float-fir.json)
+两个 FIR 渲染器也读取带经典或扩展元数据的有限 IEEE Float32 WAV 窗口。检查覆盖大于 1 的振幅及选定偏移处的非有限值。 [Float32 示例](../../../guides/zh/audio.md#float32-fir) · [测试向量](../../../../sdk/fixtures/serial-wav-float-fir.json)
 
-音频素材 FIR 也读取无符号 PCM8 WAV。示例核对无符号偏置、单声道核共享，以及奇数数据长度与 RIFF 填充字节的区别。 [PCM8 示例](../../../guides/zh/audio.md#pcm8-fir) · [JSON](../../../../sdk/fixtures/serial-wav8-fir.json)
+FIR 音频素材路径也读取无符号 PCM8 WAV。示例验证无符号偏置、双声道共享单声道卷积核，以及奇数字节数据块与其 RIFF 填充字节的区别。 [PCM8 示例](../../../guides/zh/audio.md#pcm8-fir) · [测试向量](../../../../sdk/fixtures/serial-wav8-fir.json)
 
-串行渲染器在每一帧对全部声道应用同一限幅增益。共享向量验证了零前瞻、释放、与增益和延时串联，以及数值错误后只返回完整帧。 [Portable DSP](../../../guides/zh/audio.md#sample-peak-limiter)
+串行渲染器每帧对所有声道应用同一个采样峰值限幅增益。共享向量覆盖零前瞻、释放、增益与延迟组合，以及发生数值故障后只输出完整帧。 [Portable DSP](../../../guides/zh/audio.md#sample-peak-limiter)
 
-使用有界正前瞻进行多声道联动采样峰值限幅。
+使用有界正前瞻进行多声道联动采样峰值限幅渲染。
 
-用自身输入触发检测的固定参数联动压缩器进行渲染。 [Portable DSP](../../../guides/zh/audio.md#linked-compressor)
+使用输入信号作为检测源，渲染静态联动压缩器。 [Portable DSP](../../../guides/zh/audio.md#linked-compressor)
 
-首个获批的 SDK 实现已支持 TypeScript/JavaScript 和 Python 离线生成独立 Core 6.0.0 的四小节和声。调用者提供的 Provider 可使用相同的候选验证并生成供审核的独立 Core。真实 AI 传输和现有 OSTFP 内的采纳属于后续工作。 [离线和声 API 和示例](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+设计用于流式去除直流分量的一阶高通滤波器，并使用已安装的 C++ Biquad 处理。 [独立 Portable DSP](../sdk/portable-dsp/README.md#streaming-dc-block)
 
-可独立安装的 C++ Portable DSP 库还提供 Float32 缓冲区的联动压缩。检测包络在块之间保留，整个块成功后才写入输出。 [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
+独立 Portable DSP C++ 库与共享 C ABI 预览也可用中心频率、Q 和有符号 dB 增益设计钟形 EQ。独立 Python 示例通过已安装的 C 库应用返回的系数。Windows 验证中心响应、精确的 0 dB 旁通系数、无效设计处理和不受块大小影响的 Float32 输出。 [峰值 EQ 示例](../sdk/portable-dsp/README.md#boost-or-cut-one-frequency-band)
 
-<a id="ostf-tools-project-sync"></a>
-## OSTF 工具项目同步
+独立库的 C++ 与共享 C 预览还可用中心频率和 Q 设计陷波滤波器。Windows 对 Python 使用方以 60 Hz、120 Hz 合成音验证，稳定后的增益分别为 −153.6281 dB、−0.0765 dB。不同处理块大小的 Float32 输出一致。 [陷波示例](../sdk/portable-dsp/README.md#remove-a-narrow-tone-with-a-notch-filter)
 
- [项目Sync规格](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) 定义在工具窗外的自动拍摄更新。TypeScript 和 Python 提供在流程中解密订阅、审查检查以及拒绝延迟回复的工具客户端,并隐藏失效的视图。两个原生 Windows 固定例子验证通知,截图捕获和 Undo 关于 ABI 草案。独立的DAW集成仍然开放。
+独立 PCM16 WAV CLI 与可选的本地 MCP 适配器也公开此陷波。在 Windows 48 kHz 立体声回放中，60 Hz 声道稳定后的 RMS 降低超过 75 dB，120 Hz 声道变化为 −0.076 dB。不同块大小下 CLI 与 MCP 生成相同 WAV 字节。已安装 DLL 缺少陷波入口时，MCP 不提供该操作。 [WAV 与 MCP 示例](../sdk/portable-dsp/README.md#apply-the-notch-to-a-wav-or-over-local-mcp)
+
+OSTFP 比较试验可将独立设计的陷波系数保存在现有 Serial Biquad 中。Windows 上两个 SDK 渲染的 Float64 完全一致，舍入为 Float32 后与独立 C ABI 一致。两个 Validator 均未报告诊断。 [OSTFP 比较](../sdk/portable-dsp/README.md#peaking-eq-biquad-project)
+
+独立 C++ 库与 C ABI 预览亦可从中心频率和 Q 设计峰值增益为 1 的带通滤波器。Windows 原生测试验证直流和奈奎斯特频率处响应为零，Python 使用方验证 1200 Hz 通带、6000 Hz 衰减及块大小不变性。Windows 上 PCM16 WAV CLI 与本地 MCP 输出逐字节相同，1200 Hz 为 0.000 dB，6000 Hz 为 −28.099 dB。库缺少新设计函数时 MCP 不公开此操作。 [带通示例](../sdk/portable-dsp/README.md#isolate-a-frequency-band) · [WAV 与 MCP](../sdk/portable-dsp/README.md#apply-the-band-pass-to-a-wav-or-over-local-mcp)
+
+OSTFP 比较试验还将 1200 Hz、Q 5 的设计保存到 Serial Biquad。Windows 上两个 SDK 的 Float64 输出相同，舍入至 Float32 后与独立 C ABI 一致。两个 Validator 均未报告诊断。 [带通 OSTFP 示例](../sdk/portable-dsp/README.md#band-pass-biquad-project)
+
+钟形 EQ、陷波和带通的 WAV 命令及本地 MCP 操作也接受打包 PCM24，保留输入采样位宽并报告 `sampleBits: 24`。Windows 单声道回放核验 CLI/MCP 的带通字节一致、低于 PCM16 量化步长的输入、奇数长度的 RIFF 填充、零增益旁通、陷波衰减及拒绝发布截断输出。 [WAV 用法](../sdk/portable-dsp/README.md#apply-the-band-pass-to-a-wav-or-over-local-mcp)
+
+WAV 高通和低通的 CLI 与 MCP 操作也保留打包 PCM24。Windows 立体声回放验证不同块大小的输出一致，包括低于 PCM16 量化步长的有符号直流分量由低通保留、由高通去除。 [截止滤波器 WAV 用法](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
+Python 3.12 或更高版本的五种独立 WAV 滤波器支持 32 位容器内含 24 有效位的扩展 PCM，并写出打包 PCM24。Windows 带通回放中，CLI 与 MCP 的输出均匹配等效打包输入的结果。拒绝全宽 PCM32、未使用位非零及截断输入，并不发布输出。 [24 位存于 32 位的 WAV 输入](../sdk/portable-dsp/README.md#filter-24-bit-recordings-stored-in-a-32-bit-wav)
+
+滤波器与独立 WAV 的 MCP 适配器在可选工具元数据中公开输入与输出编码。Windows 协议检查验证打包格式、仅支持输入的 24-in-32 编码及只读检查元数据。 [查询 WAV 格式](../sdk/portable-dsp/README.md#discover-input-and-output-wav-formats)
+
+独立 PCM16 WAV 与本地 MCP 可应用同一设计并报告请求的中心频率、Q 和增益。Windows 测得 1200 Hz 为 +6.000 dB、6000 Hz 为 +0.241 dB，并确认不同块大小下 CLI 和 MCP 输出字节一致。仅当已安装 C 库同时导出设计及处理函数时，适配器才公开 EQ。 [WAV EQ 与 MCP](../sdk/portable-dsp/README.md#apply-a-bell-eq-to-a-pcm16-wav)
+
+可将归一化原生系数记录复用到现有 OSTF 文档的 `biquad` 节点。对同一有限输入，Windows 验证两个 SDK 的 Float64 字节一致，舍入后与独立运行库的 Float32 字节一致。 [工程 Biquad 比较](../sdk/portable-dsp/README.md#high-pass-biquad-project)
+
+相同的工程比较将原生钟形 EQ 保存至现有 `biquad` 节点，再用两个 SDK 重开。Windows 验证 Validator 零诊断、串行 Float64 输出一致，并与独立原生运行库的 Float32 字节一致。试验测得中心 1200 Hz 为 +6.000 dB，6000 Hz 为 +0.241 dB。 [峰值 EQ 工程](../sdk/portable-dsp/README.md#peaking-eq-biquad-project)
+
+四种阅读版为同一高通滤波器提供 C ABI 设置、Python 处理、WAV 命令、本地 MCP 请求和实测 PCM16 窗口。 [阅读指南](../sdk/portable-dsp/README.md#streaming-dc-block)
+
+首个获批的 SDK 实现使用 TypeScript/JavaScript 和 Python 基于独立 Core 6.0.0 离线生成四小节和声。同一候选检查接受调用方提供的 Provider，并可生成单独的乐曲文件供审阅。对已有 OSTFP 的限定编辑核对两项输入身份、更新兼容的 Production Session 引用并保留附件。真实 AI 通信另行开发。 [离线 Harmony API 与示例](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+两个 SDK 的五种生成器都使用从 0 开始的 Source Tick 网格。保存的 `timeline.barOrigin` 影响界面显示的编号，并在将生成结果写入乐曲时保留。
+
+`offline-harmony-3-4` 在 Source Tick 0 声明固定的 3/4 拍，每小节放置一个和弦。两个示例接受 `--waltz` 并重新打开生成的工程。
+
+`offline-rhythm-6-8` 覆盖一个复合拍小节。默认模式在八分音符步 0 与 3 放置底鼓与军鼓，并在步 0 至 5 放置踩镲。自定义 Provider 接收显式 6/8 拍号和相同的六步网格。
+
+`offline-harmony-6-8` 使用固定 6/8 拍号，生成四个各占一小节的和弦。Provider 每小节接收三个四分音符时值的 Source Tick。保存的拍号仍为 6/8。
+
+`offline-harmony-ending` 支持在四小节范围内以主和弦、第五级和弦或变格终止结束。两个 SDK 将所请求的结尾传给自定义 Provider，并在生成和写入乐曲时验证所需和弦级数。
+
+`offline-harmony-seed` 从无符号 32 位种子选择可重复的方案。Provider 上下文可获取该种子，写入乐曲时也会核对。对于带种子的请求，内置方案返回引擎版本 `2`。
+
+`offline-harmony-minor` 可按具有明确音名拼写的主音生成自然小调和声。SDK 推导调内和弦音程，并核对请求的调式与已编写的 Key 及相交的 Harmony Scale。此操作的五级和弦为小三和弦。
+
+`offline-harmony-harmonic-minor` 使用升高的第七级与大三和弦的五级。该操作沿用四小节 Core 写入与 Provider 契约。记载的 Key 仍为小调，所有相交的 Harmony Scale 声明须匹配请求的音高集合。
+
+`offline-melody` 针对固定 4/4 小节内已有的空旋律 Clip，该小节包含结构化三和弦。TypeScript 与 Python SDK 采用本地音高选择或调用方提供的音高选择，精确核对 Core，并逐字节保留所选 Note 数组外的数据。 [旋律 API 与可运行示例](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
+`offline-melody-3-4` 在一个固定 3/4 小节上应用相同的 Clip 与 Chord 检查，返回三个四分音符。Provider 的可选拍数为 3。
+
+`offline-melody-6-8` 使用覆盖整小节的结构化三和弦与偶数 PPQ，返回两个附点四分音符。自定义 Provider 接收拍号及精确拍时值。960 PPQ 试验保留原有 6/8 拍号，两个 SDK 输出逐字节相同，从只含乐曲的 OSTFP 重开的 Score 也一致。 [旋律 API](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
+两个 SDK 均可将同一候选写入带仅路由 Production 文档的已有 OSTFP 2.0。Windows 验证两项工件检查、跨 SDK 归档字节完全一致、保留范围内路由和附件，并在 Audio Model 需要审查时拒绝操作。 [已有工程示例](../../../../examples/sdk/melody-routing.ostfp)
+
+`offline-bass` 在独立 Core 6.0 的一个已有空旋律 Clip 中生成并写入三个 Note。两个 SDK 核对记载的根音和第五音，共用 480 PPQ 输出测试。调用方的 Provider 可在相同三个位置从该组音高中选择。 [贝斯 API 与可运行示例](../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)
+
+`offline-bass-3-4` 在固定 3/4 拍生成两个 Note。内置 Provider 用两拍演奏根音、一拍演奏第五音。自定义 Provider 可为这两个位置选择音高。
+
+`offline-bass-6-8` 将根音和记载的第五音放在两个附点四分音符位置。两个 SDK 均接受为这些位置注入的 Provider。PPQ 必须为偶数。
+
+`offline-rhythm` 为现有 Drum Track 和一个空 Clip 中声明的三个 Sound Slot ID 生成并写入打击事件。两个 SDK 验证所属鼓组、唯一性及候选时效。共享示例含 12 个事件，包括不同槽位的同步打击。 [节奏 API 与可运行示例](../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)
+
+`offline-rhythm-3-4` 使用六个八分音符步，最多支持 18 个不同的打击事件。内置 Provider 在三个槽位上放置九个打击事件。
+
+JavaScript 与 Python 的 Harmony 示例通过受限的本地 JSON 交换调用同一独立工作进程。两者均将原始 Core 保留在宿主内，并通过既有 Provider 路径验证工作进程返回的级数。Windows 验证输出 Core 哈希一致及相同的四种失败条件。 [本地 Harmony Provider 示例](../../../MUSIC_GENERATION_ENGINE.zh.md#local-harmony-provider)
+
+本地示例可选用通信版本 2 发送固定拍号。两个宿主默认仍使用版本 1。独立工作进程在小节长度一致时区分 3/4 与 6/8；随附工作进程在两种通信版本下生成身份相同的 Score。 [含拍号的交换](../../../MUSIC_GENERATION_ENGINE.zh.md#local-harmony-provider)
+
+试听示例在应用脚本中将获准的 Core 和弦映射为绝对帧位置的音符事件，并使用独立复音渲染器。Windows 在恒定速度及小节中途变速两种情况下，验证精确起始帧、释放边界及跨处理块划分的 WAV 身份一致。 [和声试听示例](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-generated-harmony)
+
+`offline-phrase` 在一个已编写小节的不同 Track 上生成 Melody、Bass 和 Rhythm 三个候选，并一同写入。两个 SDK 对照同一原始 Core 验证每个候选并返回组合结果。检查失败或超出字节上限时，原始数据不变。 [乐句 API 与可运行示例](../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)
+
+`offline-phrase-3-4` 在一小节中组合固定 3/4 拍的方案。独立示例从三个声部重新读取 14 个音符。
+
+`offline-phrase-6-8` 在 PPQ 可被 4 整除时协调两个旋律音符、两个贝斯音符和八个鼓击。两个 SDK 生成逐字节相同的独立 Core，并从仅含乐曲的 OSTFP 重开同一 Score。
+
+两小节串接和独立 Portable DSP 试听也覆盖固定 6/8。两个 SDK 为四个主旋律音、四个贝斯音和 16 个鼓击生成逐字节相同的 Core。渲染有音高的音符与鼓触发事件时，两种块长度生成相同立体声 WAV。 [6/8 试听](../../../MUSIC_GENERATION_ENGINE.zh.md)
+
+四小节作曲示例也接受固定 6/8 的 Core 模板。两个 SDK 从种子生成并编排相同的四个和弦。独立试听以 48 kHz 渲染 288000 个立体声帧，两种块长度的 WAV 字节一致。 [6/8 四小节示例](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-bars-in-68)
+
+两个 SDK 的进程内 Harmony Provider 上下文包含固定源拍号。早期候选缺少拍号时仍兼容；若声明了不匹配的拍号，则在应用时拒绝。 [Harmony API](../sdk/API_REFERENCE.md)
+
+四小节应用示例将生成的每个 Harmony Chord 传入现有的单小节 Phrase 操作。两个已安装 SDK 的试验覆盖默认及带种子的作曲、字节一致性和最后一小节失败。也接受位于已准备小节边界的非零 Source Tick。两个 SDK 在前奏后生成相同的四个和弦与声部，保留前奏的和弦与音符，并拒绝重叠或小节中途的请求。符合条件的预备 Clip 可以使用自定义 ID，并在小节之前开始。两种绑定保留其局部时间；目标含糊时不生成乐曲文件。作曲器也接受调用方选择的 Track 和鼓槽 ID，并保留所选 Track 的鼓组。两个 SDK 均通过自定义路由测试，拒绝鼓组之外的槽位或重复 Track ID。独立试听 CLI 和 MCP 示例接受同一映射。Windows 在重命名每个 Track 与鼓槽后，验证两条渲染路径的音符程序与精确 WAV 字节。 [离线作曲](../../../MUSIC_GENERATION_ENGINE.zh.md#compose-four-bars-offline) · [前奏后作曲](../../../MUSIC_GENERATION_ENGINE.zh.md#compose-after-an-intro)
+
+Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
+
+应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)
+
+直接试听及 MCP 客户端可依据保存的 `timeline.barOrigin` 解析显式 `--display-bar`。Windows 验证显示小节 0 与非零起点。按显示小节选择的原生 MCP WAV 与按 Source Bar 选择的直接渲染输出一致。 [乐句试听测试](../../../../examples/sdk/test_preview_generated_phrase.py)
+
+两条试听路径均接受 `--note-velocity` 以使用保存的音符力度，将已有增益乘以 `velocity / 127`。Windows 测试力度 1、64、127 及省略值。本地 MCP 与直接 C ABI 生成相同的更改后 90000 帧 WAV，并保留默认 WAV 的身份。 [力度试听](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
+
+两条试听路径均可重复指定 `--part`，选择主旋律、贝斯或鼓触发。Windows 在启用音符力度时，直接 C ABI 与本地 MCP 的纯贝斯片段全部 90000 帧一致。全混音哈希保持不变。 [声部试听](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
+
+MCP 片段客户端在声部池公开 PCM24 时接受 `--sample-bits 24`。Windows 核对力度缩放后纯贝斯片段的全部 90000 帧 WAV 与直接 C ABI 一致，保留低于一个 PCM16 量化步长的样本及相同片段坐标。默认仍为 PCM16。 [PCM24 试听](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
+
+示例在处理上限内打开 OSTFP 2.0，试听 Manifest 声明的 Core Score。Windows 验证非默认 Manifest 乐曲路径、拒绝被更改的 Score 字节，并确认经 MCP 生成的 PCM24 WAV 与独立 Core 完全相同。 [OSTFP Score 试听](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
+
+两个离线 Phrase 示例均可在指定新输出路径时保存已验证的带路由 OSTFP。Windows 核对 JavaScript 与 Python 归档字节一致，保留制作路由和一项附件，并确认生成工程的 PCM24 试听与提取的 Score 一致。 [带路由的乐句示例](../../../MUSIC_GENERATION_ENGINE.zh.md)
+
+选定较短音符时，试听将共享的起音与释放控制在最短音符换算后的帧数内。Windows 验证 200 帧贝斯音符和结束后的静音，直接渲染与 MCP 的 PCM16 相同。不足三帧的音符被拒绝。适用常规包络的片段保留原 WAV 身份。 [试听包络](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
+
+两个 SDK 均可在发布格式的现有 OSTFP 中写入三个声部，可选仅含路由的 Production。分别核对归档与内嵌 Core 的固定身份，更新受影响的 Score 和 Production 绑定并保留混音器设置与附件。 [带路由的乐句试验数据](../../../../examples/sdk/phrase-routing.ostfp)
+
+两小节示例使用不同目标 Clip 串接单小节 API。每个新候选都绑定至前一个已验证的 Core。只有两小节均通过检查，应用才输出一个完整结果。 [两小节 Core 示例](../../../MUSIC_GENERATION_ENGINE.zh.md#sequence-two-phrase-bars)
+
+可独立安装的 C++ Portable DSP 库还为 Float32 缓冲区提供联动压缩器。它跨块保留检测器包络，并仅在完整块处理成功后发布输出。 [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
+
+可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
+
+工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)
+
+独立 C++ 库对交错或平面 Float32 缓冲区应用零前瞻采样峰值限幅。共享增益和释放状态在有效块之间延续。Windows 原生及安装后使用方测试覆盖样本上限、不同块布局、重置及拒绝无效块。 [独立限幅器与设置](../sdk/portable-dsp/README.md#sample-peak-limiter)
+
+两个 SDK 将 Core 5.4.0 或 6.0.0 的非递减 Source Tick 映射为约分后的精确帧分数和中点取偶后的样本索引。它们使用保存的阶跃速度 BPM 记号及与原生音频相位相同的积分方法。Windows 验证小数 BPM、半帧中点以及不同语言绑定的 Portable DSP 试听输出一致。 [源刻度转帧 API](../sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)
+
+独立 C++ 硬削波对 Float32 缓冲区应用驱动、对称的湿信号上限及干湿混合。支持交错和平面缓冲区，不保存流状态，并在写入前拒绝非有限样本。Windows 测试覆盖精确阈值、分块与安装后的使用方。 [独立硬削波](../sdk/portable-dsp/README.md#standalone-hard-clip)
+
+独立 C++ tanh 饱和器沿用相同的控制参数和缓冲区契约，但采用独立的软传递曲线。Windows 测试覆盖传递值、同一构建下不同分块的完全一致，以及使用已安装的 C++ 库。 [独立 tanh 饱和](../sdk/portable-dsp/README.md#standalone-tanh-saturation)
+
+独立 C++ 库支持调用方指定内存预算的正前瞻及流末尾的有界排空。Windows 测试覆盖延迟前缀、尾部、块切分、无效输入和重置。此试验不涵盖插件的延迟报告。 [前瞻示例](../sdk/portable-dsp/README.md#standalone-limiter-lookahead)
+
+可选 C ABI 为交错缓冲区公开独立限幅器。安装后 C 使用方检查零前瞻、正前瞻的延迟、排空及重置。Windows DLL 核验确认新增三个导出及 ABI 版本 1 原有的全部 26 个导出。 [通过 C 使用限幅器](../sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)
+
+独立 Python 示例通过 ctypes 使用同一已安装的库。Windows 测试检查连续缓冲区间的释放、重置、后段出现的数值错误及兼容不带限幅器函数的早期 ABI 1 库。 [Python 限幅器示例](../sdk/portable-dsp/README.md#python-sample-peak-limiter)
+
+独立 Python 示例还可报告启动延迟并将尾部排入调用方持有的 Float32 缓冲区。Windows 测试覆盖部分排空、重置、无效容量，以及仍支持零前瞻的早期 ABI 1 库。 [Python 前瞻示例](../sdk/portable-dsp/README.md#python-limiter-lookahead)
+
+WAV 限幅器在 PCM16 量化后也应用上限。Windows 验证位于 PCM16 量化阶之间的 −1 dBFS 上限、不同块大小输出一致、空输入与截断输入，以及保护已有文件。 [WAV 命令和描述符](../sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)
+
+可选 WAV 前瞻命令移除原生启动延迟，并使用排出的样本维持原时长。Windows 验证不同块大小完全一致、短输入以及选定上限在 PCM16 量化后仍得到遵守。JSON 描述符列出正前瞻帧数和历史所需的字节预算。 [延迟补偿 WAV 命令](../sdk/portable-dsp/README.md#limit-wav-lookahead)
+
+可选本地 MCP 服务器在导出相应 C ABI 的库中发现 WAV 限幅器。Windows 验证输出与直接 CLI 的字节一致，旧版库不会公开该工具。 [MCP 参数与结果](../sdk/portable-dsp/README.md#limit-wav-over-mcp)
+
+本地 MCP 服务器单独发现补偿延迟的 WAV 前瞻工具。Windows 验证 CLI 与 MCP 产物字节一致、无效内存预算及目标路径的处理，以及有无前瞻库的发现差异。 [MCP 前瞻调用与结果](../sdk/portable-dsp/README.md#limit-wav-lookahead-over-mcp)
+
+可选独立 CLAP 限幅器通过 CLAP 延迟扩展报告配置的前瞻长度。Windows 宿主试验核对两种采样率下的 48 和 45 帧、音频对齐与重新激活。独立验证器通过该固定设置预览的所有适用检查。生产 DAW 延迟补偿尚未验证。 [CLAP 延迟与源代码](../sdk/portable-dsp/README.md#clap-lookahead-limiter)
+
+x86-64 适配器仅在音频处理期间将次正规值清零。Windows 宿主验证成功和被拒的块处理后线程状态均恢复。可独立使用的 Portable DSP 限幅器保留原有数值契约。
+
+独立 C++ 乐器基础组件以相对于块的音符事件渲染一个正弦波声部，输出交错或平面 Float32。Windows 验证事件顺序、跨块起音与释放、独立音符 ID，以及切换布局后输出一致。 [SineVoice API 与可运行示例](../sdk/portable-dsp/README.md#standalone-sine-voice)
+
+使用已安装库的 C++ 示例将立体声乐器送入具有独立增益的直达和延迟路径。应用将两路相加，并验证不同块切分下 Float32 输出相同。 [乐器与效果路由](../sdk/portable-dsp/README.md#mix-a-voice-with-delay)
+
+独立正弦波声部和声部池可在指定采样帧改变持续音符的频率，同时延续振荡器相位与包络。Windows 验证逐声部独立路由、不同分块结果一致以及已安装库的 C++ 示例输出。 [正弦波音符频率](../sdk/portable-dsp/README.md#standalone-sine-note-frequency)
+
+Portable DSP 源码 ZIP 可由已提交的源码单独生成。归档包含源提交、成员校验和、构建说明、MIT 许可证和可选适配器。Windows 将其解压至检出目录之外，构建了库及独立 C++、C 使用方。 [独立构建与打包说明](../sdk/portable-dsp/README.md)
+
+使用已安装库的 C++ 和弦示例为三个单音声部分配不同音符 ID 与释放时间。应用将各自的立体声输出相加，检查最后一次释放后静音及不同分块的输出一致。 [独立声部组合](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
+
+C++ 的 `SineVoicePool` 将音符分配至预留容量。应用选择事件与存储预算。释放期间槽位保持占用。调用方可严格拒绝整个块，也可只丢弃未获分配的 Note On 并读取其数量。Windows 验证两种策略、槽位复用、重新触发、平面输出，以及与独立声部组合完全一致。 [声部分配 API](../sdk/portable-dsp/README.md#sine-voice-pool)
+
+C ABI 1 声部池沿用交错 Float32 的现有正弦波事件格式。安装后 C 示例检查声部耗尽、释放边界处复用、超预算拒绝与重置。Windows DLL 保留 ABI 1 的全部既有导出。 [C 声部池](../sdk/portable-dsp/README.md#c-abi-sine-voice-pool)
+
+可选 Python ctypes 示例使用现有正弦波事件类型公开同一声部池。Windows 检查旧版单声部 DLL 的能力界限、并行音符、释放边界复用及原子拒绝。 [Python 声部池](../sdk/portable-dsp/README.md#python-sine-voice-pool)
+
+独立渲染器接受同一绝对帧 JSON 程序内重叠的音符事件。Windows 验证不同块大小的 PCM 完全一致，且后续块超出容量时也不会发布部分输出。 [复音 WAV 示例](../sdk/portable-dsp/README.md#render-sine-voice-pool-wav)
+
+可选本地 MCP 适配器根据已安装 C 库将声部池公开为独立工具。Windows 验证字节与 CLI 相同，且旧单声部 DLL 不会公告该工具。 [通过 MCP 渲染复音 WAV](../sdk/portable-dsp/README.md#render-sine-voice-pool-over-mcp)
+
+Python WAV 示例也组合 C ABI 的可选正弦波声部与固定延迟。两条路径相加后仅执行一次 PCM16 量化，报告路由参数并保留程序声明的时长。 [独立乐器发送至 PCM16](../sdk/portable-dsp/README.md#render-sine-delay-send-wav)
+
+本地标准输入输出适配器将组合渲染器公开为独立工具，接受一个内联程序及有界发送设置。Windows 探针确认描述符验证、与 CLI 字节一致，以及缺少声部导出的旧库不公开该工具。 [通过 MCP 组合渲染](../sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)
+
+可选 C ABI 为交错 Float32 公开同一乐器。安装后 C 使用方验证预分配的事件容量、音符时间、重置及整块拒绝。Windows 保留 ABI 1 原有的全部 29 个导出，并新增四个声部函数。 [乐器 C ABI](../sdk/portable-dsp/README.md#c-abi-sine-voice)
+
+可选的独立 Python 示例通过 ctypes 渲染已安装的乐器。Windows 验证跨块音符播放、无效事件回滚、参数边界以及检测不带声部导出的早期 ABI 1 库。 [Python 乐器示例](../sdk/portable-dsp/README.md#python-sine-voice)
+
+独立 PCM16 WAV 命令读取包含绝对采样帧音符事件的 JSON 程序，并且无需加载库即可公开输入输出说明。Windows 验证不同块切分下字节一致、严格校验程序且不留部分输出。 [JSON 程序与 WAV 命令](../sdk/portable-dsp/README.md#sine-voice-program-wav)
+
+可选本地 MCP 适配器在库导出乐器 API 时接受同一内联程序。Windows 验证与直接渲染字节一致，两个早期 ABI 1 库均不公告该工具。 [通过 MCP 使用音符程序](../sdk/portable-dsp/README.md#sine-voice-program-over-mcp)
+
+独立 MCP 客户端可将渲染后的 WAV 基本文件名交给独立检查工具，返回各声道的实测峰值、峰值位置及窗口 RMS，并附有乐器元数据。 [渲染并检查音符程序](../sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp)
+
+可选独立 CLAP 正弦波模块接受 MIDI 1.0 的 Note On 与 Note Off，并使用 Portable DSP 平面输出。Windows 宿主及独立验证器检查采样率处理、MIDI 事件时间及立体声渲染。生产 DAW 集成尚未验证。 [CLAP 正弦波乐器](../sdk/portable-dsp/README.md#clap-sine-instrument)
+
+乐器公开全局线性输出增益。宿主可在采样偏移处自动化，或通过参数刷新设置下一块的值。Windows 验证增益变化顺序及独立的 CLAP 状态记录，包括短读写、新实例召回、拒绝无效输入和音频自动化期间的召回。生产宿主集成仍待验证。
+
+独立八声部 CLAP 乐器使用已安装的声部池，只丢弃超出容量的新音符。Windows 验证重叠发音、各自释放、第九个音符的容量限制及增益状态召回。 [复音 CLAP 预览](../sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)
+
+可选计时探针用 256 帧缓冲区比较直接使用已安装 DSP 与使用 CLAP 模块。报告耗时百分位及超过缓冲区周期的次数。Windows 参考宿主的部分调用超过该周期。 [已记录负载与计时探针](../sdk/portable-dsp/README.md#measure-polyphonic-clap)
+
+<a id="ai-connection-for-ostf-clients"></a>
+## OSTF 客户端的 AI 连接
+
+[AI 连接草案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)为 DAW 和扩展定义授权、限定范围提交、断开、取消及重连。TypeScript/JavaScript 与 Python 提供管理器及 Generation Exchange 1.1 适配器，处理已检查的 Submit。预写日志与只读 Provider 查询支持客户端重启后恢复。两种实现均在读取前及返回回执前检查授权。JavaScript SQLite 示例通过环回 HTTP 验证新授权、撤权及 Provider、乐曲范围与请求方隔离。真实 Provider 认证和原生 DAW 集成仍待验证。 [API 与示例](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)
+
+JavaScript 参考传输也承载状态查询与取消请求。它在同步 SQLite 写入边界重新检查权限，并验证只有工作进程更新才能确认已请求的取消。此阶段为既有公开 SDK 调用补充集成证据。 [参考传输顺序](../../../../examples/sdk/daw-extensions/README.md#check-and-cancel-the-recovered-job)
+
+TypeScript/JavaScript 和 Python 的任务快照公开已记录的取消标志。两个重启示例均在 SQLite 提交后丢弃响应，并通过状态查询恢复标志，无需再次取消。 [恢复顺序](../../../../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)
+
+<a id="ostf-interoperability-for-daw-extensions"></a>
+## DAW 扩展的 OSTF 互操作
+
+[外部文件与共享会话草案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)在 TypeScript/JavaScript 与 Python 中实现为进程内管理器。[参考示例](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)测试各自授权、限定范围同步、过期提案、撤销与重做、来自另一 SQLite 连接的竞争写入，以及导出独立 Core 文件。JavaScript IPC 示例连接两个独立参与者，验证绑定到通道的订阅、拒绝过期响应和显式重连新会话。调用方提供了解格式的投影器、操作处理器、已认证传输和条件写入器。跨产品通信、原生 DAW 绑定及安全替换普通 OSTF 文件仍待完成。 [流程图](../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
+在 JavaScript 重启示例中，独立管理器进程打开其前任保存在 SQLite 中的确切乐曲。新会话排除未保存编辑并拒绝旧订阅。参考试验核对乐曲字节恢复并开始新的会话修订序列。 [重启示意图](../../../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
+
+同一示例验证过期管理器不能覆盖其他独立管理器已更新的 SQLite 检查点，即使竞争写入恢复了原始字节。保留本地工作编辑及更新的持久化修订。 [保存冲突示意图](../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
+
+JavaScript 与 Python 的 SQLite 适配器可以原子地存储条件保存与操作回执。两种实现均测试精确重放、拒绝同一已提交操作 ID 下的不匹配输入，以及创建回执失败时回滚。JavaScript 示例丢弃已提交写入的响应，通过只读回执查询恢复原修订。 [保存回执示意图](../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
+跨语言示例从同一 SQLite 文件读取两种实现创建的回执，验证两个方向均可精确重放，且不推进当前存储修订。 [跨语言示意图](../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
+
+两个 SQLite 绑定均接受保留的精确字节身份来查询回执。JavaScript 试验分别在独立 Core 或带音频 OSTFP 保存提交前后终止管理器。独立进程读取原回执，区分无回执与其他写入方保存了相同字节的情况，并重新打开包含原始 WAV 的当前包。 [保存中断示意图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
+使用 `--python` 选项后，分别由两个 SDK 写入带音频 OSTFP 的日志并停止。独立 JavaScript 与 Python 读取方对全部八份恢复报告一致，包括原回执及当前归档和 WAV 身份。 [恢复测试](../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
+
+两个绑定均显式重放单独保留的 OSTFP 提案。示例覆盖条件提交、已有回执、冲突、ZIP 缺失和另一有效 ZIP。字节缺失或不匹配时，两个绑定均保留检查点。五份报告中的当前归档和 WAV 身份一致。 [重放示意图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+从同一修订出发，两项分别写入日志的保存可提出相同 ZIP 字节。不论以哪种顺序重放，都仅确认实际提交的操作，第二项发生冲突。Python 选项使其可分别作为成功方与冲突方运行。 [重放示意图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+[DAW 扩展草案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)为乐器、效果器和其他扩展规定可选的文件导入、工程读取、已提交修订同步与编辑提案。[读取与同步参考示例](../../../../examples/sdk/daw-extensions/README.md)使用既有 TypeScript Project Sync 和歌词窗口 API，在同一进程验证不同授权视图、提交/撤销、过期响应及权限撤销。VST3 与 M4L 专用绑定和宿主编辑事务仍待完成。
+
+## OSTF Tools Project Sync
+
+[Project Sync 规范](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)定义 Tool 窗口显示范围外的自动快照刷新。TypeScript 与 Python 提供进程内限定范围的订阅、修订检查，以及拒绝迟到响应并隐藏失效视图的 Tool 客户端。Windows 上两个原生测试实例通过草案 ABI 验证通知、快照获取及撤销。独立 DAW 集成仍待验证。
+
+Windows 测试还验证宿主仍有旧绑定的排队通知时替换读取权限。旧数据源拒绝获取快照，新 Tool 视图跟随新工程的区段修订。 [原生顺序及测试](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
+
+TypeScript/JavaScript 和 Python 提供替换活跃 Project Sync 订阅的宿主操作。外部会话管理器可用同一操作替换获准的编辑处理器。SQLite 示例验证订阅替换，并跨保存、重开和撤销拒绝旧读取、通知与编辑提案。 [授权替换示例](../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
+JavaScript IPC 参考示例在参与进程保持连接时重新分配订阅。它验证其他通道不能使用替换订阅，客户端在撤销后拒绝迟到的旧范围响应。 [独立参与方示例](../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
+Windows 参考示例从共享 VST3 提案接口接收音阶编辑并拒绝过期重用。两个运行中的测试组件读取基于已保存到 SQLite 的 Core 编辑与撤销的视图。一个 Tool 在权限收窄后保留所选音符，另一个跟随已保存和声及其恢复。 [已保存编辑与撤销示意图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+同一 Windows 试验使用绑定 WAV 与 Production Session 的 OSTFP。核对已保存 Score 和 Production 的哈希，保留音频成员及制作设置，撤销后恢复原 ZIP。加入可选 Python 参考宿主时，两个宿主取得同一原生提案、生成相同的保存成员字节，并各自撤销独立的 SQLite 保存。 [OSTFP 运行](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+存在竞争 SQLite 写入时，OSTFP 参考试验检查保存失败、重试和试图保存本地撤销均保留较新检查点。只有本地重做与撤销推进 Project Sync 修订。冲突与通知检查使用 JavaScript 宿主侧 SDK。
+
+JavaScript 与 Python 外部会话管理器可在没有未保存变更的会话修订显式加载已验证的存储工件。SQLite 示例验证拒绝有未保存变更时的操作、相同字节重载不改变状态、投影失败时订阅方不变，以及基于新基准的下一次条件保存。 [重载示例](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
+TypeScript/JavaScript 会话在不复制任一完整归档的情况下检查工件完全一致。重载及不会改变工件的编辑均以至多 64 KiB 的分块比较自有快照。Python 直接比较其不可变字节。
+
+JavaScript 与 Python 的带音频 OSTFP 参考示例从获准重载继承 SQLite 存储修订。二者都测试成功保存、在更新的存储修订重载相同字节及后续竞争写入。对于已保存、本地未保存和竞争方的包，两个绑定的 ZIP 成员名与内容均匹配。 [OSTFP 存储修订测试](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+两个参考示例在后续提交保存不同标题之后，通过独立 SQLite 连接找回重载后首次 Save 的回执。找回回执保留较新的存储包，订阅方在显式重载后看到其标题。 [保存回执恢复顺序](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+两个参考示例均测试视图投影失败后的重试。在重载成功之前，工程修订、订阅视图与条件保存令牌均保留先前基准。 [OSTFP 存储修订测试](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+两个参考示例确认，用不同操作 ID 保存相同字节，并不能确认从未到达 SQLite 的操作。重放报告冲突，撤销在现有重载保护条件下发布新的工程修订。 [保存回执确认顺序](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+在两个绑定中，由管理器明确确认的丢弃并重载可以替换已审阅的未保存修订。带音频 OSTFP 的参考示例验证保留订阅、清理历史，以及使用所得存储令牌进行条件保存。 [丢弃并重载示例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+Windows VST3 测试在丢弃并重载前后使用按权限限定的 OSTFP 快照。两个实例均拒绝过期响应。将音符授权替换为区段授权后，参考宿主丢弃为旧绑定排队的通知，SDK 客户端拒绝旧快照。标题订阅仍活跃。下一次编辑使两个 Tool 各刷新一次，保存不触发新视图获取。 [原生 VST3 验证](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+重新打开已保存 OSTFP 后，参考示例将区段 Tool 重新绑定到修订 1 的新会话。旧会话排队的修订 9 通知被丢弃，第一个 Tool 继续使用原连接。 [原生 VST3 验证](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+C++ 参考宿主为每个 Tool 使用一个通知路由器。它拒绝另一 Tool 的令牌，在变更被拒时保留先前的绑定令牌，并丢弃已停用绑定的通知。 [参考宿主辅助组件](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+Windows 测试将第三个 Tool 绑定至独立 OSTFP 会话。两会话均拒绝其他工程的通知。各 Tool 仅在收到自身绑定的通知时重新获取视图。 [独立工程测试](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+两个 OSTFP 会话各生成两个编辑修订。Windows 测试混合递送较新、较旧、重复、外来和已停用绑定的通知，验证各 Tool 仅对其最新修订获取一次快照。JavaScript 客户端等待该修订时拒绝过期或外来快照。 [混合通知测试](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+Windows 测试令一个数据源停留在修订 2，而其 Tool 请求修订 3。无关 Tool 可以刷新；滞后源追上后，其 Tool 无需再次接收修订 3 通知即可读取该修订。 [数据源滞后测试](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+原生探针在等待修订 4 时解绑，并将同一个 Tool 绑定到修订 1 的新标题订阅。原数据源不能递送新快照，SDK 客户端拒绝已结束会话的迟到视图。 [待读取时重连测试](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+原生 Tool 还接收替换订阅的首次编辑，并只获取一次修订 2。旧会话迟到通知和新修订的重复通知均不产生额外快照获取。 [重连后的首次编辑](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+Windows 探针在工程修订 1 替换授权前后，从同一 Tool 获取相同的音阶提案。拒绝已撤权订阅的提案不会改变存储或通知。宿主接受并保存替换订阅的提案，保留 WAV 与原检查点。 [重连后的提案](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+两个宿主绑定处理来自已停用、只读及可写原生绑定的相同提案。只读提案在权限替换前后均无法应用，仅保存通过可写订阅获得的提案。两个绑定均拒绝重放、核对所有保存的 OSTFP 成员，并在保存撤销时恢复原 ZIP。 [撤销与重放检查](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+即使沿用同一可写订阅，若宿主编辑标题并推进修订，两个绑定也拒绝待处理提案。针对当前乐曲的新 VST3 请求返回相同提案字节。应用此新响应会保留已保存标题。两次保存撤销依次恢复仅改标题的 ZIP 和原 ZIP。
+
+精确恢复原 ZIP 后，从未应用的修订 1 提案仍过期。两个绑定通过重做恢复两个检查点，核对限定范围的标题与和声视图及精确保存字节。
+
+重做恢复的音阶尚未保存时，独立 SQLite 写入方先完成保存。两个宿主拒绝保存及重试，保留本地字节和视图，并逐个核对胜出 OSTFP 的成员。 [重做后保存冲突示意图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+已确认的丢弃并重载采用胜出的存储令牌，保留订阅并清除此前历史。新的原生提案在两个绑定中均可保存，保存后的撤销逐字节恢复胜出的 ZIP。
+
+Windows 的两个 VST3 测试实例分别回放 JavaScript 与 Python 宿主的通知和限权视图。两个 SDK 的 44 个阶段结果一致。每次提交编辑、重载、撤销或重做，各实例只抓取一次视图。拒绝的操作及保存无需抓取。
+
+第二次回放先递送音阶编辑通知，再送达排队的重载通知，并重复两者。各实例仅获取一次自己的修订 11 视图，跳过中间修订。
+
+若仅和声视图滞后，标题 Tool 仍取得修订 11。和声 Tool 收到较旧通知时继续等待修订 11，待数据源追上后无需额外通知便抓取一次。
+
+原生回放还撤销待处理的和声绑定。两个 SDK 宿主均在同一修订签发替代的区段授权，并拒绝以已失效权限读取。原生 Tool 在绑定时及撤销后读取所记录的区段视图。已有的标题 Tool 继续使用原授权跟随工程。
+
+恢复冲突时，在同一修订将编辑授权替换为只读区段授权，两个 SDK 示例均拒绝未提交的 VST3 音阶提案。不调用旧处理器。宿主保留工作与存储工件，不发通知。
+
+若未知读取范围导致替换失败，两个示例均保留原授权。待处理的 VST3 编辑可依原授权保存一次，重复请求被拒绝，撤销精确恢复已保存 OSTFP。
+
+原生回放在拒绝范围替换后保留 Tool 绑定。下一次提交编辑与撤销各获取一次视图，被拒的切换及两次保存不触发获取。
+
+当修订 14 的撤销通知先于修订 13 的编辑通知到达时，即使其视图与修订 12 相同，Tool 也只获取一次修订 14。迟到的修订 13 通知不触发额外获取。
+
+Windows Tool 拒绝迟到的修订 13 快照，也拒绝携带已恢复内容但标记为修订 13 的响应。直到收到标记正确且获准的快照前，最低要求修订保持为 14。
+
+JavaScript 与 Python SDK 客户端对标题、和声和区段直接执行相同的过期响应检查。来自另一订阅的修订 14 响应也被拒绝。客户端接受自己的修订 14 视图后清除待刷新状态。
+
+撤销在修订 14 精确恢复相同 OSTFP 后，两个宿主仍拒绝从未应用的修订 12 VST3 提案。使用未变授权的新提案在修订 15 保存，随后撤销精确恢复外部 ZIP。
+
+若准备编辑时缺少所需视图，两个宿主均保留工程、存储包和所有当前视图。所有视图可用后，使用同一提案 ID 与基准修订重试只会提交一次。
+
+原生回放在投影失败与两次保存时均不获取视图。两个测试 Tool 均在修订 15 编辑成功及修订 16 撤销时各获取一次。
+
+发布已准备的重试候选前，JavaScript 示例检查进行中的异步编辑，Python 检查同步处理器重入。读取仅返回已提交修订，其他编辑、保存、权限替换与撤销均在发布完成前被拒绝。
+
+两个宿主还测试撤销与重做期间的视图投影失败。失败操作保留历史、视图与存储；每次重试均精确保存对应的早先包。 [视图发布与重试](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated)
+
+Windows 回放验证两次失败的恢复及其保存均不触发快照获取。每个 Tool 在撤销和重做重试成功时及后续撤销时各获取一次视图。
+
+VST3 力度编辑失败后，两个宿主均保留待执行的音阶重做。从同一已恢复 ZIP 成功编辑力度会清除旧重做记录。两个宿主均可保存力度变更、保留 WAV 并执行撤销。
+
+在新历史分支的九阶段回放中，一个原生 Tool 读取标题，另一个读取所选音符。编辑失败、拒绝重做和保存均不触发读取。音符视图在修订 21 显示力度 90，修订 22 撤销后恢复为 100。
+
+独立 Node 宿主直接从 SQLite 打开已保存的力度编辑。核对包与定位后的 WAV 身份，使两个视图从修订 1 开始，并拒绝原保存宿主订阅的读取请求与通知。
+
+两个 SDK 还在独立进程中重开对方保存的力度编辑。两个交接方向的标题、所选音符、ZIP 与 WAV 身份以及已保存 SQLite 修订一致。
+
+Windows 探针在修订 1 回放两个独立读取视图。每次新绑定首次获取视图之前和之后，均丢弃排队的修订 21 通知。
+
+各重开宿主随后在修订 2 本地编辑标题。标题视图改变，音符力度仍为 90，WAV 与已保存的 SQLite 检查点不变。原生 Tool 在新绑定上各获取一次修订 2。
+
+在独立保存路径中，重开宿主以力度检查点为基准有条件地保存标题编辑。两个原宿主均拒绝本地撤销后的过期保存。独立读取方确认保存的标题、音符与未更改的 WAV。
+
+原宿主随后显式丢弃未保存的撤销，保留两个范围限定的订阅，并采用新存储修订。此后两个 SDK 均以该修订保存后续标题编辑。独立读取与成员比对确认恢复后的标题、力度和 WAV。
+
+Windows 回放覆盖原宿主的恢复。保存和重载被拒时，Tool 保留本地视图。每个 Tool 对修订 25 采用的标题与音符，以及修订 26 的后续编辑，各获取一次视图。
+
+重开宿主将保存回执记录到 SQLite。之后再次保存时，独立读取方可使用原预期修订、操作 ID 及包的精确身份找回先前回执。最新 OSTFP 与以其字节发起的查询分别检查。
+
+交接还在写入前记录拟写入工件的身份。两个写入方均提交后退出，不返回保存响应。原宿主无需再次保存，凭预先记录的身份找回回执，然后继续编辑。
+
+若同一写入方在 SQLite 写入前退出，查询不返回回执，原检查点字节与修订保持不变。显式重试可基于该修订提交。两个 SDK 也验证独立写入方可用不同操作 ID 保存同一 OSTFP。被中断操作仍无回执，使用旧存储修订重试会产生冲突。
+
+Windows OSTFP 参考试验在各 SDK 写入方到达 SQLite 提交锁时保持读取事务打开。已有读取方看到旧 OSTFP，且无新回执。新读取验证提交后的新包及对应回执，或超时回滚后的原包且无新回执。
+
+在单独使用 WAL 模式的 SQLite 数据库中，两个 SDK 写入方均可在已有读取事务保持打开时提交。新的 SDK 连接看到精确提交的 OSTFP 和对应回执；已有读取方结束之前的读取事务后可看到两者。
+
+Windows 原生 Project Sync 测试还使用独立安装的 Ubuntu CI npm 与 wheel 包通过。隔离使用方回放限权 VST3 读取、过期通知与提案、重连、回执恢复，以及独立 Core 与带音频 OSTFP 的精确保存撤销/重做。两个绑定均重开 WAL 检查点并保留音频素材。另一份下载的 Windows CI 报告在 Windows 使用方通过九阶段和导出检查，并拒绝替换的源提交及重开导出中被改动的一个字节。 [已安装包](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026) · [原生回放报告](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47627017220/artifacts/15978450141)
+
+在 WAL 模式下故意引入回执插入失败，会一并回滚检查点更新。已有与新读取方都看到精确的旧 OSTFP，且无新回执。消除故障并重试同一保存后，每个 SDK 的存储修订均只推进一次。
+
+四种阅读版记录按操作 ID 进行只读恢复，以及默认回滚日志与 WAL 在读取可见性上的已验证差异。 [保存回执与 SQLite 隔离](../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id) · [Project Sync 宿主重开与保存冲突](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-which-save-committed-after-reopening)
+
+四种阅读版还覆盖在新 VST3 与 CLAP 实例恢复、仅替换共享 OSTFP 中的 VST3 状态，以及旧撤销与并发保存冲突时保留胜出检查点。 [原生状态操作指南](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+进程内 Python 参考客户端通过相同的限权方法发现并编辑 Windows VST3 和 CLAP 增益。宿主确认提案，并在撤销时核对已审阅的项目修订。发起操作的客户端在连接存续期间可找回 Apply 结果，无需再次写入或提示。此试验未覆盖外部传输与重启恢复。 [宿主确认的参考客户端](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+宿主管理的子进程可通过有界本地二进制管道执行相同操作。Windows 用 Python 和 Node.js 测试同一原生 VST3 与 CLAP 会话。TypeScript SDK 为 Node.js 创建提案并解析目录。测试覆盖精确撤销、回执隔离、拒绝调用方代为确认，以及审批期间进程退出。网络传输和独立 DAW 集成仍待验证。 [本地管道回放](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+参考管道的 `describe` 方法独立于调用方的授权公告帧上限、请求 JSON Schema 和提案协商。在 Windows 上，只读客户端可以发现 Apply，但宿主在提示确认前拒绝编辑。 [协议发现](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+可选 MCP 标准输入输出适配器对宿主授权的客户端采用同一输入模式与校验。独立 JSON-RPC 客户端验证 Windows 两个原生测试模块、宿主确认、结构化回执、撤销及只读拒绝。生产 DAW 和托管代理集成仍待验证。 [MCP 参考回放](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+Windows MCP 生命周期回放检查原生写入前的取消和断开、已提交编辑的响应被取消后找回回执，以及相同 ID 与字节的 Apply 并发请求。参考实现防止重复原生写入及重复 MCP 响应。 [取消回放](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+使用方宿主可为 MCP 参考实现提供控制线程执行器。Windows 测试断言原生读写、确认和关闭连接在该线程执行。同样的生命周期用例也在默认工作线程通过。 [控制线程生命周期回放](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+Windows MCP 保存回放使用 OSTFP 检查点后端测试该执行器。在条件保存前观测到取消会恢复预备的原生变更，提交后取消则仍可找回 Apply 结果。两种 SQLite 日志模式均重开同一原生状态，并支持精确到归档字节的撤销。 [保存 MCP 回放](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+本地与 MCP 客户端也可为撤销附上操作 ID 和预期工程修订。已提交撤销的响应被取消后，查询回执及相同重试均可找回之前的结果，同时保留后来保存的编辑。结果仅限最初仍有效的连接。 [撤销回执回放](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+macOS `tools-au-reference` 作业通过通用参考宿主验证目录发现、25% 输出音量编辑、在新的 Apple Multichannel Mixer 显式重放限定值及撤销。48 kHz 离线单声道 Float32 验证编辑与重放输出一致，撤销恢复原样本。仅加载原生属性列表时混音器仍为 100%。第三方 AU 与定时自动化仍待验证。 [AU 参考步骤](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS 音频作业](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
+
+AU 参考试验还在 Source Tick 0 将 25% 增益保存为 Production 设备的归一化阶跃点。macOS 回放从重开的 OSTFP 恢复预期采样，并拒绝产品或限定参数不匹配。此试验覆盖初始点，定时 AU 自动化仍待验证。 [macOS OSTFP 作业](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47558519598/job/145794180770)
+
+原读取方保持打开，期间提交第二次标题编辑。新 SDK 连接以精确身份核对两个回执并读取最新 OSTFP。使用另一包身份查询任一回执都会被拒绝。
+
+在单独的 WAL 撤销用例中，每个重开宿主恢复标题和音符视图，并保存与先前检查点逐字节一致的 OSTFP。首次保存与保存撤销具有独立操作 ID 和存储修订。即使旧 OSTFP 字节与当前文件相同，以早期存储修订执行条件写入仍发生冲突。
+
+重开宿主随后重做标题编辑，刷新 SDK 标题与音符视图，并以第四个操作 ID 保存第二份 ZIP 的精确副本。四个回执均可继续读取。重做之后，使用第二个修订的条件写入仍然冲突。
+
+Windows VST3 试验在标题和音符 Tool 实例上回放各 SDK WAL 运行中的七个记录阶段。各 Tool 在打开、编辑、撤销和重做时分别获取一次视图。三次保存均不产生额外获取。 [WAL 保存与 Tool 通知示意图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-wal-saves-and-follow-undo-and-redo)
+
+迟到通知回放在数据源修订推进时暂缓撤销通知。两个 Tool 保留修订 2 视图，直至重做通知到达后抓取一次修订 4。迟到撤销和重复重做送达时仍保留修订 4。
+
+另一次 WAL 回放在重做后仅将音符数据源留在修订 3。标题 Tool 立即读取修订 4。音符 Tool 继续等待修订 4，数据源追上后无需再次通知即可获取一次。
+
+回放还返回标记为修订 3、字节却与修订 4 期望值完全相同的音符视图。Tool 拒绝该视图，继续等待修订 4，仅接受标记正确的响应。标题 Tool 不再获取。
+
+两个 SDK 在修订 4 将音符订阅替换为仅音高范围。Windows 回放在较广范围的音符读取仍待完成时绑定音高源。已停用源不再收到请求，标题 Tool 保留修订 4 视图而无需再次获取。
+
+既有标题授权随后可在修订 5 发布并保存新标题。原生标题 Tool 和仅音高 Tool 各读取一次新修订。保存生成对应回执，不产生额外获取或向已停用数据源发出请求。
+
+两个 SDK 宿主先拒绝通过已停用的完整音符授权和仅音高读取授权提交的相同标题提案。编辑处理器未调用，工程修订、视图、检查点与回执保持不变。随后用既有标题授权提交时仅提交一次。
+
+四种阅读版涵盖 WAL 回放中延迟到达的撤销通知、将等待读取的音符订阅替换为仅音高订阅，以及重开后拒绝已停用授权。 [WAL 通知与授权回放](../examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [范围替换与保存冲突示意图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening)
+
+Project Sync 的四种阅读版含编辑保存命令、音符至仅音高的交接，以及全部 36 张源图。Windows 回放先验证独立 Core 路径，再用两个 SDK 验证 OSTFP 路径，直至重做后的力度编辑。 [音符编辑与仅音高视图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views)
+
+保存后，两个宿主通过获准的标题授权在当前工程修订重放该提案。均返回 `SDK.IDEMPOTENCY_CONFLICT`，保留较新回执、精确的 OSTFP 与限定范围视图。VST3 回放不额外获取视图。
+
+同一标题授权仍可用新提案 ID 应用不同标题。两个 SDK 保存工程修订 6，保留早期回执，并为精确的 OSTFP 返回新回执。两个活跃 VST3 视图在编辑时各刷新一次，保存时继续使用缓存。
+
+使用另一 SDK 的独立进程重开 WAL 检查点，核对 OSTFP、WAV 和两个标题编辑回执，再从工程修订 1 新建标题与仅音高订阅。先前的通知及读取 ID 被拒绝。原生回放在每个新 Tool 的唯一一次获取前后都丢弃旧绑定通知。
+
+重开宿主拒绝先前的标题授权，即使提案指向当前工程修订。经新授权发送相同提案，只在修订 2 应用一次，并以重开时的存储修订为基准保存。两个新原生视图在编辑时各获取一次，拒绝和保存不增加获取。
+
+重开宿主持有未保存的标题编辑时，独立进程先提交竞争的 WAL 保存。发生冲突时，两个 SDK 宿主保留本地编辑与仅音高授权。原生 Tool 在本地编辑及显式丢弃并重载时获取视图，拒绝保存不会额外获取。
+
+宿主随后使用现有授权发布新标题编辑，并按重载采用的存储修订保存。WAV 精确字节与仅音高视图不变。恢复后的保存与竞争保存的回执均可读取，被拒绝保存没有回执。
+
+参考试验通过使回执插入失败，回滚恢复后的首次写入。实时编辑与采用的检查点保持不变。以相同操作 ID 显式重试只保存一次，两次尝试都不触发原生视图获取。
+
+在另一 WAL 检查点，回滚与重试之间有独立保存推进存储修订。两个 SDK 拒绝过期重试、保留实时标题和仅音高视图，不改变竞争方的 OSTFP 与回执。原始操作没有回执。
+
+两个宿主随后显式丢弃过期草稿，重载期间保存的 OSTFP，并基于其存储修订保存新编辑。原生 Tool 在重载和编辑时各读取一次授权视图，保存不触发额外获取。
+
+撤销新编辑会逐字节恢复期间保存的 OSTFP，并以新回执保存。原回执仍可查询，即使字节一致，基于较早存储修订的写入仍冲突。原生 Tool 在撤销时读取一次，保存期间保持缓存。
+
+保存重做会在新存储修订写回恢复后那次编辑的 ZIP。该 ZIP 的两个回执仍有效。即使字节与原编辑相同，使用其旧修订的条件写入仍会冲突。Windows 回放在重做时每个 Tool 获取一次，保存不额外获取。
+
+两个参考 SDK 宿主在重做后使用新音符编辑授权。验证完整音符视图的力度变化、仅音高视图保留同一音高及两个宿主保存的 OSTFP 字节一致。精确 WAV 与有效 Score 绑定保留。Windows 回放核对编辑时刷新一次，保存时不刷新。
+
+先用仅音高授权提交相同提案时，编辑处理器未调用、检查点不变且不会创建回执。Windows 回放在拒绝时不额外获取视图。获准编辑方仍可应用并保存该提案。
+
+各 SDK 独立打开对方保存的力度检查点。新标题、仅音高和音符订阅从修订 1 开始，拒绝写入方会话的通知及读取 ID。读取方核对已保存音符、精确 WAV，以及重做和力度保存回执。
+
+Windows VST3 参考探针还回放重开后的音符及仅音高视图。两个实例在修订 1 各获取一次，并拒绝旧绑定迟到的修订 10 通知。
+
+音符快照未就绪时，新仅音高 Tool 仍可获取视图。音符 Tool 继续请求修订 1，并在自己的快照可用后的刷新中获取一次。
+
+重开宿主利用新授权保存标题编辑。两个 SDK 生成相同 OSTFP 字节并保留力度与音频。尽管通知重复，每个重开的 VST3 Tool 仅获取一次修订 2；新保存回执及先前的力度回执均可读取。
+
+同一宿主保存该编辑的撤销，并逐字节恢复力度编辑后的 OSTFP。原力度回执与撤销回执指向相同字节，但存储修订不同。每个 VST3 Tool 在工程修订 3 获取一次视图，保存时继续使用缓存。
+
+保存重做会以独立回执恢复标题编辑后的 ZIP。使用与该标题 ZIP 匹配的旧修订执行条件写入会冲突且不创建回执。Windows 的两个 VST3 Tool 各读取一次修订 4，保存时保留缓存。
+
+Windows VST3 在直接加载和连接回放中均在重做后返回新的力度提案。Node 与 Python 拒绝通过仅音高授权发送的提案，通过音符授权保存相同的编辑后 OSTFP。只有音符视图公开力度 65。原始 WAV 和先前回执均保留。
+
+外部 Project Sync 检查器独立于 Editing Profile 检查器验证 DAW 实测轨迹。其适配器接口覆盖两个活跃订阅、范围替换、旧绑定回放、保存、撤销、重做及重开。检查两次导出中的 Score、已绑定 WAV 及 Manifest 和 Production 哈希。检查器已有模拟适配器回归测试，独立 DAW 执行仍待验证。 [外部检查器](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+检查器保留核对过的精确导出文件，并在离线状态下对照报告和参考测试数据复核。Windows 模拟适配器测试拒绝被修改的导出哈希、即使报告哈希已更新也拒绝变更的绑定 WAV，并拒绝与嵌入副本不同的轨迹。离线通过仅证明所提供工件符合检查；第三方 DAW 支持声明仍需原始运行及宿主记录。 [离线验证流程](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+Windows SDK 参考证据宿主使用实际 Editing Profile VST3 力度提案、两个 TypeScript Project Sync 客户端及 SQLite 持久化运行完整外部检查场景。检查器通过观测到的九个阶段，并离线复核两份实际 OSTFP 导出。这是参考宿主证据，独立 DAW 执行仍待验证。 [参考证据宿主](../../../../examples/sdk/tools-editing/project-sync-evidence-host.mjs)
+
+Windows CI 构建 Editing Profile 测试模块，发布 Project Sync 报告和导出供 Linux 离线验证。参考适配器在编辑进程退出后通过新进程重开 SQLite。CI 采集和重放验证新订阅、保存与重开导出的 OSTFP 逐字节一致，以及源提交与检查器身份。 [GitHub Actions 回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47610218587/job/145958325014)
+
+两个独立写入方均报告就绪后，提交相同操作 ID、预期存储修订和 OSTFP 字节。修订只推进一次，两者取得同一已保存修订。对其他有效 OSTFP 字节复用该 ID 时，两个 SDK 均返回 `SDK.IDEMPOTENCY_CONFLICT`，保留检查点及其回执。
+
+若已准备好的写入方用同一新操作 ID 提交不同 OSTFP 字节，则只有一次保存推进修订。另一请求以相同诊断失败。使用被拒字节查询回执也会失败，保存的 ZIP 与胜出请求逐字节一致。
+
+四种阅读版涵盖 WAL 回滚后重试、精确的保存撤销与重做，以及使用同一操作 ID 的两个并发测试。 [并发保存操作指南](../examples/sdk/tools-editing/README.md#resolve-concurrent-saves-using-the-same-operation-id)
+
+本地 Node.js IPC 示例验证独立编辑器与效果器客户端在保留读取范围的同时拒绝旧视图。条件保存后，新管理器精确重开带音频 OSTFP 并签发新订阅。 [独立参与方示例](../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
+
+可选跨语言试验在 Python 打开 JavaScript 检查点。竞争的 JavaScript 保存阻止 Python 的过期尝试。Python 经管理器批准后丢弃并重载，再依据更新的存储修订保存。新 JavaScript 管理器验证三份已提交保存回执、被拒保存无回执、标题与时序视图，以及归档和解析后的 WAV 身份。 [跨语言交接](../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 <a id="ostf-tools-editing-profile"></a>
-## OSTF 工具编辑个人资料
+## OSTF Tools 编辑配置
 
- [编辑互动性规格](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) 定义需要的 DAW 操作和保存音乐等级。参考练习运行相同的工具,反对JavaScript和Python主机与单独的核心和分数 - 仅是OSTFP。此外,Windows 练习还运行一个原始的 VST3 和测试审查的 SQLite 承诺,重新打开和 Undo 在 Python 主机。外部适配器练习通过参考转换来验证接收界面。第三方 DAW 必须通过其实际 Save 和 Undo 操作运行相同的案例。
+[编辑互操作规范](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)定义 DAW 所需操作与保存的音乐等价性。参考试验使用独立 Core 与仅含 Score 的 OSTFP，在 JavaScript 和 Python 宿主运行同一 Tool。Windows 还运行原生 VST3，在 Python 宿主测试检查修订的 SQLite 提交、重开和撤销。外部适配器通过参考环回验证验收接口。第三方 DAW 须通过其实际保存及撤销操作运行相同用例。
 
 <a id="track-freeze"></a>
-## 冰冷的轨道
+## 轨道冻结
 
- [冰箱路线草案](../spec/6.0/TRACK_FREEZE_DRAFT.md) 定义国家检查、冻结、不冻结和播放。SDK 工作开始于验证保存状态及其附属音频资产。原子转型和转型仍在计划中。
+[轨道冻结草案](../spec/6.0/TRACK_FREEZE_DRAFT.md)定义状态检查、冻结、解冻与回放渲染结果。TypeScript/JavaScript 与 Python 检查声明、验证绑定 PCM WAVE 并暂存完整 ZIP。两个参考宿主均测试 SQLite 条件保存、重开与撤销，包括竞争的混音器保存。单区域试验验证选定的推子前 PCM 样本。MIDI 信号试验检查乐器和插入效果的切换，并测量推子前后发送。两个 SDK 通过回放检查报告保存的各发送取样点。原生渲染与音频设备播放由宿主负责。 [MIDI 信号测试](../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+
+离线 DAW 采集检查器针对 MIDI 或单个原生音频区域验证六个已保存归档和 24 个 WAV。音频配置解析原始绑定 WAV，并独立于宿主实时采集核对源帧偏移、放置位置与区域外静音。合成测试覆盖有效证据、被改变的过期归档、错误发送取样点、双重播放、错误源偏移和解冻时区域编辑。独立 DAW 采集仍待完成。 [DAW 采集流程](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+
+暂存冻结或解冻前，两个 SDK 检查原区域声明的帧窗口、淡化及媒体绑定。对于可识别的整数 PCM WAVE 源，将实际帧数、采样率和通道数与保存元数据核对。共享 WAV 检查器接受标准 PCM 以及整数 PCM 子类型、有效位宽与容器位宽相同且为单声道或双声道的 WAVE_FORMAT_EXTENSIBLE。 [暂存约束](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+检查目标通道上启用的 Portable DSP 槽与图的映射及所需媒体绑定。布尔设备自动化同时影响该检查及原生状态检查；冻结时检查渲染区间，解冻时检查实时播放时间轴。暂存更新 Production 中固定的 Portable DSP 引用及其 Manifest 摘要，并保留图与资源字节。 [Portable DSP 依赖示例](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
+四种语言的读者版涵盖声明、绑定渲染的检查、暂存、替换、解冻、参考宿主的保存和撤销、MIDI 信号路由及全部四种 DAW 捕获配置。28 个图和代码块均与原文一致。本地验证覆盖了 360,000 个 PCM 帧和 29 项合成捕获回归测试。 [日文指南](../examples/sdk/track-freeze/README.md)
+
+JavaScript 和 Python 参考宿主会拒绝冻结期间对源设备自动化的编辑，并演示如何在一个保存修订中同时解冻和编辑源设备，以及撤销和重做。该编辑规则由宿主操作处理程序执行。 [冻结期间编辑的参考测试](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
+可选的离线捕获配置使用 11 个 OSTFP 检查点、44 个 PCM WAV 文件和报告中的修订记录来验证相同的编辑。基础的六检查点配置仍可使用。独立 DAW 的捕获仍待验证。 [扩展 DAW 捕获](../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
+
+捕获检查器可使用机器可读的用例为两种捕获版本运行 DAW 适配器，并验证输出。子进程测试使用模拟文件。 [适配器执行与用例字段](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+
+两个 SDK 都可以使用宿主新渲染的 WAVE，暂存一个明确替换指定冻结记录的候选文件。候选文件保留旧 WAVE、其他冻结记录及混音器编辑。 [暂存替换](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
+Node.js 和 Python 参考宿主会比较相互冲突的重新渲染保存，并在重新加载后拒绝旧的渲染摘要。保存后会验证选中的 WAV，并核对撤销和重做是否精确恢复。 [参考宿主的替换和撤销](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+可选的重新渲染捕获配置使用 12 个 OSTFP 检查点、48 个 WAV 文件和报告中的修订验证相同步骤。现有捕获配置仍可使用。 [重新渲染的捕获步骤](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
+
+两个 SDK 都可以在一个候选文件中验证并清除所有已保存的冻结记录。操作保留渲染素材、绑定和混音器设置。如果实时输入不可用，则整个操作失败。 [解冻所有轨道](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
+两个参考宿主都验证了含冻结 MIDI 和音频轨道的项目的一次条件保存和一次撤销。竞争的混音器保存保留两处冻结，重试成功后可通过已发布的包读取器重新打开项目。 [全轨道解冻的保存与撤销](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+
+可选的全轨道捕获配置使用 13 个 OSTFP 检查点、59 个 WAV 文件及报告中的修订来验证这组操作。它比较独立音频的发送和主输出，以及单独的 MIDI 推子前输入。独立 DAW 的捕获仍待验证。 [全轨道捕获步骤](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)
 
 <a id="match-an-audio-boundary-to-the-tempo-saved-in-the-score"></a>
 ## 按保存的速度计算音频边界
@@ -184,6 +961,197 @@ DAW 可在替换录音前确认所选文件是否为曲中指定的录音。按�
 创建新的包装。 `packageScore` / `package_score` 使用。存储固定 5.4 和 6.0 的单个分数在同一个字段,并检查新Manifest的分数分数,ZIP 最高限度,重新打开。[新项目的保存例子](../sdk/DEVELOPER_GUIDE.ja.md#自作スコアを新規プロジェクトとして保存する)
 
 兩個 SDK 的共通入口開啟固定版本和 6.0 的Score 和 OSTFP。使用方指定输入大小、会员数量、扩展班的最高限度。保留前职位和呼叫后输入变更的分离,未知版本和初步草案的诊断在共同案例中进行了检查。[SDK 使用例子](../sdk/DEVELOPER_GUIDE.ja.md)
+
+<a id="portable-dspの単体c実行"></a>
+## 在独立 C++ 程序中运行 Portable DSP
+
+独立示例 `portable_dsp_wav_gain` 对单声道或立体声 16 位整数 PCM WAV 应用线性增益，生成新的 WAV 和机器可读结果。Windows 测试核对了输出 PCM、JSON 结果、削波以及拒绝覆盖输入。 [独立 WAV 示例](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+`--describe` 以 JSON 返回处理能力、音频格式、增益单位与范围及结果版本。Windows 测试核对了使用已声明增益上下限生成的 WAV 及结果版本。
+
+可选的 Python 客户端可查询 WAV CLI 的能力，在独立进程中执行处理并接收结果。Windows 测试核对了生成的 PCM 与 JSON 结果、失败时的错误代码及现有文件的保留。 [Python 客户端用法](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)
+
+本地 JSON 适配器根据支持的格式及增益范围返回输入架构，并处理启动时指定音频目录中的 WAV。Windows 测试核对了日文文件名、处理后的 PCM，以及拒绝访问目录之外的路径和覆盖文件。 [本地 JSON 适配器用法](../sdk/portable-dsp/README.md#use-the-local-json-tool)
+
+可选的 MCP 标准输入输出适配器提供相同的增益操作。Windows 上的独立 JSON-RPC 客户端核对了工具发现、PCM 输出、结构化结果和错误。 [MCP 适配器用法](../sdk/portable-dsp/README.md#connect-a-local-mcp-client)
+
+只读 WAV 分析返回单声道或立体声 PCM16 各声道的线性峰值和 RMS。Windows 测试通过 CLI 和独立 MCP 客户端确认了数值及输入文件的保留。 [WAV 分析用法](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+通过 CLI、本地 JSON 或 MCP 标准输入输出检查 WAV 时，可按声道统计选定范围内达到 PCM16 正负边界的样本。Windows 测试覆盖了完整、部分和空范围，以及与其他检查项的组合。 [PCM16 边界样本计数](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)
+
+通过 CLI、本地 JSON 或 MCP 标准输入输出检查 WAV 时，可获得选定范围内左右 PCM16 样本的归一化内积。Windows 测试涵盖了相同波形、反极性、内积为零、单侧静音、单声道和空范围。 [比较 WAV 左右声道](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)
+
+独立比较 JSON、本地 JSON 及 MCP 标准输入输出会报告每个对齐区间处理前后的立体声相似度及有符号差值。Windows 测试核对了差值 −2、内积为零、单侧静音或单声道时的 null，以及较短的最后区间。 [按区间比较立体声相似度](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)
+
+相同的比较接口会返回每个对齐区间处理前后的 Mid/Side RMS 及有符号差值。Windows 测试核对了极性、静音、单声道及 PCM16 舍入为整数之前的值。 [按区间比较 Mid/Side RMS](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)
+
+可选的 C ABI 预览提供 ABI 版本查询，并可对调用方提供的 Float32 缓冲区应用固定增益。Windows 测试确认了安装后的独立 C 调用、参数无效时缓冲区保持原样以及导出的符号。 [通过 C ABI 应用固定增益](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
+
+同一 C ABI 预览通过不透明句柄准备、处理、重置和释放固定延迟。Windows 上的独立 C 示例核对了跨块历史、拒绝无效大小以及重置后的静音。 [通过 C ABI 处理固定延迟](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)
+
+独立 C++ 运行时的一阶低通滤波器会在交错与平面 Float32 缓冲区中保留各声道历史。Windows 测试核对了跨块脉冲响应、48 kHz 和 96 kHz 的频率响应，以及拒绝重叠缓冲区。 [Float32 流的一阶低通滤波器](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)
+
+独立 C++ 二阶滤波器使用归一化系数和 binary64 历史处理 Float32。Windows 测试核对了脉冲、分块处理和拒绝超范围数值时的状态保留。 [归一化二阶滤波器](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)
+
+独立 C++ FIR 滤波器会复制应用提供的系数，并处理交错和平面 Float32。Windows 上链接到已安装库的另一 C++ 项目核对了三抽头脉冲响应。 [固定脉冲响应](../sdk/portable-dsp/README.md#standalone-fir)
+
+可选 C ABI 将同一二阶滤波器应用于交错 Float32。Windows 独立 C 测试确认了无效大小与数值错误的状态码不同，并核对了失败后的样本和历史保持原样。 [通过 C ABI 使用二阶滤波器](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)
+
+独立 Python 示例向同一个 C ABI 二阶滤波器传入归一化系数。Windows 测试核对了跨块脉冲、数值错误的区分以及输入和历史的保留。 [在 Python 中使用归一化二阶滤波器](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)
+
+可选 C ABI 可准备同一个一阶低通滤波器，处理交错 Float32，以及重置和释放滤波器。Windows 测试运行了使用已安装库的 C 示例，并检查现有 Python 增益和延迟功能是否出现回归。 [通过 C ABI 使用一阶低通滤波器](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)
+
+独立 Python 示例使用 C ABI 的一阶低通滤波器处理连续音频块。Windows 测试核对了脉冲响应、无效块保持原样、截止频率校验以及释放。 [在 Python 中使用一阶低通滤波器](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)
+
+PCM16 WAV 低通示例使用已安装的滤波器处理单声道及立体声音频。Windows 测试核对了不同块大小下输出一致、舍入及对现有文件的保护。 [对 WAV 文件应用低通滤波](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)
+
+库提供所需的 C 函数时，本地 MCP 可发现并执行 WAV 低通处理。Windows 测试核对了新旧 DLL 的识别，并确认仅支持延迟的旧 DLL 仍可执行延迟。 [通过 MCP 对 WAV 低通滤波](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)
+
+可通过另一条 MCP 连接，将低通处理后的输出与原始 WAV 比较。Windows 测试将输出各区间的峰值和 RMS 与依据 PCM16 计算的数值进行了核对。 [低通滤波前后的峰值和 RMS](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)
+
+独立 Python 示例仅使用标准库，通过已安装的 C ABI 调用固定增益。Windows 测试核对了 ABI 版本、缓冲区布局以及原地处理。 [在 Python 中应用固定增益](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)
+
+同一个 Python 示例可持有固定延迟句柄、处理音频块、重置并释放句柄。Windows 测试核对了拒绝无效块、保留跨块历史以及发生异常时释放句柄。 [在 Python 中使用固定延迟](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)
+
+独立 Python WAV 示例分块对 PCM16 应用固定延迟，可选择保留原始时长或包含延迟尾部。Windows 测试核对了 PCM16 正负边界、短单声道输入、空输入及对现有输出的保护。 [在 Python 中为 WAV 应用固定延迟](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)
+
+外部客户端可从 WAV 延迟的能力说明获取所需 ABI、输入单位和默认值，以及成功结果中的帧数。Windows 测试确认了无需加载库即可查询能力，并核对了实际输出。 [WAV 延迟能力说明](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)
+
+可选 MCP 标准输入输出适配器使用已安装的 C 库，在指定音频目录内对 PCM16 WAV 应用延迟。Windows 的独立客户端核对了工具发现、结构化输出、延迟尾部和现有输出保护。 [通过本地 MCP 使用 WAV 延迟](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)
+
+客户端示例可使用第二个 MCP 工具检查延迟工具返回的文件。Windows 测试核对了两个声道的峰值位置变化，以及空输入返回 null。 [测量延迟后的峰值位置变化](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)
+
+也可按区间比较 Mid/Side 的最大绝对振幅。Windows 上的独立 MCP 测试和四种语言的示例在同一请求中获得 RMS 和峰值，核对了含静音的区间内两者数值不同。 [比较 Mid/Side 的峰值和 RMS](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)
+
+通过 CLI、本地 JSON 或 MCP 标准输入输出检查 WAV，可取得左右声道半和和半差的 Mid/Side RMS。Windows 测试覆盖了舍入前的半步值、接近满刻度、静音、空范围、单声道和指定范围。 [Mid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)
+
+CLI、本地 JSON 和 MCP 标准输入输出也可返回 Mid/Side 最大绝对振幅。Windows 测试使用独立参考值核对了单个峰值、满刻度、半步值、静音和空范围。 [Mid/Side 峰值](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)
+
+指定区间长度后，检查结果还会返回连续区间的 Mid/Side 峰值。Windows 测试核对了非零起始位置、较短的最后区间、空范围和单声道区间。 [各区间的 Mid/Side 峰值](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)
+
+同一区间可取得舍入前的 Mid/Side RMS 并与峰值比较。Windows 测试核对了较短最后区间的 RMS，以及峰值相同而 RMS 不同的区间。 [各区间的 Mid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)
+
+CLI、本地 JSON 和 MCP 标准输入输出可按区间返回立体声相似度。Windows 测试核对了同时包含相同和反极性波形、内积为零、单侧静音、较短最后区间和空范围这几种情况。 [各区间的立体声相似度](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)
+
+MCP 示例截取相似度为负的区间并混合为单声道。Windows 测试核对了输出 PCM 及输入文件的保留。 [以单声道试听反极性区间](../sdk/portable-dsp/README.md#preview-an-opposite-polarity-window-in-mono)
+
+CLI、本地 JSON 和 MCP 标准输入输出可返回各区间的 DC 偏移。Windows 测试核对了正负样本相消、非零起始位置、较短区间、单声道和空范围。 [各区间的 DC 偏移](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)
+
+MCP 示例只截取带偏移的区间，去除 DC 偏移后再次检查。Windows 测试核对了校正后的 PCM 以及原文件保持原样。 [校正片段的 DC 偏移](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)
+
+CLI、本地 JSON 和 MCP 标准输入输出可返回每个区间内各声道的 RMS。Windows 测试核对了单声道、左右声道电平切换、较短最后区间和空范围。 [各区间的逐声道 RMS](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)
+
+MCP 示例比较峰值最高和 RMS 最高的区间，并按 RMS 截取音频。Windows 上的独立 MCP 测试和四种语言的示例核对了输出 PCM。 [截取声道 RMS 最高的区间](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)
+
+CLI、本地 JSON 和 MCP 标准输入输出可统计各区间内达到 PCM16 上下限的样本数。Windows 测试排除了紧邻上下限的值，并核对了较短区间、空范围和单声道结果。 [各区间达到 PCM16 上下限的样本数](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)
+
+独立比较 JSON、本地 JSON 和 MCP 标准输入输出会返回对齐区间处理前后各声道达到上下限的计数及有符号差值。Windows 测试核对了非零起始位置、仅一帧的最后区间、空范围和排除紧邻上下限的值。 [比较各区间达到上下限的计数](../sdk/portable-dsp/README.md#compare-pcm16-limit-counts-across-aligned-windows)
+
+MCP 示例将增益处理输出的文件名传给按区间执行的上下限比较请求。Windows 的独立 MCP 测试和四种语言的示例核对了处理时的 2 次削波及 3 个达到上下限的输出样本。 [比较应用增益后的 PCM16 上下限计数](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)
+
+CLI、本地 JSON 和 MCP 标准输入输出可返回各区间内每个声道的峰值帧。Windows 测试核对了正负峰值相等时取最早一帧、非零起始位置、静音、空范围和 PCM16 满刻度。 [各区间的逐声道峰值帧](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)
+
+独立比较 JSON、本地 JSON 和 MCP 标准输入输出可报告对齐区间处理前后的峰值位置及有符号差值。Windows 测试核对了非零起始位置、并列时取最早一处、单侧静音时的 null 和较短最后区间。 [比较峰值帧位置](../sdk/portable-dsp/README.md#compare-peak-frame-positions-across-aligned-windows)
+
+MCP 截取示例以比较得到的处理前后各自的左声道峰值为中心，各截取三个立体声帧。Windows 的独立 MCP 测试和四种语言的示例核对了输出 PCM。 [以两个峰值为中心截取片段](../sdk/portable-dsp/README.md#extract-excerpts-centered-on-both-peaks)
+
+MCP 示例截取一个声道峰值周围的立体声音频，然后仅将该声道导出为单声道。Windows 测试核对了输出 PCM 及原文件的保留。 [导出一个声道峰值周围的音频](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)
+
+MCP 示例选择 Side 峰值最强的区间，检查峰值位置并截取音频。Windows 测试核对了较短的最后区间与输出 PCM，还运行了四种语言的示例。 [截取最强 Side 峰值](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)
+
+同一检查还会返回各峰值首次出现的帧编号，以文件开头为基准。Windows 测试核对了选定范围、绝对位置、并列情况及静音时的 `null`。 [峰值位置](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)
+
+MCP 示例截取测得的峰值位置前后的音频，并将范围限制在文件内。Windows 运行了峰值位于文件开头和结尾的独立 MCP 测试，以及四种语言的示例。 [截取峰值周围的音频](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)
+
+MCP 联动示例比较包含半步值的 Mid RMS 和导出单声道后的 RMS。Windows 测试核对了 PCM 舍入和 RMS，并运行了四种语言的示例。 [比较导出前后](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)
+
+MCP 可翻转指定声道的极性，并比较处理前后同一区间的立体声相似度和单声道输出。Windows 的独立 MCP 测试和四种语言的示例核对了首个区间差值为 2、末尾静音，以及两个单声道输出的 PCM。 [极性校正示例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
+
+MCP 示例在增益处理前后检查 WAV，比较输出中 3 个达到 PCM16 上下限的样本和处理时实际削波的 2 个样本。Windows 运行了四种语言的示例。 [检查增益处理前后](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)
+
+检查范围由起始帧和帧数指定。Windows 测试核对了跨越处理块边界的参考值、文件末尾的空范围，以及拒绝超范围请求。
+
+同一检查可附加各区间内各声道的峰值。Windows CLI 和独立 MCP 客户端核对了不完整的最后区间、区间和声道顺序，以及上限。 [波形预览数据](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)
+
+独立 Python 示例将区间峰值绘制为 SVG。Windows 测试核对了与帧数成比例的条宽、各声道的条高，以及重新生成文档中的图。 [绘图示例](../sdk/portable-dsp/README.md#draw-the-waveform-preview)
+
+同一示例可将两个检查结果绘制在共同的帧轴和振幅刻度上。Windows 测试将应用 0.5 倍增益后的 PCM 与柱高进行核对，并确认会拒绝设置不同的比较输入。 [比较原始与处理后的波形](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)
+
+可比较两个检查 JSON 结果，并导出各区间处理前后的线性峰值及其有符号差值。Windows 测试核对了独立 PCM 参考值、交换输入以及静音区间。 [以 JSON 导出峰值差值](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)
+
+本地 JSON 和 MCP 适配器可直接从两个 WAV 文件获取同格式的比较结果。Windows 测试核对了只读行为、有符号差值、MCP 输出架构和拒绝不匹配的输入。
+
+启用 RMS 后，比较会返回所选范围内各声道处理前后的 RMS 和差值。Windows 测试使用独立 PCM 核对了结果，并验证了空范围和 MCP 输出架构。 [比较 RMS](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)
+
+比较还可返回各区间处理前后的 RMS 和差值。Windows 测试核对了独立比较 JSON、本地 JSON 和 MCP 输出，以及较短最后区间的结果。 [按区间比较 RMS](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)
+
+处理前后的对齐比较可报告各区间内各声道的 DC 偏移及有符号差值。Windows 测试核对了上下限之间的差值、较短区间，以及同时请求 RMS 的情况。 [按区间比较 DC 偏移](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)
+
+MCP 示例去除整个 WAV 的 DC 偏移后比较各区间，显示全局平均值为零时局部仍可能存在偏移。Windows 的独立 MCP 测试和四种语言的示例均通过。 [去除全文件 DC 偏移后比较区间](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)
+
+MCP 示例将增益处理和按区间比较 RMS 串联起来，使用从文件中间开始的 2、2、1 帧区间。Windows 通过了四种语言的示例，以及核对输出 PCM 和文件保留的独立测试。 [比较应用增益后的指定范围](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)
+
+独立 CLI 可将指定 PCM16 帧范围截取到新的 WAV 文件。Windows 测试核对了与独立参考 WAV 的逐字节一致性、空范围和拒绝覆盖。 [截取 PCM16 帧](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
+本地 JSON 和 MCP 适配器也可以在指定目录内截取范围。Windows 测试核对了输出 PCM、MCP 输出架构，以及拒绝超范围请求和覆盖。
+
+独立 CLI 可将单声道或立体声 PCM16 WAV 归一化到目标峰值，并返回实测输入和输出峰值以及削波数。Windows 和 Ubuntu 测试核对了参考 PCM、静音和两个 PCM16 边界。本地 JSON 和 MCP 也能在配置的音频目录内生成归一化 WAV。Windows 核对了两种适配器的请求及结果、输出 PCM 和拒绝覆盖。 [峰值归一化](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
+独立 MCP 客户端使用归一化返回的文件名比较原始和输出 WAV，并核对各区间的峰值与全文件 RMS。 [比较归一化后的电平](../sdk/portable-dsp/README.md#compare-levels-after-normalization)
+
+独立 CLI 可为单声道或立体声 PCM16 WAV 的开头和末尾应用线性淡入淡出。Windows 和 Ubuntu 测试核对了跨越 4,096 帧处理边界的输出 PCM、淡入淡出端点与文件保留。本地 JSON 和 MCP 也可在配置的音频目录内生成淡入淡出后的新 WAV。Windows 核对了两种适配器的输出 PCM 和拒绝覆盖。 [WAV 淡入淡出](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
+独立 MCP 客户端将截取返回的文件名传给淡入淡出工具。输出与预期 PCM 一致，原始 WAV 和截取文件均保留。 [截取片段并应用淡入淡出](../sdk/portable-dsp/README.md#extract-a-clip-and-fade-its-edges)
+
+独立 CLI 对左右声道取平均，将立体声 PCM16 WAV 转换为单声道 PCM16 WAV。Windows 和 Ubuntu 测试核对了包含相消、舍入和处理边界的输出 PCM，以及采样率和帧数。本地 JSON 和 MCP 也可进行转换。Windows 测试核对了声道数、输出 PCM 和拒绝覆盖。 [立体声转单声道](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+
+独立 MCP 客户端将转换结果传给检查工具，核对了单声道的各区间峰值及全文件 RMS。 [测量转换后的音频](../sdk/portable-dsp/README.md#measure-the-mono-wav-after-conversion)
+
+独立 CLI 检查可选测量各声道的 DC 偏移。Windows 和 Ubuntu 测试核对了全文件与指定范围的正负值、空范围和 PCM16 上下限。本地 JSON 和 MCP 可通过 `includeDcOffset` 请求该值。两种系统均验证了架构、常规检查和峰值比较。 [测量 DC 偏移](../sdk/portable-dsp/README.md#measure-dc-offset-in-a-wav)
+
+独立 CLI 可校正 PCM16 WAV 的 DC 偏移并写入另一个 WAV。Windows 和 Ubuntu 测试核对了单声道和立体声参考 PCM、校正前后的实测偏移、削波数和输入保留。本地 JSON 和 MCP 也可校正。两种系统均核对了输出 PCM、重新测量及拒绝覆盖。 [校正 DC 偏移](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
+独立 CLI 可裁掉开头和末尾峰值小于或等于指定阈值的帧，并返回保留的 PCM 及其在原文件中的起始帧。Windows 和 Ubuntu 测试核对了处理边界、等于阈值的帧、零帧输出及拒绝覆盖。本地 JSON 和 MCP 也可裁剪。两种系统均验证了帧信息和零帧 WAV 检查。 [裁掉 WAV 两端的低电平音频](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
+
+客户端可将裁剪返回的文件名传给淡入淡出工具，并保存原始起始帧和输出帧数。Windows 和 Ubuntu 的独立 MCP 客户端核对了最终 PCM，并验证了拒绝无效的淡入淡出范围。 [对已裁剪片段应用淡入淡出](../sdk/portable-dsp/README.md#fade-a-trimmed-clip-and-keep-its-source-position)
+
+独立 CLI 可将立体声 PCM16 WAV 的左声道或右声道导出为单声道 WAV。Windows 和 Ubuntu 测试核对了参考 PCM、空输入和拒绝覆盖。本地 JSON 和 MCP 也可导出单个声道，两种系统均核对了左右输出。 [导出一个声道](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
+
+独立 CLI 可将采样率和长度相同的两个单声道 PCM16 WAV 组合成立体声。Windows 和 Ubuntu 测试核对了左右次序、参考 PCM、拒绝不匹配和拒绝覆盖。本地 JSON 和 MCP 也可组合。两种系统均核对了拆分后重组 PCM 不变。 [将单声道 WAV 合成立体声](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
+
+独立 MCP 客户端通过文件名和声道信息识别提取出的左右文件。重新合并恢复了原始 PCM，交换输入后输出声道也随之交换。 [拆分并重新合成立体声](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)
+
+独立 CLI 可按播放顺序连接采样率和声道数相同的 PCM16 WAV。Windows 和 Ubuntu 测试核对了 PCM、接缝、空输入和拒绝不匹配。本地 JSON 和 MCP 也可连接 WAV。两种系统均核对了连接截取结果、输入顺序及空输入。 [连接 WAV 文件](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+独立 CLI 可反转 PCM16 WAV 的帧顺序。Windows 和 Ubuntu 测试核对了处理边界、声道顺序和空输入。本地 JSON 和 MCP 也可反转 WAV。两种系统均验证了单声道、立体声和空输入连续反转两次及文件保留。 [反转 WAV 的时间顺序](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
+独立 CLI 可在 PCM16 WAV 的开头和末尾添加指定帧数的静音。Windows 和 Ubuntu 测试核对了 PCM、原始帧的起始位置、空输入和拒绝超出上限的请求。本地 JSON 和 MCP 也可添加静音。两种系统均使用返回的帧信息提取了原始 PCM。 [给 WAV 添加静音](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
+添加静音返回的起始位置和长度可用于截取原始音频，并保留其中原有的静音。Windows 和 Ubuntu 的独立 MCP 测试核对了帧信息以及与原始 PCM 的一致性。 [通过 MCP 恢复原始帧](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)
+
+独立 CLI 可将 PCM16 WAV 的所有声道或立体声中的一个声道反相。Windows 测试分别核对了左右声道输出 PCM、处理边界和饱和计数。 [反转 WAV 极性](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
+本地 JSON 和 MCP 标准输入输出提供相同的极性反转。Windows 的独立 MCP 测试核对了输入输出架构、生成的 PCM、饱和计数及输入 WAV 保留。 [反转 WAV 极性](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
+MCP 可先反转一个声道的极性，再混合为单声道。Windows 测试核对了相同波形的抵消及 PCM16 上限处的残留。 [极性反转后的抵消](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)
+
+MCP 提供 WAV 检查和增益成功结果的输出架构。Windows 的独立客户端核对了架构与实际处理结果的一致性。
+
+可选 CLAP 示例使用已安装的 Portable DSP 库和官方 CLAP 1.2.7 头文件，在指定帧改变立体声 Float32 增益。Windows 测试宿主加载了 `.clap`，核对独立输出和原地输出，并将通过 CLAP 状态扩展保存的增益恢复到新实例。独立 DAW 测试以及 VST3 和 AU 集成属于该示例的后续工作。 [CLAP 示例](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [保存和恢复状态](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
+
+Windows 上的独立 `clap-validator` 0.4.1 通过了 32 项检查，跳过了 12 项不适用的检查。测试覆盖了状态字节一致、短处理块、自动化和输入输出缓冲区。 [独立验证命令](../sdk/portable-dsp/README.md#run-independent-clap-validation)
+
+Windows 测试宿主确认，正在处理的音频块中的自动化没有覆盖为下一块同时恢复的增益值。实际 DAW 工程的重开仍待验证。 [状态恢复验证](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
+
+`GainSmoother` 和 `Delay` 的 `process_planar` 可保留输入数组并写入独立输出。同一声道输入和输出完全重合时使用原地处理。处理前会拒绝部分重叠和不同声道之间的重叠。Windows 测试核对了原地输出与独立输出的样本一致。 [输入和输出缓冲区](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)
+
+`GainSmoother::process_planar` 和 `Delay::process_planar` 直接处理各声道的 Float32 数组。Windows 测试将分块输入、中途切换缓冲区布局，以及拒绝空声道或无效布局后的状态，与交错处理进行了对照。 [逐声道缓冲区](../sdk/portable-dsp/README.md#process-separate-channel-buffers)
+
+`portable_dsp::GainTimeline` 将宿主的绝对帧计划映射为各块的 `GainRampEvent`。调用方指定输出数组容量。容量不足时返回所需数量，数组保持原样。`restore_before` 无需重新处理音频即可恢复指定帧之前的 `GainSmoother` 状态。Windows 验证了跳转后的输出与连续播放一致。延迟等历史的恢复及插件格式集成属于后续工作。 [将计划映射到音频块](../sdk/portable-dsp/README.md#map-scheduled-gain-to-audio-blocks) · [跳转后恢复增益](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)
+
+`portable_dsp::process_gain_events` 按块内帧偏移切换固定增益，并将最后一个值传递到下一块。`portable_dsp::GainSmoother` 采用同样的偏移规则，处理指定帧数、可跨块的线性振幅渐变。独立 C++ 应用可调用两者。各宿主格式的事件转接属于后续工作。 [在指定帧改变增益](../sdk/portable-dsp/README.md#change-gain-at-a-frame-within-a-block) · [跨块渐变增益](../sdk/portable-dsp/README.md#ramp-gain-across-block-boundaries)
+
+`sdk/portable-dsp` 最初是一个 C++17 源码预览，可独立于 OSTF 文档读取，在 Float32 缓冲区中原地处理固定线性增益和固定长度延迟。公开入口是 `portable_dsp::process_gain` 和 `portable_dsp::Delay`。Windows 测试复制该目录后独立构建和安装，并从另一 CMake 项目链接 `PortableDSP::portable_dsp`。立体声分块处理的输出及延迟尾部一致，重置恢复静音。图执行、乐器和宿主格式适配器是当时的后续工作。 [独立构建和 API](../sdk/portable-dsp/README.md)
 
 <a id="portable-dspの音声出力"></a>
 ## Portable DSP 的音效输出
@@ -333,7 +1301,7 @@ Baseline Special Tracks 1.0 参考检查是由 SDK 编写的,与核心草案共�
 |---|---|---|
 | `basic` | M1 限制检查和原始比特出口; M2 解散的歌曲参考验证开始。 | 完整的模块解释,准确支持的版本和更大的输入限制。 |
 | `midi` | M2 明确的笔记/事件/时间解释和分散编辑。 | MIDI 进口/出口方向、性能实现和音频发动机选择。 |
-| `notation` | 保留未修改的数据和参考提前;编辑所要求的解释。 | MusicXML 地图、理性时钟编辑、笔记介绍和布局实施。 |
+| `notation` | 尽早保留未修改的数据和引用，按编辑需要解析。[MusicXML 参考宿主](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)核对了独立 Core 和使用静态路由的 OSTFP 在保存竞争、精确撤销和重做，以及 SQLite 回执方面的一致性。[多区域保存示例](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save)验证了仅保存 Manifest、替换 WAV 或移动区域后的重新审核。[离线 DAW 捕获检查](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)在 12 kHz 或 48 kHz 下验证五个 OSTFP 状态和十个推子前 WAV，检查 PCM 样本与 RIFF 结构。[诊断用测试数据和四语指南](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)在 Ubuntu 的 develop 检查中覆盖 12 kHz 和 48 kHz，每个采样率生成一份报告。本地适配器运行时可使用 `--require-evidence` 要求保存轨迹及两项时序批准。 | 独立 DAW 捕获及音频输出、其他随时间变化的 Production 状态、MusicXML 自动转换、乐谱显示和排版实现。 |
 | `vocal` | 保留核心文本、语音和特殊轨道参考。 | 合并的语音/语音编辑,外部歌曲引擎和实际复合。 |
 | `audio` | 保存源字节和描述器,而无需解码或执行它们。 | 区域/编辑计划执行、地板操作、源隔离和明确可执行的域名。 |
 | `production` | 保留频道、设备、路线、自动化和不活跃的替代品。 | Routing-aware 编辑、 Take/Comp 选择、实际处理器和播放。 |

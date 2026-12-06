@@ -562,7 +562,7 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | ポータブル DSP 1.0.0、1.1.0 | 束縛した符号付き整数PCM32 WAVをFIRに使います。全ビットが有効な拡張PCMに対応します。 |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | ポータブル DSP 1.0.0、1.1.0 | 束縛したWAV区間から、拡張浮動小数点形式も含む有限なIEEE Float32のFIR係数を読みます。 |
 | `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | ポータブル DSP 1.0.0、1.1.0 | 先読みゼロでステレオのサンプルピークを抑えます。 |
-| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | ポータブル DSP 1.0.0、1.1.0 | 上限を設けた先読み範囲で左右共通のサンプルピークを抑えます。 |
+| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | ポータブル DSP 1.0.0、1.1.0 | 上限内の正の先読みを使い、全チャンネル共通のサンプルピークリミッターでレンダーできます。 |
 | `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | ポータブル DSP 1.0.0、1.1.0 | 自身の入力を検出に使う固定設定の左右共通コンプレッサーをレンダリングします。 |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | ポータブル DSP 1.0.0、1.1.0 | 束縛したWAVの指定範囲から符号なしPCM8のFIR係数を読みます。 |
 | `observed-equality` | `equality-observation.v1` | 再生可能 1.0.0 | 固定 OSTFP に保存されたバイトまたは JSON 値等式の独立した観察を書く。 |

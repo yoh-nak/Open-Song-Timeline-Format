@@ -9,14 +9,18 @@
 - [How OSTF fits together](../../OVERVIEW.md)
 - [Open Song Timeline Format specifications](docs/SPECIFICATION.md)
 - [OSTF SDK illustrated API reference](../../../sdk/reference/README.md)
+- [OSTF AI connection and disconnection draft](spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+- [OSTF interoperability for DAW extensions](spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
 ## Illustrated guides
 
 - [Integrate a single audio operation](../../guides/en/audio.md)
 - [Build a chord tool with Codex or Claude Code](../../guides/en/build.md)
+- [Use OSTF in a DAW without OSTF integration](../../guides/en/external-ostf.md)
 - [Exchange a chord chart or a vocal part](../../guides/en/score.md)
 - [Build collaborative and AI music workflows](../../guides/en/sessions.md)
 - [Install the OSTF SDK](../../guides/en/start.md)
+- [How OSTF Tools works](../../guides/en/tools.md)
 - [Hear it, then build it: an OSTF workshop](../../guides/en/workshop.md)
 
 ## Specification and compatibility
@@ -32,6 +36,7 @@
 - [Native migration contract draft](spec/6.0/NATIVE_MIGRATION_DRAFT.md)
 - [OSTF Tools interoperability draft](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 - [OSTF Tools editing interoperability](spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+- [OSTF Tools parameter catalog](spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 - [OSTF Tools project synchronization](spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 - [Package reading and compatibility limits](spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 - [Open Song Timeline Format 6.0](spec/6.0/SPECIFICATION.md)
@@ -45,6 +50,7 @@
 - [Public SDK declarations](sdk/PUBLIC_API_INDEX.md)
 - [OSTF SDK](sdk/README.md)
 - [C++ SDK development preview](sdk/cpp/README.md)
+- [Portable DSP for C++](sdk/portable-dsp/README.md)
 - [OSTF SDK for Python](sdk/python/README.md)
 - [Rust SDK preview](sdk/rust/README.md)
 - [OSTF SDK for TypeScript and JavaScript](sdk/typescript/README.md)
@@ -68,10 +74,13 @@
 - [Adopt an SDK-authored note candidate](examples/sdk/draft-note-candidate-adoption.md)
 - [Inspect an Efficient Exchange 1.0.0 inventory request](examples/sdk/efficient-inventory-request.md)
 - [Expand a Lite 1.0.0 song](examples/sdk/lite-expansion.md)
+- [Diagnose an OSTF capture from a DAW](examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
+- [MusicXML notation and playback fixture](examples/sdk/musicxml-playback/README.md)
 - [Validate the Audio Model in an OSTFP project](examples/sdk/ostfp-audio-model.md)
 - [Production attachments in OSTFP 1.4](examples/sdk/ostfp-production-attachment.md)
 - [Update references after a title edit in OSTFP](examples/sdk/ostfp-title-rebinding.md)
 - [Compare OSTF Tools edits in two hosts](examples/sdk/tools-editing/README.md)
+- [Inspect draft track freeze declarations](examples/sdk/track-freeze/README.md)
 - [Read OSTF and OSTFP validator diagnostics](examples/sdk/validator-diagnostics.ja.md)
 
 ## Development and releases
@@ -84,6 +93,7 @@
 - [Build DAWs and OSTF Tools with coding assistants](docs/AI_DEVELOPMENT_GUIDE.ja.md)
 - [Codex setup notes and sources](docs/CODEX_SETUP_NOTES.md)
 - [OSTF 6.0 development plan](docs/DEVELOPMENT_PLAN.ja.md)
+- [OSTF Tools multi-format plug-in operation design](docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 - [Development and verification log](docs/PROGRESS.md)
 - [OSTF releases and distribution policy](docs/RELEASE_POLICY.ja.md)
 - [Maintain the specification and SDK together](docs/REPOSITORY_WORKFLOW.ja.md)

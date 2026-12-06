@@ -449,7 +449,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **返回值** `bytes`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L265)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L291)
 
 ## inspect_draft_core_comp_note_links
 
@@ -493,7 +493,7 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 
 **返回值** `ToolAgreement | None`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L163)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L70)
 
 ## parse_draft_note_splits
 
@@ -559,7 +559,7 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 
 **返回值** `ToolCapabilities`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L43)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L69)
 
 ## parse_draft_tool_parameter_catalog
 

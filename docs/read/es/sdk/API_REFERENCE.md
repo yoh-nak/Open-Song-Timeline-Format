@@ -562,7 +562,7 @@ Las siguientes ofertas cada uno lleva una reivindicación limitada autodeclarada
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | DSP portátil 1.0.0, 1.1.0 | Aplica FIR a WAV PCM32 entero con signo vinculado, incluido PCM extensible de ancho completo. |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | DSP portátil 1.0.0, 1.1.0 | Lee coeficientes FIR IEEE Float32 finitos de un intervalo WAV vinculado, incluido el subtipo flotante extensible. |
 | `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | DSP portátil 1.0.0, 1.1.0 | Limita los picos de muestra estéreo sin anticipación. |
-| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | DSP portátil 1.0.0, 1.1.0 | Limita picos de muestra en todos los canales con anticipación positiva acotada. |
+| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | DSP portátil 1.0.0, 1.1.0 | Renderiza con limitación enlazada de picos de muestras y anticipación positiva acotada. |
 | `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | DSP portátil 1.0.0, 1.1.0 | Procesa un compresor enlazado con su propia entrada como detector. |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | DSP portátil 1.0.0, 1.1.0 | Lee coeficientes FIR PCM8 sin signo desde un intervalo WAV vinculado. |
 | `observed-equality` | `equality-observation.v1` | Reproducibilidad 1.0.0 | Escribe una observación independiente de los bajos almacenados o la igualdad de valor JSON en un OSTFP fijo. |

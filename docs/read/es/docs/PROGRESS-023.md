@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2248
+[Todos los registros](PROGRESS.md) · 2201–2249
+
+<a id="portable-dspのclapサンプルとゲイン制御を4言語化"></a>
+## Revisar en cuatro idiomas los ejemplos CLAP y el control de ganancia de Portable DSP
+
+Se añadió al catálogo en cuatro idiomas el estado CLAP, los búferes planares y el control de ganancia por fotograma. Pasaron once pruebas de anfitrión y validador independiente en los ejemplos CLAP recién compilados en Windows. El lanzamiento formal sigue en pausa.
 
 <a id="portable-dspのwav編集とチャンネル操作を4言語化"></a>
 ## Revisar en cuatro idiomas la edición WAV y las operaciones de canal de Portable DSP

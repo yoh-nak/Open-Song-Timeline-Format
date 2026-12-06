@@ -9,14 +9,18 @@
 - [Cómo encajan las piezas de OSTF](../../OVERVIEW.es.md)
 - [Especificaciones de Open Song Timeline Format](docs/SPECIFICATION.md)
 - [Referencia ilustrada de la API de OSTF](../../../sdk/reference/README.es.md)
+- [Borrador de conexión y desconexión de IA en OSTF](spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+- [Interoperabilidad de OSTF para extensiones de DAW](spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
 ## Guías ilustradas
 
 - [Integrar una sola operación de audio](../../guides/es/audio.md)
 - [Crea una herramienta de acordes con Codex o Claude Code](../../guides/es/build.md)
+- [Usar OSTF en un DAW sin integración OSTF](../../guides/es/external-ostf.md)
 - [Intercambiar acordes y datos vocales](../../guides/es/score.md)
 - [Crear flujos de colaboración e IA](../../guides/es/sessions.md)
 - [Instala el SDK de OSTF](../../guides/es/start.md)
+- [Cómo funciona OSTF Tools](../../guides/es/tools.md)
 - [Taller OSTF: escuchar, editar y compartir](../../guides/es/workshop.md)
 
 ## Especificación y compatibilidad
@@ -32,6 +36,7 @@
 - [Borrador del contrato de migración nativa](spec/6.0/NATIVE_MIGRATION_DRAFT.md)
 - [Borrador de interoperabilidad de OSTF Tools](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 - [OSTF herramientas para la editación de la interoperabilidad](spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+- [Catálogo de parámetros de OSTF Tools](spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 - [OSTF Tools Sincronización del proyecto](spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 - [Límites de lectura de paquetes y compatibilidad](spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 - [Open Song Timeline Format 6.0](spec/6.0/SPECIFICATION.md)
@@ -45,6 +50,7 @@
 - [Declaraciones públicas del SDK](sdk/PUBLIC_API_INDEX.md)
 - [SDK de OSTF](sdk/README.md)
 - [SDK de C++ en versión preliminar](sdk/cpp/README.md)
+- [Portable DSP para C++](sdk/portable-dsp/README.md)
 - [SDK de OSTF para Python](sdk/python/README.md)
 - [Vista previa del SDK para Rust](sdk/rust/README.md)
 - [SDK de OSTF para TypeScript y JavaScript](sdk/typescript/README.md)
@@ -68,10 +74,13 @@
 - [Adoptar una propuesta de notas creada con el SDK](examples/sdk/draft-note-candidate-adoption.md)
 - [Inspeccionar una solicitud de inventario de Efficient Exchange 1.0.0](examples/sdk/efficient-inventory-request.md)
 - [Expandir una canción Lite 1.0.0](examples/sdk/lite-expansion.md)
+- [Diagnosticar una captura OSTF de una DAW](examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
+- [Ejemplo de notación y reproducción de MusicXML](examples/sdk/musicxml-playback/README.md)
 - [Validar el Audio Model de un proyecto OSTFP](examples/sdk/ostfp-audio-model.md)
 - [Documentos de producción adjuntos en OSTFP 1.4](examples/sdk/ostfp-production-attachment.md)
 - [Actualizar las referencias al editar un título en OSTFP](examples/sdk/ostfp-title-rebinding.md)
 - [Comparación de las ediciones de OSTF Tools en dos hosts](examples/sdk/tools-editing/README.md)
+- [Inspeccionar el estado de congelación de pistas (borrador)](examples/sdk/track-freeze/README.md)
 - [Leer los diagnósticos del validador de OSTF y OSTFP](examples/sdk/validator-diagnostics.ja.md)
 
 ## Desarrollo y versiones
@@ -84,6 +93,7 @@
 - [Crear DAW y OSTF Tools con asistentes de programación](docs/AI_DEVELOPMENT_GUIDE.ja.md)
 - [Notas de configuración de Codex y fuentes](docs/CODEX_SETUP_NOTES.md)
 - [Plan de desarrollo de OSTF 6.0](docs/DEVELOPMENT_PLAN.ja.md)
+- [Diseño de operaciones multiformato de OSTF Tools](docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 - [Registro de desarrollo y verificación](docs/PROGRESS.md)
 - [Versiones de OSTF y política de distribución](docs/RELEASE_POLICY.ja.md)
 - [Mantener juntos la especificación y el SDK](docs/REPOSITORY_WORKFLOW.ja.md)

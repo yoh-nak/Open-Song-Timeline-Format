@@ -562,7 +562,7 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 | `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用绑定的有符号整数 PCM32 WAV 渲染 FIR，包括全有效位宽的扩展 PCM。 |
 | `serial-dsp-float32-fir` | `serial-float32-fir.v1` | 移动 DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取有限的 IEEE Float32 FIR 系数，包括扩展浮点子类型。 |
 | `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | 移动 DSP 1.0.0, 1.1.0 | 以前瞻为零的设置处理立体声采样峰值。 |
-| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用有界正前瞻进行多声道联动采样峰值限幅。 |
+| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用有界正前瞻进行多声道联动采样峰值限幅渲染。 |
 | `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | 移动 DSP 1.0.0, 1.1.0 | 用自身输入触发检测的固定参数联动压缩器进行渲染。 |
 | `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | 移动 DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取无符号 PCM8 FIR 系数。 |
 | `observed-equality` | `equality-observation.v1` | 可再生性 1.0.0 | 在固定 OSTFP 上写一个独立的存储比特或 JSON 值平等观察。 |

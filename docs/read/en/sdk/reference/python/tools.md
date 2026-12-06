@@ -448,7 +448,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **Returns** `bytes`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L265)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L291)
 
 ## inspect_draft_core_comp_note_links
 
@@ -492,7 +492,7 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 
 **Returns** `ToolAgreement | None`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L163)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L70)
 
 ## parse_draft_note_splits
 
@@ -558,7 +558,7 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 
 **Returns** `ToolCapabilities`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L43)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L69)
 
 ## parse_draft_tool_parameter_catalog
 

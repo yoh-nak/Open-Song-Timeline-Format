@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのCLAPサンプルとゲイン制御を4言語化
+
+CLAPの状態保存、チャンネル別バッファー、フレーム単位のゲイン変更の記録を4言語の翻訳カタログに登録した。Windowsで新規ビルドしたCLAPサンプルの参照ホストと独立バリデーターの11試験が通過した。正式リリースは保留。
+
 ## Portable DSPのWAV編集とチャンネル操作を4言語化
 
 フェード、トリム、DC補正、チャンネル操作、連結、逆再生、無音追加、極性反転の検証記録を4言語の翻訳カタログに登録した。現行WindowsのWAV CLIでPCM16とPCM24の関連19試験を確認した。正式リリースは保留。

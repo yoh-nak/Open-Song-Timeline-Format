@@ -9,14 +9,18 @@
 - [认识 OSTF 的整体结构](../../OVERVIEW.zh.md)
 - [Open Song Timeline Format 规范导读](docs/SPECIFICATION.md)
 - [OSTF SDK 图解 API 参考](../../../sdk/reference/README.zh.md)
+- [OSTF 的 AI 连接与断开草案](spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+- [DAW 扩展的 OSTF 互操作](spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
 ## 图解手册
 
 - [单独集成一种音频功能](../../guides/zh/audio.md)
 - [使用 Codex 或 Claude Code 开发和弦工具](../../guides/zh/build.md)
+- [在未集成 OSTF 的 DAW 中使用 OSTF](../../guides/zh/external-ostf.md)
 - [传递和弦谱与人声数据](../../guides/zh/score.md)
 - [实现协作与 AI 音乐工作流](../../guides/zh/sessions.md)
 - [安装 OSTF SDK](../../guides/zh/start.md)
+- [OSTF Tools 如何工作](../../guides/zh/tools.md)
 - [OSTF 动手听：从和弦谱到可交换的编曲](../../guides/zh/workshop.md)
 
 ## 规范与兼容性
@@ -32,6 +36,7 @@
 - [原生格式迁移约定草案](spec/6.0/NATIVE_MIGRATION_DRAFT.md)
 - [OSTF Tools 互操作草案](spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 - [OSTF 编辑互动性工具](spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+- [OSTF Tools 参数目录](spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 - [OSTF 工具项目同步](spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 - [工程包读取与兼容性边界](spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 - [Open Song Timeline Format 6.0](spec/6.0/SPECIFICATION.md)
@@ -45,6 +50,7 @@
 - [SDK 公开 API 声明](sdk/PUBLIC_API_INDEX.md)
 - [OSTF SDK](sdk/README.md)
 - [C++ SDK 开发预览版](sdk/cpp/README.md)
+- [C++ Portable DSP](sdk/portable-dsp/README.md)
 - [Python 版 OSTF SDK](sdk/python/README.md)
 - [Rust SDK 预览版](sdk/rust/README.md)
 - [TypeScript 和 JavaScript 版 OSTF SDK](sdk/typescript/README.md)
@@ -68,10 +74,13 @@
 - [采用由 SDK 创建的音符候选结果](examples/sdk/draft-note-candidate-adoption.md)
 - [检查 Efficient Exchange 1.0.0 清单请求](examples/sdk/efficient-inventory-request.md)
 - [展开 Lite 1.0.0 歌曲](examples/sdk/lite-expansion.md)
+- [诊断 DAW 的 OSTF 采集数据](examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
+- [MusicXML 记谱与播放示例](examples/sdk/musicxml-playback/README.md)
 - [验证 OSTFP 工程中的 Audio Model](examples/sdk/ostfp-audio-model.md)
 - [OSTFP 1.4 的制作附件](examples/sdk/ostfp-production-attachment.md)
 - [更新 OSTFP 曲名修改后的引用](examples/sdk/ostfp-title-rebinding.md)
 - [比较 OSTF 工具编辑器在两个主机](examples/sdk/tools-editing/README.md)
+- [检查轨道冻结状态（草案）](examples/sdk/track-freeze/README.md)
 - [阅读 OSTF 和 OSTFP 验证器诊断](examples/sdk/validator-diagnostics.ja.md)
 
 ## 开发与发布
@@ -84,6 +93,7 @@
 - [使用编程助手开发 DAW 和 OSTF Tools](docs/AI_DEVELOPMENT_GUIDE.ja.md)
 - [Codex 设置说明与来源](docs/CODEX_SETUP_NOTES.md)
 - [OSTF 6.0 开发计划](docs/DEVELOPMENT_PLAN.ja.md)
+- [OSTF Tools 多格式插件操作设计](docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 - [开发与验证记录](docs/PROGRESS.md)
 - [OSTF 发布状态与分发政策](docs/RELEASE_POLICY.ja.md)
 - [统一维护规范与 SDK](docs/REPOSITORY_WORKFLOW.ja.md)

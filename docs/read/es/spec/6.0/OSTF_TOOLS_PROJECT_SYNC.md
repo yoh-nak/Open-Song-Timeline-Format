@@ -5,6 +5,8 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
+
+
 **Especificación en desarrollo.** La revisión 1 de Project Sync es una capacidad opcional en tiempo de ejecución que acompaña al [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md). Tanto el host como el Tool deben admitirla antes de anunciar operación sincronizada. El contrato es independiente del transporte. La integración opcional VST3 usa una interfaz separada. Los formatos de archivo Core, OSTFP y Plugin Context se mantienen.
 
 <a id="update-every-open-tool"></a>
@@ -58,7 +60,6 @@ Un duplicado no crea trabajo adicional. Una respuesta retardada sólo puede comp
 Los hosts de TypeScript y Python pueden reemplazar una suscripción activa en la ruta de control serializada. El host valida el nuevo alcance de lectura antes de emitir su instantánea. Si el reemplazo se completa, termina la suscripción anterior y conserva la revisión del proyecto. El Tool crea un cliente nuevo a partir de la instantánea recibida. [Diagrama y ejemplos de reemplazo de permisos](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
 <a id="vst3-binding"></a>
-
 ## VST3 de vinculación
 
 Las [declaraciones experimentales de C++](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) exponen una interfaz opcional en el componente Tool cargado. El host la descubre por separado del soporte de edición y proporciona una fuente de solo lectura vinculada a una suscripción. Cerrar o revocar la suscripción invalida la fuente. Al conectar una fuente nueva, el Tool reemplaza la anterior y descarta todas sus instantáneas. Una fuente nula desconecta el Tool.
@@ -137,10 +138,6 @@ Pasa un ejecutable de Python a la prueba `--ostfp` para repetir la recarga y la 
 
 En ambos ejemplos falla la proyección de la vista durante la primera recarga. Se conservan la revisión del proyecto, la vista suscrita y el token para el guardado condicional. El paquete externo permanece en SQLite. El siguiente guardado usa la revisión adoptada cuando la recarga se completa en un reintento.
 
-Las pruebas de JavaScript y Python comparan cada miembro ZIP del paquete guardado, la versión local sin guardar y el paquete guardado por la otra conexión.
-
-Si falla la creación de una vista, las revisiones del proyecto y del almacenamiento se conservan hasta que la recarga se complete.
-
 <a id="recover-a-save-response-after-reload"></a>
 ### Recuperar la respuesta de un guardado después de recargar
 
@@ -201,8 +198,6 @@ Con `--python`, JavaScript y Python se turnan como escritor interrumpido. En los
 
 [Ejecutar el ejemplo de recuperación](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
-Con `--python`, tanto JavaScript como Python actúan como el gestor que guarda y se detiene. Procesos independientes de ambos lenguajes comparan el resultado antes y después de otro guardado.
-
 <a id="retry-with-the-retained-ostfp"></a>
 ### Reintentar el guardado con el OSTFP conservado
 
@@ -228,10 +223,6 @@ sequenceDiagram
 ```
 
 La referencia también conserva dos operaciones pendientes con ID distintos y registros separados, la misma revisión base y ZIP idénticos byte por byte. Prueba ambos órdenes de reintento. La operación ganadora obtiene un comprobante y la otra devuelve un conflicto. Repetir la ganadora devuelve el mismo comprobante sin avanzar la revisión de almacenamiento.
-
-Si dos operaciones pendientes guardan ZIP idénticos, el comprobante corresponde solo a la que se confirma primero. La otra devuelve un conflicto.
-
-Una escritura idéntica de otra operación deja el guardado original sin confirmar. Deshacer publica una revisión nueva y sigue sujeto a la condición de recarga.
 
 <a id="discard-local-edits-and-reload-the-stored-ostfp"></a>
 ### Descartar las ediciones locales y recargar el OSTFP guardado
@@ -311,12 +302,6 @@ sequenceDiagram
 ```
 
 [Ejecutar el ejemplo de participantes independientes](../../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
-
-En el ejemplo de IPC local, el editor y el efecto funcionan en procesos separados y conservan sus suscripciones tras recargar. Ambos rechazan respuestas anteriores. Un nuevo gestor abre el paquete exacto después del siguiente guardado.
-
-Tras recargar, la prueba VST3 de Windows cambia el acceso de un Tool de notas a secciones. Descarta los avisos pendientes de la conexión anterior. El Tool de título conserva su suscripción y guardar no provoca otra consulta.
-
-El OSTFP guardado se vuelve a abrir en una nueva suscripción a partir de la revisión 1. El anfitrión descarta el aviso pendiente de la sesión anterior y el Tool de título conserva su conexión.
 
 <a id="route-native-notices-by-attachment"></a>
 ### Dirigir los avisos nativos según la conexión
@@ -1004,8 +989,6 @@ sequenceDiagram
     Host-->>Pitch: Refuse the same edit through the pitch-only grant
     Host-->>Editor: Accept through the note grant and publish revision 5
 ```
-
-Con `--python`, otro gestor de JavaScript guarda primero mientras Python edita. Tras el rechazo, Python descarta los cambios y recarga explícitamente, luego guarda con la revisión nueva. Un gestor nuevo de JavaScript comprueba el ZIP, el WAV intacto, tres comprobantes y la ausencia de un comprobante para el intento rechazado.
 
 <a id="verify-a-queued-notice-across-a-subscription-change"></a>
 ### Verificar un aviso en cola al cambiar de suscripción

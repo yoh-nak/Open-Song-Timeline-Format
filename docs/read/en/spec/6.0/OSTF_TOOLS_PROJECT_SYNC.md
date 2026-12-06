@@ -4,6 +4,8 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
+
+
 **Development specification.** Project Sync revision 1 is an optional runtime capability alongside the [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md). Both host and Tool must support it before advertising synchronized operation. It defines a transport-neutral contract. The optional VST3 binding below uses a separate interface. Core, OSTFP and Plugin Context file formats are unchanged.
 
 ## Update every open Tool
@@ -127,10 +129,6 @@ Give the `--ostfp` run a Python executable to repeat the reload and competing-wr
 
 Both examples make view projection fail on the first reload. The current project revision, subscribed view and conditional-save token survive the failure. The external package stays in SQLite, and the next Save uses the revision adopted by the successful reload retry.
 
-The JavaScript and Python runs also compare every ZIP member of the saved package, the unsaved local version and the package saved by the competing writer.
-
-If view projection fails, the project and storage revisions stay at the previous baseline until a reload succeeds.
-
 ### Recover a Save response after reload
 
 In the JavaScript and Python examples, SQLite commits the first Save after reload and its direct response is discarded. Before the manager checks the receipt, another connection saves a different title. The manager looks up its operation ID, expected storage revision and exact written bytes. The receipt confirms the revision of that operation. The current storage revision and the newer song title remain in SQLite. An explicit reload makes that title visible to subscribers.
@@ -189,8 +187,6 @@ With `--python`, JavaScript and Python each take a turn as the interrupted write
 
 [Run the recovery example](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
-With `--python`, both JavaScript and Python act as the writer that stops. Separate processes in both languages compare their reports before and after another manager saves.
-
 ### Retry with the retained OSTFP
 
 When the manager has kept the exact proposed ZIP separately, it can compare its digest and byte length to the journal and explicitly replay the original operation. It passes the original expected storage revision and operation ID. If the proposal is missing or differs from the recorded identity, the manager stops before requesting a write. Independent JavaScript and Python processes agree on all five outcomes and verify the current ZIP and bound WAV.
@@ -215,10 +211,6 @@ sequenceDiagram
 ```
 
 The reference also holds two pending operations with distinct IDs, separate journal records, the same base revision and byte-identical ZIPs. It tries both replay orders. The winning operation receives the receipt. The other operation conflicts, and repeating the winning operation returns the same receipt without advancing the storage revision.
-
-When two pending operations hold identical ZIPs, the receipt belongs to the operation that committed first. The other operation conflicts.
-
-Identical OSTFP bytes written by another operation leave the original save unconfirmed. Undo publishes a new project revision, so the current reload guard still applies.
 
 ### Discard local edits and reload the stored OSTFP
 
@@ -297,12 +289,6 @@ sequenceDiagram
 ```
 
 [Run the independent participant example](../../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
-
-In the local IPC example, separate editor and effect processes keep their subscriptions after reload and reject old replies. A new manager reopens the exact package after the next Save.
-
-After reload, the Windows VST3 reference replaces the note Tool's grant with a section grant. It drops queued notices from the old attachment, and the title Tool stays on its original grant. Saving causes no additional fetch.
-
-Reopening the saved OSTFP starts a new subscription at revision 1. The Windows host drops the previous session's queued notice and the title Tool keeps its own connection.
 
 ### Route native notices by attachment
 
@@ -982,8 +968,6 @@ sequenceDiagram
     Host-->>Pitch: Refuse the same edit through the pitch-only grant
     Host-->>Editor: Accept through the note grant and publish revision 5
 ```
-
-With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.
 
 ### Verify a queued notice across a subscription change
 

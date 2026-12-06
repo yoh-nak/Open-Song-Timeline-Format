@@ -5,6 +5,8 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
+
+
 **开发规范。** Project Sync 修订版 1 是可与 [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) 配合使用的可选运行时能力。只有主机和 Tool 均支持时，才可声明能同步运行。该契约独立于传输方式。下文的可选 VST3 绑定使用独立接口。Core、OSTFP 和 Plugin Context 文件格式保持不变。
 
 <a id="update-every-open-tool"></a>
@@ -58,7 +60,6 @@ flowchart LR
 TypeScript 和 Python 主机可在串行控制路径上替换活动订阅。主机会先验证新的读取范围，再发出快照。替换成功会结束旧订阅，项目修订号保持不变。Tool 使用返回的快照创建新客户端。 [替换读取和编辑授权的图示及示例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
 <a id="vst3-binding"></a>
-
 ## VST3 连接
 
 实验性的 [C++ 声明](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp) 在已加载的 Tool 组件上公开一个可选接口。主机独立于编辑能力发现该接口，并提供绑定到一个订阅的只读源。关闭或撤销订阅会使该源失效。主机接入新源时，Tool 替换源并丢弃旧快照。传入空源时解除连接。
@@ -137,10 +138,6 @@ sequenceDiagram
 
 两个示例均使首次重新加载的视图投影失败。当前项目修订号、订阅视图和条件保存令牌保持原样。外部包仍留在 SQLite。下一次保存使用重新加载重试成功时采用的存储修订号。
 
-JavaScript 和 Python 测试会逐一核对已保存的包、本地未保存的版本和另一连接所保存的包中的每个 ZIP 成员。
-
-若无法生成视图，项目修订和存储修订会保留到重新加载成功为止。
-
 <a id="recover-a-save-response-after-reload"></a>
 ### 重新加载后恢复保存响应
 
@@ -201,8 +198,6 @@ sequenceDiagram
 
 [运行保存恢复示例](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
-指定 `--python` 后，JavaScript 和 Python 分别作为写入方停止。两种语言的独立进程在另一管理器保存前后都会核对恢复结果。
-
 <a id="retry-with-the-retained-ostfp"></a>
 ### 使用保留的 OSTFP 重试保存
 
@@ -228,10 +223,6 @@ sequenceDiagram
 ```
 
 参考测试还保留两个待处理操作：它们具有不同的 ID 和各自的日志记录，但基础修订号相同，ZIP 字节也完全一致。测试两种重试顺序。先成功提交的操作获得回执，另一操作返回冲突。再次重试已成功的操作会返回同一回执，存储修订号保持不变。
-
-两项待定操作保留同一 ZIP 时，只有先提交的操作获得回执，另一项会报告冲突。
-
-即使其他操作写入相同的 OSTFP 字节，原保存操作也仍未确认。撤销会发布新的项目修订，仍受当前重新加载条件约束。
 
 <a id="discard-local-edits-and-reload-the-stored-ostfp"></a>
 ### 丢弃本地编辑并重新加载已保存的 OSTFP
@@ -311,12 +302,6 @@ sequenceDiagram
 ```
 
 [运行独立参与方示例](../../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
-
-本地进程间通信示例中，独立的编辑器和效果器进程在重新加载后保留各自的订阅，并拒绝旧响应。下一次保存后，新管理器会打开字节完全一致的包。
-
-Windows VST3 参考测试在重新加载后，将一个工具的权限从选中音符改为曲式段落。旧连接中排队的通知会被丢弃，读取曲名的工具保留原订阅，保存不会触发额外读取。
-
-重新打开已保存的 OSTFP 后，新订阅从修订 1 开始。宿主丢弃旧会话中排队的通知，读取曲名的工具保留自己的连接。
 
 <a id="route-native-notices-by-attachment"></a>
 ### 按绑定路由原生通知
@@ -1004,8 +989,6 @@ sequenceDiagram
     Host-->>Pitch: Refuse the same edit through the pitch-only grant
     Host-->>Editor: Accept through the note grant and publish revision 5
 ```
-
-指定 `--python` 后，Python 编辑期间，另一个 JavaScript 管理器先保存。Python 的旧修订保存被拒绝后，显式放弃并重新加载，再按新修订保存。新的 JavaScript 管理器核对 ZIP、未变的 WAV、三次成功的保存回执，并确认被拒绝的操作没有回执。
 
 <a id="verify-a-queued-notice-across-a-subscription-change"></a>
 ### 验证切换订阅时队列中的通知

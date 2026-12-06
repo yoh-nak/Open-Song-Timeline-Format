@@ -5,6 +5,8 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
+
+
 **開発仕様。** Project Syncのrevision 1は、[Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md)と併用できる任意の実行時機能です。同期を提供すると宣言するにはホストとToolの両方が対応している必要があります。契約は搬送方法から独立しています。以下の任意のVST3接続では専用インターフェースを使います。Core、OSTFP、Plugin Contextのファイル形式は変わりません。
 
 <a id="update-every-open-tool"></a>
@@ -58,7 +60,6 @@ flowchart LR
 TypeScriptとPythonのホストは、直列化された制御経路で有効な購読を置き換えられます。ホストはスナップショットを発行する前に新しい読み取り範囲を検証します。置き換えに成功すると旧購読を終了し、プロジェクト改訂は維持します。Toolは返されたスナップショットから新しいクライアントを作ります。 [読み取りと編集の権限を置き換える図と例](../../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
 
 <a id="vst3-binding"></a>
-
 ## VST3の接続仕様
 
 実験的な[C++宣言](../../../../../sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp)では、読み込み済みのToolコンポーネントが1つの任意インターフェースを公開します。ホストは編集機能とは別にこのインターフェースを発見し、1つの購読に結び付く読み取り専用ソースを渡します。購読が終了または失効すると、そのソースは無効になります。ホストが新しいソースを接続すると、Toolはソースを置き換えて以前のスナップショットをすべて破棄します。nullのソースを渡すと接続を解除します。
@@ -137,10 +138,6 @@ sequenceDiagram
 
 両方の例で最初の再読込時にビューの生成を失敗させます。現在のプロジェクト改訂、購読中のビュー、条件付き保存に使うトークンはそのままです。外部のパッケージもSQLiteに残ります。次の保存では、再試行して読み直しに成功したときに採用した保存改訂を使います。
 
-JavaScriptとPythonの試験では、保存済みのパッケージ、手元の未保存版、競合相手が保存したパッケージの全ZIPメンバーを照合します。
-
-再読込時にビューを生成できなければ、再試行が成功するまで既存のプロジェクト改訂と保存条件を維持します。
-
 <a id="recover-a-save-response-after-reload"></a>
 ### 再読込後に保存の応答を取り戻す
 
@@ -201,8 +198,6 @@ sequenceDiagram
 
 [保存復旧の例を実行する](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
-`--python` を付けると、JavaScriptとPythonがそれぞれ保存する側になって停止します。別の管理役が保存する前後で、両言語の独立プロセスが復旧結果を照合します。
-
 <a id="retry-with-the-retained-ostfp"></a>
 ### 保持したOSTFPで保存を再試行する
 
@@ -228,10 +223,6 @@ sequenceDiagram
 ```
 
 参照試験では、異なるIDと個別の事前記録を持つ2つの保留操作も検証します。両方の操作は同じ基準改訂とバイト単位で同じZIPを使います。両方の再試行順を試し、先に確定した操作には保存結果を返し、もう一方は競合になります。確定した操作を再送すると同じ保存結果が返り、保存改訂は進みません。
-
-同じZIPを保持した2つの未確認操作を再試行すると、先に確定した操作だけに保存記録が付き、もう一方は競合になります。
-
-別の操作が同じOSTFPを保存しても、元の保存結果は未確認のままです。Undoは新しいプロジェクト改訂を発行するため、現行SDKの再読込条件は引き続き適用されます。
 
 <a id="discard-local-edits-and-reload-the-stored-ostfp"></a>
 ### 手元の編集を破棄して保存済みOSTFPを読み直す
@@ -311,12 +302,6 @@ sequenceDiagram
 ```
 
 [独立プロセスで参加する例を実行する](../../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
-
-プロセス間通信の実行例では、別プロセスのエディターとエフェクトが再読込後も購読を継続し、古い応答を拒否します。次の保存後は、新しい管理プロセスでパッケージを同じバイト列のまま開きます。
-
-Windows VST3の参照試験では、再読込後に一方のToolの閲覧範囲を選択ノートからセクション情報に切り替えます。以前の接続から遅れて届いた通知は破棄し、曲名を読むToolは元の購読を継続します。保存だけでは追加取得は起きません。
-
-保存済みのOSTFPを開き直すと、新しい購読は改訂1から始まります。Windowsホストは旧セッションの保留通知を破棄し、曲名を読むToolは独立した元の接続を維持します。
 
 <a id="route-native-notices-by-attachment"></a>
 ### ネイティブ通知を接続ごとに振り分ける
@@ -1004,8 +989,6 @@ sequenceDiagram
     Host-->>Pitch: Refuse the same edit through the pitch-only grant
     Host-->>Editor: Accept through the note grant and publish revision 5
 ```
-
-`--python` を付けると、Pythonの編集中に別のJavaScript管理役が先に保存します。Pythonは競合を検知し、明示的な破棄と再読込の後、新しい改訂を条件に保存します。新しいJavaScript管理プロセスがZIP、変更されていないWAV、3件の保存記録と、拒否された操作の記録がないことを確認します。
 
 <a id="verify-a-queued-notice-across-a-subscription-change"></a>
 ### 購読を切り替えたときの待機中の通知を検証する

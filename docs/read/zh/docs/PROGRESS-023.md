@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2248
+[全部记录](PROGRESS.md) · 2201–2249
+
+<a id="portable-dspのclapサンプルとゲイン制御を4言語化"></a>
+## 以四种语言核对 Portable DSP CLAP 示例和增益控制
+
+在四种语言的目录中加入 CLAP 状态、平面缓冲区和逐帧增益控制。Windows 新构建的 CLAP 示例通过了参考宿主和独立验证器的 11 项测试。正式发布仍暂缓。
 
 <a id="portable-dspのwav編集とチャンネル操作を4言語化"></a>
 ## 以四种语言核对 Portable DSP WAV 编辑和声道操作

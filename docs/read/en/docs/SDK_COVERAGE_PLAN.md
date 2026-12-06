@@ -5,23 +5,339 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
-The installed SDK checkpoint checks for fixed Distributed Session 0.7 include recovery after a lost SQLite acknowledgement. An equivalent JSON retry replays, and changed assignment content with the same event ID is rejected. Two processes race with different valid checkpoints at the same storage revision, and the saved bytes match the winner. [Save recovery](../../../guides/en/sessions.md#session-save-recovery)
+
+The OSTF Tools checkpoint checker verifies both opening parameter catalogs before dispatching the first edit in a fresh host process. The Windows VST3 and CLAP reference passed saved OSTFP and offline replay. Independent DAW execution remains pending.
+
+The standalone Windows test hands a trimmed PCM24 WAV from the CLI to MCP DC correction, gain and inspection. The independent client validates the published input and output schemas, tracks the returned file names and measures the final peak, RMS and offset against independently authored samples. [Standalone WAV tools](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+The Python and JavaScript immediate-edit reference hosts use one set of output schemas. On Windows, an independent Python client validated the Node host's advertised contracts and actual replies for editable devices and a read-only peer. Hosted macOS verified the native AUv3 saved MCP consumer against the five immediate reply schemas. [Catalog and edit replies](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+The reference pipe and optional MCP adapter publish output schemas for the authorized parameter catalog, immediate Preview, Apply, receipt lookup and Undo. Independent Windows clients validated live VST3 and CLAP replies, including read-only and unavailable instances, and saved OSTFP results with both SQLite journal modes. macOS CI verified AUv3 catalog discovery. The SDK catalog parser still validates constraints that depend on multiple fields. [Reply discovery](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+The installed SDK checkpoint checks for fixed Distributed Session 0.7 include recovery after a lost SQLite acknowledgement. An equivalent JSON retry replays, and changed assignment content with the same event ID is rejected. Two processes race with different valid checkpoints at the same storage revision, and the saved bytes match the winner. The npm and wheel built by macOS CI were verified and installed offline on Windows. Both produced the original checkpoint identities and passed exact replay, handoff, competing writes, lost acknowledgement, and reordered lifecycle delivery. [Save recovery](../../../guides/en/sessions.md#session-save-recovery) · [macOS candidate packages](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623951466/artifacts/15976218749)
 
 The optional Windows MinGW CLAP modules link the compiler runtime statically. The gain and limiter effects, single- and eight-voice instruments, and three test plug-ins passed clap-validator 0.4.1 with only Windows system directories on `PATH`. [Build and distribution](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+The in-process OSTF Tools reference host rechecks local client authorization after native capture. Windows VST3 and CLAP fixture tests verify disconnect during catalog read, preview, Apply, receipt recovery and Undo. While Project Sync publication is pending, an authorized replay recovers its committed result and reports the pending publication; new writes and confirmed Undo wait for publication. Standalone DAW integration and external transport remain unverified. [Native replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The four reader editions connect the simulated first parameter edit to the native Windows VST3 and CLAP replay. The walkthrough includes stale catalog changes, separate caller receipts and Project Sync publication recovery. [Shared client walkthrough](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+Standalone Portable DSP WAV inspection and aligned comparison also accept mono or stereo packed PCM24 RIFF WAVE. Windows CLI and MCP checks cover signed sample decoding, normalized range and window measurements, and PCM16-to-PCM24 comparison. PCM16 endpoint counts require PCM16. [WAV inspection](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+Standalone WAV gain applies the same Portable DSP Float32 stage before rounding and saturation. It accepts packed PCM24 and WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container and zero low padding. Both produce packed PCM24. Windows CLI and MCP tests checked width metadata, unity, ties, clipping and block boundaries. [WAV gain](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+Standalone peak normalization accepts packed PCM24 and 24 valid bits in a 32-bit container and writes packed PCM24. Windows CLI and MCP verify requested versus measured peaks, including a quiet two-step PCM24 peak below the PCM16 step size. CLI also covers asymmetric endpoints, silence, empty WAVs and peaks in a later stereo block. [WAV normalization](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
+Standalone fades accept packed PCM24 and 24 valid bits in a 32-bit container. Both write packed PCM24 using the same fade schedule. Windows CLI checks both ramp endpoints and every sample of a stereo fade across block boundaries. MCP validates the reported peak and the input container width. [WAV fades](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
+Standalone edge trimming accepts packed PCM24 and 24 valid bits in a 32-bit container. Both write packed PCM24 and report the source start and frame count. Windows CLI verifies strict threshold comparison and preserved quiet frames inside the range, while MCP verifies the resulting packed output in a trim-to-fade chain. [WAV trimming](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
+
+Standalone downmix and channel selection read packed PCM24 stereo or 24 valid bits in a 32-bit container and write packed PCM24 mono. Windows CLI checks signed ties in the downmix, exact selected samples, endpoints, block boundaries and empty audio. MCP checks mono samples, peak and the source container width. [WAV downmix](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono) · [Channel selection](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
+
+Standalone polarity inversion reads packed PCM24 or 24 valid bits in a 32-bit container, applies to all or one stereo channel and writes packed PCM24. Windows CLI checks minimum-value saturation, reversible unsaturated samples and rejection of padding on either channel. MCP verifies the one-step residual after right-channel inversion and downmix. [WAV polarity](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
+Standalone DC offset removal reads packed PCM24 or 24 valid bits in a 32-bit container, subtracts exact channel means before rounding and clipping, and writes packed PCM24. Windows CLI verifies both endpoints, half ties and multi-block stereo. MCP verifies the input offset and independently inspects the corrected WAV. [DC offset removal](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
+Standalone WAV tools also read WAVE_FORMAT_EXTENSIBLE PCM16 and packed PCM24 when valid bits match container width and the mask specifies front-center mono or front-left/right stereo. Windows CLI verifies both widths and layouts; MCP processes an extensible mono PCM24 source. WAV writes use classic PCM headers. [WAV input formats](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+Standalone inspection and extraction also support 24 valid bits in a 32-bit extensible PCM container. Extraction preserves the valid samples in packed PCM24. Windows CLI and MCP checks cover metadata, signed endpoints, ranges and byte equality. CLI rejects nonzero low bytes and removes an interrupted output. [PCM24 import](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+Ubuntu 24.04 also passed the CLI and MCP WAV suites from the standalone source distribution at 3ea4320c, including packed and 32-bit-container PCM24. [Ubuntu standalone job](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47543538585/job/145746952747)
+
+The standalone WAV extractor preserves packed PCM24 sample bytes and source format in the selected frame range. Windows CLI checks cover odd mono data padding, empty extracts, and a stereo range spanning multiple copy blocks. The MCP response validates and the written WAV matches the CLI byte for byte. [WAV extraction](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
+Standalone reversal reorders frames from packed PCM24 or 24 valid bits in a 32-bit container and writes packed PCM24. Windows CLI checks mono, empty and multi-block stereo files, including a padding error found after staged output. CLI and MCP verify exact recovery of the packed samples after two reversals. [WAV reversal](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
+Standalone silence padding accepts packed PCM24 and 24 valid bits in a 32-bit container and writes packed PCM24. Windows CLI checks the RIFF size limit including its alignment byte. CLI and MCP verify the silent frames, source container width and exact sample recovery through extraction. [WAV silence padding](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
+The standalone WAV tool concatenates compatible PCM24 files across packed and 32-bit container layouts. Windows CLI and MCP verify sample order, source frame counts, PCM16/PCM24 mismatch rejection, late padding rejection and exact extraction at the split. [WAV concatenation](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+Standalone stereo joining accepts compatible mono inputs with packed PCM24 or 24 valid bits in a 32-bit container. Each PCM24 side can use a different container width and the output uses packed PCM24. Windows CLI and MCP verified exact sample interleaving and reported the container width per padded input. CLI also checked odd-byte mono input, byte-rate limits, mismatched frame counts and PCM16 versus PCM24 rejection. [Stereo join](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
+
+Standalone Portable DSP WAV inspection reports optional per-channel crest factors for a selected range and successive windows. The Windows CLI and MCP reports match. Silent and empty channels use null. [Crest factor inspection](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
+
+Aligned Portable DSP WAV comparisons can include before, after and difference crest factors for the full range and individual windows. Windows CLI and MCP checks covered gain scaling, clipping and undefined deltas for silence. [Crest factor comparison](../sdk/portable-dsp/README.md#compare-crest-factor-before-and-after-processing)
+
+
 [Read the MIDI messages under a held note](../../../guides/en/score.md#midi-messages) · [Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
 
-SDK 0.5.0 extended the limited play-range search for Core 6.0.0 to another track fixed play-range and no-sound. Unresolved open Part, unselected track, clip choices and corresponding language and version. [The Fire Agreement](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [Score and Score.](../../../guides/en/score.md#visit-parts)
+The optional standalone Portable DSP CLAP sine examples support volume expression for an explicitly addressed held MIDI note. Windows reference hosts verify per-note isolation, whole and split block equality, and unchanged output and receiver state after a rejected event. [CLAP note volume](../sdk/portable-dsp/README.md#clap-sine-note-volume)
 
-SDK 0.4.0 TypeScript/JavaScript and Python is a fixed and limited plan in Core 6.0.0 that matchs the note to the play location with the original note. Visit is aimed at Comp, explicit noise, sequential Section and Cut. Parts different realization methods, Clip Choices, Live Playing, External Engine, and C++ and Rust equal API are continuous challenges. [Scope and Diagnosis.](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+The optional eight-voice timing probe verifies identical direct and CLAP samples over 128 consecutive stereo blocks with 128 addressed volume events per block. The documented Windows timings include OS scheduling. [Dense note-volume benchmark](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
-When choosing a public API, see the language other purpose index. The chart deals with the changes in the selection areas, pronunciation, velocity, code, tempo, and PCM.[SDK 0.3.0 API Reference for Purpose](../../../../sdk/reference/README.md)
+The Node.js OSTF Tools reference host checks one plug-in parameter edit and Undo on a simulated backend. This example reuses the SDK proposal envelope. Native adapters and saved project interoperability remain open. [Scope and example](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
 
-SDK 0.3.0 TypeScript and Python extract a single Core 6.0.0 stored note with Source Tick. 24 cases in a total score. The C++ and Rust preview each has a separate range of responses. [The language API.](../../../../sdk/reference/README.md) · [Contract](../sdk/API_REFERENCE.md#read-a-core-note-window)
+The JavaScript and Python reference hosts replay the same 19 steps and match the request bytes and observed results for a simulated reverb edit. [Shared cases](../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
-SDK 0.2.0 allows both languages to obtain multiple notes between the specified areas of Single Lite 1.0.0. All the songs are set up to a limit, returning the start and end of Source Tick, clip ID, note ID, MIDI pitch, and any velocity. Core Multiple Track and Comp selection and play order are out of this objective. [The design.](../../../guides/en/score.md#note-window) · [API](../sdk/API_REFERENCE.md#read-a-lite-note-window)
+The Windows VST3 fixture verifies a public gain parameter with the native controller and audio processor. A block-start write affects four mono Float32 samples. The native fixture and the JavaScript and Python reference hosts are separate test runs. [Native probe](../sdk/cpp/README.md#windows-native-module-smoke-test)
 
-6.0's distributed 0.8, generating 1.2.0, and reproductive 1.1.0's general downloads confirm the association with the role, version and score, the active ID and asset declaration of the generation, Snapshot's authorizers, and explicit asset bonds. The two validator. `--auto` and `--candidate` Open a combination of new roles and check the unhistoric ZIP production music status and reproductivity reference chart. The session engine that applies to all events, the execution of the production model, and the realisation of all claims cannot be shown from this download result.[Independent creation.](../../../../examples/sdk/full_companions.py)
+The Python reference host can also drive the native VST3 gain fixture with the identical proposal produced by the JavaScript and Python encoders. The Windows test checks Apply, Undo and preservation of a later manual edit in a single live instance. [Native bridge](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)
+
+The same host drives the VST3 fixture and the independently built Portable DSP CLAP gain. On Windows, the matched request and outcomes cover an immediate block-start value, native readback, audio and Undo. The exact-readback session rejects a percentage that the CLAP Float32 gain cannot round-trip. [VST3 and CLAP comparison](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+One Python reference project session now exposes both Windows fixtures to a JavaScript proposal client. It enumerates permitted instances and shares the project revision across them. Preview, native Apply, readback and Undo use the same typed proposal contract for both targets. This is an in-process reference for immediate numeric edits. [Two-instance example](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+Multiple local clients of the same reference session receive scoped discovery and request receipts. The Windows replay rejects other clients' Undo, read-only writes, stale edits and operations after disconnect. The remaining client can still edit, read and Undo. [Multi-client replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The two-device reference binds discovery, edit and Undo access to Project Sync subscriptions and checks replacement, reconnect, explicit disconnection and project close. Apply or Undo publishes once on the host's serialized control path. A failed capture leaves one pending revision that the host may publish without a second native write. [Attached clients and recovery](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The Windows saved-project reference opens one VST3 and one CLAP device on a common OSTFP checkpoint. Both SDKs resolve the same bindings after interleaved edits. The latest Undo restores the exact earlier ZIP, including the other device's saved state, and reopening restores both devices. [Shared checkpoint](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
+The shared checkpoint also covers two instances of the same VST3 product on one Production channel. The reference routes by channel and device IDs, rejects aliased bindings, and preserves the other instance through save, Undo and reopen. [Same-product test](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
+The external checkpoint checker accepts two host-issued instance IDs and records their role mapping for offline replay. On Windows, the separate JavaScript host verified custom IDs across Apply, restart and Undo and the verifier rejected a swapped mapping. Independent DAW evidence remains pending. [External checkpoint replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+The optional `--require-instance-scope` checks that the host lists only the two authorized fixture instances. The JavaScript checkpoint replay passed. Offline verification rejected an extra instance at initial discovery and after an Undo restart. Independent DAW evidence remains pending.
+
+Revision 6 checkpoint trials on Windows VST3 and CLAP and macOS AUv3 and CLAP passed their native save, reopen and Undo checks in CI. The independent host recipe documents the routing, fixture and evidence inputs. Independent DAW evidence remains pending.
+
+Revision 2 evidence includes the authorized instance listing when opening and after each restart. The checker compares format and product identity with the parameter catalog before dispatch. Windows JavaScript evidence replay rejects duplicated IDs, catalog mismatches and product substitution across restarts. Revision 1 reports retain their original replay path. [Evidence replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+The rebuilt Windows native VST3 and CLAP reference passes revision 2 discovery, PCM and OSTFP replay with `--require-saved-ostfp`. This mode requires observations in every stage and checks the first Apply changes archive identity and advances the storage revision once. The previous macOS AUv3 run passed revision 2 replay. Independent DAWs remain pending. [Evidence replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47585811976/job/145880439336)
+
+Windows distribution CI builds the native modules using pinned Steinberg VST3 and CLAP interfaces, verifies the strict checkpoint profile and retains `windows-tools-checkpoint`. The same Visual Studio Release configuration passed locally with both PCM streams, saved OSTFP replay and all four binary identities. macOS passed the strict AUv3 checkpoint profile. [Windows replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS test](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586323707/job/145882077366)
+
+Hosted Linux replay checks the Windows VST3/CLAP and macOS AUv3 artifacts, their reported source commit and the checker identity. Both hosted traces passed with `--require-device-bindings`. The Windows test rejected missing, aliased or swapped saved devices after restart with unchanged product IDs. Independent DAW evidence remains pending. [Hosted binding check](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47587740191/job/145887014969) · [Evidence verification](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+The shared session reloads the next external checkpoint into both devices before publishing the new view. The native test forces a failure on the second device, observes rollback with no notice, and retries successfully. [Multi-device reload](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+A competing process saves a newer ZIP between the two native restores in the Windows VST3/CLAP and VST3/VST3 replays. The live states roll back without publication, and a reopened session continues editing from the winning durable revision. [Competing save during reload](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+If one device rejects the saved state and the first device rejects rollback, the reference closes the session. Windows tests verify revocation of subscriptions, direct local reads, proposals, Undo and past receipts. A fresh instance restores the durable ZIP and resumes editing. [Failed rollback](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+Both native gain fixtures restore their own captured state in fresh Windows instances. The reference checks native readback, rendered samples, original bytes and rejection of malformed or foreign state. This test uses separate temporary files. [State recall](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+The two-format reference authors one OSTFP with both native states. JavaScript and Python reopen its device chains and resolve the declared state bindings before Windows restores fresh instances. Swapped bindings, a missing binding and a modified member are checked before any native restore. [OSTFP state replay](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+TypeScript and Python stage replacement of one exclusively bound VST3, CLAP or AU state in OSTFP 2.0.0 with a single Production companion. The Windows native reference replaces VST3 state, preserves CLAP state and the unrelated WAV, and restores both in fresh instances. The macOS reference obtains identical OSTFP output from both SDKs after replacing one of two same-product AUv3 states and verifies both the selected parameters and PCM in a fresh process. [Parameters and error codes](../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [macOS native replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47562233292/job/145805911324)
+
+The Windows reference also exercises the existing SQLite checkpoint storage with a prepared Undo, a durable save receipt and a competing writer. Rollback journal and WAL produce identical reopened bytes. A separate process can Undo a confirmed edit; stale saves and stale Undo preserve later checkpoints. [Save and Undo diagram](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)
+
+JavaScript and Python Project Sync reference hosts replay eight native-state checkpoints. The editor refreshes a permitted VST3 value while CLAP remains selected. Scope narrowing and rejection of stale delivery are verified in-process. [Plug-in projection replay](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)
+
+The score-editing comparison verifies standalone OSTF and OSTFP through stdio and the native VST3 proposal interface. Separate JavaScript and Python Project Sync examples preserve the selected Note while publishing the new harmony at revision 2 and undoing it at revision 3. [Score edit and background harmony examples](../examples/sdk/tools-editing/README.md#compare-score-edits)
+
+The Windows VST3 ABI probe also replays each SDK's exported parameter views in two live fixture Tool instances. Old revision replies and pre-narrowing notices are refused. Duplicate notices and rejected writes consume no extra snapshot. [Native replay](../examples/sdk/tools-editing/README.md#replay-the-parameter-views-through-vst3)
+
+TypeScript and Python decode the draft typed parameter catalog. Shared cases cover numeric, boolean and choice values, effective grants, revisions and malformed catalogs. The Windows reference reads VST3 and CLAP gain in both SDKs before Apply, after Apply and after Undo. Immediate Boolean and choice writes have their own native fixture replays. The macOS reference verifies immediate gain editing and OSTFP opening-value replay with the Apple Multichannel Mixer. A scheduled change at sample 375 was accepted, but its PCM output changed gradually from sample 376. Sample-exact AU step playback, third-party AU, modulation and AAX remain open. [Parameter catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [macOS measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
+
+Both SDKs expose the typed proposal check before native dispatch. Shared callers compare 23 immediate and 26 block-scoped decisions, including access precedence, stale catalog data, typed values and the frame boundary. [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+The macOS reference also registers an in-process AUv3 subclass with a grouped parameter tree. The TypeScript SDK in Node.js and Python generated equivalent immediate edit proposals using two distinct parameter addresses with the same low 32 bits. Applying and undoing the Node.js edit on address `9007199254740993` left address `1` unchanged. The reference covers immediate parameter control for the registered fixture. [macOS test](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560386833/job/145800053616)
+
+Two native instances of the AUv3 fixture expose the same product, IDs and opening values. The reference host rejects an immediate proposal addressed to the other instance and isolates both the edit receipt and Undo. Offline 48 kHz mono Float32 output followed Apply and Undo on the addressed instance. Preview and the other instance preserved their original PCM. [Two-instance replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561031584/job/145802106374)
+
+Two device-targeted Production opening points use the same full AUv3 address in one OSTFP. The reference fixture updates one point, reopens the package and explicitly replays the 25% value after Undo. Only the bound instance's offline output changes. [OSTFP AUv3 replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561401633/job/145803270777)
+
+A separate macOS fixture path captures the registered AUv3 unit's binary document state and reads the exact bytes from its bound OSTFP member. Restoration into a fresh process reproduced both saved parameters and the selected instance's PCM. External AUv3 plug-ins and state migration remain unverified. [Native AUv3 state replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561739861/job/145804337211)
+
+The shared saved host applies and undoes AUv3 edits with SQLite DELETE and WAL. An independent SQLite connection verifies the updated project and exact original archive after Undo. Project Sync's view preparation checks both native PCM outputs. Interrupting before commit preserves the last committed bytes and audio. Losing the storage return after a successful commit recovers via the durable receipt, and same-request replay leaves the committed revision and PCM intact. [AUv3 SQLite replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563320967/job/145809342418)
+
+The saved AUv3 MCP test also exercises a writable mix and a readable, non-writable copy on the same connection. It checks the denied edit and absent receipt, verifies the copy across checkpoints, and checks PCM at both host confirmations. The local simulated-gain run and hosted macOS native run passed, including exact OSTFP restoration, PCM, scoped receipt recovery and reopen. [Native AUv3 MCP evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630174612/job/146020665501) [AUv3 MCP fixture](../../../../examples/sdk/tools-editing/check_saved_au_mcp.py)
+
+A separate MCP stdio client cancels the AUv3 Apply and Undo responses after SQLite commit and recovers both results on the same connection. Device revocation blocks its old receipts while the other device remains visible. A newly opened live project does not inherit the closed connection's receipts or Undo. The replay verifies archive identity and native PCM. [AUv3 MCP replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564082507/job/145811765690)
+
+The authored AUv3 gain fixture renders two saved step points at frames 188 and 375, matching all 512 samples of the negotiated block. A Node.js client builds the proposal with the TypeScript SDK. The offline host allows the block to render once, rechecks the grant after confirmation and refuses invalid step lists. The Apple Multichannel Mixer exhibits smoothing for a scheduled gain event. [AUv3 negotiated offline steps](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47565610749/job/145816567105) · [Apple mixer measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
+
+The next AUv3 offline block uses the native parameter tree's 50% readback as the proposal baseline and refuses the stale 75% input. Two TypeScript proposals match all 1024 samples, including four step positions across the blocks. A separate tempo-change fixture verifies adjacent steps at samples 511 and 512 and refuses source ticks that collapse to the same sample after rounding. [Consecutive AUv3 blocks](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47566064106/job/145817965317) · [Boundary replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47566815528/job/145820330487)
+
+The authored AUv3 fixture also processes a native gain ramp from frame 508 to 516 across two offline blocks. All 1024 PCM samples and final parameter-tree readback matched after refreshing the fixture cache on the offline owner thread. The common typed automation proposal still carries discrete points. [Native AUv3 ramp](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47567459244/job/145822365727)
+
+The AUv3 fixture reads a saved linear Production lane and converts it to offline native ramps. Tempo changes at the block boundary and inside the same block are both verified across 1024 samples and both device outputs. The probe validates both entries before scheduling and refuses overlapping ramps or out-of-block starts. Fractional endpoints remain outside the verified scope. [Boundary tempo split](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47568344087/job/145825181873) · [Intra-block tempo split](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47568799687/job/145826598408)
+
+TypeScript and Python check the separately negotiated draft ramp operation for an issued block. Shared cases cover explicit numeric permission, duration and overlap checks, and compatibility with step proposals. The reference host checks the request again after confirmation and uses the offer once. Windows replayed the three saved gain plans with a simulated processor. The macOS AUv3 fixture accepted the common proposals and matched all 1024 samples per plan. Separate native replays refused dispatch after confirmation-time revocation and refused both steps and ramps before an active ramp's endpoint in the next block. Timed render offers are still internal to the offline reference host. [Draft ramp operation](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block) · [Native common proposal replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47569769465/job/145829663450) · [Revocation replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47569976619/job/145830331465) · [Cross-block reservation](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47570284976/job/145831312430)
+
+The optional local pipe and MCP route offers a scoped clocked block, then previews and renders it after host confirmation. The macOS AUv3 replay verified discovery and expiration over stdio. A subsequent native replay matched 512 PCM samples over MCP and refused the wrong instance and replay. Windows native VST3 and CLAP step replays through the local pipe protocol matched the frame 1 and 3 changes and final 25% gain, with unauthorized connection and replay refusal. This evidence covers the reference plug-ins and offline processing. [Timed discovery and rendering](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [Native AUv3 discovery](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571099333/job/145833858263) · [Native AUv3 rendering](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [VST3 and CLAP replay](../../../../examples/sdk/tools-editing/check_native_automation.py)
+
+Separate MCP stdio subprocesses verify the native Windows VST3 and CLAP step fixtures. Both audition four frames at 48 kHz, return the held gain and refuse reuse. VST3 checks one channel and CLAP checks both channels. [MCP step replay](../../../../examples/sdk/tools-editing/check_timed_step_mcp.py)
+
+The reference offer and render result carry the PCM sample rate, frame count, channel count and layout. Windows native MCP tests checked mono and stereo planar results. macOS verified the AUv3 mono result. Local tests also checked interleaved stereo and rejection of malformed PCM. The timed pipe descriptor and MCP registry publish identical output schemas, and Windows VST3 and CLAP clients validated the actual native replies against them. [PCM contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [Native AUv3 metadata and PCM](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47572640777/job/145838740860)
+
+The reference also returns oversized timed PCM as a bounded connection-local snapshot. Windows and macOS MCP reassembled all 768000 bytes of a synthetic stereo result and verified SHA-256. Both cancelled the completed render reply and recovered the original audio descriptor by instance and block ID without a second render. Local cases cover peer refusal, rights revocation, expiry and repeated range reads. Native AUv3 on macOS rendered 49152 mono frames across 96 blocks, then recovered all 393216 bytes after cancelling the reply. The second instance stayed at its original gain. [Chunked PCM contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit) · [Native long-audio replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574272185/job/145843937062)
+
+The external MCP reference also exercises an installed Portable DSP C ABI without a plug-in host. Windows and Linux recovered all 768000 bytes of interleaved stereo after two fixed-gain step changes in a 48000-frame audition, checked the digest and refused replay. [Portable DSP audition replay](../../../../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [Linux verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574815923/job/145845614831)
+
+The host-side ramp replay uses the standalone C++ GainTimeline example. Windows and Linux checked adjacent ramps at processing block sizes of 511 and 512 and verified all stereo PCM bytes after MCP reply cancellation. The standalone test also compares 1, 257, 1024 and 48000 frames. The adapter maps the held start frame in OSTF to the first interpolated frame in Portable DSP. [Standalone ramp example](../../../../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp) · [Linux block-size verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47575605533/job/145848084822)
+
+The optional Portable DSP ABI 1 exposes stateful interleaved gain ramps. Windows and Linux installed C consumers verified an across-block ramp, rejection without mutating audio or state, empty input and reset. The Windows Python binding detects the four optional symbols, and the new C ABI rendered a 511-frame-partition MCP audition that recovered all 768000 stereo PCM bytes after cancellation. Dynamic fixed-gain tests still pass against both the previous and new shared libraries. [C gain ramp](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-c-audio-blocks) · [Python gain ramp](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks)
+
+The optional planar C entry point accepts one input and output buffer per channel. Windows and Linux verified mixed in-place and separate writes and a ramp that continued from interleaved input. Invalid overlap and wrong channel counts preserved both samples and ramp history. The Windows Python wrapper borrowed writable Float32 planes, handled an unavailable planar symbol and rendered 768000 planar PCM bytes through the reference MCP route after cancellation. [C consumer](../../../../sdk/portable-dsp/examples/c-api/main.c) · [Python consumer](../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+
+The timed MCP reference also accepts a host-supplied stereo signal in the C ABI renderer. The `--dsp-vary-input` fixture gives each channel a different repeating signal, including silence and signed amplitudes. Windows and Linux checked the full 768000-byte recovered result against sample-wise expected gain for both layouts. [Timed MCP reference](../../../../examples/sdk/tools-editing/check_timed_audio_mcp.py)
+
+The four reader editions also describe the Windows VST3 and CLAP catalog replay before Apply, after Apply and after Undo, including caller-scoped receipts and the native Project Sync views. [Typed catalog replay](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+The Python reference host receives identical typed proposal bytes from both SDKs and routes one confirmed numeric proposal to either Windows VST3 or CLAP gain. The adapters provide the same current snapshot and compare-and-set interface. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. The reference checks live audio and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+The Windows VST3 and CLAP reference adapters also publish an explicit, provenance-tagged gain meaning and a percent unit. The scoped client discovers that entry in the authorized catalog, then proposes an edit for the returned ID. Both SDKs agree on the catalog before Apply, after read-back, and after Undo. This is a fixture mapping. [Semantic discovery example](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The same replay finds two writable semantic matches in one project. The reference client produces no proposal until an instance is selected and preserves both native states and the revision. A read-only client and a client without access to the chosen device produce no proposal. [Multi-device example](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The reference replay simulates catalog revision changes after preview and at adapter dispatch, while addressing both live plug-ins. An older revision is rejected, as is an identifier removed from the authorized catalog. After reading the refreshed catalog, the client can apply and undo the edit. [Catalog refresh replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+After a confirmed edit, a simulated remap also blocks the old Undo without a native write or project revision change. A fresh edit has its own Undo and restores the exact native state before that edit in both formats. [Undo after a remap](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The Windows CLAP reference observes actual value-only rescan callbacks on state recall. Its authorized catalog reread preserves the catalog revision and rejects a proposal based on the earlier value. A fresh Apply and Undo restores the recalled state bytes. [CLAP rescan replay](../examples/sdk/tools-editing/README.md#clap-value-rescan)
+
+The dedicated Windows CLAP metadata fixture emits combined info and value notifications when the label changes. Re-reading the descriptor advances the authorized catalog revision while retaining the project revision and value. The old proposal is refused, and the next value-only notification leaves the catalog revision intact. [CLAP metadata replay](../examples/sdk/tools-editing/README.md#clap-metadata-rescan)
+
+A dedicated Windows VST3 fixture uses the native title-change callback to drive the same shared catalog path. The reference validates the new title, refuses an old proposal and confirms exact native state recovery after a fresh edit and Undo. [VST3 metadata replay](../examples/sdk/tools-editing/README.md#vst3-metadata-rescan)
+
+The two native metadata fixtures also share one reference project. Each title callback invalidates only its own catalog, leaving an already-previewed peer proposal applicable. A committed edit advances the shared project revision. [Multi-device metadata replay](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+The project reference exposes a subscription-scoped catalog poll. Real VST3 and CLAP title changes reached only clients with readable catalogs and did not publish a Project Sync revision. Replacing an attachment closes the old poll, and reconnecting starts with a new authorized baseline. [Catalog poll replay](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+If a device read becomes unavailable midway through a catalog poll, the reference retains the previous successful baseline and returns the pending change after recovery. Revocation wins even when the in-flight read fails. [Catalog poll recovery](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+The reader walkthrough distinguishes CLAP value-only recall, which keeps both revisions, from a metadata or title callback, which advances only the notifying device's catalog revision. [Native notification checks](../examples/sdk/tools-editing/README.md#clap-value-rescan)
+
+The CLAP fixture rejects a confirmed 25.5% typed proposal when exact native readback is unavailable. The preview accepts the exposed in-range value. The native refusal preserves the committed 25% gain, revision, state bytes and pending Undo. [Native precision case](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+The typed reference host retains confirmed Apply receipts for one session. On Windows both plug-in formats return the original receipt for an authorized, byte-identical retry, including after Undo. Reusing an ID with different proposal bytes conflicts. Revoked access prevents recovery. The Windows replay holds the first native write open while two additional requests arrive. Both adapters commit one Apply and retain one Undo. [Receipt example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+The reference host isolates receipts by local caller scope. Windows VST3 and CLAP both verify independent use of the same request ID, denial for a read-only or revoked caller, and exact Undo after both scoped edits. Scope handles are process-local. [Caller scope example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+The Python parameter attachment links caller access to a Project Sync subscription. Windows VST3 and CLAP tests verify that detach, subscription replacement and project closure revoke access through the old parameter route. When the first client detaches, the second client's subscription and receipt remain available. [Attachment example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+The VST3, CLAP and AUv3 reference clients share an immediate numeric replay for discovery, wrong-target rejection, preview, Apply, receipt recovery and Undo. Windows verified native readback, unchanged peer state and exactly two native writes per target, including from a separate JSON pipe process. On macOS both the in-process and the separate JSON pipe AUv3 replays matched the target and peer PCM before Apply, after Apply and after Undo. [Shared client replay](../../../../examples/sdk/tools-editing/immediate_parameter_replay.py) · [macOS AUv3 verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47579210436/job/145859536667)
+
+The local JSON pipe client validates the returned catalogs and the shared replay compares both instances' project revisions and readable values throughout Apply, recovery and Undo. Windows VST3/CLAP and JavaScript reference replays passed. The JavaScript replay accepted an additional unreadable descriptor and rejected injected replies that exposed its value or reported a stale peer revision. The macOS job passed the native AUv3 and MCP replays with the catalog and revision checks. [External host checker](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623283800/job/145998982667)
+
+Before discovery, the immediate-edit pipe checker uses the SDK to negotiate revision 1 and the typed edit operation in the host's advertised proposal capabilities. Local reference tests reject unsupported revisions, an absent operation, a different target and an unavailable prerequisite before any catalog read. The JavaScript and native Windows fixtures passed the same discovery check. The hosted macOS job passed the updated external fixture and native AUv3 cases. [Operation negotiation and replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623560697/job/145999834785)
+
+The optional cross-format immediate edit draft defines the host-side contract and requires native evidence for a plug-in-format claim. The reference evidence covers VST3, CLAP and AUv3 in the stated fixture scope. The external pipe checker can also exercise a connection with two readable gains and only one writable gain. On Windows the CLAP peer refused Preview and Apply without a receipt or revision change, made no native writes or approval requests, and retained exact state while the VST3 edit and Undo completed. Hosted macOS CI also passed the native AUv3 replay of two instances with one read-only peer and matched both PCM streams before and after Undo. The external checker validates the host's capability declaration with the SDK parser before negotiation, and rejects incomplete or oversized replies, duplicate JSON keys and non-JSON numeric constants. [Native AUv3 evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629092352/job/146017228033) Independent DAW execution and AAX hosting remain open. [Cross-format immediate edit profile](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#cross-format-immediate-edit-profile) · [Mixed-grant replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+One reference session can route an immediate edit to either of two different native plug-in formats. The Windows VST3 and CLAP replay and the macOS AUv3 and CLAP replay compared each device's PCM against its own reference samples and verified exact peer state across Preview, Apply, retry and Undo. The Windows pair also passed across a local JSON pipe with native PCM sampled at approval and after the separate client exited. The macOS JSON pipe run is wired into CI. [Mixed-format native replay](../../../../examples/sdk/tools-editing/check_mixed_native_parameter.py) · [macOS in-process results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651053669/job/146086954271)
+
+The Windows MCP stdio replay also exercised one connection with writable VST3 and visible read-only CLAP. The read-only Preview and Apply returned denial without a receipt. Its catalog values and native state remained intact across the VST3 Apply and Undo. [MCP fixture](../../../../examples/sdk/tools-editing/check_parameter_mcp.py)
+
+The macOS AUv3 and CLAP pair passed the immediate JSON pipe replay and the separate saved OSTFP checkpoint fixture. The saved test verified each device's PCM and stable saved device bindings after process restart and Undo. The job revalidated the recorded checkpoint and fixture identities before publishing the evidence. [macOS saved replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/job/146088777144) · [Saved reference adapter](../../../../examples/sdk/tools-editing/au_clap_checkpoint_adapter.py)
+
+The native Windows MCP replay also narrows write grants while the host is confirming Apply on VST3 and Undo on CLAP. Both operations are denied and retries do not prompt again. The CLAP edit already committed before the denied Undo retains its exact native state, and both catalogs remain readable. [MCP fixture](../../../../examples/sdk/tools-editing/check_parameter_mcp.py)
+
+The saved reference host rechecks the effective read and write grant after native staging and before the checkpoint commit. On Windows with real VST3 and CLAP, MCP replay under SQLite rollback journal and WAL verified denial, native rollback and an exact unchanged OSTFP after revocation during staging. Undo still completed after write access was restored. [Saved MCP replay](../../../../examples/sdk/tools-editing/check_parameter_mcp_saved.py)
+
+The Windows native saved replay also revokes write access after a durable Undo plan exists and before the matching save receipt. An independent SQLite reader verifies the plan cannot perform Undo. The same request can commit under a restored grant when the project revision is unchanged, and its receipt matches the prepared operation. [Saved MCP replay](../../../../examples/sdk/tools-editing/check_parameter_mcp_saved.py) · [Windows DELETE and WAL evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631180097/job/146023848553)
+
+Windows VST3 and CLAP replays over JSON pipes and MCP recover and retry a completed Undo with its original project revision and request ID. The response and project revision match the first Undo, and the host records no second approval or write. The same Undo retry passed in the macOS AUv3 JSON pipe replay. [MCP client replay](../../../../examples/sdk/tools-editing/check_parameter_mcp.py) · [macOS AUv3 verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47579490334/job/145860427208)
+
+The external pipe checker accepts a caller-supplied host executable and arguments. Windows verified automatic gain discovery by semantic ID and explicit public ID selection against its launched native VST3/CLAP fixture. A separate JavaScript host uses the TypeScript SDK and an in-memory gain renderer. It matched both Float32 PCM streams after each write and recorded two writes per device while the Python client checked receipts and Undo. An independent DAW's native audio and persistence remain separate verification. [External host instructions](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+The JavaScript host checkpoint witness saves a private JSON snapshot before publishing each edit. Windows and macOS verified fresh-process gain and PCM after Apply and after Undo, a rejected save before any mutation, stale proposal rejection and session-scoped receipt expiry. The checker also accepts an external adapter command and discovers its project and parameter identity. Windows verified this entry point with a different project ID, two different gain IDs and a different starting revision. [Checkpoint replay](../../../../examples/sdk/tools-editing/check_parameter_checkpoint.py) · [macOS verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47580689410/job/145864194431)
+
+The AUv3 checkpoint adapter binds the external checker to SQLite-backed OSTFP, reopens into a fresh Project Sync session, and reports PCM after each successful save and on reopen. macOS verified two native AUv3 instances, stale-session rejection and byte-exact OSTFP Undo. Windows verified the storage and protocol checks with a substitute DSP, including direct PCM comparison immediately after a failed save. [AUv3 adapter](../../../../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py) · [macOS native AUv3 verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47581791624/job/145867670213)
+
+Windows also verified SQLite-backed OSTFP with live VST3 and CLAP. The native probes expose four rendered Float32 frames for mono VST3 and both CLAP channels. The external checker matched PCM on reopen, after Apply and Undo, and the adapter checked unchanged PCM immediately after a rejected save and byte-exact OSTFP after Undo. [VST3 and CLAP checkpoint adapter](../../../../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py)
+
+The checkpoint checker can write a JSON evidence file after all checks pass. Windows verified recorded protocol replies, PCM, file identities and native-adapter OSTFP identities for VST3/CLAP, plus checkpoint-file identity for the JavaScript fixture. A failed run produced no report and an existing report was preserved. [Checkpoint evidence checker](../../../../examples/sdk/tools-editing/check_parameter_checkpoint.py)
+
+Offline evidence replay runs the same fixture expectations without launching a host. Windows verified the VST3/CLAP and JavaScript reports and rejected changed requests, replies, PCM, checkpoint identities, stage order and mismatched supplied input files. macOS verified native AUv3 evidence generation. [macOS evidence generation](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47582947717/job/145871365846)
+
+Strict checkpoint evidence requires a nonempty saved file after each durable stage and no checkpoint at the failed save destination. For direct OSTFP output it compares the saved file identity with the last reported archive identity. Windows verified live SQLite-backed VST3/CLAP evidence and offline direct-file verification with a modeled report. [Checkpoint replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+The Windows native VST3/CLAP adapter also completed the live direct-file replay. It restores plug-in state from the raw OSTFP after checking it against an adjacent SQLite journal, and rejected a changed archive or missing journal. This single-writer fixture leaves independent DAW capture pending. [Direct-file replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+The direct-file fixture can explicitly resume interrupted publication when the file is the exact recorded predecessor and the journal has a receipt for the current saved revision. Windows VST3/CLAP verified recovery after interruption following an Apply commit, with target readback and unchanged peer PCM. The focused tests also verify an interruption before commit and refusal to replace unrelated bytes. [Recovery option](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+The Windows native Undo replay also interrupts file replacement after the journal commits Undo. On explicit recovery, both PCM streams and the exact pre-edit OSTFP return. The new session rejects old proposals and exposes a fresh receipt scope and Undo history. [Undo interruption replay](../../../../examples/sdk/tools-editing/test_direct_checkpoint_publication.py)
+
+The AUv3 reference adapter exposes the same direct-file and recovery operations. macOS CI passed the AUv3 direct-file and Undo interruption replay, and Linux CI rechecked both platforms' direct-file reports alongside their SQLite reports. [Checkpoint results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605368621)
+
+The single-writer fixture also recovers interrupted first publication when the committed receipt matches the unconsumed staging file. Windows and macOS CI recovered the original plug-in PCM. Recovery refused an unmatched stage, an uncommitted stage, and deletion after a successful first publication. [Initial publication CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605665560)
+
+External checkpoint replay can select a readable and writable percentage gain by its public parameter ID for each host instance. Windows verified live and offline replay against the untagged JavaScript fixture and explicit IDs on the native VST3/CLAP fixture. The verifier rejected swapped values and IDs outside the configured instances. [External checkpoint replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+The saved typed parameter reference applies one live numeric device value, saves its native state to an OSTFP checkpoint, and only then publishes the Project Sync view. Windows VST3 and CLAP both verify the observer's saved gains, exact ZIP Undo, and no new notices for preview, rejection or receipt retries. [Saved edit example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+The four Tools editing guides document the reference edit and the nine-stage procedure for an external DAW. The reader generator preserves the trace field names and example commands in all four editions. The checker tests cover trace scope and saved project evidence with a test adapter. Independent DAW results require an actual host run. [External DAW procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+The editing evidence checker also accepts the Node.js reference host as an adapter. Windows verified the 30 native VST3 cases, their three Undo depths and the expected exports. The resulting report identifies the reference build. [Reference adapter command](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
+
+A separate SQLite writer wins a checkpoint race in both Windows formats. The losing typed edit restores its live state and produces no notice or active Undo. The reference host reloads the winning successor, publishes its saved values once, and accepts a fresh edit and exact ZIP Undo. When several revisions were missed, it requires reopening. [Conflicting save and reload example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+The saved typed Apply recovers a deliberately dropped SQLite response using the exact checkpoint receipt. Windows VST3 and CLAP each verify one write and one published revision for the committed attempt. An interruption before commit restores the native state without creating an Undo or notice. [Save recovery example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+The saved typed Undo uses the same exact receipt recovery. Windows VST3 and CLAP each verify one published restoration after loss of the Undo save response, with the original Apply and the persisted Undo receipts both still available. A separate process recovers the Undo revision without writing another checkpoint. [Undo recovery example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+Both Windows formats also verify a recovered historical Apply superseded by a separate SQLite process. The newer ZIP remains in storage, the old notice is suppressed, and the reference requires reopening before previewing or applying another edit. [Superseded save example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+Fresh VST3 and CLAP processes reopen SQLite revision 8, start new Project Sync instances at view revision 1, and continue saving at SQLite revisions 9 and 10. The reopened host rejects old-instance proposals and Undo restores the reopened archive byte for byte. [Reopen example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+The saved typed verifier replays the VST3 and CLAP checkpoint archives in JavaScript. For each device, 17 live Python stages match the JavaScript archive identities, parameter values, view revisions and notice results, including a fresh attachment after reopening. [Cross-language replay](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+The Windows native VST3 Project Sync probe replays both languages' view bytes for each 17-stage typed history. Two live Tool fixtures replace their subscriptions on reopen and reject retired notices and replies below the requested revision. Duplicate and rejected requests cause no extra snapshot reads. [Native saved typed replay](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+The saved score and audio-bearing project examples use the native VST3 Project Sync probe and compare recorded views from the JavaScript and Python reference hosts. Windows verified independent reopen with fresh subscriptions, archive and WAV preservation, and rejection of retired grants. [Native Project Sync build and replays](../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
+
+The saved audio-bearing replay documents delayed replies after Undo, a failed scope projection followed by a successful retry, and the velocity edit branch reopened across both SDKs. The reference verifies exact restored checkpoints and one capture per new subscription when a project is reopened. [Recovery and reopen](../examples/sdk/tools-editing/README.md#handle-delayed-notifications-and-retry-undo)
+
+The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+The Windows CLAP and VST3 choice fixtures map the same three stable IDs to their native enumeration values. Both SDKs check decisions. The native probes verify stereo output on CLAP and mono output on VST3, Undo and saved-state recall. [Choice replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+The four reader editions carry the same invocation, VST3 build flags, and stable proposal IDs for these Boolean and choice replays. The Windows reference verified zero gain after restoring the saved switch and 200% after restoring the saved choice. [Localized replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+Both SDKs validate typed step automation for a host-issued render block. The 26 shared cases cover offsets, revision and block identity, and an automation grant independent of write access. This check runs before native dispatch. [Automation proposal](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+The CLAP gain replay dispatches a confirmed two-point plan to a four-frame stereo block. It verifies the sample offsets and final gain. A revoked grant, reused block and stale native gain are checked in the reference. [Native automation replay](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+The VST3 automation fixture reads the same checked plan into a native parameter queue and matches the CLAP left channel. The probe verifies carried gain and rejects a late invalid point before modifying its output. Native behavior in independent plug-ins and hosts remains open. [Two-format automation replay](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+The saved-lane replay reopens one OSTFP in both SDKs, evaluates normalized step values for its native device IDs, and computes exact frame positions across a tempo change. The adapters produce the same gain plan in their native fixtures. A point at the end frame stays out of that block, and rounded-frame collisions are rejected. [Saved-lane replay](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+Both SDKs insert one normalized point at an unoccupied Source Tick while preserving existing points and unrelated member bytes. Windows verifies the inserted value at sample frame 2, the unchanged CLAP lane, and exact Undo before and after a competing save. [Insertion example](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+
+Both SDKs remove an existing numeric device step point while preserving neighboring tokens. Windows VST3 and CLAP hold the preceding gain after removal, and Undo restores the original ZIP and VST3 sound. The writer rejects deletion of a lane's final point. [Removal example](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
+
+The Windows VST3 Tool fixture negotiates saved-point removal and returns the same scoped offer as both SDKs. A concurrent point modification wins over the previously reviewed removal. A fresh removal can commit, and Undo restores the winning ZIP exactly. [Removal proposal replay](../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
+Both SDKs and two Windows VST3 Tool fixtures reproduced the scoped point views over 12 durable removal checkpoints. Preview and rejected proposals caused no additional snapshot reads. [Removal synchronization replay](../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
+The Windows saved-automation verifier uses the automation-capable VST3 gain fixture, the CLAP gain module and optional native VST3 proposal and Project Sync probes. The four reader editions retain the exact command and distinguish live audio, saved ZIP and subscriber views. [Saved automation reader guide](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+The saved insertion reference negotiates a distinct host capability and requires an empty tick in the pinned ZIP. TypeScript and Python produce identical proposal bytes. A same-tick SQLite competitor wins without enabling Undo for the losing insertion, and a fresh request for the occupied tick is rejected. [Insertion proposal replay](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+The Windows VST3 Tool fixture advertises insertion and returns the same scoped proposal bytes as both SDKs. The reference host uses that native offer for SQLite commit, conflict and Undo. The Tool declines an unrelated lane or a replacement-shaped context. [Native insertion offer](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+Both SDKs replay 13 committed and unchanged stages for saved insertion. Two Windows VST3 Tools read the same scoped views, including an explicit empty position after Undo and the winning value after a same-tick save. Rejected proposals and duplicate notifications cause no additional reads. [Insertion synchronization](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+The same replay compares five block origins in both SDKs, covering carried gain, left-boundary changes and an empty window. The first window is rendered in the native fixtures. [Block comparison](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+The adjacent-window replay renders three blocks in the same native instance for each format and checks the actual carried processor value. It includes a boundary event, an event-free block and rejection of a stale gain on the second block. [Adjacent windows](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+The Windows saved-lane replay also starts at sample 2 in a fresh instance after restoring a prepared 50% state. Both formats check audio and reject unprepared, stale and foreign state before rendering. This covers the stateless test gain. [Seek replay](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+The four reader editions document the distinct proposal and native sample timelines, the tempo change at Source Tick 2, and the saved-lane seek. [Automation walkthrough](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+TypeScript and Python can stage a change to an existing numeric device step point. The reference verifies exact other member bytes, revised native audio, committed readback and original-byte Undo from a separate process. [Saved point API and example](../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
+
+The saved point reference negotiates a separate persisted operation, compares encoder bytes, checks live grants and revisions, and tests a competing checkpoint save. The Python host owns the conditional commit and Undo. [Persisted edit negotiation](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
+Both SDK Project Sync references replay the authorized saved-point views of committed SQLite checkpoints. The editor can retain a CLAP selection, refresh a VST3 point in the background and revoke that view. Commit and Undo notify, and a losing edit issues no extra notice. [Saved-point synchronization](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+The Windows reference command runs native VST3 proposal and Project Sync probes together. The four reader editions show the saved revisions and gains separately from the observed Project Sync notices. [Combined verification command](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+The Windows VST3 ABI probe replays each SDK's seven-stage saved-point trace in two Tool instances. It verifies exact view bytes, scope revocation, delayed replies and the number of snapshot reads. [Native saved-point synchronization](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+The Windows profile fixture produces a saved edit proposal over the shared VST3 Tool ABI. Its response matches both SDK encoders and is used in the host's save, audio and Undo tests. [VST3 proposal replay](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+The saved-point replay refreshes native proposals after a competing CLAP save and byte-exact Undo. Both SDKs compare the seven committed and rejected states, with native audio confirming that the other lane survives. [Revision and audio comparison](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+The Windows VST3 probe replays the separate seven-stage refresh trace from each SDK. Conflict and stale retry cause no extra snapshot reads. Committed revisions 2 through 5 update the two Tool instances. [Native conflict and refresh replay](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+SDK 0.5.0 extends Core 6.0.0 finite playback order queries to fixed playback and explicit silence per track. The documentation covers diagnostics for unresolved open Parts, unspecified tracks, and queries with Clip Choices, along with supported languages and versions. [API contract](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [Score and diagrams](../../../guides/en/score.md#visit-parts)
+
+SDK 0.4.0 for TypeScript/JavaScript and Python maps notes overlapping playback positions to their source notes in fixed finite Core 6.0.0 plans. It covers per-Visit Comp, explicit silence, adjoining Sections and cuts. Part-specific realization, Clip Choices, live playback, external engines and equivalent C++ and Rust APIs remain open. [Scope and diagnostics](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
+
+Use the task index for each language to find public APIs. The diagrams explain selected ranges, sounding notes, velocity, chords, tempo, and PCM changes. [SDK 0.3.0 API reference by task](../../../../sdk/reference/README.md)
+
+SDK 0.3.0 for TypeScript and Python extracts saved notes from a standalone Core 6.0.0 score by Source Tick. Twenty-four cases use the common score. The C++ and Rust previews each have their own coverage. [APIs by language](../../../../sdk/reference/README.md) · [Contract](../sdk/API_REFERENCE.md#read-a-core-note-window)
+
+Both SDK 0.2.0 languages return notes overlapping a selected range in standalone Lite 1.0.0. They expand the song within a bound and return start and end Source Ticks, clip and note IDs, MIDI pitch, and optional velocity. Core multitrack reading, Comp selection, and playback order are outside this scope. [Diagrams](../../../guides/en/score.md#note-window) · [API](../sdk/API_REFERENCE.md#read-a-lite-note-window)
+
+Reading 6.0 Distributed Session 0.8, Generation 1.2.0 and Reproducibility 1.1.0 checks roles, versions and Score linkage, active generation IDs and asset declarations, Snapshot authority and explicit asset bindings. Both validators use `--auto` and `--candidate` to open the new role combinations and check the musical state and reproducibility reference graph of a generation ZIP without history. These reading checks leave a full event-applying session engine, model execution and measurement of all claims outside their scope. [Standalone authoring example](../../../../examples/sdk/full_companions.py)
 
 Standalone Core 5.4.0 and 6.0.0 resource identification is available in the C++ and Rust development previews. A host can compare a user-selected recording with a saved digest or retain its measured identity when the digest is absent. [C++](../sdk/cpp/README.md) · [Rust](../sdk/rust/README.md)
 
@@ -31,19 +347,19 @@ The TypeScript/JavaScript and Python development SDKs render static normalized b
 
 The same serial renderers support FIR convolution with a shared inline kernel in both profiles. Shared fixtures check exact float64 output, ordered taps, interleaved channel histories and exact budget boundaries. [FIR impulse response](../../../guides/en/audio.md#inline-fir) · [Test vectors](../../../../sdk/fixtures/serial-inline-fir.json)
 
-The serial renderers also support finite binary64 FIR resources bound through OSTFP in both profiles. They check the declared kind, coefficient count and actual bytes before rendering. [Resource binding](../../../guides/en/audio.md#resource-fir) · [JSON](../../../../sdk/fixtures/serial-resource-fir.json)
+The serial renderers also support finite binary64 FIR resources bound through OSTFP in both profiles. They check the declared kind, coefficient count and actual bytes before rendering. [Resource binding](../../../guides/en/audio.md#resource-fir) · [Test vectors](../../../../sdk/fixtures/serial-resource-fir.json)
 
-Both profiles also support PCM16 WAV windows bound to audioSource assets in a pinned Production Session. The renderer checks the rate, channel mapping and available frames before convolution. [WAV window diagram](../../../guides/en/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
+Both profiles also support PCM16 WAV windows bound to audioSource assets in a pinned Production Session. The renderer checks the rate, channel mapping and available frames before convolution. [WAV window diagram](../../../guides/en/audio.md#wav-fir) · [Test vectors](../../../../sdk/fixtures/serial-wav-fir.json)
 
 The WAV-backed FIR examples can read a 6.0 candidate OSTFP explicitly with `--candidate`. On Windows both installed SDKs produced the same tail-inclusive Float64 samples for the original 5.4 OSTFP, the candidate and its 5.4 projection. The same installed renderers reported `SDK.UNSUPPORTED_FORMAT` for the separate parameterized feedback graph. [Projection and replay](../../../guides/en/audio.md#wav-fir-projection)
 
-Both profiles read packed PCM24 WAV windows, including full-width extensible PCM. Tests compare equivalent PCM16 and PCM24 responses, signed extrema, and unsupported valid widths. [PCM24 example](../../../guides/en/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
+Both profiles read packed PCM24 WAV windows, including full-width extensible PCM. Tests compare equivalent PCM16 and PCM24 responses, signed extrema, and unsupported valid widths. [PCM24 example](../../../guides/en/audio.md#wav24-fir) · [Test vectors](../../../../sdk/fixtures/serial-wav24-fir.json)
 
-Both profiles read signed integer PCM32 WAV windows. The new example compares equivalent PCM16, PCM24 and PCM32 windows and shows the signed PCM32 endpoints. [PCM32 integer example](../../../guides/en/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)
+Both profiles read signed integer PCM32 WAV windows. The new example compares equivalent PCM16, PCM24 and PCM32 windows and shows the signed PCM32 endpoints. [PCM32 example](../../../guides/en/audio.md#wav32-fir) · [Test vectors](../../../../sdk/fixtures/serial-wav32-fir.json)
 
-Both FIR renderers also read finite IEEE Float32 WAV windows with classic or extensible metadata. Checks cover amplitudes above one and non-finite values at the chosen offsets. [IEEE Float32 example](../../../guides/en/audio.md#float32-fir) · [JSON](../../../../sdk/fixtures/serial-wav-float-fir.json)
+Both FIR renderers also read finite IEEE Float32 WAV windows with classic or extensible metadata. Checks cover amplitudes above one and non-finite values at the chosen offsets. [Float32 example](../../../guides/en/audio.md#float32-fir) · [Test vectors](../../../../sdk/fixtures/serial-wav-float-fir.json)
 
-The FIR audio-asset path also reads unsigned PCM8 WAV. The sample verifies unsigned bias, a shared mono kernel on two channels and the distinction between an odd data chunk and its RIFF pad byte. [PCM8 example](../../../guides/en/audio.md#pcm8-fir) · [JSON](../../../../sdk/fixtures/serial-wav8-fir.json)
+The FIR audio-asset path also reads unsigned PCM8 WAV. The sample verifies unsigned bias, a shared mono kernel on two channels and the distinction between an odd data chunk and its RIFF pad byte. [PCM8 example](../../../guides/en/audio.md#pcm8-fir) · [Test vectors](../../../../sdk/fixtures/serial-wav8-fir.json)
 
 The serial renderer applies one sample-peak limiter gain per frame across all channels. The shared vectors exercise zero lookahead, release, mixed gain and delay, and complete-frame output after a numerical failure. [Portable DSP](../../../guides/en/audio.md#sample-peak-limiter)
 
@@ -51,13 +367,447 @@ Render linked sample-peak limiting with bounded positive lookahead.
 
 Render a static linked compressor with its input as detector. [Portable DSP](../../../guides/en/audio.md#linked-compressor)
 
-The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. Live AI transport and adoption inside an existing OSTFP are separate follow-up work. [Offline Harmony API and examples](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+Design a first-order high-pass for streaming DC removal and process through the installed C++ Biquad. [Standalone Portable DSP](../sdk/portable-dsp/README.md#streaming-dc-block)
+
+The independent Portable DSP C++ library and shared C ABI preview can also design a bell EQ from center frequency, Q and signed dB gain. The standalone Python example applies the returned coefficients through the installed C library. Windows verified the center response, exact zero-dB bypass coefficients, invalid design handling and block-invariant Float32 output. [Peaking EQ example](../sdk/portable-dsp/README.md#boost-or-cut-one-frequency-band)
+
+The standalone library also designs a notch from center frequency and Q in C++ and the shared C preview. Windows verified the Python consumer against synthetic 60 Hz and 120 Hz tones, with gains of −153.6281 dB and −0.0765 dB respectively after settling. Float32 output agreed across processing block sizes. [Notch example](../sdk/portable-dsp/README.md#remove-a-narrow-tone-with-a-notch-filter)
+
+The standalone PCM16 WAV CLI and optional local MCP adapter also expose this notch. The Windows stereo 48 kHz replay found over 75 dB reduction in settled 60 Hz channel RMS and −0.076 dB on the 120 Hz channel. The CLI and MCP produced identical WAV bytes across block sizes. MCP omitted the tool when the installed DLL lacked the notch entry point. [WAV and MCP example](../sdk/portable-dsp/README.md#apply-the-notch-to-a-wav-or-over-local-mcp)
+
+The OSTFP comparison can store standalone notch coefficients in the existing Serial Biquad. On Windows both SDKs rendered identical Float64 and agreed with the standalone C ABI after Float32 rounding. Both Validators returned zero diagnostics. [OSTFP comparison](../sdk/portable-dsp/README.md#peaking-eq-biquad-project)
+
+The standalone C++ library and C ABI preview can also design a unity-peak band-pass from center and Q. Windows native tests verified zero response at DC and Nyquist, and the Python consumer verified the 1200 Hz passband, 6000 Hz attenuation and block-size invariance. The PCM16 WAV CLI and local MCP output matched byte for byte on Windows, with 0.000 dB at 1200 Hz and −28.099 dB at 6000 Hz. MCP omits the operation when the library lacks the new designer. [Band-pass example](../sdk/portable-dsp/README.md#isolate-a-frequency-band) · [WAV and MCP](../sdk/portable-dsp/README.md#apply-the-band-pass-to-a-wav-or-over-local-mcp)
+
+The OSTFP comparison also stores a 1200 Hz, Q 5 design in Serial Biquad. On Windows both SDKs produced identical Float64 output and matched the standalone C ABI after Float32 rounding. Both Validators reported zero diagnostics. [Band-pass OSTFP example](../sdk/portable-dsp/README.md#band-pass-biquad-project)
+
+The bell EQ, notch and band-pass WAV commands and local MCP operations also accept packed PCM24 and retain the input sample width, reporting `sampleBits: 24`. Windows mono replay verified matching CLI/MCP band-pass bytes, sub-PCM16 input levels, odd RIFF padding, zero-gain bypass, notch attenuation and refusal to publish truncated output. [WAV usage](../sdk/portable-dsp/README.md#apply-the-band-pass-to-a-wav-or-over-local-mcp)
+
+The WAV high-pass and low-pass CLI and MCP operations also preserve packed PCM24. Windows stereo replay verified identical output across block sizes, including signed sub-PCM16 DC retained by the low-pass and removed by the high-pass. [Cutoff filter WAV usage](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
+With Python 3.12 or later, the five standalone WAV filters accept extensible PCM with 24 valid bits in a 32-bit container and write packed PCM24. Windows band-pass replay matched the output from an equivalent packed source across CLI and MCP. Full-width PCM32, nonzero unused bits and truncated input were rejected without publishing an output. [24-in-32 WAV input](../sdk/portable-dsp/README.md#filter-24-bit-recordings-stored-in-a-32-bit-wav)
+
+The filter and standalone WAV MCP adapters expose input and output encoding information in optional tool metadata. Windows protocol checks verified the packed formats, 24-in-32 input-only encoding and read-only inspection metadata. [WAV format discovery](../sdk/portable-dsp/README.md#discover-input-and-output-wav-formats)
+
+Standalone PCM16 WAV and local MCP can apply that same design and report the requested center, Q and gain. Windows measured +6.000 dB at 1,200 Hz and +0.241 dB at 6,000 Hz and verified byte-identical CLI and MCP output across different block sizes. The adapter discovers the EQ only when the installed C library exports its designer and processing functions. [WAV EQ and MCP](../sdk/portable-dsp/README.md#apply-a-bell-eq-to-a-pcm16-wav)
+
+Reuse the normalized native coefficient record in an existing OSTF `biquad` document node. Windows verified equal Float64 bytes across the two SDKs and equal Float32 bytes after rounding against the independent runtime on the same finite input. [Project Biquad comparison](../sdk/portable-dsp/README.md#high-pass-biquad-project)
+
+The same project comparison stores a native bell EQ in an existing `biquad` node and reopens it with both SDKs. Windows verified zero Validator diagnostics, matching Float64 serial output and matching Float32 bytes against the independent native runtime. The fixture measured +6.000 dB at its 1,200 Hz center and +0.241 dB at 6,000 Hz. [Peaking EQ project](../sdk/portable-dsp/README.md#peaking-eq-biquad-project)
+
+The four reader editions include the C ABI setup, Python processing, WAV command, local MCP request, and measured PCM16 windows for the same high-pass. [Reader guide](../sdk/portable-dsp/README.md#streaming-dc-block)
+
+The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. A bounded existing OSTFP edit checks both input identities, updates compatible Production Session references and retains attachments. Live AI transport is a separate follow-up. [Offline Harmony API and examples](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+Both SDKs use the Source Tick grid from 0 for all five generators. A saved `timeline.barOrigin` affects the displayed numbering and is preserved on materialization.
+
+The `offline-harmony-3-4` offer uses one fixed 3/4 meter declaration at Source Tick 0 and places one chord per bar. Both example programs accept `--waltz` and reopen the generated project.
+
+The `offline-rhythm-6-8` offer covers one compound bar. The default pattern places kick and snare at eighth-note steps 0 and 3, with hats at steps 0 through 5. Custom Providers receive the explicit 6/8 meter and the same six-step grid.
+
+The `offline-harmony-6-8` offer covers four bar-length chords with fixed 6/8. Providers receive three quarter notes worth of Source Ticks for each bar. The saved meter remains 6/8.
+
+The `offline-harmony-ending` offer covers a tonic, fifth-degree or plagal ending in the four-bar scope. Both SDKs pass the requested ending to a custom Provider and verify the required chord degrees at generation and materialization.
+
+The `offline-harmony-seed` offer selects a repeatable recipe from an unsigned 32-bit seed. The seed is available in the Provider context and checked on materialization. The built-in recipes return engine version `2` for seeded requests.
+
+The `offline-harmony-minor` offer covers a spelled tonic in natural minor. The SDK derives diatonic chord intervals and checks the requested mode against the authored Key and intersecting Harmony Scale. The fifth-degree chord is minor under this offer.
+
+The `offline-harmony-harmonic-minor` offer uses a raised seventh and a major fifth-degree chord. It shares the four-bar Core materialization and Provider contract. The written Key remains minor, and intersecting Harmony Scale declarations must match the requested pitch collection.
+
+The `offline-melody` offer covers one empty existing melodic Clip over a fixed 4/4 bar with a structured triad. The TypeScript and Python SDKs can use local or caller-supplied pitch choices. They verify the exact Core and keep all data outside the selected Note array byte-identical. [Melody API and runnable examples](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
+The `offline-melody-3-4` offer applies the same Clip and Chord checks over one fixed 3/4 bar and returns three quarter Notes. The optional Provider beat count is 3.
+
+The `offline-melody-6-8` offer returns two dotted-quarter Notes, with a structured triad covering the bar and even PPQ. A custom Provider receives the meter and exact beat duration. The 960 PPQ fixture preserves the authored 6/8 meter and yields byte-identical output in both SDKs, including the Score reopened from a score-only OSTFP. [Melody API](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
+Both SDKs can materialize the same candidate in an existing OSTFP 2.0 with routing-only Production. Windows verified both artifact checks, exact cross-SDK archive bytes, scoped routing and attachment preservation, and rejection when Audio Model requires review. [Existing project example](../../../../examples/sdk/melody-routing.ostfp)
+
+The `offline-bass` offer generates and materializes three Notes in one empty melodic Clip of standalone Core 6.0. Both SDKs verify the written root and fifth and share the 480 PPQ output fixture. A caller-supplied provider can choose from those pitches across the same three slots. [Bass API and runnable examples](../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)
+
+The `offline-bass-3-4` offer generates two Notes over fixed 3/4. The built-in Provider uses two beats on the root and one on the fifth. A custom Provider can choose two pitches within those slots.
+
+The `offline-bass-6-8` offer places the root and written fifth in two dotted-quarter slots. Both SDKs accept an injected Provider for those slots. PPQ must be even.
+
+The `offline-rhythm` offer generates and materializes hits for three declared Sound Slot IDs in one existing Drum Track and empty Clip. Both SDKs verify kit membership, uniqueness and candidate freshness. The shared example has 12 events, including simultaneous hits on different slots. [Rhythm API and runnable examples](../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)
+
+The `offline-rhythm-3-4` offer uses six eighth-note steps and up to 18 distinct hits. The built-in provider places nine hits across the three slots.
+
+The JavaScript and Python Harmony examples call the same independent worker with a bounded local JSON exchange. Both keep the original Core inside the host and verify the worker’s degrees through the existing Provider path. Windows verified identical output Core hashes and the same four failure conditions. [Local Harmony Provider example](../../../MUSIC_GENERATION_ENGINE.md#local-harmony-provider)
+
+The local example optionally sends the fixed meter in wire version 2. Both hosts retain version 1 by default. An independent worker distinguished 3/4 from 6/8 at the same bar length, and the bundled worker produced the same Score identity using either wire version. [Meter-aware exchange](../../../MUSIC_GENERATION_ENGINE.md#local-harmony-provider)
+
+The audition example maps approved Core chords to absolute-frame note events in an application script and uses the independent polyphonic renderer. Windows confirmed exact frame starts, release boundaries and WAV identity across processing blocks, with both constant tempo and a mid-bar change. [Harmony audition example](../../../MUSIC_GENERATION_ENGINE.md#audition-generated-harmony)
+
+The `offline-phrase` offer generates and jointly materializes three Melody, Bass and Rhythm candidates across distinct Tracks in one authored bar. Both SDKs verify each candidate against the same original Core and return one combined result. A failed check or byte bound leaves the original intact. [Phrase API and runnable examples](../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)
+
+The `offline-phrase-3-4` offer coordinates the fixed 3/4 recipes in one bar. The standalone example rereads 14 notes across the three parts.
+
+The `offline-phrase-6-8` offer coordinates two melody notes, two bass notes and eight drum hits at PPQ divisible by four. Both SDKs produced identical standalone Core bytes and reopened the same Score from a score-only OSTFP.
+
+The two-bar sequence and independent Portable DSP audition also cover fixed 6/8. Both SDKs produce identical Core bytes for four lead notes, four bass notes and 16 drum hits. Rendering pitched and drum cue events produced identical stereo WAV files at two block lengths. [6/8 audition](../../../MUSIC_GENERATION_ENGINE.md)
+
+The four-bar composer also accepts a fixed 6/8 Core template. Both SDKs generate and arrange the same four seeded chords. The independent audition renders 288000 stereo frames at 48 kHz, and its WAV bytes match across two block lengths. [Four-bar 6/8 example](../../../MUSIC_GENERATION_ENGINE.md#audition-four-bars-in-68)
+
+The in-process Harmony Provider context includes the fixed source meter in both SDKs. A missing meter in an earlier candidate remains compatible. A declared mismatch is rejected when applying the candidate. [Harmony API](../sdk/API_REFERENCE.md)
+
+The four-bar application example feeds each generated Harmony Chord into the existing one-bar Phrase operation. Tests using both installed SDKs cover default and seeded composition, byte parity and failure on the last bar. It also accepts a nonzero Source Tick at a prepared bar boundary. The installed bindings produced the same four chords and parts after the fixture's intro, preserved the intro chord and note, and rejected overlap and mid-bar requests. An eligible prepared clip may have a custom ID and start before its bar. Both bindings preserved its clip-local timing and produced no score for an ambiguous target. The composer also accepts caller-selected track and drum slot IDs, retaining the selected Track's assigned kit. Both bindings passed the custom routing test and rejected a slot outside the kit or a repeated Track ID. The standalone audition CLI and MCP example accept the same mapping. Windows verified the note program and the exact WAV bytes with both rendering paths after renaming every Track and drum slot. [Offline composition](../../../MUSIC_GENERATION_ENGINE.md#compose-four-bars-offline) · [Compose after an intro](../../../MUSIC_GENERATION_ENGINE.md#compose-after-an-intro)
+
+Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
+
+The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../../../../examples/sdk/render-phrase-excerpt-mcp.py)
+
+The direct audition and MCP client also resolve an explicit `--display-bar` against the saved `timeline.barOrigin`. Windows verified displayed bar zero and nonzero origins. The native MCP WAV selected by displayed bar matched the direct renderer's Source Bar output. [Phrase audition tests](../../../../examples/sdk/test_preview_generated_phrase.py)
+
+Both audition paths accept `--note-velocity` for the saved note velocity, scaling each existing gain by `velocity / 127`. Windows tested velocity 1, 64, 127 and omitted values. The local MCP and direct C ABI produced the same changed 90000-frame WAV and preserved the default WAV identity. [Velocity audition](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
+
+Both audition paths accept repeated `--part` selections for lead, bass or drum cues. Windows matched all 90000 frames of the bass-only excerpt between the direct C ABI and local MCP with note velocities enabled. The full-mix hashes were preserved. [Part audition](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
+
+The MCP excerpt client accepts `--sample-bits 24` when its voice pool advertises PCM24. Windows matched the direct C ABI WAV for all 90000 frames of a velocity-scaled bass-only excerpt, retaining samples below one PCM16 step and the same excerpt coordinates. The default remains PCM16. [PCM24 audition](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
+
+The example can open a bounded OSTFP 2.0 to audition its declared Core Score. Windows verified a nondefault Manifest Score path, refused altered Score bytes, and matched the standalone Core's PCM24 WAV exactly through MCP. [OSTFP Score audition](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
+
+Both offline Phrase examples can save the verified routed OSTFP when given a new output path. Windows matched the JavaScript and Python archive bytes, retained production routes and an attachment, and matched the generated project's PCM24 audition to the extracted Score. [Routed Phrase example](../../../MUSIC_GENERATION_ENGINE.md)
+
+For shorter selected notes, the audition fits its shared attack and release within the shortest note's projected frames. Windows verified the 200-frame bass note and silence after its end, with identical direct and MCP PCM16. A sub-three-frame note is rejected. The original WAV identities were preserved for excerpts that fit the usual envelope. [Envelope in audition](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
+
+Both SDKs also materialize all three parts in one existing OSTFP release-format project with optional routing-only Production. The archive and embedded Core pins are checked independently. The SDK updates the affected Score and Production bindings and preserves mixer settings and attachments. [Routed Phrase fixture](../../../../examples/sdk/phrase-routing.ostfp)
+
+The two-bar example chains the one-bar API using separate destination Clips. Each new candidate is bound to the previous verified Core. The app emits one complete result after both bars pass. [Two-bar Core example](../../../MUSIC_GENERATION_ENGINE.md#sequence-two-phrase-bars)
 
 The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
+
+The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
+
+The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)
+
+The standalone C++ library also applies zero-lookahead sample-peak limiting to interleaved or planar Float32 buffers. Its shared gain and release carry across valid blocks. Windows native and installed-consumer tests cover the sample ceiling, different block layouts, reset and rejected blocks. [Standalone limiter and settings](../sdk/portable-dsp/README.md#sample-peak-limiter)
+
+Both SDKs map nondecreasing Core 5.4.0 or 6.0.0 Source Ticks to reduced exact frame fractions and nearest-even sample indices. They use saved step-tempo BPM tokens and the same integration as native audio phase. Windows verified fractional BPM, half-frame ties, and identical Portable DSP audition output across language bindings. [Source-frame API](../sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)
+
+The standalone C++ hard clip applies drive, a symmetric wet ceiling and a dry/wet blend to Float32 buffers. The operation accepts interleaved and planar buffers, keeps no stream state and rejects non-finite samples before writing. Windows tests cover exact thresholds, partitioning and an installed consumer. [Standalone hard clip](../sdk/portable-dsp/README.md#standalone-hard-clip)
+
+The standalone C++ tanh saturator uses the same controls and buffer contract with an independent soft transfer. Windows tests cover the transfer values, exact same-build block partition behavior and installed C++ use. [Standalone tanh saturation](../sdk/portable-dsp/README.md#standalone-tanh-saturation)
+
+The standalone C++ library supports positive lookahead with a caller-supplied memory budget and bounded end-of-stream draining. Windows tests cover the delayed prefix, the tail, block partitions, invalid inputs and reset. Plugin latency reporting is unverified. [Lookahead example](../sdk/portable-dsp/README.md#standalone-limiter-lookahead)
+
+The optional C ABI exposes the independent limiter for interleaved buffers. An installed C consumer checks the zero-lookahead configuration, latency for positive lookahead, draining and reset. Windows DLL verification confirmed three additional exports and all 26 previous ABI version 1 exports. [Limiter through C](../sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)
+
+The standalone Python example uses the same installed library via ctypes. Windows tests check release across successive buffers, reset, late numerical errors, and an older version-1 library without the limiter functions. [Python limiter example](../sdk/portable-dsp/README.md#python-sample-peak-limiter)
+
+The standalone Python example can also report startup latency and drain the tail through caller-owned Float32 buffers. Windows tests cover the partial tail, reset, invalid capacities, and a previous ABI 1 library that still supports zero lookahead. [Python lookahead example](../sdk/portable-dsp/README.md#python-limiter-lookahead)
+
+The WAV limiter applies the ceiling after PCM16 quantization as well. Windows verified a fractional PCM16 ceiling at −1 dBFS, identical outputs across block sizes, empty and truncated inputs, and existing file protection. [WAV command and descriptor](../sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)
+
+The optional WAV lookahead command removes the native startup delay and uses the drained samples to keep the original duration. Windows verified exact equality across block sizes, short inputs and a selected ceiling that survives PCM16 quantization. Its JSON descriptor lists the positive frame count and required history byte budget. [Compensated WAV command](../sdk/portable-dsp/README.md#limit-wav-lookahead)
+
+The optional local MCP server discovers the WAV limiter on libraries exporting its C ABI. Windows verified identical output bytes with the direct CLI and absence of the tool with older libraries. [MCP arguments and result](../sdk/portable-dsp/README.md#limit-wav-over-mcp)
+
+The local MCP server discovers the compensated WAV lookahead tool separately. Windows verified CLI and MCP artifact byte equality, invalid memory-budget and destination handling, and discovery differences on libraries with and without lookahead. [MCP lookahead call and result](../sdk/portable-dsp/README.md#limit-wav-lookahead-over-mcp)
+
+The optional independent CLAP limiter reports its configured lookahead through the CLAP latency extension. The Windows host test checked 48 and 45 frames at the two sample rates, audio alignment, and reactivation. The independent validator passed all applicable checks for this fixed-settings preview. Production DAW latency compensation remains unverified. [CLAP latency and source](../sdk/portable-dsp/README.md#clap-lookahead-limiter)
+
+The x86-64 adapter scopes subnormal flushing to audio processing. The Windows host verifies the original thread state after successful and rejected blocks. The underlying independently usable Portable DSP limiter retains its existing numerical contract.
+
+The standalone C++ instrument primitive renders one sine voice from block-relative note events into interleaved or planar Float32. Windows verified event ordering, attack and release across blocks, independent note IDs and matching outputs when switching layouts. [SineVoice API and runnable example](../sdk/portable-dsp/README.md#standalone-sine-voice)
+
+The installed-library C++ consumer demonstrates a stereo instrument sent to direct and delayed paths with independent gains. The application sums the paths and verifies equal Float32 output across block partitions. [Instrument and effect routing](../sdk/portable-dsp/README.md#mix-a-voice-with-delay)
+
+The independent sine voice and voice pool can retune a held note at a sample frame while continuing the oscillator phase and envelope. Windows verified independent voice routing, block-partition equality, and samples from an installed C++ consumer. [Sine note frequency](../sdk/portable-dsp/README.md#standalone-sine-note-frequency)
+
+The Portable DSP source ZIP can be staged by itself from committed sources. The archive carries its source commit, member checksums, build instructions, MIT license and optional adapters. Windows extracted it outside the checkout and built the library and independent C++ and C consumers. [Standalone build and packaging instructions](../sdk/portable-dsp/README.md)
+
+The installed-library C++ chord example gives three monophonic voices distinct note IDs and release times. The application sums their stereo outputs, checks silence after the last release, and verifies equal output across block partitions. [Independent voice composition](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
+
+The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)
+
+The C ABI 1 pool uses the existing sine event layout for interleaved Float32. The installed C example checks voice exhaustion, release-boundary reuse, budget refusal and reset. The Windows DLL preserves all prior ABI 1 exports. [C voice pool](../sdk/portable-dsp/README.md#c-abi-sine-voice-pool)
+
+The optional Python ctypes example exposes the same pool using the existing sine event type. Windows checked the older single-voice DLL feature boundary, parallel notes, release-boundary reuse and atomic rejection. [Python voice pool](../sdk/portable-dsp/README.md#python-sine-voice-pool)
+
+The standalone renderer accepts overlapping note events in the same absolute-frame JSON program. Windows verified exact PCM across block sizes and atomic publication even when a later block exceeds capacity. [Polyphonic WAV example](../sdk/portable-dsp/README.md#render-sine-voice-pool-wav)
+
+The optional local MCP adapter advertises the pool as its own tool based on the installed C library. Windows verified byte equality with the CLI and omitted discovery with an earlier single-voice DLL. [Polyphonic WAV over MCP](../sdk/portable-dsp/README.md#render-sine-voice-pool-over-mcp)
+
+The Python WAV example also composes the optional sine voice and fixed delay from the C ABI. It sums the two paths before a single PCM16 quantization, reports the routing parameters and keeps the declared program duration. [Standalone instrument send to PCM16](../sdk/portable-dsp/README.md#render-sine-delay-send-wav)
+
+The local stdio adapter exposes the combined renderer as a distinct tool with one inline program and bounded send settings. The Windows probe confirmed descriptor validation, CLI byte identity, and absence on older libraries without voice exports. [Composed rendering over MCP](../sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)
+
+The optional C ABI exposes the same instrument for interleaved Float32. The installed C consumer verified preallocated event capacity, note timing, reset and whole-block rejection. Windows retained all 29 previous ABI 1 exports and added four voice functions. [Instrument C ABI](../sdk/portable-dsp/README.md#c-abi-sine-voice)
+
+The optional standalone Python example renders the installed instrument through ctypes. Windows verified split-note playback, invalid-event rollback, parameter bounds and detection of an earlier ABI 1 library without voice exports. [Python instrument example](../sdk/portable-dsp/README.md#python-sine-voice)
+
+A standalone PCM16 WAV command reads a JSON program with absolute sample-frame note events and exposes its input and output description without loading a library. Windows verified byte equality across block partitions, strict program validation and no partial output. [JSON program and WAV command](../sdk/portable-dsp/README.md#sine-voice-program-wav)
+
+The optional local MCP adapter accepts the same program inline when the library exports the instrument API. Windows verified byte equality with direct rendering and that two earlier ABI 1 libraries do not advertise the tool. [Note programs over MCP](../sdk/portable-dsp/README.md#sine-voice-program-over-mcp)
+
+The standalone MCP client can hand the rendered basename to an independent WAV inspector, returning measured per-channel peak, peak position and RMS windows alongside instrument metadata. [Render and inspect a note program](../sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp)
+
+The optional independent CLAP sine module accepts MIDI 1.0 Note On and Note Off and uses the planar Portable DSP output. The Windows host and independent validator checked sample-rate handling, MIDI event timing and stereo rendering. Production DAW integration remains unverified. [CLAP sine instrument](../sdk/portable-dsp/README.md#clap-sine-instrument)
+
+The instrument exposes a global linear output gain. The host can automate at sample offsets or set the next block's value through parameter flush. Windows verified gain ordering and a separate CLAP state record, including short reads/writes, fresh instance recall, rejection of malformed input and recall during audio automation. Production-host integration remains open.
+
+The separate eight-voice CLAP instrument uses the installed pool and drops only new notes beyond capacity. Windows verified sounding overlap, individual releases, the ninth-note limit and gain-state recall. [Polyphonic CLAP preview](../sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)
+
+The optional timing probe compares the installed DSP directly with the CLAP module using 256-frame buffers. It reports elapsed-time percentiles and counts over the buffer period. Occasional calls in the Windows reference host exceeded that period. [Recorded workload and timing probe](../sdk/portable-dsp/README.md#measure-polyphonic-clap)
+
+## AI connection for OSTF clients
+
+The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)
+
+The JavaScript reference transport also carries status and cancellation. It rechecks the grant at the synchronous SQLite write boundary, and verifies that only a worker update confirms a requested cancellation. This milestone adds integration evidence for the existing public SDK calls. [Reference transport sequence](../../../../examples/sdk/daw-extensions/README.md#check-and-cancel-the-recovered-job)
+
+The TypeScript/JavaScript and Python job snapshots expose the recorded cancellation flag. Both restart examples drop the reply after the SQLite commit and recover the flag through status without a second cancellation. [Recovery sequence](../../../../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)
+
+## OSTF interoperability for DAW extensions
+
+The [external file and shared session draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) is implemented as an in-process manager in TypeScript/JavaScript and Python. [Reference examples](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session) exercise separate grants, scoped synchronization, stale proposals, Undo/Redo, a conflicting write from another SQLite connection and export to a standalone Core file. The JavaScript IPC example connects two independent participants and verifies channel-bound subscriptions, rejection of stale replies and explicit reconnect to a fresh session. The caller supplies format-aware projectors, operation handlers, authenticated transport and a conditional writer. Cross-product transport, native DAW bindings and safe replacement of ordinary OSTF files are open. [Process diagram](../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
+In the JavaScript restart example an independent manager process opens the exact SQLite score saved by its predecessor. The new session excludes unsaved edits and rejects the old subscriptions. The reference checks recovery of the score bytes and starts a new session revision sequence. [Restart diagram](../../../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
+
+The same example verifies that a stale manager cannot overwrite a SQLite checkpoint updated by independent managers, including when the competing writes restore the original bytes. The local working edit and the newer durable revision are retained. [Save conflict diagram](../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
+
+The JavaScript and Python SQLite adapters can store an operation receipt atomically with a conditional save. Tests in both bindings check exact replay, rejection of mismatched input under the same committed operation ID, and rollback when receipt creation fails. The JavaScript example drops a committed write response and recovers the original revision with a read-only receipt lookup. [Save receipt diagram](../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
+The cross-language sample reads receipts created by each binding from the same SQLite file and verifies exact replay in both directions without moving the current storage revision. [Cross-language diagram](../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
+
+Both SQLite bindings accept a retained exact byte identity for receipt lookup. The JavaScript experiment terminates the manager before and after a standalone Core or an audio-bearing OSTFP Save commits. An independent process reads the original receipt, distinguishes its absence from another writer saving identical bytes, and reopens the current package with the original WAV. [Interrupted save diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
+With `--python`, each SDK writes the audio-bearing OSTFP journal and stops in a separate run. Independent JavaScript and Python readers agree on all eight recovery reports, including the original receipt and current archive and WAV identities. [Recovery exercise](../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
+
+Both bindings explicitly replay the separately retained OSTFP proposal. The examples cover a conditional commit, an existing receipt, a conflict, a missing ZIP and a different valid ZIP. Both bindings preserve the checkpoint on missing or mismatched bytes. All five reports agree on the current archive and WAV identities. [Replay diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+Two separately journaled saves can propose identical ZIP bytes from one revision. Both replay orders confirm only the operation that commits, leaving the second operation in conflict. The Python option exercises it as both the successful and conflicting replayer. [Replay diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+The [DAW extension draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) specifies optional file import, project read, committed revision sync and edit proposals for instruments, effects and other extensions. The [read and sync reference example](../../../../examples/sdk/daw-extensions/README.md) uses existing TypeScript Project Sync and lyric-window APIs to verify separate authorized views, commit/Undo, stale replies and revocation in one process. Dedicated bindings for VST3 and M4L and host edit transactions remain open.
 
 ## OSTF Tools Project Sync
 
 The [Project Sync specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) defines automatic snapshot refresh outside a Tool window. TypeScript and Python provide in-process scoped subscriptions, revision checks and a Tool client that rejects delayed replies and hides an invalidated view. Two native Windows fixture instances verified notification, snapshot capture and Undo over the draft ABI. Independent DAW integration remains open.
+
+The Windows fixture also verifies replacement of a read grant while the host has a queued notice for the previous attachment. The old source rejects capture and the new Tool view follows the new project's section revisions. [Native sequence and test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
+
+TypeScript/JavaScript and Python provide a host operation to replace an active Project Sync subscription. External session managers can replace the authorized edit handlers in the same operation. The SQLite examples verify replacement and rejection of old reads, notices and edit proposals across save, reopen and Undo. [Grant replacement example](../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
+The JavaScript IPC reference also reassigns the subscription while the participant's process remains connected. It verifies that other channels cannot use the replacement and that the client rejects a delayed old-scope reply after Undo. [Independent participant example](../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
+The Windows reference obtains a scale edit from the shared VST3 proposal interface and rejects a stale reapplication. Two live fixture components read the views derived from the Core edit saved to SQLite and its saved Undo. One Tool keeps the selected note after its grant is narrowed, while the other follows the saved harmony and its restoration. [Saved edit and Undo diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+The same Windows exercise runs against an OSTFP containing a bound WAV and Production Session. It verifies the saved Score and Production hashes, preserves the audio member and production settings, and restores the original ZIP on Undo. With the optional Python reference host, both hosts obtain the same native proposal, produce identical saved member bytes and undo their separate SQLite saves. [OSTFP run](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+With a competing SQLite write, the OSTFP reference checks that failed Save, retry and an attempted save of local Undo preserve the newer checkpoint. Only the local Redo and Undo operations advance the Project Sync revision. The conflict and notice assertions exercise the JavaScript host-side SDK.
+
+The JavaScript and Python external session managers can explicitly load a verified stored artifact at a clean session revision. Their SQLite examples verify refusal while unsaved, no-op reload of identical bytes, unchanged subscribers on a failed projection, and the next conditional save against the new baseline. [Reload example](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
+The TypeScript/JavaScript session checks exact artifact equality without copying either complete archive. It compares owned snapshots in chunks of up to 64 KiB for reloads and for edits that would leave the artifact unchanged. Python compares its immutable bytes directly.
+
+The JavaScript and Python audio-bearing OSTFP references carry the SQLite storage revision forward from the accepted reload. Both exercise a successful Save, a byte-identical reload at a newer storage revision, and a later competing write. ZIP member names and contents match across bindings for the saved, local unsaved and competing packages. [OSTFP storage revision test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+Both references recover the first post-reload Save receipt through an independent SQLite connection after a later commit stores a different title. Receipt recovery preserves the newer stored package, and subscribers see its title after an explicit reload. [Save receipt sequence](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+Both references exercise retry after view projection fails. The project revision, subscribed view and conditional-save token stay at the prior baseline until a reload succeeds. [OSTFP storage revision test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+Both references verify that identical bytes saved under a different operation ID do not confirm an operation that never reached SQLite. Replay reports a conflict, and Undo publishes a new project revision subject to the existing reload guard. [Save receipt sequence](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+An explicit manager-confirmed discard and reload can replace the reviewed unsaved revision in both bindings. The audio-bearing OSTFP reference verifies retained subscriptions, cleared history and conditional Save from the resulting storage token. [Discard and reload example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+The Windows VST3 fixture uses scoped OSTFP snapshots before and after discard and reload. Both instances reject stale replies. When the note grant is replaced with sections, the reference host drops a notice queued on the old attachment and the SDK client rejects the old snapshot. The title subscription stays active. The next edit refreshes both Tools once, and saving causes no new view capture. [Native VST3 verification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+After reopening the saved OSTFP, the reference reattaches the section Tool to a fresh session at revision 1. The queued revision-9 notice from the old session is discarded and the first Tool stays on its original connection. [Native VST3 verification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+The C++ reference host uses one notice router per Tool. It rejects another Tool's token, preserves the earlier attachment token after a refused change, and drops notices from retired attachments. [Reference host helper](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+The Windows fixture attaches a third Tool to a separate OSTFP session. Both sessions reject notices from the other project. Each Tool captures again only on a notice for its own attachment. [Separate-project test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+Both OSTFP sessions produce two edit revisions. The Windows fixture delivers mixed newer, older, duplicate, foreign and retired notices and verifies one capture of each Tool's latest revision. The JavaScript client rejects stale or foreign snapshots while waiting for that revision. [Mixed-notice test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+One Windows source is held at revision 2 while its Tool requests revision 3. The unrelated Tool can refresh, and when the delayed source catches up, its Tool reads revision 3 without a second revision-3 notice. [Lagging source test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+The native probe then detaches while awaiting revision 4 and binds the same Tool to a new title subscription at revision 1. Its previous source cannot deliver a new capture, and the SDK client rejects the retired session's delayed view. [Pending-read reconnect test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+The native Tool also receives the replacement subscription's first edit and captures its revision 2 once. A delayed notice from the previous session and a duplicate notice for the new revision do not cause extra captures. [First edit after reconnect](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+The Windows probe collects identical scale proposals from the same Tool before and after a grant replacement at project revision 1. A rejected proposal from the revoked subscription leaves storage and notices intact. The host accepts and saves the replacement proposal, preserving the WAV and the original checkpoint. [Proposal after reconnect](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+Both host bindings process identical proposals from retired, read-only and writable native attachments. The read-only proposal cannot apply before or after grant replacement. Only the proposal acquired on the writable subscription is saved. Both bindings reject replay, agree on every saved OSTFP member and restore the original ZIP on saved Undo. [Undo and replay check](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+Both bindings also reject a pending proposal after a host title edit advances the revision under the same writable subscription. A new VST3 request against the current score yields identical proposal bytes. Applying that fresh reply preserves the saved title. Two saved Undos restore the title-only ZIP and the original ZIP in order.
+
+After restoring the exact original ZIP, the never-applied revision-1 proposal stays stale. Both bindings restore the two checkpoints with Redo and verify their scoped title and harmony views and exact saved bytes.
+
+An independent SQLite writer then wins a Save while a redone scale remains unsaved. Both hosts reject Save and retry, keep the local bytes and views, and match every member of the winning OSTFP. [Redo conflict diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+The confirmed discard and reload adopts the winning storage token, preserves subscriptions and clears prior history. A fresh native proposal saves in both bindings, and saved Undo restores the winning ZIP byte for byte.
+
+Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The forty-four stages agree across SDKs. Each instance captures once per committed edit, reload, Undo or Redo. Rejected operations and Saves require no capture.
+
+A second replay delivers the scale-edit notice before the queued reload notice and repeats both. Each instance obtains its own revision-11 view once and skips the intermediate revision.
+
+When only the harmony view is behind, the title Tool still obtains revision 11. The harmony Tool keeps revision 11 pending despite an older notice, then captures once when its source catches up without another notice.
+
+The native replay also revokes the pending harmony attachment. Both SDK hosts issue a replacement sections grant at the same revision and reject reads under the retired grant. The native Tool reads the recorded sections view at attachment and after Undo. The existing title Tool keeps following the project on its original grant.
+
+During conflict recovery, both SDK examples reject an uncommitted VST3 scale proposal after its edit grant is replaced by a read-only sections grant at the same revision. The old handler is never called. The hosts retain their working and saved artifacts and emit no notice.
+
+If an unknown read scope causes replacement to fail, both examples keep the original grant. The pending VST3 edit saves once through that grant, a duplicate is rejected, and Undo restores the stored OSTFP exactly.
+
+The native replay retains the Tool attachments after the rejected scope replacement. They capture one view for the next committed edit and one for Undo, with no capture for the rejected switch or either Save.
+
+When Undo at revision 14 is delivered before the revision-13 edit notice, the Tools capture revision 14 once even though its view matches revision 12. Delayed revision-13 notices cause no further capture.
+
+The Windows Tools also refuse a delayed revision-13 snapshot and a revision-13 response containing the restored payload. The minimum stays at 14 until a correctly labeled authorized snapshot arrives.
+
+The JavaScript and Python SDK clients run the same stale-reply checks directly for title, harmony and sections. A revision-14 reply from another subscription is also refused. The pending refresh clears when the client accepts its own revision-14 view.
+
+Both hosts reject a never-applied revision-12 VST3 proposal after Undo restores the exact same OSTFP at revision 14. A fresh proposal on the unchanged grant saves at revision 15 and a subsequent Undo restores the external ZIP exactly.
+
+If preparing that edit omits a required view, both hosts preserve the project, stored package and all current views. Retrying the same proposal ID at the same base revision commits once when every view is available.
+
+The native replay captures no view on the failed projection or on either Save. Both fixture Tools capture once at the successful edit at revision 15 and once at Undo revision 16.
+
+Before publishing the prepared retry candidate, the JavaScript example checks an asynchronous in-flight edit and Python checks reentry into its synchronous handler. Read returns only the committed revision, while another edit, Save, grant replacement and Undo are refused until publication completes.
+
+Both hosts also fail view projection during Undo and Redo. The failed operation preserves history, views and storage, and each retry saves the exact earlier package. [View publication and retry](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated)
+
+The Windows replay verifies no capture on either failed restoration or on its Save. Each Tool captures one view on the successful Undo and Redo retries and the subsequent Undo.
+
+Both hosts preserve the pending scale Redo after a failed VST3 velocity edit. A successful velocity edit from the same restored ZIP clears the old Redo history. The velocity change saves in both hosts, preserves the WAV and can be undone.
+
+In the nine-stage replay of the new history branch, one native Tool reads the title and one reads the selected note. Failed edit, rejected Redo and Save cause no reads. The note view shows velocity 90 at revision 21 and 100 after Undo at revision 22.
+
+An independent Node host opens the saved velocity edit directly from SQLite. It verifies the package and resolved WAV identities, starts both views at revision 1, and rejects read requests and notices from the saving host's subscriptions.
+
+The two SDKs also reopen each other's saved velocity edit in independent processes. Title, selected note, ZIP and WAV identities and the saved SQLite revision agree across both handoffs.
+
+The Windows probe replays the two independent reader views at revision 1. It drops a queued revision-21 notice before and after the first capture on each new attachment.
+
+Each reopened host then makes a local title edit at revision 2. The title view changes, the note stays at velocity 90, and the WAV and saved SQLite checkpoint stay unchanged. The native tools capture revision 2 once each on the new attachment.
+
+In a separate save path, the reopened host conditionally saves the title edit against the velocity checkpoint. Both original hosts reject a stale Save after a local Undo. An independent reader confirms the saved title, note and unchanged WAV.
+
+The original hosts then explicitly discard the unsaved Undo, retain both scoped subscriptions, and adopt the new storage revision. A later title edit saves against that revision in both SDKs. Independent reads and member comparisons confirm the resumed title, velocity and WAV.
+
+The Windows replay covers the original host's recovery. The Tools retain their local views through the rejected Save and reload attempts. They capture the adopted title and note at revision 25 and the later edit at revision 26 once per Tool.
+
+The reopened host records its Save receipt in SQLite. After a later Save, an independent reader uses the original expected revision, operation ID and exact package identity to recover the earlier receipt. The latest OSTFP and a query using its bytes are checked separately.
+
+The handoff also records the proposed identity before the write. Both writers commit and exit without returning the Save response. The original host recovers the receipt by the prepared identity without another Save request and can then resume editing.
+
+If the same writers instead exit before the SQLite write, receipt lookup returns no record and the original checkpoint bytes and revision are preserved. An explicit retry can commit against that revision. Both SDKs also verify that an independent writer can save the same OSTFP under a different operation ID. The interrupted operation still has no receipt and retrying it with the previous storage revision conflicts.
+
+The Windows OSTFP reference also holds a read transaction while each SDK writer reaches the SQLite commit lock. The existing reader sees the previous OSTFP and no receipt. Fresh reads confirm either the new package and its receipt after commit or the original package and no new receipt after the timeout and rollback.
+
+With a separate SQLite database in WAL mode, both SDK writers commit while an existing read transaction is open. A fresh SDK connection sees the exact committed OSTFP and matching receipt. The existing reader sees both after ending its previous read transaction.
+
+The Windows native Project Sync fixture also passed from independently installed Ubuntu CI npm and wheel packages. The isolated consumer replayed scoped VST3 reads, stale notices and proposals, reconnect, receipt recovery, and exact saved Undo/Redo for standalone Core and audio-bearing OSTFP. Both bindings reopened the WAL checkpoints and retained the audio asset. A separate downloaded Windows CI report passed nine stages and export verification on a Windows consumer. It rejected a substituted source commit and a one-byte change to the reopened export. [Installed packages](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026) · [Native replay report](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47627017220/artifacts/15978450141)
+
+A fixture-induced receipt insertion failure in WAL mode rolls the checkpoint update back too. Existing and fresh readers both see the earlier exact OSTFP and no new receipt. Removing the fault and retrying the same Save advances the revision once in each SDK.
+
+The four reader editions document read-only recovery by operation ID and the verified differences in reader visibility between the default rollback journal and WAL. [Save receipts and SQLite isolation](../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id) · [Reopened Project Sync host and competing saves](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-which-save-committed-after-reopening)
+
+The four reader editions also cover restoration in fresh VST3 and CLAP instances, replacing only the VST3 state in a shared OSTFP, and preserving the winning checkpoint when an old Undo conflicts with a concurrent save. [Native state walkthrough](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+An in-process Python reference client discovers and edits Windows VST3 and CLAP gain through the same scoped methods. The host confirms the proposal and checks the reviewed project revision on Undo. The originating live client can recover the Apply result without another write or prompt. External transport and recovery after restart remain open. [Host-confirmed reference client](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+A host-managed child process can use the same operations over bounded local binary pipes. Windows tests run Python and Node.js against the same native VST3 and CLAP session. The TypeScript SDK prepares the Node.js proposals and parses its catalogs. The tests cover exact Undo, receipt isolation, rejection of caller-supplied confirmation and process exit during approval. Network transport and independent DAW adoption remain open. [Local pipe replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The reference pipe's `describe` method advertises the framing limit, request JSON Schemas and proposal negotiation independently of a client's grants. The Windows read-only client can discover Apply but the host denies its edit before prompting. [Protocol discovery](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+An optional MCP stdio adapter uses the same input schemas and validation for the host-granted client. An independent JSON-RPC client verified both native Windows fixtures, host confirmation, structured receipts, Undo and read-only denial. Production DAWs and hosted agent integrations remain open. [MCP reference replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The Windows MCP lifecycle replay checks cancellation and disconnect before a native write, receipt recovery after a committed edit is cancelled, and overlapping same-ID/same-bytes Apply requests. The reference prevents duplicate native writes and duplicate MCP responses. [Cancellation replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+A consuming host can supply a control-thread runner for the MCP reference. Windows fixtures assert that native reads and writes, confirmation and connection closure run on that thread. The same lifecycle cases also pass on the default worker. [Scheduled lifecycle replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The Windows saved MCP replay exercises this runner with the OSTFP checkpoint backend. Cancellation observed before the conditional save restores staged native changes, and cancellation after commit preserves a recoverable Apply result. Both SQLite journal modes reopen the same native state and support exact-archive Undo. [Saved MCP replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The local and MCP clients can also attach an operation ID and expected project revision to Undo. After a cancelled response on a committed Undo, receipt lookup and an identical retry recover the prior result while leaving a later saved edit intact. This result is scoped to the originating live connection. [Undo receipt replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+The macOS `tools-au-reference` job verified catalog discovery, a 25% output volume edit, explicit replay of that scoped value in a fresh Apple Multichannel Mixer and Undo through the common reference host. Offline mono Float32 at 48 kHz confirmed that the edited and replayed output matched and Undo restored the original samples. Loading the native property list alone left that mixer at 100%. Third-party AU and timed automation remain open. [AU reference procedure](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS audio job](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
+
+The AU reference also stores the 25% gain as a normalized Production device step point at Source Tick 0. The macOS replay restores the expected samples using the reopened OSTFP and refuses product or scoped parameter mismatches. This covers the opening point and leaves timed AU automation open. [macOS OSTFP job](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47558519598/job/145794180770)
+
+The original reader stays open across a second committed title edit. A fresh SDK connection verifies both receipts with their exact identities and reads the latest OSTFP. It rejects each receipt lookup with the other package's identity.
+
+In the separate WAL Undo case, each reopened host restores its title and note views and saves an OSTFP byte-identical to the earlier checkpoint. The first Save and the saved Undo have separate operation IDs and storage revisions. A conditional write against the earlier storage revision conflicts even when its original OSTFP bytes match the current file.
+
+The reopened hosts then Redo the title edit, refresh the SDK title and note views and save an exact copy of the second ZIP under a fourth operation ID. All four receipts remain readable. A conditional write using the second revision still conflicts after Redo.
+
+The Windows VST3 fixture replays the seven recorded stages from each SDK's WAL run on title and note Tool instances. Each Tool captures once on opening, edit, Undo and Redo. The three Saves cause no additional captures. [WAL saves and Tool notification diagrams](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-wal-saves-and-follow-undo-and-redo)
+
+The late-notice replay holds the Undo notice while the sources advance. Both Tools keep their revision-2 views until Redo arrives, capture revision 4 once, then retain it when the delayed Undo and duplicate Redo are delivered.
+
+Another WAL replay holds only the note source at revision 3 after Redo. The title Tool reads revision 4 immediately. The note Tool keeps its revision-4 request pending and captures once when its source catches up, without another notice.
+
+The replay also returns a note view labeled revision 3 with the exact bytes expected at revision 4. The Tool rejects the view, retains the pending revision-4 request, and accepts only the correctly labeled reply. The title Tool does not capture again.
+
+Both SDKs replace the note subscription with a pitch-only scope at revision 4. In the Windows replay the wider note read is still pending when the host attaches the pitch source. The retired source receives no further requests, and the title Tool keeps its revision-4 view without capturing again.
+
+The existing title grant can then publish and save a new title at revision 5. The native title and pitch-only Tools each read once at the new revision. Save produces a matching receipt and no further captures or requests to the retired source.
+
+Both SDK hosts first refuse the identical title proposal under the retired full-note grant and pitch-only read grant. The edit handler, project revision, views, checkpoint and receipt stay unchanged. The later submission under the existing title grant commits once.
+
+The four reader editions cover the WAL replay's delayed Undo notifications, replacement of a pending note read with a pitch-only subscription, and rejection of a retired grant after reopen. [WAL notification and grant replay](../examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [Scope replacement and save conflict diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening)
+
+The four Project Sync readers include the saved edit commands, the note and pitch-only handoff, and all 36 source diagrams. Windows replay verified the standalone Core path, then the OSTFP path with both SDKs through the post-Redo velocity edit. [Note editing and pitch-only views](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views)
+
+After saving, both hosts replay that proposal through the authorized title grant at the current project revision. They return `SDK.IDEMPOTENCY_CONFLICT` and keep the newer receipt, exact OSTFP and scoped views. The VST3 replay captures no additional view.
+
+The same title grant can still apply a different title under a fresh proposal ID. Both SDKs save project revision 6, preserve the earlier receipt, and return a new receipt for the exact OSTFP. Both active VST3 views refresh once on the edit and stay cached through Save.
+
+An independent process using the other SDK reopens the WAL checkpoint, checks the OSTFP, WAV and both title-edit receipts, then starts new title and pitch-only subscriptions at project revision 1. The previous notices and read IDs are refused. The native replay drops the previous attachment notices before and after one capture per new Tool.
+
+The reopened host refuses the previous title grant even when a proposal names the current project revision. The same proposal through the new grant is applied once at revision 2 and saved against the reopened storage revision. The two fresh native views capture once on the edit. Refusal and Save cause no additional capture.
+
+An independent process then wins a competing WAL Save while the reopened host holds an unsaved title edit. Both SDK hosts preserve the local edit and the pitch-only grant on conflict. The native Tools capture the local edit and the explicit discard-and-reload, with no extra capture on the refused Save.
+
+The hosts then publish a fresh title edit using the existing grant and save against the storage revision adopted on reload. The exact WAV and pitch-only view remain intact. The resumed and competing receipts are both readable, and there is no receipt for the refused Save.
+
+The reference also rolls back the first resumed write by failing receipt insertion. The live edit and adopted checkpoint stay intact. An explicit retry with the same operation ID saves once, and neither attempt triggers a native capture.
+
+On a separate WAL checkpoint, an independent Save advances the storage revision between rollback and retry. Both SDKs refuse the stale retry, keep their live title and pitch-only views, and leave the competing OSTFP and its receipt intact. The original operation has no receipt.
+
+Both hosts then discard the stale draft explicitly, reload the intervening OSTFP and save a fresh edit against its storage revision. The native Tools read each authorized view once per reload and edit, without an extra capture on Save.
+
+Undo of that fresh edit restores the intervening OSTFP byte for byte and saves it under a new receipt. Lookup of the original receipt still succeeds, and a write based on the older matching storage revision conflicts. The native Tools read once on Undo and stay cached through Save.
+
+Saving Redo restores the post-recovery edit's ZIP at a new storage revision. Both receipts for that same ZIP remain valid. A conditional write against the original edit's matching-but-older revision conflicts. The Windows replay sees one capture per Tool on Redo and no additional capture on Save.
+
+Both reference SDK hosts use a new note-editing grant after that Redo. They verify the changed velocity in the full note view, the same pitch alone in the pitch-only view, and identical saved OSTFP bytes across the two hosts. The exact WAV and valid Score bindings are preserved. The Windows replay checks one refresh at the edit and none on Save.
+
+Submitting the identical proposal first through the pitch-only grant leaves the editor handler uncalled, preserves the checkpoint and creates no receipt. The Windows replay sees no additional capture on refusal. The authorized editor can still apply and save that proposal.
+
+Each SDK independently opens the other's saved velocity checkpoint. New title, pitch-only and note subscriptions start at revision 1 and reject notices and read IDs from the writer's session. The reader verifies the saved note, exact WAV and both Redo and velocity Save receipts.
+
+The Windows VST3 reference probe also replays the reopened note and pitch-only views. Both instances capture once at revision 1 and reject delayed revision-10 notices from the previous attachments.
+
+The fresh pitch-only Tool captures while the note snapshot is unavailable. The note Tool keeps requesting revision 1 and captures once on refresh after its snapshot becomes available.
+
+The reopened host then saves a title edit using its fresh grant. The two SDKs produce identical OSTFP bytes and retain the velocity and audio. The reopened VST3 Tools each capture revision 2 once despite a duplicate notice, and both the new Save receipt and the previous velocity receipt are readable.
+
+The same hosts save Undo of that edit and restore the velocity OSTFP byte for byte. The original velocity and Undo receipts point to identical bytes at different storage revisions. Each VST3 Tool captures once at project revision 3 and stays cached on Save.
+
+Saving Redo restores the title-edited ZIP under a distinct receipt. A conditional write using the earlier matching title revision conflicts and creates no receipt. Both Windows VST3 Tools read revision 4 once and stay cached on Save.
+
+The Windows VST3 returns a new velocity proposal after Redo, both when loaded directly and in the connected replay. Node and Python refuse it through the pitch-only grant and save the identical edited OSTFP through the note grant. Only the note view exposes velocity 65. The original WAV and earlier receipts are retained.
+
+The external Project Sync checker validates the observed DAW trace separately from the Editing Profile checker. Its adapter interface covers two active subscriptions, scope replacement, old-attachment replay, Save, Undo, Redo and reopen. It verifies the Score, the bound WAV and the Manifest and Production hashes in both exports. The checker has regression coverage with a mock adapter. Execution in an independent DAW remains pending. [External checker](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+The checker also retains the exact checked exports and revalidates them offline against the report and reference fixture. Windows mock-adapter tests reject a changed export hash, a changed bound WAV even when its report hash is updated, and a trace that differs from the embedded copy. An offline pass checks the supplied artifacts; a third-party DAW claim still needs the original run and host records. [Offline verification procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+The Windows SDK reference evidence host ran the complete external checker scenario with an actual Editing Profile VST3 velocity proposal, two TypeScript Project Sync clients and SQLite persistence. The checker passed the nine observed stages and reverified both real OSTFP exports offline. This is reference evidence; independent DAW execution remains pending. [Reference evidence host](../../../../examples/sdk/tools-editing/project-sync-evidence-host.mjs)
+
+Windows CI builds the Editing Profile fixture and publishes the Project Sync report and exports for offline verification on Linux. The reference adapter reopens SQLite in a fresh process after the editing process exits. Hosted capture and replay verified fresh subscriptions, byte-identical saved and reopened OSTFP exports, and the source-commit and checker identities. [GitHub Actions replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47610218587/job/145958325014)
+
+Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
+
+When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.
+
+The four reader editions cover the WAL retry after rollback, exact saved Undo and Redo, and the two concurrent operation-ID cases. [Concurrent save walkthrough](../examples/sdk/tools-editing/README.md#resolve-concurrent-saves-using-the-same-operation-id)
+
+The local Node.js IPC example verifies that independent editor and effect clients reject old views while retaining their read scopes. After a conditional Save, a new manager reopens the exact audio-bearing OSTFP and issues fresh subscriptions. [Independent participant example](../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
+
+The optional cross-language exercise opens the JavaScript checkpoint in Python. A competing JavaScript save blocks Python's stale attempt. Python discards and reloads with manager approval, then saves against the newer storage revision. A new JavaScript manager verifies the three committed Save receipts, the absent receipt for the rejected Save, title and timing views, and the archive and resolved WAV identities. [Cross-language handoff](../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 ## OSTF Tools editing profile
 
@@ -65,7 +815,33 @@ The [editing interoperability specification](../spec/6.0/OSTF_TOOLS_EDITING_PROF
 
 ## Track freeze
 
-The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspection, freeze, unfreeze and render playback. SDK work starts with validating the saved state and its bound audio asset. Rendering and atomic transitions remain planned.
+The [track freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md) defines state inspection, freeze, unfreeze and render playback. TypeScript/JavaScript and Python inspect declarations, verify the bound PCM WAVE and stage complete ZIPs. Both reference hosts exercise conditional SQLite Save, reopen and Undo, including a competing mixer Save. A single-region fixture verifies the chosen pre-fader PCM sample. The MIDI signal exercise checks the instrument and insert switch and measures pre- and post-fader sends. Both SDKs report the saved tap for each send through playback inspection. Native rendering and audio-device playback remain host responsibilities. [MIDI signal exercise](../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+
+The offline DAW capture checker verifies six saved archive checkpoints and 24 WAVs for either MIDI or a single native audio region. The audio profile resolves the original bound WAV and checks source-frame offset, placement and silence outside the region independently of the host's live capture. Synthetic tests cover successful evidence, changed stale archives, wrong send taps, double playback, incorrect source offsets and region edits on unfreeze. Independent DAW captures remain pending. [DAW capture procedure](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+
+Before staging freeze or unfreeze, both SDKs check the original regions' declared frame windows and fades as well as their media bindings. For recognized integer PCM WAVE sources, the actual frame count, sample rate and channel count are checked against the saved metadata. The shared WAV inspector accepts standard PCM and WAVE_FORMAT_EXTENSIBLE with the integer PCM subtype, equal valid and container bit depths, and one or two channels. [Staging constraints](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+Active Portable DSP slots on the target channel are checked for graph mapping and required media bindings. Boolean device automation contributes to both this check and the native state check across the render interval for freeze or the live timeline for unfreeze. Staging updates the Portable DSP Production pin and its Manifest digest, preserving the graph and resource bytes. [Portable DSP dependency example](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
+The four localized editions cover declarations, bound render inspection, staging, replacement, unfreeze, reference Save and Undo, MIDI signal routing and all four DAW capture profiles. All 28 diagram and code blocks match the source. Local verification covered 360,000 PCM frames and 29 synthetic capture regressions. [Japanese reader guide](../examples/sdk/track-freeze/README.md)
+
+The JavaScript and Python reference hosts reject source device automation edits while frozen and demonstrate combining unfreeze and source editing in one saved revision with Undo and Redo. The host's operation handlers enforce this edit policy. [Frozen edit reference test](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
+The optional offline capture profile verifies the same edits across 11 OSTFP checkpoints, 44 PCM WAVs and a reported revision trace. The base six-checkpoint profile remains available. Independent DAW capture is pending. [Extended DAW capture](../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
+
+The capture checker can run a DAW adapter with a machine-readable case for either capture version, then verify the output. The subprocess tests use simulated files. [Adapter execution and case fields](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+
+Both SDKs stage an explicit replacement for one saved freeze using a new host-rendered WAVE. The candidate retains the old WAVE, other freezes and mixer edits. [Replacement staging](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
+The Node.js and Python reference hosts compare competing rerender Saves and reject an old render digest after reload. They verify the selected WAV after Save, then verify exact Undo and Redo. [Reference replacement round trip](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+The optional rerender capture profile verifies the same sequence from 12 OSTFP checkpoints, 48 WAVs and reported revisions. Existing capture profiles remain available. [Rerender capture procedure](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
+
+Both SDKs can validate and clear every saved freeze record in one candidate. The operation preserves render assets, bindings and mixer settings and fails as a unit if live inputs are unavailable. [All-track unfreeze](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
+Both reference hosts verify one conditional Save and one Undo for a project with frozen MIDI and audio tracks. A competing mixer Save retains both freezes, and a successful retry reopens through the published package reader. [All-track Save and Undo](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+
+The optional all-track capture profile checks 13 OSTFP checkpoints, 59 WAVs and reported revisions for that sequence. It compares the isolated audio sends and master and the separate MIDI pre-fader input. Independent DAW capture is pending. [All-track capture procedure](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)
 
 ## Match an audio boundary to the tempo saved in the score
 
@@ -172,6 +948,197 @@ General OSTFP readings were added by third parties. `supplement` and `metadata` 
 Creating a new package. `packageScore` / `package_score` to use. Fixed 5.4 and 6.0 single scores are stored in the same byte and check the new Manifest Score Digest, ZIP upper limit, and reopen.[Preservation of new projects.](../sdk/DEVELOPER_GUIDE.ja.md#自作スコアを新規プロジェクトとして保存する)
 
 Open a fixed version and 6.0 Score OSTFP on both SDK's common entrance. The user will specify the input size, number of members, and the upper limit of the deployment job. The distinction from the entry changes after the preservation of the previous job and calling, the unknown version and the diagnosis of the initial draft were tested in common cases.[Use of SDK.](../sdk/DEVELOPER_GUIDE.ja.md)
+
+<a id="portable-dspの単体c実行"></a>
+## Run Portable DSP from standalone C++
+
+The standalone `portable_dsp_wav_gain` example applies linear gain to mono or stereo 16-bit integer PCM WAV and produces a new WAV and a machine-readable result. Windows checks verified the output PCM, JSON result, clipping and refusal to overwrite the input. [Standalone WAV example](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+`--describe` reports the processing capability, audio formats, gain unit and range, and result version in JSON. Windows checks verified the WAV outputs at both declared gain limits and the result version.
+
+An optional Python client discovers the WAV CLI capabilities, runs processing in a separate process and receives the result. Windows checks compared the generated PCM and JSON result, error codes on failure, and preservation of existing files. [Python client usage](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)
+
+The local JSON adapter reports an input schema based on supported formats and gain range. It processes WAV files in the audio directory selected at startup. Windows checks verified Japanese filenames, processed PCM, and refusal of paths outside the directory and overwrites. [Local JSON adapter usage](../sdk/portable-dsp/README.md#use-the-local-json-tool)
+
+An optional MCP stdio adapter exposes the same gain operation. An independent JSON-RPC client on Windows checked tool discovery, PCM output, structured results and errors. [MCP adapter usage](../sdk/portable-dsp/README.md#connect-a-local-mcp-client)
+
+Read-only WAV analysis returns per-channel linear peak and RMS for mono or stereo PCM16. Windows checks used the CLI and an independent MCP client to verify the values and that the input file was preserved. [WAV analysis usage](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+WAV inspection through the CLI, local JSON or MCP stdio can count occurrences of the positive and negative PCM16 limits per channel in a selected range. Windows checks covered full, partial and empty ranges and combining these counts with other measurements. [PCM16 limit sample counts](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)
+
+WAV inspection through the CLI, local JSON or MCP stdio can report the normalized dot product of left and right PCM16 samples in a selected range. Windows checks covered identical waveforms, reversed polarity, zero dot product, one silent channel, mono and empty ranges. [Compare left and right WAV channels](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)
+
+Standalone comparison JSON, local JSON and MCP stdio report before and after stereo similarity and their signed difference for each aligned window. Windows checks covered a difference of −2, zero dot product, null for one silent channel or mono, and a short final window. [Compare stereo similarity by window](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)
+
+The same comparison routes report before and after Mid/Side RMS and their signed differences for each aligned window. Windows checks compared polarity, silence, mono and PCM16 values before rounding to integers. [Compare Mid/Side RMS by window](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)
+
+The optional C ABI preview reports the ABI version and applies fixed gain to caller-owned Float32 buffers. Windows checks used a standalone C consumer after installation and verified exported symbols and unchanged buffers after invalid arguments. [Fixed gain through the C ABI](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
+
+The same C ABI preview prepares, processes, resets and releases a fixed delay through an opaque handle. The standalone C example on Windows checked history across blocks, refusal of invalid sizes and silence after reset. [Fixed delay through the C ABI](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)
+
+The standalone C++ runtime's one-pole low-pass filter keeps per-channel history for interleaved and planar Float32 buffers. Windows checks covered impulse responses across blocks, frequency responses at 48 kHz and 96 kHz, and refusal of overlapping buffers. [One-pole low-pass for Float32 streams](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)
+
+The standalone C++ biquad processes Float32 with normalized coefficients and binary64 history. Windows checks covered an impulse, split blocks and state preservation when rejecting a block with out-of-range values. [Normalized biquad](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)
+
+The standalone C++ FIR filter copies application-supplied coefficients and processes interleaved and planar Float32. A separate Windows C++ project linked against the installed library verified a three-tap impulse response. [Fixed impulse response](../sdk/portable-dsp/README.md#standalone-fir)
+
+The optional C ABI applies the same biquad to interleaved Float32. Windows standalone C tests verified distinct status codes for invalid sizes and numeric errors and confirmed that both samples and history are preserved after failure. [Biquad through the C ABI](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)
+
+The standalone Python example passes normalized coefficients to the same C ABI biquad. Windows checks covered an impulse across blocks, distinct numeric errors, and preservation of input and history. [Normalized biquad from Python](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)
+
+The optional C ABI prepares the same one-pole low-pass filter and processes interleaved Float32, with reset and release. Windows checks ran a C example against the installed library and checked the existing Python gain and delay paths for regressions. [One-pole low-pass through the C ABI](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)
+
+The standalone Python example applies the C ABI one-pole low-pass filter to consecutive blocks. Windows checks verified the impulse response, preservation of invalid blocks, cutoff validation and release. [One-pole low-pass from Python](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)
+
+The PCM16 WAV low-pass example uses the installed filter to process mono and stereo audio. Windows checks verified matching output across block sizes, rounding and protection of existing files. [Low-pass a WAV file](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)
+
+When the library provides the required C functions, local MCP can discover and run WAV low-pass processing. Windows checks confirmed discovery with older and newer DLLs and verified that an older delay-only DLL still supports delay. [WAV low-pass over MCP](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)
+
+A separate MCP connection can compare a low-pass output with its original WAV. Windows checks compared the output's peak and RMS in each window against values calculated from PCM16. [Peak and RMS before and after low-pass](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)
+
+The standalone Python example uses only the standard library to call fixed gain through the installed C ABI. Windows checks covered ABI version matching, buffer layout validation and in-place processing. [Fixed gain from Python](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)
+
+The same Python example owns a fixed-delay handle, processes blocks, resets and releases it. Windows checks covered rejection of invalid blocks, history across blocks and release after exceptions. [Fixed delay from Python](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)
+
+The standalone Python WAV example applies fixed delay to PCM16 in blocks and can preserve the original duration or include the tail. Windows checks covered the PCM16 limits, short mono inputs, empty input and preservation of existing output. [Apply fixed delay to WAV from Python](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)
+
+External clients can read the required ABI, input units and defaults, and result frame counts from the WAV delay capability description. Windows checks verified discovery without the library and the actual generated output. [WAV delay capability description](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)
+
+The optional MCP stdio adapter applies PCM16 WAV delay with the installed C library to files under a selected audio directory. An independent Windows client verified tool discovery, structured output, the delay tail and protection of existing outputs. [Local MCP WAV delay](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)
+
+The client example can inspect a file returned by the delay tool using a second MCP tool. Windows checks verified the shift of peak positions on both channels and a null result for empty input. [Measure peak shifts after delay](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)
+
+The maximum absolute Mid/Side amplitudes can also be compared by window. An independent MCP test on Windows and the four-language example obtained RMS and peak in the same request and confirmed that the values differ in a window that includes silence. [Compare Mid/Side peak and RMS](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)
+
+WAV inspection through the CLI, local JSON or MCP stdio returns Mid/Side RMS using half the sum and half the difference of the left and right channels. Windows checks covered half steps before rounding, near-full-scale values, silence, empty ranges, mono and explicit ranges. [Mid/Side RMS](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)
+
+The CLI, local JSON and MCP stdio can also return the maximum absolute Mid/Side amplitudes. Windows checks used independent reference values for isolated peaks, full scale, half steps, silence and empty ranges. [Mid/Side peaks](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)
+
+With a specified window length, inspection also reports Mid/Side peaks for successive windows. Windows checks covered a nonzero starting position, a short final window, empty ranges and mono windows. [Mid/Side peaks per window](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)
+
+The same windows can report Mid/Side RMS before rounding for comparison with the peaks. Windows checks covered RMS in a short final window and windows that have the same peak but different RMS. [Mid/Side RMS per window](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)
+
+The CLI, local JSON and MCP stdio report stereo similarity by window. Windows checks covered a file mixing identical and opposite-polarity waveforms, zero dot product, one silent channel, a short final window and an empty range. [Stereo similarity per window](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)
+
+The MCP example extracts a window with negative similarity and downmixes it to mono. Windows checks verified the output PCM and preservation of the input. [Preview an opposite-polarity window in mono](../sdk/portable-dsp/README.md#preview-an-opposite-polarity-window-in-mono)
+
+The CLI, local JSON and MCP stdio report DC offset for each window. Windows checks covered cancellation of positive and negative samples, a nonzero start, a short window, mono and an empty range. [DC offset per window](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)
+
+The MCP example extracts only a biased window, removes its DC offset and inspects it again. Windows checks verified the corrected PCM and preservation of the original. [Correct DC offset in an excerpt](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)
+
+The CLI, local JSON and MCP stdio report RMS for each channel in each window. Windows checks covered mono, changes in left and right levels, a short final window and an empty range. [Channel RMS per window](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)
+
+The MCP example compares the window with the highest peak to the window with the highest RMS and extracts audio based on RMS. An independent MCP test on Windows and the four-language example checked the PCM output. [Extract the window with the highest channel RMS](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)
+
+The CLI, local JSON and MCP stdio count samples at the PCM16 limits in each window. Windows checks excluded values adjacent to the endpoints and verified results for short windows, empty ranges and mono. [PCM16 limit counts per window](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)
+
+Standalone comparison JSON, local JSON and MCP stdio report per-channel endpoint counts before and after processing and their signed differences for aligned windows. Windows checks covered a nonzero start, a one-frame final window, an empty range and exclusion of values next to the endpoints. [Compare limit counts across windows](../sdk/portable-dsp/README.md#compare-pcm16-limit-counts-across-aligned-windows)
+
+The MCP example passes the output filename from gain processing to a windowed endpoint comparison. An independent Windows MCP test and the four-language example verified two clips during processing and three output samples at the limits. [Compare PCM16 limits after applying gain](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)
+
+The CLI, local JSON and MCP stdio report each channel's peak frame in each window. Windows checks verified the earliest match when positive and negative values tie, nonzero starts, silence, empty ranges and PCM16 full scale. [Channel peak frames per window](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)
+
+Standalone comparison JSON, local JSON and MCP stdio report before and after peak positions and their signed differences for each aligned window. Windows checked nonzero starts, earliest ties, null when one side is silent and a short final window. [Compare peak frame positions](../sdk/portable-dsp/README.md#compare-peak-frame-positions-across-aligned-windows)
+
+The MCP extraction example takes three stereo frames centered on each of the left-channel peaks found before and after processing. An independent Windows MCP test and the four-language example verified the output PCM. [Extract excerpts centered on both peaks](../sdk/portable-dsp/README.md#extract-excerpts-centered-on-both-peaks)
+
+The MCP example extracts stereo audio around a single channel's peak, then exports that channel as mono. Windows checks verified the output PCM and preservation of the original. [Export audio around one channel's peak](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)
+
+An MCP example selects the window with the strongest Side peak and uses peak location inspection to extract it. Windows checks covered a short final window and the output PCM, and ran the examples for all four languages. [Extract the strongest Side peak](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)
+
+The same inspection reports the first frame of each peak, measured from the start of the file. Windows checks verified the selected range and absolute position, ties, and `null` for silence. [Peak positions](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)
+
+The MCP example extracts audio around the reported peak position while staying within the file boundaries. Windows ran an independent MCP test with peaks at the start and end of a file and ran the examples for all four languages. [Extract audio around a peak](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)
+
+The linked MCP example compares Mid RMS, including half-step values, with the RMS of exported mono audio. Windows checks verified PCM rounding and RMS and ran the examples for all four languages. [Compare before and after export](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)
+
+MCP can invert a selected channel and compare stereo similarity and mono outputs over the same windows before and after the change. An independent Windows MCP test and the four-language example checked a difference of 2 in the first window, silence at the end, and PCM for both mono outputs. [Polarity correction example](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
+
+The MCP example inspects WAV before and after applying gain and compares the three output samples at the PCM16 limits with the two samples that clipped during gain processing. Windows ran the examples for all four languages. [Inspect before and after applying gain](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)
+
+The inspection range is specified by a starting frame and a frame count. Windows checks verified reference values across processing block boundaries, an empty range at the end, and rejection of out-of-range requests.
+
+The same inspection can add per-channel peaks for each window. The Windows CLI and an independent MCP client verified the partial final window, window and channel ordering, and upper limits. [Waveform preview data](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)
+
+The standalone Python example draws the window peaks in SVG. Windows checks verified bar widths proportional to frame counts, per-channel bar heights and regeneration of the published figure. [Drawing example](../sdk/portable-dsp/README.md#draw-the-waveform-preview)
+
+The same example draws two inspection results on a common frame axis and amplitude scale. Windows checks compared the PCM after applying 0.5 gain with the bar heights and verified rejection when comparison settings differed. [Compare original and processed waveforms](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)
+
+Two inspection JSON results can be compared and exported as JSON with the before and after linear peaks and their signed difference for each window. Windows checks used independent PCM references, swapped inputs and silent windows. [Peak differences as JSON](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)
+
+The local JSON and MCP adapters obtain the same comparison directly from two WAV files. Windows checks verified read-only behavior, signed differences, the MCP output schema and rejection of mismatched inputs.
+
+With RMS enabled, comparison returns per-channel RMS before and after processing and the difference over the entire selected range. Windows checks compared the values with independent PCM and verified empty ranges and the MCP output schema. [RMS comparison](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)
+
+Comparison can also return the before and after RMS and difference for each window. Windows checks compared the standalone JSON results, the local JSON and MCP outputs, and the result for a short final window. [RMS comparison by window](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)
+
+Aligned before and after comparisons can report per-channel DC offset and signed differences by window. Windows checks covered differences between endpoint values, short windows and requesting RMS alongside DC offset. [DC offset comparison by window](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)
+
+An MCP example removes the DC offset of an entire WAV and then compares windows to show that local bias can remain after the overall mean reaches zero. The independent Windows MCP test and the examples in four languages passed. [Compare windows after whole-file DC removal](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)
+
+The MCP example chains gain processing and windowed RMS comparison for windows of 2, 2 and 1 frames starting partway through the file. Windows passed the four-language examples and an independent test that checked the output PCM and preserved files. [Compare a selected range after applying gain](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)
+
+The standalone CLI extracts a selected PCM16 frame range to a new WAV. Windows checks verified byte equality with an independent reference WAV, empty ranges and refusal to overwrite. [PCM16 frame extraction](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
+The local JSON and MCP adapters also extract ranges within the selected directory. Windows checks verified the output PCM, MCP output schema, and refusal of out-of-range requests and overwrites.
+
+The standalone CLI normalizes mono or stereo PCM16 WAV to a target peak and reports measured input and output peaks and the clip count. Windows and Ubuntu checks covered reference PCM, silence and both PCM16 limits. Local JSON and MCP can create a normalized WAV within the configured audio directory. Windows checked requests and results for both adapters, output PCM and refusal to overwrite. [Peak normalization](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
+An independent MCP client used the filename returned by normalization to compare the original and output WAV files. It verified peaks for each window and RMS over the entire file. [Compare levels after normalization](../sdk/portable-dsp/README.md#compare-levels-after-normalization)
+
+The standalone CLI applies linear fades at the start and end of mono or stereo PCM16 WAV. Windows and Ubuntu checks verified PCM across a 4,096-frame processing boundary, fade endpoints and preservation of files. Local JSON and MCP also write a new faded WAV within the configured audio folder. Windows verified both adapters' output PCM and refusal to overwrite. [WAV fades](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
+An independent MCP client passed the filename returned by extraction to the fade tool. The output matched the expected PCM and preserved both the original WAV and the extracted file. [Extract and fade a clip](../sdk/portable-dsp/README.md#extract-a-clip-and-fade-its-edges)
+
+The standalone CLI converts stereo PCM16 WAV to mono PCM16 WAV by averaging the left and right channels. Windows and Ubuntu checks verified PCM including cancellation, rounding and processing boundaries, as well as sample rate and frame count. Local JSON and MCP also convert WAV. Windows checks verified channel count, output PCM and refusal to overwrite. [Convert stereo to mono](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+
+An independent MCP client sent the converted file for inspection and verified mono peaks by window and RMS over the entire file. [Measure after conversion](../sdk/portable-dsp/README.md#measure-the-mono-wav-after-conversion)
+
+Standalone CLI inspection can optionally measure DC offset for each channel. Windows and Ubuntu checks verified positive and negative values across the full file and selected ranges, empty ranges and PCM16 limits. Local JSON and MCP can request DC offset with `includeDcOffset`. Windows and Ubuntu checks covered schemas, ordinary inspection and peak comparison. [Measure DC offset](../sdk/portable-dsp/README.md#measure-dc-offset-in-a-wav)
+
+The standalone CLI corrects DC offset in a PCM16 WAV and writes a separate WAV. Windows and Ubuntu checks verified reference PCM for mono and stereo, measured offsets before and after, clip counts and preservation of the input. Local JSON and MCP also correct DC offset. Both systems verified output PCM, remeasurement and refusal to overwrite. [Correct DC offset](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
+The standalone CLI trims leading and trailing frames at or below an explicit peak threshold and reports the retained PCM and its original starting frame. Windows and Ubuntu checks covered processing boundaries, frames equal to the threshold, zero-frame output and refusal to overwrite. Local JSON and MCP also trim audio. Both systems verified frame metadata and inspection of zero-frame WAV. [Trim quiet audio from a WAV](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
+
+A client can pass the filename returned by trimming to the fade tool and retain the original starting frame and output frame count. Independent MCP clients on Windows and Ubuntu verified final PCM and rejection of an invalid fade range. [Fade a trimmed clip](../sdk/portable-dsp/README.md#fade-a-trimmed-clip-and-keep-its-source-position)
+
+The standalone CLI can export either channel of a stereo PCM16 WAV to a mono WAV. Windows and Ubuntu checks verified reference PCM, empty input and refusal to overwrite. Local JSON and MCP also export individual channels, and both systems verified left and right output. [Export a single channel](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
+
+The standalone CLI joins mono PCM16 WAVs of matching sample rate and length into stereo. Windows and Ubuntu checks verified left-right order, reference PCM, refusal of mismatches and refusal to overwrite. Local JSON and MCP also join them. Both systems verified identical PCM after splitting and rejoining the two channels. [Join mono WAVs as stereo](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
+
+An independent MCP client matched the extracted left and right files using their names and channel metadata. Rejoining reproduced the original PCM, and swapping the inputs swapped the output channels. [Split and rejoin stereo](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)
+
+The standalone CLI concatenates PCM16 WAVs with matching sample rates and channel counts in playback order. Windows and Ubuntu checks covered PCM, the join, empty inputs and refusal of mismatches. Local JSON and MCP also concatenate WAVs. Both systems verified concatenation of extracted files, input order and empty inputs. [Append WAV files](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+The standalone CLI reverses PCM16 WAV frame order. Windows and Ubuntu checks verified processing boundaries, channel order and empty input. Local JSON and MCP also reverse WAVs. Both systems verified two reversals and file preservation for mono, stereo and empty inputs. [Reverse a WAV in time](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
+The standalone CLI can add a specified number of silent frames before and after a PCM16 WAV. Windows and Ubuntu checks verified PCM, the starting position of the original frames, empty input and refusal of over-limit requests. Local JSON and MCP also add silence. Both systems used the returned frame metadata to extract the original PCM. [Add silence to a WAV](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
+The start and length returned by silence padding let a client extract the original audio with its original silence intact. Independent MCP tests on Windows and Ubuntu verified frame metadata and equality with the original PCM. [Recover original frames with MCP](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)
+
+The standalone CLI inverts the polarity of all channels in a PCM16 WAV, or one channel of a stereo WAV. Windows checks verified left and right output PCM separately, processing boundaries and saturation counts. [Invert WAV polarity](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
+Local JSON and MCP stdio expose the same polarity inversion. An independent Windows MCP test verified input and output schemas, generated PCM, saturation counts and preservation of the input WAV. [Invert WAV polarity](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
+MCP can invert one channel and then downmix to mono. Windows checks verified cancellation of identical waveforms and the residual at the PCM16 limit. [Cancellation after inversion](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)
+
+MCP provides output schemas for successful WAV inspection and gain results. An independent Windows client verified that the schemas match the actual results.
+
+The optional CLAP example uses an installed Portable DSP library and the official CLAP 1.2.7 headers to change stereo Float32 gain at specific frames. On Windows the test host loaded the `.clap`, verified separate and in-place output, and restored gain saved through the CLAP state extension in a fresh instance. Independent DAW testing and VST3 and AU integration were follow-up work for this example. [CLAP example](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect) · [Save and restore state](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
+
+On Windows the independent `clap-validator` 0.4.1 passed 32 checks and skipped 12 inapplicable checks. It covered byte-identical state, short processing blocks, automation and input/output buffers. [Independent validation command](../sdk/portable-dsp/README.md#run-independent-clap-validation)
+
+In the Windows test host, the automation in an active block did not overwrite a gain restored concurrently for the next block. Reopening an actual DAW project remains unverified. [State restoration check](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
+
+`process_planar` on `GainSmoother` and `Delay` can keep the input arrays intact and write to separate output. Exact input and output aliasing for one channel is handled in place. The processors reject partial overlaps and overlaps across channels before processing. Windows checks matched in-place and separate-output samples. [Input and output buffers](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)
+
+`GainSmoother::process_planar` and `Delay::process_planar` process per-channel Float32 arrays directly. Windows checks compared split blocks, midstream buffer layout changes and state after rejected null channels or invalid layouts with interleaved processing. [Per-channel buffers](../sdk/portable-dsp/README.md#process-separate-channel-buffers)
+
+`portable_dsp::GainTimeline` maps the host's schedule in absolute frames to `GainRampEvent` entries for each block. The caller specifies the output array capacity. A capacity error reports the required count and preserves the array. `restore_before` restores `GainSmoother` state immediately before a frame without reprocessing audio. Windows verified that output after seeking matched continuous playback. Restoring delay history and integration with plug-in formats were follow-up work. [Map schedules to audio blocks](../sdk/portable-dsp/README.md#map-scheduled-gain-to-audio-blocks) · [Restore gain after a seek](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)
+
+`portable_dsp::process_gain_events` switches fixed gain at frame offsets and carries the last value into the next block. `portable_dsp::GainSmoother` applies the same offset convention to linear amplitude ramps with specified frame durations that can cross blocks. Standalone C++ applications can call both. Event bridging for specific host formats was follow-up work. [Change gain at a frame](../sdk/portable-dsp/README.md#change-gain-at-a-frame-within-a-block) · [Ramp gain across blocks](../sdk/portable-dsp/README.md#ramp-gain-across-block-boundaries)
+
+`sdk/portable-dsp` began as a C++17 source preview for applying fixed linear gain and fixed-length delay in place to Float32 buffers independently of OSTF document loading. The public entry points were `portable_dsp::process_gain` and `portable_dsp::Delay`. On Windows a copy of this directory was built and installed in isolation, and another CMake project linked to `PortableDSP::portable_dsp`. Split stereo blocks matched the output and delay tail, and reset restored silence. Graph execution, instruments and host format adapters were follow-up work at that checkpoint. [Standalone build and API](../sdk/portable-dsp/README.md)
 
 <a id="portable-dspの音声出力"></a>
 ## Portable DSP audio output.
@@ -319,7 +1286,7 @@ The following is a development priority map, not a supported-capability report. 
 |---|---|---|
 | `basic` | M1 bounded inspection and original-byte export; M2 scoped song-reference validation started. | Full-module interpretation, exact supported versions and larger input limits. |
 | `midi` | M2 explicit note/event/time interpretation and scoped edits. | MIDI import/export direction, performance realization and sound-engine selection. |
-| `notation` | Preserve unmodified data and references early; interpret as required by edits. | MusicXML mappings, rational-clock edits, notation presentation and layout implementation. |
+| `notation` | Preserve unmodified data and references early; interpret as required by edits. The [MusicXML reference hosts](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save) agree on competing saves, exact Undo and Redo, and SQLite receipts for standalone Core and OSTFP with static routing. The [multi-region Save examples](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save) verify re-review after a Manifest-only save, a replacement WAV or a region move. The [offline DAW capture check](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture) verifies five OSTFP states and ten pre-fader WAVs at 12 kHz or 48 kHz, checking both PCM samples and RIFF structure. Its [diagnostic fixtures and four-language guide](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture) run at both 12 kHz and 48 kHz in the Ubuntu develop check, with one report per rate. The local adapter runner can require the save trace and both timing approvals with `--require-evidence`. | Independent DAW capture and audio output, other time-dependent Production state, automatic MusicXML conversion, notation presentation and layout implementation. |
 | `vocal` | Preserve Core lyrics, Voices and Special Track references. | Aligned lyric/phoneme edits, external singing engines and actual resynthesis. |
 | `audio` | Preserve source bytes and descriptors without decoding or executing them. | Region/edit-plan execution, pitch operations, source isolation and explicit executable domains. |
 | `production` | Preserve channels, devices, routes, automation and inactive alternatives. | Routing-aware edits, Take/Comp selection, actual processors and playback. |
