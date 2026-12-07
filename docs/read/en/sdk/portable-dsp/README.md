@@ -3961,6 +3961,8 @@ node examples/sdk/compare-high-pass-biquad.mjs audition-project --audition
 
 Run from the repository root with the SDKs available. The example reopens `filter.ostfp`, decodes the archived WAV and supplies Float64 PCM to the graph's `main` input. The JavaScript comparison opens the archive, checks its WAV and the comparison files against `receipt.json`, then compares the renders byte for byte. On Windows both SDKs returned identical Float64 bytes for all 67,584 stereo frames. The Float64 rendition rounded to PCM24 differed from the standalone reference by at most one sample code. The standalone file chain quantizes between stages, while the saved graph keeps Float64 samples through both stages. [Python example](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript comparison](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
 
+JavaScript also decodes the bound PCM24 WAV before rendering and compares its Float64 input with Python's. The example refuses altered comparison PCM even if its receipt has been updated. It also refuses a bound PCM16 WAV or a missing Core resource binding.
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 ## Measure 128 pitch bends per block

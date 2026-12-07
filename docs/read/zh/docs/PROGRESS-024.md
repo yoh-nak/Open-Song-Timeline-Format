@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2301–2369
+[全部记录](PROGRESS.md) · 2301–2370
+
+<a id="同梱wavから両sdkが独立にpcmを読み込む"></a>
+## 两个 SDK 独立解码包内 WAV
+
+JavaScript 也会解析 OSTFP 的 Core 资源，将包内 PCM24 WAV 解码为 Float64 输入。在 Windows 上，两个 SDK 的输入和输出逐字节一致。对照拒绝了被修改的输入、替换成 PCM16 的 WAV 以及缺失的 Core 资源绑定。正式发布继续暂缓。
 
 <a id="試聴wavとエフェクトをostfpから再現する"></a>
 ## 通过 OSTFP 重现试听 WAV 和效果

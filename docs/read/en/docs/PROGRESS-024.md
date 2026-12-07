@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2369
+[All entries](PROGRESS.md) · 2301–2370
+
+<a id="同梱wavから両sdkが独立にpcmを読み込む"></a>
+## Decode the packaged WAV independently in each SDK
+
+JavaScript now also resolves the OSTFP Core resource and decodes the packaged PCM24 WAV to Float64 input. On Windows both SDKs produced byte-identical inputs and outputs. The comparison refused modified input evidence, a PCM16 substitution and a missing Core resource binding. The formal release remains on hold.
 
 <a id="試聴wavとエフェクトをostfpから再現する"></a>
 ## Reproduce the audition WAV and effects from OSTFP

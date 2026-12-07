@@ -1,4 +1,6 @@
 {
+  "Audition comparison": "試聴の比較手順",
+  "Both SDKs independently decode the bound PCM24 WAV before running the graph. The comparison rejects changed intermediate PCM, a bound PCM16 WAV and a missing Core binding.": "両SDKは、紐付けられたPCM24 WAVをそれぞれデコードしてからグラフを実行します。中間PCMの改変、PCM16 WAVへの差し替え、Coreリソースの紐付け欠落を検出すると比較を中止します。",
   "An OSTFP comparison example saves the audition WAV and the same filter and gain graph. On Windows, both SDKs produced identical Float64 audio and both package checks reported no diagnostics. The graph output rounded to PCM24 stayed within one sample code of the standalone two-file processing chain.": "OSTFPの比較例は、試聴WAVと同じフィルター・ゲインのグラフを保存します。Windowsでは両SDKのFloat64音声が全バイト一致し、パッケージ検査はいずれも診断なしでした。グラフの出力をPCM24に丸めると、ファイルを介して2段階で処理した結果との差は最大1サンプルコードでした。",
   "Saved audition graph": "保存した試聴用グラフ",
   "Audition effect chain": "試聴版のエフェクトチェーン",

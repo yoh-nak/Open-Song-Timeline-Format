@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2369
+[Todos los registros](PROGRESS.md) · 2301–2370
+
+<a id="同梱wavから両sdkが独立にpcmを読み込む"></a>
+## Decodificar el WAV del paquete por separado en ambos SDK
+
+JavaScript también resuelve el recurso Core de OSTFP y decodifica el WAV PCM24 del paquete como entrada Float64. En Windows las entradas y salidas de ambos SDK coincidieron byte a byte. La comparación rechazó la entrada de referencia alterada, una sustitución por PCM16 y la ausencia del vínculo con el recurso Core. La publicación formal sigue en pausa.
 
 <a id="試聴wavとエフェクトをostfpから再現する"></a>
 ## Reproducir el WAV de audición y sus efectos desde OSTFP

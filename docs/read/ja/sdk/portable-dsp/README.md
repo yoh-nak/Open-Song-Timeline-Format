@@ -4109,6 +4109,8 @@ node examples/sdk/compare-high-pass-biquad.mjs audition-project --audition
 
 両SDKを利用できる状態でリポジトリのルートから実行します。Pythonの例は `filter.ostfp` を開き直し、同梱WAVをFloat64 PCMにしてグラフの `main` 入力へ渡します。JavaScriptの例は同梱WAVと比較ファイルを `receipt.json` に照合し、処理結果を比較します。Windowsでは67,584ステレオフレームのFloat64が全バイト一致しました。PCM24へ丸めると、単体WAV処理との差は最大1コードでした。単体処理は段の間でもPCM24に丸め、グラフは2段ともFloat64で処理します。
 
+JavaScriptも、Coreリソースに紐付いたPCM24 WAVをデコードしてから処理し、Float64入力をPythonの入力と比較します。比較用PCMの改変は、確認用のハッシュが更新されていても拒否します。同梱WAVがPCM16の場合と、Coreリソースの紐付けがない場合も処理を止めます。
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>

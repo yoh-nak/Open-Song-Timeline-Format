@@ -4109,6 +4109,8 @@ node examples/sdk/compare-high-pass-biquad.mjs audition-project --audition
 
 Ejecuta los comandos desde la raíz del repositorio con ambos SDK disponibles. Python reabre `filter.ostfp`, decodifica el WAV archivado y entrega PCM Float64 a la entrada `main`. JavaScript coteja el WAV archivado y los archivos de comparación con `receipt.json` y compara las salidas. En Windows, los 67 584 cuadros estéreo Float64 coincidieron byte a byte. Tras redondear a PCM24, la diferencia con el WAV procesado por separado fue de un código como máximo. El proceso por archivos cuantiza entre etapas y el grafo conserva Float64 en ambas.
 
+JavaScript también decodifica el WAV PCM24 vinculado antes de procesarlo y coteja su entrada Float64 con la de Python. El ejemplo rechaza el PCM de comparación alterado aunque se haya actualizado su huella. También rechaza un WAV PCM16 vinculado o la ausencia del vínculo con el recurso de Core.
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>

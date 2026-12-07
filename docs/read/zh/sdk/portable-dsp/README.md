@@ -4109,6 +4109,8 @@ node examples/sdk/compare-high-pass-biquad.mjs audition-project --audition
 
 配置好两个 SDK 后，从仓库根目录运行。Python 重新打开 `filter.ostfp`，将包内 WAV 解码为 Float64 PCM 并送入处理图的 `main` 输入。JavaScript 根据 `receipt.json` 核对包内 WAV 和比较文件，再逐字节比较输出。在 Windows 上，两者的 67,584 个立体声帧完全一致。舍入为 PCM24 后，与独立 WAV 流程的最大差异为一个采样码值。独立流程在两个阶段之间也执行量化，处理图在两个阶段始终使用 Float64。
 
+JavaScript 也会在渲染前解码绑定的 PCM24 WAV，并将 Float64 输入与 Python 的输入对照。即使更新了校验记录，示例也会拒绝被修改的对照 PCM。绑定的是 PCM16 WAV 或缺少 Core 资源绑定时，示例同样会停止处理。
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>

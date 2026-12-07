@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同梱WAVから両SDKが独立にPCMを読み込む
+
+JavaScriptもOSTFPのCoreリソースを解決し、同梱のPCM24 WAVからFloat64入力を生成するようにした。Windowsで両SDKの入力と出力が全バイト一致した。比較用入力の改変、PCM16への差し替え、Coreリソースの紐付け欠落を拒否した。正式リリースは保留。
+
 ## 試聴WAVとエフェクトをOSTFPから再現する
 
 試聴WAVと880 Hzのハイパス、線形ゲイン0.5を同じOSTFPに保存する例を追加した。Windowsで67,584ステレオフレームを再計算し、PythonとJavaScriptのFloat64出力は全バイト一致した。単体WAV処理との差は最大1 PCM24コードだった。両SDKのパッケージ検査は診断なし。LinuxのGitHub Actionsに同じ比較を追加した。正式リリースは保留。

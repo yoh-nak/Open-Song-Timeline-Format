@@ -1,4 +1,8 @@
 {
+  "Audition comparison": "试听对照",
+  "Both SDKs independently decode the bound PCM24 WAV before running the graph. The comparison rejects changed intermediate PCM, a bound PCM16 WAV and a missing Core binding.": "两个 SDK 分别解码绑定的 PCM24 WAV，再执行处理图。若中间 PCM 被修改、绑定的是 PCM16 WAV 或缺少 Core 绑定，对照会停止。",
+  "JavaScriptもOSTFPのCoreリソースを解決し、同梱のPCM24 WAVからFloat64入力を生成するようにした。Windowsで両SDKの入力と出力が全バイト一致した。比較用入力の改変、PCM16への差し替え、Coreリソースの紐付け欠落を拒否した。正式リリースは保留。": "JavaScript 也会解析 OSTFP 的 Core 资源，将包内 PCM24 WAV 解码为 Float64 输入。在 Windows 上，两个 SDK 的输入和输出逐字节一致。对照拒绝了被修改的输入、替换成 PCM16 的 WAV 以及缺失的 Core 资源绑定。正式发布继续暂缓。",
+  "同梱WAVから両SDKが独立にPCMを読み込む": "两个 SDK 独立解码包内 WAV",
   "An OSTFP comparison example saves the audition WAV and the same filter and gain graph. On Windows, both SDKs produced identical Float64 audio and both package checks reported no diagnostics. The graph output rounded to PCM24 stayed within one sample code of the standalone two-file processing chain.": "OSTFP 对照示例保存试听 WAV 和相同的滤波与增益图。在 Windows 上，两个 SDK 输出的 Float64 音频逐字节一致，两种包检查均未报告诊断。图输出舍入为 PCM24 后，与分两步处理 WAV 的独立流程相比，最大相差一个采样码值。",
   "Saved audition graph": "已保存的试听处理图",
   "試聴WAVと880 Hzのハイパス、線形ゲイン0.5を同じOSTFPに保存する例を追加した。Windowsで67,584ステレオフレームを再計算し、PythonとJavaScriptのFloat64出力は全バイト一致した。単体WAV処理との差は最大1 PCM24コードだった。両SDKのパッケージ検査は診断なし。LinuxのGitHub Actionsに同じ比較を追加した。正式リリースは保留。": "新增示例将试听 WAV、880 Hz 高通滤波器和 0.5 线性增益保存在同一个 OSTFP 中。Windows 上重新处理了 67,584 个立体声帧，Python 与 JavaScript 的 Float64 输出逐字节一致，与独立 WAV 处理的最大差异为一个 PCM24 码值。两个 SDK 的包检查均未报告诊断。Linux 的 GitHub Actions 已加入相同对照。正式发布继续暂缓。",

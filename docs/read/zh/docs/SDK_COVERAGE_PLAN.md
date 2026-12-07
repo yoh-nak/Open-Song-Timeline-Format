@@ -131,6 +131,8 @@ CLAP 试听可以用现有的 C ABI 高通和独立 WAV 增益工具处理。Win
 
 OSTFP 对照示例保存试听 WAV 和相同的滤波与增益图。在 Windows 上，两个 SDK 输出的 Float64 音频逐字节一致，两种包检查均未报告诊断。图输出舍入为 PCM24 后，与分两步处理 WAV 的独立流程相比，最大相差一个采样码值。 [已保存的试听处理图](../sdk/portable-dsp/README.md#clap-audition-ostfp)
 
+两个 SDK 分别解码绑定的 PCM24 WAV，再执行处理图。若中间 PCM 被修改、绑定的是 PCM16 WAV 或缺少 Core 绑定，对照会停止。 [试听对照](../sdk/portable-dsp/README.md#clap-audition-ostfp)
+
 可选的八声部计时测试在 128 个连续立体声块中核对直接处理与 CLAP 采样一致，每块包含 128 个指定目标的音量事件。文档中的 Windows 用时包含操作系统调度。 [高密度音符音量基准测试](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 OSTF Tools 的 Node.js 参考宿主使用模拟后端验证一个插件参数的编辑与撤销。示例复用 SDK 提案格式。原生适配器及已保存项目的互操作仍待验证。 [范围和示例](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

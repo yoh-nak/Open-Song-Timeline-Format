@@ -131,6 +131,8 @@ La escucha CLAP se puede procesar con el filtro paso alto de la ABI de C y la he
 
 Un ejemplo comparativo de OSTFP guarda el WAV de audición y el mismo grafo de filtrado y ganancia. En Windows, ambos SDK produjeron audio Float64 idéntico y las dos comprobaciones del paquete terminaron sin diagnósticos. Al redondear a PCM24, la salida del grafo quedó a un código de muestra como máximo del procesamiento independiente en dos archivos. [Grafo de audición guardado](../sdk/portable-dsp/README.md#clap-audition-ostfp)
 
+Ambos SDK decodifican de forma independiente el WAV PCM24 vinculado antes de ejecutar el grafo. La comparación rechaza PCM intermedio modificado, un WAV PCM16 vinculado y un vínculo de Core ausente. [Comparación de la audición](../sdk/portable-dsp/README.md#clap-audition-ostfp)
+
 La prueba opcional de ocho voces verifica muestras idénticas entre procesamiento directo y CLAP en 128 bloques estéreo consecutivos, con 128 eventos de volumen dirigidos por bloque. Los tiempos documentados para Windows incluyen la planificación del sistema operativo. [Medición de volumen por nota con alta densidad](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 El host de referencia de OSTF Tools para Node.js verifica la edición y el deshacer de un parámetro con un backend simulado. El ejemplo reutiliza el formato de la propuesta del SDK. Quedan pendientes los adaptadores nativos y la interoperabilidad de proyectos guardados. [Alcance y ejemplo](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

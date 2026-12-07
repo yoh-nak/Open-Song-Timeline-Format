@@ -10,25 +10,41 @@ if (directory === undefined || (mode !== undefined && mode !== "--audition") || 
 }
 const audition = mode === "--audition";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
-const [project, input, expected] = await Promise.all(
+const [project, expectedInput, expected] = await Promise.all(
   ["filter.ostfp", "source.f64le", "output.f64le"].map(name => readFile(join(directory, name))),
 );
 const channels = 2;
-const frames = input.byteLength / (8 * channels);
+const frames = expectedInput.byteLength / (8 * channels);
 const expectedFrames = audition ? 67584 : 4800;
 if (frames !== expectedFrames) throw new Error(`The comparison expects ${expectedFrames} stereo Float64 frames.`);
 const byteLimit = audition ? 1048576 : 65536;
 const limits = {maxArchiveBytes: byteLimit, maxExpandedBytes: byteLimit, maxMembers: 12};
 const inspection = await inspectNativeOstfpCandidate(project, limits);
+let input = expectedInput;
 if (audition) {
+  // This repository example reuses the SDK's internal RIFF reader from the same build.
+  const { inspectPcmWave, signedWavePcmReader } = await import(
+    new URL("generation_exchange.js", import.meta.resolve("ostf-sdk-development"))
+  );
   const receipt = JSON.parse(await readFile(join(directory, "receipt.json"), "utf8"));
   const sourcePath = "assets/audition.wav";
   const resourceId = "audition-source";
-  const source = inspection.resolveResource(inspection.scorePath, "coreResource", resourceId).copyBytes();
+  const source = inspection.resolveResource(inspection.scorePath, "coreResource", resourceId);
   if (receipt.sourcePath !== sourcePath || receipt.sourceResourceId !== resourceId ||
-      sha256(source) !== receipt.sourceWavSha256 ||
-      sha256(input) !== receipt.inputFloat64Sha256 || sha256(expected) !== receipt.float64Sha256) {
+      sha256(source.copyBytes()) !== receipt.sourceWavSha256 || sha256(expected) !== receipt.float64Sha256) {
     throw new Error("Audition project or comparison files do not match the receipt.");
+  }
+  const wave = inspectPcmWave(source);
+  if (!wave || wave.bits !== 24 || wave.channels !== channels || wave.sampleRate !== 48000 || wave.frameCount !== frames) {
+    throw new Error("Expected the 67584-frame stereo PCM24 audition at 48 kHz in the project.");
+  }
+  const samples = frames * channels;
+  const payload = source.copyRange(wave.dataOffset, samples * 3, samples * 3);
+  const read = signedWavePcmReader(new DataView(payload.buffer, payload.byteOffset, payload.byteLength), 24);
+  input = Buffer.alloc(samples * 8);
+  for (let sample = 0; sample < samples; sample++) input.writeDoubleLE(read(sample) / (1 << 23), sample * 8);
+  if (!input.equals(expectedInput) || sha256(input) !== receipt.inputFloat64Sha256) {
+    throw new Error("The decoded project WAV differs from the Python comparison input.");
   }
 }
 const result = await renderPortableDspSerial(inspection, "filter", input, {

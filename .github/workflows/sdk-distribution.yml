@@ -218,6 +218,7 @@ jobs:
             "$work/install/lib/libportable_dsp_c.so" --audition "$work/audition/clap-24.wav" \
             "$work/effects/high-pass-half-gain.wav" --output-directory "$project"
           (cd sdk/typescript && node --input-type=module - "$project" --audition < ../../examples/sdk/compare-high-pass-biquad.mjs)
+          PYTHONPATH=sdk/python/src python -B examples/sdk/test_compare_high_pass_biquad.py "$project"
           PYTHONPATH=sdk/python/src python -B -m ostf_sdk.validate_cli --auto "$project/filter.ostfp"
           node sdk/typescript/bin/ostf-validate.mjs --auto "$project/filter.ostfp"
 
