@@ -94,6 +94,17 @@ def verify_distribution(probe, module, output, host_build):
         "--host-name", "JavaScript CLAP reference adapter", "--host-build", host_build, "--host-adapter", *adapter)
     gain_receipt, _, _, _ = verify_native_host_reopen(read_verified_native_detector(gain_reference), gain_run)
     assert gain_receipt["capture"]["frames"] == gain_frames and gain_receipt["byteIdenticalToReference"]
+    tap_outputs = []
+    for tap in ("preFader", "postFader"):
+        tap_reference = replay / f"native-detector-{tap}"
+        tap_run = host_run / f"native-regions-{tap}"
+        tap_frames = check_native_region_capture(tap_reference)
+        run("run_clap_sidechain_host.py", tap_reference, tap_run, "--native-regions",
+            "--host-name", "JavaScript CLAP reference adapter", "--host-build", host_build, "--host-adapter", *adapter)
+        tap_receipt, _, _, _ = verify_native_host_reopen(read_verified_native_detector(tap_reference), tap_run)
+        assert tap_receipt["capture"]["frames"] == tap_frames and tap_receipt["byteIdenticalToReference"]
+        tap_outputs.append(tap_receipt["capture"]["sha256"])
+    assert tap_outputs[0] != tap_outputs[1], "Pre-fader and post-fader captures must differ"
 
 
 def main():

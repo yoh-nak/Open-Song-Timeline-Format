@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2426
+[All entries](PROGRESS.md) · 2401–2427
+
+<a id="clapのプリポストフェーダーを再オープンで照合する"></a>
+## Verify CLAP pre-fader and post-fader taps after reopening
+
+Mix the same Regions and halve the amplitude with the route gain. The post-fader tap also applies the source channel gain and halves the amplitude again. The two reference hosts and the separate reopen process verify both outputs.
 
 <a id="保存したリージョンゲインでclapを再生する"></a>
 ## Replay CLAP with saved Region gain

@@ -701,6 +701,8 @@ The 44.1 kHz fixture uses native WAV sources and activates the reference CLAP co
 
 The native Region gain fixture halves the stereo program and the later mono detector Region before mixing. The earlier detector Region retains its original level. The capture records the saved gain and the original crop hash separately. Offline verification reconstructs the input and verifies the compressor output, including the output from the separate reopen adapter.
 
+The native tap fixtures use the same audio Regions and compare the pre-fader and post-fader captures. The observation hashes the Region mix and the routed detector separately. The offline verifier rebuilds both signals from the saved OSTFP, rejects a changed tap point in the observation, and checks the reopened stereo output.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

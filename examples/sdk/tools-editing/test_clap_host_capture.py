@@ -180,6 +180,14 @@ def check_native_region_capture(reference):
                     with test.assertRaisesRegex(AssertionError, reason):
                         verify_native_detector_evidence(folder)
 
+        report = json.loads(original_observation)
+        route = report["detector"].get("routeProcessing")
+        if route:
+            route["tapPoint"] = "postFader" if route["tapPoint"] == "preFader" else "preFader"
+            observation.write_text(json.dumps(report), encoding="utf-8")
+            with test.assertRaisesRegex(AssertionError, "detector crop or mixed identity differs"):
+                verify_native_detector_evidence(folder)
+
         # Even a coherently rehashed output must agree with the expected audio.
         offset = next(offset for offset in range(0, len(original_pcm), 8)
                       if struct.unpack_from("<f", original_pcm, offset)[0] != 0)

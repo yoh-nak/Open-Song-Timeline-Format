@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2426
+[Todos los registros](PROGRESS.md) · 2401–2427
+
+<a id="clapのプリポストフェーダーを再オープンで照合する"></a>
+## Verificar las tomas pre-fader y post-fader de CLAP tras reabrir
+
+Se mezclan las mismas regiones y la ganancia de la ruta reduce la amplitud a la mitad. La toma post-fader también aplica la ganancia del canal de origen y vuelve a reducir la amplitud a la mitad. Los dos anfitriones de referencia y el proceso de reapertura verifican ambas salidas.
 
 <a id="保存したリージョンゲインでclapを再生する"></a>
 ## Reproducir CLAP con la ganancia guardada de región

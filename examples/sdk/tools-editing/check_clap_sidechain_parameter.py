@@ -532,7 +532,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
 
 
 def check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
-                                  *, timing="constant"):
+                                  *, timing="constant", tap=None):
     target = route["targetDeviceId"]
     dry = (0.5, -0.25)
     frames = 3000
@@ -541,6 +541,9 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     native_program_case = fractional or timing == "rate-44100"
     gain_db = -6.020599913279624 if timing == "region-gain" else 0
     region_gain = 0.5 if timing == "region-gain" else 1
+    channel_gain_db = gain_db if tap else 0
+    if tap:
+        route = {**route, "tapPoint": tap, "gainDb": gain_db}
     first_region_end = 1470 if sample_rate == 44_100 else 1500
     # At 128 BPM and 960 PPQ, 32 Source Ticks are exactly 750 frames at 48 kHz.
     score_override = None
@@ -569,6 +572,8 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         start_tick, later_start = 33, 774
         later = (16384, 20480) * 750
         label = "native-detector-region-gain" if timing == "region-gain" else "native-detector-fractional"
+    if tap:
+        label = f"native-detector-{tap}"
     later_end = later_start + len(later)
     source = (4096, *(8192,) * 1125, -32768, *later, -32768)
     next_region = {"id": "detector-later", "channelId": route["sourceChannelId"], "sourceAssetId": "reference-audio",
@@ -597,6 +602,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     def build(later_region):
         return build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
                              title="Overlapping native detector regions", sidechain=route, score_override=score_override,
+                             sidechain_source_gain_db=channel_gain_db,
                              sidechain_region={"durationTicks": 64, "playbackMode": "native",
                                                "sourceStartFrame": 1, "sourceFrameCount": 1125},
                              additional_sidechain_regions=(later_region, muted),
@@ -660,6 +666,10 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     overlap = 1125 - later_start
     expected = (0.25,) * later_start + tuple(0.25 + sample for sample in later_signal[:overlap]) + later_signal[overlap:]
     expected += (0.0,) * (frames - later_end)
+    mixed_detector = expected
+    if tap:
+        tap_gain = 0.5 if tap == "preFader" else 0.25
+        expected = tuple(sample * tap_gain for sample in mixed_detector)
     session = [*command, str(sample_rate)] if sample_rate != 48_000 else command
     with open_sidechain(session) as backend:
         backend.restore_state(read_bound_states(archive, bindings)[target])
@@ -710,7 +720,12 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             regions[1]["gainDb"] = gain_db
         capture = pack_stereo(wet)
         detector_receipt = {"frames": frames, "channels": 1, "encoding": "float32le", "crops": regions,
-                            **pcm_layout(1, sample_rate), "mixed": identity(struct.pack(f"<{frames}f", *detector))}
+                            **pcm_layout(1, sample_rate), "mixed": identity(struct.pack(f"<{frames}f", *mixed_detector))}
+        if tap:
+            detector_receipt["routeProcessing"] = {
+                "tapPoint": tap, "gainDb": gain_db, "followMute": False, "sourceGainDb": channel_gain_db,
+                "sourceMuted": False, "routed": identity(struct.pack(f"<{frames}f", *expected)),
+            }
         channel_id = bindings[target].channel_id
         observation_path = directory / f"{label}-observation.json"
         args = ["node", HERE / "replay-clap-sidechain.mjs", saved, *command[:2], channel_id, target, observation_path]
@@ -889,6 +904,9 @@ def check_checkpoint(command, directory, compare_js, export_replay):
                                   timing="rate-44100")
     check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
                                   timing="region-gain")
+    for tap in ("preFader", "postFader"):
+        check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
+                                      timing="region-gain", tap=tap)
 
 
 def main():

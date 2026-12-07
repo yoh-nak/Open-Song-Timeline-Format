@@ -20,7 +20,7 @@ const connections = project.inspectProductionSidechains(deviceId);
 assert.equal(connections.length, 1);
 const [connection] = connections;
 const link = production.sidechainConnections.find(row => row.id === connection.id);
-assert.ok(connection.enabled && connection.tapPoint === "preFader" && connection.gainDb === 0 && !connection.followMute);
+assert.ok(connection.enabled);
 assert.equal(connection.targetChannelId, channelId);
 
 const identity = bytes => ({ byteLength: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
@@ -142,13 +142,23 @@ try {
   const frames = program.receipt.frames;
   const regions = production.audioRegions.filter(region => region.channelId === connection.sourceChannelId);
   const native = regions.some(region => region.playbackMode === "native");
+  if (!native) assert.ok(connection.tapPoint === "preFader" && connection.gainDb === 0 && !connection.followMute);
   const detector = native ? readNativeInput(connection.sourceChannelId, frames, connection.sourceChannels)
     : readInput(connection.sourceChannelId, connection.sourceChannels);
   assert.equal(frames, detector.receipt.frames);
+  const { tapPoint, gainDb, followMute, sourceGainDb, sourceMuted } = connection;
+  const routedDb = gainDb + (tapPoint === "postFader" ? sourceGainDb : 0);
+  const scale = native ? 10 ** (routedDb / 20) : 1;
+  const muted = native && followMute && sourceMuted;
+  if (native && (tapPoint !== "preFader" || gainDb !== 0 || followMute || sourceGainDb !== 0 || sourceMuted)) {
+    const routed = Buffer.alloc(frames * 4);
+    detector.samples.forEach((sample, frame) => routed.writeFloatLE(muted ? 0 : sample * scale, frame * 4));
+    detector.receipt.routeProcessing = { tapPoint, gainDb, followMute, sourceGainDb, sourceMuted, routed: identity(routed) };
+  }
   const input = [];
   const sampleAt = (block, index) => block.samples?.[index] ?? block.data.readInt16LE(index * 2) / 32768;
   for (let frame = 0; frame < frames; ++frame) {
-    input.push(sampleAt(program, frame * 2), sampleAt(program, frame * 2 + 1), sampleAt(detector, frame));
+    input.push(sampleAt(program, frame * 2), sampleAt(program, frame * 2 + 1), muted ? 0 : sampleAt(detector, frame) * scale);
   }
   const state = Buffer.from(device.stateBytes.copyBytes());
   host.stdin.end(`restore ${state.toString("hex")}\nreset\nrender-block ${frames} ${input.join(" ")}\nquit\n`);
