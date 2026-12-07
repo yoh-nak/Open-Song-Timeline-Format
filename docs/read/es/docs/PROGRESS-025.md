@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2448
+[Todos los registros](PROGRESS.md) · 2401–2449
+
+<a id="音声リージョンの開始位置を移動する"></a>
+## Mover el inicio de una región de audio
+
+Ambos SDK pueden preparar un nuevo inicio en Ticks de origen conservando el recorte WAV y la duración de la región. En la prueba a 48 kHz, la fuente mono pasó del cuadro 11250 al 5625 y la salida estéreo se conservó.
 
 <a id="付随文書の参照更新と証拠の再発行を一度に照合する"></a>
 ## Comprobar juntas las referencias de los documentos adjuntos y la nueva evidencia

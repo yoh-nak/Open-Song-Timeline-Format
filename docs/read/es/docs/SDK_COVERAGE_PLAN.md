@@ -746,6 +746,8 @@ Ambos SDK actualizan las huellas de Production y las entradas del Manifest para 
 
 La prueba combinada coloca las declaraciones adjuntas antes de Production en el Manifest. En un solo recorte, ambos SDK actualizan la referencia de Expression, conservan byte por byte el documento DSP sin referencia a Production, vuelven a emitir la evidencia con las declaraciones actualizadas y recuperan el archivo exacto anterior al recorte mediante el ID de historial.
 
+Ambos SDK preparan un movimiento de región de audio nativa en Ticks de origen con la misma política de dependencias y evidencia. El PCM de referencia a 48 kHz confirma que el recorte mono pasa del cuadro de salida 11250 al 5625 y que el recorte estéreo permanece intacto. La prueba rechaza un inicio negativo y un final fuera del rango seguro de Ticks.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

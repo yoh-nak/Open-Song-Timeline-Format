@@ -58,7 +58,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [解释演奏表情与处理音频](audio.md) | 4 |
 | [检查能力与可复现性](evidence.md) | 21 |
 | [读取 Lite 并转换格式](migrate.md) | 48 |
-| [打开工程并解析资源](archive.md) | 73 |
+| [打开工程并解析资源](archive.md) | 74 |
 | [读取乐谱、音符、时间与编辑历史](score.md) | 30 |
 | [保留原始字节并查看诊断](bytes.md) | 4 |
 
@@ -284,6 +284,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 |
 | [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 |
+| [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove) | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 |
 | [transferReviewedProductionHostExtension](archive.md#transferreviewedproductionhostextension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
 | [validateBaselineActiveGenerationContext](generation.md#validatebaselineactivegenerationcontext) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
 | [validateBaselineAudioRenderProjections](migrate.md#validatebaselineaudiorenderprojections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
@@ -336,6 +337,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 |
 | [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 |
+| [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove) | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 |
 | [transferReviewedProductionHostExtension](archive.md#transferreviewedproductionhostextension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
 | [validateBaselineAudioRenderProjections](migrate.md#validatebaselineaudiorenderprojections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
 | [validateCandidateAudioModel](archive.md#validatecandidateaudiomodel) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
@@ -846,6 +848,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 |
 | [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 |
+| [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove) | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 |
 | [transferReviewedProductionHostExtension](archive.md#transferreviewedproductionhostextension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
 | [validateBaselineActiveGenerationContext](generation.md#validatebaselineactivegenerationcontext) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
 | [validateBaselineAudioRenderProjections](migrate.md#validatebaselineaudiorenderprojections) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |

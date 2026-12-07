@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2448
+[All entries](PROGRESS.md) · 2401–2449
+
+<a id="音声リージョンの開始位置を移動する"></a>
+## Move the start of an Audio Region
+
+Both SDKs can stage a new start in Source Ticks while preserving the WAV crop and region duration. In the 48 kHz test the mono source moved from frame 11250 to frame 5625, and the stereo output was preserved.
 
 <a id="付随文書の参照更新と証拠の再発行を一度に照合する"></a>
 ## Verify companion pins and evidence reissue together

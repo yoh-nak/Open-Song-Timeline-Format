@@ -147,6 +147,7 @@
 | [stage_draft_track_unfreeze](#stage_draft_track_unfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [stage_draft_track_unfreeze_all](#stage_draft_track_unfreeze_all) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
 | [stage_ostfp_native_audio_region_crop](#stage_ostfp_native_audio_region_crop) | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 |
+| [stage_ostfp_native_audio_region_move](#stage_ostfp_native_audio_region_move) | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 |
 | [transfer_reviewed_production_host_extension](#transfer_reviewed_production_host_extension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
 | [UnboundOstfpResource](#unboundostfpresource) | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。 | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 |
 | [validate_candidate_audio_model](#validate_candidate_audio_model) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
@@ -2969,7 +2970,7 @@ ProductionWaveEvidenceReview
 | `new_ids: Mapping[str, str]` | — |
 | `max_document_bytes: int` | — |
 
-**この型を使う操作** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) · [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop)
+**この型を使う操作** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) · [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) · [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move)
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L18) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav)
 
@@ -3472,6 +3473,28 @@ stage_ostfp_native_audio_region_crop(source: bytes | bytearray, expected: Artifa
 **戻り値** `ByteSequence`
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L123) · [操作の契約](../../API_REFERENCE.md#stage-a-native-audio-region-crop)
+
+## stage_ostfp_native_audio_region_move
+
+[EN](../../../../en/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_move) · [ES](../../../../es/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_move) · [ZH](../../../../zh/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_move)
+
+**使う場面**　束縛済みの音声リージョンを曲の別の位置に移したい。
+
+**得られるもの**　指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+確認済みOSTFPで、束縛済みネイティブAudio Regionをタイムライン上で移動する候補を作ります。
+
+~~~python
+stage_ostfp_native_audio_region_move(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, region_id: str, start_tick: int, max_checks: int, *, review: ProductionWaveEvidenceReview | None=None) -> ByteSequence
+~~~
+
+**呼び出し方** `stage_ostfp_native_audio_region_move(source, expected, limits, region_id, start_tick, max_checks, review=review)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L136) · [操作の契約](../../API_REFERENCE.md#stage-a-native-audio-region-move)
 
 ## transfer_reviewed_production_host_extension
 

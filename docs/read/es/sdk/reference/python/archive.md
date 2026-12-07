@@ -147,6 +147,7 @@ Abrir proyectos y resolver recursos
 | [stage_draft_track_unfreeze](#stage_draft_track_unfreeze) | Descongelar una pista y conservar los ajustes actuales de mezcla | Recibe un OSTFP candidato con un registro de congelación retirado y conserva los renders y las demás congelaciones. |
 | [stage_draft_track_unfreeze_all](#stage_draft_track_unfreeze_all) | Descongelar todas las pistas del proyecto de una vez | Verifica todas las entradas originales y recibe un candidato de descongelación y una lista de pistas que conserva renders y ajustes. |
 | [stage_ostfp_native_audio_region_crop](#stage_ostfp_native_audio_region_crop) | Cambiar el cuadro inicial y la longitud reproducida de un WAV enlazado | Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer. |
+| [stage_ostfp_native_audio_region_move](#stage_ostfp_native_audio_region_move) | Mover una región de audio enlazada a otra posición de la canción | Prepara un candidato OSTFP que empieza en el Tick de origen indicado. Se conservan la duración de la región y el recorte WAV. |
 | [transfer_reviewed_production_host_extension](#transfer_reviewed_production_host_extension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
 | [UnboundOstfpResource](#unboundostfpresource) | Localiza el recurso del paquete al que apunta un ID en un documento. | Sigue los vínculos por documento, tipo e ID para detectar recursos sin resolver. |
 | [validate_candidate_audio_model](#validate_candidate_audio_model) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
@@ -2969,7 +2970,7 @@ ProductionWaveEvidenceReview
 | `new_ids: Mapping[str, str]` | — |
 | `max_document_bytes: int` | — |
 
-**Usado por** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) · [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop)
+**Usado por** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) · [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) · [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L18) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav)
 
@@ -3472,6 +3473,28 @@ stage_ostfp_native_audio_region_crop(source: bytes | bytearray, expected: Artifa
 **Devuelve** `ByteSequence`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L123) · [Contrato de la operación](../../API_REFERENCE.md#stage-a-native-audio-region-crop)
+
+## stage_ostfp_native_audio_region_move
+
+[EN](../../../../en/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_move) · [JA](../../../../ja/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_move) · [ZH](../../../../zh/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_move)
+
+**Cuándo usarla**　Mueve una región de audio enlazada a otra posición de la canción.
+
+**Qué se obtiene**　Prepara un candidato OSTFP que empieza en el Tick de origen indicado. Se conservan la duración de la región y el recorte WAV.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Prepara un movimiento en la línea temporal de una región de audio nativa enlazada en un OSTFP revisado.
+
+~~~python
+stage_ostfp_native_audio_region_move(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, region_id: str, start_tick: int, max_checks: int, *, review: ProductionWaveEvidenceReview | None=None) -> ByteSequence
+~~~
+
+**Llamada** `stage_ostfp_native_audio_region_move(source, expected, limits, region_id, start_tick, max_checks, review=review)`
+
+**Devuelve** `ByteSequence`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L136) · [Contrato de la operación](../../API_REFERENCE.md#stage-a-native-audio-region-move)
 
 ## transfer_reviewed_production_host_extension
 

@@ -146,6 +146,7 @@ Open packages and resolve resources
 | [stage_draft_track_unfreeze](#stage_draft_track_unfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [stage_draft_track_unfreeze_all](#stage_draft_track_unfreeze_all) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
 | [stage_ostfp_native_audio_region_crop](#stage_ostfp_native_audio_region_crop) | Change the starting frame and length played from a bound WAV | Check the source identity and frame range to prepare an OSTFP candidate. The host controls commit and Undo. |
+| [stage_ostfp_native_audio_region_move](#stage_ostfp_native_audio_region_move) | Move a bound Audio Region to another position in the song | Prepare an OSTFP candidate starting at the selected Source Tick. The region duration and WAV crop are preserved. |
 | [transfer_reviewed_production_host_extension](#transfer_reviewed_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
 | [UnboundOstfpResource](#unboundostfpresource) | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. |
 | [validate_candidate_audio_model](#validate_candidate_audio_model) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
@@ -2968,7 +2969,7 @@ ProductionWaveEvidenceReview
 | `new_ids: Mapping[str, str]` | — |
 | `max_document_bytes: int` | — |
 
-**Used by** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) · [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop)
+**Used by** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) · [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) · [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L18) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav)
 
@@ -3471,6 +3472,28 @@ stage_ostfp_native_audio_region_crop(source: bytes | bytearray, expected: Artifa
 **Returns** `ByteSequence`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L123) · [Operation contract](../../API_REFERENCE.md#stage-a-native-audio-region-crop)
+
+## stage_ostfp_native_audio_region_move
+
+[JA](../../../../ja/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_move) · [ES](../../../../es/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_move) · [ZH](../../../../zh/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_move)
+
+**When to use**　Move a bound Audio Region to another position in the song.
+
+**What you get**　Prepare an OSTFP candidate starting at the selected Source Tick. The region duration and WAV crop are preserved.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage a timeline move of a bound native Audio Region in a reviewed OSTFP.
+
+~~~python
+stage_ostfp_native_audio_region_move(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, region_id: str, start_tick: int, max_checks: int, *, review: ProductionWaveEvidenceReview | None=None) -> ByteSequence
+~~~
+
+**Call** `stage_ostfp_native_audio_region_move(source, expected, limits, region_id, start_tick, max_checks, review=review)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L136) · [Operation contract](../../API_REFERENCE.md#stage-a-native-audio-region-move)
 
 ## transfer_reviewed_production_host_extension
 

@@ -429,6 +429,7 @@
 | `stageDraftTrackUnfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L313) |
 | `stageOstfpNativeAudioRegionCrop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L124) |
+| `stageOstfpNativeAudioRegionMove` | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L136) |
 | `transferReviewedProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6110) |
 | `validateBaselineActiveGenerationContext` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1110) |
@@ -1016,6 +1017,7 @@
 | `stage_draft_track_unfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L316) |
 | `stage_draft_track_unfreeze_all` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) |
 | `stage_ostfp_native_audio_region_crop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L123) |
+| `stage_ostfp_native_audio_region_move` | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L136) |
 | `transfer_reviewed_production_host_extension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6437) |
 | `validate_baseline_active_generation_context` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) |
 | `validate_baseline_audio_render_projections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1662) |

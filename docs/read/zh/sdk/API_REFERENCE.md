@@ -1675,6 +1675,19 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp crop
 
 [参考示例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+<a id="stage-a-native-audio-region-move"></a>
+## 准备原生音频区段移动
+
+`stageOstfpNativeAudioRegionMove(source, expected, limits, regionId, startTick, maxChecks, review?)` 返回 `Promise<ByteSequence>`。在 Python 中， `stage_ostfp_native_audio_region_move(source, expected, limits, region_id, start_tick, max_checks, *, review=None)` 返回 `ByteSequence`。传入经审核的 OSTFP 标识和新的非负源 Tick。此操作保留区段时长、通道、源帧窗口和 WAV 字节，并沿用裁剪暂存的依赖项、审核与限制策略。
+
+起点为负数、非整数或超出安全范围，或区段终点超出安全源 Tick 范围时，返回 `SDK.INVALID_ARGUMENT`。移动到当前起点时返回原始字节。重新打开候选包以预览新采样帧位置，随后由宿主核对已审核修订、确认保存并记录撤销。
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp moved.ostfp room-region 240 move-review.json
+```
+
+[参考示例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 读取带类型的插件参数目录
 

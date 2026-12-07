@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { bindOstfpProductionWave, inspectEditionOstfp, restoreCandidateHistorySnapshot,
-  stageOstfpNativeAudioRegionCrop } from "../../../sdk/typescript/dist/index.js";
+  stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } from "../../../sdk/typescript/dist/index.js";
 
 const args = process.argv.slice(2);
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };
@@ -21,6 +21,16 @@ if (args[0] === "--restore-history") {
   const expected = await (await inspectEditionOstfp(source, limits)).original.identify();
   const review = reviewFile === undefined ? undefined : JSON.parse(await readFile(reviewFile, "utf8"));
   const candidate = await stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, Number(start), Number(count), 1024, review);
+  await writeFile(output, candidate.copyBytes(), { flag: "wx" });
+} else if (args[0] === "--move") {
+  const [, input, output, regionId, startTick, reviewFile] = args;
+  if (args.length < 5 || args.length > 6 || !input || !output || !regionId || !/^\d+$/.test(startTick)) {
+    throw new Error("Usage: bind-production-wave.mjs --move INPUT OUTPUT REGION_ID START_TICK [REVIEW_JSON]");
+  }
+  const source = await readFile(input);
+  const expected = await (await inspectEditionOstfp(source, limits)).original.identify();
+  const review = reviewFile === undefined ? undefined : JSON.parse(await readFile(reviewFile, "utf8"));
+  const candidate = await stageOstfpNativeAudioRegionMove(source, expected, limits, regionId, Number(startTick), 1024, review);
   await writeFile(output, candidate.copyBytes(), { flag: "wx" });
 } else {
   const [input, output, resourceId, assetId, memberPath, waveFile, reviewFile] = args;

@@ -68,6 +68,7 @@ Abrir proyectos y resolver recursos
 | [stageDraftTrackUnfreeze](#stagedrafttrackunfreeze) | Descongelar una pista y conservar los ajustes actuales de mezcla | Recibe un OSTFP candidato con un registro de congelación retirado y conserva los renders y las demás congelaciones. |
 | [stageDraftTrackUnfreezeAll](#stagedrafttrackunfreezeall) | Descongelar todas las pistas del proyecto de una vez | Verifica todas las entradas originales y recibe un candidato de descongelación y una lista de pistas que conserva renders y ajustes. |
 | [stageOstfpNativeAudioRegionCrop](#stageostfpnativeaudioregioncrop) | Cambiar el cuadro inicial y la longitud reproducida de un WAV enlazado | Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer. |
+| [stageOstfpNativeAudioRegionMove](#stageostfpnativeaudioregionmove) | Mover una región de audio enlazada a otra posición de la canción | Prepara un candidato OSTFP que empieza en el Tick de origen indicado. Se conservan la duración de la región y el recorte WAV. |
 | [transferReviewedProductionHostExtension](#transferreviewedproductionhostextension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
 | [validateCandidateAudioModel](#validatecandidateaudiomodel) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
 | [validateCandidateAudioTakeGroups](#validatecandidateaudiotakegroups) | Detecta referencias rotas a grupos de tomas o montajes antes de reproducir. | Localiza problemas de pertenencia y selección en un documento Production compatible. |
@@ -207,7 +208,7 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L43)
 
 ## extractOstfpInterchangeOriginal
 
@@ -1190,6 +1191,26 @@ await stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, source
 **Devuelve** `Promise<ByteSequence>`
 
 [Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L124) · [Contrato de la operación](../../API_REFERENCE.md#stage-a-native-audio-region-crop) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
+
+## stageOstfpNativeAudioRegionMove
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#stageostfpnativeaudioregionmove) · [JA](../../../../ja/sdk/reference/javascript/archive.md#stageostfpnativeaudioregionmove) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#stageostfpnativeaudioregionmove)
+
+**Cuándo usarla**　Mueve una región de audio enlazada a otra posición de la canción.
+
+**Qué se obtiene**　Prepara un candidato OSTFP que empieza en el Tick de origen indicado. Se conservan la duración de la región y el recorte WAV.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Prepara un movimiento en la línea temporal de una región de audio nativa enlazada en un OSTFP revisado.
+
+~~~js
+await stageOstfpNativeAudioRegionMove(source, expected, limits, regionId, startTick, maxChecks, review)
+~~~
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L136) · [Contrato de la operación](../../API_REFERENCE.md#stage-a-native-audio-region-move) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
 
 ## transferReviewedProductionHostExtension
 

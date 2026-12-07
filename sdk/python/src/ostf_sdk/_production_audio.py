@@ -129,6 +129,21 @@ def stage_ostfp_native_audio_region_crop(
     if (type(source_start_frame) is not int or type(source_frame_count) is not int or source_start_frame < 0
             or source_frame_count <= 0 or source_start_frame + source_frame_count > (1 << 53) - 1):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive safe source frame range.")
+    return _stage_native_audio_region_change(source, expected, limits, region_id,
+        {"sourceStartFrame": source_start_frame, "sourceFrameCount": source_frame_count}, max_checks, review)
+
+
+def stage_ostfp_native_audio_region_move(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, region_id: str,
+    start_tick: int, max_checks: int, *, review: ProductionWaveEvidenceReview | None = None,
+) -> ByteSequence:
+    """Stage a timeline move of a bound native Audio Region in a reviewed OSTFP."""
+    if type(start_tick) is not int or not 0 <= start_tick <= (1 << 53) - 1:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe Source Tick.")
+    return _stage_native_audio_region_change(source, expected, limits, region_id, {"startTick": start_tick}, max_checks, review)
+
+
+def _stage_native_audio_region_change(source, expected, limits, region_id, change, max_checks, review):
     project = inspect_edition_ostfp(source, limits)
     if project.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.")
@@ -136,16 +151,21 @@ def stage_ostfp_native_audio_region_crop(
     documents = parse_json(manifest.copy_bytes(), require_number_round_trip=True)["documents"]
     if any(doc["role"] not in {"productionSession", "expression", "dsp"} and
            not (review and doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY) for doc in documents):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop needs Production with supported companions and explicit review of any package evidence.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit needs supported companions and explicit review of any package evidence.")
     placement = project.inspect_native_audio_region_placement(region_id, max_checks)
+    duration = placement.end.source_tick - placement.start.source_tick
+    if "startTick" in change and change["startTick"] > (1 << 53) - 1 - duration:
+        raise SdkError("SDK.INVALID_ARGUMENT", "The moved region end exceeds the safe Source Tick range.")
     path = placement.document_path
     production = project.read_member(path).copy_bytes()
     data = parse_json(production, require_number_round_trip=True)
     if set(data) - {"profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "notes"} or data.get("devices"):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires device-free Production without other editing dependencies.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires device-free Production without other editing dependencies.")
     wave = _pcm_wave_frames(project.resolve_resource(path, "productionAsset", placement.source_asset_id))
     if wave is None or wave[2] != placement.sample_rate_hz:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires a bound PCM WAVE at the saved sample rate.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires a bound PCM WAVE at the saved sample rate.")
+    source_start_frame = change.get("sourceStartFrame", placement.source_start_frame)
+    source_frame_count = change.get("sourceFrameCount", placement.source_frame_count)
     if source_start_frame + source_frame_count > wave[0]:
         raise SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.")
     companions = []
@@ -157,15 +177,17 @@ def stage_ostfp_native_audio_region_crop(
         common = {"profile", "profileVersion", "id", "score", "resources", "productionSha256"}
         fields = {"vocabularies", "lanes"} if doc["role"] == "expression" else {"graphs"}
         if set(value) - common - fields or any(value.get(key) != [] for key in fields):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires separate review of active companion content.")
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires separate review of active companion content.")
         if "productionSha256" in value:
             companions.append((doc["path"], member, index))
-    if (source_start_frame, source_frame_count) == (placement.source_start_frame, placement.source_frame_count):
-        return project.original
     index = next(i for i, row in enumerate(data["audioRegions"]) if row["id"] == region_id)
+    fields_to_change = {field: value for field, value in change.items() if data["audioRegions"][index][field] != value}
+    if not fields_to_change:
+        return project.original
     limit = limits.max_expanded_bytes
-    with_start = _replace_validated_array_scalars(production, "audioRegions", "sourceStartFrame", {index: source_start_frame}, limit)
-    changed = _replace_validated_array_scalars(with_start.copy_bytes(), "audioRegions", "sourceFrameCount", {index: source_frame_count}, limit)
+    changed = ByteSequence.capture(production, limit)
+    for field, value in fields_to_change.items():
+        changed = _replace_validated_array_scalars(changed.copy_bytes(), "audioRegions", field, {index: value}, limit)
     doc_index = next(i for i, doc in enumerate(documents) if doc["path"] == path)
     production_digest = changed.identify().sha256
     updated = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256", production_digest, limit, index=doc_index)

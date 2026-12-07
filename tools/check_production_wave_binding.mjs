@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 const [sdk, directory] = process.argv.slice(2);
 const sdkUrl = pathToFileURL(resolve(sdk));
 const { bindOstfpProductionWave, inspectEditionOstfp, readCoreSourceFramePositions,
-  restoreCandidateHistorySnapshot, stageOstfpNativeAudioRegionCrop } = await import(sdkUrl);
+  restoreCandidateHistorySnapshot, stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } = await import(sdkUrl);
 const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkUrl));
 const { SqliteEfficientCheckpointStorage } = await import(new URL("../storage/sqlite.mjs", sdkUrl));
 
@@ -134,6 +134,23 @@ for (const test of cases) {
       ["room-region", "room-track", "room", 48_000, 2, 4, 11_250, 22_500, "22500", "1"],
       ["take-region", "take-track", "take", 44_100, 0, 8, 0, 10_336, "165375", "16"],
     ]);
+    const moveReview = { historyId: "before-room-move", historyPath: "history/before-room-move.ostfp",
+      newIds: { generation: "move-generation", reproducibility: "move-reproducibility" }, maxDocumentBytes: 16_000 };
+    const moveIdentity = await twice.identify();
+    const move = start => stageOstfpNativeAudioRegionMove(twice.copyBytes(), moveIdentity, test.limits, "room-region", start, 64, moveReview);
+    assert.deepEqual((await move(480)).copyBytes(), twice.copyBytes());
+    for (const badStart of [-1, Number.MAX_SAFE_INTEGER]) {
+      await assert.rejects(move(badStart), error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
+    }
+    const moved = await move(240);
+    const movedProject = await inspectEditionOstfp(moved.copyBytes(), test.limits);
+    const movedPlacements = movedProject.inspectNativeAudioRegionPlacements(regions, 64);
+    const [room, take] = movedPlacements;
+    assert.deepEqual([room.start.sourceTick, room.end.sourceTick, room.sourceStartFrame, room.sourceFrameCount], [240, 720, 2, 4]);
+    assert.deepEqual(take, placed[1]);
+    const beforeMove = await restoreCandidateHistorySnapshot(moved.copyBytes(), test.limits, moveReview.historyId, test.limits);
+    assert.deepEqual(beforeMove.output.copyBytes(), twice.copyBytes());
+    await writeFile(join(directory, "room-move-js.pcm"), renderReferencePcm(movedProject, movedPlacements, test.limits), { flag: "wx" });
     for (const [resource, originalWave] of [["take", wav], ["room", roomWave]]) {
       assert.deepEqual(Buffer.from(twiceReopened.resolveResource("mix/production.json", "productionAsset", resource).copyBytes()), originalWave);
     }

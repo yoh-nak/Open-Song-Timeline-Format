@@ -1,4 +1,9 @@
 {
+  "両SDKから、元のWAV範囲とリージョンの長さを保ったまま、開始位置をSource Tickで変更した保存候補を作成できるようにした。48 kHzの試験ではモノラル素材の開始が11250フレームから5625フレームに移り、ステレオの出力は維持された。": "Both SDKs can stage a new start in Source Ticks while preserving the WAV crop and region duration. In the 48 kHz test the mono source moved from frame 11250 to frame 5625, and the stereo output was preserved.",
+  "指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。": "Prepare an OSTFP candidate starting at the selected Source Tick. The region duration and WAV crop are preserved.",
+  "束縛済みの音声リージョンを曲の別の位置に移したい": "Move a bound Audio Region to another position in the song",
+  "束縛済みの音声リージョンを曲の別の位置に移したい。": "Move a bound Audio Region to another position in the song.",
+  "音声リージョンの開始位置を移動する": "Move the start of an Audio Region",
   "付随文書の参照更新と証拠の再発行を一度に照合する": "Verify companion pins and evidence reissue together",
   "同じ切り出しでExpressionのProduction参照を更新し、Production参照を持たないDSP文書をバイト単位で保持した。両SDKで新しい証拠が更新後のManifest宣言を指すことを確認し、履歴IDから切り出し前のOSTFPを復元した。": "A single crop refreshed the Expression reference to Production and preserved the DSP document without a Production pin byte for byte. Both SDKs verified the new evidence against the updated Manifest declarations and recovered the pre-crop OSTFP by history ID.",
   "切り出し後にExpressionとDSPのProduction参照を更新する": "Update Production references in Expression and DSP after a crop",

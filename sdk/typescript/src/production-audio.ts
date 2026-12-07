@@ -129,6 +129,25 @@ export async function stageOstfpNativeAudioRegionCrop(
       || sourceFrameCount <= 0 || !Number.isSafeInteger(sourceStartFrame + sourceFrameCount)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive safe source frame range.");
   }
+  return stageNativeAudioRegionChange(source, expected, limits, regionId, { sourceStartFrame, sourceFrameCount }, maxChecks, review);
+}
+
+/** Stage a timeline move of a bound native Audio Region in a reviewed OSTFP. */
+export async function stageOstfpNativeAudioRegionMove(
+  source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, regionId: string,
+  startTick: number, maxChecks: number, review?: ProductionWaveEvidenceReview,
+): Promise<ByteSequence> {
+  if (!Number.isSafeInteger(startTick) || startTick < 0) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe Source Tick.");
+  }
+  return stageNativeAudioRegionChange(source, expected, limits, regionId, { startTick }, maxChecks, review);
+}
+
+async function stageNativeAudioRegionChange(
+  source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, regionId: string,
+  change: { startTick: number } | { sourceStartFrame: number; sourceFrameCount: number },
+  maxChecks: number, review?: ProductionWaveEvidenceReview,
+): Promise<ByteSequence> {
   const project = await inspectEditionOstfp(source, limits);
   const original = await project.original.identify();
   if (original.sha256 !== expected?.sha256 || original.byteLength !== expected?.byteLength) {
@@ -138,19 +157,24 @@ export async function stageOstfpNativeAudioRegionCrop(
   const { documents } = parseJson(manifest.copyBytes(), "round-trip") as { documents: EvidenceDescriptor[] };
   if (documents.some(document => !["productionSession", "expression", "dsp"].includes(document.role) &&
       !(review && document.family === candidatePackageEvidenceFamily))) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Crop needs Production with supported companions and explicit review of any package evidence.");
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit needs supported companions and explicit review of any package evidence.");
   }
   const placement = project.inspectNativeAudioRegionPlacement(regionId, maxChecks);
+  const duration = placement.end.sourceTick - placement.start.sourceTick;
+  if ("startTick" in change && change.startTick > Number.MAX_SAFE_INTEGER - duration) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "The moved region end exceeds the safe Source Tick range.");
+  }
   const production = project.readMember(placement.documentPath).copyBytes();
-  const data = parseJson(production, "round-trip") as { audioRegions: { id: string }[]; devices?: unknown[] };
+  const data = parseJson(production, "round-trip") as { audioRegions: Record<string, unknown>[]; devices?: unknown[] };
   const fields = ["profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "notes"];
   if (Object.keys(data).some(key => !fields.includes(key)) || data.devices?.length) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires device-free Production without other editing dependencies.");
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires device-free Production without other editing dependencies.");
   }
   const wave = inspectPcmWave(project.resolveResource(placement.documentPath, "productionAsset", placement.sourceAssetId));
   if (!wave || wave.sampleRate !== placement.sampleRateHz) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires a bound PCM WAVE at the saved sample rate.");
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires a bound PCM WAVE at the saved sample rate.");
   }
+  const { sourceStartFrame, sourceFrameCount } = "startTick" in change ? placement : change;
   if (sourceStartFrame + sourceFrameCount > wave.frameCount) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.");
   }
@@ -162,15 +186,20 @@ export async function stageOstfpNativeAudioRegionCrop(
     const fields = document.role === "expression" ? ["vocabularies", "lanes"] : ["graphs"];
     if (Object.keys(value).some(key => !common.includes(key) && !fields.includes(key)) ||
         fields.some(key => !Array.isArray(value[key]) || value[key].length)) {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires separate review of active companion content.");
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires separate review of active companion content.");
     }
     return value.productionSha256 === undefined ? [] : [{ path: document.path, bytes, index }];
   });
-  if (sourceStartFrame === placement.sourceStartFrame && sourceFrameCount === placement.sourceFrameCount) return project.original;
   const index = data.audioRegions.findIndex(row => row.id === regionId);
+  const region = data.audioRegions[index];
+  if (!region) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region could not be resolved.");
+  const fieldsToChange = Object.entries(change).filter(([field, value]) => region[field] !== value);
+  if (!fieldsToChange.length) return project.original;
   const limit = limits.maxExpandedBytes;
-  const withStart = replaceValidatedArrayScalars(production, "audioRegions", "sourceStartFrame", new Map([[index, sourceStartFrame]]), limit);
-  const changed = replaceValidatedArrayScalars(withStart.copyBytes(), "audioRegions", "sourceFrameCount", new Map([[index, sourceFrameCount]]), limit);
+  let changed = ByteSequence.capture(production, limit);
+  for (const [field, value] of fieldsToChange) {
+    changed = replaceValidatedArrayScalars(changed.copyBytes(), "audioRegions", field, new Map([[index, value]]), limit);
+  }
   const productionIndex = documents.findIndex(document => document.path === placement.documentPath);
   const productionDigest = (await changed.identify()).sha256;
   let updated = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", productionDigest, limit, productionIndex);

@@ -1580,6 +1580,18 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp crop
 
 [Reference example](../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+## Stage a native Audio Region move
+
+`stageOstfpNativeAudioRegionMove(source, expected, limits, regionId, startTick, maxChecks, review?)` returns a `Promise<ByteSequence>`. Python's `stage_ostfp_native_audio_region_move(source, expected, limits, region_id, start_tick, max_checks, *, review=None)` returns a `ByteSequence`. Pass the reviewed OSTFP identity and the new nonnegative Source Tick. The operation preserves the region duration, channel, source frame window and WAV bytes. It uses the same dependency, review and limit policy as crop staging.
+
+A negative, nonintegral or unsafe start, or a region end outside the safe Source Tick range, yields `SDK.INVALID_ARGUMENT`. Moving to the current start returns the original bytes. Reopen the candidate to preview the new sample-frame location, then let the host confirm the save against the reviewed revision and record Undo.
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp moved.ostfp room-region 240 move-review.json
+```
+
+[Reference example](../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 ## Read a typed plug-in parameter catalog
 
 `parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` and `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog` validate one draft catalog from the host. The typed parameter rows contain an ID, name, capabilities and a numeric, boolean or choice domain. A readable row supplies its current value. Numeric rows carry a unit and can declare a linear native interval. Semantic metadata is optional and identifies its source.

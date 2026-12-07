@@ -15,7 +15,8 @@ from zipfile import ZIP_STORED, ZipFile
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
 from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, SdkError, SqliteEfficientCheckpointStorage,
                       bind_ostfp_production_wave, inspect_edition_ostfp, read_core_source_frame_positions,
-                      restore_candidate_history_snapshot, stage_ostfp_native_audio_region_crop)
+                      restore_candidate_history_snapshot, stage_ostfp_native_audio_region_crop,
+                      stage_ostfp_native_audio_region_move)
 from ostf_sdk._package_evidence import build_package_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -290,6 +291,35 @@ def check_reviewed_companion_crop(bound, review):
     return candidate.copy_bytes()
 
 
+def check_room_move(archive, original_pcm):
+    before = inspect_edition_ostfp(archive, LIMITS)
+    identity = before.original.identify()
+    review = ProductionWaveEvidenceReview("before-room-move", "history/before-room-move.ostfp",
+        {"generation": "move-generation", "reproducibility": "move-reproducibility"}, 16_000)
+    unchanged = stage_ostfp_native_audio_region_move(archive, identity, LIMITS, "room-region", 480, 64, review=review)
+    assert unchanged.copy_bytes() == archive
+    for bad_start in (-1, (1 << 53) - 1):
+        try:
+            stage_ostfp_native_audio_region_move(archive, identity, LIMITS, "room-region", bad_start, 64, review=review)
+        except SdkError as error:
+            assert error.diagnostic.code == "SDK.INVALID_ARGUMENT"
+        else:
+            raise AssertionError("Accepted invalid move")
+    moved = stage_ostfp_native_audio_region_move(archive, identity, LIMITS, "room-region", 240, 64, review=review)
+    after = inspect_edition_ostfp(moved.copy_bytes(), LIMITS)
+    room, take = after.inspect_native_audio_region_placements(("room-region", "take-region"), 64)
+    assert take == before.inspect_native_audio_region_placement("take-region", 64)
+    assert (room.start.source_tick, room.end.source_tick, room.source_start_frame, room.source_frame_count) == (240, 720, 2, 4)
+    assert after.read_member(PRODUCTION).copy_bytes() == before.read_member(PRODUCTION).copy_bytes().replace(
+        b'"startTick": 480', b'"startTick": 240')
+    assert restore_candidate_history_snapshot(moved.copy_bytes(), LIMITS, review.history_id, LIMITS).output.copy_bytes() == archive
+    rendered = render_reference_pcm(after, (room, take))
+    assert rendered[:22_500] == original_pcm[:22_500]
+    assert rendered[22_500:22_516] == original_pcm[45_000:]
+    assert not any(rendered[22_516:])
+    return rendered
+
+
 def main():
     take, room = pcm_wav(2, 44100), pcm_wav(1, 48000)
     source = fixture(take, room)
@@ -373,6 +403,7 @@ def main():
     assert rebound.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
     assert restore_candidate_history_snapshot(reviewed_candidate, LIMITS, reviewed.history_id, LIMITS).output.copy_bytes() == active
     twice, rendered = check_second_reviewed_binding(active, reviewed_candidate, take, room, reviewed.history_id)
+    moved_pcm = check_room_move(twice, rendered)
     crop_review = ProductionWaveEvidenceReview("before-room-crop", "history/before-room-crop.ostfp",
                                                {"generation": "crop-generation", "reproducibility": "crop-reproducibility"}, 16_000)
     twice_identity = inspect_edition_ostfp(twice, LIMITS).original.identify()
@@ -461,6 +492,7 @@ def main():
         subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory], check=True, timeout=30)
         assert rendered == (directory / "reopened-regions-js.pcm").read_bytes()
         assert crop_pcm == (directory / "room-crop-js.pcm").read_bytes()
+        assert moved_pcm == (directory / "room-move-js.pcm").read_bytes()
         mixed_peer = inspect_edition_ostfp((directory / "mixed-crop-js.ostfp").read_bytes(), LIMITS)
         mixed_local = inspect_edition_ostfp(mixed_cropped, LIMITS)
         for member in (PRODUCTION, "companions/expression.json", "companions/dsp.json", "shared/evidence.bin", TARGET_PATH):

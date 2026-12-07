@@ -126,6 +126,7 @@ Open packages and resolve resources
 | [stageDraftTrackUnfreeze](#stagedrafttrackunfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [stageDraftTrackUnfreezeAll](#stagedrafttrackunfreezeall) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
 | [stageOstfpNativeAudioRegionCrop](#stageostfpnativeaudioregioncrop) | Change the starting frame and length played from a bound WAV | Check the source identity and frame range to prepare an OSTFP candidate. The host controls commit and Undo. |
+| [stageOstfpNativeAudioRegionMove](#stageostfpnativeaudioregionmove) | Move a bound Audio Region to another position in the song | Prepare an OSTFP candidate starting at the selected Source Tick. The region duration and WAV crop are preserved. |
 | [transferReviewedProductionHostExtension](#transferreviewedproductionhostextension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
 | [UnboundOstfpResource](#unboundostfpresource) | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. |
 | [validateCandidateAudioModel](#validatecandidateaudiomodel) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
@@ -276,7 +277,7 @@ bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: 
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
+[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L43)
 
 ## CoreSourceFramePosition
 
@@ -2407,7 +2408,7 @@ ProductionWaveEvidenceReview
 | `newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>` | — |
 | `maxDocumentBytes: number` | — |
 
-**Used by** [bindOstfpProductionWave](archive.md#bindostfpproductionwave) · [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop)
+**Used by** [bindOstfpProductionWave](archive.md#bindostfpproductionwave) · [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) · [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove)
 
 [Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav)
 
@@ -2916,6 +2917,28 @@ stageOstfpNativeAudioRegionCrop(source: Uint8Array, expected: ArtifactIdentity, 
 **Returns** `Promise<ByteSequence>`
 
 [Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L124) · [Operation contract](../../API_REFERENCE.md#stage-a-native-audio-region-crop) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
+
+## stageOstfpNativeAudioRegionMove
+
+[JA](../../../../ja/sdk/reference/typescript/archive.md#stageostfpnativeaudioregionmove) · [ES](../../../../es/sdk/reference/typescript/archive.md#stageostfpnativeaudioregionmove) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#stageostfpnativeaudioregionmove)
+
+**When to use**　Move a bound Audio Region to another position in the song.
+
+**What you get**　Prepare an OSTFP candidate starting at the selected Source Tick. The region duration and WAV crop are preserved.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage a timeline move of a bound native Audio Region in a reviewed OSTFP.
+
+~~~typescript
+stageOstfpNativeAudioRegionMove(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, regionId: string, startTick: number, maxChecks: number, review?: ProductionWaveEvidenceReview): Promise<ByteSequence>
+~~~
+
+**Call** `await stageOstfpNativeAudioRegionMove(source, expected, limits, regionId, startTick, maxChecks, review)`
+
+**Returns** `Promise<ByteSequence>`
+
+[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L136) · [Operation contract](../../API_REFERENCE.md#stage-a-native-audio-region-move) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
 
 ## transferReviewedProductionHostExtension
 

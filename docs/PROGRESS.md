@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音声リージョンの開始位置を移動する
+
+両SDKから、元のWAV範囲とリージョンの長さを保ったまま、開始位置をSource Tickで変更した保存候補を作成できるようにした。48 kHzの試験ではモノラル素材の開始が11250フレームから5625フレームに移り、ステレオの出力は維持された。
+
 ## 付随文書の参照更新と証拠の再発行を一度に照合する
 
 同じ切り出しでExpressionのProduction参照を更新し、Production参照を持たないDSP文書をバイト単位で保持した。両SDKで新しい証拠が更新後のManifest宣言を指すことを確認し、履歴IDから切り出し前のOSTFPを復元した。

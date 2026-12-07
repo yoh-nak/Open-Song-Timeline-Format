@@ -1663,6 +1663,19 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp crop
 
 [参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+<a id="stage-a-native-audio-region-move"></a>
+## ネイティブAudio Regionの移動を準備する
+
+`stageOstfpNativeAudioRegionMove(source, expected, limits, regionId, startTick, maxChecks, review?)` は `Promise<ByteSequence>` を返します。Python の `stage_ostfp_native_audio_region_move(source, expected, limits, region_id, start_tick, max_checks, *, review=None)` は `ByteSequence`。確認したOSTFPの識別子と新しい0以上のSource Tickを指定します。リージョンの長さ、チャンネル、素材フレームの範囲、WAVのバイト列を保持します。依存関係、証拠確認、上限の扱いは切り出し操作と共通です。
+
+開始が負数、小数、安全な整数の範囲外の場合や、終端が安全なSource Tickの範囲を超える場合は `SDK.INVALID_ARGUMENT`。現在と同じ開始位置なら元のバイト列を返します。保存候補を開き直して新しいサンプル位置をプレビューし、ホストが確認時の改訂を照合して保存しUndoを記録します。
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp moved.ostfp room-region 240 move-review.json
+```
+
+[参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 型付きプラグインパラメーターのカタログを読む
 
