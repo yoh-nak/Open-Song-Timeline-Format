@@ -83,10 +83,44 @@ async def low_pass_and_compare(library, inspect_adapter, wav_tool, directory, *,
 
 
 async def compare_prefix(inspection, before, after, frame_count, frames_per_window):
-    return await call(inspection, "portable_dsp_wav_compare_peaks", {
-        "before": before, "after": after, "startFrame": 0, "frameCount": frame_count,
-        "framesPerWindow": frames_per_window, "includeWindowRms": True,
-    })
+    if frames_per_window < 1:
+        raise ValueError("Comparison window size must be positive.")
+    name = "portable_dsp_wav_compare_peaks"
+    listing = await inspection.list_tools()
+    for tool in listing.tools:
+        if tool.name == name:
+            max_windows = (tool.outputSchema or {}).get("properties", {}).get("windows", {}).get("maxItems")
+            break
+    else:
+        raise RuntimeError(f"{name} is unavailable on the WAV inspector.")
+    if type(max_windows) is not int or max_windows < 1:
+        raise RuntimeError("The WAV inspector did not advertise a positive comparison window limit.")
+
+    frames_per_batch = max_windows * frames_per_window
+    windows = []
+    metadata = None
+    for start in range(0, max(1, frame_count), frames_per_batch):
+        count = min(frame_count - start, frames_per_batch)
+        result = await call(inspection, name, {
+            "before": before, "after": after, "startFrame": start, "frameCount": count,
+            "framesPerWindow": frames_per_window, "includeWindowRms": True,
+        })
+        batch = result.pop("windows")
+        if (result.pop("startFrame"), result.pop("frames")) != (start, count):
+            raise RuntimeError("The WAV inspector returned a different comparison range.")
+        expected_windows = (count + frames_per_window - 1) // frames_per_window
+        if result["framesPerWindow"] != frames_per_window or len(batch) != expected_windows:
+            raise RuntimeError("The WAV inspector returned an incomplete comparison window list.")
+        for index, window in enumerate(batch):
+            offset = index * frames_per_window
+            if (window["startFrame"], window["frames"]) != (start + offset, min(count - offset, frames_per_window)):
+                raise RuntimeError("The WAV inspector returned an unexpected comparison window.")
+        if metadata is None:
+            metadata = result
+        elif result != metadata:
+            raise RuntimeError("The WAV inspector returned inconsistent comparison metadata.")
+        windows.extend(batch)
+    return metadata | {"startFrame": 0, "frames": frame_count, "windows": windows}
 
 
 async def fir_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 区間数の上限を超えるWAVを分割して比較する
+
+WAV比較クライアントが解析サーバーの区間数上限を調べ、連続する複数の応答をフレーム位置に沿ってまとめる。Windowsでは8,193フレームのステレオPCM16を4,097区間に分け、1回あたり4,096区間の上限をまたいで試験した。片側のピークは最後の1フレームにあり、左右とも処理側の報告と一致した。正式リリースは保留。
+
 ## 処理済みWAVのピークを別のローカルMCPで照合する
 
 MCPクライアントのサンプルで、書き出したWAVを別の解析サーバーへ渡せる。区間ごとにピークとRMSを比較し、チャンネル別の最大値を処理時の報告と照合する。Windowsで3フレームのステレオPCM24を2区間に分け、最終フレームの右チャンネルにあるピークも照合した。空のモノラルPCM16では比較区間が空でピークは0になった。正式リリースは保留。

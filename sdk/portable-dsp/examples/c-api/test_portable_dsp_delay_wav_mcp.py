@@ -1167,6 +1167,25 @@ def check_planar_inspection_chain(command, directory):
     assert empty["comparison"]["windows"] == []
     assert empty["inspectionPeakLinear"] == empty["audioResult"]["outputPeakLinear"] == [0]
 
+    source = directory / "planar-long.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(bytes(8191 * 4) + struct.pack("<4h", 32767, 0, 0, -8192))
+    long_report = json.loads(subprocess.check_output(
+        [*command, source.name, "planar-long-inspected.wav", *args], timeout=60,
+    ))
+    comparison = long_report["comparison"]
+    assert (comparison["startFrame"], comparison["frames"], comparison["framesPerWindow"]) == (0, 8193, 2)
+    windows = comparison["windows"]
+    assert len(windows) == 4097
+    assert [(window["startFrame"], window["frames"]) for window in windows] == [
+        (start, min(2, 8193 - start)) for start in range(0, 8193, 2)
+    ]
+    assert windows[4095]["afterPeakLinear"][1] == 0 < windows[4096]["afterPeakLinear"][1]
+    peaks = [windows[4095]["afterPeakLinear"][0], windows[4096]["afterPeakLinear"][1]]
+    assert long_report["inspectionPeakLinear"] == long_report["audioResult"]["outputPeakLinear"] == peaks
+    assert long_report["audioResult"]["outputFrames"] == 8193
+
 
 def check_high_pass_chain(command, directory):
     source = directory / "constant-input.wav"

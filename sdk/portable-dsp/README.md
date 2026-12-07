@@ -764,6 +764,8 @@ To compare the WAV before and after processing, use the example client to connec
 python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --frames-per-window 1024
 ```
 
+The client reads the inspector’s advertised window limit and requests successive ranges for longer WAV files. The combined `comparison.windows` keeps the requested window size and absolute frame positions, including the shorter final window.
+
 <a name="python-sine-voice"></a>
 
 #### Render the instrument from standalone Python

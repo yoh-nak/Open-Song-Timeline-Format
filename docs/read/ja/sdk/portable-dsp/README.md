@@ -803,6 +803,8 @@ JSONの `outputPeakLinear` は、WAVに保存されたチャンネル順に並�
 python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --frames-per-window 1024
 ```
 
+解析サーバーが一度に返せる区間数をクライアントが取得し、上限を超えるWAVは複数の範囲に分けて測定します。結果の `comparison.windows` には指定した区間幅とファイル先頭からのフレーム位置が入り、最後の区間が短い場合もその長さを保持します。
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

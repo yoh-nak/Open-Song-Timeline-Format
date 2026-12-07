@@ -1,4 +1,22 @@
 {
+  "区間数の上限を超えるWAVを分割して比較する": {
+    "en": "Compare long WAVs across multiple MCP inspection requests",
+    "ja": "区間数の上限を超えるWAVを分割して比較する",
+    "es": "Comparar WAV largos con varias solicitudes MCP de inspección",
+    "zh": "用多次 MCP 检查请求比较长 WAV"
+  },
+  "WAV比較クライアントが解析サーバーの区間数上限を調べ、連続する複数の応答をフレーム位置に沿ってまとめる。Windowsでは8,193フレームのステレオPCM16を4,097区間に分け、1回あたり4,096区間の上限をまたいで試験した。片側のピークは最後の1フレームにあり、左右とも処理側の報告と一致した。正式リリースは保留。": {
+    "en": "The WAV comparison client now reads the inspector’s advertised window limit and stitches adjacent responses into one frame-aligned report. Windows tested a stereo PCM16 fixture with 8,193 frames and 4,097 windows, crossing a 4,096-window limit. Both channel peaks matched the processor’s receipt, including the right peak in the final one-frame window. The formal release remains on hold.",
+    "ja": "WAV比較クライアントが解析サーバーの区間数上限を調べ、連続する複数の応答をフレーム位置に沿ってまとめる。Windowsでは8,193フレームのステレオPCM16を4,097区間に分け、1回あたり4,096区間の上限をまたいで試験した。片側のピークは最後の1フレームにあり、左右とも処理側の報告と一致した。正式リリースは保留。",
+    "es": "El cliente de comparación WAV consulta el límite de ventanas del inspector y combina las respuestas adyacentes en un informe con posiciones de cuadro. En Windows se probó un PCM16 estéreo de 8.193 cuadros y 4.097 ventanas, superando el límite de 4.096 por solicitud. Los picos de ambos canales coincidieron con el informe del procesador, incluido el pico derecho de la última ventana de un cuadro. La publicación formal sigue en pausa.",
+    "zh": "WAV 比较客户端查询检查服务的窗口数上限，并把相邻范围的响应合成为一份按帧对齐的报告。Windows 测试以包含 8,193 帧、4,097 个窗口的立体声 PCM16 跨过每次 4,096 个窗口的限制。两个声道的峰值均与处理报告一致，包括最后一个单帧窗口中的右声道峰值。正式发行仍暂缓。"
+  },
+  "The comparison client divides large ranges using the window limit advertised by the inspection server. It validates that the returned windows cover the requested frames in order and combines them into a single report.": {
+    "en": "The comparison client divides large ranges using the window limit advertised by the inspection server. It validates that the returned windows cover the requested frames in order and combines them into a single report.",
+    "ja": "比較クライアントは解析サーバーが公開する区間数上限に従って長い範囲を分割します。応答の区間が指定範囲を先頭から順に埋めていることを確認し、1つのレポートにまとめます。",
+    "es": "El cliente de comparación divide los rangos grandes según el límite de ventanas anunciado por el servidor de inspección. Comprueba que las ventanas recibidas cubren los cuadros solicitados en orden y las combina en un solo informe.",
+    "zh": "比较客户端根据检查服务器公布的窗口数上限拆分长范围，确认返回窗口按顺序覆盖所请求的帧，再合并为一份报告。"
+  },
   "処理済みWAVのピークを別のローカルMCPで照合する": {
     "en": "Verify planar WAV peaks with a second local MCP server",
     "ja": "処理済みWAVのピークを別のローカルMCPで照合する",

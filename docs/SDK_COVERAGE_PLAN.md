@@ -644,6 +644,8 @@ The optional local MCP adapter uses the same planar WAV descriptor and renderer 
 
 The example MCP client compares the planar chain's saved WAV with its input through a separate analysis server and checks measured channel peaks against the processing receipt.
 
+The comparison client divides large ranges using the window limit advertised by the inspection server. It validates that the returned windows cover the requested frames in order and combines them into a single report.
+
 The installed-library C++ chord example gives three monophonic voices distinct note IDs and release times. The application sums their stereo outputs, checks silence after the last release, and verifies equal output across block partitions. [Independent voice composition](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)

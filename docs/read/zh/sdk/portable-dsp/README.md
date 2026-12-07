@@ -803,6 +803,8 @@ JSON 报告按 WAV 存储声道的顺序给出 `outputPeakLinear`。每个值是
 python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --frames-per-window 1024
 ```
 
+客户端读取检查服务公布的窗口数量上限，并对更长的 WAV 依次请求多个范围。汇总后的 `comparison.windows` 保留所请求的窗口大小与相对于文件开头的帧位置，最后一个不足整窗的区间也保持实际长度。
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

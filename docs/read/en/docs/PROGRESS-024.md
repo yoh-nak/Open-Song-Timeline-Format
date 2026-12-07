@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2314
+[All entries](PROGRESS.md) · 2301–2315
+
+<a id="区間数の上限を超えるwavを分割して比較する"></a>
+## Compare long WAVs across multiple MCP inspection requests
+
+The WAV comparison client now reads the inspector’s advertised window limit and stitches adjacent responses into one frame-aligned report. Windows tested a stereo PCM16 fixture with 8,193 frames and 4,097 windows, crossing a 4,096-window limit. Both channel peaks matched the processor’s receipt, including the right peak in the final one-frame window. The formal release remains on hold.
 
 <a id="処理済みwavのピークを別のローカルmcpで照合する"></a>
 ## Verify planar WAV peaks with a second local MCP server

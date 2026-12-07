@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2314
+[Todos los registros](PROGRESS.md) · 2301–2315
+
+<a id="区間数の上限を超えるwavを分割して比較する"></a>
+## Comparar WAV largos con varias solicitudes MCP de inspección
+
+El cliente de comparación WAV consulta el límite de ventanas del inspector y combina las respuestas adyacentes en un informe con posiciones de cuadro. En Windows se probó un PCM16 estéreo de 8.193 cuadros y 4.097 ventanas, superando el límite de 4.096 por solicitud. Los picos de ambos canales coincidieron con el informe del procesador, incluido el pico derecho de la última ventana de un cuadro. La publicación formal sigue en pausa.
 
 <a id="処理済みwavのピークを別のローカルmcpで照合する"></a>
 ## Verificar los picos del WAV con un segundo servidor MCP local
