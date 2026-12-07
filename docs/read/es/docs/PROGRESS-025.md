@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2482
+[Todos los registros](PROGRESS.md) · 2401–2483
+
+<a id="段階式フェーダーとパンを同じサイドチェーンで使う"></a>
+## Usar fader y panorama por pasos en la misma fuente de cadena lateral
+
+Los anfitriones evaluaron el panorama y el fader en el Source Tick original de cada Visit. Donde el fader pasa de media ganancia a ganancia unitaria, la señal posterior al fader duplica la amplitud del control con solo panorama. Las señales anteriores al fader coinciden. Quitar la selección, guardar y deshacer conserva ambas pistas.
 
 <a id="visitの元の時刻でサイドチェーンのパンを評価する"></a>
 ## Evaluar el panorama de la cadena lateral en el Source Tick original de cada Visit

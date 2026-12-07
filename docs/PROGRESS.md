@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 段階式フェーダーとパンを同じサイドチェーンで使う
+
+各Visitでパンとフェーダーを元のSource Tickで評価した。フェーダーが半分から等倍へ変わる区間では、パンだけを変えた場合に比べてポストフェーダーの検出信号が2倍になった。プリフェーダーの信号は一致し、指定解除・保存・Undoで両方のレーンを保持した。
+
 ## Visitの元の時刻でサイドチェーンのパンを評価する
 
 反復区間ごとに元のSource Tickで段階式のパンを評価した。再生位置が飛ぶと途中の設定が反映され、反復に戻ると最初の値が再び使われる。ポストフェーダーだけに変化が現れ、指定解除・保存・Undoでもオートメーションを保持した。

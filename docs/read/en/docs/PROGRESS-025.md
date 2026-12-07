@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2482
+[All entries](PROGRESS.md) · 2401–2483
+
+<a id="段階式フェーダーとパンを同じサイドチェーンで使う"></a>
+## The hosts evaluated pan and fader at the original Source Tick in each Visit. Where the fader changes from half gain to unity, the post-fader detector signal reaches twice the amplitude of the pan-only control. The pre-fader signals match. Clearing the override, saving and undoing preserve both lanes.
+
+Use step fader and pan on the same sidechain source
 
 <a id="visitの元の時刻でサイドチェーンのパンを評価する"></a>
 ## Evaluate sidechain pan at the original Source Tick for each Visit

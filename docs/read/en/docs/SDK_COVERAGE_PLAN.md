@@ -806,6 +806,8 @@ The sidechain inspection APIs return the saved source pan. The reference hosts u
 
 The step-pan fixture reads the held value from the original Source Ticks of each Visit after a hard cut. It starts at the saved +0.5 and takes the held −0.5 at Source Tick 2, after a step at skipped Tick 1. The same transition repeats on the second pass. Both reference hosts verify the post-fader detector change, pre-fader parity and preservation of the lane after a Visit edit, Save and Undo.
 
+With step fader and pan lanes on the same detector source, the post-fader detector signal has twice the amplitude of the pan-only control after the fader changes from half gain to unity. Both hosts verify this change for each Visit and confirm pre-fader parity. Save and Undo preserve both lanes.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

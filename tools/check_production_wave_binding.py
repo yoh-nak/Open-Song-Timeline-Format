@@ -708,11 +708,16 @@ def check_visit_sidechain_detector(detached, directory):
         ("fir-wav-stereo-pan-automation-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("fir-wav-stereo-pan-automation-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("fir-wav-stereo-pan-automation-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-gain-pre", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-gain-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-gain-silent-repeat", "postFader", False, True, True, None, "passes"),
+        ("fir-wav-stereo-pan-automation-gain-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         stereo_wav = label.startswith("fir-wav-stereo-")
         channels = 2 if stereo_wav or label.startswith("stereo-") else 1
         source_pan = 0.5 if label.startswith("fir-wav-stereo-pan-") else 0
         automated_pan = label.startswith("fir-wav-stereo-pan-automation-")
+        automated_gain = label.startswith("fir-wav-stereo-pan-automation-gain-")
         parallel = stereo_wav and label != "fir-wav-stereo-shared"
         kernel_channels = 2 if parallel else 1
         fir_taps = ((1, 0.75), (0.5, -0.25) if parallel else (1, 0.75))
@@ -751,6 +756,11 @@ def check_visit_sidechain_detector(detached, directory):
             production["automation"] = [{"id": "detector-pan", "target": {"kind": "channel", "channelId": "room-track", "parameter": "pan"},
                                          "interpolation": "step", "valueType": "number",
                                          "points": [{"atTick": 1, "value": -0.5}, {"atTick": 4, "value": 0.75}]}]
+        if automated_gain:
+            production["automation"].append({"id": "detector-gain", "target": {"kind": "channel", "channelId": "room-track",
+                                                                             "parameter": "gainDb"},
+                                             "interpolation": "step", "valueType": "number",
+                                             "points": [{"atTick": 1, "value": 0}]})
         production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "pan": 0, "deviceIds": ["key-comp"]})
         production["devices"] = [{"id": "key-comp", "role": "effect", "enabled": True, "bypass": False,
                                   "portableDspGraphId": "key-comp", "rendererSelection": "portable"}]
@@ -815,7 +825,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if automated_pan:
+            if automated_gain:
+                original_label, rival_label = "fir-wav-stereo-pan-automation-gain-post", "fir-wav-stereo-pan-automation-gain-silent-repeat"
+            elif automated_pan:
                 original_label, rival_label = "fir-wav-stereo-pan-automation-post", "fir-wav-stereo-pan-automation-silent-repeat"
             elif label == "fir-wav-stereo-pan-cleared":
                 original_label, rival_label = "fir-wav-stereo-pan-post", "fir-wav-stereo-pan-silent-repeat"
@@ -872,6 +884,7 @@ def check_visit_sidechain_detector(detached, directory):
         assert (port.id, port.status) == ("room-key", "mapped" if enabled else "disabled")
         segments = []
         frame_pan = []
+        frame_gain = []
         elapsed = 0
         boundaries = [0, 375, 875, 1375]
         for visit_id in ("fade-cut", "fade-repeat"):
@@ -882,12 +895,19 @@ def check_visit_sidechain_detector(detached, directory):
             for index, segment in enumerate(visit.segments):
                 point = view.inspect_visit_playback("fade-plan", visit_id, segment.visit_start_tick, 512)
                 if automated_pan:
-                    value, = view.inspect_production_automation(point.playback.source_tick)
+                    values = {value.parameter: value for value in view.inspect_production_automation(point.playback.source_tick)}
+                    value = values["pan"]
                     expected_pan = 0.5 if index == 0 else -0.5
                     assert (point.playback.source_tick, value.value, value.source) == (2 * index, expected_pan, "static" if index == 0 else "held")
                     assert value.target_id == route.source_channel_id and value.parameter == "pan"
                     end = elapsed + boundaries[segment.source_end_tick] - boundaries[segment.source_start_tick]
-                    frame_pan.extend([value.value] * ((end + 15) // 16 - (elapsed + 15) // 16))
+                    count = (end + 15) // 16 - (elapsed + 15) // 16
+                    frame_pan.extend([value.value] * count)
+                    if automated_gain:
+                        fader = values["gainDb"]
+                        assert fader.target_id == route.source_channel_id
+                        assert (fader.value, fader.source) == ((half_gain_db, "static") if index == 0 else (0, "held"))
+                        frame_gain.extend([fader.value] * count)
                     elapsed = end
                 edge, = (edge for edge in point.playback.routing.edges if edge.id == "room-key")
                 assert (edge.gate, edge.tap_point) == (expected_gate, tap)
@@ -898,9 +918,11 @@ def check_visit_sidechain_detector(detached, directory):
                 assert selected == ({expected_region} if expected_region else set())
                 segments.append((segment.source_start_tick, segment.source_end_tick, selected if edge.gate == "passes" else set()))
         mixed, scale = mix_faded_overlap(view, boundaries, segments, channel_id="room-track")
-        gain = 10 ** (route.gain_db / 20)
+        route_gain = 10 ** (route.gain_db / 20)
+        gains = [route_gain] * 110
         if route.tap_point == "postFader":
-            gain *= 10 ** (route.source_gain_db / 20)
+            gain_values = frame_gain if automated_gain else [route.source_gain_db] * 110
+            gains = [route_gain * 10 ** (gain_db / 20) for gain_db in gain_values]
         dry = tuple(sample / (scale * 32768) for frame in mixed for sample in frame[:channels])
         wet = dry
         slots = view.inspect_production_device_chain(route.source_channel_id)
@@ -937,7 +959,8 @@ def check_visit_sidechain_detector(detached, directory):
         if channels == 2 and route.tap_point == "postFader":
             pan_values = frame_pan if automated_pan else [route.source_pan] * 110
             balances = [(1 - max(0, pan), 1 + min(0, pan)) for pan in pan_values]
-        samples = tuple(sample * gain * balances[index // channels][index % channels] for index, sample in enumerate(wet))
+        samples = tuple(sample * gains[index // channels] * balances[index // channels][index % channels]
+                        for index, sample in enumerate(wet))
         assert len(mixed) == 110
         results[label] = samples
         (directory / f"visit-sidechain-{label}.ostfp").write_bytes(archive)
@@ -1123,6 +1146,17 @@ def check_visit_sidechain_detector(detached, directory):
                     assert failure.diagnostic.code == code, failure
                 else:
                     raise AssertionError(f"Visit editing must refuse {kind} pan automation")
+        if label == "fir-wav-stereo-pan-automation-gain-post":
+            unrelated = json.loads(members[PRODUCTION])
+            unrelated["automation"][1]["target"]["channelId"] = "take-track"
+            archive_with_other_fader = write_with_production(members.copy(), json.loads(members["manifest.json"]), unrelated)
+            (directory / "visit-sidechain-fir-wav-stereo-pan-automation-gain-unrelated.ostfp").write_bytes(archive_with_other_fader)
+            try:
+                clear(inspect_edition_ostfp(archive_with_other_fader, LIMITS).original)
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT", failure
+            else:
+                raise AssertionError("Visit editing must refuse a gain lane on an unrelated track")
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
@@ -1196,6 +1230,13 @@ def check_visit_sidechain_detector(detached, directory):
     after = rendered["fir-wav-stereo-pan-automation-cleared"]
     before = rendered["fir-wav-stereo-pan-automation-post"]
     assert after[:110] == before[:110] and after[110:] != before[110:]
+    prefix = "fir-wav-stereo-pan-automation-gain-"
+    assert results[prefix + "pre"] == results["fir-wav-stereo-pan-automation-pre"]
+    assert results[prefix + "post"] == tuple(sample * (1 if (index // 2) % 55 < 24 else 2)
+                                             for index, sample in enumerate(automated))
+    assert rendered[prefix + "post"] != before
+    assert rendered[prefix + "cleared"][:110] == rendered[prefix + "post"][:110]
+    assert rendered[prefix + "cleared"][110:] != rendered[prefix + "post"][110:]
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 

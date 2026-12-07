@@ -197,9 +197,9 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
         routing = project.production_routing
         sources = {edge.source_channel_id for edge in routing.edges if edge.kind == "sidechain"} if routing else set()
         if (any(lane.get("interpolation") != "step" for lane in automation)
-                or any(lane.target_kind != "channel" or lane.parameter != "pan" or lane.target_id not in sources
+                or any(lane.target_kind != "channel" or lane.parameter not in {"pan", "gainDb"} or lane.target_id not in sources
                        for lane in project.inspect_production_automation(0))):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports step pan automation on saved detector sources.")
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports step gain and pan automation on saved detector sources.")
     companions = _read_production_edit_companion_pins(project, documents, max_checks, source_graphs)
     visit = project.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)

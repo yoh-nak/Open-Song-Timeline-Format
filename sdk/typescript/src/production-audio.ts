@@ -213,8 +213,8 @@ async function stageAudioVisitCompChange(
     const sources = new Set(project.productionRouting?.edges.filter(edge => edge.kind === "sidechain").map(edge => edge.sourceChannelId));
     if (data.automation.some(lane => lane.interpolation !== "step") ||
         project.inspectProductionAutomation(0).some(lane =>
-          lane.targetKind !== "channel" || lane.parameter !== "pan" || !sources.has(lane.targetId))) {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports step pan automation on saved detector sources.");
+          lane.targetKind !== "channel" || (lane.parameter !== "pan" && lane.parameter !== "gainDb") || !sources.has(lane.targetId))) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports step gain and pan automation on saved detector sources.");
     }
   }
   const companions = await readProductionEditCompanionPins(project, documents, maxChecks, sourceGraphs);
