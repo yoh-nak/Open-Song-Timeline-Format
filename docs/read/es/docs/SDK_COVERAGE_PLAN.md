@@ -844,6 +844,8 @@ Los hosts de referencia en Windows también verifican un envío prefader que se 
 
 El editor de Visit también conserva la automatización de ganancia y silencio de las regiones de audio nativas ordinarias con fuentes enlazadas en la ruta del detector. Los hosts de referencia de Windows comparan 110 fotogramas con una región automatizada de forma independiente y dos entradas intactas. Comprueban que el valor final no prolonga la región, que guardar y deshacer preservan la automatización y que se rechazan los destinos gestionados o ajenos a la ruta.
 
+En una conexión directa al detector con un efecto FIR en el origen, las referencias de Windows también comparan la ganancia lineal de la región en 110 fotogramas estéreo a Source Ticks fraccionarios. Comprueban que aplicar la ganancia después del FIR cambia las muestras, que la ganancia termina en el límite excluido de la región y que borrar la selección de Visit de otra pista conserva la entrada renderizada del detector.
+
 Un envío a la ruta de origen del detector puede comenzar deshabilitado y activarse con automatización escalonada. Ambas referencias Windows verifican la ganancia escalonada y lineal del envío tras el salto y la repetición. El editor comprueba el envío que puede activarse y su fuente como dependencias, conserva las líneas al guardar y al deshacer de forma exacta, y rechaza la automatización de envíos fuera de la ruta.
 
 Un bus detector mono recibe entradas mono compatibles. Las pruebas JavaScript y Python en Windows usan dos WAV mono, cotejan la suma con cada entrada y verifican ambas tomas con recorte duro y bypass. El silencio explícito en la repetición conserva la otra pista. Guardar y deshacer de forma exacta preservan los WAV y la ruta.

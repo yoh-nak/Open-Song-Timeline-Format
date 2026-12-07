@@ -778,6 +778,9 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-three-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-three-muted", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-three-silent", "postFader", False, True, True, None, "passes"),
+        ("stereo-region-fir-control", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-region-fir-linear", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-region-fir-linear-cleared", "preFader", False, True, True, "room-comp", "passes"),
         ("stereo-bus-three-region-automation", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-three-region-automation-cleared", "postFader", False, True, True, "room-comp", "passes"),
         ("stereo-bus-three-cleared", "postFader", False, True, True, "room-comp", "passes"),
@@ -853,7 +856,9 @@ def check_visit_sidechain_detector(detached, directory):
                         "stereo-bus-input-chain-bypass-gain": "bus-input-gain"}.get(label)
         bus_linear = label.startswith(("stereo-bus-pan-linear-", "stereo-bus-input-linear-"))
         bus_automated = bus_linear or label == "stereo-bus-pan-step-post" or input_automated or inner_automated
-        detector_source = "key-bus" if bus else "room-track"
+        region_fir = label.startswith("stereo-region-fir-")
+        region_fir_linear = label.startswith("stereo-region-fir-linear")
+        detector_source = "take-track" if region_fir else "key-bus" if bus else "room-track"
         control_channel = "room-track" if input_automated else "inner-bus" if inner_automated else detector_source
         bus_pan = 0.5 if label.startswith("stereo-bus-pan-") else 0
         bus_muted = label.startswith("stereo-bus-pan-muted-") or inner_mute_automated
@@ -874,7 +879,7 @@ def check_visit_sidechain_detector(detached, directory):
         kernel_channels = 2 if parallel else 1
         fir_taps = ((1, 0.75), (0.5, -0.25) if parallel else (1, 0.75))
         clip = label.startswith("clip-")
-        fir = label.startswith("fir-")
+        fir = region_fir or label.startswith("fir-")
         bound_fir = label.startswith("fir-resource-")
         wav_fir = input_fir or label.startswith("fir-wav-")
         threshold_db = -96 if fir else -24
@@ -973,6 +978,11 @@ def check_visit_sidechain_detector(detached, directory):
             take_region = next(region for region in production["audioRegions"] if region["id"] == "take-region")
             production["channels"].append({**take_track, "id": "third-track", "gainDb": half_gain_db, "pan": 1, "mute": third_muted})
             production["audioRegions"].append({**take_region, "id": "third-region", "channelId": "third-track"})
+        if region_fir_linear:
+            production["automation"] = [{
+                "id": "take-region-gain", "target": {"kind": "audioRegion", "audioRegionId": "take-region", "parameter": "gainDb"},
+                "interpolation": "linear", "valueType": "number",
+                "points": [{"atTick": 0, "value": half_gain_db}, {"atTick": 2, "value": 0}, {"atTick": 3, "value": 0}]}]
         if third_automated:
             production["automation"] = [
                 {"id": "third-region-gain", "target": {"kind": "audioRegion", "audioRegionId": "third-region", "parameter": "gainDb"},
@@ -1004,7 +1014,8 @@ def check_visit_sidechain_detector(detached, directory):
         production["devices"] = [{"id": "key-comp", "role": "effect", "enabled": True, "bypass": False,
                                   "portableDspGraphId": "key-comp", "rendererSelection": "portable"}]
         if source_order:
-            room["deviceIds"] = source_order
+            source_channel = next(channel for channel in production["channels"] if channel["id"] == detector_source)
+            source_channel["deviceIds"] = source_order
             production["devices"].extend({**production["devices"][0], "id": device_id, "portableDspGraphId": device_id,
                                           "bypass": device_id == bypassed} for device_id in source_order)
         if bus_clip:
@@ -1143,6 +1154,8 @@ def check_visit_sidechain_detector(detached, directory):
                 original_label, rival_label = "fir-wav-stereo-pan-automation-post", "fir-wav-stereo-pan-automation-silent-repeat"
             elif label == "fir-wav-stereo-pan-cleared":
                 original_label, rival_label = "fir-wav-stereo-pan-post", "fir-wav-stereo-pan-silent-repeat"
+            elif region_fir_linear:
+                original_label, rival_label = "stereo-region-fir-linear", "stereo-region-fir-control"
             elif stereo_wav:
                 original_label, rival_label = "fir-wav-stereo-post", "fir-wav-stereo-silent-repeat"
             elif wav_fir:
@@ -1530,13 +1543,19 @@ def check_visit_sidechain_detector(detached, directory):
                     assert ("take-track" in master_path) is not (effective_bus_mute or effective_inner_mute or take_muted)
                     assert any(row.segment_index == segment_index and row.region_id == "take-region" for row in visit.slices)
                     take_segments.append((*interval, set() if take_muted else {"take-region"}))
-                segments.append((*interval, selected if room_gate == "passes" else set()))
+                detector_regions = {"take-region"} if region_fir else selected
+                if region_fir:
+                    region = next(row for row in point.playback.regions if row.id == "take-region")
+                    assert (region.channel_id, region.selection, region.region_muted, region.status) == (
+                        detector_source, "ordinary", False, "bound")
+                segments.append((*interval, detector_regions if room_gate == "passes" else set()))
         if third_automated:
             outside = view.inspect_production_automation(3)
             assert [(lane.source, lane.value) for lane in outside] == [("outside-region", None)] * 2
             assert len(third_region_gains) == 110
-        source_ticks = [] if linear or send_automated or contiguous else None
-        mixed, scale = mix_faded_overlap(view, boundaries, segments, channel_id="room-track", source_ticks=source_ticks)
+        source_ticks = [] if linear or send_automated or contiguous or region_fir_linear else None
+        mix_source = detector_source if region_fir else "room-track"
+        mixed, scale = mix_faded_overlap(view, boundaries, segments, channel_id=mix_source, source_ticks=source_ticks)
         if contiguous:
             for before, after in ((23, 24), (78, 79)):
                 assert source_ticks[before] < 1 <= source_ticks[after]
@@ -1662,6 +1681,25 @@ def check_visit_sidechain_detector(detached, directory):
                     dry = tuple(processed[frame * 2 + ch] * input_balance[frame][ch] + take[frame][ch] / scale_f64
                                 for frame in range(110) for ch in range(2))
         wet = dry
+        if region_fir_linear:
+            controls = [view.inspect_production_automation(tick)[0] for tick in range(4)]
+            assert [(lane.target_kind, lane.target_id, lane.source, lane.value) for lane in controls] == [
+                ("audioRegion", "take-region", "point", half_gain_db),
+                ("audioRegion", "take-region", "linear", half_gain_db / 2),
+                ("audioRegion", "take-region", "point", 0),
+                ("audioRegion", "take-region", "outside-region", None),
+            ]
+            assert all(row.id != "take-region" for row in view.inspect_playback_at(3).regions)
+            assert 0 < source_ticks[55] < 1 and 2 < source_ticks[24] < 3
+            region_gains = []
+            for position in source_ticks:
+                left = floor(position)
+                db = controls[left].value
+                if left < 2:
+                    db += (controls[left + 1].value - db) * (position - left)
+                assert abs(db - half_gain_db * (1 - min(position, 2) / 2)) <= 1e-14
+                region_gains.append(10 ** (db / 20))
+            wet = tuple(sample * region_gains[index // channels] for index, sample in enumerate(dry))
         slots = view.inspect_production_device_chain(route.source_channel_id)
         assert [(slot.device_id, slot.enabled, slot.bypass) for slot in slots] == [
             (device_id, True, device_id == bypassed) for device_id in (["bus-mix-clip"] if bus_clip else source_order)]
@@ -1685,6 +1723,13 @@ def check_visit_sidechain_detector(detached, directory):
                     for channel in range(channels):
                         index = frame * channels + channel
                         assert expected[index] != wet[index] * fir_taps[channel][0]
+                if region_fir_linear:
+                    for frame in (2, 24, 55, 79):
+                        for channel in range(channels):
+                            index = frame * channels + channel
+                            now, lag = fir_taps[channel]
+                            post_effect = (dry[index] * now + dry[index - channels] * lag) * region_gains[frame]
+                            assert abs(expected[index] - post_effect) > 1e-9, (label, frame, channel, expected[index], post_effect)
             elif slot.device_id == "source-gain":
                 expected = tuple(sample * 4 for sample in wet)
             else:
@@ -1905,6 +1950,8 @@ def check_visit_sidechain_detector(detached, directory):
     silent_repeat = results["stereo-bus-silent-repeat"]
     muted_room = results["stereo-bus-muted-room"]
     assert alternate[:110] == default[:110] == silent_repeat[:110] != muted_room[:110]
+    assert results["stereo-region-fir-linear"] == results["stereo-region-fir-linear-cleared"]
+    assert results["stereo-region-fir-linear"] != results["stereo-region-fir-control"]
     assert len({alternate[110:], default[110:], silent_repeat[110:]}) == 3
     for label, baseline, full_mix in (
         ("stereo-bus-three-region-automation", alternate, results["stereo-bus-three-post"]),

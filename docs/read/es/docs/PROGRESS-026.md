@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2507
+[Todos los registros](PROGRESS.md) · 2501–2508
+
+<a id="検出ポートへ直結するaudio-regionの線形ゲインを検証する"></a>
+## Verificar la ganancia lineal de una región conectada directamente al detector
+
+Los hosts calculan la ganancia de la región para cada fotograma a partir de la posición original y la aplican a la entrada del FIR. Aplicar la misma ganancia después del efecto da una señal diferente. JavaScript y Python en Windows compararon 110 fotogramas a 48 kHz y verificaron la repetición, el final de la región, el borrado de la selección de Visit de otra pista, el guardado y la acción de deshacer.
 
 <a id="検出経路にある通常audio-regionのオートメーションを保持する"></a>
 ## Conservar la automatización de regiones de audio ordinarias en la ruta del detector

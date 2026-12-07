@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出ポートへ直結するAudio Regionの線形ゲインを検証する
+
+Audio Regionのゲインを元の曲位置からフレームごとに求め、トラックのFIRエフェクトの入力に適用した。エフェクトの後に同じゲインを適用した場合と信号が異なることを確認した。WindowsのJavaScript・Pythonで48 kHzの110フレーム、反復とリージョン終端、別トラックのVisit上書き解除、保存とUndoを照合した。
+
 ## 検出経路にある通常Audio Regionのオートメーションを保持する
 
 別トラックのVisit選択を変更しても、Compに属さないAudio Regionのゲインとミュートが同じ素材とSource Tickに適用される。WindowsのJavaScript・Pythonで48 kHzの110フレームを照合し、反復、リージョン終端、保存とUndoを検証した。

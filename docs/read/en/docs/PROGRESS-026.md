@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2507
+[All entries](PROGRESS.md) · 2501–2508
+
+<a id="検出ポートへ直結するaudio-regionの線形ゲインを検証する"></a>
+## Verify linear gain on an Audio Region feeding a detector directly
+
+The hosts evaluate Audio Region gain for each frame using its original source position and apply it at the input of the track's FIR effect. Applying the same gain after the effect yields a different signal. JavaScript and Python on Windows compared 110 frames at 48 kHz and checked the repeat, the Region endpoint, clearing a Visit override on another track, Save and Undo.
 
 <a id="検出経路にある通常audio-regionのオートメーションを保持する"></a>
 ## Preserve ordinary Audio Region automation in the detector path
