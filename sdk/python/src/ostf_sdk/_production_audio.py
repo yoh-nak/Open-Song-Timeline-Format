@@ -180,7 +180,7 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     production = project.read_member(path).copy_bytes()
     data = parse_json(production, require_number_round_trip=True)
     fields = {"profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes",
-              "sidechainConnections"}
+              "sidechainConnections", "automation"}
     if set(data) - fields:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires Production without other editing dependencies.")
     issues = project.inspect_audio_visit_override_diagnostics(max_checks, include_saved_selection=True)
@@ -188,6 +188,18 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", pointer=issues[0].pointer)
     source_graphs = _check_visit_portable_effect_slots(project, data["channels"], data.get("devices", []),
                                                       len(data.get("sidechainConnections", [])), max_checks)
+    automation = data.get("automation", [])
+    if not isinstance(automation, list) or any(not isinstance(lane, dict) or not isinstance(lane.get("points"), list) for lane in automation):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected Production automation lanes with point arrays.")
+    if automation:
+        if sum(1 + len(lane["points"]) for lane in automation) > max_checks:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.")
+        routing = project.production_routing
+        sources = {edge.source_channel_id for edge in routing.edges if edge.kind == "sidechain"} if routing else set()
+        if (any(lane.get("interpolation") != "step" for lane in automation)
+                or any(lane.target_kind != "channel" or lane.parameter != "pan" or lane.target_id not in sources
+                       for lane in project.inspect_production_automation(0))):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports step pan automation on saved detector sources.")
     companions = _read_production_edit_companion_pins(project, documents, max_checks, source_graphs)
     visit = project.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2481
+[Todos los registros](PROGRESS.md) · 2401–2482
+
+<a id="visitの元の時刻でサイドチェーンのパンを評価する"></a>
+## Evaluar el panorama de la cadena lateral en el Source Tick original de cada Visit
+
+Se evaluó el panorama por pasos en el Source Tick original de cada pasada. Un salto de reproducción aplica el valor intermedio y la repetición vuelve al valor inicial. El cambio afecta a la toma posterior al fader. Quitar la selección, guardar y deshacer conservó la automatización.
 
 <a id="保存したパンをサイドチェーンの読み取り結果に加える"></a>
 ## Exponer el panorama guardado al inspeccionar la cadena lateral

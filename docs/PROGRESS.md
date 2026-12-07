@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Visitの元の時刻でサイドチェーンのパンを評価する
+
+反復区間ごとに元のSource Tickで段階式のパンを評価した。再生位置が飛ぶと途中の設定が反映され、反復に戻ると最初の値が再び使われる。ポストフェーダーだけに変化が現れ、指定解除・保存・Undoでもオートメーションを保持した。
+
 ## 保存したパンをサイドチェーンの読み取り結果に加える
 
 サイドチェーンの送信元から保存済みのパンを取得できるようにした。参考ホストのステレオバランスで、パンを右へ寄せるとポストフェーダーの左側だけが小さくなり、プリフェーダーの信号にはパンもフェーダーもかからないことを照合した。Visitの指定解除とUndoでも保存したパンを保持した。

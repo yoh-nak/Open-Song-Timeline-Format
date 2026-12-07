@@ -704,10 +704,15 @@ def check_visit_sidechain_detector(detached, directory):
         ("fir-wav-stereo-pan-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("fir-wav-stereo-pan-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("fir-wav-stereo-pan-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-pre", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-silent-repeat", "postFader", False, True, True, None, "passes"),
+        ("fir-wav-stereo-pan-automation-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         stereo_wav = label.startswith("fir-wav-stereo-")
         channels = 2 if stereo_wav or label.startswith("stereo-") else 1
         source_pan = 0.5 if label.startswith("fir-wav-stereo-pan-") else 0
+        automated_pan = label.startswith("fir-wav-stereo-pan-automation-")
         parallel = stereo_wav and label != "fir-wav-stereo-shared"
         kernel_channels = 2 if parallel else 1
         fir_taps = ((1, 0.75), (0.5, -0.25) if parallel else (1, 0.75))
@@ -742,6 +747,10 @@ def check_visit_sidechain_detector(detached, directory):
                 sha256=digest(wav), byteLength=len(wav), audioChannels=channels)
         room = next(channel for channel in production["channels"] if channel["id"] == "room-track")
         room.update(mute=muted, gainDb=half_gain_db, audioChannels=channels, pan=source_pan)
+        if automated_pan:
+            production["automation"] = [{"id": "detector-pan", "target": {"kind": "channel", "channelId": "room-track", "parameter": "pan"},
+                                         "interpolation": "step", "valueType": "number",
+                                         "points": [{"atTick": 1, "value": -0.5}, {"atTick": 4, "value": 0.75}]}]
         production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "pan": 0, "deviceIds": ["key-comp"]})
         production["devices"] = [{"id": "key-comp", "role": "effect", "enabled": True, "bypass": False,
                                   "portableDspGraphId": "key-comp", "rendererSelection": "portable"}]
@@ -806,7 +815,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if label == "fir-wav-stereo-pan-cleared":
+            if automated_pan:
+                original_label, rival_label = "fir-wav-stereo-pan-automation-post", "fir-wav-stereo-pan-automation-silent-repeat"
+            elif label == "fir-wav-stereo-pan-cleared":
                 original_label, rival_label = "fir-wav-stereo-pan-post", "fir-wav-stereo-pan-silent-repeat"
             elif stereo_wav:
                 original_label, rival_label = "fir-wav-stereo-post", "fir-wav-stereo-silent-repeat"
@@ -860,6 +871,9 @@ def check_visit_sidechain_detector(detached, directory):
         port, = device.routing.sidechains
         assert (port.id, port.status) == ("room-key", "mapped" if enabled else "disabled")
         segments = []
+        frame_pan = []
+        elapsed = 0
+        boundaries = [0, 375, 875, 1375]
         for visit_id in ("fade-cut", "fade-repeat"):
             visit = view.inspect_audio_visit("fade-plan", visit_id, 512)
             if cleared_override:
@@ -867,6 +881,14 @@ def check_visit_sidechain_detector(detached, directory):
                 assert (group.comp_id, group.source) == ("room-comp", "saved")
             for index, segment in enumerate(visit.segments):
                 point = view.inspect_visit_playback("fade-plan", visit_id, segment.visit_start_tick, 512)
+                if automated_pan:
+                    value, = view.inspect_production_automation(point.playback.source_tick)
+                    expected_pan = 0.5 if index == 0 else -0.5
+                    assert (point.playback.source_tick, value.value, value.source) == (2 * index, expected_pan, "static" if index == 0 else "held")
+                    assert value.target_id == route.source_channel_id and value.parameter == "pan"
+                    end = elapsed + boundaries[segment.source_end_tick] - boundaries[segment.source_start_tick]
+                    frame_pan.extend([value.value] * ((end + 15) // 16 - (elapsed + 15) // 16))
+                    elapsed = end
                 edge, = (edge for edge in point.playback.routing.edges if edge.id == "room-key")
                 assert (edge.gate, edge.tap_point) == (expected_gate, tap)
                 assert ("room-track" in point.playback.routing.master_path_channel_ids) is not muted
@@ -875,7 +897,7 @@ def check_visit_sidechain_detector(detached, directory):
                 expected_region = "room-region" if visit_id == "fade-cut" or cleared_override else "alternate-room-output" if comp is not None else None
                 assert selected == ({expected_region} if expected_region else set())
                 segments.append((segment.source_start_tick, segment.source_end_tick, selected if edge.gate == "passes" else set()))
-        mixed, scale = mix_faded_overlap(view, [0, 375, 875, 1375], segments, channel_id="room-track")
+        mixed, scale = mix_faded_overlap(view, boundaries, segments, channel_id="room-track")
         gain = 10 ** (route.gain_db / 20)
         if route.tap_point == "postFader":
             gain *= 10 ** (route.source_gain_db / 20)
@@ -911,10 +933,11 @@ def check_visit_sidechain_detector(detached, directory):
             assert actual == expected
             wet = actual
         # The reference hosts use linear stereo balance. Production leaves the pan law to the host.
-        balance = (1, 1)
+        balances = [(1, 1)] * 110
         if channels == 2 and route.tap_point == "postFader":
-            balance = (1 - max(0, route.source_pan), 1 + min(0, route.source_pan))
-        samples = tuple(sample * gain * balance[index % channels] for index, sample in enumerate(wet))
+            pan_values = frame_pan if automated_pan else [route.source_pan] * 110
+            balances = [(1 - max(0, pan), 1 + min(0, pan)) for pan in pan_values]
+        samples = tuple(sample * gain * balances[index // channels][index % channels] for index, sample in enumerate(wet))
         assert len(mixed) == 110
         results[label] = samples
         (directory / f"visit-sidechain-{label}.ostfp").write_bytes(archive)
@@ -1084,6 +1107,22 @@ def check_visit_sidechain_detector(detached, directory):
                 assert failure.diagnostic.code == "SDK.INVALID_STRUCTURE" and "Audio-asset FIR" in str(failure), failure
             else:
                 raise AssertionError("Visit editing must refuse a mono WAV for a parallel stereo kernel")
+        if label == "fir-wav-stereo-pan-automation-post":
+            for kind, code in (("linear", "SDK.UNSUPPORTED_FORMAT"), ("missing-points", "SDK.INVALID_STRUCTURE")):
+                broken = json.loads(members[PRODUCTION])
+                lane = broken["automation"][0]
+                if kind == "linear":
+                    lane["interpolation"] = "linear"
+                else:
+                    del lane["points"]
+                unsupported = write_with_production(members.copy(), json.loads(members["manifest.json"]), broken)
+                (directory / f"visit-sidechain-fir-wav-stereo-pan-automation-{kind}.ostfp").write_bytes(unsupported)
+                try:
+                    clear(inspect_edition_ostfp(unsupported, LIMITS).original)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == code, failure
+                else:
+                    raise AssertionError(f"Visit editing must refuse {kind} pan automation")
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
@@ -1149,6 +1188,14 @@ def check_visit_sidechain_detector(detached, directory):
     assert panned != output
     assert rendered["fir-wav-stereo-pan-cleared"][:110] == panned[:110]
     assert rendered["fir-wav-stereo-pan-cleared"][110:] != panned[110:]
+    assert results["fir-wav-stereo-pan-automation-pre"] == results["fir-wav-stereo-pan-pre"]
+    automated = results["fir-wav-stereo-pan-automation-post"]
+    for index, (left, right) in enumerate(zip(parallel[::2], parallel[1::2])):
+        expected = (left * 0.5, right) if index % 55 < 24 else (left, right * 0.5)
+        assert automated[2 * index:2 * index + 2] == expected
+    after = rendered["fir-wav-stereo-pan-automation-cleared"]
+    before = rendered["fir-wav-stereo-pan-automation-post"]
+    assert after[:110] == before[:110] and after[110:] != before[110:]
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 

@@ -192,16 +192,31 @@ async function stageAudioVisitCompChange(
     channels: { id: string; kind: string }[];
     devices?: Record<string, unknown>[];
     sidechainConnections?: unknown[];
+    automation?: {interpolation: string; points: unknown[]}[];
     audioTakeGroups?: { id: string; activeCompId: string | null; comps: { id: string }[];
       visitSelections?: { performancePlanId: string; visitId: string; compId: string | null }[] }[];
   };
-  const fields = ["profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes", "sidechainConnections"];
+  const fields = ["profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes",
+    "sidechainConnections", "automation"];
   if (Object.keys(data).some(key => !fields.includes(key))) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires Production without other editing dependencies.");
   }
   const issue = project.inspectAudioVisitOverrideDiagnostics(maxChecks, true)[0];
   if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", issue.pointer);
   const sourceGraphs = checkVisitPortableEffectSlots(project, data.channels, data.devices ?? [], data.sidechainConnections?.length ?? 0, maxChecks);
+  if (data.automation !== undefined && (!Array.isArray(data.automation) || data.automation.some(lane => !Array.isArray(lane?.points)))) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected Production automation lanes with point arrays.");
+  }
+  if (data.automation?.length) {
+    const count = data.automation.reduce((total, lane) => total + 1 + lane.points.length, 0);
+    if (count > maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.");
+    const sources = new Set(project.productionRouting?.edges.filter(edge => edge.kind === "sidechain").map(edge => edge.sourceChannelId));
+    if (data.automation.some(lane => lane.interpolation !== "step") ||
+        project.inspectProductionAutomation(0).some(lane =>
+          lane.targetKind !== "channel" || lane.parameter !== "pan" || !sources.has(lane.targetId))) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports step pan automation on saved detector sources.");
+    }
+  }
   const companions = await readProductionEditCompanionPins(project, documents, maxChecks, sourceGraphs);
   const selected = project.inspectAudioVisit(planId, visitId, maxChecks).groups.find(group => group.groupId === groupId);
   if (!selected) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The Audio Take Group does not intersect the selected Visit.");

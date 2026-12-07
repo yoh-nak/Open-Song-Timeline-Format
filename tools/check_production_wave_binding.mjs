@@ -491,10 +491,15 @@ async function checkVisitSidechainDetector(limits) {
     ["fir-wav-stereo-pan-post", "postFader", false, true, true, "alternate-comp", "passes"],
     ["fir-wav-stereo-pan-silent-repeat", "postFader", false, true, true, null, "passes"],
     ["fir-wav-stereo-pan-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["fir-wav-stereo-pan-automation-pre", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["fir-wav-stereo-pan-automation-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["fir-wav-stereo-pan-automation-silent-repeat", "postFader", false, true, true, null, "passes"],
+    ["fir-wav-stereo-pan-automation-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const stereoWav = label.startsWith("fir-wav-stereo-");
     const channels = stereoWav || label.startsWith("stereo-") ? 2 : 1;
     const sourcePan = label.startsWith("fir-wav-stereo-pan-") ? 0.5 : 0;
+    const automatedPan = label.startsWith("fir-wav-stereo-pan-automation-");
     const parallel = stereoWav && label !== "fir-wav-stereo-shared";
     const firTaps = [[1, 0.75], parallel ? [0.5, -0.25] : [1, 0.75]];
     const clip = label.startsWith("clip-");
@@ -526,6 +531,7 @@ async function checkVisitSidechainDetector(limits) {
         "fir-wav-cleared": ["fir-wav-post", "fir-wav-silent-repeat"],
         "fir-wav-stereo-cleared": ["fir-wav-stereo-post", "fir-wav-stereo-silent-repeat"],
         "fir-wav-stereo-pan-cleared": ["fir-wav-stereo-pan-post", "fir-wav-stereo-pan-silent-repeat"],
+        "fir-wav-stereo-pan-automation-cleared": ["fir-wav-stereo-pan-automation-post", "fir-wav-stereo-pan-automation-silent-repeat"],
       }[label];
       const original = await readArchive(originalLabel);
       archive = await clear(original);
@@ -535,6 +541,11 @@ async function checkVisitSidechainDetector(limits) {
       if (label === "insert-cleared") {
         await assert.rejects(clear(await readArchive("insert-unsupported")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /detector source effects/.test(failure.message));
+      } else if (automatedPan) {
+        await assert.rejects(clear(await readArchive("fir-wav-stereo-pan-automation-linear")),
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /step pan/.test(failure.message));
+        const missingPoints = await readArchive("fir-wav-stereo-pan-automation-missing-points");
+        await assert.rejects(clear(missingPoints), failure => failure.diagnostic?.code === "SDK.INVALID_STRUCTURE");
       } else if (stereoWav) {
         await assert.rejects(clear(await readArchive("fir-wav-stereo-width")),
           failure => failure.diagnostic?.code === "SDK.INVALID_STRUCTURE" && /Audio-asset FIR/.test(failure.message));
@@ -587,11 +598,23 @@ async function checkVisitSidechainDetector(limits) {
     assert.deepEqual([device.graphId, device.status, device.routing.slotStatus, port.id, port.status],
       ["key-comp", "mapped", "mapped", "room-key", enabled ? "mapped" : "disabled"]);
     const segments = [];
+    const framePan = [];
+    let elapsed = 0;
+    const boundaries = [0, 375, 875, 1375];
     for (const visitId of ["fade-cut", "fade-repeat"]) {
       const visit = view.inspectAudioVisit("fade-plan", visitId, 512);
       if (clearedOverride) assert.deepEqual(visit.groups, [{ groupId: "room-group", compId: "room-comp", source: "saved" }]);
       for (const [index, segment] of visit.segments.entries()) {
         const point = view.inspectVisitPlayback("fade-plan", visitId, segment.visitStartTick, 512);
+        if (automatedPan) {
+          const [value] = view.inspectProductionAutomation(point.playback.sourceTick);
+          assert.deepEqual([point.playback.sourceTick, value.value, value.source], index === 0 ? [0, 0.5, "static"] : [2, -0.5, "held"]);
+          assert.equal(value.targetId, route.sourceChannelId);
+          assert.equal(value.parameter, "pan");
+          const end = elapsed + boundaries[segment.sourceEndTick] - boundaries[segment.sourceStartTick];
+          framePan.push(...Array(Math.ceil(end / 16) - Math.ceil(elapsed / 16)).fill(value.value));
+          elapsed = end;
+        }
         const edge = point.playback.routing.edges.find(edge => edge.id === "room-key");
         assert.deepEqual([edge.gate, edge.tapPoint], [gate, tap]);
         assert.equal(point.playback.routing.masterPathChannelIds.includes("room-track"), !muted);
@@ -602,7 +625,7 @@ async function checkVisitSidechainDetector(limits) {
         segments.push([segment.sourceStartTick, segment.sourceEndTick, edge.gate === "passes" ? selected : new Set()]);
       }
     }
-    const mixed = mixFadedOverlap(view, limits, [0, 375, 875, 1375], segments, "room-track");
+    const mixed = mixFadedOverlap(view, limits, boundaries, segments, "room-track");
     const gain = 10 ** (route.gainDb / 20) * (tap === "postFader" ? 10 ** (route.sourceGainDb / 20) : 1);
     let wet = mixed.mixed.flatMap(frame => frame.slice(0, channels)).map(sample => sample / (mixed.scale * 32768));
     const slots = view.inspectProductionDeviceChain(route.sourceChannelId);
@@ -637,10 +660,13 @@ async function checkVisitSidechainDetector(limits) {
     }
     const output = Buffer.alloc(mixed.mixed.length * channels * 8);
     // The reference hosts use linear stereo balance. Production leaves the pan law to the host.
-    const balance = channels === 2 && route.tapPoint === "postFader"
-      ? [1 - Math.max(0, route.sourcePan), 1 + Math.min(0, route.sourcePan)] : [1, 1];
+    let balances = Array.from({length: 110}, () => [1, 1]);
+    if (channels === 2 && route.tapPoint === "postFader") {
+      const panValues = automatedPan ? framePan : Array(110).fill(route.sourcePan);
+      balances = panValues.map(pan => [1 - Math.max(0, pan), 1 + Math.min(0, pan)]);
+    }
     const samples = wet.map((value, index) => {
-      const sample = value * gain * balance[index % channels];
+      const sample = value * gain * balances[Math.floor(index / channels)][index % channels];
       output.writeDoubleLE(sample, index * 8);
       return sample;
     });
@@ -764,6 +790,17 @@ async function checkVisitSidechainDetector(limits) {
   assert.notDeepEqual(panned, output);
   assert.deepEqual(outputs.get("fir-wav-stereo-pan-cleared").slice(0, 110), panned.slice(0, 110));
   assert.notDeepEqual(outputs.get("fir-wav-stereo-pan-cleared").slice(110), panned.slice(110));
+  assert.deepEqual(results.get("fir-wav-stereo-pan-automation-pre"), results.get("fir-wav-stereo-pan-pre"));
+  const automated = results.get("fir-wav-stereo-pan-automation-post");
+  assert.deepEqual(automated, parallel.map((sample, index) => {
+    const frame = Math.floor(index / 2);
+    const attenuatedChannel = frame % 55 < 24 ? 0 : 1;
+    return index % 2 === attenuatedChannel ? sample * 0.5 : sample;
+  }));
+  const after = outputs.get("fir-wav-stereo-pan-automation-cleared");
+  const before = outputs.get("fir-wav-stereo-pan-automation-post");
+  assert.deepEqual(after.slice(0, 110), before.slice(0, 110));
+  assert.notDeepEqual(after.slice(110), before.slice(110));
   assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }
 

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2481
+[All entries](PROGRESS.md) · 2401–2482
+
+<a id="visitの元の時刻でサイドチェーンのパンを評価する"></a>
+## Evaluate sidechain pan at the original Source Tick for each Visit
+
+Step pan was evaluated at the original Source Tick in each pass. A source jump takes the intervening value, and a repeat returns to the initial value. The change affects the post-fader tap. Clearing the override, saving and undoing preserved the automation.
 
 <a id="保存したパンをサイドチェーンの読み取り結果に加える"></a>
 ## Expose saved pan in sidechain inspection
