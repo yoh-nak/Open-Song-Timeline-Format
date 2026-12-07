@@ -534,6 +534,15 @@ python3 examples/sdk/tools-editing/check_au_sidechain_binding.py ./au-probe
 python3 examples/sdk/tools-editing/check_au_sidechain_evidence.py AU_EVIDENCE
 ```
 
+要检查独立宿主，请针对导出的参考样例运行以下命令。适配器接收 `reopen`、输入 OSTFP 的路径、PCM 和观测的输出路径，以及保存的声道和设备 ID。适配器以只读方式打开 OSTFP，然后写入两个输出文件。验证器保存宿主凭据，之后可以从保存的文件重新验证。
+
+```console
+python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN --host-name "AU reference host" --host-build BUILD_ID --host-adapter python3 examples/sdk/tools-editing/au_sidechain_reference_adapter.py ./au-probe
+python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN --verify
+```
+
+同一命令也接受 DAW 适配器。适配器提供从该 DAW 实际观察到的输入和捕获的 PCM。凭据记录与此参考样例相符的结果。
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 向插件发送前验证有类型的提案
 

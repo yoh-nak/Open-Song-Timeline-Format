@@ -534,6 +534,15 @@ Añadir `--evidence-directory AU_EVIDENCE` para guardar el OSTFP abierto, el PCM
 python3 examples/sdk/tools-editing/check_au_sidechain_evidence.py AU_EVIDENCE
 ```
 
+Para comprobar un anfitrión separado, ejecute los siguientes comandos con el ejemplo exportado. El adaptador recibe `reopen`, la ruta del OSTFP de entrada, las rutas de salida del PCM y de la observación, y los ID guardados del canal y del dispositivo. Abre el OSTFP en modo de solo lectura y escribe los dos archivos de salida. El verificador guarda el recibo del anfitrión y puede revisarlo después a partir de los archivos.
+
+```console
+python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN --host-name "AU reference host" --host-build BUILD_ID --host-adapter python3 examples/sdk/tools-editing/au_sidechain_reference_adapter.py ./au-probe
+python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN --verify
+```
+
+El mismo comando admite un adaptador de DAW. El adaptador entrega la observación de entrada y el PCM capturado en ese DAW. El recibo registra la coincidencia con este ejemplo.
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## Validar las propuestas tipadas antes de enviarlas al complemento
 

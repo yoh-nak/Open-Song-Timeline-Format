@@ -705,6 +705,8 @@ TypeScript y Python comparan una cadena lateral guardada con los metadatos de en
 
 La prueba de AU en macOS pasó con distintos fotogramas de inicio en los WAV del programa y el detector. El verificador de referencia reconstruye los recortes de entrada a partir del OSTFP suministrado y vuelve a comprobar sin conexión la observación de ruta y la captura PCM guardadas. [Resultado con WAV guardados](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47810291366/job/146598630208)
 
+La captura AU de referencia de macOS se descargó y volvió a comprobar en Windows. El verificador de anfitrión separado usa el mismo orden de argumentos de reapertura que el adaptador CLAP. Comprueba el OSTFP de entrada, el dispositivo, el puerto, los recortes de origen y el PCM. El resultado guardado se puede comprobar sin conexión. [Artefacto de captura de AU](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47811280069/artifacts/16056556104)
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)

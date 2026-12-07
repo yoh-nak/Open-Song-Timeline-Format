@@ -705,6 +705,8 @@ TypeScript 和 Python 将保存的侧链与宿主提供的原生输入元数据�
 
 macOS 的 AU 回放使用起始帧不同的主信号和检测信号 WAV 并通过测试。参考验证器可从提供的 OSTFP 重建输入截取范围，并离线复核保存的路由观测和 PCM 捕获。 [保存的 WAV 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47810291366/job/146598630208)
 
+macOS 的 AU 参考捕获已下载并在 Windows 复核。独立宿主验证器采用与 CLAP 适配器相同的重开参数顺序。它核对输入 OSTFP 原始字节、设备、端口、源截取范围和 PCM，并能离线重新验证保存的结果。 [AU 捕获产物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47811280069/artifacts/16056556104)
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)

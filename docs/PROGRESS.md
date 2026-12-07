@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロセスで取得したAUの音声と接続を照合する
+
+macOSのCIから実AUの成果物を取得し、WindowsでOSTFP、照合記録、出力4サンプルを再検証した。別プロセスでアダプターを呼び、同じファイルと照合結果を再検証するCLIを追加した。Windowsでは模擬アダプターで、入力の書き換え、ポートの違い、照合結果の変更が拒否された。
+
 ## AUの入力範囲と出力の検証結果を保存する
 
 macOSで、保存済みWAVから切り出したメイン音声と検出信号を実AUに渡し、4サンプルの出力を確認した。OSTFP、出力PCM、ポートと素材の照合記録を出力し、オフラインで再検証する手順を追加した。Windowsの模擬プローブでは、入力範囲、ポート、状態素材または出力を変えた記録を拒否した。

@@ -21,8 +21,7 @@ def identity(data):
     return {"byteLength": len(data), "sha256": sha256(data).hexdigest()}
 
 
-def describe_capture(archive, pcm, connection_id, channel_id, port):
-    package = inspect_edition_ostfp(archive, LIMITS)
+def read_capture_inputs(package, connection_id, channel_id, port):
     if port.format != "au" or port.plugin_id != "aufx/ossd/OSTF" or port.channels != 1:
         raise ValueError("Expected the reference AU with a mono detector")
     if package.inspect_native_sidechain_binding(connection_id, port) != "matched":
@@ -46,6 +45,12 @@ def describe_capture(archive, pcm, connection_id, channel_id, port):
 
     program, dry = read_input(channel_id)
     detector, key = read_input(route["sourceChannelId"])
+    return device, program, detector, dry, key
+
+
+def describe_capture(archive, pcm, connection_id, channel_id, port):
+    package = inspect_edition_ostfp(archive, LIMITS)
+    device, program, detector, dry, key = read_capture_inputs(package, connection_id, channel_id, port)
     # The reference captures the fixture at 50% gain with the accepted detector input.
     expected = tuple(sample / 65536 * (1 - abs(detector_sample) / 32768)
                      for sample, detector_sample in zip(dry, key, strict=True))

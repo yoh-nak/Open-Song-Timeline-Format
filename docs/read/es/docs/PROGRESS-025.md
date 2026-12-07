@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2408
+[Todos los registros](PROGRESS.md) · 2401–2409
+
+<a id="別プロセスで取得したauの音声と接続を照合する"></a>
+## Comprobar el audio y el enrutamiento de AU desde otro proceso anfitrión
+
+Se descargó la evidencia nativa AU generada en macOS y se comprobó otra vez en Windows, incluidos el OSTFP, la observación y cuatro muestras de salida. La nueva CLI invoca un adaptador en otro proceso y puede revisar los mismos archivos y su recibo. En Windows, un adaptador simulado comprobó el rechazo de una entrada modificada, un puerto distinto y un recibo alterado.
 
 <a id="auの入力範囲と出力の検証結果を保存する"></a>
 ## Guardar la evidencia de las entradas y la salida de AU

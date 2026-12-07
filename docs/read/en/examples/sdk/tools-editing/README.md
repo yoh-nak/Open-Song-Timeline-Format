@@ -516,6 +516,15 @@ Add `--evidence-directory AU_EVIDENCE` to save the opened OSTFP, mono Float32 PC
 python3 examples/sdk/tools-editing/check_au_sidechain_evidence.py AU_EVIDENCE
 ```
 
+To check a separate host, run the following commands against the exported fixture. The adapter receives `reopen`, the input OSTFP path, the PCM and observation output paths, and the saved channel and device IDs. It opens the OSTFP read-only and writes the two output files. The checker produces a host receipt and can recheck it later from the saved files.
+
+```console
+python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN --host-name "AU reference host" --host-build BUILD_ID --host-adapter python3 examples/sdk/tools-editing/au_sidechain_reference_adapter.py ./au-probe
+python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN --verify
+```
+
+The same command accepts an adapter to a DAW. The adapter supplies the actual input observation and captured PCM from that DAW. A receipt reports agreement with this fixture.
+
 ## Check typed proposals before dispatch
 
 Build the JavaScript SDK and make the Python SDK importable, for example by installing the local SDK or pointing `PYTHONPATH` to the absolute `sdk/python/src` directory. From the repository root run `python examples/sdk/tools-editing/test_typed_parameter_gate.py`. Both references check 23 immediate proposals and 26 block automation proposals. The example covers numeric, boolean and choice values, wrong instances, revoked or missing access, old revisions, wrong units and stale current values.

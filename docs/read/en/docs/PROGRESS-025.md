@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2408
+[All entries](PROGRESS.md) · 2401–2409
+
+<a id="別プロセスで取得したauの音声と接続を照合する"></a>
+## Check AU audio and routing from a separate host process
+
+The native AU evidence from macOS CI was downloaded and rechecked on Windows, including the OSTFP, observation and four output samples. A new CLI invokes an adapter in a separate process and can recheck the same files and host receipt. On Windows, a simulated adapter verified rejection of modified input, a different port and an altered receipt.
 
 <a id="auの入力範囲と出力の検証結果を保存する"></a>
 ## Save evidence of AU input crops and output

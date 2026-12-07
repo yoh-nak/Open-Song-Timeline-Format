@@ -534,6 +534,15 @@ python3 examples/sdk/tools-editing/check_au_sidechain_binding.py ./au-probe
 python3 examples/sdk/tools-editing/check_au_sidechain_evidence.py AU_EVIDENCE
 ```
 
+別のホストを検証するには、参照成果物を指定して次のコマンドを使います。アダプターは `reopen`、入力 OSTFP のパス、PCM と照合記録の出力パス、保存済みのチャンネル ID とデバイス ID を受け取ります。OSTFP を読み取り専用で開き、2つの出力ファイルを書きます。検証ツールはホストの照合結果を保存し、後で保存済みファイルから再検証できます。
+
+```console
+python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN --host-name "AU reference host" --host-build BUILD_ID --host-adapter python3 examples/sdk/tools-editing/au_sidechain_reference_adapter.py ./au-probe
+python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN --verify
+```
+
+同じコマンドに DAW 用のアダプターを指定できます。アダプターは DAW で観測した入力と取得した PCM を渡します。照合結果には、この参照試験との一致が記録されます。
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 型付き提案を適用前に照合する
 
