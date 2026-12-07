@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2518
+[All entries](PROGRESS.md) · 2501–2519
+
+<a id="ostf-toolsの編集要求と提案を元のスコアから照合する"></a>
+## Check OSTF Tools requests and proposals against the original Score
+
+Live and offline checks compare each request and proposal with the expected values derived from the original Score, selection and fixture case. This catches matching mistakes from both hosts even when the report fingerprints agree.
 
 <a id="ostf-toolsの編集プロファイル試験を保存後に再検証する"></a>
 ## Recheck OSTF Tools Editing Profile runs from retained files

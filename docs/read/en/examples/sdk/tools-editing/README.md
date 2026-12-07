@@ -1076,6 +1076,8 @@ python examples/sdk/tools-editing/check.py --verify-evidence artifacts/daw-tools
 
 Offline verification checks fingerprints against the report, compares the two hosts' recorded JSON by value and checks the saved project and reopened Score against the expected edit. It checks the available final exports and the reported adapter Undo counts. For evidence of a third-party DAW run, retain the DAW's own transaction records with the export directory.
 
+Both live and offline checks derive the request from the original Score and the case selection. They compare the proposal with the expected output for that case, including the intentionally invalid proposals. The comparison preserves array order and rejects duplicate JSON keys.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

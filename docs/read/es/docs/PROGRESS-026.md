@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2518
+[Todos los registros](PROGRESS.md) · 2501–2519
+
+<a id="ostf-toolsの編集要求と提案を元のスコアから照合する"></a>
+## Comprobar las solicitudes y propuestas de OSTF Tools con la partitura original
+
+Los controles en vivo y sin conexión comprueban las solicitudes y propuestas esperadas a partir de la partitura original, la selección y el caso. Detectan errores idénticos de ambos anfitriones aunque coincidan las huellas del informe.
 
 <a id="ostf-toolsの編集プロファイル試験を保存後に再検証する"></a>
 ## Volver a verificar el perfil de edición de OSTF Tools desde archivos guardados

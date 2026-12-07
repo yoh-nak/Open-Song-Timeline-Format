@@ -122,6 +122,97 @@ def case_directory(root, host, extension, operation, mode):
     return root / (host + extension + "-" + operation + "-" + mode)
 
 
+def fixture_selection(operation, mode, native):
+    selection = {"operation": operation, "mode": mode, "target": TARGET,
+                 "noteIds": ["lite.note.2.2", "lite.note.2.1"], "startTick": 480, "endTick": 960}
+    if native and mode == "decline":
+        selection.update(noteIds=["lite.note.2.2"], startTick=1920, endTick=2880)
+    return selection
+
+
+def expected_wire(core, operation, mode, native):
+    if mode == "unavailable":
+        return ()
+    selection = fixture_selection(operation, mode, native)
+    target = "harmony-range" if operation == "edit-scale" else "note-selection"
+    if operation == "edit-scale":
+        start, end = selection["startTick"], selection["endTick"]
+        relevant = {name: [row for row in core["harmony"][name]
+                           if row["start"] < end and row["start"] + row["duration"] > start]
+                    for name in ("chords", "scales")}
+        data = {"ppq": core["ppq"], "startTick": start, "endTick": end, **relevant}
+    else:
+        track = next(row for row in core["tracks"] if row["id"] == selection["target"]["trackId"])
+        clip = next(row for row in track["clips"] if row["id"] == selection["target"]["clipId"])
+        data = []
+        for note in clip["notes"]:
+            if note["id"] not in selection["noteIds"]:
+                continue
+            start = clip["start"] + note["start"]
+            detail = ({"before": note.get("velocity")} if operation == "edit-note-velocity"
+                      else {"startTick": start, "endTick": start + note["duration"]})
+            data.append({"noteId": note["id"], **detail})
+    request = {"revision": 1, "operation": operation, "target": target, "input": data}
+    if mode == "decline":
+        return (request,)
+
+    edit = expected_edit(core, operation, "expected")
+    if operation == "edit-scale":
+        scale = edit["harmony"]["scales"][-1]
+        if mode == "invalid":
+            scale["start"] -= 1
+        proposal = [scale, {**scale, "id": "profile.overlap"}] if mode == "conflict" else [scale]
+    else:
+        first, second = data
+        edited_notes = edit["tracks"][0]["clips"][1]["notes"]
+        if operation == "edit-note-velocity":
+            proposal = [{**first, "after": first["before"] if mode == "noop" else edited_notes[0]["velocity"]}]
+            if mode == "invalid":
+                proposal.append({"noteId": "unselected", "before": 88, "after": 40})
+            elif mode == "conflict":
+                proposal.append({**second, "before": second["before"] - 1, "after": 40})
+        else:
+            strokes = [{"startTick": clip["start"] + note["start"],
+                        "endTick": clip["start"] + note["start"] + note["duration"], "velocity": note["velocity"]}
+                       for note in edited_notes[:2]]
+            if mode == "invalid":
+                strokes[1]["endTick"] += 1
+            elif mode == "conflict":
+                strokes[1]["startTick"] = first["startTick"] + 240
+            proposal = [{"noteId": first["noteId"], "strokes": [] if mode == "noop" else strokes}]
+    return request, proposal
+
+
+def read_wire(content):
+    def unique_object(pairs):
+        result = dict(pairs)
+        assert len(result) == len(pairs), "Duplicate key in Editing Profile wire data"
+        return result
+
+    def reject_constant(value):
+        raise ValueError(f"Unexpected number in Editing Profile wire data: {value}")
+
+    return json.loads(content, object_pairs_hook=unique_object, parse_constant=reject_constant)
+
+
+def same_wire_value(observed, expected):
+    if isinstance(expected, dict):
+        return isinstance(observed, dict) and observed.keys() == expected.keys() and all(
+            same_wire_value(observed[key], value) for key, value in expected.items())
+    if isinstance(expected, list):
+        return isinstance(observed, list) and len(observed) == len(expected) and all(
+            same_wire_value(left, right) for left, right in zip(observed, expected))
+    if type(expected) in {int, float}:
+        return type(observed) in {int, float} and observed == expected
+    return type(observed) is type(expected) and observed == expected
+
+
+def check_wire(observed, expected, host, extension, operation, mode):
+    assert len(observed) == len(expected), (host, extension, operation, mode, "wire message count")
+    for label, actual, wanted in zip(("request", "proposal"), observed, expected):
+        assert same_wire_value(actual, wanted), (host, extension, operation, mode, label)
+
+
 def check_committed_score(saved, reopened, core, source, extension, operation, host, *, bounded=False):
     score = json.loads(reopened)
     new_id = split_id(score, core) if host == "adapter" and operation == "split-notes" else None
@@ -134,7 +225,7 @@ def check_committed_score(saved, reopened, core, source, extension, operation, h
 
 
 def run_pair(root, source, competitor, core, extension, operation, mode, expected_status, native=None, adapter=None):
-    wire = []
+    expected_messages = expected_wire(core, operation, mode, native)
     evidence = []
     hosts = {"js": HOSTS["js"], "adapter": adapter} if adapter else HOSTS
     for host, command in hosts.items():
@@ -142,16 +233,9 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         directory.mkdir()
         working = directory / ("work" + extension)
         working.write_bytes(source)
-        configuration = {
-            "operation": operation, "mode": mode, "target": TARGET,
-            "noteIds": ["lite.note.2.2", "lite.note.2.1"],
-            "startTick": 480, "endTick": 960,
-        }
+        configuration = fixture_selection(operation, mode, native)
         if native:
             configuration["native"] = [str(path) for path in native]
-            if mode == "decline":
-                configuration["noteIds"] = ["lite.note.2.2"]
-                configuration["startTick"], configuration["endTick"] = 1920, 2880
         if mode in {"stale", "undo-conflict"}:
             competing = directory / "concurrent"
             competing.write_bytes(competitor)
@@ -192,7 +276,8 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         request, proposal = (directory / name for name in ("request.json", "proposal.json"))
         assert request.is_file() == (mode != "unavailable")
         assert proposal.is_file() == (mode not in {"unavailable", "decline"})
-        wire.append(tuple(json.loads(path.read_bytes()) for path in (request, proposal) if path.is_file()))
+        messages = tuple(read_wire(path.read_bytes()) for path in (request, proposal) if path.is_file())
+        check_wire(messages, expected_messages, host, extension, operation, mode)
         observed = {
             "host": host, "status": result["status"], "workingSha256": sha256(state),
             "files": {path.name: sha256(path.read_bytes())
@@ -201,7 +286,6 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         if undo_depth is not None:
             observed["undoDepth"] = undo_depth
         evidence.append(observed)
-    assert wire[0] == wire[1], (extension, operation, mode)
     return {"format": extension, "operation": operation, "case": mode, "outcomes": evidence}
 
 
@@ -258,7 +342,7 @@ def verify_evidence(report_path, root, core, edited, demo):
         assert (row["format"], row["operation"], row["case"]) == (extension, operation, mode)
         wire, committed = case_files(extension, mode)
         source, competitor = inputs[extension]
-        captured_wire = []
+        expected_messages = expected_wire(core, operation, mode, native)
         for observation, host in zip(row["outcomes"], hosts, strict=True):
             assert observation["host"] == host and observation["status"] == status
             directory = case_directory(root, host, extension, operation, mode)
@@ -278,8 +362,7 @@ def verify_evidence(report_path, root, core, edited, demo):
             if committed:
                 check_committed_score(*(files[name] for name in committed), core, source, extension, operation, host,
                                       bounded=True)
-            captured_wire.append(tuple(json.loads(files[name]) for name in wire))
-        assert captured_wire[0] == captured_wire[1], (extension, operation, mode)
+            check_wire(tuple(read_wire(files[name]) for name in wire), expected_messages, host, extension, operation, mode)
     return len(report["cases"])
 
 

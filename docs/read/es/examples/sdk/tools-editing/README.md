@@ -1120,6 +1120,8 @@ python examples/sdk/tools-editing/check.py --verify-evidence artifacts/daw-tools
 
 La verificación sin conexión comprueba las huellas del informe, compara por valor el JSON registrado por ambos anfitriones y contrasta el proyecto guardado y la partitura reabierta con la edición esperada. También comprueba las exportaciones finales y los recuentos de Deshacer declarados. Para documentar una DAW externa, conserve sus registros de transacciones junto al directorio de exportación.
 
+Las verificaciones en vivo y sin conexión derivan la solicitud de la partitura original y de la selección del caso. Comparan la propuesta con el resultado esperado, incluidos los casos deliberadamente no válidos. La comparación conserva el orden de los arreglos y rechaza las claves JSON duplicadas.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

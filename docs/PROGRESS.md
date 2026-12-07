@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの編集要求と提案を元のスコアから照合する
+
+実行時と再検証時に、元のスコア、選択範囲、試験ケースから期待する編集要求と提案を求めて照合する。両ホストで同じ誤りがあり、レポートのハッシュも一致する場合に検出できるようにした。
+
 ## OSTF Toolsの編集プロファイル試験を保存後に再検証する
 
 2ホストの試験で、実際の編集要求・提案、保存済みのプロジェクト、再読込したスコア、Undo後の最終出力を任意で保持できる。保存したファイルと証跡レポートから、編集内容や最終状態をホストの再起動なしで照合する。

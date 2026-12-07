@@ -1120,6 +1120,8 @@ python examples/sdk/tools-editing/check.py --verify-evidence artifacts/daw-tools
 
 离线验证将文件指纹与报告对照，按值比较两个宿主记录的 JSON，并将已保存项目和重新打开的乐曲与预期编辑结果对照。它还会检查可用的最终导出和适配器报告的撤销次数。若要提供第三方 DAW 的运行证据，请将 DAW 自己的事务记录与导出目录一同保留。
 
+在线和离线检查均从原始乐曲与测试选区推导请求，然后将提案与该用例的预期输出比较，包括故意构造的无效提案。比较保留数组顺序，并拒绝重复的 JSON 键。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 
