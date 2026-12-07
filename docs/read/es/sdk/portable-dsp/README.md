@@ -779,6 +779,16 @@ python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames
 
 El comando devuelve siete fotogramas por canal y un pico lineal de 1.0. Los bloques de 1, 2, 3, 5 y 8 fotogramas producen la misma salida Float32 con la biblioteca probada. La prueba compara ambos canales con un único render entrelazado usando los mismos ajustes. [Ejemplo autónomo de Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [Pruebas](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
 
+<a name="run-the-planar-chain-on-a-wav-file"></a>
+
+##### Procesar un WAV con la cadena por canales
+
+```bash
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --block-frames 1024
+```
+
+El ejemplo lee PCM16 y PCM24 empaquetado en mono o estéreo. El corte del filtro es un cuarto de la frecuencia de muestreo y el techo de muestras es de −6 dBFS. La compensación de dos cuadros de anticipación conserva la frecuencia de muestreo, los canales y el número de cuadros. Python 3.12 o posterior también lee PCM extensible de 24 bits en un contenedor de 32 con bits de relleno a cero y lo escribe como PCM24 empaquetado. El comando imprime un informe JSON y requiere una ruta de salida nueva.
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

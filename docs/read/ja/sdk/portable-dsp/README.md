@@ -779,6 +779,16 @@ python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames
 
 コマンドは各チャンネル7フレームと線形ピーク1.0を表示します。検証したライブラリではブロック長を1、2、3、5、8フレームに変えてもFloat32出力は同一でした。テストでは、同じ設定でインターリーブ処理した結果とも左右を照合します。 [独立Pythonの例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [テスト](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
 
+<a name="run-the-planar-chain-on-a-wav-file"></a>
+
+##### WAVファイルにローパスと先読みリミッターを適用する
+
+```bash
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --block-frames 1024
+```
+
+モノラルまたはステレオのPCM16・3バイトPCM24を読み込みます。サンプルレートの4分の1をローパスのカットオフ周波数とし、リミッターの上限を−6 dBFSに固定します。2フレームの先読み遅延を補正するため、出力は入力と同じサンプルレート、チャンネル数、フレーム数になります。Python 3.12以降では、下位のパディングビットがゼロの24-in-32 PCMも読み込めます。出力は3バイトPCM24になります。未作成の出力パスを指定すると、処理後にJSONで結果を表示します。
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

@@ -740,6 +740,16 @@ python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames
 
 The command prints seven output frames per channel and a linear peak of 1.0. Blocks of 1, 2, 3, 5 and 8 frames produce identical Float32 output with the tested library. The tests compare both channels with a single interleaved render using the same settings. [Standalone Python example](examples/c-api/portable_dsp_planar_chain.py) · [Tests](examples/c-api/test_portable_dsp_planar_chain.py)
 
+<a name="run-the-planar-chain-on-a-wav-file"></a>
+
+##### Run the planar chain on a WAV file
+
+```bash
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --block-frames 1024
+```
+
+This standalone example reads mono or stereo PCM16 and packed PCM24. It uses a cutoff at one quarter of the sample rate and a −6 dBFS sample ceiling. Two frames of lookahead are compensated so the new file has the same sample rate, channel count and frame count. Python 3.12 or later can also read extensible 24-in-32 PCM with zero padding bits and write it as packed PCM24. The command prints a JSON report and requires a new output path.
+
 <a name="python-sine-voice"></a>
 
 #### Render the instrument from standalone Python

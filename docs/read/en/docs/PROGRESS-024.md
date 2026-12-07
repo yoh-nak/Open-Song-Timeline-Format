@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2309
+[All entries](PROGRESS.md) · 2301–2310
+
+<a id="左右別に処理するローパスと先読みリミッターをwavに適用する"></a>
+## Process WAV with the planar filter and limiter chain
+
+The standalone Python example reads mono or stereo WAV in blocks and compensates two frames of lookahead. Local Windows checks matched stereo PCM16 and PCM24 output bytes against the interleaved reference with three block sizes and covered empty, single-frame and truncated inputs. Hosted checks on the prior milestone passed for the standalone job and both Windows and macOS WAV jobs. The new packaged WAV checks run on Linux, Windows and macOS. The formal release is on hold.
 
 <a id="単体pythonで左右別のローパスと先読みリミッターをつなぐ"></a>
 ## Chain a low-pass and lookahead limiter on separate channels in standalone Python

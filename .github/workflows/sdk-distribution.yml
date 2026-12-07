@@ -536,6 +536,7 @@ jobs:
           python -B "$work/c-consumer/test_portable_dsp_fir.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_planar_filters.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_planar_chain.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
+          python -B "$work/c-consumer/test_portable_dsp_planar_chain_wav.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_compressor.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_sample_peak_limiter.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_sine_voice.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
@@ -710,6 +711,8 @@ jobs:
             python -B $planarFilterTest $library (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY)
             $planarChainTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_planar_chain.py'
             python -B $planarChainTest $library (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY)
+            $planarChainWavTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_planar_chain_wav.py'
+            python -B $planarChainWavTest $library
             foreach ($processor in 'biquad', 'fir', 'sine_voice', 'sine_voice_pool') {
               $test = Join-Path $source.FullName "examples/c-api/test_portable_dsp_${processor}.py"
               python -B $test $library

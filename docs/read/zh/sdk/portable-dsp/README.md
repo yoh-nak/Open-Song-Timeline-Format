@@ -779,6 +779,16 @@ python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames
 
 命令输出每声道七帧及 1.0 的线性峰值。使用经验证的库时，1、2、3、5 和 8 帧的分块产生相同的 Float32 输出。测试将两个声道与相同设置的单块交错处理结果进行比较。 [独立 Python 示例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [测试](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
 
+<a name="run-the-planar-chain-on-a-wav-file"></a>
+
+##### 用分声道处理链处理 WAV
+
+```bash
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --block-frames 1024
+```
+
+此独立示例读取单声道或立体声 PCM16 和紧凑的 PCM24。低通截止频率为采样率的四分之一，限幅的采样峰值上限为 −6 dBFS。补偿两帧前瞻延迟后，输出保持原采样率、声道数和帧数。Python 3.12 及以上版本也可读取填充位为零的可扩展 24-in-32 PCM，并输出紧凑的 PCM24。命令打印 JSON 报告，输出路径必须尚不存在。
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

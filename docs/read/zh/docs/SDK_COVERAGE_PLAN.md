@@ -641,6 +641,8 @@ Portable DSP C ABI 的低通、双二阶与 FIR 滤波器支持分离的 Float32
 
 独立 Python 处理链在共享的左右声道缓冲区上执行低通与前瞻限幅。它补偿启动延迟并输出尾音，即使输入短于前瞻，输出帧数也与输入相同。
 
+独立 WAV 示例将单声道或立体声 PCM 分块送入低通与限幅器，并以原采样率、声道数和时长写出新 WAV。采样峰值上限固定为 −6 dBFS。
+
 使用已安装库的 C++ 和弦示例为三个单音声部分配不同音符 ID 与释放时间。应用将各自的立体声输出相加，检查最后一次释放后静音及不同分块的输出一致。 [独立声部组合](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 C++ 的 `SineVoicePool` 将音符分配至预留容量。应用选择事件与存储预算。释放期间槽位保持占用。调用方可严格拒绝整个块，也可只丢弃未获分配的 Note On 并读取其数量。Windows 验证两种策略、槽位复用、重新触发、平面输出，以及与独立声部组合完全一致。 [声部分配 API](../sdk/portable-dsp/README.md#sine-voice-pool)

@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: MIT
+"""Verify compensated PCM output against the native interleaved processors."""
+
+from array import array
+from pathlib import Path
+import struct
+import sys
+import tempfile
+import unittest
+import wave
+
+from pcm16_wav import write_pcm16_samples, write_pcm24_samples
+from portable_dsp_low_pass import OnePoleLowPass
+from portable_dsp_planar_chain_wav import process_planar_chain_wav
+from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
+
+
+class PlanarChainWavTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.source = self.root / "dry.wav"
+
+    def write_input(self, rate, channels, width, samples):
+        with wave.open(str(self.source), "wb") as output:
+            output.setparams((channels, width, rate, 0, "NONE", "not compressed"))
+            output.writeframes(b"".join(value.to_bytes(width, "little", signed=True) for value in samples))
+
+    def test_stereo_matches_interleaved_reference(self):
+        rate = 44100
+        for width in (2, 3):
+            full_scale = 1 << (8 * width - 1)
+            samples = (full_scale - 1, -full_scale, full_scale - 1, 0, 0, full_scale // 2, 0, 0, 0, 0)
+            self.write_input(rate, 2, width, samples)
+            original = self.source.read_bytes()
+            reference = array("f", (sample / full_scale for sample in samples))
+            stream = {"sample_rate_hz": rate, "channels": 2, "max_block_frames": 5}
+            with OnePoleLowPass(library, cutoff_hz=11025, **stream) as low_pass:
+                low_pass.process(reference)
+            with LookaheadSamplePeakLimiter(
+                library, ceiling_db=-6, lookahead_frames=2, release_frames=3, max_history_bytes=1024, **stream,
+            ) as limiter:
+                limiter.process(reference)
+                tail = array("f", [0]) * 4
+                self.assertEqual(limiter.drain(tail), 2)
+                reference.extend(tail)
+                del reference[:4]
+            expected_path = self.root / f"reference-{width}.wav"
+            writer = write_pcm16_samples if width == 2 else write_pcm24_samples
+            ceiling = int(full_scale * 10 ** (-6 / 20))
+            with wave.open(str(expected_path), "wb") as output:
+                output.setparams((2, width, rate, 5, "NONE", "not compressed"))
+                writer(output, reference, ceiling)
+            for block_frames in (1, 3, 8):
+                with self.subTest(width=width, block_frames=block_frames):
+                    path = self.root / f"chain-{width}-{block_frames}.wav"
+                    result = process_planar_chain_wav(library, self.source, path, block_frames=block_frames)
+                    self.assertEqual(result["outputFrames"], 5)
+                    self.assertEqual(result["tailFrames"], 0)
+                    self.assertEqual(result["ceilingDb"], -6)
+                    self.assertEqual(path.read_bytes(), expected_path.read_bytes())
+            self.assertEqual(self.source.read_bytes(), original)
+
+    def test_empty_and_one_frame_mono(self):
+        for samples in ((), (32767,)):
+            self.write_input(48000, 1, 2, samples)
+            path = self.root / f"mono-{len(samples)}.wav"
+            process_planar_chain_wav(library, self.source, path, block_frames=1)
+            with wave.open(str(path), "rb") as source:
+                self.assertEqual(source.getparams()[:4], (1, 2, 48000, len(samples)))
+                expected = int(32768 * 10 ** (-6 / 20)).to_bytes(2, "little") if samples else b""
+                self.assertEqual(source.readframes(2), expected)
+
+    def test_truncated_source_does_not_publish_output(self):
+        self.write_input(48000, 2, 2, (0, 1, 2, 3))
+        self.source.write_bytes(self.source.read_bytes()[:-1])
+        destination = self.root / "output.wav"
+        with self.assertRaises(ValueError):
+            process_planar_chain_wav(library, self.source, destination, block_frames=1)
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+
+    @unittest.skipUnless(sys.version_info >= (3, 12), "Python wave needs WAVE_FORMAT_EXTENSIBLE support.")
+    def test_extensible_pcm_writes_packed_24_bit(self):
+        pcm_guid = bytes.fromhex("0100000000001000800000aa00389b71")
+        fmt = struct.pack("<HHIIHHHHI", 0xFFFE, 1, 48000, 192000, 4, 32, 22, 24, 4) + pcm_guid
+        chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<Ii", 4, (1 << 31) - 256)
+        self.source.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
+        destination = self.root / "packed.wav"
+        result = process_planar_chain_wav(library, self.source, destination, block_frames=1)
+        self.assertEqual((result["sampleBits"], result["sourceContainerBits"]), (24, 32))
+        with wave.open(str(destination), "rb") as source:
+            self.assertEqual(source.getparams()[:4], (1, 3, 48000, 1))
+            expected = int(8388608 * 10 ** (-6 / 20)).to_bytes(3, "little")
+            self.assertEqual(source.readframes(2), expected)
+
+
+if __name__ == "__main__":
+    library = sys.argv.pop(1)
+    unittest.main()

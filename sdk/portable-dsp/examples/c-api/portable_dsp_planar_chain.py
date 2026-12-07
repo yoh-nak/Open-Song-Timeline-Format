@@ -3,12 +3,24 @@
 
 import argparse
 from array import array
+from contextlib import contextmanager
 import json
 from math import isfinite
 
 from portable_dsp_low_pass import OnePoleLowPass
 from portable_dsp_native import positive_size
 from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
+
+
+@contextmanager
+def prepare_planar_chain(library_path, *, sample_rate_hz, max_block_frames, channels, ceiling_db=0):
+    stream = {"sample_rate_hz": sample_rate_hz, "max_block_frames": max_block_frames, "channels": channels}
+    with OnePoleLowPass(library_path, cutoff_hz=sample_rate_hz / 4, **stream) as low_pass, LookaheadSamplePeakLimiter(
+        library_path, ceiling_db=ceiling_db, lookahead_frames=2, max_history_bytes=1024, release_frames=3, **stream,
+    ) as limiter:
+        if not (low_pass.supports_planar and limiter.supports_planar and limiter.supports_planar_drain):
+            raise RuntimeError("This example requires planar low-pass, limiting and tail draining.")
+        yield low_pass, limiter
 
 
 def render_planar_chain(library_path, left, right, *, block_frames=4):
@@ -20,12 +32,9 @@ def render_planar_chain(library_path, left, right, *, block_frames=4):
     if not all(isfinite(sample) for plane in (rendered_left, rendered_right) for sample in plane):
         raise ValueError("The input channels must contain finite Float32 samples.")
 
-    stream = {"sample_rate_hz": 48000, "max_block_frames": block_frames, "channels": 2}
-    with OnePoleLowPass(library_path, cutoff_hz=12000, **stream) as low_pass, LookaheadSamplePeakLimiter(
-        library_path, lookahead_frames=2, max_history_bytes=1024, release_frames=3, **stream,
-    ) as limiter:
-        if not (low_pass.supports_planar and limiter.supports_planar and limiter.supports_planar_drain):
-            raise RuntimeError("This example requires planar low-pass, limiting and tail draining.")
+    with prepare_planar_chain(library_path, sample_rate_hz=48000, max_block_frames=block_frames, channels=2) as (
+        low_pass, limiter,
+    ):
         latency_frames = limiter.latency_frames
 
         with memoryview(rendered_left) as left_view, memoryview(rendered_right) as right_view:

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2309
+[Todos los registros](PROGRESS.md) · 2301–2310
+
+<a id="左右別に処理するローパスと先読みリミッターをwavに適用する"></a>
+## Procesar WAV con el filtro y el limitador por canales
+
+El ejemplo en Python procesa WAV mono o estéreo en bloques y compensa dos cuadros de anticipación. En Windows se verificó que la salida estéreo PCM16 y PCM24 coincide byte a byte con la referencia intercalada para tres tamaños de bloque. Se probaron entradas vacías, de un cuadro y truncadas. Las tareas independiente y de WAV en Windows y macOS del cambio anterior finalizaron correctamente. La nueva comprobación del paquete se ejecuta en Linux, Windows y macOS. La publicación formal sigue en pausa.
 
 <a id="単体pythonで左右別のローパスと先読みリミッターをつなぐ"></a>
 ## Encadenar un paso bajo y un limitador anticipado por canal en Python
