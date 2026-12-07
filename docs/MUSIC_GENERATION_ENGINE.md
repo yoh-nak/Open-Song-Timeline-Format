@@ -380,6 +380,14 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 Audition bars 2–5 with the same standalone renderer below. At 48 kHz and 112 BPM this selection produces 308,571 stereo frames. [Core with an intro](../examples/sdk/composition-with-intro.ostf)
 
+### Generate four 6/8 bars after a 4/4 intro
+
+At 480 PPQ, the template has a 4/4 intro ending at Source Tick 1920, four 6/8 bars, then 3/4 from Tick 7680. The seeded example places C, Dm, F and C at Ticks 1920, 3360, 4800 and 6240. Each bar receives two lead notes, two bass notes and eight drum hits. The intro chord and note, the outro section and all three meter declarations remain in the saved score. [Mixed-meter Core template](../examples/sdk/composition-mixed-meter.ostf)
+
+```sh
+node examples/sdk/compose-offline.mjs examples/sdk/composition-mixed-meter.ostf --start-tick 1920 --seed 4 --ending plagal --output mixed-meter.ostf
+```
+
 By default the example uses Tracks with IDs `lead`, `bass` and `drums`. It selects a preferred Clip such as `lead-1` when the Clip is enabled, empty and spans the complete requested bar. If that Clip is unavailable, the example selects the sole eligible Clip on the same Track. Multiple eligible alternatives require disambiguation. A Note already present on the selected Track within the requested bar blocks generation. If a selected Clip begins 120 ticks before the bar, the first generated Note is stored at Clip-local Tick 120.
 
 To choose among several prepared Clips, pass `--clip-map clips.json`. Use `lead`, `bass` or `drums` as keys. Each supplied part takes four Clip IDs in bar order. Use `null` to select a Clip automatically for that bar. The explicit Clip must still be enabled, empty and cover its bar.

@@ -1,4 +1,8 @@
 {
+  "Mixed-meter example": "拍号变化示例",
+  "With a 4/4 intro and a following 3/4 section, the composer writes four complete 6/8 bars between Source Ticks 1920 and 7680. The Windows comparison reopened identical Core bytes from both OSTFP outputs and matched their preserved Production routing, attachment and updated digests.": "在 4/4 前奏和后续 3/4 段落之间，作曲示例在 Source Tick 1920 到 7680 之间写入四个完整的 6/8 小节。Windows 测试重新打开两份 OSTFP，读出的 Core 字节完全一致，保留的 Production 路由与附件以及更新的摘要也通过比对。",
+  "4/4のイントロに続く6/8の4小節を作曲する": "在 4/4 前奏后创作四个 6/8 小节",
+  "両SDKの作曲サンプルで、Source Tick 1920から6/8の4小節にコードとメロディー・ベース・ドラムを生成した。CoreとOSTFPの保存結果が一致し、前後の拍子、イントロのノート、OSTFPのミキサー経路と添付ファイルを保持することを確認した。": "两个 SDK 的作曲示例从 Source Tick 1920 开始，在四个 6/8 小节中生成和弦、旋律、贝斯和鼓。Core 与 OSTFP 的结果一致，并保留了前后的拍号、前奏音符、OSTFP 混音路由和附件。",
   "拍子が変わる曲の同じ小節に3パートを生成する": "在拍号变化的歌曲中为同一小节生成三个声部",
   "4/4のイントロに続く6/8の1小節で、メロディー2音、ベース2音、ドラム8打がSource Tick 1920からそろう。CoreとOSTFPの往復で拍子を保持し、小節途中の拍子変更や小節頭から外れた指定は拒否する。": "在 4/4 前奏之后的一个 6/8 小节中，两个旋律音符、两个贝斯音符和八次鼓击都从 Source Tick 1920 开始。保存并重新打开 Core 和 OSTFP 后仍保留拍号设置。生成器拒绝偏离小节线的起点或小节内的拍号变化。",
   "Four-bar Harmony generation uses the selected 3/4, 4/4 or 6/8 meter span. It supports a different meter before or after the selection and preserves the tempo and meter declarations when materializing Core and OSTFP.": "四小节 Harmony 生成使用选中的 3/4、4/4 或 6/8 拍号区间。选区前后可采用不同拍号，并在写入 Core 和 OSTFP 时保留速度与拍号声明。",

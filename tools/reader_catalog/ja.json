@@ -1,4 +1,6 @@
 {
+  "Mixed-meter example": "拍子変更の例",
+  "With a 4/4 intro and a following 3/4 section, the composer writes four complete 6/8 bars between Source Ticks 1920 and 7680. The Windows comparison reopened identical Core bytes from both OSTFP outputs and matched their preserved Production routing, attachment and updated digests.": "4/4のイントロと後続の3/4区間がある曲で、作曲サンプルはSource Tick 1920から7680までの6/8の4小節を書き込む。Windowsでは、両OSTFPを開き直して同じCoreバイト列を得た。保持したProductionのミキサー経路と添付ファイル、更新したダイジェストも照合した。",
   "Four-bar Harmony generation uses the selected 3/4, 4/4 or 6/8 meter span. It supports a different meter before or after the selection and preserves the tempo and meter declarations when materializing Core and OSTFP.": "Harmonyの4小節生成には、選択範囲に適用される3/4・4/4・6/8の拍子を使う。選択範囲の前後には別の拍子を置ける。CoreとOSTFPへ反映するときにテンポと拍子の宣言を保持する。",
   "With a 4/4 intro at 480 PPQ and a 6/8 declaration at Tick 1920,": "480 PPQの4/4イントロに続き、Tick 1920から6/8に変わる場合、",
   "starts the four chords at 1920, 3360, 4800 and 6240. The next meter can begin at the exclusive end, Tick 7680. Earlier meter changes through the selected start must lie on whole-bar boundaries. The provider receives 6/8 and 1440 ticks per bar. Adoption preserves all tempo and meter declarations.": "は4つのコードを1920・3360・4800・6240に置く。次の拍子は範囲に含まれない終端のTick 7680から始められる。選択開始までの拍子変更は小節境界に置く。Providerには6/8と1小節1440 Tickが渡る。採用時はテンポと拍子の宣言をすべて保持する。",

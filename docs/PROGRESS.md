@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 4/4のイントロに続く6/8の4小節を作曲する
+
+両SDKの作曲サンプルで、Source Tick 1920から6/8の4小節にコードとメロディー・ベース・ドラムを生成した。CoreとOSTFPの保存結果が一致し、前後の拍子、イントロのノート、OSTFPのミキサー経路と添付ファイルを保持することを確認した。
+
 ## 拍子が変わる曲の同じ小節に3パートを生成する
 
 4/4のイントロに続く6/8の1小節で、メロディー2音、ベース2音、ドラム8打がSource Tick 1920からそろう。CoreとOSTFPの往復で拍子を保持し、小節途中の拍子変更や小節頭から外れた指定は拒否する。

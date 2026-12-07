@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2528
+[Todos los registros](PROGRESS.md) · 2501–2529
+
+<a id="44のイントロに続く68の4小節を作曲する"></a>
+## Componer cuatro compases de 6/8 tras una introducción en 4/4
+
+Ambos SDK generaron acordes, melodía, bajo y batería para cuatro compases de 6/8 desde el Source Tick 1920. Los resultados en Core y OSTFP coincidieron y conservaron los compases del resto de la canción, la nota inicial, las rutas de mezcla de OSTFP y el adjunto.
 
 <a id="拍子が変わる曲の同じ小節に3パートを生成する"></a>
 ## Generar tres partes en un compás de una canción con cambios de compás

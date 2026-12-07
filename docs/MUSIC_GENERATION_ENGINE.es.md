@@ -357,6 +357,14 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 Escucha los compases 2–5 con el mismo renderizador independiente que se muestra abajo. A 48 kHz y 112 BPM, la selección produce 308 571 tramas estéreo. [Core con introducción](../examples/sdk/composition-with-intro.ostf)
 
+### Generar cuatro compases de 6/8 tras una introducción en 4/4
+
+A 480 PPQ, la introducción en 4/4 termina en el Source Tick 1920. Siguen cuatro compases de 6/8 y el 3/4 empieza en el tick 7680. El ejemplo con semilla coloca C, Dm, F y C en los ticks 1920, 3360, 4800 y 6240. Cada compás recibe dos notas de melodía, dos de bajo y ocho golpes de batería. El resultado conserva el acorde y la nota iniciales, la sección final y las tres indicaciones de compás. [Plantilla Core con cambios de compás](../examples/sdk/composition-mixed-meter.ostf)
+
+```sh
+node examples/sdk/compose-offline.mjs examples/sdk/composition-mixed-meter.ostf --start-tick 1920 --seed 4 --ending plagal --output mixed-meter.ostf
+```
+
 De forma predeterminada se usan las pistas `lead`, `bass` y `drums`. Se elige un clip preferido como `lead-1` si está activo, vacío y abarca todo el compás. Si no está disponible, se elige el único clip elegible de la misma pista. Con varios candidatos hay que desambiguar. Una nota ya presente en esa pista durante el compás impide generar. Si el clip empieza 120 ticks antes del compás, la primera nota generada se guarda en el tick local 120.
 
 Para elegir entre varios clips preparados, usa `--clip-map clips.json`. Las claves son `lead`, `bass` y `drums`. Cada parte incluida toma cuatro identificadores de clip en orden de compás. Usa `null` para elegir automáticamente en ese compás. Un clip explícito debe estar activo, vacío y abarcar su compás.

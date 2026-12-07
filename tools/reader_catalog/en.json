@@ -1,4 +1,6 @@
 {
+  "4/4のイントロに続く6/8の4小節を作曲する": "Compose four 6/8 bars after a 4/4 intro",
+  "両SDKの作曲サンプルで、Source Tick 1920から6/8の4小節にコードとメロディー・ベース・ドラムを生成した。CoreとOSTFPの保存結果が一致し、前後の拍子、イントロのノート、OSTFPのミキサー経路と添付ファイルを保持することを確認した。": "Both SDK examples generated chords, lead, bass and drums for four 6/8 bars from Source Tick 1920. The Core and OSTFP results matched and preserved the surrounding meters, intro note, OSTFP mixer routes and attachment.",
   "拍子が変わる曲の同じ小節に3パートを生成する": "Generate three parts in one bar of a song with meter changes",
   "4/4のイントロに続く6/8の1小節で、メロディー2音、ベース2音、ドラム8打がSource Tick 1920からそろう。CoreとOSTFPの往復で拍子を保持し、小節途中の拍子変更や小節頭から外れた指定は拒否する。": "After a 4/4 intro, two melody notes, two bass notes and eight drum hits align at Source Tick 1920 in one 6/8 bar. The meter map survives the Core and OSTFP round trips. The generators refuse an off-grid start or a meter change inside the bar.",
   "拍子が変わる曲の中でHarmonyを4小節生成する": "Generate four Harmony bars in a song with meter changes",

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2528
+[All entries](PROGRESS.md) · 2501–2529
+
+<a id="44のイントロに続く68の4小節を作曲する"></a>
+## Compose four 6/8 bars after a 4/4 intro
+
+Both SDK examples generated chords, lead, bass and drums for four 6/8 bars from Source Tick 1920. The Core and OSTFP results matched and preserved the surrounding meters, intro note, OSTFP mixer routes and attachment.
 
 <a id="拍子が変わる曲の同じ小節に3パートを生成する"></a>
 ## Generate three parts in one bar of a song with meter changes

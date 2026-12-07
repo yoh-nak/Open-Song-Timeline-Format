@@ -357,6 +357,14 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 用下文的同一个独立渲染器试听第 2 至 5 小节。48 kHz、112 BPM 下，该选段共输出 308,571 个立体声帧。 [带前奏的 Core](../examples/sdk/composition-with-intro.ostf)
 
+### 在 4/4 前奏后生成四个 6/8 小节
+
+模板采用 480 PPQ。4/4 前奏在 Source Tick 1920 结束，随后是四个 6/8 小节，从 Tick 7680 起切换到 3/4。此示例使用固定种子，在 Tick 1920、3360、4800 和 6240 放置 C、Dm、F 和 C。每小节包含两个主旋律音符、两个贝斯音符和八次鼓击。保存后的乐曲保留前奏的和弦与音符、尾奏段落及三处拍号设置。 [含拍号变化的 Core 模板](../examples/sdk/composition-mixed-meter.ostf)
+
+```sh
+node examples/sdk/compose-offline.mjs examples/sdk/composition-mixed-meter.ostf --start-tick 1920 --seed 4 --ending plagal --output mixed-meter.ostf
+```
+
 示例默认使用 `lead`、`bass` 和 `drums` 轨道。若 `lead-1` 等首选片段已启用、为空且覆盖整个目标小节，则选用该片段。首选片段不可用时，只在同一轨道恰有一个合格片段时选用它。若存在多个候选，需先明确目标。如果所选轨道在目标小节内已有音符，则停止生成。若片段比小节提前 120 个 tick 开始，首个生成音符保存在片段内第 120 个 tick。
 
 如果有多个准备好的片段，可用 `--clip-map clips.json` 选择。键为 `lead`、`bass`、`drums`，每个指定声部按小节顺序提供四个片段 ID。某小节由程序自动选择时填 `null`。显式指定的片段仍须已启用、为空并覆盖整小节。

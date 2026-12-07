@@ -587,6 +587,8 @@ JavaScript 与 Python 的 Harmony 示例通过受限的本地 JSON 交换调用�
 
 四小节作曲示例也接受固定 6/8 的 Core 模板。两个 SDK 从种子生成并编排相同的四个和弦。独立试听以 48 kHz 渲染 288000 个立体声帧，两种块长度的 WAV 字节一致。 [6/8 四小节示例](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-bars-in-68)
 
+在 4/4 前奏和后续 3/4 段落之间，作曲示例在 Source Tick 1920 到 7680 之间写入四个完整的 6/8 小节。Windows 测试重新打开两份 OSTFP，读出的 Core 字节完全一致，保留的 Production 路由与附件以及更新的摘要也通过比对。 [拍号变化示例](../../../../examples/sdk/composition-mixed-meter.ostf)
+
 两个 SDK 的进程内 Harmony Provider 上下文包含固定源拍号。早期候选缺少拍号时仍兼容；若声明了不匹配的拍号，则在应用时拒绝。 [Harmony API](../sdk/API_REFERENCE.md)
 
 四小节应用示例将生成的每个 Harmony Chord 传入现有的单小节 Phrase 操作。两个已安装 SDK 的试验覆盖默认及带种子的作曲、字节一致性和最后一小节失败。也接受位于已准备小节边界的非零 Source Tick。两个 SDK 在前奏后生成相同的四个和弦与声部，保留前奏的和弦与音符，并拒绝重叠或小节中途的请求。符合条件的预备 Clip 可以使用自定义 ID，并在小节之前开始。两种绑定保留其局部时间；目标含糊时不生成乐曲文件。作曲器也接受调用方选择的 Track 和鼓槽 ID，并保留所选 Track 的鼓组。两个 SDK 均通过自定义路由测试，拒绝鼓组之外的槽位或重复 Track ID。独立试听 CLI 和 MCP 示例接受同一映射。Windows 在重命名每个 Track 与鼓槽后，验证两条渲染路径的音符程序与精确 WAV 字节。 [离线作曲](../../../MUSIC_GENERATION_ENGINE.zh.md#compose-four-bars-offline) · [前奏后作曲](../../../MUSIC_GENERATION_ENGINE.zh.md#compose-after-an-intro)

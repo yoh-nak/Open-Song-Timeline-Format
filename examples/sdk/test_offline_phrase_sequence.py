@@ -240,6 +240,59 @@ class PhraseSequenceTests(unittest.TestCase):
                              [(0, "bd"), (0, "hh"), (240, "hh"), (480, "hh"),
                               (720, "sd"), (720, "hh"), (960, "hh"), (1200, "hh")])
 
+    def test_compose_six_eight_after_four_four_in_core_and_ostfp(self):
+        fixture = self.directory / "composition-mixed-meter.ostf"
+        routing = self.directory / "phrase-routing-waltz.ostfp"
+        original = fixture.read_bytes()
+        commands = self.commands_for("compose-offline")
+        arguments = ["--start-tick", "1920", "--seed", "4", "--ending", "plagal"]
+        starts = (1920, 3360, 4800, 6240)
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder) / "mixed-meter.ostfp"
+            prepare_composition_project(routing, project, original)
+            original_project = project.read_bytes()
+            results = [
+                [subprocess.check_output([*command, path, *arguments], env=self.environment, timeout=30)
+                 for command in commands]
+                for path in (fixture, project)
+            ]
+            standalone, packaged = results
+            self.assertEqual(*standalone)
+            self.assertEqual(*packaged)
+            lists = [json.loads(subprocess.check_output([*command, fixture, *arguments, "--list-clips"],
+                                                         env=self.environment, timeout=30))
+                     for command in commands]
+            self.assertEqual(*lists)
+            self.assertEqual([(bar["startTick"], bar["endTick"]) for bar in lists[0]["bars"]],
+                             [(start, start + 1440) for start in starts])
+
+            with ZipFile(project) as before, ZipFile(BytesIO(packaged[0])) as after:
+                self.assertEqual(after.read("score.ostf"), standalone[0])
+                self.assertEqual(after.read("settings.txt"), before.read("settings.txt"))
+                manifest = json.loads(after.read("manifest.json"))
+                production = json.loads(after.read("production.json"))
+                self.assertEqual(manifest["score"]["sha256"], sha256(standalone[0]).hexdigest())
+                self.assertEqual(production.pop("score")["sha256"], manifest["score"]["sha256"])
+                self.assertEqual(manifest["documents"][0]["sha256"], sha256(after.read("production.json")).hexdigest())
+                original_production = json.loads(before.read("production.json"))
+                del original_production["score"]
+                self.assertEqual(production, original_production)
+
+            score = json.loads(standalone[0])
+            chords = score["harmony"]["chords"]
+            self.assertEqual([(chord["label"], chord["start"], chord["duration"]) for chord in chords[1:]],
+                             [(label, start, 1440) for label, start in zip(("C", "Dm", "F", "C"), starts, strict=True)])
+            del chords[1:]
+            for track, count in zip(score["tracks"], (2, 2, 8), strict=True):
+                for clip, start in zip(track["clips"][-4:], starts, strict=True):
+                    self.assertEqual(clip["start"], start)
+                    self.assertEqual(len(clip["notes"]), count)
+                    self.assertEqual(clip["notes"][0]["start"], 0)
+                    clip["notes"] = []
+            self.assertEqual(score, json.loads(original))
+            self.assertEqual(fixture.read_bytes(), original)
+            self.assertEqual(project.read_bytes(), original_project)
+
     def test_failed_last_composed_bar_emits_no_intermediate_score(self):
         source = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())
         source["tracks"][2]["clips"][-1]["enabled"] = False
