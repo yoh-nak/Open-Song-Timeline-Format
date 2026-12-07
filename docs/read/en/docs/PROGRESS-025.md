@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2437
+[All entries](PROGRESS.md) · 2401–2438
+
+<a id="wav束縛後のostfpを別ファイルに保存して復元する"></a>
+## Save and restore the OSTFP after binding a WAV
+
+An external WAV was bound and saved to a separate file. The selected history ID restored the original OSTFP byte for byte. On Windows an existing destination and an unknown history ID were rejected. Next, verify the host's revision-checked Save and Undo.
 
 <a id="元の証拠を履歴に残してwavを束縛する"></a>
 ## Bind a WAV and retain the original evidence in history

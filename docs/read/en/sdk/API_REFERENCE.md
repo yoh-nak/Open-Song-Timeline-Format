@@ -1572,6 +1572,15 @@ The writer checks the saved SHA-256, length, sample rate, and frame and channel 
 
 For an OSTF Package Evidence companion, pass a final optional `ProductionWaveEvidenceReview` object in TypeScript or the Python keyword `review=ProductionWaveEvidenceReview(...)`. Supply a fresh history ID and path, a new ID for every evidence role, and a byte limit per evidence document. The candidate stores the exact pre-edit archive in history and reissues only the package-level evidence declarations. Its reproducibility assertion is unknown. Existing generation results and observed reproduction claims remain outside this operation. Without a review, active evidence is rejected.
 
+The reference example saves the bound OSTFP and restores its pre-edit snapshot to separate paths. With a review file whose `historyId` is `before-bind`, run these commands from the repository root after building the TypeScript SDK. Supply the source WAV that matches the package's Production asset metadata.
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs original.ostfp bound.ostfp take pkg-take recordings/recovered.wav take.wav review.json
+node examples/sdk/tools-editing/bind-production-wave.mjs --restore-history bound.ostfp restored.ostfp before-bind
+```
+
+Both commands require a new output path. The restored file contains the original OSTFP bytes. In a DAW, connect restoration to the host's existing revision-checked save and Undo transaction.
+
 A changed archive yields `SDK.STALE_ARTIFACT`. A resource that is missing or already bound yields `SDK.UNRESOLVED_RESOURCE`. Mismatched audio, a duplicate package asset ID or a colliding member path yields `SDK.INVALID_ARGUMENT`. Package path and limit errors use the existing ZIP diagnostics. [Reference example](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
 ## Read a typed plug-in parameter catalog

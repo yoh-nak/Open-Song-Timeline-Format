@@ -1649,6 +1649,15 @@ TypeScript 与 JavaScript 使用 `bindOstfpProductionWave(source, expected, limi
 
 对于 OSTF Package Evidence 附属文档，在最后传入可选的 `ProductionWaveEvidenceReview` 对象（TypeScript）或使用 Python 关键字参数 `review=ProductionWaveEvidenceReview(...)`。提供新的历史 ID 和路径、每种证据角色的新 ID 以及每份证据文档的字节上限。候选将编辑前的档案原样存入历史，只重新签发包级证据声明。可复现性断言为未知。已有生成结果和实测复现声明不在本操作范围内。未提供审查信息时拒绝活动证据。
 
+参考示例将绑定后的 OSTFP 和编辑前的快照写入不同路径。使用审核文件，其中的 `historyId` 是 `before-bind`，构建 TypeScript SDK 后在仓库根目录运行以下命令。请提供与包中 Production 素材元数据相符的 WAV。
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs original.ostfp bound.ostfp take pkg-take recordings/recovered.wav take.wav review.json
+node examples/sdk/tools-editing/bind-production-wave.mjs --restore-history bound.ostfp restored.ostfp before-bind
+```
+
+两条命令均要求新的输出路径。恢复的文件包含原始 OSTFP 字节。在 DAW 中，应将恢复接入宿主现有的检查修订号的保存和撤销事务。
+
 档案发生变化时返回 `SDK.STALE_ARTIFACT`。资源不存在或已绑定时返回 `SDK.UNRESOLVED_RESOURCE`。音频不匹配、包内素材 ID 重复或成员路径冲突时返回 `SDK.INVALID_ARGUMENT`。包路径和限制错误使用现有的 ZIP 诊断。 [参考示例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
 <a id="read-a-typed-plug-in-parameter-catalog"></a>

@@ -724,6 +724,8 @@ The distribution exercise also binds a stereo recording in an OSTFP without plug
 
 The explicit review option stores the pre-edit OSTFP and reissues the embedded package evidence against the Manifest with the new WAV binding. The tests restore the original evidence ZIP and check that the new reproducibility assertion is unknown. The SDKs produce equivalent evidence documents even if their JSON number formatting differs.
 
+On Windows the reference example read a separate WAV, saved the bound OSTFP to a new file and recovered the original ZIP to a second new file. Both the existing-output and unknown-history cases were refused. This verifies file export and recovery. Native DAW Save and Undo still require validation with the host's revision-checked transaction.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

@@ -1,4 +1,6 @@
 {
+  "WAV束縛後のOSTFPを別ファイルに保存して復元する": "Save and restore the OSTFP after binding a WAV",
+  "外部WAVを束縛して別名で保存し、明示した履歴IDから元のOSTFPをバイト単位で復元した。Windowsで既存の出力先と未知の履歴IDを拒否することも確認した。次はホストの改訂付き保存とUndoへの接続を検証する。": "An external WAV was bound and saved to a separate file. The selected history ID restored the original OSTFP byte for byte. On Windows an existing destination and an unknown history ID were rejected. Next, verify the host's revision-checked Save and Undo.",
   "WAV束縛の前に確認済みプロジェクトを履歴へ保存したい": "Keep the reviewed project in history before binding a WAV",
   "WAV束縛の前に確認済みプロジェクトを履歴へ保存したい。": "Keep the reviewed project in history before binding a WAV.",
   "保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。": "Specify the history destination and new evidence IDs, then recover the pre-edit evidence from history.",

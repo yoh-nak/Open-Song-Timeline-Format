@@ -1649,6 +1649,15 @@ El escritor comprueba el SHA-256 y la longitud, frecuencia de muestreo y recuent
 
 Para un documento OSTF Package Evidence, pasa al final un `ProductionWaveEvidenceReview` como objeto en TypeScript o el argumento de palabra clave de Python `review=ProductionWaveEvidenceReview(...)`. Indica un ID y una ruta nuevos para el historial, un ID nuevo por cada rol de evidencia y un límite de bytes por documento. El candidato conserva el archivo previo exacto en el historial y reemite solo las declaraciones de evidencia del paquete. La afirmación de reproducibilidad queda como desconocida. Los resultados de generación y las afirmaciones de reproducción observada quedan fuera de esta operación. Sin revisión se rechaza la evidencia activa.
 
+El ejemplo guarda el OSTFP enlazado y recupera la instantánea anterior a la edición en rutas separadas. Usa un archivo de revisión cuyo `historyId` Es `before-bind`, ejecuta estos comandos desde la raíz del repositorio después de compilar el SDK de TypeScript. Usa un WAV que coincida con los metadatos del recurso de Production.
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs original.ostfp bound.ostfp take pkg-take recordings/recovered.wav take.wav review.json
+node examples/sdk/tools-editing/bind-production-wave.mjs --restore-history bound.ostfp restored.ostfp before-bind
+```
+
+Ambos comandos requieren una ruta de salida nueva. El archivo recuperado conserva los bytes originales del OSTFP. En un DAW, conecta la recuperación a la transacción existente de guardado y deshacer con control de revisión.
+
 Si el archivo cambió, devuelve `SDK.STALE_ARTIFACT`. Si el recurso falta o ya está vinculado, devuelve `SDK.UNRESOLVED_RESOURCE`. Si el audio no coincide, el ID de recurso se repite o la ruta entra en conflicto, devuelve `SDK.INVALID_ARGUMENT`. Los errores de ruta y límites usan los diagnósticos ZIP existentes. [Ejemplo de referencia](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
 <a id="read-a-typed-plug-in-parameter-catalog"></a>

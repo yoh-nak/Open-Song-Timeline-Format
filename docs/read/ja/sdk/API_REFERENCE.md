@@ -1637,6 +1637,15 @@ TypeScriptとJavaScriptでは `bindOstfpProductionWave(source, expected, limits,
 
 OSTF Package Evidence文書がある場合は、末尾の任意引数に `ProductionWaveEvidenceReview` オブジェクトをTypeScriptで指定するか、Pythonではキーワード引数 `review=ProductionWaveEvidenceReview(...)`。新しい履歴IDとパス、証拠の各ロールに新しいID、証拠文書ごとのバイト上限を指定します。保存候補には編集前のアーカイブをそのまま履歴に収め、パッケージ単位の証拠宣言だけを再発行します。再現性の判定は未確認です。既存の生成結果と測定済みの再現性の主張はこの操作の対象外です。確認内容の指定がなければアクティブな証拠を持つパッケージは拒否されます。
 
+参考例ではWAVを束縛したOSTFPと編集前の履歴を別々のパスに保存します。確認用のJSONの `historyId` は、 `before-bind`として、TypeScript SDKをビルドした後、リポジトリのルートから以下を実行します。パッケージのProduction素材のメタデータと一致するWAVを指定してください。
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs original.ostfp bound.ostfp take pkg-take recordings/recovered.wav take.wav review.json
+node examples/sdk/tools-editing/bind-production-wave.mjs --restore-history bound.ostfp restored.ostfp before-bind
+```
+
+どちらのコマンドも新しい出力先が必要です。復元したファイルには元のOSTFPのバイト列が入ります。DAWでは、復元をホストの改訂を照合する保存とUndoの処理に接続します。
+
 確認後にアーカイブが変わると `SDK.STALE_ARTIFACT`。素材が存在しないか、すでに束縛されている場合は `SDK.UNRESOLVED_RESOURCE`。音声の不一致、素材IDの重複、メンバーパスの衝突では `SDK.INVALID_ARGUMENT`。パッケージのパスや上限に関するエラーは既存のZIP診断を使用します。 [参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
 <a id="read-a-typed-plug-in-parameter-catalog"></a>

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAV束縛後のOSTFPを別ファイルに保存して復元する
+
+外部WAVを束縛して別名で保存し、明示した履歴IDから元のOSTFPをバイト単位で復元した。Windowsで既存の出力先と未知の履歴IDを拒否することも確認した。次はホストの改訂付き保存とUndoへの接続を検証する。
+
 ## 元の証拠を履歴に残してWAVを束縛する
 
 履歴IDと新しい証拠IDを明示すると、編集前のOSTFPを保存候補の履歴に収め、追加したWAVを参照する証拠文書を作成できる。再現性の判定は未確認とし、編集前の証拠は履歴からそのまま復元できる。

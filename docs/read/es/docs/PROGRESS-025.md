@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2437
+[Todos los registros](PROGRESS.md) · 2401–2438
+
+<a id="wav束縛後のostfpを別ファイルに保存して復元する"></a>
+## Guardar y recuperar el OSTFP tras enlazar un WAV
+
+Se enlazó un WAV externo y se guardó con otro nombre. El ID de historial seleccionado recuperó el OSTFP original byte por byte. En Windows se rechazaron un destino existente y un ID de historial desconocido. El siguiente paso es verificar el guardado y deshacer del anfitrión con control de revisión.
 
 <a id="元の証拠を履歴に残してwavを束縛する"></a>
 ## Vincular un WAV y conservar la evidencia original en el historial
