@@ -966,7 +966,7 @@ await replaceOstfpPluginState(source, expected, limits, channelId, deviceId, plu
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L5858) · [Operation contract](../../API_REFERENCE.md#replace-saved-plug-in-state) · [Usage example](../../../../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L31)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5858) · [Operation contract](../../API_REFERENCE.md#replace-saved-plug-in-state) · [Usage example](../../../../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L33)
 
 ## replaceOstfpScoreSubtitle
 

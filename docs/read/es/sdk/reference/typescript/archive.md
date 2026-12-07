@@ -2644,7 +2644,7 @@ replaceOstfpPluginState(source: Uint8Array, expected: Readonly<ArtifactIdentity>
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5858) · [Contrato de la operación](../../API_REFERENCE.md#replace-saved-plug-in-state) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L31)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5858) · [Contrato de la operación](../../API_REFERENCE.md#replace-saved-plug-in-state) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L33)
 
 ## replaceOstfpScoreSubtitle
 

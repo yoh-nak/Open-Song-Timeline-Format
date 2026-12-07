@@ -17,6 +17,11 @@ NATIVE_CASES = {
     "nativeDetector": "native-detector-regions",
     "nativeDetectorTempoChange": "native-detector-tempo-change",
     "nativeDetectorFractional": "native-detector-fractional",
+    "nativeDetector44100": "native-detector-rate-44100",
+}
+NATIVE_REOPENS = {
+    "nativeAdapter": ("nativeDetectorFractional", "native-regions"),
+    "nativeAdapter44100": ("nativeDetector44100", "native-regions-44100"),
 }
 
 
@@ -47,12 +52,13 @@ def read_platform(directory):
            "after": (replay / "after-save" / "reference.f32le").read_bytes(),
            "adapter": (host / "reopened.f32le").read_bytes()}
     native_inputs = {}
-    fractional_reference = None
+    native_references = {}
     for stage, folder in NATIVE_CASES.items():
         native_path = replay / folder
         if native_path.exists():
             observed, archive, pcm[stage] = read_verified_native_detector(native_path)
             archives[stage] = archive
+            native_references[stage] = observed, archive, pcm[stage]
             native_inputs[stage] = {key: observed[key] for key in ("device", "program", "detector")}
             if stage == "nativeDetectorTempoChange":
                 with ZipFile(BytesIO(archive)) as bundle:
@@ -63,20 +69,24 @@ def read_platform(directory):
                 native_inputs[stage]["tempoChanges"] = tempos
             if stage == "nativeDetectorFractional":
                 assert any("exactStartFrame" in crop for crop in observed["detector"]["crops"]), "fractional fixture differs"
-                fractional_reference = observed, archive, pcm[stage]
-    adapter_path = host / "native-regions"
-    native_adapter = None
-    if adapter_path.exists():
-        if fractional_reference is None:
-            raise ValueError("Native adapter evidence requires the fractional reference export")
-        native_adapter, request, archives["nativeAdapter"], pcm["nativeAdapter"] = verify_native_host_reopen(
-            fractional_reference, adapter_path,
-        )
-        # Each adapter reopened the exact archive on its own platform. ZIP bytes can differ across platforms.
-        native_inputs["nativeAdapter"] = {key: value for key, value in request.items() if key != "openedArchive"}
+            if stage == "nativeDetector44100":
+                if observed["capture"].get("sampleRate") != 44_100:
+                    raise ValueError(f"{native_path}: expected 44.1 kHz reference evidence")
+                native_inputs[stage]["sampleRate"] = 44_100
+    receipts = {}
+    for stage, (reference_stage, folder) in NATIVE_REOPENS.items():
+        adapter_path = host / folder
+        if adapter_path.exists():
+            if reference_stage not in native_references:
+                raise ValueError(f"{adapter_path}: native adapter evidence requires {reference_stage}")
+            receipts[stage], request, archives[stage], pcm[stage] = verify_native_host_reopen(
+                native_references[reference_stage], adapter_path,
+            )
+            # Each adapter reopened the exact archive on its own platform. ZIP bytes can differ across platforms.
+            native_inputs[stage] = {key: value for key, value in request.items() if key != "openedArchive"}
     return {"frames": frames, "inputs": [before["inputs"], after["inputs"]], "referenceBinaries": before["reference"],
             "host": capture["host"], "archives": archives, "pcm": pcm, "nativeDetectorInputs": native_inputs,
-            "nativeAdapterReceipt": native_adapter}
+            "nativeAdapterReceipts": receipts}
 
 
 def compare_pcm(reference, candidate, label):
@@ -90,7 +100,7 @@ def compare_pcm(reference, candidate, label):
 
 
 def compare_platforms(platforms, *, require_native_regions=False, require_tempo_change=False, require_fractional=False,
-                      require_native_reopen=False):
+                      require_native_reopen=False, require_native_44100=False):
     reference_label, reference_dir = platforms[0]
     reference = read_platform(reference_dir)
     native = reference["nativeDetectorInputs"]
@@ -102,6 +112,8 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
         raise ValueError(f"{reference_label}: missing fractional detector evidence")
     if require_native_reopen and "nativeAdapter" not in native:
         raise ValueError(f"{reference_label}: missing native adapter reopen evidence")
+    if require_native_44100 and "nativeAdapter44100" not in native:
+        raise ValueError(f"{reference_label}: missing native 44.1 kHz adapter reopen evidence")
     platforms_evidence = {}
     for label, directory in platforms:
         candidate = reference if label == reference_label else read_platform(directory)
@@ -117,8 +129,8 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
         platforms_evidence[label] = {"host": candidate["host"], "referenceBinaries": candidate["referenceBinaries"],
                                      "archiveIdentities": {stage: identity(data) for stage, data in candidate["archives"].items()},
                                      "audioAgainstReferencePlatform": audio}
-        if candidate["nativeAdapterReceipt"] is not None:
-            platforms_evidence[label]["nativeAdapterReceipt"] = candidate["nativeAdapterReceipt"]
+        for stage, receipt in candidate["nativeAdapterReceipts"].items():
+            platforms_evidence[label][stage + "Receipt"] = receipt
     result = {"format": "OSTF-CLAP-Sidechain-Platform-Comparison-1", "referencePlatform": reference_label,
               "frames": reference["frames"], "platforms": platforms_evidence}
     for stage, inputs in native.items():
@@ -135,13 +147,15 @@ def main():
     parser.add_argument("--require-fractional", action="store_true", help="require the fractional export from every platform")
     parser.add_argument("--require-native-reopen", action="store_true",
                         help="require the separate native adapter capture from every platform")
+    parser.add_argument("--require-native-44100", action="store_true",
+                        help="require the separate 44.1 kHz native adapter capture from every platform")
     args = parser.parse_args()
     platforms = [(label, Path(path)) for label, path in args.platform]
     if len(platforms) < 2 or len({label for label, _ in platforms}) != len(platforms) or args.output.exists():
         parser.error("provide distinct labels for at least two exports and a new output file")
     result = compare_platforms(platforms, require_native_regions=args.require_native_regions,
                                require_tempo_change=args.require_tempo_change, require_fractional=args.require_fractional,
-                               require_native_reopen=args.require_native_reopen)
+                               require_native_reopen=args.require_native_reopen, require_native_44100=args.require_native_44100)
     with args.output.open("x", encoding="utf-8") as report:
         json.dump(result, report, indent=2)
         report.write("\n")
@@ -158,6 +172,9 @@ def main():
     if "nativeAdapterInputs" in result:
         native_frames = result["nativeAdapterInputs"]["frames"]
         print(f"Compared native adapter requests and {native_frames} reopened stereo frames across {len(platforms)} platform exports.")
+    if "nativeAdapter44100Inputs" in result:
+        native_frames = result["nativeAdapter44100Inputs"]["frames"]
+        print(f"Compared 44.1 kHz adapter requests and {native_frames} reopened stereo frames across {len(platforms)} platform exports.")
 
 
 if __name__ == "__main__":

@@ -874,7 +874,7 @@ await replaceOstfpPluginState(source, expected, limits, channelId, deviceId, plu
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5858) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L31)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5858) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L33)
 
 ## replaceOstfpScoreSubtitle
 

@@ -10,7 +10,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 <a id="441-khzで主入力と検出入力を再生する"></a>
 ## Reproducir la entrada principal y el detector a 44,1 kHz
 
-Se añadió un OSTFP con WAV a 44,1 kHz. Los dos anfitriones de referencia usan la misma frecuencia para los archivos de origen y el procesamiento CLAP y comparan las posiciones de las regiones y la liberación de 50 ms. También se verifica el audio reabierto en otro proceso.
+Se añadió un OSTFP con WAV a 44,1 kHz. Los dos anfitriones de referencia usan la misma frecuencia para los archivos de origen y el procesamiento CLAP y comparan las posiciones de las regiones y la liberación de 50 ms. También se verifica el audio reabierto en otro proceso. La comparación entre plataformas también comprueba la solicitud de reapertura a 44,1 kHz y el PCM de salida. La verificación anterior de distribución en GitHub se detuvo antes de la comparación CLAP porque el enlace al ejemplo de API apuntaba a una línea antigua. Se regeneraron las referencias de TypeScript y JavaScript.
 
 <a id="別プロセスで開き直したclap出力をos間で照合する"></a>
 ## Comparar la salida CLAP reabierta en procesos separados entre sistemas

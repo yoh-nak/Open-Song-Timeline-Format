@@ -10,7 +10,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 <a id="441-khzで主入力と検出入力を再生する"></a>
 ## Play program and detector inputs at 44.1 kHz
 
-Added an OSTFP with 44.1 kHz WAVs. Both reference hosts use the same sample rate for the sources and CLAP processing and compare Region positions and the 50 ms release. The audio reopened in a separate process is also verified.
+Added an OSTFP with 44.1 kHz WAVs. Both reference hosts use the same sample rate for the sources and CLAP processing and compare Region positions and the 50 ms release. The audio reopened in a separate process is also verified. The platform comparison also checks the 44.1 kHz reopen request and output PCM. The earlier GitHub distribution check stopped before the CLAP comparison because the API example link pointed to an old line. The TypeScript and JavaScript references were regenerated.
 
 <a id="別プロセスで開き直したclap出力をos間で照合する"></a>
 ## Compare CLAP output reopened in separate processes across operating systems
