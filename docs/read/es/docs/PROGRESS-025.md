@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2433
+[Todos los registros](PROGRESS.md) · 2401–2434
+
+<a id="プラグインを使わずにproduction-wavの束縛を検証する"></a>
+## Verificar el vínculo WAV de Production en un proyecto sin complementos
+
+En un OSTFP con dos recursos sin vincular, se vincula solo el WAV estéreo a 44,1 kHz. El otro recurso permanece sin vincular. Al reabrir el proyecto, la región de audio resuelve la frecuencia de muestreo y el número de tramas guardados. En la prueba anterior de vinculación CLAP, las salidas de Linux y Windows en GitHub coincidieron en las 3000 tramas estéreo reabiertas de cada estado de la ruta.
 
 <a id="元のproduction-wavを両sdkで再束縛する"></a>
 ## Vincular el WAV original de Production en ambos SDK

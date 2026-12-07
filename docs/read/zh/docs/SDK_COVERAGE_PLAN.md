@@ -720,6 +720,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN -
 
 TypeScript、JavaScript 和 Python 支持将原始 WAV 绑定至单一附属文档 OSTFP 2.0.0 中明确选定的未绑定 Production 音频资源。CLAP 测试比对两套 SDK 生成的候选包成员。 [火灾合同](../sdk/API_REFERENCE.md#bind-the-original-production-wav)
 
+分发测试也会在无插件的 OSTFP 中绑定立体声录音。验证所选音频区域的位置、另一资源的未绑定状态以及两套 SDK 的包成员一致性。拒绝不同的项目、音频或声明布局不符、重复绑定、输出路径冲突以及档案超限。
+
 释放测试通过两个独立的 WAV 绑定和不同的保存偏移解析立体声主输入和单声道检测输入。Windows 宿主检查裁剪区间、逐样本比较不同块大小的输出，并验证输出准确恢复为保存的立体声主输入。
 
 JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。

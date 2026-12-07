@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## プラグインを使わずにProduction WAVの束縛を検証する
+
+二つの未束縛素材を持つOSTFPで、44.1 kHzのステレオWAV一つだけを束縛した。別の素材は未束縛のまま保持し、再読込後に音声リージョンが元のサンプルレートとフレーム数を参照することを確認した。先行するCLAP再束縛試験のGitHub成果物では、LinuxとWindowsで無効・有効の両経路の再オープン出力が、それぞれステレオ3,000フレームでバイト単位に一致した。
+
 ## 元のProduction WAVを両SDKで再束縛する
 
 利用者が選んだ元のWAVを、未束縛のProduction素材IDに結び付けるSDK操作を追加した。CLAP参考試験では両SDKの保存候補をメンバー単位で照合し、元の音声で再オープンした。

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2433
+[全部记录](PROGRESS.md) · 2401–2434
+
+<a id="プラグインを使わずにproduction-wavの束縛を検証する"></a>
+## 在无插件项目中验证 Production WAV 绑定
+
+在包含两个未绑定资源的 OSTFP 中，仅绑定 44.1 kHz 立体声 WAV。另一资源保持未绑定。重新打开后，音频区域能解析保存的采样率和帧数。在此前的 CLAP 绑定测试中，GitHub 上 Linux 与 Windows 对每种路径状态重新打开后的全部 3000 帧立体声音频均一致。
 
 <a id="元のproduction-wavを両sdkで再束縛する"></a>
 ## 在两套 SDK 中绑定原始 Production WAV

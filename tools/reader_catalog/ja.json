@@ -1,4 +1,5 @@
 {
+  "The distribution exercise also binds a stereo recording in an OSTFP without plug-ins. It verifies the selected Audio Region placement, the other unbound resource, and member equality in both SDKs. A different project, wrong audio or declared layout, duplicate binding or output path, and an exceeded archive limit are rejected.": "配布試験ではプラグインを持たないOSTFPでもステレオ録音を束縛します。選択した音声リージョンの配置、別の素材の未束縛状態、両SDKのメンバー内容を照合します。別のプロジェクト、音声や宣言レイアウトの不一致、二重束縛や出力パスの衝突、アーカイブ上限の超過は拒否します。",
   ". A resource that is missing or already bound yields": "。素材が存在しないか、すでに束縛されている場合は",
   ". Mismatched audio, a duplicate package asset ID or a colliding member path yields": "。音声の不一致、素材IDの重複、メンバーパスの衝突では",
   ". Package path and limit errors use the existing ZIP diagnostics.": "。パッケージのパスや上限に関するエラーは既存のZIP診断を使用します。",

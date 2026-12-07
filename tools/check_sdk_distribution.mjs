@@ -207,6 +207,8 @@ const standaloneResources = {
   recording: run(python, ["-I", join(root, "tools", "check_standalone_recording.py"), process.execPath, npmTarget, pythonTarget]),
 };
 for (const result of Object.values(standaloneResources)) console.log(result);
+console.log(run(python, ["-I", join(root, "tools", "check_production_wave_binding.py"), process.execPath,
+  join(installed, "dist", "index.js"), pythonTarget]));
 const exchangePeers = run(python, ["-I", join(root, "tools", "check_exchange_peer_transfer.py"), process.execPath, npmTarget, pythonTarget]);
 console.log(exchangePeers);
 const { describeCapabilities } = await import(pathToFileURL(join(installed, "dist", "index.js")));

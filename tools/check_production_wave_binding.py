@@ -1,0 +1,125 @@
+"""Verify the distributed WAV binding APIs on the same device-free OSTFP cases."""
+
+import hashlib
+from io import BytesIO
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import wave
+from zipfile import ZIP_STORED, ZipFile
+
+sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
+from ostf_sdk import OstfpLimits, SdkError, bind_ostfp_production_wave, inspect_edition_ostfp
+
+ROOT = Path(__file__).resolve().parents[1]
+PRODUCTION = "mix/production.json"
+LIMITS = OstfpLimits(100_000, 16, 100_000)
+TARGET_PATH = "recordings/recovered.wav"
+
+
+def encode(value):
+    return json.dumps(value, indent=2).encode()
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def pcm_wav(channels, rate):
+    buffer = BytesIO()
+    with wave.open(buffer, "wb") as stream:
+        stream.setparams((channels, 2, rate, 8, "NONE", "not compressed"))
+        stream.writeframes(struct.pack("<hh", 256, -128) * (4 * channels))
+    return buffer.getvalue()
+
+
+def fixture(take, room, *, project_id="wave-binding-check", frame_count=8):
+    template = ROOT / "examples/6.0/a-path-into-the-chorus.ostfp"
+    with ZipFile(template) as bundle:
+        members = {name: bundle.read(name) for name in bundle.namelist()}
+    manifest = json.loads(members["manifest.json"])
+    assert not manifest["documents"] and not manifest["assets"] and not manifest["bindings"]
+    manifest["projectId"] = project_id
+    channel = {"id": "take-track", "kind": "audioTrack", "audioChannels": 2, "gainDb": 0, "pan": 0, "mute": False,
+               "solo": False, "soloSafe": False, "deviceIds": [], "sends": [], "outputChannelId": "master"}
+    master = {key: value for key, value in channel.items() if key != "outputChannelId"}
+    master.update(id="master", kind="master")
+    production = {"profile": "OSTF-Production-Session", "profileVersion": "0.8.0",
+                  "score": {"formatVersion": manifest["score"]["version"], "sha256": manifest["score"]["sha256"]},
+                  "channels": [channel, master], "devices": [], "assets": [
+                      {"id": resource, "purpose": "audioSource", "uri": f"original/{resource}.wav", "sha256": digest(data),
+                       "mediaType": "audio/wav", "byteLength": len(data), "sampleRateHz": rate,
+                       "frameCount": frames, "audioChannels": channels}
+                      for resource, data, rate, frames, channels in (("take", take, 44100, frame_count, 2), ("room", room, 48000, 8, 1))
+                  ], "audioRegions": [{"id": "take-region", "channelId": channel["id"], "sourceAssetId": "take",
+                      "startTick": 0, "durationTicks": 480, "sourceStartFrame": 0, "sourceFrameCount": 8, "playbackMode": "native",
+                      "gainDb": 0, "mute": False}]}
+    members[PRODUCTION] = encode(production)
+    manifest["documents"].append({"id": "mix", "role": "productionSession", "path": PRODUCTION,
+        "family": production["profile"], "version": production["profileVersion"], "required": True, "sha256": digest(members[PRODUCTION])})
+    members["manifest.json"] = encode(manifest)
+    buffer = BytesIO()
+    with ZipFile(buffer, "w", ZIP_STORED) as bundle:
+        for name, data in members.items():
+            bundle.writestr(name, data)
+    return buffer.getvalue()
+
+
+def main():
+    take, room = pcm_wav(2, 44100), pcm_wav(1, 48000)
+    source = fixture(take, room)
+    project = inspect_edition_ostfp(source, LIMITS)
+    expected = project.original.identify()
+    candidate = bind_ostfp_production_wave(source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take).copy_bytes()
+    reopened = inspect_edition_ostfp(candidate, LIMITS)
+    assert [item.resource_id for item in reopened.unbound_resources] == ["room"]
+    assert reopened.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
+    placement = reopened.inspect_native_audio_region_placement("take-region", 64)
+    assert (placement.sample_rate_hz, placement.source_frame_count) == (44100, 8)
+    assert all(reopened.read_member(name).copy_bytes() == project.read_member(name).copy_bytes()
+               for name in project.member_paths if name != "manifest.json")
+
+    wrong_project = fixture(take, room, project_id="different-project")
+    wrong_metadata = fixture(take, room, frame_count=9)
+    bad_cases = [
+        ("stale-project", wrong_project, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, "SDK.STALE_ARTIFACT"),
+        ("wrong-audio", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, room, "SDK.INVALID_ARGUMENT"),
+        ("wrong-layout", wrong_metadata, inspect_edition_ostfp(wrong_metadata, LIMITS).original.identify(),
+         LIMITS, "take", "pkg-take", TARGET_PATH, take, "SDK.INVALID_ARGUMENT"),
+        ("already-bound", candidate, reopened.original.identify(), LIMITS, "take", "another", "duplicate.wav", take, "SDK.UNRESOLVED_RESOURCE"),
+        ("duplicate-id", candidate, reopened.original.identify(), LIMITS, "room", "pkg-take", "room.wav", room, "SDK.INVALID_ARGUMENT"),
+        ("duplicate-path", candidate, reopened.original.identify(), LIMITS, "room", "room", TARGET_PATH.upper(), room, "SDK.INVALID_ARGUMENT"),
+        ("archive-limit", source, expected, OstfpLimits(len(source), 16, 100_000), "take", "pkg-take", TARGET_PATH, take, "SDK.RESOURCE_LIMIT"),
+    ]
+    with TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        cases = []
+        for name, archive, reviewed, limits, resource, asset, path, wav, error in [
+                ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases]:
+            request = (archive, reviewed, limits, resource, asset, path, wav)
+            if error:
+                try:
+                    bind_ostfp_production_wave(*request)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == error, (name, failure)
+                else:
+                    raise AssertionError(f"Accepted {name}")
+            (directory / f"{name}.ostfp").write_bytes(archive)
+            (directory / f"{name}.wav").write_bytes(wav)
+            cases.append({"name": name, "expected": {"sha256": reviewed.sha256, "byteLength": reviewed.byte_length},
+                          "limits": {"maxArchiveBytes": limits.max_archive_bytes, "maxMembers": limits.max_members,
+                                     "maxExpandedBytes": limits.max_expanded_bytes},
+                          "resource": resource, "asset": asset, "path": path, "error": error})
+        (directory / "cases.json").write_bytes(encode(cases))
+        subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory], check=True, timeout=30)
+        with ZipFile(BytesIO(candidate)) as py, ZipFile(directory / "bound-js.ostfp") as js:
+            assert set(py.namelist()) == set(js.namelist())
+            assert all(py.read(name) == js.read(name) for name in py.namelist())
+    print("PASS installed Production WAV binding: plug-in-free member parity and seven refusals in both SDKs")
+
+
+if __name__ == "__main__":
+    main()

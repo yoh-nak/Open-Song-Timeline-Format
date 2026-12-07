@@ -715,6 +715,8 @@ The reference rebind exercise supplies the original detector WAV to an OSTFP wit
 
 TypeScript, JavaScript and Python now expose the original WAV binding operation for any explicitly selected unbound Production audio resource in a single-companion OSTFP 2.0.0. The CLAP fixture compares the candidate package members produced by both SDK implementations. [API contract](../sdk/API_REFERENCE.md#bind-the-original-production-wav)
 
+The distribution exercise also binds a stereo recording in an OSTFP without plug-ins. It verifies the selected Audio Region placement, the other unbound resource, and member equality in both SDKs. A different project, wrong audio or declared layout, duplicate binding or output path, and an exceeded archive limit are rejected.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

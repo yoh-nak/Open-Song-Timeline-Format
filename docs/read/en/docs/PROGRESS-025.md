@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2433
+[All entries](PROGRESS.md) · 2401–2434
+
+<a id="プラグインを使わずにproduction-wavの束縛を検証する"></a>
+## Verify Production WAV binding in a plug-in-free project
+
+In an OSTFP with two unbound resources, bind just the 44.1 kHz stereo WAV. The other source stays unbound. After reopening, the Audio Region resolves the saved sample rate and frame count. In the earlier CLAP binding run, the GitHub Linux and Windows outputs matched all 3000 reopened stereo frames for each route state.
 
 <a id="元のproduction-wavを両sdkで再束縛する"></a>
 ## Bind the original Production WAV in both SDKs

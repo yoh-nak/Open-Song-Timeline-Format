@@ -1,4 +1,6 @@
 {
+  "プラグインを使わずにProduction WAVの束縛を検証する": "Verify Production WAV binding in a plug-in-free project",
+  "二つの未束縛素材を持つOSTFPで、44.1 kHzのステレオWAV一つだけを束縛した。別の素材は未束縛のまま保持し、再読込後に音声リージョンが元のサンプルレートとフレーム数を参照することを確認した。先行するCLAP再束縛試験のGitHub成果物では、LinuxとWindowsで無効・有効の両経路の再オープン出力が、それぞれステレオ3,000フレームでバイト単位に一致した。": "In an OSTFP with two unbound resources, bind just the 44.1 kHz stereo WAV. The other source stays unbound. After reopening, the Audio Region resolves the saved sample rate and frame count. In the earlier CLAP binding run, the GitHub Linux and Windows outputs matched all 3000 reopened stereo frames for each route state.",
   "パッケージに未束縛の元のWAVを再び利用できるようにしたい": "Use the original WAV that is unbound in the package again",
   "パッケージに未束縛の元のWAVを再び利用できるようにしたい。": "Use the original WAV that is unbound in the package again.",
   "元のProduction WAVを両SDKで再束縛する": "Bind the original Production WAV in both SDKs",
