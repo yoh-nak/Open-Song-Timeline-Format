@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2443
+[Todos los registros](PROGRESS.md) · 2401–2444
+
+<a id="音声リージョンの切り出しをsdk内部で保存候補にする"></a>
+## Preparar el recorte de una región de audio en el SDK
+
+Ambos SDK preparan internamente el recorte de un WAV PCM enlazado en Production sin dispositivos. Actualizan los dos campos en cuadros y sus datos de verificación, y vuelven a abrir el paquete. Rechazan una fuente obsoleta, la falta de revisión y un recorte fuera de rango. Si el recorte coincide con el anterior, devuelven los bytes originales.
 
 <a id="片方の音声リージョンだけを切り詰めて再読込する"></a>
 ## Acortar el recorte de una región de audio y volver a abrir el proyecto

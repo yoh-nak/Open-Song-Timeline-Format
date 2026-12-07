@@ -1,5 +1,5 @@
 import { ByteSequence, SdkError, type ArtifactIdentity } from "./index.js";
-import { appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, replaceValidatedNestedString } from "./json.js";
+import { appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, replaceValidatedArrayScalars, replaceValidatedNestedString } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
 import { inspectEditionOstfp, type OstfpInspection } from "./package.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, type PackageEvidenceRole } from "./package-evidence.js";
@@ -15,9 +15,9 @@ export interface ProductionWaveEvidenceReview {
 
 type EvidenceDescriptor = { id: string; path: string; role: string; family: string };
 
-async function checkpointWaveEvidence(
+async function checkpointProductionEvidence(
   project: OstfpInspection<"6.0.0">, manifest: ByteSequence, documents: EvidenceDescriptor[], review: ProductionWaveEvidenceReview,
-  memberPath: string, limits: OstfpLimits,
+  memberPath: string | undefined, limits: OstfpLimits,
 ) {
   const evidence = documents.filter(document => document.family === candidatePackageEvidenceFamily);
   const entries = Object.entries(review.newIds ?? {});
@@ -33,7 +33,8 @@ async function checkpointWaveEvidence(
   }
   if (typeof review.historyId !== "string" || !review.historyId || typeof review.historyPath !== "string" || !review.historyPath
       || project.history?.entries.some(entry => entry.id === review.historyId)
-      || [...project.memberPaths, memberPath].some(path => zipPathKey(path) === zipPathKey(review.historyPath))) {
+      || project.memberPaths.some(path => zipPathKey(path) === zipPathKey(review.historyPath))
+      || (memberPath !== undefined && zipPathKey(memberPath) === zipPathKey(review.historyPath))) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a new history ID and member path.");
   }
   const limit = limits.maxExpandedBytes;
@@ -106,7 +107,7 @@ export async function bindOstfpProductionWave(
       sizeBytes: supplied.byteLength }, limits.maxExpandedBytes);
   const withBinding = appendValidatedRootArrayMember(withAsset.copyBytes(), "bindings",
     { documentPath: path, resourceKind: "productionAsset", resourceId, assetId }, limits.maxExpandedBytes);
-  const checkpoint = review && await checkpointWaveEvidence(project, withBinding, descriptor.documents, review, memberPath, limits);
+  const checkpoint = review && await checkpointProductionEvidence(project, withBinding, descriptor.documents, review, memberPath, limits);
   const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
   const trailing = project.memberPaths.filter(name => !reserved.has(name)).map(name =>
     [name, checkpoint ? checkpoint.replacements.get(name) ?? project.readMember(name) : project.readMember(name)] as const);
@@ -116,5 +117,58 @@ export async function bindOstfpProductionWave(
     project.score.original, trailing, limits);
   const reopened = await inspectEditionOstfp(output.copyBytes(), limits);
   reopened.resolveResource(path, "productionAsset", resourceId);
+  return reopened.original;
+}
+
+/** Internal staging path for an ordinary, bound native Audio Region. */
+export async function stageProductionNativeCrop(
+  source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, regionId: string,
+  sourceStartFrame: number, sourceFrameCount: number, maxChecks: number, review?: ProductionWaveEvidenceReview,
+): Promise<ByteSequence> {
+  if (!Number.isSafeInteger(sourceStartFrame) || sourceStartFrame < 0 || !Number.isSafeInteger(sourceFrameCount)
+      || sourceFrameCount <= 0 || !Number.isSafeInteger(sourceStartFrame + sourceFrameCount)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a positive safe source frame range.");
+  }
+  const project = await inspectEditionOstfp(source, limits);
+  const original = await project.original.identify();
+  if (original.sha256 !== expected?.sha256 || original.byteLength !== expected?.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.");
+  }
+  const manifest = project.readMember("manifest.json");
+  const { documents } = parseJson(manifest.copyBytes(), "round-trip") as { documents: EvidenceDescriptor[] };
+  if (documents.some(document => document.role !== "productionSession" &&
+      !(review && document.family === candidatePackageEvidenceFamily))) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Crop needs Production and explicit review of any package evidence.");
+  }
+  const placement = project.inspectNativeAudioRegionPlacement(regionId, maxChecks);
+  const production = project.readMember(placement.documentPath).copyBytes();
+  const data = parseJson(production, "round-trip") as { audioRegions: { id: string }[]; devices?: unknown[] };
+  const fields = ["profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "notes"];
+  if (Object.keys(data).some(key => !fields.includes(key)) || data.devices?.length) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires device-free Production without other editing dependencies.");
+  }
+  const wave = inspectPcmWave(project.resolveResource(placement.documentPath, "productionAsset", placement.sourceAssetId));
+  if (!wave || wave.sampleRate !== placement.sampleRateHz) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires a bound PCM WAVE at the saved sample rate.");
+  }
+  if (sourceStartFrame + sourceFrameCount > wave.frameCount) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.");
+  }
+  if (sourceStartFrame === placement.sourceStartFrame && sourceFrameCount === placement.sourceFrameCount) return project.original;
+  const index = data.audioRegions.findIndex(row => row.id === regionId);
+  const limit = limits.maxExpandedBytes;
+  const withStart = replaceValidatedArrayScalars(production, "audioRegions", "sourceStartFrame", new Map([[index, sourceStartFrame]]), limit);
+  const changed = replaceValidatedArrayScalars(withStart.copyBytes(), "audioRegions", "sourceFrameCount", new Map([[index, sourceFrameCount]]), limit);
+  const productionIndex = documents.findIndex(document => document.path === placement.documentPath);
+  const updated = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", (await changed.identify()).sha256, limit, productionIndex);
+  const checkpoint = review && await checkpointProductionEvidence(project, updated, documents, review, undefined, limits);
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const members = project.memberPaths.filter(path => !reserved.has(path)).map(path =>
+    [path, path === placement.documentPath ? changed : checkpoint?.replacements.get(path) ?? project.readMember(path)] as const);
+  if (review) members.push([review.historyPath, project.original]);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), checkpoint?.manifest ?? updated,
+    project.score.original, members, limits);
+  const reopened = await inspectEditionOstfp(output.copyBytes(), limits);
+  reopened.inspectNativeAudioRegionPlacement(regionId, maxChecks);
   return reopened.original;
 }

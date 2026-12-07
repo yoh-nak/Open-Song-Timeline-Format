@@ -1,4 +1,6 @@
 {
+  "音声リージョンの切り出しをSDK内部で保存候補にする": "Stage an Audio Region crop in the SDK",
+  "両SDKに、デバイスを使わないProductionで束縛済みのPCM WAVを対象にした内部処理を追加した。二つのフレーム項目と関連する照合情報を更新し、再読込して検証する。古い編集元、証拠の確認漏れ、素材範囲外の指定を拒否し、同じ切り出し範囲なら入力と同じバイト列を返す。": "Both SDKs now stage a crop internally for a bound PCM WAV in device-free Production. They update the two frame fields and their verification data, then reopen the package. A stale source, missing review or out-of-range crop is refused. An unchanged crop returns the original bytes.",
   "片方の音声リージョンだけを切り詰めて再読込する": "Shorten one Audio Region crop and reopen the project",
   "参考ホストでモノラル側の切り出しを4フレームから3フレームに変更した。両SDKで再読込し、ステレオ側の配置とPCMを保持しながら、モノラル側の出力だけが意図どおり変わることを確認した。Python側では改訂を照合して保存とUndoも検証した。": "The reference host shortened the mono crop from four frames to three. Both SDKs reopened the package and confirmed the stereo placement and PCM were preserved, with the expected change to the start sample and end of the mono output. The Python host also checked Save and Undo by revision.",
   "再読込した二つのWAVから48 kHzのPCMを照合する": "Compare 48 kHz PCM from two reopened WAVs",

@@ -736,6 +736,8 @@ La prueba sin dispositivo renderiza los recortes reabiertos a PCM estéreo con s
 
 Una prueba preparada por el anfitrión acorta únicamente el recorte mono. Ambos SDK vuelven a abrir el paquete y el PCM de referencia confirma que la parte estéreo y el silencio anterior se conservan con exactitud. Se guardan ambos WAV y el paquete original en el historial. El anfitrión de Python verifica el guardado y deshacer de este recorte con control de revisión.
 
+El mismo recorte utiliza ahora funciones internas de TypeScript y Python para Production sin dispositivos y un WAV PCM nativo enlazado. Las funciones modifican solo los dos campos de cuadros de la fuente, actualizan la huella de Production y vuelven a emitir la evidencia revisada para el nuevo estado. La prueba comprueba la conservación de bytes, la recuperación exacta, las solicitudes sin cambios, una identidad obsoleta, la falta de revisión y los recortes de longitud cero o fuera de rango.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

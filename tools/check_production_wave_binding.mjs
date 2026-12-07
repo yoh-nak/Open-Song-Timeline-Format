@@ -8,6 +8,7 @@ const sdkUrl = pathToFileURL(resolve(sdk));
 const { ByteSequence, bindOstfpProductionWave, inspectEditionOstfp, readCoreSourceFramePositions,
   restoreCandidateHistorySnapshot } = await import(sdkUrl);
 const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkUrl));
+const { stageProductionNativeCrop } = await import(new URL("./production-audio.js", sdkUrl));
 const { SqliteEfficientCheckpointStorage } = await import(new URL("../storage/sqlite.mjs", sdkUrl));
 
 function renderReferencePcm(project, placed, limits) {
@@ -83,13 +84,29 @@ for (const test of cases) {
       assert.deepEqual(Buffer.from(twiceReopened.resolveResource("mix/production.json", "productionAsset", resource).copyBytes()), originalWave);
     }
     await writeFile(join(directory, "reopened-regions-js.pcm"), renderReferencePcm(twiceReopened, placed, test.limits), { flag: "wx" });
-    const croppedBytes = await readFile(join(directory, "room-crop.ostfp"));
+    const cropReview = { historyId: "before-room-crop", historyPath: "history/before-room-crop.ostfp",
+      newIds: { generation: "crop-generation", reproducibility: "crop-reproducibility" }, maxDocumentBytes: 16_000 };
+    const twiceIdentity = await twice.identify();
+    const crop = (identity, start, count, review) => stageProductionNativeCrop(twice.copyBytes(), identity, test.limits,
+      "room-region", start, count, 64, review);
+    const croppedBytes = (await crop(twiceIdentity, 3, 3, cropReview)).copyBytes();
+    assert.deepEqual((await crop(twiceIdentity, 2, 4, cropReview)).copyBytes(), twice.copyBytes());
+    for (const [identity, start, count, review, code] of [
+      [test.expected, 3, 3, cropReview, "SDK.STALE_ARTIFACT"],
+      [twiceIdentity, 3, 3, undefined, "SDK.UNSUPPORTED_FORMAT"],
+      [twiceIdentity, 1, 0, cropReview, "SDK.INVALID_ARGUMENT"],
+      [twiceIdentity, 7, 2, cropReview, "SDK.INVALID_ARGUMENT"],
+    ]) {
+      await assert.rejects(crop(identity, start, count, review), error => error.diagnostic?.code === code);
+    }
     const cropped = await inspectEditionOstfp(croppedBytes, test.limits);
     const cropPlacements = cropped.inspectNativeAudioRegionPlacements(regions, 64);
     assert.deepEqual(cropPlacements[1], placed[1]);
     assert.deepEqual(cropPlacements[0], { ...placed[0], sourceStartFrame: 3, sourceFrameCount: 3 });
     const beforeCrop = await restoreCandidateHistorySnapshot(croppedBytes, test.limits, "before-room-crop", test.limits);
-    assert.deepEqual(Buffer.from(beforeCrop.output.copyBytes()), await readFile(join(directory, "before-room-crop.ostfp")));
+    assert.deepEqual(beforeCrop.output.copyBytes(), twice.copyBytes());
+    const peerCrop = await inspectEditionOstfp(await readFile(join(directory, "room-crop.ostfp")), test.limits);
+    assert.deepEqual(cropped.readMember("mix/production.json").copyBytes(), peerCrop.readMember("mix/production.json").copyBytes());
     await writeFile(join(directory, "room-crop-js.pcm"), renderReferencePcm(cropped, cropPlacements, test.limits), { flag: "wx" });
     const secondEvidence = JSON.parse(Buffer.from(twiceReopened.readMember("evidence/reproducibility.json").copyBytes()));
     assert.equal(secondEvidence.id, "room-reproducibility");

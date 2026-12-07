@@ -17,6 +17,7 @@ from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, S
                       bind_ostfp_production_wave, inspect_edition_ostfp, read_core_source_frame_positions,
                       restore_candidate_history_snapshot)
 from ostf_sdk._package_evidence import build_package_evidence
+from ostf_sdk._production_audio import _stage_production_native_crop
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION = "mix/production.json"
@@ -217,29 +218,6 @@ def check_second_reviewed_binding(archive, first, take, room, original_history_i
     return twice, rendered
 
 
-def write_room_crop_fixture(archive):
-    """Stage the host's scoped edit and reissue fixture evidence against the new subject."""
-    with ZipFile(BytesIO(archive)) as bundle:
-        members = {name: bundle.read(name) for name in bundle.namelist()}
-    manifest = json.loads(members["manifest.json"])
-    production = json.loads(members[PRODUCTION])
-    room = next(region for region in production["audioRegions"] if region["id"] == "room-region")
-    room.update(sourceStartFrame=3, sourceFrameCount=3)
-    members[PRODUCTION] = encode(production)
-    history_path = "history/before-room-crop.ostfp"
-    members[history_path] = archive
-    manifest["history"].append({"id": "before-room-crop", "path": history_path, "kind": "project",
-                                "formatVersion": "2.0.0", "sha256": digest(archive), "byteLength": len(archive)})
-    next(row for row in manifest["documents"] if row["path"] == PRODUCTION)["sha256"] = digest(members[PRODUCTION])
-    for row in manifest["documents"]:
-        if row["role"] in ("generation", "reproducibility"):
-            identifier = f"crop-{row['role']}"
-            members[row["path"]] = encode(build_package_evidence(manifest, row["role"], identifier))
-            row.update(id=identifier, sha256=digest(members[row["path"]]))
-    members["manifest.json"] = encode(manifest)
-    return write_fixture_package(members)
-
-
 def check_room_crop(archive, edited, original_pcm):
     before = inspect_edition_ostfp(archive, LIMITS)
     reopened = inspect_edition_ostfp(edited, LIMITS)
@@ -249,6 +227,9 @@ def check_room_crop(archive, edited, original_pcm):
     assert take == original_take
     assert (room.start, room.end, room.source_asset_id) == (original_room.start, original_room.end, original_room.source_asset_id)
     assert (room.source_start_frame, room.source_frame_count) == (3, 3)
+    expected = before.read_member(PRODUCTION).copy_bytes().replace(b'"sourceStartFrame": 2', b'"sourceStartFrame": 3')
+    expected = expected.replace(b'"sourceFrameCount": 4', b'"sourceFrameCount": 3')
+    assert reopened.read_member(PRODUCTION).copy_bytes() == expected
     for name in before.member_paths:
         if name not in ("manifest.json", PRODUCTION, "evidence/generation.json", "evidence/reproducibility.json"):
             assert before.read_member(name).copy_bytes() == reopened.read_member(name).copy_bytes()
@@ -309,7 +290,24 @@ def main():
     assert rebound.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
     assert restore_candidate_history_snapshot(reviewed_candidate, LIMITS, reviewed.history_id, LIMITS).output.copy_bytes() == active
     twice, rendered = check_second_reviewed_binding(active, reviewed_candidate, take, room, reviewed.history_id)
-    cropped = write_room_crop_fixture(twice)
+    crop_review = ProductionWaveEvidenceReview("before-room-crop", "history/before-room-crop.ostfp",
+                                               {"generation": "crop-generation", "reproducibility": "crop-reproducibility"}, 16_000)
+    twice_identity = inspect_edition_ostfp(twice, LIMITS).original.identify()
+    cropped = _stage_production_native_crop(twice, twice_identity, LIMITS, "room-region", 3, 3, 64, review=crop_review).copy_bytes()
+    unchanged = _stage_production_native_crop(twice, twice_identity, LIMITS, "room-region", 2, 4, 64, review=crop_review)
+    assert unchanged.copy_bytes() == twice
+    for identity, start, count, review, code in (
+        (active_expected, 3, 3, crop_review, "SDK.STALE_ARTIFACT"),
+        (twice_identity, 3, 3, None, "SDK.UNSUPPORTED_FORMAT"),
+        (twice_identity, 1, 0, crop_review, "SDK.INVALID_ARGUMENT"),
+        (twice_identity, 7, 2, crop_review, "SDK.INVALID_ARGUMENT"),
+    ):
+        try:
+            _stage_production_native_crop(twice, identity, LIMITS, "room-region", start, count, 64, review=review)
+        except SdkError as error:
+            assert error.diagnostic.code == code
+        else:
+            raise AssertionError(f"Expected crop rejection {code}")
     crop_pcm = check_room_crop(twice, cropped, rendered)
 
     wrong_project = fixture(take, room, project_id="different-project")
@@ -338,7 +336,6 @@ def main():
     with TemporaryDirectory() as tmp:
         directory = Path(tmp)
         (directory / "room-source.wav").write_bytes(room)
-        (directory / "before-room-crop.ostfp").write_bytes(twice)
         (directory / "room-crop.ostfp").write_bytes(cropped)
         check_revision_guarded_recovery(directory / "wave-binding-py.sqlite", active, reviewed_candidate, wrong_project, reviewed.history_id)
         check_revision_guarded_recovery(directory / "crop-save-py.sqlite", twice, cropped, wrong_project, "before-room-crop")

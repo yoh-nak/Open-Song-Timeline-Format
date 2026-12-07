@@ -6,7 +6,8 @@ import json
 
 from . import ArtifactIdentity, ByteSequence, SdkError
 from ._generation_exchange import _pcm_wave_frames
-from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _replace_validated_nested_string, parse_json
+from ._json import (_append_validated_root_array_member, _insert_validated_nested_string, _replace_validated_array_scalars,
+                    _replace_validated_nested_string, parse_json)
 from ._package import inspect_edition_ostfp
 from ._package_evidence import CANDIDATE_PACKAGE_EVIDENCE_FAMILY, build_package_evidence
 from ._zip import OstfpLimits, _write_stored_ostfp
@@ -21,7 +22,7 @@ class ProductionWaveEvidenceReview:
     max_document_bytes: int
 
 
-def _checkpoint_wave_evidence(project, manifest, documents, review, member_path, limits):
+def _checkpoint_production_evidence(project, manifest, documents, review, member_path, limits):
     evidence = [doc for doc in documents if doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY]
     ids = dict(review.new_ids)
     if not evidence or ids.keys() != {doc["role"] for doc in evidence}:
@@ -34,7 +35,8 @@ def _checkpoint_wave_evidence(project, manifest, documents, review, member_path,
     if (not isinstance(review.history_id, str) or not review.history_id
             or not isinstance(review.history_path, str) or not review.history_path
             or (project.history and any(entry.id == review.history_id for entry in project.history.entries))
-            or any(zip_path_key(path) == zip_path_key(review.history_path) for path in (*project.member_paths, member_path))):
+            or any(zip_path_key(path) == zip_path_key(review.history_path) for path in project.member_paths)
+            or (member_path is not None and zip_path_key(member_path) == zip_path_key(review.history_path))):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a new history ID and member path.")
     limit = limits.max_expanded_bytes
     source_manifest = manifest.copy_bytes()
@@ -104,7 +106,7 @@ def bind_ostfp_production_wave(
     )
     replacements = {}
     if review is not None:
-        with_binding, replacements = _checkpoint_wave_evidence(project, with_binding, documents, review, member_path, limits)
+        with_binding, replacements = _checkpoint_production_evidence(project, with_binding, documents, review, member_path, limits)
     reserved = {"mimetype", "manifest.json", project.score_path}
     trailing = [(name, replacements[name] if name in replacements else project.read_member(name))
                 for name in project.member_paths if name not in reserved]
@@ -115,4 +117,52 @@ def bind_ostfp_production_wave(
                                  project.score.original, trailing, limits)
     reopened = inspect_edition_ostfp(output.copy_bytes(), limits)
     reopened.resolve_resource(path, "productionAsset", resource_id)
+    return reopened.original
+
+
+def _stage_production_native_crop(source, expected, limits, region_id, source_start_frame, source_frame_count, max_checks, *, review=None):
+    """Internal staging path for an ordinary, bound native Audio Region."""
+    if (type(source_start_frame) is not int or type(source_frame_count) is not int or source_start_frame < 0
+            or source_frame_count <= 0 or source_start_frame + source_frame_count > (1 << 53) - 1):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive safe source frame range.")
+    project = inspect_edition_ostfp(source, limits)
+    if project.original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.")
+    manifest = project.read_member("manifest.json")
+    documents = parse_json(manifest.copy_bytes(), require_number_round_trip=True)["documents"]
+    if any(doc["role"] != "productionSession" and
+           not (review and doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY) for doc in documents):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop needs Production and explicit review of any package evidence.")
+    placement = project.inspect_native_audio_region_placement(region_id, max_checks)
+    path = placement.document_path
+    production = project.read_member(path).copy_bytes()
+    data = parse_json(production, require_number_round_trip=True)
+    if set(data) - {"profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "notes"} or data.get("devices"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires device-free Production without other editing dependencies.")
+    wave = _pcm_wave_frames(project.resolve_resource(path, "productionAsset", placement.source_asset_id))
+    if wave is None or wave[2] != placement.sample_rate_hz:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires a bound PCM WAVE at the saved sample rate.")
+    if source_start_frame + source_frame_count > wave[0]:
+        raise SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.")
+    if (source_start_frame, source_frame_count) == (placement.source_start_frame, placement.source_frame_count):
+        return project.original
+    index = next(i for i, row in enumerate(data["audioRegions"]) if row["id"] == region_id)
+    limit = limits.max_expanded_bytes
+    with_start = _replace_validated_array_scalars(production, "audioRegions", "sourceStartFrame", {index: source_start_frame}, limit)
+    changed = _replace_validated_array_scalars(with_start.copy_bytes(), "audioRegions", "sourceFrameCount", {index: source_frame_count}, limit)
+    doc_index = next(i for i, doc in enumerate(documents) if doc["path"] == path)
+    updated = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256",
+                                              changed.identify().sha256, limit, index=doc_index)
+    replacements = {}
+    if review is not None:
+        updated, replacements = _checkpoint_production_evidence(project, updated, documents, review, None, limits)
+    replacements[path] = changed
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    members = [(name, replacements[name] if name in replacements else project.read_member(name))
+               for name in project.member_paths if name not in reserved]
+    if review is not None:
+        members.append((review.history_path, project.original))
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated, project.score.original, members, limits)
+    reopened = inspect_edition_ostfp(output.copy_bytes(), limits)
+    reopened.inspect_native_audio_region_placement(region_id, max_checks)
     return reopened.original

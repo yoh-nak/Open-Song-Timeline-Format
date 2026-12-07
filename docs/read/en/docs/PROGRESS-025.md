@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2443
+[All entries](PROGRESS.md) · 2401–2444
+
+<a id="音声リージョンの切り出しをsdk内部で保存候補にする"></a>
+## Stage an Audio Region crop in the SDK
+
+Both SDKs now stage a crop internally for a bound PCM WAV in device-free Production. They update the two frame fields and their verification data, then reopen the package. A stale source, missing review or out-of-range crop is refused. An unchanged crop returns the original bytes.
 
 <a id="片方の音声リージョンだけを切り詰めて再読込する"></a>
 ## Shorten one Audio Region crop and reopen the project

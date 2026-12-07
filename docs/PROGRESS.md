@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音声リージョンの切り出しをSDK内部で保存候補にする
+
+両SDKに、デバイスを使わないProductionで束縛済みのPCM WAVを対象にした内部処理を追加した。二つのフレーム項目と関連する照合情報を更新し、再読込して検証する。古い編集元、証拠の確認漏れ、素材範囲外の指定を拒否し、同じ切り出し範囲なら入力と同じバイト列を返す。
+
 ## 片方の音声リージョンだけを切り詰めて再読込する
 
 参考ホストでモノラル側の切り出しを4フレームから3フレームに変更した。両SDKで再読込し、ステレオ側の配置とPCMを保持しながら、モノラル側の出力だけが意図どおり変わることを確認した。Python側では改訂を照合して保存とUndoも検証した。
