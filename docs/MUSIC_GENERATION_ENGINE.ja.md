@@ -373,6 +373,8 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 python examples/sdk/compose-offline.py prepared.ostfp --output arranged.ostfp
 ```
 
+ルーティングの回帰テストでは、準備済みの6/8のOSTFPに作曲し、スコアとProduction文書を開き直してルーティングと添付素材を確認します。生成したOSTFPと単体Coreの第2小節をドラムキュー付きで試聴し、PCM24 WAVをバイト単位で照合します。
+
 ### イントロのあとに4小節を生成する
 
 サンプルの1小節目にはGのコードとリードノートがあります。3/4拍子・480 PPQでは、第2小節の頭にあたるSource Tick 1440から4小節を生成できます。第2〜5小節にC–F–G–Cを作り、イントロのコードとノートを保持します。生成先には小節の頭から4小節分の空のクリップが必要です。範囲に既存コードがある場合や開始位置が小節の途中にある場合は、スコアを出力しません。

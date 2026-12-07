@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2339
+[Todos los registros](PROGRESS.md) · 2301–2340
+
+<a id="ルーティング付きostfpの生成からpcm24試聴までを照合する"></a>
+## Verificar la composición OSTFP con enrutamiento hasta la escucha PCM24
+
+Se componen cuatro compases en un OSTFP preparado en 6/8 y se vuelve a abrir para comprobar Score, recurso y enrutamiento Production. Los eventos y el WAV PCM24 del compás 2 coinciden con el Core independiente. La publicación formal sigue en pausa.
 
 <a id="作曲結果を新しいファイルへ保存して試聴する"></a>
 ## Guardar composiciones en una ruta nueva y escucharlas

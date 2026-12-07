@@ -547,6 +547,8 @@ El ejemplo de composición sin conexión de cuatro compases también aplica Harm
 
 Ambos ejemplos de composición pueden guardar el Core u OSTFP final mediante `--output` en una ruta nueva. El OSTFP generado se puede usar directamente en la escucha de fragmentos.
 
+La prueba de composición en 6/8 vuelve a abrir el OSTFP de enrutamiento, comprueba el recurso adjunto y el documento Production, y coteja los eventos de escucha del compás 2 y el WAV PCM24 con el Score independiente.
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

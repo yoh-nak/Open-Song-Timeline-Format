@@ -340,6 +340,8 @@ Usa `--output` para guardar el Core u OSTFP terminado en una ruta nueva. Los eje
 python examples/sdk/compose-offline.py prepared.ostfp --output arranged.ostfp
 ```
 
+La prueba de enrutamiento compone un OSTFP preparado en 6/8, vuelve a abrir el Score y el documento Production y comprueba que el enrutamiento y el recurso adjunto se conservan. Escucha el compás 2 con señales de batería en el OSTFP compuesto y en el Core independiente y comprueba la igualdad de los bytes WAV PCM24.
+
 ### Componer después de una introducción existente
 
 El primer compás de la muestra ya contiene un acorde de Sol y una nota principal. Genera cuatro compases desde el Source Tick 1440, el comienzo del segundo compás en 3/4 a 480 PPQ. Los compases 2–5 reciben C–F–G–C y la introducción conserva su acorde y nota. El compositor necesita cuatro compases preparados desde el límite elegido. Si hay un acorde en el destino o el inicio cae dentro de un compás, no emite la partitura.

@@ -1,4 +1,22 @@
 {
+  "ルーティング付きOSTFPの生成からPCM24試聴までを照合する": {
+    "ja": "ルーティング付きOSTFPの生成からPCM24試聴までを照合する",
+    "en": "Verify routing OSTFP composition through PCM24 audition",
+    "es": "Verificar la composición OSTFP con enrutamiento hasta la escucha PCM24",
+    "zh": "从带路由 OSTFP 作曲到 PCM24 试听进行核对"
+  },
+  "6/8のテンプレートをルーティング付きOSTFPに入れて4小節を生成し、開き直したスコアと添付素材、Productionルーティングを確認した。第2小節の試聴イベントとPCM24 WAVは、単体Coreの場合と一致した。正式リリースは保留。": {
+    "ja": "6/8のテンプレートをルーティング付きOSTFPに入れて4小節を生成し、開き直したスコアと添付素材、Productionルーティングを確認した。第2小節の試聴イベントとPCM24 WAVは、単体Coreの場合と一致した。正式リリースは保留。",
+    "en": "A prepared routing OSTFP in 6/8 is composed for four bars and reopened to check its Score, attachment and Production routing. The bar-2 audition events and PCM24 WAV match the standalone Core. The formal release remains on hold.",
+    "es": "Se componen cuatro compases en un OSTFP preparado en 6/8 y se vuelve a abrir para comprobar Score, recurso y enrutamiento Production. Los eventos y el WAV PCM24 del compás 2 coinciden con el Core independiente. La publicación formal sigue en pausa.",
+    "zh": "在准备好的 6/8 路由 OSTFP 中生成四小节后重新打开，检查 Score、附件及 Production 路由。第 2 小节的试听事件和 PCM24 WAV 与独立 Core 一致。正式发布仍暂缓。"
+  },
+  "The 6/8 composition regression reopens the generated routing-only OSTFP, verifies its attachment and Production routing, and matches the second-bar audition events and PCM24 WAV against the standalone Score.": {
+    "en": "The 6/8 composition regression reopens the generated routing-only OSTFP, verifies its attachment and Production routing, and matches the second-bar audition events and PCM24 WAV against the standalone Score.",
+    "ja": "6/8の作曲回帰テストは、生成したOSTFPを再読込して添付素材とProductionルーティングを確認し、第2小節の試聴イベントとPCM24 WAVを単体スコアと照合する。",
+    "es": "La prueba de composición en 6/8 vuelve a abrir el OSTFP de enrutamiento, comprueba el recurso adjunto y el documento Production, y coteja los eventos de escucha del compás 2 y el WAV PCM24 con el Score independiente.",
+    "zh": "6/8 作曲回归测试重新打开生成的路由 OSTFP，核对附件与 Production 路由，再将第 2 小节的试听事件和 PCM24 WAV 与独立 Score 比对。"
+  },
   "作曲結果を新しいファイルへ保存して試聴する": {
     "ja": "作曲結果を新しいファイルへ保存して試聴する",
     "en": "Save generated compositions to a new path and audition them",

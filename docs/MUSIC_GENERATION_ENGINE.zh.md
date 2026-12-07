@@ -340,6 +340,8 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 python examples/sdk/compose-offline.py prepared.ostfp --output arranged.ostfp
 ```
 
+路由回归测试对准备好的 6/8 OSTFP 作曲，重新打开 Score 与 Production 文档并检查路由和附件是否保留。分别从生成的 OSTFP 和独立 Core 试听带鼓点提示的第 2 小节，逐字节核对 PCM24 WAV。
+
 ### 在已有前奏之后生成四小节
 
 示例的第 1 小节已有 G 和弦与主旋律音符。在 3/4 拍、480 PPQ 下，从第 2 小节开头的 Source Tick 1440 开始生成。第 2 至 5 小节写入 C–F–G–C，前奏和弦与音符保持原样。选定的小节边界之后必须有四个已准备好的小节。若目标范围已有和弦，或起点位于小节内部，则不输出乐曲文件。

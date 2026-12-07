@@ -18,6 +18,7 @@ import wave
 from xml.etree import ElementTree as ET
 
 from ostf_sdk import OstfpLimits, open_project, package_score
+from test_offline_phrase_sequence import prepare_composition_project
 
 
 HERE = Path(__file__).resolve().parent
@@ -117,6 +118,50 @@ def check_mapped_windows(positions, windows, *, change_frame, change_tick, frame
             )
             assert peak["sampleFrame"] == frame
             assert Fraction(int(peak["sourceTickNumerator"]), int(peak["sourceTickDenominator"])) == expected
+
+
+def check_composed_routing_audition(library, directory):
+    fixture = HERE / "phrase-routing-waltz.ostfp"
+    template = HERE / "composition-four-bars-six-eight.ostf"
+    prepared = directory / "prepared-routing.ostfp"
+    prepare_composition_project(fixture, prepared, template.read_bytes())
+    prepared_bytes = prepared.read_bytes()
+    limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=32)
+    compose = [sys.executable, str(HERE / "compose-offline.py"), "--seed", "4", "--ending", "plagal"]
+    arranged_core = directory / "arranged-routing.ostf"
+    arranged_project = directory / "arranged-routing.ostfp"
+    for source, destination in ((template, arranged_core), (prepared, arranged_project)):
+        subprocess.run([*compose, str(source), "--output", str(destination)], check=True, capture_output=True, timeout=40)
+    project_bytes = arranged_project.read_bytes()
+    initial = open_project(prepared_bytes, limits)
+    project = open_project(project_bytes, limits)
+    assert project.score.original.copy_bytes() == arranged_core.read_bytes()
+    assert project.read_member("settings.txt").copy_bytes() == initial.read_member("settings.txt").copy_bytes()
+    routing = json.loads(initial.read_member("production.json").copy_bytes())
+    routing["score"]["sha256"] = project.score.original.identify().sha256
+    assert json.loads(project.read_member("production.json").copy_bytes()) == routing
+
+    client = runpy.run_path(str(HERE / "render-phrase-excerpt-mcp.py"))
+    auditions = []
+    excerpts = []
+    for id_, source in (("core", arranged_core), ("ostfp", arranged_project)):
+        program, excerpt = client["prepare"](
+            source, directory / f"preview-{id_}.json", start_bar=2, display_bar=None, bars=1,
+            drum_cues=True, note_velocity=False, parts=None, routing={}, include_score_clock=True,
+        )
+        auditions.append((directory / f"arranged-{id_}.wav", program))
+        excerpts.append(excerpt)
+    assert auditions[0][1] == auditions[1][1] and auditions[0][1]["events"]
+    assert auditions[0][1]["frames"] == 72000
+    assert excerpts[0] == excerpts[1]
+    receipts = asyncio.run(client["render_auditions"](library, auditions, block_frames=257, max_voices=4,
+                                                     max_storage_bytes=65536, sample_bits=24))
+    assert receipts[0]["audioResult"] == receipts[1]["audioResult"]
+    assert auditions[0][0].read_bytes() == auditions[1][0].read_bytes()
+    with wave.open(str(auditions[0][0]), "rb") as rendered:
+        assert rendered.getparams()[:4] == (2, 3, 48000, 72000)
+    assert arranged_project.read_bytes() == project_bytes and prepared.read_bytes() == prepared_bytes
+    print("Routing-only OSTFP and standalone Core produced identical audition programs and PCM24 WAVs.")
 
 
 def check(library, directory, inspector=None):
@@ -486,3 +531,4 @@ if __name__ == "__main__":
         check_shared_render_connection(Path(temporary))
         inspector = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
         check(Path(sys.argv[1]).resolve(strict=True), Path(temporary), inspector)
+        check_composed_routing_audition(Path(sys.argv[1]).resolve(strict=True), Path(temporary))

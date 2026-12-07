@@ -363,6 +363,8 @@ Use `--output` to write the completed Core or OSTFP to a new path. The examples 
 python examples/sdk/compose-offline.py prepared.ostfp --output arranged.ostfp
 ```
 
+The routing regression composes a prepared 6/8 OSTFP, reopens the Score and Production document, and checks that the routing and attachment are preserved. It auditions bar 2 with drum cues from both the composed OSTFP and standalone Core and checks the PCM24 WAV bytes for equality.
+
 ### Compose after an existing intro
 
 The sample score has an existing G chord and lead note in bar 1. Start the four-bar generation at Source Tick 1440, the beginning of bar 2 in its 3/4 meter at 480 PPQ. Bars 2–5 get C–F–G–C and the intro keeps its chord and note. The composer requires four prepared bars at the selected boundary. It emits no score if the target already contains a chord or the start falls inside a bar.

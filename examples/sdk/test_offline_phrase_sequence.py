@@ -12,6 +12,21 @@ import unittest
 from zipfile import ZipFile
 
 
+def prepare_composition_project(fixture, path, score):
+    with ZipFile(fixture) as original, ZipFile(path, "w") as prepared:
+        manifest = json.loads(original.read("manifest.json"))
+        production = json.loads(original.read("production.json"))
+        digest = sha256(score).hexdigest()
+        production["score"]["sha256"] = digest
+        production_bytes = json.dumps(production).encode()
+        manifest["score"]["sha256"] = digest
+        manifest["documents"][0]["sha256"] = sha256(production_bytes).hexdigest()
+        changes = {"manifest.json": json.dumps(manifest).encode(), "production.json": production_bytes,
+                   manifest["score"]["path"]: score}
+        for entry in original.infolist():
+            prepared.writestr(entry, changes[entry.filename] if entry.filename in changes else original.read(entry))
+
+
 class PhraseSequenceTests(unittest.TestCase):
     directory = Path(__file__).resolve().parent
     source = directory / "phrase-two-bars.ostf"
@@ -111,24 +126,10 @@ class PhraseSequenceTests(unittest.TestCase):
         commands = self.commands_for("compose-offline")
         standalone = subprocess.check_output([*commands[0], *options], env=self.environment, timeout=30)
 
-        def prepare_package(path, score):
-            with ZipFile(fixture) as original, ZipFile(path, "w") as prepared:
-                manifest = json.loads(original.read("manifest.json"))
-                production = json.loads(original.read("production.json"))
-                digest = sha256(score).hexdigest()
-                production["score"]["sha256"] = digest
-                production_bytes = json.dumps(production).encode()
-                manifest["score"]["sha256"] = digest
-                manifest["documents"][0]["sha256"] = sha256(production_bytes).hexdigest()
-                changes = {"manifest.json": json.dumps(manifest).encode(), "production.json": production_bytes,
-                           "score.ostf": score}
-                for entry in original.infolist():
-                    prepared.writestr(entry, changes[entry.filename] if entry.filename in changes else original.read(entry))
-
         with tempfile.TemporaryDirectory() as folder:
             directory = Path(folder)
             source = directory / "composition.OSTFP"
-            prepare_package(source, core)
+            prepare_composition_project(fixture, source, core)
             original_bytes = source.read_bytes()
             outputs = [subprocess.check_output([*command, source, *options], env=self.environment, timeout=30)
                        for command in commands]
@@ -164,7 +165,7 @@ class PhraseSequenceTests(unittest.TestCase):
             disabled = json.loads(core)
             disabled["tracks"][2]["clips"][-1]["enabled"] = False
             rejected = directory / "disabled.ostfp"
-            prepare_package(rejected, json.dumps(disabled).encode())
+            prepare_composition_project(fixture, rejected, json.dumps(disabled).encode())
             rejected_bytes = rejected.read_bytes()
             missing = directory / "failed.ostfp"
             for command in commands:

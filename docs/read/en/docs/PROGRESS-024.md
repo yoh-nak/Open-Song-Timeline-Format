@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2339
+[All entries](PROGRESS.md) · 2301–2340
+
+<a id="ルーティング付きostfpの生成からpcm24試聴までを照合する"></a>
+## Verify routing OSTFP composition through PCM24 audition
+
+A prepared routing OSTFP in 6/8 is composed for four bars and reopened to check its Score, attachment and Production routing. The bar-2 audition events and PCM24 WAV match the standalone Core. The formal release remains on hold.
 
 <a id="作曲結果を新しいファイルへ保存して試聴する"></a>
 ## Save generated compositions to a new path and audition them
