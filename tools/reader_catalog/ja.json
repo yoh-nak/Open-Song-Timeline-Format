@@ -1,4 +1,6 @@
 {
+  "An optional CLAP example exposes a stereo main input and dedicated mono detector port. The reference host checks port metadata, in-place processing, block partitioning and failed routing against the standalone C++ compressor.": "オプションのCLAP例はステレオ主入力と専用のモノ検出入力を公開します。参照ホストでポートの宣言を確認し、上書き処理、ブロック分割、不正な経路を独立C++コンプレッサーと照合します。",
+  "CLAP sidechain": "CLAPのサイドチェーン",
   "File-based sidechain": "ファイルによるサイドチェーン",
   "The standalone WAV compressor can follow a separate detector WAV with the same sample rate and frame count. Windows verified mixed PCM16 and PCM24 inputs, exact block-size parity and rejection without publishing a partial output.": "単体WAVコンプレッサーは、サンプルレートとフレーム数が同じ別のWAVを検出信号にできます。WindowsでPCM16・PCM24の混在、ブロック長を変えたときの完全一致、異常時に途中の出力が作られないことを検証しました。",
   "Python sidechain": "Pythonのサイドチェーン",

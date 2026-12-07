@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2377
+[Todos los registros](PROGRESS.md) · 2301–2378
+
+<a id="clapホストでサイドチェーンを試す"></a>
+## Probar una cadena lateral en el host CLAP de referencia
+
+Se añadió a Portable DSP un ejemplo CLAP con entrada principal estéreo y detector mono. El host de referencia cotejó la ganancia controlada por el detector, los bloques divididos, el procesamiento in situ y el rechazo de conexiones inválidas con el procesador C++ directo. La publicación formal sigue en pausa.
 
 <a id="2本のwavでサイドチェーンを実行する"></a>
 ## Ejecutar una cadena lateral con dos WAV

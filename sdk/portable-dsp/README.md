@@ -3801,6 +3801,27 @@ The reference host also tests the same stereo peaks at 48 kHz and 44.1 kHz in th
 
 The x86-64 CLAP adapter treats subnormal Float32 values as zero during each audio callback. It restores the host thread’s floating-point state on both success and error. This is scoped to the adapter. The Windows test verified silence for positive and negative subnormal samples through the delay, and verified state restoration after a rejected nonfinite input.
 
+<a id="clap-sidechain-compressor"></a>
+
+## Try the optional CLAP sidechain compressor
+
+Route your music to the stereo main input and a voice or drum trigger to the mono Sidechain input. One linked gain controls both output channels. A silent key lets the gain recover.
+
+```mermaid
+flowchart LR
+    Music["Stereo music"] --> Compressor["Linked compressor"]
+    Sidechain["Mono key"] --> Compressor --> Output["Stereo result"]
+```
+
+The example uses Float32, a fixed threshold of −18 dBFS, a 4:1 ratio, immediate attack and 50 ms release. The host may pair the stereo main input and output for in-place processing. The detector has a separate read-only buffer. The module prepares its compressor at activation and calls it directly from the audio callback.
+
+Use the separate CLAP CMake project above. The reference host checks the detector port and compares whole and split blocks with the C++ compressor. [C++](examples/clap/sidechain_plugin.cpp)
+
+```sh
+cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap portable_dsp_clap_test
+ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
+```
+
 <a name="clap-sine-instrument"></a>
 
 ## Build a standalone CLAP sine instrument

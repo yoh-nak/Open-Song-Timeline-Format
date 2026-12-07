@@ -1,4 +1,8 @@
 {
+  "An optional CLAP example exposes a stereo main input and dedicated mono detector port. The reference host checks port metadata, in-place processing, block partitioning and failed routing against the standalone C++ compressor.": "Un ejemplo opcional de CLAP ofrece una entrada principal estéreo y un puerto detector mono. El host de referencia coteja los metadatos del puerto, el procesamiento in situ, los bloques divididos y las rutas rechazadas con el compresor independiente en C++.",
+  "CLAP sidechain": "Cadena lateral CLAP",
+  "CLAPホストでサイドチェーンを試す": "Probar una cadena lateral en el host CLAP de referencia",
+  "Portable DSPの独立CLAP例に、ステレオの主入力とモノの検出入力を持つコンプレッサーを追加した。参照ホストで、検出入力による音量変化、ブロック分割、上書き処理、不正な接続の拒否をC++の直接処理と照合した。正式リリースは保留。": "Se añadió a Portable DSP un ejemplo CLAP con entrada principal estéreo y detector mono. El host de referencia cotejó la ganancia controlada por el detector, los bloques divididos, el procesamiento in situ y el rechazo de conexiones inválidas con el procesador C++ directo. La publicación formal sigue en pausa.",
   "File-based sidechain": "Cadena lateral con archivos",
   "The standalone WAV compressor can follow a separate detector WAV with the same sample rate and frame count. Windows verified mixed PCM16 and PCM24 inputs, exact block-size parity and rejection without publishing a partial output.": "El compresor WAV independiente admite un WAV detector separado con la misma frecuencia y el mismo número de cuadros. En Windows se verificaron entradas PCM16 y PCM24 mezcladas, la igualdad exacta con distintos tamaños de bloque y el rechazo sin publicar una salida parcial.",
   "2本のWAVでサイドチェーンを実行する": "Ejecutar una cadena lateral con dos WAV",

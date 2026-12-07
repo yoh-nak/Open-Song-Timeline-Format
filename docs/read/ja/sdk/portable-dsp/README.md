@@ -3934,6 +3934,27 @@ CLAPの状態拡張は現在のゲインを保存し、ホストがプロジェ�
 
 x86-64版のCLAPリミッターは、音声処理中にFloat32の非正規化数をゼロとして扱います。処理が成功しても失敗しても、ホストのスレッドの浮動小数点設定を復元します。この処理はCLAPアダプター内に限定されます。Windowsでは正負の微小サンプルが遅延後も無音であり、無限大を拒否した場合も設定が復元されることを確認しました。
 
+<a id="clap-sidechain-compressor"></a>
+
+## CLAPのサイドチェーンコンプレッサーを試す
+
+音楽をステレオの主入力に、声やドラムのトリガーをモノのSidechain入力につなぎます。左右の出力には同じゲインが掛かります。検出入力が無音になると音量が戻ります。
+
+```mermaid
+flowchart LR
+    Music["ステレオの音楽"] --> Compressor["左右連動コンプレッサー"]
+    Sidechain["モノの検出入力"] --> Compressor --> Output["ステレオ出力"]
+```
+
+Float32を使用し、しきい値−18 dBFS、比率4:1、即時アタック、50 msリリースに設定した例です。ステレオの主入出力は同じバッファーを使えます。検出用には独立した読み取り専用バッファーを渡します。コンプレッサーは有効化時に準備し、オーディオコールバックから直接呼び出します。
+
+上の独立したCLAP用CMakeプロジェクトでビルドします。参照ホストは検出入力の宣言を確認し、ブロックを通した処理と分割処理をC++コンプレッサーと照合します。 [C++](../../../../../sdk/portable-dsp/examples/clap/sidechain_plugin.cpp)
+
+```sh
+cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap portable_dsp_clap_test
+ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
+```
+
 <a name="clap-sine-instrument"></a>
 
 <a id="build-a-standalone-clap-sine-instrument"></a>

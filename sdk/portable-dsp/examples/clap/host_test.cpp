@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include <clap/clap.h>
+#include <portable_dsp/compressor.hpp>
 #include <portable_dsp/sine_voice_pool.hpp>
 #include "../common/gain_session.hpp"
 
@@ -603,6 +604,88 @@ bool test_limiter_plugin(const clap_plugin_entry_t& entry) {
         if (!passed) return false;
     }
     return true;
+}
+
+bool check_sidechain_audio(const clap_plugin_t* plugin) {
+    const std::array<float, 8> dry_left{0.5f, 0.25f, 0.5f, 0.25f, 0.5f, 0.25f, 0.5f, 0.25f};
+    const std::array<float, 8> dry_right{-0.25f, -0.5f, 0.25f, 0.5f, -0.25f, -0.5f, 0.25f, 0.5f};
+    auto key = std::array<float, 8>{0, 0, -0.75f, 0.75f, 0, 0, 0, 0};
+    const auto original_key = key;
+    auto left = dry_left, right = dry_right;
+    std::array<float, 8> out_left{}, out_right{};
+    const float* ref_inputs[]{dry_left.data(), dry_right.data()}, *ref_key[]{key.data()};
+    std::array<float, 8> expected_left{}, expected_right{};
+    float* ref_outputs[]{expected_left.data(), expected_right.data()};
+    portable_dsp::Compressor reference;
+    if (!reference.prepare({48000, 8, 2}, {-18, 4, 0, 0, 2400, 0}) ||
+        !reference.process_sidechain_planar(ref_inputs, ref_outputs, 8, 2, ref_key, 1)) return false;
+    const double gain = std::pow(10.0, -0.75 * (20 * std::log10(0.75) + 18) / 20.0);
+    if (expected_left[0] != dry_left[0] || expected_right[1] != dry_right[1] ||
+        std::abs(expected_left[2] - dry_left[2] * gain) > 1e-7 ||
+        std::abs(expected_right[2] - dry_right[2] * gain) > 1e-7 ||
+        !(std::abs(expected_right[5]) < std::abs(dry_right[5]))) return false;
+
+    auto run = [&](uint32_t offset, uint32_t frames, float* right_output, bool bad_port_count = false) {
+        float* program_planes[]{left.data() + offset, right.data() + offset};
+        float* key_planes[]{key.data() + offset};
+        float* output_planes[]{out_left.data() + offset, right_output};
+        clap_audio_buffer_t inputs[]{{program_planes, nullptr, 2, 0, 0}, {key_planes, nullptr, 1, 0, 0}};
+        clap_audio_buffer_t output{output_planes, nullptr, 2, 0, 3};
+        clap_process_t block{};
+        block.steady_time = -1;
+        block.frames_count = frames;
+        block.audio_inputs = inputs;
+        block.audio_outputs = &output;
+        block.audio_inputs_count = bad_port_count ? 1 : 2;
+        block.audio_outputs_count = 1;
+        const auto result = plugin->process(plugin, &block);
+        return result == CLAP_PROCESS_CONTINUE ? (output.constant_mask == 0 ? result : CLAP_PROCESS_ERROR) : result;
+    };
+    if (run(0, 8, out_right.data()) != CLAP_PROCESS_CONTINUE || out_left != expected_left || out_right != expected_right ||
+        left != dry_left || right != dry_right || key != original_key) return false;
+
+    plugin->reset(plugin);
+    out_left.fill(9);
+    if (run(0, 3, right.data()) != CLAP_PROCESS_CONTINUE) return false;
+    const auto left_before = out_left, right_before = right;
+    if (run(3, 2, right.data() + 3, true) != CLAP_PROCESS_ERROR ||
+        run(3, 2, key.data() + 3) != CLAP_PROCESS_ERROR || out_left != left_before || right != right_before) return false;
+    key[4] = std::numeric_limits<float>::quiet_NaN();
+    if (run(3, 2, right.data() + 3) != CLAP_PROCESS_ERROR || out_left != left_before || right != right_before) return false;
+    key[4] = original_key[4];
+    return run(3, 2, right.data() + 3) == CLAP_PROCESS_CONTINUE &&
+        run(5, 3, right.data() + 5) == CLAP_PROCESS_CONTINUE &&
+        out_left == expected_left && right == expected_right && left == dry_left && key == original_key;
+}
+
+bool test_sidechain_plugin(const clap_plugin_entry_t& entry) {
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    if (!factory || factory->get_plugin_count(factory) != 1) return false;
+    const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
+    const clap_host_t host{CLAP_VERSION, nullptr, "Portable DSP sidechain test", "OSTF contributors", "", "0.1",
+                           host_extension, host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
+    const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
+        descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr, destroy);
+    if (!plugin || !plugin->init(plugin.get())) return false;
+    const auto* ports = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_AUDIO_PORTS));
+    clap_audio_port_info_t program{}, detector{}, output{};
+    if (!ports || ports->count(plugin.get(), true) != 2 || ports->count(plugin.get(), false) != 1 ||
+        !ports->get(plugin.get(), 0, true, &program) || !ports->get(plugin.get(), 1, true, &detector) ||
+        !ports->get(plugin.get(), 0, false, &output) || ports->get(plugin.get(), 1, false, &output) ||
+        program.channel_count != 2 || output.channel_count != 2 || detector.channel_count != 1 ||
+        program.flags != CLAP_AUDIO_PORT_IS_MAIN || output.flags != CLAP_AUDIO_PORT_IS_MAIN || detector.flags != 0 ||
+        detector.id == program.id || detector.in_place_pair != CLAP_INVALID_ID ||
+        program.in_place_pair != output.id || output.in_place_pair != program.id ||
+        !detector.port_type || std::strcmp(detector.port_type, CLAP_PORT_MONO) != 0 ||
+        plugin->activate(plugin.get(), 0, 1, 8) || !plugin->activate(plugin.get(), 48000, 1, 8)) return false;
+    bool passed = false;
+    if (plugin->start_processing(plugin.get())) {
+        passed = check_sidechain_audio(plugin.get());
+        plugin->stop_processing(plugin.get());
+    }
+    plugin->deactivate(plugin.get());
+    return passed;
 }
 
 clap_event_midi_t midi_event(uint32_t frame, uint8_t status, uint8_t key, uint8_t velocity) {
@@ -1574,6 +1657,7 @@ int main(int argc, char** argv) {
         argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0 ? GainSession::gain :
         argc == 3 && std::strcmp(argv[2], "--metadata-session") == 0 ? GainSession::metadata : GainSession::off;
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
+    const bool sidechain = argc == 3 && std::strcmp(argv[2], "--sidechain") == 0;
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
     const bool native_sine = argc == 3 && std::strcmp(argv[2], "--sine-native") == 0;
@@ -1582,7 +1666,7 @@ int main(int argc, char** argv) {
     const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
     const bool bend_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-bend-benchmark") == 0;
     const bool volume_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-volume-benchmark") == 0;
-    if (argc != 2 && !limiter && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
+    if (argc != 2 && !limiter && !sidechain && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
         !timing && !bend_timing && !volume_timing &&
         session == GainSession::off) return 1;
 #ifdef _WIN32
@@ -1608,6 +1692,7 @@ int main(int argc, char** argv) {
             passed = test_sine_plugin(*entry, true, true, render);
         }
         else if (limiter) passed = test_limiter_plugin(*entry);
+        else if (sidechain) passed = test_sidechain_plugin(*entry);
         else passed = test_plugin(*entry, session);
         entry->deinit();
     }

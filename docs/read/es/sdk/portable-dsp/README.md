@@ -3934,6 +3934,27 @@ El anfitrión de referencia también prueba los mismos picos estéreo a 48 kHz y
 
 El adaptador CLAP para x86-64 trata los valores Float32 subnormales como cero durante el procesamiento. Restaura el estado de coma flotante del hilo del anfitrión al terminar o al rechazar el bloque. La prueba de Windows verificó el silencio tras el retardo con muestras subnormales positivas y negativas, y la restauración del estado al rechazar una entrada infinita.
 
+<a id="clap-sidechain-compressor"></a>
+
+## Probar el compresor de cadena lateral opcional para CLAP
+
+Envía la música a la entrada estéreo principal y la voz o el disparo de percusión a la entrada mono Sidechain. Una sola ganancia controla ambos canales de salida. Con el detector en silencio, la ganancia se recupera.
+
+```mermaid
+flowchart LR
+    Music["Música estéreo"] --> Compressor["Compresor enlazado"]
+    Sidechain["Detector mono"] --> Compressor --> Output["Salida estéreo"]
+```
+
+El ejemplo usa Float32, un umbral fijo de −18 dBFS, una relación 4:1, ataque inmediato y relajación de 50 ms. La entrada y salida estéreo principales admiten procesamiento in situ. El detector usa un búfer independiente y de solo lectura. El módulo prepara el compresor al activarse y lo llama directamente desde el procesamiento de audio.
+
+Compila con el proyecto CMake de CLAP descrito arriba. El host de referencia comprueba el puerto detector y coteja los bloques completos y divididos con el compresor en C++. [C++](../../../../../sdk/portable-dsp/examples/clap/sidechain_plugin.cpp)
+
+```sh
+cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap portable_dsp_clap_test
+ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
+```
+
 <a name="clap-sine-instrument"></a>
 
 <a id="build-a-standalone-clap-sine-instrument"></a>

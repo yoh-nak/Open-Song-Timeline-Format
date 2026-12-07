@@ -653,6 +653,8 @@ El compresor independiente de Python utiliza las mismas funciones opcionales e i
 
 El compresor WAV independiente admite un WAV detector separado con la misma frecuencia y el mismo número de cuadros. En Windows se verificaron entradas PCM16 y PCM24 mezcladas, la igualdad exacta con distintos tamaños de bloque y el rechazo sin publicar una salida parcial. [Cadena lateral con archivos](../sdk/portable-dsp/README.md#compress-wav-with-sidechain)
 
+Un ejemplo opcional de CLAP ofrece una entrada principal estéreo y un puerto detector mono. El host de referencia coteja los metadatos del puerto, el procesamiento in situ, los bloques divididos y las rutas rechazadas con el compresor independiente en C++. [Cadena lateral CLAP](../sdk/portable-dsp/README.md#clap-sidechain-compressor)
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)

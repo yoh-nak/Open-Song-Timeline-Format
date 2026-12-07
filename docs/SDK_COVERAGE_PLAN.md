@@ -648,6 +648,8 @@ The standalone Python compressor uses the same optional entry points and reports
 
 The standalone WAV compressor can follow a separate detector WAV with the same sample rate and frame count. Windows verified mixed PCM16 and PCM24 inputs, exact block-size parity and rejection without publishing a partial output. [File-based sidechain](../sdk/portable-dsp/README.md#compress-wav-with-sidechain)
 
+An optional CLAP example exposes a stereo main input and dedicated mono detector port. The reference host checks port metadata, in-place processing, block partitioning and failed routing against the standalone C++ compressor. [CLAP sidechain](../sdk/portable-dsp/README.md#clap-sidechain-compressor)
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2377
+[All entries](PROGRESS.md) · 2301–2378
+
+<a id="clapホストでサイドチェーンを試す"></a>
+## Try a sidechain in the CLAP reference host
+
+Added a Portable DSP CLAP example with a stereo main input and a mono detector input. The reference host checked detector-driven gain, block splitting, in-place processing and rejection of invalid connections against the direct C++ processor. The formal release remains on hold.
 
 <a id="2本のwavでサイドチェーンを実行する"></a>
 ## Run a sidechain with two WAV files

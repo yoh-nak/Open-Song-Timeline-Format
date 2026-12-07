@@ -3934,6 +3934,27 @@ CLAP 状态扩展保存当前增益，并在宿主重新加载工程或复制实
 
 x86-64 上的 CLAP 适配器会在音频回调中将 Float32 次正规数当作零，并在处理成功或失败后恢复宿主线程的浮点状态。Windows 测试确认正负次正规采样通过延迟后均为静音，拒绝无穷大输入时也会恢复状态。
 
+<a id="clap-sidechain-compressor"></a>
+
+## 试用可选的 CLAP 侧链压缩器
+
+将音乐接到立体声主输入，并将人声或鼓的触发信号送入单声道 Sidechain。两个输出声道共用一个增益。检测信号静音后，增益逐渐恢复。
+
+```mermaid
+flowchart LR
+    Music["立体声音乐"] --> Compressor["联动压缩器"]
+    Sidechain["单声道检测"] --> Compressor --> Output["立体声输出"]
+```
+
+示例使用 Float32，固定阈值为 −18 dBFS、压缩比 4:1、立即起音和 50 ms 释放。立体声主输入和输出支持原地处理。检测信号使用独立的只读缓冲区。模块在激活时准备压缩器，并从音频回调直接调用。
+
+使用上面的独立 CLAP CMake 项目。参考宿主会检查检测端口，并将整块和分块处理结果与 C++ 压缩器对照。 [C++](../../../../../sdk/portable-dsp/examples/clap/sidechain_plugin.cpp)
+
+```sh
+cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap portable_dsp_clap_test
+ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
+```
+
 <a name="clap-sine-instrument"></a>
 
 <a id="build-a-standalone-clap-sine-instrument"></a>

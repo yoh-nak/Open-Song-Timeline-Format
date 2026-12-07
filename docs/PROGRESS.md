@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPホストでサイドチェーンを試す
+
+Portable DSPの独立CLAP例に、ステレオの主入力とモノの検出入力を持つコンプレッサーを追加した。参照ホストで、検出入力による音量変化、ブロック分割、上書き処理、不正な接続の拒否をC++の直接処理と照合した。正式リリースは保留。
+
 ## 2本のWAVでサイドチェーンを実行する
 
 単体のWAVコンプレッサーに、音楽と検出信号を別ファイルで入力する機能を追加した。WindowsでPCM16・PCM24の混在、ブロック長を変えた場合の出力一致、サンプルレートや長さの不一致と途中で切れた検出WAVの拒否を確認した。正式リリースは保留。
