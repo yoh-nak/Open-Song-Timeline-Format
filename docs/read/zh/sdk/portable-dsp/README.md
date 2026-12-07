@@ -4000,6 +4000,14 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --
 
 验证其他宿主时，打开 `release.ostfp`，应用相同的两个值，另存为新的 OSTFP，再重新打开后导出 PCM。生成记录时，用 `--opened-archive` 指定原文件、用 `--host-saved-archive` 指定重新打开的文件、用 `--host-pcm` 指定导出的 PCM。ZIP 成员的顺序可以不同。检查器核对状态、路由、两个输入、未编辑的成员及重新打开后导出的 PCM。
 
+如需自动化，请在 `run_clap_sidechain_host.py` 命令的末尾使用 `--host-adapter` 指定适配器程序和参数。运行器在独立进程中调用 `save INPUT SAVED CHANNEL DEVICE` 和 `reopen SAVED PCM ROUTING CHANNEL DEVICE`。适配器在第一次调用时写出编辑后的 OSTFP，第二次调用时写出 Float32 PCM 和路由记录。JavaScript 参考适配器在操作名称之前接收 CLAP 探针和模块的路径。
+
+```sh
+python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_DIR \
+  --host-name "JavaScript CLAP reference adapter" --host-build BUILD \
+  --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_HOST SIDECHAIN_MODULE
+```
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

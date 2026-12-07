@@ -689,6 +689,8 @@ The saved-reopen pair covers an OSTF Tools threshold and ratio edit persisted to
 
 Host capture receipts can verify a supplied saved OSTFP and PCM from reopening that file. The checker compares the intended state transition and preserved contents independently of ZIP member order, and binds an optional routing observation to the submitted archive. The Windows reference test rejects old PCM and an unrelated mixer edit.
 
+The reference runner calls a host adapter in separate Save and Reopen processes. The Windows JavaScript adapter uses the actual CLAP fixture and TypeScript SDK to write the edited OSTFP, then reads it in a fresh invocation and exports the stereo PCM and route observation. The runner verifies these outputs and rejects changes to the supplied input file.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

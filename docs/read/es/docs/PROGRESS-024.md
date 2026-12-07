@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2395
+[Todos los registros](PROGRESS.md) · 2301–2396
+
+<a id="clapの保存と再読込をホストアダプターで自動実行する"></a>
+## Ejecutar el guardado y reapertura CLAP mediante un adaptador
+
+En Windows el adaptador JavaScript de referencia se ejecutó por separado para guardar y reabrir. El verificador comparó el OSTFP guardado, los 4.500 cuadros PCM y la observación de la ruta, y rechazó un adaptador que modificó la copia de entrada. La comprobación de GitHub ahora exporta los resultados. La publicación formal sigue en pausa.
 
 <a id="ホストによるostfpの保存と再読込を照合する"></a>
 ## Verificar el guardado OSTFP y la captura al reabrir de un host

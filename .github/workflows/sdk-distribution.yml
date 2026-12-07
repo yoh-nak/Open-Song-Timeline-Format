@@ -222,6 +222,10 @@ jobs:
             --native "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" --saved-reopen
           python -B examples/sdk/tools-editing/test_clap_host_capture.py "$work/sidechain-replay/after-save" \
             --native "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap"
+          python -B examples/sdk/tools-editing/run_clap_sidechain_host.py "$work/sidechain-replay" "$work/sidechain-host-run" \
+            --host-name 'JavaScript CLAP reference adapter' --host-build "$GITHUB_SHA" --host-adapter \
+            node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs \
+            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap"
           PYTHONPATH=sdk/python/src python -B examples/sdk/compare-high-pass-biquad.py \
             "$work/install/lib/libportable_dsp_c.so" --audition "$work/audition/clap-24.wav" \
             "$work/effects/high-pass-half-gain.wav" --output-directory "$project"
@@ -249,6 +253,11 @@ jobs:
         with:
           name: portable-dsp-clap-sidechain-replay
           path: ${{ runner.temp }}/portable-dsp-clap/sidechain-replay/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-clap-sidechain-host-run
+          path: ${{ runner.temp }}/portable-dsp-clap/sidechain-host-run/
           if-no-files-found: error
 
   portable-dsp-clap-validator:

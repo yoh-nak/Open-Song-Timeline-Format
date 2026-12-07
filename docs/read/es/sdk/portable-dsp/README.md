@@ -4000,6 +4000,14 @@ El conjunto de reproducción incluye una captura `after-save`. El host de refere
 
 Para comprobar otro host, abre `release.ostfp`, aplica los mismos dos valores, guarda un OSTFP nuevo y vuelve a abrirlo antes de exportar el PCM. Al crear el recibo, indica el original con `--opened-archive`, el archivo reabierto con `--host-saved-archive` y la captura con `--host-pcm`. El orden de los archivos ZIP puede variar. El verificador compara el estado, la ruta, ambas entradas, los archivos ajenos a la edición y el PCM obtenido después de reabrir.
 
+Para automatizar la prueba, pasa el ejecutable y los argumentos del adaptador a `run_clap_sidechain_host.py` con `--host-adapter` al final. El ejecutor llama a `save INPUT SAVED CHANNEL DEVICE` y a `reopen SAVED PCM ROUTING CHANNEL DEVICE` en procesos separados. El adaptador escribe el OSTFP editado en la primera llamada y el PCM Float32 y el registro de ruta en la segunda. El adaptador de referencia JavaScript recibe las rutas de la sonda CLAP y del módulo antes de la operación.
+
+```sh
+python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_DIR \
+  --host-name "JavaScript CLAP reference adapter" --host-build BUILD \
+  --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_HOST SIDECHAIN_MODULE
+```
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

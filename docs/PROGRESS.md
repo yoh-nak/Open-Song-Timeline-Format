@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPの保存と再読込をホストアダプターで自動実行する
+
+WindowsでJavaScript参照アダプターを保存と再読込で別々に起動した。アダプターが保存したOSTFP、4500フレームのPCMと接続記録を照合し、入力コピーを書き換えた場合は拒否した。GitHubの自動検証に実行結果の出力を追加した。正式リリースは保留。
+
 ## ホストによるOSTFPの保存と再読込を照合する
 
 Windowsの参照試験で、ZIP内の並び替えを含む保存後のOSTFPを開き直し、提出されたアーカイブと4500フレームのPCMが期待したCLAP設定の変更と一致することを確認した。変更前の音声や、編集対象外のミキサーゲインを含む保存は拒否した。正式リリースは保留。

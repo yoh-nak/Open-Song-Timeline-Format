@@ -4000,6 +4000,14 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --
 
 別のホストで検証するときは `release.ostfp` を開き、同じ2項目を設定して別の OSTFP に保存し、開き直してから PCM を書き出します。照合記録を作る際は、元のファイルを `--opened-archive`、再読込したファイルを `--host-saved-archive`、書き出した PCM を `--host-pcm` に指定します。ZIP 内の並び順は異なっても構いません。状態、接続、両入力、編集対象外のファイルと再読込後の PCM を照合します。
 
+自動化するには `run_clap_sidechain_host.py` の末尾で `--host-adapter` に実行ファイルと引数を指定します。ランナーは `save INPUT SAVED CHANNEL DEVICE` と `reopen SAVED PCM ROUTING CHANNEL DEVICE` を別々のプロセスで呼びます。アダプターは最初の呼び出しで編集後の OSTFP を、次の呼び出しで Float32 PCM と接続記録を書き出します。JavaScript 参照アダプターには、操作名の前に CLAP プローブとモジュールのパスを渡します。
+
+```sh
+python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_DIR \
+  --host-name "JavaScript CLAP reference adapter" --host-build BUILD \
+  --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_HOST SIDECHAIN_MODULE
+```
+
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

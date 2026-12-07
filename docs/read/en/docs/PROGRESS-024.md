@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2395
+[All entries](PROGRESS.md) · 2301–2396
+
+<a id="clapの保存と再読込をホストアダプターで自動実行する"></a>
+## Run CLAP Save and Reopen through a host adapter
+
+On Windows the JavaScript reference adapter ran separately for Save and Reopen. The checker compared the saved OSTFP, 4,500 PCM frames and routing observation, and refused an adapter that changed the input copy. GitHub conformance now exports the run results. Formal release remains on hold.
 
 <a id="ホストによるostfpの保存と再読込を照合する"></a>
 ## Verify a host's OSTFP save and reopened capture

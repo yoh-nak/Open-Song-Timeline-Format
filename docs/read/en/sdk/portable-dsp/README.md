@@ -3856,6 +3856,14 @@ The replay bundle contains an `after-save` capture. The reference host uses OSTF
 
 To submit another host's saved replay, open `release.ostfp`, apply the same two values, save a new OSTFP, and reopen it before exporting PCM. Supply the original with `--opened-archive`, the reopened file with `--host-saved-archive`, and the capture with `--host-pcm` when writing the host receipt. ZIP member ordering may differ. The checker compares the native state, route, both inputs, untouched members and reopened PCM.
 
+To automate the same check, pass an adapter executable and its arguments to `run_clap_sidechain_host.py` with `--host-adapter` last. The runner invokes `save INPUT SAVED CHANNEL DEVICE` and then `reopen SAVED PCM ROUTING CHANNEL DEVICE` in separate processes. The adapter writes the edited OSTFP in the first invocation and the Float32 PCM and routing observation in the second. The supplied JavaScript reference adapter takes a CLAP probe and module path before the operation.
+
+```sh
+python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_DIR \
+  --host-name "JavaScript CLAP reference adapter" --host-build BUILD \
+  --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_HOST SIDECHAIN_MODULE
+```
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>
