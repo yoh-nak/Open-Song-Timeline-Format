@@ -3913,6 +3913,20 @@ La fila inferior muestra la muestra de mayor valor absoluto de cada ventana del 
 
 ![Cinco notas de la escucha y picos PCM24 medidos en el mismo eje](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
 
+<a id="clap-audition-effects"></a>
+
+### Aplicar una cadena de efectos a la escucha
+
+Después de exportar la escucha, pasa su `clap-24.wav` a este ejemplo. El ejemplo aplica un filtro paso alto de 880 Hz mediante la ABI de C y una ganancia lineal de 0,5 con la herramienta WAV independiente. Mide la entrada y la salida en las mismas ventanas de 384 cuadros y escribe `before-after.svg` junto a los WAV intermedio y final.
+
+```sh
+python examples/clap/process_audition_wav.py "$library" "$wavTool" audition/clap-24.wav effects
+```
+
+Se comprueba que el filtro produzca las mismas muestras con distintos tamaños de bloque y que la segunda etapa reduzca las amplitudes a la mitad con redondeo PCM. En el A4 final, el RMS de salida medido es el 22,28 % del original frente al 22,35 % calculado a partir del filtro y de la ganancia.
+
+![Picos PCM24 medidos antes y después del filtro paso alto y la ganancia de 0,5](../../../../../sdk/portable-dsp/examples/clap/audition-effect-peaks.svg)
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

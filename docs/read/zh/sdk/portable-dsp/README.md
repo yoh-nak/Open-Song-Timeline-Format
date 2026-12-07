@@ -3913,6 +3913,20 @@ python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output
 
 ![同一帧轴上的五个试听音符和实测 PCM24 峰值](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
 
+<a id="clap-audition-effects"></a>
+
+### 为试听版本应用效果链
+
+导出试听 WAV 后，将其中的 `clap-24.wav` 传给此示例。通过已安装的 C ABI 应用 880 Hz 高通，再用独立 WAV 工具应用 0.5 倍线性增益。对输入和输出采用相同的 384 帧窗口测量，并与中间及最终 WAV 一起保存 `before-after.svg`。
+
+```sh
+python examples/clap/process_audition_wav.py "$library" "$wavTool" audition/clap-24.wav effects
+```
+
+示例验证不同块大小的滤波样本一致，以及第二级按 PCM 舍入将振幅减半。最后的 A4 音符中，实测输出 RMS 为输入的 22.28%，根据滤波响应与增益得到的理论值为 22.35%。
+
+![高通和 0.5 倍增益处理前后实测的 PCM24 峰值](../../../../../sdk/portable-dsp/examples/clap/audition-effect-peaks.svg)
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

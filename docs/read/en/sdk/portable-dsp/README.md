@@ -3765,6 +3765,20 @@ The bottom row shows the maximum absolute sample in each window of the saved CLA
 
 ![Five audition note lanes and measured PCM24 peaks on the same frame axis](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
 
+<a id="clap-audition-effects"></a>
+
+### Apply an effect chain to the audition
+
+After exporting the audition WAV, pass its `clap-24.wav` to this example. It applies an 880 Hz high-pass through the installed C ABI, then applies 0.5 linear gain with the standalone WAV tool. The tool inspects the input and output on the same 384-frame windows and writes `before-after.svg` alongside the intermediate and final WAVs.
+
+```sh
+python examples/clap/process_audition_wav.py "$library" "$wavTool" audition/clap-24.wav effects
+```
+
+The example checks that changing filter block sizes produces the same samples and that the second stage halves those samples with PCM rounding. During the final A4, the measured output RMS is 22.28% of the input, versus 22.35% from the filter response and gain calculation.
+
+![Measured PCM24 peaks before and after the high-pass and half-gain chain](../../../../../sdk/portable-dsp/examples/clap/audition-effect-peaks.svg)
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Measure the eight-voice callback

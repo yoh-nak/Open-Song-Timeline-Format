@@ -200,6 +200,11 @@ jobs:
             "$work/adapter/portable_dsp_sine_native_clap.clap" "$work/install/lib/libportable_dsp_c.so" \
             --audition --output "$work/audition"
           cmp "$work/audition/notes.svg" "$work/source/examples/clap/audition-note-timeline.svg"
+          cmake -S "$work/source/examples/standalone" -B "$work/wav-tool" -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$work/install"
+          cmake --build "$work/wav-tool" --target portable_dsp_wav_gain
+          python -B "$work/source/examples/clap/process_audition_wav.py" "$work/install/lib/libportable_dsp_c.so" \
+            "$work/wav-tool/portable_dsp_wav_gain" "$work/audition/clap-24.wav" "$work/effects"
 
   portable-dsp-clap-validator:
     runs-on: windows-2022
@@ -255,6 +260,11 @@ jobs:
           $rendered = (Get-Content -Raw -Encoding utf8 "$work/audition/notes.svg") -replace '\r\n', "`n"
           $reference = (Get-Content -Raw -Encoding utf8 "$work/source/examples/clap/audition-note-timeline.svg") -replace '\r\n', "`n"
           if ($rendered -cne $reference) { throw 'Audition note timeline differs from the manual.' }
+          cmake -S "$work/source/examples/standalone" -B "$work/wav-tool" `
+            "-DCMAKE_PREFIX_PATH=$work/install"
+          cmake --build "$work/wav-tool" --config Release --target portable_dsp_wav_gain
+          python -B "$work/source/examples/clap/process_audition_wav.py" "$work/install/bin/portable_dsp_c.dll" `
+            "$work/wav-tool/Release/portable_dsp_wav_gain.exe" "$work/audition/clap-24.wav" "$work/effects"
       - name: Verify native VST3 and CLAP checkpoint evidence
         shell: pwsh
         run: |

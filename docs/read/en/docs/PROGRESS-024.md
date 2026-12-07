@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2367
+[All entries](PROGRESS.md) · 2301–2368
+
+<a id="試聴wavのハイパスとゲインを実測で照合する"></a>
+## Verify high-pass and gain on the audition WAV
+
+The CLAP audition WAV was processed with an 880 Hz high-pass and 0.5 linear gain, then measured on one aligned axis before and after. On Windows, the final A4 output RMS was 22.28% of the input, versus 22.35% calculated. The formal release remains on hold.
 
 <a id="ノート図とwavの実測ピークを同じ軸で確認する"></a>
 ## Compare the note timeline and measured WAV peaks on one axis

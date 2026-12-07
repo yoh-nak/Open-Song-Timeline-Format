@@ -1,4 +1,6 @@
 {
+  "CLAPの試聴WAVに880 Hzのハイパスと線形ゲイン0.5を適用し、処理前後のピークを同じ軸に描いた。Windowsでは最後のA4の出力RMSが入力の22.28%で、計算値は22.35%だった。正式リリースは保留。": "The CLAP audition WAV was processed with an 880 Hz high-pass and 0.5 linear gain, then measured on one aligned axis before and after. On Windows, the final A4 output RMS was 22.28% of the input, versus 22.35% calculated. The formal release remains on hold.",
+  "試聴WAVのハイパスとゲインを実測で照合する": "Verify high-pass and gain on the audition WAV",
   "ノート図とWAVの実測ピークを同じ軸で確認する": "Compare the note timeline and measured WAV peaks on one axis",
   "試聴版のPCM24 WAVから384フレームごとの最大絶対振幅を測り、ノート図の同じフレーム軸に重ねた。Windowsで176区間を独立したWAV検査ツールと照合し、和音の後と最後のチョーク後の無音も確認した。正式リリースは保留。": "The audition measures the maximum absolute PCM24 sample in every 384-frame window and plots it on the note timeline. An independent WAV inspector agreed with all 176 windows on Windows, including the silence after the chord and after the final choke. The formal release remains on hold.",
   "WAV比較で使うノートプログラムから、発音、音程とゲインの変更、リリース、チョークのフレーム位置を表示するSVGを生成した。マニュアルに試聴版の図を掲載し、GitHub検証で同じ図を再生成して照合する。正式リリースは保留。": "The comparison now draws an SVG of note starts, pitch and gain changes, releases and chokes from the WAV note program. The manual includes the audition figure, and GitHub checks regenerate and compare it. The formal release remains on hold.",

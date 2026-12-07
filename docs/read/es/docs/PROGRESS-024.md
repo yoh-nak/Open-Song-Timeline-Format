@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2367
+[Todos los registros](PROGRESS.md) · 2301–2368
+
+<a id="試聴wavのハイパスとゲインを実測で照合する"></a>
+## Verificar el paso alto y la ganancia en el WAV de escucha
+
+Se aplicaron un paso alto de 880 Hz y una ganancia lineal de 0,5 al WAV de escucha CLAP. Los picos antes y después se midieron en el mismo eje. En Windows, el RMS de salida del A4 final fue el 22,28 % del original frente al 22,35 % calculado. El lanzamiento formal sigue en pausa.
 
 <a id="ノート図とwavの実測ピークを同じ軸で確認する"></a>
 ## Comparar notas y picos WAV medidos en el mismo eje

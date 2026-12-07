@@ -127,6 +127,8 @@ The CLAP comparison writes a note timeline from the same program it sends to the
 
 The audition timeline also displays the measured CLAP PCM24 peak on that axis. The comparison keeps the exact maximum absolute PCM code across both channels per 384-frame window. The Windows audition's 176 windows matched the independent WAV inspector.
 
+The CLAP audition can be processed with the existing C ABI high-pass and the standalone WAV gain tool. The Windows example verified identical filter output at two block sizes, exact half-gain PCM rounding, and aligned input and output measurements. [Audition effect chain](../sdk/portable-dsp/README.md#clap-audition-effects)
+
 The optional eight-voice timing probe verifies identical direct and CLAP samples over 128 consecutive stereo blocks with 128 addressed volume events per block. The documented Windows timings include OS scheduling. [Dense note-volume benchmark](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 The Node.js OSTF Tools reference host checks one plug-in parameter edit and Undo on a simulated backend. This example reuses the SDK proposal envelope. Native adapters and saved project interoperability remain open. [Scope and example](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

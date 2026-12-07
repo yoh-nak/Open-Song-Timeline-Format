@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴WAVのハイパスとゲインを実測で照合する
+
+CLAPの試聴WAVに880 Hzのハイパスと線形ゲイン0.5を適用し、処理前後のピークを同じ軸に描いた。Windowsでは最後のA4の出力RMSが入力の22.28%で、計算値は22.35%だった。正式リリースは保留。
+
 ## ノート図とWAVの実測ピークを同じ軸で確認する
 
 試聴版のPCM24 WAVから384フレームごとの最大絶対振幅を測り、ノート図の同じフレーム軸に重ねた。Windowsで176区間を独立したWAV検査ツールと照合し、和音の後と最後のチョーク後の無音も確認した。正式リリースは保留。

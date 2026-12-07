@@ -3913,6 +3913,20 @@ python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output
 
 ![試聴版の5音とPCM24 WAVの実測ピークを並べたフレーム軸](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
 
+<a id="clap-audition-effects"></a>
+
+### 試聴版にエフェクトを順に適用する
+
+試聴版を書き出してから、`clap-24.wav` を渡します。インストール済みのC ABIで880 Hzのハイパスを適用し、独立WAVツールで線形ゲイン0.5を掛けます。処理前後を同じ384フレーム区間で測り、中間と最終のWAVに加えて `before-after.svg` を書き出します。
+
+```sh
+python examples/clap/process_audition_wav.py "$library" "$wavTool" audition/clap-24.wav effects
+```
+
+ハイパスのブロックサイズを変えてもサンプルが一致し、次の段でPCMの丸めを含めて振幅が半分になることを検証します。最後のA4の出力RMSは入力の22.28%で、フィルターの周波数応答とゲインからの計算値は22.35%です。
+
+![ハイパスとゲイン0.5を適用する前後のPCM24実測ピーク](../../../../../sdk/portable-dsp/examples/clap/audition-effect-peaks.svg)
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>
