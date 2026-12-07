@@ -812,6 +812,8 @@ La prueba de ganancia y panorama lineales obtiene los Source Ticks fraccionarios
 
 Otra prueba de automatización lineal mantiene el panorama guardado antes de su primer punto y mantiene el último valor del fader después del salto de origen. Ambos anfitriones verifican los 110 cuadros contra la curva por tramos y preservan ambas pistas al guardar y deshacer. En cada Visit repetida se aplica el tramo correspondiente al Source Tick original.
 
+Una prueba con un OSTFP guardado dirige dos pistas de audio estéreo a un bus y envía su mezcla posterior al fader al detector del compresor. Los hosts de referencia JavaScript y Python en Windows verifican 110 fotogramas con la toma predeterminada, una alternativa, silencio explícito en la repetición y una pista silenciada. La otra pista sigue contribuyendo cuando una está en silencio. La API de edición de Visit rechaza actualmente esta fuente de bus. [Fixture](../../../../tools/check_production_wave_binding.py)
+
 La prueba de guardado y deshacer con revisión también incluye ese grafo FIR con referencia a Production. Ambos anfitriones reabren el cambio guardado, el archivo exacto recuperado al deshacer y la edición concurrente, y ejecutan el FIR con la misma entrada explícita. Verifican que la nueva evidencia referencia al documento DSP actualizado y que una referencia DSP obsoleta a Production impide reabrir el paquete aunque coincidan los hashes del Manifest y de la evidencia.
 
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.

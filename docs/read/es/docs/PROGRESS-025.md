@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2485
+[Todos los registros](PROGRESS.md) · 2401–2486
+
+<a id="2本のオーディオトラックからbus経由でサイドチェーンへ送る"></a>
+## Enviar dos pistas de audio a la cadena lateral a través de un bus
+
+Un OSTFP guardado dirige las salidas de dos pistas de audio a un bus y envía su señal posterior al fader al detector del compresor. Cambiar una toma durante la repetición modifica la señal del detector. Silenciarla deja la señal de la otra pista. Los hosts de referencia JavaScript y Python en Windows cotejaron el detector y la salida en los 110 fotogramas estéreo. La API de edición de Visit rechaza borrar la selección con esta ruta de bus.[Prueba de reproducción](../../../../tools/check_production_wave_binding.py)
 
 <a id="線形オートメーションの最初と最後の制御点を検証する"></a>
 ## Verificar el primer y último punto de la automatización lineal

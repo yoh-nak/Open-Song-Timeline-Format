@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2本のオーディオトラックからBus経由でサイドチェーンへ送る
+
+保存済みOSTFPで、2本のオーディオトラックの出力をBusに送り、Busのフェーダー後の信号をコンプレッサーの検出器に渡した。反復区間で片方のテイクを差し替えると検出信号が変わり、そのテイクを無音にするともう片方の信号が残った。WindowsのJavaScriptとPythonの参照ホストで、全110ステレオフレームの検出信号とコンプレッサー出力を照合した。現行のVisit編集APIがこのBus経路で指定解除を拒否することも確認した。[再現テスト](../tools/check_production_wave_binding.py)
+
 ## 線形オートメーションの最初と最後の制御点を検証する
 
 パンの最初の点へ到達するまでは保存値を使い、フェーダーの最後の点を越えたらその値を保持した。再生位置のジャンプと反復を含む全110フレームで、パンの変化が最初の点より前にかからないことと、フェーダーが最後の値を越えて変化しないことを確認した。保存・再読込・Undoでも両方のレーンを保持した。
