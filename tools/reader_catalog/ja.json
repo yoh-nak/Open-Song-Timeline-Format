@@ -1,4 +1,6 @@
 {
+  "Native CLAP note IDs": "CLAPネイティブのノートID",
+  "The separate CLAP native note example supports eight simultaneous voices and addresses overlapping notes by their host note IDs. Its reference host checks independent tuning and gain, release and choke, and delivery of the original note address in deferred end notifications.": "別モジュールのCLAPネイティブ音源サンプルは、同時に8音まで鳴らし、重なった音をホストのノートIDで指定する。参考ホストでは、個別の音量と音程、リリースとチョーク、再送した終了通知に元のアドレスが含まれることを確認する。",
   "CLAP note tuning": "CLAPのノート音程",
   "The same CLAP sine examples support relative tuning of a held MIDI note on an explicit channel and key. Windows tests check tuning alongside channel pitch bend, same-key isolation across channels, reset at note-on, and block rejection without applying an invalid edit.": "CLAPのサイン波音源サンプルは、チャンネルとキーで指定した発音中のMIDIノートの相対音程に対応する。Windowsの試験で、チャンネルピッチベンドとの合成、別チャンネルの同じキーへの影響の分離、ノートオン時のリセット、不正な編集を適用せずにブロックを拒否することを確認した。",
   "The expressive chord example halves the middle note's linear gain at frame 8192 and retunes it from E4 to F4 at frame 8224. The Windows comparison checked both PCM widths across different block boundaries and tested continuous phase at the retune against an independent calculation.": "和音サンプルは真ん中の音のリニアゲインをフレーム8,192で半分にし、フレーム8,224でE4からF4に変更する。Windowsでは異なるブロック境界を使って両方のPCM形式を比較し、音程が変わるときも位相が連続することを独立した計算と照合した。",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPノートIDで同じキーの重なりを区別する
+
+CLAPネイティブのノートイベントを使う8音の参照音源を追加した。同じキーの2音に個別の音程と音量を適用し、リリースやチョークの終了通知が元のノートIDに戻ることを参考ホストで照合した。正式リリースは保留。
+
 ## CLAP参照音源で一音の音程を変更する
 
 単音と8音のCLAP参照音源で、発音中のノートに半音単位の音程補正を追加した。チャンネルのピッチベンドとの合成、別チャンネルの同じキーへの影響がないこと、ノートオンでの補正リセット、不正な値を含むブロックの取り消しをWindowsで照合した。正式リリースは保留。

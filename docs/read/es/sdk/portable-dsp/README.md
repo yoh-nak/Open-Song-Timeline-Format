@@ -3889,6 +3889,14 @@ Un bloque de 128 cuadros coincide con dos de 64 y con el DSP de referencia. El o
 
 Envía `CLAP_NOTE_EXPRESSION_TUNING` con la misma dirección MIDI explícita. Cada evento sustituye el desplazamiento con respecto a la tecla, entre −120 y +120 semitonos. Se combina con la inflexión del canal, de modo que un A4 con +2 semitonos de inflexión y +0,5 de afinación suma +2,5 semitonos. `note_frequency` cambia la frecuencia en el cuadro del evento y conserva la fase y la envolvente. Cada inicio de nota restablece el desplazamiento de esa nota. El bloque se rechaza si la frecuencia solicitada para una nota sostenida alcanza la de Nyquist. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L180-L183)
 
+<a id="clap-native-note-id"></a>
+
+### Distinguir notas superpuestas mediante el ID de CLAP
+
+Compila `portable_dsp_sine_native_clap` para usar el instrumento de referencia de ocho voces con eventos de nota nativos de CLAP. Envía dos eventos `NOTE_ON` por el puerto 0 con el mismo canal y tecla, y con IDs distintos. Envía un ajuste de +1 semitono al primer ID y una ganancia de 0,5 al segundo. El host compara la mezcla con dos voces DSP independientes. Si la expresión y el inicio comparten cuadro, envía primero el inicio.
+
+El instrumento devuelve `NOTE_END` con la dirección original al terminar la liberación, al cortar una voz o al superar el límite de ocho voces. Si la cola del host está llena, se reintenta en el cuadro cero de una llamada posterior. Las expresiones fuera de rango y las frecuencias iguales o superiores a Nyquist conservan el sonido actual de la voz. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L47-L83)
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

@@ -988,7 +988,123 @@ bool check_polyphonic_audio(const clap_plugin_t* plugin) {
     return true;
 }
 
-bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic) {
+bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
+    using portable_dsp::SineVoiceEvent;
+    using portable_dsp::SineVoiceEventKind;
+    using Events = std::initializer_list<const clap_event_header_t*>;
+    constexpr uint32_t frames = 64;
+    const auto note = [](uint32_t frame, uint16_t type, int32_t id, int16_t channel = 0, int16_t key = 69) {
+        return clap_event_note_t{{sizeof(clap_event_note_t), frame, CLAP_CORE_EVENT_SPACE_ID, type, 0},
+                                id, 0, channel, key, type == CLAP_EVENT_NOTE_ON ? 1.0 : 0.0};
+    };
+    const auto first = note(0, CLAP_EVENT_NOTE_ON, 7);
+    const auto second = note(0, CLAP_EVENT_NOTE_ON, 9);
+    auto tune = note_volume_event(12, 1, -1, -1);
+    tune.note_id = 7;
+    tune.expression_id = CLAP_NOTE_EXPRESSION_TUNING;
+    auto volume = note_volume_event(12, .5, 0, 69);
+    volume.note_id = 9;
+    auto inaudible = tune;
+    inaudible.header.time = 20;
+    inaudible.value = 120;
+    const auto off = note(32, CLAP_EVENT_NOTE_OFF, 7, -1, -1);
+    const auto choke = note(16, CLAP_EVENT_NOTE_CHOKE, 9);
+
+    struct Received {
+        std::array<clap_event_note_t, 16> events{};
+        std::size_t count{};
+        bool blocked{};
+    } received;
+    const clap_output_events_t output{
+        &received, [](const clap_output_events_t* list, const clap_event_header_t* header) {
+            auto& sink = *static_cast<Received*>(list->ctx);
+            if (sink.blocked || sink.count == sink.events.size() || header->type != CLAP_EVENT_NOTE_END ||
+                header->size != sizeof(clap_event_note_t)) return false;
+            sink.events[sink.count++] = *reinterpret_cast<const clap_event_note_t*>(header);
+            return true;
+        },
+    };
+    std::array<float, frames> left{}, right{};
+    const auto render = [&](Events events) {
+        const clap_input_events_t input{
+            &events,
+            [](const clap_input_events_t* list) { return static_cast<uint32_t>(static_cast<const Events*>(list->ctx)->size()); },
+            [](const clap_input_events_t* list, uint32_t index) { return static_cast<const Events*>(list->ctx)->begin()[index]; },
+        };
+        float* buffers[]{left.data(), right.data()};
+        clap_audio_buffer_t stereo{buffers, nullptr, 2, 0, 0};
+        clap_process_t block{};
+        block.frames_count = frames;
+        block.audio_outputs = &stereo;
+        block.audio_outputs_count = 1;
+        block.in_events = &input;
+        block.out_events = &output;
+        return plugin->process(plugin, &block);
+    };
+    const auto ended = [&](std::size_t index, int32_t id, uint32_t frame) {
+        const auto& event = received.events[index];
+        return event.note_id == id && event.header.time == frame &&
+               event.port_index == 0 && event.channel == 0 && event.key == 69;
+    };
+    plugin->reset(plugin);
+    auto invalid = tune;
+    invalid.value = 121;
+    auto truncated = tune;
+    truncated.header.size = sizeof(clap_event_header_t);
+    left[0] = right[0] = 99;
+    if (render({&first.header, &truncated.header}) != CLAP_PROCESS_ERROR ||
+        left[0] != 99 || right[0] != 99 || received.count != 0) return false;
+    if (render({&first.header, &second.header, &tune.header, &volume.header, &invalid.header, &inaudible.header, &off.header})
+            != CLAP_PROCESS_CONTINUE ||
+        received.count != 0 || left != right) return false;
+
+    portable_dsp::SineVoice first_voice, second_voice;
+    const portable_dsp::ProcessSpec spec{48000, frames, 1};
+    if (!first_voice.prepare(spec, {48, 480}) || !second_voice.prepare(spec, {48, 480})) return false;
+    const SineVoiceEvent first_expected[]{
+        {0, SineVoiceEventKind::note_on, 7, 440, .125f},
+        {12, SineVoiceEventKind::note_frequency, 7, 440 * std::exp2(1.0 / 12)},
+        {32, SineVoiceEventKind::note_off, 7},
+    };
+    const SineVoiceEvent second_expected[]{
+        {0, SineVoiceEventKind::note_on, 9, 440, .125f},
+        {12, SineVoiceEventKind::note_gain, 9, 0, .0625f},
+    };
+    std::array<float, frames> a{}, b{};
+    const auto matches_mix = [&] {
+        for (std::size_t i = 0; i < frames; ++i) if (left[i] != a[i] + b[i]) return false;
+        return left == right;
+    };
+    if (!first_voice.process(a.data(), frames, first_expected, std::size(first_expected)) ||
+        !second_voice.process(b.data(), frames, second_expected, std::size(second_expected)) || !matches_mix()) {
+        return false;
+    }
+    const SineVoiceEvent kill{16, SineVoiceEventKind::note_choke, 9};
+    received.blocked = true;
+    if (render({&choke.header}) != CLAP_PROCESS_CONTINUE || received.count != 0 ||
+        !first_voice.process(a.data(), frames, nullptr, 0) || !second_voice.process(b.data(), frames, &kill, 1) ||
+        !matches_mix()) return false;
+    received.blocked = false;
+    if (render({}) != CLAP_PROCESS_CONTINUE || received.count != 1 || !ended(0, 9, 0)) return false;
+    for (int i = 3; i < 8; ++i) {
+        if (render({}) != CLAP_PROCESS_CONTINUE || received.count != 1) return false;
+    }
+    if (render({}) != CLAP_PROCESS_CONTINUE || received.count != 2 || !ended(1, 7, 0) ||
+        std::any_of(left.begin(), left.end(), [](float sample) { return sample != 0; })) return false;
+
+    std::array<clap_event_note_t, 9> stacked{};
+    for (std::size_t i = 0; i < stacked.size(); ++i) stacked[i] = note(0, CLAP_EVENT_NOTE_ON, 10 + i);
+    stacked[0].velocity = 0;
+    if (render({&stacked[0].header, &stacked[1].header, &stacked[2].header, &stacked[3].header, &stacked[4].header,
+                &stacked[5].header, &stacked[6].header, &stacked[7].header, &stacked[8].header}) != CLAP_PROCESS_CONTINUE ||
+        received.count != 3 || !ended(2, 18, 0)) return false;
+    const auto all = note(0, CLAP_EVENT_NOTE_CHOKE, -1, -1, -1);
+    if (render({&all.header}) != CLAP_PROCESS_CONTINUE || received.count != 11) return false;
+    for (std::size_t i = 0; i < 8; ++i) if (!ended(i + 3, 10 + i, 0)) return false;
+    return std::none_of(left.begin(), left.end(), [](float sample) { return sample != 0; });
+}
+
+bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool native = false) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -998,7 +1114,8 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic) {
     const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
     const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
         descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr, destroy);
-    const auto* expected_id = polyphonic ? "org.ostf.portable-dsp.sine-poly-preview" : "org.ostf.portable-dsp.sine-preview";
+    const auto* expected_id = native ? "org.ostf.portable-dsp.sine-clap-notes-preview" :
+        polyphonic ? "org.ostf.portable-dsp.sine-poly-preview" : "org.ostf.portable-dsp.sine-preview";
     if (!plugin || std::strcmp(descriptor->id, expected_id) != 0 || !plugin->init(plugin.get())) return false;
     const auto* audio = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_AUDIO_PORTS));
     const auto* notes = static_cast<const clap_plugin_note_ports_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_NOTE_PORTS));
@@ -1007,7 +1124,16 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic) {
     if (!audio || !notes || audio->count(plugin.get(), true) != 0 || audio->count(plugin.get(), false) != 1 ||
         !audio->get(plugin.get(), 0, false, &output) || output.channel_count != 2 || output.in_place_pair != CLAP_INVALID_ID ||
         notes->count(plugin.get(), true) != 1 || notes->count(plugin.get(), false) != 0 ||
-        !notes->get(plugin.get(), 0, true, &input) || input.preferred_dialect != CLAP_NOTE_DIALECT_MIDI) return false;
+        !notes->get(plugin.get(), 0, true, &input) ||
+        input.preferred_dialect != (native ? CLAP_NOTE_DIALECT_CLAP : CLAP_NOTE_DIALECT_MIDI) ||
+        input.supported_dialects != input.preferred_dialect) return false;
+    if (native) {
+        if (!plugin->activate(plugin.get(), 48000, 1, 256)) return false;
+        const bool passed = plugin->start_processing(plugin.get()) && check_native_note_lifecycle(plugin.get());
+        plugin->stop_processing(plugin.get());
+        plugin->deactivate(plugin.get());
+        return passed;
+    }
     for (double rate : {48000.0, 8000.0}) {
         if (!plugin->activate(plugin.get(), rate, 1, 256)) return false;
         bool passed = false;
@@ -1215,10 +1341,11 @@ int main(int argc, char** argv) {
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
+    const bool native_sine = argc == 3 && std::strcmp(argv[2], "--sine-native") == 0;
     const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
     const bool bend_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-bend-benchmark") == 0;
     const bool volume_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-volume-benchmark") == 0;
-    if (argc != 2 && !limiter && !sine && !polyphonic && !timing && !bend_timing && !volume_timing &&
+    if (argc != 2 && !limiter && !sine && !polyphonic && !native_sine && !timing && !bend_timing && !volume_timing &&
         session == GainSession::off) return 1;
 #ifdef _WIN32
     const auto library = LoadLibraryA(argv[1]);
@@ -1237,6 +1364,7 @@ int main(int argc, char** argv) {
             passed = benchmark_sine_pool(*entry, scenario);
         }
         else if (sine || polyphonic) passed = test_sine_plugin(*entry, polyphonic);
+        else if (native_sine) passed = test_sine_plugin(*entry, true, true);
         else if (limiter) passed = test_limiter_plugin(*entry);
         else passed = test_plugin(*entry, session);
         entry->deinit();

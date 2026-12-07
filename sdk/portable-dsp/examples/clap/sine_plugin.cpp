@@ -6,6 +6,9 @@
 #ifdef PORTABLE_DSP_CLAP_SINE_POLY
 #include <portable_dsp/sine_voice_pool.hpp>
 #endif
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+#include "native_notes.hpp"
+#endif
 
 #include "clap_gain_state.hpp"
 
@@ -20,7 +23,11 @@ namespace {
 
 constexpr clap_id output_gain_id = 0;
 constexpr float default_output_gain = 1;
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+constexpr std::size_t note_input_capacity = 2048;
+#else
 constexpr std::size_t note_input_capacity = 256;
+#endif
 constexpr std::size_t keys_per_channel = 128;
 using portable_dsp_clap::GainParameter;
 constexpr const char* features[]{CLAP_PLUGIN_FEATURE_INSTRUMENT, CLAP_PLUGIN_FEATURE_SYNTHESIZER,
@@ -29,21 +36,36 @@ constexpr const char* features[]{CLAP_PLUGIN_FEATURE_INSTRUMENT, CLAP_PLUGIN_FEA
 #ifdef PORTABLE_DSP_CLAP_SINE_POLY
 using SineInstrument = portable_dsp::SineVoicePool;
 constexpr std::size_t voice_count = 8;
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+constexpr std::size_t note_event_capacity = note_input_capacity * voice_count;
+#else
 // One accepted bend can expand to every held key on its MIDI channel.
 constexpr std::size_t note_event_capacity = note_input_capacity * keys_per_channel;
+#endif
 constexpr std::size_t pool_storage_bytes = 16384 + note_event_capacity * sizeof(std::size_t);
 constexpr float note_gain = 1.0f / voice_count;
 constexpr char state_kind = 'P';
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+constexpr uint32_t note_dialect = CLAP_NOTE_DIALECT_CLAP;
+constexpr clap_plugin_descriptor_t descriptor{
+    CLAP_VERSION, "org.ostf.portable-dsp.sine-clap-notes-preview", "Portable DSP Native Note Sine Preview",
+    "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
+    "0.1.0-dev", "Eight-voice sine instrument with CLAP note IDs and per-note expression", features,
+};
+#else
+constexpr uint32_t note_dialect = CLAP_NOTE_DIALECT_MIDI;
 constexpr clap_plugin_descriptor_t descriptor{
     CLAP_VERSION, "org.ostf.portable-dsp.sine-poly-preview", "Portable DSP Polyphonic Sine Preview",
     "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
     "0.1.0-dev", "Eight-voice sine instrument with MIDI notes, pitch bend and addressed note expression", features,
 };
+#endif
 #else
 using SineInstrument = portable_dsp::SineVoice;
 constexpr auto note_event_capacity = note_input_capacity;
 constexpr float note_gain = .25f;
 constexpr char state_kind = 'S';
+constexpr uint32_t note_dialect = CLAP_NOTE_DIALECT_MIDI;
 constexpr clap_plugin_descriptor_t descriptor{
     CLAP_VERSION, "org.ostf.portable-dsp.sine-preview", "Portable DSP Sine Instrument Preview",
     "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
@@ -51,6 +73,9 @@ constexpr clap_plugin_descriptor_t descriptor{
 };
 #endif
 
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+using NoteReceiver = portable_dsp_clap::NativeNotes<voice_count, note_input_capacity>;
+#else
 struct MidiReceiverState {
     // A zero velocity means the MIDI channel/key is not held.
     std::array<std::array<uint8_t, keys_per_channel>, 16> held_velocity{};
@@ -58,6 +83,8 @@ struct MidiReceiverState {
     std::array<std::array<double, keys_per_channel>, 16> tuning_ratios{};
     std::array<int, 16> bend_offsets{};
 };
+using NoteReceiver = MidiReceiverState;
+#endif
 
 struct SinePlugin {
     clap_plugin_t api{};
@@ -68,7 +95,8 @@ struct SinePlugin {
     std::array<portable_dsp::GainRampEvent, 256> gain_events{};
     GainParameter output_gain{default_output_gain};
     std::array<double, keys_per_channel> frequencies{};
-    MidiReceiverState midi;
+    NoteReceiver notes;
+    std::size_t release_frames{};
     double nyquist{};
     uint32_t min_frames{};
     bool processing{};
@@ -107,14 +135,15 @@ bool CLAP_ABI activate(const clap_plugin_t* plugin, double rate, uint32_t min_fr
     }
     self.min_frames = min_frames;
     self.nyquist = rate * 0.5;
-    self.midi = {};
+    self.release_frames = release;
+    self.notes = {};
     return true;
 }
 
 void CLAP_ABI deactivate(const clap_plugin_t* plugin) noexcept {
     auto& self = instance(plugin);
     self.voice.reset();
-    self.midi = {};
+    self.notes = {};
     self.min_frames = 0;
     self.processing = false;
 }
@@ -128,7 +157,7 @@ void CLAP_ABI stop_processing(const clap_plugin_t* plugin) noexcept { instance(p
 void CLAP_ABI reset(const clap_plugin_t* plugin) noexcept {
     auto& self = instance(plugin);
     self.voice.reset();
-    self.midi = {};
+    self.notes = {};
 }
 
 bool valid_gain(double value) noexcept { return value >= 0 && value <= 1; }
@@ -142,11 +171,13 @@ const clap_event_param_value_t* output_gain_event(const clap_event_header_t& hea
     return &value;
 }
 
+#ifndef PORTABLE_DSP_CLAP_NATIVE_NOTES
 double bend_ratio(int offset) noexcept {
     constexpr double semitone_range = 2;
     const double normalized = static_cast<double>(offset) / (offset < 0 ? 8192 : 8191);
     return std::exp2(normalized * semitone_range / 12);
 }
+#endif
 
 bool push_note_event(SinePlugin& self, std::size_t& count, portable_dsp::SineVoiceEvent event) noexcept {
     if (count == self.events.size()) return false;
@@ -161,6 +192,7 @@ bool accept_note_input(uint32_t frame, uint32_t frames, uint32_t& last_frame, st
     return true;
 }
 
+#ifndef PORTABLE_DSP_CLAP_NATIVE_NOTES
 float velocity_gain(uint8_t velocity) noexcept {
     return note_gain * static_cast<float>(velocity) / 127.0f;
 }
@@ -237,9 +269,10 @@ bool stage_note_expression(SinePlugin& self, MidiReceiverState& state, const cla
     state.tuning_ratios[channel][key] = ratio;
     return push_note_event(self, count, {event.header.time, SineVoiceEventKind::note_frequency, id, hz});
 }
+#endif
 
 bool collect_events(SinePlugin& self, const clap_input_events_t* input, uint32_t frames,
-                    MidiReceiverState& midi_state, std::size_t& count, std::size_t& gain_count) noexcept {
+                    NoteReceiver& notes, std::size_t& count, std::size_t& gain_count) noexcept {
     if (!input) return true;
     if (!input->size || !input->get) return false;
     const auto size = input->size(input);
@@ -264,15 +297,31 @@ bool collect_events(SinePlugin& self, const clap_input_events_t* input, uint32_t
             }
             continue;
         }
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+        const auto emit = [&](portable_dsp::SineVoiceEvent event) { return push_note_event(self, count, event); };
+        if (header->type == CLAP_EVENT_NOTE_ON || header->type == CLAP_EVENT_NOTE_OFF ||
+            header->type == CLAP_EVENT_NOTE_CHOKE) {
+            if (header->size < sizeof(clap_event_note_t) ||
+                !accept_note_input(header->time, frames, last_note_frame, note_input_count) ||
+                !notes.note(*reinterpret_cast<const clap_event_note_t*>(header),
+                            self.frequencies, self.nyquist, note_gain, self.release_frames, emit)) return false;
+        } else if (header->type == CLAP_EVENT_NOTE_EXPRESSION) {
+            if (header->size < sizeof(clap_event_note_expression_t) ||
+                !accept_note_input(header->time, frames, last_note_frame, note_input_count) ||
+                !notes.expression(*reinterpret_cast<const clap_event_note_expression_t*>(header),
+                                  self.frequencies, self.nyquist, note_gain, emit)) return false;
+        }
+#else
         if (header->type == CLAP_EVENT_MIDI) {
             if (header->size < sizeof(clap_event_midi_t)) return false;
             const auto& midi = *reinterpret_cast<const clap_event_midi_t*>(header);
-            if (!stage_midi_event(self, midi_state, midi, frames, last_note_frame, note_input_count, count)) return false;
+            if (!stage_midi_event(self, notes, midi, frames, last_note_frame, note_input_count, count)) return false;
         } else if (header->type == CLAP_EVENT_NOTE_EXPRESSION) {
             if (header->size < sizeof(clap_event_note_expression_t)) return false;
             const auto& expression = *reinterpret_cast<const clap_event_note_expression_t*>(header);
-            if (!stage_note_expression(self, midi_state, expression, frames, last_note_frame, note_input_count, count)) return false;
+            if (!stage_note_expression(self, notes, expression, frames, last_note_frame, note_input_count, count)) return false;
         }
+#endif
     }
     return true;
 }
@@ -287,9 +336,17 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
     const auto before = self.output_gain.snapshot();
     std::size_t count = 0;
     std::size_t gain_count = 0;
-    auto staged_midi = self.midi;
-    if (audio.channel_count != 2 || !audio.data32 ||
-        !collect_events(self, block->in_events, block->frames_count, staged_midi, count, gain_count) ||
+    if (audio.channel_count != 2 || !audio.data32) return CLAP_PROCESS_ERROR;
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+    // These notifications already belong to successful earlier blocks.
+    const bool output_blocked = !self.notes.publish(block->out_events, block->frames_count);
+#endif
+    auto staged_notes = self.notes;
+    if (!collect_events(self, block->in_events, block->frames_count, staged_notes, count, gain_count)
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+        || !staged_notes.finish(block->frames_count)
+#endif
+        ||
         !self.voice.process_planar(audio.data32, block->frames_count, 2, self.events.data(), count)) {
         return CLAP_PROCESS_ERROR;
     }
@@ -301,7 +358,15 @@ clap_process_status CLAP_ABI process(const clap_plugin_t* plugin, const clap_pro
             return CLAP_PROCESS_ERROR;
         }
     }
-    self.midi = staged_midi;
+    self.notes = staged_notes;
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+    // A host that refused a previous notification gets one retry per callback.
+    if (!output_blocked) {
+        self.notes.publish(block->out_events, block->frames_count);
+    } else {
+        self.notes.defer_ends();
+    }
+#endif
     if (gain_count) self.output_gain.apply_automation(before, self.gain_events[gain_count - 1].linear_gain);
     audio.constant_mask = 0;
     return CLAP_PROCESS_CONTINUE;
@@ -326,8 +391,8 @@ bool CLAP_ABI note_info(const clap_plugin_t*, uint32_t index, bool input, clap_n
     if (!input || index != 0 || !info) return false;
     *info = {};
     info->id = 0;
-    info->supported_dialects = CLAP_NOTE_DIALECT_MIDI;
-    info->preferred_dialect = CLAP_NOTE_DIALECT_MIDI;
+    info->supported_dialects = note_dialect;
+    info->preferred_dialect = note_dialect;
     std::snprintf(info->name, sizeof(info->name), "%s", "MIDI In");
     return true;
 }

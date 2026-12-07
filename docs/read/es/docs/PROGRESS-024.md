@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2360
+[Todos los registros](PROGRESS.md) · 2301–2361
+
+<a id="clapノートidで同じキーの重なりを区別する"></a>
+## Distinguir notas de la misma tecla mediante el ID de CLAP
+
+El instrumento de referencia de ocho voces usa eventos de nota nativos de CLAP. El host verificó afinación y volumen independientes en dos notas sobre la misma tecla y comprobó que las notificaciones de liberación y corte devolvieran el ID original. El lanzamiento formal sigue en pausa.
 
 <a id="clap参照音源で一音の音程を変更する"></a>
 ## Cambiar la afinación de una nota en el instrumento CLAP de referencia

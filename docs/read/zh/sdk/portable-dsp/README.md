@@ -3889,6 +3889,14 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 
 使用相同的显式 MIDI 地址发送 `CLAP_NOTE_EXPRESSION_TUNING`。每个事件会替换相对按键的音高偏移，范围为 −120 到 +120 半音。偏移与通道弯音叠加，例如 A4 的通道弯音为 +2 半音、音符偏移为 +0.5 半音时，总偏移为 +2.5 半音。`note_frequency` 在事件所在帧改变频率，并保留相位和包络。音符开启时清零该音符的偏移。如果持续发声音符的目标频率达到奈奎斯特频率，整个块会被拒绝。 [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L180-L183)
 
+<a id="clap-native-note-id"></a>
+
+### 用 CLAP 音符 ID 区分重叠音符
+
+构建 `portable_dsp_sine_native_clap`，即可测试使用 CLAP 原生音符事件的八复音参考乐器。通过端口 0 发送两个 `NOTE_ON`，使用相同的通道和按键以及不同的音符 ID。向第一个 ID 发送 +1 半音的调音事件，向第二个 ID 发送 0.5 倍的音量事件。参考宿主将混合输出与两个独立 DSP 声部逐样本对比。音符开启和表情位于同一帧时，应先发送音符开启。
+
+释放结束、强制停止或因八复音上限无法接收新音符时，乐器会发送带原地址的 `NOTE_END`。宿主队列已满时，将在后续回调的第 0 帧重试。超出范围的表情值或达到奈奎斯特频率的调音请求会保留声部当前的发声。 [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L47-L83)
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

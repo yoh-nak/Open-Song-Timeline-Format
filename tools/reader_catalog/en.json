@@ -1,4 +1,6 @@
 {
+  "CLAPネイティブのノートイベントを使う8音の参照音源を追加した。同じキーの2音に個別の音程と音量を適用し、リリースやチョークの終了通知が元のノートIDに戻ることを参考ホストで照合した。正式リリースは保留。": "The eight-voice reference instrument uses native CLAP note events. The reference host checked separate tuning and volume on two notes sharing a key, and verified that release and choke notifications return the original note ID. The formal release remains on hold.",
+  "CLAPノートIDで同じキーの重なりを区別する": "Distinguish notes on the same key by CLAP note ID",
   "CLAP参照音源で一音の音程を変更する": "Retune one note in the CLAP reference instrument",
   "単音と8音のCLAP参照音源で、発音中のノートに半音単位の音程補正を追加した。チャンネルのピッチベンドとの合成、別チャンネルの同じキーへの影響がないこと、ノートオンでの補正リセット、不正な値を含むブロックの取り消しをWindowsで照合した。正式リリースは保留。": "The monophonic and eight-voice CLAP reference instruments now accept a semitone offset for a held note. The Windows tests verified interaction with channel pitch bend, isolation of the same key on another channel, reset at note-on and rollback when a block contains an invalid value. The formal release remains on hold.",
   "和音の一音に演奏表現を適用する": "Apply expression to one note in a chord",

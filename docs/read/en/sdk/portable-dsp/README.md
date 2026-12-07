@@ -3741,6 +3741,14 @@ The reference hosts apply multipliers of 0.5, 2 and 0.5 while another voice with
 
 Use `CLAP_NOTE_EXPRESSION_TUNING` with the same explicit MIDI address. Its value is a replacement offset from the key in semitones, in the range −120 to +120. The voice applies the offset alongside its channel pitch bend. For an A4 with a +2 semitone bend, a +0.5 offset gives a total of +2.5 semitones. The frequency changes at the event frame through `note_frequency`, preserving phase and envelope. A note-on starts with zero note offset. An addressed held note whose requested frequency reaches Nyquist causes the block to be rejected. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L180-L183)
 
+<a id="clap-native-note-id"></a>
+
+### Address stacked notes by CLAP note ID
+
+Build `portable_dsp_sine_native_clap` to use the eight-voice reference instrument with the native CLAP note dialect. Send two `NOTE_ON` events on port 0 with the same channel and key and different note IDs. Address the first ID with a tuning expression of +1 semitone and the second with a volume expression of 0.5. The reference host checks the mixed samples against two independent DSP voices. For expression on the same frame as note-on, send note-on first.
+
+The instrument emits `NOTE_END` with the original address after release, on choke, or when an incoming note exceeds the eight-voice limit. A full host event queue defers the notification to a later callback at frame zero. Out-of-range expression values and tuning at or above Nyquist retain the voice's current sound. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L47-L83)
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Measure the eight-voice callback

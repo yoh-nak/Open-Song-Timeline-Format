@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2360
+[All entries](PROGRESS.md) · 2301–2361
+
+<a id="clapノートidで同じキーの重なりを区別する"></a>
+## Distinguish notes on the same key by CLAP note ID
+
+The eight-voice reference instrument uses native CLAP note events. The reference host checked separate tuning and volume on two notes sharing a key, and verified that release and choke notifications return the original note ID. The formal release remains on hold.
 
 <a id="clap参照音源で一音の音程を変更する"></a>
 ## Retune one note in the CLAP reference instrument
