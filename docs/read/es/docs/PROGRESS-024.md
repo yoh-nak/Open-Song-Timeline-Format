@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2334
+[Todos los registros](PROGRESS.md) · 2301–2335
+
+<a id="プラナーwav比較からmcpの範囲サマリーを利用する"></a>
+## Usar el resumen MCP en la comparación WAV planar
+
+El cliente planar descubre la herramienta de resumen de rango en modo resumen. Los inspectores anteriores usan una sola ventana y devuelven el mismo formato. Ambas rutas cotejan los picos medidos con los reportados al exportar. La publicación formal sigue en pausa.
 
 <a id="ローカルjsonとmcpにwav比較サマリーを公開する"></a>
 ## Exponer el resumen WAV por JSON local y MCP

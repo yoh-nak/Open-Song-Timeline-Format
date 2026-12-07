@@ -834,7 +834,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 
 El cliente consulta el límite de ventanas anunciado por el inspector y solicita rangos consecutivos para los WAV más largos. El resultado combinado `comparison.windows` conserva el tamaño solicitado y las posiciones absolutas de los cuadros, incluida la última ventana si es más corta.
 
-Añade `--summary-only` al comando de la cadena para obtener `comparisonSummary` con el pico y RMS de todo el archivo antes y después, y sus diferencias. El inspector mide todo el rango en una sola ventana. En este modo solo se devuelven los totales del rango. Un archivo vacío devuelve cero por canal.
+Añade `--summary-only` para obtener `comparisonSummary` con el pico, el RMS y sus diferencias de todo el archivo antes y después del procesamiento. El cliente utiliza la herramienta de resumen si el inspector la anuncia. Los inspectores anteriores calculan los mismos totales en una sola ventana. Un archivo vacío devuelve cero por canal.
 
 Pasa `--lookahead-frames` y `--max-history-bytes` junto con `--planar-chain-ceiling-db` para comparar el WAV generado con una anticipación concreta. La comparación permite ventanas y el modo `--summary-only`. Si la anticipación difiere del valor predeterminado, `audioResult.latencyFrames` indica los cuadros iniciales compensados.
 

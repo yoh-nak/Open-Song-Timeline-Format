@@ -11,6 +11,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 from unittest.mock import patch
 import wave
 
@@ -358,6 +359,40 @@ async def check_planar_source_change_detection(directory):
                 raise AssertionError("Expected the comparison to reject a changed source.")
         assert calls == expected
     path.unlink()
+
+
+async def check_planar_summary_discovery():
+    summary_name = "portable_dsp_wav_compare_summary"
+    window_name = "portable_dsp_wav_compare_peaks"
+    for frames, peak in ((0, 0), (3, 0.25)):
+        dimensions = {"startFrame": 0, "frames": frames, "sampleRateHz": 48000, "channels": 1}
+        levels = {"beforePeakLinear": [peak * 2], "afterPeakLinear": [peak], "peakDeltaLinear": [-peak],
+                  "beforeRmsLinear": [peak], "afterRmsLinear": [peak / 2], "rmsDeltaLinear": [-peak / 2]}
+        rendered = {"artifact": {"name": "after.wav"}, "audioResult": {"sourceFrames": frames, "channels": 1}}
+        for advertised, expected_tool in ((True, summary_name), (False, window_name)):
+            calls = []
+            tools = [SimpleNamespace(name=window_name, outputSchema={"properties": {"windows": {"maxItems": 1}}})]
+            if advertised:
+                tools.append(SimpleNamespace(name=summary_name))
+
+            async def list_tools():
+                return SimpleNamespace(tools=tools)
+
+            async def call(_, name, arguments):
+                calls.append(name)
+                assert arguments["startFrame"] == 0 and arguments["frameCount"] == frames
+                if name == summary_name:
+                    assert "framesPerWindow" not in arguments
+                    return dimensions | levels | {"operation": "comparePeaksSummary", "resultVersion": 1}
+                assert arguments["framesPerWindow"] == max(1, frames) and arguments["includeWindowRms"]
+                windows = [{"startFrame": 0, "frames": frames} | levels] if frames else []
+                return dimensions | {"framesPerWindow": max(1, frames), "windows": windows}
+
+            with patch.object(comparison_client, "call", call):
+                result = await comparison_client._summarize_rendered(SimpleNamespace(list_tools=list_tools),
+                                                                    "before.wav", rendered)
+            assert result == rendered | {"comparisonSummary": dimensions | levels}
+            assert calls == [expected_tool]
 
 
 async def check_planar_budget(call, tool, library, source):
@@ -1515,6 +1550,7 @@ if __name__ == "__main__":
         without_planar_chain = options.without_planar_chain or without_lookahead
         if not without_planar_chain:
             asyncio.run(check_planar_source_change_detection(directory))
+            asyncio.run(check_planar_summary_discovery())
         asyncio.run(check(library, directory, delay_only=options.delay_only,
                           without_fir=options.without_fir or options.delay_only,
                           without_compressor=options.without_compressor or options.delay_only,

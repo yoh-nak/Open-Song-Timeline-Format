@@ -795,7 +795,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 
 The client reads the inspector’s advertised window limit and requests successive ranges for longer WAV files. The combined `comparison.windows` keeps the requested window size and absolute frame positions, including the shorter final window.
 
-Add `--summary-only` to the planar-chain command to get `comparisonSummary` with whole-file peak and RMS before and after processing, plus their deltas. The inspector measures the full range as a single window. The response contains only the range totals for this mode, and an empty file reports zero per channel.
+Add `--summary-only` to get `comparisonSummary` with whole-file peak and RMS before and after processing and their deltas. The client uses the range-summary tool when the inspector advertises it. Older inspectors provide the same totals from a single window. An empty file reports zero for each channel.
 
 Pass `--lookahead-frames` and `--max-history-bytes` alongside `--planar-chain-ceiling-db` to compare the WAV written with a particular lookahead. The comparison works in both windowed and `--summary-only` modes. For a non-default lookahead, `audioResult.latencyFrames` reports the number of compensated startup frames.
 

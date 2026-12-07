@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2334
+[All entries](PROGRESS.md) · 2301–2335
+
+<a id="プラナーwav比較からmcpの範囲サマリーを利用する"></a>
+## Use the MCP range summary in planar WAV comparison
+
+The planar client discovers the WAV range-summary tool in summary-only mode. Older inspectors use a single window and return the same result shape. Both paths compare independently measured peaks with the renderer receipt. The formal release remains on hold.
 
 <a id="ローカルjsonとmcpにwav比較サマリーを公開する"></a>
 ## Expose the WAV range summary over local JSON and MCP

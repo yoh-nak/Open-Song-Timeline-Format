@@ -1,4 +1,22 @@
 {
+  "プラナーWAV比較からMCPの範囲サマリーを利用する": {
+    "ja": "プラナーWAV比較からMCPの範囲サマリーを利用する",
+    "en": "Use the MCP range summary in planar WAV comparison",
+    "es": "Usar el resumen MCP en la comparación WAV planar",
+    "zh": "平面 WAV 比较调用 MCP 范围摘要"
+  },
+  "サマリーモードの比較クライアントが、解析サーバーの公開ツールを確認して範囲サマリーを要求する。従来のサーバーでは1つの窓を使って同じ結果を返す。どちらも独立に計測したピークを書き出し結果と照合する。正式リリースは保留。": {
+    "ja": "サマリーモードの比較クライアントが、解析サーバーの公開ツールを確認して範囲サマリーを要求する。従来のサーバーでは1つの窓を使って同じ結果を返す。どちらも独立に計測したピークを書き出し結果と照合する。正式リリースは保留。",
+    "en": "The planar client discovers the WAV range-summary tool in summary-only mode. Older inspectors use a single window and return the same result shape. Both paths compare independently measured peaks with the renderer receipt. The formal release remains on hold.",
+    "es": "El cliente planar descubre la herramienta de resumen de rango en modo resumen. Los inspectores anteriores usan una sola ventana y devuelven el mismo formato. Ambas rutas cotejan los picos medidos con los reportados al exportar. La publicación formal sigue en pausa.",
+    "zh": "平面客户端在摘要模式下发现并调用 WAV 范围摘要工具。旧版检查服务使用一个窗口并返回相同的结果结构。两条路径都将独立测得的峰值与渲染报告核对。正式发布仍暂缓。"
+  },
+  "The planar comparison client prefers the advertised WAV summary tool in summary-only mode and uses an aligned single-window comparison with older inspectors. It checks measured output peaks against the renderer receipt on both paths.": {
+    "en": "The planar comparison client prefers the advertised WAV summary tool in summary-only mode and uses an aligned single-window comparison with older inspectors. It checks measured output peaks against the renderer receipt on both paths.",
+    "ja": "プラナー比較クライアントのサマリーモードは、解析サーバーが範囲サマリーを公開していればそれを呼び出す。従来の解析サーバーでは1つの窓として計測する。どちらも計測した出力ピークを書き出し結果と照合する。",
+    "es": "El modo resumen del cliente planar usa la herramienta de resumen WAV si se anuncia. Con inspectores anteriores compara el rango en una sola ventana. En ambos casos verifica los picos medidos contra los valores reportados al exportar.",
+    "zh": "平面比较客户端的摘要模式优先调用检查服务公布的 WAV 摘要工具。旧版检查服务使用一个对齐窗口。两条路径都将测得的输出峰值与渲染报告核对。"
+  },
   "ローカルJSONとMCPにWAV比較サマリーを公開する": {
     "ja": "ローカルJSONとMCPにWAV比較サマリーを公開する",
     "en": "Expose the WAV range summary over local JSON and MCP",

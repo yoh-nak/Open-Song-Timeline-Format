@@ -834,7 +834,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 
 客户端读取检查服务公布的窗口数量上限，并对更长的 WAV 依次请求多个范围。汇总后的 `comparison.windows` 保留所请求的窗口大小与相对于文件开头的帧位置，最后一个不足整窗的区间也保持实际长度。
 
-如只需处理前后整个文件的峰值、RMS 及差值，可向处理链命令添加 `--summary-only`，读取 `comparisonSummary`。检查服务将整个范围作为单个窗口测量，只返回整段统计值。空文件的各声道均为零。
+添加 `--summary-only` 可在 `comparisonSummary` 中获取处理前后整个文件的峰值、RMS 及其差值。检查服务若公布了范围摘要工具，客户端会调用它。旧版检查服务通过一个窗口得到相同的统计值。空文件的各声道均返回零。
 
 将 `--lookahead-frames` 和 `--max-history-bytes` 与 `--planar-chain-ceiling-db` 一起传入，即可比较指定前瞻写出的 WAV。分窗口和 `--summary-only` 模式均适用。前瞻不同于默认值时，`audioResult.latencyFrames` 表示已补偿的起始帧数。
 

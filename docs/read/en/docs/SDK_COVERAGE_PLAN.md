@@ -82,6 +82,8 @@ The standalone WAV comparison CLI can produce a versioned range summary with per
 
 The standalone WAV range summary is available through the local JSON adapter and as a discoverable read-only MCP tool. Both return the same versioned comparison as the CLI.
 
+The planar comparison client prefers the advertised WAV summary tool in summary-only mode and uses an aligned single-window comparison with older inspectors. It checks measured output peaks against the renderer receipt on both paths.
+
 Standalone WAV tools also read WAVE_FORMAT_EXTENSIBLE PCM16 and packed PCM24 when valid bits match container width and the mask specifies front-center mono or front-left/right stereo. Windows CLI verifies both widths and layouts; MCP processes an extensible mono PCM24 source. WAV writes use classic PCM headers. [WAV input formats](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 Standalone inspection and extraction also support 24 valid bits in a 32-bit extensible PCM container. Extraction preserves the valid samples in packed PCM24. Windows CLI and MCP checks cover metadata, signed endpoints, ranges and byte equality. CLI rejects nonzero low bytes and removes an interrupted output. [PCM24 import](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

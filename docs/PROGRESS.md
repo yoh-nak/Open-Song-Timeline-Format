@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## プラナーWAV比較からMCPの範囲サマリーを利用する
+
+サマリーモードの比較クライアントが、解析サーバーの公開ツールを確認して範囲サマリーを要求する。従来のサーバーでは1つの窓を使って同じ結果を返す。どちらも独立に計測したピークを書き出し結果と照合する。正式リリースは保留。
+
 ## ローカルJSONとMCPにWAV比較サマリーを公開する
 
 範囲内のピークとRMSの比較を `compare_summary` と `portable_dsp_wav_compare_summary` から利用できる。CLIと同じ計測処理を呼び出し、MCPでは入出力のスキーマを取得できる。正式リリースは保留。

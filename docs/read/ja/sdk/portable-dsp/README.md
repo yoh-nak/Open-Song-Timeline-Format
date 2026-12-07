@@ -834,7 +834,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 
 解析サーバーが一度に返せる区間数をクライアントが取得し、上限を超えるWAVは複数の範囲に分けて測定します。結果の `comparison.windows` には指定した区間幅とファイル先頭からのフレーム位置が入り、最後の区間が短い場合もその長さを保持します。
 
-処理前後のファイル全体のピークとRMSだけが必要なら、コマンドに `--summary-only` を加えます。解析側は全フレームを一度に測定し、`comparisonSummary` にチャンネル別のピーク、RMS、処理前後の差を返します。空のファイルでは各値が0になります。
+`--summary-only` を付けると、処理前後のファイル全体のピーク、RMS、差分をチャンネル別に `comparisonSummary` で取得できます。解析サーバーが範囲サマリーを公開していればそれを呼び出します。従来の解析サーバーでは、全範囲を1つの窓として計測して同じ結果を返します。空のファイルでは各値が0になります。
 
 比較CLIでも `--planar-chain-ceiling-db` と一緒に `--lookahead-frames` と `--max-history-bytes` を指定できます。指定どおりに処理したWAVを、区間ごとの比較と `--summary-only` のどちらでも解析できます。既定値と異なる先読みを使う場合、補正したフレーム数は `audioResult.latencyFrames` に入ります。
 

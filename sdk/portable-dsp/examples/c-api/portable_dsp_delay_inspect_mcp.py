@@ -89,11 +89,12 @@ async def low_pass_and_compare(library, inspect_adapter, wav_tool, directory, *,
     return rendered | {"comparison": comparison}
 
 
-async def compare_prefix(inspection, before, after, frame_count, frames_per_window):
+async def compare_prefix(inspection, before, after, frame_count, frames_per_window, *, listing=None):
     if frames_per_window < 1:
         raise ValueError("Comparison window size must be positive.")
     name = "portable_dsp_wav_compare_peaks"
-    listing = await inspection.list_tools()
+    if listing is None:
+        listing = await inspection.list_tools()
     for tool in listing.tools:
         if tool.name == name:
             max_windows = (tool.outputSchema or {}).get("properties", {}).get("windows", {}).get("maxItems")
@@ -159,9 +160,34 @@ async def _process_and_compare(library, inspect_adapter, wav_tool, directory, *,
 
 async def _compare_rendered(inspection, source, rendered, frames_per_window):
     frames = rendered["audioResult"]["sourceFrames"]
-    window_width = max(1, frames) if frames_per_window is None else frames_per_window
-    comparison = await compare_prefix(inspection, source, rendered["artifact"]["name"], frames, window_width)
+    comparison = await compare_prefix(inspection, source, rendered["artifact"]["name"], frames, frames_per_window)
     return rendered | {"comparison": comparison}
+
+
+async def _summarize_rendered(inspection, source, rendered):
+    audio = rendered["audioResult"]
+    frames = audio["sourceFrames"]
+    destination = rendered["artifact"]["name"]
+    name = "portable_dsp_wav_compare_summary"
+    listing = await inspection.list_tools()
+    if any(tool.name == name for tool in listing.tools):
+        report = await call(inspection, name, {
+            "before": source, "after": destination, "startFrame": 0, "frameCount": frames,
+        })
+        if (report.get("operation"), report.get("resultVersion")) != ("comparePeaksSummary", 1):
+            raise RuntimeError("The WAV inspector returned an incompatible comparison summary.")
+        summary = {key: value for key, value in report.items() if key not in {"operation", "resultVersion"}}
+    else:
+        report = await compare_prefix(inspection, source, destination, frames, max(1, frames), listing=listing)
+        summary = {key: value for key, value in report.items()
+                   if key not in {"operation", "resultVersion", "framesPerWindow", "windows"}}
+        level_fields = ("beforePeakLinear", "afterPeakLinear", "peakDeltaLinear",
+                        "beforeRmsLinear", "afterRmsLinear", "rmsDeltaLinear")
+        windows = report["windows"]
+        levels = ({field: windows[0][field] for field in level_fields} if windows else
+                  {field: [0] * audio["channels"] for field in level_fields})
+        summary.update(levels)
+    return rendered | {"comparisonSummary": summary}
 
 
 async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
@@ -218,33 +244,25 @@ async def planar_chain_and_compare(library, inspect_adapter, wav_tool, directory
             "source": source, "destination": destination, **settings,
         })
         _check_source_stamp(source_path, source_stamp)
-        result = await _compare_rendered(inspection, source, rendered, None if summary_only else frames_per_window)
+        if summary_only:
+            result = await _summarize_rendered(inspection, source, rendered)
+        else:
+            result = await _compare_rendered(inspection, source, rendered, frames_per_window)
         _check_source_stamp(source_path, source_stamp)
     audio = result["audioResult"]
     if lookahead_frames is not None and audio.get("latencyFrames", DEFAULT_LOOKAHEAD_FRAMES) != lookahead_frames:
         raise RuntimeError("The planar chain reported a different lookahead from the requested value.")
-    comparison = result["comparison"]
-    if (comparison["frames"], comparison["channels"], comparison["sampleRateHz"]) != (
-        audio["outputFrames"], audio["channels"], audio["sampleRateHz"],
+    comparison = result["comparisonSummary" if summary_only else "comparison"]
+    if (comparison["startFrame"], comparison["frames"], comparison["channels"], comparison["sampleRateHz"]) != (
+        0, audio["outputFrames"], audio["channels"], audio["sampleRateHz"],
     ):
         raise RuntimeError("The WAV inspector and planar chain report different output dimensions.")
-    windows = comparison["windows"]
-    measured_peaks = [
-        max((window["afterPeakLinear"][channel] for window in windows), default=0)
+    measured_peaks = comparison["afterPeakLinear"] if summary_only else [
+        max((window["afterPeakLinear"][channel] for window in comparison["windows"]), default=0)
         for channel in range(audio["channels"])
     ]
     if measured_peaks != audio["outputPeakLinear"]:
         raise RuntimeError("The WAV inspector and planar chain report different output peaks.")
-    if summary_only:
-        summary = {field: value for field, value in comparison.items()
-                   if field not in {"operation", "resultVersion", "framesPerWindow", "windows"}}
-        level_fields = ("beforePeakLinear", "afterPeakLinear", "peakDeltaLinear",
-                        "beforeRmsLinear", "afterRmsLinear", "rmsDeltaLinear")
-        levels = ({field: windows[0][field] for field in level_fields} if windows else
-                  {field: [0] * audio["channels"] for field in level_fields})
-        summary.update(levels)
-        result.pop("comparison")
-        result["comparisonSummary"] = summary
     return result | {"inspectionPeakLinear": measured_peaks}
 
 
