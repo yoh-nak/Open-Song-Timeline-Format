@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2324
+[All entries](PROGRESS.md) · 2301–2325
+
+<a id="wavを書き出す前に先読み上限を調べる"></a>
+## Check the WAV lookahead limit before rendering
+
+The Portable DSP CLI and Python example validate a source WAV in blocks and report how many lookahead frames fit in the selected history budget before creating an output file. Windows checks covered rendering at the limit, rejection one frame above it, zero for a small budget, null with an older library, and rejection of truncated WAV and nonzero 24-in-32 PCM padding. Next is verifying access to the preflight through local MCP. The formal release remains on hold.
 
 <a id="指定した先読みで書き出したwavを比較する"></a>
 ## Compare WAV renders using a selected lookahead

@@ -657,6 +657,8 @@ La cadena WAV permite elegir la anticipación y el presupuesto de historial, com
 
 El cliente de comparación independiente transmite la anticipación y el presupuesto elegidos y mide el WAV resultante por ventanas o con un resumen de todo el archivo.
 
+La CLI y el ejemplo Python de WAV planar pueden validar la entrada y consultar el límite de anticipación con un presupuesto de memoria dado sin exportar audio. El resultado distingue una consulta nativa no disponible de un límite de cero cuadros.
+
 El ejemplo WAV independiente pasa PCM mono o estéreo en bloques por el paso bajo y el limitador. Conserva la frecuencia de muestreo, el número de canales y la duración de la entrada. El techo de muestras admite valores de −120 a 0 dBFS y su valor predeterminado es −6 dBFS.
 
 El ejemplo WAV por canales informa el pico realmente escrito en cada canal como fracción lineal de la escala completa del PCM entero. Las entradas vacías devuelven cero en cada canal.

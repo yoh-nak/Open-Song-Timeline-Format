@@ -1,4 +1,22 @@
 {
+  "WAVを書き出す前に先読み上限を調べる": {
+    "ja": "WAVを書き出す前に先読み上限を調べる",
+    "en": "Check the WAV lookahead limit before rendering",
+    "es": "Consultar el límite de anticipación antes de exportar el WAV",
+    "zh": "导出 WAV 前查询预读上限"
+  },
+  "Portable DSPのCLIとPythonサンプルで、入力WAVを分割して検査し、指定した履歴用メモリで確保できる先読みフレーム数を出力ファイルの作成前に取得できる。Windowsで上限値の書き出しと1フレーム超過の拒否、予算不足の0、旧ライブラリのnull、切れたWAVと24-in-32 PCMの非ゼロパディングの拒否を確認した。次はローカルMCPで事前確認を利用する経路を検証する。正式リリースは保留。": {
+    "ja": "Portable DSPのCLIとPythonサンプルで、入力WAVを分割して検査し、指定した履歴用メモリで確保できる先読みフレーム数を出力ファイルの作成前に取得できる。Windowsで上限値の書き出しと1フレーム超過の拒否、予算不足の0、旧ライブラリのnull、切れたWAVと24-in-32 PCMの非ゼロパディングの拒否を確認した。次はローカルMCPで事前確認を利用する経路を検証する。正式リリースは保留。",
+    "en": "The Portable DSP CLI and Python example validate a source WAV in blocks and report how many lookahead frames fit in the selected history budget before creating an output file. Windows checks covered rendering at the limit, rejection one frame above it, zero for a small budget, null with an older library, and rejection of truncated WAV and nonzero 24-in-32 PCM padding. Next is verifying access to the preflight through local MCP. The formal release remains on hold.",
+    "es": "La CLI y el ejemplo Python de Portable DSP validan por bloques el WAV de entrada y determinan cuántos cuadros de anticipación admite el presupuesto de memoria antes de crear el archivo de salida. En Windows se verificó la exportación en el límite, el rechazo al superarlo por un cuadro, cero con un presupuesto pequeño, null con una biblioteca anterior y el rechazo de WAV truncados o con relleno 24-in-32 PCM distinto de cero. El siguiente paso es verificar el acceso a la comprobación desde MCP local. La publicación formal sigue en pausa.",
+    "zh": "Portable DSP 的 CLI 和 Python 示例分块校验输入 WAV，并在创建输出文件前报告历史内存预算所能容纳的预读帧数。Windows 验证覆盖按上限导出、超出一帧时拒绝、预算过低时返回 0、旧库返回 null，以及拒绝截断的 WAV 和填充位非零的 24-in-32 PCM。下一步是验证通过本地 MCP 进行预检。正式发布仍暂缓。"
+  },
+  "The standalone planar WAV CLI and Python example can validate a source and report its lookahead limit under a selected history budget without rendering. The result distinguishes an unavailable native query from a zero-frame limit.": {
+    "en": "The standalone planar WAV CLI and Python example can validate a source and report its lookahead limit under a selected history budget without rendering. The result distinguishes an unavailable native query from a zero-frame limit.",
+    "ja": "独立したプラナー WAV の CLI と Python サンプルでは、書き出し前に入力を検査し、指定した履歴用メモリで確保できる先読み上限を取得できる。ネイティブの問い合わせが利用できない場合と上限が0フレームの場合を区別する。",
+    "es": "La CLI y el ejemplo Python de WAV planar pueden validar la entrada y consultar el límite de anticipación con un presupuesto de memoria dado sin exportar audio. El resultado distingue una consulta nativa no disponible de un límite de cero cuadros.",
+    "zh": "独立的平面 WAV CLI 和 Python 示例可在不渲染的情况下校验输入，并查询指定历史内存预算下的预读上限。结果区分原生查询不可用与上限为零帧。"
+  },
   "指定した先読みで書き出したWAVを比較する": {
     "en": "Compare WAV renders using a selected lookahead",
     "ja": "指定した先読みで書き出したWAVを比較する",

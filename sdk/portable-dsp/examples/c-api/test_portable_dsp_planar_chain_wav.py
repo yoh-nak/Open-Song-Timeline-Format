@@ -14,7 +14,7 @@ import wave
 
 from pcm16_wav import write_pcm16_samples, write_pcm24_samples
 from portable_dsp_low_pass import OnePoleLowPass
-from portable_dsp_planar_chain_wav import process_planar_chain_wav
+from portable_dsp_planar_chain_wav import inspect_planar_chain_wav_budget, process_planar_chain_wav
 from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
 
 
@@ -100,7 +100,33 @@ class PlanarChainWavTests(unittest.TestCase):
         destination = self.root / "output.wav"
         with self.assertRaises(ValueError):
             process_planar_chain_wav(library, self.source, destination, block_frames=1)
+        with self.assertRaisesRegex(ValueError, "declared frame count"):
+            inspect_planar_chain_wav_budget(library, self.source, block_frames=1)
         self.assertEqual(list(self.root.iterdir()), [self.source])
+
+    def test_cli_inspects_budget_without_writing_a_file(self):
+        self.write_input(48000, 2, 3, (32767, 0, 0, -8192))
+        original = self.source.read_bytes()
+        script = Path(__file__).with_name("portable_dsp_planar_chain_wav.py")
+        command = [sys.executable, "-B", str(script), library, str(self.source), "--inspect-budget",
+                   "--max-history-bytes", "256", "--block-frames", "3"]
+        completed = subprocess.run(command, check=True, capture_output=True, text=True)
+        report = json.loads(completed.stdout)
+        maximum = report["maxLookaheadFrames"]
+        self.assertGreater(maximum, 0)
+        self.assertEqual(report, {"sampleRateHz": 48000, "channels": 2, "sourceFrames": 2,
+                                  "sampleBits": 24, "sourceContainerBits": 24, "blockFrames": 3,
+                                  "maxHistoryBytes": 256, "maxLookaheadFrames": maximum})
+        destination = self.root / "output.wav"
+        invalid = subprocess.run([*command, str(destination)], capture_output=True, text=True)
+        self.assertEqual(invalid.returncode, 2)
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+        self.assertEqual(self.source.read_bytes(), original)
+        settings = {"block_frames": 3, "max_history_bytes": 256}
+        with self.assertRaisesRegex(ValueError, f"allows at most {maximum} lookahead frames"):
+            process_planar_chain_wav(library, self.source, destination, lookahead_frames=maximum + 1, **settings)
+        result = process_planar_chain_wav(library, self.source, destination, lookahead_frames=maximum, **settings)
+        self.assertEqual(result["latencyFrames"], maximum)
 
     def test_cli_reports_requested_ceiling_and_written_peak(self):
         self.write_input(48000, 1, 2, (32767, 32767, 0))
@@ -125,6 +151,7 @@ class PlanarChainWavTests(unittest.TestCase):
         path = self.root / "over-budget.wav"
         with self.assertRaisesRegex(ValueError, "allows at most 0 lookahead frames"):
             process_planar_chain_wav(library, self.source, path, lookahead_frames=3, max_history_bytes=1)
+        self.assertEqual(inspect_planar_chain_wav_budget(library, self.source, max_history_bytes=1)["maxLookaheadFrames"], 0)
         self.assertEqual(list(self.root.iterdir()), [self.source])
 
     def test_older_lookahead_without_budget_query(self):
@@ -133,6 +160,7 @@ class PlanarChainWavTests(unittest.TestCase):
         self.write_input(48000, 2, 2, (32767, 0, 0, -8192))
         new, old = self.root / "new.wav", self.root / "old.wav"
         settings = {"lookahead_frames": 5, "max_history_bytes": 256, "block_frames": 1}
+        self.assertIsNone(inspect_planar_chain_wav_budget(budgetless_library, self.source)["maxLookaheadFrames"])
         self.assertEqual(process_planar_chain_wav(library, self.source, new, **settings),
                          process_planar_chain_wav(budgetless_library, self.source, old, **settings))
         self.assertEqual(new.read_bytes(), old.read_bytes())
@@ -159,6 +187,12 @@ class PlanarChainWavTests(unittest.TestCase):
             expected = int(8388608 * 10 ** (-6 / 20)).to_bytes(3, "little")
             self.assertEqual(source.readframes(2), expected)
         self.assertEqual(result["outputPeakLinear"], [int.from_bytes(expected, "little") / 8388608])
+        report = inspect_planar_chain_wav_budget(library, self.source)
+        self.assertEqual((report["sampleBits"], report["sourceContainerBits"]), (24, 32))
+        bad_chunks = chunks[:-4] + struct.pack("<i", 1)
+        self.source.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(bad_chunks)) + b"WAVE" + bad_chunks)
+        with self.assertRaisesRegex(ValueError, "Nonzero padding bits"):
+            inspect_planar_chain_wav_budget(library, self.source)
 
 
 if __name__ == "__main__":

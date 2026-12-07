@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2324
+[Todos los registros](PROGRESS.md) · 2301–2325
+
+<a id="wavを書き出す前に先読み上限を調べる"></a>
+## Consultar el límite de anticipación antes de exportar el WAV
+
+La CLI y el ejemplo Python de Portable DSP validan por bloques el WAV de entrada y determinan cuántos cuadros de anticipación admite el presupuesto de memoria antes de crear el archivo de salida. En Windows se verificó la exportación en el límite, el rechazo al superarlo por un cuadro, cero con un presupuesto pequeño, null con una biblioteca anterior y el rechazo de WAV truncados o con relleno 24-in-32 PCM distinto de cero. El siguiente paso es verificar el acceso a la comprobación desde MCP local. La publicación formal sigue en pausa.
 
 <a id="指定した先読みで書き出したwavを比較する"></a>
 ## Comparar WAV procesados con una anticipación elegida

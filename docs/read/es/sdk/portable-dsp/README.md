@@ -838,6 +838,16 @@ Añade `--summary-only` al comando de la cadena para obtener `comparisonSummary`
 
 Pasa `--lookahead-frames` y `--max-history-bytes` junto con `--planar-chain-ceiling-db` para comparar el WAV generado con una anticipación concreta. La comparación permite ventanas y el modo `--summary-only`. Si la anticipación difiere del valor predeterminado, `audioResult.latencyFrames` indica los cuadros iniciales compensados.
 
+<a name="check-the-wavs-lookahead-budget-before-rendering"></a>
+
+##### Consultar el límite de anticipación antes de exportar el WAV
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --inspect-budget --max-history-bytes 256 --block-frames 1024
+```
+
+Usa el tamaño de bloque y el presupuesto de memoria que emplearás al exportar. El comando valida el WAV de entrada en bloques de tamaño acotado y devuelve en JSON el formato, el número de cuadros y `maxLookaheadFrames`. `0` indica que el presupuesto no admite ninguna anticipación positiva. `null` indica que la biblioteca cargada no ofrece la consulta nativa. El comando no recibe una ruta de salida ni crea archivos. En Python se puede usar `inspect_planar_chain_wav_budget(library_path, source, *, block_frames=4096, max_history_bytes=1024) -> dict` del módulo de ejemplo.
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

@@ -85,6 +85,29 @@ def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, re
                             measure_output_peaks=measure_output_peaks)
 
 
+@contextmanager
+def _open_pcm_wav(source, widths):
+    with open(source, "rb") as source_stream, wave.open(source_stream, "rb") as original:
+        channels = original.getnchannels()
+        width = original.getsampwidth()
+        if channels not in (1, 2) or width not in widths or original.getcomptype() != "NONE":
+            formats = "PCM16, packed PCM24 or 24-in-32 PCM" if 3 in widths else "PCM16"
+            raise ValueError(f"Expected an uncompressed mono or stereo {formats} WAV.")
+        rate = original.getframerate()
+        _validate_pcm_chunks(source_stream, width, channels, rate)
+        yield original, width, channels, rate
+
+
+def inspect_pcm16_or_pcm24_wav(source):
+    """Validate source PCM in bounded blocks and report its stream configuration."""
+    with _open_pcm_wav(source, (2, 3, 4)) as (original, width, channels, rate):
+        source_frames = original.getnframes()
+        for _ in _read_pcm_blocks(original, source_frames, width, channels, DEFAULT_BLOCK_FRAMES):
+            pass
+    return {"sampleRateHz": rate, "channels": channels, "sourceFrames": source_frames,
+            "sampleBits": min(width, 3) * 8, "sourceContainerBits": width * 8}
+
+
 def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requested_tail_frames, sample_limit,
                      sample_limit_pcm24, compensate_latency, measure_output_peaks=False):
     block_frames = operator.index(block_frames)
@@ -102,14 +125,7 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
     if os.path.lexists(destination):
         raise FileExistsError(f"Destination already exists: {destination}")
 
-    with open(source, "rb") as source_stream, wave.open(source_stream, "rb") as original:
-        channels = original.getnchannels()
-        width = original.getsampwidth()
-        if channels not in (1, 2) or width not in widths or original.getcomptype() != "NONE":
-            formats = "PCM16, packed PCM24 or 24-in-32 PCM" if 3 in widths else "PCM16"
-            raise ValueError(f"Expected an uncompressed mono or stereo {formats} WAV.")
-        rate = original.getframerate()
-        _validate_pcm_chunks(source_stream, width, channels, rate)
+    with _open_pcm_wav(source, widths) as (original, width, channels, rate):
         source_frames = original.getnframes()
         tail_frames = requested_tail_frames if source_frames else 0
         output_frames = source_frames + tail_frames

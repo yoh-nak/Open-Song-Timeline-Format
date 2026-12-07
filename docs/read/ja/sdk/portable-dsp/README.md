@@ -838,6 +838,16 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 
 比較CLIでも `--planar-chain-ceiling-db` と一緒に `--lookahead-frames` と `--max-history-bytes` を指定できます。指定どおりに処理したWAVを、区間ごとの比較と `--summary-only` のどちらでも解析できます。既定値と異なる先読みを使う場合、補正したフレーム数は `audioResult.latencyFrames` に入ります。
 
+<a name="check-the-wavs-lookahead-budget-before-rendering"></a>
+
+##### WAVを書き出す前に先読み上限を調べる
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --inspect-budget --max-history-bytes 256 --block-frames 1024
+```
+
+書き出しに使うブロック長と履歴用メモリ上限を指定します。入力 WAV を一定量ずつ読み、音声形式、フレーム数、先読みできる最大のフレーム数 `maxLookaheadFrames` を JSON で返します。`0` は予算内で先読みを確保できない状態、`null` は読み込んだライブラリが上限の問い合わせに未対応の状態です。出力先の指定は不要で、ファイルは作成しません。Python からはサンプルの `inspect_planar_chain_wav_budget(library_path, source, *, block_frames=4096, max_history_bytes=1024) -> dict` を使えます。
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

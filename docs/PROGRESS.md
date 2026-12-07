@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVを書き出す前に先読み上限を調べる
+
+Portable DSPのCLIとPythonサンプルで、入力WAVを分割して検査し、指定した履歴用メモリで確保できる先読みフレーム数を出力ファイルの作成前に取得できる。Windowsで上限値の書き出しと1フレーム超過の拒否、予算不足の0、旧ライブラリのnull、切れたWAVと24-in-32 PCMの非ゼロパディングの拒否を確認した。次はローカルMCPで事前確認を利用する経路を検証する。正式リリースは保留。
+
 ## 指定した先読みで書き出したWAVを比較する
 
 独立した比較クライアントが、先読みフレーム数と履歴用メモリ上限をWAV処理ツールに渡す。報告された先読みを確認し、結果のWAVを別の解析サーバーで測定する。他の処理モードでこれらの指定を使うとCLIは拒否する。正式リリースは保留。

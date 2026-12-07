@@ -799,6 +799,16 @@ Add `--summary-only` to the planar-chain command to get `comparisonSummary` with
 
 Pass `--lookahead-frames` and `--max-history-bytes` alongside `--planar-chain-ceiling-db` to compare the WAV written with a particular lookahead. The comparison works in both windowed and `--summary-only` modes. For a non-default lookahead, `audioResult.latencyFrames` reports the number of compensated startup frames.
 
+<a name="check-the-wavs-lookahead-budget-before-rendering"></a>
+
+##### Check the WAV’s lookahead budget before rendering
+
+```sh
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --inspect-budget --max-history-bytes 256 --block-frames 1024
+```
+
+Use the same block size and history budget you plan to render with. The command checks the source WAV in bounded blocks and reports its format, frame count and `maxLookaheadFrames` as JSON. A result of `0` means the budget cannot fit any positive lookahead. `null` means the loaded library does not offer the native query. The command takes no output path and creates no file. Python callers can use `inspect_planar_chain_wav_budget(library_path, source, *, block_frames=4096, max_history_bytes=1024) -> dict` from the example module.
+
 <a name="python-sine-voice"></a>
 
 #### Render the instrument from standalone Python

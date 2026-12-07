@@ -9,7 +9,9 @@ import operator
 import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
+from pcm16_wav import (
+    DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, inspect_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav,
+)
 from portable_dsp_native import ABI_VERSION, positive_size
 from portable_dsp_planar_chain import DEFAULT_LOOKAHEAD_FRAMES, DEFAULT_MAX_HISTORY_BYTES, prepare_planar_chain
 from portable_dsp_sample_peak_limiter import max_lookahead_frames
@@ -93,6 +95,20 @@ def _prepare_wav_chain(library_path, *, sample_rate_hz, max_block_frames, channe
         yield _WavChain(low_pass, limiter, channels)
 
 
+def inspect_planar_chain_wav_budget(library_path, source, *, block_frames=DEFAULT_BLOCK_FRAMES,
+                                    max_history_bytes=DEFAULT_MAX_HISTORY_BYTES):
+    """Validate a source WAV and query the limiter's history budget without rendering."""
+    block_frames = positive_size(block_frames)
+    max_history_bytes = positive_size(max_history_bytes)
+    report = inspect_pcm16_or_pcm24_wav(source)
+    maximum = max_lookahead_frames(
+        library_path, sample_rate_hz=report["sampleRateHz"], max_block_frames=block_frames,
+        channels=report["channels"], max_history_bytes=max_history_bytes,
+    )
+    return report | {"blockFrames": block_frames, "maxHistoryBytes": max_history_bytes,
+                     "maxLookaheadFrames": maximum}
+
+
 def process_planar_chain_wav(library_path, source, destination, *, block_frames=DEFAULT_BLOCK_FRAMES,
                              ceiling_db=DEFAULT_CEILING_DB, lookahead_frames=DEFAULT_LOOKAHEAD_FRAMES,
                              max_history_bytes=DEFAULT_MAX_HISTORY_BYTES):
@@ -124,19 +140,30 @@ def main():
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor alone.")
     parser.add_argument("library")
     parser.add_argument("source")
-    parser.add_argument("destination")
+    parser.add_argument("destination", nargs="?")
+    parser.add_argument("--inspect-budget", action="store_true", help="Report the WAV's lookahead limit without rendering.")
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
-    parser.add_argument("--ceiling-db", type=float, default=DEFAULT_CEILING_DB, help="Sample peak ceiling in dBFS.")
-    parser.add_argument("--lookahead-frames", type=int, default=DEFAULT_LOOKAHEAD_FRAMES)
+    parser.add_argument("--ceiling-db", type=float, help="Sample peak ceiling in dBFS (default: -6).")
+    parser.add_argument("--lookahead-frames", type=int, help="Lookahead in sample frames (default: 2).")
     parser.add_argument("--max-history-bytes", type=int, default=DEFAULT_MAX_HISTORY_BYTES)
     args = parser.parse_args()
     if args.describe:
         parser.error("--describe must be used on its own")
+    render_arguments = (args.destination, args.ceiling_db, args.lookahead_frames)
+    if args.inspect_budget and any(value is not None for value in render_arguments):
+        parser.error("--inspect-budget accepts no destination, ceiling or requested lookahead")
+    if not args.inspect_budget and args.destination is None:
+        parser.error("destination is required when rendering")
+    settings = {"block_frames": args.block_frames, "max_history_bytes": args.max_history_bytes}
     try:
-        report = process_planar_chain_wav(
-            args.library, args.source, args.destination, block_frames=args.block_frames, ceiling_db=args.ceiling_db,
-            lookahead_frames=args.lookahead_frames, max_history_bytes=args.max_history_bytes,
-        )
+        if args.inspect_budget:
+            report = inspect_planar_chain_wav_budget(args.library, args.source, **settings)
+        else:
+            if args.ceiling_db is not None:
+                settings["ceiling_db"] = args.ceiling_db
+            if args.lookahead_frames is not None:
+                settings["lookahead_frames"] = args.lookahead_frames
+            report = process_planar_chain_wav(args.library, args.source, args.destination, **settings)
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(report))
