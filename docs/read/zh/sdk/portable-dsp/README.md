@@ -3996,6 +3996,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --
 
 宿主还可通过 `--host-routing-observation` 提交运行时路由记录。检查器将实际检测端口、源通道、设备状态和两个 WAV 裁剪区间与保存的工程核对，并将记录与采集的 PCM 绑定。回执记录其与参考工程是否一致。DAW 内部恢复仍需另行验证。
 
+回放验证材料包含 `after-save` 采集。参考宿主通过 OSTF Tools 在 OSTFP 中保存 −12 dBFS 阈值和 2:1 压缩比，并在新进程中重新打开工程。使用 `--verify-saved-reopen` 检查前后两次采集、状态变化以及保留的路由和音频素材。
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

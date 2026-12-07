@@ -3996,6 +3996,8 @@ Usa `--write-host-receipt` con `--opened-archive`, `--host-name` y `--host-build
 
 El host también puede entregar su observación de enrutamiento con `--host-routing-observation`. El verificador compara el puerto activo del detector, el canal de origen, el estado del dispositivo y los dos recortes WAV con el proyecto guardado. Vincula el informe con el PCM capturado. El recibo registra la coincidencia con la prueba. La restauración dentro de un DAW requiere una verificación aparte.
 
+El conjunto de reproducción incluye una captura `after-save`. El host de referencia guarda un umbral de −12 dBFS y una relación de 2:1 mediante OSTF Tools en el OSTFP y lo abre en un proceso nuevo. Usa `--verify-saved-reopen` para comparar ambas capturas, el cambio de estado y la conservación del enrutamiento y los recursos de audio.
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

@@ -25,7 +25,7 @@ from ostf_sdk import (
     ByteSequence, SqliteEfficientCheckpointStorage, inspect_edition_ostfp,
     parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
 )
-from check_clap_sidechain_evidence import save_replay_evidence, verify_replay_evidence
+from check_clap_sidechain_evidence import SAVED_PROCESSOR, save_replay_evidence, verify_saved_reopen
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -307,6 +307,48 @@ def check_unavailable_sidechain(command, directory, package, bindings, target, p
         assert backend.render_blocks([restored]) == wet
 
 
+def apply_checkpoint_curve(session, target):
+    with closing(ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)) as client:
+        for parameter, value in (("threshold", -12), ("ratio", 2)):
+            catalog = client.read_catalog(target)
+            selected = next(row for row in catalog["parameters"] if row["id"] == parameter)
+            request = make_typed_request({**catalog, "parameters": [selected]}, value)
+            assert client.apply_change(target, request, request_id=f"checkpoint-{parameter}") == {
+                "status": "applied", "revision": catalog["projectRevision"] + 1, "value": value,
+            }
+
+
+def save_and_reopen_release(command, directory, package, bindings, target, frames):
+    binding = bindings[target]
+    source = package.original.copy_bytes()
+    original = read_bound_states(source, bindings)
+    with open_sidechain(command) as author:
+        author.restore_state(original[target])
+        apply_checkpoint_curve(ReferencePluginSession("release-save", {target: author}, lambda _: True, lambda *_: True),
+                               target)
+        edited = author.capture_state()
+    updated = replace_ostfp_plugin_state(source, package.original.identify(), LIMITS, binding.channel_id,
+                                        binding.device_id, edited.format, edited.plugin_id, edited.data)
+    saved = directory / "release-edited.ostfp"
+    saved.write_bytes(updated.copy_bytes())
+
+    data = saved.read_bytes()
+    states = read_bound_states(data, bindings)
+    assert states == {**original, target: edited} and states != original
+    reopened = inspect_edition_ostfp(data, LIMITS)
+    production = json.loads(reopened.read_member(PRODUCTION).copy_bytes())
+    program = read_stereo_program(reopened, production, binding.channel_id, frames)
+    with open_sidechain(command) as backend:
+        assert backend.capture_state() == original[target]
+        backend.restore_state(states[target])
+        controls = {row["id"]: row["value"] for row in backend.snapshot()["parameters"]}
+        assert controls == {"threshold": SAVED_PROCESSOR["thresholdDbFs"], "ratio": SAVED_PROCESSOR["ratio"]}
+        detector = read_detector_frames(reopened, production, binding, backend.detector_id, frames)
+        inputs = [(left, right, key) for (left, right), key in zip(program, detector, strict=True)]
+        pcm = backend.render_blocks([inputs])
+    return saved, production, program, detector, pcm
+
+
 def check_detector_release(command, directory, project, bindings, route, initial, compare_js, export_replay):
     target = route["targetDeviceId"]
     frames, key_end = 4500, 20
@@ -362,9 +404,17 @@ def check_detector_release(command, directory, project, bindings, route, initial
         variant = {**bindings, target: replace(bindings[target], on_unavailable=policy)}
         variant_package = inspect_edition_ostfp(build(variant), LIMITS)
         check_unavailable_sidechain(command, directory, variant_package, variant, target, program, detector, whole)
-    if export_replay is not None:
-        save_replay_evidence(export_replay, data, bindings[target].channel_id, target, whole, *command[:2])
-        assert verify_replay_evidence(export_replay) == frames
+    binding = bindings[target]
+    edited, saved_production, saved_program, saved_detector, saved_pcm = save_and_reopen_release(
+        command, directory, package, bindings, target, frames,
+    )
+    if compare_js:
+        compare_javascript_replay(edited, command, binding, route, saved_production, saved_program, saved_detector, saved_pcm)
+    replay_directory = export_replay if export_replay is not None else directory / "reopen-evidence"
+    save_replay_evidence(replay_directory, data, binding.channel_id, target, whole, *command[:2])
+    save_replay_evidence(replay_directory / "after-save", edited.read_bytes(), binding.channel_id, target, saved_pcm,
+                         *command[:2], processor=SAVED_PROCESSOR)
+    assert verify_saved_reopen(replay_directory) == frames
 
 
 def check_detector_taps(command, directory, project, bindings, route, initial):
@@ -415,15 +465,8 @@ def check_checkpoint(command, directory, compare_js, export_replay):
         original = ByteSequence.capture(archive, LIMITS.max_archive_bytes)
         assert read_bound_states(archive, bindings) == initial
 
-        session = ReferencePluginSession(project, {target: lead, peer: other}, lambda _: True, lambda *_: True)
-        with closing(ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)) as client:
-            for parameter, value in (("threshold", -12), ("ratio", 2)):
-                catalog = client.read_catalog(target)
-                selected = next(row for row in catalog["parameters"] if row["id"] == parameter)
-                request = make_typed_request({**catalog, "parameters": [selected]}, value)
-                assert client.apply_change(target, request, request_id=f"checkpoint-{parameter}") == {
-                    "status": "applied", "revision": catalog["projectRevision"] + 1, "value": value,
-                }
+        apply_checkpoint_curve(ReferencePluginSession(project, {target: lead, peer: other}, lambda _: True, lambda *_: True),
+                               target)
         lead.check_pcm(6)
         edited = lead.capture_state()
         assert other.capture_state() == initial[peer] and edited != initial[target] and edited != initial[peer]
@@ -498,6 +541,7 @@ def main():
             check_checkpoint(command, Path(directory), args.compare_js, args.export_replay)
         print("OSTFP restored native state, Undo, six routing cases and 4500 frames of detector release.")
         print("Three unavailable policies preserved routing and state, refused decoys, and restored identical wet PCM.")
+        print("A fresh host reopened the edited CLAP curve and matched the expected stereo PCM with its routing intact.")
         if args.compare_js:
             print("JavaScript and Python resolved both saved input slices and reproduced identical native stereo PCM.")
 

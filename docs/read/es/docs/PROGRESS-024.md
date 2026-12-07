@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2393
+[Todos los registros](PROGRESS.md) · 2301–2394
+
+<a id="clapの変更前と保存後を別プロセスで照合する"></a>
+## Comparar CLAP antes y después de guardar en procesos separados
+
+El host de referencia de Windows editó el umbral y la relación mediante OSTF Tools y guardó el estado en OSTFP. Un proceso nuevo reabrió el archivo. Las dos capturas coincidieron con el audio esperado en los 4.500 cuadros y se conservaron la conexión de cadena lateral y los recursos de audio. El verificador rechazó el audio o recibo original presentado como resultado guardado. La publicación formal sigue en pausa.
 
 <a id="clapの実ポートと素材参照を接続記録で照合する"></a>
 ## Comparar el puerto CLAP activo y las entradas de audio en un registro de ruta

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPの変更前と保存後を別プロセスで照合する
+
+Windowsの参照ホストでOSTF Toolsからしきい値と圧縮比を編集し、状態をOSTFPへ保存した。新しいプロセスで再読込し、変更前後それぞれ4500フレームが期待した音声と一致し、サイドチェーン接続と音声素材が保持されることを確認した。変更前の音声や記録を保存後として流用した場合は拒否した。正式リリースは保留。
+
 ## CLAPの実ポートと素材参照を接続記録で照合する
 
 WindowsのJavaScript参照ホストがCLAPを起動し、実際に使った検出ポート、送信元、状態、2つのWAV区間と出力PCMを記録した。検査ツールはOSTFPと照合し、PCMが同じでもポートや対象のID、素材の切り出し範囲、出力の識別情報が異なる記録を拒否した。正式リリースは保留。

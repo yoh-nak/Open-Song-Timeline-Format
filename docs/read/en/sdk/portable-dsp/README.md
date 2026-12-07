@@ -3852,6 +3852,8 @@ Use `--write-host-receipt` with `--opened-archive`, `--host-name` and `--host-bu
 
 A host can also supply its routing observation with `--host-routing-observation`. The checker compares the live detector port, source channel, device state and both WAV slices with the saved project, then binds the report to the captured PCM. The receipt records agreement with the fixture. Restoration inside a DAW remains a separate verification.
 
+The replay bundle contains an `after-save` capture. The reference host uses OSTF Tools to save a threshold of −12 dBFS and a 2:1 ratio in the OSTFP, then opens it in a fresh process. Run the evidence checker with `--verify-saved-reopen` to check both captures, the state change and the preserved routing and audio assets.
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2393
+[All entries](PROGRESS.md) · 2301–2394
+
+<a id="clapの変更前と保存後を別プロセスで照合する"></a>
+## Compare CLAP before and after save in separate processes
+
+The Windows reference host edited threshold and ratio through OSTF Tools and saved the state in OSTFP. A fresh process reopened the file. Both captures matched the expected audio for all 4,500 frames, and the sidechain connection and audio assets were preserved. The checker rejected the original audio or receipt presented as the saved result. Formal release remains on hold.
 
 <a id="clapの実ポートと素材参照を接続記録で照合する"></a>
 ## Compare the live CLAP port and audio inputs in a routing observation

@@ -9,6 +9,7 @@ from pathlib import Path
 import struct
 import sys
 import wave
+from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
@@ -18,6 +19,7 @@ from native_plugin_state_package import LIMITS, PRODUCTION
 
 RATE = 48_000
 PROCESSOR = {"thresholdDbFs": -18, "ratio": 4, "attackFrames": 0, "releaseFrames": 2400}
+SAVED_PROCESSOR = {**PROCESSOR, "thresholdDbFs": -12, "ratio": 2}
 
 
 def identity(data):
@@ -63,29 +65,30 @@ def inspect_inputs(archive, channel_id, device_id):
             "program": program, "detector": detector}, dry, key
 
 
-def check_pcm(pcm, dry, key):
+def check_pcm(pcm, dry, key, processor=PROCESSOR):
     frames = len(key) // 2
     assert len(key) == frames * 2 and len(dry) == frames * 4 and len(pcm) == frames * 8, "unexpected PCM length"
     envelope = 0.0
-    release = exp(-1 / PROCESSOR["releaseFrames"])
-    slope = 1 - 1 / PROCESSOR["ratio"]
+    release = exp(-1 / processor["releaseFrames"])
+    slope = 1 - 1 / processor["ratio"]
     for index, ((left, right), (key_sample,), (out_left, out_right)) in enumerate(
         zip(struct.iter_unpack("<hh", dry), struct.iter_unpack("<h", key), struct.iter_unpack("<ff", pcm), strict=True)
     ):
         peak = abs(key_sample) / 32768
         envelope = peak if peak > envelope else release * envelope + (1 - release) * peak
         level = 20 * log10(max(envelope, 1e-20))
-        gain = 10 ** (-slope * max(0, level - PROCESSOR["thresholdDbFs"]) / 20)
+        gain = 10 ** (-slope * max(0, level - processor["thresholdDbFs"]) / 20)
         assert isclose(out_left, left / 32768 * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "left", out_left)
         assert isclose(out_right, right / 32768 * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "right", out_right)
 
 
-def save_replay_evidence(directory, archive, channel_id, device_id, pcm, probe, module):
+def save_replay_evidence(directory, archive, channel_id, device_id, pcm, probe, module, *, processor=PROCESSOR):
+    assert processor in (PROCESSOR, SAVED_PROCESSOR), "unsupported fixture processor"
     inputs, dry, key = inspect_inputs(archive, channel_id, device_id)
     samples = pack_stereo(pcm)
-    check_pcm(samples, dry, key)
+    check_pcm(samples, dry, key, processor)
     receipt = {"format": "OSTF-CLAP-Sidechain-Replay-1", "archive": identity(archive), "inputs": inputs,
-               "processor": PROCESSOR, "output": {"encoding": "float32le-interleaved", "sampleRate": RATE,
+               "processor": processor, "output": {"encoding": "float32le-interleaved", "sampleRate": RATE,
                                                     "channels": 2, "frames": len(pcm), **identity(samples)},
                "reference": {"probe": identity(Path(probe).read_bytes()), "module": identity(Path(module).read_bytes())}}
     directory.mkdir()
@@ -96,7 +99,7 @@ def save_replay_evidence(directory, archive, channel_id, device_id, pcm, probe, 
 
 def _read_verified_replay(directory):
     receipt = json.loads((directory / "receipt.json").read_text(encoding="utf-8"))
-    assert receipt["format"] == "OSTF-CLAP-Sidechain-Replay-1" and receipt["processor"] == PROCESSOR
+    assert receipt["format"] == "OSTF-CLAP-Sidechain-Replay-1" and receipt["processor"] in (PROCESSOR, SAVED_PROCESSOR)
     archive = (directory / "release.ostfp").read_bytes()
     assert identity(archive) == receipt["archive"], "archive identity mismatch"
     inputs, dry, key = inspect_inputs(archive, receipt["inputs"]["channelId"], receipt["inputs"]["deviceId"])
@@ -104,15 +107,51 @@ def _read_verified_replay(directory):
     pcm = (directory / "reference.f32le").read_bytes()
     assert receipt["output"] == {"encoding": "float32le-interleaved", "sampleRate": RATE, "channels": 2,
                                  "frames": inputs["program"]["frames"], **identity(pcm)}, "PCM receipt mismatch"
-    check_pcm(pcm, dry, key)
+    check_pcm(pcm, dry, key, receipt["processor"])
     return receipt, dry, key, pcm
 
 
 def verify_replay_evidence(directory, host_pcm=None):
     receipt, dry, key, _ = _read_verified_replay(directory)
     if host_pcm is not None:
-        check_pcm(host_pcm.read_bytes(), dry, key)
+        check_pcm(host_pcm.read_bytes(), dry, key, receipt["processor"])
     return receipt["output"]["frames"]
+
+
+def verify_saved_reopen(directory):
+    reopened_directory = directory / "after-save"
+    before, _, _, before_pcm = _read_verified_replay(directory)
+    after, _, _, after_pcm = _read_verified_replay(reopened_directory)
+    assert (before["processor"], after["processor"]) == (PROCESSOR, SAVED_PROCESSOR), "saved processor transition differs"
+    assert before["reference"] == after["reference"], "reference host binaries changed"
+    initial_inputs, saved_inputs = before["inputs"], after["inputs"]
+    assert initial_inputs["state"] != saved_inputs["state"], "native state did not change"
+    assert {**initial_inputs, "state": saved_inputs["state"]} == saved_inputs, "saved audio inputs or routing changed"
+    assert before["archive"] != after["archive"] and before_pcm != after_pcm
+
+    def read_members(path):
+        with ZipFile(path / "release.ostfp") as bundle:
+            return {name: bundle.read(name) for name in bundle.namelist()}
+
+    original, saved = read_members(directory), read_members(reopened_directory)
+    assert set(original) == set(saved), "archive members differ"
+    production = json.loads(original[PRODUCTION])
+    device, = [device for device in production["devices"] if device["id"] == initial_inputs["deviceId"]]
+    manifest = json.loads(original["manifest.json"])
+    binding, = [row for row in manifest["bindings"] if row["documentPath"] == PRODUCTION and
+                row["resourceKind"] == "productionAsset" and row["resourceId"] == device["stateAssetId"]]
+    asset, = [row for row in manifest["assets"] if row["id"] == binding["assetId"]]
+    changed = {name for name in original if original[name] != saved[name]}
+    assert changed == {"manifest.json", PRODUCTION, asset["path"]}, "unrelated archive member was changed"
+    resource, = [row for row in production["assets"] if row["id"] == device["stateAssetId"]]
+    state = saved_inputs["state"]
+    resource.update(sha256=state["sha256"], byteLength=state["byteLength"])
+    assert json.loads(saved[PRODUCTION]) == production, "unrelated Production data changed"
+    asset.update(sha256=state["sha256"], sizeBytes=state["byteLength"])
+    document, = [row for row in manifest["documents"] if row["path"] == PRODUCTION]
+    document["sha256"] = identity(saved[PRODUCTION])["sha256"]
+    assert json.loads(saved["manifest.json"]) == manifest, "unrelated Manifest data changed"
+    return before["output"]["frames"]
 
 
 def _check_routing_observation(source, replay, capture_identity):
@@ -141,7 +180,7 @@ def make_host_capture_receipt(directory, host_pcm, opened_archive, host_name, ho
     if archive_identity != receipt["archive"]:
         raise ValueError("The supplied host input archive differs from the reference OSTFP")
     observed = host_pcm.read_bytes()
-    check_pcm(observed, dry, key)
+    check_pcm(observed, dry, key, receipt["processor"])
     capture_identity = identity(observed)
     result = {
         "format": "OSTF-CLAP-Sidechain-Host-Capture-1",
@@ -171,6 +210,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--host-pcm", type=Path, help="also compare interleaved stereo Float32 LE without a header")
+    parser.add_argument("--verify-saved-reopen", action="store_true", help="also compare the after-save replay bundle")
     receipts = parser.add_mutually_exclusive_group()
     receipts.add_argument("--write-host-receipt", type=Path, help="save a capture comparison to a new JSON file")
     receipts.add_argument("--verify-host-receipt", type=Path, help="recheck a saved capture comparison")
@@ -180,6 +220,8 @@ def main():
     parser.add_argument("--host-build")
     args = parser.parse_args()
     if args.write_host_receipt or args.verify_host_receipt:
+        if args.verify_saved_reopen:
+            parser.error("--verify-saved-reopen is a separate comparison")
         if args.host_pcm is None or args.opened_archive is None:
             parser.error("host receipts require --host-pcm and --opened-archive")
         if args.write_host_receipt:
@@ -203,6 +245,9 @@ def main():
         parser.error("capture metadata requires --write-host-receipt or --verify-host-receipt")
     frames = verify_replay_evidence(args.directory, args.host_pcm)
     print(f"Verified {frames} stereo frames and the saved CLAP state, route and WAV slices.")
+    if args.verify_saved_reopen:
+        frames = verify_saved_reopen(args.directory)
+        print(f"Verified the saved state transition and reopened stereo output at {frames} frames per capture.")
 
 
 if __name__ == "__main__":
