@@ -535,10 +535,10 @@ jobs:
           cmake --build "$work/consumer-build" --config Release
           ctest --test-dir "$work/consumer-build" -C Release --show-only=json-v1 | python -c '
           import json, sys
-          expected = {"portable_dsp_wav_gain", "portable_dsp_standalone_chord_wav"}
+          expected = {"portable_dsp_wav_gain", "portable_dsp_standalone_chord_wav", "portable_dsp_sidechain"}
           missing = expected - {test["name"] for test in json.load(sys.stdin)["tests"]}
           if missing:
-              sys.exit("Missing standalone WAV tests: " + ", ".join(sorted(missing)))'
+              sys.exit("Missing standalone tests: " + ", ".join(sorted(missing)))'
           ctest --test-dir "$work/consumer-build" -C Release --output-on-failure --no-tests=error
       - name: Build and consume the optional C ABI
         run: |

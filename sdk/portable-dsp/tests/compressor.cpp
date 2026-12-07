@@ -60,6 +60,50 @@ bool check_soft_knee_and_makeup() {
     return true;
 }
 
+bool check_sidechain() {
+    constexpr portable_dsp::ProcessSpec spec{48000, 4, 2};
+    const double threshold = 20 * std::log10(0.25);
+    constexpr std::array<float, 8> program{0.5f, -0.25f, 0.5f, -0.25f, 0.5f, -0.25f, 0.5f, -0.25f};
+    constexpr std::array<float, 4> mono{0, -1, 0.25f, 0};
+    constexpr std::array<float, 8> stereo{0, 0, 0.125f, -1, 0.25f, -0.125f, 0, 0};
+    portable_dsp::Compressor compressor;
+    auto exact = program;
+    if (compressor.process_sidechain(nullptr, 0, nullptr, 1) ||
+        !compressor.prepare(spec, {threshold, 2, 0, 0, 0, 0}) ||
+        !compressor.process_sidechain(exact.data(), 4, mono.data(), 1) ||
+        exact != std::array<float, 8>{0.5f, -0.25f, 0.25f, -0.125f, 0.5f, -0.25f, 0.5f, -0.25f}) {
+        return false;
+    }
+
+    const portable_dsp::CompressorSettings smooth{threshold, 2, 0, 2, 5, 0};
+    portable_dsp::Compressor reference;
+    auto one_block = program;
+    auto split = program;
+    if (!reference.prepare(spec, smooth) || !compressor.prepare(spec, smooth) ||
+        !reference.process_sidechain(one_block.data(), 4, stereo.data(), 2) ||
+        !compressor.process_sidechain(split.data(), 2, mono.data(), 1)) {
+        return false;
+    }
+    std::array<float, 2> invalid{0, std::numeric_limits<float>::quiet_NaN()};
+    auto invalid_program = std::array<float, 4>{0.5f, -0.25f, std::numeric_limits<float>::infinity(), -0.25f};
+    auto unchanged = split;
+    if (compressor.process_sidechain(split.data() + 4, 2, invalid.data(), 1) || split != unchanged ||
+        compressor.process_sidechain(invalid_program.data(), 2, stereo.data() + 4, 2) ||
+        invalid_program != std::array<float, 4>{0.5f, -0.25f, std::numeric_limits<float>::infinity(), -0.25f} ||
+        compressor.process_sidechain(split.data() + 4, 2, split.data() + 3, 1) || split != unchanged ||
+        compressor.process_sidechain(split.data() + 4, 2, nullptr, 1) ||
+        compressor.process_sidechain(split.data() + 4, 2, stereo.data(), 3) ||
+        !compressor.process_sidechain(nullptr, 0, nullptr, 2) ||
+        !compressor.process_sidechain(split.data() + 4, 2, stereo.data() + 4, 2) || split != one_block) {
+        return false;
+    }
+    float left[]{0.5f}, right[]{-0.25f};
+    float* planar[]{left, right};
+    std::array<float, 2> interleaved{0.5f, -0.25f};
+    return compressor.process_planar(planar, 1, 2) && reference.process(interleaved.data(), 1) &&
+           left[0] == interleaved[0] && right[0] == interleaved[1];
+}
+
 bool check_transactionality() {
     constexpr portable_dsp::ProcessSpec spec{48000, 2, 2};
     constexpr portable_dsp::CompressorSettings settings{-6, 2, 12, 0, 3, 24};
@@ -94,7 +138,7 @@ bool check_transactionality() {
 }  // namespace
 
 int main() {
-    if (!check_layouts_and_release() || !check_soft_knee_and_makeup() || !check_transactionality()) {
+    if (!check_layouts_and_release() || !check_soft_knee_and_makeup() || !check_sidechain() || !check_transactionality()) {
         std::fputs("Compressor stereo, layout or transactional verification failed.\n", stderr);
         return 1;
     }

@@ -1499,6 +1499,28 @@ prepareはオーディオコールバックの外で実行します。処理は�
 
 インストール済みライブラリを使うサンプルのビルドでportable_dsp_stereo_compressorターゲットを実行します。 [実行例のソース](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [公開ヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a id="standalone-sidechain"></a>
+
+### 別の信号を使って音量を下げる
+
+声やキックを検出に使って、音楽の音量を下げられます。検出信号はミックスせず、処理対象と同じサンプルレートのモノまたはステレオFloat32を渡します。各フレームで検出信号の絶対値が最大のサンプルを使い、全チャンネルに同じゲインを適用します。
+
+```mermaid
+flowchart LR
+    Program["音楽"] --> Apply["音楽にゲインを適用"]
+    Key["声やキック"] --> Detector["ピーク検出とゲイン計算"] --> Apply
+    Apply --> Out["音量を下げた音楽"]
+```
+
+```cpp
+bool process_sidechain(float* interleaved, std::size_t frames,
+                       const float* detector, std::size_t detector_channels) noexcept;
+```
+
+処理対象のチャンネル数と最大ブロック長でコンプレッサーを準備します。処理対象と検出信号のバッファーは分離し、同じフレーム数をそれぞれのチャンネル数でインターリーブします。検出信号は読み取り専用です。ブロック境界をまたいだり内部検出に切り替えたりしても、アタック・リリースの状態を引き継ぎます。不正なブロックでは処理対象と状態を保持します。準備後の処理でメモリーの追加確保は発生しません。
+
+インストール済みライブラリのサンプル `portable_dsp_sidechain` を実行できます。比率2:1、しきい値約−12.04 dBFSの例で、モノのパルスが鳴る1フレームだけステレオの (0.5, −0.25) が (0.25, −0.125) になります。このプレビューのサイドチェーンは単体C++から利用できます。 [C++](../../../../../sdk/portable-dsp/examples/standalone/duck_stereo.cpp) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
+
 <a name="standalone-hard-clip"></a>
 
 <a id="hard-clip-a-wet-signal"></a>

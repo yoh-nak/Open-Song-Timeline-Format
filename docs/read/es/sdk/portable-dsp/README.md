@@ -1499,6 +1499,28 @@ Ejecuta prepare fuera de la función de audio. El procesamiento admite búferes 
 
 Ejecuta portable_dsp_stereo_compressor desde la compilación del ejemplo que usa la biblioteca instalada. [Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [Cabecera pública](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a id="standalone-sidechain"></a>
+
+### Atenuar el programa con una entrada de cadena lateral
+
+La voz o el bombo pueden atenuar la música sin mezclarse con ella. Entrega un detector Float32 mono o estéreo a la frecuencia del programa. Su pico absoluto por cuadro controla una ganancia común a todos los canales.
+
+```mermaid
+flowchart LR
+    Program["Música"] --> Apply["Aplicar ganancia a la música"]
+    Key["Voz o bombo"] --> Detector["Pico enlazado y ganancia"] --> Apply
+    Apply --> Out["Música atenuada"]
+```
+
+```cpp
+bool process_sidechain(float* interleaved, std::size_t frames,
+                       const float* detector, std::size_t detector_channels) noexcept;
+```
+
+Prepara el compresor para el número de canales del programa y el tamaño máximo de bloque. Usa búferes separados con el mismo número de cuadros, cada uno intercalado con su número de canales. El detector es de solo lectura. El estado de ataque y relajación se conserva entre bloques y al alternar entre el detector interno y el externo. Un bloque inválido conserva el audio y la envolvente. El procesamiento no reserva memoria después de la preparación.
+
+Compila y ejecuta el ejemplo `portable_dsp_sidechain` con la biblioteca instalada. Con relación 2:1 y umbral cercano a −12,04 dBFS, el pulso mono reduce un cuadro estéreo de (0,5, −0,25) a (0,25, −0,125). Esta vista previa ofrece la cadena lateral desde C++ independiente. [C++](../../../../../sdk/portable-dsp/examples/standalone/duck_stereo.cpp) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
+
 <a name="standalone-hard-clip"></a>
 
 <a id="hard-clip-a-wet-signal"></a>

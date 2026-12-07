@@ -1,4 +1,6 @@
 {
+  "Standalone sidechain": "単体版のサイドチェーン",
+  "The standalone C++ compressor can use a separate mono or stereo sidechain to duck interleaved program audio. The same envelope continues across detector layout changes and a rejected block preserves program samples and detector state.": "独立C++コンプレッサーは、別のモノまたはステレオの検出信号でインターリーブされた処理対象の音量を下げられます。検出入力のレイアウトが変わっても状態を引き継ぎ、不正なブロックでは処理対象のサンプルと検出状態を保持します。",
   "Saved-project level comparison": "保存プロジェクトの音量比較",
   "The saved-project preview compares the bound source and rendered WAV on aligned 384-frame windows. Windows cross-checked per-channel peak and RMS values for both recordings over all 176 windows.": "保存プロジェクトのプレビューは、紐付けられた元WAVと出力WAVを同じ384フレーム区間で比較します。Windowsで両音声・両チャンネルのピークとRMSを176区間すべてで照合しました。",
   ". JavaScript checks every PCM24 sample against its render and the standalone WAV inspector checks peaks.": "へ書き出します。JavaScriptは全PCM24サンプルを自分の処理結果と照合し、単体のWAV検査ツールがピークを確認します。",

@@ -1,4 +1,6 @@
 {
+  "別のモノまたはステレオの信号で、処理対象の音量を下げる機能をPortable DSPのC++コンプレッサーに追加した。Windowsの試験では、ブロックを分割して検出入力をモノからステレオへ切り替えても結果が一致し、不正な入力で音声や状態が変わらないことを確認した。正式リリースは保留。": "Added support for ducking program audio using a separate mono or stereo detector in the Portable DSP C++ compressor. Windows verified identical results across split blocks while changing the detector from mono to stereo. Invalid input preserved both audio and state. The formal release remains on hold.",
+  "独立C++コンプレッサーでサイドチェーンを使う": "Use a sidechain in the standalone C++ compressor",
   "OSTFPに紐付いた元WAVと再処理後のWAVを、同じ384フレーム区間で計測する例を追加した。Windowsで両音声のピークとRMSを176区間すべてで独立に照合した。SVGは共通の時間軸と振幅スケールで比較し、JSONには計測値とファイルのSHA-256を記録する。正式リリースは保留。": "Added an example that measures the WAV bound in OSTFP and the rendered WAV on matching 384-frame windows. On Windows, independent calculations agreed with both files' peaks and RMS over all 176 windows. The SVG uses common time and amplitude scales. The JSON records measurements and file SHA-256 hashes. The formal release remains on hold.",
   "OSTFPの処理前後を同じ時間軸で比較する": "Compare saved OSTFP audio before and after processing",
   "OSTFPの再現音をWAVで試聴する": "Listen to the saved OSTFP render as WAV",

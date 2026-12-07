@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2372
+[All entries](PROGRESS.md) · 2301–2373
+
+<a id="独立cコンプレッサーでサイドチェーンを使う"></a>
+## Use a sidechain in the standalone C++ compressor
+
+Added support for ducking program audio using a separate mono or stereo detector in the Portable DSP C++ compressor. Windows verified identical results across split blocks while changing the detector from mono to stereo. Invalid input preserved both audio and state. The formal release remains on hold.
 
 <a id="ostfpの処理前後を同じ時間軸で比較する"></a>
 ## Compare saved OSTFP audio before and after processing

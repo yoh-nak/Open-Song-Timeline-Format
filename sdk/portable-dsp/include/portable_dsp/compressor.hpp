@@ -17,7 +17,7 @@ struct CompressorSettings {
     double makeup_db{};
 };
 
-// Linked peak compression with its input as the detector.
+// Linked peak compression with a program or external detector.
 class Compressor final {
 public:
     Compressor() = default;
@@ -35,14 +35,21 @@ public:
     bool process(float* interleaved, std::size_t frames) noexcept;
     bool process_planar(float* const* buffers, std::size_t frames, std::size_t channels) noexcept;
 
+    // Apply one gain per frame to every program channel, using the linked peak
+    // from a separate, frame-aligned mono or stereo detector. The two buffers
+    // must be disjoint and contain frames times their respective channel counts.
+    // The detector is read-only. Calls share the prepared envelope and clock.
+    bool process_sidechain(float* interleaved, std::size_t frames, const float* detector,
+                           std::size_t detector_channels) noexcept;
+
     // An output may exactly match its own input. Other input/output overlap
     // and overlapping outputs are invalid. Each buffer contains frames samples.
     bool process_planar(const float* const* inputs, float* const* outputs,
                         std::size_t frames, std::size_t channels) noexcept;
 
 private:
-    template <typename Block>
-    bool process_block(Block block, std::size_t frames) noexcept;
+    template <typename Block, typename Detector>
+    bool process_block(Block block, Detector detector, std::size_t detector_channels, std::size_t frames) noexcept;
     double gain_for(double envelope) const noexcept;
 
     std::vector<float> output_;

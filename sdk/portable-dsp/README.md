@@ -1430,6 +1430,28 @@ Prepare outside the audio callback. Processing supports interleaved or planar Fl
 
 Run the portable_dsp_stereo_compressor target from the installed-library example build. [Example source](examples/standalone/compress_stereo.cpp) · [Public header](include/portable_dsp/compressor.hpp)
 
+<a id="standalone-sidechain"></a>
+
+### Duck program audio from a separate sidechain
+
+A voice or kick can duck the music without being mixed into it. Feed a separate mono or stereo Float32 key at the program sample rate. The largest absolute key sample in each frame drives one shared gain for all program channels.
+
+```mermaid
+flowchart LR
+    Program["Music"] --> Apply["Apply gain to music"]
+    Key["Voice or kick"] --> Detector["Linked peak and gain"] --> Apply
+    Apply --> Out["Ducked music"]
+```
+
+```cpp
+bool process_sidechain(float* interleaved, std::size_t frames,
+                       const float* detector, std::size_t detector_channels) noexcept;
+```
+
+Prepare the compressor for the program channel count and maximum block size. Supply a disjoint detector buffer and the same number of frames in both buffers. Each buffer is interleaved at its own channel count. The key stays read-only. Attack and release state carry across blocks and switching between the built-in detector and the external key. An invalid block preserves both the program buffer and the envelope. The method runs without allocation after preparation.
+
+Build and run the installed-library example target `portable_dsp_sidechain`. Its mono pulse halves stereo samples (0.5, −0.25) to (0.25, −0.125) for one frame at a 2:1 ratio and a threshold of about −12.04 dBFS. This preview exposes the sidechain through standalone C++. [C++](examples/standalone/duck_stereo.cpp) · [API](include/portable_dsp/compressor.hpp)
+
 <a name="standalone-hard-clip"></a>
 
 ### Hard-clip a wet signal

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <limits>
 
 namespace portable_dsp {
@@ -59,7 +60,34 @@ bool Compressor::process(float* interleaved, std::size_t frames) noexcept {
     if (channels_ == 0 || frames > max_block_frames_ || (interleaved == nullptr && frames != 0)) {
         return false;
     }
-    return process_block(detail::InterleavedBlock{interleaved, channels_}, frames);
+    const detail::InterleavedBlock block{interleaved, channels_};
+    return process_block(block, block, channels_, frames);
+}
+
+bool Compressor::process_sidechain(float* interleaved, std::size_t frames, const float* detector,
+                                   std::size_t detector_channels) noexcept {
+    if (channels_ == 0 || frames > max_block_frames_ || (detector_channels != 1 && detector_channels != 2)) {
+        return false;
+    }
+    if (frames == 0) {
+        return true;
+    }
+    if (interleaved == nullptr || detector == nullptr || frames > std::numeric_limits<std::ptrdiff_t>::max() / detector_channels) {
+        return false;
+    }
+    const std::less<const float*> less;
+    if (less(interleaved, detector + frames * detector_channels) && less(detector, interleaved + frames * channels_)) {
+        return false;
+    }
+    struct Sidechain {
+        const float* samples;
+        std::size_t channels;
+        float input(std::size_t frame, std::size_t channel) const noexcept {
+            return samples[frame * channels + channel];
+        }
+    };
+    return process_block(detail::InterleavedBlock{interleaved, channels_}, Sidechain{detector, detector_channels},
+                         detector_channels, frames);
 }
 
 bool Compressor::process_planar(float* const* buffers, std::size_t frames, std::size_t channels) noexcept {
@@ -73,7 +101,7 @@ bool Compressor::process_planar(const float* const* inputs, float* const* output
         !block.valid_routes(frames)) {
         return false;
     }
-    return process_block(block, frames);
+    return process_block(block, block, channels_, frames);
 }
 
 double Compressor::gain_for(double envelope) const noexcept {
@@ -90,14 +118,14 @@ double Compressor::gain_for(double envelope) const noexcept {
     return normalized(std::exp(exponent));
 }
 
-template <typename Block>
-bool Compressor::process_block(Block block, std::size_t frames) noexcept {
+template <typename Block, typename Detector>
+bool Compressor::process_block(Block block, Detector detector, std::size_t detector_channels, std::size_t frames) noexcept {
     double envelope = envelope_;
     constexpr double max_sample = std::numeric_limits<float>::max();
     for (std::size_t frame = 0; frame < frames; ++frame) {
         double peak = 0.0;
-        for (std::size_t channel = 0; channel < channels_; ++channel) {
-            const double input = block.input(frame, channel);
+        for (std::size_t channel = 0; channel < detector_channels; ++channel) {
+            const double input = detector.input(frame, channel);
             if (!std::isfinite(input)) {
                 return false;
             }

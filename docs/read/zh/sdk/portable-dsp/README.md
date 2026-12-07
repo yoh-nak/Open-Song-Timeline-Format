@@ -1499,6 +1499,28 @@ CompressorSettings 中 threshold_db 和 makeup_db 的范围为 −120 至 24 dB�
 
 在使用已安装库构建的示例中运行 portable_dsp_stereo_compressor 目标。 [示例源代码](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [公共头文件](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a id="standalone-sidechain"></a>
+
+### 用独立侧链衰减主信号
+
+人声或底鼓可以压低音乐，检测信号与音乐分开。向检测输入提供与主信号同采样率的单声道或立体声 Float32。检测输入每帧的最大绝对采样值为主信号所有声道计算同一个增益。
+
+```mermaid
+flowchart LR
+    Program["音乐"] --> Apply["对音乐应用增益"]
+    Key["人声或底鼓"] --> Detector["联动峰值和增益"] --> Apply
+    Apply --> Out["衰减后的音乐"]
+```
+
+```cpp
+bool process_sidechain(float* interleaved, std::size_t frames,
+                       const float* detector, std::size_t detector_channels) noexcept;
+```
+
+按主信号的声道数与最大块长初始化压缩器。两个缓冲区相互独立，帧数相同，并按各自的声道数交错排列。检测信号只读。起音和释放状态在跨块期间以及在内置检测和外部检测之间切换时连续。无效块会保留音频和包络状态。准备后处理无需分配内存。
+
+使用已安装的库构建并运行 `portable_dsp_sidechain`。压缩比 2:1、阈值约 −12.04 dBFS 时，一个单声道脉冲使对应立体声帧从 (0.5, −0.25) 变为 (0.25, −0.125)。本预览通过独立 C++ 接口提供侧链。 [C++](../../../../../sdk/portable-dsp/examples/standalone/duck_stereo.cpp) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
+
 <a name="standalone-hard-clip"></a>
 
 <a id="hard-clip-a-wet-signal"></a>

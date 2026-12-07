@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2372
+[Todos los registros](PROGRESS.md) · 2301–2373
+
+<a id="独立cコンプレッサーでサイドチェーンを使う"></a>
+## Usar una cadena lateral en el compresor C++ independiente
+
+El compresor C++ de Portable DSP admite ahora un detector mono o estéreo separado para atenuar el programa. En Windows se verificó un resultado idéntico al dividir el bloque y cambiar de detector mono a estéreo. Una entrada no válida conservó el audio y el estado. La publicación formal sigue en pausa.
 
 <a id="ostfpの処理前後を同じ時間軸で比較する"></a>
 ## Comparar el audio OSTFP antes y después del procesamiento

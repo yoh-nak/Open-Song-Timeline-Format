@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++コンプレッサーでサイドチェーンを使う
+
+別のモノまたはステレオの信号で、処理対象の音量を下げる機能をPortable DSPのC++コンプレッサーに追加した。Windowsの試験では、ブロックを分割して検出入力をモノからステレオへ切り替えても結果が一致し、不正な入力で音声や状態が変わらないことを確認した。正式リリースは保留。
+
 ## OSTFPの処理前後を同じ時間軸で比較する
 
 OSTFPに紐付いた元WAVと再処理後のWAVを、同じ384フレーム区間で計測する例を追加した。Windowsで両音声のピークとRMSを176区間すべてで独立に照合した。SVGは共通の時間軸と振幅スケールで比較し、JSONには計測値とファイルのSHA-256を記録する。正式リリースは保留。

@@ -1,4 +1,8 @@
 {
+  "Standalone sidechain": "独立侧链",
+  "The standalone C++ compressor can use a separate mono or stereo sidechain to duck interleaved program audio. The same envelope continues across detector layout changes and a rejected block preserves program samples and detector state.": "独立 C++ 压缩器可使用单声道或立体声侧链衰减交错主信号。切换检测布局时包络连续，被拒绝的处理块保留主信号和检测状态。",
+  "別のモノまたはステレオの信号で、処理対象の音量を下げる機能をPortable DSPのC++コンプレッサーに追加した。Windowsの試験では、ブロックを分割して検出入力をモノからステレオへ切り替えても結果が一致し、不正な入力で音声や状態が変わらないことを確認した。正式リリースは保留。": "Portable DSP 的 C++ 压缩器新增使用独立单声道或立体声检测信号衰减主信号的功能。Windows 验证分块处理并将检测输入从单声道切换为立体声时结果一致。无效输入保留音频和状态。正式发布继续暂缓。",
+  "独立C++コンプレッサーでサイドチェーンを使う": "在独立 C++ 压缩器中使用侧链",
   "Saved-project level comparison": "已保存项目的电平对照",
   "The saved-project preview compares the bound source and rendered WAV on aligned 384-frame windows. Windows cross-checked per-channel peak and RMS values for both recordings over all 176 windows.": "预览在相同的 384 帧区间比较绑定的原始 WAV 和渲染后的 WAV。在 Windows 上核对了两个录音的各声道峰值和 RMS，覆盖全部 176 个区间。",
   "OSTFPに紐付いた元WAVと再処理後のWAVを、同じ384フレーム区間で計測する例を追加した。Windowsで両音声のピークとRMSを176区間すべてで独立に照合した。SVGは共通の時間軸と振幅スケールで比較し、JSONには計測値とファイルのSHA-256を記録する。正式リリースは保留。": "新增示例在同一组 384 帧区间测量 OSTFP 绑定的源 WAV 和渲染后的 WAV。在 Windows 上独立核对了两个文件全部 176 个区间的峰值和 RMS。SVG 使用统一的时间轴和振幅刻度，JSON 记录测量值与文件 SHA-256。正式发布继续暂缓。",
