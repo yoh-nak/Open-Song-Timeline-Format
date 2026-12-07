@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2383
+[All entries](PROGRESS.md) · 2301–2384
+
+<a id="保存したclapサイドチェーンの入力を復元する"></a>
+## Restore the saved CLAP sidechain input
+
+The Windows reference host resolved one mono WAV frame from the OSTFP connection and resource binding and sent it to the live CLAP port. It rejected a port ID mismatch and supplied silence to the unconnected instance. It checked output after save and Undo. Fifteen CLAP tests and seven state regression tests passed. Formal release remains on hold.
 
 <a id="clapサイドチェーンの設定をostfpで再現する"></a>
 ## Restore CLAP sidechain settings from OSTFP

@@ -4,19 +4,24 @@ from argparse import ArgumentParser
 from contextlib import closing, contextmanager
 from io import BytesIO
 import json
-from math import isclose
+from math import isclose, log10
 from pathlib import Path
 from queue import Empty, Queue
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
+import wave
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
-from ostf_sdk import ByteSequence, SqliteEfficientCheckpointStorage, parse_draft_tool_parameter_catalog, replace_ostfp_plugin_state
+from ostf_sdk import (
+    ByteSequence, SqliteEfficientCheckpointStorage, inspect_edition_ostfp,
+    parse_draft_tool_parameter_catalog, replace_ostfp_plugin_state,
+)
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -40,6 +45,9 @@ class SidechainBackend:
             self.metadata[control] = {"id": control, "name": bytes.fromhex(name).decode("utf-8"),
                                       "type": "number", "unit": unit, "writable": True,
                                       "minimum": float(minimum), "maximum": float(maximum)}
+        status, port_id, channels = self._reply()
+        assert status == "detector" and int(channels) == 1
+        self.detector_id = f"clap-port.{int(port_id)}"
 
     def _receive(self):
         try:
@@ -83,9 +91,9 @@ class SidechainBackend:
             raise RuntimeError(f"CLAP did not accept exact fixture value {after}: {reply}")
         return {"status": "applied", "value": float(value)}
 
-    def check_pcm(self, attenuation_db):
+    def check_pcm(self, attenuation_db, key=1):
         assert self._send("render 0") == ["pcm", "0.5", "-0.25"]
-        status, left, right = self._send("render 1")
+        status, left, right = self._send(f"render {key:.17g}")
         gain = 10 ** (-attenuation_db / 20)
         assert status == "pcm" and isclose(float(left), 0.5 * gain, rel_tol=1e-7)
         assert isclose(float(right), -0.25 * gain, rel_tol=1e-7)
@@ -150,6 +158,29 @@ def open_sidechain(command):
                 process.kill()
 
 
+def read_detector_sample(package, production, binding, live_port_id):
+    connections = [link for link in production["sidechainConnections"] if link["targetDeviceId"] == binding.device_id]
+    if not connections:
+        return 0.0
+    link, = connections
+    if link["targetPortId"] != live_port_id:
+        raise ValueError("Saved detector port differs from live CLAP port")
+    routing = package.production_routing
+    assert routing is not None and not routing.issues and routing.cycle_status == "not-detected"
+    source = link["sourceChannelId"]
+    assert any(edge.kind == "sidechain" and edge.id == link["id"] and edge.enabled and
+               edge.source_channel_id == source and edge.target_channel_id == binding.channel_id for edge in routing.edges)
+    assert link["tapPoint"] == "preFader" and link["gainDb"] == 0 and link["followMute"] is False
+    region, = [row for row in production["audioRegions"] if row["channelId"] == source]
+    assert (region["startTick"], region["sourceFrameCount"], region["gainDb"], region["mute"]) == (0, 1, 0, False)
+    asset = package.resolve_resource(PRODUCTION, "productionAsset", region["sourceAssetId"])
+    with wave.open(BytesIO(asset.copy_bytes()), "rb") as pcm:
+        assert (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) == (1, 2, 48_000)
+        pcm.setpos(region["sourceStartFrame"])
+        sample, = struct.unpack("<h", pcm.readframes(1))
+    return sample / 32768
+
+
 def check_checkpoint(command, directory):
     project = "sidechain-checkpoint"
     target, peer = "vocal-ducking", "drum-ducking"
@@ -163,8 +194,11 @@ def check_checkpoint(command, directory):
         assert other.compare_and_set(1, "ratio", 4, 2) == {"status": "applied", "value": 2}
         other.check_pcm(9)
         initial = {key: backend.capture_state() for key, backend in ((target, lead), (peer, other))}
+        route = {"id": "voice-key", "sourceChannelId": "detector", "targetDeviceId": target,
+                 "targetPortId": lead.detector_id, "tapPoint": "preFader", "followMute": False,
+                 "gainDb": 0, "enabled": True}
         archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()),
-                                project_id=project, title="CLAP sidechain state example")
+                                project_id=project, title="CLAP sidechain state example", sidechain=route)
         original = ByteSequence.capture(archive, LIMITS.max_archive_bytes)
         assert read_bound_states(archive, bindings) == initial
 
@@ -192,12 +226,23 @@ def check_checkpoint(command, directory):
     def reopen(data, expected, attenuation):
         states = read_bound_states(data, bindings)
         assert states == expected
-        for key, reduction in ((target, attenuation), (peer, 9)):
+        package = inspect_edition_ostfp(data, LIMITS)
+        production = json.loads(package.read_member(PRODUCTION).copy_bytes())
+        assert production["sidechainConnections"] == [route]
+        try:
+            read_detector_sample(package, production, bindings[target], "different-port")
+        except ValueError as error:
+            assert str(error) == "Saved detector port differs from live CLAP port"
+        else:
+            raise AssertionError("Mismatched detector port was accepted")
+        for key, reduction, expected_input in ((target, attenuation, -0.5), (peer, 0, 0.0)):
             with open_sidechain(command) as backend:
                 assert backend.capture_state() == initial[target]
                 backend.restore_state(states[key])
                 assert backend.capture_state() == expected[key]
-                backend.check_pcm(reduction)
+                detector = read_detector_sample(package, production, bindings[key], backend.detector_id)
+                assert detector == expected_input
+                backend.check_pcm(reduction, detector)
 
     with storage() as store:
         applied = store.read(project)
@@ -207,14 +252,14 @@ def check_checkpoint(command, directory):
             assert set(before.namelist()) == set(after.namelist())
             changed = {name for name in before.namelist() if before.read(name) != after.read(name)}
             assert changed == {"manifest.json", PRODUCTION, f"assets/{target}-state.bin"}
-        reopen(data, {**initial, target: edited}, 6)
+        reopen(data, {**initial, target: edited}, (12 + 20 * log10(0.5)) / 2)
         assert store.replace(project, applied.revision, original, "undo").revision == "3"
         assert store.replace(project, applied.revision, candidate, "stale-save").state == "conflict"
 
     with storage() as store:
         undone = store.read(project)
         assert undone.revision == "3" and undone.bytes.copy_bytes() == archive
-        reopen(undone.bytes.copy_bytes(), initial, 13.5)
+        reopen(undone.bytes.copy_bytes(), initial, 0.75 * (18 + 20 * log10(0.5)))
 
 
 def main():

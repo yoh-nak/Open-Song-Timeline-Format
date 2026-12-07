@@ -810,7 +810,9 @@ const clap_event_header_t* CLAP_ABI single_parameter(const clap_input_events_t* 
 bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
     const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
     const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
-    if (!state || !params || params->count(plugin) != 2) return false;
+    const auto* ports = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin, CLAP_EXT_AUDIO_PORTS));
+    clap_audio_port_info_t detector{};
+    if (!state || !params || params->count(plugin) != 2 || !ports || !ports->get(plugin, 1, true, &detector)) return false;
     std::cout << "ready " << plugin->desc->id << '\n';
     for (uint32_t index = 0; index < 2; ++index) {
         clap_param_info_t info{};
@@ -818,7 +820,8 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
         std::cout << "info " << info.id << ' ' << info.min_value << ' ' << info.max_value << ' '
                   << gain_session::to_hex(info.name) << '\n';
     }
-    std::cout << std::setprecision(std::numeric_limits<double>::max_digits10) << std::flush;
+    std::cout << "detector " << detector.id << ' ' << detector.channel_count << '\n'
+              << std::setprecision(std::numeric_limits<double>::max_digits10) << std::flush;
 
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream input(line);
@@ -860,7 +863,7 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
             std::cout << (state->load(plugin, &reader) ? "restored" : "invalid") << std::endl;
         } else if (command == "render") {
             float key{}, left = 0.5f, right = -0.25f, out_left{}, out_right{};
-            if (!(input >> key) || (key != 0 && key != 1)) return false;
+            if (!(input >> key) || !std::isfinite(key) || std::abs(key) > 1) return false;
             float* program[]{&left, &right}, *detector[]{&key}, *output[]{&out_left, &out_right};
             const clap_audio_buffer_t inputs[]{{program, nullptr, 2, 0, 0}, {detector, nullptr, 1, 0, 0}};
             clap_audio_buffer_t stereo{output, nullptr, 2, 0, 0};

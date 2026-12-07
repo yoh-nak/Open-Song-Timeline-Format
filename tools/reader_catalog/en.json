@@ -1,4 +1,6 @@
 {
+  "Windowsの参照ホストで、OSTFPの接続と素材参照からモノWAVの1フレームを解決し、実際のCLAPポートに渡した。ポートIDが異なる場合は拒否し、未接続のインスタンスには無音を渡した。保存とUndoの後で出力を照合し、CLAPの15試験と状態の7回帰試験が通過した。正式リリースは保留。": "The Windows reference host resolved one mono WAV frame from the OSTFP connection and resource binding and sent it to the live CLAP port. It rejected a port ID mismatch and supplied silence to the unconnected instance. It checked output after save and Undo. Fifteen CLAP tests and seven state regression tests passed. Formal release remains on hold.",
+  "保存したCLAPサイドチェーンの入力を復元する": "Restore the saved CLAP sidechain input",
   "CLAPサイドチェーンの設定をOSTFPで再現する": "Restore CLAP sidechain settings from OSTFP",
   "Windowsの参照ホストで、同じミキサーチャンネルの2つのCLAPインスタンスをデバイスIDで識別し、編集した一方の設定をOSTFPに保存した。新しいプロセスでそれぞれの設定と音声出力を再現した。スコア、WAV、もう一方の設定はバイト単位で保持され、UndoではZIP原本が戻った。CLAPの15試験と状態の7回帰試験が通過した。正式リリースは保留。": "The Windows reference host identified two CLAP instances on one mixer channel by device ID and saved the edited instance to OSTFP. Fresh processes reproduced each instance's settings and audio output. The score, WAV and peer state were preserved byte for byte, and Undo restored the original ZIP. Fifteen CLAP tests and seven state regression tests passed. Formal release remains on hold.",
   "OSTF ToolsからCLAPサイドチェーンを操作する": "Control the CLAP sidechain through OSTF Tools",

@@ -3976,7 +3976,7 @@ El ejemplo de OSTF Tools lee el umbral en dBFS y la relación como valor `:1` de
 python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --checkpoint
 ```
 
-Con `--checkpoint`, el host guarda el estado CLAP editado en OSTFP e inicia procesos nuevos para restaurar por ID de dispositivo dos instancias del mismo canal de mezcla. Deshacer restaura el ZIP original. La prueba suministra las mismas señales principal y de detección tras la reapertura y comprueba la restauración del estado de forma independiente del enrutamiento del DAW.
+Con `--checkpoint`, el host guarda el estado CLAP editado en OSTFP y restaura dos instancias del mismo canal de mezcla por ID de dispositivo en procesos nuevos. Sigue la conexión de cadena lateral de Production Session hasta un WAV mono vinculado y coteja el ID de puerto guardado con la entrada CLAP. El detector de la otra instancia recibe silencio. Deshacer restaura el ZIP original. La prueba procesa un solo cuadro de detección con una toma previa al fader y ganancia de 0 dB.
 
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 

@@ -3976,7 +3976,7 @@ OSTF Tools 示例从宿主参数目录读取以 dBFS 表示的阈值和以 `:1` 
 python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --checkpoint
 ```
 
-使用 `--checkpoint` 时，宿主将修改后的 CLAP 状态保存到 OSTFP，并启动新进程，按设备 ID 恢复同一混音通道中的两个实例。撤销会恢复原始 ZIP。重新打开后，测试提供相同的主输入和检测信号，可独立于 DAW 路由验证状态恢复。
+使用 `--checkpoint` 时，宿主将修改后的 CLAP 状态保存到 OSTFP，在新进程中按设备 ID 恢复同一混音通道上的两个实例。宿主沿 Production Session 侧链连接找到绑定的单声道 WAV，并核对保存的端口 ID 与实际 CLAP 输入。另一实例的检测输入接收静音。撤销将恢复原始 ZIP。此测试处理一个推子前检测帧，增益为 0 dB。
 
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存したCLAPサイドチェーンの入力を復元する
+
+Windowsの参照ホストで、OSTFPの接続と素材参照からモノWAVの1フレームを解決し、実際のCLAPポートに渡した。ポートIDが異なる場合は拒否し、未接続のインスタンスには無音を渡した。保存とUndoの後で出力を照合し、CLAPの15試験と状態の7回帰試験が通過した。正式リリースは保留。
+
 ## CLAPサイドチェーンの設定をOSTFPで再現する
 
 Windowsの参照ホストで、同じミキサーチャンネルの2つのCLAPインスタンスをデバイスIDで識別し、編集した一方の設定をOSTFPに保存した。新しいプロセスでそれぞれの設定と音声出力を再現した。スコア、WAV、もう一方の設定はバイト単位で保持され、UndoではZIP原本が戻った。CLAPの15試験と状態の7回帰試験が通過した。正式リリースは保留。

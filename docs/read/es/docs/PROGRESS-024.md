@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2383
+[Todos los registros](PROGRESS.md) · 2301–2384
+
+<a id="保存したclapサイドチェーンの入力を復元する"></a>
+## Restaurar la entrada de cadena lateral CLAP guardada
+
+El host de referencia de Windows resolvió un cuadro WAV mono a partir de la conexión y el vínculo de recursos de OSTFP y lo envió al puerto CLAP real. Rechazó un ID de puerto distinto y suministró silencio a la instancia sin conexión. Verificó la salida tras guardar y deshacer. Pasaron quince pruebas CLAP y siete de regresión de estado. La publicación formal sigue en pausa.
 
 <a id="clapサイドチェーンの設定をostfpで再現する"></a>
 ## Recuperar los ajustes de cadena lateral CLAP desde OSTFP

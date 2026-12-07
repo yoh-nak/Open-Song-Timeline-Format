@@ -61,7 +61,7 @@ def _zip(members):
 
 
 def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None,
-                  project_id="native-gain-state", title="Native gain state example") -> bytes:
+                  project_id="native-gain-state", title="Native gain state example", sidechain=None) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     default_bindings = bindings is None
     if default_bindings:
@@ -130,6 +130,15 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
     manifest["bindings"].append(
         {"documentPath": PRODUCTION, "resourceKind": "productionAsset", "resourceId": "reference-audio",
          "assetId": "package-reference-audio"})
+    if sidechain is not None:
+        key = sidechain["sourceChannelId"]
+        if key in channels or key == "master":
+            raise ValueError("Detector must have its own fixture channel")
+        production["channels"].append(_channel(key, "audioTrack", 1, [], "master"))
+        production["audioRegions"] = [{"id": "detector-region", "channelId": key, "sourceAssetId": "reference-audio",
+                                       "startTick": 0, "durationTicks": 1, "sourceStartFrame": 2, "sourceFrameCount": 1,
+                                       "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False}]
+        production["sidechainConnections"] = [sidechain]
     members[PRODUCTION] = _encode(production)
     manifest["documents"].append(
         {"id": "production", "role": "productionSession", "path": PRODUCTION, "family": PROFILE, "version": VERSION,

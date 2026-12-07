@@ -665,6 +665,8 @@ El ejercicio de OSTF Tools publica en un catálogo tipado el umbral y la relaci�
 
 La prueba de guardado de cadena lateral CLAP guarda una de dos instancias del mismo complemento en un canal de mezcla. Restaura cada instancia por su ID de dispositivo en un proceso nuevo, comprueba la salida estéreo, conserva byte a byte la partitura, el WAV y el estado de la otra instancia, y recupera el OSTFP original al deshacer. La prueba proporciona la señal de detección al volver a abrir.
 
+Al reabrir el proyecto de prueba, el host de Windows sigue la conexión de cadena lateral de Production desde el canal de origen hasta un cuadro de un WAV mono vinculado. Comprueba la identidad del puerto CLAP, rechaza las discrepancias y envía silencio a la instancia sin conexión. La salida medida cubre una toma previa al fader a 0 dB.
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)
