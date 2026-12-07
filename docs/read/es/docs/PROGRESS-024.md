@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2357
+[Todos los registros](PROGRESS.md) · 2301–2358
+
+<a id="独立cとc-abiの和音wavを比較する"></a>
+## Comparar los WAV del acorde en C++ y mediante la ABI de C
+
+En Windows, ambos renderizadores escribieron el mismo acorde de tres notas. Los 49 152 cuadros estéreo de PCM16 y PCM24 coincidieron con una diferencia máxima de un paso de cuantización. La comparación se añadió a las pruebas del ZIP en los tres sistemas operativos. Los resultados de CI están pendientes. El lanzamiento formal sigue en pausa.
 
 <a id="独立cの和音をpcm24でも書き出す"></a>
 ## Exportar PCM24 empaquetado desde el ejemplo autónomo de acordes en C++

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++とC ABIの和音WAVを比較する
+
+Windowsで同じ3音の和音を両経路から書き出し、PCM16とPCM24の全49,152ステレオフレームが量子化の1段階以内で一致した。配布ZIPを使う3 OSの検証に比較を追加した。ホスト上の結果確認は進行中。正式リリースは保留。
+
 ## 独立C++の和音をPCM24でも書き出す
 
 和音サンプルで3バイト格納のPCM24を選べるようにした。同じ演奏をPCM16とPCM24で読み直し、フレーム数、音の位置、PCM16ではゼロになる微小なサンプルの保持を照合する。正式リリースは保留。

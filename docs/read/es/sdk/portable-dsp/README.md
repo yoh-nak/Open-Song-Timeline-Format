@@ -1748,6 +1748,12 @@ Para escuchar el ejemplo, ejecuta `./example-build/portable_dsp_chord --output c
 
 Añade `--sample-bits 24` después de la ruta de salida para escribir PCM24 empaquetado. Ambas profundidades usan los mismos eventos de nota, envolvente y 49 152 cuadros estéreo. `--sample-bits 16` produce la salida predeterminada.
 
+Para comparar ambas profundidades con la ABI de C instalada, pasa el ejecutable del acorde, el renderizador de Python y la biblioteca compartida a `test_chord_wav.py`. La comparación comprueba que todos los cuadros estéreo difieran como máximo un paso de cuantización. El renderizador de la ABI de C usa bloques de 257 cuadros.
+
+```sh
+python examples/standalone/test_chord_wav.py "$chord" --c-abi examples/c-api/portable_dsp_sine_voice_wav.py "$library"
+```
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>

@@ -1668,6 +1668,12 @@ To hear the example, run `./example-build/portable_dsp_chord --output chord.wav`
 
 Add `--sample-bits 24` after the output path to write packed PCM24. Both widths use the same note events, envelope and 49,152 stereo frames. `--sample-bits 16` gives the default output.
 
+To compare both widths with the installed C ABI, pass the built chord executable, Python renderer and shared library to `test_chord_wav.py`. The comparison checks every stereo frame within one PCM code, using 257-frame blocks in the C ABI renderer.
+
+```sh
+python examples/standalone/test_chord_wav.py "$chord" --c-abi examples/c-api/portable_dsp_sine_voice_wav.py "$library"
+```
+
 <a name="sine-voice-pool"></a>
 
 #### Allocate voices by note ID

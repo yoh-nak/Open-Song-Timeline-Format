@@ -493,6 +493,8 @@ jobs:
           cmake -S "$work/c-consumer" -B "$work/c-consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/c-abi-install"
           cmake --build "$work/c-consumer-build" --config Release
           ctest --test-dir "$work/c-consumer-build" -C Release --output-on-failure
+          python -B "$work/consumer/test_chord_wav.py" "$work/consumer-build/portable_dsp_chord" \
+            --c-abi "$work/c-consumer/portable_dsp_sine_voice_wav.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
       - name: Use the installed C ABI through pkg-config
         run: |
           work="$RUNNER_TEMP/portable-dsp"
@@ -662,6 +664,8 @@ jobs:
           python -B $gainTest $library (Join-Path "$gainHistory/install" $env:PORTABLE_DSP_LIBRARY)
       - name: Build independent C and C++ consumers of the installed package
         shell: pwsh
+        env:
+          PORTABLE_DSP_LIBRARY: ${{ matrix.library }}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
@@ -694,6 +698,11 @@ jobs:
             }
             ctest --test-dir $build -C Release --output-on-failure --no-tests=error
           }
+          $chordName = if ($IsWindows) { 'portable_dsp_chord.exe' } else { 'portable_dsp_chord' }
+          $chord = Get-ChildItem -LiteralPath "$work/standalone-consumer-build" -Recurse -File -Filter $chordName
+          & $python -B "$work/standalone-consumer/test_chord_wav.py" $chord.FullName --c-abi `
+            "$work/c-api-consumer/portable_dsp_sine_voice_wav.py" `
+            (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY)
       - name: Check stateful C ABI processors from an external Python process
         shell: pwsh
         env:

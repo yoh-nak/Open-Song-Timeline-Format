@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2357
+[All entries](PROGRESS.md) · 2301–2358
+
+<a id="独立cとc-abiの和音wavを比較する"></a>
+## Compare the independent C++ and C ABI chord WAVs
+
+On Windows, both renderers wrote the same three-note chord. All 49,152 stereo frames in PCM16 and PCM24 agreed within one PCM code. The three OS checks using the source ZIP include this comparison. Hosted results are pending. The formal release remains on hold.
 
 <a id="独立cの和音をpcm24でも書き出す"></a>
 ## Export packed PCM24 from the standalone C++ chord example

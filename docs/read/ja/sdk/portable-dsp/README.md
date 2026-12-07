@@ -1748,6 +1748,12 @@ C・E・Gそれぞれに `SineVoice` とノートIDを割り当てます。ホ�
 
 出力パスの後に `--sample-bits 24` を指定すると、1サンプルを3バイトに格納するPCM24で書き出します。両形式でノートイベント、エンベロープ、49,152ステレオフレームは共通です。`--sample-bits 16` は既定の出力と一致します。
 
+両方のビット深度をインストール済みのC ABIと比較するには、ビルドした和音サンプル、Pythonレンダラー、共有ライブラリを `test_chord_wav.py` に渡します。C ABIは257フレームずつ処理し、全ステレオフレームの差が量子化の1段階以内であることを確認します。
+
+```sh
+python examples/standalone/test_chord_wav.py "$chord" --c-abi examples/c-api/portable_dsp_sine_voice_wav.py "$library"
+```
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>

@@ -1748,6 +1748,12 @@ flowchart LR
 
 在输出路径后添加 `--sample-bits 24`，即可写入每个样本占 3 字节的 PCM24。两种位深使用相同的音符事件、包络和 49,152 个立体声帧。`--sample-bits 16` 生成与默认设置相同的输出。
 
+要与已安装的 C ABI 比较两种位深，请将构建好的和弦程序、Python 渲染器和共享库传给 `test_chord_wav.py`。C ABI 每次处理 257 帧。测试检查各立体声帧的差值是否在一个量化级以内。
+
+```sh
+python examples/standalone/test_chord_wav.py "$chord" --c-abi examples/c-api/portable_dsp_sine_voice_wav.py "$library"
+```
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>
