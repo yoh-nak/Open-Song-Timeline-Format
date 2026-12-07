@@ -731,6 +731,10 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-track-mute-contiguous-ignore", "preFader", False, False, True, "alternate-comp", "passes"),
         ("stereo-track-mute-contiguous-follow", "preFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-track-mute-contiguous-cleared", "preFader", False, True, True, "room-comp", "passes"),
+        ("stereo-bus-send-contiguous-open", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-send-contiguous-disabled", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-send-contiguous-joint", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-send-contiguous-joint-cleared", "postFader", False, True, True, "room-comp", "passes"),
         ("stereo-bus-contiguous-open", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-contiguous-muted", "postFader", True, True, True, "alternate-comp", "passes"),
         ("stereo-bus-contiguous-track-mute", "postFader", False, True, True, "alternate-comp", "passes"),
@@ -824,8 +828,11 @@ def check_visit_sidechain_detector(detached, directory):
         send_input = label.startswith("stereo-bus-send-")
         send_automated = label.startswith("stereo-bus-send-auto-")
         send_linear = send_automated and label != "stereo-bus-send-auto-step"
-        send_pre = label in {"stereo-bus-send-pre", "stereo-bus-send-pre-muted", "stereo-bus-send-track-mute"}
-        send_enabled = label != "stereo-bus-send-disabled" and not send_automated
+        contiguous_send = label.startswith("stereo-bus-send-contiguous-")
+        simultaneous_send = label.startswith("stereo-bus-send-contiguous-joint")
+        send_pre = contiguous_send or label in {"stereo-bus-send-pre", "stereo-bus-send-pre-muted", "stereo-bus-send-track-mute"}
+        send_enabled = not (send_automated or simultaneous_send or label in {
+            "stereo-bus-send-disabled", "stereo-bus-send-contiguous-disabled"})
         three_inputs = nested or send_input or label.startswith("stereo-bus-three-")
         third_muted = label == "stereo-bus-three-muted"
         bus_clip = label.startswith(("stereo-bus-pan-clip-", "mono-bus-clip-"))
@@ -848,7 +855,7 @@ def check_visit_sidechain_detector(detached, directory):
         bus_pan = 0.5 if label.startswith("stereo-bus-pan-") else 0
         bus_muted = label.startswith("stereo-bus-pan-muted-") or inner_mute_automated
         bus_mute_automated = label.startswith("stereo-bus-mute-auto-")
-        track_mute_automated = label.startswith("stereo-track-mute-") or label in {
+        track_mute_automated = simultaneous_send or label.startswith("stereo-track-mute-") or label in {
             "stereo-bus-track-mute", "stereo-bus-send-track-mute", "stereo-bus-contiguous-track-mute"}
         contiguous = "-contiguous-" in label
         detector_mute_automated = bus_mute_automated or (track_mute_automated and not bus)
@@ -888,7 +895,9 @@ def check_visit_sidechain_detector(detached, directory):
             score_path = manifest["score"]["path"]
             score = json.loads(members[score_path])
             entry = next(section for section in score["timeline"]["sections"] if section["id"] == "fade-entry")
-            entry["duration"] = 2
+            entry["duration"] = 3 if contiguous_send else 2
+            if contiguous_send:
+                next(point for point in score["timeline"]["tempoChanges"] if point["at"] == 1)["bpm"] = 192
             for visit in score["performancePlans"][0]["visits"]:
                 visit["sourceSectionIds"] = ["fade-entry"]
             members[score_path] = encode(score)
@@ -927,6 +936,11 @@ def check_visit_sidechain_detector(detached, directory):
             production["automation"] = [{"id": "detector-mute", "target": {
                 "kind": "channel", "channelId": mute_target, "parameter": "mute"},
                 "interpolation": "step", "valueType": "boolean", "points": [{"atTick": 1, "value": True}]}]
+        if simultaneous_send:
+            production["automation"][0]["points"].append({"atTick": 2, "value": False})
+            production["automation"].append({
+                "id": "send-enable", "target": {"kind": "send", "sendId": "room-send", "parameter": "enabled"},
+                "interpolation": "step", "valueType": "boolean", "points": [{"atTick": 1, "value": True}]})
         if automated_pan:
             production["automation"] = [{"id": "detector-pan", "target": {"kind": "channel", "channelId": control_channel, "parameter": "pan"},
                                          "interpolation": "step", "valueType": "number",
@@ -1077,6 +1091,8 @@ def check_visit_sidechain_detector(detached, directory):
                 original_label, rival_label = "mono-bus-clip-post", "mono-bus-clip-silent"
             elif send_automated:
                 original_label, rival_label = "stereo-bus-send-auto-linear", "stereo-bus-send-auto-silent"
+            elif simultaneous_send:
+                original_label, rival_label = "stereo-bus-send-contiguous-joint", "stereo-bus-send-contiguous-disabled"
             elif send_input:
                 original_label, rival_label = "stereo-bus-send-post", "stereo-bus-send-silent"
             elif inner_mute_automated:
@@ -1366,7 +1382,7 @@ def check_visit_sidechain_detector(detached, directory):
         detector_gates = []
         inner_mutes = []
         elapsed = 0
-        boundaries = [0, 375, 875, 1375]
+        boundaries = [0, 375, 625, 875] if contiguous_send else [0, 375, 875, 1375]
         for visit_id in ("fade-cut", "fade-repeat"):
             visit = view.inspect_audio_visit("fade-plan", visit_id, 512)
             if cleared_override:
@@ -1375,9 +1391,10 @@ def check_visit_sidechain_detector(detached, directory):
             spans = [(segment.source_start_tick, segment.source_end_tick, segment.visit_start_tick, index)
                      for index, segment in enumerate(visit.segments)]
             if contiguous:
-                assert spans == [(0, 2, 0, 0)]
-                # Query both sides of the saved mute point inside the same Visit segment.
-                spans = [(0, 1, 0, 0), (1, 2, 1, 0)]
+                duration = 3 if contiguous_send else 2
+                assert spans == [(0, duration, 0, 0)]
+                # Query automation points inside a single saved Visit segment.
+                spans = [(tick, tick + 1, tick, 0) for tick in range(duration)]
             for index, (start_tick, end_tick, visit_tick, segment_index) in enumerate(spans):
                 point = view.inspect_visit_playback("fade-plan", visit_id, visit_tick, 512)
                 if contiguous:
@@ -1399,9 +1416,10 @@ def check_visit_sidechain_detector(detached, directory):
                     elapsed = end
                 edge, = (edge for edge in point.playback.routing.edges if edge.id == "room-key")
                 effective_bus_mute = index > 0 if bus_mute_automated else bus_muted
-                effective_room_mute = index > 0 if track_mute_automated else muted
+                effective_room_mute = (index == 1 if simultaneous_send else index > 0) if track_mute_automated else muted
                 if track_mute_automated:
-                    lane, = view.inspect_production_automation(point.playback.source_tick)
+                    lane, = (lane for lane in view.inspect_production_automation(point.playback.source_tick)
+                             if lane.target_kind == "channel" and lane.target_id == "room-track" and lane.parameter == "mute")
                     assert (lane.target_id, lane.parameter, lane.value, lane.source) == (
                         "room-track", "mute", effective_room_mute, ("point" if contiguous else "held") if index else "static")
                 effective_inner_mute = index > 0 if inner_mute_automated else inner_muted
@@ -1450,12 +1468,13 @@ def check_visit_sidechain_detector(detached, directory):
                     if send_input:
                         expected_inputs.pop("room-track")
                         send, = (row for row in point.playback.routing.edges if row.id == "room-send")
-                        send_active = index > 0 if send_automated else send_enabled
+                        send_active = index > 0 if send_automated or simultaneous_send else send_enabled
                         room_gate = "disabled" if not send_active else "muted" if effective_room_mute else "passes"
-                        if send_automated:
+                        if send_automated or simultaneous_send:
                             enable, = (lane for lane in view.inspect_production_automation(point.playback.source_tick)
                                        if lane.target_id == "room-send" and lane.parameter == "enabled")
-                            assert (enable.value, enable.source) == (send_active, "held" if send_active else "static")
+                            enable_source = "point" if simultaneous_send and index == 1 else "held" if send_active else "static"
+                            assert (enable.value, enable.source) == (send_active, enable_source)
                         assert (send.kind, send.source_channel_id, send.target_channel_id, send.gate, send.tap_point) == (
                             "send", "room-track", detector_source, room_gate, "preFader" if send_pre else "postFader")
                         main_output, = (row for row in point.playback.routing.edges
@@ -1475,6 +1494,9 @@ def check_visit_sidechain_detector(detached, directory):
             for before, after in ((23, 24), (78, 79)):
                 assert source_ticks[before] < 1 <= source_ticks[after]
             assert source_ticks[54] >= 1 > source_ticks[55]
+            if contiguous_send:
+                for before, after in ((39, 40), (93, 94)):
+                    assert source_ticks[before] < 2 <= source_ticks[after]
         if linear:
             controls = [{value.parameter: value for value in view.inspect_production_automation(tick)} for tick in range(4)]
             if linear_boundaries:
@@ -1946,6 +1968,16 @@ def check_visit_sidechain_detector(detached, directory):
     assert results["stereo-bus-nested-cleared"][:110] == nested_post[:110]
     assert results["stereo-bus-nested-cleared"][110:] != nested_post[110:]
     assert results["stereo-bus-send-pre"] == three_post
+    send_open = results["stereo-bus-send-contiguous-open"]
+    send_off = results["stereo-bus-send-contiguous-disabled"]
+    send_joint = results["stereo-bus-send-contiguous-joint"]
+    assert send_joint == send_off[:80] + send_open[80:110] + send_off[110:188] + send_open[188:]
+    for frame in (23, 24, 39, 40, 54, 55, 78, 79, 93, 94):
+        at = frame * 2
+        assert any(send_off[at:at + 2]) and send_open[at:at + 2] != send_off[at:at + 2]
+    send_joint_cleared = results["stereo-bus-send-contiguous-joint-cleared"]
+    assert send_joint_cleared[:188] == send_joint[:188]
+    assert send_joint_cleared[188:] != send_joint[188:]
     assert results["stereo-track-mute-ignore"] == results["stereo-original"]
     direct_open = results["stereo-track-mute-contiguous-ignore"]
     direct_follow = results["stereo-track-mute-contiguous-follow"]

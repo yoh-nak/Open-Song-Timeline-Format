@@ -835,6 +835,8 @@ Visit editing also preserves step mute on source Audio Tracks in the validated d
 
 A continuous Visit fixture puts a step mute point inside the source segment. The 48 kHz direct detector and Bus inputs switch at zero-based frames 24 and 79, with the unmuted source state restored at frame 55. The Windows reference hosts compare against unmuted and muted controls and verify that clearing the Visit override preserves the transition and supports exact Undo.
 
+The Windows reference hosts also check a pre-fader Send that enables at the same Source Tick that its Track mutes. The Send contributes only after a later Track unmute. The remaining Bus feeds are present throughout. The 110-frame comparison includes the first Visit, its repeat, and the cleared override with revision-guarded Save and exact Undo.
+
 A Send into the detector source path can start disabled and be enabled by step automation. Both Windows reference hosts verify step and linear Send gain across the source jump and repeat. The writer includes the potentially enabled Send and its source in the dependency checks, preserves the lanes through Save and exact Undo, and refuses Send automation outside the detector path.
 
 A mono detector Bus can receive matching mono inputs. The Windows JavaScript and Python fixtures use two mono WAV sources, compare the Bus sum against each input independently, and verify both taps with a Bus hard clip and its bypass. Explicit silence on the repeat retains the other track. Save and exact Undo preserve the WAVs and routing.

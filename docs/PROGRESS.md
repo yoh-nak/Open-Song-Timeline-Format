@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Sendの有効化と送信元のミュートが同時に起きる場合を検証する
+
+同じSource TickでSendを有効にして送信元をミュートすると、そのSendはミュート解除まで検出用Busへ信号を送らない。別経路からの信号は残る。WindowsのJavaScript・Pythonで48 kHzの110フレーム、Visit上書きの解除、保存とUndoを確認した。
+
 ## 連続したVisit内でミュートが効くフレームを照合する
 
 1つの連続区間内にあるミュート点を、48 kHzの直接検出入力とBus経由で照合した。0始まりの24フレーム目でミュートになり、反復を開始する55フレーム目で解除され、79フレーム目で再びミュートになる。WindowsのJavaScript・Pythonで110フレームと保存・Undoを確認した。

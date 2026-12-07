@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2505
+[Todos los registros](PROGRESS.md) · 2501–2506
+
+<a id="sendの有効化と送信元のミュートが同時に起きる場合を検証する"></a>
+## Verificar la activación simultánea del envío y el silencio de su origen
+
+Cuando un envío se activa en el mismo Source Tick en que se silencia su origen, no aporta señal al bus detector hasta que se levanta el silencio. Las otras entradas permanecen. JavaScript y Python en Windows compararon 110 fotogramas a 48 kHz y comprobaron el borrado de la selección de Visit, el guardado y la acción de deshacer.
 
 <a id="連続したvisit内でミュートが効くフレームを照合する"></a>
 ## Comprobar en qué fotogramas se aplica el silencio dentro de una Visit continua

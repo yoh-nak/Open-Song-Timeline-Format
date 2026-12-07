@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2505
+[All entries](PROGRESS.md) · 2501–2506
+
+<a id="sendの有効化と送信元のミュートが同時に起きる場合を検証する"></a>
+## Verify simultaneous Send enable and source mute
+
+When a Send is enabled at the same Source Tick that its source is muted, the Send contributes nothing to the detector Bus until the source unmutes. Independent feeds remain. JavaScript and Python on Windows compared 110 frames at 48 kHz and checked clearing the Visit override, Save and Undo.
 
 <a id="連続したvisit内でミュートが効くフレームを照合する"></a>
 ## Check the frames where mute takes effect within a continuous Visit
