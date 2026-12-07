@@ -193,7 +193,7 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L65) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L66) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
 
 ## clearOstfpAudioVisitCompSelection
 
@@ -211,7 +211,7 @@ await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planI
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L159) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L160) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
 
 ## extractOstfpInterchangeOriginal
 
@@ -1095,7 +1095,7 @@ await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planI
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L148) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L149) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
 
 ## stageOstfpNativeAudioRegionCrop
 
@@ -1113,7 +1113,7 @@ await stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, source
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L125) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-a-native-audio-region-crop) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L126) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-a-native-audio-region-crop) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
 
 ## stageOstfpNativeAudioRegionMove
 
@@ -1131,7 +1131,7 @@ await stageOstfpNativeAudioRegionMove(source, expected, limits, regionId, startT
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L137) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-a-native-audio-region-move) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L138) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-a-native-audio-region-move) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
 
 ## transferReviewedProductionHostExtension
 

@@ -298,7 +298,7 @@ bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L64) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L65) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
 
 ## CandidateAudioCompRenderReference
 
@@ -372,7 +372,7 @@ clear_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L157) · [Contrato de la operación](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L158) · [Contrato de la operación](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
 
 ## CoreSourceFramePosition
 
@@ -2996,7 +2996,7 @@ ProductionWaveEvidenceReview
 
 **Usado por** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) · [clear_ostfp_audio_visit_comp_selection](archive.md#clear_ostfp_audio_visit_comp_selection) · [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) · [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) · [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move)
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L19) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L20) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav)
 
 ## read_core_source_frame_positions
 
@@ -3496,7 +3496,7 @@ stage_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L147) · [Contrato de la operación](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L148) · [Contrato de la operación](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
 
 ## stage_ostfp_native_audio_region_crop
 
@@ -3518,7 +3518,7 @@ stage_ostfp_native_audio_region_crop(source: bytes | bytearray, expected: Artifa
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L124) · [Contrato de la operación](../../API_REFERENCE.md#stage-a-native-audio-region-crop)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L125) · [Contrato de la operación](../../API_REFERENCE.md#stage-a-native-audio-region-crop)
 
 ## stage_ostfp_native_audio_region_move
 
@@ -3540,7 +3540,7 @@ stage_ostfp_native_audio_region_move(source: bytes | bytearray, expected: Artifa
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L137) · [Contrato de la operación](../../API_REFERENCE.md#stage-a-native-audio-region-move)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L138) · [Contrato de la operación](../../API_REFERENCE.md#stage-a-native-audio-region-move)
 
 ## transfer_reviewed_production_host_extension
 

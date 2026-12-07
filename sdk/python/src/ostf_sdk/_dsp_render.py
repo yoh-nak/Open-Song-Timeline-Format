@@ -50,6 +50,52 @@ def _fields_only(value, allowed):
         _unsupported("Unrecognized fields on an executed DSP object.")
 
 
+def _check_detached_dsp_for_visit_edit(project, path, graphs, max_checks):
+    """Check the saved dependencies of detached gain and FIR graphs without executing them."""
+    remaining = max_checks
+    for graph in _list(graphs):
+        inputs, nodes, edges = (_list(graph.get(key)) for key in ("inputs", "nodes", "connections"))
+        remaining -= 1 + len(inputs) + len(nodes) + len(edges)
+        if remaining < 0:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.")
+        _fields_only(graph, {"id", "name", "description", "role", "sampleRateHz", "channels", "arithmetic", "initialization",
+                             "compensationFrames", "tailFrames", "inputs", "nodes", "connections", "parameters"})
+        if (graph.get("role") not in ("effect", "utility") or len(inputs) != 1 or inputs[0].get("binding") != "main"
+                or inputs[0].get("required") is not True or _list(graph.get("parameters")) or not nodes):
+            _unsupported("Visit Comp edits require detached gain or FIR graphs with one required main input.")
+        _fields_only(inputs[0], {"id", "binding", "channels", "required", "description"})
+        for node in nodes:
+            if node.get("kind") == "gain":
+                _fields_only(node, {"id", "kind", "channels", "gain"})
+            elif node.get("kind") == "fir":
+                _fields_only(node, {"id", "kind", "channels", "kernel"})
+                kernel = _row(node.get("kernel"))
+                if kernel.get("kind") == "inline":
+                    _fields_only(kernel, {"kind", "coefficients"})
+                elif kernel.get("kind") == "resource":
+                    _fields_only(kernel, {"kind", "resourceId", "coefficientCount"})
+                elif kernel.get("kind") == "audioAsset":
+                    _fields_only(kernel, {"kind", "assetId", "startFrame", "frameCount", "channelMapping"})
+                else:
+                    _unsupported("Visit Comp edits require a fixed FIR kernel.")
+            else:
+                _unsupported("Visit Comp edits require detached gain or FIR graphs with one required main input.")
+        for edge in edges:
+            _fields_only(edge, {"from", "to"})
+            _fields_only(_row(edge.get("from")), {"kind", "id"})
+            _fields_only(_row(edge.get("to")), {"kind", "id", "port"})
+    for use in project.resource_uses:
+        if use.document_path != path:
+            continue
+        remaining -= 1
+        if remaining < 0:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.")
+        if use.status != "bound":
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Comp edit requires a bound DSP kernel.", pointer=use.source_pointer)
+        if use.metadata_issues:
+            raise SdkError("SDK.INVALID_STRUCTURE", "DSP kernel metadata disagrees with its declared resource.", pointer=use.source_pointer)
+
+
 def _normalized(value):
     return 0.0 if abs(value) < float_info.min else value
 

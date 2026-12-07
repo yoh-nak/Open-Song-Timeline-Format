@@ -279,7 +279,7 @@ bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: 
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L65) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
+[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L66) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
 
 ## clearOstfpAudioVisitCompSelection
 
@@ -301,7 +301,7 @@ clearOstfpAudioVisitCompSelection(source: Uint8Array, expected: ArtifactIdentity
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L159) · [Operation contract](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
+[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L160) · [Operation contract](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
 
 ## CoreSourceFramePosition
 
@@ -2434,7 +2434,7 @@ ProductionWaveEvidenceReview
 
 **Used by** [bindOstfpProductionWave](archive.md#bindostfpproductionwave) · [clearOstfpAudioVisitCompSelection](archive.md#clearostfpaudiovisitcompselection) · [stageOstfpAudioVisitCompSelection](archive.md#stageostfpaudiovisitcompselection) · [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) · [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove)
 
-[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L10) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav)
+[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L11) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav)
 
 ## readCoreSourceFramePositions
 
@@ -2940,7 +2940,7 @@ stageOstfpAudioVisitCompSelection(source: Uint8Array, expected: ArtifactIdentity
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L148) · [Operation contract](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
+[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L149) · [Operation contract](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
 
 ## stageOstfpNativeAudioRegionCrop
 
@@ -2962,7 +2962,7 @@ stageOstfpNativeAudioRegionCrop(source: Uint8Array, expected: ArtifactIdentity, 
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L125) · [Operation contract](../../API_REFERENCE.md#stage-a-native-audio-region-crop) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
+[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L126) · [Operation contract](../../API_REFERENCE.md#stage-a-native-audio-region-crop) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
 
 ## stageOstfpNativeAudioRegionMove
 
@@ -2984,7 +2984,7 @@ stageOstfpNativeAudioRegionMove(source: Uint8Array, expected: ArtifactIdentity, 
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L137) · [Operation contract](../../API_REFERENCE.md#stage-a-native-audio-region-move) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
+[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L138) · [Operation contract](../../API_REFERENCE.md#stage-a-native-audio-region-move) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
 
 ## transferReviewedProductionHostExtension
 

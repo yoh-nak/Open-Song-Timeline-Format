@@ -210,7 +210,7 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/production-audio.ts#L65) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L66) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
 
 ## clearOstfpAudioVisitCompSelection
 
@@ -230,7 +230,7 @@ await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planI
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/production-audio.ts#L159) · [操作约定](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L160) · [操作约定](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
 
 ## extractOstfpInterchangeOriginal
 
@@ -1212,7 +1212,7 @@ await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planI
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/production-audio.ts#L148) · [操作约定](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L149) · [操作约定](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
 
 ## stageOstfpNativeAudioRegionCrop
 
@@ -1232,7 +1232,7 @@ await stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, source
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/production-audio.ts#L125) · [操作约定](../../API_REFERENCE.md#stage-a-native-audio-region-crop) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L126) · [操作约定](../../API_REFERENCE.md#stage-a-native-audio-region-crop) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
 
 ## stageOstfpNativeAudioRegionMove
 
@@ -1252,7 +1252,7 @@ await stageOstfpNativeAudioRegionMove(source, expected, limits, regionId, startT
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/production-audio.ts#L137) · [操作约定](../../API_REFERENCE.md#stage-a-native-audio-region-move) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L138) · [操作约定](../../API_REFERENCE.md#stage-a-native-audio-region-move) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
 
 ## transferReviewedProductionHostExtension
 

@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 const [sdk, directory] = process.argv.slice(2);
 const sdkUrl = pathToFileURL(resolve(sdk));
 const { bindOstfpProductionWave, clearOstfpAudioVisitCompSelection, inspectEditionOstfp, readCoreSourceFramePositions,
-  restoreCandidateHistorySnapshot, sampleExpressionSourceLane, stageOstfpAudioVisitCompSelection,
+  renderPortableDspSerial, restoreCandidateHistorySnapshot, sampleExpressionSourceLane, stageOstfpAudioVisitCompSelection,
   stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } = await import(sdkUrl);
 const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkUrl));
 const { SqliteEfficientCheckpointStorage } = await import(new URL("../storage/sqlite.mjs", sdkUrl));
@@ -216,6 +216,36 @@ async function checkVisitCompEvidence(limits) {
     expectedBytes: cleared.copyBytes(), competitor, historyId: clearReview.historyId, stage: clear });
 }
 
+async function checkVisitCompDetachedDsp(limits) {
+  const input = await readFile(join(directory, "visit-dsp-input.ostfp"));
+  const project = await inspectEditionOstfp(input, limits);
+  const set = async (bytes, before) => stageOstfpAudioVisitCompSelection(bytes, await before.original.identify(), limits,
+    "room-group", "fade-plan", "fade-repeat", "alternate-comp", 512);
+  const selected = await set(input, project);
+  const cleared = await clearOstfpAudioVisitCompSelection(selected.copyBytes(), await selected.identify(), limits,
+    "room-group", "fade-plan", "fade-repeat", 512);
+  const signal = Buffer.alloc(16);
+  signal.writeDoubleLE(1, 0);
+  signal.writeDoubleLE(-0.5, 8);
+  for (const [label, archive, compId] of [["input", project.original, "room-comp"], ["set", selected, "alternate-comp"],
+    ["clear", cleared, "room-comp"]]) {
+    assert.deepEqual(Buffer.from(archive.copyBytes()), await readFile(join(directory, `visit-dsp-${label}.ostfp`)));
+    const view = await inspectEditionOstfp(archive.copyBytes(), limits);
+    assert.equal(view.inspectAudioVisit("fade-plan", "fade-repeat", 512).groups[0].compId, compId);
+    const result = await renderPortableDspSerial(view, "fixed-kernel", signal, {
+      sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: 2, maxNodeSamples: 2, maxDelaySamples: 1,
+    });
+    assert.equal(result.status, "complete");
+    const samples = Buffer.from(result.output.copyBytes());
+    assert.deepEqual([samples.readDoubleLE(0), samples.readDoubleLE(8)], [-1 / 64, 1 / 128]);
+  }
+  for (const [label, code] of [["sidechain", "SDK.UNSUPPORTED_FORMAT"], ["missing-pin", "SDK.UNRESOLVED_RESOURCE"]]) {
+    const bytes = await readFile(join(directory, `visit-dsp-${label}.ostfp`));
+    const before = await inspectEditionOstfp(bytes, limits);
+    await assert.rejects(set(bytes, before), failure => failure.diagnostic?.code === code);
+  }
+}
+
 const cases = JSON.parse(await readFile(join(directory, "cases.json"), "utf8"));
 for (const test of cases) {
   const archive = await readFile(join(directory, `${test.name}.ostfp`));
@@ -341,6 +371,7 @@ for (const test of cases) {
         test.limits, "room-group", "fade-plan", "fade-repeat", "alternate-comp", 512),
       failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
       await checkVisitCompEvidence({ ...test.limits, maxArchiveBytes: 160_000, maxExpandedBytes: 160_000 });
+      await checkVisitCompDetachedDsp(test.limits);
       const stage = async (archive, compId, visitId = "fade-repeat", maxChecks = 512, identity) =>
         stageOstfpAudioVisitCompSelection(archive.copyBytes(), identity ?? await archive.identify(), test.limits,
           "room-group", "fade-plan", visitId, compId, maxChecks);

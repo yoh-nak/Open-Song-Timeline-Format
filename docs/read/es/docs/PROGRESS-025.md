@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2464
+[Todos los registros](PROGRESS.md) · 2401–2465
+
+<a id="独立したportable-dspグラフを保持してvisitを編集する"></a>
+## Editar una Visit y conservar los grafos Portable DSP independientes
+
+Asignar o quitar un Comp por Visit funciona en OSTFP con un grafo de ganancia o FIR con una entrada principal y sin conexión a un dispositivo de Production. Ambos SDK ejecutaron un FIR con un núcleo WAV fijo y comprobaron que la referencia y las muestras de salida se mantienen. El escritor rechaza grafos con entradas de cadena lateral o sin la referencia requerida a Production.
 
 <a id="スコアを対象とするexpressionレーンを保持してvisitを編集する"></a>
 ## Editar una Visit conservando las pistas Expression del Score

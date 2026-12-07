@@ -767,7 +767,9 @@ The JavaScript and Python reference hosts preview clearing explicit silence on t
 
 The Visit Comp writers also accept explicit package evidence review. They refresh supported companion pins, archive the exact input and issue new evidence for the updated Manifest. The reference hosts exercise two reviewed edits and revision-checked Save and Undo. Each host restores both of its original archives exactly. Across languages, preserved members match byte for byte and the reissued evidence describes equivalent contents. The history identities are specific to each host's archive bytes.
 
-Visit Comp edits preserve authored Expression lanes that use inline basic dimensions, Source Ticks, and song or Core Track targets. Both SDKs verify the same lane targets and interpolated sample values after setting and clearing a Comp. Production entity targets and active Portable DSP graphs still need a separate editing contract.
+Visit Comp edits preserve authored Expression lanes that use inline basic dimensions, Source Ticks, and song or Core Track targets. Both SDKs verify the same lane targets and interpolated sample values after setting and clearing a Comp. Production entity targets still need a separate editing contract.
+
+Visit Comp edits also preserve detached gain and FIR effects or utilities with one required main input and no graph parameters. The fixture uses an immutable Production WAV as a fixed FIR kernel and changes whether that asset's related Comp output plays in the repeated Visit. Explicit graph invocations produce identical results before and after both edits. The writer checks bound kernel dependencies and leaves the graph unchanged apart from its existing Production digest pin. Sidechains, device routing and render alternatives remain outside this scope.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 

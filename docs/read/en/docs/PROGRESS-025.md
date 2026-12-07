@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2464
+[All entries](PROGRESS.md) · 2401–2465
+
+<a id="独立したportable-dspグラフを保持してvisitを編集する"></a>
+## Edit a Visit while preserving detached Portable DSP graphs
+
+Visit Comp set and clear now work for OSTFP with a gain or FIR graph that has one main input and no Production device connection. Both SDKs ran a FIR with a fixed WAV kernel and confirmed the same resource reference and output samples before and after the edit. The writer refuses graphs with sidechain inputs or missing required Production pins.
 
 <a id="スコアを対象とするexpressionレーンを保持してvisitを編集する"></a>
 ## Edit a Visit while preserving Score-scoped Expression lanes

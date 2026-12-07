@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立したPortable DSPグラフを保持してVisitを編集する
+
+Productionのデバイスに接続していない、メイン入力一つのゲイン・FIRグラフを含むOSTFPで、Visit別Compを指定・解除できるようにした。固定WAVを係数に使うFIRを両SDKで実行し、選択の前後で素材参照と出力サンプルが一致することを確認した。サイドチェーン入力や、必要なProduction参照がないグラフは編集時に拒否する。
+
 ## スコアを対象とするExpressionレーンを保持してVisitを編集する
 
 曲全体やCoreトラックを対象とするSource TickのExpressionレーンを含むOSTFPで、Visit別Compの指定・解除に対応した。両SDKで編集前後にレーンを読み、対象と補間値が一致することを確認した。音声リージョンを直接参照するレーンは、出力との関係を確認する別の編集契約が必要になる。

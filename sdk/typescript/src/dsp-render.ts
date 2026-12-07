@@ -26,6 +26,47 @@ function id(v: unknown): string {
 function fieldsOnly(value: Row, fields: string[]) {
   if (Object.keys(value).some(key => !fields.includes(key))) unsupported("Unrecognized fields on an executed DSP object.");
 }
+
+/** Check the saved dependencies of detached gain and FIR graphs without executing them. */
+export function checkDetachedDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, path: string, graphs: unknown, maxChecks: number) {
+  let remaining = maxChecks;
+  for (const graph of list(graphs)) {
+    const inputs = list(graph.inputs), nodes = list(graph.nodes), edges = list(graph.connections);
+    remaining -= 1 + inputs.length + nodes.length + edges.length;
+    if (remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.");
+    fieldsOnly(graph, ["id", "name", "description", "role", "sampleRateHz", "channels", "arithmetic", "initialization",
+      "compensationFrames", "tailFrames", "inputs", "nodes", "connections", "parameters"]);
+    if ((graph.role !== "effect" && graph.role !== "utility") || inputs.length !== 1 ||
+        inputs[0]?.binding !== "main" || inputs[0].required !== true || list(graph.parameters).length || !nodes.length) {
+      unsupported("Visit Comp edits require detached gain or FIR graphs with one required main input.");
+    }
+    fieldsOnly(inputs[0], ["id", "binding", "channels", "required", "description"]);
+    for (const node of nodes) {
+      if (node.kind === "gain") {
+        fieldsOnly(node, ["id", "kind", "channels", "gain"]);
+      } else if (node.kind === "fir") {
+        fieldsOnly(node, ["id", "kind", "channels", "kernel"]);
+        const kernel = object(node.kernel);
+        if (kernel.kind === "inline") fieldsOnly(kernel, ["kind", "coefficients"]);
+        else if (kernel.kind === "resource") fieldsOnly(kernel, ["kind", "resourceId", "coefficientCount"]);
+        else if (kernel.kind === "audioAsset") fieldsOnly(kernel, ["kind", "assetId", "startFrame", "frameCount", "channelMapping"]);
+        else unsupported("Visit Comp edits require a fixed FIR kernel.");
+      } else unsupported("Visit Comp edits require detached gain or FIR graphs with one required main input.");
+    }
+    for (const edge of edges) {
+      fieldsOnly(edge, ["from", "to"]);
+      fieldsOnly(object(edge.from), ["kind", "id"]);
+      fieldsOnly(object(edge.to), ["kind", "id", "port"]);
+    }
+  }
+  for (const use of project.resourceUses) {
+    if (use.documentPath !== path) continue;
+    if (--remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.");
+    if (use.status !== "bound") throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Comp edit requires a bound DSP kernel.", use.sourcePointer);
+    if (use.metadataIssues.length) throw new SdkError("SDK.INVALID_STRUCTURE", "DSP kernel metadata disagrees with its declared resource.", use.sourcePointer);
+  }
+}
+
 type Saturator = {id: string; algorithm: "hard-clip" | "tanh"; drive: number; ceiling: number; mix: number};
 type Biquad = {id: string; coefficients: {b0: number; b1: number; b2: number; a1: number; a2: number}};
 type Fir = {id: string; kernels: number[][]; historySamples: number};

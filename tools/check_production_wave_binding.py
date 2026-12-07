@@ -16,7 +16,8 @@ from zipfile import ZIP_STORED, ZipFile, ZipInfo
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
 from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, SdkError, SqliteEfficientCheckpointStorage,
                       bind_ostfp_production_wave, clear_ostfp_audio_visit_comp_selection, inspect_edition_ostfp, read_core_source_frame_positions,
-                      restore_candidate_history_snapshot, sample_expression_source_lane, stage_ostfp_audio_visit_comp_selection, stage_ostfp_native_audio_region_crop,
+                      render_portable_dsp_serial, restore_candidate_history_snapshot, sample_expression_source_lane,
+                      stage_ostfp_audio_visit_comp_selection, stage_ostfp_native_audio_region_crop,
                       stage_ostfp_native_audio_region_move)
 from ostf_sdk._package_evidence import build_package_evidence
 
@@ -346,6 +347,7 @@ def check_visit_comp_companions(take, room, alternate_room, directory):
         assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT", failure
     else:
         raise AssertionError("Visit Comp edit should refuse Expression targeting an audio region")
+    check_visit_comp_detached_dsp(original_project, original_members, directory)
     add_fixture_package_evidence(original_members, manifest)
     original_members["manifest.json"] = encode(manifest)
     evidence_limits = OstfpLimits(160_000, LIMITS.max_members, 160_000)
@@ -402,6 +404,65 @@ def check_visit_comp_companions(take, room, alternate_room, directory):
     rival = set_comp(selected, selected_identity, None, review_for("silence"))
     check_revision_guarded_recovery(directory / "visit-comp-evidence-py.sqlite", selected.copy_bytes(), cleared,
                                     rival.copy_bytes(), clear_review.history_id, clear_reviewed_comp, limits=evidence_limits)
+
+
+def check_visit_comp_detached_dsp(original_project, original_members, directory):
+    dsp_path = "companions/dsp.json"
+    old_production = original_project.read_member(PRODUCTION).identify().sha256
+    graph = {"id": "fixed-kernel", "name": "Fixed alternate take kernel", "role": "effect", "sampleRateHz": 48000,
+             "channels": 1, "arithmetic": "float64-ordered", "initialization": "node-defined-reset",
+             "compensationFrames": 0, "tailFrames": 0, "parameters": [],
+             "inputs": [{"id": "main", "binding": "main", "channels": 1, "required": True}],
+             "nodes": [{"id": "filter", "kind": "fir", "channels": 1,
+                        "kernel": {"kind": "audioAsset", "assetId": "alternate-room", "startFrame": 2,
+                                   "frameCount": 1, "channelMapping": "mono-shared"}}],
+             "connections": [{"from": {"kind": "input", "id": "main"}, "to": {"kind": "node", "id": "filter", "port": "in"}},
+                             {"from": {"kind": "node", "id": "filter"}, "to": {"kind": "output"}}]}
+
+    def with_graph(label, saved_graph, *, pin=True):
+        members = original_members.copy()
+        dsp = json.loads(members[dsp_path])
+        dsp["graphs"] = [saved_graph]
+        if pin:
+            dsp["productionSha256"] = old_production
+        members[dsp_path] = encode(dsp)
+        manifest = json.loads(members["manifest.json"])
+        next(doc for doc in manifest["documents"] if doc["path"] == dsp_path)["sha256"] = digest(members[dsp_path])
+        members["manifest.json"] = encode(manifest)
+        archive = write_fixture_package(members)
+        (directory / f"visit-dsp-{label}.ostfp").write_bytes(archive)
+        return ByteSequence.capture(archive, LIMITS.max_archive_bytes)
+
+    def set_comp(source):
+        return stage_ostfp_audio_visit_comp_selection(source.copy_bytes(), source.identify(), LIMITS,
+                                                     "room-group", "fade-plan", "fade-repeat", "alternate-comp", 512)
+
+    original = with_graph("input", graph)
+    selected = set_comp(original)
+    cleared = clear_ostfp_audio_visit_comp_selection(selected.copy_bytes(), selected.identify(), LIMITS,
+                                                   "room-group", "fade-plan", "fade-repeat", 512)
+    for label, archive, expected_comp in (("input", original, "room-comp"), ("set", selected, "alternate-comp"),
+                                          ("clear", cleared, "room-comp")):
+        view = inspect_edition_ostfp(archive.copy_bytes(), LIMITS)
+        group, = view.inspect_audio_visit("fade-plan", "fade-repeat", 512).groups
+        assert group.comp_id == expected_comp
+        dsp = json.loads(view.read_member(dsp_path).copy_bytes())
+        assert dsp["productionSha256"] == view.read_member(PRODUCTION).identify().sha256 and dsp["graphs"] == [graph]
+        assert view.resolve_resource(PRODUCTION, "productionAsset", "alternate-room").copy_bytes() == original_members["recordings/alternate-room.wav"]
+        result = render_portable_dsp_serial(view, "fixed-kernel", struct.pack("<2d", 1, -0.5),
+            {"sampleRateHz": 48000, "channels": 1, "includeTail": False, "maxFrames": 2, "maxNodeSamples": 2, "maxDelaySamples": 1})
+        assert result["status"] == "complete" and result["output"].copy_bytes() == struct.pack("<2d", -1 / 64, 1 / 128)
+        (directory / f"visit-dsp-{label}.ostfp").write_bytes(archive.copy_bytes())
+
+    sidechain = {**graph, "inputs": [*graph["inputs"], {"id": "side", "binding": "sidechain", "channels": 1, "required": False}]}
+    for source, expected in ((with_graph("sidechain", sidechain), "SDK.UNSUPPORTED_FORMAT"),
+                             (with_graph("missing-pin", graph, pin=False), "SDK.UNRESOLVED_RESOURCE")):
+        try:
+            set_comp(source)
+        except SdkError as failure:
+            assert failure.diagnostic.code == expected, failure
+        else:
+            raise AssertionError(f"Visit DSP dependency check should refuse {expected}")
 
 
 def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None, verify=None, *, limits=LIMITS):

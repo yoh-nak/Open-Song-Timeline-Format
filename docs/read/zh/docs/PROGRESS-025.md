@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2464
+[全部记录](PROGRESS.md) · 2401–2465
+
+<a id="独立したportable-dspグラフを保持してvisitを編集する"></a>
+## 编辑 Visit 时保留独立的 Portable DSP 图
+
+对于仅有一个主输入且不连接 Production 设备的增益或 FIR 图，现可在 OSTFP 中设置和清除指定 Visit 的 Comp。两个 SDK 均运行了使用固定 WAV 核的 FIR，并核对编辑前后的素材引用和输出样本。写入器会拒绝带侧链输入或缺少必需 Production 引用的图。
 
 <a id="スコアを対象とするexpressionレーンを保持してvisitを編集する"></a>
 ## 编辑 Visit 时保留以 Score 为目标的 Expression 轨道

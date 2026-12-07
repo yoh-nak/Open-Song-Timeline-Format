@@ -1,4 +1,6 @@
 {
+  "Productionのデバイスに接続していない、メイン入力一つのゲイン・FIRグラフを含むOSTFPで、Visit別Compを指定・解除できるようにした。固定WAVを係数に使うFIRを両SDKで実行し、選択の前後で素材参照と出力サンプルが一致することを確認した。サイドチェーン入力や、必要なProduction参照がないグラフは編集時に拒否する。": "Visit Comp set and clear now work for OSTFP with a gain or FIR graph that has one main input and no Production device connection. Both SDKs ran a FIR with a fixed WAV kernel and confirmed the same resource reference and output samples before and after the edit. The writer refuses graphs with sidechain inputs or missing required Production pins.",
+  "独立したPortable DSPグラフを保持してVisitを編集する": "Edit a Visit while preserving detached Portable DSP graphs",
   "スコアを対象とするExpressionレーンを保持してVisitを編集する": "Edit a Visit while preserving Score-scoped Expression lanes",
   "曲全体やCoreトラックを対象とするSource TickのExpressionレーンを含むOSTFPで、Visit別Compの指定・解除に対応した。両SDKで編集前後にレーンを読み、対象と補間値が一致することを確認した。音声リージョンを直接参照するレーンは、出力との関係を確認する別の編集契約が必要になる。": "Setting and clearing a Visit Comp now works in OSTFP containing Source Tick Expression lanes that target the song or Core Tracks. Both SDKs read the lanes before and after the edit and found the same targets and interpolated values. Lanes that directly reference audio regions need a separate edit contract to account for their dependence on the active output.",
   "Visit別Compの変更を証跡付きで保存・Undoする": "Save and undo a Visit Comp edit with package evidence",
