@@ -44,6 +44,8 @@ def inspect_inputs(archive, channel_id, device_id):
                and edge.target_channel_id == channel_id and edge.enabled for edge in routing.edges)
 
     def input_region(owner, channels):
+        channel, = [row for row in production["channels"] if row["id"] == owner]
+        assert channel["audioChannels"] == channels, "Saved source channel count differs from reference input"
         region, = [row for row in production["audioRegions"] if row["channelId"] == owner]
         assert region["startTick"] == 0 and region["gainDb"] == 0 and not region["mute"]
         asset_id = region["sourceAssetId"]

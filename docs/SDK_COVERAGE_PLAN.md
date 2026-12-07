@@ -694,6 +694,8 @@ TypeScript and Python can stage a saved detector gain edit in a bounded Producti
 
 The gain edit fixture stores two detector connections to separate instances of the same CLAP effect. Editing the second connection preserves the first connection's fields and disabled state. Reopening both instances verifies that the first detector stays silent and its stereo output matches the dry input.
 
+The Windows reference rejects a stereo source declaration for a live mono detector before submitting audio. The bound mono WAV and matching port ID are insufficient to satisfy the channel-count check. Python, JavaScript and the offline evidence verifier all reject the same saved fixture.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

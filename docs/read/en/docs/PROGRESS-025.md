@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2402
+[All entries](PROGRESS.md) · 2401–2403
+
+<a id="検出入力のチャンネル数を接続前に確認する"></a>
+## Check the detector channel count before binding
+
+The new fixture connects a source declared stereo to a live CLAP mono detector. Windows verified that the Python and JavaScript reference clients refuse it before audio processing and that the offline verifier also rejects it. The valid 4,500-frame playback and saved-project comparisons passed.
 
 <a id="複数のサイドチェーン接続から一つを編集する"></a>
 ## Edit one of several saved sidechain connections

@@ -85,7 +85,7 @@ def _attach_pcm16(production, manifest, members, asset_id, member, data, channel
 
 def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None,
                   project_id="native-gain-state", title="Native gain state example", sidechain=None, sidechain_peers=(),
-                  sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_region=None,
+                  sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_source_channels=1, sidechain_region=None,
                   source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00", program_pcm16=None, program_region=None) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     if (program_pcm16 is None) != (program_region is None):
@@ -146,7 +146,7 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         key = sidechain["sourceChannelId"]
         if key in channels or key == "master":
             raise ValueError("Detector must have its own fixture channel")
-        channel = _channel(key, "audioTrack", 1, [], "master")
+        channel = _channel(key, "audioTrack", sidechain_source_channels, [], "master")
         channel.update(gainDb=sidechain_source_gain_db, mute=sidechain_source_muted)
         production["channels"].append(channel)
         region = {"id": "detector-region", "channelId": key, "sourceAssetId": "reference-audio",

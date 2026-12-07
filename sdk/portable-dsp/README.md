@@ -3855,6 +3855,8 @@ The Python replay stages a static gain edit with `replace_ostfp_sidechain_gain`.
 
 The edited fixture includes a disabled connection to a second instance on the same channel. After reopening, its saved −3 dB and disabled flag are preserved. Its detector receives silence, so its stereo output matches the input.
 
+The native reference checks the saved source channel count against the live detector port before submitting audio. A fixture declaring stereo for a mono detector is refused in Python and JavaScript even when the bound WAV is mono. The offline verifier also rejects the inconsistent declaration.
+
 When the saved CLAP identity is unavailable, the reference host reports the missing processor. The authored policy controls the preview. `preserveAndBypass` plays the dry input, `preserveAndSilence` plays silence, and `reportAndPreserve` leaves the preview unavailable. The host matches both plug-in format and ID. In all three cases, the host edits the Score title, saves the project, and reproduces the original processed audio after the exact plug-in becomes available.
 
 Add `--export-replay NEW_DIR` to save `release.ostfp`, `reference.f32le` and `receipt.json`. The offline checker verifies the saved route, state, WAV slices and audio samples. To test another host, supply its 4,500-frame output as headerless interleaved stereo Float32 little-endian PCM via `--host-pcm`. The GitHub conformance run uploads the reference files as `portable-dsp-clap-sidechain-replay`.

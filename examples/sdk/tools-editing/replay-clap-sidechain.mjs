@@ -51,16 +51,6 @@ function readInput(inputChannel, channels) {
   return { data, receipt: { assetId, start, frames, channels, sha256 } };
 }
 
-const program = readInput(channelId, 2);
-const detector = readInput(link.sourceChannelId, 1);
-assert.equal(program.receipt.frames, detector.receipt.frames);
-const frames = program.receipt.frames;
-const input = [];
-for (let frame = 0; frame < frames; ++frame) {
-  input.push(program.data.readInt16LE(frame * 4) / 32768, program.data.readInt16LE(frame * 4 + 2) / 32768,
-    detector.data.readInt16LE(frame * 2) / 32768);
-}
-
 const host = spawn(probe, [modulePath, "--sidechain-parameter-session"], { stdio: ["pipe", "pipe", "inherit"] });
 const exited = once(host, "exit");
 const lines = createInterface({ input: host.stdout })[Symbol.asyncIterator]();
@@ -76,6 +66,17 @@ try {
   const [, portId, channels] = (await nextLine()).match(/^detector (\d+) (\d+)$/);
   assert.equal(channels, "1");
   assert.equal(link.targetPortId, `clap-port.${portId}`);
+  const source = production.channels.find(channel => channel.id === link.sourceChannelId);
+  assert.equal(source?.audioChannels, Number(channels), "Saved detector channel count differs from live CLAP port");
+  const program = readInput(channelId, 2);
+  const detector = readInput(link.sourceChannelId, Number(channels));
+  assert.equal(program.receipt.frames, detector.receipt.frames);
+  const frames = program.receipt.frames;
+  const input = [];
+  for (let frame = 0; frame < frames; ++frame) {
+    input.push(program.data.readInt16LE(frame * 4) / 32768, program.data.readInt16LE(frame * 4 + 2) / 32768,
+      detector.data.readInt16LE(frame * 2) / 32768);
+  }
   const state = Buffer.from(device.stateBytes.copyBytes());
   host.stdin.end(`restore ${state.toString("hex")}\nreset\nrender-block ${frames} ${input.join(" ")}\nquit\n`);
   assert.equal(await nextLine(), "restored");

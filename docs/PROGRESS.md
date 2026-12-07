@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出入力のチャンネル数を接続前に確認する
+
+保存上はステレオの送信元を実CLAPのモノラル検出入力につなごうとする例を追加した。WindowsでPythonとJavaScriptの参照再生が音声処理前に拒否すること、およびオフラインの検証でも拒否することを確認した。正常な4,500フレームの再生と保存の照合も通過した。
+
 ## 複数のサイドチェーン接続から一つを編集する
 
 同じCLAPエフェクトの2つのインスタンスに接続を保存した。WindowsでTypeScriptとPythonの出力を照合し、2番目の接続だけが変わることを確認した。無効な1番目の接続は保存値を保持し、再読込後も検出入力は無音で、ステレオ出力は元の入力と一致した。

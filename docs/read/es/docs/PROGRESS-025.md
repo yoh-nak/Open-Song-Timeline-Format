@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2402
+[Todos los registros](PROGRESS.md) · 2401–2403
+
+<a id="検出入力のチャンネル数を接続前に確認する"></a>
+## Comprobar el número de canales del detector antes de conectar
+
+El nuevo ejemplo intenta conectar una fuente declarada como estéreo a un detector mono de CLAP. En Windows, las referencias de Python y JavaScript lo rechazaron antes de procesar audio y el verificador sin conexión también lo rechazó. Pasaron las comparaciones del guardado y la reproducción válida de 4.500 fotogramas.
 
 <a id="複数のサイドチェーン接続から一つを編集する"></a>
 ## Editar una de varias conexiones de cadena lateral guardadas

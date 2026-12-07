@@ -26,7 +26,7 @@ from ostf_sdk import (
     SdkError, parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
     replace_ostfp_sidechain_gain,
 )
-from check_clap_sidechain_evidence import SAVED_PROCESSOR, check_pcm, pack_stereo, save_replay_evidence, verify_saved_reopen
+from check_clap_sidechain_evidence import SAVED_PROCESSOR, check_pcm, inspect_inputs, pack_stereo, save_replay_evidence, verify_saved_reopen
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -53,6 +53,7 @@ class SidechainBackend:
         status, port_id, channels = self._reply()
         assert status == "detector" and int(channels) == 1
         self.detector_id = f"clap-port.{int(port_id)}"
+        self.detector_port = (self.detector_id, int(channels))
 
     def _receive(self):
         try:
@@ -183,7 +184,7 @@ def read_region_pcm16(package, region, channels, count):
         return struct.unpack(f"<{count * channels}h", pcm.readframes(count))
 
 
-def read_detector_frames(package, production, binding, live_port_id, count):
+def read_detector_frames(package, production, binding, live_port, count):
     connections = [link for link in production["sidechainConnections"] if link["targetDeviceId"] == binding.device_id]
     if not connections:
         return (0.0,) * count
@@ -195,13 +196,16 @@ def read_detector_frames(package, production, binding, live_port_id, count):
                edge.source_channel_id == source and edge.target_channel_id == binding.channel_id for edge in routing.edges)
     if not link["enabled"]:
         return (0.0,) * count
+    live_port_id, live_channels = live_port
     if link["targetPortId"] != live_port_id:
         raise ValueError("Saved detector port differs from live CLAP port")
     channel, = [row for row in production["channels"] if row["id"] == source]
+    if channel["audioChannels"] != live_channels:
+        raise ValueError("Saved detector channel count differs from live CLAP port")
     if channel["mute"] and link["followMute"]:
         return (0.0,) * count
     region, = [row for row in production["audioRegions"] if row["channelId"] == source]
-    samples = read_region_pcm16(package, region, 1, count)
+    samples = read_region_pcm16(package, region, live_channels, count)
     gain_db = link["gainDb"]
     if link["tapPoint"] == "postFader":
         gain_db += channel["gainDb"]
@@ -209,8 +213,8 @@ def read_detector_frames(package, production, binding, live_port_id, count):
     return tuple(sample * scale for sample in samples)
 
 
-def read_detector_sample(package, production, binding, live_port_id):
-    sample, = read_detector_frames(package, production, binding, live_port_id, 1)
+def read_detector_sample(package, production, binding, live_port):
+    sample, = read_detector_frames(package, production, binding, live_port, 1)
     return sample
 
 
@@ -302,7 +306,7 @@ def check_unavailable_sidechain(command, directory, package, bindings, target, p
         )
         backend.restore_state(saved_states[target])
         restored_program = read_stereo_program(reopened, saved_production, binding.channel_id, len(program))
-        restored_key = read_detector_frames(reopened, saved_production, binding, backend.detector_id, len(detector))
+        restored_key = read_detector_frames(reopened, saved_production, binding, backend.detector_port, len(detector))
         assert restored_program == program and restored_key == detector
         restored = [(left, right, key) for (left, right), key in zip(restored_program, restored_key, strict=True)]
         assert backend.render_blocks([restored]) == wet
@@ -344,7 +348,7 @@ def save_and_reopen_release(command, directory, package, bindings, target, frame
         backend.restore_state(states[target])
         controls = {row["id"]: row["value"] for row in backend.snapshot()["parameters"]}
         assert controls == {"threshold": SAVED_PROCESSOR["thresholdDbFs"], "ratio": SAVED_PROCESSOR["ratio"]}
-        detector = read_detector_frames(reopened, production, binding, backend.detector_id, frames)
+        detector = read_detector_frames(reopened, production, binding, backend.detector_port, frames)
         inputs = [(left, right, key) for (left, right), key in zip(program, detector, strict=True)]
         pcm = backend.render_blocks([inputs])
     return saved, production, program, detector, pcm
@@ -401,7 +405,7 @@ def check_saved_detector_gain(command, directory, package, bindings, route, prog
     assert states == read_bound_states(source, bindings)
     with open_sidechain(command) as backend:
         backend.restore_state(states[target])
-        key = read_detector_frames(reopened, production, binding, backend.detector_id, len(detector))
+        key = read_detector_frames(reopened, production, binding, backend.detector_port, len(detector))
         assert all(isclose(actual, sample / 2, abs_tol=1e-15) for actual, sample in zip(key, detector, strict=True))
         inputs = [(left, right, sample) for (left, right), sample in zip(restored_program, key, strict=True)]
         played = backend.render_blocks([inputs])
@@ -412,7 +416,7 @@ def check_saved_detector_gain(command, directory, package, bindings, route, prog
     peer = peer_route["targetDeviceId"]
     with open_sidechain(command) as backend:
         backend.restore_state(states[peer])
-        silent_key = read_detector_frames(reopened, production, bindings[peer], backend.detector_id, len(program))
+        silent_key = read_detector_frames(reopened, production, bindings[peer], backend.detector_port, len(program))
         assert silent_key == (0.0,) * len(program)
         peer_inputs = [(left, right, sample) for (left, right), sample in zip(program, silent_key, strict=True)]
         assert backend.render_blocks([peer_inputs]) == program
@@ -427,9 +431,10 @@ def check_detector_release(command, directory, project, bindings, route, initial
     pattern = ((16384, -8192), (4096, 12288), (-8192, 16384), (-12288, -4096))
     expected_program = pattern * (frames // len(pattern))
     program_samples = (-28672, 2048, 30720, -15360, *(sample for stereo in expected_program for sample in stereo), 4096, 0)
-    def build(selected_bindings, sidechain_peers=()):
+    def build(selected_bindings, sidechain_peers=(), sidechain_source_channels=1):
         return build_package(tuple(initial.values()), bindings=tuple(selected_bindings.values()), project_id=project,
                              title="CLAP detector release", sidechain=route, sidechain_peers=sidechain_peers,
+                             sidechain_source_channels=sidechain_source_channels,
                              sidechain_region={"durationTicks": 192, "sourceStartFrame": 1, "sourceFrameCount": frames},
                              source_pcm16=struct.pack(f"<{len(wav_samples)}h", *wav_samples),
                              program_pcm16=struct.pack(f"<{len(program_samples)}h", *program_samples),
@@ -447,7 +452,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
     assert program == [(left / 32768, right / 32768) for left, right in expected_program]
     with open_sidechain(command) as backend:
         backend.restore_state(states[target])
-        detector = read_detector_frames(package, production, bindings[target], backend.detector_id, frames)
+        detector = read_detector_frames(package, production, bindings[target], backend.detector_port, frames)
         assert detector == tuple(sample / 32768 for sample in key)
         inputs = [(left, right, key_sample) for (left, right), key_sample in zip(program, detector, strict=True)]
         whole = backend.render_blocks([inputs])
@@ -468,6 +473,30 @@ def check_detector_release(command, directory, project, bindings, route, initial
         assert isclose(right, dry_right * gain, rel_tol=1e-7), (frame, right, gain)
     if compare_js:
         compare_javascript_replay(saved, command, bindings[target], route, production, program, detector, whole)
+    wrong_width = directory / "detector-width-mismatch.ostfp"
+    wrong_width_bytes = build(bindings, sidechain_source_channels=2)
+    wrong_width.write_bytes(wrong_width_bytes)
+    mismatch = inspect_edition_ostfp(wrong_width_bytes, LIMITS)
+    mismatch_production = json.loads(mismatch.read_member(PRODUCTION).copy_bytes())
+    reason = "Saved detector channel count differs from live CLAP port"
+    with open_sidechain(command) as backend:
+        try:
+            read_detector_frames(mismatch, mismatch_production, bindings[target], backend.detector_port, frames)
+        except ValueError as error:
+            assert str(error) == reason
+        else:
+            raise AssertionError("Mismatched detector channel count was accepted")
+    try:
+        inspect_inputs(wrong_width_bytes, bindings[target].channel_id, target)
+    except AssertionError as error:
+        assert str(error) == "Saved source channel count differs from reference input"
+    else:
+        raise AssertionError("The evidence verifier accepted the mismatched channel count")
+    if compare_js:
+        capture = directory / "detector-width-mismatch.json"
+        reply = subprocess.run(["node", HERE / "replay-clap-sidechain.mjs", wrong_width, *command[:2],
+                                bindings[target].channel_id, target, capture], capture_output=True, timeout=30)
+        assert reply.returncode and reason.encode() in reply.stderr and not reply.stdout and not capture.exists()
     peer, = bindings.keys() - {target}
     peer_route = {**route, "id": "peer-detector", "targetDeviceId": peer, "gainDb": -3, "enabled": False}
     with_peer = inspect_edition_ostfp(build(bindings, (peer_route,)), LIMITS)
@@ -511,7 +540,7 @@ def check_detector_taps(command, directory, project, bindings, route, initial, c
             saved.write_bytes(archive)
             package = inspect_edition_ostfp(saved.read_bytes(), LIMITS)
             production = json.loads(package.read_member(PRODUCTION).copy_bytes())
-            detector = read_detector_sample(package, production, bindings[target], backend.detector_id)
+            detector = read_detector_sample(package, production, bindings[target], backend.detector_port)
             assert isclose(detector, expected_key, abs_tol=1e-15), (name, detector, expected_key)
             reduction = 0 if expected_key == 0 else 0.75 * (18 + 20 * log10(abs(expected_key)))
             backend.check_pcm(reduction, detector)
@@ -577,7 +606,7 @@ def check_checkpoint(command, directory, compare_js, export_replay):
         production = json.loads(package.read_member(PRODUCTION).copy_bytes())
         assert production["sidechainConnections"] == [route]
         try:
-            read_detector_sample(package, production, bindings[target], "different-port")
+            read_detector_sample(package, production, bindings[target], ("different-port", 1))
         except ValueError as error:
             assert str(error) == "Saved detector port differs from live CLAP port"
         else:
@@ -587,7 +616,7 @@ def check_checkpoint(command, directory, compare_js, export_replay):
                 assert backend.capture_state() == initial[target]
                 backend.restore_state(states[key])
                 assert backend.capture_state() == expected[key]
-                detector = read_detector_sample(package, production, bindings[key], backend.detector_id)
+                detector = read_detector_sample(package, production, bindings[key], backend.detector_port)
                 assert detector == expected_input
                 backend.check_pcm(reduction, detector)
 

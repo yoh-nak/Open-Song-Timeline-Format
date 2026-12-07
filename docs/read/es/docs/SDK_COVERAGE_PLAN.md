@@ -699,6 +699,8 @@ TypeScript y Python pueden preparar una edición de ganancia del detector en una
 
 La prueba de edición guarda dos conexiones de detector hacia instancias separadas del mismo efecto CLAP. Al editar la segunda se conservan los campos y el estado desactivado de la primera. Al reabrir ambas instancias, el primer detector recibe silencio y su salida estéreo coincide con la entrada sin procesar.
 
+La referencia de Windows rechaza una fuente declarada como estéreo para un detector mono activo antes de enviar audio. La comprobación del número de canales también se aplica cuando el WAV asociado es mono y el ID de puerto coincide. Python, JavaScript y el verificador de evidencias sin conexión rechazan el mismo archivo guardado.
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)
