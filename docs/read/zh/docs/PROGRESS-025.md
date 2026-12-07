@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2467
+[全部记录](PROGRESS.md) · 2401–2468
+
+<a id="繰り返すvisitの全区間を保存済みのfirに通す"></a>
+## 让重复的两次 Visit 全程经过已保存的 FIR
+
+参考宿主为两次 Visit 使用连续输出时钟，将选中的房间录音送入已保存的双抽头 FIR。测试确认在硬切和重复边界处，前一个样本仍会影响 FIR 输出。与未经处理的立体声轨道混合后，默认录音、另一录音、静音和清除覆盖的全部 110 帧 PCM 在两个 SDK 中一致。
 
 <a id="audio-trackのportable-dspエフェクトを保持してvisitを編集する"></a>
 ## 编辑 Visit 时保留 Audio Track 的 Portable DSP 效果

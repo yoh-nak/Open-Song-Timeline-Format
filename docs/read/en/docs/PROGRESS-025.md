@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2467
+[All entries](PROGRESS.md) · 2401–2468
+
+<a id="繰り返すvisitの全区間を保存済みのfirに通す"></a>
+## Run both repeated Visits through the saved FIR
+
+The reference hosts used one continuous output clock for both Visits and ran the selected room take through the saved two-tap FIR. The previous sample contributed to the FIR output at the hard cut and at the repeat boundary. After mixing the dry stereo track, all 110 PCM frames matched between the SDKs for the default take, alternate take, silence and cleared selection.
 
 <a id="audio-trackのportable-dspエフェクトを保持してvisitを編集する"></a>
 ## Edit a Visit while preserving an Audio Track's Portable DSP effect

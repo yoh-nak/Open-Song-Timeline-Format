@@ -4,7 +4,7 @@ from contextlib import closing
 import hashlib
 from io import BytesIO
 import json
-from math import prod
+from math import floor, prod
 from pathlib import Path
 import struct
 import subprocess
@@ -521,6 +521,9 @@ def check_visit_comp_routed_dsp(detached, directory):
             if document["role"] in {"expression", "dsp"}:
                 member = json.loads(members[path])
                 member["productionSha256"] = production_digest
+                if document["role"] == "dsp":
+                    member["graphs"][0]["nodes"][0]["kernel"]["frameCount"] = 2
+                    member["graphs"][0]["tailFrames"] = 1
                 members[path] = encode(member)
             document["sha256"] = digest(members[path])
         members["manifest.json"] = encode(manifest)
@@ -535,6 +538,7 @@ def check_visit_comp_routed_dsp(detached, directory):
     silent = select(selected, None)
     cleared = clear_ostfp_audio_visit_comp_selection(silent.copy_bytes(), silent.identify(), LIMITS,
                                                    "room-group", "fade-plan", "fade-repeat", 512)
+    routed_results = {}
     for label, candidate, expected_asset, expected in (
         ("input", original, "room", -1 / 4096), ("set", selected, "alternate-room", 1 / 4096),
         ("silence", silent, None, 0), ("clear", cleared, "room", -1 / 4096),
@@ -565,9 +569,14 @@ def check_visit_comp_routed_dsp(detached, directory):
                 source.setpos(2)
                 sample = struct.unpack("<h", source.readframes(1))[0] / 32768
         rendered = render_portable_dsp_serial(view, device.graph_id, struct.pack("<d", sample),
-            {"sampleRateHz": 48000, "channels": 1, "includeTail": False, "maxFrames": 1, "maxNodeSamples": 1, "maxDelaySamples": 1})
+            {"sampleRateHz": 48000, "channels": 1, "includeTail": False, "maxFrames": 1, "maxNodeSamples": 2, "maxDelaySamples": 2})
         assert rendered["status"] == "complete" and struct.unpack("<d", rendered["output"].copy_bytes()) == (expected,)
+        routed_results[label] = render_routed_visit_fixture(view, device.graph_id)
+        (directory / f"visit-routed-dsp-{label}.pcm").write_bytes(routed_results[label])
         (directory / f"visit-routed-dsp-{label}.ostfp").write_bytes(candidate.copy_bytes())
+    assert routed_results["input"] == routed_results["clear"]
+    assert all(value[:55 * 4] == routed_results["input"][:55 * 4] for value in routed_results.values())
+    assert len(set(routed_results.values())) == 3
 
     wrong_width = attach("take-track")
     (directory / "visit-routed-dsp-width.ostfp").write_bytes(wrong_width.copy_bytes())
@@ -788,11 +797,12 @@ def check_faded_overlap(bound, room):
     return moved.copy_bytes()
 
 
-def render_faded_overlap(project, expected_boundaries, source_segments=None):
-    """Render the short two-region fixture in PCM16 stereo at 48 kHz."""
+def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, channel_id=None):
+    """Return unquantized fixture samples in units of 1 / scale PCM16."""
     production = json.loads(project.read_member(PRODUCTION).copy_bytes())
     region_ids = tuple(region["id"] for region in production["audioRegions"]
-                       if region["id"] in {"take-region", "room-region", "alternate-room-output"})
+                       if region["id"] in {"take-region", "room-region", "alternate-room-output"}
+                       and (channel_id is None or region["channelId"] == channel_id))
     placed = project.inspect_native_audio_region_placements(region_ids, 64)
     duration = len(expected_boundaries) - 1
     positions = read_core_source_frame_positions(project.score.original.copy_bytes(), tuple(range(duration + 1)),
@@ -840,7 +850,38 @@ def render_faded_overlap(project, expected_boundaries, source_segments=None):
             weight = min(unit, fade_in, fade_out)
             mixed[frame][0] += values[0] * weight
             mixed[frame][1] += values[-1] * weight
-    return [tuple((sample * 2 + unit) // (2 * unit) for sample in pair) for pair in mixed]
+    return mixed, unit
+
+
+def render_faded_overlap(project, expected_boundaries, source_segments=None):
+    mixed, scale = mix_faded_overlap(project, expected_boundaries, source_segments)
+    return [tuple((sample * 2 + scale) // (2 * scale) for sample in pair) for pair in mixed]
+
+
+def render_routed_visit_fixture(project, graph_id):
+    segments = []
+    for visit_id in ("fade-cut", "fade-repeat"):
+        visit = project.inspect_audio_visit("fade-plan", visit_id, 512)
+        assert [row.entry for row in visit.segments] == ["visit-entry", "hard-cut"]
+        segments.extend((segment.source_start_tick, segment.source_end_tick,
+                         {row.region_id for row in visit.slices if row.segment_index == index})
+                        for index, segment in enumerate(visit.segments))
+    boundaries = [0, 375, 875, 1375]
+    room, room_scale = mix_faded_overlap(project, boundaries, segments, channel_id="room-track")
+    dry, dry_scale = mix_faded_overlap(project, boundaries, segments, channel_id="take-track")
+    assert len(room) == len(dry) == 110 and all(left == right for left, right in room)
+    room_input = [left / (room_scale * 32768) for left, _ in room]
+    count = len(room_input)
+    result = render_portable_dsp_serial(project, graph_id, struct.pack(f"<{count}d", *room_input),
+        {"sampleRateHz": 48000, "channels": 1, "includeTail": False, "maxFrames": count,
+         "maxNodeSamples": count * 2, "maxDelaySamples": 2})
+    assert result["status"] == "complete" and result["completedFrames"] == count
+    wet = struct.unpack(f"<{count}d", result["output"].copy_bytes())
+    previous = [0, *room_input[:-1]]
+    assert wet == tuple(-current / 64 - last * 5 / 256 for current, last in zip(room_input, previous))
+    assert all(previous[index] != 0 and wet[index] != -room_input[index] / 64 for index in (24, 55))
+    return b"".join(struct.pack("<hh", *(floor(value / dry_scale + filtered * 32768 + 0.5) for value in frame))
+                    for frame, filtered in zip(dry, wet))
 
 
 def main():

@@ -38,10 +38,11 @@ function renderReferencePcm(project, placed, limits) {
   return rendered;
 }
 
-function renderFadedOverlap(project, limits, expectedBoundaries, sourceSegments) {
+function mixFadedOverlap(project, limits, expectedBoundaries, sourceSegments, channelId) {
   const document = JSON.parse(Buffer.from(project.readMember("mix/production.json").copyBytes()));
-  const regionIds = document.audioRegions.map(row => row.id).filter(id =>
-    ["take-region", "room-region", "alternate-room-output"].includes(id));
+  const regionIds = document.audioRegions.filter(row =>
+    ["take-region", "room-region", "alternate-room-output"].includes(row.id) &&
+    (channelId === undefined || row.channelId === channelId)).map(row => row.id);
   const placed = project.inspectNativeAudioRegionPlacements(regionIds, 64);
   const duration = expectedBoundaries.length - 1;
   const positions = readCoreSourceFramePositions(project.score.original.copyBytes(),
@@ -88,10 +89,57 @@ function renderFadedOverlap(project, limits, expectedBoundaries, sourceSegments)
       mixed[frame][1] += pcm.readInt16LE(offset + (wave.channels - 1) * 2) * weight;
     }
   }
+  return { mixed, scale: unit };
+}
+
+function renderFadedOverlap(project, limits, expectedBoundaries, sourceSegments) {
+  const { mixed, scale } = mixFadedOverlap(project, limits, expectedBoundaries, sourceSegments);
   const output = Buffer.alloc(mixed.length * 4);
   for (const [frame, pair] of mixed.entries()) {
     for (const [channel, value] of pair.entries()) {
-      output.writeInt16LE(Math.floor((2 * value + unit) / (2 * unit)), frame * 4 + channel * 2);
+      output.writeInt16LE(Math.floor((2 * value + scale) / (2 * scale)), frame * 4 + channel * 2);
+    }
+  }
+  return output;
+}
+
+async function renderRoutedVisitFixture(project, limits, graphId) {
+  const segments = [];
+  for (const visitId of ["fade-cut", "fade-repeat"]) {
+    const visit = project.inspectAudioVisit("fade-plan", visitId, 512);
+    assert.deepEqual(visit.segments.map(row => row.entry), ["visit-entry", "hard-cut"]);
+    for (const [index, segment] of visit.segments.entries()) {
+      const audible = new Set(visit.slices.filter(row => row.segmentIndex === index).map(row => row.regionId));
+      segments.push([segment.sourceStartTick, segment.sourceEndTick, audible]);
+    }
+  }
+  const boundaries = [0, 375, 875, 1375];
+  const room = mixFadedOverlap(project, limits, boundaries, segments, "room-track");
+  const dry = mixFadedOverlap(project, limits, boundaries, segments, "take-track");
+  const count = room.mixed.length;
+  assert.equal(count, 110);
+  assert.equal(dry.mixed.length, count);
+  const signal = Buffer.alloc(count * 8);
+  const roomInput = room.mixed.map(([left, right], index) => {
+    assert.equal(left, right);
+    const sample = left / (room.scale * 32768);
+    signal.writeDoubleLE(sample, index * 8);
+    return sample;
+  });
+  const result = await renderPortableDspSerial(project, graphId, signal, {
+    sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: count, maxNodeSamples: count * 2, maxDelaySamples: 2,
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.completedFrames, count);
+  const wet = Buffer.from(result.output.copyBytes());
+  const output = Buffer.alloc(count * 4);
+  for (const [index, pair] of dry.mixed.entries()) {
+    const sample = wet.readDoubleLE(index * 8);
+    const previous = index === 0 ? 0 : roomInput[index - 1];
+    assert.ok(sample === -roomInput[index] / 64 - previous * 5 / 256);
+    if (index === 24 || index === 55) assert.ok(previous !== 0 && sample !== -roomInput[index] / 64);
+    for (const [channel, value] of pair.entries()) {
+      output.writeInt16LE(Math.floor(value / dry.scale + sample * 32768 + 0.5), index * 4 + channel * 2);
     }
   }
   return output;
@@ -307,10 +355,12 @@ async function checkVisitCompRoutedDsp(limits) {
     const signal = Buffer.alloc(8);
     signal.writeDoubleLE(sample);
     const rendered = await renderPortableDspSerial(view, device.graphId, signal, {
-      sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: 1, maxNodeSamples: 1, maxDelaySamples: 1,
+      sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: 1, maxNodeSamples: 2, maxDelaySamples: 2,
     });
     assert.equal(rendered.status, "complete");
     assert.ok(Buffer.from(rendered.output.copyBytes()).readDoubleLE(0) === expected);
+    const pcm = await renderRoutedVisitFixture(view, limits, device.graphId);
+    assert.deepEqual(pcm, await readFile(join(directory, `visit-routed-dsp-${label}.pcm`)));
   }
   const bad = await inspectEditionOstfp(await readFile(join(directory, "visit-routed-dsp-width.ostfp")), limits);
   await assert.rejects(select(bad.original, "alternate-comp"), failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");

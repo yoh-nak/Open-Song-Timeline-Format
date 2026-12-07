@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2467
+[Todos los registros](PROGRESS.md) · 2401–2468
+
+<a id="繰り返すvisitの全区間を保存済みのfirに通す"></a>
+## Procesar las dos Visit repetidas con el FIR guardado
+
+Los anfitriones de referencia usaron un reloj de salida continuo para las dos Visit y pasaron la toma de ambiente seleccionada por el FIR guardado de dos coeficientes. Comprobaron que la muestra anterior contribuye a la salida del FIR en el corte y en el punto de repetición. Al mezclar la pista estéreo sin procesar, los 110 cuadros PCM coincidieron entre SDK para la toma predeterminada, la alternativa, el silencio y la selección eliminada.
 
 <a id="audio-trackのportable-dspエフェクトを保持してvisitを編集する"></a>
 ## Editar una Visit conservando el efecto Portable DSP de un Audio Track
