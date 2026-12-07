@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Visit再生でエフェクトの順序とバイパスを保持する
+
+ゲイン、ハードクリップ、FIRを持つAudio Trackで、Visit別Compを編集しても、保存済みのデバイス順とバイパス指定を保持することを確認した。両参考ホストはその順序で処理し、バイパスしたスロットを通過させる。全110フレームが一致し、順序を入れ替えた場合やバイパスを解除した場合は出力が変わった。
+
 ## 繰り返すVisitの全区間を保存済みのFIRに通す
 
 2回のVisitを通して出力時刻を連続させ、選択されたルームテイクを保存済みの2タップFIRに通した。再生位置が飛ぶ箇所と繰り返しの境目でも、直前のサンプルがFIR出力に寄与することを確認した。未処理のステレオトラックと合わせた全110フレームのPCMが、既定のテイク・別テイク・無音・指定解除の各状態で両SDK間で一致した。

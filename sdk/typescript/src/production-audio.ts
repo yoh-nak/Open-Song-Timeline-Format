@@ -2,7 +2,7 @@ import { ByteSequence, SdkError, type ArtifactIdentity } from "./index.js";
 import { appendValidatedArrayMembers, appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, removeValidatedArrayMember, replaceValidatedArrayScalars, replaceValidatedNestedString } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
 import { checkScoreScopedExpressionForVisitEdit } from "./expression.js";
-import { checkDetachedDspForVisitEdit } from "./dsp-render.js";
+import { checkDspForVisitEdit } from "./dsp-render.js";
 import { audioMemberIssue, inspectEditionOstfp, type OstfpInspection } from "./package.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, type PackageEvidenceRole } from "./package-evidence.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
@@ -338,7 +338,7 @@ async function readProductionEditCompanionPins(project: OstfpInspection<"6.0.0">
       if (visitChecks === undefined) {
         throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
       }
-      if (document.role === "dsp") checkDetachedDspForVisitEdit(project, document.path, value.graphs, visitChecks);
+      if (document.role === "dsp") checkDspForVisitEdit(project, document.path, value.graphs, visitChecks);
       else if ((value.lanes as unknown[]).length) await checkScoreScopedExpressionForVisitEdit(project, visitChecks);
       else throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
     }

@@ -507,13 +507,17 @@ def check_visit_comp_detached_dsp(original_project, original_members, directory)
 
 
 def check_visit_comp_routed_dsp(detached, directory):
-    def attach(channel_id):
+    def attach(channel_id, *, order=None, bypass=True):
         members = {name: detached.read_member(name).copy_bytes() for name in detached.member_paths}
         manifest = json.loads(members["manifest.json"])
         production = json.loads(members[PRODUCTION])
         production["devices"] = [{"id": "room-filter", "role": "effect", "enabled": True, "bypass": False,
                                   "portableDspGraphId": "fixed-kernel", "rendererSelection": "portable"}]
-        next(channel for channel in production["channels"] if channel["id"] == channel_id)["deviceIds"] = ["room-filter"]
+        if order is not None:
+            production["devices"].extend({"id": identifier, "role": "effect", "enabled": True, "bypass": is_bypassed,
+                                          "portableDspGraphId": identifier, "rendererSelection": "portable"}
+                                         for identifier, is_bypassed in (("clip", False), ("boost", False), ("skip", bypass)))
+        next(channel for channel in production["channels"] if channel["id"] == channel_id)["deviceIds"] = order or ["room-filter"]
         members[PRODUCTION] = encode(production)
         production_digest = digest(members[PRODUCTION])
         for document in manifest["documents"]:
@@ -522,8 +526,16 @@ def check_visit_comp_routed_dsp(detached, directory):
                 member = json.loads(members[path])
                 member["productionSha256"] = production_digest
                 if document["role"] == "dsp":
-                    member["graphs"][0]["nodes"][0]["kernel"]["frameCount"] = 2
-                    member["graphs"][0]["tailFrames"] = 1
+                    fir = member["graphs"][0]
+                    fir["nodes"][0]["kernel"]["frameCount"] = 2
+                    fir["tailFrames"] = 1
+                    if order is not None:
+                        for identifier, parameters in (
+                            ("boost", {"kind": "gain", "gain": 4}), ("skip", {"kind": "gain", "gain": 0}),
+                            ("clip", {"kind": "saturator", "algorithm": "hard-clip", "drive": 1, "ceiling": 1 / 16, "mix": 1}),
+                        ):
+                            member["graphs"].append({**fir, "id": identifier, "name": identifier, "tailFrames": 0,
+                                "nodes": [{"id": "filter", "channels": 1, **parameters}]})
                 members[path] = encode(member)
             document["sha256"] = digest(members[path])
         members["manifest.json"] = encode(manifest)
@@ -571,12 +583,33 @@ def check_visit_comp_routed_dsp(detached, directory):
         rendered = render_portable_dsp_serial(view, device.graph_id, struct.pack("<d", sample),
             {"sampleRateHz": 48000, "channels": 1, "includeTail": False, "maxFrames": 1, "maxNodeSamples": 2, "maxDelaySamples": 2})
         assert rendered["status"] == "complete" and struct.unpack("<d", rendered["output"].copy_bytes()) == (expected,)
-        routed_results[label] = render_routed_visit_fixture(view, device.graph_id)
+        routed_results[label] = render_routed_visit_fixture(view)
         (directory / f"visit-routed-dsp-{label}.pcm").write_bytes(routed_results[label])
         (directory / f"visit-routed-dsp-{label}.ostfp").write_bytes(candidate.copy_bytes())
     assert routed_results["input"] == routed_results["clear"]
     assert all(value[:55 * 4] == routed_results["input"][:55 * 4] for value in routed_results.values())
     assert len(set(routed_results.values())) == 3
+
+    order = ["boost", "skip", "clip", "room-filter"]
+    chain_outputs = {}
+    for label, saved_order, bypass in (("ordered", order, True), ("reversed", ["clip", "skip", "boost", "room-filter"], True),
+                                       ("unbypassed", order, False)):
+        source = attach("room-track", order=saved_order, bypass=bypass)
+        edited = select(source, "alternate-comp")
+        view = inspect_edition_ostfp(edited.copy_bytes(), LIMITS)
+        chain = view.inspect_production_device_chain("room-track")
+        assert [slot.device_id for slot in chain] == saved_order
+        assert [slot.device_id for slot in chain if slot.bypass] == (["skip"] if bypass else [])
+        if label == "ordered":
+            original_view = inspect_edition_ostfp(source.copy_bytes(), LIMITS)
+            initial_pcm = render_routed_visit_fixture(original_view)
+        chain_outputs[label] = render_routed_visit_fixture(view)
+        (directory / f"visit-chain-{label}-input.ostfp").write_bytes(source.copy_bytes())
+        (directory / f"visit-chain-{label}-set.ostfp").write_bytes(edited.copy_bytes())
+        (directory / f"visit-chain-{label}.pcm").write_bytes(chain_outputs[label])
+    assert chain_outputs["ordered"][:55 * 4] == initial_pcm[:55 * 4]
+    assert chain_outputs["ordered"][55 * 4:] != initial_pcm[55 * 4:]
+    assert len(set(chain_outputs.values())) == 3
 
     wrong_width = attach("take-track")
     (directory / "visit-routed-dsp-width.ostfp").write_bytes(wrong_width.copy_bytes())
@@ -858,7 +891,7 @@ def render_faded_overlap(project, expected_boundaries, source_segments=None):
     return [tuple((sample * 2 + scale) // (2 * scale) for sample in pair) for pair in mixed]
 
 
-def render_routed_visit_fixture(project, graph_id):
+def render_routed_visit_fixture(project):
     segments = []
     for visit_id in ("fade-cut", "fade-repeat"):
         visit = project.inspect_audio_visit("fade-plan", visit_id, 512)
@@ -870,16 +903,30 @@ def render_routed_visit_fixture(project, graph_id):
     room, room_scale = mix_faded_overlap(project, boundaries, segments, channel_id="room-track")
     dry, dry_scale = mix_faded_overlap(project, boundaries, segments, channel_id="take-track")
     assert len(room) == len(dry) == 110 and all(left == right for left, right in room)
-    room_input = [left / (room_scale * 32768) for left, _ in room]
-    count = len(room_input)
-    result = render_portable_dsp_serial(project, graph_id, struct.pack(f"<{count}d", *room_input),
-        {"sampleRateHz": 48000, "channels": 1, "includeTail": False, "maxFrames": count,
-         "maxNodeSamples": count * 2, "maxDelaySamples": 2})
-    assert result["status"] == "complete" and result["completedFrames"] == count
-    wet = struct.unpack(f"<{count}d", result["output"].copy_bytes())
-    previous = [0, *room_input[:-1]]
-    assert wet == tuple(-current / 64 - last * 5 / 256 for current, last in zip(room_input, previous))
-    assert all(previous[index] != 0 and wet[index] != -room_input[index] / 64 for index in (24, 55))
+    wet = tuple(left / (room_scale * 32768) for left, _ in room)
+    count = len(wet)
+    graph_ids = {device.device_id: device.graph_id for device in project.portable_device_dependencies if device.status == "mapped"}
+    for slot in project.inspect_production_device_chain("room-track"):
+        if not slot.enabled or slot.bypass:
+            continue
+        graph_id = graph_ids[slot.device_id]
+        result = render_portable_dsp_serial(project, graph_id, struct.pack(f"<{count}d", *wet),
+            {"sampleRateHz": 48000, "channels": 1, "includeTail": False, "maxFrames": count,
+             "maxNodeSamples": count * 2, "maxDelaySamples": 2})
+        assert result["status"] == "complete" and result["completedFrames"] == count
+        actual = struct.unpack(f"<{count}d", result["output"].copy_bytes())
+        if graph_id == "fixed-kernel":
+            previous = (0, *wet[:-1])
+            expected = tuple(-current / 64 - last * 5 / 256 for current, last in zip(wet, previous))
+            if any(wet):
+                assert all(previous[index] != 0 and actual[index] != -wet[index] / 64 for index in (24, 55))
+        elif graph_id == "clip":
+            expected = tuple(max(-1 / 16, min(1 / 16, sample)) for sample in wet)
+        else:
+            gain = {"boost": 4, "skip": 0}[graph_id]
+            expected = tuple(sample * gain for sample in wet)
+        assert actual == expected
+        wet = actual
     return b"".join(struct.pack("<hh", *(floor(value / dry_scale + filtered * 32768 + 0.5) for value in frame))
                     for frame, filtered in zip(dry, wet))
 

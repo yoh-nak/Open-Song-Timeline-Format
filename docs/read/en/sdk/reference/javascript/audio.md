@@ -63,7 +63,7 @@ await renderPortableDspSerial(project, graphId, inputF64le, options)
 
 **Returns** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L365) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L367) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
 
 ## sampleExpressionSourceLane
 

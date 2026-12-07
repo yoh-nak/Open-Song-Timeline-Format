@@ -775,6 +775,8 @@ Visit Comp edits accept enabled Portable DSP effects on uniquely mapped Audio Tr
 
 The routed fixture also feeds the complete two-Visit room signal to a two-tap FIR in one invocation on the continuous 48 kHz clock. A direct convolution check verifies the previous sample contribution at the hard cut and repeat boundary. Both reference hosts mix the filtered room with the dry stereo track before PCM16 quantization and match all 110 stereo frames for default, alternate, silent and cleared selections. The first Visit is unchanged in all four renders. This fixture covers the saved audio track effect with one fixed input and leaves general mixer routing open.
 
+A four-slot Audio Track fixture uses saved device order to process gain, hard clip and FIR, with a second gain device bypassed. Both SDKs reproduce the same 110-frame PCM after changing the Comp on the second Visit. Reversing gain and hard clip changes the output, and enabling the bypassed zero-gain effect changes it again. The unchanged first Visit and differing controls verify saved order and bypass in the reference hosts.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import json
 
 from . import ArtifactIdentity, ByteSequence, SdkError
-from ._dsp_render import _check_detached_dsp_for_visit_edit
+from ._dsp_render import _check_dsp_for_visit_edit
 from ._expression import _check_score_scoped_expression_for_visit_edit
 from ._generation_exchange import _pcm_wave_frames
 from ._json import (_append_validated_array_members, _append_validated_root_array_member, _insert_validated_nested_string, _replace_validated_array_scalars,
@@ -302,7 +302,7 @@ def _read_production_edit_companion_pins(project, documents, visit_checks=None):
             if visit_checks is None:
                 raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.")
             if doc["role"] == "dsp":
-                _check_detached_dsp_for_visit_edit(project, doc["path"], value["graphs"], visit_checks)
+                _check_dsp_for_visit_edit(project, doc["path"], value["graphs"], visit_checks)
             elif value["lanes"]:
                 _check_score_scoped_expression_for_visit_edit(project, visit_checks)
             else:

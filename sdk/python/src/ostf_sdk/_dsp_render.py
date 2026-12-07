@@ -50,8 +50,8 @@ def _fields_only(value, allowed):
         _unsupported("Unrecognized fields on an executed DSP object.")
 
 
-def _check_detached_dsp_for_visit_edit(project, path, graphs, max_checks):
-    """Check the saved dependencies of detached gain and FIR graphs without executing them."""
+def _check_dsp_for_visit_edit(project, path, graphs, max_checks):
+    """Check the saved dependencies of fixed main-input graphs without executing them."""
     remaining = max_checks
     for graph in _list(graphs):
         inputs, nodes, edges = (_list(graph.get(key)) for key in ("inputs", "nodes", "connections"))
@@ -63,11 +63,13 @@ def _check_detached_dsp_for_visit_edit(project, path, graphs, max_checks):
         if (graph.get("role") not in ("effect", "utility") or len(inputs) != 1 or inputs[0].get("binding") != "main"
                 or inputs[0].get("required") is not True or inputs[0].get("channels") != graph.get("channels")
                 or _list(graph.get("parameters")) or not nodes):
-            _unsupported("Visit Comp edits require detached gain or FIR graphs with one required main input.")
+            _unsupported("Visit Comp edits require fixed gain, hard-clip or FIR graphs with one required main input.")
         _fields_only(inputs[0], {"id", "binding", "channels", "required", "description"})
         for node in nodes:
             if node.get("kind") == "gain":
                 _fields_only(node, {"id", "kind", "channels", "gain"})
+            elif node.get("kind") == "saturator" and node.get("algorithm") == "hard-clip":
+                _fields_only(node, {"id", "kind", "channels", "algorithm", "drive", "ceiling", "mix"})
             elif node.get("kind") == "fir":
                 _fields_only(node, {"id", "kind", "channels", "kernel"})
                 kernel = _row(node.get("kernel"))
@@ -80,7 +82,7 @@ def _check_detached_dsp_for_visit_edit(project, path, graphs, max_checks):
                 else:
                     _unsupported("Visit Comp edits require a fixed FIR kernel.")
             else:
-                _unsupported("Visit Comp edits require detached gain or FIR graphs with one required main input.")
+                _unsupported("Visit Comp edits require fixed gain, hard-clip or FIR graphs with one required main input.")
         for edge in edges:
             _fields_only(edge, {"from", "to"})
             _fields_only(_row(edge.get("from")), {"kind", "id"})

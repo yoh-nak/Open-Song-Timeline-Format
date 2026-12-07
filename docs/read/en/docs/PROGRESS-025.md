@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2468
+[All entries](PROGRESS.md) · 2401–2469
+
+<a id="visit再生でエフェクトの順序とバイパスを保持する"></a>
+## Preserve effect order and bypass during Visit playback
+
+Editing a Visit Comp on an Audio Track with gain, hard clip and FIR preserved the saved device order and bypass flags. Both reference hosts applied that order and passed audio through the bypassed slot. All 110 frames matched, and the output changed when the order was reversed or the slot was unbypassed.
 
 <a id="繰り返すvisitの全区間を保存済みのfirに通す"></a>
 ## Run both repeated Visits through the saved FIR

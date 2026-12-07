@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2468
+[Todos los registros](PROGRESS.md) · 2401–2469
+
+<a id="visit再生でエフェクトの順序とバイパスを保持する"></a>
+## Conservar el orden y el bypass de los efectos al reproducir una Visit
+
+Al editar un Comp por Visit en un Audio Track con ganancia, recorte duro y FIR se conservaron el orden y el bypass guardados. Ambos anfitriones procesaron en ese orden y dejaron pasar el audio por la ranura en bypass. Coincidieron los 110 cuadros y la salida cambió al invertir el orden o desactivar el bypass.
 
 <a id="繰り返すvisitの全区間を保存済みのfirに通す"></a>
 ## Procesar las dos Visit repetidas con el FIR guardado

@@ -27,8 +27,8 @@ function fieldsOnly(value: Row, fields: string[]) {
   if (Object.keys(value).some(key => !fields.includes(key))) unsupported("Unrecognized fields on an executed DSP object.");
 }
 
-/** Check the saved dependencies of detached gain and FIR graphs without executing them. */
-export function checkDetachedDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, path: string, graphs: unknown, maxChecks: number) {
+/** Check the saved dependencies of fixed main-input graphs without executing them. */
+export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, path: string, graphs: unknown, maxChecks: number) {
   let remaining = maxChecks;
   for (const graph of list(graphs)) {
     const inputs = list(graph.inputs), nodes = list(graph.nodes), edges = list(graph.connections);
@@ -39,12 +39,14 @@ export function checkDetachedDspForVisitEdit(project: OstfpInspection<CoreReadVe
     if ((graph.role !== "effect" && graph.role !== "utility") || inputs.length !== 1 ||
         inputs[0]?.binding !== "main" || inputs[0].required !== true || inputs[0].channels !== graph.channels ||
         list(graph.parameters).length || !nodes.length) {
-      unsupported("Visit Comp edits require detached gain or FIR graphs with one required main input.");
+      unsupported("Visit Comp edits require fixed gain, hard-clip or FIR graphs with one required main input.");
     }
     fieldsOnly(inputs[0], ["id", "binding", "channels", "required", "description"]);
     for (const node of nodes) {
       if (node.kind === "gain") {
         fieldsOnly(node, ["id", "kind", "channels", "gain"]);
+      } else if (node.kind === "saturator" && node.algorithm === "hard-clip") {
+        fieldsOnly(node, ["id", "kind", "channels", "algorithm", "drive", "ceiling", "mix"]);
       } else if (node.kind === "fir") {
         fieldsOnly(node, ["id", "kind", "channels", "kernel"]);
         const kernel = object(node.kernel);
@@ -52,7 +54,7 @@ export function checkDetachedDspForVisitEdit(project: OstfpInspection<CoreReadVe
         else if (kernel.kind === "resource") fieldsOnly(kernel, ["kind", "resourceId", "coefficientCount"]);
         else if (kernel.kind === "audioAsset") fieldsOnly(kernel, ["kind", "assetId", "startFrame", "frameCount", "channelMapping"]);
         else unsupported("Visit Comp edits require a fixed FIR kernel.");
-      } else unsupported("Visit Comp edits require detached gain or FIR graphs with one required main input.");
+      } else unsupported("Visit Comp edits require fixed gain, hard-clip or FIR graphs with one required main input.");
     }
     for (const edge of edges) {
       fieldsOnly(edge, ["from", "to"]);

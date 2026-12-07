@@ -88,7 +88,7 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 **返回值** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L365) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L367) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
 
 ## sampleExpressionSourceLane
 
@@ -143,7 +143,7 @@ SerialDspInvocation
 
 **使用的** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L355)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L357)
 
 ## verifyDraftDspFallbackReplacement
 

@@ -88,7 +88,7 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 **Devuelve** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L365) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L367) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
 
 ## sampleExpressionSourceLane
 
@@ -143,7 +143,7 @@ SerialDspInvocation
 
 **Usado por** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L355)
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L357)
 
 ## verifyDraftDspFallbackReplacement
 

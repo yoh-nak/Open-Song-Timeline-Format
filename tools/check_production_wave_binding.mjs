@@ -103,7 +103,7 @@ function renderFadedOverlap(project, limits, expectedBoundaries, sourceSegments)
   return output;
 }
 
-async function renderRoutedVisitFixture(project, limits, graphId) {
+async function renderRoutedVisitFixture(project, limits) {
   const segments = [];
   for (const visitId of ["fade-cut", "fade-repeat"]) {
     const visit = project.inspectAudioVisit("fade-plan", visitId, 512);
@@ -119,27 +119,44 @@ async function renderRoutedVisitFixture(project, limits, graphId) {
   const count = room.mixed.length;
   assert.equal(count, 110);
   assert.equal(dry.mixed.length, count);
-  const signal = Buffer.alloc(count * 8);
-  const roomInput = room.mixed.map(([left, right], index) => {
+  let wet = room.mixed.map(([left, right]) => {
     assert.equal(left, right);
-    const sample = left / (room.scale * 32768);
-    signal.writeDoubleLE(sample, index * 8);
-    return sample;
+    return left / (room.scale * 32768);
   });
-  const result = await renderPortableDspSerial(project, graphId, signal, {
-    sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: count, maxNodeSamples: count * 2, maxDelaySamples: 2,
-  });
-  assert.equal(result.status, "complete");
-  assert.equal(result.completedFrames, count);
-  const wet = Buffer.from(result.output.copyBytes());
+  const graphIds = new Map(project.portableDeviceDependencies.filter(device => device.status === "mapped")
+    .map(device => [device.deviceId, device.graphId]));
+  for (const slot of project.inspectProductionDeviceChain("room-track")) {
+    if (!slot.enabled || slot.bypass) continue;
+    const graphId = graphIds.get(slot.deviceId);
+    const signal = Buffer.alloc(count * 8);
+    wet.forEach((sample, index) => signal.writeDoubleLE(sample, index * 8));
+    const result = await renderPortableDspSerial(project, graphId, signal, {
+      sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: count, maxNodeSamples: count * 2, maxDelaySamples: 2,
+    });
+    assert.equal(result.status, "complete");
+    assert.equal(result.completedFrames, count);
+    const frames = Buffer.from(result.output.copyBytes());
+    const actual = wet.map((_, index) => frames.readDoubleLE(index * 8));
+    let expected;
+    if (graphId === "fixed-kernel") {
+      const previous = [0, ...wet.slice(0, -1)];
+      expected = wet.map((sample, index) => -sample / 64 - previous[index] * 5 / 256);
+      if (wet.some(sample => sample !== 0)) {
+        for (const index of [24, 55]) assert.ok(previous[index] !== 0 && actual[index] !== -wet[index] / 64);
+      }
+    } else if (graphId === "clip") {
+      expected = wet.map(sample => Math.max(-1 / 16, Math.min(1 / 16, sample)));
+    } else {
+      const gain = { boost: 4, skip: 0 }[graphId];
+      expected = wet.map(sample => sample * gain);
+    }
+    assert.ok(actual.every((sample, index) => sample === expected[index]), graphId);
+    wet = actual;
+  }
   const output = Buffer.alloc(count * 4);
   for (const [index, pair] of dry.mixed.entries()) {
-    const sample = wet.readDoubleLE(index * 8);
-    const previous = index === 0 ? 0 : roomInput[index - 1];
-    assert.ok(sample === -roomInput[index] / 64 - previous * 5 / 256);
-    if (index === 24 || index === 55) assert.ok(previous !== 0 && sample !== -roomInput[index] / 64);
     for (const [channel, value] of pair.entries()) {
-      output.writeInt16LE(Math.floor(value / dry.scale + sample * 32768 + 0.5), index * 4 + channel * 2);
+      output.writeInt16LE(Math.floor(value / dry.scale + wet[index] * 32768 + 0.5), index * 4 + channel * 2);
     }
   }
   return output;
@@ -359,9 +376,29 @@ async function checkVisitCompRoutedDsp(limits) {
     });
     assert.equal(rendered.status, "complete");
     assert.ok(Buffer.from(rendered.output.copyBytes()).readDoubleLE(0) === expected);
-    const pcm = await renderRoutedVisitFixture(view, limits, device.graphId);
+    const pcm = await renderRoutedVisitFixture(view, limits);
     assert.deepEqual(pcm, await readFile(join(directory, `visit-routed-dsp-${label}.pcm`)));
   }
+  const chainOutputs = new Set();
+  for (const [label, expectedOrder, bypass] of [["ordered", ["boost", "skip", "clip", "room-filter"], true],
+    ["reversed", ["clip", "skip", "boost", "room-filter"], true], ["unbypassed", ["boost", "skip", "clip", "room-filter"], false]]) {
+    const input = await inspectEditionOstfp(await readFile(join(directory, `visit-chain-${label}-input.ostfp`)), limits);
+    const candidate = await select(input.original, "alternate-comp");
+    assert.deepEqual(Buffer.from(candidate.copyBytes()), await readFile(join(directory, `visit-chain-${label}-set.ostfp`)));
+    const view = await inspectEditionOstfp(candidate.copyBytes(), limits);
+    const chain = view.inspectProductionDeviceChain("room-track");
+    assert.deepEqual(chain.map(slot => slot.deviceId), expectedOrder);
+    assert.deepEqual(chain.filter(slot => slot.bypass).map(slot => slot.deviceId), bypass ? ["skip"] : []);
+    const pcm = await renderRoutedVisitFixture(view, limits);
+    assert.deepEqual(pcm, await readFile(join(directory, `visit-chain-${label}.pcm`)));
+    chainOutputs.add(pcm.toString("hex"));
+    if (label === "ordered") {
+      const before = await renderRoutedVisitFixture(input, limits);
+      assert.deepEqual(pcm.subarray(0, 55 * 4), before.subarray(0, 55 * 4));
+      assert.notDeepEqual(pcm.subarray(55 * 4), before.subarray(55 * 4));
+    }
+  }
+  assert.equal(chainOutputs.size, 3);
   const bad = await inspectEditionOstfp(await readFile(join(directory, "visit-routed-dsp-width.ostfp")), limits);
   await assert.rejects(select(bad.original, "alternate-comp"), failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
 }
