@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2470
+[All entries](PROGRESS.md) · 2401–2471
+
+<a id="visitごとにサイドチェーンへ送る検出信号を確認する"></a>
+## Verify the detector signal sent to a sidechain on each Visit
+
+The reference hosts followed the saved sidechain route to a Portable DSP compressor detector port on another Audio Track. They assembled input from the WAV chosen for each Visit and compared pre- and post-fader taps, source mute handling, a disabled connection and silence on the second Visit. All 110 detector frames matched between SDKs in each state.
 
 <a id="エフェクトチェーン付きのvisit別comp編集を保存undoする"></a>
 ## Save and undo Visit Comp edits with an effect chain

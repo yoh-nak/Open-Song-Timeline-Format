@@ -447,6 +447,61 @@ async function checkReviewedVisitChain(limits) {
     expectedBytes: cleared.copyBytes(), competitor: rival, historyId: clearReview.historyId, stage: clear, verify });
 }
 
+async function checkVisitSidechainDetector(limits) {
+  const results = new Map();
+  for (const [label, tap, muted, follow, enabled, comp, gate] of [
+    ["pre-ignore-mute", "preFader", true, false, true, "alternate-comp", "passes"],
+    ["post-gain", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["follow-mute", "preFader", true, true, true, "alternate-comp", "muted"],
+    ["disabled", "preFader", false, false, false, "alternate-comp", "disabled"],
+    ["silent-repeat", "preFader", true, false, true, null, "passes"],
+  ]) {
+    const view = await inspectEditionOstfp(await readFile(join(directory, `visit-sidechain-${label}.ostfp`)), limits);
+    const route = view.inspectProductionSidechain("room-key");
+    assert.deepEqual([route.sourceChannelId, route.targetChannelId, route.targetDeviceId, route.targetPortId],
+      ["room-track", "key-target", "key-comp", "detector"]);
+    assert.deepEqual([route.tapPoint, route.followMute, route.sourceMuted, route.enabled, route.sourceChannels],
+      [tap, follow, muted, enabled, 1]);
+    const [device] = view.portableDeviceDependencies;
+    const [port] = device.routing.sidechains;
+    assert.deepEqual([device.graphId, device.status, device.routing.slotStatus, port.id, port.status],
+      ["key-comp", "mapped", "mapped", "room-key", enabled ? "mapped" : "disabled"]);
+    const segments = [];
+    for (const visitId of ["fade-cut", "fade-repeat"]) {
+      const visit = view.inspectAudioVisit("fade-plan", visitId, 512);
+      for (const [index, segment] of visit.segments.entries()) {
+        const point = view.inspectVisitPlayback("fade-plan", visitId, segment.visitStartTick, 512);
+        const edge = point.playback.routing.edges.find(edge => edge.id === "room-key");
+        assert.deepEqual([edge.gate, edge.tapPoint], [gate, tap]);
+        assert.equal(point.playback.routing.masterPathChannelIds.includes("room-track"), !muted);
+        const selected = new Set(visit.slices.filter(row => row.segmentIndex === index &&
+          ["room-region", "alternate-room-output"].includes(row.regionId)).map(row => row.regionId));
+        const expected = visitId === "fade-cut" ? ["room-region"] : comp !== null ? ["alternate-room-output"] : [];
+        assert.deepEqual(selected, new Set(expected));
+        segments.push([segment.sourceStartTick, segment.sourceEndTick, edge.gate === "passes" ? selected : new Set()]);
+      }
+    }
+    const mixed = mixFadedOverlap(view, limits, [0, 375, 875, 1375], segments, "room-track");
+    const gain = 10 ** (route.gainDb / 20) * (tap === "postFader" ? 10 ** (route.sourceGainDb / 20) : 1);
+    const output = Buffer.alloc(mixed.mixed.length * 8);
+    const samples = mixed.mixed.map(([left, right], index) => {
+      assert.equal(left, right);
+      const sample = left / (mixed.scale * 32768) * gain;
+      output.writeDoubleLE(sample, index * 8);
+      return sample;
+    });
+    assert.equal(samples.length, 110);
+    assert.deepEqual(output, await readFile(join(directory, `visit-sidechain-${label}.f64`)));
+    results.set(label, samples);
+  }
+  const pre = results.get("pre-ignore-mute");
+  assert.ok(pre[0] === 1 / 64 && pre[55] < 0);
+  assert.deepEqual(results.get("post-gain"), pre.map(sample => sample / 2));
+  assert.deepEqual(results.get("follow-mute"), Array(110).fill(0));
+  assert.deepEqual(results.get("disabled"), Array(110).fill(0));
+  assert.deepEqual(results.get("silent-repeat"), [...pre.slice(0, 55), ...Array(55).fill(0)]);
+}
+
 const cases = JSON.parse(await readFile(join(directory, "cases.json"), "utf8"));
 for (const test of cases) {
   const archive = await readFile(join(directory, `${test.name}.ostfp`));
@@ -575,6 +630,7 @@ for (const test of cases) {
       await checkVisitCompDetachedDsp(test.limits);
       await checkVisitCompRoutedDsp(test.limits);
       await checkReviewedVisitChain({ ...test.limits, maxArchiveBytes: 250_000, maxExpandedBytes: 250_000 });
+      await checkVisitSidechainDetector(test.limits);
       const stage = async (archive, compId, visitId = "fade-repeat", maxChecks = 512, identity) =>
         stageOstfpAudioVisitCompSelection(archive.copyBytes(), identity ?? await archive.identify(), test.limits,
           "room-group", "fade-plan", visitId, compId, maxChecks);

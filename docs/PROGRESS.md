@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Visitごとにサイドチェーンへ送る検出信号を確認する
+
+別のAudio TrackにあるPortable DSPコンプレッサーの検出ポートまで、保存済みのサイドチェーンをたどった。参考ホストがVisitで選ばれたWAVから入力信号を作り、プリ・ポストフェーダー、ミュート追従、接続無効、2回目だけ無音の結果を両SDKで照合した。各状態で検出信号の全110フレームが一致した。
+
 ## エフェクトチェーン付きのVisit別Comp編集を保存・Undoする
 
 4スロットのエフェクトチェーンがあるOSTFPで、Comp指定の解除をプレビューして保存し、Undoで編集直前のOSTFPを復元した。両参考ホストは、競合する無音指定が先に保存された場合も含めて各版を開き直し、デバイス順、バイパス、DSPの参照、全110フレームのPCMを確認した。

@@ -1,4 +1,6 @@
 {
+  "Visitごとにサイドチェーンへ送る検出信号を確認する": "Verify the detector signal sent to a sidechain on each Visit",
+  "別のAudio TrackにあるPortable DSPコンプレッサーの検出ポートまで、保存済みのサイドチェーンをたどった。参考ホストがVisitで選ばれたWAVから入力信号を作り、プリ・ポストフェーダー、ミュート追従、接続無効、2回目だけ無音の結果を両SDKで照合した。各状態で検出信号の全110フレームが一致した。": "The reference hosts followed the saved sidechain route to a Portable DSP compressor detector port on another Audio Track. They assembled input from the WAV chosen for each Visit and compared pre- and post-fader taps, source mute handling, a disabled connection and silence on the second Visit. All 110 detector frames matched between SDKs in each state.",
   "エフェクトチェーン付きのVisit別Comp編集を保存・Undoする": "Save and undo Visit Comp edits with an effect chain",
   "4スロットのエフェクトチェーンがあるOSTFPで、Comp指定の解除をプレビューして保存し、Undoで編集直前のOSTFPを復元した。両参考ホストは、競合する無音指定が先に保存された場合も含めて各版を開き直し、デバイス順、バイパス、DSPの参照、全110フレームのPCMを確認した。": "The reference hosts previewed and saved clearing a Comp override in an OSTFP with a four-slot effect chain, then restored the exact pre-edit OSTFP on Undo. Both hosts reopened each outcome, including when a competing silence edit won, and checked device order, bypass, DSP references and all 110 PCM frames.",
   "Visit再生でエフェクトの順序とバイパスを保持する": "Preserve effect order and bypass during Visit playback",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2470
+[Todos los registros](PROGRESS.md) · 2401–2471
+
+<a id="visitごとにサイドチェーンへ送る検出信号を確認する"></a>
+## Verificar la señal enviada al detector de cadena lateral en cada Visit
+
+Los anfitriones de referencia siguieron la conexión guardada hasta el puerto detector del compresor Portable DSP en otro Audio Track. Prepararon la entrada a partir del WAV seleccionado para cada Visit y compararon las tomas antes y después del fader, el seguimiento del silencio del canal, una conexión desactivada y el silencio en la segunda Visit. Los 110 cuadros del detector coincidieron entre SDK en todos los casos.
 
 <a id="エフェクトチェーン付きのvisit別comp編集を保存undoする"></a>
 ## Guardar y deshacer una edición de Comp por Visit con una cadena de efectos

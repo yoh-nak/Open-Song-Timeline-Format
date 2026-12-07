@@ -349,6 +349,7 @@ def check_visit_comp_companions(take, room, alternate_room, directory):
         raise AssertionError("Visit Comp edit should refuse Expression targeting an audio region")
     attached = check_visit_comp_detached_dsp(original_project, original_members, directory)
     check_visit_comp_routed_dsp(attached, directory)
+    check_visit_sidechain_detector(attached, directory)
     dsp_path = "companions/dsp.json"
     original_members[dsp_path] = attached.read_member(dsp_path).copy_bytes()
     next(doc for doc in manifest["documents"] if doc["path"] == dsp_path)["sha256"] = digest(original_members[dsp_path])
@@ -622,6 +623,84 @@ def check_visit_comp_routed_dsp(detached, directory):
         assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT", failure
     else:
         raise AssertionError("Visit routed DSP should refuse a slot with a different channel width")
+
+
+def check_visit_sidechain_detector(detached, directory):
+    half_gain_db = -6.020599913279624
+    results = {}
+    for label, tap, muted, follow, enabled, comp, expected_gate in (
+        ("pre-ignore-mute", "preFader", True, False, True, "alternate-comp", "passes"),
+        ("post-gain", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("follow-mute", "preFader", True, True, True, "alternate-comp", "muted"),
+        ("disabled", "preFader", False, False, False, "alternate-comp", "disabled"),
+        ("silent-repeat", "preFader", True, False, True, None, "passes"),
+    ):
+        members = {name: detached.read_member(name).copy_bytes() for name in detached.member_paths}
+        manifest = json.loads(members["manifest.json"])
+        production = json.loads(members[PRODUCTION])
+        room = next(channel for channel in production["channels"] if channel["id"] == "room-track")
+        room.update(mute=muted, gainDb=half_gain_db)
+        production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "deviceIds": ["key-comp"]})
+        production["devices"] = [{"id": "key-comp", "role": "effect", "enabled": True, "bypass": False,
+                                  "portableDspGraphId": "key-comp", "rendererSelection": "portable"}]
+        production["sidechainConnections"] = [{"id": "room-key", "sourceChannelId": "room-track", "targetDeviceId": "key-comp",
+                                                "targetPortId": "detector", "tapPoint": tap, "followMute": follow,
+                                                "gainDb": 0, "enabled": enabled}]
+        production["audioTakeGroups"][0]["visitSelections"] = [{"performancePlanId": "fade-plan", "visitId": "fade-repeat", "compId": comp}]
+        members[PRODUCTION] = encode(production)
+        for document in manifest["documents"]:
+            path = document["path"]
+            if document["role"] in {"expression", "dsp"}:
+                member = json.loads(members[path])
+                member["productionSha256"] = digest(members[PRODUCTION])
+                if document["role"] == "dsp":
+                    graph, = member["graphs"]
+                    graph.update(id="key-comp", name="Room key compressor", tailFrames=0,
+                                 nodes=[{"id": "filter", "kind": "compressor", "channels": 1, "thresholdDb": -24, "ratio": 4,
+                                         "kneeDb": 0, "attackFrames": 0, "releaseFrames": 0, "makeupDb": 0}])
+                    graph["inputs"].append({"id": "detector", "binding": "sidechain", "channels": 1, "required": False})
+                    graph["connections"].append({"from": {"kind": "input", "id": "detector"},
+                                                 "to": {"kind": "node", "id": "filter", "port": "detector"}})
+                members[path] = encode(member)
+            document["sha256"] = digest(members[path])
+        members["manifest.json"] = encode(manifest)
+        archive = write_fixture_package(members)
+        view = inspect_edition_ostfp(archive, LIMITS)
+        route = view.inspect_production_sidechain("room-key")
+        assert (route.source_channel_id, route.target_channel_id, route.target_device_id, route.target_port_id) == (
+            "room-track", "key-target", "key-comp", "detector")
+        assert (route.tap_point, route.follow_mute, route.source_muted, route.enabled, route.source_channels) == (tap, follow, muted, enabled, 1)
+        device, = view.portable_device_dependencies
+        assert (device.graph_id, device.status, device.routing.slot_status) == ("key-comp", "mapped", "mapped")
+        port, = device.routing.sidechains
+        assert (port.id, port.status) == ("room-key", "mapped" if enabled else "disabled")
+        segments = []
+        for visit_id in ("fade-cut", "fade-repeat"):
+            visit = view.inspect_audio_visit("fade-plan", visit_id, 512)
+            for index, segment in enumerate(visit.segments):
+                point = view.inspect_visit_playback("fade-plan", visit_id, segment.visit_start_tick, 512)
+                edge, = (edge for edge in point.playback.routing.edges if edge.id == "room-key")
+                assert (edge.gate, edge.tap_point) == (expected_gate, tap)
+                assert ("room-track" in point.playback.routing.master_path_channel_ids) is not muted
+                selected = {row.region_id for row in visit.slices if row.segment_index == index
+                            and row.region_id in {"room-region", "alternate-room-output"}}
+                expected_region = "room-region" if visit_id == "fade-cut" else "alternate-room-output" if comp is not None else None
+                assert selected == ({expected_region} if expected_region else set())
+                segments.append((segment.source_start_tick, segment.source_end_tick, selected if edge.gate == "passes" else set()))
+        mixed, scale = mix_faded_overlap(view, [0, 375, 875, 1375], segments, channel_id="room-track")
+        gain = 10 ** (route.gain_db / 20)
+        if route.tap_point == "postFader":
+            gain *= 10 ** (route.source_gain_db / 20)
+        samples = tuple(left / (scale * 32768) * gain for left, _ in mixed)
+        assert len(samples) == 110 and all(left == right for left, right in mixed)
+        results[label] = samples
+        (directory / f"visit-sidechain-{label}.ostfp").write_bytes(archive)
+        (directory / f"visit-sidechain-{label}.f64").write_bytes(struct.pack("<110d", *samples))
+    pre = results["pre-ignore-mute"]
+    assert pre[0] == 1 / 64 and pre[55] < 0
+    assert results["post-gain"] == tuple(sample / 2 for sample in pre)
+    assert results["follow-mute"] == results["disabled"] == (0,) * 110
+    assert results["silent-repeat"] == pre[:55] + (0,) * 55
 
 
 def check_reviewed_visit_chain(project, directory, order, default_pcm, alternate_pcm, silence_pcm):
