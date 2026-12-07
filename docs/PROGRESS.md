@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルJSONとMCPにWAV比較サマリーを公開する
+
+範囲内のピークとRMSの比較を `compare_summary` と `portable_dsp_wav_compare_summary` から利用できる。CLIと同じ計測処理を呼び出し、MCPでは入出力のスキーマを取得できる。正式リリースは保留。
+
 ## ローカルWAV比較で範囲全体の値だけを取得する
 
 独立WAV比較CLIの `--summary-only` は、チャンネル別のピークとRMSと差分を、窓の一覧を作らずにJSONで返す。フレーム範囲を指定した場合とファイル全体の場合に対応する。正式リリースは保留。

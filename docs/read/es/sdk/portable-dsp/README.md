@@ -1843,6 +1843,12 @@ Usa `--summary-only` para obtener el pico, el RMS y sus diferencias por canal en
 python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --summary-only
 ```
 
+El cliente JSON local consulta el resumen con `describe_comparison_summary` y lo ejecuta con `compare_summary`. En un cliente MCP local, descubre e invoca `portable_dsp_wav_compare_summary`. Ambos reciben nombres de archivos `before` y `after` y, opcionalmente, el par `startFrame` y `frameCount`.
+
+```json
+{"method":"compare_summary","arguments":{"before":"before.wav","after":"after.wav"}}
+```
+
 Usa esta solicitud para consultar el nombre de la herramienta, el esquema de entrada, el formato de audio admitido y las versiones de los resultados y errores.
 
 ```json

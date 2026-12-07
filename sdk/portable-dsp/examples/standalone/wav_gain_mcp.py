@@ -12,7 +12,7 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 from wav_gain_client import ToolError
-from wav_gain_local_tool import describe_comparison, execute
+from wav_gain_local_tool import describe_comparison, describe_comparison_summary, execute
 
 
 def error_result(code, version):
@@ -30,7 +30,7 @@ def object_schema(properties):
 
 def output_schema(method, version, channels, max_windows=None, *, input_properties=(), encodings=(),
                   input_only_encodings=()):
-    operation = {"render": "gain", "compare": "comparePeaks"}.get(method, method)
+    operation = {"render": "gain", "compare": "comparePeaks", "compare_summary": "comparePeaksSummary"}.get(method, method)
     pcm24 = "pcm-s24le" in encodings
     padded_pcm24 = "pcm-s24-in-s32le" in input_only_encodings
     dc_offset = {"type": "number", "minimum": -1, "maximum": 1 - 1 / (2 ** (23 if pcm24 else 15))}
@@ -41,29 +41,25 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
         "channels": {"enum": channels},
         "frames": {"type": "integer", "minimum": 0},
     }
-    if method == "compare":
+    if method in ("compare", "compare_summary"):
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}
         peaks = {"type": "array", "minItems": min(channels), "maxItems": max(channels), "items": amplitude}
-        result.update({
-            "startFrame": {"type": "integer", "minimum": 0},
-            "framesPerWindow": {"type": "integer", "minimum": 1},
-            "windows": {
-                "type": "array", "maxItems": max_windows,
-                "items": object_schema({
-                    "startFrame": {"type": "integer", "minimum": 0},
-                    "frames": {"type": "integer", "minimum": 1},
-                    "beforePeakLinear": peaks,
-                    "afterPeakLinear": peaks,
-                    "peakDeltaLinear": peaks | {"items": {"type": "number", "minimum": -1, "maximum": 1}},
-                }),
-            },
-        })
-        schema = object_schema(result)
+        delta = peaks | {"items": {"type": "number", "minimum": -1, "maximum": 1}}
+        peak_properties = {"beforePeakLinear": peaks, "afterPeakLinear": peaks, "peakDeltaLinear": delta}
         rms_properties = {
             "beforeRmsLinear": peaks,
             "afterRmsLinear": peaks,
-            "rmsDeltaLinear": peaks | {"items": {"type": "number", "minimum": -1, "maximum": 1}},
+            "rmsDeltaLinear": delta,
         }
+        result["startFrame"] = {"type": "integer", "minimum": 0}
+        if method == "compare_summary":
+            result.update(peak_properties | rms_properties)
+        else:
+            result["framesPerWindow"] = {"type": "integer", "minimum": 1}
+            result["windows"] = {"type": "array", "maxItems": max_windows, "items": object_schema({
+                "startFrame": {"type": "integer", "minimum": 0}, "frames": {"type": "integer", "minimum": 1},
+            } | peak_properties)}
+        schema = object_schema(result)
         rms_dependencies = {name: [key for key in rms_properties if key != name] for name in rms_properties}
         schema["properties"].update(rms_properties)
         schema["dependentRequired"] = rms_dependencies.copy()
@@ -85,6 +81,13 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
                           "properties": {f"{side}SampleBits": {"const": 24}}}}
                 for side in ("before", "after")
             ]
+        if method == "compare_summary":
+            schema.setdefault("allOf", []).extend({
+                "if": {"properties": {"channels": {"const": count}}},
+                "then": {"properties": {name: {"minItems": count, "maxItems": count}
+                                        for name in peak_properties | rms_properties}},
+            } for count in channels)
+            return schema
         window = result["windows"]["items"]
         if "includeWindowRms" in input_properties:
             window["properties"].update(rms_properties)
@@ -317,6 +320,7 @@ async def serve(executable, directory):
     descriptions = [("render", execute(executable, directory, {"method": "describe"})), ("inspect", inspection)]
     if "maxWindows" in inspection:
         descriptions.append(("compare", describe_comparison(inspection)))
+    descriptions.append(("compare_summary", describe_comparison_summary(inspection)))
     for method, query in (("extract", "describe_extraction"), ("normalize", "describe_normalization"),
                           ("fade", "describe_fade"), ("downmix", "describe_downmix"),
                           ("selectChannel", "describe_channel_selection"),
@@ -333,7 +337,7 @@ async def serve(executable, directory):
                 raise
     tools = {}
     for method, description in descriptions:
-        read_only = method in ("inspect", "compare")
+        read_only = method in ("inspect", "compare", "compare_summary")
         output_audio = description.get("outputAudio", description["audio"])
         input_audio = description["audio"]
         formats = {"input": input_audio}

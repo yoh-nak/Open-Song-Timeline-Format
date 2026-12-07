@@ -80,6 +80,8 @@ La comparación por lotes de la CLI coteja la identidad, el tamaño y las marcas
 
 La CLI de comparación WAV independiente puede devolver un resumen versionado con diferencias de pico y RMS por canal usando inspecciones nativas sin ventanas.
 
+El resumen de rango de WAV está disponible mediante el adaptador JSON local y como herramienta MCP de solo lectura. Ambos devuelven la misma comparación versionada que la CLI.
+
 Las herramientas WAV autónomas también leen PCM16 y PCM24 empaquetado en WAVE_FORMAT_EXTENSIBLE cuando los bits válidos coinciden con el ancho del contenedor y la máscara indica mono frontal central o estéreo frontal izquierdo y derecho. CLI Windows verifica ambos anchos y disposiciones. MCP procesa PCM24 mono extensible. La escritura usa cabeceras PCM clásicas. [Formatos de entrada WAV](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 La inspección y la extracción autónomas admiten 24 bits válidos en un contenedor PCM extensible de 32 bits. La extracción conserva las muestras válidas en PCM24 empaquetado. CLI y MCP en Windows verifican metadatos, extremos con signo, intervalos e igualdad de bytes. CLI rechaza bytes bajos distintos de cero y elimina la salida interrumpida. [Importación PCM24](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

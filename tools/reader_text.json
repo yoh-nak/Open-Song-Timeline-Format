@@ -1,4 +1,22 @@
 {
+  "ローカルJSONとMCPにWAV比較サマリーを公開する": {
+    "ja": "ローカルJSONとMCPにWAV比較サマリーを公開する",
+    "en": "Expose the WAV range summary over local JSON and MCP",
+    "es": "Exponer el resumen WAV por JSON local y MCP",
+    "zh": "通过本地 JSON 和 MCP 提供 WAV 范围摘要"
+  },
+  "範囲内のピークとRMSの比較を `compare_summary` と `portable_dsp_wav_compare_summary` から利用できる。CLIと同じ計測処理を呼び出し、MCPでは入出力のスキーマを取得できる。正式リリースは保留。": {
+    "ja": "範囲内のピークとRMSの比較を `compare_summary` と `portable_dsp_wav_compare_summary` から利用できる。CLIと同じ計測処理を呼び出し、MCPでは入出力のスキーマを取得できる。正式リリースは保留。",
+    "en": "The range peak and RMS comparison is available through `compare_summary` and `portable_dsp_wav_compare_summary`. Both use the CLI measurement implementation, and MCP clients can discover the input and output schemas. The formal release remains on hold.",
+    "es": "La comparación de pico y RMS se puede usar mediante `compare_summary` y `portable_dsp_wav_compare_summary`. Ambas utilizan la medición de la CLI y los clientes MCP pueden consultar los esquemas de entrada y salida. La publicación formal sigue en pausa.",
+    "zh": "可通过 `compare_summary` 和 `portable_dsp_wav_compare_summary` 比较范围内的峰值和 RMS。两者共用 CLI 测量实现，MCP 客户端可获取输入和输出模式。正式发布仍暂缓。"
+  },
+  "The standalone WAV range summary is available through the local JSON adapter and as a discoverable read-only MCP tool. Both return the same versioned comparison as the CLI.": {
+    "en": "The standalone WAV range summary is available through the local JSON adapter and as a discoverable read-only MCP tool. Both return the same versioned comparison as the CLI.",
+    "ja": "独立WAVの範囲サマリーを、ローカルJSONと読み取り専用のMCPツールから利用できる。両方ともCLIと同じ結果バージョンと比較結果を返す。",
+    "es": "El resumen de rango de WAV está disponible mediante el adaptador JSON local y como herramienta MCP de solo lectura. Ambos devuelven la misma comparación versionada que la CLI.",
+    "zh": "独立 WAV 的范围摘要可通过本地 JSON 适配器及可发现的只读 MCP 工具调用。两者与 CLI 返回相同的带版本比较结果。"
+  },
   "ローカルWAV比較で範囲全体の値だけを取得する": {
     "ja": "ローカルWAV比較で範囲全体の値だけを取得する",
     "en": "Report range totals from the local WAV comparison CLI",

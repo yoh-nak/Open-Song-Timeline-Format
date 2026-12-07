@@ -143,6 +143,22 @@ def describe_comparison(inspection):
     }
 
 
+def describe_comparison_summary(inspection):
+    schema = inspection["inputSchema"]
+    names = {"before": {"type": "string", "description": "Original WAV file name."},
+             "after": {"type": "string", "description": "Processed WAV file name."}}
+    bounds = {key: schema["properties"][key] for key in ("startFrame", "frameCount") if key in schema["properties"]}
+    request = {"type": "object", "properties": names | bounds, "required": list(names), "additionalProperties": False}
+    if "dependentRequired" in schema:
+        request["dependentRequired"] = schema["dependentRequired"]
+    return {
+        "toolVersion": inspection["toolVersion"], "name": "portable_dsp_wav_compare_summary",
+        "description": "Compare peak and RMS levels over an aligned range of two WAV files.",
+        "audio": inspection["audio"], "inputSchema": request,
+        "resultVersion": 1, "errorVersion": inspection["errorVersion"],
+    }
+
+
 def wav_writer_metadata(descriptor):
     return {key: descriptor[key] for key in ("outputAudio", "inputCompatibility") if key in descriptor}
 
@@ -420,15 +436,21 @@ def execute(executable, directory, request):
     if request == {"method": "describe_inspection"} or request == {"method": "describe_comparison"}:
         inspection = describe_inspection(discover(executable, "inspect"))
         return describe_comparison(inspection) if request["method"] == "describe_comparison" else inspection
+    if request == {"method": "describe_comparison_summary"}:
+        return describe_comparison_summary(describe_inspection(discover(executable, "inspect")))
     if (not isinstance(request, dict) or request.keys() != {"method", "arguments"}
             or request["method"] not in (
-                "render", "inspect", "compare", "extract", "normalize", "fade", "downmix",
+                "render", "inspect", "compare", "compare_summary", "extract", "normalize", "fade", "downmix",
                 "selectChannel", "invertPolarity", "joinStereo", "concatenate", "reverse", "padSilence",
                 "removeDcOffset", "trim",
             )
             or not isinstance(request["arguments"], dict)):
         raise ToolError("invalid_request")
     arguments = request["arguments"]
+    if request["method"] == "compare_summary":
+        if not {"before", "after"} <= arguments.keys() <= {"before", "after", "startFrame", "frameCount"}:
+            raise ToolError("invalid_request")
+        return compare_summary(executable, directory, arguments)
     if request["method"] in ("inspect", "compare"):
         descriptor = discover(executable, "inspect")
         inspection = describe_inspection(descriptor)
@@ -692,7 +714,7 @@ def main():
         if options.command == "compare":
             arguments = {name: value for name, value in vars(options).items()
                          if name not in {"tool", "audio_directory", "command", "summary_only"} and value is not None}
-            request = {"method": "compare", "arguments": arguments}
+            request = {"method": "compare_summary" if options.summary_only else "compare", "arguments": arguments}
         elif options.command == "describe-comparison":
             request = {"method": "describe_comparison"}
         else:
@@ -704,9 +726,8 @@ def main():
         if not directory.is_dir():
             raise ToolError("invalid_audio_directory")
         executable = options.tool.resolve()
-        if options.command == "compare":
-            handler = compare_summary if options.summary_only else compare_cli
-            result = handler(executable, directory, request["arguments"])
+        if options.command == "compare" and not options.summary_only:
+            result = compare_cli(executable, directory, request["arguments"])
         else:
             result = execute(executable, directory, request)
         reply = {"result": result}

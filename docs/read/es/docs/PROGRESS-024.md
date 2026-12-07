@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2333
+[Todos los registros](PROGRESS.md) · 2301–2334
+
+<a id="ローカルjsonとmcpにwav比較サマリーを公開する"></a>
+## Exponer el resumen WAV por JSON local y MCP
+
+La comparación de pico y RMS se puede usar mediante `compare_summary` y `portable_dsp_wav_compare_summary`. Ambas utilizan la medición de la CLI y los clientes MCP pueden consultar los esquemas de entrada y salida. La publicación formal sigue en pausa.
 
 <a id="ローカルwav比較で範囲全体の値だけを取得する"></a>
 ## Obtener solo el resumen de rango en la CLI WAV local

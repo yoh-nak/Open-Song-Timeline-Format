@@ -232,6 +232,7 @@ async def check_protocol(executable, directory):
         tools = {tool["name"]: tool for tool in (await exchange(process, "tools/list", {}, 2))["tools"]}
         assert set(tools) == {
             "portable_dsp_wav_gain", "portable_dsp_wav_inspect", "portable_dsp_wav_compare_peaks",
+            "portable_dsp_wav_compare_summary",
             "portable_dsp_wav_extract", "portable_dsp_wav_normalize", "portable_dsp_wav_fade",
             "portable_dsp_wav_downmix", "portable_dsp_wav_remove_dc_offset", "portable_dsp_wav_trim",
             "portable_dsp_wav_select_channel", "portable_dsp_wav_join_stereo", "portable_dsp_wav_concatenate",
@@ -614,6 +615,29 @@ async def check_protocol(executable, directory):
         compare_schema.validate(payload)
         assert [window["peakDeltaLinear"] for window in payload["windows"]] == [[-0.25, -0.5], [0, 0]]
         assert "rmsDeltaLinear" not in payload
+        summary_tool = tools["portable_dsp_wav_compare_summary"]
+        assert summary_tool["annotations"]["readOnlyHint"]
+        assert summary_tool["_meta"][key] == {"input": extended}
+        summary_input = Draft202012Validator(summary_tool["inputSchema"])
+        summary_schema = Draft202012Validator(summary_tool["outputSchema"])
+        summary_input.check_schema(summary_input.schema)
+        summary_schema.check_schema(summary_schema.schema)
+        arguments = {"before": source.name, "after": output.name, "startFrame": 0, "frameCount": 2}
+        summary_input.validate(arguments)
+        response = await exchange(process, "tools/call", {"name": summary_tool["name"], "arguments": arguments}, 710)
+        assert not response.get("isError"), response
+        summary = response["structuredContent"]
+        summary_schema.validate(summary)
+        assert summary["operation"] == "comparePeaksSummary" and summary["frames"] == 2 and "windows" not in summary
+        assert summary["beforePeakLinear"] == [0.5, 1] and summary["peakDeltaLinear"] == [-0.25, -0.5]
+        assert summary["rmsDeltaLinear"] == [-0.25, -math.sqrt(.5) / 2]
+        truncated = summary | {"beforeRmsLinear": summary["beforeRmsLinear"][:1]}
+        assert not summary_schema.is_valid(truncated)
+        invalid = await exchange(process, "tools/call", {
+            "name": summary_tool["name"], "arguments": arguments | {"framesPerWindow": 2},
+        }, 711)
+        assert invalid.get("isError") and invalid["structuredContent"]["code"] == "invalid_request"
+        assert set(directory.iterdir()) == captured_files
         crest = await exchange(process, "tools/call", {
             "name": compare_tool["name"], "arguments": {"before": source.name, "after": output.name,
                 "framesPerWindow": 2, "includeCrestFactor": True, "includeWindowCrestFactor": True},

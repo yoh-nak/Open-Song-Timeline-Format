@@ -1843,6 +1843,12 @@ python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_w
 python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --summary-only
 ```
 
+ローカルJSONクライアントでは `describe_comparison_summary` で対応項目を確認し、`compare_summary` で実行します。ローカルMCPでは `portable_dsp_wav_compare_summary` を検索して呼び出します。いずれも `before` と `after` にファイル名を渡し、必要に応じて `startFrame` と `frameCount` を組み合わせます。
+
+```json
+{"method":"compare_summary","arguments":{"before":"before.wav","after":"after.wav"}}
+```
+
 次のリクエストでツール名、入力スキーマ、対応音声形式、結果とエラーの形式の版を確認できます。
 
 ```json

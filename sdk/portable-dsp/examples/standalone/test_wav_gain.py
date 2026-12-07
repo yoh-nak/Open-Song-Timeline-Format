@@ -693,6 +693,13 @@ def check_local_tool(tool, root, descriptor):
     } | {key: whole_rms[key] for key in ("beforeRmsLinear", "afterRmsLinear", "rmsDeltaLinear")} | {
         key: whole_rms["windows"][0][key] for key in ("beforePeakLinear", "afterPeakLinear", "peakDeltaLinear")
     }
+    summary_tool = request({"method": "describe_comparison_summary"})
+    assert summary_tool["name"] == "portable_dsp_wav_compare_summary"
+    assert summary_tool["inputSchema"]["required"] == ["before", "after"]
+    summary_args = {key: long_inputs[key] for key in ("before", "after", "startFrame", "frameCount")}
+    assert request({"method": "compare_summary", "arguments": summary_args}) == summary
+    request({"method": "compare_summary", "arguments": summary_args | {"framesPerWindow": 1}}, "invalid_request")
+    request({"method": "compare_summary", "arguments": {"before": summary_args["before"]}}, "invalid_request")
     empty_summary = json.loads(subprocess.check_output([
         *summary_cli, "--start-frame", str(start + count), "--frame-count", "0",
     ], stdin=subprocess.DEVNULL))["result"]

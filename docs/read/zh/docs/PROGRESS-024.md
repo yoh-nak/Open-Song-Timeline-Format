@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2301–2333
+[全部记录](PROGRESS.md) · 2301–2334
+
+<a id="ローカルjsonとmcpにwav比較サマリーを公開する"></a>
+## 通过本地 JSON 和 MCP 提供 WAV 范围摘要
+
+可通过 `compare_summary` 和 `portable_dsp_wav_compare_summary` 比较范围内的峰值和 RMS。两者共用 CLI 测量实现，MCP 客户端可获取输入和输出模式。正式发布仍暂缓。
 
 <a id="ローカルwav比較で範囲全体の値だけを取得する"></a>
 ## 通过本地 WAV 比较 CLI 获取整段摘要

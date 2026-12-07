@@ -1768,6 +1768,12 @@ Use `--summary-only` to get per-channel peak and RMS totals and their difference
 python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --summary-only
 ```
 
+A local JSON client can discover the summary with `describe_comparison_summary` and run it with `compare_summary`. In a local MCP client, discover and call `portable_dsp_wav_compare_summary`. Both accept `before` and `after` file names and an optional pair of `startFrame` and `frameCount`.
+
+```json
+{"method":"compare_summary","arguments":{"before":"before.wav","after":"after.wav"}}
+```
+
 Use this request to discover the tool name, input schema, supported audio format, and result and error versions.
 
 ```json

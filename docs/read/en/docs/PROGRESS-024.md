@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2333
+[All entries](PROGRESS.md) · 2301–2334
+
+<a id="ローカルjsonとmcpにwav比較サマリーを公開する"></a>
+## Expose the WAV range summary over local JSON and MCP
+
+The range peak and RMS comparison is available through `compare_summary` and `portable_dsp_wav_compare_summary`. Both use the CLI measurement implementation, and MCP clients can discover the input and output schemas. The formal release remains on hold.
 
 <a id="ローカルwav比較で範囲全体の値だけを取得する"></a>
 ## Report range totals from the local WAV comparison CLI
