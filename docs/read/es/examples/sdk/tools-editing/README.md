@@ -1089,7 +1089,7 @@ Con un punto de guardado nuevo y un ID de operación común, el comando inicia l
 Usa la compilación de Windows descrita arriba. Implementa un comando que reciba exactamente tres argumentos finales después de las opciones del adaptador: el archivo de proyecto de trabajo, el JSON del caso y un directorio de salida. Cada caso recibe un directorio nuevo. Trabaja solo con los proyectos entregados.
 
 ```powershell
-python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json --artifacts artifacts/daw-tools-artifacts
 ```
 
 Añade `--adapter-arg VALUE` para cada argumento que deba ir antes de las tres rutas de prueba. Lee `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` y `native` del JSON del caso. Las dos rutas de `native` identifican el cargador y el módulo suministrados. Para verificar la integración, usa el módulo a través del transporte del DAW. El cargador está disponible para comparar.
@@ -1112,6 +1112,14 @@ Escribe en la salida estándar un objeto JSON con el resultado observado y el n�
 
 El verificador solo escribe el informe si todos los casos pasan. Identifica por SHA-256 el verificador, el ejecutable del adaptador y el binario VST3, y registra la compilación del host, las entradas y los resultados observados. Conserva los registros del DAW para acreditar la integración con un host independiente.
 
+Añadir `--artifacts` con un directorio nuevo para conservar ambos proyectos de entrada, las solicitudes y propuestas exactas, las partituras guardadas y reabiertas y las exportaciones de trabajo finales. Las rutas incluyen los nombres de los casos de prueba. Guarde juntos el informe y el directorio. El verificador conserva solo los archivos que utiliza y limita cada archivo a 4 MiB. La revisión sin conexión aplica el mismo límite al contenido descomprimido. La referencia nativa de Python comprueba directamente su fila SQLite durante la ejecución.
+
+```powershell
+python examples/sdk/tools-editing/check.py --verify-evidence artifacts/daw-tools-evidence.json --artifacts artifacts/daw-tools-artifacts
+```
+
+La verificación sin conexión comprueba las huellas del informe, compara por valor el JSON registrado por ambos anfitriones y contrasta el proyecto guardado y la partitura reabierta con la edición esperada. También comprueba las exportaciones finales y los recuentos de Deshacer declarados. Para documentar una DAW externa, conserve sus registros de transacciones junto al directorio de exportación.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 
@@ -1123,7 +1131,7 @@ $ReferenceHost = (Resolve-Path examples/sdk/tools-editing/host.mjs).Path
 python examples/sdk/tools-editing/check.py `
   --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
   --host-adapter $NodeHost --adapter-arg $ReferenceHost --host-build "Node.js reference host (fixture)" `
-  --evidence artifacts/daw-tools-reference-evidence.json
+  --evidence artifacts/daw-tools-reference-evidence.json --artifacts artifacts/daw-tools-reference-artifacts
 ```
 
 <a id="verify-project-wide-reopening-from-an-external-host"></a>

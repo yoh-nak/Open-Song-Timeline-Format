@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの編集プロファイル試験を保存後に再検証する
+
+2ホストの試験で、実際の編集要求・提案、保存済みのプロジェクト、再読込したスコア、Undo後の最終出力を任意で保持できる。保存したファイルと証跡レポートから、編集内容や最終状態をホストの再起動なしで照合する。
+
 ## nativeリージョンの波形を途中から読み出す
 
 48 kHzのPlanと44.1 kHzのWAVを使い、実際のステレオPCM16を110フレーム読み出す試験を追加した。連続読み出しと順不同の区間読み出しを照合し、素材の切り出し終了後の無音とVisit反復での読み出し再開を確認する。

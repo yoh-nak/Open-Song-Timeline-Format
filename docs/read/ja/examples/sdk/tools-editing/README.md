@@ -1089,7 +1089,7 @@ WindowsのVST3再生は、読み取り側が開き直した後に記録したノ
 上記のWindowsビルドを使います。アダプターのオプションの後に、作業用プロジェクトファイル、試験ケースのJSON、出力ディレクトリの3引数を受け取るコマンドを実装します。出力先はケースごとに新しいディレクトリです。渡されたプロジェクトだけを操作します。
 
 ```powershell
-python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json --artifacts artifacts/daw-tools-artifacts
 ```
 
 3つの試験用パスより前にアダプターの引数を渡すには、値ごとに `--adapter-arg VALUE` を指定します。ケースのJSONから `operation`、`target`、`noteIds`、`startTick`、`endTick`、`mode`、`native` を読みます。`native` の2つのパスは支給されたローダーとモジュールを指します。DAWへの組み込みを検証するには、DAW自身の経路でそのモジュールを使います。ローダーは比較用です。
@@ -1112,6 +1112,14 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 
 すべてのケースに合格したときだけ、検証器はレポートを書き出します。検証器、アダプターの実行ファイル、VST3バイナリーをSHA-256で識別し、ホストのビルド名、入力、観測結果を記録します。独立DAWでの動作を示すには、DAW側の実行記録も保管します。
 
+追加 `--artifacts` で新しいディレクトリを指定すると、両方の入力プロジェクト、要求・提案の原本、保存・再読込したスコア、最終出力を保持する。保持先のパスには試験ケース名が入る。レポートとディレクトリを一緒に保管する。検証に使用するファイルだけを保持し、各ファイルの上限は4 MiB。オフライン検証では展開後のアーカイブにも同じ上限を適用する。Pythonのネイティブ参照実行ではSQLiteの行を直接確認する。
+
+```powershell
+python examples/sdk/tools-editing/check.py --verify-evidence artifacts/daw-tools-evidence.json --artifacts artifacts/daw-tools-artifacts
+```
+
+オフライン検証ではレポートのハッシュを照合し、2ホストが記録したJSONを値として比較する。保存したプロジェクトと再読込したスコアを期待する編集結果と比較し、最終出力とアダプターが報告したUndo件数も確認する。第三者DAWの検証記録として使う場合は、DAW側の編集トランザクション記録も出力先と一緒に保管する。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 
@@ -1123,7 +1131,7 @@ $ReferenceHost = (Resolve-Path examples/sdk/tools-editing/host.mjs).Path
 python examples/sdk/tools-editing/check.py `
   --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
   --host-adapter $NodeHost --adapter-arg $ReferenceHost --host-build "Node.js reference host (fixture)" `
-  --evidence artifacts/daw-tools-reference-evidence.json
+  --evidence artifacts/daw-tools-reference-evidence.json --artifacts artifacts/daw-tools-reference-artifacts
 ```
 
 <a id="verify-project-wide-reopening-from-an-external-host"></a>

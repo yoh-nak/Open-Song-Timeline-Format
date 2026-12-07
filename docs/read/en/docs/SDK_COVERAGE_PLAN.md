@@ -369,6 +369,8 @@ The saved typed parameter reference applies one live numeric device value, saves
 
 The four Tools editing guides document the reference edit and the nine-stage procedure for an external DAW. The reader generator preserves the trace field names and example commands in all four editions. The checker tests cover trace scope and saved project evidence with a test adapter. Independent DAW results require an actual host run. [External DAW procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
+The Editing Profile checker can retain requests, proposals, saved projects, reopened Scores and final exports. Offline verification compares the recorded bytes to the fingerprints and rechecks the edit and final state from those files. [External adapter evidence](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
+
 The editing evidence checker also accepts the Node.js reference host as an adapter. Windows verified the 30 native VST3 cases, their three Undo depths and the expected exports. The resulting report identifies the reference build. [Reference adapter command](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 A separate SQLite writer wins a checkpoint race in both Windows formats. The losing typed edit restores its live state and produces no notice or active Undo. The reference host reloads the winning successor, publishes its saved values once, and accepts a fresh edit and exact ZIP Undo. When several revisions were missed, it requires reopening. [Conflicting save and reload example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

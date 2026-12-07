@@ -369,6 +369,8 @@ AUv3 参考适配器公开相同的直接文件和恢复操作。macOS CI 通过
 
 四种语言的 Tools 编辑指南记录参考编辑及外部 DAW 的九步流程。阅读版生成器在四种语言中保留证据字段名和示例命令。检查器测试以测试适配器核对证据范围与已保存工程证据。独立 DAW 的结果需要在真实宿主运行。 [外部 DAW 流程](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
+编辑配置验证工具可保留请求、提案、已保存项目、重新打开的乐曲和最终导出。离线验证将记录的字节与指纹对照，并从这些文件重新检查编辑结果和最终状态。 [外部适配器验证记录](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
+
 编辑证据检查器也接受 Node.js 参考宿主作为适配器。Windows 核对 30 个原生 VST3 用例、三种撤销深度及预期导出。生成的报告标识参考构建。 [参考适配器命令](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 在 Windows 的两种格式下，另一个 SQLite 写入方在检查点竞争中先提交。未获提交的类型化编辑恢复实时状态，不产生通知或可用撤销。参考宿主重载胜出的后继修订，只发布一次其保存值，并接受新编辑及精确恢复 ZIP 的撤销。错过多个修订时要求重开。 [保存冲突及重载示例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

@@ -1041,7 +1041,7 @@ With a fresh checkpoint and shared operation ID, the command starts both process
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.
 
 ```powershell
-python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json --artifacts artifacts/daw-tools-artifacts
 ```
 
 Add `--adapter-arg VALUE` for each argument that must precede the three test paths. Read `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` and `native` from the case JSON. The two paths in `native` identify the supplied loader and module. Use the module in the DAW's own transport to verify integration. The loader is available for comparison.
@@ -1064,6 +1064,14 @@ Print one JSON object to standard output with the observed result and the number
 
 The checker writes the evidence report only after every case passes. The report identifies the checker, adapter executable and VST3 binary by SHA-256 and records the supplied host build, inputs and observed results. This is an integration smoke test. Preserve the DAW-side records for an independent claim.
 
+Add `--artifacts` with a new directory to retain both project inputs, the exact requests and proposals, the saved and reopened Scores, and the final working exports. The retained paths contain the fixture case names. Keep the report and directory together. The checker retains only the files it uses and limits each retained file to 4 MiB. Offline verification also applies that limit to expanded archives. The live native Python reference checks its SQLite row directly.
+
+```powershell
+python examples/sdk/tools-editing/check.py --verify-evidence artifacts/daw-tools-evidence.json --artifacts artifacts/daw-tools-artifacts
+```
+
+Offline verification checks fingerprints against the report, compares the two hosts' recorded JSON by value and checks the saved project and reopened Score against the expected edit. It checks the available final exports and the reported adapter Undo counts. For evidence of a third-party DAW run, retain the DAW's own transaction records with the export directory.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.
@@ -1074,7 +1082,7 @@ $ReferenceHost = (Resolve-Path examples/sdk/tools-editing/host.mjs).Path
 python examples/sdk/tools-editing/check.py `
   --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
   --host-adapter $NodeHost --adapter-arg $ReferenceHost --host-build "Node.js reference host (fixture)" `
-  --evidence artifacts/daw-tools-reference-evidence.json
+  --evidence artifacts/daw-tools-reference-evidence.json --artifacts artifacts/daw-tools-reference-artifacts
 ```
 
 ### Verify project-wide reopening from an external host

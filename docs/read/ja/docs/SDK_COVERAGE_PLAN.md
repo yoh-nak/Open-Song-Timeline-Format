@@ -369,6 +369,8 @@ AUv3参照アダプターも同じ直接保存と復旧の操作を公開しま�
 
 Tools編集の4言語ガイドに、参照編集と外部DAW向けの9段階の手順を記載しています。閲覧版の生成では証跡のフィールド名とサンプルコマンドを4言語で共通に保ちます。チェッカーの試験は試験用アダプターで証跡の対象範囲と保存済みプロジェクトを確認します。独立DAWでの結果には、実際のホストでの試験が必要です。 [外部DAWの手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
+Editing Profileの検証ツールは要求、提案、保存済みプロジェクト、再読込したスコア、最終出力を保持できる。オフライン検証では保存したバイト列のハッシュを照合し、ファイルから編集内容と最終状態を再確認する。 [外部アダプターの検証記録](../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter)
+
 編集証跡チェッカーはNode.jsの参照ホストをアダプターとして利用できます。Windowsでは、ネイティブVST3の30ケース、3段階のUndo深度、期待される出力を照合しました。レポートには参照ビルドの識別情報が含まれます。 [参照アダプターのコマンド](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 Windowsの両形式で、別プロセスのSQLite書き込みが先にチェックポイントを確定する競合を試しました。競合で拒否された型付き編集はライブ状態を元に戻し、通知も実行可能なUndoも作りません。参照ホストは先に確定した次の改訂を再読込して保存値を一度だけ公開し、新しい編集とZIPを完全に戻すUndoを受け付けます。複数の改訂を取りこぼした場合は、開き直す必要があります。 [保存競合後に読み直す例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

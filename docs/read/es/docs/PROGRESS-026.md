@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2517
+[Todos los registros](PROGRESS.md) · 2501–2518
+
+<a id="ostf-toolsの編集プロファイル試験を保存後に再検証する"></a>
+## Volver a verificar el perfil de edición de OSTF Tools desde archivos guardados
+
+La prueba con dos anfitriones puede conservar las solicitudes y propuestas reales, los proyectos guardados, las partituras reabiertas y las exportaciones finales tras Deshacer. Los archivos y el informe permiten comprobar la edición y el estado final sin reiniciar los anfitriones.
 
 <a id="nativeリージョンの波形を途中から読み出す"></a>
 ## Leer la forma de onda de una región nativa desde una posición de búsqueda

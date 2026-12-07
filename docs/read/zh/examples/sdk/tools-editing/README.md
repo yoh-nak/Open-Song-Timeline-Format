@@ -1089,7 +1089,7 @@ Windows VST3 重放使用读取端重新打开后记录的音符视图与仅音�
 使用上面的 Windows 构建。实现一个命令，在适配器选项之后依次接收三个末尾参数：工作工程文件、用例 JSON 和输出目录。每个用例都会使用新目录，只操作提供的工程。
 
 ```powershell
-python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json
+python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json --artifacts artifacts/daw-tools-artifacts
 ```
 
 每个需要放在三个测试路径之前的参数，均通过 `--adapter-arg VALUE` 传入。在用例 JSON 中读取 `operation`、`target`、`noteIds`、`startTick`、`endTick`、`mode` 和 `native`。`native` 中的两条路径对应提供的加载器与模块。验证集成时，通过 DAW 自己的传输路径使用此模块。加载器用于对照。
@@ -1112,6 +1112,14 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 
 只有在全部用例通过后，检查程序才写出报告。报告用 SHA-256 标识检查程序、适配器可执行文件和 VST3 二进制文件，同时记录宿主构建、输入及观测结果。要证明在独立 DAW 中的集成，需要保留 DAW 自身的运行记录。
 
+添加 `--artifacts` 指定新目录，以保存两个输入项目、请求与提案原文、保存和重新打开的乐曲，以及最终工作文件。保留路径包含测试用例名称。请将报告和目录一起保留。验证工具仅保留所需文件，每个文件最多 4 MiB。离线验证对解压后的归档也应用此上限。Python 原生参考实现在运行时直接检查 SQLite 记录。
+
+```powershell
+python examples/sdk/tools-editing/check.py --verify-evidence artifacts/daw-tools-evidence.json --artifacts artifacts/daw-tools-artifacts
+```
+
+离线验证将文件指纹与报告对照，按值比较两个宿主记录的 JSON，并将已保存项目和重新打开的乐曲与预期编辑结果对照。它还会检查可用的最终导出和适配器报告的撤销次数。若要提供第三方 DAW 的运行证据，请将 DAW 自己的事务记录与导出目录一同保留。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 
@@ -1123,7 +1131,7 @@ $ReferenceHost = (Resolve-Path examples/sdk/tools-editing/host.mjs).Path
 python examples/sdk/tools-editing/check.py `
   --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
   --host-adapter $NodeHost --adapter-arg $ReferenceHost --host-build "Node.js reference host (fixture)" `
-  --evidence artifacts/daw-tools-reference-evidence.json
+  --evidence artifacts/daw-tools-reference-evidence.json --artifacts artifacts/daw-tools-reference-artifacts
 ```
 
 <a id="verify-project-wide-reopening-from-an-external-host"></a>

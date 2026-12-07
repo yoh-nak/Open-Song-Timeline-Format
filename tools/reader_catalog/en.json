@@ -1,4 +1,6 @@
 {
+  "OSTF Toolsの編集プロファイル試験を保存後に再検証する": "Recheck OSTF Tools Editing Profile runs from retained files",
+  "2ホストの試験で、実際の編集要求・提案、保存済みのプロジェクト、再読込したスコア、Undo後の最終出力を任意で保持できる。保存したファイルと証跡レポートから、編集内容や最終状態をホストの再起動なしで照合する。": "A two-host run can optionally retain the actual requests and proposals, saved projects, reopened Scores and final exports after Undo. The retained files and report let a verifier compare the edits and final states without relaunching the hosts.",
   "nativeリージョンの波形を途中から読み出す": "Read a native Region waveform from a seek position",
   "48 kHzのPlanと44.1 kHzのWAVを使い、実際のステレオPCM16を110フレーム読み出す試験を追加した。連続読み出しと順不同の区間読み出しを照合し、素材の切り出し終了後の無音とVisit反復での読み出し再開を確認する。": "The test reads 110 actual stereo PCM16 frames with a 48 kHz Plan and a 44.1 kHz WAV. It compares a continuous read with out-of-order blocks and checks the silent crop tail and the restart at the repeated Visit.",
   "Planの出力フレームからnativeリージョンの素材位置を求める": "Find native Region asset positions from Plan output frames",

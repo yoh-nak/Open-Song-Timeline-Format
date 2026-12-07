@@ -28,6 +28,8 @@ CASES = (
     ("unavailable", "unavailable"),
 )
 TARGET = {"trackId": "lite.melody", "clipId": "lite.clip.2"}
+FORMATS = (".ostf", ".ostfp")
+ARTIFACT_LIMIT = 4 * 1024 * 1024
 
 
 def make_project(core, original_project):
@@ -64,11 +66,14 @@ def sha256(content):
     return hashlib.sha256(content).hexdigest()
 
 
-def verify_saved(content, source, extension):
+def verify_saved(content, source, extension, *, bounded=False):
     if extension == ".ostf":
         return content
     with ZipFile(BytesIO(content)) as archive, ZipFile(BytesIO(source)) as before:
         assert sorted(archive.namelist()) == sorted(before.namelist())
+        if bounded:
+            assert all(sum(member.file_size for member in bundle.infolist()) <= ARTIFACT_LIMIT
+                       for bundle in (archive, before)), "Expanded project exceeds the evidence limit"
         original = json.loads(before.read("manifest.json"))
         score_path = original["score"]["path"]
         for path in set(before.namelist()) - {"manifest.json", score_path}:
@@ -99,12 +104,41 @@ def verify_undo_depth(observation, mode):
     return depth
 
 
+def case_matrix(native):
+    for extension in FORMATS:
+        for operation in OPERATIONS:
+            cases = list(CASES)
+            if operation != "edit-scale":
+                cases.append(("noop", "noop"))
+            cases.append(("conflict", "rejected"))
+            if native:
+                cases = [case for case in cases if case[0] in {"commit", "stale", "decline", "unavailable"}]
+                cases.append(("undo-conflict", "undo-stale"))
+            for mode, status in cases:
+                yield extension, operation, mode, status
+
+
+def case_directory(root, host, extension, operation, mode):
+    return root / (host + extension + "-" + operation + "-" + mode)
+
+
+def check_committed_score(saved, reopened, core, source, extension, operation, host, *, bounded=False):
+    score = json.loads(reopened)
+    new_id = split_id(score, core) if host == "adapter" and operation == "split-notes" else None
+    assert score == expected_edit(core, operation, host, new_id), (extension, operation, host)
+    committed = verify_saved(saved, source, extension, bounded=bounded)
+    if host == "adapter":
+        assert json.loads(committed) == score
+    else:
+        assert committed == reopened
+
+
 def run_pair(root, source, competitor, core, extension, operation, mode, expected_status, native=None, adapter=None):
     wire = []
     evidence = []
     hosts = {"js": HOSTS["js"], "adapter": adapter} if adapter else HOSTS
     for host, command in hosts.items():
-        directory = root / (host + extension + "-" + operation + "-" + mode)
+        directory = case_directory(root, host, extension, operation, mode)
         directory.mkdir()
         working = directory / ("work" + extension)
         working.write_bytes(source)
@@ -151,15 +185,7 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         saved = directory / ("saved" + extension)
         reopened_path = directory / "reopened.ostf"
         if mode in {"commit", "undo-conflict"}:
-            score = reopened_path.read_bytes()
-            reopened = json.loads(score)
-            new_id = split_id(reopened, core) if host == "adapter" and operation == "split-notes" else None
-            assert reopened == expected_edit(core, operation, host, new_id), (extension, operation, host)
-            committed = verify_saved(saved.read_bytes(), source, extension)
-            if host == "adapter":
-                assert json.loads(committed) == reopened
-            else:
-                assert committed == score
+            check_committed_score(saved.read_bytes(), reopened_path.read_bytes(), core, source, extension, operation, host)
         else:
             assert not saved.exists() and not reopened_path.exists()
 
@@ -179,6 +205,84 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
     return {"format": extension, "operation": operation, "case": mode, "outcomes": evidence}
 
 
+def read_artifact(path):
+    assert path.resolve(strict=True) == path.absolute() and path.is_file(), (path, "Expected a regular evidence file")
+    with path.open("rb") as stream:
+        content = stream.read(ARTIFACT_LIMIT + 1)
+    assert len(content) <= ARTIFACT_LIMIT, (path, "Evidence file exceeds 4 MiB")
+    return content
+
+
+def case_files(extension, mode):
+    wire = () if mode == "unavailable" else ("request.json",) if mode == "decline" else ("request.json", "proposal.json")
+    committed = ("saved" + extension, "reopened.ostf") if mode in {"commit", "undo-conflict"} else ()
+    return wire, committed
+
+
+def retain_artifacts(root, target, inputs, rows):
+    target.mkdir()
+    for extension, (source, competitor) in inputs.items():
+        (target / ("original" + extension)).write_bytes(source)
+        (target / ("competitor" + extension)).write_bytes(competitor)
+    for row in rows:
+        extension, operation, mode = (row[key] for key in ("format", "operation", "case"))
+        wire, committed = case_files(extension, mode)
+        for observation in row["outcomes"]:
+            host = observation["host"]
+            original = case_directory(root, host, extension, operation, mode)
+            retained = case_directory(target, host, extension, operation, mode)
+            retained.mkdir()
+            for name in ("work" + extension, *wire, *committed):
+                (retained / name).write_bytes(read_artifact(original / name))
+
+
+def verify_evidence(report_path, root, core, edited, demo):
+    report = json.loads(read_artifact(report_path.resolve(strict=True)))
+    root = root.resolve(strict=True)
+    assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
+    transport = report["transport"]
+    assert transport in {"stdio", "vst3"}
+    native = transport == "vst3"
+    adapter = report["adapterExecutableSha256"] is not None
+    assert not adapter or (native and report["adapterBuild"])
+    hosts = ("js", "adapter" if adapter else "py")
+    inputs = {}
+    for extension in FORMATS:
+        source = read_artifact(root / ("original" + extension))
+        competitor = read_artifact(root / ("competitor" + extension))
+        assert report["inputs"][extension] == {"originalSha256": sha256(source), "competitorSha256": sha256(competitor)}
+        assert json.loads(verify_saved(source, demo, extension, bounded=True)) == core
+        assert json.loads(verify_saved(competitor, demo, extension, bounded=True)) == edited
+        inputs[extension] = (source, competitor)
+    for row, (extension, operation, mode, status) in zip(report["cases"], case_matrix(native), strict=True):
+        assert (row["format"], row["operation"], row["case"]) == (extension, operation, mode)
+        wire, committed = case_files(extension, mode)
+        source, competitor = inputs[extension]
+        captured_wire = []
+        for observation, host in zip(row["outcomes"], hosts, strict=True):
+            assert observation["host"] == host and observation["status"] == status
+            directory = case_directory(root, host, extension, operation, mode)
+            state = read_artifact(directory / ("work" + extension))
+            files = {name: read_artifact(directory / name) for name in (*wire, *committed)}
+            assert observation["workingSha256"] == sha256(state)
+            assert observation["files"] == {name: sha256(content) for name, content in files.items()}
+            expected_state = competitor if mode in {"stale", "undo-conflict"} else source
+            if host == "adapter":
+                verify_undo_depth(observation, mode)
+                assert json.loads(verify_saved(state, expected_state, extension, bounded=True)) == json.loads(
+                    verify_saved(expected_state, expected_state, extension, bounded=True))
+            else:
+                # The native Python host stores its final revision in SQLite. The live run checks that row.
+                expected_disk = source if native and host == "py" else expected_state
+                assert state == expected_disk
+            if committed:
+                check_committed_score(*(files[name] for name in committed), core, source, extension, operation, host,
+                                      bounded=True)
+            captured_wire.append(tuple(json.loads(files[name]) for name in wire))
+        assert captured_wire[0] == captured_wire[1], (extension, operation, mode)
+    return len(report["cases"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vst3", nargs=2, type=Path, metavar=("LOADER", "MODULE"))
@@ -186,9 +290,15 @@ def main():
     parser.add_argument("--adapter-arg", action="append", default=[])
     parser.add_argument("--host-build", help="Name and version of the implementation under test")
     parser.add_argument("--evidence", type=Path, help="Write a new evidence JSON file after all cases pass")
+    parser.add_argument("--artifacts", type=Path, help="Retain the case artifacts or locate them for offline verification")
+    parser.add_argument("--verify-evidence", type=Path, help="Compare an existing report with its retained artifacts without starting a host")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run the conformance checker without Python optimization.")
+    if args.verify_evidence and (not args.artifacts or args.evidence or args.host_adapter or args.vst3):
+        parser.error("--verify-evidence requires --artifacts and excludes live-run options.")
+    if args.artifacts and not args.verify_evidence and (not args.evidence or args.artifacts.exists()):
+        parser.error("Live --artifacts requires --evidence and a new destination directory.")
     if args.host_adapter and not (args.vst3 and args.host_build and args.evidence):
         parser.error("--host-adapter requires --vst3, --host-build and --evidence.")
     if not args.host_adapter and (args.adapter_arg or args.host_build):
@@ -206,26 +316,26 @@ def main():
     edited["song"]["title"] += " (concurrent edit)"
     competitor = json.dumps(edited, ensure_ascii=False).encode("utf-8")
     demo = (DEMO / "a-path-into-the-chorus.ostfp").read_bytes()
+    if args.verify_evidence:
+        count = verify_evidence(args.verify_evidence, args.artifacts, core, edited, demo)
+        print(f"Verified retained artifacts for {count} paired cases")
+        return
     rows = []
     input_identities = {}
+    inputs = {}
     with TemporaryDirectory(prefix="ostf-tools-editing-") as directory:
         root = Path(directory)
-        for extension in (".ostf", ".ostfp"):
+        for extension in FORMATS:
             package = extension == ".ostfp"
             base = make_project(original, demo) if package else original
             concurrent = make_project(competitor, demo) if package else competitor
             input_identities[extension] = {"originalSha256": sha256(base), "competitorSha256": sha256(concurrent)}
-            for operation in OPERATIONS:
-                cases = list(CASES)
-                if operation != "edit-scale":
-                    cases.append(("noop", "noop"))
-                cases.append(("conflict", "rejected"))
-                if native:
-                    cases = [case for case in cases if case[0] in {"commit", "stale", "decline", "unavailable"}]
-                    cases.append(("undo-conflict", "undo-stale"))
-                for mode, status in cases:
-                    rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status,
-                                         native, adapter))
+            inputs[extension] = (base, concurrent)
+        for extension, operation, mode, status in case_matrix(native):
+            base, concurrent = inputs[extension]
+            rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter))
+        if args.artifacts:
+            retain_artifacts(root.resolve(), args.artifacts, inputs, rows)
     tool_sha256 = sha256((native[1] if native else HERE / "tool.mjs").read_bytes())
     if args.evidence:
         with args.evidence.open("x", encoding="utf-8") as output:

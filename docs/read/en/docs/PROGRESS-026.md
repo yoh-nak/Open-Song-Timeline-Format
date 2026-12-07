@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2517
+[All entries](PROGRESS.md) · 2501–2518
+
+<a id="ostf-toolsの編集プロファイル試験を保存後に再検証する"></a>
+## Recheck OSTF Tools Editing Profile runs from retained files
+
+A two-host run can optionally retain the actual requests and proposals, saved projects, reopened Scores and final exports after Undo. The retained files and report let a verifier compare the edits and final states without relaunching the hosts.
 
 <a id="nativeリージョンの波形を途中から読み出す"></a>
 ## Read a native Region waveform from a seek position
