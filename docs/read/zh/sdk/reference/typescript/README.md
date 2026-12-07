@@ -37,7 +37,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [readLiteNoteWindow](migrate.md#readlitenotewindow) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
 | [writeDraftCoreNoteSplits](tools.md#writedraftcorenotesplits) | 拆分独立乐谱中的已有音符。 | 得到已拆分指定片段内音符的 Core。可为各次起音指定起止位置和力度。 |
 | [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 |
-| [renderPortableDspSerial](audio.md#renderportabledspserial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [renderPortableDspSerial](audio.md#renderportabledspserial) | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 |
 | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
 | [expandLite](migrate.md#expandlite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
 | [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
@@ -532,9 +532,9 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
 | [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
 | [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | 检查以 Portable DSP 运行设备所需的图及连接。 | 查看输出节点、资源引用及所需侧链，为运行作准备。 |
-| [renderPortableDspSerial](audio.md#renderportabledspserial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [renderPortableDspSerial](audio.md#renderportabledspserial) | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 |
 | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
-| [SerialDspInvocation](audio.md#serialdspinvocation) | 运行串联 DSP 前确定 PCM 格式与处理上限。 | 指定采样率、通道数、是否包含尾部，以及处理帧数和延迟预算。 |
+| [SerialDspInvocation](audio.md#serialdspinvocation) | 为串行 DSP 设置 PCM 格式和处理上限 | 设置采样率、声道数、尾段和处理上限，必要时传入侧链输入端口 ID 和 PCM。 |
 | [verifyDraftDspFallbackReplacement](audio.md#verifydraftdspfallbackreplacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
 
 <a id="distributed-session"></a>
@@ -1188,7 +1188,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [removeCoreSubtitle](score.md#removecoresubtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
 | [removeOstfpDeviceAutomationPoint](archive.md#removeostfpdeviceautomationpoint) | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 |
 | [removeOstfpScoreSubtitle](archive.md#removeostfpscoresubtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
-| [renderPortableDspSerial](audio.md#renderportabledspserial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [renderPortableDspSerial](audio.md#renderportabledspserial) | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 |
 | [replaceCandidateCoreTitle](score.md#replacecandidatecoretitle) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
 | [replaceCandidatePackageTitleAndReissueEvidence](archive.md#replacecandidatepackagetitleandreissueevidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
 | [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
@@ -1231,7 +1231,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [SDK_VERSION](bytes.md#sdk_version) | 确认当前安装并运行的 SDK 版本。 | 读取正在运行的 SDK 版本；支持的 OSTF 文档版本见能力声明。 |
 | [SdkError](bytes.md#sdkerror) | 按读取失败原因分别处理错误。 | 用稳定的诊断码区分超过上限、输入无效等错误，决定如何说明或重试。 |
 | [selectOffer](evidence.md#selectoffer) | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 |
-| [SerialDspInvocation](audio.md#serialdspinvocation) | 运行串联 DSP 前确定 PCM 格式与处理上限。 | 指定采样率、通道数、是否包含尾部，以及处理帧数和延迟预算。 |
+| [SerialDspInvocation](audio.md#serialdspinvocation) | 为串行 DSP 设置 PCM 格式和处理上限 | 设置采样率、声道数、尾段和处理上限，必要时传入侧链输入端口 ID 和 PCM。 |
 | [setCandidateCoreSubtitle](score.md#setcandidatecoresubtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [setCandidateScoreSubtitle](archive.md#setcandidatescoresubtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [setDraftScoreSubtitleAndReissueEvidence](archive.md#setdraftscoresubtitleandreissueevidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |

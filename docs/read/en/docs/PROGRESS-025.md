@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2471
+[All entries](PROGRESS.md) · 2401–2472
+
+<a id="外部の検出信号でportable-dspコンプレッサーを実行する"></a>
+## Run a Portable DSP compressor with an external detector signal
+
+The serial renderer now accepts a port ID and detector PCM. The reference hosts used a Visit-derived detector signal and compared all 110 compressor output frames between SDKs. Both rejected an incorrect port, a length mismatch and a missing required input. A nonfinite sample returned the complete frames preceding the failure.
 
 <a id="visitごとにサイドチェーンへ送る検出信号を確認する"></a>
 ## Verify the detector signal sent to a sidechain on each Visit

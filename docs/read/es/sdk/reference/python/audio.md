@@ -15,7 +15,7 @@ Interpretar la expresión y procesar audio
 |---|---|---|
 | [DraftDspFallbackReplacement](#draftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
 | [interpret_expression_velocity](#interpret_expression_velocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
-| [render_portable_dsp_serial](#render_portable_dsp_serial) | Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio | Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados. |
+| [render_portable_dsp_serial](#render_portable_dsp_serial) | Procesar audio con un grafo DSP guardado y suministrar al compresor una señal de detector independiente si hace falta | Obtiene PCM procesado, compensación y longitud de cola a partir de PCM flotante con la frecuencia y los canales del grafo. El detector externo se indica mediante el ID del puerto. |
 | [sample_expression_source_lane](#sample_expression_source_lane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
 | [verify_draft_dsp_fallback_replacement](#verify_draft_dsp_fallback_replacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
 
@@ -78,9 +78,9 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 [EN](../../../../en/sdk/reference/python/audio.md#render_portable_dsp_serial) · [JA](../../../../ja/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ZH](../../../../zh/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
-**Cuándo usarla**　Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio.
+**Cuándo usarla**　Procesar audio con un grafo DSP guardado y suministrar al compresor una señal de detector independiente si hace falta.
 
-**Qué se obtiene**　Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados.
+**Qué se obtiene**　Obtiene PCM procesado, compensación y longitud de cola a partir de PCM flotante con la frecuencia y los canales del grafo. El detector externo se indica mediante el ID del puerto.
 
 **Área de OSTF**　[Expresión y DSP](../../../../../OVERVIEW.es.md#sound)
 
@@ -96,7 +96,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **Llamada** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L420) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/compare-high-pass-biquad.py#L124)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L434) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/compare-high-pass-biquad.py#L124)
 
 ## sample_expression_source_lane
 

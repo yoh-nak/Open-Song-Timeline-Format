@@ -4,7 +4,7 @@ from contextlib import closing
 import hashlib
 from io import BytesIO
 import json
-from math import floor, prod
+from math import floor, log10, prod
 from pathlib import Path
 import struct
 import subprocess
@@ -628,6 +628,10 @@ def check_visit_comp_routed_dsp(detached, directory):
 def check_visit_sidechain_detector(detached, directory):
     half_gain_db = -6.020599913279624
     results = {}
+    rendered = {}
+    main = struct.pack("<110d", *([0.25] * 110))
+    render_options = {"sampleRateHz": 48000, "channels": 1, "includeTail": False, "maxFrames": 110,
+                      "maxNodeSamples": 220, "maxDelaySamples": 0}
     for label, tap, muted, follow, enabled, comp, expected_gate in (
         ("pre-ignore-mute", "preFader", True, False, True, "alternate-comp", "passes"),
         ("post-gain", "postFader", False, True, True, "alternate-comp", "passes"),
@@ -695,12 +699,67 @@ def check_visit_sidechain_detector(detached, directory):
         assert len(samples) == 110 and all(left == right for left, right in mixed)
         results[label] = samples
         (directory / f"visit-sidechain-{label}.ostfp").write_bytes(archive)
-        (directory / f"visit-sidechain-{label}.f64").write_bytes(struct.pack("<110d", *samples))
+        key = struct.pack("<110d", *samples)
+        (directory / f"visit-sidechain-{label}.f64").write_bytes(key)
+        options = {**render_options, "sidechain": {"portId": "detector", "inputF64le": key}}
+        result = render_portable_dsp_serial(view, "key-comp", main, options)
+        assert result["status"] == "complete" and result["completedFrames"] == 110
+        assert result["sidechainIdentity"] == {"portId": "detector", "sha256": digest(key), "byteLength": len(key)}
+        expected = tuple(0.25 * 10 ** (-0.75 * max(0, 20 * log10(max(abs(value), 1e-20)) + 24) / 20) for value in samples)
+        output = result["output"].copy_bytes()
+        rendered[label] = struct.unpack("<110d", output)
+        assert all(abs(actual - predict) <= 1e-14 for actual, predict in zip(rendered[label], expected))
+        (directory / f"visit-sidechain-{label}-rendered.f64").write_bytes(output)
+        if label == "pre-ignore-mute":
+            absent = render_portable_dsp_serial(view, "key-comp", main, render_options)
+            assert absent["output"].copy_bytes() == main and "sidechainIdentity" not in absent
+            for port_id, payload in (("wrong", key), ("detector", key[:-8])):
+                try:
+                    render_portable_dsp_serial(view, "key-comp", main,
+                                               {**render_options, "sidechain": {"portId": port_id, "inputF64le": payload}})
+                except SdkError as failure:
+                    assert failure.diagnostic.code == "SDK.INVALID_ARGUMENT", failure
+                else:
+                    raise AssertionError("An incorrectly supplied detector stream should be refused")
+            nonfinite = bytearray(key)
+            struct.pack_into("<d", nonfinite, 55 * 8, float("inf"))
+            bad = render_portable_dsp_serial(view, "key-comp", main,
+                                             {**render_options, "sidechain": {"portId": "detector", "inputF64le": nonfinite}})
+            assert bad["status"] == "partial" and bad["failure"] == {"frame": 55, "channel": 0, "nodeId": "filter"}
+            assert bad["output"].copy_bytes() == output[:55 * 8]
+            dsp_path = "companions/dsp.json"
+            dsp = json.loads(members[dsp_path])
+            dsp["graphs"][0]["inputs"][1]["required"] = True
+            dsp["graphs"][0]["tailFrames"] = 1
+            members[dsp_path] = encode(dsp)
+            next(doc for doc in manifest["documents"] if doc["path"] == dsp_path)["sha256"] = digest(members[dsp_path])
+            members["manifest.json"] = encode(manifest)
+            required = write_fixture_package(members)
+            (directory / "visit-sidechain-required.ostfp").write_bytes(required)
+            try:
+                render_portable_dsp_serial(inspect_edition_ostfp(required, LIMITS), "key-comp", main, render_options)
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.UNRESOLVED_RESOURCE", failure
+            else:
+                raise AssertionError("A missing required detector stream should be refused")
+            tailed = render_portable_dsp_serial(inspect_edition_ostfp(required, LIMITS), "key-comp", main,
+                                               {**options, "includeTail": True, "maxFrames": 111, "maxNodeSamples": 222})
+            assert tailed["status"] == "complete" and tailed["completedFrames"] == 111
+            assert tailed["output"].copy_bytes() == output + bytes(8)
+            try:
+                render_portable_dsp_serial(view, "key-comp", main, {**options, "maxNodeSamples": 219})
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.RESOURCE_LIMIT", failure
+            else:
+                raise AssertionError("The detector read must count against the work limit")
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
     assert results["follow-mute"] == results["disabled"] == (0,) * 110
     assert results["silent-repeat"] == pre[:55] + (0,) * 55
+    assert rendered["follow-mute"] == rendered["disabled"] == (0.25,) * 110
+    assert rendered["silent-repeat"] == rendered["pre-ignore-mute"][:55] + (0.25,) * 55
+    assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 
 def check_reviewed_visit_chain(project, directory, order, default_pcm, alternate_pcm, silence_pcm):

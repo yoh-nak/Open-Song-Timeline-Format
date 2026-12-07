@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部の検出信号でPortable DSPコンプレッサーを実行する
+
+直列レンダラーにポートIDと検出用PCMを渡せるようにした。Visitから組み立てた検出信号を使い、両SDKで全110フレームのコンプレッサー出力を照合した。誤ったポート、入力長の不一致、必須入力の欠落を拒否し、非有限のサンプルがあれば異常位置より前の完全なフレームを返すことを確認した。
+
 ## Visitごとにサイドチェーンへ送る検出信号を確認する
 
 別のAudio TrackにあるPortable DSPコンプレッサーの検出ポートまで、保存済みのサイドチェーンをたどった。参考ホストがVisitで選ばれたWAVから入力信号を作り、プリ・ポストフェーダー、ミュート追従、接続無効、2回目だけ無音の結果を両SDKで照合した。各状態で検出信号の全110フレームが一致した。

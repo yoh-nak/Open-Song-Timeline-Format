@@ -37,7 +37,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [readLiteNoteWindow](migrate.md#readlitenotewindow) | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 |
 | [writeDraftCoreNoteSplits](tools.md#writedraftcorenotesplits) | 拆分独立乐谱中的已有音符。 | 得到已拆分指定片段内音符的 Core。可为各次起音指定起止位置和力度。 |
 | [writeDraftCoreNoteVelocities](tools.md#writedraftcorenotevelocities) | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 |
-| [renderPortableDspSerial](audio.md#renderportabledspserial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [renderPortableDspSerial](audio.md#renderportabledspserial) | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 |
 | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
 | [expandLite](migrate.md#expandlite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
 | [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
@@ -370,7 +370,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 |---|---|---|
 | [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) | 采纳使用 DSP 替代渲染的生成候选。 | 核对备用素材及其绑定，再继续受支持的采纳操作。 |
 | [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
-| [renderPortableDspSerial](audio.md#renderportabledspserial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [renderPortableDspSerial](audio.md#renderportabledspserial) | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 |
 | [sampleExpressionSourceLane](audio.md#sampleexpressionsourcelane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
 | [verifyDraftDspFallbackReplacement](audio.md#verifydraftdspfallbackreplacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
 
@@ -806,7 +806,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [removeCoreSubtitle](score.md#removecoresubtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
 | [removeOstfpDeviceAutomationPoint](archive.md#removeostfpdeviceautomationpoint) | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 |
 | [removeOstfpScoreSubtitle](archive.md#removeostfpscoresubtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
-| [renderPortableDspSerial](audio.md#renderportabledspserial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [renderPortableDspSerial](audio.md#renderportabledspserial) | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 |
 | [replaceCandidateCoreTitle](score.md#replacecandidatecoretitle) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
 | [replaceCandidatePackageTitleAndReissueEvidence](archive.md#replacecandidatepackagetitleandreissueevidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
 | [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |

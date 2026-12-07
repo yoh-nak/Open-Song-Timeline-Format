@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -449,6 +450,10 @@ async function checkReviewedVisitChain(limits) {
 
 async function checkVisitSidechainDetector(limits) {
   const results = new Map();
+  const outputs = new Map();
+  const main = Buffer.alloc(110 * 8);
+  for (let index = 0; index < 110; index++) main.writeDoubleLE(0.25, index * 8);
+  const renderOptions = { sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: 110, maxNodeSamples: 220, maxDelaySamples: 0 };
   for (const [label, tap, muted, follow, enabled, comp, gate] of [
     ["pre-ignore-mute", "preFader", true, false, true, "alternate-comp", "passes"],
     ["post-gain", "postFader", false, true, true, "alternate-comp", "passes"],
@@ -493,6 +498,48 @@ async function checkVisitSidechainDetector(limits) {
     assert.equal(samples.length, 110);
     assert.deepEqual(output, await readFile(join(directory, `visit-sidechain-${label}.f64`)));
     results.set(label, samples);
+    const result = await renderPortableDspSerial(view, "key-comp", main,
+      { ...renderOptions, sidechain: { portId: "detector", inputF64le: output } });
+    assert.equal(result.status, "complete");
+    assert.equal(result.completedFrames, 110);
+    assert.deepEqual(result.sidechainIdentity, { portId: "detector", sha256: createHash("sha256").update(output).digest("hex"), byteLength: output.length });
+    const rendered = Buffer.from(result.output.copyBytes());
+    const peer = await readFile(join(directory, `visit-sidechain-${label}-rendered.f64`));
+    outputs.set(label, samples.map((sample, index) => {
+      const actual = rendered.readDoubleLE(index * 8);
+      const expected = 0.25 * 10 ** (-0.75 * Math.max(0, 20 * Math.log10(Math.max(Math.abs(sample), 1e-20)) + 24) / 20);
+      assert.ok(Math.abs(actual - expected) <= 1e-14 && Math.abs(actual - peer.readDoubleLE(index * 8)) <= 1e-14);
+      return actual;
+    }));
+    if (label === "pre-ignore-mute") {
+      const absent = await renderPortableDspSerial(view, "key-comp", main, renderOptions);
+      assert.deepEqual(Buffer.from(absent.output.copyBytes()), main);
+      assert.equal(absent.sidechainIdentity, undefined);
+      for (const [portId, inputF64le] of [["wrong", output], ["detector", output.subarray(8)]]) {
+        await assert.rejects(renderPortableDspSerial(view, "key-comp", main, { ...renderOptions, sidechain: { portId, inputF64le } }),
+          failure => failure.diagnostic?.code === "SDK.INVALID_ARGUMENT");
+      }
+      const nonfinite = Buffer.from(output);
+      nonfinite.writeDoubleLE(Infinity, 55 * 8);
+      const bad = await renderPortableDspSerial(view, "key-comp", main,
+        { ...renderOptions, sidechain: { portId: "detector", inputF64le: nonfinite } });
+      assert.equal(bad.status, "partial");
+      assert.deepEqual(bad.failure, { frame: 55, channel: 0, nodeId: "filter" });
+      assert.deepEqual(Buffer.from(bad.output.copyBytes()), rendered.subarray(0, 55 * 8));
+      const required = await inspectEditionOstfp(await readFile(join(directory, "visit-sidechain-required.ostfp")), limits);
+      await assert.rejects(renderPortableDspSerial(required, "key-comp", main, renderOptions),
+        failure => failure.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
+      const tailed = await renderPortableDspSerial(required, "key-comp", main, {
+        ...renderOptions, includeTail: true, maxFrames: 111, maxNodeSamples: 222,
+        sidechain: { portId: "detector", inputF64le: output },
+      });
+      assert.equal(tailed.status, "complete");
+      assert.equal(tailed.completedFrames, 111);
+      assert.deepEqual(Buffer.from(tailed.output.copyBytes()), Buffer.concat([rendered, Buffer.alloc(8)]));
+      await assert.rejects(renderPortableDspSerial(view, "key-comp", main, {
+        ...renderOptions, maxNodeSamples: 219, sidechain: { portId: "detector", inputF64le: output },
+      }), failure => failure.diagnostic?.code === "SDK.RESOURCE_LIMIT");
+    }
   }
   const pre = results.get("pre-ignore-mute");
   assert.ok(pre[0] === 1 / 64 && pre[55] < 0);
@@ -500,6 +547,10 @@ async function checkVisitSidechainDetector(limits) {
   assert.deepEqual(results.get("follow-mute"), Array(110).fill(0));
   assert.deepEqual(results.get("disabled"), Array(110).fill(0));
   assert.deepEqual(results.get("silent-repeat"), [...pre.slice(0, 55), ...Array(55).fill(0)]);
+  assert.deepEqual(outputs.get("follow-mute"), Array(110).fill(0.25));
+  assert.deepEqual(outputs.get("disabled"), Array(110).fill(0.25));
+  assert.deepEqual(outputs.get("silent-repeat"), [...outputs.get("pre-ignore-mute").slice(0, 55), ...Array(55).fill(0.25)]);
+  assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }
 
 const cases = JSON.parse(await readFile(join(directory, "cases.json"), "utf8"));

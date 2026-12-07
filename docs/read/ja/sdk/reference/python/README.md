@@ -38,7 +38,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [read_lite_note_window](migrate.md#read_lite_note_window) | Liteファイルで、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 |
 | [write_draft_core_note_splits](tools.md#write_draft_core_note_splits) | 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | 指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。 |
 | [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | 指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。 |
-| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 |
+| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 |
 | [sample_expression_source_lane](audio.md#sample_expression_source_lane) | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 |
 | [expand_lite](migrate.md#expand_lite) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
 | [inspect_score_performance_plan_route](sessions.md#inspect_score_performance_plan_route) | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい。 | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。 |
@@ -613,7 +613,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [interpret_expression_velocity](audio.md#interpret_expression_velocity) | 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい | 対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。 |
 | [OstfpPortableDeviceInspection](archive.md#ostfpportabledeviceinspection) | デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。 | 出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。 |
 | [OstfpPortableRoutingInspection](archive.md#ostfpportableroutinginspection) | デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい。 | 出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。 |
-| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 |
+| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 |
 | [sample_expression_source_lane](audio.md#sample_expression_source_lane) | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 |
 | [verify_draft_dsp_fallback_replacement](audio.md#verify_draft_dsp_fallback_replacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい。 | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
 
@@ -1419,7 +1419,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [remove_core_subtitle](score.md#remove_core_subtitle) | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 |
 | [remove_ostfp_device_automation_point](archive.md#remove_ostfp_device_automation_point) | デバイスのステップオートメーション点を1点削除したい。 | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 |
 | [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 |
-| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 |
+| [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 |
 | [replace_candidate_core_title](score.md#replace_candidate_core_title) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
 | [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。 | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 |
 | [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |

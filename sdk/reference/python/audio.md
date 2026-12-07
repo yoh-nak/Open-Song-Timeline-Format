@@ -10,7 +10,7 @@
 |---|---|---|
 | [DraftDspFallbackReplacement](#draftdspfallbackreplacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
 | [interpret_expression_velocity](#interpret_expression_velocity) | 譜面に書かれた強さと表情指定を合わせて、ノートの発音の強さを決めたい | 対応するExpressionの条件でベロシティを評価できる。元ノートの値を編集する場合は別の書込操作を使う。 |
-| [render_portable_dsp_serial](#render_portable_dsp_serial) | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 |
+| [render_portable_dsp_serial](#render_portable_dsp_serial) | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 |
 | [sample_expression_source_lane](#sample_expression_source_lane) | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 |
 | [verify_draft_dsp_fallback_replacement](#verify_draft_dsp_fallback_replacement) | 古くなったDSPの代替音声を置き換える案を事前点検したい | 既存の代替と置換候補の対応を検査し、採用を判断する根拠を得られる。 |
 
@@ -67,9 +67,9 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 ## render_portable_dsp_serial
 
-**使う場面 / When to use**　音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい。
+**使う場面 / When to use**　保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい。
 
-**得られるもの / Outcome**　サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。
+**得られるもの / Outcome**　サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。
 
 **仕様分野 / Area**　[Expression & DSP](../../../docs/OVERVIEW.md#sound)
 
@@ -85,7 +85,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **呼び出し方 / Call** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_dsp_render.py#L420) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/compare-high-pass-biquad.py#L124)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_dsp_render.py#L434) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/compare-high-pass-biquad.py#L124)
 
 ## sample_expression_source_lane
 

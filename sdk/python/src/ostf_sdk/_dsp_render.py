@@ -240,9 +240,10 @@ class _Compressor:
     makeup: float
     envelope: float = 0.0
 
-    def process_frame(self, samples, _frame):
-        peak_channel = _linked_peak_channel(samples)
-        peak = abs(samples[peak_channel])
+    def process_frame(self, samples, _frame, detector=None):
+        detector = samples if detector is None else detector
+        peak_channel = _linked_peak_channel(detector)
+        peak = abs(detector[peak_channel])
         a = self.attack if peak > self.envelope else self.release
         self.envelope = _normalized(_normalized(a * self.envelope) + _normalized(_normalized(1 - a) * peak))
         if not math.isfinite(self.envelope):
@@ -273,7 +274,7 @@ def _in_range(value, maximum):
     return type(value) in (int, float) and 0 <= value <= maximum
 
 
-def _order_stages(graph, channels, main_id, max_delay_samples, read_coefficients, read_audio_kernel):
+def _order_stages(graph, channels, main_id, detector_id, max_delay_samples, read_coefficients, read_audio_kernel):
     stages, delay_samples = {}, 0
     for node in _list(graph.get("nodes")):
         key = _id(node.get("id"))
@@ -386,11 +387,22 @@ def _order_stages(graph, channels, main_id, max_delay_samples, read_coefficients
     if not stages:
         _invalid("A graph requires at least one node.")
     incoming = {}
+    detector_nodes = set()
     for edge in _list(graph.get("connections")):
         target, source = _row(edge.get("to")), _row(edge.get("from"))
         _fields_only(edge, ("from", "to"))
         _fields_only(source, ("kind", "id"))
         _fields_only(target, ("kind",) if target.get("kind") == "output" else ("kind", "id", "port"))
+        if target.get("kind") == "node" and target.get("port") == "detector":
+            key = _id(target.get("id"))
+            stage = stages.get(key)
+            if (stage is None or not isinstance(stage[1], _Compressor) or detector_id is None
+                    or source.get("kind") != "input" or source.get("id") != detector_id):
+                _unsupported("Expected an explicit sidechain input connected to a compressor detector port.")
+            if key in detector_nodes:
+                _invalid("Duplicate compressor detector connection.")
+            detector_nodes.add(key)
+            continue
         if target.get("kind") != "output" and (target.get("kind") != "node" or target.get("port") != "in"):
             _unsupported("Expected one audio path without control connections.")
         key = "" if target.get("kind") == "output" else _id(target.get("id"))
@@ -414,7 +426,9 @@ def _order_stages(graph, channels, main_id, max_delay_samples, read_coefficients
     if len(ordered) != len(stages):
         _unsupported("All graph nodes must belong to the selected serial path.")
     ordered.reverse()
-    return ordered
+    if detector_id is not None and not detector_nodes:
+        _unsupported("The sidechain input requires a compressor detector connection.")
+    return ordered, detector_nodes
 
 
 def render_portable_dsp_serial(project, graph_id, input_f64le, options):
@@ -432,6 +446,15 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
     input_frames, leftover = divmod(source.byte_length, channels * 8)
     if leftover:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected complete interleaved float64le frames.")
+    detector_input, detector_port_id = None, None
+    if "sidechain" in options:
+        sidechain = options["sidechain"]
+        if (not isinstance(sidechain, dict) or not isinstance(sidechain.get("portId"), str) or not sidechain["portId"]
+                or not isinstance(sidechain.get("inputF64le"), (bytes, bytearray))
+                or len(sidechain["inputF64le"]) != source.byte_length):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a sidechain port ID and a stream matching the main input's frame count and width.")
+        detector_port_id = sidechain["portId"]
+        detector_input = ByteSequence.capture(sidechain["inputF64le"], source.byte_length)
     inventory = inspect_ostfp_host_inventory(project)
     member = next((d for d in inventory["documents"] if d["role"] == "dsp"), None)
     if member is None:
@@ -455,12 +478,27 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
             or "voicePolicy" in graph or _list(graph.get("parameters"))):
         _unsupported("Expected an unautomated effect or utility with the defined reset and arithmetic.")
     ports = _list(graph.get("inputs"))
-    if len(ports) != 1 or ports[0].get("binding") != "main" or ports[0].get("required") is not True:
-        _unsupported("Expected one required main audio input.")
-    _fields_only(ports[0], ("id", "binding", "channels", "required", "description"))
-    if (not all(_count(v) for v in (graph.get("channels"), ports[0].get("channels"), graph.get("sampleRateHz")))
-            or graph["channels"] != channels or ports[0]["channels"] != channels or graph["sampleRateHz"] != rate):
+    main = next((port for port in ports if port.get("binding") == "main"), None)
+    detector = next((port for port in ports if port.get("binding") == "sidechain"), None)
+    if main is None or main.get("required") is not True or len(ports) != (2 if detector is not None else 1):
+        _unsupported("Expected one required main input and at most one sidechain input.")
+    _fields_only(main, ("id", "binding", "channels", "required", "description"))
+    if (not all(_count(v) for v in (graph.get("channels"), main.get("channels"), graph.get("sampleRateHz")))
+            or graph["channels"] != channels or main["channels"] != channels or graph["sampleRateHz"] != rate):
         raise SdkError("SDK.INVALID_ARGUMENT", "Input rate or channel width differs from the graph.")
+    main_id = _id(main.get("id"))
+    detector_id = None
+    if detector is not None:
+        _fields_only(detector, ("id", "binding", "channels", "required", "description"))
+        detector_id = _id(detector.get("id"))
+        if detector_id == main_id or type(detector.get("required")) is not bool:
+            _invalid("Invalid sidechain input declaration.")
+        if not _count(detector.get("channels")) or detector["channels"] != channels:
+            _unsupported("The sidechain input must match the graph channel width.")
+    if detector_input is not None and detector_port_id != detector_id:
+        raise SdkError("SDK.INVALID_ARGUMENT", "The sidechain stream must name the graph's declared sidechain port.")
+    if detector is not None and detector["required"] and detector_input is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "A required sidechain stream was not supplied.")
     if not _count(graph.get("compensationFrames")) or not _count(graph.get("tailFrames")):
         _invalid("Invalid raw output alignment or tail.")
     frames = input_frames + (int(graph["tailFrames"]) if tail else 0)
@@ -514,13 +552,14 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
             pcm = tuple(sample / scale for sample in _signed_wave_pcm_samples(payload, bits))
         return tuple(pcm[channel::wave_channels] for channel in range(wave_channels))
 
-    stages = _order_stages(graph, channels, _id(ports[0].get("id")), min(max_delay, _BUFFER_SAMPLES),
-                          read_coefficients, read_audio_kernel)
-    work_per_sample = sum(len(operation.kernels[0]) if isinstance(operation, _Fir) else 1
-                          for _, operation, _ in stages)
+    stages, detector_nodes = _order_stages(graph, channels, main_id, detector_id, min(max_delay, _BUFFER_SAMPLES),
+                                           read_coefficients, read_audio_kernel)
+    work_per_sample = len(detector_nodes) + sum(len(operation.kernels[0]) if isinstance(operation, _Fir) else 1
+                                               for _, operation, _ in stages)
     if frames > maximum or frames * channels > _BUFFER_SAMPLES or frames * channels * work_per_sample > max_work:
         raise SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.")
     samples = source.copy_bytes()
+    detector_samples = None if detector_input is None else detector_input.copy_bytes()
     output = bytearray(frames * channels * 8)
     phases = []
     scalar = []
@@ -534,6 +573,7 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
             scalar.append((key, operation, array("d", [0.0]) * length))
     phases.append((scalar, None))
     frame_values = [0.0] * channels
+    silent_detector = [0.0] * channels
     completed, failure = 0, None
     for frame in range(frames):
         first_sample = frame * channels
@@ -569,7 +609,16 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
                 break
             if dynamics is not None:
                 key, operation = dynamics
-                failed_channel = operation.process_frame(frame_values, frame)
+                if key in detector_nodes:
+                    detector_frame = (struct.unpack_from("<" + "d" * channels, detector_samples, first_sample * 8)
+                                      if detector_samples is not None and frame < input_frames else silent_detector)
+                    invalid_channel = next((i for i, value in enumerate(detector_frame) if not math.isfinite(value)), None)
+                    if invalid_channel is not None:
+                        failure = dict(frame=frame, channel=invalid_channel, nodeId=key)
+                        break
+                    failed_channel = operation.process_frame(frame_values, frame, detector_frame)
+                else:
+                    failed_channel = operation.process_frame(frame_values, frame)
                 if failed_channel is not None:
                     failure = dict(frame=frame, channel=failed_channel, nodeId=key)
                     break
@@ -581,4 +630,5 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
     return dict(status="partial" if failure else "complete", failure=failure, archiveIdentity=inventory["identity"],
                 dspSha256=member["sha256"], graphId=graph_id, inputIdentity=source.identify().as_dict(), sampleRateHz=rate,
                 channels=channels, inputFrames=input_frames, requestedFrames=frames, completedFrames=completed,
-                compensationFrames=int(graph["compensationFrames"]), output=ByteSequence.capture(output[:completed * channels * 8], len(output)))
+                compensationFrames=int(graph["compensationFrames"]), output=ByteSequence.capture(output[:completed * channels * 8], len(output)),
+                **({"sidechainIdentity": {"portId": detector_port_id, **detector_input.identify().as_dict()}} if detector_input is not None else {}))

@@ -15,7 +15,7 @@
 |---|---|---|
 | [DraftDspFallbackReplacement](#draftdspfallbackreplacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
 | [interpret_expression_velocity](#interpret_expression_velocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
-| [render_portable_dsp_serial](#render_portable_dsp_serial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [render_portable_dsp_serial](#render_portable_dsp_serial) | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 |
 | [sample_expression_source_lane](#sample_expression_source_lane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
 | [verify_draft_dsp_fallback_replacement](#verify_draft_dsp_fallback_replacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
 
@@ -78,9 +78,9 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 [EN](../../../../en/sdk/reference/python/audio.md#render_portable_dsp_serial) · [JA](../../../../ja/sdk/reference/python/audio.md#render_portable_dsp_serial) · [ES](../../../../es/sdk/reference/python/audio.md#render_portable_dsp_serial)
 
-**使用场景**　对音频应用已保存的增益、延迟、硬削波或软饱和。
+**使用场景**　用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号。
 
-**可以获得什么**　提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。
+**可以获得什么**　从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。
 
 **所属规范领域**　[表达和DSP](../../../../../OVERVIEW.zh.md#sound)
 
@@ -96,7 +96,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **调用方式** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L420) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L124)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L434) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L124)
 
 ## sample_expression_source_lane
 

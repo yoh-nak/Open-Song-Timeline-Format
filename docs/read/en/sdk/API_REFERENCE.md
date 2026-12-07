@@ -406,7 +406,7 @@ The byte limit applies before format selection. An input beginning with the two 
 
 ### Render a serial Portable DSP graph
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. The graph has one main input. Connect static gain, integer delay, hard-clip and tanh saturators, biquad and inline FIR nodes in series. The caller supplies decoded frames at the graph rate.
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. Supply decoded frames at the graph rate for its main input. The supported node chain includes static gain, integer delay, hard-clip and tanh saturation, biquad, FIR, limiter and compressor.
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -456,7 +456,21 @@ The serial sample-peak limiter applies one gain to both channels. The maximum ab
 
 With positive lookahead L the limiter emits the sample from n−L and detects the maximum over n−L through n across channels. The combined maxDelaySamples budget charges L × channels + 2 × (L + 1) per positive-lookahead limiter. Zero lookahead requires zero history. Set tailFrames and compensationFrames in the graph explicitly. includeTail processes the declared tail with zero input.
 
-The serial compressor uses the largest absolute input sample across channels as its internal detector. It smooths amplitude with attackFrames and releaseFrames, then applies one gain from thresholdDb, ratio, kneeDb and makeupDb. Times use graph-rate frames and gains use dB. The explicit detector port requires routing outside this serial operation. [Control stereo dynamics with a linked compressor](../../../guides/en/audio.md#linked-compressor)
+The serial compressor uses the largest absolute sample across detector channels. When a compressor has no detector edge it uses its own input. It smooths amplitude with attackFrames and releaseFrames, then applies one gain from thresholdDb, ratio, kneeDb and makeupDb. Times use graph-rate frames and gains use dB. [Control stereo dynamics with a linked compressor](../../../guides/en/audio.md#linked-compressor)
+
+For one external detector, connect the graph's declared sidechain input directly to the compressor detector port and provide the exact input ID in `options.sidechain.portId`. Supply interleaved float64le bytes in `options.sidechain.inputF64le` with the same channel width and frame count as the main input. Python uses the same option keys. The host supplies the detector stream at the graph rate and resolves any Production routing before calling the renderer.
+
+```javascript
+const result = await renderPortableDspSerial(project, "key-comp", mainF64le, {
+  sampleRateHz: 48000, channels: 1, includeTail: false,
+  maxFrames: 110, maxNodeSamples: 220, maxDelaySamples: 0,
+  sidechain: { portId: "detector", inputF64le: detectorF64le },
+});
+```
+
+A missing optional sidechain supplies zero. A missing required one yields `SDK.UNRESOLVED_RESOURCE`. The wrong port ID or frame byte count yields `SDK.INVALID_ARGUMENT`. Both streams use zero during the tail. The renderer charges one extra unit per channel and output frame for each compressor connected to the sidechain against `maxNodeSamples`. A nonfinite detector sample reports the compressor node, frame and channel, and returns only earlier complete output frames. A supplied detector is identified by port, SHA-256 and byte length in `sidechainIdentity`.
+
+[JavaScript reference](../../../../tools/check_production_wave_binding.mjs) · [Python reference](../../../../tools/check_production_wave_binding.py)
 
 [C++ compressor for standalone Float32 audio buffers](portable-dsp/README.md#stereo-compression) · [C ABI for stereo compression](portable-dsp/README.md#c-abi-compressor) · [Compress a PCM16 WAV](portable-dsp/README.md#compress-pcm16-wav)
 

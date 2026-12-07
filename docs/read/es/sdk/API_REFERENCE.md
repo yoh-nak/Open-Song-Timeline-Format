@@ -443,7 +443,7 @@ El límite de byte se aplica antes de la selección de formato. Una entrada que 
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### Render un gráfico portátil DSP
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (Async) y `render_portable_dsp_serial(project, graph_id, input_f64le, options)` ejecutar un gráfico explicitamente elegido del compañero activo Portable DSP 1.0.0 o 1.1.0. Cada llamada comienza con reset, activado y inadecuado. suministro interleaved float64 pequeños bajos, la exacta `sampleRateHz`Una o dos `channels`y el boolean `includeTail`. El grafo usa una entrada principal y admite ganancia fija, retardo entero, recorte duro, tanh, biquad y FIR en línea en serie. Suministra muestras decodificadas a la frecuencia del grafo.
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (Async) y `render_portable_dsp_serial(project, graph_id, input_f64le, options)` ejecutar un gráfico explicitamente elegido del compañero activo Portable DSP 1.0.0 o 1.1.0. Cada llamada comienza con reset, activado y inadecuado. suministro interleaved float64 pequeños bajos, la exacta `sampleRateHz`Una o dos `channels`y el boolean `includeTail`. Proporcione cuadros decodificados a la frecuencia del grafo para su entrada principal. La cadena admite ganancia estática, retardo entero, saturación por recorte duro y tanh, biquad, FIR, limitador y compresor.
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -493,7 +493,21 @@ El limitador serial de pico de muestra aplica la misma ganancia a ambos canales.
 
 Con anticipación positiva L, se emite la muestra n−L y se detecta el pico de n−L a n en todos los canales. maxDelaySamples contabiliza L × channels + 2 × (L + 1) por limitador con anticipación positiva. La anticipación cero no requiere historial. Declara tailFrames y compensationFrames en el grafo. includeTail procesa la cola declarada con entrada cero.
 
-El compresor en serie detecta la mayor amplitud absoluta entre los canales de entrada. Aplica attackFrames y releaseFrames al detector, y usa thresholdDb, ratio, kneeDb y makeupDb para calcular una ganancia común. Los tiempos se indican en fotogramas a la frecuencia del grafo. La entrada detector explícita requiere un enrutamiento fuera de esta operación en serie. [Controlar la dinámica estéreo con un compresor enlazado](../../../guides/es/audio.md#linked-compressor)
+El compresor en serie toma el mayor valor absoluto entre los canales del detector. Si no hay conexión al detector, usa su propia entrada. Suaviza la amplitud mediante attackFrames y releaseFrames y aplica una sola ganancia determinada por thresholdDb, ratio, kneeDb y makeupDb. Los tiempos se expresan en cuadros a la frecuencia del grafo y la ganancia en dB. [Controlar la dinámica estéreo con un compresor enlazado](../../../guides/es/audio.md#linked-compressor)
+
+Para un detector externo, conecte directamente la entrada de cadena lateral declarada en el grafo al puerto detector del compresor e indique el ID exacto de la entrada en `options.sidechain.portId`. Proporcione bytes float64le intercalados en `options.sidechain.inputF64le` con el mismo número de canales y cuadros que la entrada principal. Python usa las mismas claves. El anfitrión prepara la señal con la frecuencia del grafo y resuelve cualquier enrutamiento de Production antes de invocar el renderizador.
+
+```javascript
+const result = await renderPortableDspSerial(project, "key-comp", mainF64le, {
+  sampleRateHz: 48000, channels: 1, includeTail: false,
+  maxFrames: 110, maxNodeSamples: 220, maxDelaySamples: 0,
+  sidechain: { portId: "detector", inputF64le: detectorF64le },
+});
+```
+
+Una cadena lateral opcional ausente se sustituye por ceros. Si es obligatoria y falta, se produce `SDK.UNRESOLVED_RESOURCE`. Un ID de puerto o un número de bytes incorrecto produce `SDK.INVALID_ARGUMENT`. Ambas entradas usan ceros durante la cola. Cada compresor conectado a la cadena lateral consume una unidad adicional por canal y cuadro de salida del presupuesto `maxNodeSamples`. Una muestra no finita del detector identifica el nodo del compresor, el cuadro y el canal, y devuelve solo los cuadros completos previos. El puerto, SHA-256 y longitud en bytes de una entrada de detector explícita aparecen en `sidechainIdentity`.
+
+[Referencia de JavaScript](../../../../tools/check_production_wave_binding.mjs) · [Referencia de Python](../../../../tools/check_production_wave_binding.py)
 
 [Compresor C++ para búferes Float32 independientes](portable-dsp/README.md#stereo-compression) · [ABI de C para compresión estéreo](portable-dsp/README.md#c-abi-compressor) · [Comprimir un WAV PCM16](portable-dsp/README.md#compress-pcm16-wav)
 

@@ -14,7 +14,7 @@ Interpretar la expresión y procesar audio
 | API | Cuándo usarla | Qué se obtiene |
 |---|---|---|
 | [interpretExpressionVelocity](#interpretexpressionvelocity) | Usar la expresión para proponer una velocidad MIDI. | Evalúa la velocidad para las condiciones de Expression compatibles. Para editar la nota guardada, usa una operación de escritura. |
-| [renderPortableDspSerial](#renderportabledspserial) | Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio | Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados. |
+| [renderPortableDspSerial](#renderportabledspserial) | Procesar audio con un grafo DSP guardado y suministrar al compresor una señal de detector independiente si hace falta | Obtiene PCM procesado, compensación y longitud de cola a partir de PCM flotante con la frecuencia y los canales del grafo. El detector externo se indica mediante el ID del puerto. |
 | [sampleExpressionSourceLane](#sampleexpressionsourcelane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
 | [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | Revisa la sustitución de un render de respaldo de DSP obsoleto. | Compara el respaldo existente con la sustitución propuesta antes de decidir si la aceptas. |
 
@@ -46,9 +46,9 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 [EN](../../../../en/sdk/reference/javascript/audio.md#renderportabledspserial) · [JA](../../../../ja/sdk/reference/javascript/audio.md#renderportabledspserial) · [ZH](../../../../zh/sdk/reference/javascript/audio.md#renderportabledspserial)
 
-**Cuándo usarla**　Aplicar ganancia, retardo, recorte duro o saturación suave guardados al audio.
+**Cuándo usarla**　Procesar audio con un grafo DSP guardado y suministrar al compresor una señal de detector independiente si hace falta.
 
-**Qué se obtiene**　Aporta PCM en coma flotante con frecuencia y canales compatibles. Obtén el PCM procesado, la compensación, la cola y, en salidas parciales, los frames completados.
+**Qué se obtiene**　Obtiene PCM procesado, compensación y longitud de cola a partir de PCM flotante con la frecuencia y los canales del grafo. El detector externo se indica mediante el ID del puerto.
 
 **Área de OSTF**　[Expresión y DSP](../../../../../OVERVIEW.es.md#sound)
 
@@ -62,9 +62,9 @@ Ejecutar una invocación de gráficos crudos frescos en la entrada float64le int
 await renderPortableDspSerial(project, graphId, inputF64le, options)
 ~~~
 
-**Devuelve** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
+**Devuelve** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L367) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[Declaración](../../../../../../sdk/typescript/src/dsp-render.ts#L379) · [Contrato de la operación](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Ejemplo de uso](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
 
 ## sampleExpressionSourceLane
 

@@ -15,9 +15,9 @@
 |---|---|---|
 | [ExpressionVelocityReview](#expressionvelocityreview) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
 | [interpretExpressionVelocity](#interpretexpressionvelocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
-| [renderPortableDspSerial](#renderportabledspserial) | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 |
+| [renderPortableDspSerial](#renderportabledspserial) | 用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号 | 从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。 |
 | [sampleExpressionSourceLane](#sampleexpressionsourcelane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
-| [SerialDspInvocation](#serialdspinvocation) | 运行串联 DSP 前确定 PCM 格式与处理上限。 | 指定采样率、通道数、是否包含尾部，以及处理帧数和延迟预算。 |
+| [SerialDspInvocation](#serialdspinvocation) | 为串行 DSP 设置 PCM 格式和处理上限 | 设置采样率、声道数、尾段和处理上限，必要时传入侧链输入端口 ID 和 PCM。 |
 | [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | 事先检查替换过期 DSP 备用音频的提案。 | 检查已有备用与替换候选的对应关系，辅助决定是否采纳。 |
 
 ## ExpressionVelocityReview
@@ -68,9 +68,9 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 [EN](../../../../en/sdk/reference/typescript/audio.md#renderportabledspserial) · [JA](../../../../ja/sdk/reference/typescript/audio.md#renderportabledspserial) · [ES](../../../../es/sdk/reference/typescript/audio.md#renderportabledspserial)
 
-**使用场景**　对音频应用已保存的增益、延迟、硬削波或软饱和。
+**使用场景**　用已保存的 DSP 图处理音频，并按需给压缩器传入单独的检测信号。
 
-**可以获得什么**　提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。
+**可以获得什么**　从采样率和声道数匹配的浮点 PCM 得到处理后的 PCM、补偿及尾段长度。外部检测信号通过输入端口 ID 指定。
 
 **所属规范领域**　[表达和DSP](../../../../../OVERVIEW.zh.md#sound)
 
@@ -81,14 +81,14 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 执行新鲜的原始图表提交在明确提供的间接流动 float64le 输入。
 
 ~~~typescript
-renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: string, inputF64le: Uint8Array, options: SerialDspInvocation): Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>
+renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: string, inputF64le: Uint8Array, options: SerialDspInvocation): Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>
 ~~~
 
 **调用方式** `await renderPortableDspSerial(project, graphId, inputF64le, options)`
 
-**返回值** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
+**返回值** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L367) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L379) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
 
 ## sampleExpressionSourceLane
 
@@ -120,9 +120,9 @@ sampleExpressionSourceLane(project: OstfpInspection<CoreReadVersion>, laneId: st
 
 [EN](../../../../en/sdk/reference/typescript/audio.md#serialdspinvocation) · [JA](../../../../ja/sdk/reference/typescript/audio.md#serialdspinvocation) · [ES](../../../../es/sdk/reference/typescript/audio.md#serialdspinvocation)
 
-**使用场景**　运行串联 DSP 前确定 PCM 格式与处理上限。
+**使用场景**　为串行 DSP 设置 PCM 格式和处理上限。
 
-**可以获得什么**　指定采样率、通道数、是否包含尾部，以及处理帧数和延迟预算。
+**可以获得什么**　设置采样率、声道数、尾段和处理上限，必要时传入侧链输入端口 ID 和 PCM。
 
 **所属规范领域**　[表达和DSP](../../../../../OVERVIEW.zh.md#sound)
 
@@ -140,10 +140,11 @@ SerialDspInvocation
 | `maxFrames: number` | — |
 | `maxNodeSamples: number` | — |
 | `maxDelaySamples: number` | — |
+| `sidechain?: Readonly<{ portId: string; inputF64le: Uint8Array }>` | — |
 
 **使用的** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L357)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L368)
 
 ## verifyDraftDspFallbackReplacement
 

@@ -443,7 +443,7 @@ SDK 0.6.0 为两种语言新增一个读取操作和两个结果类型。现有�
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### 播放一系列可携带 DSP 图表
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (ASINC) 和 `render_portable_dsp_serial(project, graph_id, input_f64le, options)` 执行从活跃的 Portable DSP 1.0.0 或 1.1.0 伴侣中明确选择的图表。每个呼叫都以重新设置、启用和未过渡开始。供應中間浮動64小<unk>比特,正確的 `sampleRateHz`一或两 `channels`和Bolean `includeTail`。图使用一个主输入，可串联固定增益、整数延迟、硬削波、tanh、二阶滤波和内联 FIR。调用方提供与图采样率一致的解码采样。
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (ASINC) 和 `render_portable_dsp_serial(project, graph_id, input_f64le, options)` 执行从活跃的 Portable DSP 1.0.0 或 1.1.0 伴侣中明确选择的图表。每个呼叫都以重新设置、启用和未过渡开始。供應中間浮動64小<unk>比特,正確的 `sampleRateHz`一或两 `channels`和Bolean `includeTail`。请按图的采样率为主输入提供已解码的帧。串行节点支持静态增益、整数延时、硬削波和 tanh 饱和、双二阶滤波、FIR、限制器和压缩器。
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -493,7 +493,21 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 
 当前瞻为正整数 L 时，限幅器输出 n−L 的采样，并检测 n−L 到 n 期间所有声道的峰值。每个正前瞻限幅器占用 maxDelaySamples 中的 L × channels + 2 × (L + 1) 个单位。零前瞻无需历史缓冲。在图中明确声明 tailFrames 和 compensationFrames。includeTail 对声明的尾音使用零输入。
 
-串行压缩器用输入各声道的最大绝对振幅作为内部检测信号。用 attackFrames 和 releaseFrames 平滑振幅，再根据 thresholdDb、ratio、kneeDb 和 makeupDb 求出共享增益。时间以图采样率下的帧为单位。显式 detector 端口需要此串行处理之外的路由。 [用联动压缩器控制立体声动态](../../../guides/zh/audio.md#linked-compressor)
+串行压缩器使用检测声道中绝对值最大的样本。压缩器的检测端口无连线时使用自身输入。它按 attackFrames 与 releaseFrames 平滑振幅，再根据 thresholdDb、ratio、kneeDb 与 makeupDb 施加统一增益。时间以图的帧数计，增益以 dB 计。 [用联动压缩器控制立体声动态](../../../guides/zh/audio.md#linked-compressor)
+
+使用外部检测流时，将图声明的侧链输入直接连到压缩器的检测端口，并把准确的输入 ID 写入 `options.sidechain.portId`。将交错排列的 float64le 字节传入 `options.sidechain.inputF64le` ，声道数和帧数须与主输入一致。Python 使用相同的选项键。宿主提供符合图采样率的检测流，并在调用渲染器之前解析 Production 路由。
+
+```javascript
+const result = await renderPortableDspSerial(project, "key-comp", mainF64le, {
+  sampleRateHz: 48000, channels: 1, includeTail: false,
+  maxFrames: 110, maxNodeSamples: 220, maxDelaySamples: 0,
+  sidechain: { portId: "detector", inputF64le: detectorF64le },
+});
+```
+
+缺少可选侧链时使用零。缺少必需侧链时返回 `SDK.UNRESOLVED_RESOURCE`。端口 ID 或帧字节数错误时返回 `SDK.INVALID_ARGUMENT`。尾段期间两个输入均使用零。每个连接到侧链的压缩器会为每个声道的每个输出帧额外计入一单位，计入 `maxNodeSamples`。检测流含非有限样本时会报告压缩器节点、帧与声道，并且只返回此前完整的输出帧。已提供的检测流的端口、SHA-256 和字节数记录在 `sidechainIdentity`.
+
+[JavaScript 参考实现](../../../../tools/check_production_wave_binding.mjs) · [Python 参考实现](../../../../tools/check_production_wave_binding.py)
 
 [用于独立 Float32 音频缓冲区的 C++ 压缩器](portable-dsp/README.md#stereo-compression) · [立体声压缩的 C ABI](portable-dsp/README.md#c-abi-compressor) · [压缩 PCM16 WAV](portable-dsp/README.md#compress-pcm16-wav)
 

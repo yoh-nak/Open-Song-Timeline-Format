@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2471
+[Todos los registros](PROGRESS.md) · 2401–2472
+
+<a id="外部の検出信号でportable-dspコンプレッサーを実行する"></a>
+## Ejecutar un compresor Portable DSP con una señal de detector externa
+
+El renderizador en serie acepta ahora un ID de puerto y PCM para el detector. Los anfitriones usaron la señal derivada de la Visit y cotejaron los 110 cuadros de salida entre SDK. Ambos rechazaron un puerto incorrecto, una longitud distinta y una entrada obligatoria ausente. Una muestra no finita produjo solo los cuadros completos anteriores al fallo.
 
 <a id="visitごとにサイドチェーンへ送る検出信号を確認する"></a>
 ## Verificar la señal enviada al detector de cadena lateral en cada Visit

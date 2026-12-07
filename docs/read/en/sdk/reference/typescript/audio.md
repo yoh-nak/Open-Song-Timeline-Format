@@ -14,9 +14,9 @@ Interpret expression and process audio
 |---|---|---|
 | [ExpressionVelocityReview](#expressionvelocityreview) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
 | [interpretExpressionVelocity](#interpretexpressionvelocity) | Use expression to propose a MIDI note velocity. | Evaluate velocity for supported Expression conditions. Use a write operation to edit the stored note. |
-| [renderPortableDspSerial](#renderportabledspserial) | Apply saved gain, delay, hard clipping or soft saturation to audio | Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output. |
+| [renderPortableDspSerial](#renderportabledspserial) | Process audio with a saved DSP graph and optionally give the compressor a separate detector signal | Get processed PCM, compensation and tail length from float PCM at the graph's sample rate and channel count. Address an external detector by input port ID. |
 | [sampleExpressionSourceLane](#sampleexpressionsourcelane) | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. |
-| [SerialDspInvocation](#serialdspinvocation) | Choose PCM format and resource limits before running a serial DSP chain. | Specify sample rate, channel count, tail handling and budgets for processed frames and delay. |
+| [SerialDspInvocation](#serialdspinvocation) | Set the PCM format and processing limits for serial DSP | Set the sample rate, channel count, tail and processing limits. Pass a sidechain port ID and PCM when needed. |
 | [verifyDraftDspFallbackReplacement](#verifydraftdspfallbackreplacement) | Preview replacing a stale DSP fallback render. | Compare the existing fallback with its proposed replacement before deciding on adoption. |
 
 ## ExpressionVelocityReview
@@ -67,9 +67,9 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 [JA](../../../../ja/sdk/reference/typescript/audio.md#renderportabledspserial) · [ES](../../../../es/sdk/reference/typescript/audio.md#renderportabledspserial) · [ZH](../../../../zh/sdk/reference/typescript/audio.md#renderportabledspserial)
 
-**When to use**　Apply saved gain, delay, hard clipping or soft saturation to audio.
+**When to use**　Process audio with a saved DSP graph and optionally give the compressor a separate detector signal.
 
-**What you get**　Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output.
+**What you get**　Get processed PCM, compensation and tail length from float PCM at the graph's sample rate and channel count. Address an external detector by input port ID.
 
 **Relevant part of OSTF**　[Expression & DSP](../../../../../OVERVIEW.md#sound)
 
@@ -80,14 +80,14 @@ The horizontal axis counts frames. The input values +1 and +0.25 appear two fram
 Execute a fresh raw graph invocation on explicitly supplied interleaved float64le input.
 
 ~~~typescript
-renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: string, inputF64le: Uint8Array, options: SerialDspInvocation): Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>
+renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: string, inputF64le: Uint8Array, options: SerialDspInvocation): Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>
 ~~~
 
 **Call** `await renderPortableDspSerial(project, graphId, inputF64le, options)`
 
-**Returns** `Promise<{ status: "partial" | "complete"; failure: { frame: number; channel: number; nodeId: string | null; } | null; archiveIdentity: Readonly<ArtifactIdentity>; ... 9 more ...; output: ByteSequence; }>`
+**Returns** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L367) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L379) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
 
 ## sampleExpressionSourceLane
 
@@ -119,9 +119,9 @@ sampleExpressionSourceLane(project: OstfpInspection<CoreReadVersion>, laneId: st
 
 [JA](../../../../ja/sdk/reference/typescript/audio.md#serialdspinvocation) · [ES](../../../../es/sdk/reference/typescript/audio.md#serialdspinvocation) · [ZH](../../../../zh/sdk/reference/typescript/audio.md#serialdspinvocation)
 
-**When to use**　Choose PCM format and resource limits before running a serial DSP chain.
+**When to use**　Set the PCM format and processing limits for serial DSP.
 
-**What you get**　Specify sample rate, channel count, tail handling and budgets for processed frames and delay.
+**What you get**　Set the sample rate, channel count, tail and processing limits. Pass a sidechain port ID and PCM when needed.
 
 **Relevant part of OSTF**　[Expression & DSP](../../../../../OVERVIEW.md#sound)
 
@@ -139,10 +139,11 @@ SerialDspInvocation
 | `maxFrames: number` | — |
 | `maxNodeSamples: number` | — |
 | `maxDelaySamples: number` | — |
+| `sidechain?: Readonly<{ portId: string; inputF64le: Uint8Array }>` | — |
 
 **Used by** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L357)
+[Declaration](../../../../../../sdk/typescript/src/dsp-render.ts#L368)
 
 ## verifyDraftDspFallbackReplacement
 

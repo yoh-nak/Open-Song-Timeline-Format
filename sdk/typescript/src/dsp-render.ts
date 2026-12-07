@@ -203,9 +203,9 @@ function limitFrame(frame: Float64Array, frameIndex: number, stage: PreparedLimi
   return null;
 }
 
-function compressFrame(frame: Float64Array, stage: PreparedCompressor): number | null {
-  const peakChannel = linkedPeakChannel(frame);
-  const peak = Math.abs(frame[peakChannel]!);
+function compressFrame(frame: Float64Array, stage: PreparedCompressor, detector = frame): number | null {
+  const peakChannel = linkedPeakChannel(detector);
+  const peak = Math.abs(detector[peakChannel]!);
   const a = peak > stage.envelope ? stage.attack : stage.release;
   stage.envelope = normalized(normalized(a * stage.envelope) + normalized(normalized(1 - a) * peak));
   if (!Number.isFinite(stage.envelope)) return peakChannel;
@@ -233,9 +233,9 @@ function inRange(value: unknown, max: number): value is number {
   return typeof value === "number" && value >= 0 && value <= max;
 }
 
-function orderStages(graph: Row, channels: number, mainId: string, maxDelaySamples: number,
+function orderStages(graph: Row, channels: number, mainId: string, detectorId: string | undefined, maxDelaySamples: number,
   readCoefficients: (resourceId: string, count: number) => number[],
-  readAudioKernel: (kernel: AudioKernel, count: number) => number[][]): Stage[] {
+  readAudioKernel: (kernel: AudioKernel, count: number) => number[][]) {
   const stages = new Map<string, Stage>();
   let delaySamples = 0;
   for (const node of list(graph.nodes)) {
@@ -327,11 +327,21 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
   }
   if (!stages.size) invalid("A graph requires at least one node.");
   const incoming = new Map<string, Row>();
+  const detectorNodes = new Set<string>();
   for (const edge of list(graph.connections)) {
     const to = object(edge.to), from = object(edge.from);
     fieldsOnly(edge, ["from","to"]);
     fieldsOnly(from, ["kind","id"]);
     fieldsOnly(to, to.kind === "output" ? ["kind"] : ["kind","id","port"]);
+    if (to.kind === "node" && to.port === "detector") {
+      const target = id(to.id), stage = stages.get(target);
+      if (!stage || !("compressor" in stage) || detectorId === undefined || from.kind !== "input" || from.id !== detectorId) {
+        unsupported("Expected an explicit sidechain input connected to a compressor detector port.");
+      }
+      if (detectorNodes.has(target)) invalid("Duplicate compressor detector connection.");
+      detectorNodes.add(target);
+      continue;
+    }
     if (to.kind !== "output" && (to.kind !== "node" || to.port !== "in")) unsupported("Expected one audio path without control connections.");
     const target = to.kind === "output" ? "" : id(to.id);
     if (incoming.has(target) || target && !stages.has(target)) invalid("Duplicate or missing DSP target.");
@@ -351,7 +361,8 @@ function orderStages(graph: Row, channels: number, mainId: string, maxDelaySampl
     target = key;
   }
   if (result.length !== stages.size) unsupported("All graph nodes must belong to the selected serial path.");
-  return result.reverse();
+  if (detectorId !== undefined && !detectorNodes.size) unsupported("The sidechain input requires a compressor detector connection.");
+  return { stages: result.reverse(), detectorNodes };
 }
 
 export interface SerialDspInvocation {
@@ -361,6 +372,7 @@ export interface SerialDspInvocation {
   readonly maxFrames: number;
   readonly maxNodeSamples: number;
   readonly maxDelaySamples: number;
+  readonly sidechain?: Readonly<{ portId: string; inputF64le: Uint8Array }>;
 }
 
 /** Execute a fresh raw graph invocation on explicitly supplied interleaved float64le input. */
@@ -377,6 +389,13 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   const input = ByteSequence.capture(inputF64le, Math.min(bufferSamples, maxFrames * channels) * 8);
   const inputFrames = input.byteLength / (8 * channels);
   if (!count(inputFrames)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected complete interleaved float64le frames.");
+  const sidechain = options.sidechain;
+  if (sidechain !== undefined && (!sidechain || typeof sidechain.portId !== "string" || !sidechain.portId ||
+      !(sidechain.inputF64le instanceof Uint8Array) || sidechain.inputF64le.byteLength !== input.byteLength)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a sidechain port ID and a stream matching the main input's frame count and width.");
+  }
+  const detectorPortId = sidechain?.portId;
+  const detectorInput = sidechain && ByteSequence.capture(sidechain.inputF64le, input.byteLength);
   const inventory = await inspectOstfpHostInventory(project), member = inventory.documents.find(d => d.role === "dsp");
   if (!member) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "No bound Portable DSP document.");
   if (member.family !== "OSTF-Portable-DSP" || !["1.0.0","1.1.0"].includes(member.version)) unsupported("Unsupported Portable DSP version.");
@@ -394,12 +413,26 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
       (graph.role !== "effect" && graph.role !== "utility") || "voicePolicy" in graph || list(graph.parameters).length) {
     unsupported("Expected an unautomated effect or utility with the defined reset and arithmetic.");
   }
-  const ports = list(graph.inputs), main = ports[0];
-  if (ports.length !== 1 || main?.binding !== "main" || main.required !== true) unsupported("Expected one required main audio input.");
+  const ports = list(graph.inputs), main = ports.find(port => port.binding === "main");
+  const detector = ports.find(port => port.binding === "sidechain");
+  if (!main || main.required !== true || ports.length !== (detector ? 2 : 1)) {
+    unsupported("Expected one required main input and at most one sidechain input.");
+  }
   fieldsOnly(main, ["id","binding","channels","required","description"]);
   if (graph.channels !== channels || main.channels !== channels || graph.sampleRateHz !== sampleRateHz) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Input rate or channel width differs from the graph.");
   }
+  const mainId = id(main.id);
+  const detectorId = detector === undefined ? undefined : id(detector.id);
+  if (detector) {
+    fieldsOnly(detector, ["id", "binding", "channels", "required", "description"]);
+    if (detectorId === mainId || typeof detector.required !== "boolean") invalid("Invalid sidechain input declaration.");
+    if (detector.channels !== channels) unsupported("The sidechain input must match the graph channel width.");
+  }
+  if (detectorInput && detectorPortId !== detectorId) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "The sidechain stream must name the graph's declared sidechain port.");
+  }
+  if (detector?.required && !detectorInput) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "A required sidechain stream was not supplied.");
   if (!count(graph.compensationFrames) || !count(graph.tailFrames)) invalid("Invalid raw output alignment or tail.");
   const frames = inputFrames + (includeTail ? graph.tailFrames : 0);
   let declarations: Map<unknown, Row> | undefined;
@@ -450,13 +483,14 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
     return Array.from({length: wave.channels}, (_, channel) => Array.from({length: tapCount},
       (_, frame) => sample(frame * wave.channels + channel) / scale));
   };
-  const stages = orderStages(graph, channels, id(main.id), Math.min(maxDelaySamples, bufferSamples),
+  const { stages, detectorNodes } = orderStages(graph, channels, mainId, detectorId, Math.min(maxDelaySamples, bufferSamples),
     readCoefficients, readAudioKernel);
-  const workPerSample = stages.reduce((sum, stage) => sum + ("kernels" in stage ? stage.kernels[0]!.length : 1), 0);
+  const workPerSample = stages.reduce((sum, stage) => sum + ("kernels" in stage ? stage.kernels[0]!.length : 1), detectorNodes.size);
   if (!count(frames) || frames > maxFrames || frames * channels > bufferSamples || frames * channels > Math.floor(maxNodeSamples / workPerSample)) {
     throw new SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.");
   }
   const samples = new DataView(input.copyBytes().buffer);
+  const detectorSamples = detectorInput && new DataView(detectorInput.copyBytes().buffer);
   const output = new Uint8Array(frames * channels * 8), view = new DataView(output.buffer);
   const prepareScalar = (s: ScalarStage) => {
     if ("delaySamples" in s) return {id: s.id, ring: new Float64Array(s.delaySamples), cursor: 0};
@@ -481,6 +515,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   }
   phases.push({scalar});
   const frame = new Float64Array(channels);
+  const detectorFrame = new Float64Array(channels);
   let completedFrames = 0;
   let failure: {frame: number; channel: number; nodeId: string | null} | null = null;
   render: for (; completedFrames < frames; completedFrames++) {
@@ -512,7 +547,16 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
       }
       if (phase.dynamics) {
         const stage = phase.dynamics;
-        const channel = "gain" in stage ? limitFrame(frame, completedFrames, stage) : compressFrame(frame, stage);
+        const external = detectorNodes.has(stage.id);
+        if (external && detectorSamples && completedFrames < inputFrames) {
+          for (let channel = 0; channel < channels; channel++) {
+            const value = detectorSamples.getFloat64((firstSample + channel) * 8, true);
+            if (!Number.isFinite(value)) { failure = {frame: completedFrames, channel, nodeId: stage.id}; break render; }
+            detectorFrame[channel] = value;
+          }
+        } else if (external) detectorFrame.fill(0);
+        const channel = "gain" in stage ? limitFrame(frame, completedFrames, stage)
+          : compressFrame(frame, stage, external ? detectorFrame : frame);
         if (channel !== null) {
           failure = {frame: completedFrames, channel, nodeId: stage.id};
           break render;
@@ -525,5 +569,6 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   }
   return {status: failure ? "partial" as const : "complete" as const, failure, archiveIdentity: inventory.identity, dspSha256: member.sha256,
     graphId, inputIdentity: await input.identify(), sampleRateHz, channels, inputFrames, requestedFrames: frames, completedFrames,
+    ...(detectorInput && { sidechainIdentity: { portId: detectorPortId!, ...await detectorInput.identify() } }),
     compensationFrames: graph.compensationFrames, output: ByteSequence.capture(output.subarray(0, completedFrames * channels * 8), output.byteLength)};
 }

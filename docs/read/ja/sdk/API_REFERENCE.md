@@ -443,7 +443,7 @@ OSTFP 2.0.0 マニュアルを参照 `inspectEditionOstfp` / `inspect_edition_os
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### シリアルポータブル DSP グラフをリリース
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` (アシンク)と `render_portable_dsp_serial(project, graph_id, input_f64le, options)` アクティブなポータブル DSP 1.0.0 または 1.1.0 の同伴から明示的に選択されたグラフを実行します。すべての呼び出しは、再設定、有効、無回転で始まります。供給中間フラット64小エディアンバイト、正確な `sampleRateHz`1か2か `channels`そしてボレアン `includeTail`。主入力は1つです。固定ゲイン、整数フレームのディレイ、ハードクリップ、tanh、2次フィルター、インラインFIRを直列につなげます。グラフと同じレートでデコードしたフレームを渡します。
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (アシンク)と `render_portable_dsp_serial(project, graph_id, input_f64le, options)` アクティブなポータブル DSP 1.0.0 または 1.1.0 の同伴から明示的に選択されたグラフを実行します。すべての呼び出しは、再設定、有効、無回転で始まります。供給中間フラット64小エディアンバイト、正確な `sampleRateHz`1か2か `channels`そしてボレアン `includeTail`。グラフと同じレートでデコードしたフレームをメイン入力に渡します。静的なゲイン、整数ディレイ、ハードクリップとtanhのサチュレーション、バイクワッド、FIR、リミッター、コンプレッサーを接続できます。
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -493,7 +493,21 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 
 先読みがLフレームの場合、n−Lのサンプルを出力し、n−Lからnまでの全チャンネルの最大振幅でゲインを決めます。正の先読みではリミッター1個あたりL × channels + 2 × (L + 1)をmaxDelaySamplesに計上します。先読みゼロの履歴は0です。tailFramesとcompensationFramesはグラフで明示します。includeTailを有効にすると指定の末尾区間をゼロ入力で処理します。
 
-直列コンプレッサーは全チャンネルの入力から最大の絶対振幅を取り、attackFramesとreleaseFramesで検出レベルを平滑化します。thresholdDb、ratio、kneeDb、makeupDbから共通ゲインを求めます。時間の単位はグラフのサンプルレートでのフレームです。明示的なdetectorポート接続には、この直列処理の外でルーティングが必要です。 [コンプレッサーで左右の音量バランスを保つ](../../../guides/ja/audio.md#linked-compressor)
+直列コンプレッサーは、検出用チャンネルのサンプルの絶対値のうち最大値を使います。検出ポートへのエッジがない場合は、自身の入力を使います。attackFramesとreleaseFramesで振幅を平滑化し、thresholdDb、ratio、kneeDb、makeupDbから一つのゲインを適用します。時間はグラフのフレーム数、ゲインはdBです。 [コンプレッサーで左右の音量バランスを保つ](../../../guides/ja/audio.md#linked-compressor)
+
+外部検出信号を一つ使うには、グラフで宣言したサイドチェーン入力をコンプレッサーの検出ポートに直接つなぎ、正確な入力IDを `options.sidechain.portId`。インターリーブしたfloat64leのバイト列を `options.sidechain.inputF64le` にメイン入力と同じチャンネル数、フレーム数で渡します。Pythonでも同じオプションキーを使います。ホストはグラフのレートに合わせた検出信号を用意し、Productionのルーティングを解決してからレンダラーを呼び出します。
+
+```javascript
+const result = await renderPortableDspSerial(project, "key-comp", mainF64le, {
+  sampleRateHz: 48000, channels: 1, includeTail: false,
+  maxFrames: 110, maxNodeSamples: 220, maxDelaySamples: 0,
+  sidechain: { portId: "detector", inputF64le: detectorF64le },
+});
+```
+
+任意のサイドチェーン入力を省略するとゼロを使います。必須入力を省略した場合は `SDK.UNRESOLVED_RESOURCE`。ポートIDまたはフレームのバイト数が一致しない場合は `SDK.INVALID_ARGUMENT`。テール中は両方の入力をゼロにします。サイドチェーンに接続したコンプレッサーごとに、各出力フレームの各チャンネルに1単位を追加し、 `maxNodeSamples`。検出信号に非有限のサンプルがあると、コンプレッサーのノードID、フレーム、チャンネルを示し、異常より前の完全なフレームを返します。指定した検出信号のポート、SHA-256、バイト数は `sidechainIdentity`.
+
+[JavaScriptの参考実装](../../../../tools/check_production_wave_binding.mjs) · [Pythonの参考実装](../../../../tools/check_production_wave_binding.py)
 
 [単体のFloat32バッファを処理するC++コンプレッサー](portable-dsp/README.md#stereo-compression) · [ステレオコンプレッサーのC ABI](portable-dsp/README.md#c-abi-compressor) · [PCM16 WAVにコンプレッサーをかける](portable-dsp/README.md#compress-pcm16-wav)
 
