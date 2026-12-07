@@ -378,6 +378,7 @@ class PhraseSequenceTests(unittest.TestCase):
         lead, bass, _ = (track["clips"] for track in core["tracks"])
         lead[0]["id"] = "lead-alternative-a"
         lead.append(lead[0] | {"id": "lead-alternative-b"})
+        lead.append(lead[0] | {"id": "lead-disabled", "enabled": False})
         bass.append(bass[0] | {"id": "bass-alternative"})
         source = json.dumps(core).encode()
         commands = self.commands_for("compose-offline")
@@ -389,6 +390,26 @@ class PhraseSequenceTests(unittest.TestCase):
             path.write_bytes(source)
             prepare_composition_project(routing, project, source)
             original_project = project.read_bytes()
+            listings = [json.loads(subprocess.check_output([*command, input_path, "--list-clips"],
+                        env=self.environment, timeout=30)) for command in commands for input_path in (path, project)]
+            for listing in listings:
+                self.assertEqual(listing, listings[0])
+            bars = listings[0]["bars"]
+            self.assertEqual([(bar["bar"], bar["startTick"], bar["endTick"]) for bar in bars],
+                             [(number, (number - 1) * 1440, number * 1440) for number in range(1, 5)])
+            self.assertEqual(bars[0]["parts"]["lead"], {
+                "trackId": "lead", "eligibleClipIds": ["lead-alternative-a", "lead-alternative-b"], "preferredClipId": None,
+            })
+            self.assertEqual(bars[0]["parts"]["bass"], {
+                "trackId": "bass", "eligibleClipIds": ["bass-1", "bass-alternative"], "preferredClipId": "bass-1",
+            })
+            for command in commands:
+                destination = directory / "unexpected.ostfp"
+                refused = subprocess.run([*command, project, "--list-clips", "--output", destination],
+                                         env=self.environment, capture_output=True, timeout=30)
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertIn(b"--list-clips cannot be combined", refused.stderr)
+                self.assertFalse(destination.exists())
             clip_map.write_text(json.dumps({"lead": ["lead-alternative-b", None, None, None],
                                             "bass": ["bass-alternative", None, None, None]}), encoding="utf-8")
             results = [subprocess.check_output([*command, path, "--clip-map", clip_map],

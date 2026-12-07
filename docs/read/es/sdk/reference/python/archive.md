@@ -977,7 +977,7 @@ materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: Artifac
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5822) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.py#L63)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5822) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.py#L69)
 
 ## materialize_ostfp_melody_candidate
 
@@ -1021,7 +1021,7 @@ materialize_ostfp_phrase_candidate(source: bytes | bytearray, expected: Artifact
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.py#L92)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.py#L98)
 
 ## open_project
 
@@ -1043,7 +1043,7 @@ open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspection |
 
 **Devuelve** `CoreInspection | OstfpInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3153) · [Contrato de la operación](../../API_REFERENCE.md#edition-companion-resources) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.py#L59)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3153) · [Contrato de la operación](../../API_REFERENCE.md#edition-companion-resources) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.py#L63)
 
 ## OstfpAudioCropCheck
 

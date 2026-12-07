@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2342
+[All entries](PROGRESS.md) · 2301–2343
+
+<a id="作曲前に各小節の候補クリップを確認する"></a>
+## List eligible clips for each bar before composing
+
+Added `--list-clips` in both SDKs' offline composition examples. It lists eligible Clip IDs on the selected Tracks and the Source Tick range per bar. On Windows, both standalone Core and OSTFP returned the same list, excluded disabled Clips and preserved the input bytes. Formal release is on hold.
 
 <a id="4小節の作曲で生成先クリップidを指定する"></a>
 ## Select target Clip IDs for four-bar composition

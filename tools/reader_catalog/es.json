@@ -1,4 +1,9 @@
 {
+  "Both examples accept": "Ambos ejemplos aceptan",
+  "for a read-only list of eligible Clip IDs on the selected Tracks and their per-bar Source Tick ranges. The list is computed from the input, before any generation is applied.": "para listar los identificadores de clip aptos en las pistas elegidas y los rangos de ticks de origen de cada compás. La lista se obtiene de la entrada antes de aplicar la generación.",
+  "を追加した。選んだトラックの候補IDと小節ごとのSource Tick範囲を表示する。Windowsの比較試験では、単体CoreとOSTFPで同じ一覧が得られ、無効なクリップは候補に入らず、入力のバイトも変わらなかった。正式リリースは保留。": "en los ejemplos de composición sin conexión de ambos SDK. La lista indica los identificadores de clip aptos y el rango de ticks de origen de cada compás. En Windows, Core y OSTFP devolvieron la misma lista, excluyeron clips desactivados y conservaron los bytes originales. La publicación formal queda en espera.",
+  "両SDKのオフライン作曲例に": "Se añadió",
+  "作曲前に各小節の候補クリップを確認する": "Consultar los clips aptos para cada compás antes de componer",
   "Replay the parameter views through VST3": "Reproducir las vistas de parámetros mediante VST3",
   "The checker exports eight pairs of views from each SDK. The native host replays each set with two live VST3 Tool instances. It checks the exact returned view bytes, a response with an old revision, a queued notice from before scope narrowing, and the absence of extra reads on duplicates or refused saves. The VST3 Tool instances in this replay are fixtures. An independent DAW run remains open.": "El verificador exporta ocho pares de vistas por SDK. El host nativo los reproduce con dos instancias de prueba del Tool VST3. Comprueba los bytes devueltos, una respuesta de revisión obsoleta y un aviso pendiente de antes de reducir el alcance. Los avisos duplicados y los guardados rechazados no añaden lecturas. Sigue pendiente la prueba en un DAW independiente.",
   "Refresh authorized plug-in views in another Tool": "Actualizar las vistas autorizadas del complemento en otro Tool",

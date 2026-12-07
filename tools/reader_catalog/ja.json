@@ -1,4 +1,6 @@
 {
+  "Both examples accept": "両方の例で",
+  "for a read-only list of eligible Clip IDs on the selected Tracks and their per-bar Source Tick ranges. The list is computed from the input, before any generation is applied.": "を使うと、選んだトラック上の候補クリップIDと小節別のSource Tick範囲を読み取り専用で確認できます。一覧は生成前の入力から作ります。",
   "Replay the parameter views through VST3": "VST3経由でパラメーターのビューを再生する",
   "The checker exports eight pairs of views from each SDK. The native host replays each set with two live VST3 Tool instances. It checks the exact returned view bytes, a response with an old revision, a queued notice from before scope narrowing, and the absence of extra reads on duplicates or refused saves. The VST3 Tool instances in this replay are fixtures. An independent DAW run remains open.": "各SDKから8組のビューを出力し、実VST3 Toolの試験用インスタンス2個で再生します。応答のバイト列、古い改訂の応答、権限縮小前にキューに入った通知を照合します。重複通知や保存拒否で追加の読み取りは発生しません。独立DAWでの試験は未実施です。",
   "Refresh authorized plug-in views in another Tool": "別のToolで許可されたプラグイン情報を更新する",

@@ -380,6 +380,8 @@ By default the example uses Tracks with IDs `lead`, `bass` and `drums`. It selec
 
 To choose among several prepared Clips, pass `--clip-map clips.json`. Use `lead`, `bass` or `drums` as keys. Each supplied part takes four Clip IDs in bar order. Use `null` to select a Clip automatically for that bar. The explicit Clip must still be enabled, empty and cover its bar.
 
+Run `python examples/sdk/compose-offline.py template.ostfp --list-clips` to print each bar's Source Tick range and eligible Clip IDs on the selected Tracks. The JavaScript example accepts the same option. `preferredClipId` is null when the default Clip is ineligible or absent. Eligibility describes the input for each bar independently. A Clip used for one bar will contain Notes and cannot be reused for a later bar. Run the listing before supplying `--clip-map` or `--output`.
+
 ```json
 {"lead":["prepared-lead",null,null,null]}
 ```

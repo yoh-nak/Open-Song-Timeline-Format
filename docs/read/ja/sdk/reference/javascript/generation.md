@@ -503,7 +503,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **戻り値** `Promise<HarmonyCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L247) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L76)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L247) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L99)
 
 ## generateMelody
 
@@ -543,7 +543,7 @@ await generatePhrase(source, request, maxByteLength, providers)
 
 **戻り値** `Promise<PhraseCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L111)
+[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L143)
 
 ## generateRhythm
 
@@ -935,7 +935,7 @@ await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L260) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L85)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L260) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L117)
 
 ## materializeMelodyCandidate
 
@@ -975,7 +975,7 @@ await materializePhraseCandidate(source, request, candidate, maxByteLength)
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L120)
+[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L152)
 
 ## materializeRhythmCandidate
 

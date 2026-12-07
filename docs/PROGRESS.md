@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 作曲前に各小節の候補クリップを確認する
+
+両SDKのオフライン作曲例に `--list-clips` を追加した。選んだトラックの候補IDと小節ごとのSource Tick範囲を表示する。Windowsの比較試験では、単体CoreとOSTFPで同じ一覧が得られ、無効なクリップは候補に入らず、入力のバイトも変わらなかった。正式リリースは保留。
+
 ## 4小節の作曲で生成先クリップIDを指定する
 
 両SDKのオフライン作曲例が `--clip-map` のJSONで小節ごとの生成先クリップを受け取る。対象の条件を確認し、未指定の小節は従来どおりに選ぶ。CoreとOSTFPの生成先を照合し、別の小節のクリップを指定すると出力を作成せず停止することを検証した。正式リリースは保留。

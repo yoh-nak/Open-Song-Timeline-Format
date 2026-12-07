@@ -20,21 +20,40 @@ async function readClipMap(path) {
   return clipMap;
 }
 
-function findClipId(tracks, trackId, preferredId, start, end, requestedId) {
+function eligibleClipIds(tracks, trackId, start, end) {
   const clips = tracks.find(track => track.id === trackId)?.clips ?? [];
-  const matches = clips.filter(clip => clip.enabled !== false && clip.notes.length === 0
-    && clip.start <= start && clip.start + clip.duration >= end);
+  return clips.filter(clip => clip.enabled !== false && clip.notes.length === 0
+    && clip.start <= start && clip.start + clip.duration >= end).map(clip => clip.id);
+}
+
+function findClipId(tracks, trackId, preferredId, start, end, requestedId) {
+  const matches = eligibleClipIds(tracks, trackId, start, end);
   if (requestedId !== undefined && requestedId !== null) {
-    if (!matches.some(clip => clip.id === requestedId)) {
+    if (!matches.includes(requestedId)) {
       throw new Error(`Clip ${requestedId} on ${trackId} must be enabled, empty and span Source Ticks ${start}–${end}.`);
     }
     return requestedId;
   }
-  if (matches.some(clip => clip.id === preferredId)) return preferredId;
+  if (matches.includes(preferredId)) return preferredId;
   if (matches.length !== 1) {
     throw new Error(`Expected exactly one enabled empty Clip spanning Source Ticks ${start}–${end} on ${trackId}.`);
   }
-  return matches[0].id;
+  return matches[0];
+}
+
+function describeClips(tracks, chords, trackIds) {
+  return {bars: chords.map((chord, index) => {
+    const bar = index + 1;
+    const startTick = chord.start;
+    const endTick = startTick + chord.duration;
+    const parts = Object.fromEntries(Object.entries(trackIds).map(([part, trackId]) => {
+      const candidates = eligibleClipIds(tracks, trackId, startTick, endTick);
+      const preferred = `${part}-${bar}`;
+      return [part, {trackId, eligibleClipIds: candidates,
+        preferredClipId: candidates.includes(preferred) ? preferred : null}];
+    }));
+    return {bar, startTick, endTick, parts};
+  })};
 }
 
 const {positionals, values} = parseArgs({
@@ -42,6 +61,7 @@ const {positionals, values} = parseArgs({
   options: {
     output: {type: "string"},
     "clip-map": {type: "string"},
+    "list-clips": {type: "boolean"},
     seed: {type: "string"}, ending: {type: "string"}, key: {type: "string"}, mode: {type: "string"},
     "start-tick": {type: "string", default: "0"},
     "lead-track": {type: "string", default: "lead"}, "bass-track": {type: "string", default: "bass"},
@@ -50,6 +70,9 @@ const {positionals, values} = parseArgs({
   },
 });
 if (positionals.length > 1) throw new Error("Pass at most one composition template.");
+if (values["list-clips"] && (values.output !== undefined || values["clip-map"] !== undefined)) {
+  throw new Error("--list-clips cannot be combined with --output or --clip-map.");
+}
 if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
 if (!/^\d+$/u.test(values["start-tick"])) throw new Error("Start Tick must be an unsigned integer.");
 
@@ -74,55 +97,65 @@ const harmony = {
   ...(values.ending === undefined ? {} : {ending: values.ending}),
 };
 const progression = await generateHarmony(core, harmony, limit);
-if (project) {
-  const reviewed = await materializeOstfpHarmonyCandidate(
-    source, await project.original.identify(), limits, harmony, progression,
-  );
-  source = reviewed.copyBytes();
-  project = await openProject(source, limits);
-  core = project.score.original.copyBytes();
-} else {
-  core = (await materializeHarmonyCandidate(core, harmony, progression, limit)).output.copyBytes();
-}
-const drumKitId = JSON.parse(Buffer.from(core).toString("utf8")).tracks.find(track => track.id === drumTrack)?.drumKitId;
-if (!drumKitId) throw new Error("The selected drum Track must declare a drumKitId.");
-const midiRoots = {C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71};
-for (const [index, chord] of progression.chords.entries()) {
-  const number = index + 1;
-  const startTick = chord.start;
-  const endTick = startTick + chord.duration;
-  const rootPitch = midiRoots[chord.root.step] + chord.root.alter;
-  const lead = `lead-${number}`;
-  const bass = `bass-${number}`;
-  const drums = `drums-${number}`;
+if (values["list-clips"]) {
   const {tracks} = JSON.parse(Buffer.from(core).toString("utf8"));
-  const leadClip = findClipId(tracks, leadTrack, lead, startTick, endTick, clipMap.lead?.[index]);
-  const bassClip = findClipId(tracks, bassTrack, bass, startTick, endTick, clipMap.bass?.[index]);
-  const drumClip = findClipId(tracks, drumTrack, drums, startTick, endTick, clipMap.drums?.[index]);
-  const phrase = {
-    id: `phrase-${number}`,
-    melody: {id: lead, trackId: leadTrack, clipId: leadClip,
-      startTick, rootPitch},
-    bass: {id: bass, trackId: bassTrack, clipId: bassClip,
-      startTick, rootPitch: rootPitch - 24},
-    rhythm: {id: drums, trackId: drumTrack, clipId: drumClip, startTick,
-      kitId: drumKitId, kickSlotId, snareSlotId, hatSlotId},
-  };
-  const candidate = await generatePhrase(core, phrase, limit);
+  const list = describeClips(tracks, progression.chords, {lead: leadTrack, bass: bassTrack, drums: drumTrack});
+  process.stdout.write(`${JSON.stringify(list, null, 2)}\n`);
+} else {
+  await compose();
+}
+
+async function compose() {
   if (project) {
-    const reviewed = await materializeOstfpPhraseCandidate(
-      source, await project.original.identify(), limits, phrase, candidate,
+    const reviewed = await materializeOstfpHarmonyCandidate(
+      source, await project.original.identify(), limits, harmony, progression,
     );
     source = reviewed.copyBytes();
     project = await openProject(source, limits);
     core = project.score.original.copyBytes();
   } else {
-    core = (await materializePhraseCandidate(core, phrase, candidate, limit)).output.copyBytes();
+    core = (await materializeHarmonyCandidate(core, harmony, progression, limit)).output.copyBytes();
   }
-}
-const composed = projectArchive ? source : core;
-if (values.output === undefined) {
-  process.stdout.write(composed);
-} else {
-  await writeFile(values.output, composed, {flag: "wx"});
+  const drumKitId = JSON.parse(Buffer.from(core).toString("utf8")).tracks.find(track => track.id === drumTrack)?.drumKitId;
+  if (!drumKitId) throw new Error("The selected drum Track must declare a drumKitId.");
+  const midiRoots = {C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71};
+  for (const [index, chord] of progression.chords.entries()) {
+    const number = index + 1;
+    const startTick = chord.start;
+    const endTick = startTick + chord.duration;
+    const rootPitch = midiRoots[chord.root.step] + chord.root.alter;
+    const lead = `lead-${number}`;
+    const bass = `bass-${number}`;
+    const drums = `drums-${number}`;
+    const {tracks} = JSON.parse(Buffer.from(core).toString("utf8"));
+    const leadClip = findClipId(tracks, leadTrack, lead, startTick, endTick, clipMap.lead?.[index]);
+    const bassClip = findClipId(tracks, bassTrack, bass, startTick, endTick, clipMap.bass?.[index]);
+    const drumClip = findClipId(tracks, drumTrack, drums, startTick, endTick, clipMap.drums?.[index]);
+    const phrase = {
+      id: `phrase-${number}`,
+      melody: {id: lead, trackId: leadTrack, clipId: leadClip,
+        startTick, rootPitch},
+      bass: {id: bass, trackId: bassTrack, clipId: bassClip,
+        startTick, rootPitch: rootPitch - 24},
+      rhythm: {id: drums, trackId: drumTrack, clipId: drumClip, startTick,
+        kitId: drumKitId, kickSlotId, snareSlotId, hatSlotId},
+    };
+    const candidate = await generatePhrase(core, phrase, limit);
+    if (project) {
+      const reviewed = await materializeOstfpPhraseCandidate(
+        source, await project.original.identify(), limits, phrase, candidate,
+      );
+      source = reviewed.copyBytes();
+      project = await openProject(source, limits);
+      core = project.score.original.copyBytes();
+    } else {
+      core = (await materializePhraseCandidate(core, phrase, candidate, limit)).output.copyBytes();
+    }
+  }
+  const composed = projectArchive ? source : core;
+  if (values.output === undefined) {
+    process.stdout.write(composed);
+  } else {
+    await writeFile(values.output, composed, {flag: "wx"});
+  }
 }

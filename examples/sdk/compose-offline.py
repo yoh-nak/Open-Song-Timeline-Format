@@ -31,10 +31,14 @@ def read_clip_map(path):
     return clip_map
 
 
-def find_clip_id(tracks, track_id, preferred_id, start, end, requested_id=None):
+def eligible_clip_ids(tracks, track_id, start, end):
     clips = next((track["clips"] for track in tracks if track["id"] == track_id), [])
-    matches = [clip["id"] for clip in clips if clip.get("enabled", True) and not clip["notes"]
-               and clip["start"] <= start and clip["start"] + clip["duration"] >= end]
+    return [clip["id"] for clip in clips if clip.get("enabled", True) and not clip["notes"]
+            and clip["start"] <= start and clip["start"] + clip["duration"] >= end]
+
+
+def find_clip_id(tracks, track_id, preferred_id, start, end, requested_id=None):
+    matches = eligible_clip_ids(tracks, track_id, start, end)
     if requested_id is not None:
         if requested_id not in matches:
             raise ValueError(f"Clip {requested_id} on {track_id} must be enabled, empty and span Source Ticks {start}–{end}.")
@@ -46,7 +50,7 @@ def find_clip_id(tracks, track_id, preferred_id, start, end, requested_id=None):
     return matches[0]
 
 
-def compose(source, *, project_archive=False, clip_map=None, key=None, mode=None, seed=None, ending=None, start_tick=0,
+def compose(source, *, project_archive=False, list_clips=False, clip_map=None, key=None, mode=None, seed=None, ending=None, start_tick=0,
             lead_track="lead", bass_track="bass", drum_track="drums", kick_slot="bd", snare_slot="sd", hat_slot="hh"):
     if len({lead_track, bass_track, drum_track}) != 3:
         raise ValueError("Select three distinct Track IDs for lead, bass and drums.")
@@ -59,6 +63,8 @@ def compose(source, *, project_archive=False, clip_map=None, key=None, mode=None
     project = open_project(source, PROJECT_LIMITS) if project_archive else None
     core = project.score.original.copy_bytes() if project is not None else source
     progression = generate_harmony(core, harmony, LIMIT)
+    if list_clips:
+        return describe_clips(json.loads(core)["tracks"], progression.chords, (lead_track, bass_track, drum_track))
     if project is not None:
         source = materialize_ostfp_harmony_candidate(
             source, project.original.identify(), PROJECT_LIMITS, harmony, progression,
@@ -99,11 +105,28 @@ def compose(source, *, project_archive=False, clip_map=None, key=None, mode=None
     return source if project_archive else core
 
 
+def describe_clips(tracks, chords, track_ids):
+    bars = []
+    for number, chord in enumerate(chords, 1):
+        start, end = chord.start, chord.start + chord.duration
+        parts = {}
+        for part, track_id in zip(PARTS, track_ids):
+            candidates = eligible_clip_ids(tracks, track_id, start, end)
+            preferred = f"{part}-{number}"
+            parts[part] = {
+                "trackId": track_id, "eligibleClipIds": candidates,
+                "preferredClipId": preferred if preferred in candidates else None,
+            }
+        bars.append({"bar": number, "startTick": start, "endTick": end, "parts": parts})
+    return {"bars": bars}
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("score", type=Path, nargs="?", default=Path(__file__).with_name("composition-four-bars.ostf"))
     parser.add_argument("--output", type=Path, help="Write the completed Core or OSTFP to a new file.")
     parser.add_argument("--clip-map", type=Path, help="JSON file with explicit Clip IDs for the four bars.")
+    parser.add_argument("--list-clips", action="store_true", help="Print eligible Clip IDs per bar without composing.")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--key", help="Spelled tonic such as Db or E.")
     parser.add_argument("--mode", choices=("major", "minor", "harmonic-minor"))
@@ -116,13 +139,17 @@ def main():
     parser.add_argument("--snare-slot", default="sd", help="Snare Sound Slot ID in the selected kit.")
     parser.add_argument("--hat-slot", default="hh", help="Hi-hat Sound Slot ID in the selected kit.")
     options = parser.parse_args()
+    if options.list_clips and (options.output is not None or options.clip_map is not None):
+        parser.error("--list-clips cannot be combined with --output or --clip-map.")
     arguments = vars(options).copy()
     score = arguments.pop("score")
     output = arguments.pop("output")
     if options.clip_map is not None:
         arguments["clip_map"] = read_clip_map(options.clip_map)
     composed = compose(score.read_bytes(), project_archive=score.suffix.lower() == ".ostfp", **arguments)
-    if output is None:
+    if options.list_clips:
+        print(json.dumps(composed, ensure_ascii=False, indent=2))
+    elif output is None:
         sys.stdout.buffer.write(composed)
     else:
         with output.open("xb") as destination:

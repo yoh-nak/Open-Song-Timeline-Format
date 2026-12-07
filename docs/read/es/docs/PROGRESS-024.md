@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2342
+[Todos los registros](PROGRESS.md) · 2301–2343
+
+<a id="作曲前に各小節の候補クリップを確認する"></a>
+## Consultar los clips aptos para cada compás antes de componer
+
+Se añadió `--list-clips` en los ejemplos de composición sin conexión de ambos SDK. La lista indica los identificadores de clip aptos y el rango de ticks de origen de cada compás. En Windows, Core y OSTFP devolvieron la misma lista, excluyeron clips desactivados y conservaron los bytes originales. La publicación formal queda en espera.
 
 <a id="4小節の作曲で生成先クリップidを指定する"></a>
 ## Seleccionar los clips para una composición de cuatro compases

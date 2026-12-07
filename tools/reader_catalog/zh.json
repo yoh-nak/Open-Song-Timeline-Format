@@ -1,4 +1,9 @@
 {
+  "Both examples accept": "两个示例均接受",
+  "for a read-only list of eligible Clip IDs on the selected Tracks and their per-bar Source Tick ranges. The list is computed from the input, before any generation is applied.": "以只读方式列出所选轨道上的候选片段 ID 和每小节的 Source Tick 范围。列表根据生成前的输入计算。",
+  "を追加した。選んだトラックの候補IDと小節ごとのSource Tick範囲を表示する。Windowsの比較試験では、単体CoreとOSTFPで同じ一覧が得られ、無効なクリップは候補に入らず、入力のバイトも変わらなかった。正式リリースは保留。": "选项。列表显示所选轨道上的候选片段 ID 和每小节的 Source Tick 范围。在 Windows 上，独立 Core 与 OSTFP 返回相同列表，均排除禁用片段，并保留输入字节。正式发布暂缓。",
+  "両SDKのオフライン作曲例に": "两个 SDK 的离线作曲示例均已添加",
+  "作曲前に各小節の候補クリップを確認する": "作曲前查看每小节的候选片段",
   "Replay the parameter views through VST3": "通过 VST3 重放参数视图",
   "The checker exports eight pairs of views from each SDK. The native host replays each set with two live VST3 Tool instances. It checks the exact returned view bytes, a response with an old revision, a queued notice from before scope narrowing, and the absence of extra reads on duplicates or refused saves. The VST3 Tool instances in this replay are fixtures. An independent DAW run remains open.": "每套 SDK 导出八对视图，由两个运行中的原生 VST3 Tool 测试实例重放。核对视图字节、旧修订响应和范围缩小前排队的通知。重复通知和保存遭拒均无额外读取。独立 DAW 试验尚未执行。",
   "Refresh authorized plug-in views in another Tool": "在另一个 Tool 中更新获授权的插件视图",
