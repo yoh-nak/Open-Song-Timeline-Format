@@ -1,4 +1,5 @@
 {
+  "The SQLite reference hosts stage the crop from the checkpoint bytes and revision read for preview. Preview leaves the current revision and save receipts unchanged. If another crop of the same project wins, confirming the earlier preview fails and produces no receipt. A retry after a committed Save returns its original receipt without overwriting a later edit or Undo. Packages with dependent Expression and DSP companions are refused.": "SQLiteの参考ホストは、プレビュー時に読み取った改訂とチェックポイントのバイト列から切り出し候補を準備します。プレビューは現在の改訂と保存記録を変更しません。同じプロジェクトの別の切り出しが先に保存された場合は古い確定を拒否し、保存記録を作りません。確定済みの保存を再送すると、後続の編集やUndoを上書きせず元の保存記録を返します。依存するExpressionとDSP文書を含むパッケージは拒否します。",
   ", and exhausted bounds yield": "。上限を超えると",
   ", unsupported dependencies yield": "。対象外の依存関係がある場合は",
   ". An invalid or out-of-range crop yields": "。切り出し範囲が不正または素材範囲外の場合は",

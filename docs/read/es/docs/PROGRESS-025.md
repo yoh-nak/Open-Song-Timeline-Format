@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2445
+[Todos los registros](PROGRESS.md) · 2401–2446
+
+<a id="切り出しのプレビューと確定を同じ改訂に結び付ける"></a>
+## Vincular la vista previa y la confirmación del recorte a la misma revisión
+
+Los anfitriones de referencia de ambos SDK comprobaron que la vista previa conserva los datos guardados. Si se guarda primero otra edición del mismo OSTFP, rechazan la confirmación obsoleta. Al repetir una solicitud confirmada, devuelven el recibo original sin modificar la revisión actual.
 
 <a id="音声リージョンの切り出しを公開sdkから準備する"></a>
 ## Preparar un recorte de audio con el SDK público

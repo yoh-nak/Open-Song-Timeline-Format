@@ -735,6 +735,8 @@ The same crop now runs through internal TypeScript and Python staging functions 
 
 The TypeScript and Python package entry points now expose native Audio Region crop staging. The same verified fixture exercises both reviewed evidence and a plain package with no history entry. The host controls preview, conditional Save and Undo.
 
+The SQLite reference hosts stage the crop from the checkpoint bytes and revision read for preview. Preview leaves the current revision and save receipts unchanged. If another crop of the same project wins, confirming the earlier preview fails and produces no receipt. A retry after a committed Save returns its original receipt without overwriting a later edit or Undo. Packages with dependent Expression and DSP companions are refused.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

@@ -1,4 +1,6 @@
 {
+  "切り出しのプレビューと確定を同じ改訂に結び付ける": "Tie crop preview and confirmation to the same revision",
+  "両SDKの参考ホストで、プレビューが保存済みデータを変更しないことを確認した。同じOSTFPの別の編集が先に保存されたときは古い確定を拒否する。確定済みの要求を再送すると元の保存結果を返し、現在の改訂は変更しない。": "The reference hosts for both SDKs verified that preview leaves saved data intact. If another edit of the same OSTFP saves first, the stale confirmation is rejected. Replaying a committed request returns its original save receipt without changing the current revision.",
   "両SDKの公開入口から、束縛済みWAVの切り出し範囲を変更したOSTFPの保存候補を作成できるようにした。証拠付きの編集と、履歴を追加しない通常の編集を検証した。利用者が確認した候補の確定とUndoはホストが管理する。": "Both SDK package entry points now stage an OSTFP with a changed crop of a bound WAV. The tests cover reviewed evidence and ordinary edits without a new history entry. The host controls accepting the reviewed candidate and Undo.",
   "束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい": "Change the starting frame and length played from a bound WAV",
   "束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい。": "Change the starting frame and length played from a bound WAV.",

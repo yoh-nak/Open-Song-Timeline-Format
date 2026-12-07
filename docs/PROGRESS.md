@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 切り出しのプレビューと確定を同じ改訂に結び付ける
+
+両SDKの参考ホストで、プレビューが保存済みデータを変更しないことを確認した。同じOSTFPの別の編集が先に保存されたときは古い確定を拒否する。確定済みの要求を再送すると元の保存結果を返し、現在の改訂は変更しない。
+
 ## 音声リージョンの切り出しを公開SDKから準備する
 
 両SDKの公開入口から、束縛済みWAVの切り出し範囲を変更したOSTFPの保存候補を作成できるようにした。証拠付きの編集と、履歴を追加しない通常の編集を検証した。利用者が確認した候補の確定とUndoはホストが管理する。

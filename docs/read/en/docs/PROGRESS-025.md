@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2445
+[All entries](PROGRESS.md) · 2401–2446
+
+<a id="切り出しのプレビューと確定を同じ改訂に結び付ける"></a>
+## Tie crop preview and confirmation to the same revision
+
+The reference hosts for both SDKs verified that preview leaves saved data intact. If another edit of the same OSTFP saves first, the stale confirmation is rejected. Replaying a committed request returns its original save receipt without changing the current revision.
 
 <a id="音声リージョンの切り出しを公開sdkから準備する"></a>
 ## Stage an Audio Region crop through the public SDK

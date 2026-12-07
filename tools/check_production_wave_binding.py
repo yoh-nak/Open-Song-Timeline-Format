@@ -118,24 +118,37 @@ def write_fixture_package(members):
     return buffer.getvalue()
 
 
-def check_revision_guarded_recovery(database, archive, edited, rival, history_id):
+def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None):
     def read(name):
         with closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)) as storage:
             return storage.read(name)
 
-    def write(name, revision, payload):
+    def write(name, revision, payload, operation_id=None):
         with closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)) as storage:
-            return storage.replace(name, revision, ByteSequence.capture(payload, LIMITS.max_archive_bytes))
+            return storage.replace(name, revision, ByteSequence.capture(payload, LIMITS.max_archive_bytes), operation_id)
+
+    def receipt(name, revision, payload):
+        with closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)) as storage:
+            return storage.read_save_receipt(name, revision, ByteSequence.capture(payload, LIMITS.max_archive_bytes), "edit")
 
     for scenario in ("undo", "stale-save", "stale-undo"):
         seeded = write(scenario, None, archive)
         assert seeded.state == "saved"
+        reviewed = read(scenario)
+        assert reviewed.revision == seeded.revision and reviewed.bytes.copy_bytes() == archive
+        candidate = stage(reviewed.bytes) if stage is not None else edited
+        assert candidate == edited
+        after_preview = read(scenario)
+        assert after_preview.revision == reviewed.revision and after_preview.bytes.copy_bytes() == archive
+        assert receipt(scenario, reviewed.revision, candidate) is None
         if scenario == "stale-save":
             current = write(scenario, seeded.revision, rival)
-            assert write(scenario, seeded.revision, edited).state == "conflict"
+            assert write(scenario, reviewed.revision, candidate, "edit").state == "conflict"
+            assert receipt(scenario, reviewed.revision, candidate) is None
         else:
-            committed = write(scenario, seeded.revision, edited)
+            committed = write(scenario, reviewed.revision, candidate, "edit")
             assert committed.state == "saved"
+            assert receipt(scenario, reviewed.revision, candidate) == committed
             saved = read(scenario)
             assert saved.revision == committed.revision and saved.bytes.copy_bytes() == edited
             undo = restore_candidate_history_snapshot(saved.bytes.copy_bytes(), LIMITS, history_id, LIMITS)
@@ -145,6 +158,7 @@ def check_revision_guarded_recovery(database, archive, edited, rival, history_id
             else:
                 current = write(scenario, committed.revision, rival)
                 assert write(scenario, committed.revision, undo.output.copy_bytes()).state == "conflict"
+            assert write(scenario, reviewed.revision, candidate, "edit") == committed
         latest = read(scenario)
         assert current.state == "saved" and latest.revision == current.revision
         assert latest.bytes.copy_bytes() == (archive if scenario == "undo" else rival)
@@ -261,6 +275,12 @@ def main():
     shared_expected = shared_project.original.identify()
     shared_candidate = bind_ostfp_production_wave(shared, shared_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take).copy_bytes()
     shared_reopened = inspect_edition_ostfp(shared_candidate, LIMITS)
+    try:
+        stage_ostfp_native_audio_region_crop(shared_candidate, shared_reopened.original.identify(), LIMITS, "take-region", 1, 6, 64)
+    except SdkError as error:
+        assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
+    else:
+        raise AssertionError("Crop accepted Production with dependent companions")
     assert all(shared_reopened.read_member(name).copy_bytes() == shared_project.read_member(name).copy_bytes()
                for name in shared_project.member_paths if name != "manifest.json")
     for role in ("expression", "dsp"):
@@ -296,7 +316,16 @@ def main():
     crop_review = ProductionWaveEvidenceReview("before-room-crop", "history/before-room-crop.ostfp",
                                                {"generation": "crop-generation", "reproducibility": "crop-reproducibility"}, 16_000)
     twice_identity = inspect_edition_ostfp(twice, LIMITS).original.identify()
-    cropped = stage_ostfp_native_audio_region_crop(twice, twice_identity, LIMITS, "room-region", 3, 3, 64, review=crop_review).copy_bytes()
+    def stage_room_crop(snapshot):
+        staged = stage_ostfp_native_audio_region_crop(snapshot.copy_bytes(), snapshot.identify(),
+                                                      LIMITS, "room-region", 3, 3, 64, review=crop_review).copy_bytes()
+        placement = inspect_edition_ostfp(staged, LIMITS).inspect_native_audio_region_placement("room-region", 64)
+        assert (placement.source_start_frame, placement.source_frame_count) == (3, 3)
+        return staged
+
+    cropped = stage_room_crop(ByteSequence.capture(twice, LIMITS.max_archive_bytes))
+    winning_crop = stage_ostfp_native_audio_region_crop(twice, twice_identity, LIMITS, "room-region",
+                                                        4, 2, 64, review=crop_review).copy_bytes()
     unchanged = stage_ostfp_native_audio_region_crop(twice, twice_identity, LIMITS, "room-region", 2, 4, 64, review=crop_review)
     assert unchanged.copy_bytes() == twice
     for identity, start, count, review, code in (
@@ -341,7 +370,8 @@ def main():
         (directory / "room-source.wav").write_bytes(room)
         (directory / "room-crop.ostfp").write_bytes(cropped)
         check_revision_guarded_recovery(directory / "wave-binding-py.sqlite", active, reviewed_candidate, wrong_project, reviewed.history_id)
-        check_revision_guarded_recovery(directory / "crop-save-py.sqlite", twice, cropped, wrong_project, "before-room-crop")
+        check_revision_guarded_recovery(directory / "crop-save-py.sqlite", twice, cropped, winning_crop,
+                                        "before-room-crop", stage_room_crop)
         cases = []
         for name, archive, expected_identity, limits, resource, asset, path, wav, error in [
                 ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
