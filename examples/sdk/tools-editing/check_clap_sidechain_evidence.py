@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
 from ostf_sdk import OstfpNativeSidechainPort, inspect_edition_ostfp
-from native_plugin_state_package import LIMITS, PRODUCTION, mix_native_detector_regions
+from native_plugin_state_package import LIMITS, PRODUCTION, mix_native_regions
 
 RATE = 48_000
 PROCESSOR = {"thresholdDbFs": -18, "ratio": 4, "attackFrames": 0, "releaseFrames": 2400}
@@ -77,7 +77,11 @@ def inspect_inputs(archive, channel_id, device_id):
 def check_pcm(pcm, dry, key, processor=PROCESSOR):
     frames = len(key) // 2
     assert len(key) == frames * 2 and len(dry) == frames * 4 and len(pcm) == frames * 8, "unexpected PCM length"
-    _check_stereo_output(pcm, dry, (sample / 32768 for (sample,) in struct.iter_unpack("<h", key)), processor)
+    _check_stereo_output(pcm, _pcm16_stereo(dry), (sample / 32768 for (sample,) in struct.iter_unpack("<h", key)), processor)
+
+
+def _pcm16_stereo(data):
+    return ((left / 32768, right / 32768) for left, right in struct.iter_unpack("<hh", data))
 
 
 def _check_stereo_output(pcm, dry, key_samples, processor):
@@ -85,14 +89,21 @@ def _check_stereo_output(pcm, dry, key_samples, processor):
     release = exp(-1 / processor["releaseFrames"])
     slope = 1 - 1 / processor["ratio"]
     for index, ((left, right), key_sample, (out_left, out_right)) in enumerate(
-        zip(struct.iter_unpack("<hh", dry), key_samples, struct.iter_unpack("<ff", pcm), strict=True)
+        zip(dry, key_samples, struct.iter_unpack("<ff", pcm), strict=True)
     ):
         peak = abs(key_sample)
         envelope = peak if peak > envelope else release * envelope + (1 - release) * peak
         level = 20 * log10(max(envelope, 1e-20))
         gain = 10 ** (-slope * max(0, level - processor["thresholdDbFs"]) / 20)
-        assert isclose(out_left, left / 32768 * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "left", out_left)
-        assert isclose(out_right, right / 32768 * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "right", out_right)
+        assert isclose(out_left, left * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "left", out_left)
+        assert isclose(out_right, right * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "right", out_right)
+
+
+def _native_input(package, production, channel_id, frames, channels):
+    samples, crops = mix_native_regions(package, production, channel_id, frames, channels)
+    normalized = tuple(sample / 32768 for sample in samples)
+    return {"encoding": "float32le", "frames": frames, "channels": channels, "crops": crops,
+            "mixed": identity(struct.pack(f"<{len(samples)}f", *normalized))}, normalized
 
 
 def read_verified_native_detector(directory):
@@ -112,14 +123,19 @@ def read_verified_native_detector(directory):
     assert package.inspect_native_sidechain_binding(link["id"], port) == "matched", "fixture detector port differs"
     assert selection == {"format": "clap", "pluginId": REFERENCE_PLUGIN, "channelId": channel_id,
                          "deviceId": device_id, "state": identity(state)}, "device observation differs"
-    program, dry = _input_region(package, production, channel_id, 2)
+    if observed["program"].get("encoding") == "float32le":
+        frames = observed["program"]["frames"]
+        assert type(frames) is int and 0 < frames <= RATE, "invalid native input frame count"
+        program, program_samples = _native_input(package, production, channel_id, frames, 2)
+        stereo = iter(program_samples)
+        dry = zip(stereo, stereo, strict=True)
+    else:
+        program, legacy_program = _input_region(package, production, channel_id, 2)
+        frames = program["frames"]
+        dry = _pcm16_stereo(legacy_program)
     assert observed["program"] == program, "program crop differs"
-    frames = program["frames"]
-    samples, crops = mix_native_detector_regions(package, production, link["sourceChannelId"], frames)
-    normalized = tuple(sample / 32768 for sample in samples)
-    detector = {"sourceChannelId": link["sourceChannelId"], "routeId": link["id"], "livePortId": REFERENCE_PORT,
-                "encoding": "float32le", "frames": frames, "channels": 1,
-                "mixed": identity(struct.pack(f"<{frames}f", *normalized)), "crops": crops}
+    detector, normalized = _native_input(package, production, link["sourceChannelId"], frames, 1)
+    detector.update(sourceChannelId=link["sourceChannelId"], routeId=link["id"], livePortId=REFERENCE_PORT)
     assert observed["detector"] == detector, "native detector crop or mixed identity differs"
     pcm = (directory / "output.f32le").read_bytes()
     assert observed["capture"] == identity(pcm) and len(pcm) == frames * 8, "native output identity or length differs"

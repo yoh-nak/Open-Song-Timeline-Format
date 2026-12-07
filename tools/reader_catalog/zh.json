@@ -1,4 +1,7 @@
 {
+  "The fractional fixture also places the stereo program input using native Region placement. At 48 kHz it renders frames 399 through 1898 from the saved crop, with silence outside the Region. The detector starts later. Both input records identify their crops and mixed Float32 signals, and the offline verifier checks the program placement before validating the compressor output.": "分数帧测试也使用原生区域位置来放置立体声主输入。在 48 kHz 下，保存的裁剪从第 399 帧播放到第 1898 帧，区域外为静音。检测输入稍后开始。两个输入的记录均标识裁剪范围和混合后的 Float32 信号。离线验证器先检查主输入的位置，再验证压缩器输出。",
+  "CLAPのステレオ主入力を保存した位置に配置する": "将立体声 CLAP 主输入放在保存的位置",
+  "端数フレームの試験では、主入力を検出入力と同じ配置APIで読み、保存した範囲の外を無音にする。主入力と検出入力それぞれの切り出しと合成信号を記録し、出力音声とともにオフラインで照合する。": "分数帧测试通过与检测输入相同的位置 API 读取主输入，并在保存范围外输出静音。它记录每个输入的裁剪范围和混合信号，并与输出音频一起进行离线比对。",
   "Read several saved native placements with one shared check budget.": "用同一检查预算读取多个保存的原生位置。",
   "The batch placement query serves the same records in caller order. The CLAP reference reads all detector placements with one bounded lookup and groups exact endpoint calculations by source sample rate.": "批量查询按调用顺序返回相同的区域位置。CLAP 参考宿主通过一次有上限的查找读取所有检测区域位置，并按源采样率分组计算精确边界。",
   "to schedule several native Regions. The immutable result follows the requested order, including repeated IDs. The SDK looks up the Regions in one pass and integrates each distinct endpoint once per sample rate with a shared check budget. Empty input returns an empty result. An unresolved or unsupported Region fails the whole request.": "可用于安排多个原生区域。不可变的结果按请求顺序返回，包括重复 ID。SDK 只遍历一次查找区域，在统一检查预算内，按采样率对每个不同的端点积分一次。空输入返回空结果。如果有区域无法解析或不受支持，则整个请求失败。",

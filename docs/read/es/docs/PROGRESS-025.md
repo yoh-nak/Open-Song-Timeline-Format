@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2421
+[Todos los registros](PROGRESS.md) · 2401–2422
+
+<a id="clapのステレオ主入力を保存した位置に配置する"></a>
+## Colocar la entrada principal estéreo de CLAP en su posición guardada
+
+La prueba de posiciones fraccionarias lee la entrada principal con la misma API de posición que el detector y genera silencio fuera del intervalo guardado. Registra el recorte y la señal mezclada de cada entrada y verifica ambos sin conexión junto con la salida de audio.
 
 <a id="ネイティブリージョンの配置を一括で取得する"></a>
 ## Consultar en lote las posiciones nativas de las regiones

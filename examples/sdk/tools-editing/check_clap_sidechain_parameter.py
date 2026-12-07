@@ -30,7 +30,7 @@ from check_clap_sidechain_evidence import (
 )
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import (
-    LIMITS, PRODUCTION, TEMPLATE, DeviceBinding, NativeState, build_package, mix_native_detector_regions,
+    LIMITS, PRODUCTION, TEMPLATE, DeviceBinding, NativeState, build_package, mix_native_regions,
     read_bound_states, read_region_pcm16,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -203,7 +203,7 @@ def read_detector_frames(package, production, binding, live_port, count):
     if len(regions) == 1 and regions[0]["playbackMode"] == "fit":
         samples = read_region_pcm16(package, regions[0], route.source_channels, count)
     elif route.source_channels == 1:
-        samples, _ = mix_native_detector_regions(package, production, route.source_channel_id, count)
+        samples, _ = mix_native_regions(package, production, route.source_channel_id, count, 1)
     else:
         raise ValueError("The detector fixture requires mono native regions")
     gain_db = route.gain_db
@@ -562,7 +562,18 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                    "sourceFrameCount": len(later) + (timing != "fractional"),
                    "playbackMode": "native", "gainDb": 0, "mute": False}
     muted = {**next_region, "id": "detector-muted", "startTick": 0, "mute": True}
-    main_pcm = struct.pack("<hh", 16384, -8192) * frames
+    main_crop = struct.pack("<hh", 16384, -8192) * frames
+    main_pcm = main_crop
+    main_source_start, main_source_count = 0, frames
+    expected_program = [dry] * frames
+    if timing == "fractional":
+        # Tick 17 is frame 6375/16, so the first output is at 399 with phase 9/16.
+        main_start, main_source_start, main_source_count = 399, 2, 1500
+        main_crop = struct.pack("<hhhh", 16384, -8192, 8192, -16384) * 750
+        main_pcm = bytes(8) + main_crop + struct.pack("<hh", -32768, 32767)
+        program_clock = {"startTick": 17, "durationTicks": 64, "playbackMode": "native"}
+        interpolated = [(0.359375, -0.390625), (0.390625, -0.359375)] * 749 + [(0.359375, -0.390625), (0.25, -0.5)]
+        expected_program = [(0.0, 0.0)] * main_start + interpolated + [(0.0, 0.0)] * (frames - main_start - len(interpolated))
 
     def build(later_region):
         return build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
@@ -572,8 +583,8 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                              additional_sidechain_regions=(later_region, muted),
                              source_pcm16=struct.pack(f"<{len(source)}h", *source),
                              program_pcm16=main_pcm,
-                             program_region={"channelId": bindings[target].channel_id, "sourceStartFrame": 0,
-                                             "sourceFrameCount": frames, **program_clock})
+                             program_region={"channelId": bindings[target].channel_id, "sourceStartFrame": main_source_start,
+                                             "sourceFrameCount": main_source_count, **program_clock})
 
     archive = build(next_region)
     saved = directory / f"{label}.ostfp"
@@ -581,8 +592,20 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     package = inspect_edition_ostfp(saved.read_bytes(), LIMITS)
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
     assert package.original.copy_bytes() == archive
-    program = read_stereo_program(package, production, bindings[target].channel_id, frames)
-    assert program == [dry] * frames
+    if timing == "fractional":
+        native_program, _ = mix_native_regions(package, production, bindings[target].channel_id, frames, 2)
+        normalized = (sample / 32768 for sample in native_program)
+        program = list(zip(normalized, normalized, strict=True))
+    else:
+        program = read_stereo_program(package, production, bindings[target].channel_id, frames)
+    assert program == expected_program
+    if timing == "constant":
+        try:
+            package.inspect_native_audio_region_placements(("detector-later", "program-region"), 64)
+        except SdkError as error:
+            assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT", error
+        else:
+            raise AssertionError("accepted a fitted Region in the native placement query")
     later_signal = tuple(sample / 32768 for sample in later)
     if timing == "fractional":
         # Tick 33 is frame 12375/16; first output frame 774 therefore starts 9/16 into the crop.
@@ -597,8 +620,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         assert package.inspect_native_audio_region_placements(ids, 64) == (placement, first, placement)
         assert package.inspect_native_audio_region_placements((), 0) == ()
         for requested, budget, code in ((ids, 2, "SDK.RESOURCE_LIMIT"),
-                                        (("detector-later", "missing"), 64, "SDK.UNRESOLVED_RESOURCE"),
-                                        (("detector-later", "program-region"), 64, "SDK.UNSUPPORTED_FORMAT")):
+                                        (("detector-later", "missing"), 64, "SDK.UNRESOLVED_RESOURCE")):
             try:
                 package.inspect_native_audio_region_placements(requested, budget)
             except SdkError as error:
@@ -606,8 +628,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             else:
                 raise AssertionError(code)
         for region_id, budget, code in (("detector-later", 2, "SDK.RESOURCE_LIMIT"),
-                                        ("missing", 64, "SDK.UNRESOLVED_RESOURCE"),
-                                        ("program-region", 64, "SDK.UNSUPPORTED_FORMAT")):
+                                        ("missing", 64, "SDK.UNRESOLVED_RESOURCE")):
             try:
                 package.inspect_native_audio_region_placement(region_id, budget)
             except SdkError as error:
@@ -626,17 +647,17 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                                      inputs[1500:later_end], inputs[later_end:]])
     envelope = 0.0
     release = exp(-1 / 2400)
-    for frame, (key, (left, right)) in enumerate(zip(expected, wet, strict=True)):
+    for frame, (key, dry_frame, (left, right)) in enumerate(zip(expected, expected_program, wet, strict=True)):
         envelope = key if key >= envelope else key + (envelope - key) * release
         gain = 10 ** (-0.75 * max(0, 18 + 20 * log10(envelope)) / 20)
-        assert isclose(left, dry[0] * gain, rel_tol=1e-7), (frame, left, dry[0] * gain)
-        assert isclose(right, dry[1] * gain, rel_tol=1e-7), (frame, right, dry[1] * gain)
+        assert isclose(left, dry_frame[0] * gain, rel_tol=1e-7), (frame, left, dry_frame[0] * gain)
+        assert isclose(right, dry_frame[1] * gain, rel_tol=1e-7), (frame, right, dry_frame[1] * gain)
     for changed, reason in (
         ({"audioTakeGroups": [{}]}, "cannot resolve take selection"),
         ({"audioRegions": [{**next_region, "gainDb": 1}]}, "unity Region gain"),
     ):
         try:
-            mix_native_detector_regions(package, {**production, **changed}, route["sourceChannelId"], frames)
+            mix_native_regions(package, {**production, **changed}, route["sourceChannelId"], frames, 1)
         except ValueError as error:
             assert reason in str(error)
         else:
@@ -646,7 +667,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         extended = {**next_region, "sourceFrameCount": len(later) + 1}
         extended_project = inspect_edition_ostfp(build(extended), LIMITS)
         alternate = json.loads(extended_project.read_member(PRODUCTION).copy_bytes())
-        samples, crops = mix_native_detector_regions(extended_project, alternate, route["sourceChannelId"], frames)
+        samples, crops = mix_native_regions(extended_project, alternate, route["sourceChannelId"], frames, 1)
         assert samples[later_end - 1] / 32768 == -0.2890625
         assert samples[later_end] == 0 and crops[1]["frames"] == 1501 and crops[1]["renderedFrames"] == 1500
     print(f"Native CLAP matched {frames} frames from {label}.")
@@ -666,8 +687,18 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                             "mixed": identity(struct.pack(f"<{frames}f", *detector))}
         channel_id = bindings[target].channel_id
         observation_path = directory / f"{label}-observation.json"
-        reply = subprocess.run(["node", HERE / "replay-clap-sidechain.mjs", saved, *command[:2], channel_id,
-                                target, observation_path], stdout=subprocess.PIPE, check=True, timeout=30)
+        args = ["node", HERE / "replay-clap-sidechain.mjs", saved, *command[:2], channel_id, target, observation_path]
+        program_receipt = {"assetId": "program-audio", "start": 0, "frames": frames, "channels": 2,
+                           "crop": identity(main_crop)}
+        if timing == "fractional":
+            args.append(str(frames))
+            crop = {"regionId": "program-region", "timelineStartFrame": 399, "timelineEndFrame": 1899,
+                    "assetId": "program-audio", "start": 2, "frames": 1500, "channels": 2,
+                    "sha256": identity(main_crop)["sha256"], "exactStartFrame": "6375/16",
+                    "exactEndFrame": "30375/16", "renderedFrames": 1500}
+            program_receipt = {"frames": frames, "channels": 2, "encoding": "float32le", "crops": [crop],
+                               "mixed": identity(pack_stereo(expected_program))}
+        reply = subprocess.run(args, stdout=subprocess.PIPE, check=True, timeout=30)
         observed = json.loads(reply.stdout)
         assert (observed["channelId"], observed["deviceId"], observed["link"], observed["detector"]) == (
             channel_id, target, route, detector_receipt)
@@ -679,8 +710,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             "capture": identity(capture),
             "device": {"format": "clap", "pluginId": initial[target].plugin_id, "channelId": channel_id,
                        "deviceId": target, "state": identity(initial[target].data)},
-            "program": {"assetId": "program-audio", "start": 0, "frames": frames, "channels": 2,
-                        "crop": identity(main_pcm)},
+            "program": program_receipt,
             "detector": {**detector_receipt, "sourceChannelId": route["sourceChannelId"], "routeId": route["id"],
                          "livePortId": route["targetPortId"]},
         }
@@ -690,7 +720,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             (evidence / "project.ostfp").write_bytes(archive)
             (evidence / "output.f32le").write_bytes(capture)
             (evidence / "observation.json").write_bytes(observation_path.read_bytes())
-        print("Both references matched detector crop identities, mixed signal and native stereo PCM.")
+        print("Both references matched saved input crops, detector signal and native stereo PCM.")
 
 
 def check_detector_taps(command, directory, project, bindings, route, initial, compare_js):

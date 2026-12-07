@@ -1,4 +1,6 @@
 {
+  "CLAPのステレオ主入力を保存した位置に配置する": "Place the stereo CLAP main input at its saved position",
+  "端数フレームの試験では、主入力を検出入力と同じ配置APIで読み、保存した範囲の外を無音にする。主入力と検出入力それぞれの切り出しと合成信号を記録し、出力音声とともにオフラインで照合する。": "The fractional fixture reads the main input through the same placement API as the detector and renders silence outside the saved range. It records each input crop and mixed signal and verifies both offline along with the output audio.",
   "ネイティブリージョンの配置を一括で取得する": "Read native Region placements in a batch",
   "両SDKに一括取得を追加した。要求順と重複IDを保ち、サンプルレートごとに各境界を一度だけ計算する。CLAPの参考ホストは複数の検出リージョンを一度の呼び出しで取得する。": "Both SDKs can now read multiple placements in one call. They preserve request order and repeated IDs and calculate each boundary once per sample rate. The CLAP reference hosts fetch several detector Regions at once.",
   "両SDKに、リージョンIDから正確な開始・終端、サンプルレート、素材の切り出し範囲を取得するAPIを追加した。CLAPの参考ホストはこのAPIから配置を読み、一定テンポ、テンポ変更、端数フレームの各試験を実行する。": "Both SDKs now read exact start and end positions, sample rate and the source crop by Region ID. The CLAP reference hosts use this query in constant-tempo, tempo-change and fractional-frame tests.",

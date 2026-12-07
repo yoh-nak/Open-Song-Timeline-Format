@@ -691,6 +691,8 @@ Ambos SDK exponen las posiciones guardadas de las regiones de audio nativas, inc
 
 La consulta por lotes devuelve los mismos registros en el orden solicitado. La referencia de CLAP lee todas las posiciones del detector con una sola búsqueda acotada y agrupa el cálculo exacto de los extremos por frecuencia de muestreo del origen.
 
+La prueba de posiciones fraccionarias también coloca la entrada principal estéreo mediante la posición nativa de la región. A 48 kHz reproduce desde la trama 399 hasta la 1898 del recorte guardado, con silencio fuera de la región. El detector empieza más tarde. Los registros identifican los recortes y las señales mezcladas Float32 de ambas entradas. El verificador comprueba la posición de la entrada principal antes de validar la salida del compresor.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

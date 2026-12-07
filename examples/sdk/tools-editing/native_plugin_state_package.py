@@ -100,25 +100,28 @@ def _read_pcm16_crop(package, asset_id, start, channels, count):
         return struct.unpack(f"<{count * channels}h", pcm.readframes(count))
 
 
-def mix_native_detector_regions(package, production, channel_id, count):
-    """Render ordinary mono PCM16 native regions into a bounded fixture block from Score tick zero."""
+def mix_native_regions(package, production, channel_id, count, channels):
+    """Render ordinary PCM16 native regions into an interleaved block from Score tick zero."""
     if production.get("audioTakeGroups") or production.get("audioModel") or production.get("automation"):
-        raise ValueError("The detector fixture cannot resolve take selection, Audio Model or automation")
+        raise ValueError("The native fixture cannot resolve take selection, Audio Model or automation")
+    owner, = (row for row in production["channels"] if row["id"] == channel_id)
+    if owner["audioChannels"] != channels:
+        raise ValueError("The native fixture requires the declared channel width")
     regions = [row for row in production["audioRegions"] if row["channelId"] == channel_id and not row["mute"]]
     for region in regions:
         if (region["playbackMode"] != "native" or "pitchPolicy" in region or region["gainDb"] != 0
                 or region.get("fadeInTicks", 0) or region.get("fadeOutTicks", 0)):
-            raise ValueError("The detector fixture requires native playback, unity Region gain and zero fades")
-    mixed = [0] * count
+            raise ValueError("The native fixture requires native playback, unity Region gain and zero fades")
+    mixed = [0] * (count * channels)
     crops = []
     placements = package.inspect_native_audio_region_placements([region["id"] for region in regions], 1024)
     for placement in placements:
         if placement.sample_rate_hz != 48_000:
-            raise ValueError("The detector fixture requires 48 kHz audio")
+            raise ValueError("The native fixture requires 48 kHz audio")
         exact_start = Fraction(int(placement.start.numerator), int(placement.start.denominator))
         exact_end = Fraction(int(placement.end.numerator), int(placement.end.denominator))
         if max(exact_start.denominator, exact_end.denominator) > 2**53 - 1:
-            raise ValueError("The detector fixture requires a safe interpolation phase denominator")
+            raise ValueError("The native fixture requires a safe interpolation phase denominator")
         start, end = ceil(exact_start), ceil(exact_end)
         length = min(end, count) - start
         length = min(length, placement.source_frame_count)
@@ -126,18 +129,21 @@ def mix_native_detector_regions(package, production, channel_id, count):
             asset_id, source_start = placement.source_asset_id, placement.source_start_frame
             phase = start - exact_start
             read_count = min(length + bool(phase), placement.source_frame_count)
-            samples = _read_pcm16_crop(package, asset_id, source_start, 1, read_count)
+            samples = _read_pcm16_crop(package, asset_id, source_start, channels, read_count)
             crop = {"regionId": placement.region_id, "timelineStartFrame": start, "timelineEndFrame": end,
-                    "assetId": asset_id, "start": source_start, "frames": read_count, "channels": 1,
-                    "sha256": hashlib.sha256(struct.pack(f"<{read_count}h", *samples)).hexdigest()}
+                    "assetId": asset_id, "start": source_start, "frames": read_count, "channels": channels,
+                    "sha256": hashlib.sha256(struct.pack(f"<{len(samples)}h", *samples)).hexdigest()}
             if phase or exact_end.denominator != 1:
                 crop.update(exactStartFrame=str(exact_start), exactEndFrame=str(exact_end), renderedFrames=length)
             crops.append(crop)
             weight = phase.numerator / phase.denominator
             for offset in range(length):
-                sample = samples[offset]
-                following = samples[min(offset + 1, read_count - 1)]
-                mixed[start + offset] += sample + (following - sample) * weight
+                current = offset * channels
+                following = min(offset + 1, read_count - 1) * channels
+                output = (start + offset) * channels
+                for channel in range(channels):
+                    sample = samples[current + channel]
+                    mixed[output + channel] += sample + (samples[following + channel] - sample) * weight
     return mixed, crops
 
 

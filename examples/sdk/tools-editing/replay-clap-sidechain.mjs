@@ -6,7 +6,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { inspectEditionOstfp } from "../../../sdk/typescript/dist/index.js";
 
-const [archive, probe, modulePath, channelId, deviceId, observationPath] = process.argv.slice(2);
+const [archive, probe, modulePath, channelId, deviceId, observationPath, nativeFrameCount] = process.argv.slice(2);
 const productionPath = "production.json";
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };
 const archiveBytes = await readFile(archive);
@@ -62,13 +62,14 @@ function fixturePosition({ numerator, denominator }) {
     exact: denominator === "1" ? numerator : numerator + "/" + denominator };
 }
 
-function readNativeDetector(regions, frames) {
+function readNativeInput(channel, frames, channels) {
   assert.ok(!production.audioTakeGroups?.length && !production.audioModel && !production.automation?.length);
-  assert.equal(connection.sourceChannels, 1);
-  const active = regions.filter(region => !region.mute);
+  const owner = production.channels.find(row => row.id === channel);
+  assert.equal(owner?.audioChannels, channels);
+  const active = production.audioRegions.filter(region => region.channelId === channel && !region.mute);
   for (const region of active) assert.ok(region.gainDb === 0 && !region.fadeInTicks && !region.fadeOutTicks);
   const placements = project.inspectNativeAudioRegionPlacements(active.map(region => region.id), 1024);
-  const samples = new Float64Array(frames);
+  const samples = new Float64Array(frames * channels);
   const crops = [];
   for (const placement of placements) {
     assert.equal(placement.sampleRateHz, 48_000);
@@ -80,21 +81,24 @@ function readNativeDetector(regions, frames) {
     const renderCount = Math.min(length, placement.sourceFrameCount);
     if (renderCount <= 0) continue;
     const readCount = Math.min(renderCount + Number(start.weight !== 0), placement.sourceFrameCount);
-    const { receipt, data } = readCrop(placement.sourceAssetId, placement.sourceStartFrame, readCount, 1);
+    const { receipt, data } = readCrop(placement.sourceAssetId, placement.sourceStartFrame, readCount, channels);
     const crop = { regionId: placement.regionId, timelineStartFrame, timelineEndFrame, ...receipt };
     if (start.weight !== 0 || end.exact.includes("/")) {
       Object.assign(crop, { exactStartFrame: start.exact, exactEndFrame: end.exact, renderedFrames: renderCount });
     }
     crops.push(crop);
     for (let frame = 0; frame < renderCount; ++frame) {
-      const sample = data.readInt16LE(frame * 2);
-      const following = data.readInt16LE(Math.min(frame + 1, readCount - 1) * 2);
-      samples[timelineStartFrame + frame] += (sample + (following - sample) * start.weight) / 32768;
+      const nextFrame = Math.min(frame + 1, readCount - 1);
+      for (let channel = 0; channel < channels; ++channel) {
+        const sample = data.readInt16LE((frame * channels + channel) * 2);
+        const following = data.readInt16LE((nextFrame * channels + channel) * 2);
+        samples[(timelineStartFrame + frame) * channels + channel] += (sample + (following - sample) * start.weight) / 32768;
+      }
     }
   }
-  const mixed = Buffer.alloc(frames * 4);
-  samples.forEach((sample, frame) => mixed.writeFloatLE(sample, frame * 4));
-  return { samples, receipt: { frames, channels: 1, encoding: "float32le", mixed: identity(mixed), crops } };
+  const mixed = Buffer.alloc(samples.length * 4);
+  samples.forEach((sample, index) => mixed.writeFloatLE(sample, index * 4));
+  return { samples, receipt: { frames, channels, encoding: "float32le", mixed: identity(mixed), crops } };
 }
 
 const host = spawn(probe, [modulePath, "--sidechain-parameter-session"], { stdio: ["pipe", "pipe", "inherit"] });
@@ -117,16 +121,24 @@ try {
   });
   assert.notEqual(status, "width-mismatch", "Saved detector channel count differs from live CLAP port");
   assert.equal(status, "matched");
-  const program = readInput(channelId, 2);
+  let program;
+  if (nativeFrameCount !== undefined) {
+    const frames = Number(nativeFrameCount);
+    assert.ok(Number.isSafeInteger(frames) && frames > 0 && frames <= 48000);
+    program = readNativeInput(channelId, frames, 2);
+  } else {
+    program = readInput(channelId, 2);
+  }
   const frames = program.receipt.frames;
   const regions = production.audioRegions.filter(region => region.channelId === connection.sourceChannelId);
   const native = regions.some(region => region.playbackMode === "native");
-  const detector = native ? readNativeDetector(regions, frames) : readInput(connection.sourceChannelId, connection.sourceChannels);
+  const detector = native ? readNativeInput(connection.sourceChannelId, frames, connection.sourceChannels)
+    : readInput(connection.sourceChannelId, connection.sourceChannels);
   assert.equal(frames, detector.receipt.frames);
   const input = [];
+  const sampleAt = (block, index) => block.samples?.[index] ?? block.data.readInt16LE(index * 2) / 32768;
   for (let frame = 0; frame < frames; ++frame) {
-    input.push(program.data.readInt16LE(frame * 4) / 32768, program.data.readInt16LE(frame * 4 + 2) / 32768,
-      native ? detector.samples[frame] : detector.data.readInt16LE(frame * 2) / 32768);
+    input.push(sampleAt(program, frame * 2), sampleAt(program, frame * 2 + 1), sampleAt(detector, frame));
   }
   const state = Buffer.from(device.stateBytes.copyBytes());
   host.stdin.end(`restore ${state.toString("hex")}\nreset\nrender-block ${frames} ${input.join(" ")}\nquit\n`);
@@ -144,6 +156,7 @@ try {
   assert.deepEqual(await exited, [0, null]);
   if (observationPath !== undefined) {
     const inputObservation = ({ receipt, data }) => {
+      if (receipt.encoding === "float32le") return receipt;
       const { assetId, start, frames, channels } = receipt;
       return { assetId, start, frames, channels, crop: identity(data) };
     };

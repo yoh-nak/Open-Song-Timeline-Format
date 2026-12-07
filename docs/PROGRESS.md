@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPのステレオ主入力を保存した位置に配置する
+
+端数フレームの試験では、主入力を検出入力と同じ配置APIで読み、保存した範囲の外を無音にする。主入力と検出入力それぞれの切り出しと合成信号を記録し、出力音声とともにオフラインで照合する。
+
 ## ネイティブリージョンの配置を一括で取得する
 
 両SDKに一括取得を追加した。要求順と重複IDを保ち、サンプルレートごとに各境界を一度だけ計算する。CLAPの参考ホストは複数の検出リージョンを一度の呼び出しで取得する。

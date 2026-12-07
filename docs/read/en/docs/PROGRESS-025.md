@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2421
+[All entries](PROGRESS.md) · 2401–2422
+
+<a id="clapのステレオ主入力を保存した位置に配置する"></a>
+## Place the stereo CLAP main input at its saved position
+
+The fractional fixture reads the main input through the same placement API as the detector and renders silence outside the saved range. It records each input crop and mixed signal and verifies both offline along with the output audio.
 
 <a id="ネイティブリージョンの配置を一括で取得する"></a>
 ## Read native Region placements in a batch

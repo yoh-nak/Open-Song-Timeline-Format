@@ -691,6 +691,8 @@ Both SDKs expose saved native Audio Region placements, including exact timeline 
 
 The batch placement query serves the same records in caller order. The CLAP reference reads all detector placements with one bounded lookup and groups exact endpoint calculations by source sample rate.
 
+The fractional fixture also places the stereo program input using native Region placement. At 48 kHz it renders frames 399 through 1898 from the saved crop, with silence outside the Region. The detector starts later. Both input records identify their crops and mixed Float32 signals, and the offline verifier checks the program placement before validating the compressor output.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.
