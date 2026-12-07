@@ -58,7 +58,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [解释演奏表情与处理音频](audio.md) | 6 |
 | [检查能力与可复现性](evidence.md) | 28 |
 | [读取 Lite 并转换格式](migrate.md) | 61 |
-| [打开工程并解析资源](archive.md) | 130 |
+| [打开工程并解析资源](archive.md) | 131 |
 | [读取乐谱、音符、时间与编辑历史](score.md) | 42 |
 | [保留原始字节并查看诊断](bytes.md) | 7 |
 
@@ -284,6 +284,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [authorMigratedGenerationContext](migrate.md#authormigratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
 | [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
 | [BaselineAudioRenderReplayOptions](migrate.md#baselineaudiorenderreplayoptions) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 |
 | [convertOstfpToLite](migrate.md#convertostfptolite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
 | [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
 | [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
@@ -426,6 +427,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) | 将旧渲染替换为已核实的候选。 | 取得受支持渲染替换的采纳状态。 |
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
 | [BaselineAudioRenderReplayOptions](migrate.md#baselineaudiorenderreplayoptions) | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 |
+| [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 |
 | [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
 | [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
 | [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | 核对从 5.4 迁移的渲染是否仍对应正确素材。 | 可检查全部渲染，或将指定渲染与原项目重新比对，定位不一致之处。 |
@@ -855,6 +857,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [BassGenerationRequest](generation.md#bassgenerationrequest) | 指定贝斯插入位置与根音 | 指定已有轨道、空片段、小节起点和 MIDI 根音。 |
 | [BassProvider](generation.md#bassprovider) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
 | [BassProviderResult](generation.md#bassproviderresult) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
+| [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 |
 | [ByteSequence](bytes.md#bytesequence) | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 |
 | [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 |
 | [checkEfficientProposalResources](exchange.md#checkefficientproposalresources) | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 |

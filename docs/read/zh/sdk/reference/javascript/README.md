@@ -58,7 +58,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [解释演奏表情与处理音频](audio.md) | 4 |
 | [检查能力与可复现性](evidence.md) | 21 |
 | [读取 Lite 并转换格式](migrate.md) | 48 |
-| [打开工程并解析资源](archive.md) | 71 |
+| [打开工程并解析资源](archive.md) | 72 |
 | [读取乐谱、音符、时间与编辑历史](score.md) | 30 |
 | [保留原始字节并查看诊断](bytes.md) | 4 |
 
@@ -210,6 +210,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [authorBaselineProjectionProvenance](migrate.md#authorbaselineprojectionprovenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
 | [authorMigratedGenerationContext](migrate.md#authormigratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
 | [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
+| [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 |
 | [convertOstfpToLite](migrate.md#convertostfptolite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
 | [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
@@ -314,6 +315,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 |
 | [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) | 将旧渲染替换为已核实的候选。 | 取得受支持渲染替换的采纳状态。 |
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 |
 | [insertOstfpDeviceAutomationPoint](archive.md#insertostfpdeviceautomationpoint) | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 |
 | [inspectCandidateAudioCompSelection](archive.md#inspectcandidateaudiocompselection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
 | [inspectDraftAudioRenderProvenance](migrate.md#inspectdraftaudiorenderprovenance) | 追溯多次迁移后的音频渲染来源。 | 在指定的历史搜索上限内追溯来源，查看已核实的环节和诊断信息。 |
@@ -613,6 +615,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [authorMigratedGenerationContext](migrate.md#authormigratedgenerationcontext) | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 |
 | [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest) | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 |
 | [authorMigratedReproducibilitySubject](migrate.md#authormigratedreproducibilitysubject) | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 |
+| [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 |
 | [ByteSequence](bytes.md#bytesequence) | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 |
 | [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 |
 | [checkEfficientProposalResources](exchange.md#checkefficientproposalresources) | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 |

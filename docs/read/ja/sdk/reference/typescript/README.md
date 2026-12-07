@@ -58,7 +58,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [演奏表現と信号処理を扱う](audio.md) | 6 |
 | [対応能力・根拠・再現性を確かめる](evidence.md) | 28 |
 | [Liteファイルを読み、版や形式を変換する](migrate.md) | 61 |
-| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 130 |
+| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 131 |
 | [譜面・ノート・時間軸・編集履歴を調べる](score.md) | 42 |
 | [原本のバイト・版・診断を扱う](bytes.md) | 7 |
 
@@ -284,6 +284,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [authorMigratedGenerationContext](migrate.md#authormigratedgenerationcontext) | 移行した曲を新しい生成依頼の入力にしたい。 | 過去のスナップショットと照合された新しいContextを作成できる。 |
 | [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest) | 移行後のContextに対応する生成依頼を発行したい。 | 新しいRequestと以前の依頼への系譜を区別して保持できる。 |
 | [BaselineAudioRenderReplayOptions](migrate.md#baselineaudiorenderreplayoptions) | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
+| [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 |
 | [convertOstfpToLite](migrate.md#convertostfptolite) | パッケージの譜面をLiteで渡せるか調べたい。 | ラッパーの扱いを明示して変換を試し、元プロジェクトの識別情報を保持できる。 |
 | [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。 | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
 | [DraftAudioRenderProvenanceDiagnostic](migrate.md#draftaudiorenderprovenancediagnostic) | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい。 | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 |
@@ -426,6 +427,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [adoptDraftRenderReplacementCandidate](generation.md#adoptdraftrenderreplacementcandidate) | 古いレンダーを検査済み候補に差し替えたい。 | 対応するレンダー交換の採用状態を得られる。 |
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [BaselineAudioRenderReplayOptions](migrate.md#baselineaudiorenderreplayoptions) | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |
+| [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 |
 | [DraftAudioModelDeferredRender](archive.md#draftaudiomodeldeferredrender) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [DraftAudioModelDiagnostic](archive.md#draftaudiomodeldiagnostic) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [DraftAudioRenderMigrationDiagnostic](migrate.md#draftaudiorendermigrationdiagnostic) | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい。 | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 |
@@ -855,6 +857,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [BassGenerationRequest](generation.md#bassgenerationrequest) | ベースを入れる位置とルート音を指定したい | 既存トラック、空のクリップ、小節の開始、MIDIのルート音を指定する。 |
 | [BassProvider](generation.md#bassprovider) | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 |
 | [BassProviderResult](generation.md#bassproviderresult) | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 |
+| [bindOstfpProductionWave](archive.md#bindostfpproductionwave) | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 |
 | [ByteSequence](bytes.md#bytesequence) | 編集で入力バッファーが変わっても、読込時の原本を再利用したい | 上限内で元バイトを保持し、必要な範囲を後から読み出せる。 |
 | [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) | パラメーター変更案の権限、値、時刻を適用前に検査したい。 | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [checkEfficientProposalResources](exchange.md#checkefficientproposalresources) | 変更を採用する前に必要な素材がそろっているか知りたい。 | 提案に必要なリソースを照合し、取得すべき項目を特定できる。 |

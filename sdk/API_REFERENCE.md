@@ -1547,6 +1547,14 @@ A changed base ZIP yields `SDK.STALE_ARTIFACT`. An invalid gain or different tar
 
 An invalid gain in the selected saved connection yields `SDK.INVALID_STRUCTURE`.
 
+## Bind the original Production WAV
+
+TypeScript and JavaScript use `bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)` and receive a `Promise<ByteSequence>`. Python uses `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)` and receives a `ByteSequence`. Pass the reviewed ZIP identity, the saved Production resource ID, a new Manifest asset ID and member path, and the original PCM WAVE bytes.
+
+The writer checks the declared SHA-256, byte length, sample rate, frame count and channel count. It accepts an OSTFP 2.0.0 package with one Production companion and no history. It appends the WAV and its Manifest binding and preserves the Production, Score and other member bytes. The host owns preview, conditional save and Undo.
+
+A changed archive yields `SDK.STALE_ARTIFACT`. A resource that is missing or already bound yields `SDK.UNRESOLVED_RESOURCE`. Mismatched audio, a duplicate package asset ID or a colliding member path yields `SDK.INVALID_ARGUMENT`. Package path and limit errors use the existing ZIP diagnostics. [Reference example](../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 ## Read a typed plug-in parameter catalog
 
 `parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` and `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog` validate one draft catalog from the host. The typed parameter rows contain an ID, name, capabilities and a numeric, boolean or choice domain. A readable row supplies its current value. Numeric rows carry a unit and can declare a linear native interval. Semantic metadata is optional and identifies its source.

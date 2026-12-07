@@ -6,6 +6,7 @@ OstfpNativeSidechainPort OstfpNativeSidechainBindingStatus | project production 
 OstfpProductionSidechain | project production | 保存済みのサイドチェーンの信号源とゲイン設定を取得したい | 接続IDから、送信元チャンネル、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。
 replaceOstfpPluginState | project production | 既存のプラグインスロットに編集後の状態を保存したい | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。
 replaceOstfpSidechainGain | project production | コンプレッサーなどの検出入力に送る静的なゲインを保存したい | 元のZIP、接続ID、送信先デバイスIDを照合し、接続ゲインとProduction文書のハッシュを更新したOSTFPを得られる。
+bindOstfpProductionWave | project production | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。
 replaceOstfpDeviceAutomationPoint | project production | デバイスの保存済みステップオートメーションを1点編集したい | 元のZIPを照合し、指定したSource Tickの正規化値とProduction文書のハッシュを更新したOSTFPを得られる。
 insertOstfpDeviceAutomationPoint | project production | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。
 removeOstfpDeviceAutomationPoint | project production | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。

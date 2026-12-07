@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2432
+[Todos los registros](PROGRESS.md) · 2401–2433
+
+<a id="元のproduction-wavを両sdkで再束縛する"></a>
+## Vincular el WAV original de Production en ambos SDK
+
+El SDK vincula un WAV original facilitado expresamente a un recurso Production sin vincular. La prueba CLAP cotejó los miembros de los candidatos de ambos SDK y reabrió el audio original.
 
 <a id="clapの検出用wavを明示的に再束縛する"></a>
 ## Volver a vincular explícitamente el WAV del detector CLAP

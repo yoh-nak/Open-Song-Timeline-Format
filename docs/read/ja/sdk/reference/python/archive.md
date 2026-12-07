@@ -18,6 +18,7 @@
 | [append_candidate_history_snapshot_and_reissue_evidence](#append_candidate_history_snapshot_and_reissue_evidence) | 現在のプロジェクトに戻れるチェックポイントを残したい。 | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 |
 | [attach_draft_package_evidence](#attach_draft_package_evidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。 | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
+| [bind_ostfp_production_wave](#bind_ostfp_production_wave) | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 |
 | [CandidateAudioCompRenderReference](#candidateaudiocomprenderreference) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。 | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
 | [CandidateAudioCompSelectionInspection](#candidateaudiocompselectioninspection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。 | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
 | [CoreSourceFramePosition](#coresourceframeposition) | 音声のイベントが半フレームの前後どちらに置かれたか知りたい | Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。 |
@@ -271,6 +272,28 @@ AudioModelPlaybackError
 | `__init__(self, reason: Literal['selection-conflict', 'unresolved-plan', 'participant-mute-automation'], render_id: str, edit_plan_id: str, source_tick: int, interval: tuple[str, str, int, int] \| None=None)` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5736) · [操作の契約](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
+
+## bind_ostfp_production_wave
+
+[EN](../../../../en/sdk/reference/python/archive.md#bind_ostfp_production_wave) · [ES](../../../../es/sdk/reference/python/archive.md#bind_ostfp_production_wave) · [ZH](../../../../zh/sdk/reference/python/archive.md#bind_ostfp_production_wave)
+
+**使う場面**　パッケージに未束縛の元のWAVを再び利用できるようにしたい。
+
+**得られるもの**　元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+未束縛のProduction音声素材に対し、元のPCM WAVEを照合して保存候補を作ります。
+
+~~~python
+bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, resource_id: str, asset_id: str, member_path: str, wav: bytes | bytearray) -> ByteSequence
+~~~
+
+**呼び出し方** `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L11) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
 
 ## CandidateAudioCompRenderReference
 

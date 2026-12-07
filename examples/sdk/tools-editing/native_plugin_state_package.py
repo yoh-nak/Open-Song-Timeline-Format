@@ -64,43 +64,6 @@ def _zip(members):
     return output.getvalue()
 
 
-def rebind_fixture_detector_source(source, expected, wav_bytes):
-    """Stage the explicitly supplied original WAV in the unbound detector fixture."""
-    project = inspect_edition_ostfp(source, LIMITS)
-    if project.original.identify() != expected:
-        raise ValueError("Saved project changed before detector rebind")
-    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
-    if ([(row["path"], row["role"]) for row in manifest["documents"]] != [(PRODUCTION, "productionSession")]
-            or "history" in manifest):
-        raise ValueError("Detector rebind requires the single-Production reference package")
-    asset_id, package_id = "reference-audio", "package-reference-audio"
-    if not any(row.document_path == PRODUCTION and row.resource_kind == "productionAsset" and row.resource_id == asset_id
-               for row in project.unbound_resources):
-        raise ValueError("Detector source is not unbound")
-    if SOURCE_WAV in project.member_paths or any(row["id"] == package_id for row in manifest["assets"]):
-        raise ValueError("Detector rebind member or asset ID already exists")
-    production = json.loads(project.read_member(PRODUCTION).copy_bytes())
-    asset, = (row for row in production["assets"] if row["id"] == asset_id)
-    if (asset["purpose"], asset["mediaType"], asset["uri"]) != ("audioSource", "audio/wav", SOURCE_WAV):
-        raise ValueError("Expected the saved detector WAV declaration")
-    if len(wav_bytes) != asset["byteLength"] or hashlib.sha256(wav_bytes).hexdigest() != asset["sha256"]:
-        raise ValueError("Supplied detector WAV differs from the saved source identity")
-    with wave.open(BytesIO(wav_bytes), "rb") as wav:
-        if (wav.getnchannels(), wav.getsampwidth(), wav.getframerate(), wav.getnframes()) != (
-                asset["audioChannels"], 2, asset["sampleRateHz"], asset["frameCount"]):
-            raise ValueError("Supplied detector WAV differs from the saved source layout")
-    manifest["assets"].append({"id": package_id, "path": SOURCE_WAV, "purpose": "audioSource", "mediaType": "audio/wav",
-                               "sha256": asset["sha256"], "sizeBytes": asset["byteLength"]})
-    manifest["bindings"].append({"documentPath": PRODUCTION, "resourceKind": "productionAsset", "resourceId": asset_id,
-                                 "assetId": package_id})
-    members = {name: project.read_member(name).copy_bytes() for name in project.member_paths}
-    members["manifest.json"] = _encode(manifest)
-    members[SOURCE_WAV] = wav_bytes
-    candidate = inspect_edition_ostfp(_zip(members), LIMITS)
-    assert candidate.resolve_resource(PRODUCTION, "productionAsset", asset_id).copy_bytes() == wav_bytes
-    return candidate.original
-
-
 def _attach_pcm16(production, manifest, members, asset_id, member, data, channels, sample_rate, *, bind=True):
     if len(data) % (channels * 2):
         raise ValueError("WAV fixture ends in a partial frame")

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 元のProduction WAVを両SDKで再束縛する
+
+利用者が選んだ元のWAVを、未束縛のProduction素材IDに結び付けるSDK操作を追加した。CLAP参考試験では両SDKの保存候補をメンバー単位で照合し、元の音声で再オープンした。
+
 ## CLAPの検出用WAVを明示的に再束縛する
 
 元のWAVを明示的に渡し、保存済みのハッシュと音声属性を照合してからManifestに束縛を追加する。無効な経路は無効のまま、有効な経路は元の検出音声で再生する。先行するゲイン編集試験では、LinuxとWindowsの保存後とUndo後の出力がそれぞれ完全一致した。

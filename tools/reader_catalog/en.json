@@ -1,4 +1,9 @@
 {
+  "パッケージに未束縛の元のWAVを再び利用できるようにしたい": "Use the original WAV that is unbound in the package again",
+  "パッケージに未束縛の元のWAVを再び利用できるようにしたい。": "Use the original WAV that is unbound in the package again.",
+  "元のProduction WAVを両SDKで再束縛する": "Bind the original Production WAV in both SDKs",
+  "元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。": "Get an OSTFP with a new Manifest binding after checking the source ZIP and WAV and retaining the Production references.",
+  "利用者が選んだ元のWAVを、未束縛のProduction素材IDに結び付けるSDK操作を追加した。CLAP参考試験では両SDKの保存候補をメンバー単位で照合し、元の音声で再オープンした。": "The SDK binds an explicitly supplied original WAV to an unbound Production asset. The CLAP reference compared the candidate members from both SDKs and reopened the original audio.",
   "CLAPの検出用WAVを明示的に再束縛する": "Explicitly rebind the CLAP detector WAV",
   "元のWAVを明示的に渡し、保存済みのハッシュと音声属性を照合してからManifestに束縛を追加する。無効な経路は無効のまま、有効な経路は元の検出音声で再生する。先行するゲイン編集試験では、LinuxとWindowsの保存後とUndo後の出力がそれぞれ完全一致した。": "Supply the original WAV explicitly. Check its saved hash and audio metadata before adding the Manifest binding. The disabled route stays disabled and the enabled route plays the original detector audio. In the earlier gain-edit run, Linux and Windows matched after both save and Undo.",
   "素材がない無効なCLAP経路のゲインを保存してUndoする": "Save and undo gain on a disabled CLAP route with an unbound source",

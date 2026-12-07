@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2432
+[全部记录](PROGRESS.md) · 2401–2433
+
+<a id="元のproduction-wavを両sdkで再束縛する"></a>
+## 在两套 SDK 中绑定原始 Production WAV
+
+SDK 将明确提供的原始 WAV 绑定到未绑定的 Production 素材。CLAP 参考测试对比了两套 SDK 的候选包成员，并重新打开原始音频。
 
 <a id="clapの検出用wavを明示的に再束縛する"></a>
 ## 显式重新绑定 CLAP 检测用 WAV

@@ -1628,6 +1628,15 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 選択した接続の保存済みゲインが無効な場合は、次の診断が返ります。 `SDK.INVALID_STRUCTURE`.
 
+<a id="bind-the-original-production-wav"></a>
+## 元のProduction WAVを束縛する
+
+TypeScriptとJavaScriptでは `bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)` を呼び出し、戻り値は `Promise<ByteSequence>`。Pythonでは `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)` を呼び出し、戻り値は `ByteSequence`。確認済みZIPの識別情報、保存済みProduction素材ID、新しいManifest素材IDとメンバーパス、元のPCM WAVEのバイト列を渡します。
+
+保存候補の作成時に、宣言されたSHA-256、バイト長、サンプルレート、フレーム数、チャンネル数を照合します。対象は、付随文書がProduction一つで履歴を持たないOSTFP 2.0.0です。WAVとManifestの束縛を追加し、Production、Score、その他のメンバーのバイトを保持します。プレビュー、条件付き保存、Undoはホストが管理します。
+
+確認後にアーカイブが変わると `SDK.STALE_ARTIFACT`。素材が存在しないか、すでに束縛されている場合は `SDK.UNRESOLVED_RESOURCE`。音声の不一致、素材IDの重複、メンバーパスの衝突では `SDK.INVALID_ARGUMENT`。パッケージのパスや上限に関するエラーは既存のZIP診断を使用します。 [参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 型付きプラグインパラメーターのカタログを読む
 

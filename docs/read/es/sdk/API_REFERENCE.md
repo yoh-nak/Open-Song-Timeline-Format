@@ -1640,6 +1640,15 @@ Si el ZIP de origen ha cambiado, se devuelve `SDK.STALE_ARTIFACT`. Una ganancia 
 
 Una ganancia no válida en la conexión guardada seleccionada produce `SDK.INVALID_STRUCTURE`.
 
+<a id="bind-the-original-production-wav"></a>
+## Vincular el WAV original de Production
+
+TypeScript y JavaScript usan `bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)` y reciben `Promise<ByteSequence>`. Python usa `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)` y recibe `ByteSequence`. Pasa la identidad del ZIP revisado, el ID guardado del recurso Production, un nuevo ID y ruta de miembro de Manifest y los bytes PCM WAVE originales.
+
+El escritor verifica el SHA-256 declarado, la longitud, la frecuencia de muestreo y los recuentos de tramas y canales. Acepta un OSTFP 2.0.0 con un único documento Production y sin historial. Añade el WAV y su vínculo en Manifest y conserva los bytes de Production, Score y los demás miembros. El anfitrión controla la vista previa, el guardado condicional y Deshacer.
+
+Si el archivo cambió, devuelve `SDK.STALE_ARTIFACT`. Si el recurso falta o ya está vinculado, devuelve `SDK.UNRESOLVED_RESOURCE`. Si el audio no coincide, el ID de recurso se repite o la ruta entra en conflicto, devuelve `SDK.INVALID_ARGUMENT`. Los errores de ruta y límites usan los diagnósticos ZIP existentes. [Ejemplo de referencia](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## Leer un catálogo tipado de parámetros de plug-ins
 

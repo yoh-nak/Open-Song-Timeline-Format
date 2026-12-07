@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
 from ostf_sdk import (
-    ByteSequence, OstfpNativeSidechainPort, SqliteEfficientCheckpointStorage, inspect_edition_ostfp,
+    ByteSequence, OstfpNativeSidechainPort, SqliteEfficientCheckpointStorage, bind_ostfp_production_wave, inspect_edition_ostfp,
     SdkError, parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
     replace_ostfp_sidechain_gain,
 )
@@ -32,7 +32,7 @@ from check_clap_sidechain_evidence import (
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import (
     LIMITS, PRODUCTION, SOURCE_WAV, TEMPLATE, DeviceBinding, NativeState, build_package, mix_native_regions,
-    read_bound_states, read_region_pcm16, rebind_fixture_detector_source,
+    read_bound_states, read_region_pcm16,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
@@ -824,33 +824,47 @@ def export_native_capture(command, folder, data, observation):
 
 def check_detector_rebind(command, export_replay, package, enabled_archive, wav_bytes, observation):
     original = package.original
+    resource_id, asset_id = "reference-audio", "package-reference-audio"
+    wave_file = export_replay.parent / "supplied-detector.wav"
+    wave_file.write_bytes(wav_bytes)
     altered = wav_bytes[:-1] + bytes([wav_bytes[-1] ^ 1])
-    for archive, expected, candidate_wav, message in (
-        (enabled_archive, original.identify(), wav_bytes, "Saved project changed"),
-        (original.copy_bytes(), original.identify(), altered, "differs from the saved source identity"),
+    for archive, output_path, candidate_wav, code in (
+        (enabled_archive, SOURCE_WAV, wav_bytes, "SDK.STALE_ARTIFACT"),
+        (original.copy_bytes(), SOURCE_WAV, altered, "SDK.INVALID_ARGUMENT"),
+        (original.copy_bytes(), "ASSETS/PROGRAM.WAV", wav_bytes, "SDK.INVALID_ARGUMENT"),
     ):
         try:
-            rebind_fixture_detector_source(archive, expected, candidate_wav)
-        except ValueError as error:
-            assert message in str(error), error
+            bind_ostfp_production_wave(archive, original.identify(), LIMITS, resource_id, asset_id, output_path, candidate_wav)
+        except SdkError as error:
+            assert error.diagnostic.code == code, error
         else:
-            raise AssertionError(f"Detector rebind should have refused: {message}")
+            raise AssertionError(f"Detector rebind should have refused: {code}")
 
     enabled = inspect_edition_ostfp(enabled_archive, LIMITS)
     for label, base in (("rebound-disabled", package), ("rebound-enabled", enabled)):
-        preview = rebind_fixture_detector_source(base.original.copy_bytes(), base.original.identify(), wav_bytes)
+        member_path = SOURCE_WAV if label == "rebound-disabled" else "assets/restored-detector.wav"
+        preview = bind_ostfp_production_wave(base.original.copy_bytes(), base.original.identify(), LIMITS,
+                                            resource_id, asset_id, member_path, wav_bytes)
         staged = inspect_edition_ostfp(preview.copy_bytes(), LIMITS)
         assert base.production_routing == staged.production_routing
         assert staged.unbound_resources == ()
-        assert set(staged.member_paths) == {*base.member_paths, SOURCE_WAV}
+        assert set(staged.member_paths) == {*base.member_paths, member_path}
         assert all(base.read_member(path).copy_bytes() == staged.read_member(path).copy_bytes()
                    for path in base.member_paths if path != "manifest.json")
         try:
-            rebind_fixture_detector_source(preview.copy_bytes(), preview.identify(), wav_bytes)
-        except ValueError as error:
-            assert "Detector source is not unbound" in str(error)
+            bind_ostfp_production_wave(preview.copy_bytes(), preview.identify(), LIMITS, resource_id, asset_id, SOURCE_WAV, wav_bytes)
+        except SdkError as error:
+            assert error.diagnostic.code == "SDK.UNRESOLVED_RESOURCE", error
         else:
             raise AssertionError("Detector rebind replaced an existing binding")
+        js_input = export_replay.parent / f"{label}-input.ostfp"
+        js_output = export_replay.parent / f"{label}-js.ostfp"
+        js_input.write_bytes(base.original.copy_bytes())
+        subprocess.run(["node", HERE / "bind-production-wave.mjs", js_input, js_output, resource_id, asset_id, member_path, wave_file],
+                       check=True, timeout=30)
+        with ZipFile(BytesIO(preview.copy_bytes())) as py, ZipFile(js_output) as js:
+            assert set(py.namelist()) == set(js.namelist())
+            assert all(py.read(name) == js.read(name) for name in py.namelist())
         report, pcm = export_native_capture(command, export_replay / f"native-detector-{label}", preview.copy_bytes(), observation)
         assert "unboundSourceAssetIds" not in report["detector"]
         assert (sha256(pcm).hexdigest() == observation["capture"]["sha256"]) == (label == "rebound-disabled")

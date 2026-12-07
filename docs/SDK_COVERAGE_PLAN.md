@@ -713,6 +713,8 @@ The gain edit fixture stages a change on a disabled native route with an unbound
 
 The reference rebind exercise supplies the original detector WAV to an OSTFP with an unbound Production asset. It checks the reviewed archive identity and the saved WAV digest, length and audio layout. The candidate adds the WAV and its Manifest binding, preserving the original Production and Score bytes. Windows verifies both saved route states and rejects stale projects, different WAV bytes and already-bound sources.
 
+TypeScript, JavaScript and Python now expose the original WAV binding operation for any explicitly selected unbound Production audio resource in a single-companion OSTFP 2.0.0. The CLAP fixture compares the candidate package members produced by both SDK implementations. [API contract](../sdk/API_REFERENCE.md#bind-the-original-production-wav)
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

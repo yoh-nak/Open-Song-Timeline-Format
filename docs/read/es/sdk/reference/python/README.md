@@ -60,7 +60,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Interpretar la expresión y procesar audio](audio.md) | 5 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 93 |
-| [Abrir proyectos y resolver recursos](archive.md) | 150 |
+| [Abrir proyectos y resolver recursos](archive.md) | 151 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 52 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
@@ -306,6 +306,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
 | [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
 | [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) | Muestra a terceros la procedencia de una proyección a 5.4. | Reproduce la proyección y crea un informe externo que la vincule con los bytes originales. |
+| [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) | Volver a usar en el paquete el WAV original sin vincular | Obtener un OSTFP con el vínculo de Manifest tras cotejar el ZIP y el WAV originales y conservar las referencias de Production. |
 | [BoundInventoryInspection](exchange.md#boundinventoryinspection) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
 | [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
 | [CandidateOstfpMigration](migrate.md#candidateostfpmigration) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
@@ -491,6 +492,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
 | [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
 | [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
+| [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) | Volver a usar en el paquete el WAV original sin vincular | Obtener un OSTFP con el vínculo de Manifest tras cotejar el ZIP y el WAV originales y conservar las referencias de Production. |
 | [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
 | [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
 | [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) | Verifica la procedencia de un render migrado a un formato candidato. | Repite la migración desde los materiales históricos del borrador y compara el ZIP de destino byte a byte. |
@@ -997,6 +999,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [BassGenerationRequest](generation.md#bassgenerationrequest) | Especificar la posición y la fundamental del bajo | Indica la pista existente, el clip vacío, el inicio del compás y la fundamental MIDI. |
 | [BassProvider](generation.md#bassprovider) | Elegir las tres notas de bajo con un generador externo | Identifica el generador y devuelve el índice de fundamental o quinta en cada posición. |
 | [BassProviderResult](generation.md#bassproviderresult) | Elegir las tres notas de bajo con un generador externo | Identifica el generador y devuelve el índice de fundamental o quinta en cada posición. |
+| [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) | Volver a usar en el paquete el WAV original sin vincular | Obtener un OSTFP con el vínculo de Manifest tras cotejar el ZIP y el WAV originales y conservar las referencias de Production. |
 | [BoundInventoryInspection](exchange.md#boundinventoryinspection) | Coteja el inventario recibido con los archivos locales. | Determina el alcance verificado al comparar el inventario con los materiales aportados. |
 | [ByteSequence](bytes.md#bytesequence) | Conservar los bytes originales al analizar o editar un documento. | Conserva los bytes dentro del límite indicado y lee intervalos de ellos más adelante. |
 | [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |

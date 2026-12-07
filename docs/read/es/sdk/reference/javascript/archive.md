@@ -18,6 +18,7 @@ Abrir proyectos y resolver recursos
 | [appendCandidateHistorySnapshotAndReissueEvidence](#appendcandidatehistorysnapshotandreissueevidence) | Guarda un punto de control para recuperar el proyecto actual. | Guarda el ZIP de entrada como historial con nombre. Las operaciones que reemiten pruebas actualizan también los materiales correspondientes. |
 | [attachDraftPackageEvidence](#attachdraftpackageevidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
+| [bindOstfpProductionWave](#bindostfpproductionwave) | Volver a usar en el paquete el WAV original sin vincular | Obtener un OSTFP con el vínculo de Manifest tras cotejar el ZIP y el WAV originales y conservar las referencias de Production. |
 | [extractOstfpInterchangeOriginal](#extractostfpinterchangeoriginal) | Recupera el archivo externo original conservado al importar. | Obtén los bytes y la identidad de la fuente elegida en su formato original. |
 | [insertOstfpDeviceAutomationPoint](#insertostfpdeviceautomationpoint) | Añade un punto de automatización escalonada de un dispositivo en un Source Tick libre. | Devuelve un OSTFP tras comprobar el ZIP original y añadir un valor normalizado en la posición indicada, conservando los puntos existentes. |
 | [inspectCandidateAudioCompSelection](#inspectcandidateaudiocompselection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
@@ -187,6 +188,26 @@ AudioModelPlaybackError
 
 [Declaración](../../../../../../sdk/typescript/src/package.ts#L5144) · [Contrato de la operación](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
+## bindOstfpProductionWave
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#bindostfpproductionwave) · [JA](../../../../ja/sdk/reference/javascript/archive.md#bindostfpproductionwave) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#bindostfpproductionwave)
+
+**Cuándo usarla**　Volver a usar en el paquete el WAV original sin vincular.
+
+**Qué se obtiene**　Obtener un OSTFP con el vínculo de Manifest tras cotejar el ZIP y el WAV originales y conservar las referencias de Production.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Prepara el PCM WAVE original verificado para un recurso de audio Production sin vincular.
+
+~~~js
+await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)
+~~~
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L8)
+
 ## extractOstfpInterchangeOriginal
 
 [EN](../../../../en/sdk/reference/javascript/archive.md#extractostfpinterchangeoriginal) · [JA](../../../../ja/sdk/reference/javascript/archive.md#extractostfpinterchangeoriginal) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#extractostfpinterchangeoriginal)
@@ -305,7 +326,7 @@ await inspectEditionOstfp(source, limits)
 
 **Devuelve** `Promise<OstfpInspection<"6.0.0">>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L3147) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check-native-sidechain-binding.mjs#L7)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L3147) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L7)
 
 ## inspectNativeOstfpCandidate
 

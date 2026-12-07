@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2432
+[All entries](PROGRESS.md) · 2401–2433
+
+<a id="元のproduction-wavを両sdkで再束縛する"></a>
+## Bind the original Production WAV in both SDKs
+
+The SDK binds an explicitly supplied original WAV to an unbound Production asset. The CLAP reference compared the candidate members from both SDKs and reopened the original audio.
 
 <a id="clapの検出用wavを明示的に再束縛する"></a>
 ## Explicitly rebind the CLAP detector WAV

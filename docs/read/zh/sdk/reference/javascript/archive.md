@@ -18,6 +18,7 @@
 | [appendCandidateHistorySnapshotAndReissueEvidence](#appendcandidatehistorysnapshotandreissueevidence) | 保存可恢复当前项目的检查点。 | 将输入 ZIP 保存为带名称的历史。涉及证据重发的操作也会更新关联资料。 |
 | [attachDraftPackageEvidence](#attachdraftpackageevidence) | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 |
+| [bindOstfpProductionWave](#bindostfpproductionwave) | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 |
 | [extractOstfpInterchangeOriginal](#extractostfpinterchangeoriginal) | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 |
 | [insertOstfpDeviceAutomationPoint](#insertostfpdeviceautomationpoint) | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 |
 | [inspectCandidateAudioCompSelection](#inspectcandidateaudiocompselection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
@@ -187,6 +188,26 @@ AudioModelPlaybackError
 
 [声明](../../../../../../sdk/typescript/src/package.ts#L5144) · [操作约定](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
 
+## bindOstfpProductionWave
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#bindostfpproductionwave) · [JA](../../../../ja/sdk/reference/javascript/archive.md#bindostfpproductionwave) · [ES](../../../../es/sdk/reference/javascript/archive.md#bindostfpproductionwave)
+
+**使用场景**　重新使用包内未绑定的原始 WAV。
+
+**可以获得什么**　核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+为未绑定的 Production 音频源暂存经验证的原始 PCM WAVE。
+
+~~~js
+await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)
+~~~
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L8)
+
 ## extractOstfpInterchangeOriginal
 
 [EN](../../../../en/sdk/reference/javascript/archive.md#extractostfpinterchangeoriginal) · [JA](../../../../ja/sdk/reference/javascript/archive.md#extractostfpinterchangeoriginal) · [ES](../../../../es/sdk/reference/javascript/archive.md#extractostfpinterchangeoriginal)
@@ -305,7 +326,7 @@ await inspectEditionOstfp(source, limits)
 
 **返回值** `Promise<OstfpInspection<"6.0.0">>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3147) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/tools-editing/check-native-sidechain-binding.mjs#L7)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3147) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L7)
 
 ## inspectNativeOstfpCandidate
 

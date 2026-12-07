@@ -26,7 +26,7 @@ TOPICS = [
     ("audio", r"dsp|expression", "演奏表現と信号処理を扱う", "Interpret expression and process audio"),
     ("evidence", r"profile|evidence", "対応能力・根拠・再現性を確かめる", "Check capabilities and reproducibility"),
     ("migrate", r"conversion|lite", "Liteファイルを読み、版や形式を変換する", "Read Lite and convert formats"),
-    ("archive", r"ostfp|zip|package|manifest|unicode|track[-_]freeze", "プロジェクトを開き、宣言・素材・参照をたどる", "Open packages and resolve resources"),
+    ("archive", r"ostfp|zip|package|manifest|unicode|track[-_]freeze|production[-_]audio", "プロジェクトを開き、宣言・素材・参照をたどる", "Open packages and resolve resources"),
     ("score", r"score|core|validat|time.map|history", "譜面・ノート・時間軸・編集履歴を調べる", "Read scores, notes, timing and history"),
     ("bytes", r".", "原本のバイト・版・診断を扱う", "Retain bytes and inspect diagnostics"),
 ]

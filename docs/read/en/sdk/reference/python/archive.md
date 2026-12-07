@@ -17,6 +17,7 @@ Open packages and resolve resources
 | [append_candidate_history_snapshot_and_reissue_evidence](#append_candidate_history_snapshot_and_reissue_evidence) | Keep a checkpoint to restore the current project. | Store the input ZIP as named history. Operations that reissue evidence update the corresponding materials as well. |
 | [attach_draft_package_evidence](#attach_draft_package_evidence) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
+| [bind_ostfp_production_wave](#bind_ostfp_production_wave) | Use the original WAV that is unbound in the package again | Get an OSTFP with a new Manifest binding after checking the source ZIP and WAV and retaining the Production references. |
 | [CandidateAudioCompRenderReference](#candidateaudiocomprenderreference) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
 | [CandidateAudioCompSelectionInspection](#candidateaudiocompselectioninspection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
 | [CoreSourceFramePosition](#coresourceframeposition) | Check the integer placement of an event near a half frame | Carries the Source Tick and reduced fraction, with exact half frames rounded to the even integer. |
@@ -270,6 +271,28 @@ AudioModelPlaybackError
 | `__init__(self, reason: Literal['selection-conflict', 'unresolved-plan', 'participant-mute-automation'], render_id: str, edit_plan_id: str, source_tick: int, interval: tuple[str, str, int, int] \| None=None)` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5736) · [Operation contract](../../API_REFERENCE.md#saved-audio-model-selection-across-a-finite-visit)
+
+## bind_ostfp_production_wave
+
+[JA](../../../../ja/sdk/reference/python/archive.md#bind_ostfp_production_wave) · [ES](../../../../es/sdk/reference/python/archive.md#bind_ostfp_production_wave) · [ZH](../../../../zh/sdk/reference/python/archive.md#bind_ostfp_production_wave)
+
+**When to use**　Use the original WAV that is unbound in the package again.
+
+**What you get**　Get an OSTFP with a new Manifest binding after checking the source ZIP and WAV and retaining the Production references.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage a verified original PCM WAVE for an unbound Production audio source.
+
+~~~python
+bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, resource_id: str, asset_id: str, member_path: str, wav: bytes | bytearray) -> ByteSequence
+~~~
+
+**Call** `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L11) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
 
 ## CandidateAudioCompRenderReference
 

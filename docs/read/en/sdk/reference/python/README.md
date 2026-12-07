@@ -59,7 +59,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
-| [Open packages and resolve resources](archive.md) | 150 |
+| [Open packages and resolve resources](archive.md) | 151 |
 | [Read scores, notes, timing and history](score.md) | 52 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -304,6 +304,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. |
 | [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. |
 | [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) | Show a third party where a 5.4 projection came from. | Reproduce the projection and create an external report linking it to the source bytes. |
+| [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) | Use the original WAV that is unbound in the package again | Get an OSTFP with a new Manifest binding after checking the source ZIP and WAV and retaining the Production references. |
 | [BoundInventoryInspection](exchange.md#boundinventoryinspection) | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. |
 | [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) | Verify the provenance of a render migrated to a candidate format. | Repeat migration from historical draft materials and compare the target ZIP byte for byte. |
 | [CandidateOstfpMigration](migrate.md#candidateostfpmigration) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
@@ -489,6 +490,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [AudioModelPlaybackError](archive.md#audiomodelplaybackerror) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
 | [BaselineAudioRenderProjectionValidation](migrate.md#baselineaudiorenderprojectionvalidation) | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. |
 | [BaselineAudioRenderProjectionVerification](migrate.md#baselineaudiorenderprojectionverification) | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. |
+| [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) | Use the original WAV that is unbound in the package again | Get an OSTFP with a new Manifest binding after checking the source ZIP and WAV and retaining the Production references. |
 | [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
 | [CandidateAudioCompSelectionInspection](archive.md#candidateaudiocompselectioninspection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
 | [CandidateAudioRenderMigrationVerification](migrate.md#candidateaudiorendermigrationverification) | Verify the provenance of a render migrated to a candidate format. | Repeat migration from historical draft materials and compare the target ZIP byte for byte. |
@@ -988,6 +990,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [BassGenerationRequest](generation.md#bassgenerationrequest) | Specify the insertion point and root pitch for bass | Supply the existing Track, empty Clip, bar start and MIDI root. |
 | [BassProvider](generation.md#bassprovider) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
 | [BassProviderResult](generation.md#bassproviderresult) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
+| [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) | Use the original WAV that is unbound in the package again | Get an OSTFP with a new Manifest binding after checking the source ZIP and WAV and retaining the Production references. |
 | [BoundInventoryInspection](exchange.md#boundinventoryinspection) | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. |
 | [ByteSequence](bytes.md#bytesequence) | Keep the original bytes while inspecting or editing a document. | Retain the bytes within the specified limit and read ranges from them later. |
 | [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |

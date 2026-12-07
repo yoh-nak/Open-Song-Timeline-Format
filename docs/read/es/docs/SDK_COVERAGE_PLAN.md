@@ -718,6 +718,8 @@ La prueba prepara un cambio de ganancia en una ruta nativa desactivada con un WA
 
 La prueba de referencia recibe el WAV original del detector para un OSTFP con un recurso Production sin vincular. Comprueba la identidad del paquete revisado, el hash del WAV, su longitud y su disposición de audio. El candidato añade el WAV y su vínculo del manifiesto y conserva los bytes de Production y Score. Windows verifica ambos estados de la ruta y rechaza proyectos obsoletos, archivos WAV distintos y orígenes ya vinculados.
 
+TypeScript, JavaScript y Python permiten vincular el WAV original a un recurso de audio Production sin vincular seleccionado de forma explícita en un OSTFP 2.0.0 con un solo documento adjunto. La prueba CLAP coteja los miembros candidatos de ambas implementaciones del SDK. [Contrato de API](../sdk/API_REFERENCE.md#bind-the-original-production-wav)
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.
