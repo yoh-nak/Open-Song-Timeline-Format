@@ -554,9 +554,18 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-bus-three-muted", "postFader", false, true, true, "alternate-comp", "passes"],
     ["stereo-bus-three-silent", "postFader", false, true, true, null, "passes"],
     ["stereo-bus-three-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["stereo-bus-nested-pre", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-nested-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-nested-muted", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-nested-silent", "postFader", false, true, true, null, "passes"],
+    ["stereo-bus-nested-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["stereo-bus-nested-automation", "postFader", false, true, true, "alternate-comp", "passes"],
   ]) {
     const bus = label.startsWith("stereo-bus-");
-    const threeInputs = label.startsWith("stereo-bus-three-");
+    const nested = label.startsWith("stereo-bus-nested-");
+    const innerMuted = label === "stereo-bus-nested-muted";
+    const innerAutomated = label === "stereo-bus-nested-automation";
+    const threeInputs = nested || label.startsWith("stereo-bus-three-");
     const thirdMuted = label === "stereo-bus-three-muted";
     const busClip = label.startsWith("stereo-bus-pan-clip-");
     const inputAutomated = label.startsWith("stereo-bus-input-");
@@ -572,11 +581,11 @@ async function checkVisitSidechainDetector(limits) {
       "stereo-bus-input-chain-bypass-gain": "bus-input-gain",
     }[label];
     const busLinear = label.startsWith("stereo-bus-pan-linear-") || label.startsWith("stereo-bus-input-linear-");
-    const busAutomated = busLinear || label === "stereo-bus-pan-step-post" || inputAutomated;
+    const busAutomated = busLinear || label === "stereo-bus-pan-step-post" || inputAutomated || innerAutomated;
     const busPan = label.startsWith("stereo-bus-pan-") ? 0.5 : 0;
     const busMuted = label.startsWith("stereo-bus-pan-muted-");
     const detectorSource = bus ? "key-bus" : "room-track";
-    const controlChannel = inputAutomated ? "room-track" : detectorSource;
+    const controlChannel = inputAutomated ? "room-track" : innerAutomated ? "inner-bus" : detectorSource;
     const stereoWav = label.startsWith("fir-wav-stereo-");
     const channels = stereoWav || label.startsWith("stereo-") ? 2 : 1;
     const sourcePan = label.startsWith("fir-wav-stereo-pan-") ? 0.5 : 0;
@@ -618,6 +627,7 @@ async function checkVisitSidechainDetector(limits) {
         "stereo-bus-input-chain-cleared": ["stereo-bus-input-chain-post", "stereo-bus-input-chain-reversed"],
         "stereo-bus-pan-clip-cleared": ["stereo-bus-pan-clip-post", "stereo-bus-pan-clip-bypassed"],
         "stereo-bus-three-cleared": ["stereo-bus-three-post", "stereo-bus-three-silent"],
+        "stereo-bus-nested-cleared": ["stereo-bus-nested-post", "stereo-bus-nested-silent"],
         "insert-cleared": ["insert-pre", "insert-silent-repeat"],
         "clip-cleared": ["clip-post", "clip-silent-repeat"],
         "fir-cleared": ["fir-post", "fir-silent-repeat"],
@@ -647,7 +657,10 @@ async function checkVisitSidechainDetector(limits) {
         assert.deepEqual(silentView.inspectAudioVisit("fade-plan", "fade-repeat", 512).groups,
           [{ groupId: "room-group", compId: null, source: "visit" }]);
         await assert.rejects(clear(await readArchive("stereo-bus-nested")),
-          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /two direct/.test(failure.message));
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /two stereo channel outputs/.test(failure.message));
+      } else if (nested) {
+        await assert.rejects(clear(await readArchive("stereo-bus-nested-cycle")),
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /unambiguous Production routing/.test(failure.message));
       } else if (threeInputs) {
         const shared = await clear(await readArchive("stereo-bus-three-shared"));
         assert.deepEqual(shared.copyBytes(), (await readArchive("stereo-bus-three-shared-cleared")).copyBytes());
@@ -715,6 +728,10 @@ async function checkVisitSidechainDetector(limits) {
       }
     }
     const view = await inspectEditionOstfp(archive.copyBytes(), limits);
+    if (innerAutomated) {
+      const updated = await clear(view.original);
+      assert.deepEqual(updated.copyBytes(), (await readArchive("stereo-bus-nested-automation-cleared")).copyBytes());
+    }
     if (boundFir) {
       const coefficients = Buffer.alloc(16);
       coefficients.writeDoubleLE(1, 0);
@@ -769,7 +786,7 @@ async function checkVisitSidechainDetector(limits) {
         const edge = point.playback.routing.edges.find(edge => edge.id === "room-key");
         assert.deepEqual([edge.gate, edge.tapPoint], [gate, tap]);
         const masterPath = point.playback.routing.masterPathChannelIds;
-        assert.equal(masterPath.includes("room-track"), !muted && !busMuted);
+        assert.equal(masterPath.includes("room-track"), !muted && !busMuted && !innerMuted);
         const selected = new Set(visit.slices.filter(row => row.segmentIndex === index &&
           ["room-region", "alternate-room-output"].includes(row.regionId)).map(row => row.regionId));
         const expected = visitId === "fade-cut" || comp === "room-comp" ? ["room-region"] : comp !== null ? ["alternate-room-output"] : [];
@@ -777,19 +794,27 @@ async function checkVisitSidechainDetector(limits) {
         let roomGate = edge.gate;
         const interval = [segment.sourceStartTick, segment.sourceEndTick];
         if (bus) {
+          const mixBus = nested ? "inner-bus" : detectorSource;
           const inputs = Object.fromEntries(point.playback.routing.edges
-            .filter(row => row.kind === "output" && row.targetChannelId === detectorSource)
+            .filter(row => row.kind === "output" && row.targetChannelId === mixBus)
             .map(row => [row.sourceChannelId, row.gate]));
           const expectedInputs = { "take-track": "passes", "room-track": muted ? "muted" : "passes" };
           if (threeInputs) {
-            expectedInputs["third-track"] = thirdMuted ? "muted" : "passes";
+            if (nested) {
+              const outerInputs = Object.fromEntries(point.playback.routing.edges
+                .filter(row => row.kind === "output" && row.targetChannelId === detectorSource)
+                .map(row => [row.sourceChannelId, row.gate]));
+              assert.deepEqual(outerInputs, { "inner-bus": innerMuted ? "muted" : "passes", "third-track": "passes" });
+            } else {
+              expectedInputs["third-track"] = thirdMuted ? "muted" : "passes";
+            }
             assert.equal(masterPath.includes("third-track"), !thirdMuted);
             assert.ok(visit.slices.some(row => row.segmentIndex === index && row.regionId === "third-region"));
             thirdSegments.push([...interval, new Set(thirdMuted ? [] : ["third-region"])]);
           }
           assert.deepEqual(inputs, expectedInputs);
           assert.equal(masterPath.includes("key-bus"), !busMuted);
-          assert.equal(masterPath.includes("take-track"), !busMuted);
+          assert.equal(masterPath.includes("take-track"), !busMuted && !innerMuted);
           assert.ok(visit.slices.some(row => row.segmentIndex === index && row.regionId === "take-region"));
           roomGate = inputs["room-track"];
           takeSegments.push([...interval, new Set(["take-region"])]);
@@ -828,7 +853,7 @@ async function checkVisitSidechainDetector(limits) {
     const routeGain = 10 ** (route.gainDb / 20);
     let gains = Array(110).fill(routeGain);
     if (tap === "postFader") {
-      const gainValues = automatedGain && !inputAutomated ? frameGain : Array(110).fill(route.sourceGainDb);
+      const gainValues = automatedGain && !inputAutomated && !innerAutomated ? frameGain : Array(110).fill(route.sourceGainDb);
       gains = gainValues.map(gainDb => routeGain * 10 ** (gainDb / 20));
     }
     let wet = mixed.mixed.flatMap(frame => frame.slice(0, channels)).map(sample => sample / (mixed.scale * 32768));
@@ -837,11 +862,13 @@ async function checkVisitSidechainDetector(limits) {
       assert.equal(take.scale, mixed.scale);
       assert.equal(take.mixed.length, mixed.mixed.length);
       let otherInputs = take.mixed;
+      let thirdFrames;
       if (threeInputs) {
         const third = mixFadedOverlap(view, limits, boundaries, thirdSegments, "third-track");
         assert.equal(third.scale, mixed.scale);
         assert.equal(third.mixed.length, otherInputs.length);
-        otherInputs = otherInputs.map(([left, right], index) => [left, right + third.mixed[index][1] / 2]);
+        thirdFrames = third.mixed;
+        if (!nested) otherInputs = otherInputs.map(([left, right], index) => [left, right + thirdFrames[index][1] / 2]);
       }
       const inputBalance = inputAutomated ? framePan.map((pan, index) => {
         const gain = 10 ** (frameGain[index] / 20);
@@ -849,6 +876,27 @@ async function checkVisitSidechainDetector(limits) {
       }) : Array(110).fill([0.5, 0.5]);
       wet = gate === "passes" ? mixed.mixed.flatMap((frame, index) => frame.map((sample, channel) =>
         (sample * inputBalance[index][channel] + otherInputs[index][channel]) / (mixed.scale * 32768))) : Array(110 * channels).fill(0);
+      if (nested) {
+        const slots = view.inspectProductionDeviceChain("inner-bus");
+        assert.deepEqual(slots.map(slot => [slot.deviceId, slot.enabled, slot.bypass]), [["inner-clip", true, false]]);
+        const innerInput = Buffer.alloc(220 * 8);
+        wet.forEach((sample, index) => innerInput.writeDoubleLE(sample, index * 8));
+        const inner = await renderPortableDspSerial(view, "inner-clip", innerInput, renderOptions);
+        assert.equal(inner.status, "complete");
+        assert.equal(inner.completedFrames, 110);
+        const filtered = Buffer.from(inner.output.copyBytes());
+        const innerBalance = innerAutomated ? framePan.map((pan, index) => {
+          const gain = 10 ** (frameGain[index] / 20);
+          return [gain * (1 - Math.max(0, pan)), gain * (1 + Math.min(0, pan))];
+        }) : Array(110).fill([0.5, 0.25]);
+        wet = wet.map((sample, index) => {
+          const processed = filtered.readDoubleLE(index * 8);
+          assert.equal(processed, Math.max(-1 / 64, Math.min(1 / 64, sample)));
+          const right = index % 2 !== 0;
+          return (innerMuted ? 0 : processed * innerBalance[Math.floor(index / 2)][index % 2]) +
+            (right ? thirdFrames[Math.floor(index / 2)][1] / (2 * mixed.scale * 32768) : 0);
+        });
+      }
       if (inputOrder.length) {
         const slots = view.inspectProductionDeviceChain("room-track");
         assert.deepEqual(slots.map(slot => [slot.deviceId, slot.enabled, slot.bypass]),
@@ -922,7 +970,7 @@ async function checkVisitSidechainDetector(limits) {
     // The reference hosts use linear stereo balance. Production leaves the pan law to the host.
     let balances = Array.from({length: 110}, () => [1, 1]);
     if (channels === 2 && route.tapPoint === "postFader") {
-      const panValues = automatedPan && !inputAutomated ? framePan : Array(110).fill(route.sourcePan);
+      const panValues = automatedPan && !inputAutomated && !innerAutomated ? framePan : Array(110).fill(route.sourcePan);
       balances = panValues.map(pan => [1 - Math.max(0, pan), 1 + Math.min(0, pan)]);
     }
     const samples = wet.map((value, index) => {
@@ -1088,6 +1136,25 @@ async function checkVisitSidechainDetector(limits) {
     }
   });
   assert.deepEqual(threeCleared.slice(0, 110), threePost.slice(0, 110));
+  const nestedPost = results.get("stereo-bus-nested-post");
+  const nestedMuted = results.get("stereo-bus-nested-muted");
+  const nestedSilent = results.get("stereo-bus-nested-silent");
+  const nestedCleared = results.get("stereo-bus-nested-cleared");
+  const nestedAutomation = results.get("stereo-bus-nested-automation");
+  assert.deepEqual(nestedPost, results.get("stereo-bus-nested-pre").map(sample => sample / 2));
+  nestedPost.forEach((sample, index) => {
+    const unaffected = index % 2 ? mutedRoom[index] / 2 : 0;
+    const innerScale = index % 2 ? 8 : 4;
+    assert.ok(Math.abs(sample - (mixClip(preBus[index]) / innerScale + unaffected)) <= 1e-14);
+    assert.ok(Math.abs(nestedMuted[index] - unaffected) <= 1e-14);
+    const frame = Math.floor(index / 2);
+    const firstSegment = frame < 24 || (frame >= 55 && frame < 79);
+    const factor = index % 2 ? 0.25 : firstSegment ? 0.125 : 0.5;
+    assert.ok(Math.abs(nestedAutomation[index] - (mixClip(preBus[index]) * factor + unaffected)) <= 1e-14);
+    if (index >= 110) assert.ok(Math.abs(nestedSilent[index] - (mixClip(2 * mutedRoom[index]) / innerScale + unaffected)) <= 1e-14);
+  });
+  assert.deepEqual(nestedCleared.slice(0, 110), nestedPost.slice(0, 110));
+  assert.notDeepEqual(nestedCleared.slice(110), nestedPost.slice(110));
   for (const channel of [0, 1]) {
     assert.ok(mutedRoom.slice(110).some((sample, index) => index % 2 === channel && sample !== 0));
   }

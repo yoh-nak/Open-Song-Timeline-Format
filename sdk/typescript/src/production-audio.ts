@@ -273,8 +273,6 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
   const dependencies = new Map<unknown, OstfpInspection<"6.0.0">["portableDeviceDependencies"][number]>(
     project.portableDeviceDependencies.map(device => [device.deviceId, device]));
   const channelById = new Map(channels.map(channel => [channel.id, channel]));
-  const detectorBuses = new Set(routing.edges.filter(edge =>
-    edge.kind === "sidechain" && channelById.get(edge.sourceChannelId)?.kind === "bus").map(edge => edge.sourceChannelId));
   const incoming = new Map<string, Array<(typeof routing.edges)[number]>>();
   for (const edge of routing.edges) {
     if (edge.kind !== "sidechain" && !edge.enabled) continue;
@@ -282,15 +280,13 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
     inputs.push(edge);
     incoming.set(edge.targetChannelId, inputs);
   }
-  const checkedSources = new Set<string>();
   let checkedSidechains = 0;
   for (const device of devices) {
     const dependency = dependencies.get(device.id);
-    const owner = dependency?.routing?.channelId ?? "";
     if (Object.keys(device).some(key => !fields.includes(key)) || device.role !== "effect" ||
         device.enabled !== true || device.rendererSelection !== "portable" || dependency?.status !== "mapped" ||
-        dependency.routing?.slotStatus !== "mapped" || (!audioTracks.has(owner) && !detectorBuses.has(owner))) {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to Audio Tracks or detector Buses.");
+        dependency.routing?.slotStatus !== "mapped") {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to a unique compatible channel.");
     }
     if (dependency.routing.missingRequiredSidechainPortIds.length) {
       throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Comp editing requires connected mandatory detector ports.");
@@ -301,27 +297,32 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
       }
       const { sourceChannelId } = project.inspectProductionSidechain(sidechain.id);
       checkedSidechains++;
-      if (checkedSources.has(sourceChannelId)) continue;
-      const source = channelById.get(sourceChannelId);
-      const inputs = incoming.get(sourceChannelId) ?? [];
-      const directTrack = source?.kind === "audioTrack" && inputs.length === 0;
-      const directBus = source?.kind === "bus" && source.audioChannels === 2 && inputs.length >= 2 && inputs.every(edge => {
-          const track = channelById.get(edge.sourceChannelId);
-          return edge.kind === "output" && track?.kind === "audioTrack" && track.audioChannels === source.audioChannels &&
-            !incoming.has(track.id);
-        });
-      if (!directTrack && !directBus) {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a direct Audio Track or a Bus fed by at least two direct stereo Audio Tracks.");
+      const pending = [sourceChannelId];
+      while (pending.length) {
+        const channelId = pending.pop()!;
+        if (automationTargets.has(channelId)) continue;
+        const channel = channelById.get(channelId);
+        const inputs = incoming.get(channelId) ?? [];
+        const track = channel?.kind === "audioTrack" && inputs.length === 0;
+        const bus = channel?.kind === "bus" && channel.audioChannels === 2 && inputs.length >= 2 &&
+          inputs.every(edge => edge.kind === "output" && channelById.get(edge.sourceChannelId)?.audioChannels === 2);
+        if (!track && !bus) {
+          throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require leaf Audio Tracks and stereo Buses fed by at least two stereo channel outputs.");
+        }
+        automationTargets.add(channelId);
+        for (const input of inputs) pending.push(input.sourceChannelId);
       }
-      checkedSources.add(sourceChannelId);
-      automationTargets.add(sourceChannelId);
-      if (directBus) for (const input of inputs) automationTargets.add(input.sourceChannelId);
     }
   }
   if (checkedSidechains !== sidechainCount) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires resolved sidechain destinations.");
   for (const device of devices) {
     const dependency = dependencies.get(device.id);
-    if (dependency?.graphId && automationTargets.has(dependency.routing?.channelId ?? "")) {
+    const channelId = dependency?.routing?.channelId ?? "";
+    const detectorSource = automationTargets.has(channelId);
+    if (!audioTracks.has(channelId) && !detectorSource) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports effects on Audio Tracks or detector Buses in the source path.");
+    }
+    if (dependency?.graphId && detectorSource) {
       sourceGraphs.add(dependency.graphId);
     }
   }

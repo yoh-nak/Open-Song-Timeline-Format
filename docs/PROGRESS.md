@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 入れ子のBusを通る検出経路をVisit編集で保持する
+
+2本のトラックを内側のBusでまとめてクリップし、外側のBusで3本目と合流させた。内側のBusのフェーダー、パン、ミュートはその枝にだけ作用した。WindowsのJavaScript・Pythonで110ステレオフレームと保存・Undoを照合し、内側のオートメーションも保持した。循環する配線は拒否した。
+
 ## 3本以上のトラックが入る検出用BusをVisit編集で保持する
 
 3本のトラックを直接つなぎ、3本目を右だけに送ってミュートすると2本の対照と一致することを確認した。WindowsのJavaScript・Pythonで、反復区間の無音指定、保存とUndo、同じBusの別々の取り出し位置を使う2台のコンプレッサーを照合した。検査上限を超える経路は編集を拒否した。

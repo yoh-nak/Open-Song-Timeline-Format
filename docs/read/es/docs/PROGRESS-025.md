@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2495
+[Todos los registros](PROGRESS.md) · 2401–2496
+
+<a id="入れ子のbusを通る検出経路をvisit編集で保持する"></a>
+## Conservar buses detectores anidados al editar una Visit
+
+Se sumaron dos pistas en un bus interno y se aplicó recorte duro antes de combinar con la tercera en el bus exterior. El fader, paneo y silencio del bus interno solo afectaron a esa rama. Las referencias JavaScript y Python en Windows cotejaron 110 fotogramas estéreo, guardar y deshacer, y conservaron la automatización interna. Se rechazó la realimentación.
 
 <a id="3本以上のトラックが入る検出用busをvisit編集で保持する"></a>
 ## Conservar un bus detector alimentado por tres o más pistas al editar una Visit

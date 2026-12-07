@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2495
+[All entries](PROGRESS.md) · 2401–2496
+
+<a id="入れ子のbusを通る検出経路をvisit編集で保持する"></a>
+## Preserve nested detector Buses in Visit edits
+
+We summed two tracks through an inner Bus and applied a hard clip, then joined the third track at the outer Bus. The inner fader, pan and mute affected only that branch. The Windows JavaScript and Python references compared 110 stereo frames, Save and Undo, and preserved the inner automation. Feedback routing was rejected.
 
 <a id="3本以上のトラックが入る検出用busをvisit編集で保持する"></a>
 ## Preserve a detector Bus fed by three or more tracks in Visit edits
