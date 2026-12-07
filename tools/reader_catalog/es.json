@@ -1,4 +1,13 @@
 {
+  ", export the same preview files as in the cancellation case. Record": ", exporte los mismos archivos de vista previa que en el caso de cancelación. Registre",
+  "Check Apply from an observed preview": "Comprobar la aplicación desde una vista previa observada",
+  "The opt-in Editing Profile preview-to-Apply cases record the candidate and working project before Apply, then check the saved and reopened Score and Undo. They compare the preview-stage Undo depth with the opening depth, independently of the later Apply and Undo counts.": "Los casos opcionales de vista previa y aplicación del perfil de edición registran el candidato y el proyecto de trabajo antes de aplicar, y luego comprueban la partitura guardada y reabierta y el resultado de Deshacer. Comparan la profundidad durante la vista previa con la inicial, de forma independiente de los recuentos posteriores.",
+  "at that point, then Apply, Save, reopen and Undo through the host. Return": "en ese momento y luego aplique, guarde, reabra y deshaga con el anfitrión. Devuelva",
+  "observations. The preview must leave the working project and Undo depth unchanged. The saved and reopened Score must contain the previewed musical edit. The adapter may allocate the second stroke's unique ID at Apply. The reference hosts save the exact candidate bytes.": ". La vista previa debe conservar el proyecto de trabajo y la profundidad de Deshacer. La partitura guardada y reabierta debe contener la edición mostrada. El adaptador puede asignar el ID único del segundo fragmento al aplicar. Los anfitriones de referencia guardan los bytes exactos del candidato.",
+  "to include one Apply case per operation and file format. In": "para añadir un caso de aplicación por operación y formato de archivo. En",
+  "with the usual three": "con las tres observaciones habituales de",
+  "OSTF Toolsのプレビューから適用と再読込までを照合する": "Comprobar OSTF Tools desde la vista previa hasta aplicar y reabrir",
+  "適用前にプレビュー候補、保存状態、Undo件数を記録し、適用後に保存したスコアと再読込結果をプレビューの内容と照合する。CoreとOSTFPで、最後に一度のUndoで元の状態に戻ることも確認する。": "Se registran el candidato, el estado guardado y la profundidad de Deshacer antes de aplicar. Se compara la edición de la vista previa con la partitura guardada y reabierta. Una sola acción de Deshacer debe restaurar el estado original en Core y OSTFP.",
   ", and capture the persisted working project during preview as": ", y capture el proyecto de trabajo persistido durante la vista previa como",
   ", prepare the proposal with the DAW's preview path, export the candidate as": ", prepare la propuesta mediante la vista previa de la DAW y exporte el candidato como",
   ". Cancel the preview and return": ". Cancele la vista previa y devuelva",

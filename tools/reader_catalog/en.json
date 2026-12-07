@@ -1,4 +1,6 @@
 {
+  "OSTF Toolsのプレビューから適用と再読込までを照合する": "Check OSTF Tools from preview through Apply and reopen",
+  "適用前にプレビュー候補、保存状態、Undo件数を記録し、適用後に保存したスコアと再読込結果をプレビューの内容と照合する。CoreとOSTFPで、最後に一度のUndoで元の状態に戻ることも確認する。": "Capture the preview candidate, saved state and Undo count before Apply. Compare the previewed edit with the Score saved and reopened after Apply. The test also checks that one Undo restores the original state for Core and OSTFP.",
   "OSTF Toolsのプレビューを取り消しても保存状態が変わらないことを確認する": "Verify that cancelling an OSTF Tools preview leaves the saved project unchanged",
   "プレビュー専用の試験を任意で有効にできる。有効な編集案、プレビュー中の保存済みファイル、取り消し後の出力を照合し、Undo件数が変わらないことを確認する。保存した試験記録からも再検証できる。": "Preview-only cases are optional. They compare the valid edit candidate, the project saved during preview and the export after cancellation, and check that the Undo count is unchanged. Retained trial artifacts support offline rechecking.",
   "OSTF Toolsの編集要求と提案を元のスコアから照合する": "Check OSTF Tools requests and proposals against the original Score",

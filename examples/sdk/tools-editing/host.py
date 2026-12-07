@@ -99,7 +99,7 @@ def replace(path, data):
         staged.unlink(missing_ok=True)
 
 
-def publish_sqlite(path, original, edited, selection, output):
+def publish_sqlite(path, original, edited, selection, output, undo_stack, observation):
     # Open a new connection for every stage to exercise durable commit and Undo.
     database = output / "host.sqlite"
 
@@ -133,6 +133,8 @@ def publish_sqlite(path, original, edited, selection, output):
         return "stale"
 
     assert result.state == "saved"
+    undo_stack.append(original)
+    apply_depth = len(undo_stack)
     committed = read()
     saved = committed.bytes.copy_bytes()
     assert saved == edited and committed.revision == result.revision
@@ -141,12 +143,15 @@ def publish_sqlite(path, original, edited, selection, output):
     if "concurrentUndo" in selection:
         competitor = Path(selection["concurrentUndo"]).read_bytes()
         assert write("project", committed.revision, competitor).state == "saved"
-    undo = write("project", committed.revision, original)
+    undo = write("project", committed.revision, undo_stack[-1])
     if undo.state == "conflict":
         assert "concurrentUndo" in selection
         assert read().bytes.copy_bytes() == competitor
         return "undo-stale"
     assert undo.state == "saved"
+    undo_stack.pop()
+    if selection["mode"] == "preview-apply":
+        observation["undoDepth"].extend((apply_depth, len(undo_stack)))
     restored = read().bytes.copy_bytes()
     assert restored == original
     open_score(path, restored)
@@ -189,16 +194,19 @@ def run(path, selection, output, observation):
     edited = stage(path, original, score, selection, ids, payload, proposal)
     if open_score(path, edited) == score:
         return "noop"
-    if mode == "preview":
+    if mode in {"preview", "preview-apply"}:
         working_during_preview = path.read_bytes()
         assert working_during_preview == original
         (output / ("preview" + path.suffix)).write_bytes(edited)
         (output / ("preview-working" + path.suffix)).write_bytes(working_during_preview)
-        observation["undoDepth"] = [initial_undo_depth, len(undo), len(undo)]
-        return "previewed"
+        if mode == "preview":
+            observation["undoDepth"] = [initial_undo_depth, len(undo), len(undo)]
+            return "previewed"
+        observation["previewUndoDepth"] = len(undo)
+        observation["undoDepth"] = [initial_undo_depth]
 
     if "native" in selection:
-        return publish_sqlite(path, original, edited, selection, output)
+        return publish_sqlite(path, original, edited, selection, output, undo, observation)
 
     if "concurrent" in selection:
         replace(path, Path(selection["concurrent"]).read_bytes())
@@ -206,10 +214,13 @@ def run(path, selection, output, observation):
         return "stale"
     replace(path, edited)
     undo.append(original)
+    apply_depth = len(undo)
     committed = path.read_bytes()
     (output / "reopened.ostf").write_bytes(open_score(path, committed))
     (output / ("saved" + path.suffix)).write_bytes(committed)
     replace(path, undo.pop())
+    if mode == "preview-apply":
+        observation["undoDepth"] = [initial_undo_depth, apply_depth, len(undo)]
     assert open_score(path, path.read_bytes()) == score
     assert path.read_bytes() == original
     return "committed-and-undone"

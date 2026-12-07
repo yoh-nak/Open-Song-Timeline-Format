@@ -1134,6 +1134,16 @@ python examples/sdk/tools-editing/check.py --require-preview --verify-evidence a
 
 该选项同样适用于上面的外部适配器命令。仅实现原始用例矩阵的适配器可省略此选项。离线核验使用报告的撤销次数和导出的快照。记录 DAW 运行证据时，也请保留宿主自己的预览和持久化记录。
 
+<a id="check-apply-from-an-observed-preview"></a>
+### 核对从已观察的预览到应用的结果
+
+添加 `--require-preview-apply` 可为每种操作和文件格式添加一个应用用例。在 `mode: "preview-apply"`时，导出与取消用例相同的预览文件。记录 `previewUndoDepth` 后，使用宿主应用、保存、重新打开并撤销。返回 `committed-and-undone` ，同时提供通常的三个 `undoDepth` 观测值。预览应保持工作项目与撤销深度不变。保存和重新打开的乐曲必须包含预览的编辑。适配器可以在应用时为拆分后的第二个片段分配唯一 ID。参考宿主保存候选项目的原始字节。
+
+```powershell
+python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
+python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --verify-evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

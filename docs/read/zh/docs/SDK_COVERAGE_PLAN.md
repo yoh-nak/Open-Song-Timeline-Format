@@ -375,6 +375,8 @@ AUv3 参考适配器公开相同的直接文件和恢复操作。macOS CI 通过
 
 编辑配置的可选预览用例会将有效候选项目与预期编辑比较，并核对持久化项目与报告的 Tool 撤销深度在取消过程保持不变。用例覆盖 Core 和 OSTFP。
 
+编辑配置的可选用例在应用前记录候选项目与工作项目，再检查保存和重新打开的乐曲以及撤销。预览时的撤销深度与起始深度比较，并独立于之后应用和撤销的计数。
+
 编辑证据检查器也接受 Node.js 参考宿主作为适配器。Windows 核对 30 个原生 VST3 用例、三种撤销深度及预期导出。生成的报告标识参考构建。 [参考适配器命令](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 在 Windows 的两种格式下，另一个 SQLite 写入方在检查点竞争中先提交。未获提交的类型化编辑恢复实时状态，不产生通知或可用撤销。参考宿主重载胜出的后继修订，只发布一次其保存值，并接受新编辑及精确恢复 ZIP 的撤销。错过多个修订时要求重开。 [保存冲突及重载示例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

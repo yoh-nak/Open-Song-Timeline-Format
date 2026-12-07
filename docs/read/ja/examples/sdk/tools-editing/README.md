@@ -1134,6 +1134,16 @@ python examples/sdk/tools-editing/check.py --require-preview --verify-evidence a
 
 このオプションは上記の外部アダプター実行にも使える。従来のケースだけを実装しているアダプターでは省略する。オフラインでの照合は報告されたUndo件数と出力ファイルで行う。DAWでの試験記録をまとめる場合は、ホストのプレビューと保存処理の記録も保持する。
 
+<a id="check-apply-from-an-observed-preview"></a>
+### プレビューを適用した結果を検証する
+
+追加 `--require-preview-apply` を指定すると、操作とファイル形式の組ごとに適用試験を追加する。 `mode: "preview-apply"`では取り消し試験と同じプレビューファイルを出力する。この時点で `previewUndoDepth` を記録し、ホストで適用、保存、再読込、Undoを行う。結果として `committed-and-undone` と、通常どおり3個の `undoDepth` の観測値を返す。プレビュー中は作業プロジェクトとUndo件数を保持する。保存・再読込したスコアにはプレビューした編集が入る。アダプターは2つ目の分割ノートに適用時に一意のIDを付けられる。参照ホストは候補のバイト列をそのまま保存する。
+
+```powershell
+python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
+python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --verify-evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

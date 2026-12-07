@@ -1089,6 +1089,15 @@ python examples/sdk/tools-editing/check.py --require-preview --verify-evidence a
 
 The flag also works with the external adapter command above. Omit it for adapters that implement the original case matrix. Offline verification uses the recorded Undo counts and the exported snapshots. Preserve the host's own preview and persistence records when documenting a DAW run.
 
+### Check Apply from an observed preview
+
+Add `--require-preview-apply` to include one Apply case per operation and file format. In `mode: "preview-apply"`, export the same preview files as in the cancellation case. Record `previewUndoDepth` at that point, then Apply, Save, reopen and Undo through the host. Return `committed-and-undone` with the usual three `undoDepth` observations. The preview must leave the working project and Undo depth unchanged. The saved and reopened Score must contain the previewed musical edit. The adapter may allocate the second stroke's unique ID at Apply. The reference hosts save the exact candidate bytes.
+
+```powershell
+python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
+python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --verify-evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
+```
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

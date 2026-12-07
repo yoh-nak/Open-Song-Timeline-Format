@@ -1134,6 +1134,16 @@ python examples/sdk/tools-editing/check.py --require-preview --verify-evidence a
 
 La opción también funciona con el comando del adaptador externo. Omítala si el adaptador solo admite la matriz original. La verificación sin conexión usa los recuentos de Deshacer y las capturas exportadas. Conserve los registros de vista previa y persistencia del anfitrión si documenta una ejecución de una DAW.
 
+<a id="check-apply-from-an-observed-preview"></a>
+### Comprobar la aplicación desde una vista previa observada
+
+Añadir `--require-preview-apply` para añadir un caso de aplicación por operación y formato de archivo. En `mode: "preview-apply"`, exporte los mismos archivos de vista previa que en el caso de cancelación. Registre `previewUndoDepth` en ese momento y luego aplique, guarde, reabra y deshaga con el anfitrión. Devuelva `committed-and-undone` con las tres observaciones habituales de `undoDepth` . La vista previa debe conservar el proyecto de trabajo y la profundidad de Deshacer. La partitura guardada y reabierta debe contener la edición mostrada. El adaptador puede asignar el ID único del segundo fragmento al aplicar. Los anfitriones de referencia guardan los bytes exactos del candidato.
+
+```powershell
+python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
+python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --verify-evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

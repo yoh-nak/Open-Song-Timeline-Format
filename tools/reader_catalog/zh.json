@@ -1,4 +1,13 @@
 {
+  ", export the same preview files as in the cancellation case. Record": "时，导出与取消用例相同的预览文件。记录",
+  "Check Apply from an observed preview": "核对从已观察的预览到应用的结果",
+  "The opt-in Editing Profile preview-to-Apply cases record the candidate and working project before Apply, then check the saved and reopened Score and Undo. They compare the preview-stage Undo depth with the opening depth, independently of the later Apply and Undo counts.": "编辑配置的可选用例在应用前记录候选项目与工作项目，再检查保存和重新打开的乐曲以及撤销。预览时的撤销深度与起始深度比较，并独立于之后应用和撤销的计数。",
+  "at that point, then Apply, Save, reopen and Undo through the host. Return": "后，使用宿主应用、保存、重新打开并撤销。返回",
+  "observations. The preview must leave the working project and Undo depth unchanged. The saved and reopened Score must contain the previewed musical edit. The adapter may allocate the second stroke's unique ID at Apply. The reference hosts save the exact candidate bytes.": "观测值。预览应保持工作项目与撤销深度不变。保存和重新打开的乐曲必须包含预览的编辑。适配器可以在应用时为拆分后的第二个片段分配唯一 ID。参考宿主保存候选项目的原始字节。",
+  "to include one Apply case per operation and file format. In": "可为每种操作和文件格式添加一个应用用例。在",
+  "with the usual three": "，同时提供通常的三个",
+  "OSTF Toolsのプレビューから適用と再読込までを照合する": "核对 OSTF Tools 从预览到应用与重新打开",
+  "適用前にプレビュー候補、保存状態、Undo件数を記録し、適用後に保存したスコアと再読込結果をプレビューの内容と照合する。CoreとOSTFPで、最後に一度のUndoで元の状態に戻ることも確認する。": "在应用前记录预览候选项目、保存状态和撤销计数。应用后，将保存并重新打开的乐曲与预览编辑核对。Core 和 OSTFP 均检查一次撤销可恢复原始状态。",
   ", and capture the persisted working project during preview as": "，并将预览期间持久化的工作项目保存为",
   ", prepare the proposal with the DAW's preview path, export the candidate as": "时，使用 DAW 的预览途径准备提案，并将候选项目导出为",
   ". Cancel the preview and return": "。取消预览后返回",

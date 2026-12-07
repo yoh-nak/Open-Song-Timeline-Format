@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2520
+[Todos los registros](PROGRESS.md) · 2501–2521
+
+<a id="ostf-toolsのプレビューから適用と再読込までを照合する"></a>
+## Comprobar OSTF Tools desde la vista previa hasta aplicar y reabrir
+
+Se registran el candidato, el estado guardado y la profundidad de Deshacer antes de aplicar. Se compara la edición de la vista previa con la partitura guardada y reabierta. Una sola acción de Deshacer debe restaurar el estado original en Core y OSTFP.
 
 <a id="ostf-toolsのプレビューを取り消しても保存状態が変わらないことを確認する"></a>
 ## Verificar que cancelar la vista previa de OSTF Tools conserva el proyecto guardado

@@ -1,4 +1,11 @@
 {
+  ", export the same preview files as in the cancellation case. Record": "では取り消し試験と同じプレビューファイルを出力する。この時点で",
+  "Check Apply from an observed preview": "プレビューを適用した結果を検証する",
+  "The opt-in Editing Profile preview-to-Apply cases record the candidate and working project before Apply, then check the saved and reopened Score and Undo. They compare the preview-stage Undo depth with the opening depth, independently of the later Apply and Undo counts.": "Editing Profileの任意試験では、プレビュー候補と保存状態を適用前に記録し、保存・再読込とUndoを検証する。適用とUndoの件数とは別に、プレビュー中のUndo件数を試験開始時と比較する。",
+  "at that point, then Apply, Save, reopen and Undo through the host. Return": "を記録し、ホストで適用、保存、再読込、Undoを行う。結果として",
+  "observations. The preview must leave the working project and Undo depth unchanged. The saved and reopened Score must contain the previewed musical edit. The adapter may allocate the second stroke's unique ID at Apply. The reference hosts save the exact candidate bytes.": "の観測値を返す。プレビュー中は作業プロジェクトとUndo件数を保持する。保存・再読込したスコアにはプレビューした編集が入る。アダプターは2つ目の分割ノートに適用時に一意のIDを付けられる。参照ホストは候補のバイト列をそのまま保存する。",
+  "to include one Apply case per operation and file format. In": "を指定すると、操作とファイル形式の組ごとに適用試験を追加する。",
+  "with the usual three": "と、通常どおり3個の",
   ", and capture the persisted working project during preview as": "に出力し、プレビュー中に実際に保存されている作業プロジェクトを",
   ", prepare the proposal with the DAW's preview path, export the candidate as": "ではDAWのプレビュー機能で提案を用意し、候補を",
   ". Cancel the preview and return": "に出力する。プレビューを取り消し、状態として",

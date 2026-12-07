@@ -30,6 +30,8 @@ CASES = (
 TARGET = {"trackId": "lite.melody", "clipId": "lite.clip.2"}
 FORMATS = (".ostf", ".ostfp")
 ARTIFACT_LIMIT = 4 * 1024 * 1024
+COMMIT_CASES = {"commit", "undo-conflict", "preview-apply"}
+PREVIEW_CASES = {"preview", "preview-apply"}
 
 
 def make_project(core, original_project):
@@ -99,12 +101,12 @@ def verify_undo_depth(observation, mode):
     assert isinstance(depth, list) and len(depth) == 3
     assert all(type(value) is int and value >= 0 for value in depth)
     before, after_attempt, after_undo = depth
-    assert after_attempt == before + int(mode in {"commit", "undo-conflict"})
-    assert after_undo == (before if mode == "commit" else after_attempt)
+    assert after_attempt == before + int(mode in COMMIT_CASES)
+    assert after_undo == (before if mode in {"commit", "preview-apply"} else after_attempt)
     return depth
 
 
-def case_matrix(native, preview=False):
+def case_matrix(native, preview=False, preview_apply=False):
     for extension in FORMATS:
         for operation in OPERATIONS:
             cases = list(CASES)
@@ -116,6 +118,8 @@ def case_matrix(native, preview=False):
                 cases.append(("undo-conflict", "undo-stale"))
             if preview:
                 cases.append(("preview", "previewed"))
+            if preview_apply:
+                cases.append(("preview-apply", "committed-and-undone"))
             for mode, status in cases:
                 yield extension, operation, mode, status
 
@@ -230,11 +234,23 @@ def check_committed_score(saved, reopened, core, source, extension, operation, h
         assert committed == reopened
 
 
-def check_preview(candidate, working, state, observation, core, source, extension, operation, host, *, bounded=False):
-    assert working == state == source, (extension, operation, host, "preview changed working project")
-    verify_undo_depth(observation, "preview")
-    score = verify_saved(candidate, source, extension, bounded=bounded)
-    check_edited_score(json.loads(score), core, extension, operation, host)
+def check_project_outputs(files, state, observation, core, source, extension, operation, host, mode, *, bounded=False):
+    if mode in PREVIEW_CASES:
+        candidate = files["preview" + extension]
+        assert files["preview-working" + extension] == source, (extension, operation, host, "preview changed working project")
+        before, _, _ = verify_undo_depth(observation, mode)
+        score = verify_saved(candidate, source, extension, bounded=bounded)
+        check_edited_score(json.loads(score), core, extension, operation, host)
+        if mode == "preview":
+            assert state == source, (extension, operation, host, "cancelling preview changed working project")
+        else:
+            depth = observation["previewUndoDepth"]
+            assert type(depth) is int and depth == before, (extension, operation, host, "preview changed Undo depth")
+            if host != "adapter":
+                assert candidate == files["saved" + extension], (extension, operation, host, "saved a different candidate")
+    if mode in COMMIT_CASES:
+        check_committed_score(files["saved" + extension], files["reopened.ostf"], core, source, extension, operation, host,
+                              bounded=bounded)
 
 
 def run_pair(root, source, competitor, core, extension, operation, mode, expected_status, native=None, adapter=None):
@@ -261,21 +277,19 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         assert result["status"] == expected_status, (extension, operation, mode, host, result)
         state = working.read_bytes()
         undo_depth = None
-        if mode == "preview":
-            undo_depth = result["undoDepth"]
-        elif host == "adapter":
+        if host == "adapter":
             undo_depth = verify_undo_depth(result, mode)
             expected_state = competitor if mode in {"stale", "undo-conflict"} else source
             assert json.loads(verify_saved(state, expected_state, extension)) == json.loads(
                 verify_saved(expected_state, expected_state, extension)), (extension, operation, mode, "final export")
-        elif native and host == "py" and mode in {"commit", "stale", "undo-conflict"}:
+        elif native and host == "py" and (mode in COMMIT_CASES or mode == "stale"):
             with closing(sqlite3.connect(directory / "host.sqlite")) as connection:
                 rows = {name: (revision, data) for name, revision, data in connection.execute(
                     "SELECT namespace, revision, data FROM ostf_checkpoints"
                 )}
             assert rows == {
                 "unrelated": (1, b"unrelated project"),
-                "project": {"stale": (2, competitor), "undo-conflict": (3, competitor), "commit": (3, source)}[mode],
+                "project": (2, competitor) if mode == "stale" else (3, competitor if mode == "undo-conflict" else source),
             }
             assert state == source
         else:
@@ -283,9 +297,7 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
 
         saved = directory / ("saved" + extension)
         reopened_path = directory / "reopened.ostf"
-        if mode in {"commit", "undo-conflict"}:
-            check_committed_score(saved.read_bytes(), reopened_path.read_bytes(), core, source, extension, operation, host)
-        else:
+        if mode not in COMMIT_CASES:
             assert not saved.exists() and not reopened_path.exists()
 
         request, proposal = (directory / name for name in ("request.json", "proposal.json"))
@@ -295,14 +307,17 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         check_wire(messages, expected_messages, host, extension, operation, mode)
         wire, outputs = case_files(extension, mode)
         files = {name: (directory / name).read_bytes() for name in (*wire, *outputs)}
-        if mode == "preview":
-            check_preview(*(files[name] for name in outputs), state, result, core, source, extension, operation, host)
+        check_project_outputs(files, state, result, core, source, extension, operation, host, mode)
+        if mode in PREVIEW_CASES:
+            undo_depth = result["undoDepth"]
         observed = {
             "host": host, "status": result["status"], "workingSha256": sha256(state),
             "files": {name: sha256(content) for name, content in files.items()},
         }
         if undo_depth is not None:
             observed["undoDepth"] = undo_depth
+        if mode == "preview-apply":
+            observed["previewUndoDepth"] = result["previewUndoDepth"]
         evidence.append(observed)
     return {"format": extension, "operation": operation, "case": mode, "outcomes": evidence}
 
@@ -317,9 +332,10 @@ def read_artifact(path):
 
 def case_files(extension, mode):
     wire = () if mode == "unavailable" else ("request.json",) if mode == "decline" else ("request.json", "proposal.json")
-    if mode == "preview":
-        return wire, ("preview" + extension, "preview-working" + extension)
-    return wire, ("saved" + extension, "reopened.ostf") if mode in {"commit", "undo-conflict"} else ()
+    outputs = ("preview" + extension, "preview-working" + extension) if mode in PREVIEW_CASES else ()
+    if mode in COMMIT_CASES:
+        outputs += ("saved" + extension, "reopened.ostf")
+    return wire, outputs
 
 
 def retain_artifacts(root, target, inputs, rows):
@@ -339,12 +355,14 @@ def retain_artifacts(root, target, inputs, rows):
                 (retained / name).write_bytes(read_artifact(original / name))
 
 
-def verify_evidence(report_path, root, core, edited, demo, require_preview=False):
+def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
     preview = report.get("previewEvidence", False)
     assert type(preview) is bool and (preview or not require_preview), "The report needs preview evidence"
+    preview_apply = report.get("previewApplyEvidence", False)
+    assert type(preview_apply) is bool and (preview_apply or not require_preview_apply), "The report needs preview Apply evidence"
     transport = report["transport"]
     assert transport in {"stdio", "vst3"}
     native = transport == "vst3"
@@ -359,7 +377,7 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
         assert json.loads(verify_saved(source, demo, extension, bounded=True)) == core
         assert json.loads(verify_saved(competitor, demo, extension, bounded=True)) == edited
         inputs[extension] = (source, competitor)
-    for row, (extension, operation, mode, status) in zip(report["cases"], case_matrix(native, preview), strict=True):
+    for row, (extension, operation, mode, status) in zip(report["cases"], case_matrix(native, preview, preview_apply), strict=True):
         assert (row["format"], row["operation"], row["case"]) == (extension, operation, mode)
         wire, outputs = case_files(extension, mode)
         source, competitor = inputs[extension]
@@ -372,10 +390,7 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
             assert observation["workingSha256"] == sha256(state)
             assert observation["files"] == {name: sha256(content) for name, content in files.items()}
             expected_state = competitor if mode in {"stale", "undo-conflict"} else source
-            if mode == "preview":
-                check_preview(*(files[name] for name in outputs), state, observation, core, source, extension, operation,
-                              host, bounded=True)
-            elif host == "adapter":
+            if host == "adapter":
                 verify_undo_depth(observation, mode)
                 assert json.loads(verify_saved(state, expected_state, extension, bounded=True)) == json.loads(
                     verify_saved(expected_state, expected_state, extension, bounded=True))
@@ -383,9 +398,7 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
                 # The native Python host stores its final revision in SQLite. The live run checks that row.
                 expected_disk = source if native and host == "py" else expected_state
                 assert state == expected_disk
-            if mode in {"commit", "undo-conflict"}:
-                check_committed_score(*(files[name] for name in outputs), core, source, extension, operation, host,
-                                      bounded=True)
+            check_project_outputs(files, state, observation, core, source, extension, operation, host, mode, bounded=True)
             check_wire(tuple(read_wire(files[name]) for name in wire), expected_messages, host, extension, operation, mode)
     return len(report["cases"])
 
@@ -400,6 +413,7 @@ def main():
     parser.add_argument("--artifacts", type=Path, help="Retain the case artifacts or locate them for offline verification")
     parser.add_argument("--verify-evidence", type=Path, help="Compare an existing report with its retained artifacts without starting a host")
     parser.add_argument("--require-preview", action="store_true", help="Run preview-only cases or require them in a saved report")
+    parser.add_argument("--require-preview-apply", action="store_true", help="Run preview-to-Apply cases or require them in a saved report")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run the conformance checker without Python optimization.")
@@ -425,7 +439,8 @@ def main():
     competitor = json.dumps(edited, ensure_ascii=False).encode("utf-8")
     demo = (DEMO / "a-path-into-the-chorus.ostfp").read_bytes()
     if args.verify_evidence:
-        count = verify_evidence(args.verify_evidence, args.artifacts, core, edited, demo, args.require_preview)
+        count = verify_evidence(args.verify_evidence, args.artifacts, core, edited, demo,
+                                args.require_preview, args.require_preview_apply)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -439,7 +454,7 @@ def main():
             concurrent = make_project(competitor, demo) if package else competitor
             input_identities[extension] = {"originalSha256": sha256(base), "competitorSha256": sha256(concurrent)}
             inputs[extension] = (base, concurrent)
-        for extension, operation, mode, status in case_matrix(native, args.require_preview):
+        for extension, operation, mode, status in case_matrix(native, args.require_preview, args.require_preview_apply):
             base, concurrent = inputs[extension]
             rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter))
         if args.artifacts:
@@ -451,6 +466,7 @@ def main():
                 "kind": "OSTF-Tools-Editing-Host-Evidence",
                 "testRevision": 1,
                 "previewEvidence": args.require_preview,
+                "previewApplyEvidence": args.require_preview_apply,
                 "transport": "vst3" if native else "stdio",
                 "toolSha256": tool_sha256,
                 "loaderSha256": sha256(native[0].read_bytes()) if native else None,

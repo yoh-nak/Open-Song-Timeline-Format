@@ -35,6 +35,7 @@ const host = { revisions: [1], operations: [
 const features = new Set(mode === "unavailable" ? [] : ["edit-transaction"]);
 const undo = [];
 const undoDepth = [undo.length, undo.length];
+let previewUndoDepth;
 
 async function commit(bytes) {
   const temporary = workingFile + ".staged";
@@ -64,13 +65,16 @@ async function run() {
   await writeFile(join(outputDir, "proposal.json"), reply);
   const saved = await edit(reply, notes.map(({ note }) => note.id), requestInput);
   if ((await readScore(saved)).equals(score)) return "noop";
-  if (mode === "preview") {
+  if (mode === "preview" || mode === "preview-apply") {
     const workingDuringPreview = await readFile(workingFile);
-    undoDepth[1] = undo.length;
+    previewUndoDepth = undo.length;
     assert.deepEqual(workingDuringPreview, original);
     await writeFile(join(outputDir, "preview" + (packaged ? ".ostfp" : ".ostf")), saved);
     await writeFile(join(outputDir, "preview-working" + (packaged ? ".ostfp" : ".ostf")), workingDuringPreview);
-    return "previewed";
+    if (mode === "preview") {
+      undoDepth[1] = undo.length;
+      return "previewed";
+    }
   }
 
   // The fixture can insert a competing valid revision before the commit.
@@ -127,7 +131,7 @@ async function edit(reply, ids, requestInput) {
 
 try {
   const status = await run();
-  console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length] }));
+  console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth }));
 } catch (error) {
   if (!(error instanceof sdk.SdkError)) throw error;
   console.log(JSON.stringify({ status: "rejected", diagnostic: error.diagnostic.code }));

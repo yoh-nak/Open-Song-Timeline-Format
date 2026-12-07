@@ -375,6 +375,8 @@ El verificador del perfil de edición también comprueba la solicitud y la propu
 
 Los casos opcionales de vista previa del perfil de edición comparan un candidato válido con la edición esperada y verifican que el proyecto persistido y la profundidad de Deshacer declarada se mantienen durante la cancelación. Abarcan Core y OSTFP.
 
+Los casos opcionales de vista previa y aplicación del perfil de edición registran el candidato y el proyecto de trabajo antes de aplicar, y luego comprueban la partitura guardada y reabierta y el resultado de Deshacer. Comparan la profundidad durante la vista previa con la inicial, de forma independiente de los recuentos posteriores.
+
 El verificador de evidencia de edición también acepta el anfitrión de referencia Node.js como adaptador. Windows verificó los 30 casos nativos VST3, sus tres niveles de deshacer y las exportaciones esperadas. El informe identifica la compilación de referencia. [Comando del adaptador de referencia](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 En los dos formatos de Windows, otro escritor SQLite gana la carrera por guardar el punto. La edición tipada que pierde restaura el estado activo y no crea aviso ni deshacer. El anfitrión carga el sucesor ganador, publica sus valores guardados una vez y acepta una edición nueva y un deshacer exacto del ZIP. Si se omitieron varias revisiones, exige reabrir. [Ejemplo de guardado concurrente y recarga](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

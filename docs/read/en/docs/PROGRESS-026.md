@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2520
+[All entries](PROGRESS.md) · 2501–2521
+
+<a id="ostf-toolsのプレビューから適用と再読込までを照合する"></a>
+## Check OSTF Tools from preview through Apply and reopen
+
+Capture the preview candidate, saved state and Undo count before Apply. Compare the previewed edit with the Score saved and reopened after Apply. The test also checks that one Undo restores the original state for Core and OSTFP.
 
 <a id="ostf-toolsのプレビューを取り消しても保存状態が変わらないことを確認する"></a>
 ## Verify that cancelling an OSTF Tools preview leaves the saved project unchanged
