@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2410
+[All entries](PROGRESS.md) · 2401–2411
+
+<a id="auのゲイン変更と元の状態をオフラインで照合する"></a>
+## Check an AU gain edit against the original offline
+
+A new command checks both SDK archives, the reopen after the gain edit and the reopen of the original OSTFP without starting an AU. With a simulated probe on Windows, it refused a substituted TypeScript edit and an edited capture used as the original reopen result.
 
 <a id="保存したauの検出ゲインを開き直して比較する"></a>
 ## Reopen and compare a saved AU detector gain

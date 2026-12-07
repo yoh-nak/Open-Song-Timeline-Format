@@ -547,7 +547,10 @@ La comparación de ganancia guardada prepara la misma edición en TypeScript y P
 
 ```console
 python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py ./au-probe AU_EVIDENCE AU_GAIN_EDIT
+python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py AU_EVIDENCE AU_GAIN_EDIT --verify
 ```
+
+El comando sin conexión compara los archivos de TypeScript y Python, los cambios exactos de Production y Manifest, y las dos capturas PCM con sus orígenes. Usa la evidencia de referencia original y el directorio de la edición guardada.
 
 <a id="check-typed-proposals-before-dispatch"></a>
 ## Validar las propuestas tipadas antes de enviarlas al complemento

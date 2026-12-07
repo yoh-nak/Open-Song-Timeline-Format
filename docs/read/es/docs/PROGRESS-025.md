@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2410
+[Todos los registros](PROGRESS.md) · 2401–2411
+
+<a id="auのゲイン変更と元の状態をオフラインで照合する"></a>
+## Comprobar sin conexión un cambio de ganancia de AU y su original
+
+El nuevo comando comprueba los archivos de ambos SDK, la reapertura tras el cambio de ganancia y la reapertura del OSTFP original sin iniciar AU. En Windows con una sonda simulada, rechazó una edición de TypeScript sustituida y una captura editada presentada como resultado de la reapertura original.
 
 <a id="保存したauの検出ゲインを開き直して比較する"></a>
 ## Reabrir y comparar la ganancia guardada de un detector AU

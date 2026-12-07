@@ -3194,7 +3194,7 @@ replace_ostfp_sidechain_gain(source: bytes | bytearray, expected: ArtifactIdenti
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6361) · [操作约定](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_saved_sidechain_edit.py#L29)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6361) · [操作约定](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_saved_sidechain_edit.py#L78)
 
 ## set_candidate_score_subtitle
 

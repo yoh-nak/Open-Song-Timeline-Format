@@ -547,7 +547,10 @@ python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN
 
 ```console
 python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py ./au-probe AU_EVIDENCE AU_GAIN_EDIT
+python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py AU_EVIDENCE AU_GAIN_EDIT --verify
 ```
+
+离线命令比较 TypeScript 和 Python 的归档，核对 Production 和 Manifest 的确切修改，以及两份 PCM 捕获和源标识。它使用原始参考成果物和保存的编辑目录。
 
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 向插件发送前验证有类型的提案

@@ -153,6 +153,8 @@ jobs:
           python3 -B examples/sdk/tools-editing/run_au_sidechain_host.py "$work/au-sidechain-evidence" "$work/au-sidechain-host-run" --verify
           python3 -B examples/sdk/tools-editing/check_au_saved_sidechain_edit.py "$work/ostf-au-parameter-tree" \
             "$work/au-sidechain-evidence" "$work/au-sidechain-gain-edit"
+          python3 -B examples/sdk/tools-editing/check_au_saved_sidechain_edit.py \
+            "$work/au-sidechain-evidence" "$work/au-sidechain-gain-edit" --verify
           python3 -B examples/sdk/tools-editing/verify_clap_sidechain_distribution.py \
             "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
             "$work/sidechain-evidence" --host-build "$GITHUB_SHA"

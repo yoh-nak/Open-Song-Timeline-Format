@@ -525,7 +525,10 @@ The saved-gain comparison stages the same edit in TypeScript and Python. Lowerin
 
 ```console
 python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py ./au-probe AU_EVIDENCE AU_GAIN_EDIT
+python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py AU_EVIDENCE AU_GAIN_EDIT --verify
 ```
+
+The offline command compares the TypeScript and Python archives, checks the exact Production and Manifest changes, and verifies both PCM captures and their source identities. It uses the original reference evidence and the saved edit directory.
 
 ## Check typed proposals before dispatch
 

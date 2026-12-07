@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUのゲイン変更と元の状態をオフラインで照合する
+
+AUを起動せずに、両SDKが作成したOSTFP、ゲイン変更後の再読込、元のOSTFPの再読込を一緒に検証するコマンドを追加した。Windowsの模擬試験では、TypeScript側の編集ファイルを差し替えた場合と、変更後の音声記録を元の再読込結果として渡した場合を拒否した。
+
 ## 保存したAUの検出ゲインを開き直して比較する
 
 macOSの別プロセス試験で保存したAUの照合結果を取得し、Windowsで再検証した。両SDKで同じAU接続ゲインを保存し、変更後と元のOSTFPを開き直す試験を追加した。Windowsの模擬プローブでは、約6.02 dB下げると検出信号が半分になり、状態素材とWAVが保持されることを確認した。変更後の実AUの音声はmacOSで確認する。

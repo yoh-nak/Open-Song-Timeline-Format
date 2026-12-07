@@ -547,7 +547,10 @@ python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN
 
 ```console
 python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py ./au-probe AU_EVIDENCE AU_GAIN_EDIT
+python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py AU_EVIDENCE AU_GAIN_EDIT --verify
 ```
+
+オフライン検証では、TypeScript と Python が出力したアーカイブを比較し、Production と Manifest の変更箇所、2つの PCM キャプチャと素材の識別情報を照合します。元の参照成果物と、保存した編集試験のディレクトリを指定します。
 
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 型付き提案を適用前に照合する

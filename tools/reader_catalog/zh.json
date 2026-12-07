@@ -1,4 +1,9 @@
 {
+  "AU saved-gain verification": "核对 AU 保存的增益",
+  "The offline command compares the TypeScript and Python archives, checks the exact Production and Manifest changes, and verifies both PCM captures and their source identities. It uses the original reference evidence and the saved edit directory.": "离线命令比较 TypeScript 和 Python 的归档，核对 Production 和 Manifest 的确切修改，以及两份 PCM 捕获和源标识。它使用原始参考成果物和保存的编辑目录。",
+  "The saved-gain verifier checks the edit and original reopen together offline. With a simulated AU probe on Windows, it rejected a different TypeScript candidate and an edited capture substituted for the original reopen.": "保存增益验证器会离线一并核对编辑和原始重开。Windows 模拟 AU 探针测试中，它拒绝了不一致的 TypeScript 结果和冒充原始重开的编辑后捕获。",
+  "AUのゲイン変更と元の状態をオフラインで照合する": "离线核对 AU 增益修改和原始结果",
+  "AUを起動せずに、両SDKが作成したOSTFP、ゲイン変更後の再読込、元のOSTFPの再読込を一緒に検証するコマンドを追加した。Windowsの模擬試験では、TypeScript側の編集ファイルを差し替えた場合と、変更後の音声記録を元の再読込結果として渡した場合を拒否した。": "新增命令无需启动 AU，即可一并核对两套 SDK 的 OSTFP、增益修改后的重开以及原始 OSTFP 的重开。Windows 模拟测试拒绝了被替换的 TypeScript 编辑文件，以及被当作原始重开结果的编辑后捕获。",
   "Native host-run artifact": "原生 AU 宿主成果物",
   "The saved-gain comparison stages the same edit in TypeScript and Python. Lowering the detector feed by about 6.02 dB halves its amplitude. The test compares the ZIP members, reopens the edited archive in a fresh AU instance and then reopens the original archive. The plug-in state and both WAV crops stay byte-identical.": "保存增益对比在 TypeScript 和 Python 中暂存相同修改。检测信号降低约 6.02 dB 后振幅减半。测试比较 ZIP 成员，并在新的 AU 实例中分别重新打开修改后的归档和原始归档。插件状态和两个 WAV 截取范围的字节保持一致。",
   "The separate native AU host-run receipt also passed offline verification on Windows. A saved-gain comparison now exercises the same TypeScript and Python writer used by the CLAP reference, preserving the AU state and source crops.": "独立原生 AU 宿主的凭据也通过了 Windows 离线验证。保存增益对比使用与 CLAP 参考样例相同的 TypeScript 和 Python 写入 API，并保留 AU 状态和源音频截取范围。",
