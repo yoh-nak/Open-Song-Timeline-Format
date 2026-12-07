@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2461
+[All entries](PROGRESS.md) · 2401–2462
+
+<a id="付随文書を保持してvisit別compを指定解除する"></a>
+## Set or clear a Visit Comp while preserving companion documents
+
+Setting and clearing a Visit Comp now works in OSTFP where Expression and Portable DSP declare resources only. Existing Production digest pins are refreshed. Companion documents with no Production pin keep their original bytes. Both SDKs produced identical OSTFP archives and kept the shared resource, Score and WAVs.
 
 <a id="visitの無音指定を保存済みプロジェクトで解除undoする"></a>
 ## Save and undo clearing a Visit's silence override

@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2401–2461
+[記録一覧](PROGRESS.md) · 2401–2462
+
+## 付随文書を保持してVisit別Compを指定・解除する
+
+ExpressionとPortable DSPが素材だけを参照するOSTFPで、VisitのComp指定と解除に対応した。既存のProduction参照を更新し、Productionへの参照を持たない文書は元のバイト列を保持する。共有素材、スコア、WAVを保持し、両SDKが同じOSTFPを出力することを確認した。
 
 ## Visitの無音指定を保存済みプロジェクトで解除・Undoする
 

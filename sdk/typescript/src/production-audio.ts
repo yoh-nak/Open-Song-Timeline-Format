@@ -143,7 +143,7 @@ export async function stageOstfpNativeAudioRegionMove(
   return stageNativeAudioRegionChange(source, expected, limits, regionId, { startTick }, maxChecks, review);
 }
 
-/** Stage a finite Visit override for a device-free Production-only OSTFP. */
+/** Stage a finite Visit override for a device-free OSTFP with supported Production companions. */
 export async function stageOstfpAudioVisitCompSelection(
   source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string,
   visitId: string, compId: string | null, maxChecks: number,
@@ -177,10 +177,12 @@ async function stageAudioVisitCompChange(
   }
   const manifest = project.readMember("manifest.json").copyBytes();
   const { documents } = parseJson(manifest, "round-trip") as { documents: EvidenceDescriptor[] };
-  if (documents.length !== 1 || documents[0]!.role !== "productionSession") {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires a Production-only package.");
+  const indexOfProduction = documents.findIndex(document => document.role === "productionSession");
+  if (indexOfProduction < 0 || documents.some((document, index) =>
+    index !== indexOfProduction && document.role !== "expression" && document.role !== "dsp")) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires supported Production documents.");
   }
-  const { path } = documents[0]!;
+  const { path } = documents[indexOfProduction]!;
   const production = project.readMember(path).copyBytes();
   const data = parseJson(production, "round-trip") as {
     devices?: unknown[];
@@ -191,6 +193,7 @@ async function stageAudioVisitCompChange(
   if (Object.keys(data).some(key => !fields.includes(key)) || data.devices?.length) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires device-free Production without other editing dependencies.");
   }
+  const companions = readResourceOnlyCompanionPins(project, documents);
   const issue = project.inspectAudioVisitOverrideDiagnostics(maxChecks, true)[0];
   if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", issue.pointer);
   const selected = project.inspectAudioVisit(planId, visitId, maxChecks).groups.find(group => group.groupId === groupId);
@@ -221,12 +224,7 @@ async function stageAudioVisitCompChange(
   } else {
     changed = replaceValidatedArrayScalars(production, selectionPath, "compId", new Map([[existing, compId]]), limit);
   }
-  const updated = replaceValidatedNestedString(manifest, "documents", "sha256", (await changed.identify()).sha256, limit, 0);
-  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
-  const members = project.memberPaths.filter(name => !reserved.has(name)).map(name =>
-    [name, name === path ? changed : project.readMember(name)] as const);
-  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updated, project.score.original, members, limits);
-  const reopened = await inspectEditionOstfp(output.copyBytes(), limits);
+  const reopened = await reopenProductionEdit(project, manifest, documents, indexOfProduction, changed, companions, limits);
   const actual = reopened.inspectAudioVisit(planId, visitId, maxChecks).groups.find(row => row.groupId === groupId);
   const expectedSource = compId === undefined ? "saved" : "visit";
   const expectedComp = compId === undefined ? group.activeCompId : compId;
@@ -280,18 +278,7 @@ async function stageNativeAudioRegionChange(
   if (sourceStartFrame + sourceFrameCount > wave.frameCount) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.");
   }
-  const companions = documents.flatMap((document, index) => {
-    if (document.role !== "expression" && document.role !== "dsp") return [];
-    const bytes = project.readMember(document.path);
-    const value = parseJson(bytes.copyBytes(), "round-trip") as Record<string, unknown>;
-    const common = ["profile", "profileVersion", "id", "score", "resources", "productionSha256"];
-    const fields = document.role === "expression" ? ["vocabularies", "lanes"] : ["graphs"];
-    if (Object.keys(value).some(key => !common.includes(key) && !fields.includes(key)) ||
-        fields.some(key => !Array.isArray(value[key]) || value[key].length)) {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires separate review of active companion content.");
-    }
-    return value.productionSha256 === undefined ? [] : [{ path: document.path, bytes, index }];
-  });
+  const companions = readResourceOnlyCompanionPins(project, documents);
   const fieldsToChange = Object.entries(change).filter(([field, value]) => region[field] !== value);
   if (!fieldsToChange.length) return project.original;
   const limit = limits.maxExpandedBytes;
@@ -300,9 +287,35 @@ async function stageNativeAudioRegionChange(
     changed = replaceValidatedArrayScalars(changed.copyBytes(), "audioRegions", field, new Map([[index, value]]), limit);
   }
   const productionIndex = documents.findIndex(document => document.path === placement.documentPath);
+  const reopened = await reopenProductionEdit(project, manifest.copyBytes(), documents, productionIndex, changed, companions, limits, review);
+  reopened.inspectNativeAudioRegionPlacement(regionId, maxChecks);
+  return reopened.original;
+}
+
+function readResourceOnlyCompanionPins(project: OstfpInspection<"6.0.0">, documents: EvidenceDescriptor[]) {
+  return documents.flatMap((document, index) => {
+    if (document.role !== "expression" && document.role !== "dsp") return [];
+    const bytes = project.readMember(document.path);
+    const value = parseJson(bytes.copyBytes(), "round-trip") as Record<string, unknown>;
+    const common = ["profile", "profileVersion", "id", "score", "resources", "productionSha256"];
+    const fields = document.role === "expression" ? ["vocabularies", "lanes"] : ["graphs"];
+    if (Object.keys(value).some(key => !common.includes(key) && !fields.includes(key)) ||
+        fields.some(key => !Array.isArray(value[key]) || value[key].length)) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
+    }
+    return value.productionSha256 === undefined ? [] : [{ path: document.path, bytes, index }];
+  });
+}
+
+async function reopenProductionEdit(
+  project: OstfpInspection<"6.0.0">, manifest: Uint8Array, documents: EvidenceDescriptor[], productionIndex: number,
+  changed: ByteSequence, companions: ReturnType<typeof readResourceOnlyCompanionPins>, limits: OstfpLimits,
+  review?: ProductionWaveEvidenceReview,
+) {
+  const limit = limits.maxExpandedBytes;
   const productionDigest = (await changed.identify()).sha256;
-  let updated = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", productionDigest, limit, productionIndex);
-  const replacements = new Map([[placement.documentPath, changed]]);
+  let updated = replaceValidatedNestedString(manifest, "documents", "sha256", productionDigest, limit, productionIndex);
+  const replacements = new Map([[documents[productionIndex]!.path, changed]]);
   for (const companion of companions) {
     const rebound = replaceValidatedNestedString(companion.bytes.copyBytes(), null, "productionSha256", productionDigest, limit);
     replacements.set(companion.path, rebound);
@@ -315,7 +328,5 @@ async function stageNativeAudioRegionChange(
   if (review) members.push([review.historyPath, project.original]);
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), checkpoint?.manifest ?? updated,
     project.score.original, members, limits);
-  const reopened = await inspectEditionOstfp(output.copyBytes(), limits);
-  reopened.inspectNativeAudioRegionPlacement(regionId, maxChecks);
-  return reopened.original;
+  return inspectEditionOstfp(output.copyBytes(), limits);
 }

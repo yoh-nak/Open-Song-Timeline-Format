@@ -1204,7 +1204,7 @@ await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)
 
 **Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
 
-Prepara una selección para una Visit finita en un OSTFP con Production Session y sin dispositivos.
+Prepara una selección para una Visit finita en un OSTFP sin dispositivos y con los documentos adjuntos admitidos.
 
 ~~~js
 await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)

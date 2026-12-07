@@ -3486,7 +3486,7 @@ stage_draft_track_unfreeze_all(source: bytes, limits: OstfpLimits, *, expected_p
 
 **Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
 
-Prepara una selección para una Visit finita en un OSTFP con Production Session y sin dispositivos.
+Prepara una selección para una Visit finita en un OSTFP sin dispositivos y con los documentos adjuntos admitidos.
 
 ~~~python
 stage_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str, visit_id: str, comp_id: str | None, max_checks: int) -> ByteSequence

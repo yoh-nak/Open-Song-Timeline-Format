@@ -3211,7 +3211,7 @@ stage_draft_track_unfreeze_all(source: bytes, limits: OstfpLimits, *, expected_p
 
 **仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
 
-Stage a finite Visit override for a device-free Production-only OSTFP.
+Stage a finite Visit override for a device-free OSTFP with supported Production companions.
 
 ~~~python
 stage_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str, visit_id: str, comp_id: str | None, max_checks: int) -> ByteSequence

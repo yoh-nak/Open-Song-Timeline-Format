@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 付随文書を保持してVisit別Compを指定・解除する
+
+ExpressionとPortable DSPが素材だけを参照するOSTFPで、VisitのComp指定と解除に対応した。既存のProduction参照を更新し、Productionへの参照を持たない文書は元のバイト列を保持する。共有素材、スコア、WAVを保持し、両SDKが同じOSTFPを出力することを確認した。
+
 ## Visitの無音指定を保存済みプロジェクトで解除・Undoする
 
 JavaScriptとPythonの参考ホストで公開APIを使い、無音指定を解除した候補をプレビューしてSQLiteへ保存した。保存後は二回目のVisitで既定のルームテイクが鳴り、Undo後は解除前のOSTFPと無音指定が復元された。別テイクの指定が先に保存された場合、古い保存やUndoを拒否した。各状態で一回目のComp指定を保持し、全110フレームのステレオPCMを照合した。

@@ -766,7 +766,7 @@ SQLite 参考宿主从预览时取得的检查点字节和修订准备裁剪。�
 
 Windows 测试样例还从已核对的 OSTFP 原件生成第二次 Visit 的选择候选，并在包历史中保留该文件。Python 通过 SQLite 验证预览、保存、过期保存拒绝、撤销、过期撤销拒绝以及保存回执重放。JavaScript 重新打开候选、恢复历史条目，并将恢复的每个成员与自行绑定 WAV 的结果比对。测试样例负责写入 Production 选择。通用 SDK 写入器和独立 DAW 验证仍待完成。
 
-TypeScript 和 Python 的公开 API 为一个有限 Visit 生成 Comp ID 或显式静音的候选。清除 API 删除对应的覆盖，播放时采用 Audio Take Group 已保存的选择。清除未设置的覆盖会返回原始归档，其他 Visit 的设置会保留。适用范围为仅含无设备 Production Session 的 OSTFP。命令行示例将每个结果写入新文件。
+TypeScript 和 Python 的公开 API 为一个有限 Visit 生成 Comp 或显式静音的候选。清除 API 移除对应的覆盖，使播放采用 Audio Take Group 已保存的选择。清除不存在的覆盖会返回原始归档，其他 Visit 的设置会保留。无设备的项目可包含仅声明资源的 Expression 和 Portable DSP 文档。SDK 更新已有的 Production 引用摘要，保留未引用 Production 的文档和共享资源。命令行示例为每个结果创建新文件。
 
 JavaScript 和 Python 参考宿主会预览清除第二次 Visit 的显式静音，再通过 SQLite 核对修订并保存。撤销会恢复宿主保留的原始 OSTFP 字节。如果选择另一 Comp 的并发编辑已保存，过期的保存或撤销不会覆盖该编辑。两个宿主均会重新打开每种结果、核对第一次 Visit 的显式选择，并针对默认、静音或另一 Comp 的预期输出核对全部 110 帧立体声 PCM。独立 DAW 的验证仍待完成。
 

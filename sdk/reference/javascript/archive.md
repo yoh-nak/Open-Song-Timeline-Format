@@ -1087,7 +1087,7 @@ await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)
 
 **仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
 
-Stage a finite Visit override for a device-free Production-only OSTFP.
+Stage a finite Visit override for a device-free OSTFP with supported Production companions.
 
 ~~~js
 await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)

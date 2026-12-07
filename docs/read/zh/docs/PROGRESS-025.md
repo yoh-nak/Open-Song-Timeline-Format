@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2461
+[全部记录](PROGRESS.md) · 2401–2462
+
+<a id="付随文書を保持してvisit別compを指定解除する"></a>
+## 保留附属文档并设置或清除指定 Visit 的 Comp
+
+在 Expression 和 Portable DSP 仅声明资源的 OSTFP 中，现可设置和清除指定 Visit 的 Comp。现有的 Production 引用摘要会更新，未引用 Production 的附属文档保留原始字节。两个 SDK 生成了完全一致的 OSTFP，并保留共享资源、Score 和 WAV。
 
 <a id="visitの無音指定を保存済みプロジェクトで解除undoする"></a>
 ## 保存和撤销清除 Visit 的静音覆盖

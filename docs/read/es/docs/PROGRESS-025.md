@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2461
+[Todos los registros](PROGRESS.md) · 2401–2462
+
+<a id="付随文書を保持してvisit別compを指定解除する"></a>
+## Asignar o quitar un Comp por Visit y conservar los documentos adjuntos
+
+Asignar y quitar un Comp por Visit funciona en OSTFP cuyos documentos Expression y Portable DSP solo declaran recursos. Se actualizan los hashes existentes que fijan Production. Los documentos adjuntos sin esa referencia conservan sus bytes originales. Ambos SDK generaron un OSTFP idéntico y conservaron el recurso compartido, el Score y los WAV.
 
 <a id="visitの無音指定を保存済みプロジェクトで解除undoする"></a>
 ## Guardar y deshacer la eliminación del silencio explícito en una Visit

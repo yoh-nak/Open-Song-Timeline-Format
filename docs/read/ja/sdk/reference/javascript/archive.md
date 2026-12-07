@@ -1204,7 +1204,7 @@ await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)
 
 **関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
 
-デバイスがなくProduction Sessionだけを含むOSTFPで、有限Visitの選択候補を作る。
+対応するProductionの付随文書を含む、デバイスのないOSTFPで有限Visitの選択候補を作る。
 
 ~~~js
 await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)

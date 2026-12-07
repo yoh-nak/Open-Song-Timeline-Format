@@ -147,7 +147,7 @@ def stage_ostfp_audio_visit_comp_selection(
     source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str,
     visit_id: str, comp_id: str | None, max_checks: int,
 ) -> ByteSequence:
-    """Stage a finite Visit override for a device-free Production-only OSTFP."""
+    """Stage a finite Visit override for a device-free OSTFP with supported Production companions."""
     if comp_id is not None and (not isinstance(comp_id, str) or not comp_id):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a Comp ID or explicit silence.")
     return _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, comp_id, clear=False)
@@ -169,14 +169,17 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
         raise SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.")
     manifest = project.read_member("manifest.json").copy_bytes()
     documents = parse_json(manifest, require_number_round_trip=True)["documents"]
-    if len(documents) != 1 or documents[0]["role"] != "productionSession":
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires a Production-only package.")
-    path = documents[0]["path"]
+    production_index = next((i for i, doc in enumerate(documents) if doc["role"] == "productionSession"), None)
+    if production_index is None or any(i != production_index and doc["role"] not in {"expression", "dsp"}
+                                       for i, doc in enumerate(documents)):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires supported Production documents.")
+    path = documents[production_index]["path"]
     production = project.read_member(path).copy_bytes()
     data = parse_json(production, require_number_round_trip=True)
     fields = {"profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes"}
     if set(data) - fields or data.get("devices"):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires device-free Production without other editing dependencies.")
+    companions = _read_resource_only_companion_pins(project, documents)
     issues = project.inspect_audio_visit_override_diagnostics(max_checks, include_saved_selection=True)
     if issues:
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", pointer=issues[0].pointer)
@@ -205,11 +208,7 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
         changed = _append_validated_array_members(production, selection_path, (selection,), limit)
     else:
         changed = _replace_validated_array_scalars(production, selection_path, "compId", {existing: comp_id}, limit)
-    manifest = _replace_validated_nested_string(manifest, "documents", "sha256", changed.identify().sha256, limit, index=0)
-    reserved = {"mimetype", "manifest.json", project.score_path}
-    members = [(name, changed if name == path else project.read_member(name)) for name in project.member_paths if name not in reserved]
-    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest, project.score.original, members, limits)
-    reopened = inspect_edition_ostfp(output.copy_bytes(), limits)
+    reopened = _reopen_production_edit(project, manifest, documents, production_index, changed, companions, limits)
     visit = reopened.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)
     expected_source = "saved" if clear else "visit"
@@ -250,6 +249,21 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
     source_frame_count = change.get("sourceFrameCount", placement.source_frame_count)
     if source_start_frame + source_frame_count > wave[0]:
         raise SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.")
+    companions = _read_resource_only_companion_pins(project, documents)
+    fields_to_change = {field: value for field, value in change.items() if data["audioRegions"][region_index][field] != value}
+    if not fields_to_change:
+        return project.original
+    limit = limits.max_expanded_bytes
+    changed = ByteSequence.capture(production, limit)
+    for field, value in fields_to_change.items():
+        changed = _replace_validated_array_scalars(changed.copy_bytes(), "audioRegions", field, {region_index: value}, limit)
+    doc_index = next(i for i, doc in enumerate(documents) if doc["path"] == path)
+    reopened = _reopen_production_edit(project, manifest.copy_bytes(), documents, doc_index, changed, companions, limits, review)
+    reopened.inspect_native_audio_region_placement(region_id, max_checks)
+    return reopened.original
+
+
+def _read_resource_only_companion_pins(project, documents):
     companions = []
     for index, doc in enumerate(documents):
         if doc["role"] not in {"expression", "dsp"}:
@@ -259,20 +273,17 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
         common = {"profile", "profileVersion", "id", "score", "resources", "productionSha256"}
         fields = {"vocabularies", "lanes"} if doc["role"] == "expression" else {"graphs"}
         if set(value) - common - fields or any(value.get(key) != [] for key in fields):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires separate review of active companion content.")
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.")
         if "productionSha256" in value:
             companions.append((doc["path"], member, index))
-    fields_to_change = {field: value for field, value in change.items() if data["audioRegions"][region_index][field] != value}
-    if not fields_to_change:
-        return project.original
+    return companions
+
+
+def _reopen_production_edit(project, manifest, documents, production_index, changed, companions, limits, review=None):
     limit = limits.max_expanded_bytes
-    changed = ByteSequence.capture(production, limit)
-    for field, value in fields_to_change.items():
-        changed = _replace_validated_array_scalars(changed.copy_bytes(), "audioRegions", field, {region_index: value}, limit)
-    doc_index = next(i for i, doc in enumerate(documents) if doc["path"] == path)
     production_digest = changed.identify().sha256
-    updated = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256", production_digest, limit, index=doc_index)
-    replacements = {}
+    updated = _replace_validated_nested_string(manifest, "documents", "sha256", production_digest, limit, index=production_index)
+    replacements = {documents[production_index]["path"]: changed}
     for companion_path, member, index in companions:
         rebound = _replace_validated_nested_string(member.copy_bytes(), None, "productionSha256", production_digest, limit)
         replacements[companion_path] = rebound
@@ -281,13 +292,10 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
     if review is not None:
         updated, evidence = _checkpoint_production_evidence(project, updated, documents, review, None, limits)
         replacements.update(evidence)
-    replacements[path] = changed
     reserved = {"mimetype", "manifest.json", project.score_path}
     members = [(name, replacements[name] if name in replacements else project.read_member(name))
                for name in project.member_paths if name not in reserved]
     if review is not None:
         members.append((review.history_path, project.original))
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated, project.score.original, members, limits)
-    reopened = inspect_edition_ostfp(output.copy_bytes(), limits)
-    reopened.inspect_native_audio_region_placement(region_id, max_checks)
-    return reopened.original
+    return inspect_edition_ostfp(output.copy_bytes(), limits)

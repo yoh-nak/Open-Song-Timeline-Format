@@ -1697,7 +1697,7 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 
 传入已审阅的 OSTFP 字节及其标识、Audio Take Group ID、有限 Performance Plan ID 和 Visit ID。组的 Source Tick 范围必须与 Visit 重合。传入同组的 Comp ID 即可选择其已生成的输出。显式静音在 JavaScript 中传入 `null` ，在 Python 中传入 `None` 。清除 API 删除对应的行，Visit 播放时采用该组已保存的选择。编辑一项 Visit 会保留其他 Visit 项、组的已保存选择、Score 和 WAV。再次指定相同的显式值，或清除不存在的设置，都会返回原始归档字节。
 
-这些写入器适用于仅含一份 Production Session 且无设备的 OSTFP。附属文档、包证据、Audio Model、自动化或宿主扩展会导致 `SDK.UNSUPPORTED_FORMAT`。已审阅文件的标识过期时返回 `SDK.STALE_ARTIFACT`。Comp 不存在或组与 Visit 范围不重合时返回 `SDK.UNRESOLVED_RESOURCE`。参数或已保存结构无效时返回 `SDK.INVALID_ARGUMENT` 或 `SDK.INVALID_STRUCTURE`。ZIP 限制适用于两个归档文件， `maxChecks` 限制每次验证或 Visit 查询的工作量。超过限制时返回 `SDK.RESOURCE_LIMIT`。候选文件可用于预览。应用负责核对修订后保存及撤销。
+这些写入器适用于无设备的 OSTFP。包内包含一份 Production Session，并可包含仅声明资源且词汇表、轨道或图列表为空的 Expression 和 Portable DSP 文档。写入时会更新现有的 Production 引用摘要及对应的 Manifest 摘要。未引用 Production 的文档和已绑定资源保留原始字节。含有活动内容的附属文档、其他角色的附属文档、包证据、Audio Model、自动化或宿主扩展会导致 `SDK.UNSUPPORTED_FORMAT`。已审阅文件的标识过期时返回 `SDK.STALE_ARTIFACT`。Comp 不存在或组与 Visit 范围不重合时返回 `SDK.UNRESOLVED_RESOURCE`。参数或已保存结构无效时返回 `SDK.INVALID_ARGUMENT` 或 `SDK.INVALID_STRUCTURE`。ZIP 限制适用于两个归档文件， `maxChecks` 限制每次验证或 Visit 查询的工作量。超过限制时返回 `SDK.RESOURCE_LIMIT`。候选文件可用于预览。应用负责核对修订后保存及撤销。
 
 ```sh
 node examples/sdk/tools-editing/bind-production-wave.mjs --visit-comp bound.ostfp alternate.ostfp room-group fade-plan fade-repeat alternate-comp
