@@ -641,6 +641,8 @@ The standalone Python `OnePoleLowPass`, `Biquad` and `Fir` wrappers borrow separ
 
 The standalone Python planar chain runs low-pass and lookahead limiting on shared left and right buffers. It compensates startup latency and writes the pending tail to produce the input frame count, including clips shorter than the lookahead.
 
+The installed C++ example also composes planar low-pass and lookahead limiting. It uses host-owned buffers, drains the limiter’s pending output, and matches the frame-aligned interleaved reference across block sizes.
+
 The standalone planar WAV example feeds mono or stereo PCM through the low-pass and limiter in blocks. It preserves the input sample rate, channel count and duration. Its sample ceiling is configurable from −120 to 0 dBFS and defaults to −6 dBFS.
 
 The planar WAV example reports the actual written peak for each channel as a linear fraction of integer PCM full scale. Empty inputs yield zero for every channel.

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストール済みC++ライブラリで左右別の処理をつなぐ
+
+独立C++サンプルを追加し、ホストが所有するステレオバッファでローパスと先読みリミッターをつないだ。インストール済みライブラリを使ったCTestで、5種類のブロック長と、空・1フレームの入力をインターリーブの基準処理と照合した。7フレームの例では2フレームの遅延を補正し、リニアピークは1.0だった。正式リリースは保留。
+
 ## WAV全体のピークとRMSをMCPで要約する
 
 WAV比較クライアントは、ファイル全体を一度に測定し、チャンネル別のピークとRMS、処理前後の差だけを返せる。ピークは処理側の報告と照合する。WindowsのMCP試験で8,193フレームのPCM16と空のWAVを使い、RMSをPCMからの独立計算と照合した。正式リリースは保留。

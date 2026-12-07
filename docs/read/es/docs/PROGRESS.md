@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2301–2316](PROGRESS-024.md) | — | Informar el pico y RMS del archivo completo desde el cliente MCP |
+| [2301–2317](PROGRESS-024.md) | — | Ejecutar un filtro y un limitador por canales con la biblioteca C++ instalada |
 | [2201–2300](PROGRESS-023.md) | — | Renderizar instrumentos C de Portable DSP directamente en búferes por canal |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2100](PROGRESS-021.md) | — | Generar cuatro compases con los ID de clip del proyecto |

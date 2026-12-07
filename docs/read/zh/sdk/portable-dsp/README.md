@@ -1567,6 +1567,18 @@ drain    (0.125, -0.0625)  (1, 0.5)
 
 [示例源码](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp)
 
+<a name="chain-planar-effects-in-standalone-c"></a>
+
+### 在独立 C++ 中串联分声道效果
+
+使用已安装库的 C++ 示例依次将宿主拥有的左右 Float32 缓冲区传给 `OnePoleLowPass` 和 `SamplePeakLimiter`。两个处理器为 48 kHz 音频准备一次并原地处理同一组声道缓冲区。输入结束后从限幅器排出已滤波的剩余样本，移除开头两帧延迟以保持输入时长。
+
+```sh
+ctest --test-dir example-build -C Release -R '^portable_dsp_planar_effect_chain$' -V
+```
+
+测试将 1、2、3、5、8 帧分块处理的 Float32 样本与单块交错处理结果核对，并覆盖空输入与单帧输入。七帧片段的线性样本峰值为 1.0。 [示例源码](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>

@@ -1,4 +1,22 @@
 {
+  "インストール済みC++ライブラリで左右別の処理をつなぐ": {
+    "en": "Run a planar filter and limiter chain against the installed C++ library",
+    "ja": "インストール済みC++ライブラリで左右別の処理をつなぐ",
+    "es": "Ejecutar un filtro y un limitador por canales con la biblioteca C++ instalada",
+    "zh": "用已安装的 C++ 库串联分声道滤波与限幅"
+  },
+  "独立C++サンプルを追加し、ホストが所有するステレオバッファでローパスと先読みリミッターをつないだ。インストール済みライブラリを使ったCTestで、5種類のブロック長と、空・1フレームの入力をインターリーブの基準処理と照合した。7フレームの例では2フレームの遅延を補正し、リニアピークは1.0だった。正式リリースは保留。": {
+    "en": "The standalone C++ example chains one-pole low-pass and lookahead limiting through host-owned stereo buffers. The installed-library CTest compared five block sizes with the interleaved reference, including one-frame and empty input. The seven-frame render compensated two frames of latency and reached a linear peak of 1.0. The formal release remains on hold.",
+    "ja": "独立C++サンプルを追加し、ホストが所有するステレオバッファでローパスと先読みリミッターをつないだ。インストール済みライブラリを使ったCTestで、5種類のブロック長と、空・1フレームの入力をインターリーブの基準処理と照合した。7フレームの例では2フレームの遅延を補正し、リニアピークは1.0だった。正式リリースは保留。",
+    "es": "El ejemplo C++ independiente encadena un paso bajo de un polo y un limitador anticipado sobre búferes estéreo del anfitrión. CTest con la biblioteca instalada comparó cinco tamaños de bloque con la referencia intercalada, incluidas entradas vacías y de un fotograma. El clip de siete fotogramas compensó dos fotogramas de retardo y alcanzó un pico lineal de 1.0. La publicación formal sigue en pausa.",
+    "zh": "独立 C++ 示例在宿主拥有的立体声缓冲区中串联一阶低通和前瞻限幅。使用已安装库的 CTest 将五种块长度与交错参考核对，并覆盖空输入和单帧输入。七帧输出补偿了两帧延迟，线性峰值为 1.0。正式发行仍暂缓。"
+  },
+  "The installed C++ example also composes planar low-pass and lookahead limiting. It uses host-owned buffers, drains the limiter’s pending output, and matches the frame-aligned interleaved reference across block sizes.": {
+    "en": "The installed C++ example also composes planar low-pass and lookahead limiting. It uses host-owned buffers, drains the limiter’s pending output, and matches the frame-aligned interleaved reference across block sizes.",
+    "ja": "インストール済みC++ライブラリの実行例でも、左右別のローパスと先読みリミッターをつなげます。ホストのバッファを使い、リミッターに残る出力を取り出し、複数のブロック長でフレーム位置をそろえた基準処理と照合します。",
+    "es": "El ejemplo con la biblioteca C++ instalada también encadena un paso bajo por canales y un limitador anticipado. Usa los búferes del anfitrión, vacía la salida pendiente y coincide con la referencia intercalada alineada en varios tamaños de bloque.",
+    "zh": "已安装库的 C++ 示例也能串联分声道低通和前瞻限幅。它使用宿主缓冲区并排出剩余输出，多种块长度下的结果均与帧对齐的交错参考匹配。"
+  },
   "WAV全体のピークとRMSをMCPで要約する": {
     "en": "Report whole-file peak and RMS from the planar MCP client",
     "ja": "WAV全体のピークとRMSをMCPで要約する",

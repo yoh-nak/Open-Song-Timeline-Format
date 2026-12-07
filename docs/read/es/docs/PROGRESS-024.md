@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2316
+[Todos los registros](PROGRESS.md) · 2301–2317
+
+<a id="インストール済みcライブラリで左右別の処理をつなぐ"></a>
+## Ejecutar un filtro y un limitador por canales con la biblioteca C++ instalada
+
+El ejemplo C++ independiente encadena un paso bajo de un polo y un limitador anticipado sobre búferes estéreo del anfitrión. CTest con la biblioteca instalada comparó cinco tamaños de bloque con la referencia intercalada, incluidas entradas vacías y de un fotograma. El clip de siete fotogramas compensó dos fotogramas de retardo y alcanzó un pico lineal de 1.0. La publicación formal sigue en pausa.
 
 <a id="wav全体のピークとrmsをmcpで要約する"></a>
 ## Informar el pico y RMS del archivo completo desde el cliente MCP

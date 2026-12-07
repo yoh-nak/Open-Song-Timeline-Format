@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2301–2316](PROGRESS-024.md) | — | Report whole-file peak and RMS from the planar MCP client |
+| [2301–2317](PROGRESS-024.md) | — | Run a planar filter and limiter chain against the installed C++ library |
 | [2201–2300](PROGRESS-023.md) | — | Render Portable DSP C instruments directly into separate channel buffers |
 | [2101–2200](PROGRESS-022.md) | — | List all 100 archive 014 entries in the four language indexes |
 | [2001–2100](PROGRESS-021.md) | — | Generate four bars using the project’s clip IDs |

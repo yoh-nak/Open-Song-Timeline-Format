@@ -15,6 +15,9 @@ target_link_libraries(portable_dsp_stereo_compressor PRIVATE PortableDSP::portab
 add_executable(portable_dsp_stereo_limiter limit_stereo.cpp)
 target_link_libraries(portable_dsp_stereo_limiter PRIVATE PortableDSP::portable_dsp)
 
+add_executable(portable_dsp_planar_effect_chain filter_and_limit_stereo.cpp)
+target_link_libraries(portable_dsp_planar_effect_chain PRIVATE PortableDSP::portable_dsp)
+
 add_executable(portable_dsp_sine_voice play_sine_voice.cpp)
 target_link_libraries(portable_dsp_sine_voice PRIVATE PortableDSP::portable_dsp)
 
@@ -45,6 +48,7 @@ add_test(NAME portable_dsp_standalone_gain_timeline COMMAND portable_dsp_gain_ti
 add_test(NAME portable_dsp_stereo_compressor COMMAND portable_dsp_stereo_compressor)
 add_test(NAME portable_dsp_stereo_limiter COMMAND portable_dsp_stereo_limiter)
 add_test(NAME portable_dsp_stereo_lookahead COMMAND portable_dsp_stereo_limiter --lookahead)
+add_test(NAME portable_dsp_planar_effect_chain COMMAND portable_dsp_planar_effect_chain)
 add_test(NAME portable_dsp_standalone_sine COMMAND portable_dsp_sine_voice)
 add_test(NAME portable_dsp_standalone_sine_planar COMMAND portable_dsp_sine_voice --planar)
 add_test(NAME portable_dsp_standalone_sine_note_gain COMMAND portable_dsp_sine_voice --note-gain)

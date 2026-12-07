@@ -1567,6 +1567,18 @@ drain    (0.125, -0.0625)  (1, 0.5)
 
 [実行例のソース](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp)
 
+<a name="chain-planar-effects-in-standalone-c"></a>
+
+### 独立したC++アプリで左右別にエフェクトをつなぐ
+
+インストール済みライブラリを使うC++の例では、ホストが所有する左右のFloat32バッファを `OnePoleLowPass` と `SamplePeakLimiter` に順に渡します。48 kHzで一度準備し、左右のバッファをその場で処理します。入力の末尾ではリミッターに残る処理済みサンプルを取り出し、先頭の遅延2フレームを除いて入力と同じ長さにそろえます。
+
+```sh
+ctest --test-dir example-build -C Release -R '^portable_dsp_planar_effect_chain$' -V
+```
+
+CTestでは1・2・3・5・8フレームに分割し、1ブロックのインターリーブ処理とFloat32サンプルを照合します。空の入力と1フレームの入力も確認します。7フレームの入力ではリニアピークが1.0になります。 [実行例のソース](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>

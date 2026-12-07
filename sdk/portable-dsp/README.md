@@ -1493,6 +1493,18 @@ drain    (0.125, -0.0625)  (1, 0.5)
 
 [Example source](examples/standalone/limit_stereo.cpp)
 
+<a name="chain-planar-effects-in-standalone-c"></a>
+
+### Chain planar effects in standalone C++
+
+The installed-library C++ example passes the host’s left and right Float32 buffers through `OnePoleLowPass` and `SamplePeakLimiter`. It prepares both processors once for a 48 kHz stream, then processes the same planes in place. At end of input, it drains the limiter’s pending filtered samples into the planes and drops two startup frames to recover the input duration.
+
+```sh
+ctest --test-dir example-build -C Release -R '^portable_dsp_planar_effect_chain$' -V
+```
+
+The test compares Float32 samples against a one-block interleaved render at block sizes of 1, 2, 3, 5 and 8 frames. It also checks empty and single-frame clips. For the seven-frame clip the linear sample peak is 1.0. [Example source](examples/standalone/filter_and_limit_stereo.cpp)
+
 <a name="standalone-sine-voice"></a>
 
 ### Render a standalone sine instrument voice

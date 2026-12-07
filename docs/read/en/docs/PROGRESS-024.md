@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2316
+[All entries](PROGRESS.md) · 2301–2317
+
+<a id="インストール済みcライブラリで左右別の処理をつなぐ"></a>
+## Run a planar filter and limiter chain against the installed C++ library
+
+The standalone C++ example chains one-pole low-pass and lookahead limiting through host-owned stereo buffers. The installed-library CTest compared five block sizes with the interleaved reference, including one-frame and empty input. The seven-frame render compensated two frames of latency and reached a linear peak of 1.0. The formal release remains on hold.
 
 <a id="wav全体のピークとrmsをmcpで要約する"></a>
 ## Report whole-file peak and RMS from the planar MCP client

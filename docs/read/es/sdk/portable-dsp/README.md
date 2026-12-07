@@ -1567,6 +1567,18 @@ drain    (0.125, -0.0625)  (1, 0.5)
 
 [Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp)
 
+<a name="chain-planar-effects-in-standalone-c"></a>
+
+### Encadenar efectos por canales en C++ independiente
+
+El ejemplo C++ usa la biblioteca instalada y pasa los búferes Float32 izquierdo y derecho del anfitrión por `OnePoleLowPass` y `SamplePeakLimiter`. Prepara los procesadores una vez a 48 kHz y procesa los mismos planos en el sitio. Al terminar, vacía las muestras filtradas que quedan en el limitador y retira dos fotogramas iniciales para conservar la duración de entrada.
+
+```sh
+ctest --test-dir example-build -C Release -R '^portable_dsp_planar_effect_chain$' -V
+```
+
+La prueba compara las muestras Float32 con una renderización intercalada en un bloque y usa tamaños de 1, 2, 3, 5 y 8 fotogramas. También cubre entradas vacías y de un fotograma. El pico lineal del clip de siete fotogramas es 1.0. [Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>
