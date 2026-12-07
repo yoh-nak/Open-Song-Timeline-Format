@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2379
+[Todos los registros](PROGRESS.md) · 2301–2380
+
+<a id="clapサイドチェーンを別インスタンスで再現する"></a>
+## Reproducir la cadena lateral CLAP en una instancia nueva
+
+El host de referencia de Windows cargó el umbral y la relación guardados en una nueva instancia CLAP. Con la misma entrada principal y señal de detección, ambas instancias coincidieron muestra a muestra con el procesamiento directo en C++, en bloques completos y divididos. Pasaron las 15 pruebas CLAP. La publicación formal sigue en pausa.
 
 <a id="clapサイドチェーンのしきい値と比率を調整する"></a>
 ## Ajustar umbral y relación en la cadena lateral CLAP

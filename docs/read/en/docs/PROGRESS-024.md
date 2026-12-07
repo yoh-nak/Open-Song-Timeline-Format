@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2379
+[All entries](PROGRESS.md) · 2301–2380
+
+<a id="clapサイドチェーンを別インスタンスで再現する"></a>
+## Replay CLAP sidechain settings in a fresh instance
+
+The Windows reference host loaded saved threshold and ratio settings into a fresh CLAP instance. With the same main input and key, both instances matched direct C++ processing sample for sample across whole and split blocks. All 15 CLAP tests passed. Formal release remains on hold.
 
 <a id="clapサイドチェーンのしきい値と比率を調整する"></a>
 ## Adjust threshold and ratio in the CLAP sidechain

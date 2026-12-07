@@ -3833,6 +3833,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 The host sends each change at its sample offset. Changes at the same offset are applied in event order, then the new curve is used for that frame. The detector envelope continues without resetting. Saving plugin state captures both settings. Loading that state restores the settings for the next processing block. A malformed state or failed audio block leaves the current settings intact.
 
+The reference host saves a threshold of −12 dBFS and a 2:1 ratio, then loads them into a fresh instance before activation. With the same stereo input and mono key, both instances match the direct C++ compressor sample for sample, including across split blocks.
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

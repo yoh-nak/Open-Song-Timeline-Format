@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPサイドチェーンを別インスタンスで再現する
+
+Windowsの参照ホストで、保存したしきい値と圧縮比を新しいCLAPインスタンスへ読み込んだ。同じ主入力と検出信号をまとめて処理しても分割して処理しても、両インスタンスの出力はC++の直接処理とサンプル単位で一致した。CLAPの15試験が通過した。正式リリースは保留。
+
 ## CLAPサイドチェーンのしきい値と比率を調整する
 
 CLAPホストにしきい値と圧縮比を公開した。変更は指定フレームで適用し、検出エンベロープは引き継ぐ。設定の保存と再読込、同じ位置での複数の変更、処理エラー時の設定保持を参照ホストで確認した。正式リリースは保留。

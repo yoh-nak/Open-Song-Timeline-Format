@@ -3966,6 +3966,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 宿主按采样偏移发送变更。同一偏移的变更按事件顺序合并，新曲线在该帧生效，检测包络保持连续。保存插件状态时会记录两项设置，加载后从下一处理块开始生效。损坏的状态或失败的音频块会保留当前设置。
 
+参考宿主保存 −12 dBFS 的阈值和 2:1 的压缩比，并在激活新实例之前载入设置。使用相同的立体声主输入和单声道检测信号时，两个实例的输出都与直接调用 C++ 压缩器的输出逐样本一致，分块处理时也一样。
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

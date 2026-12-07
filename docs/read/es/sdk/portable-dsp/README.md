@@ -3966,6 +3966,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 El host envía cada cambio con su posición de muestreo. Para una misma posición se combinan los cambios en el orden de los eventos y se aplica la nueva curva en ese cuadro. La envolvente del detector continúa. Al guardar el estado se conservan ambos ajustes. Al cargarlo se recuperan para el bloque siguiente. Un estado mal formado o un bloque de audio fallido conserva los valores vigentes.
 
+El host de referencia guarda un umbral de −12 dBFS y una relación de 2:1 y los carga en una instancia nueva antes de activarla. Con la misma entrada estéreo y señal de detección mono, ambas instancias coinciden muestra a muestra con el compresor C++, incluso al dividir los bloques.
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

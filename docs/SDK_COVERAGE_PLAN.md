@@ -652,6 +652,8 @@ An optional CLAP example exposes a stereo main input and dedicated mono detector
 
 The CLAP sidechain also exposes threshold and ratio in physical units. The reference host verifies sample-offset changes, shared envelope, parameter state recall and rejection of a truncated state or failed audio block. [CLAP sidechain controls](../sdk/portable-dsp/README.md#clap-sidechain-controls)
 
+The Windows reference host also loads saved sidechain controls before activating a fresh instance. Both instances match direct C++ processing sample for sample with the same stereo main input and mono key, across whole and split blocks.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

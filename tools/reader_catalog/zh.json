@@ -1,4 +1,7 @@
 {
+  "The Windows reference host also loads saved sidechain controls before activating a fresh instance. Both instances match direct C++ processing sample for sample with the same stereo main input and mono key, across whole and split blocks.": "Windows 参考宿主在激活新实例前加载已保存的侧链设置。使用相同的立体声主输入和单声道检测信号时，两个实例在整块与分块处理中的输出均与 C++ 直接处理逐样本一致。",
+  "CLAPサイドチェーンを別インスタンスで再現する": "在新实例中复现 CLAP 侧链",
+  "Windowsの参照ホストで、保存したしきい値と圧縮比を新しいCLAPインスタンスへ読み込んだ。同じ主入力と検出信号をまとめて処理しても分割して処理しても、両インスタンスの出力はC++の直接処理とサンプル単位で一致した。CLAPの15試験が通過した。正式リリースは保留。": "Windows 参考宿主将保存的阈值和压缩比载入新的 CLAP 实例。使用相同的主输入与检测信号时，两个实例的输出均与直接调用 C++ 处理的输出逐样本一致，整块和分块处理均通过验证。15 项 CLAP 测试全部通过。正式发布暂缓。",
   "CLAP sidechain controls": "CLAP 侧链控制",
   "The CLAP sidechain also exposes threshold and ratio in physical units. The reference host verifies sample-offset changes, shared envelope, parameter state recall and rejection of a truncated state or failed audio block.": "CLAP 侧链以物理单位公开阈值和压缩比。参考宿主验证采样偏移变更、包络连续、状态恢复，以及拒绝截断的状态或无效音频块。",
   "CLAPサイドチェーンのしきい値と比率を調整する": "调整 CLAP 侧链的阈值与压缩比",
