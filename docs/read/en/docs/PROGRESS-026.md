@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2503
+[All entries](PROGRESS.md) · 2501–2504
+
+<a id="検出経路のaudio-trackミュートをvisit編集で保持する"></a>
+## Preserve Audio Track mute in the detector path during Visit edits
+
+When step mute takes effect on an Audio Track, its ordinary output and Send stop contributing to the detector Bus. A direct detector connection follows its mute policy. JavaScript and Python on Windows compared 110 frames and checked clearing the Visit override, Save and Undo.
 
 <a id="上流busのミュートと別トラックの検出信号を照合する"></a>
 ## Check upstream Bus mute alongside an independent detector signal

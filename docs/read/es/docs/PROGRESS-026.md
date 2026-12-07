@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2503
+[Todos los registros](PROGRESS.md) · 2501–2504
+
+<a id="検出経路のaudio-trackミュートをvisit編集で保持する"></a>
+## Conservar el silencio de una pista de audio de la ruta detectora al editar una Visit
+
+Al entrar en vigor el silencio escalonado en una pista de audio, la salida ordinaria y el envío dejan de aportar al bus detector. Una conexión directa sigue su política de silencio. JavaScript y Python en Windows compararon 110 fotogramas y comprobaron el borrado de la selección de Visit, el guardado y la acción de deshacer.
 
 <a id="上流busのミュートと別トラックの検出信号を照合する"></a>
 ## Comprobar el silencio del bus anterior y una señal de detección independiente

@@ -836,6 +836,8 @@ The Visit writers preserve step mute automation on detector-path Buses. In the W
 
 The nested Bus fixture also verifies step mute on the upstream Bus while the detector Bus is muted with `followMute` off. The detector retains the independent third track during each upstream mute and restores the upstream contribution at the start of the repeated Visit. The same comparison runs after clearing the saved Visit override and checks revision-guarded Save and exact Undo.
 
+Visit editing also preserves step mute on source Audio Tracks in the validated detector path. The Windows reference hosts compare direct detector input with both mute policies, plus mixer output and pre-fader Send contributions across a source jump and repeat. Clearing the override preserves the lane through Save and Undo. A mute lane on an unrelated track is rejected.
+
 A Send into the detector source path can start disabled and be enabled by step automation. Both Windows reference hosts verify step and linear Send gain across the source jump and repeat. The writer includes the potentially enabled Send and its source in the dependency checks, preserves the lanes through Save and exact Undo, and refuses Send automation outside the detector path.
 
 A mono detector Bus can receive matching mono inputs. The Windows JavaScript and Python fixtures use two mono WAV sources, compare the Bus sum against each input independently, and verify both taps with a Bus hard clip and its bypass. Explicit silence on the repeat retains the other track. Save and exact Undo preserve the WAVs and routing.
