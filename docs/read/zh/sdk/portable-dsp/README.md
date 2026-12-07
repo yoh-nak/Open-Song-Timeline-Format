@@ -789,6 +789,8 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 
 此独立示例读取单声道或立体声 PCM16 和紧凑的 PCM24。低通截止频率为采样率的四分之一，限幅的采样峰值上限为 −6 dBFS。补偿两帧前瞻延迟后，输出保持原采样率、声道数和帧数。Python 3.12 及以上版本也可读取填充位为零的可扩展 24-in-32 PCM，并输出紧凑的 PCM24。命令打印 JSON 报告，输出路径必须尚不存在。
 
+JSON 报告按 WAV 存储声道的顺序给出 `outputPeakLinear`。每个值是舍入和限幅后实际写入的 PCM 样本绝对值最大值除以满量程。空文件的各声道均报告 0。
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

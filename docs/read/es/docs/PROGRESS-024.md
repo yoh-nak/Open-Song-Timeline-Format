@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2310
+[Todos los registros](PROGRESS.md) · 2301–2311
+
+<a id="wavに書き出したチャンネル別ピークを報告する"></a>
+## Informar los picos escritos por la cadena WAV por canales
+
+El ejemplo WAV informa `outputPeakLinear` por canal a partir de las muestras enteras escritas tras compensar la latencia. En Windows se comparó el informe con PCM16 y PCM24 decodificado de forma independiente, incluido un pico que solo aparece al vaciar los cuadros retenidos. También se verificaron entradas vacías, de un cuadro y de 24 bits en 32. Las seis suites WAV superaron 41 pruebas. La tarea WAV de macOS del cambio anterior pasó en GitHub. La publicación formal sigue en pausa.
 
 <a id="左右別に処理するローパスと先読みリミッターをwavに適用する"></a>
 ## Procesar WAV con el filtro y el limitador por canales

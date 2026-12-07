@@ -750,6 +750,8 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 
 This standalone example reads mono or stereo PCM16 and packed PCM24. It uses a cutoff at one quarter of the sample rate and a −6 dBFS sample ceiling. Two frames of lookahead are compensated so the new file has the same sample rate, channel count and frame count. Python 3.12 or later can also read extensible 24-in-32 PCM with zero padding bits and write it as packed PCM24. The command prints a JSON report and requires a new output path.
 
+The JSON report includes `outputPeakLinear` in stored channel order. Each value is the largest absolute sample actually written after rounding and limiting, divided by the PCM full scale. An empty file reports zero for every channel.
+
 <a name="python-sine-voice"></a>
 
 #### Render the instrument from standalone Python

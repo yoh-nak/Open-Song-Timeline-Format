@@ -1,4 +1,22 @@
 {
+  "WAVに書き出したチャンネル別ピークを報告する": {
+    "en": "Report the peaks actually written by the planar WAV chain",
+    "ja": "WAVに書き出したチャンネル別ピークを報告する",
+    "es": "Informar los picos escritos por la cadena WAV por canales",
+    "zh": "报告分声道 WAV 处理链实际写入的峰值"
+  },
+  "左右別に処理するWAVサンプルが、遅延補正後に書き込んだ整数サンプルからチャンネルごとの `outputPeakLinear` を返す。WindowsではPCM16・PCM24を直接読み直して報告値と照合した。末尾のドレインで初めて現れるピークと、空・1フレーム・24-in-32入力も確認した。WAV関連6組、計41件の試験が成功した。前回のコミットではGitHubのmacOS WAVジョブの成功を確認した。正式リリースは保留。": {
+    "en": "The planar WAV example now reports `outputPeakLinear` per channel from the integer samples written after latency compensation. Windows tests matched the report to independently decoded PCM16 and PCM24, including a peak that only appears in the drained frames, and verified empty, one-frame and 24-in-32 inputs. Six WAV suites passed 41 tests. On the previous commit, the hosted macOS WAV job passed. The formal release remains on hold.",
+    "ja": "左右別に処理するWAVサンプルが、遅延補正後に書き込んだ整数サンプルからチャンネルごとの `outputPeakLinear` を返す。WindowsではPCM16・PCM24を直接読み直して報告値と照合した。末尾のドレインで初めて現れるピークと、空・1フレーム・24-in-32入力も確認した。WAV関連6組、計41件の試験が成功した。前回のコミットではGitHubのmacOS WAVジョブの成功を確認した。正式リリースは保留。",
+    "es": "El ejemplo WAV informa `outputPeakLinear` por canal a partir de las muestras enteras escritas tras compensar la latencia. En Windows se comparó el informe con PCM16 y PCM24 decodificado de forma independiente, incluido un pico que solo aparece al vaciar los cuadros retenidos. También se verificaron entradas vacías, de un cuadro y de 24 bits en 32. Las seis suites WAV superaron 41 pruebas. La tarea WAV de macOS del cambio anterior pasó en GitHub. La publicación formal sigue en pausa.",
+    "zh": "分声道 WAV 示例现在从延迟补偿后实际写入的整数样本计算各声道的 `outputPeakLinear`。Windows 测试将报告值与独立解码的 PCM16 和 PCM24 对比，其中包含只在排空时出现的峰值，也验证了空文件、单帧及 24-in-32 输入。六组 WAV 测试共通过 41 项。上一次提交的 GitHub macOS WAV 任务已通过。正式发行仍暂缓。"
+  },
+  "The planar WAV example reports the actual written peak for each channel as a linear fraction of integer PCM full scale. Empty inputs yield zero for every channel.": {
+    "en": "The planar WAV example reports the actual written peak for each channel as a linear fraction of integer PCM full scale. Empty inputs yield zero for every channel.",
+    "ja": "左右別に処理するWAVサンプルは、書き出した各チャンネルのピークを整数PCMのフルスケールに対する比率で返します。空の入力では全チャンネルが0になります。",
+    "es": "El ejemplo WAV por canales informa el pico realmente escrito en cada canal como fracción lineal de la escala completa del PCM entero. Las entradas vacías devuelven cero en cada canal.",
+    "zh": "分声道 WAV 示例将每个声道实际写入的峰值报告为整数 PCM 满量程的线性比例。空输入的各声道均返回 0。"
+  },
   "左右別に処理するローパスと先読みリミッターをWAVに適用する": {
     "en": "Process WAV with the planar filter and limiter chain",
     "ja": "左右別に処理するローパスと先読みリミッターをWAVに適用する",

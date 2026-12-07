@@ -76,15 +76,17 @@ def describe_pcm16_or_pcm24_wav(name, description, backend, *, required, optiona
 
 
 def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0,
-                              sample_limit_pcm16=32768, sample_limit_pcm24=8388608, compensate_latency=False):
+                              sample_limit_pcm16=32768, sample_limit_pcm24=8388608, compensate_latency=False,
+                              measure_output_peaks=False):
     """Process PCM16 or PCM24, writing 24-bit samples in three bytes."""
     return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2, 3, 4),
                             requested_tail_frames=requested_tail_frames, sample_limit=sample_limit_pcm16,
-                            sample_limit_pcm24=sample_limit_pcm24, compensate_latency=compensate_latency)
+                            sample_limit_pcm24=sample_limit_pcm24, compensate_latency=compensate_latency,
+                            measure_output_peaks=measure_output_peaks)
 
 
 def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requested_tail_frames, sample_limit,
-                     sample_limit_pcm24, compensate_latency):
+                     sample_limit_pcm24, compensate_latency, measure_output_peaks=False):
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
         raise ValueError("Block length must be a positive frame count.")
@@ -111,22 +113,23 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
         source_frames = original.getnframes()
         tail_frames = requested_tail_frames if source_frames else 0
         output_frames = source_frames + tail_frames
+        peaks = [0] * channels if measure_output_peaks else None
+        writer = (partial(write_pcm16_samples, sample_limit=sample_limit, peaks=peaks) if width == 2
+                  else partial(write_pcm24_samples, sample_limit=sample_limit_pcm24, peaks=peaks))
         with _new_pcm_wav(destination, channels=channels, rate=rate, frames=output_frames, width=min(3, width)) as output:
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
                 blocks = _read_pcm_blocks(original, source_frames, width, channels, block_frames)
                 if compensate_latency:
-                    writer = (partial(write_pcm16_samples, sample_limit=sample_limit) if width == 2
-                              else partial(write_pcm24_samples, sample_limit=sample_limit_pcm24))
                     _write_aligned_pcm(processor, output, blocks, source_frames, channels, block_frames, writer)
-                elif width != 2:
+                elif width != 2 or measure_output_peaks:
                     for block in blocks:
                         processor.process(block)
-                        write_pcm24_samples(output, block, sample_limit_pcm24)
+                        writer(output, block)
                     for start in range(0, tail_frames, block_frames):
                         frames = min(block_frames, tail_frames - start)
                         block = array("f", [0]) * (frames * channels)
                         processor.process(block)
-                        write_pcm24_samples(output, block, sample_limit_pcm24)
+                        writer(output, block)
                 else:
                     for block in blocks:
                         write_pcm16_block(processor, output, block, sample_limit)
@@ -140,6 +143,9 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
         result["sampleBits"] = 24
     if width == 4:
         result["sourceContainerBits"] = 32
+    if peaks is not None:
+        full_scale = 32768 if width == 2 else 8388608
+        result["outputPeakLinear"] = [peak / full_scale for peak in peaks]
     return result
 
 
@@ -277,14 +283,25 @@ def _write_aligned_pcm(processor, output, blocks, source_frames, channels, block
         write_aligned(tail)
 
 
-def write_pcm16_samples(output, block, sample_limit=32768):
+def _measure_pcm_peaks(samples, peaks):
+    for index, value in enumerate(samples):
+        channel = index % len(peaks)
+        peaks[channel] = max(peaks[channel], abs(value))
+        yield value
+
+
+def write_pcm16_samples(output, block, sample_limit=32768, *, peaks=None):
     # Round to the nearest integer with ties away from zero and keep PCM16 bounds.
     upper = min(32767, sample_limit)
     pcm = (max(-sample_limit, min(upper, math.trunc(value * 32768 + math.copysign(0.5, value)))) for value in block)
+    if peaks is not None:
+        pcm = _measure_pcm_peaks(pcm, peaks)
     output.writeframesraw(struct.pack(f"={len(block)}h", *pcm))
 
 
-def write_pcm24_samples(output, block, sample_limit=8388608):
+def write_pcm24_samples(output, block, sample_limit=8388608, *, peaks=None):
     upper = min(8388607, sample_limit)
     pcm = (max(-sample_limit, min(upper, math.trunc(value * 8388608 + math.copysign(0.5, value)))) for value in block)
+    if peaks is not None:
+        pcm = _measure_pcm_peaks(pcm, peaks)
     output.writeframesraw(b"".join(value.to_bytes(3, sys.byteorder, signed=True) for value in pcm))

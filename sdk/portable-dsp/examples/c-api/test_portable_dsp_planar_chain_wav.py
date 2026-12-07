@@ -31,7 +31,7 @@ class PlanarChainWavTests(unittest.TestCase):
         rate = 44100
         for width in (2, 3):
             full_scale = 1 << (8 * width - 1)
-            samples = (full_scale - 1, -full_scale, full_scale - 1, 0, 0, full_scale // 2, 0, 0, 0, 0)
+            samples = (full_scale - 1, 0, full_scale - 1, 0, 0, 0, 0, 0, 0, -(full_scale // 4))
             self.write_input(rate, 2, width, samples)
             original = self.source.read_bytes()
             reference = array("f", (sample / full_scale for sample in samples))
@@ -60,17 +60,29 @@ class PlanarChainWavTests(unittest.TestCase):
                     self.assertEqual(result["tailFrames"], 0)
                     self.assertEqual(result["ceilingDb"], -6)
                     self.assertEqual(path.read_bytes(), expected_path.read_bytes())
+                    with wave.open(str(path), "rb") as output:
+                        pcm_bytes = output.readframes(5)
+                    pcm = [int.from_bytes(pcm_bytes[i:i + width], "little", signed=True)
+                           for i in range(0, len(pcm_bytes), width)]
+                    left_peak = max(map(abs, pcm[::2])) / full_scale
+                    right_peak = abs(pcm[-1]) / full_scale
+                    self.assertEqual(pcm[1:-1:2], [0] * 4)
+                    self.assertEqual(left_peak, ceiling / full_scale)
+                    self.assertLess(0, right_peak)
+                    self.assertLess(right_peak, left_peak)
+                    self.assertEqual(result["outputPeakLinear"], [left_peak, right_peak])
             self.assertEqual(self.source.read_bytes(), original)
 
     def test_empty_and_one_frame_mono(self):
         for samples in ((), (32767,)):
             self.write_input(48000, 1, 2, samples)
             path = self.root / f"mono-{len(samples)}.wav"
-            process_planar_chain_wav(library, self.source, path, block_frames=1)
+            result = process_planar_chain_wav(library, self.source, path, block_frames=1)
             with wave.open(str(path), "rb") as source:
                 self.assertEqual(source.getparams()[:4], (1, 2, 48000, len(samples)))
                 expected = int(32768 * 10 ** (-6 / 20)).to_bytes(2, "little") if samples else b""
                 self.assertEqual(source.readframes(2), expected)
+            self.assertEqual(result["outputPeakLinear"], [int.from_bytes(expected, "little") / 32768])
 
     def test_truncated_source_does_not_publish_output(self):
         self.write_input(48000, 2, 2, (0, 1, 2, 3))
@@ -93,6 +105,7 @@ class PlanarChainWavTests(unittest.TestCase):
             self.assertEqual(source.getparams()[:4], (1, 3, 48000, 1))
             expected = int(8388608 * 10 ** (-6 / 20)).to_bytes(3, "little")
             self.assertEqual(source.readframes(2), expected)
+        self.assertEqual(result["outputPeakLinear"], [int.from_bytes(expected, "little") / 8388608])
 
 
 if __name__ == "__main__":

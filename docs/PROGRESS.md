@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVに書き出したチャンネル別ピークを報告する
+
+左右別に処理するWAVサンプルが、遅延補正後に書き込んだ整数サンプルからチャンネルごとの `outputPeakLinear` を返す。WindowsではPCM16・PCM24を直接読み直して報告値と照合した。末尾のドレインで初めて現れるピークと、空・1フレーム・24-in-32入力も確認した。WAV関連6組、計41件の試験が成功した。前回のコミットではGitHubのmacOS WAVジョブの成功を確認した。正式リリースは保留。
+
 ## 左右別に処理するローパスと先読みリミッターをWAVに適用する
 
 独立PythonサンプルでモノラルとステレオのWAVを分割処理し、先読み遅延の2フレームを補正する。Windowsのローカル試験で、PCM16・PCM24のステレオ出力が3種類のブロック長で基準のインターリーブ処理とバイト単位で一致した。空、1フレーム、途中で切れた入力も確認した。前回分のGitHub CIは単体ジョブとWindows・macOSのWAVジョブが成功した。今回のパッケージ版はLinux・Windows・macOSのCIで検証する。正式リリースは保留。

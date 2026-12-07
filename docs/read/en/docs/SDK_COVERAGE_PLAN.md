@@ -643,6 +643,8 @@ The standalone Python planar chain runs low-pass and lookahead limiting on share
 
 The standalone planar WAV example feeds mono or stereo PCM through the low-pass and limiter in blocks. It writes a new WAV at the input sample rate, channel count and duration, with a fixed −6 dBFS sample ceiling.
 
+The planar WAV example reports the actual written peak for each channel as a linear fraction of integer PCM full scale. Empty inputs yield zero for every channel.
+
 The installed-library C++ chord example gives three monophonic voices distinct note IDs and release times. The application sums their stereo outputs, checks silence after the last release, and verifies equal output across block partitions. [Independent voice composition](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)

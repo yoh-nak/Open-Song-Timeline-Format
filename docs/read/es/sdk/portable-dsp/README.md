@@ -789,6 +789,8 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 
 El ejemplo lee PCM16 y PCM24 empaquetado en mono o estéreo. El corte del filtro es un cuarto de la frecuencia de muestreo y el techo de muestras es de −6 dBFS. La compensación de dos cuadros de anticipación conserva la frecuencia de muestreo, los canales y el número de cuadros. Python 3.12 o posterior también lee PCM extensible de 24 bits en un contenedor de 32 con bits de relleno a cero y lo escribe como PCM24 empaquetado. El comando imprime un informe JSON y requiere una ruta de salida nueva.
 
+El informe JSON incluye `outputPeakLinear` en el orden de los canales guardados. Cada valor es la mayor magnitud de las muestras escritas tras redondear y limitar, dividida por la escala completa del PCM. Un archivo vacío devuelve cero en cada canal.
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

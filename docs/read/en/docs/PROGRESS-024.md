@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2310
+[All entries](PROGRESS.md) · 2301–2311
+
+<a id="wavに書き出したチャンネル別ピークを報告する"></a>
+## Report the peaks actually written by the planar WAV chain
+
+The planar WAV example now reports `outputPeakLinear` per channel from the integer samples written after latency compensation. Windows tests matched the report to independently decoded PCM16 and PCM24, including a peak that only appears in the drained frames, and verified empty, one-frame and 24-in-32 inputs. Six WAV suites passed 41 tests. On the previous commit, the hosted macOS WAV job passed. The formal release remains on hold.
 
 <a id="左右別に処理するローパスと先読みリミッターをwavに適用する"></a>
 ## Process WAV with the planar filter and limiter chain

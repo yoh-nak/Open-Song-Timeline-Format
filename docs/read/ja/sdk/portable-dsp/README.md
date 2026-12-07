@@ -789,6 +789,8 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 
 モノラルまたはステレオのPCM16・3バイトPCM24を読み込みます。サンプルレートの4分の1をローパスのカットオフ周波数とし、リミッターの上限を−6 dBFSに固定します。2フレームの先読み遅延を補正するため、出力は入力と同じサンプルレート、チャンネル数、フレーム数になります。Python 3.12以降では、下位のパディングビットがゼロの24-in-32 PCMも読み込めます。出力は3バイトPCM24になります。未作成の出力パスを指定すると、処理後にJSONで結果を表示します。
 
+JSONの `outputPeakLinear` は、WAVに保存されたチャンネル順に並びます。各値は丸めと上限の適用後、実際に書き込んだPCMサンプルの絶対値の最大をフルスケールで割った値です。空のファイルでは全チャンネルが0になります。
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

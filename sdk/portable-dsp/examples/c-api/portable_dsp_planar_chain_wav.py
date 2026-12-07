@@ -54,7 +54,7 @@ def process_planar_chain_wav(library_path, source, destination, *, block_frames=
     ceiling = 10 ** (CEILING_DB / 20)
     report = process_pcm16_or_pcm24_wav(
         source, destination, prepare=partial(_prepare_wav_chain, library_path),
-        block_frames=block_frames, compensate_latency=True,
+        block_frames=block_frames, compensate_latency=True, measure_output_peaks=True,
         sample_limit_pcm16=int(32768 * ceiling), sample_limit_pcm24=int(8388608 * ceiling),
     )
     return report | {"ceilingDb": CEILING_DB}
