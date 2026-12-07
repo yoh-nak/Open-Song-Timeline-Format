@@ -41,11 +41,52 @@ function coefficientReader(project: OstfpInspection<CoreReadVersion>, path: stri
   };
 }
 
+function audioKernelReader(project: OstfpInspection<CoreReadVersion>,
+  production: {path: string; sha256: string} | undefined, productionSha256: unknown) {
+  let audioSources: Map<unknown, Row> | undefined;
+  return (kernel: AudioKernel, tapCount: number, sampleRateHz: unknown) => {
+    if (!production || productionSha256 === undefined) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Audio-asset FIR needs an explicitly pinned Production Session.");
+    }
+    if (productionSha256 !== production.sha256) {
+      throw new SdkError("SDK.STALE_ARTIFACT", "Audio-asset FIR Production Session digest differs from the DSP pin.");
+    }
+    audioSources ??= new Map(list(object(parseJson(project.readMember(production.path).copyBytes())).assets)
+      .map(asset => [asset.id, asset]));
+    const asset = audioSources.get(kernel.assetId);
+    const bytes = project.resolveResource(production.path, "productionAsset", kernel.assetId);
+    const wave = inspectWaveSamples(bytes, true);
+    if (!wave || (wave.bits !== 8 && wave.bits !== 16 && wave.bits !== 24 && wave.bits !== 32)) {
+      unsupported("Audio-asset FIR requires PCM8, PCM16, PCM24, PCM32 or IEEE Float32 WAV.");
+    }
+    if (asset?.purpose !== "audioSource" || asset.sampleRateHz !== sampleRateHz || wave.sampleRate !== sampleRateHz ||
+        asset.audioChannels !== kernel.channels || wave.channels !== kernel.channels ||
+        asset.frameCount !== wave.frameCount || tapCount > wave.frameCount - kernel.startFrame) {
+      invalid("Audio-asset FIR range, sample rate or channel mapping differs from the bound source.");
+    }
+    const size = tapCount * wave.alignment;
+    const payload = bytes.copyRange(wave.dataOffset + kernel.startFrame * wave.alignment, size, size);
+    const pcm = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+    if (wave.floatingPoint) {
+      return Array.from({length: wave.channels}, (_, channel) => Array.from({length: tapCount}, (_, frame) => {
+        const value = pcm.getFloat32((frame * wave.channels + channel) * 4, true);
+        if (!Number.isFinite(value)) invalid("Audio-asset FIR coefficients must be finite.");
+        return value;
+      }));
+    }
+    const sample = wave.bits === 8 ? (index: number) => pcm.getUint8(index) - 128 : signedWavePcmReader(pcm, wave.bits);
+    const scale = 2 ** (wave.bits - 1);
+    return Array.from({length: wave.channels}, (_, channel) => Array.from({length: tapCount},
+      (_, frame) => sample(frame * wave.channels + channel) / scale));
+  };
+}
+
 /** Check the saved dependencies of supported Visit effect graphs without executing them. */
 export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, path: string, document: Row, maxChecks: number,
-  sourceGraphs?: ReadonlySet<string>) {
+  sourceGraphs?: ReadonlySet<string>, production?: {path: string; sha256: string}) {
   let remaining = maxChecks;
   const readCoefficients = coefficientReader(project, path, document.resources);
+  const readAudioKernel = audioKernelReader(project, production, document.productionSha256);
   for (const graph of list(document.graphs)) {
     const inputs = list(graph.inputs), nodes = list(graph.nodes), edges = list(graph.connections);
     remaining -= 1 + inputs.length + nodes.length + edges.length;
@@ -65,18 +106,20 @@ export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, 
     if (sourceGraphs?.size && sourceGraphs.has(id(graph.id))) {
       const node = nodes[0]!;
       const kernel = node.kind === "fir" ? object(node.kernel) : undefined;
-      const fixedFir = kernel?.kind === "inline" || kernel?.kind === "resource";
+      const fixedFir = kernel?.kind === "inline" || kernel?.kind === "resource" || kernel?.kind === "audioAsset";
       const supportedNode = node.kind === "gain" || (node.kind === "saturator" && node.algorithm === "hard-clip") || fixedFir;
       if (graph.role !== "effect" || (channels !== 1 && channels !== 2) || detector || nodes.length !== 1 || !supportedNode) {
         unsupported("Visit detector source effects require a single fixed gain, hard-clip or fixed-coefficient FIR node.");
       }
       if (fixedFir) {
-        const tapCount = kernel.kind === "resource" ? kernel.coefficientCount
+        const tapCount = kernel.kind === "audioAsset" ? kernel.frameCount : kernel.kind === "resource" ? kernel.coefficientCount
           : Array.isArray(kernel.coefficients) ? kernel.coefficients.length : 0;
-        if (count(tapCount)) remaining -= tapCount;
+        const width = kernel.kind === "audioAsset" && kernel.channelMapping === "parallel" ? channels : 1;
+        if (count(tapCount)) remaining -= tapCount * width;
         if (remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.");
       }
-      orderStages(graph, channels, id(main.id), undefined, fixedFir ? bufferSamples : 0, readCoefficients, noKernel);
+      orderStages(graph, channels, id(main.id), undefined, fixedFir ? bufferSamples : 0, readCoefficients,
+        (window, taps) => readAudioKernel(window, taps, graph.sampleRateHz));
       continue;
     }
     if (detector) {
@@ -482,45 +525,10 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   if (!count(graph.compensationFrames) || !count(graph.tailFrames)) invalid("Invalid raw output alignment or tail.");
   const frames = inputFrames + (includeTail ? graph.tailFrames : 0);
   const readCoefficients = coefficientReader(project, member.path, document.resources);
-  let audioSources: Map<unknown, Row> | undefined;
-  const readAudioKernel = (kernel: AudioKernel, tapCount: number) => {
-    const production = inventory.documents.find(entry => entry.role === "productionSession");
-    if (!production || document.productionSha256 === undefined) {
-      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Audio-asset FIR needs an explicitly pinned Production Session.");
-    }
-    if (document.productionSha256 !== production.sha256) {
-      throw new SdkError("SDK.STALE_ARTIFACT", "Audio-asset FIR Production Session digest differs from the DSP pin.");
-    }
-    audioSources ??= new Map(list(object(parseJson(project.readMember(production.path).copyBytes())).assets)
-      .map(asset => [asset.id, asset]));
-    const asset = audioSources.get(kernel.assetId);
-    const bytes = project.resolveResource(production.path, "productionAsset", kernel.assetId);
-    const wave = inspectWaveSamples(bytes, true);
-    if (!wave || (wave.bits !== 8 && wave.bits !== 16 && wave.bits !== 24 && wave.bits !== 32)) {
-      unsupported("Audio-asset FIR requires PCM8, PCM16, PCM24, PCM32 or IEEE Float32 WAV.");
-    }
-    if (asset?.purpose !== "audioSource" || asset.sampleRateHz !== sampleRateHz || wave.sampleRate !== sampleRateHz ||
-        asset.audioChannels !== kernel.channels || wave.channels !== kernel.channels ||
-        asset.frameCount !== wave.frameCount || tapCount > wave.frameCount - kernel.startFrame) {
-      invalid("Audio-asset FIR range, sample rate or channel mapping differs from the bound source.");
-    }
-    const size = tapCount * wave.alignment;
-    const payload = bytes.copyRange(wave.dataOffset + kernel.startFrame * wave.alignment, size, size);
-    const pcm = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
-    if (wave.floatingPoint) {
-      return Array.from({length: wave.channels}, (_, channel) => Array.from({length: tapCount}, (_, frame) => {
-        const value = pcm.getFloat32((frame * wave.channels + channel) * 4, true);
-        if (!Number.isFinite(value)) invalid("Audio-asset FIR coefficients must be finite.");
-        return value;
-      }));
-    }
-    const sample = wave.bits === 8 ? (index: number) => pcm.getUint8(index) - 128 : signedWavePcmReader(pcm, wave.bits);
-    const scale = 2 ** (wave.bits - 1);
-    return Array.from({length: wave.channels}, (_, channel) => Array.from({length: tapCount},
-      (_, frame) => sample(frame * wave.channels + channel) / scale));
-  };
+  const production = inventory.documents.find(entry => entry.role === "productionSession");
+  const readAudioKernel = audioKernelReader(project, production, document.productionSha256);
   const { stages, detectorNodes } = orderStages(graph, channels, mainId, detectorId, Math.min(maxDelaySamples, bufferSamples),
-    readCoefficients, readAudioKernel);
+    readCoefficients, (kernel, tapCount) => readAudioKernel(kernel, tapCount, sampleRateHz));
   const workPerSample = stages.reduce((sum, stage) => sum + ("kernels" in stage ? stage.kernels[0]!.length : 1), detectorNodes.size);
   if (!count(frames) || frames > maxFrames || frames * channels > bufferSamples || frames * channels > Math.floor(maxNodeSamples / workPerSample)) {
     throw new SdkError("SDK.RESOURCE_LIMIT", "DSP invocation exceeds its frame or node-sample budget.");

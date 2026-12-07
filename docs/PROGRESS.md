@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVの指定フレームを使うサイドチェーンのFIR
+
+OSTFPに保存したWAVの途中から2フレームを係数として読み、インライン版と同じ出力を確認した。Visitの指定解除を保存してもWAVのバイト列を保持する。フレーム範囲、サンプルレート、チャンネル数が宣言と合わない場合は編集を拒否した。
+
 ## OSTFP内の係数ファイルを使うサイドチェーンのFIR
 
 Manifestが参照する係数ファイルを使い、インライン係数と同じ検出信号とコンプレッサー出力を得た。Visitの指定解除を保存しても係数ファイルのバイト列を保持し、元のOSTFPをUndoで復元した。参照の欠落、係数の個数の不一致、非有限の係数は編集時に拒否した。

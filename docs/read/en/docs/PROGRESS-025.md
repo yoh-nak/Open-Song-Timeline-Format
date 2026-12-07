@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2478
+[All entries](PROGRESS.md) · 2401–2479
+
+<a id="wavの指定フレームを使うサイドチェーンのfir"></a>
+## Use a WAV frame window for a sidechain FIR
+
+Reading two frames from inside an OSTFP WAV as FIR coefficients reproduced the inline output. Saving the cleared Visit override preserved the WAV bytes. The edit was refused when the frame range, sample rate or channel count disagreed with the declaration.
 
 <a id="ostfp内の係数ファイルを使うサイドチェーンのfir"></a>
 ## Use an OSTFP coefficient file for a sidechain FIR

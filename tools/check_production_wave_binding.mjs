@@ -480,11 +480,15 @@ async function checkVisitSidechainDetector(limits) {
     ["fir-resource-post", "postFader", false, true, true, "alternate-comp", "passes"],
     ["fir-resource-silent-repeat", "postFader", false, true, true, null, "passes"],
     ["fir-resource-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["fir-wav-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["fir-wav-silent-repeat", "postFader", false, true, true, null, "passes"],
+    ["fir-wav-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const channels = label.startsWith("stereo-") ? 2 : 1;
     const clip = label.startsWith("clip-");
     const fir = label.startsWith("fir-");
     const boundFir = label.startsWith("fir-resource-");
+    const wavFir = label.startsWith("fir-wav-");
     const thresholdDb = fir ? -96 : -24;
     const insert = clip || label.startsWith("insert-");
     const sourceOrder = fir ? ["source-fir"] : insert ? ["source-gain"] : [];
@@ -507,6 +511,7 @@ async function checkVisitSidechainDetector(limits) {
         "clip-cleared": ["clip-post", "clip-silent-repeat"],
         "fir-cleared": ["fir-post", "fir-silent-repeat"],
         "fir-resource-cleared": ["fir-resource-post", "fir-resource-silent-repeat"],
+        "fir-wav-cleared": ["fir-wav-post", "fir-wav-silent-repeat"],
       }[label];
       const original = await readArchive(originalLabel);
       archive = await clear(original);
@@ -516,6 +521,11 @@ async function checkVisitSidechainDetector(limits) {
       if (label === "insert-cleared") {
         await assert.rejects(clear(await readArchive("insert-unsupported")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /detector source effects/.test(failure.message));
+      } else if (wavFir) {
+        for (const mismatch of ["range", "sample-rate", "width"]) {
+          await assert.rejects(clear(await readArchive(`fir-wav-${mismatch}`)),
+            failure => failure.diagnostic?.code === "SDK.INVALID_STRUCTURE" && /Audio-asset FIR/.test(failure.message));
+        }
       } else if (boundFir) {
         for (const [label, code] of [["unbound", "SDK.UNRESOLVED_RESOURCE"], ["count-mismatch", "SDK.INVALID_STRUCTURE"],
           ["nonfinite", "SDK.INVALID_STRUCTURE"]]) {
@@ -542,6 +552,10 @@ async function checkVisitSidechainDetector(limits) {
       coefficients.writeDoubleLE(1, 0);
       coefficients.writeDoubleLE(0.75, 8);
       assert.deepEqual(Buffer.from(view.resolveResource("companions/dsp.json", "dspResource", "detector-coefficients").copyBytes()), coefficients);
+    }
+    if (wavFir) {
+      const wav = Buffer.from(view.resolveResource("mix/production.json", "productionAsset", "detector-kernel").copyBytes());
+      assert.deepEqual([44, 48, 52, 56].map(offset => wav.readFloatLE(offset)), [-0.25, 1, 0.75, 0.125]);
     }
     const route = view.inspectProductionSidechain("room-key");
     assert.deepEqual([route.sourceChannelId, route.targetChannelId, route.targetDeviceId, route.targetPortId],
@@ -698,6 +712,8 @@ async function checkVisitSidechainDetector(limits) {
   for (const state of ["post", "silent-repeat", "cleared"]) {
     assert.deepEqual(results.get(`fir-resource-${state}`), results.get(`fir-${state}`));
     assert.deepEqual(outputs.get(`fir-resource-${state}`), outputs.get(`fir-${state}`));
+    assert.deepEqual(results.get(`fir-wav-${state}`), results.get(`fir-${state}`));
+    assert.deepEqual(outputs.get(`fir-wav-${state}`), outputs.get(`fir-${state}`));
   }
   assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }

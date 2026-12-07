@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2478
+[Todos los registros](PROGRESS.md) · 2401–2479
+
+<a id="wavの指定フレームを使うサイドチェーンのfir"></a>
+## Usar una ventana de cuadros WAV para el FIR de cadena lateral
+
+Leer como coeficientes FIR dos cuadros interiores de un WAV guardado en el OSTFP reprodujo la salida en línea. Guardar la eliminación de la selección de Visit conservó los bytes del WAV. La edición se rechazó cuando el rango de cuadros, la frecuencia de muestreo o el número de canales no coincidía con la declaración.
 
 <a id="ostfp内の係数ファイルを使うサイドチェーンのfir"></a>
 ## Usar un archivo de coeficientes de OSTFP para el FIR de cadena lateral

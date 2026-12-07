@@ -798,6 +798,8 @@ A two-tap inline FIR at the detector source runs continuously across the hard cu
 
 The same two-tap FIR can read a coefficient file through its explicit Manifest binding. Both SDKs verify the same 110 detector and compressor frames as the inline fixture, with the second Visit selected, silenced or cleared. Save preserves the coefficient bytes. Missing bindings, coefficient count mismatches and nonfinite coefficients are refused.
 
+Both SDKs also verify a FIR source window of two frames from a bound Float32 WAV against the same inline reference. The window begins after the first WAV frame, and the saved edit preserves the entire asset. Tests reject out-of-range windows, a mismatched WAV sample rate and a mismatched WAV channel count.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

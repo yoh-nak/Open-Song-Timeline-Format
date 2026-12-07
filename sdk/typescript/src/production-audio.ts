@@ -15,7 +15,7 @@ export interface ProductionWaveEvidenceReview {
   readonly maxDocumentBytes: number;
 }
 
-type EvidenceDescriptor = { id: string; path: string; role: string; family: string };
+type EvidenceDescriptor = { id: string; path: string; role: string; family: string; sha256: string };
 
 async function checkpointProductionEvidence(
   project: OstfpInspection<"6.0.0">, manifest: ByteSequence, documents: EvidenceDescriptor[], review: ProductionWaveEvidenceReview,
@@ -347,6 +347,7 @@ async function stageNativeAudioRegionChange(
 async function readProductionEditCompanionPins(project: OstfpInspection<"6.0.0">, documents: EvidenceDescriptor[],
   visitChecks?: number, sourceGraphs?: ReadonlySet<string>) {
   const pins: { path: string; bytes: ByteSequence; index: number }[] = [];
+  const production = documents.find(document => document.role === "productionSession");
   for (const [index, document] of documents.entries()) {
     if (document.role !== "expression" && document.role !== "dsp") continue;
     const bytes = project.readMember(document.path);
@@ -360,7 +361,7 @@ async function readProductionEditCompanionPins(project: OstfpInspection<"6.0.0">
       if (visitChecks === undefined) {
         throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
       }
-      if (document.role === "dsp") checkDspForVisitEdit(project, document.path, value, visitChecks, sourceGraphs);
+      if (document.role === "dsp") checkDspForVisitEdit(project, document.path, value, visitChecks, sourceGraphs, production);
       else if ((value.lanes as unknown[]).length) await checkScoreScopedExpressionForVisitEdit(project, visitChecks);
       else throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
     }

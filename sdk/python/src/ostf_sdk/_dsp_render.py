@@ -67,10 +67,51 @@ def _coefficient_reader(project, path, resources):
     return read_coefficients
 
 
-def _check_dsp_for_visit_edit(project, path, document, max_checks, source_graphs=()):
+def _audio_kernel_reader(project, production, production_sha256):
+    audio_sources = None
+
+    def read_audio_kernel(asset_id, start, tap_count, source_channels, rate):
+        nonlocal audio_sources
+        if production is None or production_sha256 is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Audio-asset FIR needs an explicitly pinned Production Session.")
+        if production_sha256 != production["sha256"]:
+            raise SdkError("SDK.STALE_ARTIFACT", "Audio-asset FIR Production Session digest differs from the DSP pin.")
+        path = production["path"]
+        if audio_sources is None:
+            session = _row(parse_json(project.read_member(path).copy_bytes()))
+            audio_sources = {row.get("id"): row for row in _list(session.get("assets"))}
+        asset = audio_sources.get(asset_id, {})
+        data = project.resolve_resource(path, "productionAsset", asset_id)
+        wave = _inspect_wave_samples(data, allow_float=True)
+        if not wave:
+            _unsupported("Audio-asset FIR requires PCM8, PCM16, PCM24, PCM32 or IEEE Float32 WAV.")
+        source_frames, wave_channels, wave_rate, bits, offset, floating_point = wave
+        if (asset.get("purpose") != "audioSource" or asset.get("sampleRateHz") != rate or wave_rate != rate
+                or asset.get("audioChannels") != source_channels or wave_channels != source_channels
+                or asset.get("frameCount") != source_frames or tap_count > source_frames - start):
+            _invalid("Audio-asset FIR range, sample rate or channel mapping differs from the bound source.")
+        alignment = wave_channels * (bits // 8)
+        size = tap_count * alignment
+        payload = data.copy_range(offset + start * alignment, size, size)
+        if floating_point:
+            pcm = tuple(value for value, in struct.iter_unpack("<f", payload))
+            if not all(map(math.isfinite, pcm)):
+                _invalid("Audio-asset FIR coefficients must be finite.")
+        elif bits == 8:
+            pcm = tuple((value - 128) / 128 for value in payload)
+        else:
+            scale = 1 << (bits - 1)
+            pcm = tuple(sample / scale for sample in _signed_wave_pcm_samples(payload, bits))
+        return tuple(pcm[channel::wave_channels] for channel in range(wave_channels))
+
+    return read_audio_kernel
+
+
+def _check_dsp_for_visit_edit(project, path, document, max_checks, source_graphs=(), production=None):
     """Check the saved dependencies of supported Visit effect graphs without executing them."""
     remaining = max_checks
     read_coefficients = _coefficient_reader(project, path, document.get("resources"))
+    read_audio_kernel = _audio_kernel_reader(project, production, document.get("productionSha256"))
     for graph in _list(document.get("graphs")):
         inputs, nodes, edges = (_list(graph.get(key)) for key in ("inputs", "nodes", "connections"))
         remaining -= 1 + len(inputs) + len(nodes) + len(edges)
@@ -94,22 +135,27 @@ def _check_dsp_for_visit_edit(project, path, document, max_checks, source_graphs
         if source_graphs and _id(graph.get("id")) in source_graphs:
             node = nodes[0]
             kernel = _row(node.get("kernel")) if node.get("kind") == "fir" else {}
-            fixed_fir = kernel.get("kind") in {"inline", "resource"}
+            fixed_fir = kernel.get("kind") in {"inline", "resource", "audioAsset"}
             supported_node = (node.get("kind") == "gain" or
                               (node.get("kind") == "saturator" and node.get("algorithm") == "hard-clip") or fixed_fir)
             if (graph.get("role") != "effect" or channels not in (1, 2) or detector
                     or len(nodes) != 1 or not supported_node):
                 _unsupported("Visit detector source effects require a single fixed gain, hard-clip or fixed-coefficient FIR node.")
             if fixed_fir:
-                coefficients = kernel.get("coefficients")
-                tap_count = kernel.get("coefficientCount") if kernel["kind"] == "resource" else (
-                    len(coefficients) if isinstance(coefficients, list) else 0)
+                if kernel["kind"] == "audioAsset":
+                    tap_count = kernel.get("frameCount")
+                elif kernel["kind"] == "resource":
+                    tap_count = kernel.get("coefficientCount")
+                else:
+                    coefficients = kernel.get("coefficients")
+                    tap_count = len(coefficients) if isinstance(coefficients, list) else 0
+                width = channels if kernel["kind"] == "audioAsset" and kernel.get("channelMapping") == "parallel" else 1
                 if _count(tap_count):
-                    remaining -= int(tap_count)
+                    remaining -= int(tap_count) * width
                 if remaining < 0:
                     raise SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.")
-            _order_stages(graph, channels, _id(main.get("id")), None, _BUFFER_SAMPLES if fixed_fir else 0,
-                          read_coefficients, no_kernel)
+            _order_stages(graph, channels, _id(main.get("id")), None, _BUFFER_SAMPLES if fixed_fir else 0, read_coefficients,
+                          lambda asset, start, taps, width: read_audio_kernel(asset, start, taps, width, graph.get("sampleRateHz")))
             continue
         if detector:
             if (graph.get("role") != "effect" or channels not in (1, 2) or detector.get("channels") != channels
@@ -557,45 +603,11 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
         _invalid("Invalid raw output alignment or tail.")
     frames = input_frames + (int(graph["tailFrames"]) if tail else 0)
     read_coefficients = _coefficient_reader(project, member["path"], document.get("resources"))
-    audio_sources = None
-
-    def read_audio_kernel(asset_id, start, tap_count, source_channels):
-        nonlocal audio_sources
-        production = next((row for row in inventory["documents"] if row["role"] == "productionSession"), None)
-        if production is None or "productionSha256" not in document:
-            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Audio-asset FIR needs an explicitly pinned Production Session.")
-        if document["productionSha256"] != production["sha256"]:
-            raise SdkError("SDK.STALE_ARTIFACT", "Audio-asset FIR Production Session digest differs from the DSP pin.")
-        path = production["path"]
-        if audio_sources is None:
-            session = _row(parse_json(project.read_member(path).copy_bytes()))
-            audio_sources = {row.get("id"): row for row in _list(session.get("assets"))}
-        asset = audio_sources.get(asset_id, {})
-        data = project.resolve_resource(path, "productionAsset", asset_id)
-        wave = _inspect_wave_samples(data, allow_float=True)
-        if not wave:
-            _unsupported("Audio-asset FIR requires PCM8, PCM16, PCM24, PCM32 or IEEE Float32 WAV.")
-        source_frames, wave_channels, wave_rate, bits, offset, floating_point = wave
-        if (asset.get("purpose") != "audioSource" or asset.get("sampleRateHz") != rate or wave_rate != rate
-                or asset.get("audioChannels") != source_channels or wave_channels != source_channels
-                or asset.get("frameCount") != source_frames or tap_count > source_frames - start):
-            _invalid("Audio-asset FIR range, sample rate or channel mapping differs from the bound source.")
-        alignment = wave_channels * (bits // 8)
-        size = tap_count * alignment
-        payload = data.copy_range(offset + start * alignment, size, size)
-        if floating_point:
-            pcm = tuple(value for value, in struct.iter_unpack("<f", payload))
-            if not all(map(math.isfinite, pcm)):
-                _invalid("Audio-asset FIR coefficients must be finite.")
-        elif bits == 8:
-            pcm = tuple((value - 128) / 128 for value in payload)
-        else:
-            scale = 1 << (bits - 1)
-            pcm = tuple(sample / scale for sample in _signed_wave_pcm_samples(payload, bits))
-        return tuple(pcm[channel::wave_channels] for channel in range(wave_channels))
+    production = next((row for row in inventory["documents"] if row["role"] == "productionSession"), None)
+    read_audio_kernel = _audio_kernel_reader(project, production, document.get("productionSha256"))
 
     stages, detector_nodes = _order_stages(graph, channels, main_id, detector_id, min(max_delay, _BUFFER_SAMPLES),
-                                           read_coefficients, read_audio_kernel)
+                                           read_coefficients, lambda asset, start, taps, width: read_audio_kernel(asset, start, taps, width, rate))
     work_per_sample = len(detector_nodes) + sum(len(operation.kernels[0]) if isinstance(operation, _Fir) else 1
                                                for _, operation, _ in stages)
     if frames > maximum or frames * channels > _BUFFER_SAMPLES or frames * channels * work_per_sample > max_work:

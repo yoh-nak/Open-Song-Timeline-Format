@@ -798,6 +798,8 @@ Un FIR en línea de dos coeficientes en la fuente del detector continúa a trav�
 
 El mismo FIR de dos coeficientes puede leer un archivo mediante su enlace explícito en el Manifest. Ambos SDK verifican los mismos 110 cuadros del detector y el compresor que en la prueba en línea, con la segunda Visit seleccionada, silenciada o sin selección específica. El guardado conserva los bytes. Se rechazan los enlaces ausentes, las cantidades de coeficientes incorrectas y los coeficientes no finitos.
 
+Ambos SDK verifican también una ventana FIR de dos cuadros de un WAV Float32 enlazado con la misma referencia en línea. La ventana empieza después del primer cuadro WAV y la edición guardada conserva todo el recurso. Las pruebas rechazan ventanas fuera de rango, frecuencias de muestreo incompatibles y números de canales incorrectos.
+
 La prueba de guardado y deshacer con revisión también incluye ese grafo FIR con referencia a Production. Ambos anfitriones reabren el cambio guardado, el archivo exacto recuperado al deshacer y la edición concurrente, y ejecutan el FIR con la misma entrada explícita. Verifican que la nueva evidencia referencia al documento DSP actualizado y que una referencia DSP obsoleta a Production impide reabrir el paquete aunque coincidan los hashes del Manifest y de la evidencia.
 
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.

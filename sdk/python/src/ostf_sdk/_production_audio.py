@@ -310,6 +310,7 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
 
 def _read_production_edit_companion_pins(project, documents, visit_checks=None, source_graphs=()):
     companions = []
+    production = next((entry for entry in documents if entry["role"] == "productionSession"), None)
     for index, doc in enumerate(documents):
         if doc["role"] not in {"expression", "dsp"}:
             continue
@@ -323,7 +324,7 @@ def _read_production_edit_companion_pins(project, documents, visit_checks=None, 
             if visit_checks is None:
                 raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.")
             if doc["role"] == "dsp":
-                _check_dsp_for_visit_edit(project, doc["path"], value, visit_checks, source_graphs)
+                _check_dsp_for_visit_edit(project, doc["path"], value, visit_checks, source_graphs, production)
             elif value["lanes"]:
                 _check_score_scoped_expression_for_visit_edit(project, visit_checks)
             else:

@@ -634,6 +634,22 @@ def check_visit_sidechain_detector(detached, directory):
     coefficients_id = "detector-coefficients"
     coefficients_path = "resources/detector.f64le"
     coefficients = struct.pack("<2d", 1, 0.75)
+    wav_kernel_id = "detector-kernel"
+    wav_kernel_path = "recordings/detector-kernel.wav"
+
+    def kernel_wave(rate=48000, channels=1):
+        # Sentinels outside the selected two-frame window reveal an incorrect offset.
+        frames = (-0.25, 1.0, 0.75, 0.125)
+        samples = struct.pack(f"<{len(frames) * channels}f", *(value for value in frames for _ in range(channels)))
+        fmt = struct.pack("<4sIHHIIHH", b"fmt ", 16, 3, channels, rate, rate * channels * 4, channels * 4, 32)
+        data = struct.pack("<4sI", b"data", len(samples)) + samples
+        return struct.pack("<4sI4s", b"RIFF", 4 + len(fmt) + len(data), b"WAVE") + fmt + data
+
+    def set_kernel_wave(members, manifest, production, wav):
+        members[wav_kernel_path] = wav
+        sha256 = digest(wav)
+        next(row for row in manifest["assets"] if row["id"] == wav_kernel_id).update(sha256=sha256, sizeBytes=len(wav))
+        next(row for row in production["assets"] if row["id"] == wav_kernel_id).update(sha256=sha256, byteLength=len(wav))
 
     def clear(snapshot):
         return clear_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), snapshot.identify(), LIMITS,
@@ -677,11 +693,15 @@ def check_visit_sidechain_detector(detached, directory):
         ("fir-resource-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("fir-resource-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("fir-resource-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("fir-wav-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-silent-repeat", "postFader", False, True, True, None, "passes"),
+        ("fir-wav-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         channels = 2 if label.startswith("stereo-") else 1
         clip = label.startswith("clip-")
         fir = label.startswith("fir-")
         bound_fir = label.startswith("fir-resource-")
+        wav_fir = label.startswith("fir-wav-")
         threshold_db = -96 if fir else -24
         insert = clip or label.startswith("insert-")
         source_order = ["source-fir"] if fir else ["source-gain"] if insert else []
@@ -720,6 +740,13 @@ def check_visit_sidechain_detector(detached, directory):
                                                 "targetPortId": "detector", "tapPoint": tap, "followMute": follow,
                                                 "gainDb": 0, "enabled": enabled}]
         production["audioTakeGroups"][0]["visitSelections"] = [{"performancePlanId": "fade-plan", "visitId": "fade-repeat", "compId": comp}]
+        if wav_fir:
+            asset = next(asset for asset in production["assets"] if asset["id"] == "room")
+            production["assets"].append({**asset, "id": wav_kernel_id, "uri": wav_kernel_path, "frameCount": 4})
+            manifest["assets"].append({"id": wav_kernel_id, "path": wav_kernel_path, "purpose": "audioSource", "mediaType": asset["mediaType"]})
+            manifest["bindings"].append({"documentPath": PRODUCTION, "resourceKind": "productionAsset", "resourceId": wav_kernel_id,
+                                         "assetId": wav_kernel_id})
+            set_kernel_wave(members, manifest, production, kernel_wave())
         members[PRODUCTION] = encode(production)
         for document in manifest["documents"]:
             path = document["path"]
@@ -745,6 +772,9 @@ def check_visit_sidechain_detector(detached, directory):
                             manifest["bindings"].append({"documentPath": path, "resourceKind": "dspResource", "resourceId": coefficients_id,
                                                          "assetId": coefficients_id})
                             kind = {"kind": "fir", "kernel": {"kind": "resource", "resourceId": coefficients_id, "coefficientCount": 2}}
+                        elif wav_fir:
+                            kind = {"kind": "fir", "kernel": {"kind": "audioAsset", "assetId": wav_kernel_id, "startFrame": 1,
+                                                             "frameCount": 2, "channelMapping": "mono-shared"}}
                         elif fir:
                             kind = {"kind": "fir", "kernel": {"kind": "inline", "coefficients": [1, 0.75]}}
                         else:
@@ -762,7 +792,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if bound_fir:
+            if wav_fir:
+                original_label, rival_label = "fir-wav-post", "fir-wav-silent-repeat"
+            elif bound_fir:
                 original_label, rival_label = "fir-resource-post", "fir-resource-silent-repeat"
             elif fir:
                 original_label, rival_label = "fir-post", "fir-silent-repeat"
@@ -783,6 +815,8 @@ def check_visit_sidechain_detector(detached, directory):
         view = inspect_edition_ostfp(archive, LIMITS)
         if bound_fir:
             assert view.resolve_resource("companions/dsp.json", "dspResource", coefficients_id).copy_bytes() == coefficients
+        if wav_fir:
+            assert view.resolve_resource(PRODUCTION, "productionAsset", wav_kernel_id).copy_bytes() == kernel_wave()
         if cleared_override:
             before = inspect_edition_ostfp(original.copy_bytes(), LIMITS)
             expected_production = json.loads(before.read_member(PRODUCTION).copy_bytes())
@@ -987,6 +1021,28 @@ def check_visit_sidechain_detector(detached, directory):
                     assert failure.diagnostic.code == code, (case, failure)
                 else:
                     raise AssertionError(f"Visit editing must refuse the {case} coefficient resource")
+        if label == "fir-wav-post":
+            dsp_path = "companions/dsp.json"
+            for case in ("range", "sample-rate", "width"):
+                broken_members = members.copy()
+                broken_manifest = json.loads(members["manifest.json"])
+                broken_production = json.loads(members[PRODUCTION])
+                if case == "range":
+                    dsp = json.loads(members[dsp_path])
+                    source_graph = next(graph for graph in dsp["graphs"] if graph["id"] == "source-fir")
+                    source_graph["nodes"][0]["kernel"]["startFrame"] = 3
+                    broken_members[dsp_path] = encode(dsp)
+                else:
+                    wav = kernel_wave(rate=44100) if case == "sample-rate" else kernel_wave(channels=2)
+                    set_kernel_wave(broken_members, broken_manifest, broken_production, wav)
+                broken = write_with_production(broken_members, broken_manifest, broken_production)
+                (directory / f"visit-sidechain-fir-wav-{case}.ostfp").write_bytes(broken)
+                try:
+                    clear(inspect_edition_ostfp(broken, LIMITS).original)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == "SDK.INVALID_STRUCTURE" and "Audio-asset FIR" in str(failure), (case, failure)
+                else:
+                    raise AssertionError(f"Visit editing must refuse the WAV kernel {case} mismatch")
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
@@ -1033,6 +1089,8 @@ def check_visit_sidechain_detector(detached, directory):
     for state in ("post", "silent-repeat", "cleared"):
         assert results[f"fir-resource-{state}"] == results[f"fir-{state}"]
         assert rendered[f"fir-resource-{state}"] == rendered[f"fir-{state}"]
+        assert results[f"fir-wav-{state}"] == results[f"fir-{state}"]
+        assert rendered[f"fir-wav-{state}"] == rendered[f"fir-{state}"]
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 

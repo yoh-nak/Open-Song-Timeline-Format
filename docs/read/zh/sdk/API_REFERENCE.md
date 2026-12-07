@@ -1715,7 +1715,7 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 
 只有一个压缩器的图可以有一个与主输入声道数相同的检测输入。已保存的来源必须是另一条没有传入混音路由或检测路由的 Audio Track。设备插槽可以包含已启用且只有一个固定增益、硬削波或固定系数 FIR 节点的图。写入时保留设备顺序、旁路、检测连接、取样点和静音策略。两个取样点均使用经过源效果处理的信号，推子后取样还会应用声道推子和声像。必需的检测输入没有启用的连接时返回 `SDK.UNRESOLVED_RESOURCE`。预览结果时，参考宿主根据所选 Visit 组装检测器的 PCM，再将其传给串行渲染器。 [可运行的参考测试](../../../../tools/check_production_wave_binding.py)
 
-FIR 系数计入 Visit 的依赖检查预算。检测信号来源可以使用内联系数，也可以使用 Manifest 绑定资源中的小端 binary64 系数。缺少绑定时返回 `SDK.UNRESOLVED_RESOURCE`。字节数与声明的抽头数不符或系数为非有限值时返回 `SDK.INVALID_STRUCTURE`。在单次调用中，参考宿主在相邻输出帧之间保留 FIR 状态，包括播放源位置跳转或 Visit 边界。单独启动的渲染以零历史开始。
+FIR 系数计入 Visit 的依赖检查预算。检测信号来源可以使用内联 FIR 系数、Manifest 绑定资源中的小端 binary64 系数，或已绑定 Production WAV 的显式窗口。使用 WAV 的图必须固定其 Production Session 摘要。采样率、声道映射和帧窗口必须与已保存资源和 WAV 文件头一致。缺少绑定时返回 `SDK.UNRESOLVED_RESOURCE`。字节数与声明的抽头数不符、WAV 窗口不一致或系数为非有限值时返回 `SDK.INVALID_STRUCTURE`。在单次调用中，参考宿主在相邻输出帧之间保留 FIR 状态，包括播放源位置跳转或 Visit 边界。单独启动的渲染以零历史开始。
 
 存在有效的包证据时，传入与绑定 WAV 相同的审阅信息。须为历史记录提供新的 ID 和成员路径，为每种有效证据角色提供新的 ID，并指定每份证据文档的字节上限。候选文件在历史中保存原始 OSTFP，并为更新后的 Manifest 重新签发证据。缺少审阅信息时返回 `SDK.UNSUPPORTED_FORMAT`。ID 缺失或重复使用时返回 `SDK.INVALID_ARGUMENT`。确认后的编辑若没有变化，则返回原始字节。命令行示例接受审阅 JSON 作为最后一个参数。
 
