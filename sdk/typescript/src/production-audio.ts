@@ -1,6 +1,7 @@
 import { ByteSequence, SdkError, type ArtifactIdentity } from "./index.js";
 import { appendValidatedArrayMembers, appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, removeValidatedArrayMember, replaceValidatedArrayScalars, replaceValidatedNestedString } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
+import { checkScoreScopedExpressionForVisitEdit } from "./expression.js";
 import { audioMemberIssue, inspectEditionOstfp, type OstfpInspection } from "./package.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, type PackageEvidenceRole } from "./package-evidence.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
@@ -195,9 +196,9 @@ async function stageAudioVisitCompChange(
   if (Object.keys(data).some(key => !fields.includes(key)) || data.devices?.length) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires device-free Production without other editing dependencies.");
   }
-  const companions = readResourceOnlyCompanionPins(project, documents);
   const issue = project.inspectAudioVisitOverrideDiagnostics(maxChecks, true)[0];
   if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", issue.pointer);
+  const companions = await readProductionEditCompanionPins(project, documents, maxChecks);
   const selected = project.inspectAudioVisit(planId, visitId, maxChecks).groups.find(group => group.groupId === groupId);
   if (!selected) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The Audio Take Group does not intersect the selected Visit.");
   const groups = data.audioTakeGroups!;
@@ -280,7 +281,7 @@ async function stageNativeAudioRegionChange(
   if (sourceStartFrame + sourceFrameCount > wave.frameCount) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.");
   }
-  const companions = readResourceOnlyCompanionPins(project, documents);
+  const companions = await readProductionEditCompanionPins(project, documents);
   const fieldsToChange = Object.entries(change).filter(([field, value]) => region[field] !== value);
   if (!fieldsToChange.length) return project.original;
   const limit = limits.maxExpandedBytes;
@@ -294,24 +295,31 @@ async function stageNativeAudioRegionChange(
   return reopened.original;
 }
 
-function readResourceOnlyCompanionPins(project: OstfpInspection<"6.0.0">, documents: EvidenceDescriptor[]) {
-  return documents.flatMap((document, index) => {
-    if (document.role !== "expression" && document.role !== "dsp") return [];
+async function readProductionEditCompanionPins(project: OstfpInspection<"6.0.0">, documents: EvidenceDescriptor[], visitChecks?: number) {
+  const pins: { path: string; bytes: ByteSequence; index: number }[] = [];
+  for (const [index, document] of documents.entries()) {
+    if (document.role !== "expression" && document.role !== "dsp") continue;
     const bytes = project.readMember(document.path);
     const value = parseJson(bytes.copyBytes(), "round-trip") as Record<string, unknown>;
     const common = ["profile", "profileVersion", "id", "score", "resources", "productionSha256"];
     const fields = document.role === "expression" ? ["vocabularies", "lanes"] : ["graphs"];
-    if (Object.keys(value).some(key => !common.includes(key) && !fields.includes(key)) ||
-        fields.some(key => !Array.isArray(value[key]) || value[key].length)) {
+    if (Object.keys(value).some(key => !common.includes(key) && !fields.includes(key)) || fields.some(key => !Array.isArray(value[key]))) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
     }
-    return value.productionSha256 === undefined ? [] : [{ path: document.path, bytes, index }];
-  });
+    if (fields.some(key => (value[key] as unknown[]).length > 0)) {
+      if (document.role !== "expression" || visitChecks === undefined || !(value.lanes as unknown[]).length) {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
+      }
+      await checkScoreScopedExpressionForVisitEdit(project, visitChecks);
+    }
+    if (value.productionSha256 !== undefined) pins.push({ path: document.path, bytes, index });
+  }
+  return pins;
 }
 
 async function reopenProductionEdit(
   project: OstfpInspection<"6.0.0">, manifest: Uint8Array, documents: EvidenceDescriptor[], productionIndex: number,
-  changed: ByteSequence, companions: ReturnType<typeof readResourceOnlyCompanionPins>, limits: OstfpLimits,
+  changed: ByteSequence, companions: Awaited<ReturnType<typeof readProductionEditCompanionPins>>, limits: OstfpLimits,
   review?: ProductionWaveEvidenceReview,
 ) {
   const limit = limits.maxExpandedBytes;

@@ -70,6 +70,41 @@ def sample_expression_source_lane(project: OstfpInspection, lane_id: str, at_tic
     return _sample_lane(context, _one(_rows(context[0].get("lanes")), lane_id), at_tick, max_points)
 
 
+def _check_score_scoped_expression_for_visit_edit(project, max_checks):
+    """Verify authored lanes whose clocks and targets are fixed by the unchanged Score."""
+    context = _bound_expression(project)
+    document, score, _, _ = context
+    tracks = _rows(score.get("tracks"))
+    vocabulary_checks = sum(1 + len(_rows(vocabulary.get("dimensions"))) for vocabulary in _rows(document.get("vocabularies")))
+    track_counts = {}
+    for track in tracks:
+        identifier = track.get("id")
+        if isinstance(identifier, str):
+            track_counts[identifier] = track_counts.get(identifier, 0) + 1
+    used_lane_ids = set()
+    remaining = max_checks - len(tracks)
+    lane_fields = {"id", "dimension", "scope", "adherence", "priority", "weight", "interpolation", "points", "instruction", "tags"}
+    for lane in _rows(document.get("lanes")):
+        identifier = lane.get("id")
+        if not _stable_id(identifier) or identifier in used_lane_ids:
+            _invalid("Invalid or duplicate Expression lane ID.")
+        used_lane_ids.add(identifier)
+        scope = _row(lane.get("scope"))
+        target, range_ = _row(scope.get("target")), _row(scope.get("range"))
+        song_scope = target.get("kind") == "song"
+        refs = [] if song_scope else _rows(target.get("refs"))
+        if (set(lane) - lane_fields or len(scope) != 2 or len(range_) != 3 or range_.get("kind") != "source-ticks"
+                or (len(target) != 1 if song_scope else target.get("kind") != "entities" or len(target) != 2)
+                or any(len(ref) != 3 or ref.get("domain") != "core" or ref.get("type") != "track"
+                       or not isinstance(ref.get("id"), str) or track_counts.get(ref["id"]) != 1 for ref in refs)):
+            _unsupported("Visit Comp edits require Expression lanes on Source Ticks that target the song or existing Core Tracks.")
+        remaining -= 1 + len(refs) + vocabulary_checks
+        if remaining < 0:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Expression Visit dependency check limit exceeded.")
+        _sample_lane(context, lane, 0, remaining)
+        remaining -= len(lane["points"])
+
+
 def _sample_lane(context, lane, at_tick, max_points):
     document, score, inventory, descriptor = context
     lane_id = lane["id"]

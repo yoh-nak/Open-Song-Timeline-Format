@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import json
 
 from . import ArtifactIdentity, ByteSequence, SdkError
+from ._expression import _check_score_scoped_expression_for_visit_edit
 from ._generation_exchange import _pcm_wave_frames
 from ._json import (_append_validated_array_members, _append_validated_root_array_member, _insert_validated_nested_string, _replace_validated_array_scalars,
                     _remove_validated_array_member, _replace_validated_nested_string, parse_json)
@@ -180,10 +181,10 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     fields = {"profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes"}
     if set(data) - fields or data.get("devices"):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires device-free Production without other editing dependencies.")
-    companions = _read_resource_only_companion_pins(project, documents)
     issues = project.inspect_audio_visit_override_diagnostics(max_checks, include_saved_selection=True)
     if issues:
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", pointer=issues[0].pointer)
+    companions = _read_production_edit_companion_pins(project, documents, max_checks)
     visit = project.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)
     if selected is None:
@@ -250,7 +251,7 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
     source_frame_count = change.get("sourceFrameCount", placement.source_frame_count)
     if source_start_frame + source_frame_count > wave[0]:
         raise SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.")
-    companions = _read_resource_only_companion_pins(project, documents)
+    companions = _read_production_edit_companion_pins(project, documents)
     fields_to_change = {field: value for field, value in change.items() if data["audioRegions"][region_index][field] != value}
     if not fields_to_change:
         return project.original
@@ -264,7 +265,7 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
     return reopened.original
 
 
-def _read_resource_only_companion_pins(project, documents):
+def _read_production_edit_companion_pins(project, documents, visit_checks=None):
     companions = []
     for index, doc in enumerate(documents):
         if doc["role"] not in {"expression", "dsp"}:
@@ -273,8 +274,12 @@ def _read_resource_only_companion_pins(project, documents):
         value = parse_json(member.copy_bytes(), require_number_round_trip=True)
         common = {"profile", "profileVersion", "id", "score", "resources", "productionSha256"}
         fields = {"vocabularies", "lanes"} if doc["role"] == "expression" else {"graphs"}
-        if set(value) - common - fields or any(value.get(key) != [] for key in fields):
+        if set(value) - common - fields or any(not isinstance(value.get(key), list) for key in fields):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.")
+        if any(value[key] for key in fields):
+            if doc["role"] != "expression" or visit_checks is None or not value["lanes"]:
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.")
+            _check_score_scoped_expression_for_visit_edit(project, visit_checks)
         if "productionSha256" in value:
             companions.append((doc["path"], member, index))
     return companions

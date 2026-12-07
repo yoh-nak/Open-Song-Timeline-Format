@@ -92,7 +92,7 @@
 | `EfficientTransactionSnapshot` | 查询先前编辑事务的状态。 | 利用请求和状态快照向调用方返回指定事务的状态。 | [efficient_transactions.ts](../../../../sdk/typescript/src/efficient_transactions.ts#L12) |
 | `EfficientTransactionStore` | 在宿主中管理多条编辑请求的进度与提交。 | 保留事务和提交结果，从而正确处理重发请求。 | [efficient_transactions.ts](../../../../sdk/typescript/src/efficient_transactions.ts#L31) |
 | `EqualityObserver` | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L906) |
-| `ExpressionVelocityReview` | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 | [expression.ts](../../../../sdk/typescript/src/expression.ts#L142) |
+| `ExpressionVelocityReview` | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 | [expression.ts](../../../../sdk/typescript/src/expression.ts#L172) |
 | `ExternalOstfSession` | 在未集成 OSTF 的 DAW 中让多个扩展共享一首歌。 | 使用同一个管理器处理授权范围内的视图、按修订校验编辑、撤销与条件保存。 | [external-session.ts](../../../../sdk/typescript/src/external-session.ts#L10) |
 | `GenerationCandidateDiagnostic` | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1097) |
 | `GenerationProjectArtifactInspection` | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L23) |
@@ -174,7 +174,7 @@
 | `PhraseCandidate` | 应用前比较三个候选 | 查看原始 Core 标识和各声部候选。 | [phrase-generation.ts](../../../../sdk/typescript/src/phrase-generation.ts#L23) |
 | `PhraseGenerationRequest` | 为同一小节选择三个生成目标 | 合并不同轨道上的旋律、贝斯与节奏请求。 | [phrase-generation.ts](../../../../sdk/typescript/src/phrase-generation.ts#L10) |
 | `PhraseProviders` | 仅替换一个声部的生成器 | 只为所选声部提供 Provider，其他声部使用内置生成器。 | [phrase-generation.ts](../../../../sdk/typescript/src/phrase-generation.ts#L17) |
-| `ProductionWaveEvidenceReview` | 在绑定 WAV 前将已审查项目保存在历史中 | 指定历史保存位置和新证据 ID，并从历史中恢复编辑前的证据。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L9) |
+| `ProductionWaveEvidenceReview` | 在绑定 WAV 前将已审查项目保存在历史中 | 指定历史保存位置和新证据 ID，并从历史中恢复编辑前的证据。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L10) |
 | `ProjectSyncClient` | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L113) |
 | `ProjectSyncHost` | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L11) |
 | `ProjectSyncSnapshot` | 希望在外界的 Harmony 等,以相同的修改重新阅读。 | 接收订阅ID和修改相关的阅读专用视图。 | [tool-project-sync.ts](../../../../sdk/typescript/src/tool-project-sync.ts#L4) |
@@ -216,11 +216,11 @@
 | `authorMigratedGenerationContext` | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L151) |
 | `authorMigratedGenerationRequest` | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L236) |
 | `authorMigratedReproducibilitySubject` | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L767) |
-| `bindOstfpProductionWave` | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L64) |
+| `bindOstfpProductionWave` | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L65) |
 | `checkDraftToolParameterProposal` | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 | [tool-parameter-proposal.ts](../../../../sdk/typescript/src/tool-parameter-proposal.ts#L41) |
 | `checkEfficientProposalResources` | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1240) |
 | `checkImplementationOffer` | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1366) |
-| `clearOstfpAudioVisitCompSelection` | 让某个 Visit 恢复使用 Take Group 的默认 Comp | 生成移除一个 Visit 覆盖的保存候选，保留其他 Visit 的选择。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L158) |
+| `clearOstfpAudioVisitCompSelection` | 让某个 Visit 恢复使用 Take Group 的默认 Comp | 生成移除一个 Visit 覆盖的保存候选，保留其他 Visit 的选择。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L159) |
 | `collapseToLite` | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L548) |
 | `commitBaselineSessionStateEvent` | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L74) |
 | `commitGenerationProviderCandidate` | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2249) |
@@ -312,7 +312,7 @@
 | `inspectScorePerformancePlanRoute` | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L109) |
 | `inspectSuppliedCoreResource` | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 | [validation.ts](../../../../sdk/typescript/src/validation.ts#L208) |
 | `inspectSuppliedOstfpExternalAsset` | 检查另行取得的声音素材是否为项目要求的文件。 | 将宿主已取得的字节与声明比对，由调用方控制外部获取。 | [ostfp-host-inventory.ts](../../../../sdk/typescript/src/ostfp-host-inventory.ts#L41) |
-| `interpretExpressionVelocity` | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 | [expression.ts](../../../../sdk/typescript/src/expression.ts#L147) |
+| `interpretExpressionVelocity` | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 | [expression.ts](../../../../sdk/typescript/src/expression.ts#L177) |
 | `makeEfficientBlobChunk` | 只发送大型素材中所需的部分。 | 读出指定范围的字节；要生成交换用分片，请使用分片创建操作。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L523) |
 | `makeEfficientCommitResult` | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1451) |
 | `makeEfficientProposal` | 与合作者交换歌曲的编辑提案。 | 发送时创建提案，接收时核对目标和内容，由宿主提交已接受的编辑。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L900) |
@@ -429,9 +429,9 @@
 | `stageDraftTrackRerender` | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L208) |
 | `stageDraftTrackUnfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L313) |
-| `stageOstfpAudioVisitCompSelection` | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L147) |
-| `stageOstfpNativeAudioRegionCrop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L124) |
-| `stageOstfpNativeAudioRegionMove` | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L136) |
+| `stageOstfpAudioVisitCompSelection` | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L148) |
+| `stageOstfpNativeAudioRegionCrop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L125) |
+| `stageOstfpNativeAudioRegionMove` | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L137) |
 | `transferReviewedProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6110) |
 | `validateBaselineActiveGenerationContext` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1110) |
@@ -762,7 +762,7 @@
 | `PhraseCoreOutput` | 检查原始数据和合并编辑后的 Core | 获取待保存的 Core、原始输入、检查结果和已核对的乐句。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L42) |
 | `PhraseGenerationRequest` | 为同一小节选择三个生成目标 | 合并不同轨道上的旋律、贝斯与节奏请求。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L18) |
 | `PhraseProviders` | 仅替换一个声部的生成器 | 只为所选声部提供 Provider，其他声部使用内置生成器。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L26) |
-| `ProductionWaveEvidenceReview` | 在绑定 WAV 前将已审查项目保存在历史中 | 指定历史保存位置和新证据 ID，并从历史中恢复编辑前的证据。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L18) |
+| `ProductionWaveEvidenceReview` | 在绑定 WAV 前将已审查项目保存在历史中 | 指定历史保存位置和新证据 ID，并从历史中恢复编辑前的证据。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L19) |
 | `ProjectSyncClient` | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114) |
 | `ProjectSyncHost` | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) |
 | `ProjectSyncSnapshot` | 希望在外界的 Harmony 等,以相同的修改重新阅读。 | 接收订阅ID和修改相关的阅读专用视图。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10) |
@@ -809,11 +809,11 @@
 | `author_migrated_generation_context` | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) |
 | `author_migrated_generation_request` | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) |
 | `author_migrated_reproducibility_subject` | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) |
-| `bind_ostfp_production_wave` | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L63) |
+| `bind_ostfp_production_wave` | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L64) |
 | `check_draft_tool_parameter_proposal` | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 | [_tool_parameter_proposal.py](../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L45) |
 | `check_efficient_proposal_resources` | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) |
 | `check_implementation_offer` | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1387) |
-| `clear_ostfp_audio_visit_comp_selection` | 让某个 Visit 恢复使用 Take Group 的默认 Comp | 生成移除一个 Visit 覆盖的保存候选，保留其他 Visit 的选择。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L156) |
+| `clear_ostfp_audio_visit_comp_selection` | 让某个 Visit 恢复使用 Take Group 的默认 Comp | 生成移除一个 Visit 覆盖的保存候选，保留其他 Visit 的选择。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L157) |
 | `collapse_to_lite` | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L493) |
 | `commit_baseline_session_state_event` | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L75) |
 | `commit_generation_provider_candidate` | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2657) |
@@ -904,7 +904,7 @@
 | `inspect_score_performance_plan_route` | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L123) |
 | `inspect_supplied_core_resource` | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 | [_validation.py](../../../../sdk/python/src/ostf_sdk/_validation.py#L253) |
 | `inspect_supplied_ostfp_external_asset` | 检查另行取得的声音素材是否为项目要求的文件。 | 将宿主已取得的字节与声明比对，由调用方控制外部获取。 | [_ostfp_host_inventory.py](../../../../sdk/python/src/ostf_sdk/_ostfp_host_inventory.py#L46) |
-| `interpret_expression_velocity` | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 | [_expression.py](../../../../sdk/python/src/ostf_sdk/_expression.py#L186) |
+| `interpret_expression_velocity` | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 | [_expression.py](../../../../sdk/python/src/ostf_sdk/_expression.py#L221) |
 | `make_efficient_blob_chunk` | 只发送大型素材中所需的部分。 | 读出指定范围的字节；要生成交换用分片，请使用分片创建操作。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L596) |
 | `make_efficient_commit_result` | 向调用方返回编辑提交请求的结果。 | 通过创建或读取响应，交换提交结果和回执。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1667) |
 | `make_efficient_proposal` | 与合作者交换歌曲的编辑提案。 | 发送时创建提案，接收时核对目标和内容，由宿主提交已接受的编辑。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1058) |
@@ -1019,9 +1019,9 @@
 | `stage_draft_track_rerender` | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L223) |
 | `stage_draft_track_unfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L316) |
 | `stage_draft_track_unfreeze_all` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) |
-| `stage_ostfp_audio_visit_comp_selection` | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L146) |
-| `stage_ostfp_native_audio_region_crop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L123) |
-| `stage_ostfp_native_audio_region_move` | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L136) |
+| `stage_ostfp_audio_visit_comp_selection` | 让某一遍重复区间使用其他录音或静音 | 生成保存某个 Visit 的 Comp 选择的候选，保留 Take Group 的默认选择和其他 Visit 的设置。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L147) |
+| `stage_ostfp_native_audio_region_crop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L124) |
+| `stage_ostfp_native_audio_region_move` | 将已绑定的音频区段移到歌曲中的另一位置 | 准备从指定源 Tick 开始的 OSTFP 候选包，保留区段时长与 WAV 裁剪。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L137) |
 | `transfer_reviewed_production_host_extension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6437) |
 | `validate_baseline_active_generation_context` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) |
 | `validate_baseline_audio_render_projections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1662) |

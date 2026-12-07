@@ -6,7 +6,8 @@ import { pathToFileURL } from "node:url";
 const [sdk, directory] = process.argv.slice(2);
 const sdkUrl = pathToFileURL(resolve(sdk));
 const { bindOstfpProductionWave, clearOstfpAudioVisitCompSelection, inspectEditionOstfp, readCoreSourceFramePositions,
-  restoreCandidateHistorySnapshot, stageOstfpAudioVisitCompSelection, stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } = await import(sdkUrl);
+  restoreCandidateHistorySnapshot, sampleExpressionSourceLane, stageOstfpAudioVisitCompSelection,
+  stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } = await import(sdkUrl);
 const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkUrl));
 const { SqliteEfficientCheckpointStorage } = await import(new URL("../storage/sqlite.mjs", sdkUrl));
 
@@ -327,8 +328,19 @@ for (const test of cases) {
         test.limits, "room-group", "fade-plan", "fade-repeat", 512);
       for (const [mode, candidate] of [["set", companionSet], ["clear", companionCleared]]) {
         assert.deepEqual(Buffer.from(candidate.copyBytes()), await readFile(join(directory, `visit-comp-companions-${mode}.ostfp`)));
+        const view = await inspectEditionOstfp(candidate.copyBytes(), test.limits);
+        for (const [lane, expected] of [["song-energy", 0.5], ["track-energy", 0.75]]) {
+          const sample = await sampleExpressionSourceLane(view, lane, 1, 16);
+          assert.equal(sample.value, expected);
+          assert.deepEqual(sample.target, (await sampleExpressionSourceLane(companionProject, lane, 1, 16)).target);
+        }
       }
-      await checkVisitCompEvidence(test.limits);
+      const productionTarget = await readFile(join(directory, "visit-comp-production-target.ostfp"));
+      const targetProject = await inspectEditionOstfp(productionTarget, test.limits);
+      await assert.rejects(stageOstfpAudioVisitCompSelection(productionTarget, await targetProject.original.identify(),
+        test.limits, "room-group", "fade-plan", "fade-repeat", "alternate-comp", 512),
+      failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+      await checkVisitCompEvidence({ ...test.limits, maxArchiveBytes: 160_000, maxExpandedBytes: 160_000 });
       const stage = async (archive, compId, visitId = "fade-repeat", maxChecks = 512, identity) =>
         stageOstfpAudioVisitCompSelection(archive.copyBytes(), identity ?? await archive.identify(), test.limits,
           "room-group", "fade-plan", visitId, compId, maxChecks);

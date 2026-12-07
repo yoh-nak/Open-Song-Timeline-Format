@@ -71,7 +71,7 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 **Returns** `dict`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_expression.py#L186) · [Operation contract](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_expression.py#L221) · [Operation contract](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity)
 
 ## render_portable_dsp_serial
 

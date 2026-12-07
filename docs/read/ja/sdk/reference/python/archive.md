@@ -298,7 +298,7 @@ bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L63) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L64) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
 
 ## CandidateAudioCompRenderReference
 
@@ -372,7 +372,7 @@ clear_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L156) · [操作の契約](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L157) · [操作の契約](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
 
 ## CoreSourceFramePosition
 
@@ -2996,7 +2996,7 @@ ProductionWaveEvidenceReview
 
 **この型を使う操作** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) · [clear_ostfp_audio_visit_comp_selection](archive.md#clear_ostfp_audio_visit_comp_selection) · [stage_ostfp_audio_visit_comp_selection](archive.md#stage_ostfp_audio_visit_comp_selection) · [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop) · [stage_ostfp_native_audio_region_move](archive.md#stage_ostfp_native_audio_region_move)
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L18) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L19) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav)
 
 ## read_core_source_frame_positions
 
@@ -3496,7 +3496,7 @@ stage_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L146) · [操作の契約](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L147) · [操作の契約](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
 
 ## stage_ostfp_native_audio_region_crop
 
@@ -3518,7 +3518,7 @@ stage_ostfp_native_audio_region_crop(source: bytes | bytearray, expected: Artifa
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L123) · [操作の契約](../../API_REFERENCE.md#stage-a-native-audio-region-crop)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L124) · [操作の契約](../../API_REFERENCE.md#stage-a-native-audio-region-crop)
 
 ## stage_ostfp_native_audio_region_move
 
@@ -3540,7 +3540,7 @@ stage_ostfp_native_audio_region_move(source: bytes | bytearray, expected: Artifa
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L136) · [操作の契約](../../API_REFERENCE.md#stage-a-native-audio-region-move)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L137) · [操作の契約](../../API_REFERENCE.md#stage-a-native-audio-region-move)
 
 ## transfer_reviewed_production_host_extension
 

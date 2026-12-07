@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2463
+[All entries](PROGRESS.md) · 2401–2464
+
+<a id="スコアを対象とするexpressionレーンを保持してvisitを編集する"></a>
+## Edit a Visit while preserving Score-scoped Expression lanes
+
+Setting and clearing a Visit Comp now works in OSTFP containing Source Tick Expression lanes that target the song or Core Tracks. Both SDKs read the lanes before and after the edit and found the same targets and interpolated values. Lanes that directly reference audio regions need a separate edit contract to account for their dependence on the active output.
 
 <a id="visit別compの変更を証跡付きで保存undoする"></a>
 ## Save and undo a Visit Comp edit with package evidence

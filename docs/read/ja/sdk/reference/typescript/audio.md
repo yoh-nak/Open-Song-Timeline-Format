@@ -36,7 +36,7 @@ type ExpressionVelocityReview = Readonly<{ archiveSha256: string; trackId: strin
 
 **この型を使う操作** [interpretExpressionVelocity](audio.md#interpretexpressionvelocity)
 
-[宣言](../../../../../../sdk/typescript/src/expression.ts#L142)
+[宣言](../../../../../../sdk/typescript/src/expression.ts#L172)
 
 ## interpretExpressionVelocity
 
@@ -62,7 +62,7 @@ interpretExpressionVelocity(project: OstfpInspection<CoreReadVersion>, interpret
 
 **戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; report: { id: string; interpretationId: string; basis: string; evaluations: { value?: number; mappingId: string; status: string; contributingLaneIds: string[]; reasonCodes: string[]; }[]; }; }>`
 
-[宣言](../../../../../../sdk/typescript/src/expression.ts#L147) · [操作の契約](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L191)
+[宣言](../../../../../../sdk/typescript/src/expression.ts#L177) · [操作の契約](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L191)
 
 ## renderPortableDspSerial
 

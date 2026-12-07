@@ -772,6 +772,8 @@ The JavaScript and Python reference hosts preview clearing explicit silence on t
 
 The Visit Comp writers also accept explicit package evidence review. They refresh supported companion pins, archive the exact input and issue new evidence for the updated Manifest. The reference hosts exercise two reviewed edits and revision-checked Save and Undo. Each host restores both of its original archives exactly. Across languages, preserved members match byte for byte and the reissued evidence describes equivalent contents. The history identities are specific to each host's archive bytes.
 
+Visit Comp edits preserve authored Expression lanes that use inline basic dimensions, Source Ticks, and song or Core Track targets. Both SDKs verify the same lane targets and interpolated sample values after setting and clearing a Comp. Production entity targets and active Portable DSP graphs still need a separate editing contract.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

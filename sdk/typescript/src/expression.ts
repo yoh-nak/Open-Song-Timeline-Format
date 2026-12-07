@@ -55,6 +55,36 @@ export async function sampleExpressionSourceLane(project: OstfpInspection<CoreRe
   return sampleLane(context, one(rows(context.document.lanes), laneId), atTick, maxPoints);
 }
 
+/** Verify authored lanes whose clocks and targets are fixed by the unchanged Score. */
+export async function checkScoreScopedExpressionForVisitEdit(project: OstfpInspection<CoreReadVersion>, maxChecks: number) {
+  const context = await boundExpression(project);
+  const lanes = rows(context.document.lanes);
+  const tracks = rows(context.score.tracks);
+  const vocabularies = rows(context.document.vocabularies);
+  const vocabularyChecks = vocabularies.reduce((count, vocabulary) => count + rows(vocabulary.dimensions).length + 1, 0);
+  const trackCounts = new Map<unknown, number>();
+  const usedLaneIds = new Set<string>();
+  let remaining = maxChecks - tracks.length;
+  for (const track of tracks) trackCounts.set(track.id, (trackCounts.get(track.id) ?? 0) + 1);
+  for (const lane of lanes) {
+    if (!stableId(lane.id) || usedLaneIds.has(lane.id)) invalid("Invalid or duplicate Expression lane ID.");
+    usedLaneIds.add(lane.id);
+    const scope = row(lane.scope), target = row(scope.target), range = row(scope.range);
+    const refs = target.kind === "song" ? [] : rows(target.refs);
+    const laneFields = ["id", "dimension", "scope", "adherence", "priority", "weight", "interpolation", "points", "instruction", "tags"];
+    if (Object.keys(lane).some(key => !laneFields.includes(key)) || Object.keys(scope).length !== 2 ||
+        Object.keys(range).length !== 3 || range.kind !== "source-ticks" ||
+        (target.kind === "song" ? Object.keys(target).length !== 1 : target.kind !== "entities" || Object.keys(target).length !== 2) ||
+        refs.some(ref => Object.keys(ref).length !== 3 || ref.domain !== "core" || ref.type !== "track" || trackCounts.get(ref.id) !== 1)) {
+      unsupported("Visit Comp edits require Expression lanes on Source Ticks that target the song or existing Core Tracks.");
+    }
+    remaining -= 1 + refs.length + vocabularyChecks;
+    if (remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Expression Visit dependency check limit exceeded.");
+    sampleLane(context, lane, 0, remaining);
+    remaining -= (lane.points as unknown[]).length;
+  }
+}
+
 function sampleLane({document, score, inventory, descriptor}: Context, lane: Row, atTick: number, maxPoints: number) {
   const laneId = lane.id as string;
   const ref = row(lane.dimension), vocabs = rows(document.vocabularies), vocab = one(vocabs, ref.vocabularyId);

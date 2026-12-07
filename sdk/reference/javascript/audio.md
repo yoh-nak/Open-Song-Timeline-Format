@@ -33,7 +33,7 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 **戻り値 / Returns** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; report: { id: string; interpretationId: string; basis: string; evaluations: { value?: number; mappingId: string; status: string; contributingLaneIds: string[]; reasonCodes: string[]; }[]; }; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/expression.ts#L147) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L191)
+[宣言 / Source](../../../sdk/typescript/src/expression.ts#L177) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L191)
 
 ## renderPortableDspSerial
 

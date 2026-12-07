@@ -772,6 +772,8 @@ Los anfitriones de referencia en JavaScript y Python previsualizan quitar el sil
 
 Los escritores de Comp por Visit también aceptan la revisión explícita de la evidencia del paquete. Actualizan las referencias admitidas en los documentos adjuntos, archivan los bytes exactos de entrada y vuelven a emitir la evidencia para el Manifest actualizado. Los anfitriones de referencia comprueban dos ediciones revisadas y el guardado y deshacer con control de revisión. Cada anfitrión restaura sus dos archivos originales exactos. Entre lenguajes, los miembros conservados coinciden byte por byte y la nueva evidencia describe contenidos equivalentes. Las identidades del historial corresponden a los bytes del archivo de cada anfitrión.
 
+Las ediciones de Comp por Visit conservan las pistas Expression escritas que usan dimensiones básicas en línea, Source Ticks y destinos de canción o pista Core. Ambos SDK comprueban los mismos destinos y valores interpolados tras asignar y quitar un Comp. Los destinos de Production y los grafos activos de Portable DSP requieren un contrato de edición específico.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

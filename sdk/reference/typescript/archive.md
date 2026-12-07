@@ -263,7 +263,7 @@ bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: 
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L64) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L65) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
 
 ## clearOstfpAudioVisitCompSelection
 
@@ -283,7 +283,7 @@ clearOstfpAudioVisitCompSelection(source: Uint8Array, expected: ArtifactIdentity
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L158) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L159) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
 
 ## CoreSourceFramePosition
 
@@ -2246,7 +2246,7 @@ ProductionWaveEvidenceReview
 
 **この型を使う操作 / Used by** [bindOstfpProductionWave](archive.md#bindostfpproductionwave) · [clearOstfpAudioVisitCompSelection](archive.md#clearostfpaudiovisitcompselection) · [stageOstfpAudioVisitCompSelection](archive.md#stageostfpaudiovisitcompselection) · [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) · [stageOstfpNativeAudioRegionMove](archive.md#stageostfpnativeaudioregionmove)
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L9) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L10) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav)
 
 ## readCoreSourceFramePositions
 
@@ -2706,7 +2706,7 @@ stageOstfpAudioVisitCompSelection(source: Uint8Array, expected: ArtifactIdentity
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L147) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L148) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
 
 ## stageOstfpNativeAudioRegionCrop
 
@@ -2726,7 +2726,7 @@ stageOstfpNativeAudioRegionCrop(source: Uint8Array, expected: ArtifactIdentity, 
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L124) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-a-native-audio-region-crop) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L125) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-a-native-audio-region-crop) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
 
 ## stageOstfpNativeAudioRegionMove
 
@@ -2746,7 +2746,7 @@ stageOstfpNativeAudioRegionMove(source: Uint8Array, expected: ArtifactIdentity, 
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L136) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-a-native-audio-region-move) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L137) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-a-native-audio-region-move) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
 
 ## transferReviewedProductionHostExtension
 

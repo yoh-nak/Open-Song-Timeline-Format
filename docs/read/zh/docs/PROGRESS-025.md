@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2463
+[全部记录](PROGRESS.md) · 2401–2464
+
+<a id="スコアを対象とするexpressionレーンを保持してvisitを編集する"></a>
+## 编辑 Visit 时保留以 Score 为目标的 Expression 轨道
+
+为含有以整首曲目或 Core 轨道为目标的 Source Tick Expression 轨道的 OSTFP 增加了指定 Visit 的 Comp 设置和清除操作。两个 SDK 在编辑前后读取轨道，确认目标与插值结果一致。直接引用音频区域的轨道仍需通过独立编辑约定处理对当前输出的依赖。
 
 <a id="visit別compの変更を証跡付きで保存undoする"></a>
 ## 保存和撤销带包证据的指定 Visit Comp 编辑

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2463
+[Todos los registros](PROGRESS.md) · 2401–2464
+
+<a id="スコアを対象とするexpressionレーンを保持してvisitを編集する"></a>
+## Editar una Visit conservando las pistas Expression del Score
+
+Asignar o quitar un Comp por Visit funciona en OSTFP con pistas Expression que usan Source Ticks y se dirigen a la canción o a pistas Core. Ambos SDK leyeron las pistas antes y después de la edición y verificaron los mismos destinos y valores interpolados. Las pistas que hacen referencia directa a regiones de audio necesitan un contrato de edición que tenga en cuenta su dependencia de la salida activa.
 
 <a id="visit別compの変更を証跡付きで保存undoする"></a>
 ## Guardar y deshacer una edición de Comp por Visit con evidencia del paquete

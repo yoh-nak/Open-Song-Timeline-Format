@@ -16,7 +16,7 @@ from zipfile import ZIP_STORED, ZipFile, ZipInfo
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
 from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, SdkError, SqliteEfficientCheckpointStorage,
                       bind_ostfp_production_wave, clear_ostfp_audio_visit_comp_selection, inspect_edition_ostfp, read_core_source_frame_positions,
-                      restore_candidate_history_snapshot, stage_ostfp_audio_visit_comp_selection, stage_ostfp_native_audio_region_crop,
+                      restore_candidate_history_snapshot, sample_expression_source_lane, stage_ostfp_audio_visit_comp_selection, stage_ostfp_native_audio_region_crop,
                       stage_ostfp_native_audio_region_move)
 from ostf_sdk._package_evidence import build_package_evidence
 
@@ -45,7 +45,7 @@ def pcm_wav(channels, rate, frames=8, polarity=1):
 
 
 def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, companions=False, opaque=False,
-            active_evidence=False, archived=None, expression_lane=False, pin_dsp=True, companions_first=False, tempo_change=False,
+            active_evidence=False, archived=None, expression_lane=False, score_expression=False, pin_dsp=True, companions_first=False, tempo_change=False,
             fades=None, managed_take=False, overlap_render=False, mute_repeated_room=False, alternate_room=None):
     template = ROOT / "examples/6.0/a-path-into-the-chorus.ostfp"
     with ZipFile(template) as bundle:
@@ -144,6 +144,17 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
                     "scope": {"target": {"kind": "song"}, "range": {"kind": "source-ticks", "startTick": 0, "durationTicks": 480}},
                     "adherence": "preferred", "priority": 1, "interpolation": "step",
                     "points": [{"atTick": 0, "value": 0.5}]}]
+            if role == "expression" and score_expression:
+                track_id = json.loads(members[manifest["score"]["path"]])["tracks"][0]["id"]
+                fields["vocabularies"] = [{"id": "basic", "namespace": "urn:ostf:expression:basic:1", "version": "1.0.0",
+                    "dimensions": [{"id": "energy", "label": "Energy", "definition": "Authored energy.",
+                                    "quantity": "relative-intent", "unit": "normalized", "minimum": 0, "maximum": 1, "neutral": 0.5}]}]
+                fields["lanes"] = [{"id": lane_id, "dimension": {"vocabularyId": "basic", "dimensionId": "energy"},
+                    "scope": {"target": target, "range": {"kind": "source-ticks", "startTick": 0, "durationTicks": 3}},
+                    "adherence": "preferred", "priority": 1, "interpolation": "linear",
+                    "points": [{"atTick": 0, "value": start}, {"atTick": 2, "value": end}]}
+                    for lane_id, target, start, end in (("song-energy", {"kind": "song"}, 0.25, 0.75),
+                        ("track-energy", {"kind": "entities", "refs": [{"domain": "core", "type": "track", "id": track_id}]}, 0.5, 1))]
             companion = {"profile": family, "profileVersion": "1.1.0", "id": role, **fields,
                 "score": production["score"], "resources": [
                     {"id": "shared", "kind": "evidence", "uri": evidence_path, "sha256": digest(evidence),
@@ -280,7 +291,7 @@ def check_visit_comp_writer(base, active_companion):
 
 
 def check_visit_comp_companions(take, room, alternate_room, directory):
-    original = fixture(take, room, frame_count=128, companions=True, pin_dsp=False, companions_first=True,
+    original = fixture(take, room, frame_count=128, companions=True, score_expression=True, pin_dsp=False, companions_first=True,
                        tempo_change=True, overlap_render=True, alternate_room=alternate_room)
     current = ByteSequence.capture(original, LIMITS.max_archive_bytes)
     for resource, asset, path, wav in (("take", "pkg-take", TARGET_PATH, take),
@@ -301,6 +312,9 @@ def check_visit_comp_companions(take, room, alternate_room, directory):
         assert new_pin != old_pin
         expression = "companions/expression.json"
         assert after.read_member(expression).copy_bytes() == before.read_member(expression).copy_bytes().replace(old_pin, new_pin)
+        for lane, expected in (("song-energy", 0.5), ("track-energy", 0.75)):
+            sample = sample_expression_source_lane(after, lane, 1, 16)
+            assert sample["value"] == expected and sample["target"] == sample_expression_source_lane(before, lane, 1, 16)["target"]
         for path in before.member_paths:
             if path not in {"manifest.json", PRODUCTION, expression}:
                 assert after.read_member(path).copy_bytes() == before.read_member(path).copy_bytes()
@@ -315,9 +329,27 @@ def check_visit_comp_companions(take, room, alternate_room, directory):
 
     original_members = {path: original_project.read_member(path).copy_bytes() for path in original_project.member_paths}
     manifest = json.loads(original_members["manifest.json"])
+    bad_members = original_members.copy()
+    expression = json.loads(bad_members["companions/expression.json"])
+    expression["lanes"][0]["scope"]["target"] = {"kind": "entities", "refs": [{"domain": "production", "type": "audio-region",
+                                                                              "id": "alternate-room-output"}]}
+    bad_members["companions/expression.json"] = encode(expression)
+    bad_manifest = json.loads(bad_members["manifest.json"])
+    next(doc for doc in bad_manifest["documents"] if doc["role"] == "expression")["sha256"] = digest(bad_members["companions/expression.json"])
+    bad_members["manifest.json"] = encode(bad_manifest)
+    bad_archive = ByteSequence.capture(write_fixture_package(bad_members), LIMITS.max_archive_bytes)
+    (directory / "visit-comp-production-target.ostfp").write_bytes(bad_archive.copy_bytes())
+    try:
+        stage_ostfp_audio_visit_comp_selection(bad_archive.copy_bytes(), bad_archive.identify(), LIMITS,
+                                              "room-group", "fade-plan", "fade-repeat", "alternate-comp", 512)
+    except SdkError as failure:
+        assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT", failure
+    else:
+        raise AssertionError("Visit Comp edit should refuse Expression targeting an audio region")
     add_fixture_package_evidence(original_members, manifest)
     original_members["manifest.json"] = encode(manifest)
-    original = ByteSequence.capture(write_fixture_package(original_members), LIMITS.max_archive_bytes)
+    evidence_limits = OstfpLimits(160_000, LIMITS.max_members, 160_000)
+    original = ByteSequence.capture(write_fixture_package(original_members), evidence_limits.max_archive_bytes)
     (directory / "visit-comp-evidence-input.ostfp").write_bytes(original.copy_bytes())
 
     def review_for(mode):
@@ -325,7 +357,7 @@ def check_visit_comp_companions(take, room, alternate_room, directory):
                                            {role: f"visit-{mode}-{role}" for role in ("generation", "reproducibility")}, 16_000)
 
     def set_comp(snapshot, expected, comp, review=None):
-        return stage_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), expected, LIMITS,
+        return stage_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), expected, evidence_limits,
                                                      "room-group", "fade-plan", "fade-repeat", comp, 512, review=review)
 
     set_review, clear_review = review_for("set"), review_for("clear")
@@ -343,16 +375,16 @@ def check_visit_comp_companions(take, room, alternate_room, directory):
     selected_identity = selected.identify()
 
     def clear_reviewed_comp(snapshot):
-        return clear_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), selected_identity, LIMITS,
+        return clear_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), selected_identity, evidence_limits,
                                                      "room-group", "fade-plan", "fade-repeat", 512, review=clear_review).copy_bytes()
 
     cleared = clear_reviewed_comp(selected)
     for mode, reviewed, candidate, comp, origin in (("set", original, selected.copy_bytes(), "alternate-comp", "visit"),
                                                     ("clear", selected, cleared, "room-comp", "saved")):
-        view = inspect_edition_ostfp(candidate, LIMITS)
+        view = inspect_edition_ostfp(candidate, evidence_limits)
         group, = view.inspect_audio_visit("fade-plan", "fade-repeat", 512).groups
         assert (group.comp_id, group.source) == (comp, origin)
-        restored = restore_candidate_history_snapshot(candidate, LIMITS, f"before-visit-{mode}", LIMITS)
+        restored = restore_candidate_history_snapshot(candidate, evidence_limits, f"before-visit-{mode}", evidence_limits)
         assert restored.output.copy_bytes() == reviewed.copy_bytes()
         production_hash = view.read_member(PRODUCTION).identify().sha256
         expression = view.read_member("companions/expression.json")
@@ -365,24 +397,25 @@ def check_visit_comp_companions(take, room, alternate_room, directory):
                      "recordings/room.wav", "recordings/alternate-room.wav"):
             assert view.read_member(name).copy_bytes() == original_members[name]
         (directory / f"visit-comp-evidence-{mode}.ostfp").write_bytes(candidate)
-    assert restore_candidate_history_snapshot(cleared, LIMITS, set_review.history_id, LIMITS).output.copy_bytes() == original.copy_bytes()
+    assert restore_candidate_history_snapshot(cleared, evidence_limits, set_review.history_id,
+                                              evidence_limits).output.copy_bytes() == original.copy_bytes()
     rival = set_comp(selected, selected_identity, None, review_for("silence"))
     check_revision_guarded_recovery(directory / "visit-comp-evidence-py.sqlite", selected.copy_bytes(), cleared,
-                                    rival.copy_bytes(), clear_review.history_id, clear_reviewed_comp)
+                                    rival.copy_bytes(), clear_review.history_id, clear_reviewed_comp, limits=evidence_limits)
 
 
-def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None, verify=None):
+def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None, verify=None, *, limits=LIMITS):
     def read(name):
-        with closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)) as storage:
+        with closing(SqliteEfficientCheckpointStorage(database, limits.max_archive_bytes)) as storage:
             return storage.read(name)
 
     def write(name, revision, payload, operation_id=None):
-        with closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)) as storage:
-            return storage.replace(name, revision, ByteSequence.capture(payload, LIMITS.max_archive_bytes), operation_id)
+        with closing(SqliteEfficientCheckpointStorage(database, limits.max_archive_bytes)) as storage:
+            return storage.replace(name, revision, ByteSequence.capture(payload, limits.max_archive_bytes), operation_id)
 
     def receipt(name, revision, payload):
-        with closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)) as storage:
-            return storage.read_save_receipt(name, revision, ByteSequence.capture(payload, LIMITS.max_archive_bytes), "edit")
+        with closing(SqliteEfficientCheckpointStorage(database, limits.max_archive_bytes)) as storage:
+            return storage.read_save_receipt(name, revision, ByteSequence.capture(payload, limits.max_archive_bytes), "edit")
 
     for scenario in ("undo", "stale-save", "stale-undo"):
         seeded = write(scenario, None, archive)
@@ -407,7 +440,7 @@ def check_revision_guarded_recovery(database, archive, edited, rival, history_id
             if verify is not None:
                 verify(saved.bytes.copy_bytes(), "edited")
             undo = (reviewed.bytes if history_id is None else
-                    restore_candidate_history_snapshot(saved.bytes.copy_bytes(), LIMITS, history_id, LIMITS).output)
+                    restore_candidate_history_snapshot(saved.bytes.copy_bytes(), limits, history_id, limits).output)
             assert undo.copy_bytes() == archive
             if scenario == "undo":
                 current = write(scenario, committed.revision, undo.copy_bytes())

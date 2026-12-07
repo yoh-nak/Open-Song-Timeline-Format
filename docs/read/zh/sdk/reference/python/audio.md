@@ -72,7 +72,7 @@ interpret_expression_velocity(project: OstfpInspection, interpretation_id: str, 
 
 **返回值** `dict`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_expression.py#L186) · [操作约定](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_expression.py#L221) · [操作约定](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity)
 
 ## render_portable_dsp_serial
 

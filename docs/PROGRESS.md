@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## スコアを対象とするExpressionレーンを保持してVisitを編集する
+
+曲全体やCoreトラックを対象とするSource TickのExpressionレーンを含むOSTFPで、Visit別Compの指定・解除に対応した。両SDKで編集前後にレーンを読み、対象と補間値が一致することを確認した。音声リージョンを直接参照するレーンは、出力との関係を確認する別の編集契約が必要になる。
+
 ## Visit別Compの変更を証跡付きで保存・Undoする
 
 パッケージ証跡のあるOSTFPで、確認済みの原本を履歴に保持し、Compの指定・解除後のManifestに対して証跡を再発行できるようにした。付随文書のProduction参照を照合し、両参考ホストの保存・Undoから編集前のOSTFPをバイト単位で復元した。証跡の確認情報がない場合やIDが不足する場合も検証した。
