@@ -752,6 +752,12 @@ This standalone example reads mono or stereo PCM16 and packed PCM24. It uses a c
 
 The JSON report includes `outputPeakLinear` in stored channel order. Each value is the largest absolute sample actually written after rounding and limiting, divided by the PCM full scale. An empty file reports zero for every channel.
 
+Run `python examples/c-api/portable_dsp_planar_chain_wav.py --describe` to read the request and result schemas without loading a library. The [local MCP WAV adapter](#run-the-wav-delay-as-a-local-mcp-tool) lists the chain when the library supports planar low-pass processing and lookahead limiting with planar draining. Send WAV names from the configured audio directory. The response includes the new file name and `audioResult.outputPeakLinear`.
+
+```json
+{"name":"portable_dsp_wav_planar_chain","arguments":{"source":"input.wav","destination":"filtered.wav","ceilingDb":-12}}
+```
+
 <a name="python-sine-voice"></a>
 
 #### Render the instrument from standalone Python

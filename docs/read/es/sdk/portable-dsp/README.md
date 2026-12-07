@@ -791,6 +791,12 @@ El ejemplo lee PCM16 y PCM24 empaquetado en mono o estéreo. La frecuencia de co
 
 El informe JSON incluye `outputPeakLinear` en el orden de los canales guardados. Cada valor es la mayor magnitud de las muestras escritas tras redondear y limitar, dividida por la escala completa del PCM. Un archivo vacío devuelve cero en cada canal.
 
+Ejecuta `python examples/c-api/portable_dsp_planar_chain_wav.py --describe` para consultar los esquemas de entrada y resultado sin cargar una biblioteca. El [adaptador MCP local para WAV](#run-the-wav-delay-as-a-local-mcp-tool) enumera la cadena si la biblioteca permite el paso bajo por canales y la limitación anticipada con vaciado por canales. Usa nombres WAV del directorio configurado. La respuesta incluye el nuevo nombre y `audioResult.outputPeakLinear`.
+
+```json
+{"name":"portable_dsp_wav_planar_chain","arguments":{"source":"input.wav","destination":"filtered.wav","ceilingDb":-12}}
+```
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAV処理チェーンをローカルMCPから使う
+
+オプションのローカルMCPで、必要なローパスと先読みリミッターの関数を備えたCライブラリからWAV処理チェーンを使える。Windowsの標準入出力試験でスキーマを検証し、ステレオPCM24のファイルとチャンネル別ピークが単体CLIと一致した。旧ライブラリでは既存ツールが動き、WAV処理チェーンは `unknown_tool` を返した。正式リリースは保留。
+
 ## WAV処理のサンプルピーク上限を指定する
 
 WAVの単体サンプルで、コマンドラインとPythonからサンプルピークの上限を指定できる。リミッターとPCM書き出しに同じ指定値を使う。Windowsでチェーンの6件と単体リミッターの9件が成功した。CLIから−12 dBFSを指定したPCM16出力は報告値と一致し、−9.25 dBFSのPCM24出力はインターリーブの基準処理と一致した。範囲外の上限で出力ファイルができないことも確認した。正式リリースは保留。

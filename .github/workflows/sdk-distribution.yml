@@ -740,11 +740,11 @@ jobs:
           $wavTool = Get-ChildItem -LiteralPath "$work/standalone-consumer-build" -Recurse -File -Filter $wavToolName
           & $mcpPython -B $test (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) $inspector $wavTool.FullName
           & $mcpPython -B $test (Join-Path "$work/before-choke/install" $env:PORTABLE_DSP_LIBRARY) `
-            --without-note-choke --without-high-pass --without-hard-clip --without-tanh
+            --without-note-choke --without-high-pass --without-hard-clip --without-tanh --without-planar-chain
           & $mcpPython -B $test (Join-Path "$work/before-note-gain/install" $env:PORTABLE_DSP_LIBRARY) `
-            --without-note-gain --without-peaking-eq
+            --without-note-gain --without-peaking-eq --without-planar-chain
           & $mcpPython -B $test (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY) `
-            --without-note-frequency --without-peaking-eq
+            --without-note-frequency --without-peaking-eq --without-planar-chain
           $env:PYTHONPATH = (Resolve-Path 'sdk/python/src').Path
           & $mcpPython -B examples/sdk/test_render_phrase_excerpt_mcp.py `
             (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) $wavTool.FullName

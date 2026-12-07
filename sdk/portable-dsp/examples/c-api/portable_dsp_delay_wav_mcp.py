@@ -25,6 +25,7 @@ from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
 from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
 from portable_dsp_notch_wav import describe_notch_wav, process_notch_wav
 from portable_dsp_peaking_eq_wav import describe_peaking_eq_wav, process_peaking_eq_wav
+from portable_dsp_planar_chain_wav import describe_planar_chain_wav, process_planar_chain_wav
 from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
 from portable_dsp_sine_voice import sine_event_capabilities
 from portable_dsp_sine_voice_wav import (describe_sine_delay_send_wav, describe_sine_voice_pool_wav,
@@ -97,6 +98,14 @@ def available_operations(library):
             "ceiling_db": "ceilingDb", "release_frames": "releaseFrames", "block_frames": "blockFrames",
             "lookahead_frames": "lookaheadFrames", "max_history_bytes": "maxHistoryBytes",
         }))
+        planar_symbols = (
+            *(f"low_pass_{name}" for name in ("create", "process", "reset", "destroy", "process_planar")),
+            "sample_peak_limiter_process_planar", "sample_peak_limiter_drain_planar",
+        )
+        if all(hasattr(backend, f"portable_dsp_c_{name}") for name in planar_symbols):
+            operations.append((describe_planar_chain_wav(), process_planar_chain_wav, {
+                "ceiling_db": "ceilingDb", "block_frames": "blockFrames",
+            }))
     if all(hasattr(backend, f"portable_dsp_c_sine_voice_{name}") for name in ("create", "render", "reset", "destroy")):
         events = sine_event_capabilities(library, backend=backend)
         operations.append((describe_sine_voice_wav(**events), render_sine_voice_wav, {

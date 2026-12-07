@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2312
+[All entries](PROGRESS.md) · 2301–2313
+
+<a id="wav処理チェーンをローカルmcpから使う"></a>
+## Expose the planar WAV chain through local MCP
+
+The optional local MCP adapter lists the planar WAV chain when the installed C library exports the low-pass and lookahead limiter functions it needs. Windows stdio checks validated the schema and matched a stereo PCM24 file and its channel peaks to the standalone CLI. The older library kept its existing tools and returned unknown_tool for the chain. The formal release remains on hold.
 
 <a id="wav処理のサンプルピーク上限を指定する"></a>
 ## Choose a sample ceiling for the planar WAV chain

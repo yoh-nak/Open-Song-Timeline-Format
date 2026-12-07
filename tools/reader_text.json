@@ -1,4 +1,22 @@
 {
+  "WAV処理チェーンをローカルMCPから使う": {
+    "en": "Expose the planar WAV chain through local MCP",
+    "ja": "WAV処理チェーンをローカルMCPから使う",
+    "es": "Usar la cadena WAV por canales desde MCP local",
+    "zh": "通过本地 MCP 使用分声道 WAV 处理链"
+  },
+  "オプションのローカルMCPで、必要なローパスと先読みリミッターの関数を備えたCライブラリからWAV処理チェーンを使える。Windowsの標準入出力試験でスキーマを検証し、ステレオPCM24のファイルとチャンネル別ピークが単体CLIと一致した。旧ライブラリでは既存ツールが動き、WAV処理チェーンは `unknown_tool` を返した。正式リリースは保留。": {
+    "en": "The optional local MCP adapter lists the planar WAV chain when the installed C library exports the low-pass and lookahead limiter functions it needs. Windows stdio checks validated the schema and matched a stereo PCM24 file and its channel peaks to the standalone CLI. The older library kept its existing tools and returned unknown_tool for the chain. The formal release remains on hold.",
+    "ja": "オプションのローカルMCPで、必要なローパスと先読みリミッターの関数を備えたCライブラリからWAV処理チェーンを使える。Windowsの標準入出力試験でスキーマを検証し、ステレオPCM24のファイルとチャンネル別ピークが単体CLIと一致した。旧ライブラリでは既存ツールが動き、WAV処理チェーンは `unknown_tool` を返した。正式リリースは保留。",
+    "es": "El adaptador MCP local opcional enumera la cadena WAV por canales cuando la biblioteca C instalada exporta las funciones necesarias de paso bajo y limitación anticipada. Las pruebas de entrada y salida estándar en Windows validaron el esquema y compararon el PCM24 estéreo y sus picos por canal con la CLI independiente. La biblioteca anterior conservó sus herramientas y devolvió unknown_tool para la cadena. La publicación formal sigue en pausa.",
+    "zh": "可选的本地 MCP 适配器在已安装的 C 库导出所需低通和前瞻限幅函数时列出分声道 WAV 处理链。Windows 标准输入输出测试验证了 schema，并确认立体声 PCM24 文件与各声道峰值与独立 CLI 一致。旧库保留原有工具，对该处理链返回 unknown_tool。正式发行仍暂缓。"
+  },
+  "The optional local MCP adapter uses the same planar WAV descriptor and renderer as the CLI. Discovery requires the planar low-pass, planar lookahead limiter and planar drain functions. The result names the new WAV and includes its written sample peaks in channel order.": {
+    "en": "The optional local MCP adapter uses the same planar WAV descriptor and renderer as the CLI. Discovery requires the planar low-pass, planar lookahead limiter and planar drain functions. The result names the new WAV and includes its written sample peaks in channel order.",
+    "ja": "オプションのローカルMCPアダプターは、CLIと同じWAV処理チェーンのスキーマと処理を使います。ツール一覧に表示するには、チャンネル別ローパス、チャンネル別先読みリミッター、末尾取り出しの関数が必要です。結果には新しいWAVのファイル名と、書き出したサンプルのチャンネル別ピークが含まれます。",
+    "es": "El adaptador MCP local opcional comparte con la CLI el descriptor y el procesador WAV por canales. El descubrimiento requiere el paso bajo, la limitación anticipada y el vaciado por canales. El resultado identifica el nuevo WAV e incluye sus picos de muestras en el orden de los canales.",
+    "zh": "可选本地 MCP 适配器与 CLI 共用分声道 WAV 处理链描述及渲染器。工具发现要求提供分声道低通、分声道前瞻限幅和分声道排空函数。结果提供新 WAV 的文件名以及按声道排列的实际写入峰值。"
+  },
   "WAV処理のサンプルピーク上限を指定する": {
     "en": "Choose a sample ceiling for the planar WAV chain",
     "ja": "WAV処理のサンプルピーク上限を指定する",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2312
+[Todos los registros](PROGRESS.md) · 2301–2313
+
+<a id="wav処理チェーンをローカルmcpから使う"></a>
+## Usar la cadena WAV por canales desde MCP local
+
+El adaptador MCP local opcional enumera la cadena WAV por canales cuando la biblioteca C instalada exporta las funciones necesarias de paso bajo y limitación anticipada. Las pruebas de entrada y salida estándar en Windows validaron el esquema y compararon el PCM24 estéreo y sus picos por canal con la CLI independiente. La biblioteca anterior conservó sus herramientas y devolvió unknown_tool para la cadena. La publicación formal sigue en pausa.
 
 <a id="wav処理のサンプルピーク上限を指定する"></a>
 ## Elegir un techo de muestras para la cadena WAV por canales

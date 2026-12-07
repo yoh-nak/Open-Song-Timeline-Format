@@ -33,7 +33,7 @@ def check_wav_effect_profiles(tools):
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
                 without_lookahead, without_sine, without_voice_pool, without_note_choke, without_hard_clip, without_tanh,
                 without_high_pass, without_note_gain, without_note_frequency, without_peaking_eq, without_notch,
-                without_band_pass):
+                without_band_pass, without_planar_chain):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -89,6 +89,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         lookahead_name = "portable_dsp_wav_sample_peak_limiter_lookahead"
         if not without_lookahead:
             expected_tools.add(lookahead_name)
+        planar_chain = "portable_dsp_wav_planar_chain"
+        if not without_planar_chain:
+            expected_tools.add(planar_chain)
         sine_name = "portable_dsp_wav_sine_voice"
         send_name = "portable_dsp_wav_sine_delay_send"
         if not without_sine:
@@ -131,6 +134,11 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             rejected = await call("tools/call", {"name": tool["name"], "arguments": params | overrides})
             assert rejected.get("isError") and rejected["structuredContent"] == {"errorVersion": 1, "code": code}
         expected_files = {source.name, destination.name}
+        if without_planar_chain:
+            reply = await call("tools/call", {"name": planar_chain, "arguments": {}})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+        else:
+            expected_files.update(await check_planar_chain(call, tools[planar_chain], library, directory))
         if without_peaking_eq:
             reply = await call("tools/call", {"name": peaking_eq, "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
@@ -299,6 +307,54 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         server.stdin.close()
         _, errors = await asyncio.wait_for(server.communicate(), timeout=10)
         assert server.returncode == 0, errors.decode(errors="replace")
+
+
+async def check_planar_chain(call, tool, library, directory):
+    source = directory / "planar-in.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 3, 44100, 0, "NONE", "not compressed"))
+        pcm = (8388607, 0, 8388607, 0, 0, -1048576)
+        audio.writeframes(b"".join(value.to_bytes(3, "little", signed=True) for value in pcm))
+    original = source.read_bytes()
+    destination = directory / "planar-out.wav"
+    args = {"source": source.name, "destination": destination.name, "ceilingDb": -12, "blockFrames": 1}
+    assert tool["inputSchema"]["properties"]["ceilingDb"]["default"] == -6
+    reply = await call("tools/call", {"name": tool["name"], "arguments": args})
+    assert not reply.get("isError"), reply
+    output = reply["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(output)
+    assert output["artifact"] == {"name": destination.name, "mediaType": "audio/wav"}
+    with wave.open(str(destination), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 3, 44100, 3)
+        data = audio.readframes(4)
+    samples = [int.from_bytes(data[i:i + 3], "little", signed=True) for i in range(0, len(data), 3)]
+    peaks = [max(map(abs, samples[channel::2])) / 8388608 for channel in range(2)]
+    assert 0 < peaks[1] < peaks[0] <= 10 ** (-12 / 20)
+    assert output["audioResult"] == {
+        "sampleRateHz": 44100, "channels": 2, "sourceFrames": 3, "outputFrames": 3, "tailFrames": 0,
+        "sampleBits": 24, "ceilingDb": -12, "outputPeakLinear": peaks,
+    }
+    direct = directory / "planar-direct.wav"
+    command = [sys.executable, "-B", str(Path(__file__).with_name("portable_dsp_planar_chain_wav.py"))]
+    completed = subprocess.run(
+        [*command, str(library), str(source), str(direct), "--ceiling-db", "-12"],
+        capture_output=True, text=True, check=True,
+    )
+    assert json.loads(completed.stdout) == output["audioResult"]
+    assert direct.read_bytes() == destination.read_bytes()
+    published = destination.read_bytes()
+    collision = await call("tools/call", {"name": tool["name"], "arguments": args})
+    assert collision.get("isError") and collision["structuredContent"]["code"] == "output_open"
+    invalid = await call("tools/call", {"name": tool["name"], "arguments": args | {
+        "destination": "invalid-planar.wav", "ceilingDb": 1,
+    }})
+    assert invalid.get("isError") and invalid["structuredContent"]["code"] == "invalid_request"
+    assert not (directory / "invalid-planar.wav").exists()
+    assert source.read_bytes() == original and destination.read_bytes() == published
+    descriptor = json.loads(subprocess.run([*command, "--describe"], capture_output=True, text=True, check=True).stdout)
+    assert descriptor["name"] == tool["name"]
+    assert descriptor["outputSchema"] == tool["outputSchema"]["properties"]["audioResult"]
+    return {source.name, destination.name, direct.name}
 
 
 async def check_compression(call, tool, library, directory, source):
@@ -1264,6 +1320,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-peaking-eq", action="store_true")
     parser.add_argument("--without-notch", action="store_true")
     parser.add_argument("--without-band-pass", action="store_true")
+    parser.add_argument("--without-planar-chain", action="store_true")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
@@ -1289,7 +1346,8 @@ if __name__ == "__main__":
                           without_hard_clip=options.without_hard_clip or options.delay_only,
                           without_tanh=options.without_tanh or options.delay_only,
                           without_high_pass=without_high_pass, without_peaking_eq=without_peaking_eq,
-                          without_notch=without_notch, without_band_pass=options.without_band_pass or without_notch))
+                          without_notch=without_notch, without_band_pass=options.without_band_pass or without_notch,
+                          without_planar_chain=options.without_planar_chain or without_lookahead))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,

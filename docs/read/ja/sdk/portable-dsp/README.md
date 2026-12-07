@@ -791,6 +791,12 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 
 JSONの `outputPeakLinear` は、WAVに保存されたチャンネル順に並びます。各値は丸めと上限の適用後、実際に書き込んだPCMサンプルの絶対値の最大をフルスケールで割った値です。空のファイルでは全チャンネルが0になります。
 
+`python examples/c-api/portable_dsp_planar_chain_wav.py --describe` で、ライブラリを読み込む前に入出力のスキーマを確認できます。[ローカルのWAV用MCPアダプター](#run-the-wav-delay-as-a-local-mcp-tool)は、チャンネル別のローパス処理と、先読みリミッターのチャンネル別処理・末尾取り出しに対応するライブラリで、このツールを一覧に表示します。設定した音声ディレクトリ内のWAVファイル名を指定すると、新しいファイル名と `audioResult.outputPeakLinear` が返ります。
+
+```json
+{"name":"portable_dsp_wav_planar_chain","arguments":{"source":"input.wav","destination":"filtered.wav","ceilingDb":-12}}
+```
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

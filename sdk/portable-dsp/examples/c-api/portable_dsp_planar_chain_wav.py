@@ -5,14 +5,41 @@ import argparse
 from contextlib import contextmanager
 from functools import partial
 import json
+import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, process_pcm16_or_pcm24_wav
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
+from portable_dsp_native import ABI_VERSION
 from portable_dsp_planar_chain import prepare_planar_chain
-from portable_dsp_sample_peak_limiter_wav import pcm_sample_ceilings
+from portable_dsp_sample_peak_limiter_wav import CEILING, pcm_sample_ceilings
 
 
 DEFAULT_CEILING_DB = -6
+
+
+def describe_planar_chain_wav():
+    """Describe the file processor and its receipt without loading a library."""
+    descriptor = describe_pcm16_or_pcm24_wav(
+        "portable_dsp_wav_planar_chain",
+        "Apply a one-pole low-pass at one quarter of the sample rate, then limit with two frames of compensated lookahead.",
+        {"abiVersion": ABI_VERSION, "requires": "planar-low-pass-and-lookahead-limiter"},
+        required={},
+        optional={"ceilingDb": CEILING | {"default": DEFAULT_CEILING_DB, "description": "Sample peak ceiling in dBFS."}},
+        output={
+            "tailFrames": {"const": 0},
+            "ceilingDb": CEILING,
+            "outputPeakLinear": {
+                "type": "array", "minItems": 1, "maxItems": 2,
+                "items": {"type": "number", "minimum": 0, "maximum": 1},
+                "description": "Peaks of written PCM samples in file channel order, as fractions of full scale.",
+            },
+        },
+    )
+    schema = descriptor["outputSchema"]
+    schema["if"] = {"properties": {"channels": {"const": 1}}}
+    schema["then"] = {"properties": {"outputPeakLinear": {"maxItems": 1}}}
+    schema["else"] = {"properties": {"outputPeakLinear": {"minItems": 2}}}
+    return descriptor
 
 
 class _WavChain:
@@ -64,13 +91,19 @@ def process_planar_chain_wav(library_path, source, destination, *, block_frames=
 
 
 def main():
+    if sys.argv[1:] == ["--describe"]:
+        print(json.dumps(describe_planar_chain_wav()))
+        return
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor alone.")
     parser.add_argument("library")
     parser.add_argument("source")
     parser.add_argument("destination")
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     parser.add_argument("--ceiling-db", type=float, default=DEFAULT_CEILING_DB, help="Sample peak ceiling in dBFS.")
     args = parser.parse_args()
+    if args.describe:
+        parser.error("--describe must be used on its own")
     try:
         report = process_planar_chain_wav(
             args.library, args.source, args.destination, block_frames=args.block_frames, ceiling_db=args.ceiling_db,

@@ -791,6 +791,12 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 
 JSON 报告按 WAV 存储声道的顺序给出 `outputPeakLinear`。每个值是舍入和限幅后实际写入的 PCM 样本绝对值最大值除以满量程。空文件的各声道均报告 0。
 
+运行 `python examples/c-api/portable_dsp_planar_chain_wav.py --describe` 可在加载库之前查看请求和结果的 schema。当库支持分声道低通、分声道前瞻限幅和尾部排空时，[本地 WAV MCP 适配器](#run-the-wav-delay-as-a-local-mcp-tool)会列出此工具。请求使用配置的音频目录中的 WAV 文件名，返回新文件名及 `audioResult.outputPeakLinear`。
+
+```json
+{"name":"portable_dsp_wav_planar_chain","arguments":{"source":"input.wav","destination":"filtered.wav","ceilingDb":-12}}
+```
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>
