@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2516
+[All entries](PROGRESS.md) · 2501–2517
+
+<a id="nativeリージョンの波形を途中から読み出す"></a>
+## Read a native Region waveform from a seek position
+
+The test reads 110 actual stereo PCM16 frames with a 48 kHz Plan and a 44.1 kHz WAV. It compares a continuous read with out-of-order blocks and checks the silent crop tail and the restart at the repeated Visit.
 
 <a id="planの出力フレームからnativeリージョンの素材位置を求める"></a>
 ## Find native Region asset positions from Plan output frames

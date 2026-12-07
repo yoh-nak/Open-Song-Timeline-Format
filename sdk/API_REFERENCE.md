@@ -1547,6 +1547,8 @@ Use `project.inspectNativeAudioRegionFrames(regionId, sourceTicks, maxChecks)` o
 
 In the reference fixture, Plan output frame 79 at 48 kHz maps to native asset frame 143483/2560 in a 44.1 kHz crop. Output frame 31 falls beyond that crop. The repeated Visit starts reading from its original Source Tick again. Both APIs bound exact fraction parts at 4096 bits and use the caller's check limit for region lookup, queries and tempo integration.
 
+For a seek or render block, pass its absolute output frame indices to the Plan query, then use the returned Source Ticks in the native crop query. The PCM16 reference reads the preceding asset sample at each fractional position and writes silence for an empty position. Its out-of-order blocks reproduce the same samples as the corresponding parts of the continuous read. [Runnable PCM comparison](../tools/check_production_wave_binding.py)
+
 ## Read the source frame of a fit Audio Region
 
 Use `project.inspectFitAudioRegionFrame(regionId, sourceTick, maxChecks)` or `project.inspect_fit_audio_region_frame(region_id, source_tick, max_checks)` to position a waveform cursor or a resampler for a saved fit Region. Pass an integer Source Tick in the Region's half-open interval. A 62-frame crop starting at source frame 5 and spanning 3 Ticks maps one Tick after the Region start to 77/3.

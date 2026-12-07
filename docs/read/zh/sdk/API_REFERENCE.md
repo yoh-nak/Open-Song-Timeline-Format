@@ -1638,6 +1638,8 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 在参考示例中，48 kHz 的 Plan 输出帧 79 对应 44.1 kHz 原生裁剪的素材帧 143483/2560。输出帧 31 已超出裁剪。重复 Visit 从原来的 Source Tick 重新读取。两个 API 将分数的分子和分母各限制为 4096 位，并以调用方指定的检查上限处理区域查找、查询和速度积分。
 
+从指定位置播放或渲染一个区块时，将其绝对输出帧编号传给 Plan 查询，再将返回的 Source Tick 用于原生裁剪查询。PCM16 参考实现对分数位置读取前一个素材采样，空位置则写入静音。乱序请求的区块与连续读取的对应区间具有相同的采样。 [可运行的 PCM 对照](../../../../tools/check_production_wave_binding.py)
+
 <a id="read-the-source-frame-of-a-fit-audio-region"></a>
 ## 读取 fit 音频区段的素材帧
 

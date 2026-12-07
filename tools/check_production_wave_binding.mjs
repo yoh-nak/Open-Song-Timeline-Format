@@ -953,6 +953,38 @@ async function checkVisitSidechainDetector(limits) {
         ["7843", "128"], null, null, ["67631", "2560"], ["2707", "512"],
       ]);
       assert.ok(Object.isFrozen(nativeFrames) && nativeFrames.filter(Boolean).every(Object.isFrozen));
+      const asset = nativeView.resolveResource("mix/production.json", "productionAsset", "take");
+      const wave = inspectPcmWave(asset);
+      assert.ok(wave?.bits === 16 && wave.channels === 2 && wave.sampleRate === 44_100);
+      const data = Buffer.from(asset.copyBytes());
+      function renderNativeBlock(start, end) {
+        const frames = Array.from({ length: end - start }, (_, index) => start + index);
+        const plan = nativeView.inspectPlanSourceTicks("fade-plan", frames, 48_000, 256);
+        const points = nativeView.inspectNativeAudioRegionFrames("take-region", plan.map(point => point.sourceTick), 256);
+        const output = Buffer.alloc(4 * points.length);
+        for (const [frame, point] of points.entries()) {
+          if (point === null) continue;
+          const index = Number(BigInt(point.numerator) / BigInt(point.denominator));
+          assert.ok(index >= 5 && index < 62);
+          const offset = wave.dataOffset + 4 * index;
+          data.copy(output, 4 * frame, offset, offset + 4);
+        }
+        return output;
+      }
+      const expectedPcm = Buffer.alloc(4 * 110);
+      for (let frame = 0; frame < 110; frame++) {
+        const shift = frame < 24 ? 0 : frame < 55 ? 500 : frame < 79 ? -875 : -375;
+        const index = 5 + Math.floor((16 * frame + shift) * 147 / 2560);
+        if (index >= 62) continue;
+        expectedPcm.writeInt16LE(256 + 128 * index, 4 * frame);
+        expectedPcm.writeInt16LE(-128 - 64 * index, 4 * frame + 2);
+      }
+      const full = renderNativeBlock(0, 110);
+      assert.deepEqual(full, expectedPcm);
+      assert.deepEqual(full, await readFile(join(directory, "native-frame-query-python.pcm")));
+      for (const [start, end] of [[49, 88], [0, 19], [88, 110], [19, 49], [54, 56]]) {
+        assert.deepEqual(renderNativeBlock(start, end), full.subarray(start * 4, end * 4));
+      }
       assert.deepEqual(nativeView.inspectNativeAudioRegionFrames("take-region", [1, [10953, 4900], 3], 64),
         [{ numerator: "13585", denominator: "512" }, null, null]);
       assert.deepEqual(nativeView.inspectNativeAudioRegionFrames("take-region", [], 0), []);

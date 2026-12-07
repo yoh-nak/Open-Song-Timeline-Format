@@ -1638,6 +1638,8 @@ Uso `project.inspectNativeAudioRegionFrames(regionId, sourceTicks, maxChecks)` o
 
 En el ejemplo de referencia, el cuadro de salida 79 del Plan a 48 kHz corresponde al cuadro 143483/2560 de un recorte nativo a 44,1 kHz. El cuadro de salida 31 queda fuera de ese recorte. La Visit repetida vuelve a leer desde su Source Tick original. Ambas API limitan cada parte de la fracción exacta a 4096 bits y aplican el presupuesto indicado a la búsqueda de la región, las consultas y la integración del tempo.
 
+Para un bloque de búsqueda o renderizado, pase sus índices absolutos de salida a la consulta del Plan y use los Source Ticks devueltos en la consulta del recorte nativo. La referencia PCM16 lee la muestra de origen anterior en cada posición fraccionaria y escribe silencio para las posiciones vacías. Los bloques solicitados fuera de orden reproducen las mismas muestras que los tramos correspondientes de la lectura continua. [Comparación PCM ejecutable](../../../../tools/check_production_wave_binding.py)
+
 <a id="read-the-source-frame-of-a-fit-audio-region"></a>
 ## Leer el fotograma de origen de una región de audio fit
 

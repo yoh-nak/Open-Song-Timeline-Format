@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## nativeリージョンの波形を途中から読み出す
+
+48 kHzのPlanと44.1 kHzのWAVを使い、実際のステレオPCM16を110フレーム読み出す試験を追加した。連続読み出しと順不同の区間読み出しを照合し、素材の切り出し終了後の無音とVisit反復での読み出し再開を確認する。
+
 ## Planの出力フレームからnativeリージョンの素材位置を求める
 
 nativeリージョンでもPlanが返す分数のSource Tickを直接使える。48 kHzの出力と44.1 kHzの素材を使い、テンポ変更、Visitの反復、素材の切り出し終了を含む試験を両SDKに追加した。

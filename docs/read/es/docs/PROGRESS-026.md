@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2516
+[Todos los registros](PROGRESS.md) · 2501–2517
+
+<a id="nativeリージョンの波形を途中から読み出す"></a>
+## Leer la forma de onda de una región nativa desde una posición de búsqueda
+
+La prueba lee 110 cuadros PCM16 estéreo reales con un Plan a 48 kHz y un WAV a 44,1 kHz. Compara una lectura continua con bloques fuera de orden y comprueba el silencio tras el final del recorte y la reanudación en la Visit repetida.
 
 <a id="planの出力フレームからnativeリージョンの素材位置を求める"></a>
 ## Obtener la posición del audio nativo desde cuadros de salida del Plan

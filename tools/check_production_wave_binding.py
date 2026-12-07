@@ -1373,6 +1373,34 @@ def check_visit_sidechain_detector(detached, directory):
                         (5, 1), (7843, 128), None, None, (67631, 2560), (2707, 512)]
             native_frames = native_view.inspect_native_audio_region_frames("take-region", plan_ticks, 128)
             assert [(int(point.numerator), int(point.denominator)) if point else None for point in native_frames] == expected
+            source = native_view.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes()
+            with wave.open(BytesIO(source), "rb") as wav:
+                assert (wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) == (44100, 2, 2)
+                pcm = wav.readframes(wav.getnframes())
+
+            def render_native_block(start, end):
+                plan = native_view.inspect_plan_source_ticks("fade-plan", range(start, end), 48000, 256)
+                points = native_view.inspect_native_audio_region_frames("take-region", [point.source_tick for point in plan], 256)
+                frames = []
+                for point in points:
+                    if point is None:
+                        frames.append(bytes(4))
+                    else:
+                        index = int(point.numerator) // int(point.denominator)
+                        assert 5 <= index < 62
+                        frames.append(pcm[index * 4:(index + 1) * 4])
+                return b"".join(frames)
+
+            expected_pcm = bytearray()
+            for frame in range(110):
+                shift = 0 if frame < 24 else 500 if frame < 55 else -875 if frame < 79 else -375
+                index = 5 + (16 * frame + shift) * 147 // 2560
+                expected_pcm.extend(struct.pack("<hh", 256 + 128 * index, -128 - 64 * index) if index < 62 else bytes(4))
+            full = render_native_block(0, 110)
+            assert full == expected_pcm
+            for start, end in ((49, 88), (0, 19), (88, 110), (19, 49), (54, 56)):
+                assert render_native_block(start, end) == full[start * 4:end * 4]
+            (directory / "native-frame-query-python.pcm").write_bytes(full)
             assert native_view.inspect_native_audio_region_frames("take-region", [1, (10953, 4900), 3], 64) == (
                 OstfpFrameFraction("13585", "512"), None, None)
             assert native_view.inspect_native_audio_region_frames("take-region", [], 0) == ()

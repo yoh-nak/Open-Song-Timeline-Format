@@ -862,6 +862,8 @@ The TypeScript and Python fit Region batch queries accept exact Source Tick frac
 
 The native Region batch query integrates elapsed Score time from the saved Region start at the asset rate. It reports an exact asset frame for positions inside the selected crop and an empty position outside the Region or after crop exhaustion.
 
+The native Region reference exercise reads 110 actual stereo PCM16 frames using a 48 kHz Plan and a bound 44.1 kHz WAV. JavaScript and Python compare the continuous read with separately requested blocks across crop exhaustion and the repeated Visit.
+
 A Send into the detector source path can start disabled and be enabled by step automation. Both Windows reference hosts verify step and linear Send gain across the source jump and repeat. The writer includes the potentially enabled Send and its source in the dependency checks, preserves the lanes through Save and exact Undo, and refuses Send automation outside the detector path.
 
 A mono detector Bus can receive matching mono inputs. The Windows JavaScript and Python fixtures use two mono WAV sources, compare the Bus sum against each input independently, and verify both taps with a Bus hard clip and its bypass. Explicit silence on the repeat retains the other track. Save and exact Undo preserve the WAVs and routing.
