@@ -1656,7 +1656,9 @@ El límite de comprobación acota la búsqueda de la región. Los argumentos inv
 <a id="map-several-fit-playback-positions-in-one-lookup"></a>
 ### Convertir varias posiciones de reproducción fit con una sola búsqueda
 
-Llamada `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` o `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`. Cada Source Tick es un entero seguro no negativo o un par de enteros seguros con numerador no negativo y denominador positivo. Con el mismo recorte, las posiciones 3/2, 2 y 3/2 devuelven los fotogramas 46/3, 77/3 y 46/3, en ese orden.
+Llamada `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` o `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`. Cada Source Tick puede ser un entero seguro no negativo, un par de enteros seguros o la fracción exacta devuelta por la consulta de cuadros de salida del Plan. En el mismo recorte, las posiciones 3/2, 2 y 3/2 devuelven los cuadros de origen 46/3, 77/3 y 46/3 en ese orden.
+
+Pasar `point.sourceTick` en JavaScript o `point.source_tick` en Python directamente a la consulta por lotes de la región fit. La fracción exacta usa cadenas decimales ASCII canónicas para un numerador no negativo y un denominador positivo. Cada parte admite hasta 4096 bits. Una entrada no válida devuelve `SDK.INVALID_ARGUMENT`. Una fracción reducida de cuadros que supera esa precisión devuelve `SDK.RESOURCE_LIMIT`.
 
 ```ts
 const frames = project.inspectFitAudioRegionFrames("take-region", [[3, 2], 2, [3, 2]], 64);

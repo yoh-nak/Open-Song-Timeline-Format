@@ -99,7 +99,7 @@ function mixFadedOverlap(project, limits, expectedBoundaries, sourceSegments, ch
         const [expectedN, expectedD] = phases[frame];
         assert.equal(n * expectedD, expectedN * d);
       });
-      fitFrames = project.inspectFitAudioRegionFrames(regionId, ticks, ticks.length + 64);
+      fitFrames = project.inspectFitAudioRegionFrames(regionId, plan.map(point => point.sourceTick), ticks.length + 64);
     }
     const expectedFitFrames = new Map([[0, 5], [23, 25], [24, 47], [54, 67], [55, 5], [79, 47], [109, 67]]);
     for (const [frame, [at, audible]] of sourcePositions.entries()) {
@@ -942,6 +942,11 @@ async function checkVisitSidechainDetector(limits) {
       }
       const phaseArchive = await readArchive("fit-frame-query");
       const phaseView = await inspectEditionOstfp(phaseArchive.copyBytes(), limits);
+      const decimalArchive = await readArchive("plan-decimal");
+      const decimalPlan = await inspectEditionOstfp(decimalArchive.copyBytes(), limits);
+      const [{ sourceTick: preciseTick }] = decimalPlan.inspectPlanSourceTicks("fade-plan", [24], 48_000, 128);
+      assert.deepEqual(phaseView.inspectFitAudioRegionFrames("take-region", [preciseTick], 64),
+        [{ numerator: "624937300000000000093", denominator: "24000000000000000000" }]);
       for (const [sourceTick, numerator, denominator] of [[1, "5", "1"], [2, "77", "3"], [3, "139", "3"]]) {
         const phase = phaseView.inspectFitAudioRegionFrame("take-region", sourceTick, 64);
         assert.deepEqual(phase, { regionId: "take-region", channelId: "take-track", documentPath: "mix/production.json",
@@ -954,6 +959,7 @@ async function checkVisitSidechainDetector(limits) {
         [["170", "3"], ["77", "3"], ["46", "3"], ["5", "1"], ["46", "3"], ["185", "6"]]);
       assert.ok(Object.isFrozen(positions) && positions.every(Object.isFrozen));
       assert.deepEqual(phaseView.inspectFitAudioRegionFrames("take-region", [], 0), []);
+      const precisionDenominator = 1n << 4094n;
       for (const [batch, limit, code] of [
         [ticks, ticks.length, "SDK.RESOURCE_LIMIT"],
         [[[1, 2]], 64, "SDK.INVALID_ARGUMENT"],
@@ -961,6 +967,11 @@ async function checkVisitSidechainDetector(limits) {
         [[[2, 0]], 64, "SDK.INVALID_ARGUMENT"],
         [[[true, 2]], 64, "SDK.INVALID_ARGUMENT"],
         [[[2, Number.MAX_SAFE_INTEGER + 1]], 64, "SDK.INVALID_ARGUMENT"],
+        [[{ numerator: "2", denominator: "0" }], 64, "SDK.INVALID_ARGUMENT"],
+        [[{ numerator: "2\n", denominator: "1" }], 64, "SDK.INVALID_ARGUMENT"],
+        [[{ numerator: "2", denominator: (1n << 4096n).toString() }], 64, "SDK.INVALID_ARGUMENT"],
+        [[{ numerator: (2n * precisionDenominator + 1n).toString(),
+          denominator: precisionDenominator.toString() }], 64, "SDK.RESOURCE_LIMIT"],
         [Array(1), 64, "SDK.INVALID_ARGUMENT"],
       ]) {
         assert.throws(() => phaseView.inspectFitAudioRegionFrames("take-region", batch, limit),

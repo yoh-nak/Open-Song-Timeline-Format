@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2514
+[All entries](PROGRESS.md) · 2501–2515
+
+<a id="planの正確なsource-tickをfitリージョンへ渡す"></a>
+## Pass exact Plan Source Ticks to fit Regions
+
+Pass a Plan fraction directly to the fit Region source-frame calculation without converting to floating point. Both reference tests compare a fraction derived from a decimal BPM and 110 audio reads through a repeat. The API reference documents the fraction format and precision limit.
 
 <a id="小数bpmとvisitの保存順を検証する"></a>
 ## Verify decimal BPM and saved Visit order

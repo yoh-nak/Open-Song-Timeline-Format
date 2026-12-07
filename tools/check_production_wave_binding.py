@@ -14,7 +14,7 @@ import wave
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
-from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, SdkError, SqliteEfficientCheckpointStorage,
+from ostf_sdk import (ByteSequence, OstfpFrameFraction, OstfpLimits, ProductionWaveEvidenceReview, SdkError, SqliteEfficientCheckpointStorage,
                       bind_ostfp_production_wave, clear_ostfp_audio_visit_comp_selection, inspect_edition_ostfp, read_core_source_frame_positions,
                       render_portable_dsp_serial, restore_candidate_history_snapshot, sample_expression_source_lane,
                       stage_ostfp_audio_visit_comp_selection, stage_ostfp_native_audio_region_crop,
@@ -1357,6 +1357,11 @@ def check_visit_sidechain_detector(detached, directory):
             phase_archive = write_with_production(members.copy(), json.loads(encode(manifest)), phase_production)
             (directory / "visit-sidechain-fit-frame-query.ostfp").write_bytes(phase_archive)
             phase_view = inspect_edition_ostfp(phase_archive, LIMITS)
+            decimal_archive = (directory / "visit-sidechain-plan-decimal.ostfp").read_bytes()
+            decimal_view = inspect_edition_ostfp(decimal_archive, LIMITS)
+            precise_tick, = decimal_view.inspect_plan_source_ticks("fade-plan", [24], 48_000, 128)
+            assert phase_view.inspect_fit_audio_region_frames("take-region", [precise_tick.source_tick], 64) == (
+                OstfpFrameFraction("624937300000000000093", "24000000000000000000"),)
             for tick, numerator, denominator in ((1, "5", "1"), (2, "77", "3"), (3, "139", "3")):
                 phase = phase_view.inspect_fit_audio_region_frame("take-region", tick, 64)
                 assert (phase.region_id, phase.channel_id, phase.document_path, phase.source_asset_id,
@@ -1367,6 +1372,7 @@ def check_visit_sidechain_detector(detached, directory):
             assert [(row.numerator, row.denominator) for row in positions] == [
                 ("170", "3"), ("77", "3"), ("46", "3"), ("5", "1"), ("46", "3"), ("185", "6")]
             assert phase_view.inspect_fit_audio_region_frames("take-region", [], 0) == ()
+            precision_denominator = 1 << 4094
             for batch, limit, code in (
                 (ticks, len(ticks), "SDK.RESOURCE_LIMIT"),
                 ([(1, 2)], 64, "SDK.INVALID_ARGUMENT"),
@@ -1374,6 +1380,11 @@ def check_visit_sidechain_detector(detached, directory):
                 ([(2, 0)], 64, "SDK.INVALID_ARGUMENT"),
                 ([(True, 2)], 64, "SDK.INVALID_ARGUMENT"),
                 ([(2, 1 << 53)], 64, "SDK.INVALID_ARGUMENT"),
+                ([OstfpFrameFraction("2", "0")], 64, "SDK.INVALID_ARGUMENT"),
+                ([OstfpFrameFraction("2\n", "1")], 64, "SDK.INVALID_ARGUMENT"),
+                ([OstfpFrameFraction("2", str(1 << 4096))], 64, "SDK.INVALID_ARGUMENT"),
+                ([OstfpFrameFraction(str(2 * precision_denominator + 1), str(precision_denominator))],
+                 64, "SDK.RESOURCE_LIMIT"),
             ):
                 try:
                     phase_view.inspect_fit_audio_region_frames("take-region", batch, limit)
@@ -2771,7 +2782,7 @@ def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, cha
             ticks = [(int(point.source_tick.numerator), int(point.source_tick.denominator)) for point in plan]
             assert all(n * expected_d == expected_n * d
                        for (n, d), (expected_n, expected_d) in zip(ticks, phases, strict=True))
-            fit_frames = project.inspect_fit_audio_region_frames(region_id, ticks, len(ticks) + 64)
+            fit_frames = project.inspect_fit_audio_region_frames(region_id, [point.source_tick for point in plan], len(ticks) + 64)
         expected_fit_frames = {0: 5, 23: 25, 24: 47, 54: 67, 55: 5, 79: 47, 109: 67}
         for frame, (at, audible) in enumerate(source_positions):
             if audible is not None and region_id not in audible:

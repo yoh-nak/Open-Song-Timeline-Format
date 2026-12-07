@@ -271,6 +271,14 @@ class OstfpFrameFraction:
     denominator: str
 
 
+def _parse_frame_fraction_part(value: str) -> int | None:
+    if (not isinstance(value, str) or not 1 <= len(value) <= 1234 or not value.isascii()
+            or not value.isdecimal() or (len(value) > 1 and value[0] == "0")):
+        return None
+    part = int(value)
+    return part if part.bit_length() <= 4096 else None
+
+
 @dataclass(frozen=True, slots=True)
 class OstfpNativePhase:
     source_start_frame: int
@@ -594,7 +602,7 @@ class OstfpInspection:
     _inspect_native_sidechain_binding: Callable[[str, OstfpNativeSidechainPort], OstfpNativeSidechainBindingStatus] = field(repr=False, compare=False)
     _inspect_fit_audio_region_frame: Callable[[str, int, int], "OstfpFitAudioRegionFrame"] = field(repr=False, compare=False)
     _inspect_plan_source_ticks: Callable[[str, Sequence[int], int, int], tuple["OstfpPlanSourceTick", ...]] = field(repr=False, compare=False)
-    _inspect_fit_audio_region_frames: Callable[[str, Sequence[int | tuple[int, int]], int], tuple[OstfpFrameFraction, ...]] = field(repr=False, compare=False)
+    _inspect_fit_audio_region_frames: Callable[[str, Sequence[int | tuple[int, int] | OstfpFrameFraction], int], tuple[OstfpFrameFraction, ...]] = field(repr=False, compare=False)
     _inspect_native_audio_region_placements: Callable[[Sequence[str], int], tuple["OstfpNativeAudioRegionPlacement", ...]] = field(repr=False, compare=False)
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
@@ -634,7 +642,7 @@ class OstfpInspection:
         return self._inspect_plan_source_ticks(plan_id, output_frames, sample_rate_hz, max_checks)
 
     def inspect_fit_audio_region_frames(
-        self, region_id: str, source_ticks: Sequence[int | tuple[int, int]], max_checks: int,
+        self, region_id: str, source_ticks: Sequence[int | tuple[int, int] | OstfpFrameFraction], max_checks: int,
     ) -> tuple[OstfpFrameFraction, ...]:
         """Map ordered integer or rational Source Ticks with one bound Region lookup."""
         return self._inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)
@@ -4677,7 +4685,10 @@ def _inspect_ostfp_members(
                 offset = tick - start
                 if not 0 <= offset < span:
                     raise SdkError("SDK.INVALID_ARGUMENT", "Source Tick is outside the fit Audio Region.")
-                return _crop_frame_fraction(_fit_region_phase(region, offset))
+                phase = _fit_region_phase(region, offset)
+                if phase.numerator.bit_length() > 4096 or phase.denominator.bit_length() > 4096:
+                    raise SdkError("SDK.RESOURCE_LIMIT", "Fit Audio Region frame exceeds exact fraction precision.")
+                return _crop_frame_fraction(phase)
 
             return channel_id, production_path, asset_id, pitch_policy, source_frame
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region could not be resolved.")
@@ -4691,7 +4702,7 @@ def _inspect_ostfp_members(
         return OstfpFitAudioRegionFrame(region_id, channel_id, path, asset_id, source_tick, source_frame(source_tick), pitch_policy)
 
     def inspect_fit_audio_region_frames(
-        region_id: str, source_ticks: Sequence[int | tuple[int, int]], max_checks: int,
+        region_id: str, source_ticks: Sequence[int | tuple[int, int] | OstfpFrameFraction], max_checks: int,
     ) -> tuple[OstfpFrameFraction, ...]:
         if (not isinstance(region_id, str) or not region_id
                 or not isinstance(source_ticks, Sequence) or isinstance(source_ticks, (str, bytes, bytearray))
@@ -4707,11 +4718,18 @@ def _inspect_ostfp_members(
             tick = source_ticks[index]
             if type(tick) is int and 0 <= tick <= MAX_SAFE_INTEGER:
                 ticks.append(tick)
+                continue
             elif (isinstance(tick, (list, tuple)) and len(tick) == 2 and all(type(part) is int for part in tick)
                   and 0 <= tick[0] <= MAX_SAFE_INTEGER and 1 <= tick[1] <= MAX_SAFE_INTEGER):
                 ticks.append(Fraction(*tick))
-            else:
-                raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative Source Tick or a rational Source Tick pair.")
+                continue
+            elif isinstance(tick, OstfpFrameFraction):
+                numerator = _parse_frame_fraction_part(tick.numerator)
+                denominator = _parse_frame_fraction_part(tick.denominator)
+                if numerator is not None and denominator:
+                    ticks.append(Fraction(numerator, denominator))
+                    continue
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative Source Tick, a rational pair or an exact fraction.")
         _, _, _, _, source_frame = fit_region_mapping(region_id, max_checks - count)
         return tuple(source_frame(tick) for tick in ticks)
 

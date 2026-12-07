@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Planの正確なSource Tickをfitリージョンへ渡す
+
+Planが返す分数を、数値に変換せずfitリージョンの素材フレーム計算へ渡せる。小数BPMから得た分数と、反復を含む110フレームの素材読み出しを両ホストの試験で照合する。分数の形式と精度上限はAPIリファレンスに記載した。
+
 ## 小数BPMとVisitの保存順を検証する
 
 BPMに96.100000000000001と96.1を保存した2つのスコアで、出力フレームに対応する分数のSource Tickが異なることを照合した。VisitのJSON配列を逆順にしても、順序番号が同じなら結果は一致する。WindowsのJavaScript・PythonでProductionを含まないOSTFPを使って検証した。

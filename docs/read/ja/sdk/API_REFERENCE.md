@@ -1644,7 +1644,9 @@ print(phase.source_frame.numerator, phase.source_frame.denominator)
 <a id="map-several-fit-playback-positions-in-one-lookup"></a>
 ### 複数のfit再生位置を一度の探索で変換する
 
-呼び出し `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` あるいは `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`。各Source Tickには非負の安全な整数か、非負の分子と正の分母を持つ安全な整数の組を指定する。同じ切り出し例で3/2、2、3/2を指定すると、素材フレームは順に46/3、77/3、46/3になる。
+呼び出し `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` あるいは `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`。Source Tickには非負の安全な整数、安全な整数のペア、またはPlanの出力フレームAPIが返す正確な分数を指定できる。同じ切り出し例で3/2、2、3/2を渡すと、素材フレーム46/3、77/3、46/3がこの順で返る。
+
+渡す `point.sourceTick` （JavaScript）または `point.source_tick` （Python）をfitリージョンの一括APIへ直接渡す。分子は非負、分母は正で、どちらも標準形のASCII十進文字列で表す。各値の上限は4096ビット。不正な入力は `SDK.INVALID_ARGUMENT`。既約分数にした素材フレーム位置が精度上限を超える場合は `SDK.RESOURCE_LIMIT`.
 
 ```ts
 const frames = project.inspectFitAudioRegionFrames("take-region", [[3, 2], 2, [3, 2]], 64);

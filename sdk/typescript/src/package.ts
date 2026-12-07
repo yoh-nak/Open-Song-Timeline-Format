@@ -397,7 +397,8 @@ export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
   inspectPlanSourceTicks(planId: string, outputFrames: readonly number[], sampleRateHz: number, maxChecks: number):
     readonly OstfpPlanSourceTick[];
   /** Map ordered integer or rational Source Ticks with one bound Region lookup. */
-  inspectFitAudioRegionFrames(regionId: string, sourceTicks: readonly (number | readonly [number, number])[],
+  inspectFitAudioRegionFrames(regionId: string,
+    sourceTicks: readonly (number | readonly [number, number] | OstfpPlanSourceTick["sourceTick"])[],
     maxChecks: number): readonly OstfpFitAudioRegionFrame["sourceFrame"][];
   inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement;
   inspectNativeAudioRegionPlacements(regionIds: readonly string[], maxChecks: number): readonly OstfpNativeAudioRegionPlacement[];
@@ -1359,6 +1360,13 @@ type NativePhase = Extract<OstfpAudioVisitSlice["phase"], { mode: "native" }>;
 type TempoPoint = { at: number; bpm: FrameFraction };
 const fractionLimit = 1n << 4096n;
 
+function parseFrameFractionPart(value: unknown): bigint | undefined {
+  if (typeof value !== "string" || value.length === 0 || value.length > 1234 ||
+      /[^0-9]/.test(value) || (value.length > 1 && value[0] === "0")) return undefined;
+  const part = BigInt(value);
+  return part < fractionLimit ? part : undefined;
+}
+
 export function frameFraction(n: bigint, d: bigint): FrameFraction | null {
   let a = n;
   let b = d;
@@ -1373,7 +1381,9 @@ function fitRegionPhase(region: RecordValue, offset: number | FrameFraction): Fr
   const duration = BigInt(region.durationTicks as number) * offsetDenominator;
   const numerator = BigInt(region.sourceStartFrame as number) * duration +
     BigInt(region.sourceFrameCount as number) * offsetNumerator;
-  return frameFraction(numerator, duration)!;
+  const phase = frameFraction(numerator, duration);
+  if (!phase) throw new SdkError("SDK.RESOURCE_LIMIT", "Fit Audio Region frame exceeds exact fraction precision.");
+  return phase;
 }
 
 export function bpmFraction(bpm: number): FrameFraction {
@@ -3992,7 +4002,8 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     return Object.freeze({ regionId, ...identity, sourceTick, sourceFrame: sourceFrame([BigInt(sourceTick), 1n]) });
   }
 
-  function inspectFitAudioRegionFrames(regionId: string, sourceTicks: readonly (number | readonly [number, number])[],
+  function inspectFitAudioRegionFrames(regionId: string,
+    sourceTicks: readonly (number | readonly [number, number] | OstfpPlanSourceTick["sourceTick"])[],
     maxChecks: number): readonly OstfpFitAudioRegionFrame["sourceFrame"][] {
     if (typeof regionId !== "string" || !regionId || !Array.isArray(sourceTicks) ||
         !integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
@@ -4006,7 +4017,12 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
           integerIn(tick[0], 0, Number.MAX_SAFE_INTEGER) && integerIn(tick[1], 1, Number.MAX_SAFE_INTEGER)) {
         return [BigInt(tick[0]), BigInt(tick[1])];
       }
-      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative Source Tick or a rational Source Tick pair.");
+      if (typeof tick === "object" && tick !== null && "numerator" in tick && "denominator" in tick) {
+        const numerator = parseFrameFractionPart(tick.numerator);
+        const denominator = parseFrameFractionPart(tick.denominator);
+        if (numerator !== undefined && denominator !== undefined && denominator > 0n) return [numerator, denominator];
+      }
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative Source Tick, a rational pair or an exact fraction.");
     });
     const { sourceFrame } = fitRegionMapping(regionId, maxChecks - ticks.length);
     return Object.freeze(ticks.map(sourceFrame));

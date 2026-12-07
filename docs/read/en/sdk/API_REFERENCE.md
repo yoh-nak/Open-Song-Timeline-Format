@@ -1580,7 +1580,9 @@ The check limit bounds the Region lookup. Invalid arguments and out-of-range Tic
 
 ### Map several fit playback positions in one lookup
 
-Call `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` or `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`. Each Source Tick is a nonnegative safe integer or a pair of safe integers giving a nonnegative numerator and positive denominator. In the same crop example, querying positions 3/2, 2 and 3/2 returns source frames 46/3, 77/3 and 46/3, in that order.
+Call `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` or `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`. Each Source Tick can be a nonnegative safe integer, a pair of safe integers, or the exact fraction returned by the Plan output-frame query. In the same crop example, querying positions 3/2, 2 and 3/2 returns source frames 46/3, 77/3 and 46/3, in that order.
+
+Pass `point.sourceTick` in JavaScript or `point.source_tick` in Python directly into the fit batch. The exact fraction uses canonical ASCII decimal strings for a nonnegative numerator and a positive denominator. Each part is limited to 4096 bits. Invalid input yields `SDK.INVALID_ARGUMENT`. A reduced source-frame fraction exceeding that precision yields `SDK.RESOURCE_LIMIT`.
 
 ```ts
 const frames = project.inspectFitAudioRegionFrames("take-region", [[3, 2], 2, [3, 2]], 64);

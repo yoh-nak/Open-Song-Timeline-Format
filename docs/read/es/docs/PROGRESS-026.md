@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2514
+[Todos los registros](PROGRESS.md) · 2501–2515
+
+<a id="planの正確なsource-tickをfitリージョンへ渡す"></a>
+## Pasar Source Ticks exactos del Plan a regiones fit
+
+La fracción del Plan pasa directamente al cálculo de cuadros de origen de la región fit sin conversión a coma flotante. Ambas pruebas comparan una fracción derivada de un BPM decimal y 110 lecturas de audio que incluyen una repetición. La referencia de la API documenta el formato y el límite de precisión.
 
 <a id="小数bpmとvisitの保存順を検証する"></a>
 ## Verificar BPM decimal y el orden guardado de Visit

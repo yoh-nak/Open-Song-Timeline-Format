@@ -1656,7 +1656,9 @@ print(phase.source_frame.numerator, phase.source_frame.denominator)
 <a id="map-several-fit-playback-positions-in-one-lookup"></a>
 ### 一次查找映射多个 fit 播放位置
 
-调用 `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` 或 `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`。每个源节拍可以是非负安全整数，也可以用一对安全整数表示分数，分子非负，分母为正。在同一裁剪示例中，查询 3/2、2 和 3/2，依次得到素材帧 46/3、77/3 和 46/3。
+调用 `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` 或 `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`。每个 Source Tick 可以是非负安全整数、一对安全整数，或 Plan 输出帧查询返回的精确分数。对同一裁剪示例查询 3/2、2 和 3/2 时，依次返回源帧 46/3、77/3 和 46/3。
+
+传入 `point.sourceTick` （JavaScript）或 `point.source_tick` （Python）直接传入 fit 区域批量查询。精确分数用规范 ASCII 十进制字符串表示非负分子和正分母，每个值最多 4096 位。无效输入返回 `SDK.INVALID_ARGUMENT`。约分后的源帧分数超出该精度时返回 `SDK.RESOURCE_LIMIT`.
 
 ```ts
 const frames = project.inspectFitAudioRegionFrames("take-region", [[3, 2], 2, [3, 2]], 64);
