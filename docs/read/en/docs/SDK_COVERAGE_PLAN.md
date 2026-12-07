@@ -687,6 +687,8 @@ The tempo-change fixture uses the same detector Region from Source Tick 32 to 96
 
 For fractional positions, the reference host renders on integer frames inside the exact half-open timeline and source intervals. It starts at the ceiling of the exact onset and interpolates linearly at the original fractional source position. If the next sample is outside the saved crop, it holds the last available sample until the crop ends. The receipt records exact boundary fractions and rendered frame count alongside the crop hash. This interpolation policy belongs to the reference host.
 
+Both SDKs expose saved native Audio Region placements, including exact timeline boundaries at the bound source sample rate and the saved crop. The CLAP references consume these queries for the constant-tempo, tempo-change and fractional cases. [Native Audio Region placement](../sdk/API_REFERENCE.md#read-a-saved-native-audio-region-placement)
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

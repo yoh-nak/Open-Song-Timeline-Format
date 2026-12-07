@@ -1609,6 +1609,15 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 例如，宿主可在准备推子后检测信号时使用保存的源增益。返回结果描述保存值。宿主分别评估播放自动化和实际的原生端口。ID 无效时返回 `SDK.INVALID_ARGUMENT`。路由无法解析或包含环路时返回 `SDK.UNRESOLVED_RESOURCE`。保存的控制值无效时返回 `SDK.INVALID_STRUCTURE`.
 
+<a id="read-a-saved-native-audio-region-placement"></a>
+## 读取保存的原生 Audio Region 位置
+
+调用 `project.inspectNativeAudioRegionPlacement(regionId, maxChecks)` ，Python 中使用 `project.inspect_native_audio_region_placement(region_id, max_checks)` 来获取 `OstfpNativeAudioRegionPlacement`。返回所属通道和 Production 文档、绑定的音频素材、声明的采样率以及源帧偏移和数量。精确的起点和不含在区间内的终点按该采样率使用源 Score 时钟。每个端点包含其源 Tick、精确分子和分母字符串，以及按最接近偶数规则舍入的采样索引。
+
+例如，在 128 BPM、960 PPQ 的 Score 中，检测区域从 Tick 33 开始。在 48 kHz 下，精确起点为 12375/16 帧。宿主可用该分数确定插值位置，并用文档路径和源素材 ID 解析音频字节。查询会读取原生模式区域的保存位置，也包含静音区域。实际选择、静音和淡入淡出由宿主应用。
+
+预算涵盖区域查找和速度积分。参数无效时返回 `SDK.INVALID_ARGUMENT`；找不到区域或绑定的音频素材时返回 `SDK.UNRESOLVED_RESOURCE`；使用适配时长播放的区域会返回 `SDK.UNSUPPORTED_FORMAT`。时间、采样率元数据或裁剪范围无效时返回 `SDK.INVALID_STRUCTURE`。达到工作量或精度上限时返回 `SDK.RESOURCE_LIMIT`.
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 将已保存侧链与实际原生输入进行核对
 

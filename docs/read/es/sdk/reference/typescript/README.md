@@ -59,7 +59,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Interpretar la expresión y procesar audio](audio.md) | 6 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 28 |
 | [Leer Lite y convertir formatos](migrate.md) | 61 |
-| [Abrir proyectos y resolver recursos](archive.md) | 129 |
+| [Abrir proyectos y resolver recursos](archive.md) | 130 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 42 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 7 |
 
@@ -340,6 +340,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
 | [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
 | [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | Colocar una región guardada con su audio original y tiempo exacto | Leer el audio referenciado, el intervalo de recorte, la frecuencia de muestreo y las posiciones exactas de inicio y fin. |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | Comprobar si una cadena lateral guardada coincide con un puerto observado por el anfitrión | Compara la identidad del dispositivo y del plug-in, el ID del puerto y el número de canales para distinguir la causa de una discrepancia. |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Comprobar si una cadena lateral guardada coincide con un puerto observado por el anfitrión | Compara la identidad del dispositivo y del plug-in, el ID del puerto y el número de canales para distinguir la causa de una discrepancia. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
@@ -456,6 +457,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | Muestra qué valor de parámetro se aplica en la posición del cursor. | Relaciona el carril y el destino de control con el origen del valor y el resultado evaluado. |
 | [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | Elige una toma durante la ejecución según la selección manual o el orden de activación. | Indica las condiciones de selección en vivo y consulta el montaje, la región elegida y los motivos de cualquier alternativa. |
 | [OstfpLiveAudioOptions](archive.md#ostfpliveaudiooptions) | Elige una toma durante la ejecución según la selección manual o el orden de activación. | Indica las condiciones de selección en vivo y consulta el montaje, la región elegida y los motivos de cualquier alternativa. |
+| [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | Colocar una región guardada con su audio original y tiempo exacto | Leer el audio referenciado, el intervalo de recorte, la frecuencia de muestreo y las posiciones exactas de inicio y fin. |
 | [OstfpNativePhase](archive.md#ostfpnativephase) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | Comprobar si una cadena lateral guardada coincide con un puerto observado por el anfitrión | Compara la identidad del dispositivo y del plug-in, el ID del puerto y el número de canales para distinguir la causa de una discrepancia. |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Comprobar si una cadena lateral guardada coincide con un puerto observado por el anfitrión | Compara la identidad del dispositivo y del plug-in, el ID del puerto y el número de canales para distinguir la causa de una discrepancia. |
@@ -1080,6 +1082,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
 | [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
 | [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | Determina el estado MIDI al saltar a un punto de la canción. | Consulta el orden de eventos, banco, programa, valores heredados e incertidumbres en el punto de entrada. |
+| [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | Colocar una región guardada con su audio original y tiempo exacto | Leer el audio referenciado, el intervalo de recorte, la frecuencia de muestreo y las posiciones exactas de inicio y fin. |
 | [OstfpNativePhase](archive.md#ostfpnativephase) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | Comprobar si una cadena lateral guardada coincide con un puerto observado por el anfitrión | Compara la identidad del dispositivo y del plug-in, el ID del puerto y el número de canales para distinguir la causa de una discrepancia. |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Comprobar si una cadena lateral guardada coincide con un puerto observado por el anfitrión | Compara la identidad del dispositivo y del plug-in, el ID del puerto y el número de canales para distinguir la causa de una discrepancia. |

@@ -591,6 +591,7 @@ class OstfpInspection:
     _inspect_production_sidechain: Callable[[str], OstfpProductionSidechain] = field(repr=False, compare=False)
     _inspect_production_sidechains: Callable[[str], tuple[OstfpProductionSidechain, ...]] = field(repr=False, compare=False)
     _inspect_native_sidechain_binding: Callable[[str, OstfpNativeSidechainPort], OstfpNativeSidechainBindingStatus] = field(repr=False, compare=False)
+    _inspect_native_audio_region_placement: Callable[[str, int], "OstfpNativeAudioRegionPlacement"] = field(repr=False, compare=False)
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
 
@@ -617,6 +618,10 @@ class OstfpInspection:
     def inspect_production_sidechain(self, connection_id: str) -> OstfpProductionSidechain:
         """Read the saved source, destination and controls for one sidechain connection."""
         return self._inspect_production_sidechain(connection_id)
+
+    def inspect_native_audio_region_placement(self, region_id: str, max_checks: int) -> "OstfpNativeAudioRegionPlacement":
+        """Read exact Source Tick placement and the bound native audio crop."""
+        return self._inspect_native_audio_region_placement(region_id, max_checks)
 
     def inspect_production_sidechains(self, device_id: str) -> tuple[OstfpProductionSidechain, ...]:
         """Read saved sidechains targeting a device in Production order."""
@@ -1673,6 +1678,21 @@ class CoreSourceFramePosition:
     numerator: str
     denominator: str
     sample_frame: int
+
+
+@dataclass(frozen=True, slots=True)
+class OstfpNativeAudioRegionPlacement:
+    """Exact positions of a saved native Audio Region and its bound source crop."""
+
+    region_id: str
+    channel_id: str
+    document_path: str
+    source_asset_id: str
+    sample_rate_hz: int
+    source_start_frame: int
+    source_frame_count: int
+    start: CoreSourceFramePosition
+    end: CoreSourceFramePosition
 
 
 def read_core_source_frame_positions(
@@ -4477,6 +4497,40 @@ def _inspect_ostfp_members(
             return "width-mismatch"
         return "matched" if connection["enabled"] else "disabled"
 
+    def inspect_native_audio_region_placement(region_id: str, max_checks: int) -> OstfpNativeAudioRegionPlacement:
+        if not isinstance(region_id, str) or not region_id or type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected an Audio Region ID and a check limit.")
+        if production_document is None or routing_index is None or production_path is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Audio Region placement requires Production.")
+        for region in _records(production_document.get("audioRegions", [])):
+            if max_checks <= 0:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Audio Region placement check limit exceeded.")
+            max_checks -= 1
+            if region.get("id") == region_id:
+                break
+        else:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region could not be resolved.")
+        if region.get("playbackMode") != "native":
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Region placement requires native playback.")
+        channel_id, asset_id = _string(region.get("channelId")), _string(region.get("sourceAssetId"))
+        asset = registries[production_path][1].get(asset_id)
+        status = _audio_region_source_status(region, routing_index.channels.get(channel_id), asset,
+                                            (production_path, "productionAsset", asset_id) in bindings)
+        if status == "source-frame-range":
+            raise _invalid("The saved Audio Region crop exceeds its source.")
+        if status != "bound":
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region requires an owning channel and a bound audio source.")
+        assert asset is not None
+        rate, start_tick, duration = asset.get("sampleRateHz"), region.get("startTick"), region.get("durationTicks")
+        if (not _integer_in(rate, 1, 768000) or not _integer_in(start_tick, 0, MAX_SAFE_INTEGER)
+                or not _integer_in(duration, 1, MAX_SAFE_INTEGER - start_tick) or "pitchPolicy" in region):
+            raise _invalid("Invalid native Audio Region timing or sample rate.")
+        score_bytes = score.original.copy_bytes()
+        start, end = read_core_source_frame_positions(score_bytes, (int(start_tick), int(start_tick) + int(duration)),
+                                                      int(rate), len(score_bytes), max_checks)
+        return OstfpNativeAudioRegionPlacement(region_id, channel_id, production_path, asset_id, int(rate),
+                                              int(region["sourceStartFrame"]), int(region["sourceFrameCount"]), start, end)
+
     return OstfpInspection(
         stored_renderers,
         playback,
@@ -4485,7 +4539,8 @@ def _inspect_ostfp_members(
         original, score, score_path, tuple(members), tuple(opaque), tuple(required_opaque),
         tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
         inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain,
-        inspect_production_sidechain, inspect_production_sidechains, inspect_native_sidechain_binding, history=history,
+        inspect_production_sidechain, inspect_production_sidechains, inspect_native_sidechain_binding,
+        inspect_native_audio_region_placement, history=history,
         _prepared_anchor=prepared_anchor,
     )
 

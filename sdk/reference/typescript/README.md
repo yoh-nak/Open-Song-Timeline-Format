@@ -51,7 +51,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 6 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 28 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 61 |
-| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 129 |
+| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 130 |
 | [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 42 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 7 |
 
@@ -331,6 +331,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
 | [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
 | [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
+| [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
@@ -447,6 +448,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | 再生カーソルの位置でどのパラメーター値を使うか表示したい | レーン、制御先、値の出典と評価値を対応付けて扱える。 |
 | [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | 演奏時に手動指定や起動順などの条件でテイクを選びたい | ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。 |
 | [OstfpLiveAudioOptions](archive.md#ostfpliveaudiooptions) | 演奏時に手動指定や起動順などの条件でテイクを選びたい | ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。 |
+| [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 |
 | [OstfpNativePhase](archive.md#ostfpnativephase) | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
@@ -1063,6 +1065,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
 | [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
 | [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 |
+| [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 |
 | [OstfpNativePhase](archive.md#ostfpnativephase) | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |

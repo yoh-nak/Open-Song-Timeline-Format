@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2419
+[All entries](PROGRESS.md) · 2401–2420
+
+<a id="保存したネイティブリージョンの配置をsdkから読む"></a>
+## Read saved native Region placement from the SDK
+
+Both SDKs now read exact start and end positions, sample rate and the source crop by Region ID. The CLAP reference hosts use this query in constant-tempo, tempo-change and fractional-frame tests.
 
 <a id="サンプルの間に始まる検出リージョンを再生する"></a>
 ## Play detector regions that start between samples

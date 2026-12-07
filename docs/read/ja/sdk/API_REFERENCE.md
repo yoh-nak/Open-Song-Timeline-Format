@@ -1597,6 +1597,15 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 たとえばホストは、ポストフェーダーの検出信号を準備する際に、保存済み送信元ゲインを使えます。ここで得られるのは保存時の値です。再生時のオートメーションと実際のネイティブポートは別途評価します。無効な ID では `SDK.INVALID_ARGUMENT` が返ります。経路を解決できない場合や循環がある場合は `SDK.UNRESOLVED_RESOURCE` が返ります。保存済み設定が無効な場合は `SDK.INVALID_STRUCTURE`.
 
+<a id="read-a-saved-native-audio-region-placement"></a>
+## 保存したネイティブAudio Regionの配置を読む
+
+呼び出し `project.inspectNativeAudioRegionPlacement(regionId, maxChecks)` 、Python では `project.inspect_native_audio_region_placement(region_id, max_checks)` で次の型 `OstfpNativeAudioRegionPlacement`。所有チャンネルとProduction文書、束縛された音声素材、宣言済みのサンプルレート、素材フレームの開始位置と数を返します。開始と終端は、そのサンプルレートで元のスコアの時刻を表します。終端は範囲に含みません。各端にはソースTick、分子と分母の正確な文字列、最も近いサンプル位置を含みます。中間の場合は偶数側に丸めます。
+
+128 BPM・960 PPQのスコアで検出リージョンがTick 33から始まる場合、48 kHzでの正確な開始位置は12375/16フレームです。ホストは分数から補間位置を決め、文書パスと素材IDで音声を解決できます。ネイティブ再生の保存時配置を取得し、ミュート中のリージョンも読み取れます。有効な選択、ミュート、フェードはホストで適用します。
+
+リージョンの検索とテンポの積分に処理量の上限を適用します。引数が不正な場合は `SDK.INVALID_ARGUMENT`、リージョンや束縛済み音声素材を解決できない場合は `SDK.UNRESOLVED_RESOURCE`、フィット再生のリージョンには `SDK.UNSUPPORTED_FORMAT`。時刻、サンプルレートのメタデータ、切り出し範囲が不正な場合は `SDK.INVALID_STRUCTURE`。処理量または精度の上限に達した場合は `SDK.RESOURCE_LIMIT`.
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 保存済みサイドチェーンと実際のネイティブ入力を照合する
 

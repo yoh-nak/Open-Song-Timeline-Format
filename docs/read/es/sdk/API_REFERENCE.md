@@ -1609,6 +1609,15 @@ Para completar el panel de cadena lateral de un dispositivo, llama a `project.in
 
 Por ejemplo, el anfitrión puede usar la ganancia guardada del origen para preparar la señal de detector posfader. El resultado describe valores guardados. El anfitrión evalúa por separado la automatización de reproducción y el puerto nativo activo. Un ID no válido devuelve `SDK.INVALID_ARGUMENT`. Una ruta sin resolver o cíclica produce `SDK.UNRESOLVED_RESOURCE`. Si los controles guardados no son válidos, se devuelve `SDK.INVALID_STRUCTURE`.
 
+<a id="read-a-saved-native-audio-region-placement"></a>
+## Leer la posición guardada de una región de audio nativa
+
+Llamada `project.inspectNativeAudioRegionPlacement(regionId, maxChecks)` o, en Python, `project.inspect_native_audio_region_placement(region_id, max_checks)` para obtener un `OstfpNativeAudioRegionPlacement`. Identifica el canal propietario, el documento Production, el recurso de audio vinculado, su frecuencia de muestreo declarada y el desplazamiento y número de tramas de origen. El inicio y el final exclusivo usan el reloj del Score de origen a esa frecuencia. Cada extremo incluye su tick de origen, el numerador y denominador exactos como cadenas y el índice de muestra redondeado al par más cercano.
+
+Por ejemplo, un anfitrión puede colocar una región del detector que empieza en el tick 33 de un Score a 128 BPM y 960 PPQ. A 48 kHz el inicio exacto es 12375/16 tramas. Puede usar la fracción para posicionar su interpolador y la ruta del documento y el ID del origen para resolver los bytes de audio. La consulta lee las posiciones guardadas de regiones nativas, incluso silenciadas. El anfitrión aplica la selección efectiva, el silencio y los fundidos.
+
+El presupuesto cubre la búsqueda de la región y la integración del tempo. Un argumento no válido devuelve `SDK.INVALID_ARGUMENT`, si falta la región o el origen de audio vinculado se devuelve `SDK.UNRESOLVED_RESOURCE`, y una región con ajuste de duración devuelve `SDK.UNSUPPORTED_FORMAT`. Los tiempos, los metadatos de frecuencia o el intervalo de recorte no válidos devuelven `SDK.INVALID_STRUCTURE`. Al alcanzar el límite de trabajo o precisión, devuelve `SDK.RESOURCE_LIMIT`.
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## Comprobar una cadena lateral guardada frente a una entrada nativa activa
 

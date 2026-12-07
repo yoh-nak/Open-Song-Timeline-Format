@@ -687,6 +687,8 @@ La prueba con cambio de tempo coloca la misma región del detector entre los tic
 
 Cuando hay posiciones fraccionarias, el anfitrión de referencia renderiza en tramas enteras dentro de los intervalos semiabiertos exactos de la línea temporal y del origen. Empieza en el entero superior a la posición de inicio exacta e interpola linealmente en la posición fraccionaria original del origen. Si la muestra siguiente queda fuera del recorte guardado, mantiene la última disponible hasta el final del recorte. El registro incluye las fracciones exactas de los límites y el número de tramas renderizadas junto con el hash del recorte. La interpolación es una política del anfitrión de referencia.
 
+Ambos SDK exponen las posiciones guardadas de las regiones de audio nativas, incluidos los límites exactos a la frecuencia del origen vinculado y el recorte guardado. Las referencias CLAP consultan este API en los casos de tempo constante, cambio de tempo y posiciones fraccionarias. [Posición de una región de audio nativa](../sdk/API_REFERENCE.md#read-a-saved-native-audio-region-placement)
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

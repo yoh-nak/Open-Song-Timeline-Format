@@ -1,4 +1,9 @@
 {
+  "両SDKに、リージョンIDから正確な開始・終端、サンプルレート、素材の切り出し範囲を取得するAPIを追加した。CLAPの参考ホストはこのAPIから配置を読み、一定テンポ、テンポ変更、端数フレームの各試験を実行する。": "Both SDKs now read exact start and end positions, sample rate and the source crop by Region ID. The CLAP reference hosts use this query in constant-tempo, tempo-change and fractional-frame tests.",
+  "保存したネイティブリージョンの配置をSDKから読む": "Read saved native Region placement from the SDK",
+  "保存したリージョンを元の素材と正確な時刻に配置したい": "Place a saved Region using its original audio and exact timing",
+  "保存したリージョンを元の素材と正確な時刻に配置したい。": "Place a saved Region using its original audio and exact timing.",
+  "参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。": "Read the referenced audio, crop window, sample rate and exact start and end positions.",
   "サンプルの間に始まる検出リージョンを再生する": "Play detector regions that start between samples",
   "開始と終端がサンプルの間にある例を追加した。両参考ホストは元の位相を線形補間し、保存範囲の最後では範囲外の素材を読まない。観測記録には正確な境界と出力フレーム数を残す。": "Added a fixture with boundaries between samples. Both reference hosts interpolate at the original phase and avoid reading outside the saved source range at its end. The observation includes the exact boundaries and rendered frame count.",
   "テンポ変更をまたぐ検出リージョンを照合する": "Compare detector regions that cross a tempo change",

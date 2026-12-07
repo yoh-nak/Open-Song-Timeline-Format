@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2419
+[Todos los registros](PROGRESS.md) · 2401–2420
+
+<a id="保存したネイティブリージョンの配置をsdkから読む"></a>
+## Leer desde el SDK la posición guardada de una región nativa
+
+Ambos SDK leen ahora las posiciones exactas de inicio y fin, la frecuencia de muestreo y el recorte de origen por ID de región. Los anfitriones de referencia de CLAP usan la consulta en pruebas de tempo constante, cambios de tempo y tramas fraccionarias.
 
 <a id="サンプルの間に始まる検出リージョンを再生する"></a>
 ## Reproducir regiones del detector que empiezan entre muestras

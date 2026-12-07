@@ -58,7 +58,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Interpret expression and process audio](audio.md) | 6 |
 | [Check capabilities and reproducibility](evidence.md) | 28 |
 | [Read Lite and convert formats](migrate.md) | 61 |
-| [Open packages and resolve resources](archive.md) | 129 |
+| [Open packages and resolve resources](archive.md) | 130 |
 | [Read scores, notes, timing and history](score.md) | 42 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 7 |
 
@@ -338,6 +338,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
 | [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
 | [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
+| [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | Place a saved Region using its original audio and exact timing | Read the referenced audio, crop window, sample rate and exact start and end positions. |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
@@ -454,6 +455,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | Show which parameter value applies at the playback cursor. | Associate the lane and control target with the value's source and evaluated result. |
 | [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | Select a take at playback using manual choices or activation order. | Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback. |
 | [OstfpLiveAudioOptions](archive.md#ostfpliveaudiooptions) | Select a take at playback using manual choices or activation order. | Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback. |
+| [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | Place a saved Region using its original audio and exact timing | Read the referenced audio, crop window, sample rate and exact start and end positions. |
 | [OstfpNativePhase](archive.md#ostfpnativephase) | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
@@ -1071,6 +1073,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
 | [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
 | [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
+| [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | Place a saved Region using its original audio and exact timing | Read the referenced audio, crop window, sample rate and exact start and end positions. |
 | [OstfpNativePhase](archive.md#ostfpnativephase) | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |

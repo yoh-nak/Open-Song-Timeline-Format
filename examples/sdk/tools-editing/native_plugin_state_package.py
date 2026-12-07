@@ -11,7 +11,7 @@ import struct
 import wave
 from zipfile import ZIP_STORED, ZipFile
 
-from ostf_sdk import OstfpLimits, SdkError, inspect_edition_ostfp, read_core_source_frame_positions
+from ostf_sdk import OstfpLimits, SdkError, inspect_edition_ostfp
 
 TEMPLATE = Path(__file__).resolve().parents[2] / "6.0" / "a-path-into-the-chorus.ostfp"
 LIMITS = OstfpLimits(1_000_000, 16, 1_000_000)
@@ -109,24 +109,23 @@ def mix_native_detector_regions(package, production, channel_id, count):
         if (region["playbackMode"] != "native" or "pitchPolicy" in region or region["gainDb"] != 0
                 or region.get("fadeInTicks", 0) or region.get("fadeOutTicks", 0)):
             raise ValueError("The detector fixture requires native playback, unity Region gain and zero fades")
-    ticks = sorted({tick for region in regions for tick in (region["startTick"], region["startTick"] + region["durationTicks"])})
-    positions = read_core_source_frame_positions(package.score.original.copy_bytes(), ticks, 48_000,
-                                                 LIMITS.max_expanded_bytes, 1024)
-    frames = {position.source_tick: Fraction(int(position.numerator), int(position.denominator)) for position in positions}
-    if any(position.denominator > 2**53 - 1 for position in frames.values()):
-        raise ValueError("The detector fixture requires a safe interpolation phase denominator")
     mixed = [0] * count
     crops = []
     for region in regions:
-        exact_start = frames[region["startTick"]]
-        exact_end = frames[region["startTick"] + region["durationTicks"]]
+        placement = package.inspect_native_audio_region_placement(region["id"], 1024)
+        if placement.sample_rate_hz != 48_000:
+            raise ValueError("The detector fixture requires 48 kHz audio")
+        exact_start = Fraction(int(placement.start.numerator), int(placement.start.denominator))
+        exact_end = Fraction(int(placement.end.numerator), int(placement.end.denominator))
+        if max(exact_start.denominator, exact_end.denominator) > 2**53 - 1:
+            raise ValueError("The detector fixture requires a safe interpolation phase denominator")
         start, end = ceil(exact_start), ceil(exact_end)
         length = min(end, count) - start
-        length = min(length, region["sourceFrameCount"])
+        length = min(length, placement.source_frame_count)
         if length > 0:
-            asset_id, source_start = region["sourceAssetId"], region["sourceStartFrame"]
+            asset_id, source_start = placement.source_asset_id, placement.source_start_frame
             phase = start - exact_start
-            read_count = min(length + bool(phase), region["sourceFrameCount"])
+            read_count = min(length + bool(phase), placement.source_frame_count)
             samples = _read_pcm16_crop(package, asset_id, source_start, 1, read_count)
             crop = {"regionId": region["id"], "timelineStartFrame": start, "timelineEndFrame": end,
                     "assetId": asset_id, "start": source_start, "frames": read_count, "channels": 1,

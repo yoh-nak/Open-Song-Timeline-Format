@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import { inspectEditionOstfp, readCoreSourceFramePositions } from "../../../sdk/typescript/dist/index.js";
+import { inspectEditionOstfp } from "../../../sdk/typescript/dist/index.js";
 
 const [archive, probe, modulePath, channelId, deviceId, observationPath] = process.argv.slice(2);
 const productionPath = "production.json";
@@ -66,28 +66,21 @@ function readNativeDetector(regions, frames) {
   assert.ok(!production.audioTakeGroups?.length && !production.audioModel && !production.automation?.length);
   assert.equal(connection.sourceChannels, 1);
   const active = regions.filter(region => !region.mute);
-  const ticks = new Set();
-  for (const region of active) {
-    assert.ok(region.playbackMode === "native" && !Object.hasOwn(region, "pitchPolicy") &&
-      region.gainDb === 0 && !region.fadeInTicks && !region.fadeOutTicks);
-    ticks.add(region.startTick);
-    ticks.add(region.startTick + region.durationTicks);
-  }
-  const positions = readCoreSourceFramePositions(project.score.original.copyBytes(), [...ticks].sort((a, b) => a - b),
-    48_000, limits.maxExpandedBytes, 1024);
-  const byTick = new Map(positions.map(position => [position.sourceTick, fixturePosition(position)]));
   const samples = new Float64Array(frames);
   const crops = [];
   for (const region of active) {
-    const start = byTick.get(region.startTick);
-    const end = byTick.get(region.startTick + region.durationTicks);
+    assert.ok(region.gainDb === 0 && !region.fadeInTicks && !region.fadeOutTicks);
+    const placement = project.inspectNativeAudioRegionPlacement(region.id, 1024);
+    assert.equal(placement.sampleRateHz, 48_000);
+    const start = fixturePosition(placement.start);
+    const end = fixturePosition(placement.end);
     const timelineStartFrame = start.frame;
     const timelineEndFrame = end.frame;
     const length = Math.min(frames, timelineEndFrame) - timelineStartFrame;
-    const renderCount = Math.min(length, region.sourceFrameCount);
+    const renderCount = Math.min(length, placement.sourceFrameCount);
     if (renderCount <= 0) continue;
-    const readCount = Math.min(renderCount + Number(start.weight !== 0), region.sourceFrameCount);
-    const { receipt, data } = readCrop(region.sourceAssetId, region.sourceStartFrame, readCount, 1);
+    const readCount = Math.min(renderCount + Number(start.weight !== 0), placement.sourceFrameCount);
+    const { receipt, data } = readCrop(placement.sourceAssetId, placement.sourceStartFrame, readCount, 1);
     const crop = { regionId: region.id, timelineStartFrame, timelineEndFrame, ...receipt };
     if (start.weight !== 0 || end.exact.includes("/")) {
       Object.assign(crop, { exactStartFrame: start.exact, exactEndFrame: end.exact, renderedFrames: renderCount });

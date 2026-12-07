@@ -563,15 +563,19 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                    "playbackMode": "native", "gainDb": 0, "mute": False}
     muted = {**next_region, "id": "detector-muted", "startTick": 0, "mute": True}
     main_pcm = struct.pack("<hh", 16384, -8192) * frames
-    archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
-                            title="Overlapping native detector regions", sidechain=route, score_override=score_override,
-                            sidechain_region={"durationTicks": 64, "playbackMode": "native",
-                                              "sourceStartFrame": 1, "sourceFrameCount": 1125},
-                            additional_sidechain_regions=(next_region, muted),
-                            source_pcm16=struct.pack(f"<{len(source)}h", *source),
-                            program_pcm16=main_pcm,
-                            program_region={"channelId": bindings[target].channel_id, "sourceStartFrame": 0,
-                                            "sourceFrameCount": frames, **program_clock})
+
+    def build(later_region):
+        return build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
+                             title="Overlapping native detector regions", sidechain=route, score_override=score_override,
+                             sidechain_region={"durationTicks": 64, "playbackMode": "native",
+                                               "sourceStartFrame": 1, "sourceFrameCount": 1125},
+                             additional_sidechain_regions=(later_region, muted),
+                             source_pcm16=struct.pack(f"<{len(source)}h", *source),
+                             program_pcm16=main_pcm,
+                             program_region={"channelId": bindings[target].channel_id, "sourceStartFrame": 0,
+                                             "sourceFrameCount": frames, **program_clock})
+
+    archive = build(next_region)
     saved = directory / f"{label}.ostfp"
     saved.write_bytes(archive)
     package = inspect_edition_ostfp(saved.read_bytes(), LIMITS)
@@ -583,6 +587,20 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     if timing == "fractional":
         # Tick 33 is frame 12375/16; first output frame 774 therefore starts 9/16 into the crop.
         later_signal = (0.5703125, 0.5546875) * 749 + (0.5703125, 0.625)
+        placement = package.inspect_native_audio_region_placement("detector-later", 64)
+        assert (placement.start.source_tick, placement.start.numerator, placement.start.denominator,
+                placement.start.sample_frame) == (33, "12375", "16", 773)
+        assert (placement.end.source_tick, placement.end.numerator, placement.end.denominator,
+                placement.end.sample_frame) == (97, "36375", "16", 2273)
+        for region_id, budget, code in (("detector-later", 2, "SDK.RESOURCE_LIMIT"),
+                                        ("missing", 64, "SDK.UNRESOLVED_RESOURCE"),
+                                        ("program-region", 64, "SDK.UNSUPPORTED_FORMAT")):
+            try:
+                package.inspect_native_audio_region_placement(region_id, budget)
+            except SdkError as error:
+                assert error.diagnostic.code == code, error
+            else:
+                raise AssertionError(code)
     overlap = 1125 - later_start
     expected = (0.25,) * later_start + tuple(0.25 + sample for sample in later_signal[:overlap]) + later_signal[overlap:]
     expected += (0.0,) * (frames - later_end)
@@ -613,10 +631,11 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     if timing == "fractional":
         # A final neighbour contributes only when it belongs to the authored source window.
         extended = {**next_region, "sourceFrameCount": len(later) + 1}
-        alternate = {**production, "audioRegions": [extended]}
-        samples, crops = mix_native_detector_regions(package, alternate, route["sourceChannelId"], frames)
+        extended_project = inspect_edition_ostfp(build(extended), LIMITS)
+        alternate = json.loads(extended_project.read_member(PRODUCTION).copy_bytes())
+        samples, crops = mix_native_detector_regions(extended_project, alternate, route["sourceChannelId"], frames)
         assert samples[later_end - 1] / 32768 == -0.2890625
-        assert samples[later_end] == 0 and crops[0]["frames"] == 1501 and crops[0]["renderedFrames"] == 1500
+        assert samples[later_end] == 0 and crops[1]["frames"] == 1501 and crops[1]["renderedFrames"] == 1500
     print(f"Native CLAP matched {frames} frames from {label}.")
     if compare_js:
         regions = [

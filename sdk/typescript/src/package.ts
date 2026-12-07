@@ -391,6 +391,7 @@ export interface OstfpVisitPlaybackInspection {
 }
 
 export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
+  inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement;
   inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number;
     route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> | null;
   inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>;
@@ -1415,6 +1416,19 @@ export interface CoreSourceFramePosition {
   readonly denominator: string;
   /** Nearest sample index, rounded to the even index at exact half frames. */
   readonly sampleFrame: number;
+}
+
+/** Exact positions of a saved native Audio Region and its bound source crop. */
+export interface OstfpNativeAudioRegionPlacement {
+  readonly regionId: string;
+  readonly channelId: string;
+  readonly documentPath: string;
+  readonly sourceAssetId: string;
+  readonly sampleRateHz: number;
+  readonly sourceStartFrame: number;
+  readonly sourceFrameCount: number;
+  readonly start: CoreSourceFramePosition;
+  readonly end: CoreSourceFramePosition;
 }
 
 /** Map ordered Source Ticks to exact frames and nearest-even sample indices at a chosen sample rate. */
@@ -3820,6 +3834,44 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     requiredOpaqueDocumentPaths: Object.freeze(requiredOpaque),
     unresolvedExternalAssetIds: Object.freeze([...external]),
     playback, storedRenderers,
+    inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement {
+      if (typeof regionId !== "string" || !regionId || !integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
+        throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an Audio Region ID and a check limit.");
+      }
+      if (!productionDocument || !routingIndex || path === null) {
+        throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Audio Region placement requires Production.");
+      }
+      const region = records(productionDocument.audioRegions ?? []).find(row => {
+        if (maxChecks <= 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Audio Region placement check limit exceeded.");
+        maxChecks--;
+        return row.id === regionId;
+      });
+      if (!region) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region could not be resolved.");
+      if (region.playbackMode !== "native") {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Region placement requires native playback.");
+      }
+      const channelId = requiredString(region.channelId);
+      const sourceAssetId = requiredString(region.sourceAssetId);
+      const asset = registries.get(path)!.resources.get(sourceAssetId);
+      const status = audioRegionSourceStatus(region, routingIndex.channels.get(channelId), asset,
+        bindings.has(bindingKey(path, "productionAsset", sourceAssetId)));
+      if (status === "source-frame-range") invalid("The saved Audio Region crop exceeds its source.");
+      if (status !== "bound") {
+        throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region requires an owning channel and a bound audio source.");
+      }
+      const rate = asset?.sampleRateHz;
+      const { startTick, durationTicks } = region;
+      if (!integerIn(rate, 1, 768000) || !integerIn(startTick, 0, Number.MAX_SAFE_INTEGER) ||
+          !integerIn(durationTicks, 1, Number.MAX_SAFE_INTEGER - startTick) || Object.hasOwn(region, "pitchPolicy")) {
+        invalid("Invalid native Audio Region timing or sample rate.");
+      }
+      const scoreBytes = score.original.copyBytes();
+      const [start, end] = readCoreSourceFramePositions(scoreBytes, [startTick, startTick + durationTicks], rate,
+        scoreBytes.byteLength, maxChecks);
+      return Object.freeze({ regionId, channelId, documentPath: path, sourceAssetId, sampleRateHz: rate,
+        sourceStartFrame: region.sourceStartFrame as number, sourceFrameCount: region.sourceFrameCount as number,
+        start: start!, end: end! });
+    },
     inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection = false) {
       if (!integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
         throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid Audio Visit override check limit.");

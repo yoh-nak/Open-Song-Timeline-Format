@@ -1519,6 +1519,14 @@ To populate a device's sidechain panel, call `project.inspectProductionSidechain
 
 For example, a host can use the saved source gain when preparing a post-fader detector signal. The result describes stored values. The host evaluates playback automation and checks the live native port separately. An invalid ID yields `SDK.INVALID_ARGUMENT`. An unresolved or cyclic route yields `SDK.UNRESOLVED_RESOURCE`. Invalid saved controls yield `SDK.INVALID_STRUCTURE`.
 
+## Read a saved native Audio Region placement
+
+Call `project.inspectNativeAudioRegionPlacement(regionId, maxChecks)` or Python's `project.inspect_native_audio_region_placement(region_id, max_checks)` to get an `OstfpNativeAudioRegionPlacement`. It identifies the owning channel and Production document, the bound audio asset, its declared sample rate, and the source frame offset and count. The exact start and exclusive end use the source Score clock at that rate. Each endpoint carries its Source Tick, exact numerator and denominator strings, and the nearest-even sample index.
+
+For example, a host can place a detector Region starting at Tick 33 in a 128 BPM, 960 PPQ Score. At 48 kHz the exact start is 12375/16 frames. The host can use the fraction to position its interpolator and can use the document path and source asset ID to resolve audio bytes. The query reads the saved placement of native-mode Regions, including muted Regions. Apply effective selection, mute and fades in the host.
+
+The budget covers the Region lookup and tempo integration. An invalid argument yields `SDK.INVALID_ARGUMENT`, a missing Region or bound audio source yields `SDK.UNRESOLVED_RESOURCE`, and a fitted Region yields `SDK.UNSUPPORTED_FORMAT`. Invalid timing, sample-rate metadata or crop range yields `SDK.INVALID_STRUCTURE`. Reaching the work or precision limit yields `SDK.RESOURCE_LIMIT`.
+
 ## Check a saved sidechain against a live native input
 
 Call `project.inspectNativeSidechainBinding(connectionId, port)` or Python's `project.inspect_native_sidechain_binding(connection_id, port)`. Pass an `OstfpNativeSidechainPort` built from one observed sidechain input on the loaded device. Supply the project device ID, native format, plug-in ID, port ID and positive integer channel count. The host supplies the saved port identifier corresponding to the observed port and rechecks it after a device or bus configuration change. Compare exact identifiers and never infer port identity from a name.
