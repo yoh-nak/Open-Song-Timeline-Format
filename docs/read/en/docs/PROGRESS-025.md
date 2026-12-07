@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2487
+[All entries](PROGRESS.md) · 2401–2488
+
+<a id="busのフェーダー前の信号とミュートの扱いを検証する"></a>
+## Verify the Bus pre-fader signal and mute policy
+
+Visit edits can now preserve a pre-fader tap from a Bus fed directly by two Audio Tracks. The Windows JavaScript and Python reference hosts matched all 110 stereo frames and verified that Bus gain and pan affect only the post-fader tap. Muting the Bus cut its master path. The detector signal passed or was cut according to the connection setting. Clearing the repeat override on the connection that retained the signal survived Save and Undo restored the original OSTFP.
 
 <a id="bus経由のサイドチェーンを保ったままvisitのテイクを編集する"></a>
 ## Edit a Visit take while preserving the Bus sidechain

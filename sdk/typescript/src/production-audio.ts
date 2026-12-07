@@ -300,18 +300,18 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
       if (sidechain.status !== "mapped" && sidechain.status !== "disabled") {
         throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit editing requires a resolved, width-matched sidechain.");
       }
-      const { sourceChannelId, tapPoint } = project.inspectProductionSidechain(sidechain.id);
+      const { sourceChannelId } = project.inspectProductionSidechain(sidechain.id);
       const source = channelById.get(sourceChannelId);
       const inputs = incoming.get(sourceChannelId) ?? [];
       const directTrack = source?.kind === "audioTrack" && inputs.length === 0;
-      const directBus = source?.kind === "bus" && tapPoint === "postFader" && source.audioChannels === 2 &&
+      const directBus = source?.kind === "bus" && source.audioChannels === 2 &&
         source.deviceIds.length === 0 && inputs.length === 2 && inputs.every(edge => {
           const track = channelById.get(edge.sourceChannelId);
           return edge.kind === "output" && track?.kind === "audioTrack" && track.audioChannels === source.audioChannels &&
             track.deviceIds.length === 0 && !incoming.has(track.id);
         });
       if (!directTrack && !directBus) {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a direct Audio Track or a post-fader Bus fed by two direct effect-free stereo Audio Tracks.");
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a direct Audio Track or a Bus fed by two direct effect-free stereo Audio Tracks.");
       }
       checkedSidechains++;
     }

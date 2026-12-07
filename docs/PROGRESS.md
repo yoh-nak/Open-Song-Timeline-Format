@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Busのフェーダー前の信号とミュートの扱いを検証する
+
+2本のAudio Trackを直接受けるBusでは、Visit編集時にフェーダー前の接続も保持できるようにした。WindowsのJavaScript・Python参照ホストで、フェーダー後にだけBusのゲインとパンがかかることを110ステレオフレームで照合した。Busをミュートするとマスターへの経路が閉じ、検出信号は接続の設定に従って維持または遮断された。検出信号を維持する接続で反復区間の指定解除を保存し、Undoで元のOSTFPを復元した。
+
 ## Bus経由のサイドチェーンを保ったままVisitのテイクを編集する
 
 2本のステレオAudio TrackからBusへ直接出力する構成で、反復区間のテイク指定解除と明示的な無音を設定できるようにした。WindowsのJavaScript・Pythonで保存候補のバイト列が一致し、指定解除後は保存済みの既定テイクと同じ検出信号とコンプレッサー出力になった。改訂を確認して保存し、Undoで編集前のOSTFPをバイト単位で復元した。Busを入れ子にした場合は編集を拒否する。

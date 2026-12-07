@@ -274,7 +274,7 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
             source = channel_by_id[connection.source_channel_id]
             inputs = incoming.get(source["id"], ())
             direct_track = source["kind"] == "audioTrack" and not inputs
-            direct_bus = (source["kind"] == "bus" and connection.tap_point == "postFader" and source["audioChannels"] == 2
+            direct_bus = (source["kind"] == "bus" and source["audioChannels"] == 2
                           and not source["deviceIds"] and len(inputs) == 2 and all(edge.kind == "output" for edge in inputs))
             if direct_bus:
                 tracks = (channel_by_id[edge.source_channel_id] for edge in inputs)
@@ -282,7 +282,7 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
                                  and track["id"] not in incoming for track in tracks)
             if not direct_track and not direct_bus:
                 raise SdkError("SDK.UNSUPPORTED_FORMAT",
-                               "Visit sidechains require a direct Audio Track or a post-fader Bus fed by two direct effect-free stereo Audio Tracks.")
+                               "Visit sidechains require a direct Audio Track or a Bus fed by two direct effect-free stereo Audio Tracks.")
             checked_sidechains += 1
     if checked_sidechains != sidechain_count:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires resolved sidechain destinations.")

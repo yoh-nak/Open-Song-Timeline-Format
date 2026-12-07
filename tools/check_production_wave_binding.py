@@ -725,8 +725,15 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("stereo-bus-muted-room", "postFader", True, True, True, "room-comp", "passes"),
         ("stereo-bus-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("stereo-bus-pan-pre", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-pan-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-pan-muted-ignore", "preFader", False, False, True, "alternate-comp", "passes"),
+        ("stereo-bus-pan-muted-follow", "preFader", False, True, True, "alternate-comp", "muted"),
+        ("stereo-bus-pan-muted-cleared", "preFader", False, False, True, "room-comp", "passes"),
     ):
         bus = label.startswith("stereo-bus-")
+        bus_pan = 0.5 if label.startswith("stereo-bus-pan-") else 0
+        bus_muted = label.startswith("stereo-bus-pan-muted-")
         stereo_wav = label.startswith("fir-wav-stereo-")
         channels = 2 if stereo_wav or label.startswith("stereo-") else 1
         source_pan = 0.5 if label.startswith("fir-wav-stereo-pan-") else 0
@@ -787,7 +794,7 @@ def check_visit_sidechain_detector(detached, directory):
         detector_source = "key-bus" if bus else "room-track"
         if bus:
             production["channels"].append({"id": detector_source, "kind": "bus", "audioChannels": 2,
-                "gainDb": half_gain_db, "pan": 0, "mute": False, "solo": False, "soloSafe": False,
+                "gainDb": half_gain_db, "pan": bus_pan, "mute": bus_muted, "solo": False, "soloSafe": False,
                 "deviceIds": [], "outputChannelId": "master"})
             for channel in production["channels"]:
                 if channel["id"] in {"room-track", "take-track"}:
@@ -855,7 +862,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if bus:
+            if bus_muted:
+                original_label, rival_label = "stereo-bus-pan-muted-ignore", "stereo-bus-pan-muted-follow"
+            elif bus:
                 original_label, rival_label = "stereo-bus-alternate", "stereo-bus-silent-repeat"
             elif linear_boundaries:
                 prefix = "fir-wav-stereo-pan-automation-gain-linear-boundaries-"
@@ -891,7 +900,7 @@ def check_visit_sidechain_detector(detached, directory):
             check_revision_guarded_recovery(directory / f"visit-sidechain-{label}-py.sqlite", original.copy_bytes(), archive,
                                             (directory / f"visit-sidechain-{rival_label}.ostfp").read_bytes(), None,
                                             stage=lambda snapshot: clear(snapshot).copy_bytes())
-            if bus:
+            if label == "stereo-bus-cleared":
                 silent = stage_ostfp_audio_visit_comp_selection(archive, cleared.identify(), LIMITS,
                                                                 "room-group", "fade-plan", "fade-repeat", None, 512)
                 silent_view = inspect_edition_ostfp(silent.copy_bytes(), LIMITS)
@@ -931,12 +940,12 @@ def check_visit_sidechain_detector(detached, directory):
                     expected = expected.replace(old_digest, new_digest)
                 assert view.read_member(path).copy_bytes() == expected, path
         route = view.inspect_production_sidechain("room-key")
-        assert route.source_pan == source_pan
+        assert route.source_pan == (bus_pan if bus else source_pan)
         assert view.inspect_production_sidechains("key-comp") == (route,)
         assert (route.source_channel_id, route.target_channel_id, route.target_device_id, route.target_port_id) == (
             detector_source, "key-target", "key-comp", "detector")
         assert (route.tap_point, route.follow_mute, route.source_muted, route.enabled, route.source_channels) == (
-            tap, follow, muted and not bus, enabled, channels)
+            tap, follow, bus_muted if bus else muted, enabled, channels)
         device = next(device for device in view.portable_device_dependencies if device.device_id == "key-comp")
         assert (device.graph_id, device.status, device.routing.slot_status) == ("key-comp", "mapped", "mapped")
         port, = device.routing.sidechains
@@ -971,7 +980,8 @@ def check_visit_sidechain_detector(detached, directory):
                     elapsed = end
                 edge, = (edge for edge in point.playback.routing.edges if edge.id == "room-key")
                 assert (edge.gate, edge.tap_point) == (expected_gate, tap)
-                assert ("room-track" in point.playback.routing.master_path_channel_ids) is not muted
+                master_path = point.playback.routing.master_path_channel_ids
+                assert ("room-track" in master_path) is not (muted or bus_muted)
                 selected = {row.region_id for row in visit.slices if row.segment_index == index
                             and row.region_id in {"room-region", "alternate-room-output"}}
                 expected_region = "room-region" if visit_id == "fade-cut" or comp == "room-comp" else "alternate-room-output" if comp is not None else None
@@ -982,6 +992,7 @@ def check_visit_sidechain_detector(detached, directory):
                     inputs = {row.source_channel_id: row.gate for row in point.playback.routing.edges
                               if row.kind == "output" and row.target_channel_id == detector_source}
                     assert inputs == {"take-track": "passes", "room-track": "muted" if muted else "passes"}
+                    assert ("key-bus" in master_path) == ("take-track" in master_path) == (not bus_muted)
                     assert any(row.segment_index == index and row.region_id == "take-region" for row in visit.slices)
                     room_gate = inputs["room-track"]
                     take_segments.append((*interval, {"take-region"}))
@@ -1022,7 +1033,7 @@ def check_visit_sidechain_detector(detached, directory):
             assert take_scale == scale and len(take) == len(mixed)
             dry = tuple((room_sample / 2 + take_sample) / (scale * 32768)
                         for room_frame, take_frame in zip(mixed, take)
-                        for room_sample, take_sample in zip(room_frame, take_frame))
+                        for room_sample, take_sample in zip(room_frame, take_frame)) if expected_gate == "passes" else (0,) * (110 * channels)
         wet = dry
         slots = view.inspect_production_device_chain(route.source_channel_id)
         assert [(slot.device_id, slot.enabled, slot.bypass) for slot in slots] == [
@@ -1268,6 +1279,13 @@ def check_visit_sidechain_detector(detached, directory):
     assert all(any(muted_room[110 + channel::2]) for channel in range(2))
     assert results["stereo-bus-cleared"] == default
     assert rendered["stereo-bus-cleared"] == rendered["stereo-bus-default"]
+    pre_bus = results["stereo-bus-pan-pre"]
+    assert pre_bus == tuple(sample * 2 for sample in alternate)
+    assert results["stereo-bus-pan-post"] == tuple(sample / (2 if index % 2 else 4) for index, sample in enumerate(pre_bus))
+    assert results["stereo-bus-pan-muted-ignore"] == pre_bus
+    assert results["stereo-bus-pan-muted-follow"] == (0,) * 220
+    assert rendered["stereo-bus-pan-muted-follow"] == (0.25, 0.125) * 110
+    assert results["stereo-bus-pan-muted-cleared"] == tuple(sample * 2 for sample in default)
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)

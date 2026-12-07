@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2487
+[Todos los registros](PROGRESS.md) · 2401–2488
+
+<a id="busのフェーダー前の信号とミュートの扱いを検証する"></a>
+## Verificar la señal anterior al fader y el silencio del bus
+
+La edición de Visit ya conserva la toma anterior al fader de un bus alimentado directamente por dos pistas. Los hosts de referencia JavaScript y Python en Windows cotejaron 110 fotogramas estéreo y verificaron que la ganancia y el paneo del bus solo afectan a la toma posterior al fader. Silenciar el bus cortó la salida al máster. La señal del detector se conservó o se cortó según la conexión. La selección de la repetición pudo borrarse y guardarse con la conexión que conservaba la señal. Deshacer restauró el OSTFP original.
 
 <a id="bus経由のサイドチェーンを保ったままvisitのテイクを編集する"></a>
 ## Editar una toma de Visit conservando la cadena lateral del bus
