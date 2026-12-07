@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 重なるオーディオリージョンをCLAPの検出入力に送る
+
+Pythonの参考ホストで、OSTFPに記録された位置と素材の切り出し範囲から、重なるリージョンを合成した。ミュートしたリージョンは合成から外し、素材範囲が先に尽きたリージョンはそこで無音にした。実CLAPでステレオ出力を照合する試験を追加した。
+
 ## デバイスに接続したサイドチェーンを一覧する
 
 両SDKで、保存済みのデバイスIDからサイドチェーン接続を記録順に取得できるようにした。無効な設定も一覧に含め、CLAPとAUの参照ホストはこの一覧から対象を選ぶ。前回のGitHub CIで見つかったPortable DSPマニュアルの見出しリンクを日本語・スペイン語・簡体字中国語で補った。

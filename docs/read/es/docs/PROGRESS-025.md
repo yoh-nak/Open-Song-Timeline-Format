@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2413
+[Todos los registros](PROGRESS.md) · 2401–2414
+
+<a id="重なるオーディオリージョンをclapの検出入力に送る"></a>
+## Enviar regiones de audio superpuestas al detector de CLAP
+
+El anfitrión de referencia en Python mezcló regiones superpuestas a partir de las posiciones y los recortes guardados en el OSTFP. Excluyó las regiones silenciadas y dejó de reproducir cada región al agotarse su tramo de origen. Se añadió una prueba que compara la salida estéreo del plug-in CLAP nativo.
 
 <a id="デバイスに接続したサイドチェーンを一覧する"></a>
 ## Listar las cadenas laterales de un dispositivo

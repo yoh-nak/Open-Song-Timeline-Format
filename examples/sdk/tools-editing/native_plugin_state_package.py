@@ -9,7 +9,7 @@ import struct
 import wave
 from zipfile import ZIP_STORED, ZipFile
 
-from ostf_sdk import OstfpLimits, SdkError, inspect_edition_ostfp
+from ostf_sdk import OstfpLimits, SdkError, inspect_edition_ostfp, read_core_source_frame_positions
 
 TEMPLATE = Path(__file__).resolve().parents[2] / "6.0" / "a-path-into-the-chorus.ostfp"
 LIMITS = OstfpLimits(1_000_000, 16, 1_000_000)
@@ -87,18 +87,50 @@ def _attach_pcm16(production, manifest, members, asset_id, member, data, channel
 def read_region_pcm16(package, region, channels, count):
     """Read the saved source crop for a reference region with unity gain and no mute."""
     assert (region["startTick"], region["sourceFrameCount"], region["gainDb"], region["mute"]) == (0, count, 0, False)
-    asset = package.resolve_resource(PRODUCTION, "productionAsset", region["sourceAssetId"])
+    return _read_pcm16_crop(package, region["sourceAssetId"], region["sourceStartFrame"], channels, count)
+
+
+def _read_pcm16_crop(package, asset_id, start, channels, count):
+    asset = package.resolve_resource(PRODUCTION, "productionAsset", asset_id)
     with wave.open(BytesIO(asset.copy_bytes()), "rb") as pcm:
         assert (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) == (channels, 2, 48_000)
-        pcm.setpos(region["sourceStartFrame"])
+        pcm.setpos(start)
         return struct.unpack(f"<{count * channels}h", pcm.readframes(count))
+
+
+def mix_native_detector_regions(package, production, channel_id, count):
+    """Render ordinary mono PCM16 native regions into a bounded fixture block from Score tick zero."""
+    if production.get("audioTakeGroups") or production.get("audioModel") or production.get("automation"):
+        raise ValueError("The detector fixture cannot resolve take selection, Audio Model or automation")
+    regions = [row for row in production["audioRegions"] if row["channelId"] == channel_id and not row["mute"]]
+    for region in regions:
+        if (region["playbackMode"] != "native" or "pitchPolicy" in region or region["gainDb"] != 0
+                or region.get("fadeInTicks", 0) or region.get("fadeOutTicks", 0)):
+            raise ValueError("The detector fixture requires native playback, unity Region gain and zero fades")
+    ticks = sorted({tick for region in regions for tick in (region["startTick"], region["startTick"] + region["durationTicks"])})
+    positions = read_core_source_frame_positions(package.score.original.copy_bytes(), ticks, 48_000,
+                                                 LIMITS.max_expanded_bytes, 1024)
+    if any(position.denominator != "1" for position in positions):
+        raise ValueError("The detector fixture requires Region boundaries on exact sample frames")
+    frames = {position.source_tick: position.sample_frame for position in positions}
+    mixed = [0] * count
+    for region in regions:
+        start = frames[region["startTick"]]
+        end = frames[region["startTick"] + region["durationTicks"]]
+        length = min(end, count) - start
+        length = min(length, region["sourceFrameCount"])
+        if length > 0:
+            samples = _read_pcm16_crop(package, region["sourceAssetId"], region["sourceStartFrame"], 1, length)
+            for frame, sample in enumerate(samples, start):
+                mixed[frame] += sample
+    return mixed
 
 
 def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None, channel_widths=None,
                   project_id="native-gain-state", title="Native gain state example", sidechain=None, sidechain_peers=(),
                   sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_source_channels=1, sidechain_region=None,
                   source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00", program_pcm16=None,
-                  program_region=None, program_channels=2) -> bytes:
+                  program_region=None, program_channels=2, additional_sidechain_regions=()) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     if (program_pcm16 is None) != (program_region is None):
         raise ValueError("Program audio requires both PCM and a fixture region")
@@ -167,7 +199,9 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
                   "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False}
         if sidechain_region is not None:
             region.update(sidechain_region)
-        production["audioRegions"] = [region]
+        if region["playbackMode"] == "native":
+            del region["pitchPolicy"]
+        production["audioRegions"] = [region, *additional_sidechain_regions]
         production["sidechainConnections"] = [*sidechain_peers, sidechain]
     if program_pcm16 is not None and program_region is not None:
         _attach_pcm16(production, manifest, members, "program-audio", "assets/program.wav", program_pcm16, program_channels)

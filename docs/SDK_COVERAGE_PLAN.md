@@ -666,6 +666,8 @@ Six additional saved fixtures compare a pre-fader sample of minus one half, a po
 
 A separate release fixture reopens a 4500-frame detector region, excludes the WAV frames outside the saved slice, and compares both stereo outputs across one block and across 127-frame recovery blocks. The Windows output agrees with an independent envelope calculation and returns to the dry level.
 
+The Python CLAP reference also mixes overlapping, unmuted mono PCM16 regions in native playback mode. It maps Source Tick boundaries through the SDK tempo integrator, stops each crop at its saved source or timeline end, and sends the sum to the live detector. The reference exercise covers exact 48 kHz frame boundaries, unity Region gain and zero fades. [Native detector Region exercise](../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

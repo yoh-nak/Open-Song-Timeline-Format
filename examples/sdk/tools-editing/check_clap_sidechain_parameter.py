@@ -27,7 +27,10 @@ from ostf_sdk import (
 )
 from check_clap_sidechain_evidence import SAVED_PROCESSOR, check_pcm, inspect_inputs, pack_stereo, save_replay_evidence, verify_saved_reopen
 from immediate_parameter_replay import make_typed_request
-from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states, read_region_pcm16
+from native_plugin_state_package import (
+    LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, mix_native_detector_regions,
+    read_bound_states, read_region_pcm16,
+)
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
@@ -194,8 +197,13 @@ def read_detector_frames(package, production, binding, live_port, count):
         raise ValueError("Saved detector device differs from live CLAP device")
     if route.source_muted and route.follow_mute:
         return (0.0,) * count
-    region, = [row for row in production["audioRegions"] if row["channelId"] == route.source_channel_id]
-    samples = read_region_pcm16(package, region, route.source_channels, count)
+    regions = [row for row in production["audioRegions"] if row["channelId"] == route.source_channel_id]
+    if len(regions) == 1 and regions[0]["playbackMode"] == "fit":
+        samples = read_region_pcm16(package, regions[0], route.source_channels, count)
+    elif route.source_channels == 1:
+        samples = mix_native_detector_regions(package, production, route.source_channel_id, count)
+    else:
+        raise ValueError("The detector fixture requires mono native regions")
     gain_db = route.gain_db
     if route.tap_point == "postFader":
         gain_db += route.source_gain_db
@@ -520,6 +528,54 @@ def check_detector_release(command, directory, project, bindings, route, initial
     assert verify_saved_reopen(replay_directory) == frames
 
 
+def check_native_detector_regions(command, directory, project, bindings, route, initial):
+    target = route["targetDeviceId"]
+    dry = (0.5, -0.25)
+    frames = 3000
+    # At 128 BPM and 960 PPQ, 32 Source Ticks are exactly 750 frames at 48 kHz.
+    source = (4096, *(8192,) * 1125, -32768, *(16384,) * 1500, -32768)
+    next_region = {"id": "detector-later", "channelId": route["sourceChannelId"], "sourceAssetId": "reference-audio",
+                   "startTick": 32, "durationTicks": 64, "sourceStartFrame": 1127, "sourceFrameCount": 1501,
+                   "playbackMode": "native", "gainDb": 0, "mute": False}
+    muted = {**next_region, "id": "detector-muted", "startTick": 0, "mute": True}
+    archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
+                            title="Overlapping native detector regions", sidechain=route,
+                            sidechain_region={"durationTicks": 64, "playbackMode": "native",
+                                              "sourceStartFrame": 1, "sourceFrameCount": 1125},
+                            additional_sidechain_regions=(next_region, muted),
+                            source_pcm16=struct.pack(f"<{len(source)}h", *source))
+    saved = directory / "native-detector-regions.ostfp"
+    saved.write_bytes(archive)
+    package = inspect_edition_ostfp(saved.read_bytes(), LIMITS)
+    production = json.loads(package.read_member(PRODUCTION).copy_bytes())
+    assert package.original.copy_bytes() == archive
+    expected = (0.25,) * 750 + (0.75,) * 375 + (0.5,) * 1125 + (0.0,) * 750
+    with open_sidechain(command) as backend:
+        backend.restore_state(read_bound_states(archive, bindings)[target])
+        detector = read_detector_frames(package, production, bindings[target], backend.detector_port(target), frames)
+        assert detector == expected
+        inputs = [(*dry, key) for key in detector]
+        wet = backend.render_blocks([inputs[:750], inputs[750:1125], inputs[1125:2250], inputs[2250:]])
+    envelope = 0.0
+    release = exp(-1 / 2400)
+    for frame, (key, (left, right)) in enumerate(zip(expected, wet, strict=True)):
+        envelope = key if key >= envelope else key + (envelope - key) * release
+        gain = 10 ** (-0.75 * max(0, 18 + 20 * log10(envelope)) / 20)
+        assert isclose(left, dry[0] * gain, rel_tol=1e-7), (frame, left, dry[0] * gain)
+        assert isclose(right, dry[1] * gain, rel_tol=1e-7), (frame, right, dry[1] * gain)
+    for changed, reason in (
+        ({"audioTakeGroups": [{}]}, "cannot resolve take selection"),
+        ({"audioRegions": [{**next_region, "startTick": 33}]}, "boundaries on exact sample frames"),
+    ):
+        try:
+            mix_native_detector_regions(package, {**production, **changed}, route["sourceChannelId"], frames)
+        except ValueError as error:
+            assert reason in str(error)
+        else:
+            raise AssertionError(f"Accepted detector input outside the fixture scope: {reason}")
+    print("Native CLAP matched 3000 frames from overlapping saved detector regions.")
+
+
 def check_detector_taps(command, directory, project, bindings, route, initial, compare_js):
     target = route["targetDeviceId"]
     half_gain_db = 20 * log10(0.5)
@@ -646,6 +702,7 @@ def check_checkpoint(command, directory, compare_js, export_replay):
         reopen(undone.bytes.copy_bytes(), initial, 0.75 * (18 + 20 * log10(0.5)))
     check_detector_taps(command, directory, project, bindings, route, initial, compare_js)
     check_detector_release(command, directory, project, bindings, route, initial, compare_js, export_replay)
+    check_native_detector_regions(command, directory, project, bindings, route, initial)
 
 
 def main():

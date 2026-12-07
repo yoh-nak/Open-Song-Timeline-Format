@@ -1,4 +1,6 @@
 {
+  "Native detector Region exercise": "ネイティブ再生の検出リージョン試験",
+  "The Python CLAP reference also mixes overlapping, unmuted mono PCM16 regions in native playback mode. It maps Source Tick boundaries through the SDK tempo integrator, stops each crop at its saved source or timeline end, and sends the sum to the live detector. The reference exercise covers exact 48 kHz frame boundaries, unity Region gain and zero fades.": "PythonのCLAP参考ホストは、ネイティブ再生モードで重なる非ミュートのモノラルPCM16リージョンを合成します。SDKのテンポ積分でソースTickの境界をフレームに変換し、素材またはタイムラインの終端で各切り出しを止め、合計を実際の検出入力へ送ります。参考試験は48 kHzの正確なフレーム境界、リージョンゲイン0 dB、フェードなしを対象とします。",
   ". An unknown device or unresolved Production routing yields": "。デバイスが見つからない場合や、Productionのルーティングを解決できない場合は",
   ". Each connection uses the same checks as the single-connection reader.": "。各接続は単一接続を取得するAPIと同じ条件で検証します。",
   ". The immutable list follows Production document order and includes disabled connections. A known device with no saved connections returns an empty list or tuple. An invalid ID yields": "。変更できない一覧には、無効な接続も含めてProductionの記録順で返します。既知のデバイスに保存済みの接続がなければ、空の配列またはタプルを返します。不正なIDを渡すと",

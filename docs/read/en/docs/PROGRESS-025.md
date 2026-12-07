@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2413
+[All entries](PROGRESS.md) · 2401–2414
+
+<a id="重なるオーディオリージョンをclapの検出入力に送る"></a>
+## Send overlapping audio regions to a CLAP detector
+
+The Python reference host mixed overlapping regions using the saved placements and source crops in the OSTFP. Muted regions were excluded, and each region fell silent when its source window ended. Added a test comparing stereo output from the native CLAP plug-in.
 
 <a id="デバイスに接続したサイドチェーンを一覧する"></a>
 ## List the sidechains connected to a device

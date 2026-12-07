@@ -671,6 +671,8 @@ Seis archivos de prueba guardados comparan una muestra previa al fader de menos 
 
 Una prueba de recuperación abre una región de detección de 4.500 cuadros, excluye los cuadros del WAV fuera del recorte guardado y compara ambos canales con un solo bloque y con bloques de recuperación de 127 cuadros. La salida de Windows coincide con un cálculo independiente de la envolvente y vuelve al nivel original.
 
+La referencia de CLAP en Python mezcla regiones PCM16 mono superpuestas y sin silenciar en modo de reproducción nativo. Usa el integrador de tempo del SDK para convertir los límites en ticks de origen, corta cada fragmento al llegar al final del origen guardado o de la línea temporal y envía la suma al detector activo. La prueba cubre límites exactos de trama a 48 kHz, ganancia unitaria de región y ausencia de fundidos. [Prueba de regiones nativas del detector](../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.
