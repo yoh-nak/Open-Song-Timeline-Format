@@ -824,6 +824,8 @@ Otra prueba enlaza un kernel WAV de dos coeficientes distintos por canal a una p
 
 Una entrada directa al bus admite una cadena en serie de efectos de origen compatibles. Los dos hosts en Windows verifican que la ganancia seguida del recorte duro difiere del orden inverso antes de la suma. El bypass de la ganancia coincide con el control de un único recorte. Guardar el cambio de selección en la repetición conserva ambos grafos y el orden de las ranuras, y deshacer restaura el archivo exacto.
 
+El propio bus detector admite los mismos efectos de origen. Ambas referencias en Windows aplican recorte duro a la suma estéreo antes de las tomas y lo distinguen del recorte de las entradas por separado. El fader y el paneo del bus solo afectan a la toma posterior. El bypass restaura la suma sin procesar. Guardar y deshacer al borrar la selección de la repetición preserva el grafo y la ruta. El editor no admite efectos en un bus ajeno a ese detector.
+
 La prueba de guardado y deshacer con revisión también incluye ese grafo FIR con referencia a Production. Ambos anfitriones reabren el cambio guardado, el archivo exacto recuperado al deshacer y la edición concurrente, y ejecutan el FIR con la misma entrada explícita. Verifican que la nueva evidencia referencia al documento DSP actualizado y que una referencia DSP obsoleta a Production impide reabrir el paquete aunque coincidan los hashes del Manifest y de la evidencia.
 
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.

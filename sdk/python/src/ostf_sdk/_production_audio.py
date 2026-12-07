@@ -247,6 +247,8 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
     audio_tracks = {channel["id"] for channel in channels if channel["kind"] == "audioTrack"}
     dependencies = {device.device_id: device for device in project.portable_device_dependencies}
     channel_by_id = {channel["id"]: channel for channel in channels}
+    detector_buses = {edge.source_channel_id for edge in routing.edges
+                      if edge.kind == "sidechain" and channel_by_id[edge.source_channel_id]["kind"] == "bus"}
     incoming = {}
     for edge in routing.edges:
         if edge.kind == "sidechain" or edge.enabled:
@@ -257,8 +259,8 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
         slot = None if dependency is None or dependency.status != "mapped" else dependency.routing
         if (set(device) - fields or device["role"] != "effect" or device["enabled"] is not True
                 or device.get("rendererSelection") != "portable" or slot is None or slot.slot_status != "mapped"
-                or slot.channel_id not in audio_tracks):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to Audio Tracks.")
+                or (slot.channel_id not in audio_tracks and slot.channel_id not in detector_buses)):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to Audio Tracks or detector Buses.")
         if slot.missing_required_sidechain_port_ids:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Comp editing requires connected mandatory detector ports.")
         for sidechain in slot.sidechains:
@@ -269,7 +271,7 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
             inputs = incoming.get(source["id"], ())
             direct_track = source["kind"] == "audioTrack" and not inputs
             direct_bus = (source["kind"] == "bus" and source["audioChannels"] == 2
-                          and not source["deviceIds"] and len(inputs) == 2 and all(edge.kind == "output" for edge in inputs))
+                          and len(inputs) == 2 and all(edge.kind == "output" for edge in inputs))
             if direct_bus:
                 tracks = (channel_by_id[edge.source_channel_id] for edge in inputs)
                 direct_bus = all(track["kind"] == "audioTrack" and track["audioChannels"] == 2 and track["id"] not in incoming

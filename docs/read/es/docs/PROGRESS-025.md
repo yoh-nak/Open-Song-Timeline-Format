@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2493
+[Todos los registros](PROGRESS.md) · 2401–2494
+
+<a id="検出用busで合流後にかけるエフェクトをvisit編集で保持する"></a>
+## Conservar los efectos del bus detector después de la suma al editar una Visit
+
+Se aplicó recorte duro al bus detector después de sumar dos pistas. JavaScript y Python en Windows cotejaron 110 fotogramas estéreo y comprobaron que el resultado difiere del recorte por separado. El efecto llegó a ambas tomas. La ganancia y el paneo solo afectaron a la toma posterior al fader. Guardar la selección borrada preservó la ruta y el grafo, y deshacer restauró el OSTFP original.
 
 <a id="bus入力の直列エフェクトをvisit編集で保持する"></a>
 ## Conservar los efectos en serie de una entrada del bus en las ediciones de Visit

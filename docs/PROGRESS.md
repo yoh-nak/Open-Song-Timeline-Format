@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出用Busで合流後にかけるエフェクトをVisit編集で保持する
+
+2本のトラックを合流させてから、検出用Busにハードクリップをかけた。WindowsのJavaScript・Pythonで110ステレオフレームを照合し、各入力を別々にクリップした場合と信号が異なることを確認した。Busのエフェクトはフェーダー前後の両方に届き、Busのゲインとパンはフェーダー後にだけ反映された。指定解除の保存でルーティングとグラフを保持し、Undoで元のOSTFPを復元した。
+
 ## Bus入力の直列エフェクトをVisit編集で保持する
 
 Busへ直接出力するトラックにゲインとハードクリップを直列に置き、順番を逆にすると検出信号が変わることを確認した。ゲインをバイパスするとハードクリップのみの対照と一致した。WindowsのJavaScript・Pythonで110ステレオフレームを照合し、反復区間の指定解除を保存してもエフェクト順とグラフを保持し、Undoで元のOSTFPを復元した。

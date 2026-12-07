@@ -752,8 +752,13 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-input-chain-reversed", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-input-chain-bypass-gain", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-input-chain-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("stereo-bus-pan-clip-pre", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-pan-clip-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-pan-clip-bypassed", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-pan-clip-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         bus = label.startswith("stereo-bus-")
+        bus_clip = label.startswith("stereo-bus-pan-clip-")
         input_automated = label.startswith("stereo-bus-input-")
         input_chain = label.startswith("stereo-bus-input-chain-")
         input_clip = input_chain or label.startswith("stereo-bus-input-clip-")
@@ -793,7 +798,8 @@ def check_visit_sidechain_detector(detached, directory):
             source_order.append("source-clip")
         if label == "clip-reversed":
             source_order.reverse()
-        bypassed = {"insert-bypassed": "source-gain", "clip-bypassed": "source-clip"}.get(label)
+        bypassed = {"insert-bypassed": "source-gain", "clip-bypassed": "source-clip",
+                    "stereo-bus-pan-clip-bypassed": "bus-mix-clip"}.get(label)
         cleared_override = label.endswith("cleared")
         main_frame = (0.25, 0.125)[:channels]
         main = struct.pack(f"<{110 * channels}d", *(main_frame * 110))
@@ -832,7 +838,7 @@ def check_visit_sidechain_detector(detached, directory):
         if bus:
             production["channels"].append({"id": detector_source, "kind": "bus", "audioChannels": 2,
                 "gainDb": half_gain_db, "pan": bus_pan, "mute": bus_muted, "solo": False, "soloSafe": False,
-                "deviceIds": [], "outputChannelId": "master"})
+                "deviceIds": ["bus-mix-clip"] if bus_clip else [], "outputChannelId": "master"})
             for channel in production["channels"]:
                 if channel["id"] in {"room-track", "take-track"}:
                     channel["outputChannelId"] = detector_source
@@ -842,6 +848,9 @@ def check_visit_sidechain_detector(detached, directory):
             room["deviceIds"] = source_order
             production["devices"].extend({**production["devices"][0], "id": device_id, "portableDspGraphId": device_id,
                                           "bypass": device_id == bypassed} for device_id in source_order)
+        if bus_clip:
+            production["devices"].append({**production["devices"][0], "id": "bus-mix-clip",
+                                          "portableDspGraphId": "bus-mix-clip", "bypass": bypassed == "bus-mix-clip"})
         if input_order:
             room["deviceIds"] = input_order
             production["devices"].extend({**production["devices"][0], "id": device_id,
@@ -913,12 +922,19 @@ def check_visit_sidechain_detector(detached, directory):
                         member["graphs"].append({**graph, "id": "bus-input-gain", "name": "Gain before Bus",
                                                  "inputs": graph["inputs"][:1], "connections": graph["connections"][:-1],
                                                  "nodes": [{"id": "filter", "kind": "gain", "channels": 2, "gain": 4}]})
+                    if bus_clip:
+                        member["graphs"].append({**graph, "id": "bus-mix-clip", "name": "Clip summed Bus",
+                                                 "inputs": graph["inputs"][:1], "connections": graph["connections"][:-1],
+                                                 "nodes": [{"id": "filter", "kind": "saturator", "channels": 2,
+                                                            "algorithm": "hard-clip", "drive": 1, "ceiling": 1 / 64, "mix": 1}]})
                 members[path] = encode(member)
             document["sha256"] = digest(members[path])
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if input_chain:
+            if bus_clip:
+                original_label, rival_label = "stereo-bus-pan-clip-post", "stereo-bus-pan-clip-bypassed"
+            elif input_chain:
                 original_label, rival_label = "stereo-bus-input-chain-post", "stereo-bus-input-chain-reversed"
             elif input_fir:
                 original_label, rival_label = "stereo-bus-input-fir-post", "stereo-bus-input-fir-silent"
@@ -974,6 +990,28 @@ def check_visit_sidechain_detector(detached, directory):
                 assert (group.comp_id, group.source) == (None, "visit")
                 (directory / "visit-sidechain-stereo-bus-staged-silence.ostfp").write_bytes(silent.copy_bytes())
         view = inspect_edition_ostfp(archive, LIMITS)
+        if label == "stereo-bus-pan-clip-post":
+            dsp_path = "companions/dsp.json"
+            changed = members.copy()
+            dsp = json.loads(changed[dsp_path])
+            next(graph for graph in dsp["graphs"] if graph["id"] == "bus-mix-clip")["nodes"][0]["algorithm"] = "tanh"
+            changed[dsp_path] = encode(dsp)
+            unrelated = json.loads(encode(production))
+            key_bus = next(channel for channel in unrelated["channels"] if channel["id"] == detector_source)
+            unrelated["channels"].append({**key_bus, "id": "unrelated-bus", "deviceIds": ["bus-mix-clip"]})
+            key_bus["deviceIds"] = []
+            for variant, test_members, test_production, message in (
+                ("tanh", changed, production, "detector source effects"),
+                ("unrelated", members.copy(), unrelated, "Audio Tracks or detector Buses"),
+            ):
+                unsupported = write_with_production(test_members, json.loads(encode(manifest)), test_production)
+                (directory / f"visit-sidechain-stereo-bus-pan-clip-{variant}.ostfp").write_bytes(unsupported)
+                try:
+                    clear(inspect_edition_ostfp(unsupported, LIMITS).original)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and message in str(failure), (variant, failure)
+                else:
+                    raise AssertionError(f"Visit editing must reject the {variant} Bus effect")
         if label == "stereo-bus-input-fir-post":
             for variant, code in (("unbound", "SDK.UNRESOLVED_RESOURCE"), ("budget", "SDK.RESOURCE_LIMIT")):
                 test_members = members.copy()
@@ -1188,7 +1226,7 @@ def check_visit_sidechain_detector(detached, directory):
         wet = dry
         slots = view.inspect_production_device_chain(route.source_channel_id)
         assert [(slot.device_id, slot.enabled, slot.bypass) for slot in slots] == [
-            (device_id, True, device_id == bypassed) for device_id in source_order]
+            (device_id, True, device_id == bypassed) for device_id in (["bus-mix-clip"] if bus_clip else source_order)]
         for slot in slots:
             if slot.bypass:
                 continue
@@ -1212,7 +1250,8 @@ def check_visit_sidechain_detector(detached, directory):
             elif slot.device_id == "source-gain":
                 expected = tuple(sample * 4 for sample in wet)
             else:
-                expected = tuple(max(-0.25, min(0.25, sample)) for sample in wet)
+                ceiling = 1 / 64 if bus_clip else 0.25
+                expected = tuple(max(-ceiling, min(ceiling, sample)) for sample in wet)
             assert actual == expected
             wet = actual
         # The reference hosts use linear stereo balance. Production leaves the pan law to the host.
@@ -1488,6 +1527,16 @@ def check_visit_sidechain_detector(detached, directory):
     assert results["stereo-bus-input-chain-bypass-gain"] == clip_post
     assert results["stereo-bus-input-chain-cleared"][:110] == chain_post[:110]
     assert results["stereo-bus-input-chain-cleared"][110:] != chain_post[110:]
+    mix_clip = lambda sample: max(-1 / 64, min(1 / 64, sample))
+    bus_clip_pre = results["stereo-bus-pan-clip-pre"]
+    bus_clip_post = results["stereo-bus-pan-clip-post"]
+    assert bus_clip_pre == tuple(map(mix_clip, pre_bus))
+    assert bus_clip_post == tuple(sample / (2 if index % 2 else 4) for index, sample in enumerate(bus_clip_pre))
+    assert results["stereo-bus-pan-clip-bypassed"] == results["stereo-bus-pan-post"]
+    assert any(abs(actual - (mix_clip(pre_bus[index] - 2 * muted_room[index]) + mix_clip(2 * muted_room[index]))) > 1e-14
+               for index, actual in enumerate(bus_clip_pre))
+    assert results["stereo-bus-pan-clip-cleared"][:110] == bus_clip_post[:110]
+    assert results["stereo-bus-pan-clip-cleared"][110:] != bus_clip_post[110:]
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)

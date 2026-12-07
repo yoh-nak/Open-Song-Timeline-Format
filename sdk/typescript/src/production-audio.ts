@@ -189,7 +189,7 @@ async function stageAudioVisitCompChange(
   const { path } = documents[indexOfProduction]!;
   const production = project.readMember(path).copyBytes();
   const data = parseJson(production, "round-trip") as {
-    channels: { id: string; kind: string; audioChannels: number; deviceIds: string[] }[];
+    channels: { id: string; kind: string; audioChannels: number }[];
     devices?: Record<string, unknown>[];
     sidechainConnections?: unknown[];
     automation?: {points: unknown[]}[];
@@ -256,7 +256,7 @@ async function stageAudioVisitCompChange(
 }
 
 function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
-  channels: { id: string; kind: string; audioChannels: number; deviceIds: string[] }[],
+  channels: { id: string; kind: string; audioChannels: number }[],
   devices: Record<string, unknown>[], sidechainCount: number, maxChecks: number) {
   const sourceGraphs = new Set<string>();
   const automationTargets = new Set<string>();
@@ -273,6 +273,8 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
   const dependencies = new Map<unknown, OstfpInspection<"6.0.0">["portableDeviceDependencies"][number]>(
     project.portableDeviceDependencies.map(device => [device.deviceId, device]));
   const channelById = new Map(channels.map(channel => [channel.id, channel]));
+  const detectorBuses = new Set(routing.edges.filter(edge =>
+    edge.kind === "sidechain" && channelById.get(edge.sourceChannelId)?.kind === "bus").map(edge => edge.sourceChannelId));
   const incoming = new Map<string, Array<(typeof routing.edges)[number]>>();
   for (const edge of routing.edges) {
     if (edge.kind !== "sidechain" && !edge.enabled) continue;
@@ -283,10 +285,11 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
   let checkedSidechains = 0;
   for (const device of devices) {
     const dependency = dependencies.get(device.id);
+    const owner = dependency?.routing?.channelId ?? "";
     if (Object.keys(device).some(key => !fields.includes(key)) || device.role !== "effect" ||
         device.enabled !== true || device.rendererSelection !== "portable" || dependency?.status !== "mapped" ||
-        dependency.routing?.slotStatus !== "mapped" || !audioTracks.has(dependency.routing.channelId ?? "")) {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to Audio Tracks.");
+        dependency.routing?.slotStatus !== "mapped" || (!audioTracks.has(owner) && !detectorBuses.has(owner))) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to Audio Tracks or detector Buses.");
     }
     if (dependency.routing.missingRequiredSidechainPortIds.length) {
       throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Comp editing requires connected mandatory detector ports.");
@@ -299,8 +302,7 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
       const source = channelById.get(sourceChannelId);
       const inputs = incoming.get(sourceChannelId) ?? [];
       const directTrack = source?.kind === "audioTrack" && inputs.length === 0;
-      const directBus = source?.kind === "bus" && source.audioChannels === 2 &&
-        source.deviceIds.length === 0 && inputs.length === 2 && inputs.every(edge => {
+      const directBus = source?.kind === "bus" && source.audioChannels === 2 && inputs.length === 2 && inputs.every(edge => {
           const track = channelById.get(edge.sourceChannelId);
           return edge.kind === "output" && track?.kind === "audioTrack" && track.audioChannels === source.audioChannels &&
             !incoming.has(track.id);

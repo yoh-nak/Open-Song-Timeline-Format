@@ -819,6 +819,8 @@ A second fixture binds a two-tap WAV kernel with separate left and right coeffic
 
 A direct Bus input can now use a serial chain of supported source effects. Both Windows hosts verify that gain followed by hard clipping differs from the reversed order before the sum. Bypassing the gain matches the single-clip control. The repeat override edit preserves both graphs and the authored slot order through Save and exact Undo.
 
+The detector Bus itself can use the same source effects. Both Windows references apply a hard clip to the stereo sum before either detector tap and distinguish this from clipping the inputs separately. The Bus fader and pan affect only the post-fader tap. Bypass restores the unprocessed sum, and clearing the repeat override preserves the graph and route through Save and exact Undo. Effects on an unrelated Bus remain unsupported by this writer.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

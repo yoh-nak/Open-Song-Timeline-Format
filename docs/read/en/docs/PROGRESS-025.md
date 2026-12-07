@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2493
+[All entries](PROGRESS.md) · 2401–2494
+
+<a id="検出用busで合流後にかけるエフェクトをvisit編集で保持する"></a>
+## Preserve post-sum detector Bus effects in Visit edits
+
+We applied hard clipping to the detector Bus after summing two tracks. JavaScript and Python on Windows matched 110 stereo frames and showed that the result differs from clipping each input separately. Both taps received the Bus effect. Bus gain and pan affected only the post-fader tap. Saving the cleared override preserved the routing and graph, and Undo restored the original OSTFP.
 
 <a id="bus入力の直列エフェクトをvisit編集で保持する"></a>
 ## Preserve serial Bus input effects in Visit edits
