@@ -784,10 +784,10 @@ El comando devuelve siete fotogramas por canal y un pico lineal de 1.0. Los bloq
 ##### Procesar un WAV con la cadena por canales
 
 ```bash
-python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --block-frames 1024
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --ceiling-db -12 --block-frames 1024
 ```
 
-El ejemplo lee PCM16 y PCM24 empaquetado en mono o estéreo. El corte del filtro es un cuarto de la frecuencia de muestreo y el techo de muestras es de −6 dBFS. La compensación de dos cuadros de anticipación conserva la frecuencia de muestreo, los canales y el número de cuadros. Python 3.12 o posterior también lee PCM extensible de 24 bits en un contenedor de 32 con bits de relleno a cero y lo escribe como PCM24 empaquetado. El comando imprime un informe JSON y requiere una ruta de salida nueva.
+El ejemplo lee PCM16 y PCM24 empaquetado en mono o estéreo. La frecuencia de corte es un cuarto de la frecuencia de muestreo. Define un techo de −120 a 0 dBFS con `--ceiling-db` o con el argumento de Python `ceiling_db`. El valor predeterminado es −6 dBFS. Al escribir se redondea el techo hacia abajo a una magnitud PCM entera para respetar el límite solicitado. La compensación de dos cuadros de anticipación conserva la frecuencia de muestreo, los canales y el número de cuadros. Python 3.12 o posterior también lee PCM extensible de 24 bits en un contenedor de 32 con bits de relleno a cero y lo escribe como PCM24 empaquetado. El comando imprime un informe JSON y requiere una ruta de salida nueva.
 
 El informe JSON incluye `outputPeakLinear` en el orden de los canales guardados. Cada valor es la mayor magnitud de las muestras escritas tras redondear y limitar, dividida por la escala completa del PCM. Un archivo vacío devuelve cero en cada canal.
 

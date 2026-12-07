@@ -784,10 +784,10 @@ python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames
 ##### WAVファイルにローパスと先読みリミッターを適用する
 
 ```bash
-python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --block-frames 1024
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --ceiling-db -12 --block-frames 1024
 ```
 
-モノラルまたはステレオのPCM16・3バイトPCM24を読み込みます。サンプルレートの4分の1をローパスのカットオフ周波数とし、リミッターの上限を−6 dBFSに固定します。2フレームの先読み遅延を補正するため、出力は入力と同じサンプルレート、チャンネル数、フレーム数になります。Python 3.12以降では、下位のパディングビットがゼロの24-in-32 PCMも読み込めます。出力は3バイトPCM24になります。未作成の出力パスを指定すると、処理後にJSONで結果を表示します。
+モノラルまたはステレオのPCM16・3バイトPCM24を読み込みます。ローパスのカットオフ周波数はサンプルレートの4分の1です。`--ceiling-db` またはPythonのキーワード引数 `ceiling_db` で、サンプルピークの上限を−120から0 dBFSの範囲で指定できます。既定値は−6 dBFSです。書き出し時は上限に相当するPCMの絶対値を整数に切り下げ、指定した上限を超えないようにします。2フレームの先読み遅延を補正するため、出力は入力と同じサンプルレート、チャンネル数、フレーム数になります。Python 3.12以降では、下位のパディングビットがゼロの24-in-32 PCMも読み込めます。出力は3バイトPCM24になります。未作成の出力パスを指定すると、処理後にJSONで結果を表示します。
 
 JSONの `outputPeakLinear` は、WAVに保存されたチャンネル順に並びます。各値は丸めと上限の適用後、実際に書き込んだPCMサンプルの絶対値の最大をフルスケールで割った値です。空のファイルでは全チャンネルが0になります。
 

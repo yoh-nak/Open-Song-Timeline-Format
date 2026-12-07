@@ -9,9 +9,10 @@ import wave
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, process_pcm16_or_pcm24_wav
 from portable_dsp_planar_chain import prepare_planar_chain
+from portable_dsp_sample_peak_limiter_wav import pcm_sample_ceilings
 
 
-CEILING_DB = -6
+DEFAULT_CEILING_DB = -6
 
 
 class _WavChain:
@@ -41,23 +42,25 @@ class _WavChain:
 
 
 @contextmanager
-def _prepare_wav_chain(library_path, *, sample_rate_hz, max_block_frames, channels):
+def _prepare_wav_chain(library_path, *, sample_rate_hz, max_block_frames, channels, ceiling_db):
     with prepare_planar_chain(
         library_path, sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames, channels=channels,
-        ceiling_db=CEILING_DB,
+        ceiling_db=ceiling_db,
     ) as (low_pass, limiter):
         yield _WavChain(low_pass, limiter, channels)
 
 
-def process_planar_chain_wav(library_path, source, destination, *, block_frames=DEFAULT_BLOCK_FRAMES):
+def process_planar_chain_wav(library_path, source, destination, *, block_frames=DEFAULT_BLOCK_FRAMES,
+                             ceiling_db=DEFAULT_CEILING_DB):
     """Write a new latency-compensated WAV at the source sample rate."""
-    ceiling = 10 ** (CEILING_DB / 20)
+    ceiling_db = float(ceiling_db)
+    pcm16, pcm24 = pcm_sample_ceilings(ceiling_db)
     report = process_pcm16_or_pcm24_wav(
-        source, destination, prepare=partial(_prepare_wav_chain, library_path),
+        source, destination, prepare=partial(_prepare_wav_chain, library_path, ceiling_db=ceiling_db),
         block_frames=block_frames, compensate_latency=True, measure_output_peaks=True,
-        sample_limit_pcm16=int(32768 * ceiling), sample_limit_pcm24=int(8388608 * ceiling),
+        sample_limit_pcm16=pcm16, sample_limit_pcm24=pcm24,
     )
-    return report | {"ceilingDb": CEILING_DB}
+    return report | {"ceilingDb": ceiling_db}
 
 
 def main():
@@ -66,9 +69,12 @@ def main():
     parser.add_argument("source")
     parser.add_argument("destination")
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
+    parser.add_argument("--ceiling-db", type=float, default=DEFAULT_CEILING_DB, help="Sample peak ceiling in dBFS.")
     args = parser.parse_args()
     try:
-        report = process_planar_chain_wav(args.library, args.source, args.destination, block_frames=args.block_frames)
+        report = process_planar_chain_wav(
+            args.library, args.source, args.destination, block_frames=args.block_frames, ceiling_db=args.ceiling_db,
+        )
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(report))

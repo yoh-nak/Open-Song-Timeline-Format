@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2311
+[Todos los registros](PROGRESS.md) · 2301–2312
+
+<a id="wav処理のサンプルピーク上限を指定する"></a>
+## Elegir un techo de muestras para la cadena WAV por canales
+
+El ejemplo WAV independiente acepta el techo de muestras desde la línea de comandos y Python. Utiliza el mismo valor en el limitador y en el cálculo compartido del techo PCM. En Windows pasaron seis pruebas de la cadena y nueve del limitador WAV. Con −12 dBFS, el informe coincidió con el PCM16 guardado. Con −9,25 dBFS, el PCM24 coincidió con la referencia intercalada. Los techos no válidos no crearon archivos. La publicación formal sigue en pausa.
 
 <a id="wavに書き出したチャンネル別ピークを報告する"></a>
 ## Informar los picos escritos por la cadena WAV por canales

@@ -2,8 +2,10 @@
 """Verify compensated PCM output against the native interleaved processors."""
 
 from array import array
+import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -30,6 +32,7 @@ class PlanarChainWavTests(unittest.TestCase):
     def test_stereo_matches_interleaved_reference(self):
         rate = 44100
         for width in (2, 3):
+            ceiling_db = -6 if width == 2 else -9.25
             full_scale = 1 << (8 * width - 1)
             samples = (full_scale - 1, 0, full_scale - 1, 0, 0, 0, 0, 0, 0, -(full_scale // 4))
             self.write_input(rate, 2, width, samples)
@@ -39,7 +42,7 @@ class PlanarChainWavTests(unittest.TestCase):
             with OnePoleLowPass(library, cutoff_hz=11025, **stream) as low_pass:
                 low_pass.process(reference)
             with LookaheadSamplePeakLimiter(
-                library, ceiling_db=-6, lookahead_frames=2, release_frames=3, max_history_bytes=1024, **stream,
+                library, ceiling_db=ceiling_db, lookahead_frames=2, release_frames=3, max_history_bytes=1024, **stream,
             ) as limiter:
                 limiter.process(reference)
                 tail = array("f", [0]) * 4
@@ -48,17 +51,19 @@ class PlanarChainWavTests(unittest.TestCase):
                 del reference[:4]
             expected_path = self.root / f"reference-{width}.wav"
             writer = write_pcm16_samples if width == 2 else write_pcm24_samples
-            ceiling = int(full_scale * 10 ** (-6 / 20))
+            ceiling = int(full_scale * 10 ** (ceiling_db / 20))
             with wave.open(str(expected_path), "wb") as output:
                 output.setparams((2, width, rate, 5, "NONE", "not compressed"))
                 writer(output, reference, ceiling)
             for block_frames in (1, 3, 8):
                 with self.subTest(width=width, block_frames=block_frames):
                     path = self.root / f"chain-{width}-{block_frames}.wav"
-                    result = process_planar_chain_wav(library, self.source, path, block_frames=block_frames)
+                    result = process_planar_chain_wav(
+                        library, self.source, path, block_frames=block_frames, ceiling_db=ceiling_db,
+                    )
                     self.assertEqual(result["outputFrames"], 5)
                     self.assertEqual(result["tailFrames"], 0)
-                    self.assertEqual(result["ceilingDb"], -6)
+                    self.assertEqual(result["ceilingDb"], ceiling_db)
                     self.assertEqual(path.read_bytes(), expected_path.read_bytes())
                     with wave.open(str(path), "rb") as output:
                         pcm_bytes = output.readframes(5)
@@ -91,6 +96,31 @@ class PlanarChainWavTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             process_planar_chain_wav(library, self.source, destination, block_frames=1)
         self.assertEqual(list(self.root.iterdir()), [self.source])
+
+    def test_cli_reports_requested_ceiling_and_written_peak(self):
+        self.write_input(48000, 1, 2, (32767, 32767, 0))
+        script = Path(__file__).with_name("portable_dsp_planar_chain_wav.py")
+        destination = self.root / "limited.wav"
+        completed = subprocess.run(
+            [sys.executable, "-B", str(script), library, str(self.source), str(destination),
+             "--ceiling-db", "-12", "--block-frames", "1"],
+            check=True, capture_output=True, text=True,
+        )
+        report = json.loads(completed.stdout)
+        with wave.open(str(destination), "rb") as output:
+            pcm = struct.unpack("<3h", output.readframes(4))
+        ceiling = int(32768 * 10 ** (-12 / 20))
+        self.assertEqual(max(map(abs, pcm)), ceiling)
+        self.assertEqual(report["ceilingDb"], -12)
+        self.assertEqual(report["outputPeakLinear"], [ceiling / 32768])
+
+    def test_invalid_ceiling_does_not_create_output(self):
+        self.write_input(48000, 1, 2, (32767,))
+        destination = self.root / "invalid.wav"
+        for value in (-120.01, .01, float("nan"), float("inf")):
+            with self.subTest(ceiling_db=value), self.assertRaisesRegex(ValueError, "between -120 and 0"):
+                process_planar_chain_wav(library, self.source, destination, ceiling_db=value)
+        self.assertFalse(destination.exists())
 
     @unittest.skipUnless(sys.version_info >= (3, 12), "Python wave needs WAVE_FORMAT_EXTENSIBLE support.")
     def test_extensible_pcm_writes_packed_24_bit(self):

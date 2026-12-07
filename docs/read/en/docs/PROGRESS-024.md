@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2311
+[All entries](PROGRESS.md) · 2301–2312
+
+<a id="wav処理のサンプルピーク上限を指定する"></a>
+## Choose a sample ceiling for the planar WAV chain
+
+The standalone WAV chain accepts a sample ceiling through the command line and Python. It passes the same value to the limiter and uses the shared PCM ceiling calculation when writing. Six Windows chain tests and nine limiter-only WAV tests passed. A −12 dBFS CLI run matched the peaks in the PCM16 file, and the PCM24 case with −9.25 dBFS matched the interleaved reference. Invalid ceilings created no output. The formal release remains on hold.
 
 <a id="wavに書き出したチャンネル別ピークを報告する"></a>
 ## Report the peaks actually written by the planar WAV chain

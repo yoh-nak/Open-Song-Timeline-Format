@@ -746,10 +746,10 @@ The command prints seven output frames per channel and a linear peak of 1.0. Blo
 ##### Run the planar chain on a WAV file
 
 ```bash
-python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --block-frames 1024
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --ceiling-db -12 --block-frames 1024
 ```
 
-This standalone example reads mono or stereo PCM16 and packed PCM24. It uses a cutoff at one quarter of the sample rate and a −6 dBFS sample ceiling. Two frames of lookahead are compensated so the new file has the same sample rate, channel count and frame count. Python 3.12 or later can also read extensible 24-in-32 PCM with zero padding bits and write it as packed PCM24. The command prints a JSON report and requires a new output path.
+This standalone example reads mono or stereo PCM16 and packed PCM24. It uses a cutoff at one quarter of the sample rate. Set a sample ceiling from −120 to 0 dBFS with `--ceiling-db` or the Python `ceiling_db` keyword. The default is −6 dBFS. The WAV writer rounds the limit down to a whole PCM magnitude so the written samples stay within the requested ceiling. Two frames of lookahead are compensated so the new file has the same sample rate, channel count and frame count. Python 3.12 or later can also read extensible 24-in-32 PCM with zero padding bits and write it as packed PCM24. The command prints a JSON report and requires a new output path.
 
 The JSON report includes `outputPeakLinear` in stored channel order. Each value is the largest absolute sample actually written after rounding and limiting, divided by the PCM full scale. An empty file reports zero for every channel.
 

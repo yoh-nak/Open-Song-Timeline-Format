@@ -641,7 +641,7 @@ Los ejemplos autónomos de Python `OnePoleLowPass`, `Biquad` y `Fir` usan búfer
 
 La cadena autónoma de Python aplica paso bajo y anticipación a búferes izquierdo y derecho compartidos. Compensa la latencia inicial y escribe la cola pendiente para conservar el número de fotogramas, incluso si la entrada es más corta que la anticipación.
 
-El ejemplo WAV independiente pasa PCM mono o estéreo en bloques por el paso bajo y el limitador. Escribe un WAV nuevo con la frecuencia de muestreo, el número de canales y la duración originales y un techo de muestras fijo de −6 dBFS.
+El ejemplo WAV independiente pasa PCM mono o estéreo en bloques por el paso bajo y el limitador. Conserva la frecuencia de muestreo, el número de canales y la duración de la entrada. El techo de muestras admite valores de −120 a 0 dBFS y su valor predeterminado es −6 dBFS.
 
 El ejemplo WAV por canales informa el pico realmente escrito en cada canal como fracción lineal de la escala completa del PCM entero. Las entradas vacías devuelven cero en cada canal.
 

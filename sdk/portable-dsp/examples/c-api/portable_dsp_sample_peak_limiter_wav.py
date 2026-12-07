@@ -52,17 +52,21 @@ def describe_sample_peak_limiter_wav(*, lookahead=False):
     return descriptor
 
 
+def pcm_sample_ceilings(ceiling_db):
+    """Convert a finite dBFS ceiling to the greatest allowed PCM16 and PCM24 magnitudes."""
+    if not CEILING["minimum"] <= ceiling_db <= CEILING["maximum"]:
+        raise ValueError("Ceiling must be between -120 and 0 dBFS.")
+    ceiling_linear = math.pow(10.0, ceiling_db / 20.0)
+    return math.floor(32768 * ceiling_linear), math.floor(8388608 * ceiling_linear)
+
+
 def process_sample_peak_limiter_wav(library_path, source, destination, *, ceiling_db, release_frames=0,
                                     block_frames=DEFAULT_BLOCK_FRAMES, lookahead_frames=None, max_history_bytes=None):
     ceiling_db = float(ceiling_db)
     release_frames = operator.index(release_frames)
-    if not CEILING["minimum"] <= ceiling_db <= CEILING["maximum"]:
-        raise ValueError("Ceiling must be between -120 and 0 dBFS.")
+    ceiling_pcm16, ceiling_pcm24 = pcm_sample_ceilings(ceiling_db)
     if not RELEASE["minimum"] <= release_frames <= RELEASE["maximum"]:
         raise ValueError("Release must be between 0 and 16777216 frames.")
-    ceiling_linear = math.pow(10.0, ceiling_db / 20.0)
-    ceiling_pcm16 = math.floor(32768 * ceiling_linear)
-    ceiling_pcm24 = math.floor(8388608 * ceiling_linear)
     if (lookahead_frames is None) != (max_history_bytes is None):
         raise ValueError("Supply both positive lookahead frames and a history byte budget.")
     settings = {"ceiling_db": ceiling_db, "release_frames": release_frames}

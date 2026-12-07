@@ -1,4 +1,22 @@
 {
+  "WAV処理のサンプルピーク上限を指定する": {
+    "en": "Choose a sample ceiling for the planar WAV chain",
+    "ja": "WAV処理のサンプルピーク上限を指定する",
+    "es": "Elegir un techo de muestras para la cadena WAV por canales",
+    "zh": "为分声道 WAV 处理链指定采样峰值上限"
+  },
+  "WAVの単体サンプルで、コマンドラインとPythonからサンプルピークの上限を指定できる。リミッターとPCM書き出しに同じ指定値を使う。Windowsでチェーンの6件と単体リミッターの9件が成功した。CLIから−12 dBFSを指定したPCM16出力は報告値と一致し、−9.25 dBFSのPCM24出力はインターリーブの基準処理と一致した。範囲外の上限で出力ファイルができないことも確認した。正式リリースは保留。": {
+    "en": "The standalone WAV chain accepts a sample ceiling through the command line and Python. It passes the same value to the limiter and uses the shared PCM ceiling calculation when writing. Six Windows chain tests and nine limiter-only WAV tests passed. A −12 dBFS CLI run matched the peaks in the PCM16 file, and the PCM24 case with −9.25 dBFS matched the interleaved reference. Invalid ceilings created no output. The formal release remains on hold.",
+    "ja": "WAVの単体サンプルで、コマンドラインとPythonからサンプルピークの上限を指定できる。リミッターとPCM書き出しに同じ指定値を使う。Windowsでチェーンの6件と単体リミッターの9件が成功した。CLIから−12 dBFSを指定したPCM16出力は報告値と一致し、−9.25 dBFSのPCM24出力はインターリーブの基準処理と一致した。範囲外の上限で出力ファイルができないことも確認した。正式リリースは保留。",
+    "es": "El ejemplo WAV independiente acepta el techo de muestras desde la línea de comandos y Python. Utiliza el mismo valor en el limitador y en el cálculo compartido del techo PCM. En Windows pasaron seis pruebas de la cadena y nueve del limitador WAV. Con −12 dBFS, el informe coincidió con el PCM16 guardado. Con −9,25 dBFS, el PCM24 coincidió con la referencia intercalada. Los techos no válidos no crearon archivos. La publicación formal sigue en pausa.",
+    "zh": "独立 WAV 示例支持通过命令行和 Python 指定采样峰值上限，并将同一个值用于限幅器和共享的 PCM 上限计算。Windows 上通过了 6 项处理链测试和 9 项独立限幅器 WAV 测试。命令行设为 −12 dBFS 时，报告与写入的 PCM16 一致。设为 −9.25 dBFS 的 PCM24 与交错参考一致。无效上限不会生成输出。正式发行仍暂缓。"
+  },
+  "The standalone planar WAV example feeds mono or stereo PCM through the low-pass and limiter in blocks. It preserves the input sample rate, channel count and duration. Its sample ceiling is configurable from −120 to 0 dBFS and defaults to −6 dBFS.": {
+    "en": "The standalone planar WAV example feeds mono or stereo PCM through the low-pass and limiter in blocks. It preserves the input sample rate, channel count and duration. Its sample ceiling is configurable from −120 to 0 dBFS and defaults to −6 dBFS.",
+    "ja": "左右別に処理する独立WAVサンプルは、モノラルまたはステレオのPCMをブロック単位でローパスとリミッターに渡します。サンプルレート、チャンネル数、長さは入力と同じです。サンプルピークの上限は−120から0 dBFSまで指定でき、既定値は−6 dBFSです。",
+    "es": "El ejemplo WAV independiente pasa PCM mono o estéreo en bloques por el paso bajo y el limitador. Conserva la frecuencia de muestreo, el número de canales y la duración de la entrada. El techo de muestras admite valores de −120 a 0 dBFS y su valor predeterminado es −6 dBFS.",
+    "zh": "独立 WAV 示例将单声道或立体声 PCM 分块送入低通与限幅器，保留输入的采样率、声道数和时长。采样峰值上限可在 −120 至 0 dBFS 之间配置，默认值为 −6 dBFS。"
+  },
   "WAVに書き出したチャンネル別ピークを報告する": {
     "en": "Report the peaks actually written by the planar WAV chain",
     "ja": "WAVに書き出したチャンネル別ピークを報告する",
@@ -28,12 +46,6 @@
     "ja": "独立PythonサンプルでモノラルとステレオのWAVを分割処理し、先読み遅延の2フレームを補正する。Windowsのローカル試験で、PCM16・PCM24のステレオ出力が3種類のブロック長で基準のインターリーブ処理とバイト単位で一致した。空、1フレーム、途中で切れた入力も確認した。前回分のGitHub CIは単体ジョブとWindows・macOSのWAVジョブが成功した。今回のパッケージ版はLinux・Windows・macOSのCIで検証する。正式リリースは保留。",
     "es": "El ejemplo en Python procesa WAV mono o estéreo en bloques y compensa dos cuadros de anticipación. En Windows se verificó que la salida estéreo PCM16 y PCM24 coincide byte a byte con la referencia intercalada para tres tamaños de bloque. Se probaron entradas vacías, de un cuadro y truncadas. Las tareas independiente y de WAV en Windows y macOS del cambio anterior finalizaron correctamente. La nueva comprobación del paquete se ejecuta en Linux, Windows y macOS. La publicación formal sigue en pausa.",
     "zh": "独立 Python 示例分块处理单声道或立体声 WAV，并补偿两帧前瞻延迟。Windows 本地测试确认 PCM16 与 PCM24 在三种块长度下的立体声输出与交错参考逐字节一致，也覆盖了空文件、单帧和截断输入。上一项改动的独立任务以及 Windows、macOS 的 WAV 任务已通过。新示例的打包检查在 Linux、Windows 和 macOS 上运行。正式发行仍暂缓。"
-  },
-  "The standalone planar WAV example feeds mono or stereo PCM through the low-pass and limiter in blocks. It writes a new WAV at the input sample rate, channel count and duration, with a fixed −6 dBFS sample ceiling.": {
-    "en": "The standalone planar WAV example feeds mono or stereo PCM through the low-pass and limiter in blocks. It writes a new WAV at the input sample rate, channel count and duration, with a fixed −6 dBFS sample ceiling.",
-    "ja": "独立したWAVサンプルは、モノラルまたはステレオのPCMをブロック単位でローパスとリミッターに渡します。サンプルの上限を−6 dBFSに固定し、元と同じサンプルレート、チャンネル数、長さで新しいWAVを書き出します。",
-    "es": "El ejemplo WAV independiente pasa PCM mono o estéreo en bloques por el paso bajo y el limitador. Escribe un WAV nuevo con la frecuencia de muestreo, el número de canales y la duración originales y un techo de muestras fijo de −6 dBFS.",
-    "zh": "独立 WAV 示例将单声道或立体声 PCM 分块送入低通与限幅器，并以原采样率、声道数和时长写出新 WAV。采样峰值上限固定为 −6 dBFS。"
   },
   "The Portable DSP C ABI install provides pkg-config metadata for non-CMake clients. The module reports the C ABI version and can locate headers and link libraries from prefix-relative install layouts.": {
     "en": "The Portable DSP C ABI install provides pkg-config metadata for non-CMake clients. The module reports the C ABI version and can locate headers and link libraries from prefix-relative install layouts.",
