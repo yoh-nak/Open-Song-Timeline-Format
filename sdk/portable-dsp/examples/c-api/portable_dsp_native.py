@@ -24,14 +24,20 @@ def load_library(library_path):
     return library
 
 
-def float_storage(samples):
+def float_storage(samples, *, allow_readonly=False, expected_count=None):
     view = memoryview(samples)
-    if (view.readonly or not view.c_contiguous or view.ndim != 1
+    if ((view.readonly and not allow_readonly) or not view.c_contiguous or view.ndim != 1
             or view.itemsize != 4 or view.format not in _FLOAT_FORMATS):
-        raise TypeError("Expected a writable, contiguous one-dimensional native Float32 buffer.")
+        access = "" if allow_readonly else "writable, "
+        raise TypeError(f"Expected a {access}contiguous one-dimensional native Float32 buffer.")
     count = len(view)
-    storage = (ctypes.c_float * count).from_buffer(view) if count else None
-    if storage is not None and ctypes.addressof(storage) % ctypes.alignment(ctypes.c_float):
+    if expected_count is not None and count != expected_count:
+        raise ValueError("The detector and program must have the same frame count.")
+    if not count:
+        return 0, None
+    buffer_type = ctypes.c_float * count
+    storage = buffer_type.from_buffer_copy(view) if view.readonly else buffer_type.from_buffer(view)
+    if ctypes.addressof(storage) % ctypes.alignment(ctypes.c_float):
         raise TypeError("Expected a buffer aligned for native Float32 samples.")
     return count, storage
 
@@ -129,6 +135,7 @@ class PreparedHandle(StreamHandle):
         self._channels = positive_size(channels)
         self._handle = None
         capacity = positive_size(max_block_frames)
+        self._max_block_frames = capacity
         self._library = load_library(library_path)
         try:
             create = getattr(self._library, f"portable_dsp_c_{symbol}_{create_suffix}")

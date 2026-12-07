@@ -1,4 +1,8 @@
 {
+  "Python sidechain": "Python 侧链",
+  "The standalone Python compressor uses the same optional entry points and reports support per layout. Windows verified both layouts, buffer validation and continued ordinary compression with an older ABI 1 library.": "独立 Python 压缩器使用相同的可选入口，并可按布局查询支持情况。在 Windows 上验证了两种布局、缓冲区检查，以及旧版 ABI 1 库仍可执行普通压缩。",
+  "Portable DSPの単体Pythonコンプレッサーにインターリーブとチャンネル別のサイドチェーンを追加した。Windowsで連続処理と形式切り替えの一致、不正な経路での状態保持、旧DLLで従来の圧縮を続けられることを確認した。正式リリースは保留。": "Portable DSP 独立 Python 压缩器新增交错和分声道的外部侧链处理。在 Windows 上验证了切换布局时的结果与连续处理一致、无效路由保留状态、旧版 DLL 仍可执行普通压缩。正式发布继续暂缓。",
+  "Pythonからサイドチェーンを使う": "通过 Python 使用外部侧链",
   "C sidechain": "C 侧链",
   "The optional C ABI 1 offers interleaved and planar sidechain calls with capability IDs. Windows verified the installed C example, shared envelope, invalid routing and numerical errors.": "可选的 C ABI 1 提供带能力标识的交错和分声道侧链调用。在 Windows 上验证了使用已安装库的 C 示例、共享包络、无效路由以及数值错误。",
   "C ABIからサイドチェーンを使う": "通过 C ABI 使用外部侧链",

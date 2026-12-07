@@ -93,6 +93,76 @@ class CompressorTests(unittest.TestCase):
             compressor.process(block)
             self.assertEqual(list(block), [2, -1])
 
+    def test_sidechain_layout_switch_matches_whole_block(self):
+        settings = dict(sample_rate_hz=48000, max_block_frames=3, channels=2, ratio=2, release_frames=3)
+        with Compressor(library_path, **settings) as compressor, Compressor(library_path, **settings) as reference:
+            self.assertTrue(compressor.supports_sidechain)
+            self.assertTrue(compressor.supports_sidechain_planar)
+            program = array("f", [0.5, -0.25] * 3)
+            reference.process_sidechain(program, array("f", [0, -4, 0, 0, 1, -4]), detector_channels=2)
+            mono = memoryview(array("f", [-4])).toreadonly()
+            first = array("f", [0.5, -0.25])
+            compressor.process_sidechain(first, mono)
+            self.assertEqual(list(first), [0.25, -0.125])
+            compressor.process_sidechain(array("f"), memoryview(array("f")).toreadonly())
+            left, right, out_left = array("f", [0.5, 0.5]), array("f", [-0.25, -0.25]), array("f", [9, 9])
+            key_left = array("f", [0, 1])
+            key_right = memoryview(array("f", [0, -4])).toreadonly()
+            compressor.process_sidechain_planar((left, right), (key_left, key_right), (out_left, right))
+            self.assertEqual(list(first) + [out_left[0], right[0], out_left[1], right[1]], list(program))
+            self.assertEqual((list(left), list(mono), list(key_left), list(key_right)),
+                             ([0.5, 0.5], [-4], [0, 1], [0, -4]))
+
+    def test_invalid_sidechain_preserves_program_and_detector_state(self):
+        settings = dict(sample_rate_hz=48000, max_block_frames=2, channels=2, ratio=2, release_frames=3)
+        with Compressor(library_path, **settings) as compressor, Compressor(library_path, **settings) as reference:
+            for engine in (compressor, reference):
+                engine.process_sidechain(array("f", [0.5, -0.25]), array("f", [4]))
+            block = array("f", [0.5, -0.25] * 2)
+            before = block.tobytes()
+            with self.assertRaises(ValueError):
+                compressor.process_sidechain(block, memoryview(block)[:2])
+            with self.assertRaises(ValueError):
+                compressor.process_sidechain(block, array("f", [0]))
+            with self.assertRaises(TypeError):
+                compressor.process_sidechain(memoryview(block).toreadonly(), array("f", [0, 0]))
+            with self.assertRaises(TypeError):
+                compressor.process_sidechain(block, memoryview(array("f", [0] * 4))[::2])
+            with self.assertRaisesRegex(ValueError, "maximum frame count"):
+                compressor.process_sidechain(array("f", [0] * 6), memoryview(array("f", [0] * 3)).toreadonly())
+            self.assertEqual(block.tobytes(), before)
+            planes = array("f", [0.5, 0.5]), array("f", [-0.25, -0.25])
+            with self.assertRaises(ArithmeticError):
+                compressor.process_sidechain_planar(planes, (array("f", [16, math.nan]),))
+            with self.assertRaises(ValueError):
+                compressor.process_sidechain_planar(planes, (array("f", [0]),))
+            with self.assertRaises(ValueError):
+                compressor.process_sidechain_planar(planes, (planes[1],))
+            self.assertEqual(tuple(map(list, planes)), ([0.5, 0.5], [-0.25, -0.25]))
+            compressor.process_sidechain_planar(planes, (array("f", [0, 0]),))
+            reference.process_sidechain(block, array("f", [0, 0]))
+            self.assertEqual([planes[0][0], planes[1][0], planes[0][1], planes[1][1]], list(block))
+
+    def test_legacy_compressor_still_accepts_existing_calls_without_sidechain(self):
+        if library_without_sidechain is None:
+            self.skipTest("Pass an ABI 1 compressor library predating external sidechains.")
+        with Compressor(library_without_sidechain, sample_rate_hz=48000, max_block_frames=1,
+                        channels=2, ratio=2) as compressor:
+            self.assertFalse(compressor.supports_sidechain)
+            self.assertFalse(compressor.supports_sidechain_planar)
+            block = array("f", [4, -2])
+            with self.assertRaisesRegex(RuntimeError, "does not expose interleaved compressor sidechain"):
+                compressor.process_sidechain(block, array("f", [4]))
+            with self.assertRaisesRegex(RuntimeError, "does not expose planar compressor sidechain"):
+                compressor.process_sidechain_planar((array("f", [4]), array("f", [-2])), (array("f", [4]),))
+            self.assertEqual(list(block), [4, -2])
+            compressor.process(block)
+            self.assertEqual(list(block), [2, -1])
+            if compressor.supports_planar:
+                left, right = array("f", [4]), array("f", [-2])
+                compressor.process_planar((left, right))
+                self.assertEqual((left[0], right[0]), (2, -1))
+
     def test_rejects_invalid_settings_before_native_size_wrap(self):
         options = dict(sample_rate_hz=48000, max_block_frames=2, channels=2)
         for invalid in (dict(ratio=0), dict(threshold_db=math.nan), dict(attack_frames=-1),
@@ -128,8 +198,10 @@ if __name__ == "__main__":
     parser.add_argument("library_path")
     parser.add_argument("legacy_library_path", nargs="?", help="ABI 1 library without the compressor")
     parser.add_argument("--without-planar", help="ABI 1 compressor library without planar processing")
+    parser.add_argument("--without-sidechain", help="ABI 1 compressor library without external sidechains")
     args = parser.parse_args()
     library_path = args.library_path
     legacy_library_path = args.legacy_library_path
     library_without_planar = args.without_planar
+    library_without_sidechain = args.without_sidechain
     unittest.main(argv=[sys.argv[0]])

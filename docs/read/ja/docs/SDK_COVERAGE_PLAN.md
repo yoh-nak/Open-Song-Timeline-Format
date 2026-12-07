@@ -649,6 +649,8 @@ C++コンプレッサーは処理対象と検出信号のチャンネル別バ�
 
 オプションのC ABI 1でインターリーブ形式とチャンネル別形式のサイドチェーンを利用でき、対応機能IDで判別できます。Windowsではインストール済みライブラリを使うCサンプル、状態の引き継ぎ、不正経路と数値エラーを確認しました。 [Cのサイドチェーン](../sdk/portable-dsp/README.md#c-abi-compressor-sidechain)
 
+単体Pythonコンプレッサーは同じオプション関数を使い、バッファー形式ごとに利用可否を確認できます。Windowsで両形式の処理、バッファーの検証、旧ABI 1ライブラリで通常の圧縮を続けられることを確認しました。 [Pythonのサイドチェーン](../sdk/portable-dsp/README.md#python-compressor-sidechain)
+
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 処理手順のクライアントは、圧縮後のファイルを独立したローカル検査ツールへ渡せます。処理前後の範囲を揃え、チャンネルごとのピークとRMSを返します。WindowsでデコードしたPCMから独立に算出した値と照合し、最後の範囲が短い場合や出力が空の場合も確認しました。 [実測値の比較](../sdk/portable-dsp/README.md#measure-wav-compression)

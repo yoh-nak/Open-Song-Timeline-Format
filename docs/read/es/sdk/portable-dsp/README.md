@@ -751,6 +751,31 @@ with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
 
 El enrutamiento inválido produce `ValueError`. Una entrada no finita o una salida fuera del rango finito Float32 produce `ArithmeticError`. Ambos fallos conservan la salida y la envolvente. Las bibliotecas antiguas de la ABI 1 con compresor admiten `process` con audio entrelazado.
 
+<a id="python-compressor-sidechain"></a>
+
+##### Atenuar audio con un detector separado desde Python
+
+Consulta `supports_sidechain` para `process_sidechain(samples, detector, detector_channels=1)` y `supports_sidechain_planar` para `process_sidechain_planar(inputs, detector, outputs=None)`. El detector mono o estéreo debe tener tantos cuadros como el programa.
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, ratio=2) as compressor:
+    music = array("f", [0.5, -0.25, 0.5, -0.25])
+    if compressor.supports_sidechain:
+        compressor.process_sidechain(music, array("f", [0, -4]))
+    else:
+        compressor.process(music)
+```
+
+Usa búferes contiguos con formato Float32 nativo. Los búferes de detector escribibles se toman prestados sin modificar las muestras. Los de solo lectura se copian durante la llamada. Las salidas del programa deben ser escribibles y quedar separadas de la memoria prestada del detector. Ambas disposiciones comparten la envolvente del identificador. En bibliotecas anteriores, consulta las propiedades de disponibilidad para elegir la compresión ordinaria.
+
+```sh
+python examples/c-api/portable_dsp_compressor.py SHARED_LIBRARY --sidechain
+```
+
 <a name="python-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-from-standalone-python"></a>

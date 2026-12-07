@@ -751,6 +751,31 @@ with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
 
 バッファの重なりなどの割り当てエラーでは `ValueError`、非有限の入力やFloat32の有限範囲を超える出力では `ArithmeticError` が発生します。いずれの場合も出力とエンベロープを保ちます。旧ABI 1でコンプレッサーを備えるライブラリでは、`process` でインターリーブ処理を使えます。
 
+<a id="python-compressor-sidechain"></a>
+
+##### Pythonで別の信号を使って音量を下げる
+
+`process_sidechain(samples, detector, detector_channels=1)` は `supports_sidechain`、`process_sidechain_planar(inputs, detector, outputs=None)` は `supports_sidechain_planar` で利用可否を確認できます。モノまたはステレオの検出信号は、処理対象と同じフレーム数を渡します。
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, ratio=2) as compressor:
+    music = array("f", [0.5, -0.25, 0.5, -0.25])
+    if compressor.supports_sidechain:
+        compressor.process_sidechain(music, array("f", [0, -4]))
+    else:
+        compressor.process(music)
+```
+
+すべて連続したネイティブFloat32バッファーを使います。書き込み可能な検出バッファーは内容を変えずに参照し、読み取り専用なら呼び出し中だけコピーします。出力先は書き込み可能で、参照中の検出バッファーと重ならないようにします。両形式は同じハンドルで検出状態を共有します。旧ライブラリでは対応プロパティを調べて通常の圧縮を選べます。
+
+```sh
+python examples/c-api/portable_dsp_compressor.py SHARED_LIBRARY --sidechain
+```
+
 <a name="python-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-from-standalone-python"></a>

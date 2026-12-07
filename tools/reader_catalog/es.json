@@ -1,4 +1,8 @@
 {
+  "Python sidechain": "Cadena lateral desde Python",
+  "The standalone Python compressor uses the same optional entry points and reports support per layout. Windows verified both layouts, buffer validation and continued ordinary compression with an older ABI 1 library.": "El compresor independiente de Python utiliza las mismas funciones opcionales e informa de la disponibilidad por disposición. En Windows se verificaron las dos disposiciones, la validación de búferes y la compresión ordinaria con una biblioteca ABI 1 anterior.",
+  "Portable DSPの単体Pythonコンプレッサーにインターリーブとチャンネル別のサイドチェーンを追加した。Windowsで連続処理と形式切り替えの一致、不正な経路での状態保持、旧DLLで従来の圧縮を続けられることを確認した。正式リリースは保留。": "Se añadió la cadena lateral externa intercalada y planar al compresor independiente de Python para Portable DSP. En Windows se verificaron la igualdad con el procesamiento continuo al cambiar de disposición, la conservación del estado ante rutas inválidas y la compresión ordinaria con una DLL anterior. La publicación formal sigue en pausa.",
+  "Pythonからサイドチェーンを使う": "Usar una cadena lateral externa desde Python",
   "C sidechain": "Cadena lateral en C",
   "The optional C ABI 1 offers interleaved and planar sidechain calls with capability IDs. Windows verified the installed C example, shared envelope, invalid routing and numerical errors.": "La ABI 1 de C opcional ofrece llamadas de cadena lateral intercaladas y planares con identificadores de capacidad. Windows verificó el ejemplo C instalado, la envolvente compartida, el encaminamiento inválido y los errores numéricos.",
   "C ABIからサイドチェーンを使う": "Usar una cadena lateral externa desde la ABI de C",

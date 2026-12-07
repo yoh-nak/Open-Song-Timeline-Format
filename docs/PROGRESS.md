@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonからサイドチェーンを使う
+
+Portable DSPの単体Pythonコンプレッサーにインターリーブとチャンネル別のサイドチェーンを追加した。Windowsで連続処理と形式切り替えの一致、不正な経路での状態保持、旧DLLで従来の圧縮を続けられることを確認した。正式リリースは保留。
+
 ## C ABIからサイドチェーンを使う
 
 Portable DSPのC ABI 1に、インターリーブとチャンネル別のサイドチェーン処理を追加した。対応機能IDで呼び出しを選べる。Windowsの独立Cサンプルでは、途中で形式を切り替えた結果が通常の通し処理と一致し、入力の重複や不正な値の後も状態が維持された。正式リリースは保留。

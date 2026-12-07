@@ -751,6 +751,31 @@ with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
 
 无效的缓冲区路由抛出 `ValueError`，非有限输入或超出 Float32 有限范围的结果抛出 `ArithmeticError`。两种错误均保留输出与包络。带压缩器的较早 ABI 1 库仍可通过 `process` 处理交错音频。
 
+<a id="python-compressor-sidechain"></a>
+
+##### 在 Python 中用独立检测信号降低音量
+
+用 `supports_sidechain` 检查 `process_sidechain(samples, detector, detector_channels=1)`，用 `supports_sidechain_planar` 检查 `process_sidechain_planar(inputs, detector, outputs=None)`。单声道或立体声检测信号与主信号的帧数必须一致。
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, ratio=2) as compressor:
+    music = array("f", [0.5, -0.25, 0.5, -0.25])
+    if compressor.supports_sidechain:
+        compressor.process_sidechain(music, array("f", [0, -4]))
+    else:
+        compressor.process(music)
+```
+
+所有缓冲区须为连续的本机 Float32。可写检测缓冲区会被直接借用，采样保持不变。只读检测缓冲区在调用期间复制。主信号输出必须可写，并与借用的检测内存分离。两种布局在同一句柄上共享包络。旧版库可通过可用性属性选择普通压缩。
+
+```sh
+python examples/c-api/portable_dsp_compressor.py SHARED_LIBRARY --sidechain
+```
+
 <a name="python-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-from-standalone-python"></a>

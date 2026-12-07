@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2375
+[All entries](PROGRESS.md) · 2301–2376
+
+<a id="pythonからサイドチェーンを使う"></a>
+## Use an external sidechain from Python
+
+Added interleaved and planar external sidechain processing to the standalone Portable DSP Python compressor. Windows verified layout switching against uninterrupted processing, state preservation for invalid routing and continued ordinary compression on an older DLL. The formal release remains on hold.
 
 <a id="c-abiからサイドチェーンを使う"></a>
 ## Use an external sidechain through the C ABI

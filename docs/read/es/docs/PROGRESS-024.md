@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2375
+[Todos los registros](PROGRESS.md) · 2301–2376
+
+<a id="pythonからサイドチェーンを使う"></a>
+## Usar una cadena lateral externa desde Python
+
+Se añadió la cadena lateral externa intercalada y planar al compresor independiente de Python para Portable DSP. En Windows se verificaron la igualdad con el procesamiento continuo al cambiar de disposición, la conservación del estado ante rutas inválidas y la compresión ordinaria con una DLL anterior. La publicación formal sigue en pausa.
 
 <a id="c-abiからサイドチェーンを使う"></a>
 ## Usar una cadena lateral externa desde la ABI de C

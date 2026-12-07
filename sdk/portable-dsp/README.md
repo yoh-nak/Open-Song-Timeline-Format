@@ -718,6 +718,31 @@ with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
 
 Invalid routing raises `ValueError`. Non-finite input or a result outside the finite Float32 range raises `ArithmeticError`. Both leave the output and envelope intact. Older ABI 1 compressor libraries can still use `process` on an interleaved block.
 
+<a id="python-compressor-sidechain"></a>
+
+##### Duck audio with a separate detector from Python
+
+Check `supports_sidechain` for `process_sidechain(samples, detector, detector_channels=1)` and `supports_sidechain_planar` for `process_sidechain_planar(inputs, detector, outputs=None)`. A mono or stereo detector must contain the same number of frames as the program audio.
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, ratio=2) as compressor:
+    music = array("f", [0.5, -0.25, 0.5, -0.25])
+    if compressor.supports_sidechain:
+        compressor.process_sidechain(music, array("f", [0, -4]))
+    else:
+        compressor.process(music)
+```
+
+All buffers use contiguous native Float32. Writable detector buffers are borrowed without changing their samples. Read-only detector buffers are copied for the duration of the call. Program outputs must be writable and cannot overlap borrowed detector memory. Both layouts share the same envelope on one handle. On older libraries, use the support properties to select ordinary compression.
+
+```sh
+python examples/c-api/portable_dsp_compressor.py SHARED_LIBRARY --sidechain
+```
+
 <a name="python-sample-peak-limiter"></a>
 
 #### Limit sample peaks from standalone Python
