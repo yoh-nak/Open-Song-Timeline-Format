@@ -163,6 +163,13 @@ def check_native_region_capture(reference):
             observation.write_text(json.dumps(report), encoding="utf-8")
             with test.assertRaisesRegex(AssertionError, "native output identity, layout or length differs"):
                 verify_native_detector_evidence(folder)
+            if report["program"]["sampleRate"] == 44_100:
+                report = json.loads(original_observation)
+                for section in ("program", "detector", "capture"):
+                    report[section]["sampleRate"] = 48_000
+                observation.write_text(json.dumps(report), encoding="utf-8")
+                with test.assertRaisesRegex(ValueError, "requires source and processing sample rates to match"):
+                    verify_native_detector_evidence(folder)
 
         # Even a coherently rehashed output must agree with the expected audio.
         offset = next(offset for offset in range(0, len(original_pcm), 8)

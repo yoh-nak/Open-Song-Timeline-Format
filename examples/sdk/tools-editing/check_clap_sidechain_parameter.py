@@ -183,7 +183,7 @@ def open_sidechain(command):
                 process.kill()
 
 
-def read_detector_frames(package, production, binding, live_port, count):
+def read_detector_frames(package, production, binding, live_port, count, *, sample_rate=48_000):
     connections = package.inspect_production_sidechains(binding.device_id)
     if not connections:
         return (0.0,) * count
@@ -201,10 +201,10 @@ def read_detector_frames(package, production, binding, live_port, count):
     if route.source_muted and route.follow_mute:
         return (0.0,) * count
     regions = [row for row in production["audioRegions"] if row["channelId"] == route.source_channel_id]
-    if len(regions) == 1 and regions[0]["playbackMode"] == "fit":
+    if sample_rate == 48_000 and len(regions) == 1 and regions[0]["playbackMode"] == "fit":
         samples = read_region_pcm16(package, regions[0], route.source_channels, count)
     elif route.source_channels == 1:
-        samples, _ = mix_native_regions(package, production, route.source_channel_id, count, 1)
+        samples, _ = mix_native_regions(package, production, route.source_channel_id, count, 1, sample_rate=sample_rate)
     else:
         raise ValueError("The detector fixture requires mono native regions")
     gain_db = route.gain_db
@@ -536,6 +536,9 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     target = route["targetDeviceId"]
     dry = (0.5, -0.25)
     frames = 3000
+    sample_rate = 44_100 if timing == "rate-44100" else 48_000
+    native_program_case = timing in ("fractional", "rate-44100")
+    first_region_end = 1470 if sample_rate == 44_100 else 1500
     # At 128 BPM and 960 PPQ, 32 Source Ticks are exactly 750 frames at 48 kHz.
     score_override = None
     program_clock = {"durationTicks": 128}
@@ -544,14 +547,21 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     # The later Region starts at frame 750. At tick 64 it has consumed 750 source frames.
     # With a change to 96 BPM, the remaining 32 Ticks last 1000 frames instead of 750.
     later = (16384,) * 1500
-    if timing == "tempo-change":
+    if timing in ("tempo-change", "rate-44100"):
         with ZipFile(TEMPLATE) as bundle:
             score = json.loads(bundle.read(json.loads(bundle.read("manifest.json"))["score"]["path"]))
-        score["timeline"]["tempoChanges"].append({"at": 64, "bpm": 96})
+        if sample_rate == 44_100:
+            # At 120 BPM, 32 Ticks cover 735 frames at 44.1 kHz.
+            score["timeline"]["tempoChanges"] = [{"at": 0, "bpm": 120}]
+            later_start = 735
+            later = (16384,) * 1470
+            label = "native-detector-rate-44100"
+        else:
+            score["timeline"]["tempoChanges"].append({"at": 64, "bpm": 96})
+            program_clock = {"durationTicks": 112, "playbackMode": "native"}
+            later = (16384,) * 750 + (20480,) * 1000
+            label = "native-detector-tempo-change"
         score_override = json.dumps(score).encode()
-        program_clock = {"durationTicks": 112, "playbackMode": "native"}
-        later = (16384,) * 750 + (20480,) * 1000
-        label = "native-detector-tempo-change"
     elif timing == "fractional":
         start_tick, later_start = 33, 774
         later = (16384, 20480) * 750
@@ -567,13 +577,17 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     main_pcm = main_crop
     main_source_start, main_source_count = 0, frames
     expected_program = [dry] * frames
-    if timing == "fractional":
-        # Tick 17 is frame 6375/16, so the first output is at 399 with phase 9/16.
-        main_start, main_source_start, main_source_count = 399, 2, 1500
-        main_crop = struct.pack("<hhhh", 16384, -8192, 8192, -16384) * 750
+    if native_program_case:
+        # The 44.1 kHz case starts at Tick 16 with a half-frame phase.
+        main_tick, main_start = (16, 368) if sample_rate == 44_100 else (17, 399)
+        main_source_start, main_source_count = 2, first_region_end
+        main_crop = struct.pack("<hhhh", 16384, -8192, 8192, -16384) * (main_source_count // 2)
         main_pcm = bytes(8) + main_crop + struct.pack("<hh", -32768, 32767)
-        program_clock = {"startTick": 17, "durationTicks": 64, "playbackMode": "native"}
-        interpolated = [(0.359375, -0.390625), (0.390625, -0.359375)] * 749 + [(0.359375, -0.390625), (0.25, -0.5)]
+        program_clock = {"startTick": main_tick, "durationTicks": 64, "playbackMode": "native"}
+        if sample_rate == 44_100:
+            interpolated = [(0.375, -0.375)] * 1469 + [(0.25, -0.5)]
+        else:
+            interpolated = [(0.359375, -0.390625), (0.390625, -0.359375)] * 749 + [(0.359375, -0.390625), (0.25, -0.5)]
         expected_program = [(0.0, 0.0)] * main_start + interpolated + [(0.0, 0.0)] * (frames - main_start - len(interpolated))
 
     def build(later_region):
@@ -583,6 +597,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                                                "sourceStartFrame": 1, "sourceFrameCount": 1125},
                              additional_sidechain_regions=(later_region, muted),
                              source_pcm16=struct.pack(f"<{len(source)}h", *source),
+                             sample_rate=sample_rate,
                              program_pcm16=main_pcm,
                              program_region={"channelId": bindings[target].channel_id, "sourceStartFrame": main_source_start,
                                              "sourceFrameCount": main_source_count, **program_clock})
@@ -593,8 +608,9 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     package = inspect_edition_ostfp(saved.read_bytes(), LIMITS)
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
     assert package.original.copy_bytes() == archive
-    if timing == "fractional":
-        native_program, _ = mix_native_regions(package, production, bindings[target].channel_id, frames, 2)
+    if native_program_case:
+        native_program, _ = mix_native_regions(package, production, bindings[target].channel_id, frames, 2,
+                                               sample_rate=sample_rate)
         normalized = (sample / 32768 for sample in native_program)
         program = list(zip(normalized, normalized, strict=True))
     else:
@@ -639,15 +655,17 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     overlap = 1125 - later_start
     expected = (0.25,) * later_start + tuple(0.25 + sample for sample in later_signal[:overlap]) + later_signal[overlap:]
     expected += (0.0,) * (frames - later_end)
-    with open_sidechain(command) as backend:
+    session = [*command, str(sample_rate)] if sample_rate != 48_000 else command
+    with open_sidechain(session) as backend:
         backend.restore_state(read_bound_states(archive, bindings)[target])
-        detector = read_detector_frames(package, production, bindings[target], backend.detector_port(target), frames)
+        detector = read_detector_frames(package, production, bindings[target], backend.detector_port(target), frames,
+                                       sample_rate=sample_rate)
         assert detector == expected
         inputs = [(*main, key) for main, key in zip(program, detector, strict=True)]
-        wet = backend.render_blocks([inputs[:later_start], inputs[later_start:1125], inputs[1125:1500],
-                                     inputs[1500:later_end], inputs[later_end:]])
+        wet = backend.render_blocks([inputs[:later_start], inputs[later_start:1125], inputs[1125:first_region_end],
+                                     inputs[first_region_end:later_end], inputs[later_end:]])
     envelope = 0.0
-    release = exp(-1 / 2400)
+    release = exp(-1 / ((sample_rate + 19) // 20))
     for frame, (key, dry_frame, (left, right)) in enumerate(zip(expected, expected_program, wet, strict=True)):
         envelope = key if key >= envelope else key + (envelope - key) * release
         gain = 10 ** (-0.75 * max(0, 18 + 20 * log10(envelope)) / 20)
@@ -674,7 +692,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     print(f"Native CLAP matched {frames} frames from {label}.")
     if compare_js:
         regions = [
-            {"regionId": "detector-region", "timelineStartFrame": 0, "timelineEndFrame": 1500,
+            {"regionId": "detector-region", "timelineStartFrame": 0, "timelineEndFrame": first_region_end,
              "assetId": "reference-audio", "start": 1, "frames": 1125, "channels": 1,
              "sha256": sha256(struct.pack("<h", 8192) * 1125).hexdigest()},
             {"regionId": "detector-later", "timelineStartFrame": later_start, "timelineEndFrame": later_end,
@@ -685,20 +703,22 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             regions[1].update(exactStartFrame="12375/16", exactEndFrame="36375/16", renderedFrames=1500)
         capture = pack_stereo(wet)
         detector_receipt = {"frames": frames, "channels": 1, "encoding": "float32le", "crops": regions,
-                            **pcm_layout(1), "mixed": identity(struct.pack(f"<{frames}f", *detector))}
+                            **pcm_layout(1, sample_rate), "mixed": identity(struct.pack(f"<{frames}f", *detector))}
         channel_id = bindings[target].channel_id
         observation_path = directory / f"{label}-observation.json"
         args = ["node", HERE / "replay-clap-sidechain.mjs", saved, *command[:2], channel_id, target, observation_path]
         program_receipt = {"assetId": "program-audio", "start": 0, "frames": frames, "channels": 2,
                            "encoding": "pcm16le", **pcm_layout(2), "crop": identity(main_crop)}
-        if timing == "fractional":
-            args.append(str(frames))
-            crop = {"regionId": "program-region", "timelineStartFrame": 399, "timelineEndFrame": 1899,
-                    "assetId": "program-audio", "start": 2, "frames": 1500, "channels": 2,
-                    "sha256": identity(main_crop)["sha256"], "exactStartFrame": "6375/16",
-                    "exactEndFrame": "30375/16", "renderedFrames": 1500}
+        if native_program_case:
+            args.extend((str(frames), str(sample_rate)))
+            exact_start, exact_end = ("735/2", "3675/2") if sample_rate == 44_100 else ("6375/16", "30375/16")
+            crop = {"regionId": "program-region", "timelineStartFrame": main_start,
+                    "timelineEndFrame": main_start + main_source_count, "assetId": "program-audio",
+                    "start": 2, "frames": main_source_count, "channels": 2,
+                    "sha256": identity(main_crop)["sha256"], "exactStartFrame": exact_start,
+                    "exactEndFrame": exact_end, "renderedFrames": main_source_count}
             program_receipt = {"frames": frames, "channels": 2, "encoding": "float32le", "crops": [crop],
-                               **pcm_layout(2), "mixed": identity(pack_stereo(expected_program))}
+                               **pcm_layout(2, sample_rate), "mixed": identity(pack_stereo(expected_program))}
         reply = subprocess.run(args, stdout=subprocess.PIPE, check=True, timeout=30)
         observed = json.loads(reply.stdout)
         assert (observed["channelId"], observed["deviceId"], observed["link"], observed["detector"]) == (
@@ -708,7 +728,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         assert observation == {
             "format": NATIVE_OBSERVATION_LAYOUT,
             "openedArchive": identity(archive),
-            "capture": {**identity(capture), **pcm_layout(2), "frames": frames, "channels": 2,
+            "capture": {**identity(capture), **pcm_layout(2, sample_rate), "frames": frames, "channels": 2,
                         "encoding": "float32le-interleaved"},
             "device": {"format": "clap", "pluginId": initial[target].plugin_id, "channelId": channel_id,
                        "deviceId": target, "state": identity(initial[target].data)},
@@ -856,6 +876,8 @@ def check_checkpoint(command, directory, compare_js, export_replay):
                                   timing="tempo-change")
     check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
                                   timing="fractional")
+    check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
+                                  timing="rate-44100")
 
 
 def main():

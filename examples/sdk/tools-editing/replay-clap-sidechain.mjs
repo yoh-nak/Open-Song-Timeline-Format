@@ -6,7 +6,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { inspectEditionOstfp } from "../../../sdk/typescript/dist/index.js";
 
-const [archive, probe, modulePath, channelId, deviceId, observationPath, nativeFrameCount] = process.argv.slice(2);
+const [archive, probe, modulePath, channelId, deviceId, observationPath, nativeFrameCount, nativeSampleRate] = process.argv.slice(2);
+const sampleRate = nativeSampleRate === undefined ? 48_000 : Number(nativeSampleRate);
+assert.ok([44_100, 48_000].includes(sampleRate) && (sampleRate === 48_000 || nativeFrameCount !== undefined));
 const productionPath = "production.json";
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };
 const archiveBytes = await readFile(archive);
@@ -22,7 +24,7 @@ assert.ok(connection.enabled && connection.tapPoint === "preFader" && connection
 assert.equal(connection.targetChannelId, channelId);
 
 const identity = bytes => ({ byteLength: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
-const pcmLayout = channels => ({ sampleRate: 48_000, channelLayout: channels === 1 ? "mono" : "stereo-lr" });
+const pcmLayout = channels => ({ sampleRate, channelLayout: channels === 1 ? "mono" : "stereo-lr" });
 
 function readInput(inputChannel, channels) {
   const regions = production.audioRegions.filter(region => region.channelId === inputChannel);
@@ -41,7 +43,7 @@ function readCrop(assetId, start, frames, channels) {
   assert.equal(wave.readUInt32LE(16), 16);
   assert.equal(wave.readUInt16LE(20), 1);
   assert.equal(wave.readUInt16LE(22), channels);
-  assert.equal(wave.readUInt32LE(24), 48_000);
+  assert.equal(wave.readUInt32LE(24), sampleRate);
   assert.equal(wave.readUInt16LE(32), channels * 2);
   assert.equal(wave.readUInt16LE(34), 16);
   assert.equal(wave.toString("ascii", 36, 40), "data");
@@ -73,7 +75,7 @@ function readNativeInput(channel, frames, channels) {
   const samples = new Float64Array(frames * channels);
   const crops = [];
   for (const placement of placements) {
-    assert.equal(placement.sampleRateHz, 48_000);
+    assert.equal(placement.sampleRateHz, sampleRate);
     const start = fixturePosition(placement.start);
     const end = fixturePosition(placement.end);
     const timelineStartFrame = start.frame;
@@ -102,7 +104,8 @@ function readNativeInput(channel, frames, channels) {
   return { samples, receipt: { frames, channels, ...pcmLayout(channels), encoding: "float32le", mixed: identity(mixed), crops } };
 }
 
-const host = spawn(probe, [modulePath, "--sidechain-parameter-session"], { stdio: ["pipe", "pipe", "inherit"] });
+const rateArgs = sampleRate === 48_000 ? [] : [String(sampleRate)];
+const host = spawn(probe, [modulePath, "--sidechain-parameter-session", ...rateArgs], { stdio: ["pipe", "pipe", "inherit"] });
 const exited = once(host, "exit");
 const lines = createInterface({ input: host.stdout })[Symbol.asyncIterator]();
 async function nextLine() {
@@ -125,7 +128,7 @@ try {
   let program;
   if (nativeFrameCount !== undefined) {
     const frames = Number(nativeFrameCount);
-    assert.ok(Number.isSafeInteger(frames) && frames > 0 && frames <= 48000);
+    assert.ok(Number.isSafeInteger(frames) && frames > 0 && frames <= sampleRate);
     program = readNativeInput(channelId, frames, 2);
   } else {
     program = readInput(channelId, 2);

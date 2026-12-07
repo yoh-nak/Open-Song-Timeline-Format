@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 44.1 kHzで主入力と検出入力を再生する
+
+44.1 kHzのWAVを含むOSTFPを追加した。素材とCLAPの処理を同じサンプルレートに設定し、リージョンの配置と50 msのリリースを両参考ホストで照合する。別プロセスで開き直した音声も検証する。
+
 ## 別プロセスで開き直したCLAP出力をOS間で照合する
 
 Linux・macOS・Windowsの比較に、ネイティブ主入力と検出入力を別プロセスで開き直した成果物を追加した。元のOSTFPから再オープン要求を再構成し、要求のハッシュ、入力のレイアウト、出力音声を照合する。

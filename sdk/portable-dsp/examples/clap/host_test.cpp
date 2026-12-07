@@ -897,7 +897,7 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
     return false;
 }
 
-bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_session) {
+bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_session, double sample_rate) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -919,7 +919,7 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_sess
         program.in_place_pair != output.id || output.in_place_pair != program.id ||
         !detector.port_type || std::strcmp(detector.port_type, CLAP_PORT_MONO) != 0 ||
         plugin->activate(plugin.get(), 0, 1, 8) ||
-        !plugin->activate(plugin.get(), 48000, 1, parameter_session ? sidechain_session_max_frames : 8)) return false;
+        !plugin->activate(plugin.get(), sample_rate, 1, parameter_session ? sidechain_session_max_frames : 8)) return false;
     bool passed = false;
     StateStream saved;
     if (plugin->start_processing(plugin.get())) {
@@ -1915,7 +1915,9 @@ int main(int argc, char** argv) {
         argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0 ? GainSession::gain :
         argc == 3 && std::strcmp(argv[2], "--metadata-session") == 0 ? GainSession::metadata : GainSession::off;
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
-    const bool sidechain_session = argc == 3 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0;
+    const bool sidechain_44100 = argc == 4 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0 &&
+        std::strcmp(argv[3], "44100") == 0;
+    const bool sidechain_session = sidechain_44100 || (argc == 3 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0);
     const bool sidechain = sidechain_session || (argc == 3 && std::strcmp(argv[2], "--sidechain") == 0);
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
@@ -1951,7 +1953,7 @@ int main(int argc, char** argv) {
             passed = test_sine_plugin(*entry, true, true, render);
         }
         else if (limiter) passed = test_limiter_plugin(*entry);
-        else if (sidechain) passed = test_sidechain_plugin(*entry, sidechain_session);
+        else if (sidechain) passed = test_sidechain_plugin(*entry, sidechain_session, sidechain_44100 ? 44100.0 : 48000.0);
         else passed = test_plugin(*entry, session);
         entry->deinit();
     }

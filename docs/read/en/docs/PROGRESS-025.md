@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2424
+[All entries](PROGRESS.md) · 2401–2425
+
+<a id="441-khzで主入力と検出入力を再生する"></a>
+## Play program and detector inputs at 44.1 kHz
+
+Added an OSTFP with 44.1 kHz WAVs. Both reference hosts use the same sample rate for the sources and CLAP processing and compare Region positions and the 50 ms release. The audio reopened in a separate process is also verified.
 
 <a id="別プロセスで開き直したclap出力をos間で照合する"></a>
 ## Compare CLAP output reopened in separate processes across operating systems

@@ -64,20 +64,20 @@ def _zip(members):
     return output.getvalue()
 
 
-def _attach_pcm16(production, manifest, members, asset_id, member, data, channels):
+def _attach_pcm16(production, manifest, members, asset_id, member, data, channels, sample_rate):
     if len(data) % (channels * 2):
         raise ValueError("WAV fixture ends in a partial frame")
     frame_count = len(data) // (channels * 2)
     samples = BytesIO()
     with wave.open(samples, "wb") as pcm:
-        pcm.setparams((channels, 2, 48_000, frame_count, "NONE", "not compressed"))
+        pcm.setparams((channels, 2, sample_rate, frame_count, "NONE", "not compressed"))
         pcm.writeframes(data)
     members[member] = samples.getvalue()
     digest = hashlib.sha256(members[member]).hexdigest()
     package_id = f"package-{asset_id}"
     production["assets"].append(
         {"id": asset_id, "purpose": "audioSource", "uri": member, "sha256": digest,
-         "mediaType": "audio/wav", "byteLength": len(members[member]), "sampleRateHz": 48_000,
+         "mediaType": "audio/wav", "byteLength": len(members[member]), "sampleRateHz": sample_rate,
          "frameCount": frame_count, "audioChannels": channels})
     manifest["assets"].append(
         {"id": package_id, "path": member, "purpose": "audioSource", "mediaType": "audio/wav",
@@ -92,15 +92,15 @@ def read_region_pcm16(package, region, channels, count):
     return _read_pcm16_crop(package, region["sourceAssetId"], region["sourceStartFrame"], channels, count)
 
 
-def _read_pcm16_crop(package, asset_id, start, channels, count):
+def _read_pcm16_crop(package, asset_id, start, channels, count, sample_rate=48_000):
     asset = package.resolve_resource(PRODUCTION, "productionAsset", asset_id)
     with wave.open(BytesIO(asset.copy_bytes()), "rb") as pcm:
-        assert (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) == (channels, 2, 48_000)
+        assert (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) == (channels, 2, sample_rate)
         pcm.setpos(start)
         return struct.unpack(f"<{count * channels}h", pcm.readframes(count))
 
 
-def mix_native_regions(package, production, channel_id, count, channels):
+def mix_native_regions(package, production, channel_id, count, channels, *, sample_rate=48_000):
     """Render ordinary PCM16 native regions into an interleaved block from Score tick zero."""
     if production.get("audioTakeGroups") or production.get("audioModel") or production.get("automation"):
         raise ValueError("The native fixture cannot resolve take selection, Audio Model or automation")
@@ -116,8 +116,8 @@ def mix_native_regions(package, production, channel_id, count, channels):
     crops = []
     placements = package.inspect_native_audio_region_placements([region["id"] for region in regions], 1024)
     for placement in placements:
-        if placement.sample_rate_hz != 48_000:
-            raise ValueError("The native fixture requires 48 kHz audio")
+        if placement.sample_rate_hz != sample_rate:
+            raise ValueError("The native fixture requires source and processing sample rates to match")
         exact_start = Fraction(int(placement.start.numerator), int(placement.start.denominator))
         exact_end = Fraction(int(placement.end.numerator), int(placement.end.denominator))
         if max(exact_start.denominator, exact_end.denominator) > 2**53 - 1:
@@ -129,7 +129,7 @@ def mix_native_regions(package, production, channel_id, count, channels):
             asset_id, source_start = placement.source_asset_id, placement.source_start_frame
             phase = start - exact_start
             read_count = min(length + bool(phase), placement.source_frame_count)
-            samples = _read_pcm16_crop(package, asset_id, source_start, channels, read_count)
+            samples = _read_pcm16_crop(package, asset_id, source_start, channels, read_count, sample_rate)
             crop = {"regionId": placement.region_id, "timelineStartFrame": start, "timelineEndFrame": end,
                     "assetId": asset_id, "start": source_start, "frames": read_count, "channels": channels,
                     "sha256": hashlib.sha256(struct.pack(f"<{len(samples)}h", *samples)).hexdigest()}
@@ -151,7 +151,7 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
                   project_id="native-gain-state", title="Native gain state example", sidechain=None, sidechain_peers=(),
                   sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_source_channels=1, sidechain_region=None,
                   source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00", program_pcm16=None,
-                  program_region=None, program_channels=2, additional_sidechain_regions=()) -> bytes:
+                  program_region=None, program_channels=2, additional_sidechain_regions=(), sample_rate=48_000) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     if (program_pcm16 is None) != (program_region is None):
         raise ValueError("Program audio requires both PCM and a fixture region")
@@ -207,7 +207,7 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         members[member] = state.data
 
     production["channels"].append(_channel("master", "master", 2, []))
-    _attach_pcm16(production, manifest, members, "reference-audio", SOURCE_WAV, source_pcm16, 1)
+    _attach_pcm16(production, manifest, members, "reference-audio", SOURCE_WAV, source_pcm16, 1, sample_rate)
     if sidechain is not None:
         key = sidechain["sourceChannelId"]
         if key in channels or key == "master":
@@ -225,7 +225,7 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         production["audioRegions"] = [region, *additional_sidechain_regions]
         production["sidechainConnections"] = [*sidechain_peers, sidechain]
     if program_pcm16 is not None and program_region is not None:
-        _attach_pcm16(production, manifest, members, "program-audio", "assets/program.wav", program_pcm16, program_channels)
+        _attach_pcm16(production, manifest, members, "program-audio", "assets/program.wav", program_pcm16, program_channels, sample_rate)
         region = {"id": "program-region", "sourceAssetId": "program-audio", "startTick": 0,
                   "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False, **program_region}
         if region["playbackMode"] == "native":

@@ -43,12 +43,13 @@ if (operation === "save") {
   assert.equal(args.length, 4);
   const request = JSON.parse(await readFile(requestPath, "utf8"));
   assert.equal(request.format, "OSTF-CLAP-Native-Reopen-1");
-  assert.ok(Number.isSafeInteger(request.frames) && request.frames > 0 && request.frames <= 48_000);
-  assert.deepEqual([request.sampleRate, request.programLayout, request.detectorLayout], [48_000, "stereo-lr", "mono"]);
+  assert.ok([44_100, 48_000].includes(request.sampleRate));
+  assert.ok(Number.isSafeInteger(request.frames) && request.frames > 0 && request.frames <= request.sampleRate);
+  assert.deepEqual([request.programLayout, request.detectorLayout], ["stereo-lr", "mono"]);
   const archive = await readFile(saved);
   assert.deepEqual(request.openedArchive, { byteLength: archive.length, sha256: createHash("sha256").update(archive).digest("hex") });
   const result = JSON.parse(run(process.execPath, [replay, saved, probe, modulePath, request.channelId, request.deviceId,
-    observation, String(request.frames)]));
+    observation, String(request.frames), String(request.sampleRate)]));
   await writeFile(output, Buffer.from(result.pcm, "base64"), { flag: "wx" });
 } else {
   throw new Error("Expected save, reopen or reopen-native");

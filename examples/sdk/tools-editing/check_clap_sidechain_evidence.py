@@ -18,6 +18,7 @@ from ostf_sdk import OstfpNativeSidechainPort, inspect_edition_ostfp
 from native_plugin_state_package import LIMITS, PRODUCTION, mix_native_regions
 
 RATE = 48_000
+NATIVE_CLAP_RATES = (44_100, RATE)
 PROCESSOR = {"thresholdDbFs": -18, "ratio": 4, "attackFrames": 0, "releaseFrames": 2400}
 SAVED_PROCESSOR = {**PROCESSOR, "thresholdDbFs": -12, "ratio": 2}
 NATIVE_OBSERVATION = "OSTF-CLAP-Native-Detector-Observation-1"
@@ -32,8 +33,8 @@ def identity(data):
     return {"byteLength": len(data), "sha256": sha256(data).hexdigest()}
 
 
-def pcm_layout(channels):
-    return {"sampleRate": RATE, "channelLayout": "mono" if channels == 1 else "stereo-lr"}
+def pcm_layout(channels, sample_rate=RATE):
+    return {"sampleRate": sample_rate, "channelLayout": "mono" if channels == 1 else "stereo-lr"}
 
 
 def pack_stereo(pcm):
@@ -106,8 +107,8 @@ def _check_stereo_output(pcm, dry, key_samples, processor):
         assert isclose(out_right, right * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "right", out_right)
 
 
-def _native_input(package, production, channel_id, frames, channels):
-    samples, crops = mix_native_regions(package, production, channel_id, frames, channels)
+def _native_input(package, production, channel_id, frames, channels, sample_rate):
+    samples, crops = mix_native_regions(package, production, channel_id, frames, channels, sample_rate=sample_rate)
     normalized = tuple(sample / 32768 for sample in samples)
     return {"encoding": "float32le", "frames": frames, "channels": channels, "crops": crops,
             "mixed": identity(struct.pack(f"<{len(samples)}f", *normalized))}, normalized
@@ -117,6 +118,8 @@ def read_verified_native_detector(directory):
     observed = json.loads((directory / "observation.json").read_bytes())
     assert observed["format"] in (NATIVE_OBSERVATION, NATIVE_OBSERVATION_LAYOUT), "unexpected native detector observation format"
     has_layout = observed["format"] == NATIVE_OBSERVATION_LAYOUT
+    rate = observed["capture"]["sampleRate"] if has_layout else RATE
+    assert type(rate) is int and rate in NATIVE_CLAP_RATES, "unsupported native sample rate"
     archive = (directory / "project.ostfp").read_bytes()
     assert observed["openedArchive"] == identity(archive), "archive identity mismatch"
     selection = observed["device"]
@@ -133,29 +136,30 @@ def read_verified_native_detector(directory):
                          "deviceId": device_id, "state": identity(state)}, "device observation differs"
     if observed["program"].get("encoding") == "float32le":
         frames = observed["program"]["frames"]
-        assert type(frames) is int and 0 < frames <= RATE, "invalid native input frame count"
-        program, program_samples = _native_input(package, production, channel_id, frames, 2)
+        assert type(frames) is int and 0 < frames <= rate, "invalid native input frame count"
+        program, program_samples = _native_input(package, production, channel_id, frames, 2, rate)
         stereo = iter(program_samples)
         dry = zip(stereo, stereo, strict=True)
     else:
+        assert rate == RATE, "a non-default rate requires native program placement"
         program, legacy_program = _input_region(package, production, channel_id, 2)
         frames = program["frames"]
         dry = _pcm16_stereo(legacy_program)
     if has_layout:
-        program.update(pcm_layout(2))
+        program.update(pcm_layout(2, rate))
         program.setdefault("encoding", "pcm16le")
     assert observed["program"] == program, "program crop differs"
-    detector, normalized = _native_input(package, production, link["sourceChannelId"], frames, 1)
+    detector, normalized = _native_input(package, production, link["sourceChannelId"], frames, 1, rate)
     detector.update(sourceChannelId=link["sourceChannelId"], routeId=link["id"], livePortId=REFERENCE_PORT)
     if has_layout:
-        detector.update(pcm_layout(1))
+        detector.update(pcm_layout(1, rate))
     assert observed["detector"] == detector, "native detector crop or mixed identity differs"
     pcm = (directory / "output.f32le").read_bytes()
     capture = identity(pcm)
     if has_layout:
-        capture.update(pcm_layout(2), frames=frames, channels=2, encoding="float32le-interleaved")
+        capture.update(pcm_layout(2, rate), frames=frames, channels=2, encoding="float32le-interleaved")
     assert observed["capture"] == capture and len(pcm) == frames * 8, "native output identity, layout or length differs"
-    _check_stereo_output(pcm, dry, normalized, PROCESSOR)
+    _check_stereo_output(pcm, dry, normalized, {**PROCESSOR, "releaseFrames": (rate + 19) // 20})
     return observed, archive, pcm
 
 

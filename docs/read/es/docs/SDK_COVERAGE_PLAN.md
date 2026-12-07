@@ -702,6 +702,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN -
 
 La tarea multiplataforma también verifica la captura del adaptador nativo de cada sistema. Reconstruye la solicitud de reapertura esperada a partir de la exportación fraccionaria verificada, valida el hash de la solicitud guardada y las observaciones de entrada, y compara el PCM estéreo del adaptador. El informe conserva el hash de la solicitud de cada plataforma y registra la diferencia máxima por muestra. [Comparación entre plataformas](../../../../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
 
+La prueba de 44,1 kHz usa WAV nativos y activa el compresor CLAP de referencia a la misma frecuencia. La región principal comienza en la trama exacta 367,5, la región posterior del detector comienza en la trama 735 y la liberación de 50 ms abarca 2205 tramas. Los dos anfitriones de referencia y el adaptador que reabre el archivo comprueban la salida estéreo. El verificador sin conexión rechaza una observación que indique 48 kHz para este archivo.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

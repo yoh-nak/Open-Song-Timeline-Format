@@ -1,4 +1,6 @@
 {
+  "44.1 kHzで主入力と検出入力を再生する": "Play program and detector inputs at 44.1 kHz",
+  "44.1 kHzのWAVを含むOSTFPを追加した。素材とCLAPの処理を同じサンプルレートに設定し、リージョンの配置と50 msのリリースを両参考ホストで照合する。別プロセスで開き直した音声も検証する。": "Added an OSTFP with 44.1 kHz WAVs. Both reference hosts use the same sample rate for the sources and CLAP processing and compare Region positions and the 50 ms release. The audio reopened in a separate process is also verified.",
   "Linux・macOS・Windowsの比較に、ネイティブ主入力と検出入力を別プロセスで開き直した成果物を追加した。元のOSTFPから再オープン要求を再構成し、要求のハッシュ、入力のレイアウト、出力音声を照合する。": "Added the native main and detector inputs reopened in a separate process to the Linux, macOS and Windows comparison. The verifier reconstructs the reopen request from the original OSTFP and checks the request hash, input layouts and output audio.",
   "別プロセスで開き直したCLAP出力をOS間で照合する": "Compare CLAP output reopened in separate processes across operating systems",
   "CLAPの観測記録にサンプルレートとチャンネル順を追加した。別プロセスの参考アダプターが、主入力を左・右の順、検出入力をモノラルとする要求を受けてOSTFPを開き直す。結果の音声と入力の観測を照合し、左右が逆の指定を拒否する。": "Added sample rate and channel order to the CLAP observation. A separate reference adapter reopens the OSTFP with a request for left-right program audio and a mono detector. The test checks both the returned input observation and output audio and rejects reversed stereo order.",

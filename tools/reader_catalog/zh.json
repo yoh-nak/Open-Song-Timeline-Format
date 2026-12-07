@@ -1,4 +1,7 @@
 {
+  "The 44.1 kHz fixture uses native WAV sources and activates the reference CLAP compressor at the same rate. The program Region starts at exact frame 367.5, the later detector Region starts at frame 735, and the compressor's 50 ms release spans 2205 frames. Both reference hosts and the separate reopen adapter check the stereo output. The offline verifier rejects an observation that claims 48 kHz for this archive.": "44.1 kHz 测试使用原生 WAV 素材，并以相同采样率启用参考 CLAP 压缩器。主输入区域的精确起点为第 367.5 帧，后续检测区域从第 735 帧开始，压缩器的 50 毫秒释放时间占 2205 帧。两个参考宿主及独立的重新打开适配器均比对立体声输出。离线检查器会拒绝将此归档误记为 48 kHz 的观测。",
+  "44.1 kHzで主入力と検出入力を再生する": "以 44.1 kHz 播放主输入和检测输入",
+  "44.1 kHzのWAVを含むOSTFPを追加した。素材とCLAPの処理を同じサンプルレートに設定し、リージョンの配置と50 msのリリースを両参考ホストで照合する。別プロセスで開き直した音声も検証する。": "新增包含 44.1 kHz WAV 的 OSTFP。两个参考宿主以相同采样率读取素材和运行 CLAP，并核对区域位置和 50 毫秒的释放时间。也验证在独立进程中重新打开后生成的音频。",
   "The cross-platform job also verifies the native adapter capture from each platform. It reconstructs the expected reopen request from the verified fractional export, checks the saved request hash and input observations, and compares the adapter's stereo PCM. The report retains each platform's request hash and records the maximum sample difference.": "跨平台任务也验证各平台原生适配器的采集结果。它从已经验证的分数帧导出结果重建预期的重新打开请求，检查保存的请求哈希和输入观测，并对比适配器的立体声 PCM。报告保留各平台请求的哈希并记录最大采样差。",
   "Linux・macOS・Windowsの比較に、ネイティブ主入力と検出入力を別プロセスで開き直した成果物を追加した。元のOSTFPから再オープン要求を再構成し、要求のハッシュ、入力のレイアウト、出力音声を照合する。": "在 Linux、macOS 和 Windows 的比较中加入在独立进程中重新打开原生主输入和检测输入的成果。验证器从原始 OSTFP 重建重新打开请求，并核对请求哈希、输入布局和输出音频。",
   "別プロセスで開き直したCLAP出力をOS間で照合する": "跨操作系统比对独立进程重新打开后生成的 CLAP 输出",

@@ -29,6 +29,8 @@ def verify_distribution(probe, module, output, host_build):
     print(f"Offline verification matched {tempo_frames} frames through the tempo change.")
     fractional_frames = check_native_region_capture(replay / "native-detector-fractional")
     print(f"Offline verification matched {fractional_frames} frames with fractional boundaries.")
+    rate_frames = check_native_region_capture(replay / "native-detector-rate-44100")
+    print(f"Offline verification matched {rate_frames} frames at 44.1 kHz.")
     frames = verify_saved_reopen(replay)
     run("test_clap_host_capture.py", replay, "--native", probe, module, "--saved-reopen")
     run("test_clap_host_capture.py", replay / "after-save", "--native", probe, module)
@@ -77,6 +79,13 @@ def verify_distribution(probe, module, output, host_build):
         else:
             raise AssertionError("The offline verifier accepted a modified PCM comparison result")
     print("Native reopen adapter reproduced the stereo capture and refused a reversed program layout.")
+    rate_reference = replay / "native-detector-rate-44100"
+    rate_run = host_run / "native-regions-44100"
+    run("run_clap_sidechain_host.py", rate_reference, rate_run, "--native-regions",
+        "--host-name", "JavaScript CLAP reference adapter", "--host-build", host_build, "--host-adapter", *adapter)
+    rate_receipt, _, _, _ = verify_native_host_reopen(read_verified_native_detector(rate_reference), rate_run)
+    assert rate_receipt["capture"]["frames"] == rate_frames and rate_receipt["capture"]["sampleRate"] == 44_100
+    assert rate_receipt["byteIdenticalToReference"]
 
 
 def main():
