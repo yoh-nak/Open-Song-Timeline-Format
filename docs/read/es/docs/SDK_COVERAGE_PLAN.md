@@ -115,6 +115,8 @@ Los ejemplos de sintetizador senoidal CLAP admiten la afinación relativa de una
 
 El instrumento de ejemplo admite ocho voces simultáneas y distingue las notas superpuestas mediante los IDs del host. El host de referencia verifica afinación y ganancia independientes, liberación y corte, y la dirección original cuando se difiere una notificación. [IDs de nota nativos de CLAP](../sdk/portable-dsp/README.md#clap-native-note-id)
 
+El ejemplo de notas nativas inicializa el tono y el nivel de ataque con los valores de expresión que coinciden en el cuadro de inicio. El host de referencia compara el renderizado con los eventos antes y después del inicio, con un corte de bloque en ese cuadro y dos finales de nota en el mismo cuadro posterior.
+
 La prueba opcional de ocho voces verifica muestras idénticas entre procesamiento directo y CLAP en 128 bloques estéreo consecutivos, con 128 eventos de volumen dirigidos por bloque. Los tiempos documentados para Windows incluyen la planificación del sistema operativo. [Medición de volumen por nota con alta densidad](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 El host de referencia de OSTF Tools para Node.js verifica la edición y el deshacer de un parámetro con un backend simulado. El ejemplo reutiliza el formato de la propuesta del SDK. Quedan pendientes los adaptadores nativos y la interoperabilidad de proyectos guardados. [Alcance y ejemplo](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

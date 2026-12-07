@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2361
+[Todos los registros](PROGRESS.md) · 2301–2362
+
+<a id="ノートオンと同時のclap演奏表現を検証する"></a>
+## Comprobar la expresión de CLAP en el cuadro de inicio de nota
+
+El tono y el volumen del mismo cuadro determinan el tono inicial y el ataque independientemente del orden. El host de referencia comparó un bloque de 64 cuadros con bloques de 16 y 48 y verificó dos notificaciones de final en el mismo cuadro. El lanzamiento formal sigue en pausa.
 
 <a id="clapノートidで同じキーの重なりを区別する"></a>
 ## Distinguir notas de la misma tecla mediante el ID de CLAP

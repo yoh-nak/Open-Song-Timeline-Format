@@ -278,9 +278,22 @@ bool collect_events(SinePlugin& self, const clap_input_events_t* input, uint32_t
     const auto size = input->size(input);
     uint32_t last_note_frame = 0;
     std::size_t note_input_count = 0;
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+    uint32_t frame_start = 0;
+    uint32_t frame_end = 0;
+    uint32_t current_frame = 0;
+    const auto emit = [&](portable_dsp::SineVoiceEvent event) { return push_note_event(self, count, event); };
+#endif
     for (uint32_t i = 0; i < size; ++i) {
         const auto* header = input->get(input, i);
         if (!header) return false;
+#ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
+        if (i == 0 || header->time != current_frame) {
+            current_frame = header->time;
+            frame_start = i;
+            notes.begin_frame();
+        }
+#endif
         if (header->space_id != CLAP_CORE_EVENT_SPACE_ID) continue;
         if (header->type == CLAP_EVENT_PARAM_VALUE) {
             if (header->size < sizeof(clap_event_param_value_t)) return false;
@@ -298,13 +311,41 @@ bool collect_events(SinePlugin& self, const clap_input_events_t* input, uint32_t
             continue;
         }
 #ifdef PORTABLE_DSP_CLAP_NATIVE_NOTES
-        const auto emit = [&](portable_dsp::SineVoiceEvent event) { return push_note_event(self, count, event); };
         if (header->type == CLAP_EVENT_NOTE_ON || header->type == CLAP_EVENT_NOTE_OFF ||
             header->type == CLAP_EVENT_NOTE_CHOKE) {
+            // Read same-frame expression values before starting the oscillator and envelope.
+            const auto initialize = [&](const clap_event_note_t& address, portable_dsp::SineVoiceEvent& start) {
+                if (frame_end <= i) {
+                    frame_end = i + 1;
+                    for (; frame_end < size; ++frame_end) {
+                        const auto* next = input->get(input, frame_end);
+                        if (!next || next->time != current_frame) break;
+                    }
+                }
+                bool gain_found = false;
+                bool tuning_found = false;
+                for (uint32_t index = frame_end; index > frame_start && !(gain_found && tuning_found);) {
+                    const auto* candidate = input->get(input, --index);
+                    if (!candidate || candidate->space_id != CLAP_CORE_EVENT_SPACE_ID ||
+                        candidate->type != CLAP_EVENT_NOTE_EXPRESSION ||
+                        candidate->size < sizeof(clap_event_note_expression_t)) continue;
+                    const auto& expression = *reinterpret_cast<const clap_event_note_expression_t*>(candidate);
+                    const auto adjustment = NoteReceiver::resolve_expression(expression, address, start.note_id,
+                        self.frequencies[address.key], self.nyquist, note_gain);
+                    if (!adjustment) continue;
+                    if (adjustment->kind == portable_dsp::SineVoiceEventKind::note_gain) {
+                        if (!gain_found) start.linear_gain = adjustment->linear_gain;
+                        gain_found = true;
+                    } else {
+                        if (!tuning_found) start.frequency_hz = adjustment->frequency_hz;
+                        tuning_found = true;
+                    }
+                }
+            };
             if (header->size < sizeof(clap_event_note_t) ||
                 !accept_note_input(header->time, frames, last_note_frame, note_input_count) ||
                 !notes.note(*reinterpret_cast<const clap_event_note_t*>(header),
-                            self.frequencies, self.nyquist, note_gain, self.release_frames, emit)) return false;
+                            self.frequencies, self.nyquist, note_gain, self.release_frames, emit, initialize)) return false;
         } else if (header->type == CLAP_EVENT_NOTE_EXPRESSION) {
             if (header->size < sizeof(clap_event_note_expression_t) ||
                 !accept_note_input(header->time, frames, last_note_frame, note_input_count) ||

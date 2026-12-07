@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
 namespace portable_dsp_clap {
 
@@ -19,11 +20,16 @@ struct NativeNotes {
         clap_event_note_t address{};
         std::uint64_t release_end{};
         bool active{};
+        bool started_in_frame{};
     };
 
     std::array<Slot, Voices> slots{};
     std::array<clap_event_note_t, Inputs + Voices> ends{};
     std::size_t end_count{};
+
+    void begin_frame() noexcept {
+        for (auto& slot : slots) slot.started_in_frame = false;
+    }
 
     bool end(clap_event_note_t note, uint32_t frame) noexcept {
         if (end_count == ends.size()) return false;
@@ -85,9 +91,27 @@ struct NativeNotes {
                (target.note_id == -1 || target.note_id == note.note_id);
     }
 
-    template <typename Emit, typename Frequencies>
-    bool note(const clap_event_note_t& input, const Frequencies& frequencies, double nyquist,
-              float level, std::size_t release_frames, const Emit& emit) noexcept {
+    static std::optional<portable_dsp::SineVoiceEvent> resolve_expression(
+        const clap_event_note_expression_t& input, const clap_event_note_t& address, uint32_t slot_id,
+        double frequency, double nyquist, float level) noexcept {
+        using portable_dsp::SineVoiceEvent;
+        using portable_dsp::SineVoiceEventKind;
+        if (!matches(address, input)) return {};
+        const auto frame = input.header.time;
+        if (input.expression_id == CLAP_NOTE_EXPRESSION_VOLUME && input.value > 0 && input.value <= 4) {
+            const float gain = level * static_cast<float>(address.velocity) * static_cast<float>(input.value);
+            return SineVoiceEvent{frame, SineVoiceEventKind::note_gain, slot_id, 0, gain};
+        }
+        if (input.expression_id == CLAP_NOTE_EXPRESSION_TUNING && input.value >= -120 && input.value <= 120) {
+            const double hz = frequency * std::exp2(input.value / 12);
+            if (hz < nyquist) return SineVoiceEvent{frame, SineVoiceEventKind::note_frequency, slot_id, hz};
+        }
+        return {};
+    }
+
+    template <typename Emit, typename Frequencies, typename Initialize>
+    bool note(clap_event_note_t input, const Frequencies& frequencies, double nyquist,
+              float level, std::size_t release_frames, const Emit& emit, const Initialize& initialize) noexcept {
         using portable_dsp::SineVoiceEventKind;
         const auto frame = input.header.time;
         if (!expire(frame)) return false;
@@ -104,11 +128,13 @@ struct NativeNotes {
                     break;
                 }
             }
-            const double hz = frequencies[input.key];
-            if (free == Voices || hz >= nyquist) return end(input, frame);
-            slots[free] = {input, 0, true};
-            return emit({frame, SineVoiceEventKind::note_on, static_cast<uint32_t>(free), hz,
-                         level * static_cast<float>(input.velocity)});
+            if (free == Voices) return end(input, frame);
+            portable_dsp::SineVoiceEvent start{frame, SineVoiceEventKind::note_on, static_cast<uint32_t>(free),
+                                               frequencies[input.key], level * static_cast<float>(input.velocity)};
+            initialize(input, start);
+            if (start.frequency_hz >= nyquist) return end(input, frame);
+            slots[free] = {input, 0, true, true};
+            return emit(start);
         }
 
         const bool choke = input.header.type == CLAP_EVENT_NOTE_CHOKE;
@@ -130,25 +156,14 @@ struct NativeNotes {
     template <typename Emit, typename Frequencies>
     bool expression(const clap_event_note_expression_t& input, const Frequencies& frequencies, double nyquist,
                     float level, const Emit& emit) noexcept {
-        using portable_dsp::SineVoiceEventKind;
-        const bool volume = input.expression_id == CLAP_NOTE_EXPRESSION_VOLUME;
-        if (!volume && input.expression_id != CLAP_NOTE_EXPRESSION_TUNING) return true;
-        const bool valid = volume ? input.value > 0 && input.value <= 4 : input.value >= -120 && input.value <= 120;
         const auto frame = input.header.time;
-        if (!valid) return true;
         if (!expire(frame)) return false;
         for (std::size_t i = 0; i < Voices; ++i) {
             const auto& slot = slots[i];
-            if (!slot.active || slot.release_end || !matches(slot.address, input)) continue;
-            const auto id = static_cast<uint32_t>(i);
-            if (volume) {
-                const float gain = level * static_cast<float>(slot.address.velocity) * static_cast<float>(input.value);
-                if (!emit({frame, SineVoiceEventKind::note_gain, id, 0, gain})) return false;
-            } else {
-                const double hz = frequencies[slot.address.key] * std::exp2(input.value / 12);
-                // An in-range CLAP offset can be inaudible at the host's current sample rate.
-                if (hz < nyquist && !emit({frame, SineVoiceEventKind::note_frequency, id, hz})) return false;
-            }
+            if (!slot.active || slot.release_end || slot.started_in_frame) continue;
+            const auto event = resolve_expression(input, slot.address, static_cast<uint32_t>(i),
+                                                  frequencies[slot.address.key], nyquist, level);
+            if (event && !emit(*event)) return false;
         }
         return true;
     }

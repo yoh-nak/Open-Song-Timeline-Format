@@ -1,4 +1,6 @@
 {
+  "ノートオンと同時のCLAP演奏表現を検証する": "Check CLAP expression on the note-on frame",
+  "同じフレームの音程と音量を、到着順にかかわらず発音開始時の音程とアタックに反映する。イベントを64フレームでまとめて送る場合と、16・48フレームに分けて送る場合を照合し、同じフレームの2件の終了通知も確認した。正式リリースは保留。": "Pitch and volume on the same frame determine the initial pitch and attack regardless of event order. The reference host compared one 64-frame block with 16- and 48-frame blocks and confirmed two end notifications on the same frame. The formal release remains on hold.",
   "CLAPネイティブのノートイベントを使う8音の参照音源を追加した。同じキーの2音に個別の音程と音量を適用し、リリースやチョークの終了通知が元のノートIDに戻ることを参考ホストで照合した。正式リリースは保留。": "The eight-voice reference instrument uses native CLAP note events. The reference host checked separate tuning and volume on two notes sharing a key, and verified that release and choke notifications return the original note ID. The formal release remains on hold.",
   "CLAPノートIDで同じキーの重なりを区別する": "Distinguish notes on the same key by CLAP note ID",
   "CLAP参照音源で一音の音程を変更する": "Retune one note in the CLAP reference instrument",

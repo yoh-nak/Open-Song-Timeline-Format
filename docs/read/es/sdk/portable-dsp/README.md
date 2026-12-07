@@ -3893,7 +3893,7 @@ Envía `CLAP_NOTE_EXPRESSION_TUNING` con la misma dirección MIDI explícita. Ca
 
 ### Distinguir notas superpuestas mediante el ID de CLAP
 
-Compila `portable_dsp_sine_native_clap` para usar el instrumento de referencia de ocho voces con eventos de nota nativos de CLAP. Envía dos eventos `NOTE_ON` por el puerto 0 con el mismo canal y tecla, y con IDs distintos. Envía un ajuste de +1 semitono al primer ID y una ganancia de 0,5 al segundo. El host compara la mezcla con dos voces DSP independientes. Si la expresión y el inicio comparten cuadro, envía primero el inicio.
+Compila `portable_dsp_sine_native_clap` para usar el instrumento de referencia de ocho voces con eventos de nota nativos de CLAP. Envía dos eventos `NOTE_ON` por el puerto 0 con el mismo canal y tecla, y con IDs distintos. Envía un ajuste de +1 semitono al primer ID y una ganancia de 0,5 al segundo. El host compara la mezcla con dos voces DSP independientes. La afinación y el volumen en el cuadro de inicio fijan el tono inicial y el nivel del ataque, independientemente del orden de envío. Si hay varios valores para un mismo parámetro, se aplica el último valor válido que coincida con la nota.
 
 El instrumento devuelve `NOTE_END` con la dirección original al terminar la liberación, al cortar una voz o al superar el límite de ocho voces. Si la cola del host está llena, se reintenta en el cuadro cero de una llamada posterior. Las expresiones fuera de rango y las frecuencias iguales o superiores a Nyquist conservan el sonido actual de la voz. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L47-L83)
 

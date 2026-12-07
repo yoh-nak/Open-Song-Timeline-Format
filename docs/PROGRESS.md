@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ノートオンと同時のCLAP演奏表現を検証する
+
+同じフレームの音程と音量を、到着順にかかわらず発音開始時の音程とアタックに反映する。イベントを64フレームでまとめて送る場合と、16・48フレームに分けて送る場合を照合し、同じフレームの2件の終了通知も確認した。正式リリースは保留。
+
 ## CLAPノートIDで同じキーの重なりを区別する
 
 CLAPネイティブのノートイベントを使う8音の参照音源を追加した。同じキーの2音に個別の音程と音量を適用し、リリースやチョークの終了通知が元のノートIDに戻ることを参考ホストで照合した。正式リリースは保留。

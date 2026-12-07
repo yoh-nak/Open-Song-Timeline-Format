@@ -115,6 +115,8 @@ The same CLAP sine examples support relative tuning of a held MIDI note on an ex
 
 The separate CLAP native note example supports eight simultaneous voices and addresses overlapping notes by their host note IDs. Its reference host checks independent tuning and gain, release and choke, and delivery of the original note address in deferred end notifications. [Native CLAP note IDs](../sdk/portable-dsp/README.md#clap-native-note-id)
 
+The native note example initializes pitch and attack level from matching expression values on the note-on frame. The reference host compares rendering the same events before and after note-on, including a block split at that frame and two note ends at the same later frame.
+
 The optional eight-voice timing probe verifies identical direct and CLAP samples over 128 consecutive stereo blocks with 128 addressed volume events per block. The documented Windows timings include OS scheduling. [Dense note-volume benchmark](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 The Node.js OSTF Tools reference host checks one plug-in parameter edit and Undo on a simulated backend. This example reuses the SDK proposal envelope. Native adapters and saved project interoperability remain open. [Scope and example](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

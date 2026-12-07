@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2361
+[All entries](PROGRESS.md) · 2301–2362
+
+<a id="ノートオンと同時のclap演奏表現を検証する"></a>
+## Check CLAP expression on the note-on frame
+
+Pitch and volume on the same frame determine the initial pitch and attack regardless of event order. The reference host compared one 64-frame block with 16- and 48-frame blocks and confirmed two end notifications on the same frame. The formal release remains on hold.
 
 <a id="clapノートidで同じキーの重なりを区別する"></a>
 ## Distinguish notes on the same key by CLAP note ID

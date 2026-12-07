@@ -1025,16 +1025,16 @@ bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
         },
     };
     std::array<float, frames> left{}, right{};
-    const auto render = [&](Events events) {
+    const auto render = [&](Events events, uint32_t length = frames, uint32_t offset = 0) {
         const clap_input_events_t input{
             &events,
             [](const clap_input_events_t* list) { return static_cast<uint32_t>(static_cast<const Events*>(list->ctx)->size()); },
             [](const clap_input_events_t* list, uint32_t index) { return static_cast<const Events*>(list->ctx)->begin()[index]; },
         };
-        float* buffers[]{left.data(), right.data()};
+        float* buffers[]{left.data() + offset, right.data() + offset};
         clap_audio_buffer_t stereo{buffers, nullptr, 2, 0, 0};
         clap_process_t block{};
-        block.frames_count = frames;
+        block.frames_count = length;
         block.audio_outputs = &stereo;
         block.audio_outputs_count = 1;
         block.in_events = &input;
@@ -1101,7 +1101,46 @@ bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
     const auto all = note(0, CLAP_EVENT_NOTE_CHOKE, -1, -1, -1);
     if (render({&all.header}) != CLAP_PROCESS_CONTINUE || received.count != 11) return false;
     for (std::size_t i = 0; i < 8; ++i) if (!ended(i + 3, 10 + i, 0)) return false;
-    return std::none_of(left.begin(), left.end(), [](float sample) { return sample != 0; });
+    if (std::any_of(left.begin(), left.end(), [](float sample) { return sample != 0; })) return false;
+
+    // Start the second voice with the frame's last valid gain and tuning, keeping its attack.
+    // The wildcard gain also reaches the already-held first voice at this frame.
+    auto start_second = note(16, CLAP_EVENT_NOTE_ON, 9);
+    auto initial_tune = tune;
+    initial_tune.header.time = 16;
+    initial_tune.note_id = 9;
+    auto shared_gain = note_volume_event(16, .5, -1, -1);
+    auto initial_gain = volume;
+    initial_gain.header.time = 16;
+    initial_gain.value = .25;
+    auto invalid_initial = initial_gain;
+    invalid_initial.value = 5;
+    plugin->reset(plugin);
+    if (render({&first.header, &initial_tune.header, &shared_gain.header, &start_second.header,
+                &initial_gain.header, &invalid_initial.header}) != CLAP_PROCESS_CONTINUE) return false;
+    const auto whole = left;
+    first_voice.reset();
+    second_voice.reset();
+    const SineVoiceEvent first_with_gain[]{
+        {0, SineVoiceEventKind::note_on, 7, 440, .125f},
+        {16, SineVoiceEventKind::note_gain, 7, 0, .0625f},
+    };
+    const SineVoiceEvent second_with_expression{
+        16, SineVoiceEventKind::note_on, 9, 440 * std::exp2(1.0 / 12), .03125f,
+    };
+    if (!first_voice.process(a.data(), frames, first_with_gain, std::size(first_with_gain)) ||
+        !second_voice.process(b.data(), frames, &second_with_expression, 1) || !matches_mix()) return false;
+
+    plugin->reset(plugin);
+    if (render({&first.header}, 16) != CLAP_PROCESS_CONTINUE) return false;
+    for (auto* header : {&start_second.header, &initial_tune.header, &shared_gain.header,
+                         &initial_gain.header, &invalid_initial.header}) header->time = 0;
+    if (render({&start_second.header, &initial_tune.header, &shared_gain.header, &initial_gain.header,
+                &invalid_initial.header}, frames - 16, 16) != CLAP_PROCESS_CONTINUE ||
+        left != whole || right != whole || received.count != 11) return false;
+    const auto stop_both = note(63, CLAP_EVENT_NOTE_CHOKE, -1, -1, -1);
+    return render({&stop_both.header}) == CLAP_PROCESS_CONTINUE && left.back() == 0 && right.back() == 0 &&
+           received.count == 13 && ended(11, 7, 63) && ended(12, 9, 63);
 }
 
 bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool native = false) {

@@ -1,4 +1,5 @@
 {
+  "The native note example initializes pitch and attack level from matching expression values on the note-on frame. The reference host compares rendering the same events before and after note-on, including a block split at that frame and two note ends at the same later frame.": "CLAPネイティブのサンプルでは、ノートオンと同じフレームの対象に一致する演奏表現から、発音開始時の音程とアタックの音量を決める。参考ホストはノートオンの前後にイベントを送る場合と、そのフレームでブロックを分けた場合の波形を比較し、後続の同じフレームで2音の終了通知を確認する。",
   "Native CLAP note IDs": "CLAPネイティブのノートID",
   "The separate CLAP native note example supports eight simultaneous voices and addresses overlapping notes by their host note IDs. Its reference host checks independent tuning and gain, release and choke, and delivery of the original note address in deferred end notifications.": "別モジュールのCLAPネイティブ音源サンプルは、同時に8音まで鳴らし、重なった音をホストのノートIDで指定する。参考ホストでは、個別の音量と音程、リリースとチョーク、再送した終了通知に元のアドレスが含まれることを確認する。",
   "CLAP note tuning": "CLAPのノート音程",

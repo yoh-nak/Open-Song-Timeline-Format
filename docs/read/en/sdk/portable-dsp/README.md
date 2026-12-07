@@ -3745,7 +3745,7 @@ Use `CLAP_NOTE_EXPRESSION_TUNING` with the same explicit MIDI address. Its value
 
 ### Address stacked notes by CLAP note ID
 
-Build `portable_dsp_sine_native_clap` to use the eight-voice reference instrument with the native CLAP note dialect. Send two `NOTE_ON` events on port 0 with the same channel and key and different note IDs. Address the first ID with a tuning expression of +1 semitone and the second with a volume expression of 0.5. The reference host checks the mixed samples against two independent DSP voices. For expression on the same frame as note-on, send note-on first.
+Build `portable_dsp_sine_native_clap` to use the eight-voice reference instrument with the native CLAP note dialect. Send two `NOTE_ON` events on port 0 with the same channel and key and different note IDs. Address the first ID with a tuning expression of +1 semitone and the second with a volume expression of 0.5. The reference host checks the mixed samples against two independent DSP voices. Tuning and volume on the note-on frame set the starting pitch and attack level, regardless of whether the host sends them before or after note-on. When several matching values arrive for the same property, the last usable value wins.
 
 The instrument emits `NOTE_END` with the original address after release, on choke, or when an incoming note exceeds the eight-voice limit. A full host event queue defers the notification to a later callback at frame zero. Out-of-range expression values and tuning at or above Nyquist retain the voice's current sound. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L47-L83)
 

@@ -1,4 +1,7 @@
 {
+  "The native note example initializes pitch and attack level from matching expression values on the note-on frame. The reference host compares rendering the same events before and after note-on, including a block split at that frame and two note ends at the same later frame.": "原生音符示例用与音符开启同帧且匹配的表情值设置起始音高和起音电平。参考宿主比较表情事件在音符开启前后的渲染结果，并验证了在该帧分块及两个音符在稍后的同一帧结束的情况。",
+  "ノートオンと同時のCLAP演奏表現を検証する": "验证音符开启帧的 CLAP 表情",
+  "同じフレームの音程と音量を、到着順にかかわらず発音開始時の音程とアタックに反映する。イベントを64フレームでまとめて送る場合と、16・48フレームに分けて送る場合を照合し、同じフレームの2件の終了通知も確認した。正式リリースは保留。": "同一帧的音高和音量决定起始音高和起音，与事件顺序无关。参考宿主比较了一个 64 帧块和分成 16、48 帧的结果，并确认两个结束通知发生在同一帧。正式发布仍暂缓。",
   "Native CLAP note IDs": "CLAP 原生音符 ID",
   "The separate CLAP native note example supports eight simultaneous voices and addresses overlapping notes by their host note IDs. Its reference host checks independent tuning and gain, release and choke, and delivery of the original note address in deferred end notifications.": "独立的 CLAP 原生音符示例支持八复音，通过宿主音符 ID 区分重叠音符。参考宿主验证独立调音和增益、释放及强制停止，还验证延迟的结束通知保留原始地址。",
   "CLAPネイティブのノートイベントを使う8音の参照音源を追加した。同じキーの2音に個別の音程と音量を適用し、リリースやチョークの終了通知が元のノートIDに戻ることを参考ホストで照合した。正式リリースは保留。": "八复音参考乐器使用 CLAP 原生音符事件。参考宿主验证了同一按键的两个音符可独立调整音高和音量，并确认释放和强制停止的通知返回原始音符 ID。正式发布仍暂缓。",
