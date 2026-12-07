@@ -85,7 +85,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **呼び出し方 / Call** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_dsp_render.py#L458) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/compare-high-pass-biquad.py#L124)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_dsp_render.py#L466) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/compare-high-pass-biquad.py#L124)
 
 ## sample_expression_source_lane
 

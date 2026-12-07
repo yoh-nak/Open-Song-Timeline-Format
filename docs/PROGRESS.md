@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## FIRを経由するサイドチェーンでVisitの境目を検証する
+
+2タップのFIRを通した検出信号を両SDKで照合した。再生位置が飛ぶ箇所と反復の境目で直前のサンプルが寄与し、2回目を無音に指定した場合も最初の1フレームだけその成分が残った。指定解除の保存・再読込・Undoと、係数が検証上限を超えた場合の拒否を確認した。
+
 ## 送信元のハードクリップとフェーダーの順序を検証する
 
 固定ゲイン、ハードクリップ、フェーダーの順に処理してコンプレッサーへ送る経路を検証した。エフェクトの順序を入れ替えた場合や、先にフェーダーを適用した場合は検出信号が変わる。2回目のコンプ指定を解除しても、保存したエフェクトの順序と経路を保持する。

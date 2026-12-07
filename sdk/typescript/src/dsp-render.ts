@@ -49,11 +49,17 @@ export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, 
     const noKernel = () => unsupported("This Visit sidechain graph cannot use a kernel.");
     if (sourceGraphs?.size && sourceGraphs.has(id(graph.id))) {
       const node = nodes[0]!;
-      const supportedNode = node.kind === "gain" || (node.kind === "saturator" && node.algorithm === "hard-clip");
+      const inline = node.kind === "fir" && object(node.kernel).kind === "inline";
+      const supportedNode = node.kind === "gain" || (node.kind === "saturator" && node.algorithm === "hard-clip") || inline;
       if (graph.role !== "effect" || (channels !== 1 && channels !== 2) || detector || nodes.length !== 1 || !supportedNode) {
-        unsupported("Visit detector source effects require a single fixed gain or hard-clip node.");
+        unsupported("Visit detector source effects require a single fixed gain, hard-clip or inline FIR node.");
       }
-      orderStages(graph, channels, id(main.id), undefined, 0, noKernel, noKernel);
+      if (inline) {
+        const coefficients = object(node.kernel).coefficients;
+        if (Array.isArray(coefficients)) remaining -= coefficients.length;
+        if (remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.");
+      }
+      orderStages(graph, channels, id(main.id), undefined, inline ? bufferSamples : 0, noKernel, noKernel);
       continue;
     }
     if (detector) {

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2476
+[Todos los registros](PROGRESS.md) · 2401–2477
+
+<a id="firを経由するサイドチェーンでvisitの境目を検証する"></a>
+## Verificar los límites de Visit con un FIR en la fuente de cadena lateral
+
+Ambos SDK coincidieron en el audio del detector de un FIR de dos coeficientes. La muestra anterior contribuyó en el salto de reproducción y en el límite de repetición. Cuando la segunda Visit se silenció, esa contribución solo quedó en su primer cuadro. Se comprobó guardar, reabrir y deshacer la eliminación de la selección, y rechazar los coeficientes que excedían el límite de verificación.
 
 <a id="送信元のハードクリップとフェーダーの順序を検証する"></a>
 ## Verificar el orden del recorte duro y el fader de la fuente

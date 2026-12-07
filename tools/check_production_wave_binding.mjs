@@ -474,11 +474,16 @@ async function checkVisitSidechainDetector(limits) {
     ["clip-bypassed", "postFader", false, true, true, "alternate-comp", "passes"],
     ["clip-silent-repeat", "postFader", false, true, true, null, "passes"],
     ["clip-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["fir-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["fir-silent-repeat", "postFader", false, true, true, null, "passes"],
+    ["fir-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const channels = label.startsWith("stereo-") ? 2 : 1;
     const clip = label.startsWith("clip-");
+    const fir = label.startsWith("fir-");
+    const thresholdDb = fir ? -96 : -24;
     const insert = clip || label.startsWith("insert-");
-    const sourceOrder = insert ? ["source-gain"] : [];
+    const sourceOrder = fir ? ["source-fir"] : insert ? ["source-gain"] : [];
     if (clip) sourceOrder.push("source-clip");
     if (label === "clip-reversed") sourceOrder.reverse();
     const bypassed = { "insert-bypassed": "source-gain", "clip-bypassed": "source-clip" }[label];
@@ -496,6 +501,7 @@ async function checkVisitSidechainDetector(limits) {
         "stereo-cleared": ["stereo-original", "stereo-silent-repeat"],
         "insert-cleared": ["insert-pre", "insert-silent-repeat"],
         "clip-cleared": ["clip-post", "clip-silent-repeat"],
+        "fir-cleared": ["fir-post", "fir-silent-repeat"],
       }[label];
       const original = await readArchive(originalLabel);
       archive = await clear(original);
@@ -505,6 +511,9 @@ async function checkVisitSidechainDetector(limits) {
       if (label === "insert-cleared") {
         await assert.rejects(clear(await readArchive("insert-unsupported")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /detector source effects/.test(failure.message));
+      } else if (fir) {
+        await assert.rejects(clear(await readArchive("fir-budget")),
+          failure => failure.diagnostic?.code === "SDK.RESOURCE_LIMIT" && /DSP dependency/.test(failure.message));
       } else if (label === "cleared") {
         await assert.rejects(clear(await readArchive("disconnected")), failure => failure.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
       } else if (channels === 2) {
@@ -551,13 +560,17 @@ async function checkVisitSidechainDetector(limits) {
       assert.equal(sourceDevice.status, "mapped");
       const input = Buffer.alloc(wet.length * 8);
       wet.forEach((sample, index) => input.writeDoubleLE(sample, index * 8));
-      const source = await renderPortableDspSerial(view, sourceDevice.graphId, input, renderOptions);
+      const sourceOptions = fir ? { ...renderOptions, maxDelaySamples: 2 * channels } : renderOptions;
+      const source = await renderPortableDspSerial(view, sourceDevice.graphId, input, sourceOptions);
       assert.equal(source.status, "complete");
       assert.equal(source.completedFrames, 110);
       const rendered = Buffer.from(source.output.copyBytes());
+      if (fir) for (const index of [24, 55]) assert.notEqual(rendered.readDoubleLE(index * 8), wet[index]);
       wet = wet.map((sample, index) => {
         const actual = rendered.readDoubleLE(index * 8);
-        assert.equal(actual, slot.deviceId === "source-gain" ? sample * 4 : Math.max(-0.25, Math.min(0.25, sample)));
+        const expected = fir ? sample + (wet[index - 1] ?? 0) * 0.75
+          : slot.deviceId === "source-gain" ? sample * 4 : Math.max(-0.25, Math.min(0.25, sample));
+        assert.equal(actual, expected);
         return actual;
       });
     }
@@ -581,7 +594,7 @@ async function checkVisitSidechainDetector(limits) {
       const actual = rendered.readDoubleLE(index * 8);
       const start = index - index % channels;
       const peak = Math.max(...samples.slice(start, start + channels).map(Math.abs));
-      const expected = mainFrame[index % channels] * 10 ** (-0.75 * Math.max(0, 20 * Math.log10(Math.max(peak, 1e-20)) + 24) / 20);
+      const expected = mainFrame[index % channels] * 10 ** (-0.75 * Math.max(0, 20 * Math.log10(Math.max(peak, 1e-20)) - thresholdDb) / 20);
       assert.ok(Math.abs(actual - expected) <= 1e-14 && Math.abs(actual - peer.readDoubleLE(index * 8)) <= 1e-14);
       return actual;
     }));
@@ -654,6 +667,15 @@ async function checkVisitSidechainDetector(limits) {
   assert.deepEqual(results.get("clip-silent-repeat"), [...clipped.slice(0, 55), ...Array(55).fill(0)]);
   assert.deepEqual(outputs.get("clip-cleared").slice(0, 55), outputs.get("clip-post").slice(0, 55));
   assert.notDeepEqual(outputs.get("clip-cleared").slice(55), outputs.get("clip-post").slice(55));
+  const filtered = results.get("fir-post");
+  assert.deepEqual(filtered, pre.map((sample, index) => (sample + (pre[index - 1] ?? 0) * 0.75) / 2));
+  const retained = pre[54] * 0.75 / 2;
+  assert.notEqual(retained, 0);
+  assert.deepEqual(results.get("fir-silent-repeat"), [...filtered.slice(0, 55), retained, ...Array(54).fill(0)]);
+  assert.notEqual(outputs.get("fir-silent-repeat")[55], 0.25);
+  assert.deepEqual(outputs.get("fir-silent-repeat").slice(56), Array(54).fill(0.25));
+  assert.deepEqual(outputs.get("fir-cleared").slice(0, 55), outputs.get("fir-post").slice(0, 55));
+  assert.notDeepEqual(outputs.get("fir-cleared").slice(55), outputs.get("fir-post").slice(55));
   assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }
 

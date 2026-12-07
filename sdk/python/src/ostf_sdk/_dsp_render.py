@@ -75,11 +75,19 @@ def _check_dsp_for_visit_edit(project, path, graphs, max_checks, source_graphs=(
 
         if source_graphs and _id(graph.get("id")) in source_graphs:
             node = nodes[0]
-            supported_node = node.get("kind") == "gain" or (node.get("kind") == "saturator" and node.get("algorithm") == "hard-clip")
+            inline = node.get("kind") == "fir" and _row(node.get("kernel")).get("kind") == "inline"
+            supported_node = (node.get("kind") == "gain" or
+                              (node.get("kind") == "saturator" and node.get("algorithm") == "hard-clip") or inline)
             if (graph.get("role") != "effect" or channels not in (1, 2) or detector
                     or len(nodes) != 1 or not supported_node):
-                _unsupported("Visit detector source effects require a single fixed gain or hard-clip node.")
-            _order_stages(graph, channels, _id(main.get("id")), None, 0, no_kernel, no_kernel)
+                _unsupported("Visit detector source effects require a single fixed gain, hard-clip or inline FIR node.")
+            if inline:
+                coefficients = node["kernel"].get("coefficients")
+                if isinstance(coefficients, list):
+                    remaining -= len(coefficients)
+                if remaining < 0:
+                    raise SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.")
+            _order_stages(graph, channels, _id(main.get("id")), None, _BUFFER_SAMPLES if inline else 0, no_kernel, no_kernel)
             continue
         if detector:
             if (graph.get("role") != "effect" or channels not in (1, 2) or detector.get("channels") != channels

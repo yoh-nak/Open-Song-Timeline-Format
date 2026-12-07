@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2476
+[All entries](PROGRESS.md) · 2401–2477
+
+<a id="firを経由するサイドチェーンでvisitの境目を検証する"></a>
+## Verify Visit boundaries with FIR in the sidechain source
+
+The two SDKs matched detector audio from a two-tap FIR. The prior sample contributed at the source jump and the repeat boundary. With the second Visit set to silence, that contribution remained for its first frame only. The checks verified saving, reopening and undoing the override clear, and rejection when coefficients exceeded the validation limit.
 
 <a id="送信元のハードクリップとフェーダーの順序を検証する"></a>
 ## Verify source hard clip and fader order

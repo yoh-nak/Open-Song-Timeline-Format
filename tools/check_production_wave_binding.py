@@ -668,11 +668,16 @@ def check_visit_sidechain_detector(detached, directory):
         ("clip-bypassed", "postFader", False, True, True, "alternate-comp", "passes"),
         ("clip-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("clip-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("fir-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-silent-repeat", "postFader", False, True, True, None, "passes"),
+        ("fir-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         channels = 2 if label.startswith("stereo-") else 1
         clip = label.startswith("clip-")
+        fir = label.startswith("fir-")
+        threshold_db = -96 if fir else -24
         insert = clip or label.startswith("insert-")
-        source_order = ["source-gain"] if insert else []
+        source_order = ["source-fir"] if fir else ["source-gain"] if insert else []
         if clip:
             source_order.append("source-clip")
         if label == "clip-reversed":
@@ -700,7 +705,7 @@ def check_visit_sidechain_detector(detached, directory):
         production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "deviceIds": ["key-comp"]})
         production["devices"] = [{"id": "key-comp", "role": "effect", "enabled": True, "bypass": False,
                                   "portableDspGraphId": "key-comp", "rendererSelection": "portable"}]
-        if insert:
+        if source_order:
             room["deviceIds"] = source_order
             production["devices"].extend({**production["devices"][0], "id": device_id, "portableDspGraphId": device_id,
                                           "bypass": device_id == bypassed} for device_id in source_order)
@@ -717,16 +722,18 @@ def check_visit_sidechain_detector(detached, directory):
                 if document["role"] == "dsp":
                     graph, = member["graphs"]
                     graph.update(id="key-comp", name="Room key compressor", tailFrames=0, channels=channels,
-                                 nodes=[{"id": "filter", "kind": "compressor", "channels": channels, "thresholdDb": -24, "ratio": 4,
+                                 nodes=[{"id": "filter", "kind": "compressor", "channels": channels, "thresholdDb": threshold_db, "ratio": 4,
                                          "kneeDb": 0, "attackFrames": 0, "releaseFrames": 0, "makeupDb": 0}])
                     graph["inputs"][0]["channels"] = channels
                     graph["inputs"].append({"id": "detector", "binding": "sidechain", "channels": channels, "required": False})
                     graph["connections"].append({"from": {"kind": "input", "id": "detector"},
                                                  "to": {"kind": "node", "id": "filter", "port": "detector"}})
-                    if insert:
-                        member["graphs"].append({**graph, "id": "source-gain", "name": "Detector source gain",
+                    if source_order:
+                        kind = {"kind": "fir", "kernel": {"kind": "inline", "coefficients": [1, 0.75]}} if fir else {"kind": "gain", "gain": 4}
+                        source_id = "source-fir" if fir else "source-gain"
+                        member["graphs"].append({**graph, "id": source_id, "name": "Detector source effect",
                                                  "inputs": graph["inputs"][:1], "connections": graph["connections"][:-1],
-                                                 "nodes": [{"id": "filter", "kind": "gain", "channels": channels, "gain": 4}]})
+                                                 "nodes": [{"id": "filter", "channels": channels, **kind}]})
                     if clip:
                         member["graphs"].append({**member["graphs"][-1], "id": "source-clip", "name": "Detector source clip",
                                                  "nodes": [{"id": "filter", "kind": "saturator", "channels": channels,
@@ -736,7 +743,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if clip:
+            if fir:
+                original_label, rival_label = "fir-post", "fir-silent-repeat"
+            elif clip:
                 original_label, rival_label = "clip-post", "clip-silent-repeat"
             elif insert:
                 original_label, rival_label = "insert-pre", "insert-silent-repeat"
@@ -803,11 +812,18 @@ def check_visit_sidechain_detector(detached, directory):
                 continue
             source_device = next(device for device in view.portable_device_dependencies if device.device_id == slot.device_id)
             assert source_device.status == "mapped"
-            source_result = render_portable_dsp_serial(view, source_device.graph_id, struct.pack(f"<{len(wet)}d", *wet), render_options)
+            source_options = {**render_options, "maxDelaySamples": 2 * channels} if fir else render_options
+            source_result = render_portable_dsp_serial(view, source_device.graph_id, struct.pack(f"<{len(wet)}d", *wet), source_options)
             assert source_result["status"] == "complete" and source_result["completedFrames"] == 110
             actual = struct.unpack(f"<{len(wet)}d", source_result["output"].copy_bytes())
-            expected = tuple(sample * 4 for sample in wet) if slot.device_id == "source-gain" else tuple(
-                max(-0.25, min(0.25, sample)) for sample in wet)
+            if slot.device_id == "source-fir":
+                previous = (0, *wet[:-1])
+                expected = tuple(sample + last * 0.75 for sample, last in zip(wet, previous))
+                assert all(expected[index] != wet[index] for index in (24, 55))
+            elif slot.device_id == "source-gain":
+                expected = tuple(sample * 4 for sample in wet)
+            else:
+                expected = tuple(max(-0.25, min(0.25, sample)) for sample in wet)
             assert actual == expected
             wet = actual
         samples = tuple(sample * gain for sample in wet)
@@ -821,7 +837,7 @@ def check_visit_sidechain_detector(detached, directory):
         assert result["status"] == "complete" and result["completedFrames"] == 110
         assert result["sidechainIdentity"] == {"portId": "detector", "sha256": digest(key), "byteLength": len(key)}
         peaks = (max(map(abs, samples[index:index + channels])) for index in range(0, len(samples), channels))
-        expected = tuple(sample * 10 ** (-0.75 * max(0, 20 * log10(max(peak, 1e-20)) + 24) / 20)
+        expected = tuple(sample * 10 ** (-0.75 * max(0, 20 * log10(max(peak, 1e-20)) - threshold_db) / 20)
                          for peak in peaks for sample in main_frame)
         output = result["output"].copy_bytes()
         rendered[label] = struct.unpack(f"<{len(samples)}d", output)
@@ -905,7 +921,21 @@ def check_visit_sidechain_detector(detached, directory):
             except SdkError as failure:
                 assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "detector source effects" in str(failure), failure
             else:
-                raise AssertionError("Visit editing must refuse a detector source effect outside the fixed-gain subset")
+                raise AssertionError("Visit editing must refuse a tanh detector source effect")
+        if label == "fir-post":
+            dsp_path = "companions/dsp.json"
+            dsp = json.loads(members[dsp_path])
+            source_graph = next(graph for graph in dsp["graphs"] if graph["id"] == "source-fir")
+            source_graph["nodes"][0]["kernel"]["coefficients"] = [1] * 512
+            members[dsp_path] = encode(dsp)
+            over_budget = write_with_production(members, manifest, production)
+            (directory / "visit-sidechain-fir-budget.ostfp").write_bytes(over_budget)
+            try:
+                clear(inspect_edition_ostfp(over_budget, LIMITS).original)
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.RESOURCE_LIMIT" and "DSP dependency" in str(failure), failure
+            else:
+                raise AssertionError("The inline FIR coefficients must count against the Visit dependency budget")
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
@@ -940,6 +970,15 @@ def check_visit_sidechain_detector(detached, directory):
     assert results["clip-silent-repeat"] == clipped[:55] + (0,) * 55
     assert rendered["clip-cleared"][:55] == rendered["clip-post"][:55]
     assert rendered["clip-cleared"][55:] != rendered["clip-post"][55:]
+    filtered = results["fir-post"]
+    assert filtered == tuple((sample + last * 0.75) / 2 for sample, last in zip(pre, (0, *pre[:-1])))
+    silent = results["fir-silent-repeat"]
+    assert silent[:55] == filtered[:55]
+    assert silent[55] == pre[54] * 0.75 / 2 != 0 and silent[56:] == (0,) * 54
+    assert rendered["fir-silent-repeat"][55] != 0.25, silent[55]
+    assert rendered["fir-silent-repeat"][56:] == (0.25,) * 54
+    assert rendered["fir-cleared"][:55] == rendered["fir-post"][:55]
+    assert rendered["fir-cleared"][55:] != rendered["fir-post"][55:]
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 

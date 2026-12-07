@@ -1,4 +1,6 @@
 {
+  "2タップのFIRを通した検出信号を両SDKで照合した。再生位置が飛ぶ箇所と反復の境目で直前のサンプルが寄与し、2回目を無音に指定した場合も最初の1フレームだけその成分が残った。指定解除の保存・再読込・Undoと、係数が検証上限を超えた場合の拒否を確認した。": "The two SDKs matched detector audio from a two-tap FIR. The prior sample contributed at the source jump and the repeat boundary. With the second Visit set to silence, that contribution remained for its first frame only. The checks verified saving, reopening and undoing the override clear, and rejection when coefficients exceeded the validation limit.",
+  "FIRを経由するサイドチェーンでVisitの境目を検証する": "Verify Visit boundaries with FIR in the sidechain source",
   "固定ゲイン、ハードクリップ、フェーダーの順に処理してコンプレッサーへ送る経路を検証した。エフェクトの順序を入れ替えた場合や、先にフェーダーを適用した場合は検出信号が変わる。2回目のコンプ指定を解除しても、保存したエフェクトの順序と経路を保持する。": "The verified route applies fixed gain, hard clip and the fader in that order before sending the detector signal to the compressor. Reversing the effects or applying the fader first changes the detector signal. Clearing the Comp override for the second Visit preserves the saved device order and route.",
   "送信元のハードクリップとフェーダーの順序を検証する": "Verify source hard clip and fader order",
   "固定ゲインを通るサイドチェーンのVisit編集": "Edit a Visit with a fixed-gain sidechain source",
