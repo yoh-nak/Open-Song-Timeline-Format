@@ -4010,6 +4010,8 @@ python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_D
 
 La comprobación compartida usa el mismo guardado, reapertura y verificación en Linux, macOS y Windows. Los artefactos de macOS y Windows incluyen los archivos de referencia y el resultado guardado por el adaptador. `macos-clap-sidechain-evidence` · `windows-clap-sidechain-evidence`
 
+La tarea multiplataforma vuelve a verificar cada resultado y compara el contenido guardado y el PCM estéreo antes de editar, tras guardar y tras reabrir mediante el adaptador. El informe `clap-sidechain-cross-platform-comparison` conserva las identidades de los binarios de cada plataforma y registra la diferencia máxima entre muestras de cada captura.
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

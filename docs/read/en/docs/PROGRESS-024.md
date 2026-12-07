@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2397
+[All entries](PROGRESS.md) · 2301–2398
+
+<a id="clapサイドチェーンの再生結果をos間で照合する"></a>
+## Compare CLAP sidechain replay across operating systems
+
+The GitHub Linux evidence and local Windows evidence were compared. All 4,500 stereo frames matched byte for byte before editing, after saving and after the adapter reopened. Saved content and routing matched as well. A CI job now gathers and compares results from all three operating systems. Formal release remains on hold.
 
 <a id="clapの保存と再読込を3つのosで共通検証する"></a>
 ## Share CLAP Save and Reopen checks across three operating systems

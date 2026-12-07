@@ -4010,6 +4010,8 @@ python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_D
 
 共通の検査手順で、Linux・macOS・Windows のCIが同じ保存、再読込、照合を実行します。macOSとWindowsの成果物には、参照データとアダプターが実際に保存した結果が入ります。 `macos-clap-sidechain-evidence` · `windows-clap-sidechain-evidence`
 
+OS 間の比較ジョブは、各成果物を再検査し、変更前・保存後・アダプターでの再読込について、保存内容とステレオ PCM を照合します。`clap-sidechain-cross-platform-comparison` には、各 OS の実行ファイルの識別情報と、各出力の最大サンプル差が記録されます。
+
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

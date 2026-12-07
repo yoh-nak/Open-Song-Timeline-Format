@@ -3877,6 +3877,8 @@ python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_D
 
 The shared distribution check runs the same save, reopen and evidence verification on Linux, macOS and Windows. The macOS and Windows artifacts contain both the reference replay and the adapter's saved run. `macos-clap-sidechain-evidence` · `windows-clap-sidechain-evidence`
 
+The cross-platform job rechecks each export and compares the saved project contents and stereo PCM before editing, after saving, and after the adapter reopens. The `clap-sidechain-cross-platform-comparison` report keeps each platform's binary identities and records the maximum sample difference for every capture.
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

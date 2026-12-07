@@ -1,4 +1,7 @@
 {
+  "An offline comparison job rechecks each platform export, compares the saved project members and input bindings, and measures stereo PCM differences in all three captures. The GitHub Linux export and the local Windows export both produced byte-identical PCM for 4500 frames per capture. The report retains each platform's native binary identities.": "离线比较任务重新验证各平台的导出结果、比较保存的工程成员和输入绑定，并测量三个采集阶段的立体声 PCM 差异。GitHub Linux 与本地 Windows 的每次采集均产生逐字节一致的 4,500 帧 PCM。报告保留各平台的原生二进制文件标识。",
+  "CLAPサイドチェーンの再生結果をOS間で照合する": "跨操作系统核对 CLAP 侧链回放",
+  "GitHubで生成したLinuxの記録と手元のWindowsの記録を比較した。変更前、保存後、アダプター再読込の各4500フレームは、左右ともバイト単位で一致した。保存内容と接続も一致した。3つのOSの成果物を集約して比較するCIジョブを追加した。正式リリースは保留。": "比较了 GitHub 的 Linux 记录和本地 Windows 记录。编辑前、保存后及适配器重新打开后的 4,500 帧立体声均逐字节一致，保存内容和路由也一致。新增 CI 任务汇总并比较三个系统的结果。正式发布暂缓。",
   "The Linux, macOS and Windows jobs use one distribution checker for the paired OSTFP replay, external capture checks and separate adapter Save and Reopen. The macOS and Windows artifacts include the same evidence categories as Linux. The shared checker has been run locally on Windows.": "Linux、macOS 和 Windows 任务共用一个发布检查器，核对 OSTFP 对照回放、外部采集以及适配器分别保存和重新打开的操作。macOS 和 Windows 的产物与 Linux 包含相同类别的记录。共用检查器已在 Windows 本地运行。",
   "CLAPの保存と再読込を3つのOSで共通検証する": "在三个操作系统上共用 CLAP 保存和重新打开检查",
   "参照再生とホストアダプターの保存・再読込を検査する共通手順をLinux、macOS、WindowsのCIに接続した。Windowsの手元では共通手順が通過し、保存したOSTFP、4500フレームのPCM、接続記録と照合記録を出力した。ほかのOSの新しいジョブはGitHubで確認する。正式リリースは保留。": "Linux、macOS 和 Windows 的 CI 接入了同一个参考回放与适配器保存、重开检查。Windows 本地运行通过，并导出保存的 OSTFP、4,500 帧 PCM、路由记录和回执。其他系统的新检查将在 GitHub 上运行。正式发布暂缓。",

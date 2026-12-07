@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2397
+[Todos los registros](PROGRESS.md) · 2301–2398
+
+<a id="clapサイドチェーンの再生結果をos間で照合する"></a>
+## Comparar la cadena lateral CLAP entre sistemas operativos
+
+Se compararon los resultados de Linux en GitHub y los de Windows local. Los 4.500 cuadros estéreo coincidieron byte a byte antes de editar, tras guardar y al reabrir mediante el adaptador. También coincidieron el contenido guardado y el enrutamiento. Una tarea de CI ahora reúne y compara los resultados de los tres sistemas. La publicación formal sigue en pausa.
 
 <a id="clapの保存と再読込を3つのosで共通検証する"></a>
 ## Compartir la verificación de guardado y reapertura CLAP en tres sistemas
