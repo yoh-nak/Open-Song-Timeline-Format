@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2435
+[All entries](PROGRESS.md) · 2401–2436
+
+<a id="履歴内の証拠を保持してproduction-wavを束縛する"></a>
+## Bind a Production WAV while preserving historical evidence
+
+Both SDKs restored the exact historical ZIP including its original evidence after binding a WAV. The operation rejects evidence attached to the current package because it requires separate review.
 
 <a id="expressionとportable-dspを保持してwavを束縛する"></a>
 ## Bind a WAV while preserving Expression and Portable DSP

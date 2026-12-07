@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2435
+[全部记录](PROGRESS.md) · 2401–2436
+
+<a id="履歴内の証拠を保持してproduction-wavを束縛する"></a>
+## 绑定 Production WAV 并保留历史证据
+
+绑定 WAV 后，两套 SDK 均逐字节恢复包含原始证据的历史 ZIP。当前档案上的活动证据需要另行审查，因此此操作会拒绝这类档案。
 
 <a id="expressionとportable-dspを保持してwavを束縛する"></a>
 ## 绑定 WAV 并保留 Expression 和 Portable DSP

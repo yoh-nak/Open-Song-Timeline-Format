@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2435
+[Todos los registros](PROGRESS.md) · 2401–2436
+
+<a id="履歴内の証拠を保持してproduction-wavを束縛する"></a>
+## Vincular un WAV de Production conservando la evidencia histórica
+
+Ambos SDK restauraron el ZIP histórico exacto con su evidencia original tras vincular un WAV. La operación rechaza la evidencia adjunta al paquete actual porque requiere una revisión independiente.
 
 <a id="expressionとportable-dspを保持してwavを束縛する"></a>
 ## Vincular un WAV conservando Expression y Portable DSP

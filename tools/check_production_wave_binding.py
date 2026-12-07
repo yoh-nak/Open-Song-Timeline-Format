@@ -12,7 +12,8 @@ import wave
 from zipfile import ZIP_STORED, ZipFile
 
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
-from ostf_sdk import OstfpLimits, SdkError, bind_ostfp_production_wave, inspect_edition_ostfp
+from ostf_sdk import OstfpLimits, SdkError, bind_ostfp_production_wave, inspect_edition_ostfp, restore_candidate_history_snapshot
+from ostf_sdk._package_evidence import build_package_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION = "mix/production.json"
@@ -36,7 +37,8 @@ def pcm_wav(channels, rate):
     return buffer.getvalue()
 
 
-def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, companions=False, opaque=False):
+def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, companions=False, opaque=False,
+            active_evidence=False, archived=None):
     template = ROOT / "examples/6.0/a-path-into-the-chorus.ostfp"
     with ZipFile(template) as bundle:
         members = {name: bundle.read(name) for name in bundle.namelist()}
@@ -83,6 +85,17 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
         members[path] = encode({"format": "Example-Opaque", "version": "1.0.0"})
         manifest["documents"].append({"role": "metadata", "id": "unknown", "path": path, "family": "Example-Opaque",
                                       "version": "1.0.0", "sha256": digest(members[path])})
+    if archived is not None:
+        history_path = "history/reviewed.ostfp"
+        members[history_path] = archived
+        manifest["history"] = [{"id": "reviewed", "path": history_path, "kind": "project", "formatVersion": "2.0.0",
+                                "sha256": digest(archived), "byteLength": len(archived)}]
+    if active_evidence:
+        path, identifier, role = "evidence/reproduction.json", "original-evidence", "reproducibility"
+        evidence = build_package_evidence(manifest, role, identifier)
+        members[path] = encode(evidence)
+        manifest["documents"].append({"id": identifier, "role": role, "path": path, "family": evidence["profile"],
+                                      "version": evidence["profileVersion"], "sha256": digest(members[path])})
     members["manifest.json"] = encode(manifest)
     buffer = BytesIO()
     with ZipFile(buffer, "w", ZIP_STORED) as bundle:
@@ -117,6 +130,17 @@ def main():
         )
     opaque = fixture(take, room, opaque=True)
     opaque_expected = inspect_edition_ostfp(opaque, LIMITS).original.identify()
+    active = fixture(take, room, active_evidence=True)
+    active_expected = inspect_edition_ostfp(active, LIMITS).original.identify()
+    history = fixture(take, room, companions=True, archived=active)
+    history_project = inspect_edition_ostfp(history, LIMITS)
+    history_expected = history_project.original.identify()
+    history_candidate = bind_ostfp_production_wave(history, history_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take).copy_bytes()
+    history_reopened = inspect_edition_ostfp(history_candidate, LIMITS)
+    assert history_reopened.history == history_project.history
+    restored = restore_candidate_history_snapshot(history_candidate, LIMITS, "reviewed", LIMITS)
+    assert restored.output.copy_bytes() == active and restored.output_identity == active_expected
+    assert history_reopened.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
 
     wrong_project = fixture(take, room, project_id="different-project")
     wrong_metadata = fixture(take, room, frame_count=9)
@@ -130,13 +154,15 @@ def main():
         ("duplicate-path", candidate, reopened.original.identify(), LIMITS, "room", "room", TARGET_PATH.upper(), room, "SDK.INVALID_ARGUMENT"),
         ("archive-limit", source, expected, OstfpLimits(len(source), 16, 100_000), "take", "pkg-take", TARGET_PATH, take, "SDK.RESOURCE_LIMIT"),
         ("opaque-companion", opaque, opaque_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, "SDK.UNSUPPORTED_FORMAT"),
+        ("active-evidence", active, active_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, "SDK.UNSUPPORTED_FORMAT"),
     ]
     with TemporaryDirectory() as tmp:
         directory = Path(tmp)
         cases = []
         for name, archive, reviewed, limits, resource, asset, path, wav, error in [
                 ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
-                ("companions", shared, shared_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases]:
+                ("companions", shared, shared_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
+                ("history", history, history_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases]:
             request = (archive, reviewed, limits, resource, asset, path, wav)
             if error:
                 try:
@@ -153,11 +179,11 @@ def main():
                           "resource": resource, "asset": asset, "path": path, "error": error})
         (directory / "cases.json").write_bytes(encode(cases))
         subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory], check=True, timeout=30)
-        for label, result in (("correct", candidate), ("companions", shared_candidate)):
+        for label, result in (("correct", candidate), ("companions", shared_candidate), ("history", history_candidate)):
             with ZipFile(BytesIO(result)) as py, ZipFile(directory / f"{label}-bound-js.ostfp") as js:
                 assert set(py.namelist()) == set(js.namelist())
                 assert all(py.read(name) == js.read(name) for name in py.namelist())
-    print("PASS installed Production WAV binding: member parity, Expression and DSP preservation, and eight refusals in both SDKs")
+    print("PASS installed Production WAV binding: companion and historical evidence preservation, member parity and nine refusals in both SDKs")
 
 
 if __name__ == "__main__":

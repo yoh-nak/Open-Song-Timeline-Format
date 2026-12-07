@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 履歴内の証拠を保持してProduction WAVを束縛する
+
+WAVを束縛したOSTFPから履歴プロジェクトを復元し、元の証拠を含むZIPがバイト単位で一致することを両SDKで確認した。現在のパッケージに付いた証拠は別途確認が必要なため、操作を拒否する。
+
 ## ExpressionとPortable DSPを保持してWAVを束縛する
 
 Musical ExpressionとPortable DSPを含むOSTFPで、元のProduction WAVを追加できるようにした。二つの付随文書、ProductionとScoreへの照合情報、共有素材の束縛は保存候補にも保持される。

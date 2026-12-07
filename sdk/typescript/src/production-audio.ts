@@ -21,12 +21,12 @@ export async function bindOstfpProductionWave(
   }
   const manifest = project.readMember("manifest.json");
   const descriptor = parseJson(manifest.copyBytes()) as {
-    documents: { path: string; role: string }[]; assets: { id: string; path?: string }[]; history?: unknown;
+    documents: { path: string; role: string }[]; assets: { id: string; path?: string }[];
   };
   const productionCompanion = descriptor.documents.find(document => document.role === "productionSession");
-  if (!productionCompanion || "history" in descriptor
+  if (!productionCompanion
       || descriptor.documents.some(document => !["productionSession", "expression", "dsp"].includes(document.role))) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Production with optional Expression or DSP companions and no package history.");
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Production with optional Expression or DSP companions.");
   }
   const { path } = productionCompanion;
   if (!project.unboundResources.some(row => row.documentPath === path && row.resourceKind === "productionAsset" && row.resourceId === resourceId)) {

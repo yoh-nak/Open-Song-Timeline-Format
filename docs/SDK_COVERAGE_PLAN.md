@@ -713,7 +713,7 @@ The gain edit fixture stages a change on a disabled native route with an unbound
 
 The reference rebind exercise supplies the original detector WAV to an OSTFP with an unbound Production asset. It checks the reviewed archive identity and the saved WAV digest, length and audio layout. The candidate adds the WAV and its Manifest binding, preserving the original Production and Score bytes. Windows verifies both saved route states and rejects stale projects, different WAV bytes and already-bound sources.
 
-TypeScript, JavaScript and Python bind the original WAV to an explicitly selected unbound Production audio resource in OSTFP 2.0.0. Optional Musical Expression and Portable DSP documents retain their exact bytes, Production and Score pins, and existing resource bindings. The CLAP and distribution fixtures compare candidate members from both SDK implementations. [API contract](../sdk/API_REFERENCE.md#bind-the-original-production-wav)
+TypeScript, JavaScript and Python bind the original WAV to an explicitly selected unbound Production audio resource in OSTFP 2.0.0. Optional Musical Expression and Portable DSP documents retain their bytes, Production and Score pins, and existing resource bindings. Embedded history preserves exact project and evidence bytes. The CLAP and distribution fixtures compare candidate members from both SDK implementations. [API contract](../sdk/API_REFERENCE.md#bind-the-original-production-wav)
 
 The distribution exercise also binds a stereo recording in an OSTFP without plug-ins. It verifies the selected Audio Region placement, the other unbound resource, and member equality in both SDKs. A different project, wrong audio or declared layout, duplicate binding or output path, and an exceeded archive limit are rejected.
 

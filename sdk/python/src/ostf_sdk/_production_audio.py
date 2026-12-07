@@ -23,9 +23,9 @@ def bind_ostfp_production_wave(
     descriptor = parse_json(manifest.copy_bytes())
     documents = descriptor["documents"]
     production_companion = next((document for document in documents if document["role"] == "productionSession"), None)
-    if (production_companion is None or "history" in descriptor
+    if (production_companion is None
             or any(document["role"] not in {"productionSession", "expression", "dsp"} for document in documents)):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Production with optional Expression or DSP companions and no package history.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Production with optional Expression or DSP companions.")
     path = production_companion["path"]
     if not any(row.document_path == path and row.resource_kind == "productionAsset" and row.resource_id == resource_id
                for row in project.unbound_resources):

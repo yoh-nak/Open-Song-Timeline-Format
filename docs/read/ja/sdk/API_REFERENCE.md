@@ -1633,7 +1633,7 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 TypeScriptとJavaScriptでは `bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)` を呼び出し、戻り値は `Promise<ByteSequence>`。Pythonでは `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)` を呼び出し、戻り値は `ByteSequence`。確認済みZIPの識別情報、保存済みProduction素材ID、新しいManifest素材IDとメンバーパス、元のPCM WAVEのバイト列を渡します。
 
-保存候補の作成時に、宣言されたSHA-256、バイト長、サンプルレート、フレーム数、チャンネル数を照合します。対象はProductionを含み、Musical ExpressionとPortable DSPを任意に含む、履歴のないOSTFP 2.0.0です。WAVとManifestの束縛を追加し、付随文書と既存の束縛を含めて他のメンバーを保持します。ほかの付随文書のロールは未対応として報告します。プレビュー、条件付き保存、Undoはホストが管理します。
+保存済みのSHA-256、長さ、サンプルレート、フレーム数、チャンネル数を照合します。Productionと任意のMusical Expression・Portable DSPを持つOSTFP 2.0.0に、WAVとManifestの束縛を追加します。既存のメンバーと束縛を保持し、埋め込まれた履歴プロジェクトには元の証拠が残ります。現在のパッケージの証拠やほかの付随文書のロールには別途確認が必要です。プレビュー、条件付き保存、Undoはホストが管理します。
 
 確認後にアーカイブが変わると `SDK.STALE_ARTIFACT`。素材が存在しないか、すでに束縛されている場合は `SDK.UNRESOLVED_RESOURCE`。音声の不一致、素材IDの重複、メンバーパスの衝突では `SDK.INVALID_ARGUMENT`。パッケージのパスや上限に関するエラーは既存のZIP診断を使用します。 [参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 

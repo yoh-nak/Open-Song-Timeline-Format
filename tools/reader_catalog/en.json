@@ -1,4 +1,6 @@
 {
+  "履歴内の証拠を保持してProduction WAVを束縛する": "Bind a Production WAV while preserving historical evidence",
+  "WAVを束縛したOSTFPから履歴プロジェクトを復元し、元の証拠を含むZIPがバイト単位で一致することを両SDKで確認した。現在のパッケージに付いた証拠は別途確認が必要なため、操作を拒否する。": "Both SDKs restored the exact historical ZIP including its original evidence after binding a WAV. The operation rejects evidence attached to the current package because it requires separate review.",
   "ExpressionとPortable DSPを保持してWAVを束縛する": "Bind a WAV while preserving Expression and Portable DSP",
   "Musical ExpressionとPortable DSPを含むOSTFPで、元のProduction WAVを追加できるようにした。二つの付随文書、ProductionとScoreへの照合情報、共有素材の束縛は保存候補にも保持される。": "An OSTFP containing Musical Expression and Portable DSP can now receive the original Production WAV. The candidate retains both companions, their Production and Score pins, and the shared asset bindings.",
   "プラグインを使わずにProduction WAVの束縛を検証する": "Verify Production WAV binding in a plug-in-free project",
