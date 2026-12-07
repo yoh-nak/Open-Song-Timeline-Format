@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2498
+[Todos los registros](PROGRESS.md) · 2401–2499
+
+<a id="モノラルの検出用busをvisit編集で保持する"></a>
+## Conservar un bus detector mono al editar una Visit
+
+Se sumaron dos pistas mono en un bus mono y se aplicó recorte duro después de la suma. Las referencias JavaScript y Python en Windows cotejaron 110 fotogramas y comprobaron ambas tomas y el bypass. Silenciar una pista en la repetición conservó la señal de la otra. Guardar y deshacer preservaron los WAV y la ruta. Se rechazaron las entradas que no coinciden en número de canales.
 
 <a id="sendのゲインと有効状態をvisit編集で保持する"></a>
 ## Conservar la ganancia y el estado de activación del envío al editar una Visit

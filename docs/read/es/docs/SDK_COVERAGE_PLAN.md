@@ -834,6 +834,8 @@ La ruta del detector también admite un envío estéreo habilitado. Las dos refe
 
 Un envío a la ruta de origen del detector puede comenzar deshabilitado y activarse con automatización escalonada. Ambas referencias Windows verifican la ganancia escalonada y lineal del envío tras el salto y la repetición. El editor comprueba el envío que puede activarse y su fuente como dependencias, conserva las líneas al guardar y al deshacer de forma exacta, y rechaza la automatización de envíos fuera de la ruta.
 
+Un bus detector mono puede recibir entradas mono compatibles. Las pruebas JavaScript y Python de Windows usan dos WAV mono, comparan la suma del bus con cada entrada independiente y verifican ambas tomas con recorte duro y bypass. El silencio explícito en la repetición conserva la otra pista. Guardar y deshacer de forma exacta preservan el WAV y la ruta. Se rechazan las entradas con distinto número de canales.
+
 La prueba de guardado y deshacer con revisión también incluye ese grafo FIR con referencia a Production. Ambos anfitriones reabren el cambio guardado, el archivo exacto recuperado al deshacer y la edición concurrente, y ejecutan el FIR con la misma entrada explícita. Verifican que la nueva evidencia referencia al documento DSP actualizado y que una referencia DSP obsoleta a Production impide reabrir el paquete aunque coincidan los hashes del Manifest y de la evidencia.
 
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.

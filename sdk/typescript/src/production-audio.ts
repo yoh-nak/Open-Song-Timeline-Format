@@ -313,11 +313,11 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
         const channel = channelById.get(channelId);
         const inputs = incoming.get(channelId) ?? [];
         const track = channel?.kind === "audioTrack" && inputs.length === 0;
-        const bus = channel?.kind === "bus" && channel.audioChannels === 2 && inputs.length >= 2 &&
+        const bus = channel?.kind === "bus" && inputs.length >= 2 &&
           inputs.every(edge => (edge.kind === "output" || edge.kind === "send") &&
-            channelById.get(edge.sourceChannelId)?.audioChannels === 2);
+            channelById.get(edge.sourceChannelId)?.audioChannels === channel.audioChannels);
         if (!track && !bus) {
-          throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require leaf Audio Tracks and stereo Buses fed by at least two stereo audio routes.");
+          throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require leaf Audio Tracks and Buses fed by at least two audio routes of matching channel width.");
         }
         automationTargets.add(channelId);
         for (const input of inputs) pending.push(input.sourceChannelId);

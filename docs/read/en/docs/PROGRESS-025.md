@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2498
+[All entries](PROGRESS.md) · 2401–2499
+
+<a id="モノラルの検出用busをvisit編集で保持する"></a>
+## Preserve a mono detector Bus in Visit edits
+
+We summed two mono tracks on a mono Bus and applied hard clipping after the sum. Windows JavaScript and Python references compared 110 frames and checked both detector taps and bypass. Silencing one track on the repeat preserved the other track’s signal. Save and Undo preserved the WAVs and routing, and inputs of different widths were rejected.
 
 <a id="sendのゲインと有効状態をvisit編集で保持する"></a>
 ## Preserve Send gain and enabled state in Visit edits

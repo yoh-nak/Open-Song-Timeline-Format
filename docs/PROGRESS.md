@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## モノラルの検出用BusをVisit編集で保持する
+
+2本のモノラルトラックを1本のモノラルBusにまとめ、合流後にハードクリップをかけた。WindowsのJavaScript・Pythonで110フレームを照合し、両方の検出経路とバイパスを確認した。反復区間で片方を無音にしても、もう片方の信号は残った。保存とUndoでWAV素材と経路を保持し、チャンネル数が混在する入力は拒否した。
+
 ## Sendのゲインと有効状態をVisit編集で保持する
 
 保存時は無効なSendを、再生中に有効にする例を検証した。元のSource Tickでオン・オフと段階式・線形のゲインを評価すると、ジャンプ先でSendが有効になり、反復の先頭で無効に戻った。WindowsのJavaScript・Pythonで110ステレオフレームを照合し、指定解除を保存しても両レーンを保持し、Undoで元のOSTFPを復元した。

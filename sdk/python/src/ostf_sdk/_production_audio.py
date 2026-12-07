@@ -279,12 +279,13 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
                 channel = channel_by_id[channel_id]
                 inputs = incoming.get(channel_id, ())
                 track = channel["kind"] == "audioTrack" and not inputs
-                bus = (channel["kind"] == "bus" and channel["audioChannels"] == 2 and len(inputs) >= 2
-                       and all(edge.kind in {"output", "send"} and channel_by_id[edge.source_channel_id]["audioChannels"] == 2
+                bus = (channel["kind"] == "bus" and len(inputs) >= 2
+                       and all(edge.kind in {"output", "send"}
+                               and channel_by_id[edge.source_channel_id]["audioChannels"] == channel["audioChannels"]
                                for edge in inputs))
                 if not track and not bus:
                     raise SdkError("SDK.UNSUPPORTED_FORMAT",
-                                   "Visit sidechains require leaf Audio Tracks and stereo Buses fed by at least two stereo audio routes.")
+                                   "Visit sidechains require leaf Audio Tracks and Buses fed by at least two audio routes of matching channel width.")
                 automation_targets.add(channel_id)
                 pending.extend(edge.source_channel_id for edge in inputs)
     if checked_sidechains != sidechain_count:

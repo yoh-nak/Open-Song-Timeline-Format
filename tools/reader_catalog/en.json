@@ -1,4 +1,6 @@
 {
+  "2本のモノラルトラックを1本のモノラルBusにまとめ、合流後にハードクリップをかけた。WindowsのJavaScript・Pythonで110フレームを照合し、両方の検出経路とバイパスを確認した。反復区間で片方を無音にしても、もう片方の信号は残った。保存とUndoでWAV素材と経路を保持し、チャンネル数が混在する入力は拒否した。": "We summed two mono tracks on a mono Bus and applied hard clipping after the sum. Windows JavaScript and Python references compared 110 frames and checked both detector taps and bypass. Silencing one track on the repeat preserved the other track’s signal. Save and Undo preserved the WAVs and routing, and inputs of different widths were rejected.",
+  "モノラルの検出用BusをVisit編集で保持する": "Preserve a mono detector Bus in Visit edits",
   "Sendのゲインと有効状態をVisit編集で保持する": "Preserve Send gain and enabled state in Visit edits",
   "保存時は無効なSendを、再生中に有効にする例を検証した。元のSource Tickでオン・オフと段階式・線形のゲインを評価すると、ジャンプ先でSendが有効になり、反復の先頭で無効に戻った。WindowsのJavaScript・Pythonで110ステレオフレームを照合し、指定解除を保存しても両レーンを保持し、Undoで元のOSTFPを復元した。": "We verified a Send that was saved disabled and enabled during playback. At the original Source Ticks, the Send switched on at the source jump and off at repeat entry. The Windows JavaScript and Python references compared 110 stereo frames with step and linear Send gain. Saving the cleared override preserved both lanes, and Undo restored the original OSTFP.",
   "Sendで検出用Busへ送る経路をVisit編集で保持する": "Preserve a Send to the detector Bus in Visit edits",
