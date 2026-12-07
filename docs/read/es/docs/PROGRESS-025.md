@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2455
+[Todos los registros](PROGRESS.md) · 2401–2456
+
+<a id="繰り返しの二回目だけルーム音声を無音にする"></a>
+## Silenciar el audio ambiente solo en la segunda visita
+
+La selección guardada por visita en el grupo de tomas produjo audio estéreo y ambiente en la primera visita, y solo estéreo en la segunda. Los primeros 55 cuadros coincidieron con la repetición ordinaria y se conservaron los bytes del WAV ambiente.
 
 <a id="繰り返すvisitで出力サンプルの時刻を引き継ぐ"></a>
 ## Mantener el reloj de muestras al repetir una visita

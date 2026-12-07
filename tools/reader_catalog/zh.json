@@ -1,4 +1,7 @@
 {
+  "繰り返しの二回目だけルーム音声を無音にする": "仅在第二次 Visit 将房间声设为静音",
+  "Audio Take Groupに保存したVisit別の無音指定を読み取り、一回目はステレオとルーム音声、二回目はステレオ音声だけを出力した。一回目の55フレームは通常の繰り返しと一致し、ルームWAVのバイト列は保持された。": "音频录制组中按 Visit 保存的静音选择使第一次播放包含立体声和房间声，第二次只输出立体声。前 55 帧与普通重复一致，房间声 WAV 字节保持不变。",
+  "A saved Audio Take Group override selects explicit silence for the room Comp only on the second Visit. Both reference hosts use the active Audio Region slices from the SDK. The first 55 PCM frames match the ordinary repeat and the second Visit retains only the stereo source. The original room WAV stays bound and byte-exact.": "已保存的音频录制组覆盖仅在第二次 Visit 为房间声 Comp 选择显式静音。两个参考宿主均使用 SDK 返回的活动音频区段切片。前 55 个 PCM 帧与普通重复一致，第二次 Visit 只保留立体声源。原始房间声 WAV 仍已绑定且字节保持不变。",
   "繰り返すVisitで出力サンプルの時刻を引き継ぐ": "重复 Visit 时保持连续的采样时钟",
   "同じ二つの音声区間を続けて再生した。両SDKは各Visitで同じ素材範囲と位相を返し、参考ホストはVisit間で同じ出力クロックを使った。二度目の先頭の小数フレーム位置を含め、ステレオPCM全110フレームが一致した。": "连续播放相同的两个音频区间两次。两种 SDK 均对各 Visit 返回相同的源范围和相位。参考宿主跨 Visit 保持同一输出时钟。110 个立体声 PCM 帧全部一致，包括第二次 Visit 的小数帧起点。",
   "A second Visit repeats both source intervals at the next Performance Tick. Both SDKs report the same local source slices and native phase for each Visit. The reference hosts keep one output sample clock through both Visits, so the repeated part begins at a different fractional frame phase. The full 110 stereo PCM frames match byte for byte.": "第二个 Visit 从下一 Performance Tick 起重复两个源区间。两种 SDK 对每个 Visit 均返回相同的局部源切片和原生相位。参考宿主在两个 Visit 间保持同一个输出采样时钟，因此重复段以不同的小数帧相位开始。110 个立体声 PCM 帧逐字节一致。",

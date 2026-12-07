@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2455
+[All entries](PROGRESS.md) · 2401–2456
+
+<a id="繰り返しの二回目だけルーム音声を無音にする"></a>
+## Silence the room source on the second Visit only
+
+The saved per-Visit selection in the Audio Take Group produced stereo and room audio on the first Visit, and stereo audio alone on the second. The first 55 frames matched the ordinary repeat and the room WAV bytes were preserved.
 
 <a id="繰り返すvisitで出力サンプルの時刻を引き継ぐ"></a>
 ## Keep the sample clock continuous through a repeated Visit

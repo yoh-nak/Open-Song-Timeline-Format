@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 繰り返しの二回目だけルーム音声を無音にする
+
+Audio Take Groupに保存したVisit別の無音指定を読み取り、一回目はステレオとルーム音声、二回目はステレオ音声だけを出力した。一回目の55フレームは通常の繰り返しと一致し、ルームWAVのバイト列は保持された。
+
 ## 繰り返すVisitで出力サンプルの時刻を引き継ぐ
 
 同じ二つの音声区間を続けて再生した。両SDKは各Visitで同じ素材範囲と位相を返し、参考ホストはVisit間で同じ出力クロックを使った。二度目の先頭の小数フレーム位置を含め、ステレオPCM全110フレームが一致した。

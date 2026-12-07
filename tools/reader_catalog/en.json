@@ -1,4 +1,6 @@
 {
+  "繰り返しの二回目だけルーム音声を無音にする": "Silence the room source on the second Visit only",
+  "Audio Take Groupに保存したVisit別の無音指定を読み取り、一回目はステレオとルーム音声、二回目はステレオ音声だけを出力した。一回目の55フレームは通常の繰り返しと一致し、ルームWAVのバイト列は保持された。": "The saved per-Visit selection in the Audio Take Group produced stereo and room audio on the first Visit, and stereo audio alone on the second. The first 55 frames matched the ordinary repeat and the room WAV bytes were preserved.",
   "繰り返すVisitで出力サンプルの時刻を引き継ぐ": "Keep the sample clock continuous through a repeated Visit",
   "同じ二つの音声区間を続けて再生した。両SDKは各Visitで同じ素材範囲と位相を返し、参考ホストはVisit間で同じ出力クロックを使った。二度目の先頭の小数フレーム位置を含め、ステレオPCM全110フレームが一致した。": "The same two audio intervals were played twice. Both SDKs returned the same source ranges and phases for each Visit. The reference hosts kept one output clock across the Visits. All 110 stereo PCM frames matched, including the fractional start of the second Visit.",
   "有限Visitの途中で飛んでも元のフェードを保持する": "Preserve the original fade across a finite Visit cut",
