@@ -1835,6 +1835,8 @@ python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_w
 
 Para rangos largos, `compare` divide la medición según el límite de ventanas y devuelve un solo resultado con las posiciones originales y la última ventana más corta si corresponde. El RMS del rango se mide sobre la selección completa. Las solicitudes JSON enviadas por entrada estándar usan el límite de ventanas anunciado por solicitud.
 
+En una comparación por lotes, la CLI coteja la identidad, el tamaño y las marcas de tiempo de las entradas tras medir el rango completo y después de cada lote. Si detecta un cambio, devuelve `input_changed` en lugar de las mediciones.
+
 Usa esta solicitud para consultar el nombre de la herramienta, el esquema de entrada, el formato de audio admitido y las versiones de los resultados y errores.
 
 ```json

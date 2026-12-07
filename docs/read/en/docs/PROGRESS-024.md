@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2331
+[All entries](PROGRESS.md) · 2301–2332
+
+<a id="分割比較中のwav変更を検出する"></a>
+## Detect changed WAV inputs during a batched comparison
+
+The local CLI checks both source files after the full-range inspection and after each batch. A detected change ends the comparison with `input_changed`. Tests cover same-length rewrites and removal during inspection. The formal release remains on hold.
 
 <a id="ローカルcliで長いwavの比較を分割して測定する"></a>
 ## Batch long WAV comparisons in the local CLI

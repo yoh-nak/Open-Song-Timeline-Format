@@ -1760,6 +1760,8 @@ python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_w
 
 For long ranges, `compare` splits the work at the inspected window limit, then returns one report with the original frame positions and any shorter final window. Range-level RMS comes from a measurement over the full selected range. JSON requests sent through standard input use the advertised per-request window limit.
 
+During a batched comparison the CLI checks each input’s file identity, size and timestamps after the range inspection and after each batch. If it detects a change, it returns `input_changed` in place of measurements.
+
 Use this request to discover the tool name, input schema, supported audio format, and result and error versions.
 
 ```json

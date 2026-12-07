@@ -70,6 +70,8 @@ The local WAV adapter offers `compare` and `describe-comparison` subcommands for
 
 The standalone comparison CLI splits long ranges at the advertised native window limit and merges the windows with absolute frame positions. Range RMS uses a native inspection over the full selection.
 
+The batched CLI comparison checks both inputs’ local file identity, size and timestamps after the full-range inspection and after each batch. It reports `input_changed` on a detected change.
+
 Standalone WAV tools also read WAVE_FORMAT_EXTENSIBLE PCM16 and packed PCM24 when valid bits match container width and the mask specifies front-center mono or front-left/right stereo. Windows CLI verifies both widths and layouts; MCP processes an extensible mono PCM24 source. WAV writes use classic PCM headers. [WAV input formats](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 Standalone inspection and extraction also support 24 valid bits in a 32-bit extensible PCM container. Extraction preserves the valid samples in packed PCM24. Windows CLI and MCP checks cover metadata, signed endpoints, ranges and byte equality. CLI rejects nonzero low bytes and removes an interrupted output. [PCM24 import](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2331
+[Todos los registros](PROGRESS.md) · 2301–2332
+
+<a id="分割比較中のwav変更を検出する"></a>
+## Detectar cambios de WAV durante la comparación por lotes
+
+La CLI local coteja ambos archivos después de inspeccionar el rango completo y tras cada lote. Termina con `input_changed` si detecta cambios. Se probaron reescrituras de igual longitud y la eliminación durante la inspección. La publicación formal sigue en pausa.
 
 <a id="ローカルcliで長いwavの比較を分割して測定する"></a>
 ## Comparar WAV largos por lotes en la CLI local

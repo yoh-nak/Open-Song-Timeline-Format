@@ -1,4 +1,22 @@
 {
+  "分割比較中のWAV変更を検出する": {
+    "ja": "分割比較中のWAV変更を検出する",
+    "en": "Detect changed WAV inputs during a batched comparison",
+    "es": "Detectar cambios de WAV durante la comparación por lotes",
+    "zh": "在分批比较时检测 WAV 输入变化"
+  },
+  "長いWAVを比較するローカルCLIが、範囲全体の計測後と各分割区間の計測後に入力2つのファイル情報を照合する。変更を検出すると `input_changed` で終了する。同じサイズの書き換えと計測中のファイル削除を試験した。正式リリースは保留。": {
+    "ja": "長いWAVを比較するローカルCLIが、範囲全体の計測後と各分割区間の計測後に入力2つのファイル情報を照合する。変更を検出すると `input_changed` で終了する。同じサイズの書き換えと計測中のファイル削除を試験した。正式リリースは保留。",
+    "en": "The local CLI checks both source files after the full-range inspection and after each batch. A detected change ends the comparison with `input_changed`. Tests cover same-length rewrites and removal during inspection. The formal release remains on hold.",
+    "es": "La CLI local coteja ambos archivos después de inspeccionar el rango completo y tras cada lote. Termina con `input_changed` si detecta cambios. Se probaron reescrituras de igual longitud y la eliminación durante la inspección. La publicación formal sigue en pausa.",
+    "zh": "本地 CLI 在整段检测后和每批结束后核对两个源文件。发现变化时以 `input_changed` 结束比较。测试覆盖同长度改写和检测期间删除文件。正式发布仍暂缓。"
+  },
+  "The batched CLI comparison checks both inputs’ local file identity, size and timestamps after the full-range inspection and after each batch. It reports `input_changed` on a detected change.": {
+    "en": "The batched CLI comparison checks both inputs’ local file identity, size and timestamps after the full-range inspection and after each batch. It reports `input_changed` on a detected change.",
+    "ja": "分割比較CLIは、範囲全体の計測後と各分割区間の計測後に、両方の入力のファイル識別子・サイズ・時刻情報を照合する。変更を検出すると `input_changed` を返す。",
+    "es": "La comparación por lotes de la CLI coteja la identidad, el tamaño y las marcas de tiempo de ambas entradas tras la inspección del rango completo y tras cada lote. Si detecta un cambio, devuelve `input_changed`.",
+    "zh": "CLI 分批比较会在整段检测后和每批结束后核对两个输入文件的标识、大小与时间戳。检测到变化时返回 `input_changed`。"
+  },
   "ローカルCLIで長いWAVの比較を分割して測定する": {
     "ja": "ローカルCLIで長いWAVの比較を分割して測定する",
     "en": "Batch long WAV comparisons in the local CLI",

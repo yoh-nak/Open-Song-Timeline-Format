@@ -11,7 +11,10 @@ import sys
 import tempfile
 import uuid
 import wave
+from unittest.mock import patch
 from xml.etree import ElementTree as ET
+
+import wav_gain_local_tool as local_tool
 
 
 def chunk(tag, payload):
@@ -422,6 +425,53 @@ def check_external_client(tool, root, descriptor):
     usage = subprocess.run([tool, "--json-errors"], capture_output=True)
     assert usage.returncode == 2 and not usage.stdout
     assert json.loads(usage.stderr) == {"errorVersion": 1, "code": "usage"}
+
+
+def check_comparison_source_changes(root):
+    before = root / "changing-before.wav"
+    after = root / "changing-after.wav"
+    summary = {"sampleRateHz": 48000, "channels": 1, "frames": 4}
+    arguments = {"before": before.name, "after": after.name, "framesPerWindow": 1}
+    for stage, path, remove, expected in (("summary", before, False, []), (0, after, False, [0]),
+                                         (2, before, True, [0, 2])):
+        write_pcm24(before, 1, [1, 2, 3, 4])
+        write_pcm24(after, 1, [2, 4, 6, 8])
+        original = path.stat()
+        batches = []
+
+        def change():
+            if remove:
+                path.unlink()
+            else:
+                write_pcm24(path, 1, [11, 12, 13, 14])
+                assert path.stat().st_size == original.st_size
+                os.utime(path, ns=(original.st_atime_ns, original.st_mtime_ns + 2_000_000_000))
+
+        def execute(_, directory, request):
+            assert directory == root
+            if request["method"] == "describe_comparison":
+                return {"maxWindows": 2}
+            if request["method"] == "inspect":
+                if stage == "summary" and request["arguments"]["source"] == after.name:
+                    change()
+                return summary
+            options = request["arguments"]
+            if "startFrame" not in options:
+                raise local_tool.ToolError("window_limit")
+            start = options["startFrame"]
+            batches.append(start)
+            if stage == start:
+                change()
+            return summary | {"startFrame": start, "frames": options["frameCount"], "windows": []}
+
+        with patch.object(local_tool, "execute", execute):
+            try:
+                local_tool.compare_cli(None, root, arguments)
+            except local_tool.ToolError as error:
+                assert error.code == "input_changed", error
+            else:
+                raise AssertionError("Expected the batched comparison to reject a changed source.")
+        assert batches == expected
 
 
 def check_local_tool(tool, root, descriptor):
@@ -2628,6 +2678,7 @@ def check_crest_factor_comparison(tool, root):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
+        check_comparison_source_changes(root)
         descriptor = check_descriptor(sys.argv[1], root)
         check_gain(sys.argv[1], root, descriptor)
         check_pcm24_gain(sys.argv[1], root)

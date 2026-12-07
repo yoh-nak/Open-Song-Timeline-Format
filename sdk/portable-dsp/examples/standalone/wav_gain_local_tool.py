@@ -5,6 +5,7 @@ import argparse
 import json
 import ntpath
 from pathlib import Path, PureWindowsPath
+import stat
 import sys
 
 from wav_gain_client import ToolError, discover, invoke_operation, render
@@ -569,6 +570,16 @@ def wav_artifact(name, result):
     return {"artifact": {"name": name, "mediaType": "audio/wav"}, "audioResult": result}
 
 
+def comparison_source_stamp(path):
+    try:
+        info = path.stat(follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode):
+        return None
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
 def compare_cli(executable, directory, arguments):
     """Read long comparisons in aligned batches using the native inspection limit."""
     try:
@@ -581,11 +592,21 @@ def compare_cli(executable, directory, arguments):
     max_windows = descriptor["maxWindows"]
     if type(max_windows) is not int or max_windows < 1:
         raise ToolError("incompatible_descriptor")
+    paths = tuple(source_path(directory, arguments[key]) for key in ("before", "after"))
+    source_stamps = tuple(comparison_source_stamp(path) for path in paths)
+    if None in source_stamps:
+        raise ToolError("input_open")
+
+    def check_sources():
+        if tuple(comparison_source_stamp(path) for path in paths) != source_stamps:
+            raise ToolError("input_changed")
+
     bounds = {key: arguments[key] for key in ("startFrame", "frameCount") if key in arguments}
     before, after = (
         execute(executable, directory, {"method": "inspect", "arguments": {"source": arguments[key], **bounds}})
         for key in ("before", "after")
     )
+    check_sources()
     fields = ("frames", "sampleRateHz", "channels")
     start = before.get("startFrame", 0)
     frames, rate, channels = (before[key] for key in fields)
@@ -601,6 +622,7 @@ def compare_cli(executable, directory, arguments):
         batch = execute(executable, directory, {"method": "compare", "arguments": batch_args | {
             "startFrame": start + offset, "frameCount": count,
         }})
+        check_sources()
         if (batch.pop("startFrame"), batch.pop("frames"), batch["sampleRateHz"], batch["channels"]) != (
             start + offset, count, rate, channels,
         ):

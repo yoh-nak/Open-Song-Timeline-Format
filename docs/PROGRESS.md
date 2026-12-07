@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 分割比較中のWAV変更を検出する
+
+長いWAVを比較するローカルCLIが、範囲全体の計測後と各分割区間の計測後に入力2つのファイル情報を照合する。変更を検出すると `input_changed` で終了する。同じサイズの書き換えと計測中のファイル削除を試験した。正式リリースは保留。
+
 ## ローカルCLIで長いWAVの比較を分割して測定する
 
 独立したWAV比較CLIが窓数上限を超える範囲を分割して測り、フレーム位置と末尾の短い窓を保って1つの結果を返す。範囲全体のRMSは指定範囲を通しで測定した結果を使う。正式リリースは保留。

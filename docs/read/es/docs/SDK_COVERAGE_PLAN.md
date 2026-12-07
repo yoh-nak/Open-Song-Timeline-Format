@@ -76,6 +76,8 @@ El adaptador WAV local ofrece `compare` y `describe-comparison` para comparar pi
 
 La CLI de comparación divide rangos largos según el límite nativo de ventanas y conserva las posiciones absolutas de los cuadros al unirlos. El RMS se mide con la inspección nativa sobre toda la selección.
 
+La comparación por lotes de la CLI coteja la identidad, el tamaño y las marcas de tiempo de ambas entradas tras la inspección del rango completo y tras cada lote. Si detecta un cambio, devuelve `input_changed`.
+
 Las herramientas WAV autónomas también leen PCM16 y PCM24 empaquetado en WAVE_FORMAT_EXTENSIBLE cuando los bits válidos coinciden con el ancho del contenedor y la máscara indica mono frontal central o estéreo frontal izquierdo y derecho. CLI Windows verifica ambos anchos y disposiciones. MCP procesa PCM24 mono extensible. La escritura usa cabeceras PCM clásicas. [Formatos de entrada WAV](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 La inspección y la extracción autónomas admiten 24 bits válidos en un contenedor PCM extensible de 32 bits. La extracción conserva las muestras válidas en PCM24 empaquetado. CLI y MCP en Windows verifican metadatos, extremos con signo, intervalos e igualdad de bytes. CLI rechaza bytes bajos distintos de cero y elimina la salida interrumpida. [Importación PCM24](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

@@ -1835,6 +1835,8 @@ python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_w
 
 范围较长时，`compare` 按窗口数上限分批测量，返回一份保留原始帧位置及末尾较短窗口的结果。整段 RMS 来自对完整选定范围的测量。通过标准输入发送的 JSON 请求适用工具公布的单次窗口数上限。
 
+分批比较时，CLI 会在整段测量后和每批结束后核对两个输入文件的标识、大小和时间戳。若检测到变化，返回 `input_changed`，并省略测量结果。
+
 使用此请求查询工具名称、输入架构、受支持的音频格式以及结果和错误格式的版本。
 
 ```json

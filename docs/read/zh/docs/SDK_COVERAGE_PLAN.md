@@ -76,6 +76,8 @@ C ABI WAV 文件效果通过 CLI 和 MCP 公布输出格式标签及编码映射
 
 独立比较 CLI 按原生工具公布的窗口数上限分批测量长范围，并按绝对帧位置合并。整段 RMS 由原生工具对完整选区测量。
 
+CLI 分批比较会在整段检测后和每批结束后核对两个输入文件的标识、大小与时间戳。检测到变化时返回 `input_changed`。
+
 当有效位数等于容器位宽，且声道掩码为前置中央单声道或前置左右立体声时，独立 WAV 工具还可读取 WAVE_FORMAT_EXTENSIBLE PCM16 与打包 PCM24。Windows CLI 验证两种位宽和布局，MCP 处理扩展格式单声道 PCM24。WAV 输出使用传统 PCM 头。 [WAV 输入格式](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 独立检查和提取也支持扩展 PCM 的 32 位容器中 24 个有效位。提取时以打包 PCM24 保留有效采样。Windows CLI 与 MCP 核对元数据、有符号端点、范围和字节一致性。CLI 拒绝非零低位字节并清理中断输出。 [导入 PCM24](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
