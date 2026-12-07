@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2416
+[All entries](PROGRESS.md) · 2401–2417
+
+<a id="複数リージョンの検出信号を3つのosで照合する"></a>
+## Compare a multi-Region detector signal across three operating systems
+
+Added CLAP exports with overlapping regions to the Linux, macOS and Windows comparison job. It verifies each export offline and compares the source crops and placements, mixed detector signal and stereo output. It records the maximum sample difference for each operating system.
 
 <a id="複数リージョンの実clap出力をオフラインで検証する"></a>
 ## Verify native CLAP output from multiple regions offline

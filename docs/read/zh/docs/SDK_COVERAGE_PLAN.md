@@ -681,6 +681,8 @@ JavaScript 参考宿主使用 TypeScript SDK 重新打开同一个包含多个�
 python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py REPLAY_DIR/native-detector-regions --verify-native-regions
 ```
 
+跨平台比较现在要求 Linux、macOS 和 Windows 各提供一份多区域导出结果。先离线验证各份结果，再比对保存的项目成员、裁剪片段的标识和位置、混合检测信号的标识以及立体声 PCM。报告保留原有的单区域结果，并增加已验证的多区域输入及各平台的最大输出差。 [跨平台比较](../../../../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
+
 释放测试通过两个独立的 WAV 绑定和不同的保存偏移解析立体声主输入和单声道检测输入。Windows 宿主检查裁剪区间、逐样本比较不同块大小的输出，并验证输出准确恢复为保存的立体声主输入。
 
 JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。

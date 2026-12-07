@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2416
+[Todos los registros](PROGRESS.md) · 2401–2417
+
+<a id="複数リージョンの検出信号を3つのosで照合する"></a>
+## Comparar una señal de detector con varias regiones en tres sistemas
+
+Se añadieron exportaciones de CLAP con regiones superpuestas a la comparación de Linux, macOS y Windows. La tarea verifica cada exportación sin conexión y compara los recortes y sus posiciones, la señal mezclada del detector y la salida estéreo. Registra la diferencia máxima por muestra para cada sistema.
 
 <a id="複数リージョンの実clap出力をオフラインで検証する"></a>
 ## Verificar sin conexión la salida nativa de CLAP con varias regiones

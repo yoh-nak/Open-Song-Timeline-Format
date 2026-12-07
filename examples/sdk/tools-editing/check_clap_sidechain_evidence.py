@@ -95,7 +95,7 @@ def _check_stereo_output(pcm, dry, key_samples, processor):
         assert isclose(out_right, right / 32768 * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "right", out_right)
 
 
-def verify_native_detector_evidence(directory):
+def read_verified_native_detector(directory):
     observed = json.loads((directory / "observation.json").read_bytes())
     assert observed["format"] == NATIVE_OBSERVATION, "unexpected native detector observation format"
     archive = (directory / "project.ostfp").read_bytes()
@@ -124,7 +124,12 @@ def verify_native_detector_evidence(directory):
     pcm = (directory / "output.f32le").read_bytes()
     assert observed["capture"] == identity(pcm) and len(pcm) == frames * 8, "native output identity or length differs"
     _check_stereo_output(pcm, dry, normalized, PROCESSOR)
-    return frames
+    return observed, archive, pcm
+
+
+def verify_native_detector_evidence(directory):
+    observed, _, _ = read_verified_native_detector(directory)
+    return observed["detector"]["frames"]
 
 
 def save_replay_evidence(directory, archive, channel_id, device_id, pcm, probe, module, *, processor=PROCESSOR):

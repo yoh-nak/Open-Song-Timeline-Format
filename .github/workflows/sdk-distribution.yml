@@ -558,11 +558,11 @@ jobs:
         with:
           name: windows-clap-sidechain-evidence
           path: ${{ runner.temp }}/sidechain-platforms/windows
-      - name: Compare before-save, after-save and adapter PCM across platforms
+      - name: Compare saved projects, adapter PCM and native detector regions across platforms
         run: |
           work="$RUNNER_TEMP/sidechain-platforms"
           python -B examples/sdk/tools-editing/compare_clap_sidechain_platforms.py "$work/comparison.json" \
-            --platform linux "$work/linux" --platform macos "$work/macos" --platform windows "$work/windows"
+            --require-native-regions --platform linux "$work/linux" --platform macos "$work/macos" --platform windows "$work/windows"
       - uses: actions/upload-artifact@v4
         with:
           name: clap-sidechain-cross-platform-comparison

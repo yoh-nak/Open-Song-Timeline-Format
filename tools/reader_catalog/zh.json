@@ -1,4 +1,8 @@
 {
+  "Cross-platform comparison": "跨平台比较",
+  "The cross-platform comparison now requires a multi-Region export from Linux, macOS and Windows. It checks each export offline, then compares the saved project members, crop identities and positions, mixed detector identity, and stereo PCM. The report keeps the original single-Region results and adds the verified multi-Region inputs and maximum output difference for each platform.": "跨平台比较现在要求 Linux、macOS 和 Windows 各提供一份多区域导出结果。先离线验证各份结果，再比对保存的项目成员、裁剪片段的标识和位置、混合检测信号的标识以及立体声 PCM。报告保留原有的单区域结果，并增加已验证的多区域输入及各平台的最大输出差。",
+  "Linux・macOS・Windowsの比較ジョブに、重なるリージョンを含むCLAPの成果物を追加した。各成果物をオフラインで検証し、切り出しと配置、合成した検出信号、ステレオ出力を照合する。出力の最大サンプル差はOSごとに記録する。": "在 Linux、macOS 和 Windows 的比较任务中加入包含重叠区域的 CLAP 导出结果。任务离线验证各份结果，并比对裁剪及其位置、混合检测信号和立体声输出，同时记录各操作系统的最大采样差。",
+  "複数リージョンの検出信号を3つのOSで照合する": "在三个操作系统间比较多区域检测信号",
   "Verify the exported observation offline by pointing the checker at the multi-Region directory. The checker resolves the saved route and bound native state, reconstructs both input crops, and checks the saved stereo audio against the reference compressor response. The distribution exercise rejects a changed crop offset, a changed detector hash, a repackaged project with an unmuted Region and altered output even when the stereo hash is updated.": "将多区域目录传给检查器，即可离线验证导出的观测记录。检查器解析保存的路由和绑定的原生状态，从裁剪片段重建主输入与检测输入，并将保存的立体声音频与参考压缩器响应比对。分发测试会拒绝被修改的裁剪偏移和检测信号哈希、取消区域静音后重新打包的项目，以及连同立体声哈希一起修改的输出。",
   "書き出したOSTFPから素材の切り出しと検出信号を再構成し、観測記録およびステレオ出力をCLAPの起動なしで照合できるようにした。Windowsで3,000フレームを確認し、位置の違う切り出し、ミュートを解除して詰め直したOSTFP、合成信号や出力音声の改変を拒否した。": "现在可从导出的 OSTFP 重建源裁剪片段和检测信号，无需运行 CLAP 即可比对观测记录和立体声输出。Windows 验证了 3000 帧，并拒绝位置被改动的片段、取消区域静音后重新打包的 OSTFP，以及被修改的混合信号或输出音频。",
   "複数リージョンの実CLAP出力をオフラインで検証する": "离线验证多区域的原生 CLAP 输出",
