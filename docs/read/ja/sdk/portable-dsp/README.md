@@ -838,6 +838,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 
 比較CLIでも `--planar-chain-ceiling-db` と一緒に `--lookahead-frames` と `--max-history-bytes` を指定できます。指定どおりに処理したWAVを、区間ごとの比較と `--summary-only` のどちらでも解析できます。既定値と異なる先読みを使う場合、補正したフレーム数は `audioResult.latencyFrames` に入ります。
 
+どちらかのオプションを指定すると、比較クライアントは書き出しを依頼する前に上限を問い合わせます。設定した先読みが予算を超える場合は、使用できる最大フレーム数を表示します。ライブラリが上限の問い合わせに未対応の場合は、書き出し側でリミッターを準備できるか確認します。
+
 <a name="check-the-wavs-lookahead-budget-before-rendering"></a>
 
 ##### WAVを書き出す前に先読み上限を調べる

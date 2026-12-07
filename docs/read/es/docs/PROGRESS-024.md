@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2326
+[Todos los registros](PROGRESS.md) · 2301–2327
+
+<a id="wav比較で書き出し前に先読み上限を照会する"></a>
+## Consultar el límite de anticipación antes de comparar WAV
+
+Si se configura la anticipación o la memoria, la comparación de WAV consulta el límite por MCP antes de solicitar la salida e informa del máximo si se excede. Con una biblioteca anterior sin la consulta, el procesador verifica el presupuesto durante la preparación. La publicación formal sigue en pausa.
 
 <a id="ローカルmcpでwavの先読み上限を調べる"></a>
 ## Consultar el límite de anticipación del WAV por MCP local

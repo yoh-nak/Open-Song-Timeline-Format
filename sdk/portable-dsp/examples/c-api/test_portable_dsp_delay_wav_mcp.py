@@ -1207,6 +1207,16 @@ def check_planar_inspection_chain(command, directory):
     assert report["inspectionPeakLinear"] == report["audioResult"]["outputPeakLinear"] == peaks
     assert (directory / "planar-in.wav").read_bytes() == original
     assert (directory / "planar-inspected.wav").read_bytes() == (directory / "planar-custom.wav").read_bytes()
+    for lookahead_args in ([], ["--lookahead-frames", "6"]):
+        over_budget = subprocess.run(
+            [*command, "planar-in.wav", "planar-preflight-rejected.wav", *args,
+             "--max-history-bytes", "1", *lookahead_args],
+            capture_output=True, text=True, timeout=30, check=False,
+        )
+        assert over_budget.returncode != 0 and not over_budget.stdout, over_budget
+        assert "history budget allows at most 0 lookahead frames" in over_budget.stderr, over_budget
+        assert not (directory / "planar-preflight-rejected.wav").exists()
+        assert (directory / "planar-in.wav").read_bytes() == original
     invalid_mode = subprocess.run(
         [*command, "empty.wav", "planar-wrong-mode.wav", "--delay-frames", "2", *custom_settings],
         capture_output=True, text=True, timeout=30, check=False,

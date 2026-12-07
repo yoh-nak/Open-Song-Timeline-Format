@@ -799,6 +799,8 @@ Add `--summary-only` to the planar-chain command to get `comparisonSummary` with
 
 Pass `--lookahead-frames` and `--max-history-bytes` alongside `--planar-chain-ceiling-db` to compare the WAV written with a particular lookahead. The comparison works in both windowed and `--summary-only` modes. For a non-default lookahead, `audioResult.latencyFrames` reports the number of compensated startup frames.
 
+When either option is supplied, the comparison client queries the WAV budget before asking the renderer to write a file. If the selected lookahead exceeds the limit, the CLI reports the maximum. If the library cannot report a limit, the renderer checks whether it can prepare the limiter.
+
 <a name="check-the-wavs-lookahead-budget-before-rendering"></a>
 
 ##### Check the WAV’s lookahead budget before rendering

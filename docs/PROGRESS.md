@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAV比較で書き出し前に先読み上限を照会する
+
+先読みフレーム数か履歴用メモリを指定したWAV比較では、MCPで上限を確認してから書き出しを依頼する。上限を超える場合は利用できる最大フレーム数を伝える。ネイティブの照会が未対応のライブラリでは書き出し側の準備処理で予算を検証する。正式リリースは保留。
+
 ## ローカルMCPでWAVの先読み上限を調べる
 
 Portable DSPのローカルMCPで、音声ディレクトリ内のWAVとメモリ予算を指定し、書き出しに先立って先読み上限を取得できる。Windowsのstdio検証でCLIと同じ結果になり、出力先の指定、音声ディレクトリ外のパス、存在しない入力を拒否し、ファイルが増えないことを確認した。正式リリースは保留。

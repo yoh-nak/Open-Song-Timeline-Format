@@ -838,6 +838,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 
 将 `--lookahead-frames` 和 `--max-history-bytes` 与 `--planar-chain-ceiling-db` 一起传入，即可比较指定前瞻写出的 WAV。分窗口和 `--summary-only` 模式均适用。前瞻不同于默认值时，`audioResult.latencyFrames` 表示已补偿的起始帧数。
 
+指定任一选项时，比较客户端会在请求写入文件前查询 WAV 的预算上限。若所选预读帧数超出上限，CLI 会显示最大值。若库无法查询上限，渲染器会检查能否初始化限幅器。
+
 <a name="check-the-wavs-lookahead-budget-before-rendering"></a>
 
 ##### 在导出 WAV 前查询预读上限

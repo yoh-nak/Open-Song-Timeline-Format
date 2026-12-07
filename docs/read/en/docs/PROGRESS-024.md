@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2326
+[All entries](PROGRESS.md) · 2301–2327
+
+<a id="wav比較で書き出し前に先読み上限を照会する"></a>
+## Check the lookahead budget before a WAV comparison
+
+A WAV comparison with explicit lookahead or history settings checks the limit over MCP before requesting output. It reports the maximum if the selected lookahead exceeds the budget. With an older library that lacks the query, renderer preparation checks the budget. The formal release remains on hold.
 
 <a id="ローカルmcpでwavの先読み上限を調べる"></a>
 ## Check the WAV lookahead limit over local MCP

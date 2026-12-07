@@ -661,6 +661,8 @@ La CLI y el ejemplo Python de WAV planar pueden validar la entrada y consultar e
 
 Cuando el procesador planar está disponible, el adaptador opcional MCP local anuncia la comprobación de presupuesto para WAV como herramienta de solo lectura. Acepta el nombre de un archivo del directorio de audio configurado y devuelve el mismo informe estructurado que la CLI.
 
+Con opciones explícitas de anticipación o memoria, el cliente de comparación consulta el presupuesto por MCP antes de pedir la exportación. Si la consulta nativa no está disponible, el procesador verifica el presupuesto durante la preparación.
+
 El ejemplo WAV independiente pasa PCM mono o estéreo en bloques por el paso bajo y el limitador. Conserva la frecuencia de muestreo, el número de canales y la duración de la entrada. El techo de muestras admite valores de −120 a 0 dBFS y su valor predeterminado es −6 dBFS.
 
 El ejemplo WAV por canales informa el pico realmente escrito en cada canal como fracción lineal de la escala completa del PCM entero. Las entradas vacías devuelven cero en cada canal.

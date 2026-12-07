@@ -838,6 +838,8 @@ Añade `--summary-only` al comando de la cadena para obtener `comparisonSummary`
 
 Pasa `--lookahead-frames` y `--max-history-bytes` junto con `--planar-chain-ceiling-db` para comparar el WAV generado con una anticipación concreta. La comparación permite ventanas y el modo `--summary-only`. Si la anticipación difiere del valor predeterminado, `audioResult.latencyFrames` indica los cuadros iniciales compensados.
 
+Si se indica alguna de estas opciones, el cliente consulta el presupuesto del WAV antes de pedir al procesador que escriba un archivo. Si la anticipación supera el límite, la CLI informa del máximo. Si la biblioteca no puede consultar el límite, el procesador comprueba si puede preparar el limitador.
+
 <a name="check-the-wavs-lookahead-budget-before-rendering"></a>
 
 ##### Consultar el límite de anticipación antes de exportar el WAV

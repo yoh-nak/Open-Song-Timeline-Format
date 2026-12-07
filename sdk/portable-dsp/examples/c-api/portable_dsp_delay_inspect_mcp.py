@@ -47,11 +47,15 @@ async def peak_frames(session, name, frames):
 
 @asynccontextmanager
 async def open_tools(library, inspect_adapter, wav_tool, directory):
-    processor_adapter = Path(__file__).with_name("portable_dsp_delay_wav_mcp.py")
     async with AsyncExitStack() as stack:
-        processor = await connect(stack, processor_adapter, library, directory)
+        processor = await connect_processor(stack, library, directory)
         inspection = await connect(stack, inspect_adapter, wav_tool, directory)
         yield processor, inspection
+
+
+async def connect_processor(stack, library, directory):
+    adapter = Path(__file__).with_name("portable_dsp_delay_wav_mcp.py")
+    return await connect(stack, adapter, library, directory)
 
 
 async def delay_and_inspect(library, inspect_adapter, wav_tool, directory, *, source, destination, delay_frames):
@@ -148,9 +152,13 @@ async def _process_and_compare(library, inspect_adapter, wav_tool, directory, *,
         rendered = await call(processor, tool, {
             "source": source, "destination": destination, **settings,
         })
-        frames = rendered["audioResult"]["sourceFrames"]
-        window_width = max(1, frames) if frames_per_window is None else frames_per_window
-        comparison = await compare_prefix(inspection, source, rendered["artifact"]["name"], frames, window_width)
+        return await _compare_rendered(inspection, source, rendered, frames_per_window)
+
+
+async def _compare_rendered(inspection, source, rendered, frames_per_window):
+    frames = rendered["audioResult"]["sourceFrames"]
+    window_width = max(1, frames) if frames_per_window is None else frames_per_window
+    comparison = await compare_prefix(inspection, source, rendered["artifact"]["name"], frames, window_width)
     return rendered | {"comparison": comparison}
 
 
@@ -170,11 +178,22 @@ async def planar_chain_and_compare(library, inspect_adapter, wav_tool, directory
         settings["lookaheadFrames"] = lookahead_frames
     if max_history_bytes is not None:
         settings["maxHistoryBytes"] = max_history_bytes
-    result = await _process_and_compare(
-        library, inspect_adapter, wav_tool, directory, source=source, destination=destination,
-        tool="portable_dsp_wav_planar_chain", settings=settings,
-        frames_per_window=None if summary_only else frames_per_window,
-    )
+    async with AsyncExitStack() as stack:
+        processor = await connect_processor(stack, library, directory)
+        if lookahead_frames is not None or max_history_bytes is not None:
+            request = {"source": source}
+            if max_history_bytes is not None:
+                request["maxHistoryBytes"] = max_history_bytes
+            budget = await call(processor, "portable_dsp_inspect_planar_wav_budget", request)
+            maximum = budget["maxLookaheadFrames"]
+            requested = DEFAULT_LOOKAHEAD_FRAMES if lookahead_frames is None else lookahead_frames
+            if maximum is not None and requested > maximum:
+                raise RuntimeError(f"The history budget allows at most {maximum} lookahead frames for this WAV.")
+        inspection = await connect(stack, inspect_adapter, wav_tool, directory)
+        rendered = await call(processor, "portable_dsp_wav_planar_chain", {
+            "source": source, "destination": destination, **settings,
+        })
+        result = await _compare_rendered(inspection, source, rendered, None if summary_only else frames_per_window)
     audio = result["audioResult"]
     if lookahead_frames is not None and audio.get("latencyFrames", DEFAULT_LOOKAHEAD_FRAMES) != lookahead_frames:
         raise RuntimeError("The planar chain reported a different lookahead from the requested value.")
