@@ -522,6 +522,9 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-bus-pan-post", "postFader", false, true, true, "alternate-comp", "passes"],
     ["stereo-bus-pan-muted-ignore", "preFader", false, false, true, "alternate-comp", "passes"],
     ["stereo-bus-pan-muted-follow", "preFader", false, true, true, "alternate-comp", "muted"],
+    ["stereo-bus-mute-auto-ignore", "preFader", false, false, true, "alternate-comp", "passes"],
+    ["stereo-bus-mute-auto-follow", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-mute-auto-cleared", "preFader", false, true, true, "room-comp", "passes"],
     ["stereo-bus-pan-muted-cleared", "preFader", false, false, true, "room-comp", "passes"],
     ["stereo-bus-pan-step-post", "postFader", false, true, true, "alternate-comp", "passes"],
     ["stereo-bus-pan-linear-pre", "preFader", false, true, true, "alternate-comp", "passes"],
@@ -621,6 +624,7 @@ async function checkVisitSidechainDetector(limits) {
     const busAutomated = busLinear || label === "stereo-bus-pan-step-post" || inputAutomated || innerAutomated;
     const busPan = label.startsWith("stereo-bus-pan-") ? 0.5 : 0;
     const busMuted = label.startsWith("stereo-bus-pan-muted-");
+    const busMuteAutomated = label.startsWith("stereo-bus-mute-auto-");
     const detectorSource = bus ? "key-bus" : "room-track";
     const controlChannel = inputAutomated ? "room-track" : innerAutomated ? "inner-bus" : detectorSource;
     const stereoWav = label.startsWith("fir-wav-stereo-");
@@ -656,6 +660,7 @@ async function checkVisitSidechainDetector(limits) {
         cleared: ["pre-ignore-mute", "silent-repeat"],
         "stereo-cleared": ["stereo-original", "stereo-silent-repeat"],
         "stereo-bus-cleared": ["stereo-bus-alternate", "stereo-bus-silent-repeat"],
+        "stereo-bus-mute-auto-cleared": ["stereo-bus-mute-auto-follow", "stereo-bus-mute-auto-ignore"],
         "stereo-bus-pan-muted-cleared": ["stereo-bus-pan-muted-ignore", "stereo-bus-pan-muted-follow"],
         "stereo-bus-pan-linear-cleared": ["stereo-bus-pan-linear-post", "stereo-bus-pan-step-post"],
         "stereo-bus-input-cleared": ["stereo-bus-input-post", "stereo-bus-input-pre"],
@@ -825,6 +830,7 @@ async function checkVisitSidechainDetector(limits) {
     const thirdSegments = [];
     const framePan = [];
     const frameGain = [];
+    const detectorGates = [];
     let elapsed = 0;
     const boundaries = [0, 375, 875, 1375];
     for (const visitId of ["fade-cut", "fade-repeat"]) {
@@ -850,9 +856,19 @@ async function checkVisitSidechainDetector(limits) {
           elapsed = end;
         }
         const edge = point.playback.routing.edges.find(edge => edge.id === "room-key");
-        assert.deepEqual([edge.gate, edge.tapPoint], [gate, tap]);
+        const effectiveBusMute = busMuteAutomated ? index > 0 : busMuted;
+        const expectedGate = busMuteAutomated && effectiveBusMute && follow ? "muted" : gate;
+        if (busMuteAutomated) {
+          const [lane] = view.inspectProductionAutomation(point.playback.sourceTick);
+          assert.deepEqual([lane.targetId, lane.parameter, lane.value, lane.source],
+            [detectorSource, "mute", effectiveBusMute, index ? "held" : "static"]);
+          const end = elapsed + boundaries[segment.sourceEndTick] - boundaries[segment.sourceStartTick];
+          detectorGates.push(...Array(Math.ceil(end / 16) - Math.ceil(elapsed / 16)).fill(expectedGate === "passes"));
+          elapsed = end;
+        }
+        assert.deepEqual([edge.gate, edge.tapPoint], [expectedGate, tap]);
         const masterPath = point.playback.routing.masterPathChannelIds;
-        assert.equal(masterPath.includes("room-track"), !muted && !busMuted && !innerMuted);
+        assert.equal(masterPath.includes("room-track"), !muted && !effectiveBusMute && !innerMuted);
         const selected = new Set(visit.slices.filter(row => row.segmentIndex === index &&
           ["room-region", "alternate-room-output"].includes(row.regionId)).map(row => row.regionId));
         const expected = visitId === "fade-cut" || comp === "room-comp" ? ["room-region"] : comp !== null ? ["alternate-room-output"] : [];
@@ -896,8 +912,8 @@ async function checkVisitSidechainDetector(limits) {
             roomGate = inputs["room-track"];
           }
           assert.deepEqual(inputs, expectedInputs);
-          assert.equal(masterPath.includes("key-bus"), !busMuted);
-          assert.equal(masterPath.includes("take-track"), !busMuted && !innerMuted && !takeMuted);
+          assert.equal(masterPath.includes("key-bus"), !effectiveBusMute);
+          assert.equal(masterPath.includes("take-track"), !effectiveBusMute && !innerMuted && !takeMuted);
           assert.ok(visit.slices.some(row => row.segmentIndex === index && row.regionId === "take-region"));
           takeSegments.push([...interval, new Set(takeMuted ? [] : ["take-region"])]);
         }
@@ -1079,6 +1095,10 @@ async function checkVisitSidechainDetector(limits) {
       const panValues = automatedPan && !inputAutomated && !innerAutomated ? framePan : Array(110).fill(route.sourcePan);
       balances = panValues.map(pan => [1 - Math.max(0, pan), 1 + Math.min(0, pan)]);
     }
+    if (busMuteAutomated) {
+      assert.equal(detectorGates.length, 110);
+      wet = wet.map((sample, index) => detectorGates[Math.floor(index / channels)] ? sample : 0);
+    }
     const samples = wet.map((value, index) => {
       const frame = Math.floor(index / channels);
       const sample = value * gains[frame] * balances[frame][index % channels];
@@ -1151,6 +1171,11 @@ async function checkVisitSidechainDetector(limits) {
   const preBus = results.get("stereo-bus-pan-pre");
   assert.deepEqual(preBus, alternate.map(sample => sample * 2));
   assert.deepEqual(results.get("stereo-bus-pan-post"), preBus.map((sample, index) => sample / (index % 2 ? 2 : 4)));
+  assert.deepEqual(results.get("stereo-bus-mute-auto-ignore"), preBus);
+  const followed = results.get("stereo-bus-mute-auto-follow");
+  assert.deepEqual(followed, preBus.map((sample, index) => index < 48 || (index >= 110 && index < 158) ? sample : 0));
+  assert.deepEqual(results.get("stereo-bus-mute-auto-cleared"),
+    defaultComp.map((sample, index) => index < 48 || (index >= 110 && index < 158) ? sample * 2 : 0));
   assert.deepEqual(results.get("stereo-bus-pan-muted-ignore"), preBus);
   assert.deepEqual(results.get("stereo-bus-pan-muted-follow"), Array(220).fill(0));
   assert.deepEqual(outputs.get("stereo-bus-pan-muted-follow"), Array.from({length: 110}, () => [0.25, 0.125]).flat());

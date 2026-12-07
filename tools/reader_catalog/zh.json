@@ -13177,5 +13177,11 @@
   "for the exact supported operations.": "，了解具体支持的操作。",
   "installation guide": "安装指南",
   "verification and limitations": "验证范围和限制",
-  "正式版のSDK 0.12.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装已发布的 SDK 0.12.0。规范与 SDK 独立编号。本分支的支持范围表也列出了开发中的功能。"
+  "正式版のSDK 0.12.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "可从 GitHub Releases 安装已发布的 SDK 0.12.0。规范与 SDK 独立编号。本分支的支持范围表也列出了开发中的功能。",
+  "The Visit writer also preserves step mute automation on Buses in the supported detector path. At each Source Tick, an upstream Bus's effective mute gates its outgoing mixer routes. On the Bus connected to a detector port, effective mute gates ordinary output and gates the detector signal only when": "Visit 编辑器会保留受支持的检测器路径中总线的阶跃静音自动化。在每个 Source Tick，上游总线的有效静音控制其混音器输出路由。连接到检测端口的总线按有效静音控制普通输出，而检测信号仅在",
+  "The Visit writers preserve step mute automation on detector-path Buses. In the Windows fixture the Bus stops feeding its ordinary output after a source jump. The detector follows that mute when requested, and resumes at the start of the repeated Visit. JavaScript and Python compare 110 frames, then check revision-guarded Save and exact Undo.": "Visit 编辑器保留检测器路径中总线的阶跃静音自动化。在 Windows 测试中，源位置跳转后总线停止普通输出。检测信号按设定跟随静音，并在重复 Visit 开始时恢复。JavaScript 和 Python 对比了 110 帧，并验证了带修订检查的保存和精确撤销。",
+  "is true. Each jump and repeat resolves mute from the original Source Tick.": "为真时受静音控制。每次跳转和重复都按原始 Source Tick 计算静音。",
+  "のときに止まる。同じ区間を繰り返すと、冒頭の保存値から再評価する。WindowsのJavaScript・Python参照ホストで110フレーム、保存とUndoを照合した。": "启用时停止。重复区间时，从区间开始处重新计算已保存的值。Windows 上的 JavaScript 和 Python 参考宿主比较了 110 帧并验证了保存与撤销。",
+  "ステップ式のミュートを元の曲位置から評価する。Busの出力はミュートに従い、検出信号は": "阶跃静音按乐曲中的原始位置计算。总线输出遵循静音，检测信号在",
+  "検出用BusのミュートをVisit編集で保持する": "在 Visit 编辑中保留检测器总线的静音"
 }

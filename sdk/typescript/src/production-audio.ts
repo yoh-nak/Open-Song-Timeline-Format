@@ -215,14 +215,15 @@ async function stageAudioVisitCompChange(
       ? [target.sendId] : []));
   const { sourceGraphs, automationTargets, sendTargets } = checkVisitPortableEffectSlots(
     project, data.channels, data.devices ?? [], data.sidechainConnections?.length ?? 0, maxChecks, activatedSends);
+  const busIds = new Set(data.channels.filter(channel => channel.kind === "bus").map(channel => channel.id));
   if (lanes.some(lane => {
     if (lane.targetKind === "send") {
       return !sendTargets.has(lane.targetId) || (lane.parameter !== "gainDb" && lane.parameter !== "enabled");
     }
     return lane.targetKind !== "channel" || !automationTargets.has(lane.targetId) ||
-      (lane.parameter !== "pan" && lane.parameter !== "gainDb");
+      (lane.parameter !== "pan" && lane.parameter !== "gainDb" && !(lane.parameter === "mute" && busIds.has(lane.targetId)));
   })) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on detector source channels and gain or enabled automation on their Sends.");
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on detector source channels, mute automation on detector Buses, and gain or enabled automation on their Sends.");
   }
   const companions = await readProductionEditCompanionPins(project, documents, maxChecks, sourceGraphs);
   const selected = project.inspectAudioVisit(planId, visitId, maxChecks).groups.find(group => group.groupId === groupId);

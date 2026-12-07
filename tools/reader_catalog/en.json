@@ -9192,5 +9192,8 @@
   "メロディー適用結果と元Coreを両方参照したい": "I want to access the generated result and the original Core",
   "メロディー適用結果と元Coreを両方参照したい。": "I want to access the generated result and the original Core.",
   "入力、変更後のCore、読込結果と検証済み候補を得る。": "Receive the input, updated Core, inspection and verified candidate.",
-  "正式版のSDK 0.12.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 0.12.0 from GitHub Releases. The specification and the SDK have separate versions. The capability list in this checkout describes the development build."
+  "正式版のSDK 0.12.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 0.12.0 from GitHub Releases. The specification and the SDK have separate versions. The capability list in this checkout describes the development build.",
+  "のときに止まる。同じ区間を繰り返すと、冒頭の保存値から再評価する。WindowsのJavaScript・Python参照ホストで110フレーム、保存とUndoを照合した。": "is set. Repeating the range re-evaluates the saved value at its start. The Windows JavaScript and Python reference hosts compared 110 frames and checked Save and Undo.",
+  "ステップ式のミュートを元の曲位置から評価する。Busの出力はミュートに従い、検出信号は": "Step mute is evaluated at the original position in the song. The Bus output follows mute, and the detector signal stops when",
+  "検出用BusのミュートをVisit編集で保持する": "Preserve detector Bus mute in Visit edits"
 }

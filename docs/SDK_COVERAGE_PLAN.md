@@ -827,6 +827,8 @@ The Visit writers also preserve nested stereo Bus outputs on the detector path. 
 
 The detector path can also receive an enabled stereo Send. Both Windows reference hosts verify the saved Send gain and pre- or post-fader position against a track with a separate master output. Disabling the Send or muting the source removes only its contribution to the detector. The repeat override edit preserves the Send and its separate output through Save and exact Undo.
 
+The Visit writers preserve step mute automation on detector-path Buses. In the Windows fixture the Bus stops feeding its ordinary output after a source jump. The detector follows that mute when requested, and resumes at the start of the repeated Visit. JavaScript and Python compare 110 frames, then check revision-guarded Save and exact Undo.
+
 A Send into the detector source path can start disabled and be enabled by step automation. Both Windows reference hosts verify step and linear Send gain across the source jump and repeat. The writer includes the potentially enabled Send and its source in the dependency checks, preserves the lanes through Save and exact Undo, and refuses Send automation outside the detector path.
 
 A mono detector Bus can receive matching mono inputs. The Windows JavaScript and Python fixtures use two mono WAV sources, compare the Bus sum against each input independently, and verify both taps with a Bus hard clip and its bypass. Explicit silence on the repeat retains the other track. Save and exact Undo preserve the WAVs and routing.

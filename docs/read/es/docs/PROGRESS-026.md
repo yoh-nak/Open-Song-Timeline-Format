@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2501
+[Todos los registros](PROGRESS.md) · 2501–2502
+
+<a id="検出用busのミュートをvisit編集で保持する"></a>
+## Conservar el silencio del bus detector al editar una Visit
+
+El silencio escalonado se evalúa en la posición original de la canción. La salida del bus sigue el silencio y la señal de detección se detiene cuando `followMute: true` está activado. Al repetir el intervalo se vuelve a evaluar el valor guardado en su inicio. Los hosts de referencia JavaScript y Python en Windows compararon 110 fotogramas y comprobaron el guardado y la acción de deshacer.
 
 <a id="ステレオトラックからモノラルbusへの経路をvisit編集で保持する"></a>
 ## Conservar una pista estéreo conectada a un bus mono al editar una Visit

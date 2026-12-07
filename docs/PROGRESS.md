@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出用BusのミュートをVisit編集で保持する
+
+ステップ式のミュートを元の曲位置から評価する。Busの出力はミュートに従い、検出信号は `followMute: true` のときに止まる。同じ区間を繰り返すと、冒頭の保存値から再評価する。WindowsのJavaScript・Python参照ホストで110フレーム、保存とUndoを照合した。
+
 ## ステレオトラックからモノラルBusへの経路をVisit編集で保持する
 
 ステレオとモノラルのトラックをモノラルの検出用Busへ送った。同じOSTFPで、左右の平均を使う場合と等電力の係数で合成する場合を、WindowsのJavaScript・Pythonで110フレーム照合した。保存とUndoで各トラックのチャンネル数と配線を保持し、ステレオ信号をモノラルの検出ポートへ直接つなぐ経路は拒否した。

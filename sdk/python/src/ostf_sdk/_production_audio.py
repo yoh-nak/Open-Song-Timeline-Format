@@ -198,11 +198,13 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     source_graphs, automation_targets, send_targets = _check_visit_portable_effect_slots(
         project, data["channels"], data.get("devices", []), len(data.get("sidechainConnections", [])),
         max_checks, activated_sends)
+    bus_ids = {channel["id"] for channel in data["channels"] if channel["kind"] == "bus"}
     for lane in lanes:
-        supported = (lane.target_kind == "channel" and lane.target_id in automation_targets and lane.parameter in {"pan", "gainDb"}
+        supported = (lane.target_kind == "channel" and lane.target_id in automation_targets
+                     and (lane.parameter in {"pan", "gainDb"} or (lane.parameter == "mute" and lane.target_id in bus_ids))
                      or lane.target_kind == "send" and lane.target_id in send_targets and lane.parameter in {"gainDb", "enabled"})
         if not supported:
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on detector source channels and gain or enabled automation on their Sends.")
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on detector source channels, mute automation on detector Buses, and gain or enabled automation on their Sends.")
     companions = _read_production_edit_companion_pins(project, documents, max_checks, source_graphs)
     visit = project.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)
