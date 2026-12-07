@@ -666,7 +666,7 @@ Six additional saved fixtures compare a pre-fader sample of minus one half, a po
 
 A separate release fixture reopens a 4500-frame detector region, excludes the WAV frames outside the saved slice, and compares both stereo outputs across one block and across 127-frame recovery blocks. The Windows output agrees with an independent envelope calculation and returns to the dry level.
 
-The Python CLAP reference also mixes overlapping, unmuted mono PCM16 regions in native playback mode. It maps Source Tick boundaries through the SDK tempo integrator, stops each crop at its saved source or timeline end, and sends the sum to the live detector. The reference exercise covers exact 48 kHz frame boundaries, unity Region gain and zero fades. [Native detector Region exercise](../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
+The Python CLAP reference also mixes overlapping, unmuted mono PCM16 regions in native playback mode. It maps Source Tick boundaries through the SDK tempo integrator, stops each crop at its saved source or timeline end, and sends the sum to the live detector. The reference exercise uses 48 kHz audio, unity Region gain and zero fades. [Native detector Region exercise](../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
 
 The JavaScript reference reopens the same multi-Region OSTFP with the TypeScript SDK and sends its independently mixed detector signal to a separate CLAP process. The test compares each crop hash and timeline placement, the mixed detector hash and all 3000 stereo output frames. The export includes the OSTFP, observed Float32 audio and a separate multi-Region observation. [JavaScript CLAP replay](../examples/sdk/tools-editing/replay-clap-sidechain.mjs)
 
@@ -679,6 +679,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py REPLAY_DIR
 The cross-platform comparison now requires a multi-Region export from Linux, macOS and Windows. It checks each export offline, then compares the saved project members, crop identities and positions, mixed detector identity, and stereo PCM. The report keeps the original single-Region results and adds the verified multi-Region inputs and maximum output difference for each platform. [Cross-platform comparison](../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
 
 The tempo-change fixture uses the same detector Region from Source Tick 32 to 96 and changes tempo from 128 to 96 BPM at Tick 64. At 48 kHz the Region starts at frame 750 in both fixtures and ends at frame 2500 with the tempo change, compared with frame 2250 at constant tempo. The native source crop continues at its saved sample rate. The two reference hosts and offline verifier check all 3000 frames, and the cross-platform job requires both exports.
+
+For fractional positions, the reference host renders on integer frames inside the exact half-open timeline and source intervals. It starts at the ceiling of the exact onset and interpolates linearly at the original fractional source position. If the next sample is outside the saved crop, it holds the last available sample until the crop ends. The receipt records exact boundary fractions and rendered frame count alongside the crop hash. This interpolation policy belongs to the reference host.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 

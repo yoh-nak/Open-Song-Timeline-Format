@@ -51,6 +51,17 @@ function readCrop(assetId, start, frames, channels) {
   return { data, receipt: { assetId, start, frames, channels, sha256 } };
 }
 
+function fixturePosition({ numerator, denominator }) {
+  const num = BigInt(numerator);
+  const den = BigInt(denominator);
+  const first = (num + den - 1n) / den;
+  const phase = first * den - num;
+  assert.ok(first <= BigInt(Number.MAX_SAFE_INTEGER));
+  assert.ok(phase === 0n || den <= BigInt(Number.MAX_SAFE_INTEGER), "Detector fixture requires a safe interpolation phase denominator");
+  return { frame: Number(first), weight: phase === 0n ? 0 : Number(phase) / Number(den),
+    exact: denominator === "1" ? numerator : numerator + "/" + denominator };
+}
+
 function readNativeDetector(regions, frames) {
   assert.ok(!production.audioTakeGroups?.length && !production.audioModel && !production.automation?.length);
   assert.equal(connection.sourceChannels, 1);
@@ -64,21 +75,28 @@ function readNativeDetector(regions, frames) {
   }
   const positions = readCoreSourceFramePositions(project.score.original.copyBytes(), [...ticks].sort((a, b) => a - b),
     48_000, limits.maxExpandedBytes, 1024);
-  const byTick = new Map(positions.map(position => {
-    assert.equal(position.denominator, "1", "Detector fixture requires exact sample boundaries");
-    return [position.sourceTick, position.sampleFrame];
-  }));
+  const byTick = new Map(positions.map(position => [position.sourceTick, fixturePosition(position)]));
   const samples = new Float64Array(frames);
   const crops = [];
   for (const region of active) {
-    const timelineStartFrame = byTick.get(region.startTick);
-    const timelineEndFrame = byTick.get(region.startTick + region.durationTicks);
-    const length = Math.min(frames, timelineEndFrame, timelineStartFrame + region.sourceFrameCount) - timelineStartFrame;
-    if (length <= 0) continue;
-    const { receipt, data } = readCrop(region.sourceAssetId, region.sourceStartFrame, length, 1);
-    crops.push({ regionId: region.id, timelineStartFrame, timelineEndFrame, ...receipt });
-    for (let frame = 0; frame < length; ++frame) {
-      samples[timelineStartFrame + frame] += data.readInt16LE(frame * 2) / 32768;
+    const start = byTick.get(region.startTick);
+    const end = byTick.get(region.startTick + region.durationTicks);
+    const timelineStartFrame = start.frame;
+    const timelineEndFrame = end.frame;
+    const length = Math.min(frames, timelineEndFrame) - timelineStartFrame;
+    const renderCount = Math.min(length, region.sourceFrameCount);
+    if (renderCount <= 0) continue;
+    const readCount = Math.min(renderCount + Number(start.weight !== 0), region.sourceFrameCount);
+    const { receipt, data } = readCrop(region.sourceAssetId, region.sourceStartFrame, readCount, 1);
+    const crop = { regionId: region.id, timelineStartFrame, timelineEndFrame, ...receipt };
+    if (start.weight !== 0 || end.exact.includes("/")) {
+      Object.assign(crop, { exactStartFrame: start.exact, exactEndFrame: end.exact, renderedFrames: renderCount });
+    }
+    crops.push(crop);
+    for (let frame = 0; frame < renderCount; ++frame) {
+      const sample = data.readInt16LE(frame * 2);
+      const following = data.readInt16LE(Math.min(frame + 1, readCount - 1) * 2);
+      samples[timelineStartFrame + frame] += (sample + (following - sample) * start.weight) / 32768;
     }
   }
   const mixed = Buffer.alloc(frames * 4);

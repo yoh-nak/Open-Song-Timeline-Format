@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2418
+[Todos los registros](PROGRESS.md) · 2401–2419
+
+<a id="サンプルの間に始まる検出リージョンを再生する"></a>
+## Reproducir regiones del detector que empiezan entre muestras
+
+Se añadió un caso con límites entre muestras. Ambos anfitriones de referencia interpolan en la fase original y evitan leer fuera del intervalo de origen guardado al llegar a su final. La observación incluye los límites exactos y el número de tramas renderizadas.
 
 <a id="テンポ変更をまたぐ検出リージョンを照合する"></a>
 ## Comparar regiones del detector que cruzan un cambio de tempo

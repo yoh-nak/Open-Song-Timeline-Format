@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2418
+[All entries](PROGRESS.md) · 2401–2419
+
+<a id="サンプルの間に始まる検出リージョンを再生する"></a>
+## Play detector regions that start between samples
+
+Added a fixture with boundaries between samples. Both reference hosts interpolate at the original phase and avoid reading outside the saved source range at its end. The observation includes the exact boundaries and rendered frame count.
 
 <a id="テンポ変更をまたぐ検出リージョンを照合する"></a>
 ## Compare detector regions that cross a tempo change

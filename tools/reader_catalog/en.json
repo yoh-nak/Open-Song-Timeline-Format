@@ -1,4 +1,6 @@
 {
+  "サンプルの間に始まる検出リージョンを再生する": "Play detector regions that start between samples",
+  "開始と終端がサンプルの間にある例を追加した。両参考ホストは元の位相を線形補間し、保存範囲の最後では範囲外の素材を読まない。観測記録には正確な境界と出力フレーム数を残す。": "Added a fixture with boundaries between samples. Both reference hosts interpolate at the original phase and avoid reading outside the saved source range at its end. The observation includes the exact boundaries and rendered frame count.",
   "テンポ変更をまたぐ検出リージョンを照合する": "Compare detector regions that cross a tempo change",
   "途中で128 BPMから96 BPMに変わるOSTFPを追加した。検出リージョンは48 kHzでフレーム750から始まり、変更なしの2250に対して変更ありでは2500で終わる。両SDKの参考ホストとオフライン検証で、素材が保存されたサンプルレートのまま再生されることを照合した。": "Added an OSTFP that changes from 128 to 96 BPM. At 48 kHz the detector Region starts at frame 750 and ends at 2500, compared with 2250 at constant tempo. The reference hosts for both SDKs and the offline verifier checked that source playback continues at the saved sample rate.",
   "Linux・macOS・Windowsの比較ジョブに、重なるリージョンを含むCLAPの成果物を追加した。各成果物をオフラインで検証し、切り出しと配置、合成した検出信号、ステレオ出力を照合する。出力の最大サンプル差はOSごとに記録する。": "Added CLAP exports with overlapping regions to the Linux, macOS and Windows comparison job. It verifies each export offline and compares the source crops and placements, mixed detector signal and stereo output. It records the maximum sample difference for each operating system.",

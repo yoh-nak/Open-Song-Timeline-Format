@@ -531,7 +531,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
 
 
 def check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
-                                  *, tempo_change=False):
+                                  *, timing="constant"):
     target = route["targetDeviceId"]
     dry = (0.5, -0.25)
     frames = 3000
@@ -539,10 +539,11 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     score_override = None
     program_clock = {"durationTicks": 128}
     label = "native-detector-regions"
+    start_tick, later_start = 32, 750
     # The later Region starts at frame 750. At tick 64 it has consumed 750 source frames.
     # With a change to 96 BPM, the remaining 32 Ticks last 1000 frames instead of 750.
     later = (16384,) * 1500
-    if tempo_change:
+    if timing == "tempo-change":
         with ZipFile(TEMPLATE) as bundle:
             score = json.loads(bundle.read(json.loads(bundle.read("manifest.json"))["score"]["path"]))
         score["timeline"]["tempoChanges"].append({"at": 64, "bpm": 96})
@@ -550,10 +551,15 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         program_clock = {"durationTicks": 112, "playbackMode": "native"}
         later = (16384,) * 750 + (20480,) * 1000
         label = "native-detector-tempo-change"
-    later_end = 750 + len(later)
+    elif timing == "fractional":
+        start_tick, later_start = 33, 774
+        later = (16384, 20480) * 750
+        label = "native-detector-fractional"
+    later_end = later_start + len(later)
     source = (4096, *(8192,) * 1125, -32768, *later, -32768)
     next_region = {"id": "detector-later", "channelId": route["sourceChannelId"], "sourceAssetId": "reference-audio",
-                   "startTick": 32, "durationTicks": 64, "sourceStartFrame": 1127, "sourceFrameCount": len(later) + 1,
+                   "startTick": start_tick, "durationTicks": 64, "sourceStartFrame": 1127,
+                   "sourceFrameCount": len(later) + (timing != "fractional"),
                    "playbackMode": "native", "gainDb": 0, "mute": False}
     muted = {**next_region, "id": "detector-muted", "startTick": 0, "mute": True}
     main_pcm = struct.pack("<hh", 16384, -8192) * frames
@@ -573,14 +579,19 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     assert package.original.copy_bytes() == archive
     program = read_stereo_program(package, production, bindings[target].channel_id, frames)
     assert program == [dry] * frames
-    expected = (0.25,) * 750 + (0.75,) * 375 + tuple(sample / 32768 for sample in later[375:])
+    later_signal = tuple(sample / 32768 for sample in later)
+    if timing == "fractional":
+        # Tick 33 is frame 12375/16; first output frame 774 therefore starts 9/16 into the crop.
+        later_signal = (0.5703125, 0.5546875) * 749 + (0.5703125, 0.625)
+    overlap = 1125 - later_start
+    expected = (0.25,) * later_start + tuple(0.25 + sample for sample in later_signal[:overlap]) + later_signal[overlap:]
     expected += (0.0,) * (frames - later_end)
     with open_sidechain(command) as backend:
         backend.restore_state(read_bound_states(archive, bindings)[target])
         detector = read_detector_frames(package, production, bindings[target], backend.detector_port(target), frames)
         assert detector == expected
         inputs = [(*main, key) for main, key in zip(program, detector, strict=True)]
-        wet = backend.render_blocks([inputs[:750], inputs[750:1125], inputs[1125:1500],
+        wet = backend.render_blocks([inputs[:later_start], inputs[later_start:1125], inputs[1125:1500],
                                      inputs[1500:later_end], inputs[later_end:]])
     envelope = 0.0
     release = exp(-1 / 2400)
@@ -591,7 +602,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         assert isclose(right, dry[1] * gain, rel_tol=1e-7), (frame, right, dry[1] * gain)
     for changed, reason in (
         ({"audioTakeGroups": [{}]}, "cannot resolve take selection"),
-        ({"audioRegions": [{**next_region, "startTick": 33}]}, "boundaries on exact sample frames"),
+        ({"audioRegions": [{**next_region, "gainDb": 1}]}, "unity Region gain"),
     ):
         try:
             mix_native_detector_regions(package, {**production, **changed}, route["sourceChannelId"], frames)
@@ -599,16 +610,25 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             assert reason in str(error)
         else:
             raise AssertionError(f"Accepted detector input outside the fixture scope: {reason}")
+    if timing == "fractional":
+        # A final neighbour contributes only when it belongs to the authored source window.
+        extended = {**next_region, "sourceFrameCount": len(later) + 1}
+        alternate = {**production, "audioRegions": [extended]}
+        samples, crops = mix_native_detector_regions(package, alternate, route["sourceChannelId"], frames)
+        assert samples[later_end - 1] / 32768 == -0.2890625
+        assert samples[later_end] == 0 and crops[0]["frames"] == 1501 and crops[0]["renderedFrames"] == 1500
     print(f"Native CLAP matched {frames} frames from {label}.")
     if compare_js:
         regions = [
             {"regionId": "detector-region", "timelineStartFrame": 0, "timelineEndFrame": 1500,
              "assetId": "reference-audio", "start": 1, "frames": 1125, "channels": 1,
              "sha256": sha256(struct.pack("<h", 8192) * 1125).hexdigest()},
-            {"regionId": "detector-later", "timelineStartFrame": 750, "timelineEndFrame": later_end,
+            {"regionId": "detector-later", "timelineStartFrame": later_start, "timelineEndFrame": later_end,
              "assetId": "reference-audio", "start": 1127, "frames": len(later), "channels": 1,
              "sha256": sha256(struct.pack(f"<{len(later)}h", *later)).hexdigest()},
         ]
+        if timing == "fractional":
+            regions[1].update(exactStartFrame="12375/16", exactEndFrame="36375/16", renderedFrames=1500)
         capture = pack_stereo(wet)
         detector_receipt = {"frames": frames, "channels": 1, "encoding": "float32le", "crops": regions,
                             "mixed": identity(struct.pack(f"<{frames}f", *detector))}
@@ -769,7 +789,9 @@ def check_checkpoint(command, directory, compare_js, export_replay):
     check_detector_release(command, directory, project, bindings, route, initial, compare_js, export_replay)
     check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay)
     check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
-                                  tempo_change=True)
+                                  timing="tempo-change")
+    check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
+                                  timing="fractional")
 
 
 def main():

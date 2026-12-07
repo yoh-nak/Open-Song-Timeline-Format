@@ -562,7 +562,7 @@ jobs:
         run: |
           work="$RUNNER_TEMP/sidechain-platforms"
           python -B examples/sdk/tools-editing/compare_clap_sidechain_platforms.py "$work/comparison.json" \
-            --require-native-regions --require-tempo-change --platform linux "$work/linux" --platform macos "$work/macos" --platform windows "$work/windows"
+            --require-native-regions --require-tempo-change --require-fractional --platform linux "$work/linux" --platform macos "$work/macos" --platform windows "$work/windows"
       - uses: actions/upload-artifact@v4
         with:
           name: clap-sidechain-cross-platform-comparison

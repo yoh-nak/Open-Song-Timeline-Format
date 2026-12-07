@@ -1,9 +1,11 @@
 """Author and reopen one bounded OSTFP example with native plug-in state."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 import hashlib
 from io import BytesIO
 import json
+from math import ceil
 from pathlib import Path
 import struct
 import wave
@@ -110,24 +112,33 @@ def mix_native_detector_regions(package, production, channel_id, count):
     ticks = sorted({tick for region in regions for tick in (region["startTick"], region["startTick"] + region["durationTicks"])})
     positions = read_core_source_frame_positions(package.score.original.copy_bytes(), ticks, 48_000,
                                                  LIMITS.max_expanded_bytes, 1024)
-    if any(position.denominator != "1" for position in positions):
-        raise ValueError("The detector fixture requires Region boundaries on exact sample frames")
-    frames = {position.source_tick: position.sample_frame for position in positions}
+    frames = {position.source_tick: Fraction(int(position.numerator), int(position.denominator)) for position in positions}
+    if any(position.denominator > 2**53 - 1 for position in frames.values()):
+        raise ValueError("The detector fixture requires a safe interpolation phase denominator")
     mixed = [0] * count
     crops = []
     for region in regions:
-        start = frames[region["startTick"]]
-        end = frames[region["startTick"] + region["durationTicks"]]
+        exact_start = frames[region["startTick"]]
+        exact_end = frames[region["startTick"] + region["durationTicks"]]
+        start, end = ceil(exact_start), ceil(exact_end)
         length = min(end, count) - start
         length = min(length, region["sourceFrameCount"])
         if length > 0:
             asset_id, source_start = region["sourceAssetId"], region["sourceStartFrame"]
-            samples = _read_pcm16_crop(package, asset_id, source_start, 1, length)
-            crops.append({"regionId": region["id"], "timelineStartFrame": start, "timelineEndFrame": end,
-                          "assetId": asset_id, "start": source_start, "frames": length, "channels": 1,
-                          "sha256": hashlib.sha256(struct.pack(f"<{length}h", *samples)).hexdigest()})
-            for frame, sample in enumerate(samples, start):
-                mixed[frame] += sample
+            phase = start - exact_start
+            read_count = min(length + bool(phase), region["sourceFrameCount"])
+            samples = _read_pcm16_crop(package, asset_id, source_start, 1, read_count)
+            crop = {"regionId": region["id"], "timelineStartFrame": start, "timelineEndFrame": end,
+                    "assetId": asset_id, "start": source_start, "frames": read_count, "channels": 1,
+                    "sha256": hashlib.sha256(struct.pack(f"<{read_count}h", *samples)).hexdigest()}
+            if phase or exact_end.denominator != 1:
+                crop.update(exactStartFrame=str(exact_start), exactEndFrame=str(exact_end), renderedFrames=length)
+            crops.append(crop)
+            weight = phase.numerator / phase.denominator
+            for offset in range(length):
+                sample = samples[offset]
+                following = samples[min(offset + 1, read_count - 1)]
+                mixed[start + offset] += sample + (following - sample) * weight
     return mixed, crops
 
 

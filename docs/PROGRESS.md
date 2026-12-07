@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サンプルの間に始まる検出リージョンを再生する
+
+開始と終端がサンプルの間にある例を追加した。両参考ホストは元の位相を線形補間し、保存範囲の最後では範囲外の素材を読まない。観測記録には正確な境界と出力フレーム数を残す。
+
 ## テンポ変更をまたぐ検出リージョンを照合する
 
 途中で128 BPMから96 BPMに変わるOSTFPを追加した。検出リージョンは48 kHzでフレーム750から始まり、変更なしの2250に対して変更ありでは2500で終わる。両SDKの参考ホストとオフライン検証で、素材が保存されたサンプルレートのまま再生されることを照合した。
