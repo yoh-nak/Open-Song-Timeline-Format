@@ -253,6 +253,7 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
     for edge in routing.edges:
         if edge.kind == "sidechain" or edge.enabled:
             incoming.setdefault(edge.target_channel_id, []).append(edge)
+    checked_sources = set()
     checked_sidechains = 0
     for device in devices:
         dependency = dependencies.get(device["id"])
@@ -267,22 +268,25 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
             if sidechain.status not in {"mapped", "disabled"}:
                 raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit editing requires a resolved, width-matched sidechain.")
             connection = project.inspect_production_sidechain(sidechain.id)
+            checked_sidechains += 1
+            if connection.source_channel_id in checked_sources:
+                continue
             source = channel_by_id[connection.source_channel_id]
             inputs = incoming.get(source["id"], ())
             direct_track = source["kind"] == "audioTrack" and not inputs
             direct_bus = (source["kind"] == "bus" and source["audioChannels"] == 2
-                          and len(inputs) == 2 and all(edge.kind == "output" for edge in inputs))
+                          and len(inputs) >= 2 and all(edge.kind == "output" for edge in inputs))
             if direct_bus:
                 tracks = (channel_by_id[edge.source_channel_id] for edge in inputs)
                 direct_bus = all(track["kind"] == "audioTrack" and track["audioChannels"] == 2 and track["id"] not in incoming
                                  for track in tracks)
             if not direct_track and not direct_bus:
                 raise SdkError("SDK.UNSUPPORTED_FORMAT",
-                               "Visit sidechains require a direct Audio Track or a Bus fed by two direct stereo Audio Tracks.")
+                               "Visit sidechains require a direct Audio Track or a Bus fed by at least two direct stereo Audio Tracks.")
+            checked_sources.add(source["id"])
             automation_targets.add(source["id"])
             if direct_bus:
                 automation_targets.update(edge.source_channel_id for edge in inputs)
-            checked_sidechains += 1
     if checked_sidechains != sidechain_count:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires resolved sidechain destinations.")
     for device in devices:

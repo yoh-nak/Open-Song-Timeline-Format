@@ -756,8 +756,15 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-pan-clip-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-pan-clip-bypassed", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-pan-clip-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("stereo-bus-three-pre", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-three-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-three-muted", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-three-silent", "postFader", False, True, True, None, "passes"),
+        ("stereo-bus-three-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         bus = label.startswith("stereo-bus-")
+        three_inputs = label.startswith("stereo-bus-three-")
+        third_muted = label == "stereo-bus-three-muted"
         bus_clip = label.startswith("stereo-bus-pan-clip-")
         input_automated = label.startswith("stereo-bus-input-")
         input_chain = label.startswith("stereo-bus-input-chain-")
@@ -842,6 +849,11 @@ def check_visit_sidechain_detector(detached, directory):
             for channel in production["channels"]:
                 if channel["id"] in {"room-track", "take-track"}:
                     channel["outputChannelId"] = detector_source
+        if three_inputs:
+            take_track = next(channel for channel in production["channels"] if channel["id"] == "take-track")
+            take_region = next(region for region in production["audioRegions"] if region["id"] == "take-region")
+            production["channels"].append({**take_track, "id": "third-track", "gainDb": half_gain_db, "pan": 1, "mute": third_muted})
+            production["audioRegions"].append({**take_region, "id": "third-region", "channelId": "third-track"})
         production["devices"] = [{"id": "key-comp", "role": "effect", "enabled": True, "bypass": False,
                                   "portableDspGraphId": "key-comp", "rendererSelection": "portable"}]
         if source_order:
@@ -932,7 +944,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if bus_clip:
+            if three_inputs:
+                original_label, rival_label = "stereo-bus-three-post", "stereo-bus-three-silent"
+            elif bus_clip:
                 original_label, rival_label = "stereo-bus-pan-clip-post", "stereo-bus-pan-clip-bypassed"
             elif input_chain:
                 original_label, rival_label = "stereo-bus-input-chain-post", "stereo-bus-input-chain-reversed"
@@ -990,6 +1004,33 @@ def check_visit_sidechain_detector(detached, directory):
                 assert (group.comp_id, group.source) == (None, "visit")
                 (directory / "visit-sidechain-stereo-bus-staged-silence.ostfp").write_bytes(silent.copy_bytes())
         view = inspect_edition_ostfp(archive, LIMITS)
+        if label == "stereo-bus-three-post":
+            shared = json.loads(encode(production))
+            target = next(channel for channel in shared["channels"] if channel["id"] == "key-target")
+            shared["channels"].append({**target, "id": "second-target", "deviceIds": ["second-comp"]})
+            shared["devices"].append({**shared["devices"][0], "id": "second-comp"})
+            shared["sidechainConnections"].append({**shared["sidechainConnections"][0], "id": "second-key",
+                                                   "targetDeviceId": "second-comp", "tapPoint": "preFader"})
+            shared_bytes = write_with_production(members.copy(), json.loads(encode(manifest)), shared)
+            shared_view = inspect_edition_ostfp(shared_bytes, LIMITS)
+            shared_after = clear(shared_view.original)
+            reopened = inspect_edition_ostfp(shared_after.copy_bytes(), LIMITS)
+            assert reopened.inspect_production_sidechain("second-key").tap_point == "preFader"
+            assert reopened.inspect_production_sidechain("second-key").source_channel_id == "key-bus"
+            assert reopened.inspect_production_sidechain("room-key").tap_point == "postFader"
+            (directory / "visit-sidechain-stereo-bus-three-shared.ostfp").write_bytes(shared_bytes)
+            (directory / "visit-sidechain-stereo-bus-three-shared-cleared.ostfp").write_bytes(shared_after.copy_bytes())
+            expanded = json.loads(encode(production))
+            extra_track = next(channel for channel in expanded["channels"] if channel["id"] == "third-track")
+            expanded["channels"].extend({**extra_track, "id": f"budget-input-{index}"} for index in range(256))
+            over_budget = write_with_production(members.copy(), json.loads(encode(manifest)), expanded)
+            (directory / "visit-sidechain-stereo-bus-three-budget.ostfp").write_bytes(over_budget)
+            try:
+                clear(inspect_edition_ostfp(over_budget, LIMITS).original)
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.RESOURCE_LIMIT" and "routing check limit" in str(failure), failure
+            else:
+                raise AssertionError("Direct Bus inputs must count against the Visit routing budget")
         if label == "stereo-bus-pan-clip-post":
             dsp_path = "companions/dsp.json"
             changed = members.copy()
@@ -1106,6 +1147,7 @@ def check_visit_sidechain_detector(detached, directory):
         assert (port.id, port.status) == ("room-key", "mapped" if enabled else "disabled")
         segments = []
         take_segments = []
+        third_segments = []
         frame_pan = []
         frame_gain = []
         elapsed = 0
@@ -1145,7 +1187,13 @@ def check_visit_sidechain_detector(detached, directory):
                 if bus:
                     inputs = {row.source_channel_id: row.gate for row in point.playback.routing.edges
                               if row.kind == "output" and row.target_channel_id == detector_source}
-                    assert inputs == {"take-track": "passes", "room-track": "muted" if muted else "passes"}
+                    expected_inputs = {"take-track": "passes", "room-track": "muted" if muted else "passes"}
+                    if three_inputs:
+                        expected_inputs["third-track"] = "muted" if third_muted else "passes"
+                        assert ("third-track" in master_path) is not third_muted
+                        assert any(row.segment_index == index and row.region_id == "third-region" for row in visit.slices)
+                        third_segments.append((*interval, set() if third_muted else {"third-region"}))
+                    assert inputs == expected_inputs
                     assert ("key-bus" in master_path) == ("take-track" in master_path) == (not bus_muted)
                     assert any(row.segment_index == index and row.region_id == "take-region" for row in visit.slices)
                     room_gate = inputs["room-track"]
@@ -1186,6 +1234,10 @@ def check_visit_sidechain_detector(detached, directory):
         if bus:
             take, take_scale = mix_faded_overlap(view, boundaries, take_segments, channel_id="take-track")
             assert take_scale == scale and len(take) == len(mixed)
+            if three_inputs:
+                third, third_scale = mix_faded_overlap(view, boundaries, third_segments, channel_id="third-track")
+                assert third_scale == scale and len(third) == len(take)
+                take = [(left, right + third_frame[1] / 2) for (left, right), third_frame in zip(take, third)]
             input_balance = [(0.5, 0.5)] * 110
             if input_automated:
                 input_gains = [10 ** (db / 20) for db in frame_gain]
@@ -1537,6 +1589,17 @@ def check_visit_sidechain_detector(detached, directory):
                for index, actual in enumerate(bus_clip_pre))
     assert results["stereo-bus-pan-clip-cleared"][:110] == bus_clip_post[:110]
     assert results["stereo-bus-pan-clip-cleared"][110:] != bus_clip_post[110:]
+    three_pre = results["stereo-bus-three-pre"]
+    three_post = results["stereo-bus-three-post"]
+    assert three_post == tuple(sample / 2 for sample in three_pre)
+    assert results["stereo-bus-three-muted"] == alternate
+    for index, sample in enumerate(three_post):
+        expected_third = muted_room[index] / 2 if index % 2 else 0
+        assert abs(sample - (alternate[index] + expected_third)) <= 1e-14
+        if index >= 110:
+            assert abs(results["stereo-bus-three-silent"][index] - (muted_room[index] + expected_third)) <= 1e-14
+            assert abs(results["stereo-bus-three-cleared"][index] - (default[index] + expected_third)) <= 1e-14
+    assert results["stereo-bus-three-cleared"][:110] == three_post[:110]
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
@@ -1897,7 +1960,7 @@ def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, cha
     """Return unquantized fixture samples in units of 1 / scale PCM16."""
     production = json.loads(project.read_member(PRODUCTION).copy_bytes())
     region_ids = tuple(region["id"] for region in production["audioRegions"]
-                       if region["id"] in {"take-region", "room-region", "alternate-room-output"}
+                       if region["id"] in {"take-region", "room-region", "alternate-room-output", "third-region"}
                        and (channel_id is None or region["channelId"] == channel_id))
     placed = project.inspect_native_audio_region_placements(region_ids, 64)
     duration = len(expected_boundaries) - 1

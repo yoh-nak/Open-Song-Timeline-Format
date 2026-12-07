@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2494
+[All entries](PROGRESS.md) · 2401–2495
+
+<a id="3本以上のトラックが入る検出用busをvisit編集で保持する"></a>
+## Preserve a detector Bus fed by three or more tracks in Visit edits
+
+We connected three tracks directly to one detector Bus. The third track sent only to the right channel, and muting it restored the two-input reference. The JavaScript and Python hosts on Windows verified explicit silence on the repeat, Save and Undo, and two compressors using different taps on the same Bus. Routes exceeding the check budget were rejected.
 
 <a id="検出用busで合流後にかけるエフェクトをvisit編集で保持する"></a>
 ## Preserve post-sum detector Bus effects in Visit edits

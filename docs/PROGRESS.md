@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 3本以上のトラックが入る検出用BusをVisit編集で保持する
+
+3本のトラックを直接つなぎ、3本目を右だけに送ってミュートすると2本の対照と一致することを確認した。WindowsのJavaScript・Pythonで、反復区間の無音指定、保存とUndo、同じBusの別々の取り出し位置を使う2台のコンプレッサーを照合した。検査上限を超える経路は編集を拒否した。
+
 ## 検出用Busで合流後にかけるエフェクトをVisit編集で保持する
 
 2本のトラックを合流させてから、検出用Busにハードクリップをかけた。WindowsのJavaScript・Pythonで110ステレオフレームを照合し、各入力を別々にクリップした場合と信号が異なることを確認した。Busのエフェクトはフェーダー前後の両方に届き、Busのゲインとパンはフェーダー後にだけ反映された。指定解除の保存でルーティングとグラフを保持し、Undoで元のOSTFPを復元した。

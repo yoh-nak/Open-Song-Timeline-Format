@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2494
+[Todos los registros](PROGRESS.md) · 2401–2495
+
+<a id="3本以上のトラックが入る検出用busをvisit編集で保持する"></a>
+## Conservar un bus detector alimentado por tres o más pistas al editar una Visit
+
+Se conectaron tres pistas directamente a un bus detector. La tercera solo contribuyó al canal derecho y silenciarla restauró la referencia de dos entradas. Los hosts JavaScript y Python en Windows verificaron el silencio explícito en la repetición, guardar y deshacer, y dos compresores con tomas distintas del mismo bus. Se rechazaron las rutas que superan el límite de comprobaciones.
 
 <a id="検出用busで合流後にかけるエフェクトをvisit編集で保持する"></a>
 ## Conservar los efectos del bus detector después de la suma al editar una Visit

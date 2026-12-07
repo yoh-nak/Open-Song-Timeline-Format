@@ -826,6 +826,8 @@ A direct Bus input can now use a serial chain of supported source effects. Both 
 
 The detector Bus itself can use the same source effects. Both Windows references apply a hard clip to the stereo sum before either detector tap and distinguish this from clipping the inputs separately. The Bus fader and pan affect only the post-fader tap. Bypass restores the unprocessed sum, and clearing the repeat override preserves the graph and route through Save and exact Undo. Effects on an unrelated Bus remain unsupported by this writer.
 
+The Visit writers accept more than two direct stereo input tracks on a detector Bus. In the three-input fixture, the third track contributes only to the right channel, and its mute restores the two-input reference. Both taps and an explicit silent repeat retain the other tracks' contributions. Two compressors can read different taps on the same Bus. Routing beyond the check budget is rejected before staging.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

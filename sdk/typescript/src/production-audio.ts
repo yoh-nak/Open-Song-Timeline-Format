@@ -282,6 +282,7 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
     inputs.push(edge);
     incoming.set(edge.targetChannelId, inputs);
   }
+  const checkedSources = new Set<string>();
   let checkedSidechains = 0;
   for (const device of devices) {
     const dependency = dependencies.get(device.id);
@@ -299,20 +300,22 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
         throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit editing requires a resolved, width-matched sidechain.");
       }
       const { sourceChannelId } = project.inspectProductionSidechain(sidechain.id);
+      checkedSidechains++;
+      if (checkedSources.has(sourceChannelId)) continue;
       const source = channelById.get(sourceChannelId);
       const inputs = incoming.get(sourceChannelId) ?? [];
       const directTrack = source?.kind === "audioTrack" && inputs.length === 0;
-      const directBus = source?.kind === "bus" && source.audioChannels === 2 && inputs.length === 2 && inputs.every(edge => {
+      const directBus = source?.kind === "bus" && source.audioChannels === 2 && inputs.length >= 2 && inputs.every(edge => {
           const track = channelById.get(edge.sourceChannelId);
           return edge.kind === "output" && track?.kind === "audioTrack" && track.audioChannels === source.audioChannels &&
             !incoming.has(track.id);
         });
       if (!directTrack && !directBus) {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a direct Audio Track or a Bus fed by two direct stereo Audio Tracks.");
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a direct Audio Track or a Bus fed by at least two direct stereo Audio Tracks.");
       }
+      checkedSources.add(sourceChannelId);
       automationTargets.add(sourceChannelId);
       if (directBus) for (const input of inputs) automationTargets.add(input.sourceChannelId);
-      checkedSidechains++;
     }
   }
   if (checkedSidechains !== sidechainCount) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires resolved sidechain destinations.");
