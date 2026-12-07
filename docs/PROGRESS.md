@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## テンポ変更をまたぐ検出リージョンを照合する
+
+途中で128 BPMから96 BPMに変わるOSTFPを追加した。検出リージョンは48 kHzでフレーム750から始まり、変更なしの2250に対して変更ありでは2500で終わる。両SDKの参考ホストとオフライン検証で、素材が保存されたサンプルレートのまま再生されることを照合した。
+
 ## 複数リージョンの検出信号を3つのOSで照合する
 
 Linux・macOS・Windowsの比較ジョブに、重なるリージョンを含むCLAPの成果物を追加した。各成果物をオフラインで検証し、切り出しと配置、合成した検出信号、ステレオ出力を照合する。出力の最大サンプル差はOSごとに記録する。

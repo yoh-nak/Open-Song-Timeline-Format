@@ -20,6 +20,8 @@ def verify_distribution(probe, module, output, host_build):
     run("check_clap_sidechain_parameter.py", probe, module, "--checkpoint", "--compare-js", "--export-replay", replay)
     native_frames = check_native_region_capture(replay / "native-detector-regions")
     print(f"Offline verification matched {native_frames} multi-Region frames and refused altered evidence.")
+    tempo_frames = check_native_region_capture(replay / "native-detector-tempo-change")
+    print(f"Offline verification matched {tempo_frames} frames through the tempo change.")
     frames = verify_saved_reopen(replay)
     run("test_clap_host_capture.py", replay, "--native", probe, module, "--saved-reopen")
     run("test_clap_host_capture.py", replay / "after-save", "--native", probe, module)

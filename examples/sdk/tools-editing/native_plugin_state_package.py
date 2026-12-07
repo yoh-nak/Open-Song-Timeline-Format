@@ -210,9 +210,11 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         production["sidechainConnections"] = [*sidechain_peers, sidechain]
     if program_pcm16 is not None and program_region is not None:
         _attach_pcm16(production, manifest, members, "program-audio", "assets/program.wav", program_pcm16, program_channels)
-        production.setdefault("audioRegions", []).append(
-            {"id": "program-region", "sourceAssetId": "program-audio", "startTick": 0,
-             "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False, **program_region})
+        region = {"id": "program-region", "sourceAssetId": "program-audio", "startTick": 0,
+                  "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False, **program_region}
+        if region["playbackMode"] == "native":
+            del region["pitchPolicy"]
+        production.setdefault("audioRegions", []).append(region)
     members[PRODUCTION] = _encode(production)
     manifest["documents"].append(
         {"id": "production", "role": "productionSession", "path": PRODUCTION, "family": PROFILE, "version": VERSION,

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2417
+[All entries](PROGRESS.md) · 2401–2418
+
+<a id="テンポ変更をまたぐ検出リージョンを照合する"></a>
+## Compare detector regions that cross a tempo change
+
+Added an OSTFP that changes from 128 to 96 BPM. At 48 kHz the detector Region starts at frame 750 and ends at 2500, compared with 2250 at constant tempo. The reference hosts for both SDKs and the offline verifier checked that source playback continues at the saved sample rate.
 
 <a id="複数リージョンの検出信号を3つのosで照合する"></a>
 ## Compare a multi-Region detector signal across three operating systems

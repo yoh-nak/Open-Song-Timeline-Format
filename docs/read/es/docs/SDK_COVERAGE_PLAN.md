@@ -683,6 +683,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py REPLAY_DIR
 
 La comparación entre plataformas ahora requiere una exportación con varias regiones de Linux, macOS y Windows. Comprueba cada exportación sin conexión y compara los miembros del proyecto guardado, las identidades y posiciones de los recortes, la identidad de la señal mezclada del detector y el PCM estéreo. El informe conserva los resultados de una sola región y añade las entradas verificadas de varias regiones y la diferencia máxima de salida por plataforma. [Comparación entre plataformas](../../../../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
 
+La prueba con cambio de tempo coloca la misma región del detector entre los ticks de origen 32 y 96 y cambia de 128 a 96 BPM en el tick 64. A 48 kHz, la región empieza en la trama 750 en ambos casos y termina en la trama 2500 con el cambio, frente a la 2250 con tempo constante. El recorte nativo se sigue reproduciendo a su frecuencia de muestreo guardada. Los dos anfitriones de referencia y el verificador sin conexión comprueban las 3000 tramas. La tarea multiplataforma exige ambas exportaciones.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

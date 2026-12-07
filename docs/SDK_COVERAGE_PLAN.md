@@ -678,6 +678,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py REPLAY_DIR
 
 The cross-platform comparison now requires a multi-Region export from Linux, macOS and Windows. It checks each export offline, then compares the saved project members, crop identities and positions, mixed detector identity, and stereo PCM. The report keeps the original single-Region results and adds the verified multi-Region inputs and maximum output difference for each platform. [Cross-platform comparison](../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
 
+The tempo-change fixture uses the same detector Region from Source Tick 32 to 96 and changes tempo from 128 to 96 BPM at Tick 64. At 48 kHz the Region starts at frame 750 in both fixtures and ends at frame 2500 with the tempo change, compared with frame 2250 at constant tempo. The native source crop continues at its saved sample rate. The two reference hosts and offline verifier check all 3000 frames, and the cross-platform job requires both exports.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

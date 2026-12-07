@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2417
+[Todos los registros](PROGRESS.md) · 2401–2418
+
+<a id="テンポ変更をまたぐ検出リージョンを照合する"></a>
+## Comparar regiones del detector que cruzan un cambio de tempo
+
+Se añadió un OSTFP que cambia de 128 a 96 BPM. A 48 kHz, la región del detector empieza en la trama 750 y termina en la 2500, frente a la 2250 con tempo constante. Los anfitriones de referencia de ambos SDK y el verificador sin conexión comprobaron que el audio sigue reproduciéndose a la frecuencia de muestreo guardada.
 
 <a id="複数リージョンの検出信号を3つのosで照合する"></a>
 ## Comparar una señal de detector con varias regiones en tres sistemas

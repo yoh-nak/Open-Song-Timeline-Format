@@ -683,6 +683,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py REPLAY_DIR
 
 跨平台比较现在要求 Linux、macOS 和 Windows 各提供一份多区域导出结果。先离线验证各份结果，再比对保存的项目成员、裁剪片段的标识和位置、混合检测信号的标识以及立体声 PCM。报告保留原有的单区域结果，并增加已验证的多区域输入及各平台的最大输出差。 [跨平台比较](../../../../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
 
+速度变化测试将同一个检测区域放在源 Tick 32 到 96，并在 Tick 64 处将速度从 128 BPM 改为 96 BPM。在 48 kHz 下，两种情况都从第 750 帧开始，速度变化时在第 2500 帧结束，固定速度时在第 2250 帧结束。原生素材片段按保存的采样率继续播放。两个参考宿主及离线检查器比对全部 3000 帧，跨平台任务要求两份导出结果。
+
 释放测试通过两个独立的 WAV 绑定和不同的保存偏移解析立体声主输入和单声道检测输入。Windows 宿主检查裁剪区间、逐样本比较不同块大小的输出，并验证输出准确恢复为保存的立体声主输入。
 
 JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。

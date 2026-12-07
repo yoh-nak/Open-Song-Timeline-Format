@@ -12,6 +12,11 @@ from check_clap_sidechain_evidence import (
     PRODUCTION, identity, read_verified_native_detector, verify_host_capture_receipt, verify_saved_reopen,
 )
 
+NATIVE_CASES = {
+    "nativeDetector": "native-detector-regions",
+    "nativeDetectorTempoChange": "native-detector-tempo-change",
+}
+
 
 def comparable_members(data):
     with ZipFile(BytesIO(data)) as archive:
@@ -39,11 +44,20 @@ def read_platform(directory):
     pcm = {"before": (replay / "reference.f32le").read_bytes(),
            "after": (replay / "after-save" / "reference.f32le").read_bytes(),
            "adapter": (host / "reopened.f32le").read_bytes()}
-    native_path = replay / "native-detector-regions"
-    native_inputs = None
-    if native_path.exists():
-        observed, archives["nativeDetector"], pcm["nativeDetector"] = read_verified_native_detector(native_path)
-        native_inputs = {key: observed[key] for key in ("device", "program", "detector")}
+    native_inputs = {}
+    for stage, folder in NATIVE_CASES.items():
+        native_path = replay / folder
+        if native_path.exists():
+            observed, archive, pcm[stage] = read_verified_native_detector(native_path)
+            archives[stage] = archive
+            native_inputs[stage] = {key: observed[key] for key in ("device", "program", "detector")}
+            if stage == "nativeDetectorTempoChange":
+                with ZipFile(BytesIO(archive)) as bundle:
+                    manifest = json.loads(bundle.read("manifest.json"))
+                    score = json.loads(bundle.read(manifest["score"]["path"]))
+                tempos = score["timeline"]["tempoChanges"]
+                assert tempos == [{"at": 0, "bpm": 128}, {"at": 64, "bpm": 96}], "tempo change fixture differs"
+                native_inputs[stage]["tempoChanges"] = tempos
     return {"frames": frames, "inputs": [before["inputs"], after["inputs"]], "referenceBinaries": before["reference"],
             "host": capture["host"], "archives": archives, "pcm": pcm, "nativeDetectorInputs": native_inputs}
 
@@ -58,18 +72,20 @@ def compare_pcm(reference, candidate, label):
     return {"byteIdentical": reference == candidate, "maximumAbsoluteDifference": maximum}
 
 
-def compare_platforms(platforms, *, require_native_regions=False):
+def compare_platforms(platforms, *, require_native_regions=False, require_tempo_change=False):
     reference_label, reference_dir = platforms[0]
     reference = read_platform(reference_dir)
     native = reference["nativeDetectorInputs"]
-    if require_native_regions and native is None:
+    if require_native_regions and "nativeDetector" not in native:
         raise ValueError(f"{reference_label}: missing multi-Region detector evidence")
+    if require_tempo_change and "nativeDetectorTempoChange" not in native:
+        raise ValueError(f"{reference_label}: missing tempo change detector evidence")
     platforms_evidence = {}
     for label, directory in platforms:
         candidate = reference if label == reference_label else read_platform(directory)
         assert candidate["frames"] == reference["frames"] and candidate["inputs"] == reference["inputs"], label
         candidate_native = candidate["nativeDetectorInputs"]
-        if (candidate_native is None) != (native is None):
+        if candidate_native.keys() != native.keys():
             raise ValueError(f"{label}: inconsistent multi-Region detector evidence across exports")
         assert candidate_native == native, (label, "multi-Region detector input identity differs")
         audio = {}
@@ -81,8 +97,8 @@ def compare_platforms(platforms, *, require_native_regions=False):
                                      "audioAgainstReferencePlatform": audio}
     result = {"format": "OSTF-CLAP-Sidechain-Platform-Comparison-1", "referencePlatform": reference_label,
               "frames": reference["frames"], "platforms": platforms_evidence}
-    if native is not None:
-        result["nativeDetectorInputs"] = native
+    for stage, inputs in native.items():
+        result[stage + "Inputs"] = inputs
     return result
 
 
@@ -91,11 +107,13 @@ def main():
     parser.add_argument("output", type=Path, help="new JSON report file")
     parser.add_argument("--platform", nargs=2, action="append", required=True, metavar=("LABEL", "DIRECTORY"))
     parser.add_argument("--require-native-regions", action="store_true", help="require the multi-Region export from every platform")
+    parser.add_argument("--require-tempo-change", action="store_true", help="require the tempo change export from every platform")
     args = parser.parse_args()
     platforms = [(label, Path(path)) for label, path in args.platform]
     if len(platforms) < 2 or len({label for label, _ in platforms}) != len(platforms) or args.output.exists():
         parser.error("provide distinct labels for at least two exports and a new output file")
-    result = compare_platforms(platforms, require_native_regions=args.require_native_regions)
+    result = compare_platforms(platforms, require_native_regions=args.require_native_regions,
+                               require_tempo_change=args.require_tempo_change)
     with args.output.open("x", encoding="utf-8") as report:
         json.dump(result, report, indent=2)
         report.write("\n")
@@ -103,6 +121,9 @@ def main():
     if "nativeDetectorInputs" in result:
         native_frames = result["nativeDetectorInputs"]["detector"]["frames"]
         print(f"Compared multi-Region inputs and {native_frames} stereo frames across {len(platforms)} platform exports.")
+    if "nativeDetectorTempoChangeInputs" in result:
+        tempo_frames = result["nativeDetectorTempoChangeInputs"]["detector"]["frames"]
+        print(f"Compared tempo change inputs and {tempo_frames} stereo frames across {len(platforms)} platform exports.")
 
 
 if __name__ == "__main__":
