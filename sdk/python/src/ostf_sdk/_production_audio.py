@@ -186,9 +186,9 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     issues = project.inspect_audio_visit_override_diagnostics(max_checks, include_saved_selection=True)
     if issues:
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", pointer=issues[0].pointer)
-    companions = _read_production_edit_companion_pins(project, documents, max_checks)
-    _check_visit_portable_effect_slots(project, data["channels"], data.get("devices", []),
-                                      len(data.get("sidechainConnections", [])), max_checks)
+    source_graphs = _check_visit_portable_effect_slots(project, data["channels"], data.get("devices", []),
+                                                      len(data.get("sidechainConnections", [])), max_checks)
+    companions = _read_production_edit_companion_pins(project, documents, max_checks, source_graphs)
     visit = project.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)
     if selected is None:
@@ -225,8 +225,9 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
 
 
 def _check_visit_portable_effect_slots(project, channels, devices, sidechain_count, max_checks):
+    source_graphs = set()
     if not devices and not sidechain_count:
-        return
+        return source_graphs
     routing = project.production_routing
     if routing is None or routing.cycle_status != "not-detected" or (sidechain_count and routing.issues):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires unambiguous Production routing.")
@@ -235,8 +236,8 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
     fields = {"id", "role", "enabled", "bypass", "portableDspGraphId", "rendererSelection"}
     audio_tracks = {channel["id"] for channel in channels if channel["kind"] == "audioTrack"}
     dependencies = {device.device_id: device for device in project.portable_device_dependencies}
-    mixed_channels = {edge.target_channel_id for edge in routing.edges if edge.kind != "sidechain" and edge.enabled}
-    effect_channels = {device.routing.channel_id for device in dependencies.values() if device.routing is not None}
+    incoming_channels = {edge.target_channel_id for edge in routing.edges if edge.kind == "sidechain" or edge.enabled}
+    detector_sources = {edge.source_channel_id for edge in routing.edges if edge.kind == "sidechain"}
     checked_sidechains = 0
     for device in devices:
         dependency = dependencies.get(device["id"])
@@ -247,16 +248,19 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to Audio Tracks.")
         if slot.missing_required_sidechain_port_ids:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Comp editing requires connected mandatory detector ports.")
+        if slot.channel_id in detector_sources and dependency.graph_id:
+            source_graphs.add(dependency.graph_id)
         for sidechain in slot.sidechains:
             source = sidechain.source_channel_id
             if (sidechain.status not in {"mapped", "disabled"} or source not in audio_tracks
-                    or source in mixed_channels or source in effect_channels):
+                    or source in incoming_channels):
                 raise SdkError("SDK.UNSUPPORTED_FORMAT",
-                               "Visit sidechains require a detector fed by an Audio Track without effects or incoming mix routes.")
+                               "Visit sidechains require a detector fed by an Audio Track without incoming mix or detector routes.")
             project.inspect_production_sidechain(sidechain.id)
             checked_sidechains += 1
     if checked_sidechains != sidechain_count:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires resolved sidechain destinations.")
+    return source_graphs
 
 
 def _stage_native_audio_region_change(source, expected, limits, region_id, change, max_checks, review):
@@ -304,7 +308,7 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
     return reopened.original
 
 
-def _read_production_edit_companion_pins(project, documents, visit_checks=None):
+def _read_production_edit_companion_pins(project, documents, visit_checks=None, source_graphs=()):
     companions = []
     for index, doc in enumerate(documents):
         if doc["role"] not in {"expression", "dsp"}:
@@ -319,7 +323,7 @@ def _read_production_edit_companion_pins(project, documents, visit_checks=None):
             if visit_checks is None:
                 raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.")
             if doc["role"] == "dsp":
-                _check_dsp_for_visit_edit(project, doc["path"], value["graphs"], visit_checks)
+                _check_dsp_for_visit_edit(project, doc["path"], value["graphs"], visit_checks, source_graphs)
             elif value["lanes"]:
                 _check_score_scoped_expression_for_visit_edit(project, visit_checks)
             else:

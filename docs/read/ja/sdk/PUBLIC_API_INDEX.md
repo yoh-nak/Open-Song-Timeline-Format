@@ -187,7 +187,7 @@
 | `RhythmProviderResult` | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 | [rhythm-generation.ts](../../../../sdk/typescript/src/rhythm-generation.ts#L36) |
 | `SDK_VERSION` | 配布パッケージを正しく導入できたか確認したい。 | 実行中のSDKの版を表示できる。対応するOSTF文書の版は能力宣言から確認する。 | [index.ts](../../../../sdk/typescript/src/index.ts#L2) |
 | `SdkError` | 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい。 | 安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。 | [errors.ts](../../../../sdk/typescript/src/errors.ts#L24) |
-| `SerialDspInvocation` | 直列DSPに渡すPCMの形式と処理の上限を決めたい | サンプルレート、チャンネル数、テール、処理や遅延の上限を指定できる。必要に応じてサイドチェーンの入力ポートIDとPCMを渡せる。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L381) |
+| `SerialDspInvocation` | 直列DSPに渡すPCMの形式と処理の上限を決めたい | サンプルレート、チャンネル数、テール、処理や遅延の上限を指定できる。必要に応じてサイドチェーンの入力ポートIDとPCMを渡せる。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L390) |
 | `ToolCapabilities` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。 | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L12) |
 | `ToolOperation` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。 | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L6) |
 | `ToolProposalRequest` | 異なるツールへ同じ契約で編集案を依頼したい。 | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L17) |
@@ -386,7 +386,7 @@
 | `removeCoreSubtitle` | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 | [core.ts](../../../../sdk/typescript/src/core.ts#L276) |
 | `removeOstfpDeviceAutomationPoint` | デバイスのステップオートメーション点を1点削除したい。 | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6004) |
 | `removeOstfpScoreSubtitle` | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5389) |
-| `renderPortableDspSerial` | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L392) |
+| `renderPortableDspSerial` | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L401) |
 | `replaceCandidateCoreTitle` | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [core.ts](../../../../sdk/typescript/src/core.ts#L193) |
 | `replaceCandidatePackageTitleAndReissueEvidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。 | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3261) |
 | `replaceCandidateProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6094) |
@@ -977,7 +977,7 @@
 | `remove_core_subtitle` | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L281) |
 | `remove_ostfp_device_automation_point` | デバイスのステップオートメーション点を1点削除したい。 | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6598) |
 | `remove_ostfp_score_subtitle` | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5946) |
-| `render_portable_dsp_serial` | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L449) |
+| `render_portable_dsp_serial` | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L456) |
 | `replace_candidate_core_title` | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L196) |
 | `replace_candidate_package_title_and_reissue_evidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。 | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3623) |
 | `replace_candidate_production_host_extension` | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6421) |

@@ -1,4 +1,6 @@
 {
+  "固定ゲインを通るサイドチェーンのVisit編集": "Edit a Visit with a fixed-gain sidechain source",
+  "送信元の固定ゲインをプリフェーダーとポストフェーダーの両方で適用した。参考ホストで4倍のゲイン、半分のフェーダー、エフェクトのバイパスを照合し、2回目のコンプ指定解除を保存・再読込・Undoした。": "The source's fixed gain was applied at both the pre-fader and post-fader taps. The reference hosts checked fourfold gain, a fader set to half gain and effect bypass, then saved, reopened and undid the removal of the second Visit Comp override.",
   "ステレオの検出信号で、最初のVisitは左、2回目は右のピークが大きくなるようにした。両SDKで全110フレームを比較し、各フレームの最大ピークから計算した同じゲインが左右に適用されることを確認した。2回目の指定解除、無音、保存とUndoを検証し、ステレオの検出ポートにモノラルの経路をつないだ場合は編集を拒否した。": "The stereo detector peaks on the left in the first Visit and on the right in the second. Both SDKs matched all 110 frames and applied the same gain, computed from the highest peak in each frame, to both channels. The test covered clearing the second Visit override, silence, Save and Undo. Both SDKs refused the edit when a mono route was connected to the stereo detector.",
   "左右で異なる検出信号を使うサイドチェーンのVisit編集を検証する": "Verify Visit editing with different left and right sidechain signals",
   "サイドチェーン付きのVisit別Comp指定を解除する": "Clear a per-Visit Comp override with a saved sidechain",

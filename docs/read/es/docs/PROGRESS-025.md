@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2474
+[Todos los registros](PROGRESS.md) · 2401–2475
+
+<a id="固定ゲインを通るサイドチェーンのvisit編集"></a>
+## Editar una Visit con una fuente de cadena lateral de ganancia fija
+
+La ganancia fija de la fuente se aplicó en las tomas anterior y posterior al fader. Los anfitriones de referencia comprobaron la ganancia de 4×, el fader ajustado a la mitad y el bypass. También guardaron, reabrieron y deshicieron la eliminación de la selección Comp de la segunda Visit.
 
 <a id="左右で異なる検出信号を使うサイドチェーンのvisit編集を検証する"></a>
 ## Comprobar la edición por Visit con señales de cadena lateral distintas a izquierda y derecha

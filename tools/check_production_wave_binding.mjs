@@ -464,8 +464,14 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-original", "preFader", true, false, true, "alternate-comp", "passes"],
     ["stereo-silent-repeat", "preFader", true, false, true, null, "passes"],
     ["stereo-cleared", "preFader", true, false, true, "room-comp", "passes"],
+    ["insert-pre", "preFader", true, false, true, "alternate-comp", "passes"],
+    ["insert-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["insert-bypassed", "preFader", true, false, true, "alternate-comp", "passes"],
+    ["insert-silent-repeat", "preFader", true, false, true, null, "passes"],
+    ["insert-cleared", "preFader", true, false, true, "room-comp", "passes"],
   ]) {
     const channels = label.startsWith("stereo-") ? 2 : 1;
+    const insert = label.startsWith("insert-");
     const clearedOverride = label.endsWith("cleared");
     const mainFrame = [0.25, 0.125].slice(0, channels);
     const main = Buffer.alloc(110 * channels * 8);
@@ -475,13 +481,20 @@ async function checkVisitSidechainDetector(limits) {
     const expectedArchive = await readArchive(label);
     let archive = expectedArchive;
     if (clearedOverride) {
-      const [originalLabel, rivalLabel] = channels === 2 ? ["stereo-original", "stereo-silent-repeat"] : ["pre-ignore-mute", "silent-repeat"];
+      const [originalLabel, rivalLabel] = {
+        cleared: ["pre-ignore-mute", "silent-repeat"],
+        "stereo-cleared": ["stereo-original", "stereo-silent-repeat"],
+        "insert-cleared": ["insert-pre", "insert-silent-repeat"],
+      }[label];
       const original = await readArchive(originalLabel);
       archive = await clear(original);
       assert.deepEqual(archive.copyBytes(), expectedArchive.copyBytes());
       await checkRevisionGuardedEdit({ database: join(directory, `visit-sidechain-${label}-js.sqlite`), limits, original,
         expectedBytes: archive.copyBytes(), competitor: await readArchive(rivalLabel), historyId: null, stage: clear });
-      if (channels === 1) {
+      if (insert) {
+        await assert.rejects(clear(await readArchive("insert-unsupported")),
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /fixed-gain/.test(failure.message));
+      } else if (channels === 1) {
         await assert.rejects(clear(await readArchive("disconnected")), failure => failure.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
       } else {
         const mismatch = await readArchive("stereo-mismatch");
@@ -496,7 +509,7 @@ async function checkVisitSidechainDetector(limits) {
       ["room-track", "key-target", "key-comp", "detector"]);
     assert.deepEqual([route.tapPoint, route.followMute, route.sourceMuted, route.enabled, route.sourceChannels],
       [tap, follow, muted, enabled, channels]);
-    const [device] = view.portableDeviceDependencies;
+    const device = view.portableDeviceDependencies.find(device => device.deviceId === "key-comp");
     const [port] = device.routing.sidechains;
     assert.deepEqual([device.graphId, device.status, device.routing.slotStatus, port.id, port.status],
       ["key-comp", "mapped", "mapped", "room-key", enabled ? "mapped" : "disabled"]);
@@ -518,9 +531,30 @@ async function checkVisitSidechainDetector(limits) {
     }
     const mixed = mixFadedOverlap(view, limits, [0, 375, 875, 1375], segments, "room-track");
     const gain = 10 ** (route.gainDb / 20) * (tap === "postFader" ? 10 ** (route.sourceGainDb / 20) : 1);
+    const dry = mixed.mixed.flatMap(frame => frame.slice(0, channels)).map(sample => sample / (mixed.scale * 32768));
+    let wet = dry;
+    if (insert) {
+      const [slot] = view.inspectProductionDeviceChain(route.sourceChannelId);
+      assert.deepEqual([slot.deviceId, slot.enabled, slot.bypass], ["source-gain", true, label === "insert-bypassed"]);
+      if (!slot.bypass) {
+        const sourceDevice = view.portableDeviceDependencies.find(device => device.deviceId === slot.deviceId);
+        assert.equal(sourceDevice.status, "mapped");
+        const input = Buffer.alloc(dry.length * 8);
+        dry.forEach((sample, index) => input.writeDoubleLE(sample, index * 8));
+        const source = await renderPortableDspSerial(view, sourceDevice.graphId, input, renderOptions);
+        assert.equal(source.status, "complete");
+        assert.equal(source.completedFrames, 110);
+        const rendered = Buffer.from(source.output.copyBytes());
+        wet = dry.map((sample, index) => {
+          const actual = rendered.readDoubleLE(index * 8);
+          assert.equal(actual, sample * 4);
+          return actual;
+        });
+      }
+    }
     const output = Buffer.alloc(mixed.mixed.length * channels * 8);
-    const samples = mixed.mixed.flatMap(frame => frame.slice(0, channels)).map((value, index) => {
-      const sample = value / (mixed.scale * 32768) * gain;
+    const samples = wet.map((value, index) => {
+      const sample = value * gain;
       output.writeDoubleLE(sample, index * 8);
       return sample;
     });
@@ -594,6 +628,13 @@ async function checkVisitSidechainDetector(limits) {
   const detector = results.get("stereo-original");
   assert.ok(detector.every((sample, index) => index % 2 === 1 ||
     (index < 110 ? Math.abs(sample) > Math.abs(detector[index + 1]) : Math.abs(sample) < Math.abs(detector[index + 1]))));
+  assert.deepEqual(results.get("insert-pre"), pre.map(sample => sample * 4));
+  assert.deepEqual(results.get("insert-post"), pre.map(sample => sample * 2));
+  assert.deepEqual(results.get("insert-bypassed"), pre);
+  assert.deepEqual(results.get("insert-silent-repeat"), [...results.get("insert-pre").slice(0, 55), ...Array(55).fill(0)]);
+  assert.ok(outputs.get("insert-pre").some((sample, index) => sample !== outputs.get("insert-bypassed")[index]));
+  assert.deepEqual(outputs.get("insert-cleared").slice(0, 55), outputs.get("insert-pre").slice(0, 55));
+  assert.notDeepEqual(outputs.get("insert-cleared").slice(55), outputs.get("insert-pre").slice(55));
   assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }
 

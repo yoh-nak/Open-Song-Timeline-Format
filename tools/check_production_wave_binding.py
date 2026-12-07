@@ -658,8 +658,15 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-original", "preFader", True, False, True, "alternate-comp", "passes"),
         ("stereo-silent-repeat", "preFader", True, False, True, None, "passes"),
         ("stereo-cleared", "preFader", True, False, True, "room-comp", "passes"),
+        ("insert-pre", "preFader", True, False, True, "alternate-comp", "passes"),
+        ("insert-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("insert-bypassed", "preFader", True, False, True, "alternate-comp", "passes"),
+        ("insert-silent-repeat", "preFader", True, False, True, None, "passes"),
+        ("insert-cleared", "preFader", True, False, True, "room-comp", "passes"),
     ):
         channels = 2 if label.startswith("stereo-") else 1
+        insert = label.startswith("insert-")
+        bypass_insert = label == "insert-bypassed"
         cleared_override = label.endswith("cleared")
         main_frame = (0.25, 0.125)[:channels]
         main = struct.pack(f"<{110 * channels}d", *(main_frame * 110))
@@ -682,6 +689,10 @@ def check_visit_sidechain_detector(detached, directory):
         production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "deviceIds": ["key-comp"]})
         production["devices"] = [{"id": "key-comp", "role": "effect", "enabled": True, "bypass": False,
                                   "portableDspGraphId": "key-comp", "rendererSelection": "portable"}]
+        if insert:
+            room["deviceIds"] = ["source-gain"]
+            production["devices"].append({**production["devices"][0], "id": "source-gain", "portableDspGraphId": "source-gain",
+                                          "bypass": bypass_insert})
         production["sidechainConnections"] = [{"id": "room-key", "sourceChannelId": "room-track", "targetDeviceId": "key-comp",
                                                 "targetPortId": "detector", "tapPoint": tap, "followMute": follow,
                                                 "gainDb": 0, "enabled": enabled}]
@@ -701,12 +712,21 @@ def check_visit_sidechain_detector(detached, directory):
                     graph["inputs"].append({"id": "detector", "binding": "sidechain", "channels": channels, "required": False})
                     graph["connections"].append({"from": {"kind": "input", "id": "detector"},
                                                  "to": {"kind": "node", "id": "filter", "port": "detector"}})
+                    if insert:
+                        member["graphs"].append({**graph, "id": "source-gain", "name": "Detector source gain",
+                                                 "inputs": graph["inputs"][:1], "connections": graph["connections"][:-1],
+                                                 "nodes": [{"id": "filter", "kind": "gain", "channels": channels, "gain": 4}]})
                 members[path] = encode(member)
             document["sha256"] = digest(members[path])
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            original_label, rival_label = ("stereo-original", "stereo-silent-repeat") if channels == 2 else ("pre-ignore-mute", "silent-repeat")
+            if insert:
+                original_label, rival_label = "insert-pre", "insert-silent-repeat"
+            elif channels == 2:
+                original_label, rival_label = "stereo-original", "stereo-silent-repeat"
+            else:
+                original_label, rival_label = "pre-ignore-mute", "silent-repeat"
             original = ByteSequence.capture((directory / f"visit-sidechain-{original_label}.ostfp").read_bytes(), LIMITS.max_archive_bytes)
             cleared = clear(original)
             archive = cleared.copy_bytes()
@@ -732,7 +752,7 @@ def check_visit_sidechain_detector(detached, directory):
         assert (route.source_channel_id, route.target_channel_id, route.target_device_id, route.target_port_id) == (
             "room-track", "key-target", "key-comp", "detector")
         assert (route.tap_point, route.follow_mute, route.source_muted, route.enabled, route.source_channels) == (tap, follow, muted, enabled, channels)
-        device, = view.portable_device_dependencies
+        device = next(device for device in view.portable_device_dependencies if device.device_id == "key-comp")
         assert (device.graph_id, device.status, device.routing.slot_status) == ("key-comp", "mapped", "mapped")
         port, = device.routing.sidechains
         assert (port.id, port.status) == ("room-key", "mapped" if enabled else "disabled")
@@ -756,7 +776,19 @@ def check_visit_sidechain_detector(detached, directory):
         gain = 10 ** (route.gain_db / 20)
         if route.tap_point == "postFader":
             gain *= 10 ** (route.source_gain_db / 20)
-        samples = tuple(sample / (scale * 32768) * gain for frame in mixed for sample in frame[:channels])
+        dry = tuple(sample / (scale * 32768) for frame in mixed for sample in frame[:channels])
+        wet = dry
+        if insert:
+            slot, = view.inspect_production_device_chain(route.source_channel_id)
+            assert (slot.device_id, slot.enabled, slot.bypass) == ("source-gain", True, bypass_insert)
+            if not slot.bypass:
+                source_device = next(device for device in view.portable_device_dependencies if device.device_id == slot.device_id)
+                assert source_device.status == "mapped"
+                source_result = render_portable_dsp_serial(view, source_device.graph_id, struct.pack(f"<{len(dry)}d", *dry), render_options)
+                assert source_result["status"] == "complete" and source_result["completedFrames"] == 110
+                wet = struct.unpack(f"<{len(dry)}d", source_result["output"].copy_bytes())
+                assert wet == tuple(sample * 4 for sample in dry)
+        samples = tuple(sample * gain for sample in wet)
         assert len(mixed) == 110
         results[label] = samples
         (directory / f"visit-sidechain-{label}.ostfp").write_bytes(archive)
@@ -837,6 +869,21 @@ def check_visit_sidechain_detector(detached, directory):
                 assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT", failure
             else:
                 raise AssertionError("Visit editing must refuse a mono source for a stereo detector")
+        if label == "insert-pre":
+            dsp_path = "companions/dsp.json"
+            dsp = json.loads(members[dsp_path])
+            source_graph = next(graph for graph in dsp["graphs"] if graph["id"] == "source-gain")
+            source_graph["nodes"] = [{"id": "filter", "kind": "saturator", "channels": 1, "algorithm": "hard-clip",
+                                      "drive": 1, "ceiling": 0.25, "mix": 1}]
+            members[dsp_path] = encode(dsp)
+            unsupported = write_with_production(members, manifest, production)
+            (directory / "visit-sidechain-insert-unsupported.ostfp").write_bytes(unsupported)
+            try:
+                clear(inspect_edition_ostfp(unsupported, LIMITS).original)
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "fixed-gain" in str(failure), failure
+            else:
+                raise AssertionError("Visit editing must refuse a detector source effect outside the fixed-gain subset")
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
@@ -855,6 +902,13 @@ def check_visit_sidechain_detector(detached, directory):
     detector = results["stereo-original"]
     assert all(abs(left) > abs(right) for left, right in zip(detector[:110:2], detector[1:110:2]))
     assert all(abs(left) < abs(right) for left, right in zip(detector[110::2], detector[111::2]))
+    assert results["insert-pre"] == tuple(sample * 4 for sample in pre)
+    assert results["insert-post"] == tuple(sample * 2 for sample in pre)
+    assert results["insert-bypassed"] == pre
+    assert results["insert-silent-repeat"] == results["insert-pre"][:55] + (0,) * 55
+    assert any(before != after for before, after in zip(rendered["insert-pre"], rendered["insert-bypassed"]))
+    assert rendered["insert-cleared"][:55] == rendered["insert-pre"][:55]
+    assert rendered["insert-cleared"][55:] != rendered["insert-pre"][55:]
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 

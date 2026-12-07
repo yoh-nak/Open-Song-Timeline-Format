@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2474
+[All entries](PROGRESS.md) · 2401–2475
+
+<a id="固定ゲインを通るサイドチェーンのvisit編集"></a>
+## Edit a Visit with a fixed-gain sidechain source
+
+The source's fixed gain was applied at both the pre-fader and post-fader taps. The reference hosts checked fourfold gain, a fader set to half gain and effect bypass, then saved, reopened and undid the removal of the second Visit Comp override.
 
 <a id="左右で異なる検出信号を使うサイドチェーンのvisit編集を検証する"></a>
 ## Verify Visit editing with different left and right sidechain signals

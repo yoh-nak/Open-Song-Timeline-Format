@@ -77,7 +77,7 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 **戻り値 / Returns** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L392) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L401) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [実際の呼び出し / Example](../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
 
 ## sampleExpressionSourceLane
 
@@ -129,7 +129,7 @@ SerialDspInvocation
 
 **この型を使う操作 / Used by** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L381)
+[宣言 / Source](../../../sdk/typescript/src/dsp-render.ts#L390)
 
 ## verifyDraftDspFallbackReplacement
 

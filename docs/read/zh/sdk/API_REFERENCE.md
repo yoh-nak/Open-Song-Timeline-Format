@@ -1713,7 +1713,7 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 
 这些写入器适用于包含一份 Production Session 并可附带 Portable DSP 和 Expression 文档的 OSTFP。Expression 可包含以 Source Tick 表示、采用内联基本维度且以整首曲目或现有 Core 轨道为目标的轨道。SDK 核对轨道范围并保留已编写的数据。Portable DSP 可含增益、硬削波饱和或固定核 FIR 效果或工具，仅有一个必需的主输入且无图参数。Production 可将受支持的图作为已启用的便携效果，绑定到具有唯一映射的 Audio Track 插槽。原生插件状态不受支持。SDK 保留已保存的设备顺序和旁路状态，并在无需执行图的情况下核对路由和已绑定的核依赖。现有的 Production 引用摘要和相应的 Manifest 摘要会更新。未引用 Production 的文档和已绑定资源保留原始字节。Expression 的解释、报告或 Production 目标、不支持的 DSP 路由或图类型、不支持的附属文档、Audio Model、自动化和宿主扩展会导致 `SDK.UNSUPPORTED_FORMAT`。已审阅文件的标识过期时返回 `SDK.STALE_ARTIFACT`。Comp 不存在、组与 Visit 范围不重合或 DSP 核依赖无法解析时返回 `SDK.UNRESOLVED_RESOURCE`。参数或已保存结构无效时返回 `SDK.INVALID_ARGUMENT` 或 `SDK.INVALID_STRUCTURE`。ZIP 限制适用于两个归档文件， `maxChecks` 限制每次验证或 Visit 查询的工作量。超过限制时返回 `SDK.RESOURCE_LIMIT`。候选文件可用于预览。应用负责核对修订后保存及撤销。
 
-只有一个压缩器的图可以有一个与主输入声道数相同的检测输入。已保存的来源必须是另一条没有效果器和传入混音路由的 Audio Track。写入时保留检测连接、取样点和静音策略。必需的检测输入没有启用的连接时返回 `SDK.UNRESOLVED_RESOURCE`。预览结果时，参考宿主根据所选 Visit 组装检测器的 PCM，再将其传给串行渲染器。 [可运行的参考测试](../../../../tools/check_production_wave_binding.py)
+只有一个压缩器的图可以有一个与主输入声道数相同的检测输入。已保存的来源必须是另一条没有传入混音路由或检测路由的 Audio Track。设备插槽可以包含已启用的单节点固定增益图。写入时保留设备顺序、旁路、检测连接、取样点和静音策略。两个取样点均使用经过源效果处理的信号，推子后取样还会应用声道推子和声像。必需的检测输入没有启用的连接时返回 `SDK.UNRESOLVED_RESOURCE`。预览结果时，参考宿主根据所选 Visit 组装检测器的 PCM，再将其传给串行渲染器。 [可运行的参考测试](../../../../tools/check_production_wave_binding.py)
 
 存在有效的包证据时，传入与绑定 WAV 相同的审阅信息。须为历史记录提供新的 ID 和成员路径，为每种有效证据角色提供新的 ID，并指定每份证据文档的字节上限。候选文件在历史中保存原始 OSTFP，并为更新后的 Manifest 重新签发证据。缺少审阅信息时返回 `SDK.UNSUPPORTED_FORMAT`。ID 缺失或重复使用时返回 `SDK.INVALID_ARGUMENT`。确认后的编辑若没有变化，则返回原始字节。命令行示例接受审阅 JSON 作为最后一个参数。
 

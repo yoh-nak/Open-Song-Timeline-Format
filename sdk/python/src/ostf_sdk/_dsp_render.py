@@ -50,7 +50,7 @@ def _fields_only(value, allowed):
         _unsupported("Unrecognized fields on an executed DSP object.")
 
 
-def _check_dsp_for_visit_edit(project, path, graphs, max_checks):
+def _check_dsp_for_visit_edit(project, path, graphs, max_checks, source_graphs=()):
     """Check the saved dependencies of supported Visit effect graphs without executing them."""
     remaining = max_checks
     for graph in _list(graphs):
@@ -68,15 +68,22 @@ def _check_dsp_for_visit_edit(project, path, graphs, max_checks):
             _unsupported("Visit Comp edits require fixed effects with one required main input.")
         for port in inputs:
             _fields_only(port, {"id", "binding", "channels", "required", "description"})
+        channels = graph.get("channels")
+
+        def no_kernel(*_args):
+            _unsupported("This Visit sidechain graph cannot use a kernel.")
+
+        if source_graphs and _id(graph.get("id")) in source_graphs:
+            if (graph.get("role") != "effect" or channels not in (1, 2) or detector
+                    or len(nodes) != 1 or nodes[0].get("kind") != "gain"):
+                _unsupported("Visit detector source effects require single-node fixed-gain graphs.")
+            _order_stages(graph, channels, _id(main.get("id")), None, 0, no_kernel, no_kernel)
+            continue
         if detector:
-            channels = graph.get("channels")
             if (graph.get("role") != "effect" or channels not in (1, 2) or detector.get("channels") != channels
                     or not isinstance(detector.get("required"), bool) or detector.get("id") == main.get("id")
                     or len(nodes) != 1 or nodes[0].get("kind") != "compressor"):
                 _unsupported("Visit Comp edits support one explicit detector port on a single compressor.")
-
-            def no_kernel(*_args):
-                _unsupported("A Visit sidechain compressor cannot use a kernel.")
 
             _order_stages(graph, channels, _id(main.get("id")), _id(detector.get("id")), 0, no_kernel, no_kernel)
             continue

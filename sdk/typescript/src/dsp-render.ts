@@ -28,7 +28,8 @@ function fieldsOnly(value: Row, fields: string[]) {
 }
 
 /** Check the saved dependencies of supported Visit effect graphs without executing them. */
-export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, path: string, graphs: unknown, maxChecks: number) {
+export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, path: string, graphs: unknown, maxChecks: number,
+  sourceGraphs?: ReadonlySet<string>) {
   let remaining = maxChecks;
   for (const graph of list(graphs)) {
     const inputs = list(graph.inputs), nodes = list(graph.nodes), edges = list(graph.connections);
@@ -44,14 +45,22 @@ export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, 
       unsupported("Visit Comp edits require fixed effects with one required main input.");
     }
     for (const input of inputs) fieldsOnly(input, ["id", "binding", "channels", "required", "description"]);
+    const channels = graph.channels;
+    const noKernel = () => unsupported("This Visit sidechain graph cannot use a kernel.");
+    if (sourceGraphs?.size && sourceGraphs.has(id(graph.id))) {
+      if (graph.role !== "effect" || (channels !== 1 && channels !== 2) || detector ||
+          nodes.length !== 1 || nodes[0]?.kind !== "gain") {
+        unsupported("Visit detector source effects require single-node fixed-gain graphs.");
+      }
+      orderStages(graph, channels, id(main.id), undefined, 0, noKernel, noKernel);
+      continue;
+    }
     if (detector) {
-      const channels = graph.channels;
       if (graph.role !== "effect" || (channels !== 1 && channels !== 2) || detector.channels !== channels ||
           typeof detector.required !== "boolean" || detector.id === main.id ||
           nodes.length !== 1 || nodes[0]?.kind !== "compressor") {
         unsupported("Visit Comp edits support one explicit detector port on a single compressor.");
       }
-      const noKernel = () => unsupported("A Visit sidechain compressor cannot use a kernel.");
       orderStages(graph, channels, id(main.id), id(detector.id), 0, noKernel, noKernel);
       continue;
     }

@@ -201,8 +201,8 @@ async function stageAudioVisitCompChange(
   }
   const issue = project.inspectAudioVisitOverrideDiagnostics(maxChecks, true)[0];
   if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", issue.pointer);
-  const companions = await readProductionEditCompanionPins(project, documents, maxChecks);
-  checkVisitPortableEffectSlots(project, data.channels, data.devices ?? [], data.sidechainConnections?.length ?? 0, maxChecks);
+  const sourceGraphs = checkVisitPortableEffectSlots(project, data.channels, data.devices ?? [], data.sidechainConnections?.length ?? 0, maxChecks);
+  const companions = await readProductionEditCompanionPins(project, documents, maxChecks, sourceGraphs);
   const selected = project.inspectAudioVisit(planId, visitId, maxChecks).groups.find(group => group.groupId === groupId);
   if (!selected) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The Audio Take Group does not intersect the selected Visit.");
   const groups = data.audioTakeGroups!;
@@ -243,7 +243,8 @@ async function stageAudioVisitCompChange(
 
 function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">, channels: { id: string; kind: string }[],
   devices: Record<string, unknown>[], sidechainCount: number, maxChecks: number) {
-  if (!devices.length && !sidechainCount) return;
+  const sourceGraphs = new Set<string>();
+  if (!devices.length && !sidechainCount) return sourceGraphs;
   const routing = project.productionRouting;
   if (routing?.cycleStatus !== "not-detected" || (sidechainCount && routing.issues.length)) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires unambiguous Production routing.");
@@ -255,9 +256,9 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">, channe
   const audioTracks = new Set(channels.filter(channel => channel.kind === "audioTrack").map(channel => channel.id));
   const dependencies = new Map<unknown, OstfpInspection<"6.0.0">["portableDeviceDependencies"][number]>(
     project.portableDeviceDependencies.map(device => [device.deviceId, device]));
-  const mixedChannels = new Set(routing.edges.filter(edge => edge.kind !== "sidechain" && edge.enabled)
+  const incomingChannels = new Set(routing.edges.filter(edge => edge.kind === "sidechain" || edge.enabled)
     .map(edge => edge.targetChannelId));
-  const effectChannels = new Set(project.portableDeviceDependencies.map(device => device.routing?.channelId));
+  const detectorSources = new Set(routing.edges.filter(edge => edge.kind === "sidechain").map(edge => edge.sourceChannelId));
   let checkedSidechains = 0;
   for (const device of devices) {
     const dependency = dependencies.get(device.id);
@@ -269,16 +270,20 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">, channe
     if (dependency.routing.missingRequiredSidechainPortIds.length) {
       throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Comp editing requires connected mandatory detector ports.");
     }
+    if (dependency.routing.channelId && detectorSources.has(dependency.routing.channelId) && dependency.graphId) {
+      sourceGraphs.add(dependency.graphId);
+    }
     for (const sidechain of dependency.routing.sidechains) {
       if ((sidechain.status !== "mapped" && sidechain.status !== "disabled") || !audioTracks.has(sidechain.sourceChannelId) ||
-          mixedChannels.has(sidechain.sourceChannelId) || effectChannels.has(sidechain.sourceChannelId)) {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a detector fed by an Audio Track without effects or incoming mix routes.");
+          incomingChannels.has(sidechain.sourceChannelId)) {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a detector fed by an Audio Track without incoming mix or detector routes.");
       }
       project.inspectProductionSidechain(sidechain.id);
       checkedSidechains++;
     }
   }
   if (checkedSidechains !== sidechainCount) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires resolved sidechain destinations.");
+  return sourceGraphs;
 }
 
 async function stageNativeAudioRegionChange(
@@ -339,7 +344,8 @@ async function stageNativeAudioRegionChange(
   return reopened.original;
 }
 
-async function readProductionEditCompanionPins(project: OstfpInspection<"6.0.0">, documents: EvidenceDescriptor[], visitChecks?: number) {
+async function readProductionEditCompanionPins(project: OstfpInspection<"6.0.0">, documents: EvidenceDescriptor[],
+  visitChecks?: number, sourceGraphs?: ReadonlySet<string>) {
   const pins: { path: string; bytes: ByteSequence; index: number }[] = [];
   for (const [index, document] of documents.entries()) {
     if (document.role !== "expression" && document.role !== "dsp") continue;
@@ -354,7 +360,7 @@ async function readProductionEditCompanionPins(project: OstfpInspection<"6.0.0">
       if (visitChecks === undefined) {
         throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
       }
-      if (document.role === "dsp") checkDspForVisitEdit(project, document.path, value.graphs, visitChecks);
+      if (document.role === "dsp") checkDspForVisitEdit(project, document.path, value.graphs, visitChecks, sourceGraphs);
       else if ((value.lanes as unknown[]).length) await checkScoreScopedExpressionForVisitEdit(project, visitChecks);
       else throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
     }
