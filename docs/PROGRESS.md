@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Planの出力フレームからnativeリージョンの素材位置を求める
+
+nativeリージョンでもPlanが返す分数のSource Tickを直接使える。48 kHzの出力と44.1 kHzの素材を使い、テンポ変更、Visitの反復、素材の切り出し終了を含む試験を両SDKに追加した。
+
 ## Planの正確なSource Tickをfitリージョンへ渡す
 
 Planが返す分数を、数値に変換せずfitリージョンの素材フレーム計算へ渡せる。小数BPMから得た分数と、反復を含む110フレームの素材読み出しを両ホストの試験で照合する。分数の形式と精度上限はAPIリファレンスに記載した。

@@ -1,4 +1,6 @@
 {
+  "Planの出力フレームからnativeリージョンの素材位置を求める": "Find native Region asset positions from Plan output frames",
+  "nativeリージョンでもPlanが返す分数のSource Tickを直接使える。48 kHzの出力と44.1 kHzの素材を使い、テンポ変更、Visitの反復、素材の切り出し終了を含む試験を両SDKに追加した。": "Native Regions also accept exact Source Tick fractions from a Plan. Both SDKs now test tempo changes, Visit repeats and crop exhaustion with 48 kHz output and a 44.1 kHz asset.",
   "Planの正確なSource Tickをfitリージョンへ渡す": "Pass exact Plan Source Ticks to fit Regions",
   "Planが返す分数を、数値に変換せずfitリージョンの素材フレーム計算へ渡せる。小数BPMから得た分数と、反復を含む110フレームの素材読み出しを両ホストの試験で照合する。分数の形式と精度上限はAPIリファレンスに記載した。": "Pass a Plan fraction directly to the fit Region source-frame calculation without converting to floating point. Both reference tests compare a fraction derived from a decimal BPM and 110 audio reads through a repeat. The API reference documents the fraction format and precision limit.",
   "2本のモノラルトラックを1本のモノラルBusにまとめ、合流後にハードクリップをかけた。WindowsのJavaScript・Pythonで110フレームを照合し、両方の検出経路とバイパスを確認した。反復区間で片方を無音にしても、もう片方の信号は残った。保存とUndoでWAV素材と経路を保持した。": "Two mono tracks were summed on a mono Bus and hard clipped after the sum. JavaScript and Python on Windows compared 110 frames and checked both taps and bypass. Silencing one track on the repeat preserved the other. Save and Undo preserved the WAVs and routing.",

@@ -1560,6 +1560,10 @@ The budget covers the Region lookup and tempo integration. An invalid argument y
 
 Use `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` or Python's `project.inspect_native_audio_region_placements(region_ids, max_checks)` to schedule several native Regions. The immutable result follows the requested order, including repeated IDs. The SDK looks up the Regions in one pass and integrates each distinct endpoint once per sample rate with a shared check budget. Empty input returns an empty result. An unresolved or unsupported Region fails the whole request.
 
+Use `project.inspectNativeAudioRegionFrames(regionId, sourceTicks, maxChecks)` or `project.inspect_native_audio_region_frames(region_id, source_ticks, max_checks)` to find the exact frame inside a bound native crop. Pass integer ticks, rational pairs or the exact fractions returned by the Plan output-frame query. Results follow input order and retain duplicates. The clock starts at the Region's saved crop offset and integrates the Score's tempo map at the asset's own sample rate. A position outside the half-open Region span or at or beyond the end of the crop returns `null` in JavaScript or `None` in Python. The host still applies playback selection, fades, gain and resampling.
+
+In the reference fixture, Plan output frame 79 at 48 kHz maps to native asset frame 143483/2560 in a 44.1 kHz crop. Output frame 31 falls beyond that crop. The repeated Visit starts reading from its original Source Tick again. Both APIs bound exact fraction parts at 4096 bits and use the caller's check limit for region lookup, queries and tempo integration.
+
 ## Read the source frame of a fit Audio Region
 
 Use `project.inspectFitAudioRegionFrame(regionId, sourceTick, maxChecks)` or `project.inspect_fit_audio_region_frame(region_id, source_tick, max_checks)` to position a waveform cursor or a resampler for a saved fit Region. Pass an integer Source Tick in the Region's half-open interval. A 62-frame crop starting at source frame 5 and spanning 3 Ticks maps one Tick after the Region start to 77/3.

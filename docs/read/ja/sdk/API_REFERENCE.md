@@ -1622,6 +1622,10 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 用途 `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` 、Python では `project.inspect_native_audio_region_placements(region_ids, max_checks)` を呼び出すと、複数のネイティブリージョンの配置を取得できます。変更できない結果には重複IDも含まれ、要求順で返ります。SDKはリージョンを一度の走査で検索し、共通の処理量上限のもと、サンプルレートごとに各境界を一度だけ積分します。空の要求には空の結果を返します。解決不能または未対応のリージョンがあると、要求全体が失敗します。
 
+用途 `project.inspectNativeAudioRegionFrames(regionId, sourceTicks, maxChecks)` あるいは `project.inspect_native_audio_region_frames(region_id, source_ticks, max_checks)` を使うと、紐付けられたnative素材の切り出し内で正確なフレーム位置を取得できる。整数Tick、分数のペア、Planの出力フレームAPIが返す正確な分数を渡せる。返却順は入力順で、重複も保持する。保存された切り出しの開始フレームから、素材固有のサンプルレートでスコアのテンポマップを積分する。終了点を含まないリージョン範囲の外か、素材の切り出し終端以降では `null` （JavaScript）または `None` （Python）が返る。再生対象の選択、フェード、ゲイン、リサンプリングはホストが適用する。
+
+参照例では、48 kHzのPlan出力フレーム79は44.1 kHzの素材フレーム143483/2560に対応する。出力フレーム31は切り出しの終端より後に当たる。Visitを反復すると、元のSource Tickから再び読み出す。両APIで分子・分母の上限は4096ビット。リージョン検索、要求位置、テンポ積分には呼び出し側が指定した検査上限を使う。
+
 <a id="read-the-source-frame-of-a-fit-audio-region"></a>
 ## fit Audio Regionの素材フレームを読む
 

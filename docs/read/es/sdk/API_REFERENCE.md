@@ -1634,6 +1634,10 @@ El presupuesto cubre la búsqueda de la región y la integración del tempo. Un 
 
 Uso `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` o, en Python, `project.inspect_native_audio_region_placements(region_ids, max_checks)` para programar varias regiones nativas. El resultado inmutable respeta el orden solicitado, incluidos los ID repetidos. El SDK busca las regiones en una pasada e integra una vez cada extremo distinto por frecuencia de muestreo con un presupuesto compartido. Una entrada vacía devuelve un resultado vacío. Una región sin resolver o sin compatibilidad hace fallar toda la petición.
 
+Uso `project.inspectNativeAudioRegionFrames(regionId, sourceTicks, maxChecks)` o `project.inspect_native_audio_region_frames(region_id, source_ticks, max_checks)` para localizar el cuadro exacto dentro de un recorte nativo vinculado. Pase ticks enteros, pares racionales o las fracciones exactas devueltas por la consulta de cuadros de salida del Plan. Los resultados respetan el orden y conservan los duplicados. El reloj parte del desplazamiento guardado e integra el mapa de tempo de la partitura a la frecuencia del recurso. Una posición fuera del intervalo semiabierto de la región o en el final del recorte o después devuelve `null` en JavaScript o `None` en Python. El anfitrión sigue aplicando la selección de reproducción, los fundidos, la ganancia y el remuestreo.
+
+En el ejemplo de referencia, el cuadro de salida 79 del Plan a 48 kHz corresponde al cuadro 143483/2560 de un recorte nativo a 44,1 kHz. El cuadro de salida 31 queda fuera de ese recorte. La Visit repetida vuelve a leer desde su Source Tick original. Ambas API limitan cada parte de la fracción exacta a 4096 bits y aplican el presupuesto indicado a la búsqueda de la región, las consultas y la integración del tempo.
+
 <a id="read-the-source-frame-of-a-fit-audio-region"></a>
 ## Leer el fotograma de origen de una región de audio fit
 

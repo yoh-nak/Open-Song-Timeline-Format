@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2501–2515
+[全部记录](PROGRESS.md) · 2501–2516
+
+<a id="planの出力フレームからnativeリージョンの素材位置を求める"></a>
+## 从 Plan 输出帧查找原生区域的素材位置
+
+原生区域也可以直接接受 Plan 返回的精确 Source Tick 分数。两个 SDK 均加入了 48 kHz 输出、44.1 kHz 素材的测试，涵盖速度变化、Visit 重复和裁剪结束。
 
 <a id="planの正確なsource-tickをfitリージョンへ渡す"></a>
 ## 将 Plan 的精确 Source Tick 传给 fit 区域

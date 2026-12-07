@@ -860,6 +860,8 @@ Una prueba con un OSTFP que solo contiene la partitura verifica los valores deci
 
 Las consultas por lotes de regiones fit en TypeScript y Python aceptan las fracciones exactas de Source Tick devueltas por la consulta de cuadros de salida del Plan. Cada parte de la entrada y del resultado reducido admite hasta 4096 bits.
 
+La consulta por lotes de regiones nativas integra el tiempo de la partitura desde el inicio guardado de la región a la frecuencia del recurso. Devuelve el cuadro exacto dentro del recorte y una posición vacía fuera de la región o al agotarse el recorte.
+
 Un envío a la ruta de origen del detector puede comenzar deshabilitado y activarse con automatización escalonada. Ambas referencias Windows verifican la ganancia escalonada y lineal del envío tras el salto y la repetición. El editor comprueba el envío que puede activarse y su fuente como dependencias, conserva las líneas al guardar y al deshacer de forma exacta, y rechaza la automatización de envíos fuera de la ruta.
 
 Un bus detector mono recibe entradas mono compatibles. Las pruebas JavaScript y Python en Windows usan dos WAV mono, cotejan la suma con cada entrada y verifican ambas tomas con recorte duro y bypass. El silencio explícito en la repetición conserva la otra pista. Guardar y deshacer de forma exacta preservan los WAV y la ruta.

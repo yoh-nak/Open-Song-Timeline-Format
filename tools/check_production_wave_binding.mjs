@@ -942,6 +942,30 @@ async function checkVisitSidechainDetector(limits) {
       }
       const phaseArchive = await readArchive("fit-frame-query");
       const phaseView = await inspectEditionOstfp(phaseArchive.copyBytes(), limits);
+      const nativeArchive = await readArchive("native-frame-query");
+      const nativeView = await inspectEditionOstfp(nativeArchive.copyBytes(), limits);
+      assert.equal(nativeView.inspectNativeAudioRegionPlacement("take-region", 64).sampleRateHz, 44_100);
+      const frames = [79, 31, 55, 23, 24, 0, 30, 54, 109, 78, 55];
+      const nativePlan = nativeView.inspectPlanSourceTicks("fade-plan", frames, 48_000, 128);
+      const nativeFrames = nativeView.inspectNativeAudioRegionFrames("take-region", nativePlan.map(point => point.sourceTick), 128);
+      assert.deepEqual(nativeFrames.map(point => point && [point.numerator, point.denominator]), [
+        ["143483", "2560"], null, ["2707", "512"], ["4181", "160"], ["35687", "640"], ["5", "1"],
+        ["7843", "128"], null, null, ["67631", "2560"], ["2707", "512"],
+      ]);
+      assert.ok(Object.isFrozen(nativeFrames) && nativeFrames.filter(Boolean).every(Object.isFrozen));
+      assert.deepEqual(nativeView.inspectNativeAudioRegionFrames("take-region", [1, [10953, 4900], 3], 64),
+        [{ numerator: "13585", denominator: "512" }, null, null]);
+      assert.deepEqual(nativeView.inspectNativeAudioRegionFrames("take-region", [], 0), []);
+      assert.deepEqual(nativeView.original.copyBytes(), nativeArchive.copyBytes());
+      for (const [project, name, ticks, budget, code] of [
+        [nativeView, "absent", [0], 64, "SDK.UNRESOLVED_RESOURCE"],
+        [phaseView, "take-region", [1], 64, "SDK.UNSUPPORTED_FORMAT"],
+        [nativeView, "take-region", [[1, 0]], 64, "SDK.INVALID_ARGUMENT"],
+        [nativeView, "take-region", [0, 1], 2, "SDK.RESOURCE_LIMIT"],
+      ]) {
+        assert.throws(() => project.inspectNativeAudioRegionFrames(name, ticks, budget),
+          failure => failure.diagnostic?.code === code);
+      }
       const decimalArchive = await readArchive("plan-decimal");
       const decimalPlan = await inspectEditionOstfp(decimalArchive.copyBytes(), limits);
       const [{ sourceTick: preciseTick }] = decimalPlan.inspectPlanSourceTicks("fade-plan", [24], 48_000, 128);

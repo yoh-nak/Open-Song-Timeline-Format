@@ -279,6 +279,20 @@ def _parse_frame_fraction_part(value: str) -> int | None:
     return part if part.bit_length() <= 4096 else None
 
 
+def _parse_region_source_tick(tick: object) -> int | Fraction:
+    if type(tick) is int and 0 <= tick <= MAX_SAFE_INTEGER:
+        return tick
+    if (isinstance(tick, (list, tuple)) and len(tick) == 2 and all(type(part) is int for part in tick)
+            and 0 <= tick[0] <= MAX_SAFE_INTEGER and 1 <= tick[1] <= MAX_SAFE_INTEGER):
+        return Fraction(*tick)
+    if isinstance(tick, OstfpFrameFraction):
+        numerator = _parse_frame_fraction_part(tick.numerator)
+        denominator = _parse_frame_fraction_part(tick.denominator)
+        if numerator is not None and denominator:
+            return Fraction(numerator, denominator)
+    raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative Source Tick, a rational pair or an exact fraction.")
+
+
 @dataclass(frozen=True, slots=True)
 class OstfpNativePhase:
     source_start_frame: int
@@ -603,6 +617,7 @@ class OstfpInspection:
     _inspect_fit_audio_region_frame: Callable[[str, int, int], "OstfpFitAudioRegionFrame"] = field(repr=False, compare=False)
     _inspect_plan_source_ticks: Callable[[str, Sequence[int], int, int], tuple["OstfpPlanSourceTick", ...]] = field(repr=False, compare=False)
     _inspect_fit_audio_region_frames: Callable[[str, Sequence[int | tuple[int, int] | OstfpFrameFraction], int], tuple[OstfpFrameFraction, ...]] = field(repr=False, compare=False)
+    _inspect_native_audio_region_frames: Callable[[str, Sequence[int | tuple[int, int] | OstfpFrameFraction], int], tuple[OstfpFrameFraction | None, ...]] = field(repr=False, compare=False)
     _inspect_native_audio_region_placements: Callable[[Sequence[str], int], tuple["OstfpNativeAudioRegionPlacement", ...]] = field(repr=False, compare=False)
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
@@ -646,6 +661,12 @@ class OstfpInspection:
     ) -> tuple[OstfpFrameFraction, ...]:
         """Map ordered integer or rational Source Ticks with one bound Region lookup."""
         return self._inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)
+
+    def inspect_native_audio_region_frames(
+        self, region_id: str, source_ticks: Sequence[int | tuple[int, int] | OstfpFrameFraction], max_checks: int,
+    ) -> tuple[OstfpFrameFraction | None, ...]:
+        """Map Source Ticks to the native crop, with None for positions without a source frame."""
+        return self._inspect_native_audio_region_frames(region_id, source_ticks, max_checks)
 
     def inspect_native_audio_region_placement(self, region_id: str, max_checks: int) -> "OstfpNativeAudioRegionPlacement":
         """Read exact Source Tick placement and the bound native audio crop."""
@@ -4713,25 +4734,84 @@ def _inspect_ostfp_members(
             return ()
         if count > max_checks:
             raise SdkError("SDK.RESOURCE_LIMIT", "Fit Audio Region check limit exceeded.")
-        ticks = []
-        for index in range(count):
-            tick = source_ticks[index]
-            if type(tick) is int and 0 <= tick <= MAX_SAFE_INTEGER:
-                ticks.append(tick)
-                continue
-            elif (isinstance(tick, (list, tuple)) and len(tick) == 2 and all(type(part) is int for part in tick)
-                  and 0 <= tick[0] <= MAX_SAFE_INTEGER and 1 <= tick[1] <= MAX_SAFE_INTEGER):
-                ticks.append(Fraction(*tick))
-                continue
-            elif isinstance(tick, OstfpFrameFraction):
-                numerator = _parse_frame_fraction_part(tick.numerator)
-                denominator = _parse_frame_fraction_part(tick.denominator)
-                if numerator is not None and denominator:
-                    ticks.append(Fraction(numerator, denominator))
-                    continue
-            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative Source Tick, a rational pair or an exact fraction.")
+        ticks = [_parse_region_source_tick(source_ticks[index]) for index in range(count)]
         _, _, _, _, source_frame = fit_region_mapping(region_id, max_checks - count)
         return tuple(source_frame(tick) for tick in ticks)
+
+    def native_region_crop(region):
+        assert production_path is not None and routing_index is not None
+        if region.get("playbackMode") != "native":
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Region placement requires native playback.")
+        channel_id, asset_id = _string(region.get("channelId")), _string(region.get("sourceAssetId"))
+        asset = registries[production_path][1].get(asset_id)
+        status = _audio_region_source_status(region, routing_index.channels.get(channel_id), asset,
+                                            (production_path, "productionAsset", asset_id) in bindings)
+        if status == "source-frame-range":
+            raise _invalid("The saved Audio Region crop exceeds its source.")
+        if status != "bound":
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region requires an owning channel and a bound audio source.")
+        assert asset is not None
+        rate, start_tick, duration = asset.get("sampleRateHz"), region.get("startTick"), region.get("durationTicks")
+        if (not _integer_in(rate, 1, 768000) or not _integer_in(start_tick, 0, MAX_SAFE_INTEGER)
+                or not _integer_in(duration, 1, MAX_SAFE_INTEGER - start_tick) or "pitchPolicy" in region):
+            raise _invalid("Invalid native Audio Region timing or sample rate.")
+        sample_rate = int(rate)
+        start_tick = int(start_tick)
+        end_tick = start_tick + int(duration)
+        return (channel_id, asset_id, sample_rate, start_tick, end_tick,
+                int(region["sourceStartFrame"]), int(region["sourceFrameCount"]))
+
+    def inspect_native_audio_region_frames(
+        region_id: str, source_ticks: Sequence[int | tuple[int, int] | OstfpFrameFraction], max_checks: int,
+    ) -> tuple[OstfpFrameFraction | None, ...]:
+        if (not isinstance(region_id, str) or not region_id
+                or not isinstance(source_ticks, Sequence) or isinstance(source_ticks, (str, bytes, bytearray))
+                or type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected an Audio Region ID, Source Ticks and a check limit.")
+        count = len(source_ticks)
+        if not count:
+            return ()
+        max_checks -= count
+        if max_checks < 0:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Native Audio Region frame check limit exceeded.")
+        ticks = [_parse_region_source_tick(source_ticks[index]) for index in range(count)]
+        if production_document is None or routing_index is None or production_path is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Audio Region frame lookup requires Production.")
+
+        def spend():
+            nonlocal max_checks
+            if max_checks <= 0:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Native Audio Region frame check limit exceeded.")
+            max_checks -= 1
+
+        for region in _records(production_document.get("audioRegions", [])):
+            spend()
+            if region.get("id") == region_id:
+                break
+        else:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region could not be resolved.")
+        _, _, rate, start_tick, end_tick, source_start, source_count = native_region_crop(region)
+        tempos = _placement_tempos(score_root, score.original, spend)
+        tempo_at = lambda point: point[0]
+        start_tempo = bisect_right(tempos, start_tick, key=tempo_at) - 1
+        integrate = _integrate_sample_frames(tempos, score.ppq, rate, start_tempo, start_tick, source_start, spend)
+        result: list[OstfpFrameFraction | None] = [None] * count
+        ordered = sorted((int(tick), index) for index, tick in enumerate(ticks) if start_tick <= tick < end_tick)
+        limit = source_start + source_count
+        frames_per_tick = Fraction(60 * rate, score.ppq)
+        for whole, index in ordered:
+            base = integrate(whole)
+            if base is None:
+                raise SdkError("SDK.RESOURCE_LIMIT", "Native Audio Region frame exceeds exact fraction precision.")
+            if base >= limit:
+                break
+            _, bpm = tempos[bisect_right(tempos, whole, key=tempo_at) - 1]
+            phase = base + (ticks[index] - whole) * frames_per_tick / bpm
+            if phase < limit:
+                if phase.numerator.bit_length() > 4096 or phase.denominator.bit_length() > 4096:
+                    raise SdkError("SDK.RESOURCE_LIMIT", "Native Audio Region frame exceeds exact fraction precision.")
+                result[index] = _crop_frame_fraction(phase)
+        return tuple(result)
 
     def inspect_native_audio_region_placements(
         region_ids: Sequence[str], max_checks: int,
@@ -4773,27 +4853,10 @@ def _inspect_ostfp_members(
         placements = {}
         for region_id in dict.fromkeys(ids):
             region = requested[region_id]
-            if region.get("playbackMode") != "native":
-                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Region placement requires native playback.")
-            channel_id, asset_id = _string(region.get("channelId")), _string(region.get("sourceAssetId"))
-            asset = registries[production_path][1].get(asset_id)
-            status = _audio_region_source_status(region, routing_index.channels.get(channel_id), asset,
-                                                (production_path, "productionAsset", asset_id) in bindings)
-            if status == "source-frame-range":
-                raise _invalid("The saved Audio Region crop exceeds its source.")
-            if status != "bound":
-                raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region requires an owning channel and a bound audio source.")
-            assert asset is not None
-            rate, start_tick, duration = asset.get("sampleRateHz"), region.get("startTick"), region.get("durationTicks")
-            if (not _integer_in(rate, 1, 768000) or not _integer_in(start_tick, 0, MAX_SAFE_INTEGER)
-                    or not _integer_in(duration, 1, MAX_SAFE_INTEGER - start_tick) or "pitchPolicy" in region):
-                raise _invalid("Invalid native Audio Region timing or sample rate.")
-            sample_rate = int(rate)
-            start_tick = int(start_tick)
-            end_tick = start_tick + int(duration)
+            crop = native_region_crop(region)
+            _, _, sample_rate, start_tick, end_tick, _, _ = crop
             ticks_by_rate.setdefault(sample_rate, set()).update((start_tick, end_tick))
-            placements[region_id] = (channel_id, asset_id, sample_rate, start_tick, end_tick,
-                                     int(region["sourceStartFrame"]), int(region["sourceFrameCount"]))
+            placements[region_id] = crop
         tempos = _placement_tempos(score_root, score.original, spend)
         positions_by_rate = {
             rate: {position.source_tick: position for position in
@@ -4822,7 +4885,7 @@ def _inspect_ostfp_members(
         inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain,
         inspect_production_sidechain, inspect_production_sidechains, inspect_native_sidechain_binding,
         inspect_fit_audio_region_frame, inspect_plan_source_ticks, inspect_fit_audio_region_frames,
-        inspect_native_audio_region_placements, history=history,
+        inspect_native_audio_region_frames, inspect_native_audio_region_placements, history=history,
         _prepared_anchor=prepared_anchor,
     )
 

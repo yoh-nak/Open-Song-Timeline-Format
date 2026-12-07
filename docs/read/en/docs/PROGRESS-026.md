@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2515
+[All entries](PROGRESS.md) · 2501–2516
+
+<a id="planの出力フレームからnativeリージョンの素材位置を求める"></a>
+## Find native Region asset positions from Plan output frames
+
+Native Regions also accept exact Source Tick fractions from a Plan. Both SDKs now test tempo changes, Visit repeats and crop exhaustion with 48 kHz output and a 44.1 kHz asset.
 
 <a id="planの正確なsource-tickをfitリージョンへ渡す"></a>
 ## Pass exact Plan Source Ticks to fit Regions

@@ -860,6 +860,8 @@ A score-only OSTFP fixture checks the exact decimal tempo tokens 96.100000000000
 
 The TypeScript and Python fit Region batch queries accept exact Source Tick fractions from the Plan output-frame query. Each input part and each part of the reduced result is bounded at 4096 bits.
 
+The native Region batch query integrates elapsed Score time from the saved Region start at the asset rate. It reports an exact asset frame for positions inside the selected crop and an empty position outside the Region or after crop exhaustion.
+
 A Send into the detector source path can start disabled and be enabled by step automation. Both Windows reference hosts verify step and linear Send gain across the source jump and repeat. The writer includes the potentially enabled Send and its source in the dependency checks, preserves the lanes through Save and exact Undo, and refuses Send automation outside the detector path.
 
 A mono detector Bus can receive matching mono inputs. The Windows JavaScript and Python fixtures use two mono WAV sources, compare the Bus sum against each input independently, and verify both taps with a Bus hard clip and its bypass. Explicit silence on the repeat retains the other track. Save and exact Undo preserve the WAVs and routing.

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2515
+[Todos los registros](PROGRESS.md) · 2501–2516
+
+<a id="planの出力フレームからnativeリージョンの素材位置を求める"></a>
+## Obtener la posición del audio nativo desde cuadros de salida del Plan
+
+Las regiones nativas también aceptan las fracciones exactas de Source Tick del Plan. Ambos SDK incluyen pruebas de cambios de tempo, repetición de Visit y final del recorte, con salida a 48 kHz y un recurso a 44,1 kHz.
 
 <a id="planの正確なsource-tickをfitリージョンへ渡す"></a>
 ## Pasar Source Ticks exactos del Plan a regiones fit

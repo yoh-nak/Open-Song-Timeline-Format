@@ -1634,6 +1634,10 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 用途 `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` ，Python 中使用 `project.inspect_native_audio_region_placements(region_ids, max_checks)` 可用于安排多个原生区域。不可变的结果按请求顺序返回，包括重复 ID。SDK 只遍历一次查找区域，在统一检查预算内，按采样率对每个不同的端点积分一次。空输入返回空结果。如果有区域无法解析或不受支持，则整个请求失败。
 
+用途 `project.inspectNativeAudioRegionFrames(regionId, sourceTicks, maxChecks)` 或 `project.inspect_native_audio_region_frames(region_id, source_ticks, max_checks)` 可查询已绑定的原生裁剪中的精确帧。输入可以是整数 Tick、分数组合或 Plan 输出帧查询返回的精确分数。结果按输入顺序返回并保留重复项。时钟从区域保存的裁剪起始帧开始，以素材自身的采样率对乐曲速度图积分。在半开区域范围外、裁剪终点处或之后返回 `null` （JavaScript）或 `None` （Python）。播放选区、淡入淡出、增益和重采样仍由宿主应用。
+
+在参考示例中，48 kHz 的 Plan 输出帧 79 对应 44.1 kHz 原生裁剪的素材帧 143483/2560。输出帧 31 已超出裁剪。重复 Visit 从原来的 Source Tick 重新读取。两个 API 将分数的分子和分母各限制为 4096 位，并以调用方指定的检查上限处理区域查找、查询和速度积分。
+
 <a id="read-the-source-frame-of-a-fit-audio-region"></a>
 ## 读取 fit 音频区段的素材帧
 

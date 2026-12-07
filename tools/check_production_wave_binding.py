@@ -1357,6 +1357,38 @@ def check_visit_sidechain_detector(detached, directory):
             phase_archive = write_with_production(members.copy(), json.loads(encode(manifest)), phase_production)
             (directory / "visit-sidechain-fit-frame-query.ostfp").write_bytes(phase_archive)
             phase_view = inspect_edition_ostfp(phase_archive, LIMITS)
+            native_production = json.loads(encode(production))
+            native_region = next(row for row in native_production["audioRegions"] if row["id"] == "take-region")
+            del native_region["pitchPolicy"]
+            native_region.update(playbackMode="native", sourceFrameCount=57)
+            native_archive = write_with_production(members.copy(), json.loads(encode(manifest)), native_production)
+            (directory / "visit-sidechain-native-frame-query.ostfp").write_bytes(native_archive)
+            native_view = inspect_edition_ostfp(native_archive, LIMITS)
+            assert native_view.inspect_native_audio_region_placement("take-region", 64).sample_rate_hz == 44100
+            frames = [79, 31, 55, 23, 24, 0, 30, 54, 109, 78, 55]
+            plan_ticks = [point.source_tick for point in native_view.inspect_plan_source_ticks("fade-plan", frames, 48_000, 128)]
+            # Independent 48 kHz Visit times use 375/16 and 500/16 frames per Tick.
+            # Source time then scales by 147/160 for the bound 44.1 kHz crop.
+            expected = [(143483, 2560), None, (2707, 512), (4181, 160), (35687, 640),
+                        (5, 1), (7843, 128), None, None, (67631, 2560), (2707, 512)]
+            native_frames = native_view.inspect_native_audio_region_frames("take-region", plan_ticks, 128)
+            assert [(int(point.numerator), int(point.denominator)) if point else None for point in native_frames] == expected
+            assert native_view.inspect_native_audio_region_frames("take-region", [1, (10953, 4900), 3], 64) == (
+                OstfpFrameFraction("13585", "512"), None, None)
+            assert native_view.inspect_native_audio_region_frames("take-region", [], 0) == ()
+            assert native_view.original.copy_bytes() == native_archive
+            for project, name, ticks, budget, code in (
+                (native_view, "absent", [0], 64, "SDK.UNRESOLVED_RESOURCE"),
+                (phase_view, "take-region", [1], 64, "SDK.UNSUPPORTED_FORMAT"),
+                (native_view, "take-region", [(1, 0)], 64, "SDK.INVALID_ARGUMENT"),
+                (native_view, "take-region", [0, 1], 2, "SDK.RESOURCE_LIMIT"),
+            ):
+                try:
+                    project.inspect_native_audio_region_frames(name, ticks, budget)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == code, failure
+                else:
+                    raise AssertionError(f"Native frame batch must refuse {code}")
             decimal_archive = (directory / "visit-sidechain-plan-decimal.ostfp").read_bytes()
             decimal_view = inspect_edition_ostfp(decimal_archive, LIMITS)
             precise_tick, = decimal_view.inspect_plan_source_ticks("fade-plan", [24], 48_000, 128)
