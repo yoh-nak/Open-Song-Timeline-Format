@@ -42,7 +42,7 @@ function renderReferencePcm(project, placed, limits) {
 function mixFadedOverlap(project, limits, expectedBoundaries, sourceSegments, channelId, sourceTicks) {
   const document = JSON.parse(Buffer.from(project.readMember("mix/production.json").copyBytes()));
   const regionIds = document.audioRegions.filter(row =>
-    ["take-region", "room-region", "alternate-room-output", "third-region"].includes(row.id) &&
+    ["take-region", "room-region", "alternate-room-output", "third-region", "fit-layer-region"].includes(row.id) &&
     (channelId === undefined || row.channelId === channelId)).map(row => row.id);
   const byId = new Map(document.audioRegions.map(row => [row.id, row]));
   const nativeIds = regionIds.filter(id => byId.get(id).playbackMode === "native");
@@ -585,6 +585,9 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-bus-three-muted", "postFader", false, true, true, "alternate-comp", "passes"],
     ["stereo-bus-three-silent", "postFader", false, true, true, null, "passes"],
     ["stereo-region-fir-control", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-region-fir-layer-open", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-region-fir-layer-muted", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-region-fir-layer-muted-cleared", "preFader", false, true, true, "room-comp", "passes"],
     ["stereo-region-fir-fit", "preFader", false, true, true, "alternate-comp", "passes"],
     ["stereo-region-fir-fit-cleared", "preFader", false, true, true, "room-comp", "passes"],
     ["stereo-region-fir-linear", "preFader", false, true, true, "alternate-comp", "passes"],
@@ -673,6 +676,8 @@ async function checkVisitSidechainDetector(limits) {
     const contiguous = label.includes("-contiguous-");
     const detectorMuteAutomated = busMuteAutomated || (trackMuteAutomated && !bus);
     const regionFir = label.startsWith("stereo-region-fir-");
+    const layeredRegions = label.startsWith("stereo-region-fir-layer-");
+    const muteFitLayer = label.startsWith("stereo-region-fir-layer-muted");
     const regionFit = label.startsWith("stereo-region-fir-fit");
     const regionFirLinear = regionFit || label.startsWith("stereo-region-fir-linear");
     const detectorSource = regionFir ? "take-track" : bus ? "key-bus" : "room-track";
@@ -720,6 +725,7 @@ async function checkVisitSidechainDetector(limits) {
         "stereo-bus-input-fir-cleared": ["stereo-bus-input-fir-post", "stereo-bus-input-fir-silent"],
         "stereo-bus-input-chain-cleared": ["stereo-bus-input-chain-post", "stereo-bus-input-chain-reversed"],
         "stereo-bus-pan-clip-cleared": ["stereo-bus-pan-clip-post", "stereo-bus-pan-clip-bypassed"],
+        "stereo-region-fir-layer-muted-cleared": ["stereo-region-fir-layer-muted", "stereo-region-fir-layer-open"],
         "stereo-region-fir-fit-cleared": ["stereo-region-fir-fit", "stereo-region-fir-control"],
         "stereo-region-fir-linear-cleared": ["stereo-region-fir-linear", "stereo-region-fir-control"],
         "stereo-bus-three-region-automation-cleared": ["stereo-bus-three-region-automation", "stereo-bus-three-muted"],
@@ -1035,6 +1041,18 @@ async function checkVisitSidechainDetector(limits) {
           const region = point.playback.regions.find(row => row.id === "take-region");
           assert.deepEqual([region.channelId, region.selection, region.regionMuted, region.status],
             [detectorSource, "ordinary", false, "bound"]);
+        }
+        if (layeredRegions) {
+          const layer = point.playback.regions.find(row => row.id === "fit-layer-region");
+          const layerMuted = muteFitLayer && index > 0;
+          assert.deepEqual([layer.channelId, layer.selection, layer.regionMuted, layer.channelMuted, layer.status],
+            [detectorSource, "ordinary", layerMuted, false, layerMuted ? "not-required" : "bound"]);
+          if (muteFitLayer) {
+            const [lane] = view.inspectProductionAutomation(point.playback.sourceTick);
+            assert.deepEqual([lane.targetId, lane.parameter, lane.value, lane.source],
+              ["fit-layer-region", "mute", layerMuted, index ? "held" : "static"]);
+          }
+          if (!layerMuted) detectorRegions.add("fit-layer-region");
         }
         segments.push([...interval, roomGate === "passes" ? detectorRegions : new Set()]);
       }
@@ -1430,6 +1448,18 @@ async function checkVisitSidechainDetector(limits) {
   const threeCleared = results.get("stereo-bus-three-cleared");
   assert.deepEqual(threePost, threePre.map(sample => sample / 2));
   assert.deepEqual(results.get("stereo-bus-three-muted"), alternate);
+  const beforeMute = results.get("stereo-region-fir-layer-open");
+  const layerMuted = results.get("stereo-region-fir-layer-muted");
+  const nativeOnly = results.get("stereo-region-fir-control");
+  // At a mute edge the shared FIR still contains the previous fit sample.
+  assert.deepEqual(layerMuted.slice(0, 48), beforeMute.slice(0, 48));
+  assert.notDeepEqual(layerMuted.slice(48, 50), nativeOnly.slice(48, 50));
+  assert.deepEqual(layerMuted.slice(50, 110), nativeOnly.slice(50, 110));
+  assert.notDeepEqual(layerMuted.slice(110, 112), beforeMute.slice(110, 112));
+  assert.deepEqual(layerMuted.slice(112, 158), beforeMute.slice(112, 158));
+  assert.notDeepEqual(layerMuted.slice(158, 160), nativeOnly.slice(158, 160));
+  assert.deepEqual(layerMuted.slice(160), nativeOnly.slice(160));
+  assert.deepEqual(layerMuted, results.get("stereo-region-fir-layer-muted-cleared"));
   assert.deepEqual(results.get("stereo-region-fir-fit"), results.get("stereo-region-fir-fit-cleared"));
   assert.notDeepEqual(results.get("stereo-region-fir-fit"), results.get("stereo-region-fir-linear"));
   assert.deepEqual(results.get("stereo-region-fir-linear"), results.get("stereo-region-fir-linear-cleared"));

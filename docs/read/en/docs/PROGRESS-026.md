@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2509
+[All entries](PROGRESS.md) · 2501–2510
+
+<a id="重なったaudio-regionの片方だけをミュートする"></a>
+## Mute one of two overlapping Audio Regions
+
+The test layers native and fit Regions on the same detector source track and mutes only the fit Region. The native Region continues to feed the detector, and the shared FIR retains the previous fit sample for one frame. JavaScript and Python on Windows compared 110 stereo frames and checked repeating, clearing the Visit override, Save and Undo.
 
 <a id="検出経路のfit-audio-regionでゲインを保持する"></a>
 ## Preserve gain on a fit Audio Region in the detector path

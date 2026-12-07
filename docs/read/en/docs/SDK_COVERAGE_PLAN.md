@@ -848,6 +848,8 @@ For a direct detector feed with a source FIR effect, the Windows references also
 
 The same Visit edit supports bound ordinary Regions in fit mode with followRate pitch policy. The Windows references map fractional Source Ticks to a 63-frame crop at a nonzero offset, compare linear Region gain on a direct detector feed over 110 stereo frames, and verify that clearing the Visit override preserves the crop and policy. Pitch-preserving fit and a crop exceeding the source are rejected within this edit subset.
 
+The Windows references also mix an overlapping native Region and a fit Region on a single detector source Track before a shared FIR. Muting the fit Region stops its new input to the FIR while retaining the previous frame in the filter state. The native Region remains active. The comparison covers the repeated Visit, a cleared override, Save and Undo.
+
 A Send into the detector source path can start disabled and be enabled by step automation. Both Windows reference hosts verify step and linear Send gain across the source jump and repeat. The writer includes the potentially enabled Send and its source in the dependency checks, preserves the lanes through Save and exact Undo, and refuses Send automation outside the detector path.
 
 A mono detector Bus can receive matching mono inputs. The Windows JavaScript and Python fixtures use two mono WAV sources, compare the Bus sum against each input independently, and verify both taps with a Bus hard clip and its bypass. Explicit silence on the repeat retains the other track. Save and exact Undo preserve the WAVs and routing.

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2501–2509
+[全部记录](PROGRESS.md) · 2501–2510
+
+<a id="重なったaudio-regionの片方だけをミュートする"></a>
+## 将两个重叠音频区段之一静音
+
+测试在同一检测器源音轨上叠加 native 和 fit 区段，仅将 fit 区段静音。native 区段继续向检测器提供信号，共用 FIR 保留 fit 区段的上一采样一帧。Windows 上的 JavaScript 和 Python 对比了 110 个立体声帧，并验证了重复、清除 Visit 覆盖、保存和撤销。
 
 <a id="検出経路のfit-audio-regionでゲインを保持する"></a>
 ## 保留检测器路径上 fit 音频区段的增益

@@ -779,6 +779,9 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-three-muted", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-three-silent", "postFader", False, True, True, None, "passes"),
         ("stereo-region-fir-control", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-region-fir-layer-open", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-region-fir-layer-muted", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-region-fir-layer-muted-cleared", "preFader", False, True, True, "room-comp", "passes"),
         ("stereo-region-fir-fit", "preFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-region-fir-fit-cleared", "preFader", False, True, True, "room-comp", "passes"),
         ("stereo-region-fir-linear", "preFader", False, True, True, "alternate-comp", "passes"),
@@ -859,6 +862,8 @@ def check_visit_sidechain_detector(detached, directory):
         bus_linear = label.startswith(("stereo-bus-pan-linear-", "stereo-bus-input-linear-"))
         bus_automated = bus_linear or label == "stereo-bus-pan-step-post" or input_automated or inner_automated
         region_fir = label.startswith("stereo-region-fir-")
+        layered_regions = label.startswith("stereo-region-fir-layer-")
+        mute_fit_layer = label.startswith("stereo-region-fir-layer-muted")
         region_fit = label.startswith("stereo-region-fir-fit")
         region_fir_linear = region_fit or label.startswith("stereo-region-fir-linear")
         detector_source = "take-track" if region_fir else "key-bus" if bus else "room-track"
@@ -981,6 +986,14 @@ def check_visit_sidechain_detector(detached, directory):
             take_region = next(region for region in production["audioRegions"] if region["id"] == "take-region")
             production["channels"].append({**take_track, "id": "third-track", "gainDb": half_gain_db, "pan": 1, "mute": third_muted})
             production["audioRegions"].append({**take_region, "id": "third-region", "channelId": "third-track"})
+        if layered_regions:
+            take_region = next(region for region in production["audioRegions"] if region["id"] == "take-region")
+            production["audioRegions"].append({**take_region, "id": "fit-layer-region",
+                "playbackMode": "fit", "pitchPolicy": "followRate", "sourceStartFrame": 5, "sourceFrameCount": 63})
+            if mute_fit_layer:
+                production["automation"] = [{
+                    "id": "fit-layer-mute", "target": {"kind": "audioRegion", "audioRegionId": "fit-layer-region", "parameter": "mute"},
+                    "interpolation": "step", "valueType": "boolean", "points": [{"atTick": 1, "value": True}]}]
         if region_fit:
             take_region = next(region for region in production["audioRegions"] if region["id"] == "take-region")
             take_region.update(playbackMode="fit", pitchPolicy="followRate", sourceStartFrame=5, sourceFrameCount=63)
@@ -1160,6 +1173,8 @@ def check_visit_sidechain_detector(detached, directory):
                 original_label, rival_label = "fir-wav-stereo-pan-automation-post", "fir-wav-stereo-pan-automation-silent-repeat"
             elif label == "fir-wav-stereo-pan-cleared":
                 original_label, rival_label = "fir-wav-stereo-pan-post", "fir-wav-stereo-pan-silent-repeat"
+            elif mute_fit_layer:
+                original_label, rival_label = "stereo-region-fir-layer-muted", "stereo-region-fir-layer-open"
             elif region_fit:
                 original_label, rival_label = "stereo-region-fir-fit", "stereo-region-fir-control"
             elif region_fir_linear:
@@ -1572,6 +1587,17 @@ def check_visit_sidechain_detector(detached, directory):
                     region = next(row for row in point.playback.regions if row.id == "take-region")
                     assert (region.channel_id, region.selection, region.region_muted, region.status) == (
                         detector_source, "ordinary", False, "bound")
+                if layered_regions:
+                    layer = next(row for row in point.playback.regions if row.id == "fit-layer-region")
+                    layer_muted = mute_fit_layer and index > 0
+                    assert (layer.channel_id, layer.selection, layer.region_muted, layer.channel_muted, layer.status) == (
+                        detector_source, "ordinary", layer_muted, False, "not-required" if layer_muted else "bound")
+                    if mute_fit_layer:
+                        lane, = view.inspect_production_automation(point.playback.source_tick)
+                        assert (lane.target_id, lane.parameter, lane.value, lane.source) == (
+                            "fit-layer-region", "mute", layer_muted, "held" if index else "static")
+                    if not layer_muted:
+                        detector_regions.add("fit-layer-region")
                 segments.append((*interval, detector_regions if room_gate == "passes" else set()))
         if third_automated:
             outside = view.inspect_production_automation(3)
@@ -1974,6 +2000,18 @@ def check_visit_sidechain_detector(detached, directory):
     silent_repeat = results["stereo-bus-silent-repeat"]
     muted_room = results["stereo-bus-muted-room"]
     assert alternate[:110] == default[:110] == silent_repeat[:110] != muted_room[:110]
+    before_mute = results["stereo-region-fir-layer-open"]
+    layer_muted = results["stereo-region-fir-layer-muted"]
+    native_only = results["stereo-region-fir-control"]
+    # At a mute edge the shared FIR still contains the previous fit sample.
+    assert layer_muted[:48] == before_mute[:48]
+    assert layer_muted[48:50] != native_only[48:50]
+    assert layer_muted[50:110] == native_only[50:110]
+    assert layer_muted[110:112] != before_mute[110:112]
+    assert layer_muted[112:158] == before_mute[112:158]
+    assert layer_muted[158:160] != native_only[158:160]
+    assert layer_muted[160:] == native_only[160:]
+    assert layer_muted == results["stereo-region-fir-layer-muted-cleared"]
     assert results["stereo-region-fir-fit"] == results["stereo-region-fir-fit-cleared"]
     assert results["stereo-region-fir-fit"] != results["stereo-region-fir-linear"]
     assert results["stereo-region-fir-linear"] == results["stereo-region-fir-linear-cleared"]
@@ -2554,7 +2592,7 @@ def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, cha
     """Return unquantized fixture samples in units of 1 / scale PCM16."""
     production = json.loads(project.read_member(PRODUCTION).copy_bytes())
     region_ids = tuple(region["id"] for region in production["audioRegions"]
-                       if region["id"] in {"take-region", "room-region", "alternate-room-output", "third-region"}
+                       if region["id"] in {"take-region", "room-region", "alternate-room-output", "third-region", "fit-layer-region"}
                        and (channel_id is None or region["channelId"] == channel_id))
     by_id = {row["id"]: row for row in production["audioRegions"]}
     native_ids = tuple(identifier for identifier in region_ids if by_id[identifier]["playbackMode"] == "native")

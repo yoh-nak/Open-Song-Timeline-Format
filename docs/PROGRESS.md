@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 重なったAudio Regionの片方だけをミュートする
+
+同じ検出元トラックでnativeとfitのリージョンを重ね、fitだけをミュートした。nativeは検出器に届き続け、共通のFIRには前のフレームのfit信号が1フレームだけ残る。WindowsのJavaScript・Pythonで110ステレオフレーム、反復、Visit上書き解除、保存とUndoを照合した。
+
 ## 検出経路のfit Audio Regionでゲインを保持する
 
 曲の尺に合わせて再生するAudio Regionを、元の曲位置から素材の選択範囲へ割り当てた。再生速度に応じて音程が変わるfollowRateで線形ゲインを適用し、WindowsのJavaScript・Pythonで48 kHzの110フレーム、Visit上書き解除、保存とUndoを照合した。

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2509
+[Todos los registros](PROGRESS.md) · 2501–2510
+
+<a id="重なったaudio-regionの片方だけをミュートする"></a>
+## Silenciar una de dos regiones de audio superpuestas
+
+La prueba superpone regiones nativa y fit en la misma pista que alimenta el detector y silencia solo la región fit. La región nativa sigue alimentando al detector y el FIR compartido conserva la muestra anterior de fit durante un fotograma. JavaScript y Python en Windows compararon 110 fotogramas estéreo y verificaron la repetición, el borrado de la selección de Visit, el guardado y la acción de deshacer.
 
 <a id="検出経路のfit-audio-regionでゲインを保持する"></a>
 ## Conservar la ganancia de una región fit en la ruta del detector
