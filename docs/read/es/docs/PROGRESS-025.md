@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2497
+[Todos los registros](PROGRESS.md) · 2401–2498
+
+<a id="sendのゲインと有効状態をvisit編集で保持する"></a>
+## Conservar la ganancia y el estado de activación del envío al editar una Visit
+
+Se verificó un envío guardado como deshabilitado y activado durante la reproducción. En los Source Ticks originales, se activó al saltar y se desactivó al comenzar la repetición. Las referencias JavaScript y Python en Windows cotejaron 110 fotogramas estéreo con ganancia escalonada y lineal. Guardar la selección borrada conservó ambas líneas y deshacer restauró el OSTFP original.
 
 <a id="sendで検出用busへ送る経路をvisit編集で保持する"></a>
 ## Conservar un envío al bus detector al editar una Visit

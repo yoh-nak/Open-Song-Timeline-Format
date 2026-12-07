@@ -186,17 +186,23 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     issues = project.inspect_audio_visit_override_diagnostics(max_checks, include_saved_selection=True)
     if issues:
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", pointer=issues[0].pointer)
-    source_graphs, automation_targets = _check_visit_portable_effect_slots(
-        project, data["channels"], data.get("devices", []), len(data.get("sidechainConnections", [])), max_checks)
     automation = data.get("automation", [])
     if not isinstance(automation, list) or any(not isinstance(lane, dict) or not isinstance(lane.get("points"), list) for lane in automation):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected Production automation lanes with point arrays.")
-    if automation:
-        if sum(1 + len(lane["points"]) for lane in automation) > max_checks:
-            raise SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.")
-        if any(lane.target_kind != "channel" or lane.parameter not in {"pan", "gainDb"} or lane.target_id not in automation_targets
-               for lane in project.inspect_production_automation(0)):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on saved detector source paths.")
+    if sum(1 + len(lane["points"]) for lane in automation) > max_checks:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.")
+    lanes = project.inspect_production_automation(0) if automation else ()
+    activated_sends = {lane["target"]["sendId"] for lane in automation
+                       if lane["target"]["kind"] == "send" and lane["target"]["parameter"] == "enabled"
+                       and any(point["value"] is True for point in lane["points"])}
+    source_graphs, automation_targets, send_targets = _check_visit_portable_effect_slots(
+        project, data["channels"], data.get("devices", []), len(data.get("sidechainConnections", [])),
+        max_checks, activated_sends)
+    for lane in lanes:
+        supported = (lane.target_kind == "channel" and lane.target_id in automation_targets and lane.parameter in {"pan", "gainDb"}
+                     or lane.target_kind == "send" and lane.target_id in send_targets and lane.parameter in {"gainDb", "enabled"})
+        if not supported:
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on detector source channels and gain or enabled automation on their Sends.")
     companions = _read_production_edit_companion_pins(project, documents, max_checks, source_graphs)
     visit = project.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)
@@ -233,11 +239,11 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     return reopened.original
 
 
-def _check_visit_portable_effect_slots(project, channels, devices, sidechain_count, max_checks):
+def _check_visit_portable_effect_slots(project, channels, devices, sidechain_count, max_checks, activated_sends):
     source_graphs = set()
     automation_targets = set()
     if not devices and not sidechain_count:
-        return source_graphs, automation_targets
+        return source_graphs, automation_targets, set()
     routing = project.production_routing
     if routing is None or routing.cycle_status != "not-detected" or (sidechain_count and routing.issues):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires unambiguous Production routing.")
@@ -249,7 +255,7 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
     channel_by_id = {channel["id"]: channel for channel in channels}
     incoming = {}
     for edge in routing.edges:
-        if edge.kind == "sidechain" or edge.enabled:
+        if edge.kind == "sidechain" or edge.enabled or (edge.kind == "send" and edge.id in activated_sends):
             incoming.setdefault(edge.target_channel_id, []).append(edge)
     checked_sidechains = 0
     for device in devices:
@@ -291,7 +297,8 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports effects on Audio Tracks or detector Buses in the source path.")
         if dependency.graph_id and detector_source:
             source_graphs.add(dependency.graph_id)
-    return source_graphs, automation_targets
+    send_targets = {edge.id for edge in routing.edges if edge.kind == "send" and edge.target_channel_id in automation_targets}
+    return source_graphs, automation_targets, send_targets
 
 
 def _stage_native_audio_region_change(source, expected, limits, region_id, change, max_checks, review):

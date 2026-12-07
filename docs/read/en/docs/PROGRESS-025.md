@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2497
+[All entries](PROGRESS.md) · 2401–2498
+
+<a id="sendのゲインと有効状態をvisit編集で保持する"></a>
+## Preserve Send gain and enabled state in Visit edits
+
+We verified a Send that was saved disabled and enabled during playback. At the original Source Ticks, the Send switched on at the source jump and off at repeat entry. The Windows JavaScript and Python references compared 110 stereo frames with step and linear Send gain. Saving the cleared override preserved both lanes, and Undo restored the original OSTFP.
 
 <a id="sendで検出用busへ送る経路をvisit編集で保持する"></a>
 ## Preserve a Send to the detector Bus in Visit edits

@@ -192,7 +192,7 @@ async function stageAudioVisitCompChange(
     channels: { id: string; kind: string; audioChannels: number }[];
     devices?: Record<string, unknown>[];
     sidechainConnections?: unknown[];
-    automation?: {points: unknown[]}[];
+    automation?: { target: { kind: string; parameter: string; sendId?: string }; points: { value: unknown }[] }[];
     audioTakeGroups?: { id: string; activeCompId: string | null; comps: { id: string }[];
       visitSelections?: { performancePlanId: string; visitId: string; compId: string | null }[] }[];
   };
@@ -203,18 +203,26 @@ async function stageAudioVisitCompChange(
   }
   const issue = project.inspectAudioVisitOverrideDiagnostics(maxChecks, true)[0];
   if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", issue.pointer);
-  const { sourceGraphs, automationTargets } = checkVisitPortableEffectSlots(
-    project, data.channels, data.devices ?? [], data.sidechainConnections?.length ?? 0, maxChecks);
   if (data.automation !== undefined && (!Array.isArray(data.automation) || data.automation.some(lane => !Array.isArray(lane?.points)))) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected Production automation lanes with point arrays.");
   }
-  if (data.automation?.length) {
-    const count = data.automation.reduce((total, lane) => total + 1 + lane.points.length, 0);
-    if (count > maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.");
-    if (project.inspectProductionAutomation(0).some(lane =>
-          lane.targetKind !== "channel" || (lane.parameter !== "pan" && lane.parameter !== "gainDb") || !automationTargets.has(lane.targetId))) {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on saved detector source paths.");
+  const automation = data.automation ?? [];
+  const count = automation.reduce((total, lane) => total + 1 + lane.points.length, 0);
+  if (count > maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.");
+  const lanes = automation.length ? project.inspectProductionAutomation(0) : [];
+  const activatedSends = new Set(automation.flatMap(({ target, points }) =>
+    target.kind === "send" && target.parameter === "enabled" && target.sendId && points.some(point => point.value === true)
+      ? [target.sendId] : []));
+  const { sourceGraphs, automationTargets, sendTargets } = checkVisitPortableEffectSlots(
+    project, data.channels, data.devices ?? [], data.sidechainConnections?.length ?? 0, maxChecks, activatedSends);
+  if (lanes.some(lane => {
+    if (lane.targetKind === "send") {
+      return !sendTargets.has(lane.targetId) || (lane.parameter !== "gainDb" && lane.parameter !== "enabled");
     }
+    return lane.targetKind !== "channel" || !automationTargets.has(lane.targetId) ||
+      (lane.parameter !== "pan" && lane.parameter !== "gainDb");
+  })) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on detector source channels and gain or enabled automation on their Sends.");
   }
   const companions = await readProductionEditCompanionPins(project, documents, maxChecks, sourceGraphs);
   const selected = project.inspectAudioVisit(planId, visitId, maxChecks).groups.find(group => group.groupId === groupId);
@@ -257,10 +265,11 @@ async function stageAudioVisitCompChange(
 
 function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
   channels: { id: string; kind: string; audioChannels: number }[],
-  devices: Record<string, unknown>[], sidechainCount: number, maxChecks: number) {
+  devices: Record<string, unknown>[], sidechainCount: number, maxChecks: number, activatedSends: ReadonlySet<string>) {
   const sourceGraphs = new Set<string>();
   const automationTargets = new Set<string>();
-  if (!devices.length && !sidechainCount) return { sourceGraphs, automationTargets };
+  const sendTargets = new Set<string>();
+  if (!devices.length && !sidechainCount) return { sourceGraphs, automationTargets, sendTargets };
   const routing = project.productionRouting;
   if (routing?.cycleStatus !== "not-detected" || (sidechainCount && routing.issues.length)) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires unambiguous Production routing.");
@@ -275,7 +284,7 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
   const channelById = new Map(channels.map(channel => [channel.id, channel]));
   const incoming = new Map<string, Array<(typeof routing.edges)[number]>>();
   for (const edge of routing.edges) {
-    if (edge.kind !== "sidechain" && !edge.enabled) continue;
+    if (edge.kind !== "sidechain" && !edge.enabled && !(edge.kind === "send" && activatedSends.has(edge.id!))) continue;
     const inputs = incoming.get(edge.targetChannelId) ?? [];
     inputs.push(edge);
     incoming.set(edge.targetChannelId, inputs);
@@ -316,6 +325,9 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
     }
   }
   if (checkedSidechains !== sidechainCount) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires resolved sidechain destinations.");
+  for (const edge of routing.edges) {
+    if (edge.kind === "send" && automationTargets.has(edge.targetChannelId)) sendTargets.add(edge.id!);
+  }
   for (const device of devices) {
     const dependency = dependencies.get(device.id);
     const channelId = dependency?.routing?.channelId ?? "";
@@ -327,7 +339,7 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
       sourceGraphs.add(dependency.graphId);
     }
   }
-  return { sourceGraphs, automationTargets };
+  return { sourceGraphs, automationTargets, sendTargets };
 }
 
 async function stageNativeAudioRegionChange(

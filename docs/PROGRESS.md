@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Sendのゲインと有効状態をVisit編集で保持する
+
+保存時は無効なSendを、再生中に有効にする例を検証した。元のSource Tickでオン・オフと段階式・線形のゲインを評価すると、ジャンプ先でSendが有効になり、反復の先頭で無効に戻った。WindowsのJavaScript・Pythonで110ステレオフレームを照合し、指定解除を保存しても両レーンを保持し、Undoで元のOSTFPを復元した。
+
 ## Sendで検出用Busへ送る経路をVisit編集で保持する
 
 トラックのメイン出力をマスターに残し、Sendで検出用Busへ送る構成を検証した。WindowsのJavaScript・Pythonで110ステレオフレームを照合し、Sendのゲインはどちらの取り出し位置でも適用され、トラックのフェーダーとパンはフェーダー後のSendにだけかかることを確認した。ミュートやSend無効化でその枝だけが外れ、指定解除の保存とUndoでもSendとメイン出力を保持した。

@@ -567,14 +567,20 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-bus-send-pre-muted", "postFader", true, true, true, "alternate-comp", "passes"],
     ["stereo-bus-send-silent", "postFader", false, true, true, null, "passes"],
     ["stereo-bus-send-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["stereo-bus-send-auto-step", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-send-auto-linear", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-send-auto-silent", "postFader", false, true, true, null, "passes"],
+    ["stereo-bus-send-auto-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const bus = label.startsWith("stereo-bus-");
     const nested = label.startsWith("stereo-bus-nested-");
     const innerMuted = label === "stereo-bus-nested-muted";
     const innerAutomated = label === "stereo-bus-nested-automation";
     const sendInput = label.startsWith("stereo-bus-send-");
+    const sendAutomated = label.startsWith("stereo-bus-send-auto-");
+    const sendLinear = sendAutomated && label !== "stereo-bus-send-auto-step";
     const sendPre = label === "stereo-bus-send-pre" || label === "stereo-bus-send-pre-muted";
-    const sendEnabled = label !== "stereo-bus-send-disabled";
+    const sendEnabled = label !== "stereo-bus-send-disabled" && !sendAutomated;
     const threeInputs = nested || sendInput || label.startsWith("stereo-bus-three-");
     const thirdMuted = label === "stereo-bus-three-muted";
     const busClip = label.startsWith("stereo-bus-pan-clip-");
@@ -639,6 +645,7 @@ async function checkVisitSidechainDetector(limits) {
         "stereo-bus-three-cleared": ["stereo-bus-three-post", "stereo-bus-three-silent"],
         "stereo-bus-nested-cleared": ["stereo-bus-nested-post", "stereo-bus-nested-silent"],
         "stereo-bus-send-cleared": ["stereo-bus-send-post", "stereo-bus-send-silent"],
+        "stereo-bus-send-auto-cleared": ["stereo-bus-send-auto-linear", "stereo-bus-send-auto-silent"],
         "insert-cleared": ["insert-pre", "insert-silent-repeat"],
         "clip-cleared": ["clip-post", "clip-silent-repeat"],
         "fir-cleared": ["fir-post", "fir-silent-repeat"],
@@ -669,6 +676,9 @@ async function checkVisitSidechainDetector(limits) {
           [{ groupId: "room-group", compId: null, source: "visit" }]);
         await assert.rejects(clear(await readArchive("stereo-bus-nested")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /two stereo audio routes/.test(failure.message));
+      } else if (sendAutomated) {
+        await assert.rejects(clear(await readArchive("stereo-bus-send-auto-unrelated")),
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /their Sends/.test(failure.message));
       } else if (nested) {
         await assert.rejects(clear(await readArchive("stereo-bus-nested-cycle")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /unambiguous Production routing/.test(failure.message));
@@ -831,7 +841,13 @@ async function checkVisitSidechainDetector(limits) {
           if (sendInput) {
             delete expectedInputs["room-track"];
             const send = point.playback.routing.edges.find(row => row.id === "room-send");
-            roomGate = !sendEnabled ? "disabled" : muted ? "muted" : "passes";
+            const sendActive = sendAutomated ? index > 0 : sendEnabled;
+            roomGate = !sendActive ? "disabled" : muted ? "muted" : "passes";
+            if (sendAutomated) {
+              const enable = view.inspectProductionAutomation(point.playback.sourceTick)
+                .find(lane => lane.targetId === "room-send" && lane.parameter === "enabled");
+              assert.deepEqual([enable.value, enable.source], [sendActive, sendActive ? "held" : "static"]);
+            }
             assert.deepEqual([send.kind, send.sourceChannelId, send.targetChannelId, send.gate, send.tapPoint],
               ["send", "room-track", detectorSource, roomGate, sendPre ? "preFader" : "postFader"]);
             const mainOutput = point.playback.routing.edges.find(row => row.kind === "output" && row.sourceChannelId === "room-track");
@@ -848,7 +864,7 @@ async function checkVisitSidechainDetector(limits) {
         segments.push([...interval, roomGate === "passes" ? selected : new Set()]);
       }
     }
-    const sourceTicks = linear ? [] : undefined;
+    const sourceTicks = linear || sendAutomated ? [] : undefined;
     const mixed = mixFadedOverlap(view, limits, boundaries, segments, "room-track", sourceTicks);
     if (linear) {
       const controls = [0, 1, 2, 3].map(tick => new Map(view.inspectProductionAutomation(tick).map(row => [row.parameter, row])));
@@ -896,10 +912,26 @@ async function checkVisitSidechainDetector(limits) {
         thirdFrames = third.mixed;
         if (!nested) otherInputs = otherInputs.map(([left, right], index) => [left, right + thirdFrames[index][1] / 2]);
       }
-      const inputBalance = inputAutomated ? framePan.map((pan, index) => {
+      let inputBalance = inputAutomated ? framePan.map((pan, index) => {
         const gain = 10 ** (frameGain[index] / 20);
         return [gain * (1 - Math.max(0, pan)), gain * (1 + Math.min(0, pan))];
       }) : Array(110).fill(sendInput && !sendPre ? [0.125, 0.25] : [0.5, 0.5]);
+      if (sendAutomated) {
+        const controls = [0, 1, 2, 3].map(tick => view.inspectProductionAutomation(tick)
+          .find(lane => lane.targetId === "room-send" && lane.parameter === "gainDb"));
+        inputBalance = sourceTicks.map(tick => {
+          const left = Math.floor(tick);
+          const control = controls[left];
+          let db = control.value;
+          if (sendLinear && (control.source === "point" || control.source === "linear")) {
+            db += (controls[left + 1].value - db) * (tick - left);
+          }
+          const expectedDb = sendLinear ? route.sourceGainDb * (1 - tick / 3) : tick < 1 ? route.sourceGainDb : 0;
+          assert.ok(Math.abs(db - expectedDb) <= 1e-14);
+          const sendGain = 10 ** (db / 20);
+          return [0.25 * sendGain, 0.5 * sendGain];
+        });
+      }
       wet = gate === "passes" ? mixed.mixed.flatMap((frame, index) => frame.map((sample, channel) =>
         (sample * inputBalance[index][channel] + otherInputs[index][channel]) / (mixed.scale * 32768))) : Array(110 * channels).fill(0);
       if (nested) {
@@ -1007,7 +1039,7 @@ async function checkVisitSidechainDetector(limits) {
     });
     assert.equal(mixed.mixed.length, 110);
     const peerDetector = await readFile(join(directory, `visit-sidechain-${label}.f64`));
-    if (linear) {
+    if (linear || sendLinear) {
       assert.equal(peerDetector.byteLength, output.byteLength);
       assert.ok(samples.every((sample, index) => Math.abs(sample - peerDetector.readDoubleLE(index * 8)) <= 1e-14));
     } else assert.deepEqual(output, peerDetector);
@@ -1199,6 +1231,21 @@ async function checkVisitSidechainDetector(limits) {
     }
   });
   assert.deepEqual(sendCleared.slice(0, 110), sendPost.slice(0, 110));
+  const sendStep = results.get("stereo-bus-send-auto-step");
+  const sendLinearResult = results.get("stereo-bus-send-auto-linear");
+  const autoSilent = results.get("stereo-bus-send-auto-silent");
+  const autoCleared = results.get("stereo-bus-send-auto-cleared");
+  assert.notDeepEqual(sendStep, sendLinearResult);
+  sendStep.forEach((sample, index) => {
+    const frame = Math.floor(index / 2);
+    const active = (frame >= 24 && frame < 55) || frame >= 79;
+    const unaffected = mutedRoom[index] * (index % 2 ? 1.5 : 1);
+    assert.ok(Math.abs(sample - (unaffected + (active ? 2 * (sendPost[index] - unaffected) : 0))) <= 1e-14);
+    if (!active) assert.ok(Math.abs(sendLinearResult[index] - unaffected) <= 1e-14);
+    if (frame >= 55) assert.ok(Math.abs(autoSilent[index] - unaffected) <= 1e-14);
+  });
+  assert.deepEqual(autoCleared.slice(0, 110), sendLinearResult.slice(0, 110));
+  assert.notDeepEqual(autoCleared.slice(110), sendLinearResult.slice(110));
   for (const channel of [0, 1]) {
     assert.ok(mutedRoom.slice(110).some((sample, index) => index % 2 === channel && sample !== 0));
   }
