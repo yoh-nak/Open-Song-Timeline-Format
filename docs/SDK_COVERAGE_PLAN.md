@@ -708,6 +708,8 @@ The saved-gain verifier checks the edit and original reopen together offline. Wi
 
 TypeScript and Python expose the saved sidechain controls by connection ID. The CLAP reference uses the shared result for tap, gain and mute-follow. The AU evidence checker uses it for the saved detector feed. [Saved sidechain controls](../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
 
+Hosts can also list the saved routes by device ID in Production order, including disabled rows. The CLAP replay and AU reopen adapter use this query to find the detector connection on the selected device. [Find sidechains on a device](../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
+
 The native macOS AU gain edit and both reopen captures passed the standalone Windows verification. The TypeScript and Python candidates had the same member bytes and only the selected gain and its Production digest changed. [Native AU saved-gain artifact](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47814767167/artifacts/16057582836)
 
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)

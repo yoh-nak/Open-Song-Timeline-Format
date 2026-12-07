@@ -1605,6 +1605,8 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 用途 `project.inspectProductionSidechain(connectionId)` ，Python 中使用 `project.inspect_production_sidechain(connection_id)` 来获取 `OstfpProductionSidechain`。不可变结果包含源声道及保存的声道数、增益和静音状态，目标声道、设备及端口，以及连接增益、取样点、静音跟随和启用标志。
 
+要填充设备的侧链面板，请调用 `project.inspectProductionSidechains(deviceId)` ，Python 中使用 `project.inspect_production_sidechains(device_id)`。不可变列表按 Production 文档中的顺序返回，包含已禁用的连接。已知设备没有保存的连接时返回空列表或空元组。ID 无效时会返回 `SDK.INVALID_ARGUMENT`。设备未知或无法解析 Production 路由时会返回 `SDK.UNRESOLVED_RESOURCE`。每条连接均按单条连接读取接口的相同规则进行检查。
+
 例如，宿主可在准备推子后检测信号时使用保存的源增益。返回结果描述保存值。宿主分别评估播放自动化和实际的原生端口。ID 无效时返回 `SDK.INVALID_ARGUMENT`。路由无法解析或包含环路时返回 `SDK.UNRESOLVED_RESOURCE`。保存的控制值无效时返回 `SDK.INVALID_STRUCTURE`.
 
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>

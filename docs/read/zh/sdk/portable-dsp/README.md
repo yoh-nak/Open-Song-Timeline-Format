@@ -471,6 +471,7 @@ int32_t compress_stereo(portable_dsp_c_compressor* compressor,
 
 <a id="c-abi-compressor-sidechain"></a>
 
+<a id="use-a-separate-detector-through-the-c-abi"></a>
 #### 通过 C ABI 使用独立检测信号
 
 按主信号的声道数准备压缩器并复用该句柄。交错调用传入主信号和检测信号各自准确的 Float32 采样数。平面调用传入每个声道的指针。单声道或立体声检测信号与主信号共用帧时钟，检测缓冲区与主信号的写入区分离。
@@ -753,6 +754,7 @@ with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
 
 <a id="python-compressor-sidechain"></a>
 
+<a id="duck-audio-with-a-separate-detector-from-python"></a>
 ##### 在 Python 中用独立检测信号降低音量
 
 用 `supports_sidechain` 检查 `process_sidechain(samples, detector, detector_channels=1)`，用 `supports_sidechain_planar` 检查 `process_sidechain_planar(inputs, detector, outputs=None)`。单声道或立体声检测信号与主信号的帧数必须一致。
@@ -1089,6 +1091,7 @@ CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE
 
 <a id="compress-wav-with-sidechain"></a>
 
+<a id="duck-one-wav-with-another-wav-as-the-detector"></a>
 #### 用另一个 WAV 作为检测信号降低音量
 
 通过 `--sidechain` 传入对齐的单声道或立体声检测 WAV。两个文件的采样率及帧数必须一致。压缩器按对齐的块读取两者，使用检测信号的联动峰值计算增益，并输出处理后的主信号。
@@ -1558,6 +1561,7 @@ CompressorSettings 中 threshold_db 和 makeup_db 的范围为 −120 至 24 dB�
 
 <a id="standalone-sidechain"></a>
 
+<a id="duck-program-audio-from-a-separate-sidechain"></a>
 ### 用独立侧链衰减主信号
 
 人声或底鼓可以压低音乐，检测信号与音乐分开。向检测输入提供与主信号同采样率的单声道或立体声 Float32。检测输入每帧的最大绝对采样值为主信号所有声道计算同一个增益。
@@ -1580,6 +1584,7 @@ bool process_sidechain(float* interleaved, std::size_t frames,
 
 <a id="standalone-planar-sidechain"></a>
 
+<a id="use-channel-separated-sidechain-buffers"></a>
 #### 使用分声道侧链缓冲区
 
 如果宿主为每个声道提供单独缓冲区，请传入主信号的输入和输出平面，以及单声道或立体声检测平面。所有平面的帧数应一致。
@@ -3936,6 +3941,7 @@ x86-64 上的 CLAP 适配器会在音频回调中将 Float32 次正规数当作�
 
 <a id="clap-sidechain-compressor"></a>
 
+<a id="try-the-optional-clap-sidechain-compressor"></a>
 ## 试用可选的 CLAP 侧链压缩器
 
 将音乐接到立体声主输入，并将人声或鼓的触发信号送入单声道 Sidechain。两个输出声道共用一个增益。检测信号静音后，增益逐渐恢复。
@@ -3957,6 +3963,7 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 <a id="clap-sidechain-controls"></a>
 
+<a id="automate-and-save-the-sidechain-settings"></a>
 ### 自动化并保存侧链设置
 
 | ID | 参数 | 范围 | 分辨率 |
@@ -4062,12 +4069,14 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 
 <a id="clap-sine-note-tuning"></a>
 
+<a id="retune-one-held-midi-note"></a>
 ### 调整持续发声的单个 MIDI 音符
 
 使用相同的显式 MIDI 地址发送 `CLAP_NOTE_EXPRESSION_TUNING`。每个事件会替换相对按键的音高偏移，范围为 −120 到 +120 半音。偏移与通道弯音叠加，例如 A4 的通道弯音为 +2 半音、音符偏移为 +0.5 半音时，总偏移为 +2.5 半音。`note_frequency` 在事件所在帧改变频率，并保留相位和包络。音符开启时清零该音符的偏移。如果持续发声音符的目标频率达到奈奎斯特频率，整个块会被拒绝。 [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L180-L183)
 
 <a id="clap-native-note-id"></a>
 
+<a id="address-stacked-notes-by-clap-note-id"></a>
 ### 用 CLAP 音符 ID 区分重叠音符
 
 构建 `portable_dsp_sine_native_clap`，即可测试使用 CLAP 原生音符事件的八复音参考乐器。通过端口 0 发送两个 `NOTE_ON`，使用相同的通道和按键以及不同的音符 ID。向第一个 ID 发送 +1 半音的调音事件，向第二个 ID 发送 0.5 倍的音量事件。参考宿主将混合输出与两个独立 DSP 声部逐样本对比。与音符开启位于同一帧的调音和音量事件决定起始音高与起音电平，宿主发送事件的先后顺序无关。若同一属性有多个值，则采用匹配该音符的最后一个有效值。
@@ -4092,6 +4101,7 @@ python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output
 
 <a id="clap-audition-effects"></a>
 
+<a id="apply-an-effect-chain-to-the-audition"></a>
 ### 为试听版本应用效果链
 
 导出试听 WAV 后，将其中的 `clap-24.wav` 传给此示例。通过已安装的 C ABI 应用 880 Hz 高通，再用独立 WAV 工具应用 0.5 倍线性增益。对输入和输出采用相同的 384 帧窗口测量，并与中间及最终 WAV 一起保存 `before-after.svg`。
@@ -4275,6 +4285,7 @@ node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 
 <a id="clap-audition-ostfp"></a>
 
+<a id="reopen-the-audition-and-its-effect-chain-from-ostfp"></a>
 ### 从 OSTFP 复现试听音频和效果
 
 向示例传入原始试听文件 `clap-24.wav` 和独立处理后的 `high-pass-half-gain.wav`。原始 WAV 保存在 `assets/audition.wav` 并绑定到 Core 资源，880 Hz 高通滤波与 0.5 线性增益保存在 Portable DSP 附属文档中。
@@ -4292,6 +4303,7 @@ JavaScript 也会在渲染前解码绑定的 PCM24 WAV，并将 Float64 输入�
 
 <a id="clap-audition-ostfp-levels"></a>
 
+<a id="compare-the-archived-source-and-the-rendered-wav"></a>
 ### 比较包内原始 WAV 和渲染后的 WAV
 
 使用独立的 WAV 检查工具测量两个文件。从 Core 绑定获取原始录音，并用渲染记录核对两个 WAV 的哈希。

@@ -178,11 +178,10 @@ def open_sidechain(command):
 
 
 def read_detector_frames(package, production, binding, live_port, count):
-    connections = [link for link in production["sidechainConnections"] if link["targetDeviceId"] == binding.device_id]
+    connections = package.inspect_production_sidechains(binding.device_id)
     if not connections:
         return (0.0,) * count
-    link, = connections
-    route = package.inspect_production_sidechain(link["id"])
+    route, = connections
     assert route.target_channel_id == binding.channel_id
     status = package.inspect_native_sidechain_binding(route.id, live_port)
     if status == "disabled":
@@ -438,6 +437,14 @@ def check_detector_release(command, directory, project, bindings, route, initial
     data = saved.read_bytes()
     states = read_bound_states(data, bindings)
     package = inspect_edition_ostfp(data, LIMITS)
+    peer, = bindings.keys() - {target}
+    assert package.inspect_production_sidechains(peer) == ()
+    second_port = {**route, "id": "z-alternate-detector", "targetPortId": "alternate-input", "enabled": False}
+    multiple = inspect_edition_ostfp(build(bindings, (second_port,)), LIMITS)
+    assert [(row.id, row.target_port_id, row.enabled) for row in multiple.inspect_production_sidechains(target)] == [
+        (second_port["id"], second_port["targetPortId"], False),
+        (route["id"], route["targetPortId"], True),
+    ]
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
     program = read_stereo_program(package, production, bindings[target].channel_id, frames)
     assert program == [(left / 32768, right / 32768) for left, right in expected_program]
@@ -491,9 +498,9 @@ def check_detector_release(command, directory, project, bindings, route, initial
         reply = subprocess.run(["node", HERE / "replay-clap-sidechain.mjs", wrong_width, *command[:2],
                                 bindings[target].channel_id, target, capture], capture_output=True, timeout=30)
         assert reply.returncode and reason.encode() in reply.stderr and not reply.stdout and not capture.exists()
-    peer, = bindings.keys() - {target}
     peer_route = {**route, "id": "peer-detector", "targetDeviceId": peer, "gainDb": -3, "enabled": False}
     with_peer = inspect_edition_ostfp(build(bindings, (peer_route,)), LIMITS)
+    assert with_peer.inspect_production_sidechains(peer) == (with_peer.inspect_production_sidechain(peer_route["id"]),)
     check_saved_detector_gain(command, directory, with_peer, bindings, route, program, detector, whole, compare_js)
     check_unavailable_sidechain(command, directory, package, bindings, target, program, detector, whole)
     for policy in ("preserveAndSilence", "reportAndPreserve"):

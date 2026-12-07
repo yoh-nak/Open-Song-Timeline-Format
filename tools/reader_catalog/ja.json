@@ -1,4 +1,11 @@
 {
+  ". An unknown device or unresolved Production routing yields": "。デバイスが見つからない場合や、Productionのルーティングを解決できない場合は",
+  ". Each connection uses the same checks as the single-connection reader.": "。各接続は単一接続を取得するAPIと同じ条件で検証します。",
+  ". The immutable list follows Production document order and includes disabled connections. A known device with no saved connections returns an empty list or tuple. An invalid ID yields": "。変更できない一覧には、無効な接続も含めてProductionの記録順で返します。既知のデバイスに保存済みの接続がなければ、空の配列またはタプルを返します。不正なIDを渡すと",
+  "Find sidechains on a device": "デバイスのサイドチェーン接続を探す",
+  "Hosts can also list the saved routes by device ID in Production order, including disabled rows. The CLAP replay and AU reopen adapter use this query to find the detector connection on the selected device.": "ホストはデバイスIDから、無効な接続も含めて保存済みの経路をProductionの記録順に取得できます。CLAPの再生試験とAUの再オープン用アダプターは、この取得結果から対象デバイスの検出入力への接続を探します。",
+  "Read saved sidechains targeting a device in Production order.": "デバイス宛ての保存済みサイドチェーン接続をProductionの記録順で取得します。",
+  "To populate a device's sidechain panel, call": "デバイスのサイドチェーン欄を表示するには",
   ". An unresolved or cyclic route yields": " が返ります。経路を解決できない場合や循環がある場合は",
   ". Invalid saved controls yield": " が返ります。保存済み設定が無効な場合は",
   ". The immutable result names the source channel and its saved width, gain and mute, the target channel, device and port, and the connection gain, tap point, mute-follow and enabled flag.": " を取得します。変更不可の結果には、送信元チャンネルと保存済みのチャンネル数・ゲイン・ミュート、送信先のチャンネル・デバイス・ポート、接続のゲイン・タップ位置・ミュート追従・有効フラグが入ります。",

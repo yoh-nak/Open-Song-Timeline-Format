@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2412
+[Todos los registros](PROGRESS.md) · 2401–2413
+
+<a id="デバイスに接続したサイドチェーンを一覧する"></a>
+## Listar las cadenas laterales de un dispositivo
+
+Los dos SDK leen las conexiones de cadena lateral por ID de dispositivo y en el orden del documento. La lista incluye las conexiones desactivadas y los anfitriones de referencia de CLAP y AU la usan para seleccionar la entrada. Se restauraron los enlaces de encabezados en japonés, español y chino simplificado que señaló la CI de GitHub.
 
 <a id="保存済みサイドチェーンの設定をsdkから読む"></a>
 ## Leer los controles de cadena lateral guardados desde el SDK

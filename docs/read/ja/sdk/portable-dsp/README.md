@@ -471,6 +471,7 @@ int32_t compress_stereo(portable_dsp_c_compressor* compressor,
 
 <a id="c-abi-compressor-sidechain"></a>
 
+<a id="use-a-separate-detector-through-the-c-abi"></a>
 #### C ABIから外部検出信号を使う
 
 処理対象のチャンネル数でコンプレッサーを準備し、同じハンドルを使います。インターリーブの呼び出しでは、処理対象と検出信号それぞれの正確なFloat32サンプル数を指定します。チャンネル別の呼び出しでは各チャンネルのポインターを渡します。検出信号はモノまたはステレオで、処理対象とフレームを揃えます。検出バッファーと処理対象の書き込み先は分離します。
@@ -753,6 +754,7 @@ with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
 
 <a id="python-compressor-sidechain"></a>
 
+<a id="duck-audio-with-a-separate-detector-from-python"></a>
 ##### Pythonで別の信号を使って音量を下げる
 
 `process_sidechain(samples, detector, detector_channels=1)` は `supports_sidechain`、`process_sidechain_planar(inputs, detector, outputs=None)` は `supports_sidechain_planar` で利用可否を確認できます。モノまたはステレオの検出信号は、処理対象と同じフレーム数を渡します。
@@ -1089,6 +1091,7 @@ CLIとMCPはパック形式のPCM24にも対応します。Python 3.12以降で�
 
 <a id="compress-wav-with-sidechain"></a>
 
+<a id="duck-one-wav-with-another-wav-as-the-detector"></a>
 #### 別のWAVを検出信号にして音量を下げる
 
 `--sidechain` に、処理対象と位置を揃えたモノまたはステレオWAVを指定します。両方のサンプルレートとフレーム数を揃えます。対応するブロックを読み、検出WAVのピークでゲインを決め、処理対象の音だけを書き出します。
@@ -1558,6 +1561,7 @@ prepareはオーディオコールバックの外で実行します。処理は�
 
 <a id="standalone-sidechain"></a>
 
+<a id="duck-program-audio-from-a-separate-sidechain"></a>
 ### 別の信号を使って音量を下げる
 
 声やキックを検出に使って、音楽の音量を下げられます。検出信号はミックスせず、処理対象と同じサンプルレートのモノまたはステレオFloat32を渡します。各フレームで検出信号の絶対値が最大のサンプルを使い、全チャンネルに同じゲインを適用します。
@@ -1580,6 +1584,7 @@ bool process_sidechain(float* interleaved, std::size_t frames,
 
 <a id="standalone-planar-sidechain"></a>
 
+<a id="use-channel-separated-sidechain-buffers"></a>
 #### チャンネル別バッファーでサイドチェーンを使う
 
 ホストからチャンネルごとにバッファーを受け取る場合は、処理対象の入力・出力バッファーと、モノまたはステレオの検出バッファーを渡します。すべてのチャンネルでフレーム数を揃えます。
@@ -3936,6 +3941,7 @@ x86-64版のCLAPリミッターは、音声処理中にFloat32の非正規化数
 
 <a id="clap-sidechain-compressor"></a>
 
+<a id="try-the-optional-clap-sidechain-compressor"></a>
 ## CLAPのサイドチェーンコンプレッサーを試す
 
 音楽をステレオの主入力に、声やドラムのトリガーをモノのSidechain入力につなぎます。左右の出力には同じゲインが掛かります。検出入力が無音になると音量が戻ります。
@@ -3957,6 +3963,7 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 <a id="clap-sidechain-controls"></a>
 
+<a id="automate-and-save-the-sidechain-settings"></a>
 ### しきい値と圧縮比をオートメーション・保存する
 
 | ID | パラメーター | 範囲 | 分解能 |
@@ -4062,12 +4069,14 @@ MIDIキー69を440 Hzとし、他のキーは半音刻みで対応します。�
 
 <a id="clap-sine-note-tuning"></a>
 
+<a id="retune-one-held-midi-note"></a>
 ### 発音中のMIDIノートの音程を変える
 
 音量変更と同じMIDIアドレスで `CLAP_NOTE_EXPRESSION_TUNING` を送ります。値はキーを基準にした−120〜+120半音のオフセットで、イベントごとに置き換わります。A4にチャンネルのピッチベンド+2半音とノートの音程補正+0.5半音があれば、合計+2.5半音です。指定フレームで `note_frequency` を適用し、位相とエンベロープを保ちます。ノートオンではノート単位の補正をゼロに戻します。発音中の対象音の周波数がナイキスト周波数に達する指定は、ブロック全体を拒否します。 [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L180-L183)
 
 <a id="clap-native-note-id"></a>
 
+<a id="address-stacked-notes-by-clap-note-id"></a>
 ### 同じキーで発音した音をCLAPノートIDで区別する
 
 `portable_dsp_sine_native_clap` をビルドすると、CLAPネイティブのノートイベントを使う8音の参照音源を試せます。ポート0で同じチャンネル・キーの `NOTE_ON` を2件送り、異なるノートIDを指定します。最初のIDに+1半音、次のIDに音量倍率0.5を送ります。参考ホストは合成した波形を独立した2ボイスの出力と照合します。ノートオンと同じフレームの音程・音量は、送信順にかかわらず、発音開始時の音程とアタックの音量に反映します。同じ項目に複数の値があれば、対象に一致する最後の有効な値を使います。
@@ -4092,6 +4101,7 @@ python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output
 
 <a id="clap-audition-effects"></a>
 
+<a id="apply-an-effect-chain-to-the-audition"></a>
 ### 試聴版にエフェクトを順に適用する
 
 試聴版を書き出してから、`clap-24.wav` を渡します。インストール済みのC ABIで880 Hzのハイパスを適用し、独立WAVツールで線形ゲイン0.5を掛けます。処理前後を同じ384フレーム区間で測り、中間と最終のWAVに加えて `before-after.svg` を書き出します。
@@ -4275,6 +4285,7 @@ node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 
 <a id="clap-audition-ostfp"></a>
 
+<a id="reopen-the-audition-and-its-effect-chain-from-ostfp"></a>
 ### OSTFPから試聴WAVとエフェクトを再現する
 
 試聴の元WAV `clap-24.wav` と、単体で処理した `high-pass-half-gain.wav` を渡します。元WAVを `assets/audition.wav` に保存してCoreのリソースに結び付け、880 Hzのハイパスと線形ゲイン0.5をPortable DSPの付随文書に保存します。
@@ -4292,6 +4303,7 @@ JavaScriptも、Coreリソースに紐付いたPCM24 WAVをデコードしてか
 
 <a id="clap-audition-ostfp-levels"></a>
 
+<a id="compare-the-archived-source-and-the-rendered-wav"></a>
 ### 同梱した元WAVと再処理後のWAVを比較する
 
 単体のWAV検査ツールで両方を計測します。元WAVはCoreの紐付けから取得し、両WAVのSHA-256を処理時の照合記録と突き合わせます。

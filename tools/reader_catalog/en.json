@@ -1,4 +1,6 @@
 {
+  "デバイスに接続したサイドチェーンを一覧する": "List the sidechains connected to a device",
+  "両SDKで、保存済みのデバイスIDからサイドチェーン接続を記録順に取得できるようにした。無効な設定も一覧に含め、CLAPとAUの参照ホストはこの一覧から対象を選ぶ。前回のGitHub CIで見つかったPortable DSPマニュアルの見出しリンクを日本語・スペイン語・簡体字中国語で補った。": "Both SDKs can read sidechain connections by saved device ID in document order. The list includes disabled connections, and the CLAP and AU reference hosts select their input from it. Restored the Japanese, Spanish and Simplified Chinese Portable DSP heading links flagged by GitHub CI.",
   "両SDKに、接続IDから送信元と送信先、保存済みのゲイン、タップ位置、ミュート設定を読むAPIを追加した。WindowsのCLAP参照試験ではタップとミュートの各ケースを照合した。macOSで生成したAUのゲイン編集と両方の再読込結果もWindowsで再検証した。": "Both SDKs gained an API that reads the source, destination, saved gain, tap point and mute settings by connection ID. The Windows CLAP reference checked the tap and mute cases. Windows also rechecked the macOS AU gain edit and both reopen captures.",
   "保存済みのサイドチェーンの信号源とゲイン設定を取得したい": "Read the saved signal source and gain for a sidechain",
   "保存済みのサイドチェーンの信号源とゲイン設定を取得したい。": "Read the saved signal source and gain for a sidechain.",

@@ -396,6 +396,7 @@ export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
   inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>;
   inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[];
   inspectProductionSidechain(connectionId: string): OstfpProductionSidechain;
+  inspectProductionSidechains(deviceId: string): readonly OstfpProductionSidechain[];
   inspectNativeSidechainBinding(connectionId: string, port: OstfpNativeSidechainPort): OstfpNativeSidechainBindingStatus;
   inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[];
   inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection;
@@ -3785,6 +3786,30 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
   if (native && dspDocument && !hasSupportedDraftRenders(dspDocument, storedRenderers)) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Draft retained-render association requires separate review.");
   }
+  function inspectProductionSidechain(connectionId: string): OstfpProductionSidechain {
+    if (typeof connectionId !== "string" || !connectionId) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a saved sidechain connection ID.");
+    }
+    const connection = routingIndex?.sidechainsById.get(connectionId);
+    if (!routingIndex || !connection || productionRouting?.cycleStatus !== "not-detected") {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved sidechain connection or its routing could not be resolved.");
+    }
+    const sourceChannelId = requiredString(connection.sourceChannelId);
+    const targetDeviceId = requiredString(connection.targetDeviceId);
+    const target = routingIndex.slots.get(targetDeviceId)![0]!;
+    const source = routingIndex.channels.get(sourceChannelId)!;
+    const sourceChannels = audioWidth(source.audioChannels);
+    const { gainDb, tapPoint, followMute, enabled } = connection;
+    if (sourceChannels === undefined || typeof source.gainDb !== "number" || !(source.gainDb >= -120 && source.gainDb <= 24) ||
+        typeof source.mute !== "boolean" || typeof gainDb !== "number" || !(gainDb >= -120 && gainDb <= 24) ||
+        (tapPoint !== "preFader" && tapPoint !== "postFader") || typeof followMute !== "boolean" || typeof enabled !== "boolean") {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "The saved sidechain connection or its source controls are invalid.");
+    }
+    return Object.freeze({ id: connectionId, sourceChannelId, sourceChannels, sourceGainDb: source.gainDb,
+      sourceMuted: source.mute, targetChannelId: requiredString(target.id), targetDeviceId,
+      targetPortId: requiredString(connection.targetPortId), gainDb, tapPoint, followMute, enabled });
+  }
+
   let statesByDevice: Map<string, OstfpNativeStateInspection> | undefined;
   return Object.freeze({
     scope: "manifest-member-bindings",
@@ -4046,28 +4071,16 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
         });
       }));
     },
-    inspectProductionSidechain(connectionId: string): OstfpProductionSidechain {
-      if (typeof connectionId !== "string" || !connectionId) {
-        throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a saved sidechain connection ID.");
+    inspectProductionSidechain,
+    inspectProductionSidechains(deviceId: string): readonly OstfpProductionSidechain[] {
+      if (typeof deviceId !== "string" || !deviceId) {
+        throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a saved Production device ID.");
       }
-      const connection = routingIndex?.sidechainsById.get(connectionId);
-      if (!routingIndex || !connection || productionRouting?.cycleStatus !== "not-detected") {
-        throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved sidechain connection or its routing could not be resolved.");
+      if (!routingIndex?.devices.has(deviceId) || productionRouting?.cycleStatus !== "not-detected") {
+        throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Production device or its routing could not be resolved.");
       }
-      const sourceChannelId = requiredString(connection.sourceChannelId);
-      const targetDeviceId = requiredString(connection.targetDeviceId);
-      const target = routingIndex.slots.get(targetDeviceId)![0]!;
-      const source = routingIndex.channels.get(sourceChannelId)!;
-      const sourceChannels = audioWidth(source.audioChannels);
-      const { gainDb, tapPoint, followMute, enabled } = connection;
-      if (sourceChannels === undefined || typeof source.gainDb !== "number" || !(source.gainDb >= -120 && source.gainDb <= 24) ||
-          typeof source.mute !== "boolean" || typeof gainDb !== "number" || !(gainDb >= -120 && gainDb <= 24) ||
-          (tapPoint !== "preFader" && tapPoint !== "postFader") || typeof followMute !== "boolean" || typeof enabled !== "boolean") {
-        throw new SdkError("SDK.INVALID_STRUCTURE", "The saved sidechain connection or its source controls are invalid.");
-      }
-      return Object.freeze({ id: connectionId, sourceChannelId, sourceChannels, sourceGainDb: source.gainDb,
-        sourceMuted: source.mute, targetChannelId: requiredString(target.id), targetDeviceId,
-        targetPortId: requiredString(connection.targetPortId), gainDb, tapPoint, followMute, enabled });
+      const routes = routingIndex.sidechains.get(deviceId) ?? [];
+      return Object.freeze(routes.map(({ connection }) => inspectProductionSidechain(requiredString(connection.id))));
     },
     inspectNativeSidechainBinding(connectionId: string, port: OstfpNativeSidechainPort): OstfpNativeSidechainBindingStatus {
       if (!port || ![connectionId, port.deviceId, port.pluginId, port.portId].every(id => typeof id === "string" && id.length) ||

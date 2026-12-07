@@ -589,6 +589,7 @@ class OstfpInspection:
     _validate_visit_audio_model: Callable[[str, str, int, int], tuple[int, int]] = field(repr=False, compare=False)
     _inspect_production_device_chain: Callable[[str], tuple[OstfpProductionDeviceSlot, ...]] = field(repr=False, compare=False)
     _inspect_production_sidechain: Callable[[str], OstfpProductionSidechain] = field(repr=False, compare=False)
+    _inspect_production_sidechains: Callable[[str], tuple[OstfpProductionSidechain, ...]] = field(repr=False, compare=False)
     _inspect_native_sidechain_binding: Callable[[str, OstfpNativeSidechainPort], OstfpNativeSidechainBindingStatus] = field(repr=False, compare=False)
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
@@ -616,6 +617,10 @@ class OstfpInspection:
     def inspect_production_sidechain(self, connection_id: str) -> OstfpProductionSidechain:
         """Read the saved source, destination and controls for one sidechain connection."""
         return self._inspect_production_sidechain(connection_id)
+
+    def inspect_production_sidechains(self, device_id: str) -> tuple[OstfpProductionSidechain, ...]:
+        """Read saved sidechains targeting a device in Production order."""
+        return self._inspect_production_sidechains(device_id)
 
     def inspect_native_sidechain_binding(
         self, connection_id: str, port: OstfpNativeSidechainPort,
@@ -4440,6 +4445,15 @@ def _inspect_ostfp_members(
                                       _string(target["id"]), target_id, _string(connection["targetPortId"]),
                                       tap, follow_mute, gain, enabled)
 
+    def inspect_production_sidechains(device_id: str) -> tuple[OstfpProductionSidechain, ...]:
+        if not isinstance(device_id, str) or not device_id:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a saved Production device ID.")
+        if (routing_index is None or device_id not in routing_index.devices
+                or production_routing is None or production_routing.cycle_status != "not-detected"):
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Production device or its routing could not be resolved.")
+        routes = routing_index.sidechains.get(device_id, ())
+        return tuple(inspect_production_sidechain(_string(connection["id"])) for _, connection in routes)
+
     def inspect_native_sidechain_binding(connection_id, port):
         if (not isinstance(port, OstfpNativeSidechainPort)
                 or not all(isinstance(value, str) and value for value in (connection_id, port.device_id, port.plugin_id, port.port_id))
@@ -4471,7 +4485,7 @@ def _inspect_ostfp_members(
         original, score, score_path, tuple(members), tuple(opaque), tuple(required_opaque),
         tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
         inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain,
-        inspect_production_sidechain, inspect_native_sidechain_binding, history=history,
+        inspect_production_sidechain, inspect_production_sidechains, inspect_native_sidechain_binding, history=history,
         _prepared_anchor=prepared_anchor,
     )
 

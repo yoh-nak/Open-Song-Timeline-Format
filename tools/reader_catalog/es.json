@@ -1,4 +1,13 @@
 {
+  ". An unknown device or unresolved Production routing yields": ". Un dispositivo desconocido o un enrutamiento de Production sin resolver devuelve",
+  ". Each connection uses the same checks as the single-connection reader.": ". Cada conexión se comprueba con las mismas reglas que en la lectura individual.",
+  ". The immutable list follows Production document order and includes disabled connections. A known device with no saved connections returns an empty list or tuple. An invalid ID yields": ". La lista inmutable sigue el orden del documento Production e incluye las conexiones desactivadas. Un dispositivo conocido sin conexiones guardadas devuelve una lista o tupla vacía. Un ID no válido devuelve",
+  "Find sidechains on a device": "Buscar cadenas laterales de un dispositivo",
+  "Hosts can also list the saved routes by device ID in Production order, including disabled rows. The CLAP replay and AU reopen adapter use this query to find the detector connection on the selected device.": "El anfitrión también puede listar las rutas guardadas por ID de dispositivo en el orden de Production, incluidas las desactivadas. La reproducción de CLAP y el adaptador de reapertura de AU consultan así la conexión del detector en el dispositivo seleccionado.",
+  "Read saved sidechains targeting a device in Production order.": "Leer las cadenas laterales guardadas de un dispositivo en el orden de Production.",
+  "To populate a device's sidechain panel, call": "Para completar el panel de cadena lateral de un dispositivo, llama a",
+  "デバイスに接続したサイドチェーンを一覧する": "Listar las cadenas laterales de un dispositivo",
+  "両SDKで、保存済みのデバイスIDからサイドチェーン接続を記録順に取得できるようにした。無効な設定も一覧に含め、CLAPとAUの参照ホストはこの一覧から対象を選ぶ。前回のGitHub CIで見つかったPortable DSPマニュアルの見出しリンクを日本語・スペイン語・簡体字中国語で補った。": "Los dos SDK leen las conexiones de cadena lateral por ID de dispositivo y en el orden del documento. La lista incluye las conexiones desactivadas y los anfitriones de referencia de CLAP y AU la usan para seleccionar la entrada. Se restauraron los enlaces de encabezados en japonés, español y chino simplificado que señaló la CI de GitHub.",
   ". An unresolved or cyclic route yields": ". Una ruta sin resolver o cíclica produce",
   ". Invalid saved controls yield": ". Si los controles guardados no son válidos, se devuelve",
   ". The immutable result names the source channel and its saved width, gain and mute, the target channel, device and port, and the connection gain, tap point, mute-follow and enabled flag.": ". El resultado inmutable indica el canal de origen y sus canales, ganancia y silencio guardados, el canal, dispositivo y puerto de destino, y la ganancia, punto de toma, seguimiento del silencio y activación de la conexión.",

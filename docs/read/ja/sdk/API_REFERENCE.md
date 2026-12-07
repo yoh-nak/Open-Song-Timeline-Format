@@ -1593,6 +1593,8 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 用途 `project.inspectProductionSidechain(connectionId)` 、Python では `project.inspect_production_sidechain(connection_id)` で次の型 `OstfpProductionSidechain` を取得します。変更不可の結果には、送信元チャンネルと保存済みのチャンネル数・ゲイン・ミュート、送信先のチャンネル・デバイス・ポート、接続のゲイン・タップ位置・ミュート追従・有効フラグが入ります。
 
+デバイスのサイドチェーン欄を表示するには `project.inspectProductionSidechains(deviceId)` 、Python では `project.inspect_production_sidechains(device_id)`。変更できない一覧には、無効な接続も含めてProductionの記録順で返します。既知のデバイスに保存済みの接続がなければ、空の配列またはタプルを返します。不正なIDを渡すと `SDK.INVALID_ARGUMENT`。デバイスが見つからない場合や、Productionのルーティングを解決できない場合は `SDK.UNRESOLVED_RESOURCE`。各接続は単一接続を取得するAPIと同じ条件で検証します。
+
 たとえばホストは、ポストフェーダーの検出信号を準備する際に、保存済み送信元ゲインを使えます。ここで得られるのは保存時の値です。再生時のオートメーションと実際のネイティブポートは別途評価します。無効な ID では `SDK.INVALID_ARGUMENT` が返ります。経路を解決できない場合や循環がある場合は `SDK.UNRESOLVED_RESOURCE` が返ります。保存済み設定が無効な場合は `SDK.INVALID_STRUCTURE`.
 
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>

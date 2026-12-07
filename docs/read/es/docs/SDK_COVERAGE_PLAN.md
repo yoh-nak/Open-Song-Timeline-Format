@@ -713,6 +713,8 @@ El verificador de ganancia guardada comprueba conjuntamente y sin conexión la e
 
 TypeScript y Python exponen por ID los controles guardados de la cadena lateral. La referencia CLAP usa el resultado compartido para el punto de toma, la ganancia y el seguimiento del silencio. La comprobación AU lo usa para la alimentación del detector guardada. [Controles guardados de cadena lateral](../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
 
+El anfitrión también puede listar las rutas guardadas por ID de dispositivo en el orden de Production, incluidas las desactivadas. La reproducción de CLAP y el adaptador de reapertura de AU consultan así la conexión del detector en el dispositivo seleccionado. [Buscar cadenas laterales de un dispositivo](../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
+
 El cambio de ganancia nativo de AU en macOS y ambas capturas tras reabrir pasaron la verificación independiente en Windows. Los archivos generados por TypeScript y Python tenían los mismos bytes de miembros, y solo cambiaron la ganancia seleccionada y el hash de Production. [Artefacto nativo de ganancia guardada en AU](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47814767167/artifacts/16057582836)
 
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)

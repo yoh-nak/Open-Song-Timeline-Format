@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## デバイスに接続したサイドチェーンを一覧する
+
+両SDKで、保存済みのデバイスIDからサイドチェーン接続を記録順に取得できるようにした。無効な設定も一覧に含め、CLAPとAUの参照ホストはこの一覧から対象を選ぶ。前回のGitHub CIで見つかったPortable DSPマニュアルの見出しリンクを日本語・スペイン語・簡体字中国語で補った。
+
 ## 保存済みサイドチェーンの設定をSDKから読む
 
 両SDKに、接続IDから送信元と送信先、保存済みのゲイン、タップ位置、ミュート設定を読むAPIを追加した。WindowsのCLAP参照試験ではタップとミュートの各ケースを照合した。macOSで生成したAUのゲイン編集と両方の再読込結果もWindowsで再検証した。

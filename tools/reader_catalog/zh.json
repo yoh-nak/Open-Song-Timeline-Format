@@ -1,4 +1,13 @@
 {
+  ". An unknown device or unresolved Production routing yields": "。设备未知或无法解析 Production 路由时会返回",
+  ". Each connection uses the same checks as the single-connection reader.": "。每条连接均按单条连接读取接口的相同规则进行检查。",
+  ". The immutable list follows Production document order and includes disabled connections. A known device with no saved connections returns an empty list or tuple. An invalid ID yields": "。不可变列表按 Production 文档中的顺序返回，包含已禁用的连接。已知设备没有保存的连接时返回空列表或空元组。ID 无效时会返回",
+  "Find sidechains on a device": "查找设备的侧链连接",
+  "Hosts can also list the saved routes by device ID in Production order, including disabled rows. The CLAP replay and AU reopen adapter use this query to find the detector connection on the selected device.": "宿主也可按设备 ID 列出保存的路由，顺序与 Production 文档一致，并包含已禁用的连接。CLAP 回放和 AU 重新打开适配器通过此查询查找所选设备的检测器连接。",
+  "Read saved sidechains targeting a device in Production order.": "按 Production 文档顺序读取指向设备的已保存侧链连接。",
+  "To populate a device's sidechain panel, call": "要填充设备的侧链面板，请调用",
+  "デバイスに接続したサイドチェーンを一覧する": "列出连接到设备的侧链",
+  "両SDKで、保存済みのデバイスIDからサイドチェーン接続を記録順に取得できるようにした。無効な設定も一覧に含め、CLAPとAUの参照ホストはこの一覧から対象を選ぶ。前回のGitHub CIで見つかったPortable DSPマニュアルの見出しリンクを日本語・スペイン語・簡体字中国語で補った。": "两个 SDK 都可按保存的设备 ID 和文档顺序读取侧链连接。列表包含已禁用的连接，CLAP 和 AU 参考宿主据此选择输入。修复了 GitHub CI 指出的 Portable DSP 日语、西班牙语和简体中文标题链接。",
   ". An unresolved or cyclic route yields": "。路由无法解析或包含环路时返回",
   ". Invalid saved controls yield": "。保存的控制值无效时返回",
   ". The immutable result names the source channel and its saved width, gain and mute, the target channel, device and port, and the connection gain, tap point, mute-follow and enabled flag.": "。不可变结果包含源声道及保存的声道数、增益和静音状态，目标声道、设备及端口，以及连接增益、取样点、静音跟随和启用标志。",

@@ -67,6 +67,15 @@ def resolve(folder, name):
     return ((ROOT / folder / name).resolve()).relative_to(ROOT)
 
 
+def comparable_manual_blocks(blocks):
+    """Keep executable examples exact and compare Mermaid nodes without their localized labels."""
+    return [
+        tuple(re.sub(r'\["[^"]*"\]', '[""]', line) for line in block)
+        if block[0].strip() == "\x60\x60\x60mermaid" else block
+        for block in blocks
+    ]
+
+
 def main():
     failures = []
     # These literals identify published artifacts and versions in prose outside code fences.
@@ -122,7 +131,10 @@ def main():
                     index_link = f"[{first}–{last}]({archive.name})"
                     if not any(line.startswith(f"| {index_link} |") for line in prose.splitlines()):
                         failures.append(f"Missing history index range {index_link}: {page}")
-            if source not in HANDWRITTEN or source in AUTHORED_MANUALS:
+            if source in AUTHORED_MANUALS:
+                if comparable_manual_blocks(blocks) != comparable_manual_blocks(inspect(source)[1]):
+                    failures.append(f"Code or Mermaid structure differs from source: {page}")
+            elif source not in HANDWRITTEN:
                 if blocks != inspect(source)[1]:
                     failures.append(f"Code differs from source: {page}")
             if source in AUTHORED_MANUALS:

@@ -713,6 +713,8 @@ macOS で作成した AU の参照キャプチャを取得し、Windows で再�
 
 TypeScript と Python は、接続 ID で保存済みのサイドチェーン設定を取得できます。CLAP の参照実装では、タップ位置、ゲイン、ミュート追従に共通の結果を使います。AU の検証ツールでも、保存済みの検出信号を求める際に使用します。 [保存済みサイドチェーン設定](../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
 
+ホストはデバイスIDから、無効な接続も含めて保存済みの経路をProductionの記録順に取得できます。CLAPの再生試験とAUの再オープン用アダプターは、この取得結果から対象デバイスの検出入力への接続を探します。 [デバイスのサイドチェーン接続を探す](../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
+
 macOS で実 AU のゲインを編集し、元のファイルと変更後のファイルを開き直した結果は、Windows の単独検証を通過しました。TypeScript と Python のアーカイブはメンバーのバイトが一致し、変更箇所は指定ゲインと Production のハッシュだけでした。 [実 AU の保存ゲイン成果物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47814767167/artifacts/16057582836)
 
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)

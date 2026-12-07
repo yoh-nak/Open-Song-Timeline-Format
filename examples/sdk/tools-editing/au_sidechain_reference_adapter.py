@@ -8,7 +8,7 @@ import struct
 
 from check_au_sidechain_binding import identify_component, probe_session
 from check_au_sidechain_evidence import describe_capture, read_capture_inputs
-from native_plugin_state_package import LIMITS, PRODUCTION
+from native_plugin_state_package import LIMITS
 from ostf_sdk import OstfpNativeSidechainPort, inspect_edition_ostfp
 
 
@@ -18,20 +18,19 @@ def reopen(probe, source, output_pcm, output_observation, channel_id, device_id)
     device, = [slot for slot in package.inspect_production_device_chain(channel_id) if slot.device_id == device_id]
     if not device.state_bytes:
         raise ValueError("The requested AU device has no saved state")
-    production = json.loads(package.read_member(PRODUCTION).copy_bytes())
-    route, = [row for row in production["sidechainConnections"] if row["targetDeviceId"] == device_id]
+    route, = package.inspect_production_sidechains(device_id)
     restore = f"restore-state copy {b64encode(device.state_bytes.copy_bytes()).decode('ascii')}"
     restored, observed = probe_session([probe], restore, "inputs copy")
     assert restored == {"status": "state-submitted"}
     main, key_bus = observed["buses"]
     assert main == {"index": 0, "channels": 1} and key_bus["index"] == 1
     port = OstfpNativeSidechainPort(device_id, "au", identify_component(observed), f"au-input.{key_bus['index']}", key_bus["channels"])
-    _, _, _, program, detector = read_capture_inputs(package, route["id"], channel_id, port)
+    _, _, _, program, detector = read_capture_inputs(package, route.id, channel_id, port)
     samples = " ".join(str(sample) for sample in (*program, *detector))
     restored, rendering_ports, rendered = probe_session([probe], restore, "inputs copy", f"render-inputs copy {samples}")
     assert restored == {"status": "state-submitted"} and rendering_ports == observed and rendered["status"] == "rendered"
     pcm = struct.pack("<4f", *rendered["samples"])
-    observation = describe_capture(archive, pcm, route["id"], channel_id, port)
+    observation = describe_capture(archive, pcm, route.id, channel_id, port)
     with output_pcm.open("xb") as output:
         output.write(pcm)
     with output_observation.open("x", encoding="utf-8") as output:

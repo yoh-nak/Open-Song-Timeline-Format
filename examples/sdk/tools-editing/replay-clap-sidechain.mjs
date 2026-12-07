@@ -14,10 +14,10 @@ const project = await inspectEditionOstfp(archiveBytes, limits);
 const production = JSON.parse(Buffer.from(project.readMember(productionPath).copyBytes()).toString("utf8"));
 const device = project.inspectProductionDeviceChain(channelId).find(slot => slot.deviceId === deviceId);
 assert.ok(device?.enabled && !device.bypass && device.plugin?.format === "clap" && device.stateBytes);
-const links = production.sidechainConnections.filter(link => link.targetDeviceId === deviceId);
-assert.equal(links.length, 1);
-const [link] = links;
-const connection = project.inspectProductionSidechain(link.id);
+const connections = project.inspectProductionSidechains(deviceId);
+assert.equal(connections.length, 1);
+const [connection] = connections;
+const link = production.sidechainConnections.find(row => row.id === connection.id);
 assert.ok(connection.enabled && connection.tapPoint === "preFader" && connection.gainDb === 0 && !connection.followMute);
 assert.equal(connection.targetChannelId, channelId);
 
@@ -63,7 +63,7 @@ try {
   assert.match(await nextLine(), /^info 1 /);
   const [, portId, channels] = (await nextLine()).match(/^detector (\d+) (\d+)$/);
   assert.equal(channels, "1");
-  const status = project.inspectNativeSidechainBinding(link.id, {
+  const status = project.inspectNativeSidechainBinding(connection.id, {
     deviceId, format: "clap", pluginId: ready.slice("ready ".length), portId: `clap-port.${portId}`, channels: Number(channels),
   });
   assert.notEqual(status, "width-mismatch", "Saved detector channel count differs from live CLAP port");
@@ -100,8 +100,8 @@ try {
     const observation = {
       format: "OSTF-CLAP-Sidechain-Route-Observation-1", openedArchive: identity(archiveBytes), capture: identity(pcm),
       device: { format: device.plugin.format, pluginId: device.plugin.pluginId, channelId, deviceId, state: identity(state) },
-      program: inputObservation(program), detector: { ...inputObservation(detector), sourceChannelId: link.sourceChannelId,
-        routeId: link.id, livePortId: `clap-port.${portId}` },
+      program: inputObservation(program), detector: { ...inputObservation(detector), sourceChannelId: connection.sourceChannelId,
+        routeId: connection.id, livePortId: `clap-port.${portId}` },
     };
     await writeFile(observationPath, JSON.stringify(observation, null, 2) + "\n", { flag: "wx" });
   }

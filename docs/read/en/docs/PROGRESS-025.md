@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2412
+[All entries](PROGRESS.md) · 2401–2413
+
+<a id="デバイスに接続したサイドチェーンを一覧する"></a>
+## List the sidechains connected to a device
+
+Both SDKs can read sidechain connections by saved device ID in document order. The list includes disabled connections, and the CLAP and AU reference hosts select their input from it. Restored the Japanese, Spanish and Simplified Chinese Portable DSP heading links flagged by GitHub CI.
 
 <a id="保存済みサイドチェーンの設定をsdkから読む"></a>
 ## Read saved sidechain controls from the SDK

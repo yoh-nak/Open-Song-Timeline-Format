@@ -1605,6 +1605,8 @@ Un ZIP base cambiado devuelve `SDK.STALE_ARTIFACT`; un ID distinto o estado vac�
 
 Uso `project.inspectProductionSidechain(connectionId)` o, en Python, `project.inspect_production_sidechain(connection_id)` para obtener un `OstfpProductionSidechain`. El resultado inmutable indica el canal de origen y sus canales, ganancia y silencio guardados, el canal, dispositivo y puerto de destino, y la ganancia, punto de toma, seguimiento del silencio y activación de la conexión.
 
+Para completar el panel de cadena lateral de un dispositivo, llama a `project.inspectProductionSidechains(deviceId)` o, en Python, `project.inspect_production_sidechains(device_id)`. La lista inmutable sigue el orden del documento Production e incluye las conexiones desactivadas. Un dispositivo conocido sin conexiones guardadas devuelve una lista o tupla vacía. Un ID no válido devuelve `SDK.INVALID_ARGUMENT`. Un dispositivo desconocido o un enrutamiento de Production sin resolver devuelve `SDK.UNRESOLVED_RESOURCE`. Cada conexión se comprueba con las mismas reglas que en la lectura individual.
+
 Por ejemplo, el anfitrión puede usar la ganancia guardada del origen para preparar la señal de detector posfader. El resultado describe valores guardados. El anfitrión evalúa por separado la automatización de reproducción y el puerto nativo activo. Un ID no válido devuelve `SDK.INVALID_ARGUMENT`. Una ruta sin resolver o cíclica produce `SDK.UNRESOLVED_RESOURCE`. Si los controles guardados no son válidos, se devuelve `SDK.INVALID_STRUCTURE`.
 
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>

@@ -471,6 +471,7 @@ El detector y el estado de liberación se conservan al alternar entre canales se
 
 <a id="c-abi-compressor-sidechain"></a>
 
+<a id="use-a-separate-detector-through-the-c-abi"></a>
 #### Usar un detector externo desde la ABI de C
 
 Usa el mismo identificador del compresor configurado para el número de canales del programa. La llamada intercalada recibe las cantidades exactas de muestras Float32 del programa y del detector. La llamada planar recibe un puntero por canal. El detector mono o estéreo comparte el reloj del programa y se mantiene separado de sus áreas de escritura.
@@ -753,6 +754,7 @@ El enrutamiento inválido produce `ValueError`. Una entrada no finita o una sali
 
 <a id="python-compressor-sidechain"></a>
 
+<a id="duck-audio-with-a-separate-detector-from-python"></a>
 ##### Atenuar audio con un detector separado desde Python
 
 Consulta `supports_sidechain` para `process_sidechain(samples, detector, detector_channels=1)` y `supports_sidechain_planar` para `process_sidechain_planar(inputs, detector, outputs=None)`. El detector mono o estéreo debe tener tantos cuadros como el programa.
@@ -1089,6 +1091,7 @@ La CLI y MCP aceptan también PCM24 empaquetado. Con Python 3.12 o posterior lee
 
 <a id="compress-wav-with-sidechain"></a>
 
+<a id="duck-one-wav-with-another-wav-as-the-detector"></a>
 #### Atenuar un WAV usando otro WAV como detector
 
 Pasa un WAV detector mono o estéreo alineado con `--sidechain`. Los dos archivos deben tener la misma frecuencia de muestreo y el mismo número de cuadros. El compresor lee ambos por bloques coincidentes y usa el pico enlazado del detector. Se escribe el audio procesado del programa.
@@ -1558,6 +1561,7 @@ Ejecuta portable_dsp_stereo_compressor desde la compilación del ejemplo que usa
 
 <a id="standalone-sidechain"></a>
 
+<a id="duck-program-audio-from-a-separate-sidechain"></a>
 ### Atenuar el programa con una entrada de cadena lateral
 
 La voz o el bombo pueden atenuar la música sin mezclarse con ella. Entrega un detector Float32 mono o estéreo a la frecuencia del programa. Su pico absoluto por cuadro controla una ganancia común a todos los canales.
@@ -1580,6 +1584,7 @@ Compila y ejecuta el ejemplo `portable_dsp_sidechain` con la biblioteca instalad
 
 <a id="standalone-planar-sidechain"></a>
 
+<a id="use-channel-separated-sidechain-buffers"></a>
 #### Usar búferes de cadena lateral por canal
 
 Si el host entrega un búfer por canal, pasa los planos de entrada y salida del programa y los planos del detector mono o estéreo. Usa el mismo número de cuadros en todos los planos.
@@ -3936,6 +3941,7 @@ El adaptador CLAP para x86-64 trata los valores Float32 subnormales como cero du
 
 <a id="clap-sidechain-compressor"></a>
 
+<a id="try-the-optional-clap-sidechain-compressor"></a>
 ## Probar el compresor de cadena lateral opcional para CLAP
 
 Envía la música a la entrada estéreo principal y la voz o el disparo de percusión a la entrada mono Sidechain. Una sola ganancia controla ambos canales de salida. Con el detector en silencio, la ganancia se recupera.
@@ -3957,6 +3963,7 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 <a id="clap-sidechain-controls"></a>
 
+<a id="automate-and-save-the-sidechain-settings"></a>
 ### Automatizar y guardar los ajustes de cadena lateral
 
 | ID | Parámetro | Rango | Resolución |
@@ -4062,12 +4069,14 @@ Un bloque de 128 cuadros coincide con dos de 64 y con el DSP de referencia. El o
 
 <a id="clap-sine-note-tuning"></a>
 
+<a id="retune-one-held-midi-note"></a>
 ### Cambiar la afinación de una nota MIDI sostenida
 
 Envía `CLAP_NOTE_EXPRESSION_TUNING` con la misma dirección MIDI explícita. Cada evento sustituye el desplazamiento con respecto a la tecla, entre −120 y +120 semitonos. Se combina con la inflexión del canal, de modo que un A4 con +2 semitonos de inflexión y +0,5 de afinación suma +2,5 semitonos. `note_frequency` cambia la frecuencia en el cuadro del evento y conserva la fase y la envolvente. Cada inicio de nota restablece el desplazamiento de esa nota. El bloque se rechaza si la frecuencia solicitada para una nota sostenida alcanza la de Nyquist. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L180-L183)
 
 <a id="clap-native-note-id"></a>
 
+<a id="address-stacked-notes-by-clap-note-id"></a>
 ### Distinguir notas superpuestas mediante el ID de CLAP
 
 Compila `portable_dsp_sine_native_clap` para usar el instrumento de referencia de ocho voces con eventos de nota nativos de CLAP. Envía dos eventos `NOTE_ON` por el puerto 0 con el mismo canal y tecla, y con IDs distintos. Envía un ajuste de +1 semitono al primer ID y una ganancia de 0,5 al segundo. El host compara la mezcla con dos voces DSP independientes. La afinación y el volumen en el cuadro de inicio fijan el tono inicial y el nivel del ataque, independientemente del orden de envío. Si hay varios valores para un mismo parámetro, se aplica el último valor válido que coincida con la nota.
@@ -4092,6 +4101,7 @@ La fila inferior muestra la muestra de mayor valor absoluto de cada ventana del 
 
 <a id="clap-audition-effects"></a>
 
+<a id="apply-an-effect-chain-to-the-audition"></a>
 ### Aplicar una cadena de efectos a la escucha
 
 Después de exportar la escucha, pasa su `clap-24.wav` a este ejemplo. El ejemplo aplica un filtro paso alto de 880 Hz mediante la ABI de C y una ganancia lineal de 0,5 con la herramienta WAV independiente. Mide la entrada y la salida en las mismas ventanas de 384 cuadros y escribe `before-after.svg` junto a los WAV intermedio y final.
@@ -4275,6 +4285,7 @@ node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 
 <a id="clap-audition-ostfp"></a>
 
+<a id="reopen-the-audition-and-its-effect-chain-from-ostfp"></a>
 ### Reabrir la audición y sus efectos desde OSTFP
 
 El ejemplo recibe el WAV original `clap-24.wav` y el WAV procesado por separado `high-pass-half-gain.wav`. Guarda el original en `assets/audition.wav`, lo vincula a un recurso de Core y guarda el filtro pasaaltos de 880 Hz y la ganancia lineal de 0,5 en el documento Portable DSP.
@@ -4292,6 +4303,7 @@ Escucha `output.wav` en el directorio de comparación. Contiene la salida del gr
 
 <a id="clap-audition-ostfp-levels"></a>
 
+<a id="compare-the-archived-source-and-the-rendered-wav"></a>
 ### Comparar el WAV archivado con el WAV renderizado
 
 Mide ambos WAV con el inspector independiente. La vista previa resuelve la grabación original mediante el vínculo de Core y coteja los dos WAV con el registro de renderizado.
