@@ -10,7 +10,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 <a id="clapのプリポストフェーダーを再オープンで照合する"></a>
 ## Verify CLAP pre-fader and post-fader taps after reopening
 
-Mix the same Regions and halve the amplitude with the route gain. The post-fader tap also applies the source channel gain and halves the amplitude again. The two reference hosts and the separate reopen process verify both outputs.
+Mix the same Regions and halve the amplitude with the route gain. The post-fader tap also applies the source channel gain and halves the amplitude again. The two reference hosts and the separate reopen process verify both outputs. In the earlier 44.1 kHz GitHub run, the Linux and Windows exports matched the reopen request and all 3000 stereo frames byte for byte.
 
 <a id="保存したリージョンゲインでclapを再生する"></a>
 ## Replay CLAP with saved Region gain

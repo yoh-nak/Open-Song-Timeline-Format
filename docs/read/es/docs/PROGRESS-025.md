@@ -10,7 +10,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 <a id="clapのプリポストフェーダーを再オープンで照合する"></a>
 ## Verificar las tomas pre-fader y post-fader de CLAP tras reabrir
 
-Se mezclan las mismas regiones y la ganancia de la ruta reduce la amplitud a la mitad. La toma post-fader también aplica la ganancia del canal de origen y vuelve a reducir la amplitud a la mitad. Los dos anfitriones de referencia y el proceso de reapertura verifican ambas salidas.
+Se mezclan las mismas regiones y la ganancia de la ruta reduce la amplitud a la mitad. La toma post-fader también aplica la ganancia del canal de origen y vuelve a reducir la amplitud a la mitad. Los dos anfitriones de referencia y el proceso de reapertura verifican ambas salidas. En la prueba anterior de GitHub a 44,1 kHz, las exportaciones de Linux y Windows coincidieron en la solicitud de reapertura y en las 3000 tramas estéreo, byte a byte.
 
 <a id="保存したリージョンゲインでclapを再生する"></a>
 ## Reproducir CLAP con la ganancia guardada de región
