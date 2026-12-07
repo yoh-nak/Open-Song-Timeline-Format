@@ -8,7 +8,7 @@ from . import ArtifactIdentity, ByteSequence, SdkError
 from ._generation_exchange import _pcm_wave_frames
 from ._json import (_append_validated_root_array_member, _insert_validated_nested_string, _replace_validated_array_scalars,
                     _replace_validated_nested_string, parse_json)
-from ._package import inspect_edition_ostfp
+from ._package import _audio_member_issue, inspect_edition_ostfp
 from ._package_evidence import CANDIDATE_PACKAGE_EVIDENCE_FAMILY, build_package_evidence
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
@@ -161,6 +161,12 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
     data = parse_json(production, require_number_round_trip=True)
     if set(data) - {"profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "notes"} or data.get("devices"):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires device-free Production without other editing dependencies.")
+    region_index = next(i for i, row in enumerate(data["audioRegions"]) if row["id"] == region_id)
+    assets = {row["id"]: row for row in data["assets"]}
+    issue = _audio_member_issue(data["audioRegions"][region_index], assets, duration)
+    if issue:
+        raise SdkError("SDK.INVALID_STRUCTURE", "The saved Audio Region has an invalid fade or source range.",
+                       pointer=f"/audioRegions/{region_index}/{issue[1]}")
     wave = _pcm_wave_frames(project.resolve_resource(path, "productionAsset", placement.source_asset_id))
     if wave is None or wave[2] != placement.sample_rate_hz:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires a bound PCM WAVE at the saved sample rate.")
@@ -180,14 +186,13 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires separate review of active companion content.")
         if "productionSha256" in value:
             companions.append((doc["path"], member, index))
-    index = next(i for i, row in enumerate(data["audioRegions"]) if row["id"] == region_id)
-    fields_to_change = {field: value for field, value in change.items() if data["audioRegions"][index][field] != value}
+    fields_to_change = {field: value for field, value in change.items() if data["audioRegions"][region_index][field] != value}
     if not fields_to_change:
         return project.original
     limit = limits.max_expanded_bytes
     changed = ByteSequence.capture(production, limit)
     for field, value in fields_to_change.items():
-        changed = _replace_validated_array_scalars(changed.copy_bytes(), "audioRegions", field, {index: value}, limit)
+        changed = _replace_validated_array_scalars(changed.copy_bytes(), "audioRegions", field, {region_index: value}, limit)
     doc_index = next(i for i, doc in enumerate(documents) if doc["path"] == path)
     production_digest = changed.identify().sha256
     updated = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256", production_digest, limit, index=doc_index)

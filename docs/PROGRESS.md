@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 重なる音声リージョンの移動でフェード設定を保持する
+
+通常の二つのリージョンを同じ区間に重ね、保存済みのフェードとWAVを両SDKで保持した。フェードの合計がリージョン長を超える場合は該当項目を示して拒否し、Audio Take Groupが管理するリージョンも編集対象外として確認した。
+
 ## テンポ変更をまたぐリージョン移動を保存してUndoする
 
 128 BPMから96 BPMに変わる境界をまたぐようリージョンを移動した。両SDKでタイムラインの正確なフレーム位置と切り出したPCMを照合し、同じ改訂に対する保存、古い確定の拒否、Undoによる復元を参考ホストで検証した。

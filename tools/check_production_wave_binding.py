@@ -44,7 +44,8 @@ def pcm_wav(channels, rate):
 
 
 def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, companions=False, opaque=False,
-            active_evidence=False, archived=None, expression_lane=False, pin_dsp=True, tempo_change=False):
+            active_evidence=False, archived=None, expression_lane=False, pin_dsp=True, tempo_change=False,
+            fades=None, managed_take=False):
     template = ROOT / "examples/6.0/a-path-into-the-chorus.ostfp"
     with ZipFile(template) as bundle:
         members = {name: bundle.read(name) for name in bundle.namelist()}
@@ -75,6 +76,13 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
                       {"id": "room-region", "channelId": room_channel["id"], "sourceAssetId": "room",
                        "startTick": 480, "durationTicks": 480, "sourceStartFrame": 2, "sourceFrameCount": 4,
                        "playbackMode": "native", "gainDb": 0, "mute": False}]}
+    if fades is not None:
+        for region in production["audioRegions"]:
+            region.update(fadeInTicks=fades[0], fadeOutTicks=fades[1])
+    if managed_take:
+        production["audioRegions"][0]["mute"] = True
+        production["audioTakeGroups"] = [{"id": "take-group", "channelId": "take-track", "startTick": 0, "durationTicks": 480,
+            "takes": [{"id": "recording", "kind": "take", "audioRegionIds": ["take-region"]}], "activeCompId": None, "comps": []}]
     members[PRODUCTION] = encode(production)
     manifest["documents"].append({"id": "mix", "role": "productionSession", "path": PRODUCTION,
         "family": production["profile"], "version": production["profileVersion"], "required": True, "sha256": digest(members[PRODUCTION])})
@@ -326,8 +334,45 @@ def check_room_move(archive, original_pcm):
     return rendered
 
 
+def check_faded_overlap(bound, room):
+    source = bind_ostfp_production_wave(bound.copy_bytes(), bound.identify(), LIMITS, "room", "pkg-room", "recordings/room.wav", room)
+    before = inspect_edition_ostfp(source.copy_bytes(), LIMITS)
+    moved = stage_ostfp_native_audio_region_move(source.copy_bytes(), source.identify(), LIMITS, "room-region", 0, 64)
+    after = inspect_edition_ostfp(moved.copy_bytes(), LIMITS)
+    moved_room, take = after.inspect_native_audio_region_placements(("room-region", "take-region"), 64)
+    assert moved_room.start.source_tick == take.start.source_tick == 0
+    assert moved_room.end.source_tick == take.end.source_tick == 480
+    assert (moved_room.source_start_frame, moved_room.source_frame_count) == (2, 4)
+    previous = before.read_member(PRODUCTION).copy_bytes()
+    assert after.read_member(PRODUCTION).copy_bytes() == previous.replace(b'"startTick": 480', b'"startTick": 0')
+    assert after.read_member("recordings/room.wav").copy_bytes() == room
+    assert after.read_member(TARGET_PATH).copy_bytes() == before.read_member(TARGET_PATH).copy_bytes()
+    return moved.copy_bytes()
+
+
 def main():
     take, room = pcm_wav(2, 44100), pcm_wav(1, 48000)
+    fade_cases = []
+    for label, options, error in (
+        ("faded-overlap", {"fades": (60, 120)}, None),
+        ("invalid-fade", {"fades": (300, 200)}, "SDK.INVALID_STRUCTURE"),
+        ("managed-take", {"managed_take": True}, "SDK.UNSUPPORTED_FORMAT"),
+    ):
+        original = fixture(take, room, **options)
+        identity = inspect_edition_ostfp(original, LIMITS).original.identify()
+        bound = bind_ostfp_production_wave(original, identity, LIMITS, "take", "pkg-take", TARGET_PATH, take)
+        if error is None:
+            expected_overlap = check_faded_overlap(bound, room)
+        else:
+            try:
+                stage_ostfp_native_audio_region_move(bound.copy_bytes(), bound.identify(), LIMITS, "take-region", 240, 64)
+            except SdkError as failure:
+                assert failure.diagnostic.code == error
+                if label == "invalid-fade":
+                    assert failure.pointer == "/audioRegions/0/fadeOutTicks"
+            else:
+                raise AssertionError(f"Accepted {label} move")
+        fade_cases.append((label, original, identity, LIMITS, "take", "pkg-take", TARGET_PATH, take, None))
     source = fixture(take, room)
     project = inspect_edition_ostfp(source, LIMITS)
     expected = project.original.identify()
@@ -499,7 +544,7 @@ def main():
                 ("companion-lane", with_lane, lane_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("reviewed-companions", mixed, mixed_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("tempo-move", tempo_source, tempo_identity, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
-                ("history", history, history_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases,
+                ("history", history, history_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *fade_cases, *bad_cases,
                 *((label, *review_request, error) for label, (_, error) in review_cases.items())]:
             request = (archive, expected_identity, limits, resource, asset, path, wav)
             review = reviewed if name in ("reviewed-companions", "tempo-move") else review_cases.get(name, (None, None))[0]
@@ -524,6 +569,7 @@ def main():
         assert crop_pcm == (directory / "room-crop-js.pcm").read_bytes()
         assert moved_pcm == (directory / "room-move-js.pcm").read_bytes()
         assert tempo_pcm == (directory / "tempo-move-js.pcm").read_bytes()
+        assert expected_overlap == (directory / "faded-overlap-js.ostfp").read_bytes()
         mixed_peer = inspect_edition_ostfp((directory / "mixed-crop-js.ostfp").read_bytes(), LIMITS)
         mixed_local = inspect_edition_ostfp(mixed_cropped, LIMITS)
         for member in (PRODUCTION, "companions/expression.json", "companions/dsp.json", "shared/evidence.bin", TARGET_PATH):

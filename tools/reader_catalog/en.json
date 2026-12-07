@@ -1,4 +1,6 @@
 {
+  "通常の二つのリージョンを同じ区間に重ね、保存済みのフェードとWAVを両SDKで保持した。フェードの合計がリージョン長を超える場合は該当項目を示して拒否し、Audio Take Groupが管理するリージョンも編集対象外として確認した。": "Both SDKs retained the saved fades and WAVs when two ordinary regions were moved into the same interval. A combined fade longer than its region was rejected with a field pointer. A region managed by an Audio Take Group was also rejected.",
+  "重なる音声リージョンの移動でフェード設定を保持する": "Preserve fades when moving overlapping Audio Regions",
   "テンポ変更をまたぐリージョン移動を保存してUndoする": "Save and undo a region move across a tempo change",
   "128 BPMから96 BPMに変わる境界をまたぐようリージョンを移動した。両SDKでタイムラインの正確なフレーム位置と切り出したPCMを照合し、同じ改訂に対する保存、古い確定の拒否、Undoによる復元を参考ホストで検証した。": "The region was moved across a change from 128 BPM to 96 BPM. Both SDKs agreed on exact timeline frame positions and cropped PCM. The reference hosts tested revision-checked Save, rejection of stale confirmation and restoration through Undo.",
   "両SDKから、元のWAV範囲とリージョンの長さを保ったまま、開始位置をSource Tickで変更した保存候補を作成できるようにした。48 kHzの試験ではモノラル素材の開始が11250フレームから5625フレームに移り、ステレオの出力は維持された。": "Both SDKs can stage a new start in Source Ticks while preserving the WAV crop and region duration. In the 48 kHz test the mono source moved from frame 11250 to frame 5625, and the stereo output was preserved.",

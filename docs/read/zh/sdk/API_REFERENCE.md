@@ -1682,6 +1682,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp crop
 
 起点为负数、非整数或超出安全范围，或区段终点超出安全源 Tick 范围时，返回 `SDK.INVALID_ARGUMENT`。移动到当前起点时返回原始字节。重新打开候选包以预览新采样帧位置，随后由宿主核对已审核修订、确认保存并记录撤销。
 
+普通音频区段可以重叠。保留已保存的淡变长度和源范围。无效淡变返回 `SDK.INVALID_STRUCTURE` 并附相关字段指针。音频分组超出此次编辑范围，候选包不会添加交叉淡变。
+
 ```sh
 node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp moved.ostfp room-region 240 move-review.json
 ```

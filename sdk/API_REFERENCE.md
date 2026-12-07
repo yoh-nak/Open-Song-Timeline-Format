@@ -1586,6 +1586,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp crop
 
 A negative, nonintegral or unsafe start, or a region end outside the safe Source Tick range, yields `SDK.INVALID_ARGUMENT`. Moving to the current start returns the original bytes. Reopen the candidate to preview the new sample-frame location, then let the host confirm the save against the reviewed revision and record Undo.
 
+Ordinary Audio Regions may overlap. Their authored fade lengths and source windows are preserved. Invalid saved fades yield `SDK.INVALID_STRUCTURE` with a pointer to the relevant field. Audio Take Groups remain outside this editing scope, and the candidate does not add a crossfade.
+
 ```sh
 node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp moved.ostfp room-region 240 move-review.json
 ```

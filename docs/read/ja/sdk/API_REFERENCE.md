@@ -1670,6 +1670,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp crop
 
 開始が負数、小数、安全な整数の範囲外の場合や、終端が安全なSource Tickの範囲を超える場合は `SDK.INVALID_ARGUMENT`。現在と同じ開始位置なら元のバイト列を返します。保存候補を開き直して新しいサンプル位置をプレビューし、ホストが確認時の改訂を照合して保存しUndoを記録します。
 
+通常のAudio Regionは重なっても構いません。保存済みのフェード長と素材範囲を保持します。不正なフェードは `SDK.INVALID_STRUCTURE` と該当項目のポインターを返します。Audio Take Groupはこの編集の対象外です。保存候補にクロスフェードは追加しません。
+
 ```sh
 node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp moved.ostfp room-region 240 move-review.json
 ```

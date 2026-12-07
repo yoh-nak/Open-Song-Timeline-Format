@@ -1682,6 +1682,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp crop
 
 Un inicio negativo, no entero o inseguro, o un final fuera del rango seguro de Ticks de origen, devuelve `SDK.INVALID_ARGUMENT`. Mover a la posición actual devuelve los bytes originales. Vuelve a abrir el candidato para previsualizar su nueva posición en cuadros de muestra. El anfitrión confirma el guardado con la revisión inspeccionada y registra la acción de deshacer.
 
+Las regiones de audio ordinarias pueden solaparse. Se conservan las duraciones de sus fundidos y las ventanas de origen. Un fundido guardado inválido devuelve `SDK.INVALID_STRUCTURE` con un puntero al campo pertinente. Los grupos de tomas quedan fuera de este ámbito de edición y el candidato no añade un fundido cruzado.
+
 ```sh
 node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp moved.ostfp room-region 240 move-review.json
 ```

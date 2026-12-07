@@ -750,6 +750,8 @@ Both SDKs also stage a native Audio Region move in Source Ticks with the same de
 
 A second move fixture spans a change from 128 BPM to 96 BPM. Both SDKs compute the same exact frame fractions and nearest-even indices at 48 kHz, retaining the native source crop. The two SQLite reference hosts verify preview, Save, stale confirmation, Undo and recovery of the original save receipt.
 
+The overlap fixture moves two ordinary regions to the same Tick interval and preserves both WAVs and authored fade fields. Both SDKs return the same packaged bytes. The shared Production region validator rejects a saved fade total beyond the region duration, and a move in a project with a managed Audio Take Group is refused.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

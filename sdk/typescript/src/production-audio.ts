@@ -1,7 +1,7 @@
 import { ByteSequence, SdkError, type ArtifactIdentity } from "./index.js";
 import { appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, replaceValidatedArrayScalars, replaceValidatedNestedString } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
-import { inspectEditionOstfp, type OstfpInspection } from "./package.js";
+import { audioMemberIssue, inspectEditionOstfp, type OstfpInspection } from "./package.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, type PackageEvidenceRole } from "./package-evidence.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
@@ -165,11 +165,20 @@ async function stageNativeAudioRegionChange(
     throw new SdkError("SDK.INVALID_ARGUMENT", "The moved region end exceeds the safe Source Tick range.");
   }
   const production = project.readMember(placement.documentPath).copyBytes();
-  const data = parseJson(production, "round-trip") as { audioRegions: Record<string, unknown>[]; devices?: unknown[] };
+  const data = parseJson(production, "round-trip") as {
+    audioRegions: Record<string, unknown>[]; assets: Record<string, unknown>[]; devices?: unknown[];
+  };
   const fields = ["profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "notes"];
   if (Object.keys(data).some(key => !fields.includes(key)) || data.devices?.length) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires device-free Production without other editing dependencies.");
   }
+  const index = data.audioRegions.findIndex(row => row.id === regionId);
+  const region = data.audioRegions[index];
+  const asset = data.assets.find(row => row.id === placement.sourceAssetId);
+  if (!region || !asset) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region or its source could not be resolved.");
+  const issue = audioMemberIssue(region, new Map([[placement.sourceAssetId, asset]]), duration);
+  if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", "The saved Audio Region has an invalid fade or source range.",
+    `/audioRegions/${index}/${issue.field}`);
   const wave = inspectPcmWave(project.resolveResource(placement.documentPath, "productionAsset", placement.sourceAssetId));
   if (!wave || wave.sampleRate !== placement.sampleRateHz) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires a bound PCM WAVE at the saved sample rate.");
@@ -190,9 +199,6 @@ async function stageNativeAudioRegionChange(
     }
     return value.productionSha256 === undefined ? [] : [{ path: document.path, bytes, index }];
   });
-  const index = data.audioRegions.findIndex(row => row.id === regionId);
-  const region = data.audioRegions[index];
-  if (!region) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region could not be resolved.");
   const fieldsToChange = Object.entries(change).filter(([field, value]) => region[field] !== value);
   if (!fieldsToChange.length) return project.original;
   const limit = limits.maxExpandedBytes;

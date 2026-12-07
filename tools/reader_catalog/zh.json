@@ -1,4 +1,9 @@
 {
+  "Ordinary Audio Regions may overlap. Their authored fade lengths and source windows are preserved. Invalid saved fades yield": "普通音频区段可以重叠。保留已保存的淡变长度和源范围。无效淡变返回",
+  "The overlap fixture moves two ordinary regions to the same Tick interval and preserves both WAVs and authored fade fields. Both SDKs return the same packaged bytes. The shared Production region validator rejects a saved fade total beyond the region duration, and a move in a project with a managed Audio Take Group is refused.": "重叠测试将两个普通区段移到同一 Tick 区间，并保留两份 WAV 和已保存的淡变字段。两种 SDK 返回的包字节一致。共享 Production 验证拒绝淡变总长度超过区段长度的情况，也拒绝在有受管理音频分组的项目中移动区段。",
+  "with a pointer to the relevant field. Audio Take Groups remain outside this editing scope, and the candidate does not add a crossfade.": "并附相关字段指针。音频分组超出此次编辑范围，候选包不会添加交叉淡变。",
+  "通常の二つのリージョンを同じ区間に重ね、保存済みのフェードとWAVを両SDKで保持した。フェードの合計がリージョン長を超える場合は該当項目を示して拒否し、Audio Take Groupが管理するリージョンも編集対象外として確認した。": "将两个普通区段移到同一区间时，两种 SDK 均保留已保存的淡变和 WAV。若淡变总长度超过区段长度，会拒绝并指向相关字段。受音频分组管理的区段也被拒绝。",
+  "重なる音声リージョンの移動でフェード設定を保持する": "移动重叠音频区段时保留淡变",
   "テンポ変更をまたぐリージョン移動を保存してUndoする": "保存并撤销跨越速度变化的区段移动",
   "128 BPMから96 BPMに変わる境界をまたぐようリージョンを移動した。両SDKでタイムラインの正確なフレーム位置と切り出したPCMを照合し、同じ改訂に対する保存、古い確定の拒否、Undoによる復元を参考ホストで検証した。": "将区段移至跨越 128 BPM 到 96 BPM 的速度变化处。两种 SDK 的精确时间线帧位置和裁剪 PCM 一致。参考宿主验证了修订检查式保存、拒绝过期确认以及通过撤销恢复。",
   "A second move fixture spans a change from 128 BPM to 96 BPM. Both SDKs compute the same exact frame fractions and nearest-even indices at 48 kHz, retaining the native source crop. The two SQLite reference hosts verify preview, Save, stale confirmation, Undo and recovery of the original save receipt.": "第二个移动测试跨越从 128 BPM 到 96 BPM 的速度变化。两种 SDK 保留原生源裁剪，并以 48 kHz 取得相同的精确帧分数及就近取偶索引。两个 SQLite 参考宿主验证了预览、保存、过期确认、撤销及原始保存回执恢复。",

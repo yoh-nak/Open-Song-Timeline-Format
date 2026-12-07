@@ -182,6 +182,26 @@ for (const test of cases) {
     const restored = await restoreCandidateHistorySnapshot(edited.copyBytes(), test.limits, test.review?.historyId ?? "reviewed", test.limits);
     assert.deepEqual(Buffer.from(restored.output.copyBytes()), original);
   }
+  if (test.name === "faded-overlap") {
+    const roomWave = await readFile(join(directory, "room-source.wav"));
+    const source = await bindOstfpProductionWave(edited.copyBytes(), await edited.identify(), test.limits,
+      "room", "pkg-room", "recordings/room.wav", roomWave);
+    const moved = await stageOstfpNativeAudioRegionMove(source.copyBytes(), await source.identify(), test.limits, "room-region", 0, 64);
+    const after = await inspectEditionOstfp(moved.copyBytes(), test.limits);
+    const placements = after.inspectNativeAudioRegionPlacements(["room-region", "take-region"], 64);
+    assert.deepEqual(placements.map(row => [row.start.sourceTick, row.end.sourceTick, row.sourceStartFrame, row.sourceFrameCount]),
+      [[0, 480, 2, 4], [0, 480, 0, 8]]);
+    const document = JSON.parse(Buffer.from(after.readMember("mix/production.json").copyBytes()));
+    assert.deepEqual(document.audioRegions.map(row => [row.fadeInTicks, row.fadeOutTicks]), [[60, 120], [60, 120]]);
+    await writeFile(join(directory, "faded-overlap-js.ostfp"), moved.copyBytes(), { flag: "wx" });
+  }
+  if (test.name === "invalid-fade" || test.name === "managed-take") {
+    const identity = await edited.identify();
+    const invalidFade = test.name === "invalid-fade";
+    const code = invalidFade ? "SDK.INVALID_STRUCTURE" : "SDK.UNSUPPORTED_FORMAT";
+    await assert.rejects(stageOstfpNativeAudioRegionMove(edited.copyBytes(), identity, test.limits, "take-region", 240, 64),
+      error => error.diagnostic?.code === code && (!invalidFade || error.pointer === "/audioRegions/0/fadeOutTicks"));
+  }
   if (test.name === "reviewed-evidence") {
     const evidence = JSON.parse(Buffer.from(reopened.readMember("evidence/reproducibility.json").copyBytes()).toString("utf8"));
     assert.equal(evidence.assertion, "unknown");

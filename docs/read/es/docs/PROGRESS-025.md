@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2450
+[Todos los registros](PROGRESS.md) · 2401–2451
+
+<a id="重なる音声リージョンの移動でフェード設定を保持する"></a>
+## Conservar los fundidos al mover regiones de audio solapadas
+
+Ambos SDK conservaron los fundidos y WAV al mover dos regiones ordinarias al mismo intervalo. Un fundido total más largo que la región fue rechazado con un puntero al campo correspondiente. También se rechazó una región gestionada por un grupo de tomas.
 
 <a id="テンポ変更をまたぐリージョン移動を保存してundoする"></a>
 ## Guardar y deshacer un movimiento de región que cruza un cambio de tempo

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2450
+[All entries](PROGRESS.md) · 2401–2451
+
+<a id="重なる音声リージョンの移動でフェード設定を保持する"></a>
+## Preserve fades when moving overlapping Audio Regions
+
+Both SDKs retained the saved fades and WAVs when two ordinary regions were moved into the same interval. A combined fade longer than its region was rejected with a field pointer. A region managed by an Audio Take Group was also rejected.
 
 <a id="テンポ変更をまたぐリージョン移動を保存してundoする"></a>
 ## Save and undo a region move across a tempo change
