@@ -59,7 +59,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Interpretar la expresión y procesar audio](audio.md) | 6 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 28 |
 | [Leer Lite y convertir formatos](migrate.md) | 61 |
-| [Abrir proyectos y resolver recursos](archive.md) | 132 |
+| [Abrir proyectos y resolver recursos](archive.md) | 133 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 42 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 7 |
 
@@ -395,6 +395,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageDraftTrackRerender](archive.md#stagedrafttrackrerender) | Cambiar una pista congelada a un render nuevo | Recibe un OSTFP candidato con la congelación reemplazada en la pista seleccionada y conserva el WAV anterior y las demás pistas. |
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | Descongelar una pista y conservar los ajustes actuales de mezcla | Recibe un OSTFP candidato con un registro de congelación retirado y conserva los renders y las demás congelaciones. |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | Descongelar todas las pistas del proyecto de una vez | Verifica todas las entradas originales y recibe un candidato de descongelación y una lista de pistas que conserva renders y ajustes. |
+| [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | Cambiar el cuadro inicial y la longitud reproducida de un WAV enlazado | Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer. |
 | [transferReviewedProductionHostExtension](archive.md#transferreviewedproductionhostextension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
 | [UnboundOstfpResource](archive.md#unboundostfpresource) | Localiza el recurso del paquete al que apunta un ID en un documento. | Sigue los vínculos por documento, tipo e ID para detectar recursos sin resolver. |
 | [validateBaselineActiveGenerationContext](generation.md#validatebaselineactivegenerationcontext) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
@@ -494,6 +495,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageDraftTrackRerender](archive.md#stagedrafttrackrerender) | Cambiar una pista congelada a un render nuevo | Recibe un OSTFP candidato con la congelación reemplazada en la pista seleccionada y conserva el WAV anterior y las demás pistas. |
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | Descongelar una pista y conservar los ajustes actuales de mezcla | Recibe un OSTFP candidato con un registro de congelación retirado y conserva los renders y las demás congelaciones. |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | Descongelar todas las pistas del proyecto de una vez | Verifica todas las entradas originales y recibe un candidato de descongelación y una lista de pistas que conserva renders y ajustes. |
+| [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | Cambiar el cuadro inicial y la longitud reproducida de un WAV enlazado | Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer. |
 | [transferReviewedProductionHostExtension](archive.md#transferreviewedproductionhostextension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
 | [validateBaselineAudioRenderProjections](migrate.md#validatebaselineaudiorenderprojections) | Reproduce y comprueba la proyección de un render a 5.4. | Repite la proyección y coteja documentos y referencias de un render o del conjunto. |
 | [validateCandidateAudioModel](archive.md#validatecandidateaudiomodel) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
@@ -1234,6 +1236,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [stageDraftTrackRerender](archive.md#stagedrafttrackrerender) | Cambiar una pista congelada a un render nuevo | Recibe un OSTFP candidato con la congelación reemplazada en la pista seleccionada y conserva el WAV anterior y las demás pistas. |
 | [stageDraftTrackUnfreeze](archive.md#stagedrafttrackunfreeze) | Descongelar una pista y conservar los ajustes actuales de mezcla | Recibe un OSTFP candidato con un registro de congelación retirado y conserva los renders y las demás congelaciones. |
 | [stageDraftTrackUnfreezeAll](archive.md#stagedrafttrackunfreezeall) | Descongelar todas las pistas del proyecto de una vez | Verifica todas las entradas originales y recibe un candidato de descongelación y una lista de pistas que conserva renders y ajustes. |
+| [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop) | Cambiar el cuadro inicial y la longitud reproducida de un WAV enlazado | Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer. |
 | [ToolCapabilities](tools.md#toolcapabilities) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
 | [ToolOperation](tools.md#tooloperation) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
 | [ToolProposalRequest](tools.md#toolproposalrequest) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |

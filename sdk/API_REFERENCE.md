@@ -1566,6 +1566,20 @@ Both commands require a new output path. The restored file contains the original
 
 A changed archive yields `SDK.STALE_ARTIFACT`. A resource that is missing or already bound yields `SDK.UNRESOLVED_RESOURCE`. Mismatched audio, a duplicate package asset ID or a colliding member path yields `SDK.INVALID_ARGUMENT`. Package path and limit errors use the existing ZIP diagnostics. [Reference example](../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+## Stage a native Audio Region crop
+
+`stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, sourceStartFrame, sourceFrameCount, maxChecks, review?)` returns a `Promise<ByteSequence>`. Python's `stage_ostfp_native_audio_region_crop(source, expected, limits, region_id, source_start_frame, source_frame_count, max_checks, *, review=None)` returns a `ByteSequence`. Use the identity of the OSTFP that the user reviewed. The zero-based start and positive count are measured in source WAV frames. The ZIP limits apply to the input and candidate, and the placement check budget applies to each inspection.
+
+The operation handles a bound native PCM WAV in device-free Production. Audio Take Groups, Audio Model, automation, host extensions and other companion types require a wider edit contract. Placement on the song timeline and WAV member bytes are preserved. An unchanged crop returns the exact source bytes. For active package evidence, provide the same review contract as WAV binding. The pre-edit archive goes into history and new package evidence describes the changed candidate.
+
+A stale identity yields `SDK.STALE_ARTIFACT`. An unresolved region or binding yields `SDK.UNRESOLVED_RESOURCE`. An invalid or out-of-range crop yields `SDK.INVALID_ARGUMENT`, unsupported dependencies yield `SDK.UNSUPPORTED_FORMAT`, and exhausted bounds yield `SDK.RESOURCE_LIMIT`. The host can reopen the candidate to preview placement, then conditionally save it against its current revision and attach Undo to the accepted change.
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp cropped.ostfp room-region 3 3 crop-review.json
+```
+
+[Reference example](../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 ## Read a typed plug-in parameter catalog
 
 `parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` and `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog` validate one draft catalog from the host. The typed parameter rows contain an ID, name, capabilities and a numeric, boolean or choice domain. A readable row supplies its current value. Numeric rows carry a unit and can declare a linear native interval. Semantic metadata is optional and identifies its source.

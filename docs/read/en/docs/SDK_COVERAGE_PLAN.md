@@ -738,6 +738,8 @@ A host-authored fixture then shortens only the mono source crop. Both SDKs reope
 
 The same crop now runs through internal TypeScript and Python staging functions for device-free Production with a bound native PCM WAVE. The writers change only the two source frame fields, refresh the Production digest, and reissue reviewed package evidence against the new subject. The distribution test checks byte preservation, exact recovery, unchanged requests, stale identity, missing evidence review, zero length and an out-of-range crop.
 
+The TypeScript and Python package entry points now expose native Audio Region crop staging. The same verified fixture exercises both reviewed evidence and a plain package with no history entry. The host controls preview, conditional Save and Undo.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

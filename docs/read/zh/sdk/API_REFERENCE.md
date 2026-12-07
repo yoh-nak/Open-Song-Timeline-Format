@@ -1660,6 +1660,21 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --restore-history bound
 
 档案发生变化时返回 `SDK.STALE_ARTIFACT`。资源不存在或已绑定时返回 `SDK.UNRESOLVED_RESOURCE`。音频不匹配、包内素材 ID 重复或成员路径冲突时返回 `SDK.INVALID_ARGUMENT`。包路径和限制错误使用现有的 ZIP 诊断。 [参考示例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+<a id="stage-a-native-audio-region-crop"></a>
+## 准备原生音频区段裁剪
+
+`stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, sourceStartFrame, sourceFrameCount, maxChecks, review?)` 返回 `Promise<ByteSequence>`。在 Python 中， `stage_ostfp_native_audio_region_crop(source, expected, limits, region_id, source_start_frame, source_frame_count, max_checks, *, review=None)` 返回 `ByteSequence`。使用用户已审核的 OSTFP 标识。起点从零计数且帧数为正，均以源 WAV 帧为单位。ZIP 限制适用于输入和候选包，位置检查上限适用于每次检查。
+
+此操作适用于无设备的 Production 中已绑定的原生 PCM WAV。音频分组、Audio Model、自动化、宿主扩展及其他配套文档需要更广的编辑契约。时间线位置与 WAV 成员字节均保持不变。裁剪未变化时返回源字节。存在活动包证据时使用与 WAV 绑定相同的审核契约。编辑前的归档进入历史，新证据描述修改后的候选包。
+
+源标识过期时返回 `SDK.STALE_ARTIFACT`。无法解析区段或绑定时返回 `SDK.UNRESOLVED_RESOURCE`。裁剪无效或越界时返回 `SDK.INVALID_ARGUMENT`，存在不支持的依赖时返回 `SDK.UNSUPPORTED_FORMAT`，超过限制时返回 `SDK.RESOURCE_LIMIT`。宿主可重新打开候选包预览位置，核对当前修订后保存，并将撤销关联到已确认的修改。
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp cropped.ostfp room-region 3 3 crop-review.json
+```
+
+[参考示例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 读取带类型的插件参数目录
 

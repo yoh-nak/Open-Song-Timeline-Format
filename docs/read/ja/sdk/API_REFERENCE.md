@@ -1648,6 +1648,21 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --restore-history bound
 
 確認後にアーカイブが変わると `SDK.STALE_ARTIFACT`。素材が存在しないか、すでに束縛されている場合は `SDK.UNRESOLVED_RESOURCE`。音声の不一致、素材IDの重複、メンバーパスの衝突では `SDK.INVALID_ARGUMENT`。パッケージのパスや上限に関するエラーは既存のZIP診断を使用します。 [参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+<a id="stage-a-native-audio-region-crop"></a>
+## ネイティブAudio Regionの切り出しを準備する
+
+`stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, sourceStartFrame, sourceFrameCount, maxChecks, review?)` は `Promise<ByteSequence>` を返します。Python の `stage_ostfp_native_audio_region_crop(source, expected, limits, region_id, source_start_frame, source_frame_count, max_checks, *, review=None)` は `ByteSequence`。利用者が確認したOSTFPの識別子を使います。開始は0から数え、フレーム数は正の整数で、いずれも元のWAVのフレーム単位です。ZIP上限は入力と保存候補に適用し、配置の検査上限は各検査に適用します。
+
+デバイスを使わないProductionで束縛済みのネイティブPCM WAVを扱います。Audio Take Groups、Audio Model、オートメーション、ホスト拡張、その他の付随文書にはより広い編集契約が必要です。タイムライン上の配置とWAVメンバーのバイト列を保持します。切り出し範囲に変更がなければ入力と同じバイト列を返します。アクティブなパッケージ証拠にはWAV束縛と同じ確認条件を指定します。編集前のアーカイブを履歴に残し、変更後の保存候補に対応する証拠を作ります。
+
+編集元の識別子が古い場合は `SDK.STALE_ARTIFACT`。リージョンまたは束縛を解決できない場合は `SDK.UNRESOLVED_RESOURCE`。切り出し範囲が不正または素材範囲外の場合は `SDK.INVALID_ARGUMENT`。対象外の依存関係がある場合は `SDK.UNSUPPORTED_FORMAT`。上限を超えると `SDK.RESOURCE_LIMIT`。ホストは保存候補を開き直して配置をプレビューし、現在の改訂と照合して確定した変更にUndoを結び付けられます。
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp cropped.ostfp room-region 3 3 crop-review.json
+```
+
+[参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 型付きプラグインパラメーターのカタログを読む
 

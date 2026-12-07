@@ -141,6 +141,7 @@
 | [stage_draft_track_rerender](#stage_draft_track_rerender) | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 |
 | [stage_draft_track_unfreeze](#stage_draft_track_unfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [stage_draft_track_unfreeze_all](#stage_draft_track_unfreeze_all) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
+| [stage_ostfp_native_audio_region_crop](#stage_ostfp_native_audio_region_crop) | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 |
 | [transfer_reviewed_production_host_extension](#transfer_reviewed_production_host_extension) | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
 | [UnboundOstfpResource](#unboundostfpresource) | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 |
 | [validate_candidate_audio_model](#validate_candidate_audio_model) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
@@ -277,7 +278,7 @@ bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_production_audio.py#L61) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_production_audio.py#L63) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
 
 ## CandidateAudioCompRenderReference
 
@@ -2741,9 +2742,9 @@ ProductionWaveEvidenceReview
 | `new_ids: Mapping[str, str]` | — |
 | `max_document_bytes: int` | — |
 
-**この型を使う操作 / Used by** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave)
+**この型を使う操作 / Used by** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) · [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_production_audio.py#L17) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_production_audio.py#L18) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav)
 
 ## read_core_source_frame_positions
 
@@ -3178,6 +3179,26 @@ stage_draft_track_unfreeze_all(source: bytes, limits: OstfpLimits, *, expected_p
 **戻り値 / Returns** `DraftTrackUnfreezeAllStaging`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.py#L146)
+
+## stage_ostfp_native_audio_region_crop
+
+**使う場面 / When to use**　束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい。
+
+**得られるもの / Outcome**　編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
+Stage a source-frame crop of a bound native Audio Region in a reviewed OSTFP.
+
+~~~python
+stage_ostfp_native_audio_region_crop(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, region_id: str, source_start_frame: int, source_frame_count: int, max_checks: int, *, review: ProductionWaveEvidenceReview | None=None) -> ByteSequence
+~~~
+
+**呼び出し方 / Call** `stage_ostfp_native_audio_region_crop(source, expected, limits, region_id, source_start_frame, source_frame_count, max_checks, review=review)`
+
+**戻り値 / Returns** `ByteSequence`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_production_audio.py#L123) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-a-native-audio-region-crop)
 
 ## transfer_reviewed_production_host_extension
 

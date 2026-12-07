@@ -216,7 +216,7 @@
 | `authorMigratedGenerationContext` | 移行した曲を新しい生成依頼の入力にしたい。 | 過去のスナップショットと照合された新しいContextを作成できる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L151) |
 | `authorMigratedGenerationRequest` | 移行後のContextに対応する生成依頼を発行したい。 | 新しいRequestと以前の依頼への系譜を区別して保持できる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L236) |
 | `authorMigratedReproducibilitySubject` | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい。 | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L767) |
-| `bindOstfpProductionWave` | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L63) |
+| `bindOstfpProductionWave` | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L64) |
 | `checkDraftToolParameterProposal` | パラメーター変更案の権限、値、時刻を適用前に検査したい。 | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 | [tool-parameter-proposal.ts](../../../../sdk/typescript/src/tool-parameter-proposal.ts#L41) |
 | `checkEfficientProposalResources` | 変更を採用する前に必要な素材がそろっているか知りたい。 | 提案に必要なリソースを照合し、取得すべき項目を特定できる。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1240) |
 | `checkImplementationOffer` | 必要な操作と条件に合う実装を選びたい。 | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1366) |
@@ -428,6 +428,7 @@
 | `stageDraftTrackRerender` | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L208) |
 | `stageDraftTrackUnfreeze` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L313) |
+| `stageOstfpNativeAudioRegionCrop` | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L124) |
 | `transferReviewedProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6110) |
 | `validateBaselineActiveGenerationContext` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。 | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1110) |
@@ -759,7 +760,7 @@
 | `PhraseCoreOutput` | 一括反映したCoreと元のデータを確認したい | 保存用のCore、原本、検査結果と照合済みのPhraseを得る。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L42) |
 | `PhraseGenerationRequest` | 同じ小節の3パートの生成対象を設定したい | 異なるトラックのMelody、Bass、Rhythmの依頼を1つにまとめる。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L18) |
 | `PhraseProviders` | 1パートだけ生成器を差し替えたい | 必要なパートのProviderだけを渡し、それ以外は内蔵の処理を使う。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L26) |
-| `ProductionWaveEvidenceReview` | WAV束縛の前に確認済みプロジェクトを履歴へ保存したい | 保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L17) |
+| `ProductionWaveEvidenceReview` | WAV束縛の前に確認済みプロジェクトを履歴へ保存したい | 保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L18) |
 | `ProjectSyncClient` | Toolの裏側のビューを更新しながら遅延した応答を破棄したい | 最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114) |
 | `ProjectSyncHost` | 同じ曲を開いている複数のToolへ確定済みの編集を知らせたい | 購読ごとに許可されたビューを提供し、最新の改訂を知らせる。編集やUndoが確定したときにホストから発行する。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) |
 | `ProjectSyncSnapshot` | 表示範囲外の和声などを同じ改訂で読み直したい | 購読IDと改訂に結び付いた読み取り専用のビューを得る。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10) |
@@ -806,7 +807,7 @@
 | `author_migrated_generation_context` | 移行した曲を新しい生成依頼の入力にしたい。 | 過去のスナップショットと照合された新しいContextを作成できる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) |
 | `author_migrated_generation_request` | 移行後のContextに対応する生成依頼を発行したい。 | 新しいRequestと以前の依頼への系譜を区別して保持できる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) |
 | `author_migrated_reproducibility_subject` | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい。 | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) |
-| `bind_ostfp_production_wave` | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L61) |
+| `bind_ostfp_production_wave` | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L63) |
 | `check_draft_tool_parameter_proposal` | パラメーター変更案の権限、値、時刻を適用前に検査したい。 | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 | [_tool_parameter_proposal.py](../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L45) |
 | `check_efficient_proposal_resources` | 変更を採用する前に必要な素材がそろっているか知りたい。 | 提案に必要なリソースを照合し、取得すべき項目を特定できる。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) |
 | `check_implementation_offer` | 必要な操作と条件に合う実装を選びたい。 | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1387) |
@@ -1015,6 +1016,7 @@
 | `stage_draft_track_rerender` | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L223) |
 | `stage_draft_track_unfreeze` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L316) |
 | `stage_draft_track_unfreeze_all` | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) |
+| `stage_ostfp_native_audio_region_crop` | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L123) |
 | `transfer_reviewed_production_host_extension` | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6437) |
 | `validate_baseline_active_generation_context` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。 | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) |
 | `validate_baseline_audio_render_projections` | 5.4に投影したレンダーを再現して照合したい。 | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1662) |

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音声リージョンの切り出しを公開SDKから準備する
+
+両SDKの公開入口から、束縛済みWAVの切り出し範囲を変更したOSTFPの保存候補を作成できるようにした。証拠付きの編集と、履歴を追加しない通常の編集を検証した。利用者が確認した候補の確定とUndoはホストが管理する。
+
 ## 音声リージョンの切り出しをSDK内部で保存候補にする
 
 両SDKに、デバイスを使わないProductionで束縛済みのPCM WAVを対象にした内部処理を追加した。二つのフレーム項目と関連する照合情報を更新し、再読込して検証する。古い編集元、証拠の確認漏れ、素材範囲外の指定を拒否し、同じ切り出し範囲なら入力と同じバイト列を返す。

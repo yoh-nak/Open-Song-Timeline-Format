@@ -120,8 +120,8 @@ export async function bindOstfpProductionWave(
   return reopened.original;
 }
 
-/** Internal staging path for an ordinary, bound native Audio Region. */
-export async function stageProductionNativeCrop(
+/** Stage a source-frame crop of a bound native Audio Region in a reviewed OSTFP. */
+export async function stageOstfpNativeAudioRegionCrop(
   source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, regionId: string,
   sourceStartFrame: number, sourceFrameCount: number, maxChecks: number, review?: ProductionWaveEvidenceReview,
 ): Promise<ByteSequence> {

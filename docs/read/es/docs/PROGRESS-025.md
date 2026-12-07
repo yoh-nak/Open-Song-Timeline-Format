@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2444
+[Todos los registros](PROGRESS.md) · 2401–2445
+
+<a id="音声リージョンの切り出しを公開sdkから準備する"></a>
+## Preparar un recorte de audio con el SDK público
+
+Ambos puntos de entrada del SDK preparan un OSTFP con un nuevo recorte de un WAV enlazado. Se probaron ediciones con evidencia revisada y ediciones ordinarias sin añadir historial. El anfitrión controla la confirmación del candidato y deshacer.
 
 <a id="音声リージョンの切り出しをsdk内部で保存候補にする"></a>
 ## Preparar el recorte de una región de audio en el SDK

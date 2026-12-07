@@ -1107,7 +1107,7 @@ restoreCandidateHistorySnapshot(source: Uint8Array, limits: OstfpLimits, history
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; historyId: string; output: ByteSequence; outputIdentity: Readonly<{ sha256: string; byteLength: number; }>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L393) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-ostfp-history-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L12)
+[宣言 / Source](../../../sdk/typescript/src/conversion.ts#L393) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#candidate-ostfp-history-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L13)
 
 ## restoreCandidateMigrationSource
 

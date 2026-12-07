@@ -126,6 +126,7 @@
 | [stageDraftTrackRerender](#stagedrafttrackrerender) | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 |
 | [stageDraftTrackUnfreeze](#stagedrafttrackunfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [stageDraftTrackUnfreezeAll](#stagedrafttrackunfreezeall) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
+| [stageOstfpNativeAudioRegionCrop](#stageostfpnativeaudioregioncrop) | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 |
 | [transferReviewedProductionHostExtension](#transferreviewedproductionhostextension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
 | [UnboundOstfpResource](#unboundostfpresource) | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい。 | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 |
 | [validateCandidateAudioModel](#validatecandidateaudiomodel) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
@@ -276,7 +277,7 @@ bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: 
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L22)
+[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
 
 ## CoreSourceFramePosition
 
@@ -721,7 +722,7 @@ inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspe
 
 **戻り値** `Promise<OstfpInspection<"6.0.0">>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L3147) · [操作の契約](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L20)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L3147) · [操作の契約](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L21)
 
 ## inspectNativeOstfpCandidate
 
@@ -2407,7 +2408,7 @@ ProductionWaveEvidenceReview
 | `newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>` | — |
 | `maxDocumentBytes: number` | — |
 
-**この型を使う操作** [bindOstfpProductionWave](archive.md#bindostfpproductionwave)
+**この型を使う操作** [bindOstfpProductionWave](archive.md#bindostfpproductionwave) · [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop)
 
 [宣言](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav)
 
@@ -2894,6 +2895,28 @@ stageDraftTrackUnfreezeAll(source: Uint8Array, limits: OstfpLimits, expectedProj
 **戻り値** `Promise<DraftTrackUnfreezeAllStaging>`
 
 [宣言](../../../../../../sdk/typescript/src/track-freeze.ts#L313) · [操作の契約](../../API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [実際の呼び出し](../../../../../../examples/sdk/track-freeze/check-host.mjs#L158)
+
+## stageOstfpNativeAudioRegionCrop
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#stageostfpnativeaudioregioncrop) · [ES](../../../../es/sdk/reference/typescript/archive.md#stageostfpnativeaudioregioncrop) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#stageostfpnativeaudioregioncrop)
+
+**使う場面**　束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい。
+
+**得られるもの**　編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+確認済みOSTFPで、束縛済みネイティブAudio Regionの素材フレーム範囲の変更を準備します。
+
+~~~typescript
+stageOstfpNativeAudioRegionCrop(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, regionId: string, sourceStartFrame: number, sourceFrameCount: number, maxChecks: number, review?: ProductionWaveEvidenceReview): Promise<ByteSequence>
+~~~
+
+**呼び出し方** `await stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, sourceStartFrame, sourceFrameCount, maxChecks, review)`
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L124) · [操作の契約](../../API_REFERENCE.md#stage-a-native-audio-region-crop) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
 
 ## transferReviewedProductionHostExtension
 

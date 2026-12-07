@@ -216,7 +216,7 @@
 | `authorMigratedGenerationContext` | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L151) |
 | `authorMigratedGenerationRequest` | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L236) |
 | `authorMigratedReproducibilitySubject` | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L767) |
-| `bindOstfpProductionWave` | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L63) |
+| `bindOstfpProductionWave` | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L64) |
 | `checkDraftToolParameterProposal` | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 | [tool-parameter-proposal.ts](../../../../sdk/typescript/src/tool-parameter-proposal.ts#L41) |
 | `checkEfficientProposalResources` | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L1240) |
 | `checkImplementationOffer` | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1366) |
@@ -428,6 +428,7 @@
 | `stageDraftTrackRerender` | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L208) |
 | `stageDraftTrackUnfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L313) |
+| `stageOstfpNativeAudioRegionCrop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [production-audio.ts](../../../../sdk/typescript/src/production-audio.ts#L124) |
 | `transferReviewedProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L6110) |
 | `validateBaselineActiveGenerationContext` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1110) |
@@ -758,7 +759,7 @@
 | `PhraseCoreOutput` | 检查原始数据和合并编辑后的 Core | 获取待保存的 Core、原始输入、检查结果和已核对的乐句。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L42) |
 | `PhraseGenerationRequest` | 为同一小节选择三个生成目标 | 合并不同轨道上的旋律、贝斯与节奏请求。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L18) |
 | `PhraseProviders` | 仅替换一个声部的生成器 | 只为所选声部提供 Provider，其他声部使用内置生成器。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L26) |
-| `ProductionWaveEvidenceReview` | 在绑定 WAV 前将已审查项目保存在历史中 | 指定历史保存位置和新证据 ID，并从历史中恢复编辑前的证据。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L17) |
+| `ProductionWaveEvidenceReview` | 在绑定 WAV 前将已审查项目保存在历史中 | 指定历史保存位置和新证据 ID，并从历史中恢复编辑前的证据。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L18) |
 | `ProjectSyncClient` | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114) |
 | `ProjectSyncHost` | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L16) |
 | `ProjectSyncSnapshot` | 希望在外界的 Harmony 等,以相同的修改重新阅读。 | 接收订阅ID和修改相关的阅读专用视图。 | [_tool_project_sync.py](../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L10) |
@@ -805,7 +806,7 @@
 | `author_migrated_generation_context` | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) |
 | `author_migrated_generation_request` | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) |
 | `author_migrated_reproducibility_subject` | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) |
-| `bind_ostfp_production_wave` | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L61) |
+| `bind_ostfp_production_wave` | 重新使用包内未绑定的原始 WAV | 核对原始 ZIP 和 WAV 后，获得新增 Manifest 素材绑定且保留 Production 引用的 OSTFP。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L63) |
 | `check_draft_tool_parameter_proposal` | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 | [_tool_parameter_proposal.py](../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L45) |
 | `check_efficient_proposal_resources` | 采纳变更前检查所需素材是否齐备。 | 核对提案所需资源，找出仍需获取的项目。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) |
 | `check_implementation_offer` | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1387) |
@@ -1014,6 +1015,7 @@
 | `stage_draft_track_rerender` | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L223) |
 | `stage_draft_track_unfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L316) |
 | `stage_draft_track_unfreeze_all` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [_track_freeze.py](../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) |
+| `stage_ostfp_native_audio_region_crop` | 修改已绑定 WAV 的起始帧与播放帧数 | 核对源标识和帧范围以准备 OSTFP 候选包。提交和撤销由宿主管理。 | [_production_audio.py](../../../../sdk/python/src/ostf_sdk/_production_audio.py#L123) |
 | `transfer_reviewed_production_host_extension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6437) |
 | `validate_baseline_active_generation_context` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L493) |
 | `validate_baseline_audio_render_projections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1662) |

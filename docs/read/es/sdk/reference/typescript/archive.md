@@ -126,6 +126,7 @@ Abrir proyectos y resolver recursos
 | [stageDraftTrackRerender](#stagedrafttrackrerender) | Cambiar una pista congelada a un render nuevo | Recibe un OSTFP candidato con la congelación reemplazada en la pista seleccionada y conserva el WAV anterior y las demás pistas. |
 | [stageDraftTrackUnfreeze](#stagedrafttrackunfreeze) | Descongelar una pista y conservar los ajustes actuales de mezcla | Recibe un OSTFP candidato con un registro de congelación retirado y conserva los renders y las demás congelaciones. |
 | [stageDraftTrackUnfreezeAll](#stagedrafttrackunfreezeall) | Descongelar todas las pistas del proyecto de una vez | Verifica todas las entradas originales y recibe un candidato de descongelación y una lista de pistas que conserva renders y ajustes. |
+| [stageOstfpNativeAudioRegionCrop](#stageostfpnativeaudioregioncrop) | Cambiar el cuadro inicial y la longitud reproducida de un WAV enlazado | Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer. |
 | [transferReviewedProductionHostExtension](#transferreviewedproductionhostextension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
 | [UnboundOstfpResource](#unboundostfpresource) | Localiza el recurso del paquete al que apunta un ID en un documento. | Sigue los vínculos por documento, tipo e ID para detectar recursos sin resolver. |
 | [validateCandidateAudioModel](#validatecandidateaudiomodel) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
@@ -276,7 +277,7 @@ bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: 
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L22)
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L33)
 
 ## CoreSourceFramePosition
 
@@ -721,7 +722,7 @@ inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspe
 
 **Devuelve** `Promise<OstfpInspection<"6.0.0">>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L3147) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L20)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L3147) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L21)
 
 ## inspectNativeOstfpCandidate
 
@@ -2407,7 +2408,7 @@ ProductionWaveEvidenceReview
 | `newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>` | — |
 | `maxDocumentBytes: number` | — |
 
-**Usado por** [bindOstfpProductionWave](archive.md#bindostfpproductionwave)
+**Usado por** [bindOstfpProductionWave](archive.md#bindostfpproductionwave) · [stageOstfpNativeAudioRegionCrop](archive.md#stageostfpnativeaudioregioncrop)
 
 [Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav)
 
@@ -2894,6 +2895,28 @@ stageDraftTrackUnfreezeAll(source: Uint8Array, limits: OstfpLimits, expectedProj
 **Devuelve** `Promise<DraftTrackUnfreezeAllStaging>`
 
 [Declaración](../../../../../../sdk/typescript/src/track-freeze.ts#L313) · [Contrato de la operación](../../API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [Ejemplo de uso](../../../../../../examples/sdk/track-freeze/check-host.mjs#L158)
+
+## stageOstfpNativeAudioRegionCrop
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#stageostfpnativeaudioregioncrop) · [JA](../../../../ja/sdk/reference/typescript/archive.md#stageostfpnativeaudioregioncrop) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#stageostfpnativeaudioregioncrop)
+
+**Cuándo usarla**　Cambia el cuadro inicial y la longitud reproducida de un WAV enlazado.
+
+**Qué se obtiene**　Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Prepara el recorte en cuadros de origen de una región de audio nativa enlazada en un OSTFP revisado.
+
+~~~typescript
+stageOstfpNativeAudioRegionCrop(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, regionId: string, sourceStartFrame: number, sourceFrameCount: number, maxChecks: number, review?: ProductionWaveEvidenceReview): Promise<ByteSequence>
+~~~
+
+**Llamada** `await stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, sourceStartFrame, sourceFrameCount, maxChecks, review)`
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L124) · [Contrato de la operación](../../API_REFERENCE.md#stage-a-native-audio-region-crop) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L23)
 
 ## transferReviewedProductionHostExtension
 

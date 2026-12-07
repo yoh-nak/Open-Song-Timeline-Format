@@ -120,8 +120,12 @@ def bind_ostfp_production_wave(
     return reopened.original
 
 
-def _stage_production_native_crop(source, expected, limits, region_id, source_start_frame, source_frame_count, max_checks, *, review=None):
-    """Internal staging path for an ordinary, bound native Audio Region."""
+def stage_ostfp_native_audio_region_crop(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, region_id: str,
+    source_start_frame: int, source_frame_count: int, max_checks: int, *,
+    review: ProductionWaveEvidenceReview | None = None,
+) -> ByteSequence:
+    """Stage a source-frame crop of a bound native Audio Region in a reviewed OSTFP."""
     if (type(source_start_frame) is not int or type(source_frame_count) is not int or source_start_frame < 0
             or source_frame_count <= 0 or source_start_frame + source_frame_count > (1 << 53) - 1):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a positive safe source frame range.")

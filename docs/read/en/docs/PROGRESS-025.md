@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2444
+[All entries](PROGRESS.md) · 2401–2445
+
+<a id="音声リージョンの切り出しを公開sdkから準備する"></a>
+## Stage an Audio Region crop through the public SDK
+
+Both SDK package entry points now stage an OSTFP with a changed crop of a bound WAV. The tests cover reviewed evidence and ordinary edits without a new history entry. The host controls accepting the reviewed candidate and Undo.
 
 <a id="音声リージョンの切り出しをsdk内部で保存候補にする"></a>
 ## Stage an Audio Region crop in the SDK

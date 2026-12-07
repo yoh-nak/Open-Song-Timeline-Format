@@ -15,9 +15,8 @@ from zipfile import ZIP_STORED, ZipFile
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
 from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, SdkError, SqliteEfficientCheckpointStorage,
                       bind_ostfp_production_wave, inspect_edition_ostfp, read_core_source_frame_positions,
-                      restore_candidate_history_snapshot)
+                      restore_candidate_history_snapshot, stage_ostfp_native_audio_region_crop)
 from ostf_sdk._package_evidence import build_package_evidence
-from ostf_sdk._production_audio import _stage_production_native_crop
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION = "mix/production.json"
@@ -251,6 +250,10 @@ def main():
     assert reopened.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
     placement = reopened.inspect_native_audio_region_placement("take-region", 64)
     assert (placement.sample_rate_hz, placement.source_frame_count) == (44100, 8)
+    cropped_plain = stage_ostfp_native_audio_region_crop(candidate, reopened.original.identify(), LIMITS, "take-region", 1, 6, 64)
+    plain_after = inspect_edition_ostfp(cropped_plain.copy_bytes(), LIMITS)
+    assert "history" not in json.loads(plain_after.read_member("manifest.json").copy_bytes())
+    assert plain_after.inspect_native_audio_region_placement("take-region", 64).source_start_frame == 1
     assert all(reopened.read_member(name).copy_bytes() == project.read_member(name).copy_bytes()
                for name in project.member_paths if name != "manifest.json")
     shared = fixture(take, room, companions=True)
@@ -293,8 +296,8 @@ def main():
     crop_review = ProductionWaveEvidenceReview("before-room-crop", "history/before-room-crop.ostfp",
                                                {"generation": "crop-generation", "reproducibility": "crop-reproducibility"}, 16_000)
     twice_identity = inspect_edition_ostfp(twice, LIMITS).original.identify()
-    cropped = _stage_production_native_crop(twice, twice_identity, LIMITS, "room-region", 3, 3, 64, review=crop_review).copy_bytes()
-    unchanged = _stage_production_native_crop(twice, twice_identity, LIMITS, "room-region", 2, 4, 64, review=crop_review)
+    cropped = stage_ostfp_native_audio_region_crop(twice, twice_identity, LIMITS, "room-region", 3, 3, 64, review=crop_review).copy_bytes()
+    unchanged = stage_ostfp_native_audio_region_crop(twice, twice_identity, LIMITS, "room-region", 2, 4, 64, review=crop_review)
     assert unchanged.copy_bytes() == twice
     for identity, start, count, review, code in (
         (active_expected, 3, 3, crop_review, "SDK.STALE_ARTIFACT"),
@@ -303,7 +306,7 @@ def main():
         (twice_identity, 7, 2, crop_review, "SDK.INVALID_ARGUMENT"),
     ):
         try:
-            _stage_production_native_crop(twice, identity, LIMITS, "room-region", start, count, 64, review=review)
+            stage_ostfp_native_audio_region_crop(twice, identity, LIMITS, "room-region", start, count, 64, review=review)
         except SdkError as error:
             assert error.diagnostic.code == code
         else:

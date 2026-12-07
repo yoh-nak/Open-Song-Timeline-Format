@@ -1660,6 +1660,21 @@ Ambos comandos requieren una ruta de salida nueva. El archivo recuperado conserv
 
 Si el archivo cambió, devuelve `SDK.STALE_ARTIFACT`. Si el recurso falta o ya está vinculado, devuelve `SDK.UNRESOLVED_RESOURCE`. Si el audio no coincide, el ID de recurso se repite o la ruta entra en conflicto, devuelve `SDK.INVALID_ARGUMENT`. Los errores de ruta y límites usan los diagnósticos ZIP existentes. [Ejemplo de referencia](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+<a id="stage-a-native-audio-region-crop"></a>
+## Preparar el recorte de una región de audio nativa
+
+`stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, sourceStartFrame, sourceFrameCount, maxChecks, review?)` devuelve `Promise<ByteSequence>`. En Python, `stage_ostfp_native_audio_region_crop(source, expected, limits, region_id, source_start_frame, source_frame_count, max_checks, *, review=None)` devuelve `ByteSequence`. Usa la identidad del OSTFP revisado por el usuario. El inicio cuenta desde cero y la longitud es positiva, ambos en cuadros del WAV de origen. Los límites ZIP se aplican a la entrada y al candidato, y el límite de comprobaciones se aplica a cada inspección.
+
+La operación gestiona un WAV PCM nativo enlazado en Production sin dispositivos. Los grupos de tomas, Audio Model, automatización, extensiones del anfitrión y otros documentos adjuntos requieren un contrato de edición más amplio. Se conservan la posición en la línea temporal y los bytes del WAV. Un recorte sin cambios devuelve los bytes originales. Cuando hay evidencia activa, aplica la misma revisión que al enlazar el WAV. El archivo previo queda en el historial y la nueva evidencia describe el candidato.
+
+Una identidad obsoleta devuelve `SDK.STALE_ARTIFACT`. Si no se puede resolver la región o su enlace, devuelve `SDK.UNRESOLVED_RESOURCE`. Si el recorte es inválido o está fuera de rango, devuelve `SDK.INVALID_ARGUMENT`, las dependencias no admitidas devuelven `SDK.UNSUPPORTED_FORMAT`, y si se supera un límite, devuelve `SDK.RESOURCE_LIMIT`. El anfitrión puede volver a abrir el candidato para previsualizar su posición, guardarlo si coincide la revisión actual y vincular la acción de deshacer al cambio confirmado.
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp cropped.ostfp room-region 3 3 crop-review.json
+```
+
+[Ejemplo de referencia](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## Leer un catálogo tipado de parámetros de plug-ins
 

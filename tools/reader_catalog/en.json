@@ -1,4 +1,9 @@
 {
+  "両SDKの公開入口から、束縛済みWAVの切り出し範囲を変更したOSTFPの保存候補を作成できるようにした。証拠付きの編集と、履歴を追加しない通常の編集を検証した。利用者が確認した候補の確定とUndoはホストが管理する。": "Both SDK package entry points now stage an OSTFP with a changed crop of a bound WAV. The tests cover reviewed evidence and ordinary edits without a new history entry. The host controls accepting the reviewed candidate and Undo.",
+  "束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい": "Change the starting frame and length played from a bound WAV",
+  "束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい。": "Change the starting frame and length played from a bound WAV.",
+  "編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。": "Check the source identity and frame range to prepare an OSTFP candidate. The host controls commit and Undo.",
+  "音声リージョンの切り出しを公開SDKから準備する": "Stage an Audio Region crop through the public SDK",
   "音声リージョンの切り出しをSDK内部で保存候補にする": "Stage an Audio Region crop in the SDK",
   "両SDKに、デバイスを使わないProductionで束縛済みのPCM WAVを対象にした内部処理を追加した。二つのフレーム項目と関連する照合情報を更新し、再読込して検証する。古い編集元、証拠の確認漏れ、素材範囲外の指定を拒否し、同じ切り出し範囲なら入力と同じバイト列を返す。": "Both SDKs now stage a crop internally for a bound PCM WAV in device-free Production. They update the two frame fields and their verification data, then reopen the package. A stale source, missing review or out-of-range crop is refused. An unchanged crop returns the original bytes.",
   "片方の音声リージョンだけを切り詰めて再読込する": "Shorten one Audio Region crop and reopen the project",

@@ -738,6 +738,8 @@ Una prueba preparada por el anfitrión acorta únicamente el recorte mono. Ambos
 
 El mismo recorte utiliza ahora funciones internas de TypeScript y Python para Production sin dispositivos y un WAV PCM nativo enlazado. Las funciones modifican solo los dos campos de cuadros de la fuente, actualizan la huella de Production y vuelven a emitir la evidencia revisada para el nuevo estado. La prueba comprueba la conservación de bytes, la recuperación exacta, las solicitudes sin cambios, una identidad obsoleta, la falta de revisión y los recortes de longitud cero o fuera de rango.
 
+Los puntos de entrada de TypeScript y Python preparan recortes de regiones de audio nativas. La prueba cubre la evidencia revisada y los paquetes simples sin entradas de historial. El anfitrión controla la vista previa, el guardado condicionado y deshacer.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

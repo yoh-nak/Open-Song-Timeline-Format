@@ -145,6 +145,7 @@ Open packages and resolve resources
 | [stage_draft_track_rerender](#stage_draft_track_rerender) | Switch a frozen track to a new render | Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks. |
 | [stage_draft_track_unfreeze](#stage_draft_track_unfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [stage_draft_track_unfreeze_all](#stage_draft_track_unfreeze_all) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
+| [stage_ostfp_native_audio_region_crop](#stage_ostfp_native_audio_region_crop) | Change the starting frame and length played from a bound WAV | Check the source identity and frame range to prepare an OSTFP candidate. The host controls commit and Undo. |
 | [transfer_reviewed_production_host_extension](#transfer_reviewed_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
 | [UnboundOstfpResource](#unboundostfpresource) | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. |
 | [validate_candidate_audio_model](#validate_candidate_audio_model) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
@@ -293,7 +294,7 @@ bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L61) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L63) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
 
 ## CandidateAudioCompRenderReference
 
@@ -2967,9 +2968,9 @@ ProductionWaveEvidenceReview
 | `new_ids: Mapping[str, str]` | — |
 | `max_document_bytes: int` | — |
 
-**Used by** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave)
+**Used by** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave) · [stage_ostfp_native_audio_region_crop](archive.md#stage_ostfp_native_audio_region_crop)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L17) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L18) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav)
 
 ## read_core_source_frame_positions
 
@@ -3448,6 +3449,28 @@ stage_draft_track_unfreeze_all(source: bytes, limits: OstfpLimits, *, expected_p
 **Returns** `DraftTrackUnfreezeAllStaging`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) · [Operation contract](../../API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [Usage example](../../../../../../examples/sdk/track-freeze/check-host.py#L146)
+
+## stage_ostfp_native_audio_region_crop
+
+[JA](../../../../ja/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_crop) · [ES](../../../../es/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_crop) · [ZH](../../../../zh/sdk/reference/python/archive.md#stage_ostfp_native_audio_region_crop)
+
+**When to use**　Change the starting frame and length played from a bound WAV.
+
+**What you get**　Check the source identity and frame range to prepare an OSTFP candidate. The host controls commit and Undo.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage a source-frame crop of a bound native Audio Region in a reviewed OSTFP.
+
+~~~python
+stage_ostfp_native_audio_region_crop(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, region_id: str, source_start_frame: int, source_frame_count: int, max_checks: int, *, review: ProductionWaveEvidenceReview | None=None) -> ByteSequence
+~~~
+
+**Call** `stage_ostfp_native_audio_region_crop(source, expected, limits, region_id, source_start_frame, source_frame_count, max_checks, review=review)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L123) · [Operation contract](../../API_REFERENCE.md#stage-a-native-audio-region-crop)
 
 ## transfer_reviewed_production_host_extension
 

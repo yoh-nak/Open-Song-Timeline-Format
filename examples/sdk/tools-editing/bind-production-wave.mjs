@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { bindOstfpProductionWave, inspectEditionOstfp, restoreCandidateHistorySnapshot } from "../../../sdk/typescript/dist/index.js";
+import { bindOstfpProductionWave, inspectEditionOstfp, restoreCandidateHistorySnapshot,
+  stageOstfpNativeAudioRegionCrop } from "../../../sdk/typescript/dist/index.js";
 
 const args = process.argv.slice(2);
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };
@@ -11,6 +12,16 @@ if (args[0] === "--restore-history") {
   }
   const restored = await restoreCandidateHistorySnapshot(await readFile(input), limits, historyId, limits);
   await writeFile(output, restored.output.copyBytes(), { flag: "wx" });
+} else if (args[0] === "--crop") {
+  const [, input, output, regionId, start, count, reviewFile] = args;
+  if (args.length < 6 || args.length > 7 || !input || !output || !regionId || !/^\d+$/.test(start) || !/^\d+$/.test(count)) {
+    throw new Error("Usage: bind-production-wave.mjs --crop INPUT OUTPUT REGION_ID SOURCE_START_FRAME SOURCE_FRAME_COUNT [REVIEW_JSON]");
+  }
+  const source = await readFile(input);
+  const expected = await (await inspectEditionOstfp(source, limits)).original.identify();
+  const review = reviewFile === undefined ? undefined : JSON.parse(await readFile(reviewFile, "utf8"));
+  const candidate = await stageOstfpNativeAudioRegionCrop(source, expected, limits, regionId, Number(start), Number(count), 1024, review);
+  await writeFile(output, candidate.copyBytes(), { flag: "wx" });
 } else {
   const [input, output, resourceId, assetId, memberPath, waveFile, reviewFile] = args;
   if (args.length < 6 || args.length > 7 || !input || !output || !resourceId || !assetId || !memberPath || !waveFile) {
