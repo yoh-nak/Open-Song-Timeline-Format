@@ -687,6 +687,8 @@ The optional host routing observation binds the live detector port, source chann
 
 The saved-reopen pair covers an OSTF Tools threshold and ratio edit persisted to a bound CLAP state. A fresh process reopens the edited archive. The checker verifies both stereo captures and the preservation of the route, input crops, peer state and other archive members. It rejects the original capture presented as the saved result.
 
+Host capture receipts can verify a supplied saved OSTFP and PCM from reopening that file. The checker compares the intended state transition and preserved contents independently of ZIP member order, and binds an optional routing observation to the submitted archive. The Windows reference test rejects old PCM and an unrelated mixer edit.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

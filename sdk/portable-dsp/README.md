@@ -3865,6 +3865,8 @@ A host can also supply its routing observation with `--host-routing-observation`
 
 The replay bundle contains an `after-save` capture. The reference host uses OSTF Tools to save a threshold of −12 dBFS and a 2:1 ratio in the OSTFP, then opens it in a fresh process. Run the evidence checker with `--verify-saved-reopen` to check both captures, the state change and the preserved routing and audio assets.
 
+To submit another host's saved replay, open `release.ostfp`, apply the same two values, save a new OSTFP, and reopen it before exporting PCM. Supply the original with `--opened-archive`, the reopened file with `--host-saved-archive`, and the capture with `--host-pcm` when writing the host receipt. ZIP member ordering may differ. The checker compares the native state, route, both inputs, untouched members and reopened PCM.
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

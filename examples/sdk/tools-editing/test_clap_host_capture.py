@@ -8,8 +8,9 @@ import struct
 import subprocess
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from zipfile import ZIP_STORED, ZipFile
 
-from check_clap_sidechain_evidence import HERE, make_host_capture_receipt, verify_host_capture_receipt
+from check_clap_sidechain_evidence import HERE, PRODUCTION, identity, make_host_capture_receipt, verify_host_capture_receipt
 
 
 def check_capture(reference):
@@ -71,16 +72,72 @@ def check_routing_capture(reference, probe, module):
                 verify_host_capture_receipt(reference, observed, original, receipt, observation)
 
 
+def check_saved_capture(reference, probe, module):
+    test = TestCase()
+    original = reference / "release.ostfp"
+    after = reference / "after-save"
+    inputs = json.loads((after / "receipt.json").read_bytes())["inputs"]
+    with TemporaryDirectory() as temporary:
+        folder = Path(temporary)
+        saved = folder / "host-save.ostfp"
+        with ZipFile(after / "release.ostfp") as bundle:
+            names = bundle.namelist()
+            members = {name: bundle.read(name) for name in names}
+
+        def write_archive(path, entries):
+            with ZipFile(path, "w", ZIP_STORED) as bundle:
+                for name in (*names[:3], *reversed(names[3:])):
+                    bundle.writestr(name, entries[name])
+
+        write_archive(saved, members)
+        test.assertNotEqual(saved.read_bytes(), (after / "release.ostfp").read_bytes())
+        observation = folder / "routing.json"
+        result = subprocess.check_output(["node", HERE / "replay-clap-sidechain.mjs", saved, probe, module,
+                                          inputs["channelId"], inputs["deviceId"], observation], timeout=30)
+        observed = folder / "captured.f32le"
+        observed.write_bytes(b64decode(json.loads(result)["pcm"], validate=True))
+        metadata = make_host_capture_receipt(reference, observed, original, "JavaScript reference host",
+                                             "saved replay test", observation, saved_archive=saved)
+        test.assertEqual(metadata["comparison"]["savedArchiveTransition"], "matches-fixture")
+        test.assertEqual(metadata["comparison"]["projectRoutingRestoration"], "unverified")
+        receipt = folder / "saved-capture.json"
+        receipt.write_text(json.dumps(metadata), encoding="utf-8")
+        test.assertEqual(verify_host_capture_receipt(reference, observed, original, receipt, observation,
+                                                      saved_archive=saved), metadata)
+        with test.assertRaises(AssertionError):
+            make_host_capture_receipt(reference, reference / "reference.f32le", original,
+                                      "JavaScript reference host", "saved replay test", saved_archive=saved)
+
+        production = json.loads(members[PRODUCTION])
+        production["channels"][0]["gainDb"] = 1
+        members[PRODUCTION] = json.dumps(production).encode()
+        manifest = json.loads(members["manifest.json"])
+        document, = [row for row in manifest["documents"] if row["path"] == PRODUCTION]
+        document["sha256"] = identity(members[PRODUCTION])["sha256"]
+        members["manifest.json"] = json.dumps(manifest).encode()
+        changed = folder / "extra-edit.ostfp"
+        write_archive(changed, members)
+        with test.assertRaisesRegex(AssertionError, "unrelated Production data changed"):
+            make_host_capture_receipt(reference, observed, original, "JavaScript reference host",
+                                      "saved replay test", saved_archive=changed)
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("--native", type=Path, nargs=2, metavar=("PROBE", "MODULE"))
+    parser.add_argument("--saved-reopen", action="store_true", help="also check a host save and its reopened capture")
     args = parser.parse_args()
+    if args.saved_reopen and not args.native:
+        parser.error("--saved-reopen requires --native")
     check_capture(args.reference)
     print("Capture receipt accepted a matching render and rejected a different archive and unverified routing claim.")
     if args.native:
         check_routing_capture(args.reference, *args.native)
         print("Native routing observation matched, and wrong route, device and capture identities were rejected.")
+    if args.saved_reopen:
+        check_saved_capture(args.reference, *args.native)
+        print("Saved host capture accepted a repacked archive and refused old PCM or unrelated mixer changes.")
 
 
 if __name__ == "__main__":

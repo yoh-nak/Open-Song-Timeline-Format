@@ -3998,6 +3998,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --
 
 再生検証セットには、編集後の `after-save` も含まれます。参照ホストは OSTF Tools でしきい値 −12 dBFS、圧縮比 2:1 を OSTFP に保存し、新しいプロセスで開き直します。検査ツールに `--verify-saved-reopen` を指定すると、変更前後の音声、状態の変更、保持された接続と音声素材を照合できます。
 
+別のホストで検証するときは `release.ostfp` を開き、同じ2項目を設定して別の OSTFP に保存し、開き直してから PCM を書き出します。照合記録を作る際は、元のファイルを `--opened-archive`、再読込したファイルを `--host-saved-archive`、書き出した PCM を `--host-pcm` に指定します。ZIP 内の並び順は異なっても構いません。状態、接続、両入力、編集対象外のファイルと再読込後の PCM を照合します。
+
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

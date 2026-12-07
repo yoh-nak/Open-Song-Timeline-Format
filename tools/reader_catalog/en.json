@@ -1,4 +1,6 @@
 {
+  "Windowsの参照試験で、ZIP内の並び替えを含む保存後のOSTFPを開き直し、提出されたアーカイブと4500フレームのPCMが期待したCLAP設定の変更と一致することを確認した。変更前の音声や、編集対象外のミキサーゲインを含む保存は拒否した。正式リリースは保留。": "The Windows reference test reopened a saved OSTFP with reordered ZIP members and verified that the submitted archive and 4,500 PCM frames matched the expected CLAP edit. It refused audio from before the edit and a save containing an unrelated mixer gain change. Formal release remains on hold.",
+  "ホストによるOSTFPの保存と再読込を照合する": "Verify a host's OSTFP save and reopened capture",
   "CLAPの変更前と保存後を別プロセスで照合する": "Compare CLAP before and after save in separate processes",
   "Windowsの参照ホストでOSTF Toolsからしきい値と圧縮比を編集し、状態をOSTFPへ保存した。新しいプロセスで再読込し、変更前後それぞれ4500フレームが期待した音声と一致し、サイドチェーン接続と音声素材が保持されることを確認した。変更前の音声や記録を保存後として流用した場合は拒否した。正式リリースは保留。": "The Windows reference host edited threshold and ratio through OSTF Tools and saved the state in OSTFP. A fresh process reopened the file. Both captures matched the expected audio for all 4,500 frames, and the sidechain connection and audio assets were preserved. The checker rejected the original audio or receipt presented as the saved result. Formal release remains on hold.",
   "CLAPの実ポートと素材参照を接続記録で照合する": "Compare the live CLAP port and audio inputs in a routing observation",

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2394
+[All entries](PROGRESS.md) · 2301–2395
+
+<a id="ホストによるostfpの保存と再読込を照合する"></a>
+## Verify a host's OSTFP save and reopened capture
+
+The Windows reference test reopened a saved OSTFP with reordered ZIP members and verified that the submitted archive and 4,500 PCM frames matched the expected CLAP edit. It refused audio from before the edit and a save containing an unrelated mixer gain change. Formal release remains on hold.
 
 <a id="clapの変更前と保存後を別プロセスで照合する"></a>
 ## Compare CLAP before and after save in separate processes

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2394
+[Todos los registros](PROGRESS.md) · 2301–2395
+
+<a id="ホストによるostfpの保存と再読込を照合する"></a>
+## Verificar el guardado OSTFP y la captura al reabrir de un host
+
+La prueba de referencia de Windows reabrió un OSTFP guardado con los miembros ZIP reordenados y verificó que el archivo y los 4.500 cuadros PCM coincidieran con la edición CLAP esperada. Rechazó el audio anterior y un guardado con un cambio de ganancia ajeno a la edición. La publicación formal sigue en pausa.
 
 <a id="clapの変更前と保存後を別プロセスで照合する"></a>
 ## Comparar CLAP antes y después de guardar en procesos separados

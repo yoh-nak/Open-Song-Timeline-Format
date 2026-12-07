@@ -687,6 +687,8 @@ La observación opcional vincula el puerto de detección activo, el canal de ori
 
 El par antes y después cubre una edición del umbral y la relación mediante OSTF Tools guardada en un estado CLAP vinculado. Un proceso nuevo reabre el archivo editado. El verificador compara las dos capturas estéreo y la conservación de la ruta, los recortes de entrada, el estado de la otra instancia y el resto de archivos del paquete. Rechaza la captura original presentada como el resultado guardado.
 
+Los recibos de captura pueden verificar el OSTFP guardado que se entrega y el PCM obtenido al reabrirlo. El verificador compara el cambio de estado previsto y los contenidos conservados con independencia del orden del ZIP, y vincula la observación opcional de enrutamiento con el archivo entregado. La prueba de Windows rechaza PCM anterior y una edición de mezcla ajena.
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)

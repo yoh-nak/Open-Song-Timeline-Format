@@ -3998,6 +3998,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --
 
 回放验证材料包含 `after-save` 采集。参考宿主通过 OSTF Tools 在 OSTFP 中保存 −12 dBFS 阈值和 2:1 压缩比，并在新进程中重新打开工程。使用 `--verify-saved-reopen` 检查前后两次采集、状态变化以及保留的路由和音频素材。
 
+验证其他宿主时，打开 `release.ostfp`，应用相同的两个值，另存为新的 OSTFP，再重新打开后导出 PCM。生成记录时，用 `--opened-archive` 指定原文件、用 `--host-saved-archive` 指定重新打开的文件、用 `--host-pcm` 指定导出的 PCM。ZIP 成员的顺序可以不同。检查器核对状态、路由、两个输入、未编辑的成员及重新打开后导出的 PCM。
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

@@ -3998,6 +3998,8 @@ El host también puede entregar su observación de enrutamiento con `--host-rout
 
 El conjunto de reproducción incluye una captura `after-save`. El host de referencia guarda un umbral de −12 dBFS y una relación de 2:1 mediante OSTF Tools en el OSTFP y lo abre en un proceso nuevo. Usa `--verify-saved-reopen` para comparar ambas capturas, el cambio de estado y la conservación del enrutamiento y los recursos de audio.
 
+Para comprobar otro host, abre `release.ostfp`, aplica los mismos dos valores, guarda un OSTFP nuevo y vuelve a abrirlo antes de exportar el PCM. Al crear el recibo, indica el original con `--opened-archive`, el archivo reabierto con `--host-saved-archive` y la captura con `--host-pcm`. El orden de los archivos ZIP puede variar. El verificador compara el estado, la ruta, ambas entradas, los archivos ajenos a la edición y el PCM obtenido después de reabrir.
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>
