@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ExpressionとPortable DSPを保持してWAVを束縛する
+
+Musical ExpressionとPortable DSPを含むOSTFPで、元のProduction WAVを追加できるようにした。二つの付随文書、ProductionとScoreへの照合情報、共有素材の束縛は保存候補にも保持される。
+
 ## プラグインを使わずにProduction WAVの束縛を検証する
 
 二つの未束縛素材を持つOSTFPで、44.1 kHzのステレオWAV一つだけを束縛した。別の素材は未束縛のまま保持し、再読込後に音声リージョンが元のサンプルレートとフレーム数を参照することを確認した。先行するCLAP再束縛試験のGitHub成果物では、LinuxとWindowsで無効・有効の両経路の再オープン出力が、それぞれステレオ3,000フレームでバイト単位に一致した。

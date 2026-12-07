@@ -19,5 +19,5 @@ for (const test of cases) {
   assert.deepEqual(reopened.unboundResources.map(row => row.resourceId), ["room"]);
   assert.deepEqual(Buffer.from(reopened.resolveResource("mix/production.json", "productionAsset", "take").copyBytes()), wav);
   assert.equal(reopened.inspectNativeAudioRegionPlacement("take-region", 64).sampleRateHz, 44_100);
-  await writeFile(join(directory, "bound-js.ostfp"), edited.copyBytes(), { flag: "wx" });
+  await writeFile(join(directory, `${test.name}-bound-js.ostfp`), edited.copyBytes(), { flag: "wx" });
 }

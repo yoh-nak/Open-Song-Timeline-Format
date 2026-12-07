@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2401–2434
+[記録一覧](PROGRESS.md) · 2401–2435
+
+## ExpressionとPortable DSPを保持してWAVを束縛する
+
+Musical ExpressionとPortable DSPを含むOSTFPで、元のProduction WAVを追加できるようにした。二つの付随文書、ProductionとScoreへの照合情報、共有素材の束縛は保存候補にも保持される。
 
 ## プラグインを使わずにProduction WAVの束縛を検証する
 

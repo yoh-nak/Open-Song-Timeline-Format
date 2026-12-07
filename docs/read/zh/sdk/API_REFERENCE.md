@@ -1645,7 +1645,7 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 TypeScript 与 JavaScript 使用 `bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)` ，返回 `Promise<ByteSequence>`。Python 使用 `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)` ，返回 `ByteSequence`。传入已审查的 ZIP 标识、保存的 Production 资源 ID、新的 Manifest 素材 ID 和成员路径，以及原始 PCM WAVE 字节。
 
-写入器核对声明的 SHA-256、字节长度、采样率、帧数和通道数。接受仅有一个 Production 附属文档且无历史记录的 OSTFP 2.0.0。添加 WAV 及其 Manifest 绑定，并保留 Production、Score 和其他成员的字节。预览、条件保存和撤销由宿主管理。
+写入器核对声明的 SHA-256、字节长度、采样率、帧数和通道数。接受含有 Production、可选 Musical Expression 与 Portable DSP 且无档案历史的 OSTFP 2.0.0。添加 WAV 和 Manifest 绑定，并保留其他成员字节，包括附属文档及其绑定。其他附属文档角色返回格式不受支持错误。预览、条件保存和撤销由宿主管理。
 
 档案发生变化时返回 `SDK.STALE_ARTIFACT`。资源不存在或已绑定时返回 `SDK.UNRESOLVED_RESOURCE`。音频不匹配、包内素材 ID 重复或成员路径冲突时返回 `SDK.INVALID_ARGUMENT`。包路径和限制错误使用现有的 ZIP 诊断。 [参考示例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 

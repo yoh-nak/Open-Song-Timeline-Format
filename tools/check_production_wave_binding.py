@@ -36,7 +36,7 @@ def pcm_wav(channels, rate):
     return buffer.getvalue()
 
 
-def fixture(take, room, *, project_id="wave-binding-check", frame_count=8):
+def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, companions=False, opaque=False):
     template = ROOT / "examples/6.0/a-path-into-the-chorus.ostfp"
     with ZipFile(template) as bundle:
         members = {name: bundle.read(name) for name in bundle.namelist()}
@@ -60,6 +60,29 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8):
     members[PRODUCTION] = encode(production)
     manifest["documents"].append({"id": "mix", "role": "productionSession", "path": PRODUCTION,
         "family": production["profile"], "version": production["profileVersion"], "required": True, "sha256": digest(members[PRODUCTION])})
+    if companions:
+        evidence_path, evidence = "shared/evidence.bin", b"unchanged shared companion resource"
+        members[evidence_path] = evidence
+        manifest["assets"].append({"id": "shared-evidence", "path": evidence_path, "purpose": "other",
+                                   "mediaType": "application/octet-stream", "sha256": digest(evidence), "sizeBytes": len(evidence)})
+        for role, family, fields in (
+            ("expression", "OSTF-Musical-Expression", {"vocabularies": [], "lanes": []}),
+            ("dsp", "OSTF-Portable-DSP", {"graphs": []}),
+        ):
+            path = f"companions/{role}.json"
+            members[path] = encode({"profile": family, "profileVersion": "1.1.0", "id": role, **fields,
+                "score": production["score"], "productionSha256": digest(members[PRODUCTION]), "resources": [
+                    {"id": "shared", "kind": "evidence", "uri": evidence_path, "sha256": digest(evidence),
+                     "mediaType": "application/octet-stream", "byteLength": len(evidence)}]})
+            manifest["documents"].append({"role": role, "id": role, "path": path, "family": family, "version": "1.1.0",
+                                          "sha256": digest(members[path])})
+            manifest["bindings"].append({"documentPath": path, "resourceKind": role + "Resource", "resourceId": "shared",
+                                         "assetId": "shared-evidence"})
+    if opaque:
+        path = "companions/unknown.json"
+        members[path] = encode({"format": "Example-Opaque", "version": "1.0.0"})
+        manifest["documents"].append({"role": "metadata", "id": "unknown", "path": path, "family": "Example-Opaque",
+                                      "version": "1.0.0", "sha256": digest(members[path])})
     members["manifest.json"] = encode(manifest)
     buffer = BytesIO()
     with ZipFile(buffer, "w", ZIP_STORED) as bundle:
@@ -81,6 +104,19 @@ def main():
     assert (placement.sample_rate_hz, placement.source_frame_count) == (44100, 8)
     assert all(reopened.read_member(name).copy_bytes() == project.read_member(name).copy_bytes()
                for name in project.member_paths if name != "manifest.json")
+    shared = fixture(take, room, companions=True)
+    shared_project = inspect_edition_ostfp(shared, LIMITS)
+    shared_expected = shared_project.original.identify()
+    shared_candidate = bind_ostfp_production_wave(shared, shared_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take).copy_bytes()
+    shared_reopened = inspect_edition_ostfp(shared_candidate, LIMITS)
+    assert all(shared_reopened.read_member(name).copy_bytes() == shared_project.read_member(name).copy_bytes()
+               for name in shared_project.member_paths if name != "manifest.json")
+    for role in ("expression", "dsp"):
+        assert shared_reopened.resolve_resource(f"companions/{role}.json", role + "Resource", "shared").copy_bytes() == (
+            shared_project.read_member("shared/evidence.bin").copy_bytes()
+        )
+    opaque = fixture(take, room, opaque=True)
+    opaque_expected = inspect_edition_ostfp(opaque, LIMITS).original.identify()
 
     wrong_project = fixture(take, room, project_id="different-project")
     wrong_metadata = fixture(take, room, frame_count=9)
@@ -93,12 +129,14 @@ def main():
         ("duplicate-id", candidate, reopened.original.identify(), LIMITS, "room", "pkg-take", "room.wav", room, "SDK.INVALID_ARGUMENT"),
         ("duplicate-path", candidate, reopened.original.identify(), LIMITS, "room", "room", TARGET_PATH.upper(), room, "SDK.INVALID_ARGUMENT"),
         ("archive-limit", source, expected, OstfpLimits(len(source), 16, 100_000), "take", "pkg-take", TARGET_PATH, take, "SDK.RESOURCE_LIMIT"),
+        ("opaque-companion", opaque, opaque_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, "SDK.UNSUPPORTED_FORMAT"),
     ]
     with TemporaryDirectory() as tmp:
         directory = Path(tmp)
         cases = []
         for name, archive, reviewed, limits, resource, asset, path, wav, error in [
-                ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases]:
+                ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
+                ("companions", shared, shared_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases]:
             request = (archive, reviewed, limits, resource, asset, path, wav)
             if error:
                 try:
@@ -115,10 +153,11 @@ def main():
                           "resource": resource, "asset": asset, "path": path, "error": error})
         (directory / "cases.json").write_bytes(encode(cases))
         subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory], check=True, timeout=30)
-        with ZipFile(BytesIO(candidate)) as py, ZipFile(directory / "bound-js.ostfp") as js:
-            assert set(py.namelist()) == set(js.namelist())
-            assert all(py.read(name) == js.read(name) for name in py.namelist())
-    print("PASS installed Production WAV binding: plug-in-free member parity and seven refusals in both SDKs")
+        for label, result in (("correct", candidate), ("companions", shared_candidate)):
+            with ZipFile(BytesIO(result)) as py, ZipFile(directory / f"{label}-bound-js.ostfp") as js:
+                assert set(py.namelist()) == set(js.namelist())
+                assert all(py.read(name) == js.read(name) for name in py.namelist())
+    print("PASS installed Production WAV binding: member parity, Expression and DSP preservation, and eight refusals in both SDKs")
 
 
 if __name__ == "__main__":

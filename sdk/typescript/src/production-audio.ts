@@ -23,10 +23,12 @@ export async function bindOstfpProductionWave(
   const descriptor = parseJson(manifest.copyBytes()) as {
     documents: { path: string; role: string }[]; assets: { id: string; path?: string }[]; history?: unknown;
   };
-  if (descriptor.documents.length !== 1 || descriptor.documents[0]?.role !== "productionSession" || "history" in descriptor) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "A single Production companion without package history is required.");
+  const productionCompanion = descriptor.documents.find(document => document.role === "productionSession");
+  if (!productionCompanion || "history" in descriptor
+      || descriptor.documents.some(document => !["productionSession", "expression", "dsp"].includes(document.role))) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Production with optional Expression or DSP companions and no package history.");
   }
-  const { path } = descriptor.documents[0];
+  const { path } = productionCompanion;
   if (!project.unboundResources.some(row => row.documentPath === path && row.resourceKind === "productionAsset" && row.resourceId === resourceId)) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The selected Production resource is not unbound.");
   }

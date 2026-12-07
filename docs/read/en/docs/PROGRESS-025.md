@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2434
+[All entries](PROGRESS.md) · 2401–2435
+
+<a id="expressionとportable-dspを保持してwavを束縛する"></a>
+## Bind a WAV while preserving Expression and Portable DSP
+
+An OSTFP containing Musical Expression and Portable DSP can now receive the original Production WAV. The candidate retains both companions, their Production and Score pins, and the shared asset bindings.
 
 <a id="プラグインを使わずにproduction-wavの束縛を検証する"></a>
 ## Verify Production WAV binding in a plug-in-free project

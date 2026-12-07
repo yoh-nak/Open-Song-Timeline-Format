@@ -718,7 +718,7 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN -
 
 参考重新绑定测试为 Production 素材未绑定的 OSTFP 提供原始检测 WAV，核对已审查的档案标识和保存的 WAV 哈希、长度与音频布局。候选档案添加 WAV 和 Manifest 绑定，保留原始 Production 和 Score 字节。Windows 核对两种保存的路径状态，并拒绝过时项目、字节不同的 WAV 和已绑定的源素材。
 
-TypeScript、JavaScript 和 Python 支持将原始 WAV 绑定至单一附属文档 OSTFP 2.0.0 中明确选定的未绑定 Production 音频资源。CLAP 测试比对两套 SDK 生成的候选包成员。 [火灾合同](../sdk/API_REFERENCE.md#bind-the-original-production-wav)
+TypeScript、JavaScript 和 Python 将原始 WAV 绑定到 OSTFP 2.0.0 中明确选定的未绑定 Production 音频资源。可选的 Musical Expression 和 Portable DSP 文档保留原始字节、Production 与 Score 校验信息和现有资源绑定。CLAP 和分发测试比对两套 SDK 的候选包成员。 [火灾合同](../sdk/API_REFERENCE.md#bind-the-original-production-wav)
 
 分发测试也会在无插件的 OSTFP 中绑定立体声录音。验证所选音频区域的位置、另一资源的未绑定状态以及两套 SDK 的包成员一致性。拒绝不同的项目、音频或声明布局不符、重复绑定、输出路径冲突以及档案超限。
 

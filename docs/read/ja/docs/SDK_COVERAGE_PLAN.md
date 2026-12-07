@@ -718,7 +718,7 @@ OS間の比較では、各OSのネイティブアダプターで取得した結�
 
 参考実装の再束縛試験では、Production素材が未束縛のOSTFPへ元の検出用WAVを渡します。確認済みのパッケージの識別情報、保存済みのWAVのハッシュ、長さ、音声レイアウトを照合します。保存候補にWAVとManifestの束縛を加え、ProductionとScoreの元のバイトを保持します。Windowsで無効と有効の両経路を照合し、古いプロジェクト、バイトが異なるWAV、束縛済みの素材を拒否します。
 
-TypeScript、JavaScript、Pythonで、付随文書が一つのOSTFP 2.0.0から未束縛のProduction音声素材を明示的に選び、元のWAVを束縛できます。CLAP参考試験では両SDKが作った保存候補のメンバーを照合します。 [API契約](../sdk/API_REFERENCE.md#bind-the-original-production-wav)
+TypeScript、JavaScript、Pythonで、OSTFP 2.0.0の未束縛のProduction音声素材を明示的に選び、元のWAVを束縛できます。Musical ExpressionとPortable DSPの文書は、原本のバイト、ProductionとScoreの照合情報、既存の素材束縛を保持します。CLAPと配布の試験で両SDKが作った保存候補のメンバーを照合します。 [API契約](../sdk/API_REFERENCE.md#bind-the-original-production-wav)
 
 配布試験ではプラグインを持たないOSTFPでもステレオ録音を束縛します。選択した音声リージョンの配置、別の素材の未束縛状態、両SDKのメンバー内容を照合します。別のプロジェクト、音声や宣言レイアウトの不一致、二重束縛や出力パスの衝突、アーカイブ上限の超過は拒否します。
 

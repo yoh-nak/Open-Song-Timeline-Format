@@ -7,7 +7,7 @@
 
 | 记录编号（最早为 1） | 日期 | 本页首个标题 |
 |---|---|---|
-| [2401–2434](PROGRESS-025.md) | — | 在无插件项目中验证 Production WAV 绑定 |
+| [2401–2435](PROGRESS-025.md) | — | 绑定 WAV 并保留 Expression 和 Portable DSP |
 | [2301–2400](PROGRESS-024.md) | — | 通过 SDK 保存侧链连接增益 |
 | [2201–2300](PROGRESS-023.md) | — | 将 Portable DSP 的 C 音源直接渲染到独立声道缓冲区 |
 | [2101–2200](PROGRESS-022.md) | — | 将档案 014 全部 100 条记录列入四种语言索引 |

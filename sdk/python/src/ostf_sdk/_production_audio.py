@@ -22,9 +22,11 @@ def bind_ostfp_production_wave(
     manifest = project.read_member("manifest.json")
     descriptor = parse_json(manifest.copy_bytes())
     documents = descriptor["documents"]
-    if len(documents) != 1 or documents[0]["role"] != "productionSession" or "history" in descriptor:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "A single Production companion without package history is required.")
-    path = documents[0]["path"]
+    production_companion = next((document for document in documents if document["role"] == "productionSession"), None)
+    if (production_companion is None or "history" in descriptor
+            or any(document["role"] not in {"productionSession", "expression", "dsp"} for document in documents)):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Production with optional Expression or DSP companions and no package history.")
+    path = production_companion["path"]
     if not any(row.document_path == path and row.resource_kind == "productionAsset" and row.resource_id == resource_id
                for row in project.unbound_resources):
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "The selected Production resource is not unbound.")

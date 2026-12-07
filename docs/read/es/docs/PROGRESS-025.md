@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2434
+[Todos los registros](PROGRESS.md) · 2401–2435
+
+<a id="expressionとportable-dspを保持してwavを束縛する"></a>
+## Vincular un WAV conservando Expression y Portable DSP
+
+Un OSTFP con Musical Expression y Portable DSP puede incorporar el WAV original de Production. El candidato conserva ambos documentos adjuntos, sus anclajes de Production y Score y los vínculos de recursos compartidos.
 
 <a id="プラグインを使わずにproduction-wavの束縛を検証する"></a>
 ## Verificar el vínculo WAV de Production en un proyecto sin complementos

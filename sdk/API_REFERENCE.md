@@ -1551,7 +1551,7 @@ An invalid gain in the selected saved connection yields `SDK.INVALID_STRUCTURE`.
 
 TypeScript and JavaScript use `bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)` and receive a `Promise<ByteSequence>`. Python uses `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)` and receives a `ByteSequence`. Pass the reviewed ZIP identity, the saved Production resource ID, a new Manifest asset ID and member path, and the original PCM WAVE bytes.
 
-The writer checks the declared SHA-256, byte length, sample rate, frame count and channel count. It accepts an OSTFP 2.0.0 package with one Production companion and no history. It appends the WAV and its Manifest binding and preserves the Production, Score and other member bytes. The host owns preview, conditional save and Undo.
+The writer checks the declared SHA-256, byte length, sample rate, frame count and channel count. It accepts OSTFP 2.0.0 with a Production document, optional Musical Expression and Portable DSP companions, and no package history. It appends the WAV and its Manifest binding and preserves every other member byte, including the companion documents and their bindings. Other companion roles yield an unsupported-format error. The host owns preview, conditional save and Undo.
 
 A changed archive yields `SDK.STALE_ARTIFACT`. A resource that is missing or already bound yields `SDK.UNRESOLVED_RESOURCE`. Mismatched audio, a duplicate package asset ID or a colliding member path yields `SDK.INVALID_ARGUMENT`. Package path and limit errors use the existing ZIP diagnostics. [Reference example](../examples/sdk/tools-editing/bind-production-wave.mjs)
 

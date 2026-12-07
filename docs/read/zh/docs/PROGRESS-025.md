@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2434
+[全部记录](PROGRESS.md) · 2401–2435
+
+<a id="expressionとportable-dspを保持してwavを束縛する"></a>
+## 绑定 WAV 并保留 Expression 和 Portable DSP
+
+含 Musical Expression 和 Portable DSP 的 OSTFP 现在可以加入原始 Production WAV。候选档案保留两个附属文档、它们的 Production 和 Score 校验信息以及共享素材绑定。
 
 <a id="プラグインを使わずにproduction-wavの束縛を検証する"></a>
 ## 在无插件项目中验证 Production WAV 绑定
