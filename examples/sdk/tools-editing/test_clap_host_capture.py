@@ -187,6 +187,14 @@ def check_native_region_capture(reference):
             observation.write_text(json.dumps(report), encoding="utf-8")
             with test.assertRaisesRegex(AssertionError, "detector crop or mixed identity differs"):
                 verify_native_detector_evidence(folder)
+            if route["sourceMuted"]:
+                for field in ("sourceMuted", "followMute"):
+                    report = json.loads(original_observation)
+                    route = report["detector"]["routeProcessing"]
+                    route[field] = not route[field]
+                    observation.write_text(json.dumps(report), encoding="utf-8")
+                    with test.assertRaisesRegex(AssertionError, "detector crop or mixed identity differs"):
+                        verify_native_detector_evidence(folder)
 
         # Even a coherently rehashed output must agree with the expected audio.
         offset = next(offset for offset in range(0, len(original_pcm), 8)

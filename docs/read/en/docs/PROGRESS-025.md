@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2427
+[All entries](PROGRESS.md) · 2401–2428
+
+<a id="clapの検出経路がミュートに追従する設定を検証する"></a>
+## Verify whether the CLAP detector follows source mute
+
+Use two OSTFP projects with a muted source channel and toggle only followMute on the post-fader route. Following mute silences the detector. The independent route produces the same stereo output as before the source was muted. In the earlier GitHub tap run, Linux and Windows produced byte-identical output for all 3000 reopened stereo frames per tap.
 
 <a id="clapのプリポストフェーダーを再オープンで照合する"></a>
 ## Verify CLAP pre-fader and post-fader taps after reopening

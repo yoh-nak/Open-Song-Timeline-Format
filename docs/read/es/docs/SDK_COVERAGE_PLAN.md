@@ -708,6 +708,8 @@ La prueba de ganancia de región nativa reduce a la mitad la amplitud de la señ
 
 Las pruebas de toma nativa usan las mismas regiones de audio y comparan las capturas pre-fader y post-fader. La observación registra por separado los hashes de la mezcla de regiones y la señal enrutada al detector. La verificación sin conexión reconstruye ambas señales desde el OSTFP, rechaza cambios de toma en la observación y comprueba el estéreo al reabrir.
 
+Las pruebas nativas de silencio reabren la ruta post-fader con el canal de origen silenciado. Con followMute activado, el detector enrutado queda en silencio y el compresor deja pasar la señal principal. Con followMute desactivado, la salida coincide con el caso sin silenciar. Ambas conservan la mezcla original de regiones en la observación y verifican por separado la señal enrutada.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

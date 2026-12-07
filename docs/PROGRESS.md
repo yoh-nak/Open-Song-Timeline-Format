@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPの検出経路がミュートに追従する設定を検証する
+
+送信元チャンネルをミュートしたOSTFPを二つ作り、ポストフェーダーの followMute だけを切り替える。追従する設定では検出信号が無音になり、追従しない設定ではミュート前と同じステレオ出力になる。先行するタップ位置のGitHub試験では、LinuxとWindowsでプリ／ポストそれぞれの再オープン出力3,000フレームがバイト単位で一致した。
+
 ## CLAPのプリ／ポストフェーダーを再オープンで照合する
 
 同じリージョンを合成し、経路ゲインで振幅を半分にする。ポストフェーダーでは送信元チャンネルのゲインも適用し、さらに振幅を半分にする。両参考ホストと別プロセスの再オープンで、それぞれの出力を照合する。先行する44.1 kHzのGitHub試験では、LinuxとWindowsの成果物から再オープン要求を照合し、ステレオ3,000フレームがバイト単位で一致した。

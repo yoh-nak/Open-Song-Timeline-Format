@@ -1,4 +1,6 @@
 {
+  "CLAPの検出経路がミュートに追従する設定を検証する": "Verify whether the CLAP detector follows source mute",
+  "送信元チャンネルをミュートしたOSTFPを二つ作り、ポストフェーダーの followMute だけを切り替える。追従する設定では検出信号が無音になり、追従しない設定ではミュート前と同じステレオ出力になる。先行するタップ位置のGitHub試験では、LinuxとWindowsでプリ／ポストそれぞれの再オープン出力3,000フレームがバイト単位で一致した。": "Use two OSTFP projects with a muted source channel and toggle only followMute on the post-fader route. Following mute silences the detector. The independent route produces the same stereo output as before the source was muted. In the earlier GitHub tap run, Linux and Windows produced byte-identical output for all 3000 reopened stereo frames per tap.",
   "CLAPのプリ／ポストフェーダーを再オープンで照合する": "Verify CLAP pre-fader and post-fader taps after reopening",
   "同じリージョンを合成し、経路ゲインで振幅を半分にする。ポストフェーダーでは送信元チャンネルのゲインも適用し、さらに振幅を半分にする。両参考ホストと別プロセスの再オープンで、それぞれの出力を照合する。先行する44.1 kHzのGitHub試験では、LinuxとWindowsの成果物から再オープン要求を照合し、ステレオ3,000フレームがバイト単位で一致した。": "Mix the same Regions and halve the amplitude with the route gain. The post-fader tap also applies the source channel gain and halves the amplitude again. The two reference hosts and the separate reopen process verify both outputs. In the earlier 44.1 kHz GitHub run, the Linux and Windows exports matched the reopen request and all 3000 stereo frames byte for byte.",
   "保存したリージョンゲインでCLAPを再生する": "Replay CLAP with saved Region gain",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2427
+[Todos los registros](PROGRESS.md) · 2401–2428
+
+<a id="clapの検出経路がミュートに追従する設定を検証する"></a>
+## Verificar si el detector CLAP sigue el silencio del origen
+
+Se usan dos proyectos OSTFP con el canal de origen silenciado y se cambia solo followMute en la ruta post-fader. Si la ruta sigue el silencio, el detector queda en silencio. La ruta independiente mantiene la misma salida estéreo que antes de silenciar el origen. En la prueba anterior de GitHub, las 3000 tramas estéreo reabiertas de cada toma coincidieron byte a byte en Linux y Windows.
 
 <a id="clapのプリポストフェーダーを再オープンで照合する"></a>
 ## Verificar las tomas pre-fader y post-fader de CLAP tras reabrir
