@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2436
+[Todos los registros](PROGRESS.md) · 2401–2437
+
+<a id="元の証拠を履歴に残してwavを束縛する"></a>
+## Vincular un WAV y conservar la evidencia original en el historial
+
+Al indicar los ID de historial y evidencia, el candidato conserva el OSTFP anterior y crea evidencia del paquete que referencia el WAV añadido. La reproducibilidad queda como desconocida y la evidencia original puede recuperarse del historial.
 
 <a id="履歴内の証拠を保持してproduction-wavを束縛する"></a>
 ## Vincular un WAV de Production conservando la evidencia histórica

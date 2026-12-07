@@ -103,6 +103,7 @@
 | [previewOstfpScoreSubtitleEdit](#previewostfpscoresubtitleedit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [previewOstfpScoreSubtitleRemoval](#previewostfpscoresubtitleremoval) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
 | [previewOstfpScoreTitleEdit](#previewostfpscoretitleedit) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
+| [ProductionWaveEvidenceReview](#productionwaveevidencereview) | 在绑定 WAV 前将已审查项目保存在历史中 | 指定历史保存位置和新证据 ID，并从历史中恢复编辑前的证据。 |
 | [readCoreSourceFramePositions](#readcoresourceframepositions) | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 |
 | [readOstfpDocumentBytes](#readostfpdocumentbytes) | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 |
 | [removeCandidateProductionHostExtension](#removecandidateproductionhostextension) | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 |
@@ -268,14 +269,14 @@ AudioModelPlaybackError
 为未绑定的 Production 音频源暂存经验证的原始 PCM WAVE。
 
 ~~~typescript
-bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, resourceId: string, assetId: string, memberPath: string, wav: Uint8Array): Promise<ByteSequence>
+bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, resourceId: string, assetId: string, memberPath: string, wav: Uint8Array, review?: ProductionWaveEvidenceReview): Promise<ByteSequence>
 ~~~
 
-**调用方式** `await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)`
+**调用方式** `await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav, review)`
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L8)
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L9)
 
 ## CoreSourceFramePosition
 
@@ -2382,6 +2383,33 @@ previewOstfpScoreTitleEdit(source: Uint8Array, title: string, limits: OstfpLimit
 **返回值** `Promise<Readonly<OstfpScoreTitleEditPreview>>`
 
 [声明](../../../../../../sdk/typescript/src/package.ts#L5275) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L854)
+
+## ProductionWaveEvidenceReview
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#productionwaveevidencereview) · [JA](../../../../ja/sdk/reference/typescript/archive.md#productionwaveevidencereview) · [ES](../../../../es/sdk/reference/typescript/archive.md#productionwaveevidencereview)
+
+**使用场景**　在绑定 WAV 前将已审查项目保存在历史中。
+
+**可以获得什么**　指定历史保存位置和新证据 ID，并从历史中恢复编辑前的证据。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+~~~typescript
+ProductionWaveEvidenceReview
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `historyId: string` | — |
+| `historyPath: string` | — |
+| `newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>` | — |
+| `maxDocumentBytes: number` | — |
+
+**使用的** [bindOstfpProductionWave](archive.md#bindostfpproductionwave)
+
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav)
 
 ## readCoreSourceFramePositions
 

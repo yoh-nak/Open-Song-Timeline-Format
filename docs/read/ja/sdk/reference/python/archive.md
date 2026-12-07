@@ -123,6 +123,7 @@
 | [preview_ostfp_score_subtitle_edit](#preview_ostfp_score_subtitle_edit) | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [preview_ostfp_score_subtitle_removal](#preview_ostfp_score_subtitle_removal) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
 | [preview_ostfp_score_title_edit](#preview_ostfp_score_title_edit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい。 | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [ProductionWaveEvidenceReview](#productionwaveevidencereview) | WAV束縛の前に確認済みプロジェクトを履歴へ保存したい | 保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。 |
 | [read_core_source_frame_positions](#read_core_source_frame_positions) | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 |
 | [read_ostfp_document_bytes](#read_ostfp_document_bytes) | パッケージから特定のScoreや付属文書を原本のまま取り出したい。 | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 |
 | [remove_candidate_production_host_extension](#remove_candidate_production_host_extension) | プロジェクトから指定したホスト拡張だけを外したい。 | 一意に特定した拡張を取り除いたパッケージを得られる。 |
@@ -286,14 +287,14 @@ AudioModelPlaybackError
 未束縛のProduction音声素材に対し、元のPCM WAVEを照合して保存候補を作ります。
 
 ~~~python
-bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, resource_id: str, asset_id: str, member_path: str, wav: bytes | bytearray) -> ByteSequence
+bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, resource_id: str, asset_id: str, member_path: str, wav: bytes | bytearray, *, review: ProductionWaveEvidenceReview | None=None) -> ByteSequence
 ~~~
 
-**呼び出し方** `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)`
+**呼び出し方** `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav, review=review)`
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L11) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L61) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
 
 ## CandidateAudioCompRenderReference
 
@@ -2943,6 +2944,33 @@ preview_ostfp_score_title_edit(source: bytes | bytearray, title: str, limits: Os
 **戻り値** `OstfpScoreTitleEditPreview`
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5822) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L798)
+
+## ProductionWaveEvidenceReview
+
+[EN](../../../../en/sdk/reference/python/archive.md#productionwaveevidencereview) · [ES](../../../../es/sdk/reference/python/archive.md#productionwaveevidencereview) · [ZH](../../../../zh/sdk/reference/python/archive.md#productionwaveevidencereview)
+
+**使う場面**　WAV束縛の前に確認済みプロジェクトを履歴へ保存したい。
+
+**得られるもの**　保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+~~~python
+ProductionWaveEvidenceReview
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `history_id: str` | — |
+| `history_path: str` | — |
+| `new_ids: Mapping[str, str]` | — |
+| `max_document_bytes: int` | — |
+
+**この型を使う操作** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L17) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav)
 
 ## read_core_source_frame_positions
 

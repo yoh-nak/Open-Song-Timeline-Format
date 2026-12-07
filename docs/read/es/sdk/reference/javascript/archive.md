@@ -201,12 +201,12 @@ AudioModelPlaybackError
 Prepara el PCM WAVE original verificado para un recurso de audio Production sin vincular.
 
 ~~~js
-await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)
+await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav, review)
 ~~~
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L8)
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L9)
 
 ## extractOstfpInterchangeOriginal
 

@@ -58,7 +58,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Interpret expression and process audio](audio.md) | 6 |
 | [Check capabilities and reproducibility](evidence.md) | 28 |
 | [Read Lite and convert formats](migrate.md) | 61 |
-| [Open packages and resolve resources](archive.md) | 131 |
+| [Open packages and resolve resources](archive.md) | 132 |
 | [Read scores, notes, timing and history](score.md) | 42 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 7 |
 
@@ -362,6 +362,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [previewOstfpScoreTitleEdit](archive.md#previewostfpscoretitleedit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [ProductionWaveEvidenceReview](archive.md#productionwaveevidencereview) | Keep the reviewed project in history before binding a WAV | Specify the history destination and new evidence IDs, then recover the pre-edit evidence from history. |
 | [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline) | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. |
 | [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline) | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. |
 | [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
@@ -480,6 +481,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpSidechainInspection](archive.md#ostfpsidechaininspection) | Check which signal paths remain active under solo or sidechaining. | Inspect the selected source channels and sidechain connections and their enabled state. |
 | [OstfpSoloInspection](archive.md#ostfpsoloinspection) | Check which signal paths remain active under solo or sidechaining. | Inspect the selected source channels and sidechain connections and their enabled state. |
 | [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. |
+| [ProductionWaveEvidenceReview](archive.md#productionwaveevidencereview) | Keep the reviewed project in history before binding a WAV | Specify the history destination and new evidence IDs, then recover the pre-edit evidence from history. |
 | [removeCandidateProductionHostExtension](archive.md#removecandidateproductionhostextension) | Remove one specified host extension from a project. | Get the package with the uniquely identified extension removed. |
 | [removeOstfpDeviceAutomationPoint](archive.md#removeostfpdeviceautomationpoint) | Remove one point from a device's step automation. | Returns an OSTFP after checking the original ZIP and removing the point at the specified Source Tick while retaining other points. |
 | [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
@@ -1134,6 +1136,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [previewOstfpScoreTitleEdit](archive.md#previewostfpscoretitleedit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [ProductionWaveEvidenceReview](archive.md#productionwaveevidencereview) | Keep the reviewed project in history before binding a WAV | Specify the history destination and new evidence IDs, then recover the pre-edit evidence from history. |
 | [projectCandidateCoreToBaseline](migrate.md#projectcandidatecoretobaseline) | Send a supported 6.0 score to a DAW that reads 5.4. | Get a 5.4 Core projection for the subset that can reproduce the original score when migrated back. |
 | [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline) | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. |
 | [projectCoreToLite](migrate.md#projectcoretolite) | Allow selected song information to be omitted when exchanging Lite. | Project with explicitly allowed Song omissions. Choose strict conversion for a lossless round trip. |

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 元の証拠を履歴に残してWAVを束縛する
+
+履歴IDと新しい証拠IDを明示すると、編集前のOSTFPを保存候補の履歴に収め、追加したWAVを参照する証拠文書を作成できる。再現性の判定は未確認とし、編集前の証拠は履歴からそのまま復元できる。
+
 ## 履歴内の証拠を保持してProduction WAVを束縛する
 
 WAVを束縛したOSTFPから履歴プロジェクトを復元し、元の証拠を含むZIPがバイト単位で一致することを両SDKで確認した。現在のパッケージに付いた証拠は別途確認が必要なため、操作を拒否する。

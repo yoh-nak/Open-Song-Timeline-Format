@@ -717,6 +717,8 @@ TypeScript, JavaScript and Python bind the original WAV to an explicitly selecte
 
 The distribution exercise also binds a stereo recording in an OSTFP without plug-ins. It verifies the selected Audio Region placement, the other unbound resource, and member equality in both SDKs. A different project, wrong audio or declared layout, duplicate binding or output path, and an exceeded archive limit are rejected.
 
+The explicit review option stores the pre-edit OSTFP and reissues the embedded package evidence against the Manifest with the new WAV binding. The tests restore the original evidence ZIP and check that the new reproducibility assertion is unknown. The SDKs produce equivalent evidence documents even if their JSON number formatting differs.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

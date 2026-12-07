@@ -58,7 +58,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [演奏表現と信号処理を扱う](audio.md) | 6 |
 | [対応能力・根拠・再現性を確かめる](evidence.md) | 28 |
 | [Liteファイルを読み、版や形式を変換する](migrate.md) | 61 |
-| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 131 |
+| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 132 |
 | [譜面・ノート・時間軸・編集履歴を調べる](score.md) | 42 |
 | [原本のバイト・版・診断を扱う](bytes.md) | 7 |
 
@@ -363,6 +363,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
 | [previewOstfpScoreTitleEdit](archive.md#previewostfpscoretitleedit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい。 | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [ProductionWaveEvidenceReview](archive.md#productionwaveevidencereview) | WAV束縛の前に確認済みプロジェクトを履歴へ保存したい | 保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。 |
 | [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい。 | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
 | [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい。 | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
 | [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) | AIへ現在の制作状態から楽曲部分を渡したい。 | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
@@ -481,6 +482,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpSidechainInspection](archive.md#ostfpsidechaininspection) | ソロ再生やサイドチェーンで実際に残る信号経路を確認したい。 | 選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。 |
 | [OstfpSoloInspection](archive.md#ostfpsoloinspection) | ソロ再生やサイドチェーンで実際に残る信号経路を確認したい。 | 選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。 |
 | [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | プラグインを使えない環境で、保存された代替レンダーを探したい。 | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 |
+| [ProductionWaveEvidenceReview](archive.md#productionwaveevidencereview) | WAV束縛の前に確認済みプロジェクトを履歴へ保存したい | 保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。 |
 | [removeCandidateProductionHostExtension](archive.md#removecandidateproductionhostextension) | プロジェクトから指定したホスト拡張だけを外したい。 | 一意に特定した拡張を取り除いたパッケージを得られる。 |
 | [removeOstfpDeviceAutomationPoint](archive.md#removeostfpdeviceautomationpoint) | デバイスのステップオートメーション点を1点削除したい。 | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 |
 | [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
@@ -1142,6 +1144,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
 | [previewOstfpScoreTitleEdit](archive.md#previewostfpscoretitleedit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい。 | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [ProductionWaveEvidenceReview](archive.md#productionwaveevidencereview) | WAV束縛の前に確認済みプロジェクトを履歴へ保存したい | 保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。 |
 | [projectCandidateCoreToBaseline](migrate.md#projectcandidatecoretobaseline) | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい。 | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 |
 | [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい。 | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
 | [projectCoreToLite](migrate.md#projectcoretolite) | 曲情報の一部を省略してLiteで交換したい。 | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 |

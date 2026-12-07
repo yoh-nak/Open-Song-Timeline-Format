@@ -200,12 +200,12 @@ AudioModelPlaybackError
 Stage a verified original PCM WAVE for an unbound Production audio source.
 
 ~~~js
-await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)
+await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav, review)
 ~~~
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L8)
+[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L9)
 
 ## extractOstfpInterchangeOriginal
 

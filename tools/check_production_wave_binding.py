@@ -12,7 +12,8 @@ import wave
 from zipfile import ZIP_STORED, ZipFile
 
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
-from ostf_sdk import OstfpLimits, SdkError, bind_ostfp_production_wave, inspect_edition_ostfp, restore_candidate_history_snapshot
+from ostf_sdk import (OstfpLimits, ProductionWaveEvidenceReview, SdkError, bind_ostfp_production_wave, inspect_edition_ostfp,
+                      restore_candidate_history_snapshot)
 from ostf_sdk._package_evidence import build_package_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,11 +92,12 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
         manifest["history"] = [{"id": "reviewed", "path": history_path, "kind": "project", "formatVersion": "2.0.0",
                                 "sha256": digest(archived), "byteLength": len(archived)}]
     if active_evidence:
-        path, identifier, role = "evidence/reproduction.json", "original-evidence", "reproducibility"
-        evidence = build_package_evidence(manifest, role, identifier)
-        members[path] = encode(evidence)
-        manifest["documents"].append({"id": identifier, "role": role, "path": path, "family": evidence["profile"],
-                                      "version": evidence["profileVersion"], "sha256": digest(members[path])})
+        for role in ("generation", "reproducibility"):
+            path, identifier = f"evidence/{role}.json", f"original-{role}"
+            evidence = build_package_evidence(manifest, role, identifier)
+            members[path] = encode(evidence)
+            manifest["documents"].append({"id": identifier, "role": role, "path": path, "family": evidence["profile"],
+                                          "version": evidence["profileVersion"], "sha256": digest(members[path])})
     members["manifest.json"] = encode(manifest)
     buffer = BytesIO()
     with ZipFile(buffer, "w", ZIP_STORED) as bundle:
@@ -141,6 +143,18 @@ def main():
     restored = restore_candidate_history_snapshot(history_candidate, LIMITS, "reviewed", LIMITS)
     assert restored.output.copy_bytes() == active and restored.output_identity == active_expected
     assert history_reopened.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
+    reviewed = ProductionWaveEvidenceReview("before-bind", "history/before-bind.ostfp",
+                                            {"generation": "bound-generation", "reproducibility": "bound-reproducibility"}, 16_000)
+    review_request = (active, active_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take)
+    reviewed_candidate = bind_ostfp_production_wave(*review_request, review=reviewed).copy_bytes()
+    rebound = inspect_edition_ostfp(reviewed_candidate, LIMITS)
+    new_evidence = json.loads(rebound.read_member("evidence/reproducibility.json").copy_bytes())
+    assert new_evidence["assertion"] == "unknown" and new_evidence["id"] == "bound-reproducibility"
+    assert new_evidence["subject"]["bindings"][-1]["resourceId"] == "take"
+    assert new_evidence["subject"]["history"][-1]["sha256"] == active_expected.sha256
+    assert json.loads(rebound.read_member("evidence/generation.json").copy_bytes())["id"] == "bound-generation"
+    assert rebound.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
+    assert restore_candidate_history_snapshot(reviewed_candidate, LIMITS, reviewed.history_id, LIMITS).output.copy_bytes() == active
 
     wrong_project = fixture(take, room, project_id="different-project")
     wrong_metadata = fixture(take, room, frame_count=9)
@@ -156,34 +170,58 @@ def main():
         ("opaque-companion", opaque, opaque_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, "SDK.UNSUPPORTED_FORMAT"),
         ("active-evidence", active, active_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, "SDK.UNSUPPORTED_FORMAT"),
     ]
+    review_cases = {
+        "reviewed-evidence": (reviewed, None),
+        "missing-evidence-id": (ProductionWaveEvidenceReview(reviewed.history_id, reviewed.history_path,
+                                {"generation": "new-generation"}, 16_000), "SDK.INVALID_ARGUMENT"),
+        "history-path-conflict": (ProductionWaveEvidenceReview(reviewed.history_id, TARGET_PATH,
+                                   reviewed.new_ids, 16_000), "SDK.INVALID_ARGUMENT"),
+        "evidence-limit": (ProductionWaveEvidenceReview(reviewed.history_id, reviewed.history_path,
+                          reviewed.new_ids, 1), "SDK.RESOURCE_LIMIT"),
+    }
     with TemporaryDirectory() as tmp:
         directory = Path(tmp)
         cases = []
-        for name, archive, reviewed, limits, resource, asset, path, wav, error in [
+        for name, archive, expected_identity, limits, resource, asset, path, wav, error in [
                 ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("companions", shared, shared_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
-                ("history", history, history_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases]:
-            request = (archive, reviewed, limits, resource, asset, path, wav)
+                ("history", history, history_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases,
+                *((label, *review_request, error) for label, (_, error) in review_cases.items())]:
+            request = (archive, expected_identity, limits, resource, asset, path, wav)
+            review = review_cases[name][0] if name in review_cases else None
             if error:
                 try:
-                    bind_ostfp_production_wave(*request)
+                    bind_ostfp_production_wave(*request, review=review)
                 except SdkError as failure:
                     assert failure.diagnostic.code == error, (name, failure)
                 else:
                     raise AssertionError(f"Accepted {name}")
             (directory / f"{name}.ostfp").write_bytes(archive)
             (directory / f"{name}.wav").write_bytes(wav)
-            cases.append({"name": name, "expected": {"sha256": reviewed.sha256, "byteLength": reviewed.byte_length},
+            cases.append({"name": name, "expected": {"sha256": expected_identity.sha256, "byteLength": expected_identity.byte_length},
                           "limits": {"maxArchiveBytes": limits.max_archive_bytes, "maxMembers": limits.max_members,
                                      "maxExpandedBytes": limits.max_expanded_bytes},
-                          "resource": resource, "asset": asset, "path": path, "error": error})
+                          "resource": resource, "asset": asset, "path": path, "error": error,
+                          "review": {"historyId": review.history_id, "historyPath": review.history_path, "newIds": review.new_ids,
+                                     "maxDocumentBytes": review.max_document_bytes} if review else None})
         (directory / "cases.json").write_bytes(encode(cases))
         subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory], check=True, timeout=30)
-        for label, result in (("correct", candidate), ("companions", shared_candidate), ("history", history_candidate)):
+        for label, result in (("correct", candidate), ("companions", shared_candidate), ("history", history_candidate),
+                              ("reviewed-evidence", reviewed_candidate)):
             with ZipFile(BytesIO(result)) as py, ZipFile(directory / f"{label}-bound-js.ostfp") as js:
                 assert set(py.namelist()) == set(js.namelist())
-                assert all(py.read(name) == js.read(name) for name in py.namelist())
-    print("PASS installed Production WAV binding: companion and historical evidence preservation, member parity and nine refusals in both SDKs")
+                rewritten = {"manifest.json", "evidence/generation.json", "evidence/reproducibility.json"} if label == "reviewed-evidence" else set()
+                assert all(py.read(name) == js.read(name) for name in py.namelist() if name not in rewritten)
+                if rewritten:
+                    for path in rewritten - {"manifest.json"}:
+                        assert json.loads(py.read(path)) == json.loads(js.read(path))
+                    manifests = [json.loads(archive.read("manifest.json")) for archive in (py, js)]
+                    for manifest in manifests:
+                        for document in manifest["documents"]:
+                            if document["path"] in rewritten:
+                                del document["sha256"]  # Member digests were independently verified by each reader.
+                    assert manifests[0] == manifests[1]
+    print("PASS installed Production WAV binding: companion preservation, equivalent explicit evidence reissue and twelve refusals")
 
 
 if __name__ == "__main__":

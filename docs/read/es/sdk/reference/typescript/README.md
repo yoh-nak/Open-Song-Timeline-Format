@@ -59,7 +59,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Interpretar la expresión y procesar audio](audio.md) | 6 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 28 |
 | [Leer Lite y convertir formatos](migrate.md) | 61 |
-| [Abrir proyectos y resolver recursos](archive.md) | 131 |
+| [Abrir proyectos y resolver recursos](archive.md) | 132 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 42 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 7 |
 
@@ -364,6 +364,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
 | [previewOstfpScoreTitleEdit](archive.md#previewostfpscoretitleedit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [ProductionWaveEvidenceReview](archive.md#productionwaveevidencereview) | Guardar en el historial el proyecto revisado antes de vincular un WAV | Indicar dónde guardar el historial y los nuevos ID de evidencia y recuperar la evidencia anterior desde el historial. |
 | [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
 | [projectDraftOstfpToBaseline](migrate.md#projectdraftostfptobaseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
 | [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
@@ -482,6 +483,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpSidechainInspection](archive.md#ostfpsidechaininspection) | Comprueba qué rutas de señal siguen activas con solo o cadena lateral. | Examina los canales fuente seleccionados, las conexiones de cadena lateral y su estado de activación. |
 | [OstfpSoloInspection](archive.md#ostfpsoloinspection) | Comprueba qué rutas de señal siguen activas con solo o cadena lateral. | Examina los canales fuente seleccionados, las conexiones de cadena lateral y su estado de activación. |
 | [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
+| [ProductionWaveEvidenceReview](archive.md#productionwaveevidencereview) | Guardar en el historial el proyecto revisado antes de vincular un WAV | Indicar dónde guardar el historial y los nuevos ID de evidencia y recuperar la evidencia anterior desde el historial. |
 | [removeCandidateProductionHostExtension](archive.md#removecandidateproductionhostextension) | Elimina del proyecto una extensión concreta del anfitrión. | Obtén el paquete sin la extensión identificada de forma inequívoca. |
 | [removeOstfpDeviceAutomationPoint](archive.md#removeostfpdeviceautomationpoint) | Elimina un punto de automatización escalonada de un dispositivo. | Devuelve un OSTFP tras comprobar el ZIP original y eliminar el punto del Source Tick indicado, conservando los demás puntos. |
 | [replaceCandidateProductionHostExtension](archive.md#replacecandidateproductionhostextension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
@@ -1143,6 +1145,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
 | [previewOstfpScoreTitleEdit](archive.md#previewostfpscoretitleedit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [ProductionWaveEvidenceReview](archive.md#productionwaveevidencereview) | Guardar en el historial el proyecto revisado antes de vincular un WAV | Indicar dónde guardar el historial y los nuevos ID de evidencia y recuperar la evidencia anterior desde el historial. |
 | [projectCandidateCoreToBaseline](migrate.md#projectcandidatecoretobaseline) | Envía una partitura 6.0 compatible a un DAW que lee 5.4. | Obtén la proyección a Core 5.4 para los casos que permiten recuperar la partitura original al migrarla de nuevo. |
 | [projectCandidateOstfpToBaseline](migrate.md#projectcandidateostfptobaseline) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
 | [projectCoreToLite](migrate.md#projectcoretolite) | Permite omitir ciertos datos de la canción al intercambiarla en Lite. | Proyecta con las omisiones de Song permitidas expresamente. Usa la conversión estricta si el viaje de ida y vuelta debe conservar todo. |

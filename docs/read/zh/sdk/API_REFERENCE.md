@@ -1645,7 +1645,9 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 TypeScript 与 JavaScript 使用 `bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)` ，返回 `Promise<ByteSequence>`。Python 使用 `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)` ，返回 `ByteSequence`。传入已审查的 ZIP 标识、保存的 Production 资源 ID、新的 Manifest 素材 ID 和成员路径，以及原始 PCM WAVE 字节。
 
-写入器核对保存的 SHA-256、长度、采样率、帧数和通道数。将 WAV 及其 Manifest 绑定加入含 Production 以及可选 Musical Expression 和 Portable DSP 的 OSTFP 2.0.0。现有成员和绑定保留原始字节，嵌入的历史项目保留原始证据。活动包证据和其他附属文档角色需要单独审查。预览、条件保存和撤销由宿主管理。
+写入器核对保存的 SHA-256、长度、采样率、帧数和通道数。将 WAV 及其 Manifest 绑定加入含 Production 以及可选 Musical Expression 和 Portable DSP 的 OSTFP 2.0.0。现有成员和绑定保留原始字节。预览、条件保存和撤销由宿主管理。
+
+对于 OSTF Package Evidence 附属文档，在最后传入可选的 `ProductionWaveEvidenceReview` 对象（TypeScript）或使用 Python 关键字参数 `review=ProductionWaveEvidenceReview(...)`。提供新的历史 ID 和路径、每种证据角色的新 ID 以及每份证据文档的字节上限。候选将编辑前的档案原样存入历史，只重新签发包级证据声明。可复现性断言为未知。已有生成结果和实测复现声明不在本操作范围内。未提供审查信息时拒绝活动证据。
 
 档案发生变化时返回 `SDK.STALE_ARTIFACT`。资源不存在或已绑定时返回 `SDK.UNRESOLVED_RESOURCE`。音频不匹配、包内素材 ID 重复或成员路径冲突时返回 `SDK.INVALID_ARGUMENT`。包路径和限制错误使用现有的 ZIP 诊断。 [参考示例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 

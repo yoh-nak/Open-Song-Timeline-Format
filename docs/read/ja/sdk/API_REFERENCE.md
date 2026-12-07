@@ -1633,7 +1633,9 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 TypeScriptとJavaScriptでは `bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)` を呼び出し、戻り値は `Promise<ByteSequence>`。Pythonでは `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)` を呼び出し、戻り値は `ByteSequence`。確認済みZIPの識別情報、保存済みProduction素材ID、新しいManifest素材IDとメンバーパス、元のPCM WAVEのバイト列を渡します。
 
-保存済みのSHA-256、長さ、サンプルレート、フレーム数、チャンネル数を照合します。Productionと任意のMusical Expression・Portable DSPを持つOSTFP 2.0.0に、WAVとManifestの束縛を追加します。既存のメンバーと束縛を保持し、埋め込まれた履歴プロジェクトには元の証拠が残ります。現在のパッケージの証拠やほかの付随文書のロールには別途確認が必要です。プレビュー、条件付き保存、Undoはホストが管理します。
+保存済みのSHA-256、長さ、サンプルレート、フレーム数、チャンネル数を照合します。Productionと任意のMusical Expression・Portable DSPを持つOSTFP 2.0.0に、WAVとManifestの束縛を追加します。既存のメンバーと束縛を保持します。プレビュー、条件付き保存、Undoはホストが管理します。
+
+OSTF Package Evidence文書がある場合は、末尾の任意引数に `ProductionWaveEvidenceReview` オブジェクトをTypeScriptで指定するか、Pythonではキーワード引数 `review=ProductionWaveEvidenceReview(...)`。新しい履歴IDとパス、証拠の各ロールに新しいID、証拠文書ごとのバイト上限を指定します。保存候補には編集前のアーカイブをそのまま履歴に収め、パッケージ単位の証拠宣言だけを再発行します。再現性の判定は未確認です。既存の生成結果と測定済みの再現性の主張はこの操作の対象外です。確認内容の指定がなければアクティブな証拠を持つパッケージは拒否されます。
 
 確認後にアーカイブが変わると `SDK.STALE_ARTIFACT`。素材が存在しないか、すでに束縛されている場合は `SDK.UNRESOLVED_RESOURCE`。音声の不一致、素材IDの重複、メンバーパスの衝突では `SDK.INVALID_ARGUMENT`。パッケージのパスや上限に関するエラーは既存のZIP診断を使用します。 [参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 

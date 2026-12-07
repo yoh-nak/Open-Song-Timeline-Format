@@ -98,6 +98,7 @@
 | [previewOstfpScoreSubtitleEdit](#previewostfpscoresubtitleedit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [previewOstfpScoreSubtitleRemoval](#previewostfpscoresubtitleremoval) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
 | [previewOstfpScoreTitleEdit](#previewostfpscoretitleedit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [ProductionWaveEvidenceReview](#productionwaveevidencereview) | WAV束縛の前に確認済みプロジェクトを履歴へ保存したい | 保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。 |
 | [readCoreSourceFramePositions](#readcoresourceframepositions) | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 |
 | [readOstfpDocumentBytes](#readostfpdocumentbytes) | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 |
 | [removeCandidateProductionHostExtension](#removecandidateproductionhostextension) | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 |
@@ -251,14 +252,14 @@ AudioModelPlaybackError
 Stage a verified original PCM WAVE for an unbound Production audio source.
 
 ~~~typescript
-bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, resourceId: string, assetId: string, memberPath: string, wav: Uint8Array): Promise<ByteSequence>
+bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, resourceId: string, assetId: string, memberPath: string, wav: Uint8Array, review?: ProductionWaveEvidenceReview): Promise<ByteSequence>
 ~~~
 
-**呼び出し方 / Call** `await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)`
+**呼び出し方 / Call** `await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav, review)`
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L9) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L8)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L63) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L9)
 
 ## CoreSourceFramePosition
 
@@ -2197,6 +2198,31 @@ previewOstfpScoreTitleEdit(source: Uint8Array, title: string, limits: OstfpLimit
 **戻り値 / Returns** `Promise<Readonly<OstfpScoreTitleEditPreview>>`
 
 [宣言 / Source](../../../sdk/typescript/src/package.ts#L5275) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L854)
+
+## ProductionWaveEvidenceReview
+
+**使う場面 / When to use**　WAV束縛の前に確認済みプロジェクトを履歴へ保存したい。
+
+**得られるもの / Outcome**　保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
+~~~typescript
+ProductionWaveEvidenceReview
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `historyId: string` | — |
+| `historyPath: string` | — |
+| `newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>` | — |
+| `maxDocumentBytes: number` | — |
+
+**この型を使う操作 / Used by** [bindOstfpProductionWave](archive.md#bindostfpproductionwave)
+
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L9) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav)
 
 ## readCoreSourceFramePositions
 

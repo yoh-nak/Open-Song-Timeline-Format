@@ -201,12 +201,12 @@ AudioModelPlaybackError
 未束縛のProduction音声素材に対し、元のPCM WAVEを照合して保存候補を作ります。
 
 ~~~js
-await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)
+await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav, review)
 ~~~
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L8)
+[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L9)
 
 ## extractOstfpInterchangeOriginal
 

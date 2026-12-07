@@ -1,16 +1,67 @@
 """Stage a verified original PCM WAVE for an unbound Production resource."""
 
+from collections.abc import Mapping
+from dataclasses import dataclass
+import json
+
 from . import ArtifactIdentity, ByteSequence, SdkError
 from ._generation_exchange import _pcm_wave_frames
-from ._json import _append_validated_root_array_member, parse_json
+from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _replace_validated_nested_string, parse_json
 from ._package import inspect_edition_ostfp
+from ._package_evidence import CANDIDATE_PACKAGE_EVIDENCE_FAMILY, build_package_evidence
 from ._zip import OstfpLimits, _write_stored_ostfp
 from ._zip_path import zip_path_key
+
+
+@dataclass(frozen=True, slots=True)
+class ProductionWaveEvidenceReview:
+    history_id: str
+    history_path: str
+    new_ids: Mapping[str, str]
+    max_document_bytes: int
+
+
+def _checkpoint_wave_evidence(project, manifest, documents, review, member_path, limits):
+    evidence = [doc for doc in documents if doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY]
+    ids = dict(review.new_ids)
+    if not evidence or ids.keys() != {doc["role"] for doc in evidence}:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Supply one new ID for every active package evidence role.")
+    occupied = {doc["id"] for doc in documents}
+    for identifier in ids.values():
+        if not isinstance(identifier, str) or not identifier or identifier in occupied:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Evidence IDs must be new and unique.")
+        occupied.add(identifier)
+    if (not isinstance(review.history_id, str) or not review.history_id
+            or not isinstance(review.history_path, str) or not review.history_path
+            or (project.history and any(entry.id == review.history_id for entry in project.history.entries))
+            or any(zip_path_key(path) == zip_path_key(review.history_path) for path in (*project.member_paths, member_path))):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a new history ID and member path.")
+    limit = limits.max_expanded_bytes
+    source_manifest = manifest.copy_bytes()
+    descriptor = parse_json(source_manifest, require_number_round_trip=True)
+    entry = {"id": review.history_id, "path": review.history_path, "kind": "project", "formatVersion": "2.0.0",
+             **project.original.identify().as_dict()}
+    updated = (_append_validated_root_array_member(source_manifest, "history", entry, limit)
+               if "history" in descriptor else
+               _insert_validated_nested_string(source_manifest, None, "packageVersion", "history", [entry], limit))
+    subject = parse_json(updated.copy_bytes(), require_number_round_trip=True)
+    replacements = {}
+    for doc in evidence:
+        index = documents.index(doc)
+        identifier = ids[doc["role"]]
+        content = build_package_evidence(subject, doc["role"], identifier)
+        member = ByteSequence.capture(json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode(),
+                                      review.max_document_bytes)
+        updated = _replace_validated_nested_string(updated.copy_bytes(), "documents", "id", identifier, limit, index=index)
+        updated = _replace_validated_nested_string(updated.copy_bytes(), "documents", "sha256", member.identify().sha256, limit, index=index)
+        replacements[doc["path"]] = member
+    return updated, replacements
 
 
 def bind_ostfp_production_wave(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
     resource_id: str, asset_id: str, member_path: str, wav: bytes | bytearray,
+    *, review: ProductionWaveEvidenceReview | None = None,
 ) -> ByteSequence:
     """Stage a verified original PCM WAVE for an unbound Production audio source."""
     if not all(isinstance(value, str) and value for value in (resource_id, asset_id, member_path)):
@@ -23,8 +74,8 @@ def bind_ostfp_production_wave(
     descriptor = parse_json(manifest.copy_bytes())
     documents = descriptor["documents"]
     production_companion = next((document for document in documents if document["role"] == "productionSession"), None)
-    if (production_companion is None
-            or any(document["role"] not in {"productionSession", "expression", "dsp"} for document in documents)):
+    if (production_companion is None or any(document["role"] not in {"productionSession", "expression", "dsp"}
+            and not (review and document["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY) for document in documents)):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Production with optional Expression or DSP companions.")
     path = production_companion["path"]
     if not any(row.document_path == path and row.resource_kind == "productionAsset" and row.resource_id == resource_id
@@ -51,9 +102,15 @@ def bind_ostfp_production_wave(
         with_asset.copy_bytes(), "bindings", {"documentPath": path, "resourceKind": "productionAsset",
         "resourceId": resource_id, "assetId": asset_id}, limits.max_expanded_bytes,
     )
+    replacements = {}
+    if review is not None:
+        with_binding, replacements = _checkpoint_wave_evidence(project, with_binding, documents, review, member_path, limits)
     reserved = {"mimetype", "manifest.json", project.score_path}
-    trailing = [(name, project.read_member(name)) for name in project.member_paths if name not in reserved]
+    trailing = [(name, replacements[name] if name in replacements else project.read_member(name))
+                for name in project.member_paths if name not in reserved]
     trailing.append((member_path, wav_bytes))
+    if review is not None:
+        trailing.append((review.history_path, project.original))
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), with_binding,
                                  project.score.original, trailing, limits)
     reopened = inspect_edition_ostfp(output.copy_bytes(), limits)

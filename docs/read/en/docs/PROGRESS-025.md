@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2436
+[All entries](PROGRESS.md) · 2401–2437
+
+<a id="元の証拠を履歴に残してwavを束縛する"></a>
+## Bind a WAV and retain the original evidence in history
+
+Explicit history and evidence IDs let the candidate retain the pre-edit OSTFP and create package evidence referring to the added WAV. Reproducibility is marked unknown and the original evidence can be restored from history.
 
 <a id="履歴内の証拠を保持してproduction-wavを束縛する"></a>
 ## Bind a Production WAV while preserving historical evidence

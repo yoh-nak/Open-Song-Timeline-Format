@@ -201,12 +201,12 @@ AudioModelPlaybackError
 为未绑定的 Production 音频源暂存经验证的原始 PCM WAVE。
 
 ~~~js
-await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)
+await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav, review)
 ~~~
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L8)
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L9)
 
 ## extractOstfpInterchangeOriginal
 

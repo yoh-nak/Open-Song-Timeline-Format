@@ -1,4 +1,9 @@
 {
+  "WAV束縛の前に確認済みプロジェクトを履歴へ保存したい": "Keep the reviewed project in history before binding a WAV",
+  "WAV束縛の前に確認済みプロジェクトを履歴へ保存したい。": "Keep the reviewed project in history before binding a WAV.",
+  "保存先と新しい証拠IDを明示し、編集前の証拠を履歴から復元できる。": "Specify the history destination and new evidence IDs, then recover the pre-edit evidence from history.",
+  "元の証拠を履歴に残してWAVを束縛する": "Bind a WAV and retain the original evidence in history",
+  "履歴IDと新しい証拠IDを明示すると、編集前のOSTFPを保存候補の履歴に収め、追加したWAVを参照する証拠文書を作成できる。再現性の判定は未確認とし、編集前の証拠は履歴からそのまま復元できる。": "Explicit history and evidence IDs let the candidate retain the pre-edit OSTFP and create package evidence referring to the added WAV. Reproducibility is marked unknown and the original evidence can be restored from history.",
   "履歴内の証拠を保持してProduction WAVを束縛する": "Bind a Production WAV while preserving historical evidence",
   "WAVを束縛したOSTFPから履歴プロジェクトを復元し、元の証拠を含むZIPがバイト単位で一致することを両SDKで確認した。現在のパッケージに付いた証拠は別途確認が必要なため、操作を拒否する。": "Both SDKs restored the exact historical ZIP including its original evidence after binding a WAV. The operation rejects evidence attached to the current package because it requires separate review.",
   "ExpressionとPortable DSPを保持してWAVを束縛する": "Bind a WAV while preserving Expression and Portable DSP",

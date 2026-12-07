@@ -1,14 +1,68 @@
 import { ByteSequence, SdkError, type ArtifactIdentity } from "./index.js";
-import { appendValidatedRootArrayMember, parseJson } from "./json.js";
+import { appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, replaceValidatedNestedString } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
-import { inspectEditionOstfp } from "./package.js";
+import { inspectEditionOstfp, type OstfpInspection } from "./package.js";
+import { buildPackageEvidence, candidatePackageEvidenceFamily, type PackageEvidenceRole } from "./package-evidence.js";
 import { writeStoredOstfp, type OstfpLimits } from "./zip.js";
 import { zipPathKey } from "./zip-path.js";
+
+export interface ProductionWaveEvidenceReview {
+  readonly historyId: string;
+  readonly historyPath: string;
+  readonly newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>;
+  readonly maxDocumentBytes: number;
+}
+
+type EvidenceDescriptor = { id: string; path: string; role: string; family: string };
+
+async function checkpointWaveEvidence(
+  project: OstfpInspection<"6.0.0">, manifest: ByteSequence, documents: EvidenceDescriptor[], review: ProductionWaveEvidenceReview,
+  memberPath: string, limits: OstfpLimits,
+) {
+  const evidence = documents.filter(document => document.family === candidatePackageEvidenceFamily);
+  const entries = Object.entries(review.newIds ?? {});
+  const occupied = new Set(documents.map(document => document.id));
+  if (!evidence.length || entries.length !== evidence.length || evidence.some(document => !Object.hasOwn(review.newIds, document.role))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Supply one new ID for every active package evidence role.");
+  }
+  for (const [, id] of entries) {
+    if (typeof id !== "string" || !id || occupied.has(id)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Evidence IDs must be new and unique.");
+    }
+    occupied.add(id);
+  }
+  if (typeof review.historyId !== "string" || !review.historyId || typeof review.historyPath !== "string" || !review.historyPath
+      || project.history?.entries.some(entry => entry.id === review.historyId)
+      || [...project.memberPaths, memberPath].some(path => zipPathKey(path) === zipPathKey(review.historyPath))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a new history ID and member path.");
+  }
+  const limit = limits.maxExpandedBytes;
+  const sourceManifest = manifest.copyBytes();
+  const descriptor = parseJson(sourceManifest, "round-trip") as Record<string, unknown>;
+  const entry = { id: review.historyId, path: review.historyPath, kind: "project", formatVersion: "2.0.0",
+    ...await project.original.identify() };
+  let updated = descriptor.history === undefined
+    ? insertValidatedNestedString(sourceManifest, null, "packageVersion", "history", [entry], limit)
+    : appendValidatedRootArrayMember(sourceManifest, "history", entry, limit);
+  const subject = parseJson(updated.copyBytes(), "round-trip") as Record<string, unknown>;
+  const replacements = new Map<string, ByteSequence>();
+  for (const document of evidence) {
+    const index = documents.indexOf(document);
+    const role = document.role as PackageEvidenceRole;
+    const id = review.newIds[role]!;
+    const content = buildPackageEvidence(subject, role, id);
+    const bytes = ByteSequence.capture(new TextEncoder().encode(JSON.stringify(content)), review.maxDocumentBytes);
+    updated = replaceValidatedNestedString(updated.copyBytes(), "documents", "id", id, limit, index);
+    updated = replaceValidatedNestedString(updated.copyBytes(), "documents", "sha256", (await bytes.identify()).sha256, limit, index);
+    replacements.set(document.path, bytes);
+  }
+  return { manifest: updated, replacements };
+}
 
 /** Stage a verified original PCM WAVE for an unbound Production audio source. */
 export async function bindOstfpProductionWave(
   source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits,
-  resourceId: string, assetId: string, memberPath: string, wav: Uint8Array,
+  resourceId: string, assetId: string, memberPath: string, wav: Uint8Array, review?: ProductionWaveEvidenceReview,
 ): Promise<ByteSequence> {
   if (![resourceId, assetId, memberPath].every(value => typeof value === "string" && value.length)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a resource ID, package asset ID and member path.");
@@ -21,11 +75,12 @@ export async function bindOstfpProductionWave(
   }
   const manifest = project.readMember("manifest.json");
   const descriptor = parseJson(manifest.copyBytes()) as {
-    documents: { path: string; role: string }[]; assets: { id: string; path?: string }[];
+    documents: EvidenceDescriptor[]; assets: { id: string; path?: string }[];
   };
   const productionCompanion = descriptor.documents.find(document => document.role === "productionSession");
   if (!productionCompanion
-      || descriptor.documents.some(document => !["productionSession", "expression", "dsp"].includes(document.role))) {
+      || descriptor.documents.some(document => !["productionSession", "expression", "dsp"].includes(document.role)
+        && !(review && document.family === candidatePackageEvidenceFamily))) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Production with optional Expression or DSP companions.");
   }
   const { path } = productionCompanion;
@@ -51,10 +106,14 @@ export async function bindOstfpProductionWave(
       sizeBytes: supplied.byteLength }, limits.maxExpandedBytes);
   const withBinding = appendValidatedRootArrayMember(withAsset.copyBytes(), "bindings",
     { documentPath: path, resourceKind: "productionAsset", resourceId, assetId }, limits.maxExpandedBytes);
+  const checkpoint = review && await checkpointWaveEvidence(project, withBinding, descriptor.documents, review, memberPath, limits);
   const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
-  const trailing = project.memberPaths.filter(name => !reserved.has(name)).map(name => [name, project.readMember(name)] as const);
+  const trailing = project.memberPaths.filter(name => !reserved.has(name)).map(name =>
+    [name, checkpoint ? checkpoint.replacements.get(name) ?? project.readMember(name) : project.readMember(name)] as const);
   trailing.push([memberPath, bytes]);
-  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), withBinding, project.score.original, trailing, limits);
+  if (review) trailing.push([review.historyPath, project.original]);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), checkpoint?.manifest ?? withBinding,
+    project.score.original, trailing, limits);
   const reopened = await inspectEditionOstfp(output.copyBytes(), limits);
   reopened.resolveResource(path, "productionAsset", resourceId);
   return reopened.original;

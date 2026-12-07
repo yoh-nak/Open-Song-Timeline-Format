@@ -122,6 +122,7 @@ Open packages and resolve resources
 | [preview_ostfp_score_subtitle_edit](#preview_ostfp_score_subtitle_edit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [preview_ostfp_score_subtitle_removal](#preview_ostfp_score_subtitle_removal) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [preview_ostfp_score_title_edit](#preview_ostfp_score_title_edit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [ProductionWaveEvidenceReview](#productionwaveevidencereview) | Keep the reviewed project in history before binding a WAV | Specify the history destination and new evidence IDs, then recover the pre-edit evidence from history. |
 | [read_core_source_frame_positions](#read_core_source_frame_positions) | Map Score events through tempo changes to audio sample positions | Integrates frames from the original BPM values and returns exact fractions and rounded positions. |
 | [read_ostfp_document_bytes](#read_ostfp_document_bytes) | Extract a specific score or sidecar exactly as stored. | Get the document bytes after checking the declared path and digest. |
 | [remove_candidate_production_host_extension](#remove_candidate_production_host_extension) | Remove one specified host extension from a project. | Get the package with the uniquely identified extension removed. |
@@ -285,14 +286,14 @@ AudioModelPlaybackError
 Stage a verified original PCM WAVE for an unbound Production audio source.
 
 ~~~python
-bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, resource_id: str, asset_id: str, member_path: str, wav: bytes | bytearray) -> ByteSequence
+bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, resource_id: str, asset_id: str, member_path: str, wav: bytes | bytearray, *, review: ProductionWaveEvidenceReview | None=None) -> ByteSequence
 ~~~
 
-**Call** `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav)`
+**Call** `bind_ostfp_production_wave(source, expected, limits, resource_id, asset_id, member_path, wav, review=review)`
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L11) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L61) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L837)
 
 ## CandidateAudioCompRenderReference
 
@@ -2942,6 +2943,33 @@ preview_ostfp_score_title_edit(source: bytes | bytearray, title: str, limits: Os
 **Returns** `OstfpScoreTitleEditPreview`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5822) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L798)
+
+## ProductionWaveEvidenceReview
+
+[JA](../../../../ja/sdk/reference/python/archive.md#productionwaveevidencereview) · [ES](../../../../es/sdk/reference/python/archive.md#productionwaveevidencereview) · [ZH](../../../../zh/sdk/reference/python/archive.md#productionwaveevidencereview)
+
+**When to use**　Keep the reviewed project in history before binding a WAV.
+
+**What you get**　Specify the history destination and new evidence IDs, then recover the pre-edit evidence from history.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+~~~python
+ProductionWaveEvidenceReview
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `history_id: str` | — |
+| `history_path: str` | — |
+| `new_ids: Mapping[str, str]` | — |
+| `max_document_bytes: int` | — |
+
+**Used by** [bind_ostfp_production_wave](archive.md#bind_ostfp_production_wave)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L17) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav)
 
 ## read_core_source_frame_positions
 

@@ -103,6 +103,7 @@ Abrir proyectos y resolver recursos
 | [previewOstfpScoreSubtitleEdit](#previewostfpscoresubtitleedit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [previewOstfpScoreSubtitleRemoval](#previewostfpscoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
 | [previewOstfpScoreTitleEdit](#previewostfpscoretitleedit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [ProductionWaveEvidenceReview](#productionwaveevidencereview) | Guardar en el historial el proyecto revisado antes de vincular un WAV | Indicar dónde guardar el historial y los nuevos ID de evidencia y recuperar la evidencia anterior desde el historial. |
 | [readCoreSourceFramePositions](#readcoresourceframepositions) | Convertir eventos de la partitura con cambios de tempo en posiciones de audio | Integra los fotogramas a partir de los BPM originales y devuelve fracciones exactas y posiciones redondeadas. |
 | [readOstfpDocumentBytes](#readostfpdocumentbytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
 | [removeCandidateProductionHostExtension](#removecandidateproductionhostextension) | Elimina del proyecto una extensión concreta del anfitrión. | Obtén el paquete sin la extensión identificada de forma inequívoca. |
@@ -268,14 +269,14 @@ AudioModelPlaybackError
 Prepara el PCM WAVE original verificado para un recurso de audio Production sin vincular.
 
 ~~~typescript
-bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, resourceId: string, assetId: string, memberPath: string, wav: Uint8Array): Promise<ByteSequence>
+bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, resourceId: string, assetId: string, memberPath: string, wav: Uint8Array, review?: ProductionWaveEvidenceReview): Promise<ByteSequence>
 ~~~
 
-**Llamada** `await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav)`
+**Llamada** `await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, memberPath, wav, review)`
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L8)
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L9)
 
 ## CoreSourceFramePosition
 
@@ -2382,6 +2383,33 @@ previewOstfpScoreTitleEdit(source: Uint8Array, title: string, limits: OstfpLimit
 **Devuelve** `Promise<Readonly<OstfpScoreTitleEditPreview>>`
 
 [Declaración](../../../../../../sdk/typescript/src/package.ts#L5275) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L854)
+
+## ProductionWaveEvidenceReview
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#productionwaveevidencereview) · [JA](../../../../ja/sdk/reference/typescript/archive.md#productionwaveevidencereview) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#productionwaveevidencereview)
+
+**Cuándo usarla**　Guardar en el historial el proyecto revisado antes de vincular un WAV.
+
+**Qué se obtiene**　Indicar dónde guardar el historial y los nuevos ID de evidencia y recuperar la evidencia anterior desde el historial.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+~~~typescript
+ProductionWaveEvidenceReview
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `historyId: string` | — |
+| `historyPath: string` | — |
+| `newIds: Readonly<Partial<Record<PackageEvidenceRole, string>>>` | — |
+| `maxDocumentBytes: number` | — |
+
+**Usado por** [bindOstfpProductionWave](archive.md#bindostfpproductionwave)
+
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L9) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav)
 
 ## readCoreSourceFramePositions
 
