@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 束縛した二つのWAVの配置を再読込する
+
+配布版の両SDKでOSTFPを開き直し、44.1 kHzのステレオ素材と48 kHzのモノラル素材の出力先チャンネル、素材内の切り出し、タイムライン位置を一括で照合した。二つ目のWAVを束縛する前は、両リージョンを求める読み取りが未解決を返した。
+
 ## 二つのWAVを順に束縛して各段階を復元する
 
 Windowsで配布版の両SDKを使い、同じOSTFPに二つのWAVを個別に束縛した。最終版の証拠文書で両方の束縛を照合し、それぞれの編集前のOSTFPを履歴IDからバイト単位で復元した。

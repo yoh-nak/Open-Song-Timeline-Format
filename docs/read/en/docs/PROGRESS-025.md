@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2440
+[All entries](PROGRESS.md) · 2401–2441
+
+<a id="束縛した二つのwavの配置を再読込する"></a>
+## Reopen both bound WAV placements
+
+Both installed SDKs reopened the OSTFP and checked the channel, source crop and timeline placement of a 44.1 kHz stereo source and a 48 kHz mono source in one read. Before the second binding, the same request reported an unresolved source.
 
 <a id="二つのwavを順に束縛して各段階を復元する"></a>
 ## Bind two WAVs in sequence and restore each stage

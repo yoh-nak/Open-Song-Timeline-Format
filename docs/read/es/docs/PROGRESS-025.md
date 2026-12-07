@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2440
+[Todos los registros](PROGRESS.md) · 2401–2441
+
+<a id="束縛した二つのwavの配置を再読込する"></a>
+## Reabrir las ubicaciones de los dos WAV enlazados
+
+Ambos SDK instalados reabrieron el OSTFP y comprobaron en una lectura el canal, el recorte y la ubicación temporal de una fuente estéreo de 44,1 kHz y otra mono de 48 kHz. Antes del segundo enlace, la misma solicitud informó de una fuente sin resolver.
 
 <a id="二つのwavを順に束縛して各段階を復元する"></a>
 ## Enlazar dos WAV en secuencia y recuperar cada etapa

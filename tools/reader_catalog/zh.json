@@ -1,4 +1,7 @@
 {
+  "束縛した二つのWAVの配置を再読込する": "重新读取两个已绑定 WAV 的位置",
+  "配布版の両SDKでOSTFPを開き直し、44.1 kHzのステレオ素材と48 kHzのモノラル素材の出力先チャンネル、素材内の切り出し、タイムライン位置を一括で照合した。二つ目のWAVを束縛する前は、両リージョンを求める読み取りが未解決を返した。": "两种已安装的 SDK 均重新打开 OSTFP，并在一次读取中核对了 44.1 kHz 立体声素材和 48 kHz 单声道素材的通道、源裁剪范围和时间线位置。在绑定第二个 WAV 之前，同一请求会报告未解析的素材。",
+  "The reopened project exposes both native Audio Region placements in a single read. The fixture verifies the channel, source crop and timeline position at each WAV's sample rate. Before the second binding, a read requesting both regions reports an unresolved source.": "重新打开项目后，一次读取即可取得两个原生音频区段的位置。测试按各 WAV 的采样率核对通道、源裁剪范围和时间线位置。在完成第二次绑定前，同时请求两个区段会报告未解析的素材。",
   "二つのWAVを順に束縛して各段階を復元する": "依次绑定两个 WAV 并恢复各阶段",
   "Windowsで配布版の両SDKを使い、同じOSTFPに二つのWAVを個別に束縛した。最終版の証拠文書で両方の束縛を照合し、それぞれの編集前のOSTFPを履歴IDからバイト単位で復元した。": "在 Windows 上，两种分发版 SDK 都为同一 OSTFP 分别绑定了两个 WAV。最终的证据覆盖两条绑定，并通过各自的历史 ID 逐字节恢复了每次编辑前的归档。",
   "Both SDKs also bind two WAV sources to the same OSTFP in two reviewed edits. The final evidence refers to both WAV bindings. Each historical archive can be restored byte for byte by its own ID.": "两种 SDK 还通过两次审核后的编辑将两个 WAV 绑定到同一 OSTFP。最终证据引用两条 WAV 绑定。可按各自的历史 ID 逐字节恢复归档。",

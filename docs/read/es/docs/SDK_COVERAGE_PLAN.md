@@ -730,6 +730,8 @@ Las pruebas de los SDK instalados de TypeScript y Python también comprueban con
 
 Ambos SDK también enlazan dos WAV al mismo OSTFP en dos ediciones revisadas. La evidencia final hace referencia a ambos enlaces. Cada archivo histórico se puede recuperar byte por byte mediante su propio ID.
 
+Al reabrir el proyecto, una sola lectura devuelve las posiciones de ambas regiones de audio nativas. La prueba verifica el canal, el recorte y la posición temporal a la frecuencia de cada WAV. Antes del segundo enlace, una lectura conjunta informa de una fuente sin resolver.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

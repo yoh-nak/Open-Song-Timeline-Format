@@ -51,16 +51,20 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
                "solo": False, "soloSafe": False, "deviceIds": [], "sends": [], "outputChannelId": "master"}
     master = {key: value for key, value in channel.items() if key != "outputChannelId"}
     master.update(id="master", kind="master")
+    room_channel = {**channel, "id": "room-track", "audioChannels": 1}
     production = {"profile": "OSTF-Production-Session", "profileVersion": "0.8.0",
                   "score": {"formatVersion": manifest["score"]["version"], "sha256": manifest["score"]["sha256"]},
-                  "channels": [channel, master], "devices": [], "assets": [
+                  "channels": [channel, room_channel, master], "devices": [], "assets": [
                       {"id": resource, "purpose": "audioSource", "uri": f"original/{resource}.wav", "sha256": digest(data),
                        "mediaType": "audio/wav", "byteLength": len(data), "sampleRateHz": rate,
                        "frameCount": frames, "audioChannels": channels}
                       for resource, data, rate, frames, channels in (("take", take, 44100, frame_count, 2), ("room", room, 48000, 8, 1))
                   ], "audioRegions": [{"id": "take-region", "channelId": channel["id"], "sourceAssetId": "take",
                       "startTick": 0, "durationTicks": 480, "sourceStartFrame": 0, "sourceFrameCount": 8, "playbackMode": "native",
-                      "gainDb": 0, "mute": False}]}
+                      "gainDb": 0, "mute": False},
+                      {"id": "room-region", "channelId": room_channel["id"], "sourceAssetId": "room",
+                       "startTick": 480, "durationTicks": 480, "sourceStartFrame": 2, "sourceFrameCount": 4,
+                       "playbackMode": "native", "gainDb": 0, "mute": False}]}
     members[PRODUCTION] = encode(production)
     manifest["documents"].append({"id": "mix", "role": "productionSession", "path": PRODUCTION,
         "family": production["profile"], "version": production["profileVersion"], "required": True, "sha256": digest(members[PRODUCTION])})
@@ -141,12 +145,25 @@ def check_revision_guarded_recovery(database, archive, edited, rival, history_id
 
 def check_second_reviewed_binding(archive, first, take, room, original_history_id):
     first_project = inspect_edition_ostfp(first, LIMITS)
+    try:
+        first_project.inspect_native_audio_region_placements(("room-region", "take-region"), 64)
+    except SdkError as failure:
+        assert failure.diagnostic.code == "SDK.UNRESOLVED_RESOURCE"
+    else:
+        raise AssertionError("An unbound room region was accepted")
     review = ProductionWaveEvidenceReview("before-room", "history/before-room.ostfp",
                                           {"generation": "room-generation", "reproducibility": "room-reproducibility"}, 16_000)
     twice = bind_ostfp_production_wave(first, first_project.original.identify(), LIMITS, "room", "pkg-room",
                                       "recordings/room.wav", room, review=review).copy_bytes()
     reopened = inspect_edition_ostfp(twice, LIMITS)
     assert not reopened.unbound_resources
+    placed = reopened.inspect_native_audio_region_placements(("room-region", "take-region"), 64)
+    assert [(row.region_id, row.channel_id, row.source_asset_id, row.sample_rate_hz,
+             row.source_start_frame, row.source_frame_count, row.start.sample_frame, row.end.sample_frame,
+             row.end.numerator, row.end.denominator) for row in placed] == [
+        ("room-region", "room-track", "room", 48000, 2, 4, 11250, 22500, "22500", "1"),
+        ("take-region", "take-track", "take", 44100, 0, 8, 0, 10336, "165375", "16"),
+    ]
     for resource, original in (("take", take), ("room", room)):
         assert reopened.resolve_resource(PRODUCTION, "productionAsset", resource).copy_bytes() == original
     evidence = json.loads(reopened.read_member("evidence/reproducibility.json").copy_bytes())
@@ -274,7 +291,7 @@ def main():
                             if document["path"] in rewritten:
                                 del document["sha256"]  # Member digests were independently verified by each reader.
                     assert manifests[0] == manifests[1]
-    print("PASS installed Production WAV binding: companion preservation, sequential evidence review, revision-checked save and Undo, and twelve refusals")
+    print("PASS installed Production WAV binding: companion preservation, sequential evidence review, two reopened region placements, revision-checked save and Undo, and twelve refusals")
 
 
 if __name__ == "__main__":

@@ -730,6 +730,8 @@ The installed TypeScript and Python SDK checks also exercise revision-checked Sa
 
 Both SDKs also bind two WAV sources to the same OSTFP in two reviewed edits. The final evidence refers to both WAV bindings. Each historical archive can be restored byte for byte by its own ID.
 
+The reopened project exposes both native Audio Region placements in a single read. The fixture verifies the channel, source crop and timeline position at each WAV's sample rate. Before the second binding, a read requesting both regions reports an unresolved source.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

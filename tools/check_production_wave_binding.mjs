@@ -31,6 +31,9 @@ for (const test of cases) {
     assert.equal(evidence.assertion, "unknown");
     assert.equal(evidence.id, "bound-reproducibility");
     assert.equal(evidence.subject.bindings.at(-1).resourceId, "take");
+    const regions = ["room-region", "take-region"];
+    assert.throws(() => reopened.inspectNativeAudioRegionPlacements(regions, 64),
+      error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
     const roomWave = await readFile(join(directory, "room-source.wav"));
     const nextReview = {
       historyId: "before-room", historyPath: "history/before-room.ostfp",
@@ -41,6 +44,12 @@ for (const test of cases) {
       "room", "pkg-room", "recordings/room.wav", roomWave, nextReview);
     const twiceReopened = await inspectEditionOstfp(twice.copyBytes(), test.limits);
     assert.deepEqual(twiceReopened.unboundResources, []);
+    const placed = twiceReopened.inspectNativeAudioRegionPlacements(regions, 64);
+    assert.deepEqual(placed.map(row => [row.regionId, row.channelId, row.sourceAssetId, row.sampleRateHz,
+      row.sourceStartFrame, row.sourceFrameCount, row.start.sampleFrame, row.end.sampleFrame, row.end.numerator, row.end.denominator]), [
+      ["room-region", "room-track", "room", 48_000, 2, 4, 11_250, 22_500, "22500", "1"],
+      ["take-region", "take-track", "take", 44_100, 0, 8, 0, 10_336, "165375", "16"],
+    ]);
     for (const [resource, originalWave] of [["take", wav], ["room", roomWave]]) {
       assert.deepEqual(Buffer.from(twiceReopened.resolveResource("mix/production.json", "productionAsset", resource).copyBytes()), originalWave);
     }
