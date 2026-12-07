@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2330
+[Todos los registros](PROGRESS.md) · 2301–2331
+
+<a id="ローカルcliで長いwavの比較を分割して測定する"></a>
+## Comparar WAV largos por lotes en la CLI local
+
+La CLI independiente divide rangos que superan el límite de ventanas y devuelve un resultado con las posiciones absolutas y la última ventana más corta. El RMS se mide sobre toda la selección. La publicación formal sigue en pausa.
 
 <a id="ローカルcliから2つのwavを比較する"></a>
 ## Comparar dos WAV desde la CLI local

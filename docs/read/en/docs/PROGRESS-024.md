@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2330
+[All entries](PROGRESS.md) · 2301–2331
+
+<a id="ローカルcliで長いwavの比較を分割して測定する"></a>
+## Batch long WAV comparisons in the local CLI
+
+The standalone WAV comparison CLI splits ranges that exceed the window limit and returns one result with absolute frame positions and the shorter final window. It measures the range RMS over the full selection. The formal release remains on hold.
 
 <a id="ローカルcliから2つのwavを比較する"></a>
 ## Compare two WAV files from the local CLI

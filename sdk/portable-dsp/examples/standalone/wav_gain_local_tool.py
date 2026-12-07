@@ -8,7 +8,7 @@ from pathlib import Path, PureWindowsPath
 import sys
 
 from wav_gain_client import ToolError, discover, invoke_operation, render
-from wav_preview import PEAK_COMPARISON_VERSION, compare_peaks
+from wav_preview import PEAK_COMPARISON_VERSION, compare_peaks, read_rms, rms_difference
 
 
 INSPECTION_FLAGS = {
@@ -569,6 +569,55 @@ def wav_artifact(name, result):
     return {"artifact": {"name": name, "mediaType": "audio/wav"}, "audioResult": result}
 
 
+def compare_cli(executable, directory, arguments):
+    """Read long comparisons in aligned batches using the native inspection limit."""
+    try:
+        return execute(executable, directory, {"method": "compare", "arguments": arguments})
+    except ToolError as error:
+        if error.code != "window_limit":
+            raise
+
+    descriptor = execute(executable, directory, {"method": "describe_comparison"})
+    max_windows = descriptor["maxWindows"]
+    if type(max_windows) is not int or max_windows < 1:
+        raise ToolError("incompatible_descriptor")
+    bounds = {key: arguments[key] for key in ("startFrame", "frameCount") if key in arguments}
+    before, after = (
+        execute(executable, directory, {"method": "inspect", "arguments": {"source": arguments[key], **bounds}})
+        for key in ("before", "after")
+    )
+    fields = ("frames", "sampleRateHz", "channels")
+    start = before.get("startFrame", 0)
+    frames, rate, channels = (before[key] for key in fields)
+    if start != after.get("startFrame", 0) or (frames, rate, channels) != tuple(after[key] for key in fields):
+        raise ToolError("incompatible_inspections")
+
+    batch_width = arguments["framesPerWindow"] * max_windows
+    batch_args = arguments | {"includeRms": False}
+    windows = []
+    metadata = None
+    for offset in range(0, max(1, frames), batch_width):
+        count = min(frames - offset, batch_width)
+        batch = execute(executable, directory, {"method": "compare", "arguments": batch_args | {
+            "startFrame": start + offset, "frameCount": count,
+        }})
+        if (batch.pop("startFrame"), batch.pop("frames"), batch["sampleRateHz"], batch["channels"]) != (
+            start + offset, count, rate, channels,
+        ):
+            raise ToolError("incompatible_inspections")
+        windows.extend(batch.pop("windows"))
+        if metadata is not None and batch != metadata:
+            raise ToolError("incompatible_inspections")
+        metadata = batch
+    result = metadata | {"startFrame": start, "frames": frames, "windows": windows}
+    if arguments.get("includeRms", False):
+        try:
+            result.update(rms_difference(read_rms(before, channels), read_rms(after, channels)))
+        except ValueError as error:
+            raise ToolError("incompatible_inspections") from error
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tool", type=Path, help="Path to the built portable_dsp_wav_gain executable")
@@ -599,7 +648,12 @@ def main():
         directory = options.audio_directory.resolve()
         if not directory.is_dir():
             raise ToolError("invalid_audio_directory")
-        reply = {"result": execute(options.tool.resolve(), directory, request)}
+        executable = options.tool.resolve()
+        if options.command == "compare":
+            result = compare_cli(executable, directory, request["arguments"])
+        else:
+            result = execute(executable, directory, request)
+        reply = {"result": result}
     except ToolError as error:
         reply = {"error": {"errorVersion": 1, "code": error.code}}
     except (OSError, RuntimeError, UnicodeError):

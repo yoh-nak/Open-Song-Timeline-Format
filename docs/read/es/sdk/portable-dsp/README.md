@@ -1833,6 +1833,8 @@ Usa `compare` con dos nombres de WAV para comparar ventanas alineadas desde la l
 python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --frames-per-window 1024 --include-rms
 ```
 
+Para rangos largos, `compare` divide la medición según el límite de ventanas y devuelve un solo resultado con las posiciones originales y la última ventana más corta si corresponde. El RMS del rango se mide sobre la selección completa. Las solicitudes JSON enviadas por entrada estándar usan el límite de ventanas anunciado por solicitud.
+
 Usa esta solicitud para consultar el nombre de la herramienta, el esquema de entrada, el formato de audio admitido y las versiones de los resultados y errores.
 
 ```json

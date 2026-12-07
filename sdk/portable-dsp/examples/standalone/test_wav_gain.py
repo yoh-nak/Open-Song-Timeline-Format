@@ -607,6 +607,37 @@ def check_local_tool(tool, root, descriptor):
     assert invalid.returncode == 1 and not invalid.stderr
     assert json.loads(invalid.stdout) == {"error": {"errorVersion": 1, "code": "invalid_frame_range"}}
     assert {path.name: path.read_bytes() for path in audio.iterdir() if not path.is_symlink()} == files_before
+
+    window_limit = compare_tool["maxWindows"]
+    start = 3
+    count = 2 * window_limit + 1
+    for name, value in (("long-before.wav", 100), ("long-after.wav", 200)):
+        with wave.open(str(audio / name), "wb") as stream:
+            stream.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+            stream.writeframes(bytes((start + count - 1) * 2) + struct.pack("<h", value))
+    long_inputs = {"before": "long-before.wav", "after": "long-after.wav", "startFrame": start,
+                   "frameCount": count, "framesPerWindow": 2, "includeRms": True, "includeWindowRms": True}
+    request({"method": "compare", "arguments": long_inputs}, "window_limit")
+    long_cli = [*adapter, "compare", long_inputs["before"], long_inputs["after"], "--frames-per-window", "2",
+                "--include-rms", "--include-window-rms"]
+    result = json.loads(subprocess.check_output([
+        *long_cli, "--start-frame", str(start), "--frame-count", str(count),
+    ], stdin=subprocess.DEVNULL))["result"]
+    assert (result["startFrame"], result["frames"], result["framesPerWindow"]) == (start, count, 2)
+    assert [(item["startFrame"], item["frames"]) for item in result["windows"]] == [
+        (start + offset, min(2, count - offset)) for offset in range(0, count, 2)
+    ]
+    last = result["windows"][-1]
+    assert last["afterPeakLinear"] == last["afterRmsLinear"] == [200 / 32768]
+    whole_rms = request({"method": "compare", "arguments": long_inputs | {"framesPerWindow": count}})
+    for key in ("beforeRmsLinear", "afterRmsLinear", "rmsDeltaLinear"):
+        assert result[key] == whole_rms[key]
+    full = json.loads(subprocess.check_output(long_cli, stdin=subprocess.DEVNULL))["result"]
+    assert (full["startFrame"], full["frames"], len(full["windows"])) == (0, start + count, window_limit + 2)
+    mismatch = subprocess.run([*adapter, "compare", "long-before.wav", "limits.wav", "--frames-per-window", "2"],
+                              stdin=subprocess.DEVNULL, capture_output=True)
+    assert mismatch.returncode == 1 and not mismatch.stderr
+    assert json.loads(mismatch.stdout) == {"error": {"errorVersion": 1, "code": "incompatible_inspections"}}
     request({"method": "compare", "arguments": inputs | {"includeWindowRms": 1}}, "invalid_request")
     dc = request({"method": "compare", "arguments": inputs | {"includeWindowDcOffset": True}})
     assert dc["windows"] == [compared["windows"][0] | {

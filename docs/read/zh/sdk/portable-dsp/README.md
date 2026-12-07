@@ -1833,6 +1833,8 @@ Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.p
 python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --frames-per-window 1024 --include-rms
 ```
 
+范围较长时，`compare` 按窗口数上限分批测量，返回一份保留原始帧位置及末尾较短窗口的结果。整段 RMS 来自对完整选定范围的测量。通过标准输入发送的 JSON 请求适用工具公布的单次窗口数上限。
+
 使用此请求查询工具名称、输入架构、受支持的音频格式以及结果和错误格式的版本。
 
 ```json

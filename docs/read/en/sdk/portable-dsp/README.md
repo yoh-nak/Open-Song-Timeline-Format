@@ -1749,6 +1749,8 @@ Pass `compare` with two WAV file names to measure aligned windows directly from 
 python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --frames-per-window 1024 --include-rms
 ```
 
+For long ranges, `compare` splits the work at the inspected window limit, then returns one report with the original frame positions and any shorter final window. Range-level RMS comes from a measurement over the full selected range. JSON requests sent through standard input use the advertised per-request window limit.
+
 Use this request to discover the tool name, input schema, supported audio format, and result and error versions.
 
 ```json

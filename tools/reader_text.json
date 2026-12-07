@@ -1,4 +1,22 @@
 {
+  "ローカルCLIで長いWAVの比較を分割して測定する": {
+    "ja": "ローカルCLIで長いWAVの比較を分割して測定する",
+    "en": "Batch long WAV comparisons in the local CLI",
+    "es": "Comparar WAV largos por lotes en la CLI local",
+    "zh": "在本地 CLI 中分批比较长 WAV"
+  },
+  "独立したWAV比較CLIが窓数上限を超える範囲を分割して測り、フレーム位置と末尾の短い窓を保って1つの結果を返す。範囲全体のRMSは指定範囲を通しで測定した結果を使う。正式リリースは保留。": {
+    "ja": "独立したWAV比較CLIが窓数上限を超える範囲を分割して測り、フレーム位置と末尾の短い窓を保って1つの結果を返す。範囲全体のRMSは指定範囲を通しで測定した結果を使う。正式リリースは保留。",
+    "en": "The standalone WAV comparison CLI splits ranges that exceed the window limit and returns one result with absolute frame positions and the shorter final window. It measures the range RMS over the full selection. The formal release remains on hold.",
+    "es": "La CLI independiente divide rangos que superan el límite de ventanas y devuelve un resultado con las posiciones absolutas y la última ventana más corta. El RMS se mide sobre toda la selección. La publicación formal sigue en pausa.",
+    "zh": "独立 WAV 比较 CLI 会分批测量超出窗口数上限的范围，再返回保留绝对帧位置和较短末尾窗口的结果。RMS 对完整选区测量。正式发布仍暂缓。"
+  },
+  "The standalone comparison CLI splits long ranges at the advertised native window limit and merges the windows with absolute frame positions. Range RMS uses a native inspection over the full selection.": {
+    "en": "The standalone comparison CLI splits long ranges at the advertised native window limit and merges the windows with absolute frame positions. Range RMS uses a native inspection over the full selection.",
+    "ja": "独立した比較CLIは、ネイティブツールが示す窓数上限に合わせて長い範囲を分割し、絶対フレーム位置を保って結合する。範囲全体のRMSはネイティブツールが指定範囲を通しで測定する。",
+    "es": "La CLI de comparación divide rangos largos según el límite nativo de ventanas y conserva las posiciones absolutas de los cuadros al unirlos. El RMS se mide con la inspección nativa sobre toda la selección.",
+    "zh": "独立比较 CLI 按原生工具公布的窗口数上限分批测量长范围，并按绝对帧位置合并。整段 RMS 由原生工具对完整选区测量。"
+  },
   "ローカルCLIから2つのWAVを比較する": {
     "ja": "ローカルCLIから2つのWAVを比較する",
     "en": "Compare two WAV files from the local CLI",
