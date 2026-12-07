@@ -32,6 +32,7 @@ FORMATS = (".ostf", ".ostfp")
 ARTIFACT_LIMIT = 4 * 1024 * 1024
 COMMIT_CASES = {"commit", "undo-conflict", "preview-apply"}
 PREVIEW_CASES = {"preview", "preview-apply"}
+CHECKPOINT_FILE = "host.sqlite"
 
 
 def make_project(core, original_project):
@@ -254,7 +255,28 @@ def check_project_outputs(files, state, observation, core, source, extension, op
                               bounded=bounded)
 
 
-def run_pair(root, source, competitor, core, extension, operation, mode, expected_status, native=None, adapter=None):
+def check_sqlite_checkpoint(content, mode, source, competitor, exported):
+    expected = competitor if mode in {"stale", "undo-conflict"} else source
+    revision = 2 if mode == "stale" else 3 if mode in COMMIT_CASES else 1
+    with TemporaryDirectory(prefix="ostf-editing-checkpoint-") as directory:
+        snapshot = Path(directory) / CHECKPOINT_FILE
+        snapshot.write_bytes(content)
+        with closing(sqlite3.connect(snapshot.as_uri() + "?mode=ro&immutable=1", uri=True)) as connection:
+            connection.execute("PRAGMA trusted_schema = OFF")
+            definition = connection.execute(
+                "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'ostf_checkpoints'"
+            ).fetchone()
+            assert definition and definition[0].upper().startswith("CREATE TABLE OSTF_CHECKPOINTS"), "Expected the checkpoint table"
+            rows = connection.execute(
+                "SELECT namespace, revision, data FROM ostf_checkpoints ORDER BY namespace LIMIT 3"
+            ).fetchall()
+    assert rows == [("project", revision, expected), ("unrelated", 1, b"unrelated project")], "Unexpected SQLite checkpoints"
+    if exported is not None:
+        assert exported == expected, "SQLite project differs from the working export"
+
+
+def run_pair(root, source, competitor, core, extension, operation, mode, expected_status, native=None, adapter=None,
+             sqlite_checkpoint=False):
     expected_messages = expected_wire(core, operation, mode, native)
     evidence = []
     hosts = {"js": HOSTS["js"], "adapter": adapter} if adapter else HOSTS
@@ -286,14 +308,7 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
             assert json.loads(verify_saved(state, expected_state, extension)) == json.loads(
                 verify_saved(expected_state, expected_state, extension)), (extension, operation, mode, "final export")
         elif native and host == "py" and (mode in COMMIT_CASES or mode == "stale"):
-            with closing(sqlite3.connect(directory / "host.sqlite")) as connection:
-                rows = {name: (revision, data) for name, revision, data in connection.execute(
-                    "SELECT namespace, revision, data FROM ostf_checkpoints"
-                )}
-            assert rows == {
-                "unrelated": (1, b"unrelated project"),
-                "project": (2, competitor) if mode == "stale" else (3, competitor if mode == "undo-conflict" else source),
-            }
+            check_sqlite_checkpoint(read_artifact(directory / CHECKPOINT_FILE), mode, source, competitor, None)
             assert state == source
         else:
             assert state == (competitor if mode in {"stale", "undo-conflict"} else source)
@@ -310,6 +325,9 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         check_wire(messages, expected_messages, host, extension, operation, mode)
         wire, outputs = case_files(extension, mode)
         files = {name: (directory / name).read_bytes() for name in (*wire, *outputs)}
+        if sqlite_checkpoint and host == "adapter":
+            files[CHECKPOINT_FILE] = read_artifact(directory / CHECKPOINT_FILE)
+            check_sqlite_checkpoint(files[CHECKPOINT_FILE], mode, source, competitor, state)
         check_project_outputs(files, state, result, core, source, extension, operation, host, mode)
         if mode in PREVIEW_CASES:
             undo_depth = result["undoDepth"]
@@ -348,18 +366,17 @@ def retain_artifacts(root, target, inputs, rows):
         (target / ("competitor" + extension)).write_bytes(competitor)
     for row in rows:
         extension, operation, mode = (row[key] for key in ("format", "operation", "case"))
-        wire, outputs = case_files(extension, mode)
         for observation in row["outcomes"]:
             host = observation["host"]
             original = case_directory(root, host, extension, operation, mode)
             retained = case_directory(target, host, extension, operation, mode)
             retained.mkdir()
-            for name in ("work" + extension, *wire, *outputs):
+            for name in ("work" + extension, *observation["files"]):
                 (retained / name).write_bytes(read_artifact(original / name))
 
 
 def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False,
-                    require_undo_conflict=False):
+                    require_undo_conflict=False, require_sqlite_checkpoint=False):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
@@ -374,6 +391,9 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     assert type(undo_conflict) is bool and (native or undo_conflict or not require_undo_conflict), "The report needs stale Undo evidence"
     adapter = report["adapterExecutableSha256"] is not None
     assert not adapter or report["adapterBuild"]
+    sqlite_checkpoint = report.get("sqliteCheckpointEvidence", False)
+    assert type(sqlite_checkpoint) is bool and (sqlite_checkpoint or not require_sqlite_checkpoint), "The report needs SQLite checkpoint evidence"
+    assert not sqlite_checkpoint or (adapter and not native), "Expected a standard-I/O SQLite adapter report"
     hosts = ("js", "adapter" if adapter else "py")
     inputs = {}
     for extension in FORMATS:
@@ -394,8 +414,12 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
             directory = case_directory(root, host, extension, operation, mode)
             state = read_artifact(directory / ("work" + extension))
             files = {name: read_artifact(directory / name) for name in (*wire, *outputs)}
+            if sqlite_checkpoint and host == "adapter":
+                files[CHECKPOINT_FILE] = read_artifact(directory / CHECKPOINT_FILE)
             assert observation["workingSha256"] == sha256(state)
             assert observation["files"] == {name: sha256(content) for name, content in files.items()}
+            if CHECKPOINT_FILE in files:
+                check_sqlite_checkpoint(files[CHECKPOINT_FILE], mode, source, competitor, state)
             expected_state = competitor if mode in {"stale", "undo-conflict"} else source
             if host == "adapter":
                 verify_undo_depth(observation, mode)
@@ -422,6 +446,7 @@ def main():
     parser.add_argument("--require-preview", action="store_true", help="Run preview-only cases or require them in a saved report")
     parser.add_argument("--require-preview-apply", action="store_true", help="Run preview-to-Apply cases or require them in a saved report")
     parser.add_argument("--require-undo-conflict", action="store_true", help="Run stale Undo cases or require them in a saved report")
+    parser.add_argument("--require-sqlite-checkpoint", action="store_true", help="Verify the portable reference adapter's saved SQLite rows")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run the conformance checker without Python optimization.")
@@ -431,6 +456,8 @@ def main():
         parser.error("Live --artifacts requires --evidence and a new destination directory.")
     if args.host_adapter and not (args.host_build and args.evidence):
         parser.error("--host-adapter requires --host-build and --evidence.")
+    if args.require_sqlite_checkpoint and not args.verify_evidence and (not args.host_adapter or args.vst3 or not args.artifacts):
+        parser.error("Live --require-sqlite-checkpoint needs a standard-I/O host adapter and --artifacts.")
     if not args.host_adapter and (args.adapter_arg or args.host_build):
         parser.error("--adapter-arg and --host-build require --host-adapter.")
     if args.evidence and args.evidence.exists():
@@ -448,7 +475,8 @@ def main():
     demo = (DEMO / "a-path-into-the-chorus.ostfp").read_bytes()
     if args.verify_evidence:
         count = verify_evidence(args.verify_evidence, args.artifacts, core, edited, demo,
-                                args.require_preview, args.require_preview_apply, args.require_undo_conflict)
+                                args.require_preview, args.require_preview_apply, args.require_undo_conflict,
+                                args.require_sqlite_checkpoint)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -465,7 +493,8 @@ def main():
         matrix = case_matrix(native, args.require_preview, args.require_preview_apply, args.require_undo_conflict)
         for extension, operation, mode, status in matrix:
             base, concurrent = inputs[extension]
-            rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter))
+            rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
+                                 args.require_sqlite_checkpoint))
         if args.artifacts:
             retain_artifacts(root.resolve(), args.artifacts, inputs, rows)
     tool_sha256 = sha256((native[1] if native else HERE / "tool.mjs").read_bytes())
@@ -477,6 +506,7 @@ def main():
                 "previewEvidence": args.require_preview,
                 "previewApplyEvidence": args.require_preview_apply,
                 "undoConflictEvidence": args.require_undo_conflict,
+                "sqliteCheckpointEvidence": args.require_sqlite_checkpoint,
                 "transport": "vst3" if native else "stdio",
                 "toolSha256": tool_sha256,
                 "loaderSha256": sha256(native[0].read_bytes()) if native else None,

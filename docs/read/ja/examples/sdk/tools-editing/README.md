@@ -1163,6 +1163,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 渡す `--adapter-arg=--sqlite` をPython参照アダプターに渡すと、作業プロジェクトをSQLiteで扱う。プレビューのスナップショットを保存先から読み、書き込み、保存、再読込、Undoを確認するたびにデータベースを開き直す。適用とUndoでは期待する改訂を照合してからバイト列を置き換える。最後のチェックポイントは、試験で比較できるよう作業ファイルに出力する。LinuxとmacOSのCIでは標準入出力の試験にこの構成を使う。
 
+用途 `--require-sqlite-checkpoint` を使う場合に `--artifacts` を指定すると、閉じた `host.sqlite` ファイルを保持する。オフライン再検証でも同じオプションを指定する。保存された改訂とプロジェクトのバイト列を期待する結果と照合し、別プロジェクトの行が維持されていることを確認する。LinuxとmacOSのCIでは各環境でアップロード前に再検証する。別のLinuxジョブでも両方のダウンロードを照合する。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

@@ -1163,6 +1163,8 @@ Uso `--require-undo-conflict` en los comandos en vivo y sin conexión de entrada
 
 Pasar `--adapter-arg=--sqlite` al adaptador de referencia de Python para usar SQLite con el proyecto de trabajo. El adaptador lee la instantánea de vista previa del almacén y vuelve a abrir la base de datos para cada escritura y para comprobar guardar, reabrir y deshacer. Tanto al aplicar como al deshacer se verifica la revisión esperada antes de reemplazar los bytes. El adaptador exporta el punto de control final al archivo de trabajo para que el verificador lo compare. La CI de Linux y macOS usa esta configuración en las pruebas portables.
 
+Uso `--require-sqlite-checkpoint` con el adaptador de referencia y `--artifacts` para conservar los archivos cerrados `host.sqlite` . Use la misma opción en la comprobación sin conexión. El verificador compara la revisión guardada y los bytes exactos del proyecto con el resultado esperado, y confirma que la fila del segundo proyecto se conserva. La CI de Linux y macOS verifica los archivos en cada ejecutor antes de publicarlos. Otro trabajo en Linux comprueba ambas descargas.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

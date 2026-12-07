@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2525
+[All entries](PROGRESS.md) · 2501–2526
+
+<a id="ostf-toolsのsqliteチェックポイントを証跡から再検証する"></a>
+## Recheck OSTF Tools SQLite checkpoints from retained evidence
+
+The SQLite reference retains the closed database as evidence and checks its revision, saved project bytes and the second project's preservation. Linux and macOS replay their own evidence before upload. A separate Linux job also verifies both.
 
 <a id="ostf-toolsの標準入出力試験をsqliteの保存処理につなぐ"></a>
 ## Connect the OSTF Tools standard-I/O tests to SQLite storage

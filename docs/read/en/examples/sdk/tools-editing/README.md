@@ -1116,6 +1116,8 @@ Use `--require-undo-conflict` on the live and offline standard-I/O commands to i
 
 Pass `--adapter-arg=--sqlite` with the Python reference adapter to use SQLite for the working project. The adapter reads the preview snapshot from the store, then reopens the database for each write, Save, reopen and Undo check. Apply and Undo both compare the expected storage revision before replacing bytes. The adapter exports the final checkpoint to the working file for comparison by the harness. Linux and macOS CI use this setup for the standard-I/O cases.
 
+Use `--require-sqlite-checkpoint` with that reference adapter and `--artifacts` to retain its closed `host.sqlite` files. Pass the same flag to offline verification. The checker matches the stored revision and exact project bytes to the expected result and confirms the second project's row is unchanged. Linux and macOS CI replay the retained files on each runner before upload. A separate Linux job also rechecks both downloads.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

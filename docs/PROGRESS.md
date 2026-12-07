@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF ToolsのSQLiteチェックポイントを証跡から再検証する
+
+SQLiteの参照試験で閉じたデータベースを証跡に含め、改訂番号、保存済みプロジェクトのバイト列、別プロジェクトの保持を照合する。LinuxとmacOSでは各環境の証跡をアップロード前に再検証し、別のLinuxジョブでも両方を照合する。
+
 ## OSTF Toolsの標準入出力試験をSQLiteの保存処理につなぐ
 
 Python参照ホストを標準入出力のままSQLiteの保存処理で動かせる。プレビュー中は保存済みの改訂とバイト列を読み、適用とUndoでは改訂が一致するときだけ保存する。最終状態をCoreまたはOSTFPで出力し、JavaScriptホストとの試験で照合する。

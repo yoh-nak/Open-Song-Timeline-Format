@@ -380,6 +380,8 @@ An optional standard-I/O case publishes a competing project after the Tool edit 
 
 The standard-I/O Python reference adapter can store its project in SQLite. The test observes the stored revision during preview and uses revision-checked replacement for Apply and Undo. It exports the final checkpoint to the two-host comparison.
 
+The portable SQLite reference accepts an optional evidence check for the closed database. Live and offline replay verify its final revision, exact project bytes and the unchanged second namespace. Each CI runner verifies its retained files before upload.
+
 The editing evidence checker also accepts the Node.js reference host as an adapter. Windows verified the 30 native VST3 cases, their three Undo depths and the expected exports. The resulting report identifies the reference build. [Reference adapter command](read/en/examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 A separate SQLite writer wins a checkpoint race in both Windows formats. The losing typed edit restores its live state and produces no notice or active Undo. The reference host reloads the winning successor, publishes its saved values once, and accepts a fresh edit and exact ZIP Undo. When several revisions were missed, it requires reopening. [Conflicting save and reload example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

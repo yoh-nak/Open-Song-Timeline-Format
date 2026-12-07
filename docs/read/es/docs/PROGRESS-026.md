@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2525
+[Todos los registros](PROGRESS.md) · 2501–2526
+
+<a id="ostf-toolsのsqliteチェックポイントを証跡から再検証する"></a>
+## Verificar los puntos de control SQLite de OSTF Tools desde los archivos conservados
+
+La referencia SQLite conserva la base cerrada y comprueba la revisión, los bytes del proyecto guardado y la conservación del segundo proyecto. Linux y macOS verifican sus archivos antes de publicarlos. Otro trabajo de Linux también comprueba ambos.
 
 <a id="ostf-toolsの標準入出力試験をsqliteの保存処理につなぐ"></a>
 ## Conectar las pruebas de OSTF Tools por entrada y salida estándar a SQLite

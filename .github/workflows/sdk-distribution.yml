@@ -38,9 +38,15 @@ jobs:
           evidence="$RUNNER_TEMP/editing-profile-stdio"
           mkdir "$evidence"
           python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict \
+            --require-sqlite-checkpoint \
             --host-adapter "$(command -v python)" --adapter-arg examples/sdk/tools-editing/host.py \
             --adapter-arg=--sqlite --host-build 'Python SQLite SDK reference adapter (fixture)' \
             --evidence "$evidence/report.json" --artifacts "$evidence/exports"
+      - name: Replay the retained files on this runner
+        run: |
+          evidence="$RUNNER_TEMP/editing-profile-stdio"
+          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict \
+            --require-sqlite-checkpoint --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
       - uses: actions/upload-artifact@v4
         with:
           name: editing-profile-stdio-${{ matrix.os }}
@@ -81,6 +87,7 @@ jobs:
               raise SystemExit("Expected the independently launched Python SQLite SDK adapter.")
           PY
             python "$checker" --require-preview --require-preview-apply --require-undo-conflict \
+              --require-sqlite-checkpoint \
               --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
           done
 

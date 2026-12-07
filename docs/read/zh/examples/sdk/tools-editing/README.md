@@ -1163,6 +1163,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 传入 `--adapter-arg=--sqlite` 传给 Python 参考适配器，即可用 SQLite 保存工作项目。适配器从存储读取预览快照，并在写入、保存、重新打开及撤销检查时重新连接数据库。应用和撤销均先核对预期修订号，再替换字节。适配器把最终检查点导出到工作文件供测试程序比较。Linux 与 macOS 的 CI 对标准输入输出用例采用此配置。
 
+用途 `--require-sqlite-checkpoint` 与参考适配器及 `--artifacts` 以保留已关闭的 `host.sqlite` 文件。离线验证也传入同一选项。检查工具将保存的修订号和项目原始字节与预期结果对照，并确认第二个项目的数据行未变。Linux 和 macOS 均在上传前复查保留的文件，另一个 Linux 作业也会复查这两份下载。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

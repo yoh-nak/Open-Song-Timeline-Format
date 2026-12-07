@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2501–2525
+[全部记录](PROGRESS.md) · 2501–2526
+
+<a id="ostf-toolsのsqliteチェックポイントを証跡から再検証する"></a>
+## 从保留的记录复查 OSTF Tools SQLite 检查点
+
+SQLite 参考测试保存关闭后的数据库，核对修订号、持久化项目字节和第二个项目的保留情况。Linux 和 macOS 在上传前复查各自的记录，另一个 Linux 作业也会核对两份记录。
 
 <a id="ostf-toolsの標準入出力試験をsqliteの保存処理につなぐ"></a>
 ## 将 OSTF Tools 标准输入输出测试连接到 SQLite 存储
