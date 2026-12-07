@@ -667,6 +667,8 @@ The CLAP sidechain checkpoint exercise saves one of two instances of the same pl
 
 After reopening the routed fixture, the Windows host follows the saved Production sidechain connection from its source channel to one frame of a bound mono WAV. It validates the live CLAP detector port identity, rejects a mismatch, and sends silence to the unconnected instance. The measured output covers a unity pre-fader tap.
 
+Six additional saved fixtures compare a pre-fader sample of minus one half, a post-fader sample at half that level, and restoration with the route gain. Both channels of the native CLAP output agree with the expected processing. A muted source passes its detector signal when mute following is off, and a disabled route sends silence.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

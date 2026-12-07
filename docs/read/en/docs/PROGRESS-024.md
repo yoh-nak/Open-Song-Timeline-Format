@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2384
+[All entries](PROGRESS.md) · 2301–2385
+
+<a id="clapサイドチェーンのフェーダーとミュートを照合する"></a>
+## Verify CLAP sidechain fader and mute settings
+
+The Windows reference host reopened six OSTFP files and compared pre-fader, post-fader and route gain using both output channels. Following mute silenced the detector. The signal remained when mute following was off, and a disabled route also sent silence. Seven state regression tests passed. Formal release remains on hold.
 
 <a id="保存したclapサイドチェーンの入力を復元する"></a>
 ## Restore the saved CLAP sidechain input

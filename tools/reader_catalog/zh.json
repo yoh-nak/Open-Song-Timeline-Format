@@ -1,4 +1,7 @@
 {
+  "Six additional saved fixtures compare a pre-fader sample of minus one half, a post-fader sample at half that level, and restoration with the route gain. Both channels of the native CLAP output agree with the expected processing. A muted source passes its detector signal when mute following is off, and a disabled route sends silence.": "另外六个已保存的测试文件比较推子前的负二分之一采样值、减半后的推子后采样值，以及通过连接增益恢复的采样值。CLAP 实际输出的两个通道均符合预期。关闭静音跟随时，已静音源仍可提供检测信号。禁用的连接发送静音。",
+  "CLAPサイドチェーンのフェーダーとミュートを照合する": "验证 CLAP 侧链推子与静音设置",
+  "Windowsの参照ホストで6つのOSTFPを開き直し、プリ／ポストフェーダーと接続ゲインの違いを両チャンネルの出力で確認した。ミュート追従では検出入力が無音になり、追従を外すと信号が残った。無効な接続も無音になった。状態の回帰試験7件が通過した。正式リリースは保留。": "Windows 参考宿主重新打开六个 OSTFP 文件，在两个输出通道上核对推子前、推子后和连接增益的差异。跟随静音时检测输入静音，关闭跟随时保留信号。禁用连接也会使检测输入静音。7 项状态回归测试全部通过。正式发布暂缓。",
   "After reopening the routed fixture, the Windows host follows the saved Production sidechain connection from its source channel to one frame of a bound mono WAV. It validates the live CLAP detector port identity, rejects a mismatch, and sends silence to the unconnected instance. The measured output covers a unity pre-fader tap.": "重新打开测试工程后，Windows 宿主沿 Production 已保存的侧链连接从源通道定位到绑定单声道 WAV 的一帧，并核对实际的 CLAP 检测端口。端口不匹配时拒绝连接，未连接的实例接收静音。测量输出覆盖推子前、0 dB 增益的取样。",
   "Windowsの参照ホストで、OSTFPの接続と素材参照からモノWAVの1フレームを解決し、実際のCLAPポートに渡した。ポートIDが異なる場合は拒否し、未接続のインスタンスには無音を渡した。保存とUndoの後で出力を照合し、CLAPの15試験と状態の7回帰試験が通過した。正式リリースは保留。": "Windows 参考宿主根据 OSTFP 的连接和资源绑定定位到单声道 WAV 中的一帧，并将它送至实际 CLAP 端口。端口 ID 不匹配时拒绝连接，并为未连接的实例提供静音。测试核对了保存和撤销后的输出。15 项 CLAP 测试和 7 项状态回归测试均通过。正式发布暂缓。",
   "保存したCLAPサイドチェーンの入力を復元する": "恢复保存的 CLAP 侧链输入",

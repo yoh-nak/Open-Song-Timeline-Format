@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPサイドチェーンのフェーダーとミュートを照合する
+
+Windowsの参照ホストで6つのOSTFPを開き直し、プリ／ポストフェーダーと接続ゲインの違いを両チャンネルの出力で確認した。ミュート追従では検出入力が無音になり、追従を外すと信号が残った。無効な接続も無音になった。状態の回帰試験7件が通過した。正式リリースは保留。
+
 ## 保存したCLAPサイドチェーンの入力を復元する
 
 Windowsの参照ホストで、OSTFPの接続と素材参照からモノWAVの1フレームを解決し、実際のCLAPポートに渡した。ポートIDが異なる場合は拒否し、未接続のインスタンスには無音を渡した。保存とUndoの後で出力を照合し、CLAPの15試験と状態の7回帰試験が通過した。正式リリースは保留。

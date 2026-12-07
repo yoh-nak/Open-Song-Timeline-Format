@@ -3843,7 +3843,9 @@ The OSTF Tools example reads Threshold in dBFS and Ratio as a `:1` value from th
 python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --checkpoint
 ```
 
-With `--checkpoint`, the host saves the edited CLAP state in OSTFP and restores two instances on the same mixer channel by device ID in fresh plug-in processes. It follows the Production Session sidechain connection to a bound mono WAV and matches the saved port ID against the live CLAP input. The other instance receives silence on its detector. Undo restores the original ZIP. This fixture renders a single detector frame at a unity pre-fader tap.
+With `--checkpoint`, the host saves the edited CLAP state in OSTFP and restores two instances on the same mixer channel by device ID in fresh plug-in processes. It follows the Production Session sidechain connection to a bound mono WAV and matches the saved port ID against the live CLAP input. The other instance receives silence on its detector. Undo restores the original ZIP.
+
+The fixture reopens six saved detector configurations. With the source fader at half gain, the pre-fader sample is −0.5 and the post-fader sample is −0.25. A route gain of about +6.02 dB restores −0.5, and the mute-follow and route-enabled settings determine when the detector receives silence.
 
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](include/portable_dsp/compressor.hpp)
 

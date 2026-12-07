@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2384
+[Todos los registros](PROGRESS.md) · 2301–2385
+
+<a id="clapサイドチェーンのフェーダーとミュートを照合する"></a>
+## Verificar el fader y el silencio de la cadena lateral CLAP
+
+El host de referencia de Windows reabrió seis archivos OSTFP y comprobó las diferencias entre la toma previa al fader, la posterior y la ganancia de la conexión en ambos canales. El seguimiento del silencio silenció el detector. La señal continuó al desactivar ese seguimiento y una conexión inactiva también envió silencio. Pasaron siete pruebas de regresión de estado. La publicación formal sigue en pausa.
 
 <a id="保存したclapサイドチェーンの入力を復元する"></a>
 ## Restaurar la entrada de cadena lateral CLAP guardada

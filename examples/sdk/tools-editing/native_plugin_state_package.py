@@ -61,7 +61,8 @@ def _zip(members):
 
 
 def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None,
-                  project_id="native-gain-state", title="Native gain state example", sidechain=None) -> bytes:
+                  project_id="native-gain-state", title="Native gain state example", sidechain=None,
+                  sidechain_source_gain_db=0, sidechain_source_muted=False) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     default_bindings = bindings is None
     if default_bindings:
@@ -134,7 +135,9 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         key = sidechain["sourceChannelId"]
         if key in channels or key == "master":
             raise ValueError("Detector must have its own fixture channel")
-        production["channels"].append(_channel(key, "audioTrack", 1, [], "master"))
+        channel = _channel(key, "audioTrack", 1, [], "master")
+        channel.update(gainDb=sidechain_source_gain_db, mute=sidechain_source_muted)
+        production["channels"].append(channel)
         production["audioRegions"] = [{"id": "detector-region", "channelId": key, "sourceAssetId": "reference-audio",
                                        "startTick": 0, "durationTicks": 1, "sourceStartFrame": 2, "sourceFrameCount": 1,
                                        "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False}]

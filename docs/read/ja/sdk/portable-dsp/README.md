@@ -3976,7 +3976,9 @@ OSTF Tools の例では、ホストのパラメーターカタログから、し
 python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --checkpoint
 ```
 
-`--checkpoint` を付けると、編集した CLAP の状態を OSTFP に保存し、新しいプロセスで、同じミキサーチャンネルの2つのインスタンスをデバイスIDで復元します。Production Session のサイドチェーン接続からモノ WAV をたどり、保存済みポートIDを CLAP の実入力と照合します。もう一方の検出入力には無音を渡します。Undo では元の ZIP が戻ります。この試験はプリフェーダー、ゲイン 0 dB の検出入力を1フレーム処理します。
+`--checkpoint` を付けると、編集した CLAP の状態を OSTFP に保存し、新しいプロセスで、同じミキサーチャンネルの2つのインスタンスをデバイスIDで復元します。Production Session のサイドチェーン接続からモノ WAV をたどり、保存済みポートIDを CLAP の実入力と照合します。もう一方の検出入力には無音を渡します。Undo では元の ZIP が戻ります。
+
+この試験は、検出入力を1フレーム処理する6種類の設定を保存して開き直します。音源フェーダーのゲインを半分にすると、プリフェーダーの検出値は −0.5、ポストフェーダーでは −0.25 です。接続側で約 +6.02 dB を加えると −0.5 に戻り、ミュート追従と接続の有効設定によって無音になる条件も確認できます。
 
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 

@@ -163,14 +163,18 @@ def read_detector_sample(package, production, binding, live_port_id):
     if not connections:
         return 0.0
     link, = connections
-    if link["targetPortId"] != live_port_id:
-        raise ValueError("Saved detector port differs from live CLAP port")
     routing = package.production_routing
     assert routing is not None and not routing.issues and routing.cycle_status == "not-detected"
     source = link["sourceChannelId"]
-    assert any(edge.kind == "sidechain" and edge.id == link["id"] and edge.enabled and
+    assert any(edge.kind == "sidechain" and edge.id == link["id"] and edge.enabled == link["enabled"] and
                edge.source_channel_id == source and edge.target_channel_id == binding.channel_id for edge in routing.edges)
-    assert link["tapPoint"] == "preFader" and link["gainDb"] == 0 and link["followMute"] is False
+    if not link["enabled"]:
+        return 0.0
+    if link["targetPortId"] != live_port_id:
+        raise ValueError("Saved detector port differs from live CLAP port")
+    channel, = [row for row in production["channels"] if row["id"] == source]
+    if channel["mute"] and link["followMute"]:
+        return 0.0
     region, = [row for row in production["audioRegions"] if row["channelId"] == source]
     assert (region["startTick"], region["sourceFrameCount"], region["gainDb"], region["mute"]) == (0, 1, 0, False)
     asset = package.resolve_resource(PRODUCTION, "productionAsset", region["sourceAssetId"])
@@ -178,7 +182,37 @@ def read_detector_sample(package, production, binding, live_port_id):
         assert (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) == (1, 2, 48_000)
         pcm.setpos(region["sourceStartFrame"])
         sample, = struct.unpack("<h", pcm.readframes(1))
-    return sample / 32768
+    gain_db = link["gainDb"]
+    if link["tapPoint"] == "postFader":
+        gain_db += channel["gainDb"]
+    return sample / 32768 * 10 ** (gain_db / 20)
+
+
+def check_detector_taps(command, directory, project, bindings, route, initial):
+    target = route["targetDeviceId"]
+    half_gain_db = 20 * log10(0.5)
+    cases = (
+        ("pre-fader", False, {}, -0.5),
+        ("post-fader", False, {"tapPoint": "postFader"}, -0.25),
+        ("post-fader-route-gain", False, {"tapPoint": "postFader", "gainDb": -half_gain_db}, -0.5),
+        ("muted-follow", True, {"followMute": True}, 0),
+        ("muted-independent", True, {"tapPoint": "postFader", "followMute": False}, -0.25),
+        ("disabled", False, {"enabled": False}, 0),
+    )
+    with open_sidechain(command) as backend:
+        backend.restore_state(initial[target])
+        for name, source_muted, routing_changes, expected_key in cases:
+            archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
+                                    title=f"CLAP detector {name}", sidechain_source_gain_db=half_gain_db,
+                                    sidechain_source_muted=source_muted, sidechain={**route, **routing_changes})
+            saved = directory / f"{name}.ostfp"
+            saved.write_bytes(archive)
+            package = inspect_edition_ostfp(saved.read_bytes(), LIMITS)
+            production = json.loads(package.read_member(PRODUCTION).copy_bytes())
+            detector = read_detector_sample(package, production, bindings[target], backend.detector_id)
+            assert isclose(detector, expected_key, abs_tol=1e-15), (name, detector, expected_key)
+            reduction = 0 if expected_key == 0 else 0.75 * (18 + 20 * log10(abs(expected_key)))
+            backend.check_pcm(reduction, detector)
 
 
 def check_checkpoint(command, directory):
@@ -260,6 +294,7 @@ def check_checkpoint(command, directory):
         undone = store.read(project)
         assert undone.revision == "3" and undone.bytes.copy_bytes() == archive
         reopen(undone.bytes.copy_bytes(), initial, 0.75 * (18 + 20 * log10(0.5)))
+    check_detector_taps(command, directory, project, bindings, route, initial)
 
 
 def main():
@@ -275,7 +310,7 @@ def main():
     if args.checkpoint:
         with TemporaryDirectory() as directory:
             check_checkpoint(command, Path(directory))
-        print("The saved OSTFP reopened both native instances and Undo restored the original ZIP and PCM.")
+        print("The saved OSTFP restored both native instances, Undo, and six detector tap and mute cases.")
 
 
 if __name__ == "__main__":
