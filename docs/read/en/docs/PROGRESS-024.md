@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2328
+[All entries](PROGRESS.md) · 2301–2329
+
+<a id="wav比較中の元ファイル変更を検出する"></a>
+## Detect source-file changes during a WAV comparison
+
+The planar WAV comparison client checks source identity, size and timestamps around rendering and inspection. It discards comparison measurements when it observes a change. A test rewrites an equal-length source during preflight, rendering and inspection, and verifies the client stops at each boundary. The formal release remains on hold.
 
 <a id="wavの先読み上限をpcmの浮動小数点変換なしで調べる"></a>
 ## Check the WAV lookahead limit using raw PCM

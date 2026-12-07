@@ -660,6 +660,8 @@ With explicit lookahead or history settings, the comparison client calls the MCP
 
 The WAV budget preflight validates the raw PCM payload in bounded blocks. The renderer shares frame-length and 24-in-32 zero-padding checks before converting frames to floating point.
 
+The planar WAV comparison checks local file identity, size and timestamps before rendering, after rendering and after inspection. An observed source change causes the client to discard the comparison result.
+
 The standalone planar WAV example feeds mono or stereo PCM through the low-pass and limiter in blocks. It preserves the input sample rate, channel count and duration. Its sample ceiling is configurable from −120 to 0 dBFS and defaults to −6 dBFS.
 
 The planar WAV example reports the actual written peak for each channel as a linear fraction of integer PCM full scale. Empty inputs yield zero for every channel.

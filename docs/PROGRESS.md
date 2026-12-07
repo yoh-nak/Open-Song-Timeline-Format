@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAV比較中の元ファイル変更を検出する
+
+プラナーWAVの比較クライアントが、書き出し前後と計測後に元ファイルの識別子・サイズ・時刻を照合する。変更を検出すると比較結果を返さない。同じ長さの書き換えを事前確認・書き出し・計測の各段階に差し込み、後続段階へ進まないことを確認した。正式リリースは保留。
+
 ## WAVの先読み上限をPCMの浮動小数点変換なしで調べる
 
 先読み上限の事前確認ではWAVのPCMをバイト列のまま検査し、音声処理用の浮動小数点サンプルへの変換を省いた。書き出しと同じフレーム長と24-in-32 PCMのパディング検査を使う。2ブロック目で切れた入力とパディング不正の拒否を確認した。正式リリースは保留。

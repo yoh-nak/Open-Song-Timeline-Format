@@ -840,6 +840,8 @@ Pasa `--lookahead-frames` y `--max-history-bytes` junto con `--planar-chain-ceil
 
 Si se indica alguna de estas opciones, el cliente consulta el presupuesto del WAV antes de pedir al procesador que escriba un archivo. Si la anticipación supera el límite, la CLI informa del máximo. Si la biblioteca no puede consultar el límite, el procesador comprueba si puede preparar el limitador.
 
+La comparación planar coteja la identidad, el tamaño y las marcas de tiempo del WAV de entrada antes y después de procesar e inspeccionar. Si cambian esos datos, el cliente termina sin devolver mediciones comparativas. Si detecta el cambio después de exportar, el WAV de salida ya está guardado.
+
 <a name="check-the-wavs-lookahead-budget-before-rendering"></a>
 
 ##### Consultar el límite de anticipación antes de exportar el WAV

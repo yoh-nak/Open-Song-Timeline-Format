@@ -5,14 +5,18 @@ import argparse
 import asyncio
 import json
 import math
+import os
 from pathlib import Path
 import struct
 import subprocess
 import sys
 import tempfile
+from unittest.mock import patch
 import wave
 
 from jsonschema import Draft202012Validator
+
+import portable_dsp_delay_inspect_mcp as comparison_client
 
 
 def check_wav_effect_profiles(tools):
@@ -312,6 +316,48 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         server.stdin.close()
         _, errors = await asyncio.wait_for(server.communicate(), timeout=10)
         assert server.returncode == 0, errors.decode(errors="replace")
+
+
+async def check_planar_source_change_detection(directory):
+    path = directory / "changing-source.wav"
+    preflight = "portable_dsp_inspect_planar_wav_budget"
+    render = "portable_dsp_wav_planar_chain"
+    for changed_at, expected in ((preflight, [preflight]), (render, [preflight, render]),
+                                 ("compare", [preflight, render, "compare"])):
+        path.write_bytes(b"original")
+        original_stamp = path.stat()
+        calls = []
+
+        def change_source(stage):
+            calls.append(stage)
+            if stage == changed_at:
+                path.write_bytes(b"modified")
+                os.utime(path, ns=(original_stamp.st_atime_ns, original_stamp.st_mtime_ns + 2_000_000_000))
+
+        async def connect(*_):
+            return object()
+
+        async def call(_, name, arguments):
+            change_source(name)
+            return {"maxLookaheadFrames": 8} if name == preflight else {}
+
+        async def compare(*_):
+            change_source("compare")
+
+        with (patch.object(comparison_client, "connect", connect),
+              patch.object(comparison_client, "call", call),
+              patch.object(comparison_client, "_compare_rendered", compare)):
+            try:
+                await comparison_client.planar_chain_and_compare(
+                    None, None, None, directory, source=path.name, destination="unused.wav",
+                    ceiling_db=-6, frames_per_window=1, lookahead_frames=2,
+                )
+            except RuntimeError as error:
+                assert "source WAV changed" in str(error), error
+            else:
+                raise AssertionError("Expected the comparison to reject a changed source.")
+        assert calls == expected
+    path.unlink()
 
 
 async def check_planar_budget(call, tool, library, source):
@@ -1467,6 +1513,8 @@ if __name__ == "__main__":
         without_peaking_eq = options.without_peaking_eq or without_high_pass
         without_notch = options.without_notch or without_peaking_eq
         without_planar_chain = options.without_planar_chain or without_lookahead
+        if not without_planar_chain:
+            asyncio.run(check_planar_source_change_detection(directory))
         asyncio.run(check(library, directory, delay_only=options.delay_only,
                           without_fir=options.without_fir or options.delay_only,
                           without_compressor=options.without_compressor or options.delay_only,

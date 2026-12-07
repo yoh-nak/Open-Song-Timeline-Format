@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2328
+[Todos los registros](PROGRESS.md) · 2301–2329
+
+<a id="wav比較中の元ファイル変更を検出する"></a>
+## Detectar cambios en el WAV de entrada durante la comparación
+
+El cliente de comparación planar coteja la identidad, el tamaño y las marcas de tiempo de la entrada al exportar e inspeccionar. Descarta las mediciones si detecta cambios. La prueba reescribe un archivo de la misma longitud durante la comprobación previa, la exportación y la inspección, y confirma que el cliente se detiene en cada etapa. La publicación formal sigue en pausa.
 
 <a id="wavの先読み上限をpcmの浮動小数点変換なしで調べる"></a>
 ## Consultar el límite de anticipación con los datos PCM originales

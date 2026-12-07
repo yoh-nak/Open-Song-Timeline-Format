@@ -665,6 +665,8 @@ Con opciones explícitas de anticipación o memoria, el cliente de comparación 
 
 La comprobación del presupuesto valida los datos PCM en bloques de tamaño acotado. El procesador usa las mismas verificaciones de longitud y relleno de PCM de 24 en 32 antes de convertir a coma flotante.
 
+La comparación planar de WAV coteja la identidad, el tamaño y las marcas de tiempo del archivo local antes y después de exportar y tras la inspección. Un cambio detectado en la entrada impide devolver el resultado comparativo.
+
 El ejemplo WAV independiente pasa PCM mono o estéreo en bloques por el paso bajo y el limitador. Conserva la frecuencia de muestreo, el número de canales y la duración de la entrada. El techo de muestras admite valores de −120 a 0 dBFS y su valor predeterminado es −6 dBFS.
 
 El ejemplo WAV por canales informa el pico realmente escrito en cada canal como fracción lineal de la escala completa del PCM entero. Las entradas vacías devuelven cero en cada canal.

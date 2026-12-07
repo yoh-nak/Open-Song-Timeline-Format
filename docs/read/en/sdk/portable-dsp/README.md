@@ -802,6 +802,8 @@ Pass `--lookahead-frames` and `--max-history-bytes` alongside `--planar-chain-ce
 
 When either option is supplied, the comparison client queries the WAV budget before asking the renderer to write a file. If the selected lookahead exceeds the limit, the CLI reports the maximum. If the library cannot report a limit, the renderer checks whether it can prepare the limiter.
 
+The planar comparison checks the local source file’s identity, size and timestamps around rendering and inspection. If those details change, the client stops without reporting comparison measurements. If a change is detected after rendering, the output WAV is already on disk.
+
 <a name="check-the-wavs-lookahead-budget-before-rendering"></a>
 
 ##### Check the WAV’s lookahead budget before rendering

@@ -1,4 +1,22 @@
 {
+  "WAV比較中の元ファイル変更を検出する": {
+    "ja": "WAV比較中の元ファイル変更を検出する",
+    "en": "Detect source-file changes during a WAV comparison",
+    "es": "Detectar cambios en el WAV de entrada durante la comparación",
+    "zh": "在 WAV 比较过程中检测源文件变化"
+  },
+  "プラナーWAVの比較クライアントが、書き出し前後と計測後に元ファイルの識別子・サイズ・時刻を照合する。変更を検出すると比較結果を返さない。同じ長さの書き換えを事前確認・書き出し・計測の各段階に差し込み、後続段階へ進まないことを確認した。正式リリースは保留。": {
+    "ja": "プラナーWAVの比較クライアントが、書き出し前後と計測後に元ファイルの識別子・サイズ・時刻を照合する。変更を検出すると比較結果を返さない。同じ長さの書き換えを事前確認・書き出し・計測の各段階に差し込み、後続段階へ進まないことを確認した。正式リリースは保留。",
+    "en": "The planar WAV comparison client checks source identity, size and timestamps around rendering and inspection. It discards comparison measurements when it observes a change. A test rewrites an equal-length source during preflight, rendering and inspection, and verifies the client stops at each boundary. The formal release remains on hold.",
+    "es": "El cliente de comparación planar coteja la identidad, el tamaño y las marcas de tiempo de la entrada al exportar e inspeccionar. Descarta las mediciones si detecta cambios. La prueba reescribe un archivo de la misma longitud durante la comprobación previa, la exportación y la inspección, y confirma que el cliente se detiene en cada etapa. La publicación formal sigue en pausa.",
+    "zh": "平面 WAV 比较客户端在渲染和检测的前后核对源文件标识、大小与时间戳。检测到变化时会丢弃比较测量结果。测试在预检、渲染和检测时分别以相同长度改写源文件，验证客户端在各阶段及时停止。正式发布仍暂缓。"
+  },
+  "The planar WAV comparison checks local file identity, size and timestamps before rendering, after rendering and after inspection. An observed source change causes the client to discard the comparison result.": {
+    "en": "The planar WAV comparison checks local file identity, size and timestamps before rendering, after rendering and after inspection. An observed source change causes the client to discard the comparison result.",
+    "ja": "プラナー WAV の比較では、書き出し前、書き出し後、計測後にローカルのファイル識別子、サイズ、時刻情報を照合する。元ファイルの変化を検出すると比較結果を返さない。",
+    "es": "La comparación planar de WAV coteja la identidad, el tamaño y las marcas de tiempo del archivo local antes y después de exportar y tras la inspección. Un cambio detectado en la entrada impide devolver el resultado comparativo.",
+    "zh": "平面 WAV 比较在渲染前、渲染后和检测后核对本地文件标识、大小与时间戳。检测到源文件变化时，客户端会舍弃比较结果。"
+  },
   "WAVの先読み上限をPCMの浮動小数点変換なしで調べる": {
     "ja": "WAVの先読み上限をPCMの浮動小数点変換なしで調べる",
     "en": "Check the WAV lookahead limit using raw PCM",

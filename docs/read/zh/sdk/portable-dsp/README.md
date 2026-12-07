@@ -840,6 +840,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 
 指定任一选项时，比较客户端会在请求写入文件前查询 WAV 的预算上限。若所选预读帧数超出上限，CLI 会显示最大值。若库无法查询上限，渲染器会检查能否初始化限幅器。
 
+平面比较在渲染和检测前后核对源 WAV 的文件标识、大小与时间戳。若发现变化，客户端会结束且不返回比较测量结果。若在渲染后发现变化，输出 WAV 此时已写入磁盘。
+
 <a name="check-the-wavs-lookahead-budget-before-rendering"></a>
 
 ##### 在导出 WAV 前查询预读上限
