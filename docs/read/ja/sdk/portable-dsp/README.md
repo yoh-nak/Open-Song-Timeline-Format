@@ -469,6 +469,25 @@ int32_t compress_stereo(portable_dsp_c_compressor* compressor,
 
 左右別のバッファとインターリーブ出力を切り替えても、同じ検出器とリリースの状態を使います。しきい値0 dBFS、比率2:1、即時アタックなら、左右の1フレーム `4, −2` は `2, −1` になります。動的ロード時は `compressor-planar` または対応する関数を確認できます。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a id="c-abi-compressor-sidechain"></a>
+
+#### C ABIから外部検出信号を使う
+
+処理対象のチャンネル数でコンプレッサーを準備し、同じハンドルを使います。インターリーブの呼び出しでは、処理対象と検出信号それぞれの正確なFloat32サンプル数を指定します。チャンネル別の呼び出しでは各チャンネルのポインターを渡します。検出信号はモノまたはステレオで、処理対象とフレームを揃えます。検出バッファーと処理対象の書き込み先は分離します。
+
+```c
+int32_t portable_dsp_c_compressor_process_sidechain(
+    portable_dsp_c_compressor* compressor, float* interleaved, size_t frames, size_t sample_count,
+    const float* detector, size_t detector_channels, size_t detector_sample_count);
+int32_t portable_dsp_c_compressor_process_sidechain_planar(
+    portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count, const float* const* detector, size_t detector_channels);
+```
+
+動的に読み込む場合は `compressor-sidechain` または `compressor-sidechain-planar` と対応シンボルを確認できます。どちらもABI 1に追加された関数で、同じハンドルの検出状態を引き継いで形式を切り替えられます。サンプル数や経路が不正なら `PORTABLE_DSP_C_INVALID_ARGUMENT`、サンプルや演算結果が不正なら `PORTABLE_DSP_C_NUMERIC_ERROR` を返します。いずれも出力と検出状態を保持します。
+
+しきい値0 dBFS、比率2:1の例では、モノの検出値−4がゲイン0.5を作り、ステレオの (0.5, −0.25) が (0.25, −0.125) になります。 [C](../../../../../sdk/portable-dsp/examples/c-api/main.c) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-through-the-c-abi"></a>

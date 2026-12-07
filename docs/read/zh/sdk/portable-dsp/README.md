@@ -469,6 +469,25 @@ int32_t compress_stereo(portable_dsp_c_compressor* compressor,
 
 在分声道和交错样本之间切换时会保留检测器与释放状态。阈值为 0 dBFS、比率为 2:1 且立即起音时，左右一帧 `4, −2` 会变为 `2, −1`。动态加载器可查询 `compressor-planar` 或查找可选符号。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a id="c-abi-compressor-sidechain"></a>
+
+#### 通过 C ABI 使用独立检测信号
+
+按主信号的声道数准备压缩器并复用该句柄。交错调用传入主信号和检测信号各自准确的 Float32 采样数。平面调用传入每个声道的指针。单声道或立体声检测信号与主信号共用帧时钟，检测缓冲区与主信号的写入区分离。
+
+```c
+int32_t portable_dsp_c_compressor_process_sidechain(
+    portable_dsp_c_compressor* compressor, float* interleaved, size_t frames, size_t sample_count,
+    const float* detector, size_t detector_channels, size_t detector_sample_count);
+int32_t portable_dsp_c_compressor_process_sidechain_planar(
+    portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count, const float* const* detector, size_t detector_channels);
+```
+
+动态加载时可查询 `compressor-sidechain` 或 `compressor-sidechain-planar`，再解析对应符号。两个调用均扩展 ABI 1。切换缓冲区布局时，可复用句柄并保留包络。无效的采样数或路由返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`，无效的采样或运算结果返回 `PORTABLE_DSP_C_NUMERIC_ERROR`。两类失败均保留输出和包络。
+
+阈值为 0 dBFS、压缩比为 2:1 时，单声道检测采样 −4 得到 0.5 的增益，立体声帧 (0.5, −0.25) 因此变成 (0.25, −0.125)。 [C](../../../../../sdk/portable-dsp/examples/c-api/main.c) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-through-the-c-abi"></a>

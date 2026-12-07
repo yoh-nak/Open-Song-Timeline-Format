@@ -642,6 +642,8 @@ The standalone C++ compressor can use a separate mono or stereo sidechain to duc
 
 The C++ compressor also accepts planar program and detector buffers. Windows verified a layout switch within one stream and checked that invalid or overlapping detector routes leave the program and envelope intact. [Planar sidechain](../sdk/portable-dsp/README.md#standalone-planar-sidechain)
 
+The optional C ABI 1 offers interleaved and planar sidechain calls with capability IDs. Windows verified the installed C example, shared envelope, invalid routing and numerical errors. [C sidechain](../sdk/portable-dsp/README.md#c-abi-compressor-sidechain)
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

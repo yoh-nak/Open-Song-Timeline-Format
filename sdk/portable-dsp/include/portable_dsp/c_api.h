@@ -44,6 +44,7 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    gain, gain-ramp (interleaved), gain-ramp-planar, hard-clip,
    tanh-saturation, delay, delay-planar, low-pass, low-pass-planar, biquad,
    biquad-planar, fir, fir-planar, compressor, compressor-planar,
+   compressor-sidechain, compressor-sidechain-planar,
    sample-peak-limiter, sample-peak-limiter-planar,
    sample-peak-limiter-lookahead (includes drain),
    sample-peak-limiter-lookahead-planar (includes planar drain),
@@ -269,7 +270,7 @@ typedef struct portable_dsp_c_compressor_settings {
     double makeup_db;
 } portable_dsp_c_compressor_settings;
 
-/* Prepare an internal-detector compressor and copy its static settings.
+/* Prepare a linked compressor and copy its static settings.
    Prepare off the audio callback. On failure, leave result untouched. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create(
     double sample_rate_hz, size_t max_block_frames, size_t channels,
@@ -291,6 +292,27 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_planar(
     portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
     size_t frames, size_t channel_count);
+
+/* Additive ABI 1. A separate read-only, mono or stereo detector drives one
+   gain for every program channel. Both interleaved sample counts must equal
+   frames times their respective channel counts, and the buffers must not
+   overlap. Null buffers with zero sample counts are valid for an empty block.
+   The envelope is shared across calls. Invalid routing or counts return
+   INVALID_ARGUMENT; invalid samples or results return NUMERIC_ERROR.
+   Both preserve the output and envelope. Processing does not allocate. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_sidechain(
+    portable_dsp_c_compressor* compressor, float* interleaved, size_t frames, size_t sample_count,
+    const float* detector, size_t detector_channels, size_t detector_sample_count);
+
+/* Additive ABI 1. All program and detector planes hold frames Float32
+   samples. Program routing follows compressor_process_planar. Detector
+   planes may share read-only inputs and must be disjoint from all outputs.
+   Keep pointer arrays separate from sample storage. Empty blocks permit null
+   arrays. Channel counts, state and statuses follow the calls above. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_sidechain_planar(
+    portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count, const float* const* detector, size_t detector_channels);
+
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_reset(portable_dsp_c_compressor* compressor);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_compressor_destroy(portable_dsp_c_compressor* compressor);
 

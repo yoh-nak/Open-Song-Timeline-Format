@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C ABIからサイドチェーンを使う
+
+Portable DSPのC ABI 1に、インターリーブとチャンネル別のサイドチェーン処理を追加した。対応機能IDで呼び出しを選べる。Windowsの独立Cサンプルでは、途中で形式を切り替えた結果が通常の通し処理と一致し、入力の重複や不正な値の後も状態が維持された。正式リリースは保留。
+
 ## チャンネル別バッファーでサイドチェーンを使う
 
 Portable DSPのC++コンプレッサーがチャンネル別の処理対象と検出信号を受け取れるようにした。Windowsで、インターリーブからチャンネル別へ途中で切り替えた結果が通し処理と一致した。検出信号と出力の重複や不正な値は、音声や状態を変更せずに拒否した。正式リリースは保留。

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2374
+[All entries](PROGRESS.md) · 2301–2375
+
+<a id="c-abiからサイドチェーンを使う"></a>
+## Use an external sidechain through the C ABI
+
+Added interleaved and planar external sidechain processing to Portable DSP C ABI 1 with capability IDs. On Windows, the independent C example matched uninterrupted processing across layouts and preserved state after invalid or overlapping inputs. The formal release remains on hold.
 
 <a id="チャンネル別バッファーでサイドチェーンを使う"></a>
 ## Use channel-separated buffers for sidechain processing

@@ -342,6 +342,53 @@ static int check_compressor_planar(void) {
     return valid;
 }
 
+static int check_compressor_sidechain(void) {
+    const portable_dsp_c_compressor_settings settings = {0, 2, 0, 0, 3, 0};
+    portable_dsp_c_compressor* compressor = NULL;
+    portable_dsp_c_compressor* reference = NULL;
+    if (portable_dsp_c_compressor_create(48000, 2, 2, &settings, &compressor) != PORTABLE_DSP_C_OK ||
+        portable_dsp_c_compressor_create(48000, 2, 2, &settings, &reference) != PORTABLE_DSP_C_OK) {
+        portable_dsp_c_compressor_destroy(compressor);
+        return 0;
+    }
+    const float mono[] = {-4};
+    float first[] = {.5f, -.25f};
+    float first_reference[] = {.5f, -.25f};
+    const float left[] = {.5f, .5f};
+    float right[] = {-.25f, -.25f};
+    float left_out[] = {9, 9};
+    const float* inputs[] = {left, right};
+    float* outputs[] = {left_out, right};
+    const float key_left[] = {0, 1};
+    const float key_right[] = {0, -4};
+    const float* key[] = {key_left, key_right};
+    const float* overlapping_key[] = {key_left, right};
+    const float broken_key[] = {7, NAN};
+    const float* invalid_key[] = {broken_key};
+    const float stereo[] = {0, 0, 1, -4};
+    float expected[] = {.5f, -.25f, .5f, -.25f};
+    const int valid =
+        portable_dsp_c_compressor_process_sidechain(NULL, NULL, 0, 0, NULL, 1, 0) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_compressor_process_sidechain(compressor, first, 1, 2, mono, 1, 0) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_compressor_process_sidechain(compressor, first, 1, 2, first, 1, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        first[0] == .5f && first[1] == -.25f &&
+        portable_dsp_c_compressor_process_sidechain(compressor, first, 1, 2, mono, 1, 1) == PORTABLE_DSP_C_OK &&
+        near(first[0], .25f) && near(first[1], -.125f) &&
+        portable_dsp_c_compressor_process_sidechain(reference, first_reference, 1, 2, mono, 1, 1) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_compressor_process_sidechain_planar(compressor, NULL, NULL, 0, 2, NULL, 1) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_compressor_process_sidechain_planar(compressor, inputs, outputs, 2, 2, overlapping_key, 2) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_compressor_process_sidechain_planar(compressor, inputs, outputs, 2, 2, invalid_key, 1) ==
+            PORTABLE_DSP_C_NUMERIC_ERROR &&
+        left_out[0] == 9 && left_out[1] == 9 && right[0] == -.25f && right[1] == -.25f &&
+        portable_dsp_c_compressor_process_sidechain_planar(compressor, inputs, outputs, 2, 2, key, 2) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_compressor_process_sidechain(reference, expected, 2, 4, stereo, 2, 4) == PORTABLE_DSP_C_OK &&
+        left_out[0] == expected[0] && right[0] == expected[1] && left_out[1] == expected[2] && right[1] == expected[3];
+    portable_dsp_c_compressor_destroy(compressor);
+    portable_dsp_c_compressor_destroy(reference);
+    return valid;
+}
+
 static int check_sample_peak_limiter(void) {
     portable_dsp_c_sample_peak_limiter* limiter = NULL;
     if (portable_dsp_c_sample_peak_limiter_create(48000, 2, 2, 0, 2, &limiter) != PORTABLE_DSP_C_OK) {
@@ -888,7 +935,7 @@ int main(void) {
         fputs("Unexpected FIR output, status or history.\n", stderr);
         return 1;
     }
-    if (!check_compressor() || !check_compressor_planar()) {
+    if (!check_compressor() || !check_compressor_planar() || !check_compressor_sidechain()) {
         fputs("Unexpected compressor output, status or history.\n", stderr);
         return 1;
     }

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2374
+[Todos los registros](PROGRESS.md) · 2301–2375
+
+<a id="c-abiからサイドチェーンを使う"></a>
+## Usar una cadena lateral externa desde la ABI de C
+
+Se añadió procesamiento de cadena lateral externa intercalada y planar a la ABI 1 de Portable DSP con identificadores de capacidad. En Windows, el ejemplo C independiente igualó el procesamiento continuo al cambiar de disposición y conservó el estado tras entradas inválidas o solapadas. La publicación formal sigue en pausa.
 
 <a id="チャンネル別バッファーでサイドチェーンを使う"></a>
 ## Usar búferes por canal para la cadena lateral

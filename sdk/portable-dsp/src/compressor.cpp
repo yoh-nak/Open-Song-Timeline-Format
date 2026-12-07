@@ -65,16 +65,8 @@ bool Compressor::process(float* interleaved, std::size_t frames) noexcept {
 
 bool Compressor::process_sidechain(float* interleaved, std::size_t frames, const float* detector,
                                    std::size_t detector_channels) noexcept {
-    if (channels_ == 0 || frames > max_block_frames_ || (detector_channels != 1 && detector_channels != 2)) {
-        return false;
-    }
-    if (frames == 0) {
-        return true;
-    }
-    if (interleaved == nullptr || detector == nullptr || frames > std::numeric_limits<std::ptrdiff_t>::max() / detector_channels) {
-        return false;
-    }
-    if (detail::buffers_overlap(interleaved, frames * channels_, detector, frames * detector_channels)) {
+    const detail::InterleavedBlock block{interleaved, channels_};
+    if (channels_ == 0 || frames > max_block_frames_ || !block.valid_detector(detector, detector_channels, frames)) {
         return false;
     }
     struct Sidechain {
@@ -84,8 +76,7 @@ bool Compressor::process_sidechain(float* interleaved, std::size_t frames, const
             return samples[frame * channels + channel];
         }
     };
-    return process_block(detail::InterleavedBlock{interleaved, channels_}, Sidechain{detector, detector_channels},
-                         detector_channels, frames);
+    return process_block(block, Sidechain{detector, detector_channels}, detector_channels, frames);
 }
 
 bool Compressor::process_sidechain_planar(const float* const* inputs, float* const* outputs,
@@ -93,24 +84,8 @@ bool Compressor::process_sidechain_planar(const float* const* inputs, float* con
                                           const float* const* detector, std::size_t detector_channels) noexcept {
     const detail::PlanarBlock block{inputs, outputs, channels};
     if (channels_ == 0 || frames > max_block_frames_ || channels != channels_ ||
-        (detector_channels != 1 && detector_channels != 2) || !block.valid_routes(frames)) {
+        !block.valid_detector(detector, detector_channels, frames)) {
         return false;
-    }
-    if (frames == 0) {
-        return true;
-    }
-    if (detector == nullptr) {
-        return false;
-    }
-    for (std::size_t key = 0; key < detector_channels; ++key) {
-        if (detector[key] == nullptr) {
-            return false;
-        }
-        for (std::size_t channel = 0; channel < channels; ++channel) {
-            if (detail::buffers_overlap(outputs[channel], frames, detector[key], frames)) {
-                return false;
-            }
-        }
     }
     struct Sidechain {
         const float* const* planes;

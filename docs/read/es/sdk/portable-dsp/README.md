@@ -469,6 +469,25 @@ int32_t compress_stereo(portable_dsp_c_compressor* compressor,
 
 El detector y el estado de liberación se conservan al alternar entre canales separados y muestras entrelazadas. Con umbral de 0 dBFS, relación 2:1 y ataque inmediato, el fotograma `4, −2` se convierte en `2, −1`. Los cargadores dinámicos pueden consultar `compressor-planar` o buscar el símbolo opcional. [Ejemplo en C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a id="c-abi-compressor-sidechain"></a>
+
+#### Usar un detector externo desde la ABI de C
+
+Usa el mismo identificador del compresor configurado para el número de canales del programa. La llamada intercalada recibe las cantidades exactas de muestras Float32 del programa y del detector. La llamada planar recibe un puntero por canal. El detector mono o estéreo comparte el reloj del programa y se mantiene separado de sus áreas de escritura.
+
+```c
+int32_t portable_dsp_c_compressor_process_sidechain(
+    portable_dsp_c_compressor* compressor, float* interleaved, size_t frames, size_t sample_count,
+    const float* detector, size_t detector_channels, size_t detector_sample_count);
+int32_t portable_dsp_c_compressor_process_sidechain_planar(
+    portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count, const float* const* detector, size_t detector_channels);
+```
+
+Un cargador dinámico puede consultar `compressor-sidechain` o `compressor-sidechain-planar` y resolver el símbolo correspondiente. Las dos llamadas amplían la ABI 1. Puedes cambiar de disposición en el mismo identificador conservando la envolvente. Los recuentos o rutas inválidos devuelven `PORTABLE_DSP_C_INVALID_ARGUMENT` y las muestras o resultados inválidos devuelven `PORTABLE_DSP_C_NUMERIC_ERROR`. Ambos errores conservan la salida y la envolvente.
+
+Con un umbral de 0 dBFS y relación 2:1, una muestra de detector mono de −4 produce una ganancia de 0,5 y transforma un cuadro estéreo (0,5, −0,25) en (0,25, −0,125). [C](../../../../../sdk/portable-dsp/examples/c-api/main.c) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-through-the-c-abi"></a>

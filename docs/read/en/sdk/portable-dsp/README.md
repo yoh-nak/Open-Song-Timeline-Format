@@ -453,6 +453,25 @@ int32_t compress_stereo(portable_dsp_c_compressor* compressor,
 
 The same detector and release history carry over if the host switches between separate channels and interleaved samples. With a threshold of 0 dBFS, ratio 2:1 and immediate attack, one left/right frame of `4, −2` becomes `2, −1`. Dynamic consumers can query `compressor-planar` or look up the optional symbol. [Installed C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a id="c-abi-compressor-sidechain"></a>
+
+#### Use a separate detector through the C ABI
+
+Use the same compressor handle and prepare it for the program channel count. The interleaved call takes exact Float32 sample counts for the program and detector. The planar call takes one pointer per channel. The mono or stereo detector and the program share the frame clock, and their buffers stay separate wherever the program is written.
+
+```c
+int32_t portable_dsp_c_compressor_process_sidechain(
+    portable_dsp_c_compressor* compressor, float* interleaved, size_t frames, size_t sample_count,
+    const float* detector, size_t detector_channels, size_t detector_sample_count);
+int32_t portable_dsp_c_compressor_process_sidechain_planar(
+    portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count, const float* const* detector, size_t detector_channels);
+```
+
+A dynamic loader can check `compressor-sidechain` or `compressor-sidechain-planar` and resolve the corresponding symbol. Both calls extend ABI 1. You can switch layouts on the same handle and keep its envelope. Invalid counts or routing return `PORTABLE_DSP_C_INVALID_ARGUMENT`. Invalid sample values or results return `PORTABLE_DSP_C_NUMERIC_ERROR`. Both preserve the output and envelope.
+
+With a threshold of 0 dBFS and a 2:1 ratio, a mono detector sample of −4 gives gain 0.5 and maps a stereo program frame (0.5, −0.25) to (0.25, −0.125). [C](../../../../../sdk/portable-dsp/examples/c-api/main.c) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 ### Limit sample peaks through the C ABI

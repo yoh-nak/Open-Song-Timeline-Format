@@ -647,6 +647,8 @@ El compresor independiente de C++ puede reducir el audio intercalado del program
 
 El compresor C++ admite también búferes por canal para el programa y el detector. En Windows se comprobó el cambio de disposición en una misma señal y se verificó que un detector inválido o solapado deja intactos el audio y la envolvente. [Cadena lateral por canal](../sdk/portable-dsp/README.md#standalone-planar-sidechain)
 
+La ABI 1 de C opcional ofrece llamadas de cadena lateral intercaladas y planares con identificadores de capacidad. Windows verificó el ejemplo C instalado, la envolvente compartida, el encaminamiento inválido y los errores numéricos. [Cadena lateral en C](../sdk/portable-dsp/README.md#c-abi-compressor-sidechain)
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)

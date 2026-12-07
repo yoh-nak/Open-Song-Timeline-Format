@@ -108,6 +108,8 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "sine-note-gain",
         "sine-note-frequency",
         "sample-peak-limiter-lookahead-budget",
+        "compressor-sidechain",
+        "compressor-sidechain-planar",
     };
     return index < sizeof ids / sizeof ids[0] ? ids[index] : nullptr;
 }
@@ -439,6 +441,37 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_planar(
     portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
     size_t frames, size_t channel_count) {
     return process_checked_planar_stream(compressor, inputs, outputs, frames, channel_count);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_sidechain(
+    portable_dsp_c_compressor* compressor, float* interleaved, size_t frames, size_t sample_count,
+    const float* detector, size_t detector_channels, size_t detector_sample_count) {
+    if (!valid_block(compressor, interleaved, frames, sample_count) ||
+        !portable_dsp::detail::valid_detector_channels(detector_channels) ||
+        frames > std::numeric_limits<size_t>::max() / detector_channels ||
+        detector_sample_count != frames * detector_channels) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    if (compressor->stream.process_sidechain(interleaved, frames, detector, detector_channels)) {
+        return PORTABLE_DSP_C_OK;
+    }
+    const portable_dsp::detail::InterleavedBlock block{interleaved, compressor->channels};
+    return block.valid_detector(detector, detector_channels, frames)
+        ? PORTABLE_DSP_C_NUMERIC_ERROR : PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_sidechain_planar(
+    portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count, const float* const* detector, size_t detector_channels) {
+    if (!compressor || frames > compressor->max_block_frames || channel_count != compressor->channels) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    if (compressor->stream.process_sidechain_planar(inputs, outputs, frames, channel_count, detector, detector_channels)) {
+        return PORTABLE_DSP_C_OK;
+    }
+    const portable_dsp::detail::PlanarBlock block{inputs, outputs, channel_count};
+    return block.valid_detector(detector, detector_channels, frames)
+        ? PORTABLE_DSP_C_NUMERIC_ERROR : PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_reset(portable_dsp_c_compressor* compressor) {

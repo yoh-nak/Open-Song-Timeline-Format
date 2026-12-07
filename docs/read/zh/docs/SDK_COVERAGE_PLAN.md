@@ -647,6 +647,8 @@ MCP 片段比较通过一次协商的复音池会话提交两次试听，为每�
 
 C++ 压缩器也支持分声道主信号和检测缓冲区。Windows 验证了流中切换布局，并确认无效或重叠的检测路由会保留主信号与包络。 [分声道侧链](../sdk/portable-dsp/README.md#standalone-planar-sidechain)
 
+可选的 C ABI 1 提供带能力标识的交错和分声道侧链调用。在 Windows 上验证了使用已安装库的 C 示例、共享包络、无效路由以及数值错误。 [C 侧链](../sdk/portable-dsp/README.md#c-abi-compressor-sidechain)
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)
