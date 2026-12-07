@@ -1,4 +1,6 @@
 {
+  "フレーズ試聴クライアントで、WAVの名前、フレーム数、サンプルレート、チャンネル数、PCMビット深度を応答と照合する。食い違う応答はエラーとし、比較中なら次の書き出しへ進まない。ビット深度を省略する従来のPCM16応答も試験する。正式リリースは保留。": "The phrase audition client checks the WAV name, frame count, sample rate, channel count and PCM bit depth in the reply. A mismatch is an error and stops a comparison before the next render. The tests also accept the legacy PCM16 receipt that omits bit depth. Formal release is on hold.",
+  "試聴WAVの応答を要求した形式と照合する": "Check the audition WAV receipt against the requested format",
   "6/8の第2小節を2小節にまたがるクリップに生成し、OSTFPの保存後に開き直す試験を追加した。通常のクリップ配置と同じ試聴イベントとPCM24 WAVが得られ、ルーティングと添付ファイルも保存されることを確認する。正式リリースは保留。": "The new test generates the second bar of a 6/8 arrangement into a Clip spanning two bars, saves the OSTFP and reopens it. It checks that the audition events and PCM24 WAV match the regular Clip layout and that routing and the attachment survive the save. Formal release is on hold.",
   "指定したクリップを含むOSTFPを再読込して試聴する": "Reopen and audition an OSTFP with a reserved Clip",
   "4小節の作曲例で、後続小節に明示指定されたクリップは先行小節の自動選択から除外する。別の空クリップがあれば既存の規則で選び、すべて指定済みなら対象の小節とトラックを報告する。正式リリースは保留。": "In the four-bar composer, automatic selection skips Clips explicitly assigned to later bars. It chooses another empty Clip under the usual rules, or reports the affected bar and Track when all candidates are reserved. Formal release is on hold.",

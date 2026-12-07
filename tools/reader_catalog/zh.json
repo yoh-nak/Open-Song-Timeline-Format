@@ -1,4 +1,7 @@
 {
+  "The phrase audition client checks the WAV receipt against the requested artifact name, frame count, sample rate, channel count and PCM depth before reporting success. An omitted bit depth denotes PCM16, as with the legacy receipt.": "试听客户端在报告成功前会检查 WAV 回执中的文件名、帧数、采样率、声道数和 PCM 位深是否符合请求。与旧版回执一样，省略位深表示 PCM16。",
+  "フレーズ試聴クライアントで、WAVの名前、フレーム数、サンプルレート、チャンネル数、PCMビット深度を応答と照合する。食い違う応答はエラーとし、比較中なら次の書き出しへ進まない。ビット深度を省略する従来のPCM16応答も試験する。正式リリースは保留。": "乐句试听客户端核对响应中的 WAV 名称、帧数、采样率、声道数和 PCM 位深。响应不符时会报错，并在下一次渲染之前中止比较。测试也接受省略位深的旧版 PCM16 响应。正式发布暂缓。",
+  "試聴WAVの応答を要求した形式と照合する": "核对试听 WAV 回执与所请求的格式",
   "The Portable DSP audition regression reopens an OSTFP whose lead Clip spans two bars and is reserved for the second. Its second-bar event program and PCM24 WAV match the regular Clip layout. The test also checks the saved routing, Score digest and attachment.": "Portable DSP 试听回归测试重新打开一个 OSTFP，其主旋律片段跨两个小节并预留给第二小节。第二小节的事件序列和 PCM24 WAV 与常规片段布局一致。测试还检查已保存的路由、乐曲数据摘要和附件。",
   "6/8の第2小節を2小節にまたがるクリップに生成し、OSTFPの保存後に開き直す試験を追加した。通常のクリップ配置と同じ試聴イベントとPCM24 WAVが得られ、ルーティングと添付ファイルも保存されることを確認する。正式リリースは保留。": "新增测试将 6/8 拍编曲的第二小节生成到跨两个小节的片段，保存并重新打开 OSTFP。测试确认试听事件与 PCM24 WAV 和常规片段布局一致，路由和附件也得以保留。正式发布暂缓。",
   "指定したクリップを含むOSTFPを再読込して試聴する": "重新打开并试听含预留片段的 OSTFP",

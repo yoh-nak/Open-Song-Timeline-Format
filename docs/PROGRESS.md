@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴WAVの応答を要求した形式と照合する
+
+フレーズ試聴クライアントで、WAVの名前、フレーム数、サンプルレート、チャンネル数、PCMビット深度を応答と照合する。食い違う応答はエラーとし、比較中なら次の書き出しへ進まない。ビット深度を省略する従来のPCM16応答も試験する。正式リリースは保留。
+
 ## 指定したクリップを含むOSTFPを再読込して試聴する
 
 6/8の第2小節を2小節にまたがるクリップに生成し、OSTFPの保存後に開き直す試験を追加した。通常のクリップ配置と同じ試聴イベントとPCM24 WAVが得られ、ルーティングと添付ファイルも保存されることを確認する。正式リリースは保留。

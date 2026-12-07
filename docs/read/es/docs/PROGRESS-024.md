@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2346
+[Todos los registros](PROGRESS.md) · 2301–2347
+
+<a id="試聴wavの応答を要求した形式と照合する"></a>
+## Comprobar el recibo del WAV de escucha con el formato solicitado
+
+El cliente de escucha verifica el nombre del WAV, número de fotogramas, frecuencia de muestreo, número de canales y profundidad PCM de la respuesta. Cualquier discrepancia produce un error e interrumpe la comparación antes del siguiente renderizado. Las pruebas también aceptan la respuesta PCM16 anterior que omite la profundidad. La publicación formal queda en espera.
 
 <a id="指定したクリップを含むostfpを再読込して試聴する"></a>
 ## Volver a abrir y escuchar un OSTFP con un clip reservado

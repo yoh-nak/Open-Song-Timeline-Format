@@ -69,6 +69,21 @@ def select_wav_output(voice_pool, program, sample_bits):
     }
 
 
+def check_render_receipt(result, destination, program, output):
+    artifact = result.get("artifact")
+    if (not isinstance(artifact, dict) or artifact.get("name") != destination.name
+            or artifact.get("mediaType") != "audio/wav"):
+        raise RuntimeError("Portable DSP returned a receipt for an unexpected WAV artifact.")
+    audio = result.get("audioResult")
+    if not isinstance(audio, dict):
+        raise RuntimeError("Portable DSP returned no audio format in the WAV receipt.")
+    for field, expected in (("outputFrames", program["frames"]), ("sampleRateHz", output["sampleRateHz"]),
+                            ("channels", output["channels"]), ("sampleBits", output["sampleBits"])):
+        observed = audio.get(field, 16) if field == "sampleBits" else audio.get(field)
+        if type(observed) is not int or observed != expected:
+            raise RuntimeError(f"Portable DSP WAV receipt did not match the requested {field}.")
+
+
 async def render_auditions(library, auditions, *, block_frames, max_voices, max_storage_bytes, sample_bits,
                            describe_output=False):
     directory = auditions[0][0].parent
@@ -101,6 +116,7 @@ async def render_auditions(library, auditions, *, block_frames, max_voices, max_
             if reply.isError or not isinstance(result, dict):
                 code = result.get("code") if isinstance(result, dict) else None
                 raise RuntimeError(f"Portable DSP rendering failed: {code or 'no structured result'}")
+            check_render_receipt(result, destination, program, output)
             results.append(result)
     return results
 

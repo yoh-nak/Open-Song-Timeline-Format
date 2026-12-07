@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2346
+[All entries](PROGRESS.md) · 2301–2347
+
+<a id="試聴wavの応答を要求した形式と照合する"></a>
+## Check the audition WAV receipt against the requested format
+
+The phrase audition client checks the WAV name, frame count, sample rate, channel count and PCM bit depth in the reply. A mismatch is an error and stops a comparison before the next render. The tests also accept the legacy PCM16 receipt that omits bit depth. Formal release is on hold.
 
 <a id="指定したクリップを含むostfpを再読込して試聴する"></a>
 ## Reopen and audition an OSTFP with a reserved Clip

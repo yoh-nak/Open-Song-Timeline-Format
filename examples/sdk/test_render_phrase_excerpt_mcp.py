@@ -50,6 +50,7 @@ def check_shared_render_connection(directory):
     pool = SimpleNamespace(name="portable_dsp_wav_sine_voice_pool", meta=None,
                            inputSchema={"properties": {"sampleBits": {"enum": [16, 24]}}})
     events = []
+    bad_receipt = {}
 
     async def initialize():
         events.append("initialize")
@@ -59,10 +60,16 @@ def check_shared_render_connection(directory):
         return SimpleNamespace(tools=[pool])
 
     async def call_tool(name, arguments):
-        assert name == pool.name and arguments["sampleBits"] == 24
+        assert name == pool.name and arguments.get("sampleBits", 16) in (16, 24)
         assert arguments["blockFrames"] == 257 and arguments["maxVoices"] == 4
         events.append((arguments["destination"], arguments["program"]["frames"]))
-        return SimpleNamespace(structuredContent={"frames": arguments["program"]["frames"]}, isError=False)
+        audio = {"outputFrames": arguments["program"]["frames"], "sampleRateHz": 48000,
+                 "channels": 2, "eventCount": 0}
+        if arguments.get("sampleBits") == 24:
+            audio["sampleBits"] = 24
+        artifact = {"name": arguments["destination"], "mediaType": "audio/wav"}
+        reply = {"artifact": artifact, "audioResult": audio | bad_receipt.get("audio", {})}
+        return SimpleNamespace(structuredContent=reply | bad_receipt.get("reply", {}), isError=False)
 
     @asynccontextmanager
     async def connect(server):
@@ -76,11 +83,33 @@ def check_shared_render_connection(directory):
 
     program = {"sampleRateHz": 48000, "channels": 2, "frames": 3}
     auditions = [(directory / "before.wav", program), (directory / "after.wav", program | {"frames": 4})]
+    options = {"block_frames": 257, "max_voices": 4, "max_storage_bytes": 65536}
     with patch.dict(render.__globals__, {"stdio_client": connect, "ClientSession": session}):
-        results = asyncio.run(render("unused.dll", auditions, block_frames=257, max_voices=4,
-                                     max_storage_bytes=65536, sample_bits=24))
-    assert events == ["connect", "initialize", "list", ("before.wav", 3), ("after.wav", 4)]
-    assert results == [{"frames": 3}, {"frames": 4}]
+        results = asyncio.run(render("unused.dll", auditions, **options, sample_bits=24))
+        assert events == ["connect", "initialize", "list", ("before.wav", 3), ("after.wav", 4)]
+        assert [r["audioResult"]["outputFrames"] for r in results] == [3, 4]
+        for field, observed in (("outputFrames", 4), ("sampleRateHz", 44100), ("channels", True), ("sampleBits", 16)):
+            bad_receipt["audio"] = {field: observed}
+            events.clear()
+            try:
+                asyncio.run(render("unused.dll", auditions, **options, sample_bits=24))
+            except RuntimeError as error:
+                assert f"requested {field}" in str(error)
+            else:
+                raise AssertionError(f"Incorrect {field} was accepted")
+            assert events == ["connect", "initialize", "list", ("before.wav", 3)]
+        bad_receipt.clear()
+        bad_receipt["reply"] = {"artifact": {"name": "other.wav", "mediaType": "audio/wav"}}
+        try:
+            asyncio.run(render("unused.dll", auditions, **options, sample_bits=24))
+        except RuntimeError as error:
+            assert "unexpected WAV artifact" in str(error)
+        else:
+            raise AssertionError("An incorrect artifact was accepted")
+        bad_receipt.clear()
+        pool.inputSchema = {}
+        legacy, = asyncio.run(render("unused.dll", auditions[:1], **options, sample_bits=16))
+        assert "sampleBits" not in legacy["audioResult"]
 
 
 def check_fractional_peak_positions():

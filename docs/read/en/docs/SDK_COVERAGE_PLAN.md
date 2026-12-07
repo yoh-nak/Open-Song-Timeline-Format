@@ -553,6 +553,8 @@ Automatic Clip selection reserves targets explicitly assigned to later bars of t
 
 The Portable DSP audition regression reopens an OSTFP whose lead Clip spans two bars and is reserved for the second. Its second-bar event program and PCM24 WAV match the regular Clip layout. The test also checks the saved routing, Score digest and attachment.
 
+The phrase audition client checks the WAV receipt against the requested artifact name, frame count, sample rate, channel count and PCM depth before reporting success. An omitted bit depth denotes PCM16, as with the legacy receipt.
+
 Both examples accept `--list-clips` for a read-only list of eligible Clip IDs on the selected Tracks and their per-bar Source Tick ranges. The list is computed from the input, before any generation is applied.
 
 The four-bar offline composer can also adopt Harmony and Phrase into an existing OSTFP. Both examples use the SDK's scoped package operations, reopen each stage and emit the final archive after the four bars succeed.
