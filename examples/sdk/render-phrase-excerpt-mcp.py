@@ -19,6 +19,7 @@ from mcp.client.stdio import stdio_client
 HERE = Path(__file__).resolve().parent
 ADAPTER = HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api" / "portable_dsp_delay_wav_mcp.py"
 WAV_PREVIEW = ADAPTER.parent.parent / "standalone" / "wav_preview.py"
+WAV_LOCAL_TOOL = WAV_PREVIEW.with_name("wav_gain_local_tool.py")
 POOL_TOOL = "portable_dsp_wav_sine_voice_pool"
 WAV_METADATA = "io.github.yoh-nak/portable-dsp-audio"
 PCM_ENCODINGS = {16: "pcm-s16le", 24: "pcm-s24le"}
@@ -137,6 +138,26 @@ def inspect_render(inspector, wav_path, audio_result, window_args):
             "durationSeconds": inspection["frames"] / inspection["sampleRateHz"]}
 
 
+def compare_render_summary(inspector, before, after, baseline, compared):
+    request = {"method": "compare_summary", "arguments": {"before": before.name, "after": after.name}}
+    completed = subprocess.run([sys.executable, str(WAV_LOCAL_TOOL), str(inspector), str(before.parent)],
+                               input=json.dumps(request).encode(), capture_output=True, timeout=60)
+    reply = json.loads(completed.stdout)
+    summary = reply.get("result") if isinstance(reply, dict) else None
+    if completed.returncode or not isinstance(summary, dict):
+        error = reply.get("error", {}) if isinstance(reply, dict) else {}
+        raise RuntimeError(f"Portable DSP could not summarize the two audition WAVs: {error.get('code', 'invalid_result')}.")
+    if (summary.get("operation"), summary.get("resultVersion"), summary.get("startFrame")) != ("comparePeaksSummary", 1, 0):
+        raise RuntimeError("Portable DSP returned an incompatible audition summary.")
+    for side, receipt in (("before", baseline), ("after", compared)):
+        if (summary.get("frames"), summary.get("sampleRateHz"), summary.get("channels"),
+                summary.get(f"{side}SampleBits", 16)) != (
+            receipt["outputFrames"], receipt["sampleRateHz"], receipt["channels"], receipt.get("sampleBits", 16),
+        ):
+            raise RuntimeError(f"Portable DSP summary did not match the {side} render.")
+    return summary
+
+
 def peak_score_positions(inspection, score_clock):
     boundaries = score_clock["boundaries"]
     frames = [Fraction(int(row["frameNumerator"]), int(row["frameDenominator"])) for row in boundaries]
@@ -228,13 +249,19 @@ def main():
                         help="Write peak bars and RMS lines to a new SVG with --measure-window-frames.")
     parser.add_argument("--compare-score", type=Path, metavar="SCORE",
                         help="Measure the same excerpt in a second Core or OSTFP and compare the results.")
+    parser.add_argument("--compare-summary-only", action="store_true",
+                        help="Compare range-level peak and RMS without windows or an SVG.")
     options = parser.parse_args()
     if options.measure_window_frames is not None and options.measure_with is None:
         parser.error("--measure-window-frames requires --measure-with")
     if options.measurement_svg is not None and options.measure_window_frames is None:
         parser.error("--measurement-svg requires --measure-window-frames")
-    if options.compare_score is not None and options.measure_window_frames is None:
-        parser.error("--compare-score requires --measure-window-frames")
+    if options.compare_summary_only and (options.compare_score is None or options.measure_with is None):
+        parser.error("--compare-summary-only requires --compare-score and --measure-with")
+    if options.compare_summary_only and options.measure_window_frames is not None:
+        parser.error("--compare-summary-only and --measure-window-frames are mutually exclusive")
+    if options.compare_score is not None and options.measure_window_frames is None and not options.compare_summary_only:
+        parser.error("--compare-score requires --measure-window-frames or --compare-summary-only")
     if options.destination is None and options.measure_with is None:
         parser.error("supply a destination unless using --measure-with")
     start_bar = 1 if options.start_bar is None else options.start_bar
@@ -267,7 +294,7 @@ def main():
             render_options = {"block_frames": options.block_frames, "max_voices": voices, "max_storage_bytes": storage,
                               "sample_bits": options.sample_bits, "describe_output": options.describe_output}
             result = asyncio.run(render(library, destination, program, **render_options))
-            if inspector is not None:
+            if inspector is not None and not options.compare_summary_only:
                 result = inspect_render(inspector, destination, result["audioResult"], window_args)
                 if options.include_score_clock and window_args:
                     result["peakScorePositions"] = peak_score_positions(result["inspection"], excerpt["scoreClock"])
@@ -276,11 +303,18 @@ def main():
             if compared_program is not None:
                 compared_wav = directory / "compared.wav"
                 compared_result = asyncio.run(render(library, compared_wav, compared_program, **render_options))
-                compared_measurement = inspect_render(inspector, compared_wav, compared_result["audioResult"], window_args)
-                compared_inspection = compared_measurement["inspection"]
-                compared_score_clock = compared_excerpt.get("scoreClock")
-                if compared_score_clock is not None:
-                    result["comparedPeakScorePositions"] = peak_score_positions(compared_inspection, compared_score_clock)
+                if options.compare_summary_only:
+                    baseline = result["audioResult"]
+                    compared = compared_result["audioResult"]
+                    summary = compare_render_summary(inspector, destination, compared_wav, baseline, compared)
+                    result = {"audioResult": baseline, "comparedAudioResult": compared, "comparisonSummary": summary,
+                              "durationSeconds": summary["frames"] / summary["sampleRateHz"]}
+                else:
+                    compared_measurement = inspect_render(inspector, compared_wav, compared_result["audioResult"], window_args)
+                    compared_inspection = compared_measurement["inspection"]
+                    compared_score_clock = compared_excerpt.get("scoreClock")
+                    if compared_score_clock is not None:
+                        result["comparedPeakScorePositions"] = peak_score_positions(compared_inspection, compared_score_clock)
                 result["comparedExcerpt"] = {"startBar": start_bar, "barCount": options.bars, **compared_excerpt}
             if options.measurement_svg is not None or compared_inspection is not None:
                 result.update(present_measurements(result["inspection"], directory, comparison=compared_inspection,

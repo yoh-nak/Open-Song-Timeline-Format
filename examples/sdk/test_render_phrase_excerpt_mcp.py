@@ -287,6 +287,27 @@ def check(library, directory, inspector=None):
             assert difference["peakDeltaLinear"] == [b - a for a, b in zip(base_window["peakLinear"], louder_window["peakLinear"])]
             assert difference["afterPeakFrames"] == louder_window["peakFrames"]
         assert all(delta > 0 for delta in compared["comparison"]["rmsDeltaLinear"])
+        before_summary = set(directory.iterdir())
+        summary_command = mcp_command(None, *bass_flags, "--sample-bits", "24", "--measure-with", inspector,
+                                      "--compare-score", compared_score, "--compare-summary-only")
+        summary_report = json.loads(subprocess.check_output(summary_command, timeout=90))
+        summary = summary_report["comparisonSummary"]
+        assert summary["operation"] == "comparePeaksSummary" and summary["resultVersion"] == 1
+        assert (summary["startFrame"], summary["frames"], summary["beforeSampleBits"], summary["afterSampleBits"]) == (
+            0, bass24_receipt["outputFrames"], 24, 24,
+        )
+        assert summary_report["audioResult"] == bass24_receipt
+        assert summary_report["comparedAudioResult"]["outputFrames"] == bass24_receipt["outputFrames"]
+        assert "windows" not in summary and "inspection" not in summary_report and "artifact" not in summary_report
+        for measure in ("peak", "rms"):
+            key = f"{measure}Linear"
+            assert summary[f"before{measure.title()}Linear"] == [channel[key] for channel in native["levels"]]
+            assert summary[f"after{measure.title()}Linear"] == [channel[key] for channel in after["levels"]]
+            assert summary[f"{measure}DeltaLinear"] == [right[key] - left[key] for left, right in
+                                                        zip(native["levels"], after["levels"], strict=True)]
+        assert set(directory.iterdir()) == before_summary
+        conflict = subprocess.run([*summary_command, "--measure-window-frames", "24000"], capture_output=True, timeout=30)
+        assert conflict.returncode == 2 and b"mutually exclusive" in conflict.stderr
         figure = ET.fromstring(compare_plot.read_bytes())
         panels = figure.findall(f"{svg}g[@data-series]")
         assert [panel.attrib["data-series"] for panel in panels] == ["before", "before", "after", "after"]

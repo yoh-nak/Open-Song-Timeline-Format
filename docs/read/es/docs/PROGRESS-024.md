@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2335
+[Todos los registros](PROGRESS.md) · 2301–2336
+
+<a id="フレーズ試聴のピークとrmsを範囲全体で比較する"></a>
+## Comparar pico y RMS de todo el fragmento de escucha
+
+El ejemplo MCP acepta `--compare-summary-only`. Renderiza dos WAV temporales y usa el resumen WAV local para calcular diferencias de pico y RMS. La medición por ventanas ofrece posiciones de pico y SVG. La publicación formal sigue en pausa.
 
 <a id="プラナーwav比較からmcpの範囲サマリーを利用する"></a>
 ## Usar el resumen MCP en la comparación WAV planar

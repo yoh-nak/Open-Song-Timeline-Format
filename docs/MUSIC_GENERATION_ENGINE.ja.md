@@ -435,6 +435,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 区間測定に `--compare-score revised.ostf` を追加すると、同じ区間の2つの版を比較できます。CoreまたはOSTFPの両方に、同じ小節とパートの指定を適用します。サンプルレート、チャンネル数、総フレーム数の一致が必要です。JSONの `comparison` に、2つ目から1つ目を引いたピーク、RMS、ピーク位置の差が入ります。`--measurement-svg` を指定すると同じフレーム軸と振幅の尺度で2つを表示します。両方の試聴WAVは一時ファイルです。
 
+試聴範囲全体のピークとRMSを比較するときは、`--compare-score revised.ostf --compare-summary-only --measure-with WAV_TOOL` を使います。結果にはバージョン付きの `comparisonSummary`、2つの書き出し結果と区間情報が入ります。試聴WAVは一時ファイルです。ピーク位置やSVGが必要な場合は区間測定を使います。
+
 プログラムのプレビューまたはMCP試聴に `--include-score-clock` を追加すると、区間の要約に `scoreClock` が入ります。PPQ、1小節のtick数、サンプルレートに加え、選択区間の開始Source Tick、途中の各テンポ変更、終了Source Tickに対応する、区間先頭からの正確なフレーム位置を返します。`frameNumerator` と `frameDenominator` は10進文字列です。境界間は線形補間し、整数フレームに丸めるのは最後の1回です。ちょうど中間の値は偶数側に丸めます。比較では両方のスコアがそれぞれの対応表を持つため、同じ音声位置を各テンポマップでたどれます。
 
 `--measurement-svg` と併用すると、Source Tickの境界がSVGにも入ります。このベースの実測比較では、どちらも48 kHzで90,000フレームです。上段はTick 1,800（18,000フレーム）、下段はTick 2,160（36,000フレーム）でテンポが変わります。両段の横軸は同じ音声フレーム尺度で、破線は各スコアの境界を示します。位置が近い場合も、破線にカーソルを合わせるとTickとフレームを確認できます。

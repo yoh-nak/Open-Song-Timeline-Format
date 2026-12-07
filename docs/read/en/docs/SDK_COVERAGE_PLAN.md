@@ -565,6 +565,8 @@ The Phrase measurement can save an SVG through the standalone waveform preview, 
 
 Windowed Phrase measurement can compare two Core or OSTFP inputs with matching sample rates, channels and frame counts. It reports peak and RMS differences and can plot both auditions on the same scales.
 
+The MCP Phrase example can compare range-level peak and RMS for two temporary auditions through the local WAV summary adapter. It reports both render receipts and the versioned comparison summary.
+
 Phrase audition can expose exact excerpt-relative frames at Source Tick boundaries without modifying its DSP program. Each compared Score carries its own clock.
 
 Phrase measurement SVGs can mark Source Tick boundaries separately for each score on a shared WAV frame scale.

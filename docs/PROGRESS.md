@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フレーズ試聴のピークとRMSを範囲全体で比較する
+
+MCPのフレーズ試聴例に `--compare-summary-only` を追加した。2つの試聴WAVを一時ファイルとして書き出し、ローカルWAVサマリーでピーク差とRMS差を取得する。窓ごとのピーク位置とSVGは区間測定で取得できる。正式リリースは保留。
+
 ## プラナーWAV比較からMCPの範囲サマリーを利用する
 
 サマリーモードの比較クライアントが、解析サーバーの公開ツールを確認して範囲サマリーを要求する。従来のサーバーでは1つの窓を使って同じ結果を返す。どちらも独立に計測したピークを書き出し結果と照合する。正式リリースは保留。

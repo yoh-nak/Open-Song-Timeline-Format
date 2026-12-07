@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2335
+[All entries](PROGRESS.md) · 2301–2336
+
+<a id="フレーズ試聴のピークとrmsを範囲全体で比較する"></a>
+## Compare full-range peak and RMS for phrase auditions
+
+The MCP Phrase example now accepts `--compare-summary-only`. It renders two temporary WAVs and uses the local WAV summary to compute peak and RMS differences. Windowed measurements provide peak positions and SVGs. The formal release remains on hold.
 
 <a id="プラナーwav比較からmcpの範囲サマリーを利用する"></a>
 ## Use the MCP range summary in planar WAV comparison
