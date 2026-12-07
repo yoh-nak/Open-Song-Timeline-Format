@@ -1,4 +1,7 @@
 {
+  "The gain edit fixture stores two detector connections to separate instances of the same CLAP effect. Editing the second connection preserves the first connection's fields and disabled state. Reopening both instances verifies that the first detector stays silent and its stereo output matches the dry input.": "增益编辑测试为同一个 CLAP 效果器的两个实例分别保存检测输入连接。修改第二条连接会保留第一条连接的字段和禁用状态。重新打开两个实例后，第一路检测输入保持静音，其立体声输出与原始输入一致。",
+  "同じCLAPエフェクトの2つのインスタンスに接続を保存した。WindowsでTypeScriptとPythonの出力を照合し、2番目の接続だけが変わることを確認した。無効な1番目の接続は保存値を保持し、再読込後も検出入力は無音で、ステレオ出力は元の入力と一致した。": "为同一个 CLAP 效果器的两个实例各保存了一条检测输入连接。Windows 回放比较了 TypeScript 和 Python 的结果，确认仅第二条连接发生变化。禁用的第一条连接保留了保存值。重新打开后，它的检测输入保持静音，立体声输出与原始输入一致。",
+  "複数のサイドチェーン接続から一つを編集する": "编辑多条已保存侧链连接中的一条",
   "An invalid gain in the selected saved connection yields": "所选连接保存的增益无效时返回",
   "サイドチェーンの保存済みゲインを検証する": "验证已保存的侧链增益",
   "保存済み接続のゲインが数値以外、または範囲外の場合は、両SDKで変更を拒否するようにした。通常の編集に加え、不正な型と範囲外の保存値を参照試験に追加した。": "如果已保存连接的增益为非数值或超出范围，两套 SDK 都会拒绝修改。参考回放同时覆盖这两种无效的保存值和有效修改。",

@@ -692,6 +692,8 @@ An offline comparison job rechecks each platform export, compares the saved proj
 
 TypeScript and Python can stage a saved detector gain edit in a bounded Production Session. The Windows replay compares the edited members in both SDKs. The native CLAP replay verifies that a reduction of about 6.02 dB halves the detector amplitude and that the stereo output matches an independent calculation. The edit preserves Score, WAV and native state bytes and rejects a stale archive, the wrong target and an out-of-range gain. [API contract](../sdk/API_REFERENCE.md#edit-a-saved-sidechain-connection-gain)
 
+The gain edit fixture stores two detector connections to separate instances of the same CLAP effect. Editing the second connection preserves the first connection's fields and disabled state. Reopening both instances verifies that the first detector stays silent and its stereo output matches the dry input.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

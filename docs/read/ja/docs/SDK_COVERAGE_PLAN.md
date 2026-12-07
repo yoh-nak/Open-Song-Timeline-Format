@@ -697,6 +697,8 @@ Linux、macOS、WindowsのジョブはOSTFPの保存前後の再生、外部キ�
 
 TypeScript と Python で、対応範囲内の Production Session の検出入力ゲインを編集できます。Windows の試験では両 SDK が編集したメンバーを照合しました。実 CLAP で約 6.02 dB 下げると検出信号の振幅が半分になり、ステレオ出力は独立計算と一致しました。Score、WAV、ネイティブ状態のバイトを保持し、古い ZIP、異なる送信先、範囲外のゲインは拒否します。 [API契約](../sdk/API_REFERENCE.md#edit-a-saved-sidechain-connection-gain)
 
+ゲイン編集の試験では、同じCLAPエフェクトの別々のインスタンスに検出入力を接続して保存します。2番目を編集しても1番目の接続の項目と無効状態は保持されます。双方を開き直し、1番目の検出入力が無音で、ステレオ出力が元の入力と一致することを確認します。
+
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 処理手順のクライアントは、圧縮後のファイルを独立したローカル検査ツールへ渡せます。処理前後の範囲を揃え、チャンネルごとのピークとRMSを返します。WindowsでデコードしたPCMから独立に算出した値と照合し、最後の範囲が短い場合や出力が空の場合も確認しました。 [実測値の比較](../sdk/portable-dsp/README.md#measure-wav-compression)

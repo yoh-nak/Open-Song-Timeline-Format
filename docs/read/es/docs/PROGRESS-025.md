@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2401
+[Todos los registros](PROGRESS.md) · 2401–2402
+
+<a id="複数のサイドチェーン接続から一つを編集する"></a>
+## Editar una de varias conexiones de cadena lateral guardadas
+
+Dos instancias del mismo efecto CLAP tenían conexiones de detector guardadas. La prueba de Windows comparó los resultados de TypeScript y Python y verificó que solo cambió la segunda conexión. La primera, desactivada, conservó sus valores. Al reabrirla, su detector recibió silencio y la salida estéreo coincidió con la entrada sin procesar.
 
 <a id="サイドチェーンの保存済みゲインを検証する"></a>
 ## Validar la ganancia guardada de cadena lateral

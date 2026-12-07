@@ -1,4 +1,5 @@
 {
+  "The gain edit fixture stores two detector connections to separate instances of the same CLAP effect. Editing the second connection preserves the first connection's fields and disabled state. Reopening both instances verifies that the first detector stays silent and its stereo output matches the dry input.": "ゲイン編集の試験では、同じCLAPエフェクトの別々のインスタンスに検出入力を接続して保存します。2番目を編集しても1番目の接続の項目と無効状態は保持されます。双方を開き直し、1番目の検出入力が無音で、ステレオ出力が元の入力と一致することを確認します。",
   "An invalid gain in the selected saved connection yields": "選択した接続の保存済みゲインが無効な場合は、次の診断が返ります。",
   ", and a finite gain from −120 to +24 dB inclusive.": "、および −120〜+24 dB の有限値を渡します。",
   ". An absent or ambiguous route, unresolved routing or a cycle yields": " が返ります。接続の欠落・重複、経路の未解決、循環がある場合は",

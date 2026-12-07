@@ -697,6 +697,8 @@ Linux、macOS 和 Windows 任务共用一个发布检查器，核对 OSTFP 对�
 
 TypeScript 和 Python 可以暂存对限定范围内 Production Session 的检测输入增益修改。Windows 回放比较了两套 SDK 修改后的成员。原生 CLAP 回放验证了降低约 6.02 dB 后检测信号振幅减半，且立体声输出与独立计算一致。修改保留 Score、WAV 和原生状态的字节，并拒绝过时的压缩包、错误的目标或超出范围的增益。 [火灾合同](../sdk/API_REFERENCE.md#edit-a-saved-sidechain-connection-gain)
 
+增益编辑测试为同一个 CLAP 效果器的两个实例分别保存检测输入连接。修改第二条连接会保留第一条连接的字段和禁用状态。重新打开两个实例后，第一路检测输入保持静音，其立体声输出与原始输入一致。
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)

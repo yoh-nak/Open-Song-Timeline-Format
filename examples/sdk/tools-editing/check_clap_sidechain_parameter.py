@@ -382,7 +382,10 @@ def check_saved_detector_gain(command, directory, package, bindings, route, prog
     reopened = inspect_edition_ostfp(data, LIMITS)
     assert reopened.production_routing == package.production_routing
     production = json.loads(reopened.read_member(PRODUCTION).copy_bytes())
-    assert production["sidechainConnections"] == [{**route, "gainDb": gain_db}]
+    original_production = json.loads(package.read_member(PRODUCTION).copy_bytes())
+    peer_route, original_route = original_production["sidechainConnections"]
+    assert original_route == route and peer_route["enabled"] is False
+    assert production == {**original_production, "sidechainConnections": [peer_route, {**route, "gainDb": gain_db}]}
     if compare_js:
         base = directory / "detector-gain-base.ostfp"
         base.write_bytes(source)
@@ -406,6 +409,13 @@ def check_saved_detector_gain(command, directory, package, bindings, route, prog
     expected_program = b"".join(struct.pack("<hh", int(left * 32768), int(right * 32768)) for left, right in program)
     check_pcm(pack_stereo(played), expected_program, expected_key)
     assert abs(played[4][0]) > abs(wet[4][0]), "lower detector gain did not reduce stereo attenuation"
+    peer = peer_route["targetDeviceId"]
+    with open_sidechain(command) as backend:
+        backend.restore_state(states[peer])
+        silent_key = read_detector_frames(reopened, production, bindings[peer], backend.detector_id, len(program))
+        assert silent_key == (0.0,) * len(program)
+        peer_inputs = [(left, right, sample) for (left, right), sample in zip(program, silent_key, strict=True)]
+        assert backend.render_blocks([peer_inputs]) == program
 
 
 def check_detector_release(command, directory, project, bindings, route, initial, compare_js, export_replay):
@@ -417,9 +427,9 @@ def check_detector_release(command, directory, project, bindings, route, initial
     pattern = ((16384, -8192), (4096, 12288), (-8192, 16384), (-12288, -4096))
     expected_program = pattern * (frames // len(pattern))
     program_samples = (-28672, 2048, 30720, -15360, *(sample for stereo in expected_program for sample in stereo), 4096, 0)
-    def build(selected_bindings):
+    def build(selected_bindings, sidechain_peers=()):
         return build_package(tuple(initial.values()), bindings=tuple(selected_bindings.values()), project_id=project,
-                             title="CLAP detector release", sidechain=route,
+                             title="CLAP detector release", sidechain=route, sidechain_peers=sidechain_peers,
                              sidechain_region={"durationTicks": 192, "sourceStartFrame": 1, "sourceFrameCount": frames},
                              source_pcm16=struct.pack(f"<{len(wav_samples)}h", *wav_samples),
                              program_pcm16=struct.pack(f"<{len(program_samples)}h", *program_samples),
@@ -458,7 +468,10 @@ def check_detector_release(command, directory, project, bindings, route, initial
         assert isclose(right, dry_right * gain, rel_tol=1e-7), (frame, right, gain)
     if compare_js:
         compare_javascript_replay(saved, command, bindings[target], route, production, program, detector, whole)
-    check_saved_detector_gain(command, directory, package, bindings, route, program, detector, whole, compare_js)
+    peer, = bindings.keys() - {target}
+    peer_route = {**route, "id": "peer-detector", "targetDeviceId": peer, "gainDb": -3, "enabled": False}
+    with_peer = inspect_edition_ostfp(build(bindings, (peer_route,)), LIMITS)
+    check_saved_detector_gain(command, directory, with_peer, bindings, route, program, detector, whole, compare_js)
     check_unavailable_sidechain(command, directory, package, bindings, target, program, detector, whole)
     for policy in ("preserveAndSilence", "reportAndPreserve"):
         variant = {**bindings, target: replace(bindings[target], on_unavailable=policy)}

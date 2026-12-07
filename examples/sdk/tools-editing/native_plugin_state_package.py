@@ -84,7 +84,7 @@ def _attach_pcm16(production, manifest, members, asset_id, member, data, channel
 
 
 def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None,
-                  project_id="native-gain-state", title="Native gain state example", sidechain=None,
+                  project_id="native-gain-state", title="Native gain state example", sidechain=None, sidechain_peers=(),
                   sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_region=None,
                   source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00", program_pcm16=None, program_region=None) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
@@ -155,7 +155,7 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         if sidechain_region is not None:
             region.update(sidechain_region)
         production["audioRegions"] = [region]
-        production["sidechainConnections"] = [sidechain]
+        production["sidechainConnections"] = [*sidechain_peers, sidechain]
     if program_pcm16 is not None and program_region is not None:
         _attach_pcm16(production, manifest, members, "program-audio", "assets/program.wav", program_pcm16, 2)
         production.setdefault("audioRegions", []).append(

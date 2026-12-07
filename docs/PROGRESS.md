@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 複数のサイドチェーン接続から一つを編集する
+
+同じCLAPエフェクトの2つのインスタンスに接続を保存した。WindowsでTypeScriptとPythonの出力を照合し、2番目の接続だけが変わることを確認した。無効な1番目の接続は保存値を保持し、再読込後も検出入力は無音で、ステレオ出力は元の入力と一致した。
+
 ## サイドチェーンの保存済みゲインを検証する
 
 保存済み接続のゲインが数値以外、または範囲外の場合は、両SDKで変更を拒否するようにした。通常の編集に加え、不正な型と範囲外の保存値を参照試験に追加した。
