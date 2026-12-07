@@ -537,7 +537,7 @@ Python 3.12 或更高版本的五种独立 WAV 滤波器支持 32 位容器内�
 
 四小节 Harmony 生成使用选中的 3/4、4/4 或 6/8 拍号区间。选区前后可采用不同拍号，并在写入 Core 和 OSTFP 时保留速度与拍号声明。
 
-两个 SDK 的五种生成器都使用从 0 开始的 Source Tick 网格。保存的 `timeline.barOrigin` 影响界面显示的编号，并在将生成结果写入乐曲时保留。
+两个 SDK 都为 Harmony、Melody、Bass、Rhythm 和 Phrase 从当前拍号变更的位置计算 Source Tick 小节网格。保存的 `timeline.barOrigin` 决定显示的小节编号，应用结果时继续保留。三声部示例在 480 PPQ 下使用 4/4 前奏之后从 Tick 1920 到 3360 的 6/8 小节。
 
 `offline-harmony-3-4` 在 Source Tick 0 声明固定的 3/4 拍，每小节放置一个和弦。两个示例接受 `--waltz` 并重新打开生成的工程。
 

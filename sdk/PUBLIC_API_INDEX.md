@@ -92,12 +92,12 @@
 | `GenerationProjectArtifactInspection` | 生成交換で参照されたプロジェクト資料を確認したい | 与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L23) |
 | `GenerationProviderJob` | クライアントまたは生成サービスでジョブを追跡したい | 依頼とジョブの対応を保ち、状態や返信を一貫して扱える。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2083) |
 | `GenerationSubmissionLedger` | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1121) |
-| `HarmonyCandidate` | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 | [music-generation.ts](typescript/src/music-generation.ts#L55) |
-| `HarmonyGeneratedChord` | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 | [music-generation.ts](typescript/src/music-generation.ts#L46) |
-| `HarmonyGenerationContext` | Providerが依頼された調と拍子、小節位置、終止形を確認したい | 元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。 | [music-generation.ts](typescript/src/music-generation.ts#L24) |
-| `HarmonyGenerationRequest` | 生成する調、開始位置、保護区間と終止形を指定したい | 長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。 | [music-generation.ts](typescript/src/music-generation.ts#L10) |
-| `HarmonyProvider` | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 | [music-generation.ts](typescript/src/music-generation.ts#L44) |
-| `HarmonyProviderResult` | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 | [music-generation.ts](typescript/src/music-generation.ts#L37) |
+| `HarmonyCandidate` | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 | [music-generation.ts](typescript/src/music-generation.ts#L56) |
+| `HarmonyGeneratedChord` | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 | [music-generation.ts](typescript/src/music-generation.ts#L47) |
+| `HarmonyGenerationContext` | Providerが依頼された調と拍子、小節位置、終止形を確認したい | 元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。 | [music-generation.ts](typescript/src/music-generation.ts#L25) |
+| `HarmonyGenerationRequest` | 生成する調、開始位置、保護区間と終止形を指定したい | 長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。 | [music-generation.ts](typescript/src/music-generation.ts#L11) |
+| `HarmonyProvider` | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 | [music-generation.ts](typescript/src/music-generation.ts#L45) |
+| `HarmonyProviderResult` | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 | [music-generation.ts](typescript/src/music-generation.ts#L38) |
 | `ImplementationOfferRequest` | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1342) |
 | `ImplementationOfferRequirement` | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1333) |
 | `InventoryMemberAvailability` | 転送リストの各素材について何を用意するか決めたい | メンバーの識別情報や利用状況を追い、取得が必要なものを選べる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L108) |
@@ -107,12 +107,12 @@
 | `LiteConversionLocations` | Liteの曲をCoreファイルとして他のDAWへ渡したい | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。 | [lite.ts](typescript/src/lite.ts#L14) |
 | `LiteOmittedSongField` | 曲情報の一部を省略してLiteで交換したい | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 | [lite.ts](typescript/src/lite.ts#L49) |
 | `LiteWindowNote` | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 | [lite-note-window.ts](typescript/src/lite-note-window.ts#L4) |
-| `MelodyCandidate` | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 | [melody-generation.ts](typescript/src/melody-generation.ts#L55) |
-| `MelodyGeneratedNote` | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 | [melody-generation.ts](typescript/src/melody-generation.ts#L46) |
-| `MelodyGenerationContext` | Providerに元バイトと使える音高を示したい | 位置と許可された3音、PPQ、元Coreの識別が渡る。 | [melody-generation.ts](typescript/src/melody-generation.ts#L21) |
-| `MelodyGenerationRequest` | メロディーを入れるクリップ、位置、音域を指定したい | トラック、クリップ、小節、MIDIのルート音と任意のベロシティー・保護範囲を渡す。 | [melody-generation.ts](typescript/src/melody-generation.ts#L9) |
-| `MelodyProvider` | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 | [melody-generation.ts](typescript/src/melody-generation.ts#L44) |
-| `MelodyProviderResult` | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 | [melody-generation.ts](typescript/src/melody-generation.ts#L37) |
+| `MelodyCandidate` | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 | [melody-generation.ts](typescript/src/melody-generation.ts#L56) |
+| `MelodyGeneratedNote` | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 | [melody-generation.ts](typescript/src/melody-generation.ts#L47) |
+| `MelodyGenerationContext` | Providerに元バイトと使える音高を示したい | 位置と許可された3音、PPQ、元Coreの識別が渡る。 | [melody-generation.ts](typescript/src/melody-generation.ts#L22) |
+| `MelodyGenerationRequest` | メロディーを入れるクリップ、位置、音域を指定したい | トラック、クリップ、小節、MIDIのルート音と任意のベロシティー・保護範囲を渡す。 | [melody-generation.ts](typescript/src/melody-generation.ts#L10) |
+| `MelodyProvider` | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 | [melody-generation.ts](typescript/src/melody-generation.ts#L45) |
+| `MelodyProviderResult` | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 | [melody-generation.ts](typescript/src/melody-generation.ts#L38) |
 | `MigratedGenerationSelection` | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 | [conversion.ts](typescript/src/conversion.ts#L182) |
 | `ObservationEvidenceOptions` | パッケージ内の観測結果を、指定した根拠資料を使って追試したい | パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L805) |
 | `OstfpAudioCropCheck` | 採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい | 候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。 | [package.ts](typescript/src/package.ts#L238) |
@@ -244,8 +244,8 @@
 | `extractOstfpMigrationEvidence` | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [conversion.ts](typescript/src/conversion.ts#L47) |
 | `extractOstfpMigrationReviewCompanions` | 移行後に人のレビューが必要な付随資料を保管したい | 参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。 | [conversion.ts](typescript/src/conversion.ts#L833) |
 | `generateBass` | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 | [bass-generation.ts](typescript/src/bass-generation.ts#L79) |
-| `generateHarmony` | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 | [music-generation.ts](typescript/src/music-generation.ts#L272) |
-| `generateMelody` | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 | [melody-generation.ts](typescript/src/melody-generation.ts#L256) |
+| `generateHarmony` | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 | [music-generation.ts](typescript/src/music-generation.ts#L238) |
+| `generateMelody` | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 | [melody-generation.ts](typescript/src/melody-generation.ts#L250) |
 | `generatePhrase` | 1小節に3パートをまとめて提案したい | 同じ元Coreに結び付くMelody、Bass、Rhythmの候補を得る。 | [phrase-generation.ts](typescript/src/phrase-generation.ts#L62) |
 | `generateRhythm` | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 | [rhythm-generation.ts](typescript/src/rhythm-generation.ts#L134) |
 | `identifyBytes` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [index.ts](typescript/src/index.ts#L124) |
@@ -317,8 +317,8 @@
 | `makeMusicalSnapshotInventory` | 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい | 対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L120) |
 | `matchesMigrationHistoryMember` | 取り出した履歴ファイルが記録どおりの原本か確かめたい | 宣言された識別情報と実際のバイト列との一致を判定できる。 | [conversion.ts](typescript/src/conversion.ts#L417) |
 | `materializeBassCandidate` | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 | [bass-generation.ts](typescript/src/bass-generation.ts#L100) |
-| `materializeHarmonyCandidate` | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 | [music-generation.ts](typescript/src/music-generation.ts#L285) |
-| `materializeMelodyCandidate` | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 | [melody-generation.ts](typescript/src/melody-generation.ts#L279) |
+| `materializeHarmonyCandidate` | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 | [music-generation.ts](typescript/src/music-generation.ts#L251) |
+| `materializeMelodyCandidate` | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 | [melody-generation.ts](typescript/src/melody-generation.ts#L273) |
 | `materializeOstfpHarmonyCandidate` | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 | [package.ts](typescript/src/package.ts#L5719) |
 | `materializeOstfpMelodyCandidate` | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [package.ts](typescript/src/package.ts#L5732) |
 | `materializeOstfpPhraseCandidate` | 3パートのフレーズを一度に既存プロジェクトへ反映したい | 元のOSTFPとCoreを照合し、3つの候補をまとめて採用する。対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [package.ts](typescript/src/package.ts#L5745) |
@@ -643,13 +643,13 @@
 | `GenerationSubmissionDecision` | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L1492) |
 | `GenerationSubmissionLedger` | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L1498) |
 | `GenerationSubmitBinding` | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L95) |
-| `HarmonyCandidate` | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L79) |
-| `HarmonyCoreOutput` | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L87) |
-| `HarmonyGeneratedChord` | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L64) |
-| `HarmonyGenerationContext` | Providerが依頼された調と拍子、小節位置、終止形を確認したい | 元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L41) |
-| `HarmonyGenerationRequest` | 生成する調、開始位置、保護区間と終止形を指定したい | 長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L30) |
-| `HarmonyProvider` | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L60) |
-| `HarmonyProviderResult` | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L54) |
+| `HarmonyCandidate` | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L80) |
+| `HarmonyCoreOutput` | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L88) |
+| `HarmonyGeneratedChord` | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L65) |
+| `HarmonyGenerationContext` | Providerが依頼された調と拍子、小節位置、終止形を確認したい | 元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L42) |
+| `HarmonyGenerationRequest` | 生成する調、開始位置、保護区間と終止形を指定したい | 長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L31) |
+| `HarmonyProvider` | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L61) |
+| `HarmonyProviderResult` | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L55) |
 | `HistoricalGenerationCandidate` | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L156) |
 | `HistoricalGenerationContext` | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L138) |
 | `HistoricalGenerationRequest` | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L148) |
@@ -664,13 +664,13 @@
 | `LiteExpansion` | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 | [_lite.py](python/src/ostf_sdk/_lite.py#L16) |
 | `LiteOmittedSongField` | 曲情報の一部を省略してLiteで交換したい | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 | [_lite.py](python/src/ostf_sdk/_lite.py#L65) |
 | `LiteWindowNote` | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 | [_lite_note_window.py](python/src/ostf_sdk/_lite_note_window.py#L8) |
-| `MelodyCandidate` | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L71) |
-| `MelodyCoreOutput` | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L79) |
-| `MelodyGeneratedNote` | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L56) |
-| `MelodyGenerationContext` | Providerに元バイトと使える音高を示したい | 位置と許可された3音、PPQ、元Coreの識別が渡る。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L32) |
-| `MelodyGenerationRequest` | メロディーを入れるクリップ、位置、音域を指定したい | トラック、クリップ、小節、MIDIのルート音と任意のベロシティー・保護範囲を渡す。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L21) |
-| `MelodyProvider` | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L52) |
-| `MelodyProviderResult` | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L46) |
+| `MelodyCandidate` | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L72) |
+| `MelodyCoreOutput` | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L80) |
+| `MelodyGeneratedNote` | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L57) |
+| `MelodyGenerationContext` | Providerに元バイトと使える音高を示したい | 位置と許可された3音、PPQ、元Coreの識別が渡る。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L33) |
+| `MelodyGenerationRequest` | メロディーを入れるクリップ、位置、音域を指定したい | トラック、クリップ、小節、MIDIのルート音と任意のベロシティー・保護範囲を渡す。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L22) |
+| `MelodyProvider` | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L53) |
+| `MelodyProviderResult` | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L47) |
 | `MigratedGenerationContext` | 移行した曲を新しい生成依頼の入力にしたい | 過去のスナップショットと照合された新しいContextを作成できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L256) |
 | `MigratedGenerationRequest` | 移行後のContextに対応する生成依頼を発行したい | 新しいRequestと以前の依頼への系譜を区別して保持できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L345) |
 | `MigratedReproducibilitySubject` | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1320) |
@@ -838,8 +838,8 @@
 | `extract_ostfp_migration_evidence` | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L107) |
 | `extract_ostfp_migration_review_companions` | 移行後に人のレビューが必要な付随資料を保管したい | 参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1457) |
 | `generate_bass` | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 | [_bass_generation.py](python/src/ostf_sdk/_bass_generation.py#L106) |
-| `generate_harmony` | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L259) |
-| `generate_melody` | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L267) |
+| `generate_harmony` | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L229) |
+| `generate_melody` | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L261) |
 | `generate_phrase` | 1小節に3パートをまとめて提案したい | 同じ元Coreに結び付くMelody、Bass、Rhythmの候補を得る。 | [_phrase_generation.py](python/src/ostf_sdk/_phrase_generation.py#L69) |
 | `generate_rhythm` | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 | [_rhythm_generation.py](python/src/ostf_sdk/_rhythm_generation.py#L162) |
 | `identify_bytes` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [__init__.py](python/src/ostf_sdk/__init__.py#L162) |
@@ -911,8 +911,8 @@
 | `make_musical_snapshot_inventory` | 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい | 対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L181) |
 | `matches_migration_history_member` | 取り出した履歴ファイルが記録どおりの原本か確かめたい | 宣言された識別情報と実際のバイト列との一致を判定できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L403) |
 | `materialize_bass_candidate` | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 | [_bass_generation.py](python/src/ostf_sdk/_bass_generation.py#L126) |
-| `materialize_harmony_candidate` | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L272) |
-| `materialize_melody_candidate` | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L291) |
+| `materialize_harmony_candidate` | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L242) |
+| `materialize_melody_candidate` | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L285) |
 | `materialize_ostfp_harmony_candidate` | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 | [_package.py](python/src/ostf_sdk/_package.py#L6327) |
 | `materialize_ostfp_melody_candidate` | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [_package.py](python/src/ostf_sdk/_package.py#L6341) |
 | `materialize_ostfp_phrase_candidate` | 3パートのフレーズを一度に既存プロジェクトへ反映したい | 元のOSTFPとCoreを照合し、3つの候補をまとめて採用する。対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [_package.py](python/src/ostf_sdk/_package.py#L6355) |

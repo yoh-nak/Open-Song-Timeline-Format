@@ -75,7 +75,7 @@ function candidateFrom(scope: Awaited<ReturnType<typeof prepare>>, value: BassPr
   return Object.freeze({requestId: scope.id, context, provider, notes: Object.freeze(notes)});
 }
 
-/** Propose a root and fifth pattern in one empty Bass Clip in fixed 3/4, 4/4 or 6/8. */
+/** Propose a root and fifth pattern in one empty Bass Clip in a 3/4, 4/4 or 6/8 bar. */
 export async function generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number,
   provider?: BassProvider): Promise<BassCandidate> {
   const scope = await prepare(source, request, maxByteLength);

@@ -75,11 +75,22 @@ class PhraseGenerationTests(unittest.TestCase):
             generate_phrase(phrase_input, shifted, CAP)
 
     def test_six_eight_phrase_saves_two_pitched_slots_per_part_and_eight_hits(self):
+        self._check_compound_phrase(mixed_meter=False)
+
+    def test_six_eight_phrase_after_four_four_intro(self):
+        self._check_compound_phrase(mixed_meter=True)
+
+    def _check_compound_phrase(self, *, mixed_meter):
         config = PHRASE["compound"]
-        bar = config["startTick"]
+        bar = 1920 if mixed_meter else config["startTick"]
+        end = bar + config["startTick"]
         core = json.loads(PHRASE_SOURCE)
-        core["timeline"]["meterChanges"] = [{"at": 0, "numerator": 6, "denominator": 8}]
-        core["harmony"]["chords"][0].update(start=bar, duration=bar)
+        compound = {"at": bar if mixed_meter else 0, "numerator": 6, "denominator": 8}
+        meters = core["timeline"]["meterChanges"]
+        core["timeline"]["meterChanges"] = (
+            [meters[0], compound, {"at": end, "numerator": 3, "denominator": 4}] if mixed_meter else [compound]
+        )
+        core["harmony"]["chords"][0].update(start=bar, duration=config["startTick"])
         core["tracks"][0]["clips"][0]["start"] = bar - 240
         source = json.dumps(core, separators=(",", ":")).encode()
         request = replace(self.request, melody=replace(self.request.melody, start_tick=bar),
@@ -96,14 +107,25 @@ class PhraseGenerationTests(unittest.TestCase):
         self.assertEqual(json.loads(output)["timeline"], core["timeline"])
         parts = (request.melody, request.bass, request.rhythm)
         for index, (part, count) in enumerate(zip(parts, config["counts"], strict=True)):
-            notes = read_core_note_window(output, bar, 2 * bar, CAP, 100, track_id=part.track_id, clip_id=part.clip_id)
+            notes = read_core_note_window(output, bar, end, CAP, 100, track_id=part.track_id, clip_id=part.clip_id)
             self.assertEqual(len(notes), count)
             self.assertEqual(notes[0].start_tick, bar)
             if index < 2:
                 midpoint = bar + config["beatTicks"]
-                self.assertEqual([(note.start_tick, note.end_tick) for note in notes], [(bar, midpoint), (midpoint, 2 * bar)])
+                self.assertEqual([(note.start_tick, note.end_tick) for note in notes], [(bar, midpoint), (midpoint, end)])
             else:
                 self.assertEqual([note.sound_slot_id for note in notes], RHYTHM["compound"]["slotIds"])
+        if mixed_meter:
+            core["timeline"]["meterChanges"][2]["at"] -= 240
+            with self.assertRaises(SdkError) as crossing:
+                generate_phrase(json.dumps(core).encode(), request, CAP)
+            self.assertEqual(crossing.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+            off_grid = replace(request, melody=replace(request.melody, start_tick=bar + 240),
+                               bass=replace(request.bass, start_tick=bar + 240),
+                               rhythm=replace(request.rhythm, start_tick=bar + 240))
+            with self.assertRaises(SdkError) as partial_bar:
+                generate_phrase(source, off_grid, CAP)
+            self.assertEqual(partial_bar.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
         limits = OstfpLimits(max_archive_bytes=CAP, max_expanded_bytes=CAP, max_members=8)
         packed = package_score(source, limits, "phrase-6-8", "Phrase 6/8")
         project = materialize_ostfp_phrase_candidate(packed.original.copy_bytes(), packed.original.identify(),

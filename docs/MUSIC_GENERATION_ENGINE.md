@@ -213,6 +213,8 @@ Fixed 3/4 uses six eighth-note positions. The built-in Rhythm places kick on bea
 
 ## First Phrase Generator proposal
 
+Run either `offline-phrase` example with `--mixed-meter` to generate two melody notes, two bass notes and eight drum hits in one 6/8 bar after a 4/4 intro. At 480 PPQ, the bar starts at Source Tick 1920 and ends at Tick 3360, where 3/4 begins. All three parts share the same starting tick. The active meter determines the bar grid, and the selected bar must fit before the next change.
+
 A Phrase request chooses the Melody, Bass and Rhythm Clip IDs for one 4/4 bar on three different Tracks. The example uses one authored C triad, a drum kit with three slots and no network connection. All candidates reference the exact same original Core and the same bar.
 
 The apply operation first checks each candidate against the original Core. It then combines only the three `notes` arrays in a new Core artifact, with each Clip’s own starting position. The host can use that complete artifact as one edit. A stale input, duplicated role target, or invalid part prevents the edit as a whole.

@@ -1,5 +1,6 @@
 import { ByteSequence, type ArtifactIdentity } from "./index.js";
 import { SdkError } from "./errors.js";
+import { generationBars } from "./generation-meter.js";
 import { appendValidatedArrayMembers, equalJson, parseJson } from "./json.js";
 import { inspectEditionCore, readCoreNoteWindow } from "./validation.js";
 
@@ -155,20 +156,13 @@ export async function prepareClipGenerationScope(source: Uint8Array, request: Cl
   const {ppq} = inspection;
   const root = row(parseJson(input));
   const timeline = row(root.timeline);
-  const meters = rows(timeline.meterChanges);
-  const meter = meters.length === 1 ? meters[0]! : {};
-  const compoundMeter = meter.denominator === 8 && meter.numerator === 6;
-  const beats = compoundMeter ? 3 : meter.numerator;
-  if (meter.at !== 0 || (!compoundMeter && meter.denominator !== 4) || (beats !== 3 && beats !== 4)) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `${part} generation requires fixed 3/4, 4/4 or 6/8.`);
-  }
+  const { meter, endTick: end } = generationBars(rows(timeline.meterChanges), ppq, startTick, 1);
+  const compoundMeter = meter === "6/8";
+  const beats = meter === "4/4" ? 4 : 3;
   if (part !== "Rhythm" && compoundMeter && ppq % 2 !== 0) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", `6/8 ${part} requires integer dotted-quarter ticks.`);
   }
-  const ticksPerBar = beats * ppq;
-  const end = startTick + ticksPerBar;
-  if (!tick(end) || startTick % ticksPerBar !== 0 ||
-      (timeline.duration !== undefined && (!tick(timeline.duration) || end > timeline.duration))) {
+  if (timeline.duration !== undefined && (!tick(timeline.duration) || end > timeline.duration)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected one complete bar within the Score timeline.");
   }
   if (protectedRanges.some(value => value.startTick < end && startTick < value.endTick)) {
@@ -252,7 +246,7 @@ function candidateFrom(scope: Awaited<ReturnType<typeof prepareMelody>>, value: 
   return Object.freeze({requestId: scope.id, context, provider, notes: Object.freeze(notes)});
 }
 
-/** Propose one Note per beat within one existing empty melodic Clip in fixed 3/4, 4/4 or 6/8. */
+/** Propose one Note per beat within one existing empty melodic Clip in a 3/4, 4/4 or 6/8 bar. */
 export async function generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number,
   provider?: MelodyProvider): Promise<MelodyCandidate> {
   const scope = await prepareMelody(source, request, maxByteLength);

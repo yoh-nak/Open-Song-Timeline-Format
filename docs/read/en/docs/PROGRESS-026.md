@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2527
+[All entries](PROGRESS.md) · 2501–2528
+
+<a id="拍子が変わる曲の同じ小節に3パートを生成する"></a>
+## Generate three parts in one bar of a song with meter changes
+
+After a 4/4 intro, two melody notes, two bass notes and eight drum hits align at Source Tick 1920 in one 6/8 bar. The meter map survives the Core and OSTFP round trips. The generators refuse an off-grid start or a meter change inside the bar.
 
 <a id="拍子が変わる曲の中でharmonyを4小節生成する"></a>
 ## Generate four Harmony bars in a song with meter changes

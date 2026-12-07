@@ -85,7 +85,7 @@ Run either example with `--existing-project` to use the [routing project](../exa
 
 ## Generate a melody in an existing clip
 
-Use `generateMelody` or `generate_melody` with Core 6.0 bytes, the existing melodic track and empty clip IDs, a bar-aligned Source Tick, a MIDI root pitch and a byte limit. One structured triad must cover the selected fixed 3/4, 4/4 or 6/8 bar. The built-in provider plays root, third and fifth in quarter notes, then the third again in 4/4. A custom provider returns one index from `chordPitches` per beat. For 3/4, its context sets `beatsPerBar: 3` (`beats_per_bar` in Python). Run either standalone example with `--waltz`.
+Use `generateMelody` or `generate_melody` with Core 6.0 bytes, the existing melodic track and empty clip IDs, a bar-aligned Source Tick, a MIDI root pitch and a byte limit. One structured triad must cover the selected 3/4, 4/4 or 6/8 bar. The built-in provider plays root, third and fifth in quarter notes, then the third again in 4/4. A custom provider returns one index from `chordPitches` per beat. For 3/4, its context sets `beatsPerBar: 3` (`beats_per_bar` in Python). Run either standalone example with `--waltz`.
 
 With `--six-eight` the built-in provider plays the root and fifth as two dotted-quarter Notes. PPQ must be even. A custom provider receives `meter: "6/8"`, `beatsPerBar: 2` and `beatTicks` (Python `beats_per_bar` and `beat_ticks`) and returns two pitch indices.
 
@@ -97,7 +97,7 @@ Open `melody-routing.ostfp` and generate a candidate from its embedded Core. Pas
 
 ## Generate a bass phrase in an existing clip
 
-Use `generateBass` or `generate_bass` with a Core 6.0 Score, an empty melodic Clip, a Source Tick aligned to a fixed 3/4, 4/4 or 6/8 bar and the MIDI root. The internal provider plays the root for two beats and the written fifth for one beat. In 4/4 it closes with another beat on the root. In 3/4, the Provider context gives `beatsPerBar: 3` (`beats_per_bar` in Python) and expects two pitch indices. A caller-supplied provider chooses root or fifth for each slot. `materializeBassCandidate` or `materialize_bass_candidate` checks the original bytes and candidate before returning a separate Core. Only the chosen `notes` array changes. The same errors as Melody apply to stale input, protection and overlapping notes.
+Use `generateBass` or `generate_bass` with a Core 6.0 Score, an empty melodic Clip, a Source Tick aligned to a 3/4, 4/4 or 6/8 bar and the MIDI root. The internal provider plays the root for two beats and the written fifth for one beat. In 4/4 it closes with another beat on the root. In 3/4, the Provider context gives `beatsPerBar: 3` (`beats_per_bar` in Python) and expects two pitch indices. A caller-supplied provider chooses root or fifth for each slot. `materializeBassCandidate` or `materialize_bass_candidate` checks the original bytes and candidate before returning a separate Core. Only the chosen `notes` array changes. The same errors as Melody apply to stale input, protection and overlapping notes.
 
 With `--six-eight`, Bass plays the root and written fifth in two dotted-quarter slots. PPQ must be even. A custom Provider receives `meter`, `beatsPerBar: 2` and `beatTicks` (Python `beats_per_bar` and `beat_ticks`).
 
@@ -105,7 +105,7 @@ With `--six-eight`, Bass plays the root and written fifth in two dotted-quarter 
 
 ## Generate a drum pattern in an existing clip
 
-Use `generateRhythm` or `generate_rhythm` with standalone Core 6.0, the ID of a drum Track and empty Clip, the `kitId` assigned to the track, three distinct Sound Slot IDs and a Source Tick aligned to a fixed 3/4, 4/4 or 6/8 bar. PPQ must be divisible by four. The built-in Provider produces a backbeat and eighth-note closed hats. A custom Provider chooses distinct pairs of eighth-note step and slot index (0–2). In 3/4 the context sets `beatsPerBar: 3` (`beats_per_bar` in Python), steps run 0–5 and the maximum is 18 hits. In 4/4, steps run 0–7 and the maximum is 24. The result uses `soundSlotId`. `materializeRhythmCandidate` or `materialize_rhythm_candidate` checks the original bytes, kit, scope and candidate before returning a separate Core.
+Use `generateRhythm` or `generate_rhythm` with standalone Core 6.0, the ID of a drum Track and empty Clip, the `kitId` assigned to the track, three distinct Sound Slot IDs and a Source Tick aligned to a 3/4, 4/4 or 6/8 bar. PPQ must be divisible by four. The built-in Provider produces a backbeat and eighth-note closed hats. A custom Provider chooses distinct pairs of eighth-note step and slot index (0–2). In 3/4 the context sets `beatsPerBar: 3` (`beats_per_bar` in Python), steps run 0–5 and the maximum is 18 hits. In 4/4, steps run 0–7 and the maximum is 24. The result uses `soundSlotId`. `materializeRhythmCandidate` or `materialize_rhythm_candidate` checks the original bytes, kit, scope and candidate before returning a separate Core.
 
 With fixed 6/8, the built-in pattern places kick at eighth-note step 0, snare at step 3, and closed hat at all six steps. A Provider receives `meter: "6/8"` and uses steps 0–5. Run either Rhythm example with `--six-eight`.
 
@@ -113,9 +113,9 @@ With fixed 6/8, the built-in pattern places kick at eighth-note step 0, snare at
 
 ## Generate and apply one three-part phrase
 
-Use `generatePhrase` or `generate_phrase` with the three part requests on distinct Tracks in the same fixed 3/4, 4/4 or 6/8 bar. The `--waltz` example rereads three melody notes, two bass notes and nine drum hits. Each part has its own request ID. Supply an optional Melody, Bass or Rhythm Provider to replace just that part. The candidate binds all three results to the same original Core. `materializePhraseCandidate` or `materialize_phrase_candidate` verifies all three before returning one detached Core. A stale input, rejected part or output over the byte limit halts the whole edit.
+Use `generatePhrase` or `generate_phrase` with the three part requests on distinct Tracks in the same 3/4, 4/4 or 6/8 bar. The `--waltz` example rereads three melody notes, two bass notes and nine drum hits. Each part has its own request ID. Supply an optional Melody, Bass or Rhythm Provider to replace just that part. The candidate binds all three results to the same original Core. `materializePhraseCandidate` or `materialize_phrase_candidate` verifies all three before returning one detached Core. A stale input, rejected part or output over the byte limit halts the whole edit.
 
-The standalone `--six-eight` example rereads two melody notes, two bass notes and eight drum hits. PPQ must be divisible by four.
+The standalone `--six-eight` and `--mixed-meter` examples each reread two melody notes, two bass notes and eight drum hits. PPQ must be divisible by four. With `--mixed-meter`, all three parts start at Source Tick 1920 in a 6/8 bar after a 4/4 intro. The bar must start on the active meter's grid. A meter change is allowed at its exclusive end, Tick 3360 in this example.
 
 Run either example with `--existing-project` to apply the candidate to `phrase-routing.ostfp`. Pass the original archive identity, limits, request and candidate to `materializeOstfpPhraseCandidate` or `materialize_ostfp_phrase_candidate`. The SDK checks the original Core as well as the ZIP, updates the Production and Manifest digests and returns one detached archive. The three mixer routes and bound attachment are preserved. Projects with Audio Model, Expression, DSP or plug-in state require separate review. [OSTFP example](../examples/sdk/phrase-routing.ostfp)
 

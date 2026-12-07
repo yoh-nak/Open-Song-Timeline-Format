@@ -207,6 +207,8 @@ En 3/4 fijo hay seis posiciones de corchea. Rhythm pone bombo en los pulsos 1 y 
 
 ## Primera propuesta del generador de frases
 
+Añade `--mixed-meter` a cualquiera de los ejemplos `offline-phrase` para generar dos notas de melodía, dos de bajo y ocho golpes de batería en un compás de 6/8 tras una introducción en 4/4. A 480 PPQ, las tres partes comienzan en el Source Tick 1920. El compás termina en el tick 3360, donde comienza el 3/4. El compás activo define la cuadrícula y la selección debe terminar antes del siguiente cambio o justo en él.
+
 Una solicitud de frase elige clips de melodía, bajo y ritmo para el mismo compás de 4/4 en tres pistas distintas. El ejemplo usa una tríada de Do y un kit de tres ranuras. Todos los candidatos se vinculan al mismo Core original y compás.
 
 Primero se verifica cada candidato contra el Core original. Luego se reúnen solo las tres listas `notes` en un Core nuevo respetando el inicio de cada clip. El host puede guardar el resultado como una edición. Una entrada desactualizada, un destino repetido o una parte inválida detienen toda la operación.

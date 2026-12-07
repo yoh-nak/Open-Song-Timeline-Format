@@ -95,7 +95,7 @@ Ejecuta cualquiera de los ejemplos con `--existing-project` para usar el [proyec
 <a id="generate-a-melody-in-an-existing-clip"></a>
 ## Generar una melodía en un clip existente
 
-Usa `generateMelody` o `generate_melody` con bytes Core 6.0, IDs de pista melódica y clip vacío, Source Tick alineado a compás, raíz MIDI y límite en bytes. Una tríada estructurada debe cubrir todo el compás fijo de 3/4, 4/4 o 6/8. El proveedor integrado toca raíz, tercera y quinta en negras, y repite la tercera en 4/4. Uno personalizado devuelve un índice de `chordPitches` por pulso. En 3/4, el contexto indica `beatsPerBar: 3` (`beats_per_bar` en Python). Usa `--waltz` en cualquiera de los ejemplos independientes.
+Usa `generateMelody` o `generate_melody` con bytes Core 6.0, IDs de pista melódica y clip vacío, Source Tick alineado a compás, raíz MIDI y límite en bytes. Una tríada estructurada debe cubrir todo el compás de 3/4, 4/4 o 6/8. El proveedor integrado toca raíz, tercera y quinta en negras, y repite la tercera en 4/4. Uno personalizado devuelve un índice de `chordPitches` por pulso. En 3/4, el contexto indica `beatsPerBar: 3` (`beats_per_bar` en Python). Usa `--waltz` en cualquiera de los ejemplos independientes.
 
 Con `--six-eight`, toca raíz y quinta en dos negras con puntillo. El PPQ debe ser par. Un proveedor personalizado recibe `meter: "6/8"`, `beatsPerBar: 2` y `beatTicks` (`beats_per_bar` y `beat_ticks` en Python), y devuelve dos índices de altura.
 
@@ -108,7 +108,7 @@ Abre `melody-routing.ostfp` y genera un candidato desde su Core. Pasa identidad 
 <a id="generate-a-bass-phrase-in-an-existing-clip"></a>
 ## Generar una frase de bajo en un clip existente
 
-Usa `generateBass` o `generate_bass` con un Core 6.0, un clip melódico vacío, un Source Tick al principio de un compás fijo de 3/4, 4/4 o 6/8 y la raíz MIDI. El proveedor integrado toca dos pulsos de raíz y uno de quinta; en 4/4 añade otro de raíz. En 3/4 usa `beatsPerBar: 3` (`beats_per_bar` en Python) y espera dos índices. Un proveedor propio elige raíz o quinta en cada hueco. `materializeBassCandidate` o `materialize_bass_candidate` valida los bytes y el candidato, y devuelve un Core separado. Solo cambia `notes`. Los errores por obsolescencia, protección o solapamiento son los de Melody.
+Usa `generateBass` o `generate_bass` con un Core 6.0, un clip melódico vacío, un Source Tick al principio de un compás de 3/4, 4/4 o 6/8 y la raíz MIDI. El proveedor integrado toca dos pulsos de raíz y uno de quinta; en 4/4 añade otro de raíz. En 3/4 usa `beatsPerBar: 3` (`beats_per_bar` en Python) y espera dos índices. Un proveedor propio elige raíz o quinta en cada hueco. `materializeBassCandidate` o `materialize_bass_candidate` valida los bytes y el candidato, y devuelve un Core separado. Solo cambia `notes`. Los errores por obsolescencia, protección o solapamiento son los de Melody.
 
 Con `--six-eight`, toca raíz y quinta en dos negras con puntillo. El PPQ debe ser par. Un proveedor propio recibe `meter`, `beatsPerBar: 2` y `beatTicks` (`beats_per_bar` y `beat_ticks` en Python).
 
@@ -117,7 +117,7 @@ Con `--six-eight`, toca raíz y quinta en dos negras con puntillo. El PPQ debe s
 <a id="generate-a-drum-pattern-in-an-existing-clip"></a>
 ## Generar un patrón de batería en un clip existente
 
-Usa `generateRhythm` o `generate_rhythm` con Core 6.0 independiente, IDs de pista de batería y clip vacío, `kitId` asignado, tres ID de Sound Slot distintos y el Source Tick inicial de un compás fijo de 3/4, 4/4 o 6/8. El PPQ es múltiplo de cuatro. El proveedor integrado genera un contratiempo y charles cerrado en corcheas. Un proveedor propio elige pares distintos de paso de corchea e índice de ranura (0–2). En 3/4, `beatsPerBar: 3` (`beats_per_bar` en Python), pasos 0–5 y hasta 18 golpes. En 4/4, pasos 0–7 y hasta 24 golpes. El resultado usa `soundSlotId`. `materializeRhythmCandidate` o `materialize_rhythm_candidate` valida los bytes, kit, ámbito y candidato, y devuelve un Core separado.
+Usa `generateRhythm` o `generate_rhythm` con Core 6.0 independiente, IDs de pista de batería y clip vacío, `kitId` asignado, tres ID de Sound Slot distintos y el Source Tick inicial de un compás de 3/4, 4/4 o 6/8. El PPQ es múltiplo de cuatro. El proveedor integrado genera un contratiempo y charles cerrado en corcheas. Un proveedor propio elige pares distintos de paso de corchea e índice de ranura (0–2). En 3/4, `beatsPerBar: 3` (`beats_per_bar` en Python), pasos 0–5 y hasta 18 golpes. En 4/4, pasos 0–7 y hasta 24 golpes. El resultado usa `soundSlotId`. `materializeRhythmCandidate` o `materialize_rhythm_candidate` valida los bytes, kit, ámbito y candidato, y devuelve un Core separado.
 
 En 6/8 fijo, el bombo va en el paso 0, la caja en el 3 y el charles cerrado en los seis pasos. El proveedor recibe `meter: "6/8"` y usa 0–5. Ejecuta el ejemplo con `--six-eight`.
 
@@ -126,9 +126,9 @@ En 6/8 fijo, el bombo va en el paso 0, la caja en el 3 y el charles cerrado en l
 <a id="generate-and-apply-one-three-part-phrase"></a>
 ## Generar y aplicar una frase de tres partes
 
-Usa `generatePhrase` o `generate_phrase` con tres solicitudes en pistas distintas del mismo compás fijo de 3/4, 4/4 o 6/8. `--waltz` relee tres notas de melodía, dos de bajo y nueve golpes. Cada parte tiene su ID y puede usar un proveedor Melody, Bass o Rhythm propio. El candidato vincula las tres al mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres antes de devolver un Core separado. Una entrada obsoleta, una parte rechazada o el exceso de bytes detiene toda la edición.
+Usa `generatePhrase` o `generate_phrase` con tres solicitudes en pistas distintas del mismo compás de 3/4, 4/4 o 6/8. `--waltz` relee tres notas de melodía, dos de bajo y nueve golpes. Cada parte tiene su ID y puede usar un proveedor Melody, Bass o Rhythm propio. El candidato vincula las tres al mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres antes de devolver un Core separado. Una entrada obsoleta, una parte rechazada o el exceso de bytes detiene toda la edición.
 
-El ejemplo independiente `--six-eight` relee dos notas de melodía, dos de bajo y ocho golpes. El PPQ debe ser múltiplo de cuatro.
+Los ejemplos independientes `--six-eight` y `--mixed-meter` releen dos notas de melodía, dos de bajo y ocho golpes de batería cada uno. El PPQ debe ser múltiplo de cuatro. Con `--mixed-meter`, las tres partes comienzan en el Source Tick 1920 en un compás de 6/8 tras una introducción en 4/4. La selección debe comenzar al inicio de un compás según el compás activo. Puede haber un cambio justo en el límite final excluido, el tick 3360 en este ejemplo.
 
 Usa `--existing-project` para aplicar el candidato a `phrase-routing.ostfp`. Pasa identidad del ZIP original, límites, solicitud y candidato a `materializeOstfpPhraseCandidate` o `materialize_ostfp_phrase_candidate`. El SDK comprueba Core y ZIP, actualiza los hashes de Production y Manifest y devuelve un ZIP separado. Conserva tres rutas del mezclador y el adjunto. Audio Model, Expression, DSP y el estado de plug-ins requieren revisión aparte. [Ejemplo OSTFP](../../../../examples/sdk/phrase-routing.ostfp)
 

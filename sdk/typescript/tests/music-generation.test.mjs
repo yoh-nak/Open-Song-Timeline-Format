@@ -173,12 +173,16 @@ test("3/4 Rhythm and Phrase share a six-step grid and one verified Core", async 
   }), codeIs("SDK.INVALID_STRUCTURE"));
 });
 
-test("6/8 Phrase saves two dotted-quarter slots per pitched part and eight drum hits", async () => {
+for (const mixedMeter of [false, true]) test(`6/8 Phrase saves two dotted-quarter slots and eight drum hits (${mixedMeter ? "after a 4/4 intro" : "fixed meter"})`, async () => {
   const config = phrase.compound;
-  const bar = config.startTick;
+  const bar = mixedMeter ? 1920 : config.startTick;
+  const end = bar + config.startTick;
   const core = JSON.parse(phraseSource);
-  core.timeline.meterChanges = [{at: 0, numerator: 6, denominator: 8}];
-  Object.assign(core.harmony.chords[0], {start: bar, duration: bar});
+  const compound = {at: mixedMeter ? bar : 0, numerator: 6, denominator: 8};
+  core.timeline.meterChanges = mixedMeter
+    ? [core.timeline.meterChanges[0], compound, {at: end, numerator: 3, denominator: 4}]
+    : [compound];
+  Object.assign(core.harmony.chords[0], {start: bar, duration: config.startTick});
   core.tracks[0].clips[0].start = bar - 240;
   const input = encode(core);
   const request = {...phrase.request, melody: {...phrase.request.melody, startTick: bar},
@@ -193,15 +197,23 @@ test("6/8 Phrase saves two dotted-quarter slots per pitched part and eight drum 
   const edited = output.copyBytes();
   assert.deepEqual(JSON.parse(Buffer.from(edited)).timeline, core.timeline);
   for (const [index, part] of [request.melody, request.bass, request.rhythm].entries()) {
-    const notes = readCoreNoteWindow(edited, bar, bar * 2, cap, 100, part.trackId, part.clipId);
+    const notes = readCoreNoteWindow(edited, bar, end, cap, 100, part.trackId, part.clipId);
     assert.equal(notes.length, config.counts[index]);
     assert.equal(notes[0].startTick, bar);
     if (index < 2) {
       assert.deepEqual(notes.map(note => [note.startTick, note.endTick]),
-        [[bar, bar + config.beatTicks], [bar + config.beatTicks, bar * 2]]);
+        [[bar, bar + config.beatTicks], [bar + config.beatTicks, end]]);
     } else {
       assert.deepEqual(notes.map(note => note.soundSlotId), rhythm.compound.slotIds);
     }
+  }
+  if (mixedMeter) {
+    const crossing = structuredClone(core);
+    crossing.timeline.meterChanges[2].at -= 240;
+    await assert.rejects(generatePhrase(encode(crossing), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+    const offGrid = Object.fromEntries(
+      ["melody", "bass", "rhythm"].map(part => [part, {...request[part], startTick: bar + 240}]));
+    await assert.rejects(generatePhrase(input, {...request, ...offGrid}, cap), codeIs("SDK.INVALID_ARGUMENT"));
   }
   const packed = await packageScore(input, limits, "phrase-6-8", "Phrase 6/8");
   const project = await materializeOstfpPhraseCandidate(packed.original.copyBytes(), await packed.original.identify(),

@@ -8,6 +8,7 @@ from typing import Literal
 
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection
+from ._generation_meter import _generation_bars
 from ._json import _append_validated_array_members, parse_json
 from ._validation import _inspect_edition_core, read_core_note_window
 
@@ -195,19 +196,12 @@ def _prepare_clip_scope(source, request, limit, *, request_class, part, notes_in
     start = request.start_tick
     root = parse_json(input_bytes)
     timeline = root["timeline"]
-    meters = _rows(timeline["meterChanges"])
-    meter = meters[0] if len(meters) == 1 else {}
-    compound_meter = meter.get("denominator") == 8 and meter.get("numerator") == 6
-    beats = 3 if compound_meter else meter.get("numerator")
-    if (meter.get("at") != 0 or (not compound_meter and meter.get("denominator") != 4) or beats not in (3, 4)):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed 3/4, 4/4 or 6/8.")
+    meter, _, end = _generation_bars(_rows(timeline["meterChanges"]), ppq, start, 1)
+    compound_meter = meter == "6/8"
+    beats = 4 if meter == "4/4" else 3
     if part != "Rhythm" and compound_meter and ppq % 2:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", f"6/8 {part} requires integer dotted-quarter ticks.")
-    beats = int(beats)
-    ticks_per_bar = beats * ppq
-    end = start + ticks_per_bar
-    if (not _tick(end) or start % ticks_per_bar
-            or ("duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]))):
+    if "duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected one complete bar within the Score timeline.")
     protected = request.protected_ranges
     if not isinstance(protected, (tuple, list)) or len(protected) > 128:
@@ -266,7 +260,7 @@ def _candidate_from(request, context, note_ids, value):
 
 def generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int,
                     provider: MelodyProvider | None = None) -> MelodyCandidate:
-    """Propose one Note per beat within one empty melodic Clip in fixed 3/4, 4/4 or 6/8."""
+    """Propose one Note per beat within one empty melodic Clip in a 3/4, 4/4 or 6/8 bar."""
     _, context, _, note_ids = _prepare(source, request, max_byte_length)
     if provider is not None:
         choices = provider(context)

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 拍子が変わる曲の同じ小節に3パートを生成する
+
+4/4のイントロに続く6/8の1小節で、メロディー2音、ベース2音、ドラム8打がSource Tick 1920からそろう。CoreとOSTFPの往復で拍子を保持し、小節途中の拍子変更や小節頭から外れた指定は拒否する。
+
 ## 拍子が変わる曲の中でHarmonyを4小節生成する
 
 選んだ4小節が同じ対応拍子に収まる場合、曲の前後に拍子変更があってもHarmonyを生成できる。4/4のイントロに続く6/8の例では、CoreとOSTFPを開き直し、イントロのコードと拍子変更を保持したまま4つのコードを生成したことを確認する。

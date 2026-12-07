@@ -105,7 +105,7 @@ def _candidate_from(request, context, note_ids, value):
 
 def generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int,
                   provider: BassProvider | None = None) -> BassCandidate:
-    """Propose a root and fifth pattern in one empty Bass Clip in fixed 3/4, 4/4 or 6/8."""
+    """Propose a root and fifth pattern in one empty Bass Clip in a 3/4, 4/4 or 6/8 bar."""
     _, context, _, note_ids = _prepare(source, request, max_byte_length)
     engine_id = "org.ostf.bass.compound" if context.meter == "6/8" else "org.ostf.bass.root-fifth"
     choices = provider(context) if provider is not None else BassProviderResult(engine_id, "1", (0, 1, 0)[:len(note_ids)])

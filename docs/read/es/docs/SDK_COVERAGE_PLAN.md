@@ -537,7 +537,7 @@ La primera implementación aprobada del SDK genera armonía de cuatro compases s
 
 La generación de cuatro compases de Harmony usa el tramo seleccionado en 3/4, 4/4 o 6/8. Admite un compás distinto antes o después de la selección y conserva el tempo y los compases al escribir Core y OSTFP.
 
-Ambos SDK usan la rejilla de Source Tick a partir de 0 para los cinco generadores. El valor guardado `timeline.barOrigin` afecta la numeración visible y se conserva al materializar el resultado.
+Ambos SDK resuelven la cuadrícula de compases en Source Ticks a partir del cambio de compás activo para Harmony, Melody, Bass, Rhythm y Phrase. `timeline.barOrigin` ajusta la numeración visible y se conserva al aplicar el resultado. El ejemplo de tres partes a 480 PPQ usa un compás de 6/8 desde el tick 1920 hasta el 3360 tras una introducción en 4/4.
 
 La oferta `offline-harmony-3-4` declara un compás fijo de 3/4 en Source Tick 0 y coloca un acorde por compás. Ambos ejemplos aceptan `--waltz` y vuelven a abrir el proyecto generado.
 

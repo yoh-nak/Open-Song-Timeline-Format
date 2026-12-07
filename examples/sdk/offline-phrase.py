@@ -9,15 +9,19 @@ from ostf_sdk import (BassGenerationRequest, MelodyGenerationRequest, OstfpLimit
 parser = ArgumentParser(description="Generate and inspect one bar of lead, bass and drums.")
 parser.add_argument("--waltz", action="store_true")
 parser.add_argument("--six-eight", action="store_true")
+parser.add_argument("--mixed-meter", action="store_true")
 parser.add_argument("--existing-project", action="store_true", help="Use the example OSTFP with production routing.")
 parser.add_argument("--output-project", type=Path, help="Save the resulting OSTFP to a new path.")
 options = parser.parse_args()
-waltz, six_eight, existing = options.waltz, options.six_eight, options.existing_project
-if six_eight and (waltz or existing):
-    parser.error("--six-eight selects the standalone Core example.")
+waltz, mixed_meter, existing = options.waltz, options.mixed_meter, options.existing_project
+six_eight = options.six_eight or mixed_meter
+if six_eight and (waltz or existing or (mixed_meter and options.six_eight)):
+    parser.error("Choose one of --six-eight or --mixed-meter for the standalone Core example.")
 if options.output_project is not None and not existing:
     parser.error("--output-project requires --existing-project.")
-bar = 1440 if waltz or six_eight else 1920
+ticks_per_bar = 1440 if waltz or six_eight else 1920
+bar = 1920 if mixed_meter else ticks_per_bar
+end = bar + ticks_per_bar
 request = PhraseGenerationRequest(
     "one-bar-band",
     MelodyGenerationRequest("phrase-lead", "lead", "lead-clip", bar, 60),
@@ -44,8 +48,13 @@ def prepare_score():
     source = (directory / "phrase-clips.ostf").read_bytes()
     if waltz or six_eight:
         score = json.loads(source)
-        score["timeline"]["meterChanges"][0].update(numerator=6 if six_eight else 3, denominator=8 if six_eight else 4)
-        score["harmony"]["chords"][0].update(start=bar, duration=bar)
+        meter = {"at": bar if mixed_meter else 0, "numerator": 6 if six_eight else 3,
+                 "denominator": 8 if six_eight else 4}
+        meters = score["timeline"]["meterChanges"]
+        score["timeline"]["meterChanges"] = (
+            [meters[0], meter, {"at": end, "numerator": 3, "denominator": 4}] if mixed_meter else [meter]
+        )
+        score["harmony"]["chords"][0].update(start=bar, duration=ticks_per_bar)
         score["tracks"][0]["clips"][0]["start"] = bar - 240
         source = json.dumps(score, separators=(",", ":")).encode("utf-8")
     candidate = generate_phrase(source, request, max_bytes)
@@ -54,5 +63,5 @@ def prepare_score():
 
 core = prepare_score()
 for part in (request.melody, request.bass, request.rhythm):
-    notes = read_core_note_window(core, bar, 2 * bar, max_bytes, 100, track_id=part.track_id, clip_id=part.clip_id)
+    notes = read_core_note_window(core, bar, end, max_bytes, 100, track_id=part.track_id, clip_id=part.clip_id)
     print(part.track_id, notes[0].start_tick, len(notes))

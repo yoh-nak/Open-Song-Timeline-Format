@@ -532,7 +532,7 @@ The approved first SDK slice implements offline four-bar Harmony on standalone C
 
 Four-bar Harmony generation uses the selected 3/4, 4/4 or 6/8 meter span. It supports a different meter before or after the selection and preserves the tempo and meter declarations when materializing Core and OSTFP.
 
-Both SDKs use the Source Tick grid from 0 for all five generators. A saved `timeline.barOrigin` affects the displayed numbering and is preserved on materialization.
+Both SDKs resolve the Source Tick bar grid from the active meter change for Harmony, Melody, Bass, Rhythm and Phrase. A saved `timeline.barOrigin` affects displayed numbering and is preserved on materialization. The three-part example at 480 PPQ uses a 6/8 bar from Tick 1920 to 3360 after a 4/4 intro.
 
 The `offline-harmony-3-4` offer uses one fixed 3/4 meter declaration at Source Tick 0 and places one chord per bar. Both example programs accept `--waltz` and reopen the generated project.
 

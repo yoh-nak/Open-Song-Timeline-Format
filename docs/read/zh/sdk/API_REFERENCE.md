@@ -95,7 +95,7 @@ flowchart LR
 <a id="generate-a-melody-in-an-existing-clip"></a>
 ## 在已有片段中生成旋律
 
-使用 `generateMelody` 或 `generate_melody` 时传入 Core 6.0 字节、已有旋律轨和空片段 ID、小节对齐的 Source Tick、MIDI 根音及字节上限。一个结构化三和弦须覆盖所选的固定 3/4、4/4 或 6/8 小节。内置 Provider 用四分音符演奏根音、三音、五音，4/4 时再演奏三音。自定义 Provider 每拍返回一个 `chordPitches` 索引。3/4 的上下文为 `beatsPerBar: 3`（Python 为 `beats_per_bar`）。任一独立示例都可用 `--waltz`。
+使用 `generateMelody` 或 `generate_melody` 时传入 Core 6.0 字节、已有旋律轨和空片段 ID、小节对齐的 Source Tick、MIDI 根音及字节上限。一个结构化三和弦须覆盖所选的3/4、4/4 或 6/8 小节。内置 Provider 用四分音符演奏根音、三音、五音，4/4 时再演奏三音。自定义 Provider 每拍返回一个 `chordPitches` 索引。3/4 的上下文为 `beatsPerBar: 3`（Python 为 `beats_per_bar`）。任一独立示例都可用 `--waltz`。
 
 使用 `--six-eight` 时，内置 Provider 以两个附点四分音符演奏根音和五音。PPQ 必须为偶数。自定义 Provider 接收 `meter: "6/8"`、`beatsPerBar: 2` 和 `beatTicks`（Python 为 `beats_per_bar`、`beat_ticks`），返回两个音高索引。
 
@@ -108,7 +108,7 @@ flowchart LR
 <a id="generate-a-bass-phrase-in-an-existing-clip"></a>
 ## 在已有片段中生成贝司乐句
 
-向 `generateBass` 或 `generate_bass` 传入 Core 6.0、空旋律片段、对齐到固定 3/4、4/4 或 6/8 小节的 Source Tick 及 MIDI 根音。内置 Provider 演奏根音两拍、五音一拍，4/4 再加一拍根音。3/4 上下文为 `beatsPerBar: 3`（Python 为 `beats_per_bar`），要求两个音高索引。自定义 Provider 为每个时槽选择根音或五音。`materializeBassCandidate` 或 `materialize_bass_candidate` 检查原始字节和候选，返回仅改变所选 `notes` 的独立 Core。过期输入、保护和音符重叠的错误与 Melody 相同。
+向 `generateBass` 或 `generate_bass` 传入 Core 6.0、空旋律片段、对齐到3/4、4/4 或 6/8 小节的 Source Tick 及 MIDI 根音。内置 Provider 演奏根音两拍、五音一拍，4/4 再加一拍根音。3/4 上下文为 `beatsPerBar: 3`（Python 为 `beats_per_bar`），要求两个音高索引。自定义 Provider 为每个时槽选择根音或五音。`materializeBassCandidate` 或 `materialize_bass_candidate` 检查原始字节和候选，返回仅改变所选 `notes` 的独立 Core。过期输入、保护和音符重叠的错误与 Melody 相同。
 
 用 `--six-eight` 时贝司以两个附点四分音符演奏根音及五音。PPQ 必须为偶数。自定义 Provider 接收 `meter`、`beatsPerBar: 2` 和 `beatTicks`（Python 为 `beats_per_bar`、`beat_ticks`）。
 
@@ -117,7 +117,7 @@ flowchart LR
 <a id="generate-a-drum-pattern-in-an-existing-clip"></a>
 ## 在已有片段中生成鼓型
 
-向 `generateRhythm` 或 `generate_rhythm` 提供独立 Core 6.0、鼓轨和空片段 ID、已分配的 `kitId`、三个不同的 Sound Slot ID，以及固定 3/4、4/4 或 6/8 小节起点的 Source Tick。PPQ 必须能被四整除。内置 Provider 生成反拍和八分音符闭镲。自定义 Provider 选择互异的八分音符步进和槽索引（0–2）组合。3/4 上下文为 `beatsPerBar: 3`（Python 为 `beats_per_bar`），步进为 0–5，最多 18 击；4/4 步进为 0–7，最多 24 击。结果使用 `soundSlotId`。`materializeRhythmCandidate` 或 `materialize_rhythm_candidate` 检查原始字节、鼓组、范围及候选，返回独立 Core。
+向 `generateRhythm` 或 `generate_rhythm` 提供独立 Core 6.0、鼓轨和空片段 ID、已分配的 `kitId`、三个不同的 Sound Slot ID，以及3/4、4/4 或 6/8 小节起点的 Source Tick。PPQ 必须能被四整除。内置 Provider 生成反拍和八分音符闭镲。自定义 Provider 选择互异的八分音符步进和槽索引（0–2）组合。3/4 上下文为 `beatsPerBar: 3`（Python 为 `beats_per_bar`），步进为 0–5，最多 18 击；4/4 步进为 0–7，最多 24 击。结果使用 `soundSlotId`。`materializeRhythmCandidate` 或 `materialize_rhythm_candidate` 检查原始字节、鼓组、范围及候选，返回独立 Core。
 
 固定 6/8 时，底鼓置于八分音符步进 0，军鼓置于 3，闭镲覆盖六步。Provider 接收 `meter: "6/8"`，使用步进 0–5。可用 `--six-eight` 执行示例。
 
@@ -126,9 +126,9 @@ flowchart LR
 <a id="generate-and-apply-one-three-part-phrase"></a>
 ## 生成并应用三声部乐句
 
-用 `generatePhrase` 或 `generate_phrase` 在同一固定 3/4、4/4 或 6/8 小节的不同轨道上提交三项请求。`--waltz` 重新读出三个旋律音、两个贝司音和九次敲击。每声部有自己的请求 ID，可用 Melody、Bass 或 Rhythm Provider 单独替换。候选将三项结果绑定同一原始 Core。`materializePhraseCandidate` 或 `materialize_phrase_candidate` 核验全部三项，返回一个独立 Core。过期输入、任一声部被拒或输出超限都会停止整个编辑。
+用 `generatePhrase` 或 `generate_phrase` 在同一3/4、4/4 或 6/8 小节的不同轨道上提交三项请求。`--waltz` 重新读出三个旋律音、两个贝司音和九次敲击。每声部有自己的请求 ID，可用 Melody、Bass 或 Rhythm Provider 单独替换。候选将三项结果绑定同一原始 Core。`materializePhraseCandidate` 或 `materialize_phrase_candidate` 核验全部三项，返回一个独立 Core。过期输入、任一声部被拒或输出超限都会停止整个编辑。
 
-独立 `--six-eight` 示例重新读取两个旋律音、两个贝司音和八次敲击。PPQ 必须为四的倍数。
+独立示例 `--six-eight` 和 `--mixed-meter` 均重新读取两个旋律音符、两个贝斯音符和八次鼓击。PPQ 必须是 4 的倍数。使用 `--mixed-meter` 时，三个声部都从 4/4 前奏之后的 6/8 小节开始，起点为 Source Tick 1920。所选小节须从当前拍号对应的小节线开始。允许在不包含的终点切换拍号，本例的终点为 Tick 3360。
 
 用 `--existing-project` 将候选应用到 `phrase-routing.ostfp`。向 `materializeOstfpPhraseCandidate` 或 `materialize_ostfp_phrase_candidate` 传入原始 ZIP 标识、限额、请求和候选。SDK 核对 Core 与 ZIP，更新 Production 和 Manifest 摘要，返回独立压缩包。三条混音路由和绑定附件均保留。有 Audio Model、Expression、DSP 或插件状态的项目需要单独复核。[OSTFP 示例](../../../../examples/sdk/phrase-routing.ostfp)
 

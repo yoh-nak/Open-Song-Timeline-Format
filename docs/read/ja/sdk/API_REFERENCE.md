@@ -95,7 +95,7 @@ flowchart LR
 <a id="generate-a-melody-in-an-existing-clip"></a>
 ## 既存クリップにメロディーを生成する
 
-`generateMelody` または `generate_melody` にCore 6.0のバイト列、メロディートラックIDと空のクリップID、小節頭のSource Tick、MIDIルート音、バイト上限を渡します。固定3/4、4/4、6/8の対象小節全体を1つの構造化された三和音が覆う必要があります。組み込みProviderは4分音符でルート、第3音、第5音を弾き、4/4では第3音をもう一度弾きます。独自Providerは1拍につき `chordPitches` のインデックスを1つ返します。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）です。単体例は `--waltz` で実行できます。
+`generateMelody` または `generate_melody` にCore 6.0のバイト列、メロディートラックIDと空のクリップID、小節頭のSource Tick、MIDIルート音、バイト上限を渡します。3/4、4/4、6/8の対象小節全体を1つの構造化された三和音が覆う必要があります。組み込みProviderは4分音符でルート、第3音、第5音を弾き、4/4では第3音をもう一度弾きます。独自Providerは1拍につき `chordPitches` のインデックスを1つ返します。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）です。単体例は `--waltz` で実行できます。
 
 `--six-eight` では組み込みProviderがルートと第5音を付点4分音符で演奏します。PPQは偶数です。独自Providerは `meter: "6/8"`、`beatsPerBar: 2`、`beatTicks`（Pythonは `beats_per_bar`、`beat_ticks`）を受け取り、2つの音高インデックスを返します。
 
@@ -108,7 +108,7 @@ flowchart LR
 <a id="generate-a-bass-phrase-in-an-existing-clip"></a>
 ## 既存クリップにベースフレーズを生成する
 
-`generateBass` または `generate_bass` にCore 6.0のスコア、空のメロディークリップ、固定3/4・4/4・6/8の小節頭のSource Tick、MIDIルート音を渡します。組み込みProviderはルートを2拍、第5音を1拍、4/4ではさらにルートを1拍弾きます。3/4の `beatsPerBar: 3`（Pythonは `beats_per_bar`）では2つの音高インデックスを返します。独自Providerは各枠でルートか第5音を選びます。`materializeBassCandidate` または `materialize_bass_candidate` は元のバイト列と候補を確認し、対象の `notes` だけを更新した別のCoreを返します。古い入力、保護区間、ノートの重なりのエラーはMelodyと同じです。
+`generateBass` または `generate_bass` にCore 6.0のスコア、空のメロディークリップ、3/4・4/4・6/8の小節頭のSource Tick、MIDIルート音を渡します。組み込みProviderはルートを2拍、第5音を1拍、4/4ではさらにルートを1拍弾きます。3/4の `beatsPerBar: 3`（Pythonは `beats_per_bar`）では2つの音高インデックスを返します。独自Providerは各枠でルートか第5音を選びます。`materializeBassCandidate` または `materialize_bass_candidate` は元のバイト列と候補を確認し、対象の `notes` だけを更新した別のCoreを返します。古い入力、保護区間、ノートの重なりのエラーはMelodyと同じです。
 
 `--six-eight` ではルートと第5音を付点4分音符2つで弾きます。PPQは偶数です。独自Providerは `meter`、`beatsPerBar: 2`、`beatTicks`（Pythonは `beats_per_bar`、`beat_ticks`）を受け取ります。
 
@@ -117,7 +117,7 @@ flowchart LR
 <a id="generate-a-drum-pattern-in-an-existing-clip"></a>
 ## 既存クリップにドラムパターンを生成する
 
-`generateRhythm` または `generate_rhythm` に単体Core 6.0、ドラムトラックと空クリップのID、割り当て済み `kitId`、相異なる3つのSound Slot ID、固定3/4・4/4・6/8の小節頭のSource Tickを渡します。PPQは4の倍数です。組み込みProviderはバックビートと8分音符のクローズドハイハットを生成します。独自Providerは8分音符ステップとスロット番号（0〜2）の重複しない組を選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）、ステップ0〜5で最大18打。4/4では0〜7で最大24打です。結果は `soundSlotId` を使います。`materializeRhythmCandidate` または `materialize_rhythm_candidate` は元のバイト列、キット、対象範囲、候補を確認し、別のCoreを返します。
+`generateRhythm` または `generate_rhythm` に単体Core 6.0、ドラムトラックと空クリップのID、割り当て済み `kitId`、相異なる3つのSound Slot ID、3/4・4/4・6/8の小節頭のSource Tickを渡します。PPQは4の倍数です。組み込みProviderはバックビートと8分音符のクローズドハイハットを生成します。独自Providerは8分音符ステップとスロット番号（0〜2）の重複しない組を選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）、ステップ0〜5で最大18打。4/4では0〜7で最大24打です。結果は `soundSlotId` を使います。`materializeRhythmCandidate` または `materialize_rhythm_candidate` は元のバイト列、キット、対象範囲、候補を確認し、別のCoreを返します。
 
 固定6/8ではキックを8分音符ステップ0、スネアを3、クローズドハイハットを全6ステップに置きます。Providerは `meter: "6/8"` を受け取り、0〜5を使います。`--six-eight` で実行できます。
 
@@ -126,9 +126,9 @@ flowchart LR
 <a id="generate-and-apply-one-three-part-phrase"></a>
 ## 3パートのフレーズを生成して適用する
 
-`generatePhrase` または `generate_phrase` に、固定3/4・4/4・6/8の同一小節にある別々のトラックへの3要求を渡します。`--waltz` ではメロディー3音、ベース2音、ドラム9打を読み直します。要求IDはパートごとに持ち、任意のMelody・Bass・Rhythm Providerで対応パートだけを差し替えられます。候補は3結果を同じ元Coreに結び付けます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3つすべてを検証し、別のCoreを1つ返します。古い入力、パートの拒否、バイト上限超過では編集全体が中止されます。
+`generatePhrase` または `generate_phrase` に、3/4・4/4・6/8の同一小節にある別々のトラックへの3要求を渡します。`--waltz` ではメロディー3音、ベース2音、ドラム9打を読み直します。要求IDはパートごとに持ち、任意のMelody・Bass・Rhythm Providerで対応パートだけを差し替えられます。候補は3結果を同じ元Coreに結び付けます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3つすべてを検証し、別のCoreを1つ返します。古い入力、パートの拒否、バイト上限超過では編集全体が中止されます。
 
-単体の `--six-eight` 例ではメロディー2音、ベース2音、ドラム8打を読み直します。PPQは4の倍数が必要です。
+単体の `--six-eight` と `--mixed-meter` の各例ではメロディー2音、ベース2音、ドラム8打を読み直します。PPQは4の倍数が必要です。`--mixed-meter` では4/4のイントロに続く6/8の1小節で、3パートともSource Tick 1920に始まります。選択は有効な拍子の小節頭から始めます。この例のTick 3360のように、選んだ小節の範囲に含まれない終端では拍子を変更できます。
 
 `--existing-project` で `phrase-routing.ostfp` に候補を適用できます。元のZIPの識別情報、上限、要求、候補を `materializeOstfpPhraseCandidate` または `materialize_ostfp_phrase_candidate` に渡します。SDKはCoreとZIPを照合し、ProductionとManifestのダイジェストを更新し、別のZIPを返します。ミキサーの3経路と添付素材を保持します。Audio Model、Expression、DSP、プラグイン状態を含むプロジェクトは要確認です。[OSTFP例](../../../../examples/sdk/phrase-routing.ostfp)
 

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2527
+[Todos los registros](PROGRESS.md) · 2501–2528
+
+<a id="拍子が変わる曲の同じ小節に3パートを生成する"></a>
+## Generar tres partes en un compás de una canción con cambios de compás
+
+Tras una introducción en 4/4, dos notas de melodía, dos de bajo y ocho golpes de batería se alinean en el Source Tick 1920 de un compás de 6/8. El mapa de compases se conserva al guardar y reabrir Core y OSTFP. Los generadores rechazan un inicio fuera de la cuadrícula o un cambio dentro del compás.
 
 <a id="拍子が変わる曲の中でharmonyを4小節生成する"></a>
 ## Generar cuatro compases de Harmony en una canción con cambios de compás
