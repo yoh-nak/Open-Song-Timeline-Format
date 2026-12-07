@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import wave
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -84,6 +85,22 @@ def check_render_receipt(result, destination, program, output):
             raise RuntimeError(f"Portable DSP WAV receipt did not match the requested {field}.")
 
 
+def check_rendered_wav(destination, program, output):
+    frames = program["frames"]
+    width = output["sampleBits"] // 8
+    channels = output["channels"]
+    try:
+        with wave.open(str(destination), "rb") as wav:
+            if wav.getparams()[:4] != (channels, width, output["sampleRateHz"], frames):
+                raise RuntimeError("Portable DSP WAV header did not match the requested output format.")
+            if frames:
+                wav.setpos(frames - 1)
+                if len(wav.readframes(1)) != channels * width:
+                    raise RuntimeError("Portable DSP WAV ended before the final PCM frame was complete.")
+    except (OSError, EOFError, wave.Error) as error:
+        raise RuntimeError(f"Portable DSP WAV could not be read: {destination.name}.") from error
+
+
 async def render_auditions(library, auditions, *, block_frames, max_voices, max_storage_bytes, sample_bits,
                            describe_output=False):
     directory = auditions[0][0].parent
@@ -117,6 +134,7 @@ async def render_auditions(library, auditions, *, block_frames, max_voices, max_
                 code = result.get("code") if isinstance(result, dict) else None
                 raise RuntimeError(f"Portable DSP rendering failed: {code or 'no structured result'}")
             check_render_receipt(result, destination, program, output)
+            check_rendered_wav(destination, program, output)
             results.append(result)
     return results
 

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2347
+[All entries](PROGRESS.md) · 2301–2348
+
+<a id="試聴wavのヘッダーと最終フレームを検査する"></a>
+## Check the audition WAV header and final frame
+
+After rendering a phrase audition, the client opens the WAV and checks its header format and frame count. It reads the final PCM frame to detect a truncated file even when the header gives the correct frame count. Formal release is on hold.
 
 <a id="試聴wavの応答を要求した形式と照合する"></a>
 ## Check the audition WAV receipt against the requested format

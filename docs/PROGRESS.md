@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴WAVのヘッダーと最終フレームを検査する
+
+フレーズ試聴の書き出し後にWAV本体を開き、ヘッダーの形式とフレーム数を照合する。最終PCMフレームを読み、ヘッダーに正しいフレーム数があっても末尾が欠けたファイルを検出する。正式リリースは保留。
+
 ## 試聴WAVの応答を要求した形式と照合する
 
 フレーズ試聴クライアントで、WAVの名前、フレーム数、サンプルレート、チャンネル数、PCMビット深度を応答と照合する。食い違う応答はエラーとし、比較中なら次の書き出しへ進まない。ビット深度を省略する従来のPCM16応答も試験する。正式リリースは保留。

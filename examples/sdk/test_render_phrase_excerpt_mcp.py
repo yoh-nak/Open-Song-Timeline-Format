@@ -69,6 +69,16 @@ def check_shared_render_connection(directory):
             audio["sampleBits"] = 24
         artifact = {"name": arguments["destination"], "mediaType": "audio/wav"}
         reply = {"artifact": artifact, "audioResult": audio | bad_receipt.get("audio", {})}
+        if not bad_receipt.get("missing"):
+            path = directory / arguments["destination"]
+            channels = audio["channels"]
+            width = audio.get("sampleBits", 16) // 8
+            with wave.open(str(path), "wb") as wav:
+                wav.setparams((channels, width, bad_receipt.get("wavRate", audio["sampleRateHz"]),
+                               0, "NONE", "not compressed"))
+                wav.writeframes(bytes(audio["outputFrames"] * channels * width))
+            if bad_receipt.get("truncate"):
+                path.write_bytes(path.read_bytes()[:-1])
         return SimpleNamespace(structuredContent=reply | bad_receipt.get("reply", {}), isError=False)
 
     @asynccontextmanager
@@ -106,6 +116,25 @@ def check_shared_render_connection(directory):
             assert "unexpected WAV artifact" in str(error)
         else:
             raise AssertionError("An incorrect artifact was accepted")
+        for fault, diagnostic in (
+            ({"missing": True}, "WAV could not be read"),
+            ({"wavRate": 44100}, "WAV header did not match"),
+            ({"truncate": True}, "final PCM frame was complete"),
+        ):
+            destination = directory / f"{next(iter(fault))}.wav"
+            bad_receipt.clear()
+            bad_receipt.update(fault)
+            events.clear()
+            try:
+                asyncio.run(render("unused.dll", [(destination, program), auditions[1]], **options, sample_bits=24))
+            except RuntimeError as error:
+                assert diagnostic in str(error)
+            else:
+                raise AssertionError(f"An invalid WAV was accepted: {fault}")
+            assert events == ["connect", "initialize", "list", (destination.name, 3)]
+            if "truncate" in fault:
+                with wave.open(str(destination), "rb") as wav:
+                    assert wav.getnframes() == program["frames"]
         bad_receipt.clear()
         pool.inputSchema = {}
         legacy, = asyncio.run(render("unused.dll", auditions[:1], **options, sample_bits=16))

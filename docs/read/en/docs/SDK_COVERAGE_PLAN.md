@@ -555,6 +555,8 @@ The Portable DSP audition regression reopens an OSTFP whose lead Clip spans two 
 
 The phrase audition client checks the WAV receipt against the requested artifact name, frame count, sample rate, channel count and PCM depth before reporting success. An omitted bit depth denotes PCM16, as with the legacy receipt.
 
+The phrase audition client also opens the saved WAV, matches its header against the same request and reads its final PCM frame to detect truncation. This check runs on the regular render path without the optional WAV inspector.
+
 Both examples accept `--list-clips` for a read-only list of eligible Clip IDs on the selected Tracks and their per-bar Source Tick ranges. The list is computed from the input, before any generation is applied.
 
 The four-bar offline composer can also adopt Harmony and Phrase into an existing OSTFP. Both examples use the SDK's scoped package operations, reopen each stage and emit the final archive after the four bars succeed.

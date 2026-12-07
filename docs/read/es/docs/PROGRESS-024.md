@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2347
+[Todos los registros](PROGRESS.md) · 2301–2348
+
+<a id="試聴wavのヘッダーと最終フレームを検査する"></a>
+## Comprobar la cabecera y el último fotograma del WAV de escucha
+
+Tras renderizar una escucha, el cliente abre el WAV y comprueba el formato de la cabecera y el número de fotogramas. Lee el último fotograma PCM para detectar archivos truncados aunque la cabecera indique el número correcto. La publicación formal queda en espera.
 
 <a id="試聴wavの応答を要求した形式と照合する"></a>
 ## Comprobar el recibo del WAV de escucha con el formato solicitado
