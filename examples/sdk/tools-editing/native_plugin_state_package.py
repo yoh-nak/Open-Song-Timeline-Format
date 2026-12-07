@@ -109,13 +109,16 @@ def mix_native_regions(package, production, channel_id, count, channels, *, samp
         raise ValueError("The native fixture requires the declared channel width")
     regions = [row for row in production["audioRegions"] if row["channelId"] == channel_id and not row["mute"]]
     for region in regions:
-        if (region["playbackMode"] != "native" or "pitchPolicy" in region or region["gainDb"] != 0
+        gain_db = region["gainDb"]
+        if type(gain_db) not in (int, float) or not -120 <= gain_db <= 24:
+            raise ValueError("The native fixture requires a valid Region gain in dB")
+        if (region["playbackMode"] != "native" or "pitchPolicy" in region
                 or region.get("fadeInTicks", 0) or region.get("fadeOutTicks", 0)):
-            raise ValueError("The native fixture requires native playback, unity Region gain and zero fades")
+            raise ValueError("The native fixture requires native playback and zero fades")
     mixed = [0] * (count * channels)
     crops = []
     placements = package.inspect_native_audio_region_placements([region["id"] for region in regions], 1024)
-    for placement in placements:
+    for region, placement in zip(regions, placements, strict=True):
         if placement.sample_rate_hz != sample_rate:
             raise ValueError("The native fixture requires source and processing sample rates to match")
         exact_start = Fraction(int(placement.start.numerator), int(placement.start.denominator))
@@ -135,7 +138,11 @@ def mix_native_regions(package, production, channel_id, count, channels, *, samp
                     "sha256": hashlib.sha256(struct.pack(f"<{len(samples)}h", *samples)).hexdigest()}
             if phase or exact_end.denominator != 1:
                 crop.update(exactStartFrame=str(exact_start), exactEndFrame=str(exact_end), renderedFrames=length)
+            gain_db = region["gainDb"]
+            if gain_db != 0:
+                crop["gainDb"] = gain_db
             crops.append(crop)
+            gain = 10 ** (gain_db / 20)
             weight = phase.numerator / phase.denominator
             for offset in range(length):
                 current = offset * channels
@@ -143,7 +150,7 @@ def mix_native_regions(package, production, channel_id, count, channels, *, samp
                 output = (start + offset) * channels
                 for channel in range(channels):
                     sample = samples[current + channel]
-                    mixed[output + channel] += sample + (samples[following + channel] - sample) * weight
+                    mixed[output + channel] += (sample + (samples[following + channel] - sample) * weight) * gain
     return mixed, crops
 
 

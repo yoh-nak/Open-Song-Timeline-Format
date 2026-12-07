@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存したリージョンゲインでCLAPを再生する
+
+主入力と後から重なる検出リージョンをそれぞれ半分の振幅にし、先に流れている検出リージョンは等倍で合成する。保存したゲインを再オープン時にも反映し、素材のハッシュとゲイン適用後の音声を照合する。
+
 ## 44.1 kHzで主入力と検出入力を再生する
 
 44.1 kHzのWAVを含むOSTFPを追加した。素材とCLAPの処理を同じサンプルレートに設定し、リージョンの配置と50 msのリリースを両参考ホストで照合する。別プロセスで開き直した音声も検証する。OS間の比較工程にも44.1 kHzの再オープンを追加し、要求と出力PCMを照合する。先行のGitHub配布検証ではAPIの実例リンクの行番号が古く、CLAP比較の前に停止したため、TypeScriptとJavaScriptのリファレンスを再生成した。

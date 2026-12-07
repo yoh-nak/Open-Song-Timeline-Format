@@ -18,10 +18,12 @@ NATIVE_CASES = {
     "nativeDetectorTempoChange": "native-detector-tempo-change",
     "nativeDetectorFractional": "native-detector-fractional",
     "nativeDetector44100": "native-detector-rate-44100",
+    "nativeDetectorRegionGain": "native-detector-region-gain",
 }
 NATIVE_REOPENS = {
     "nativeAdapter": ("nativeDetectorFractional", "native-regions"),
     "nativeAdapter44100": ("nativeDetector44100", "native-regions-44100"),
+    "nativeAdapterRegionGain": ("nativeDetectorRegionGain", "native-regions-gain"),
 }
 
 

@@ -704,6 +704,8 @@ The cross-platform job also verifies the native adapter capture from each platfo
 
 The 44.1 kHz fixture uses native WAV sources and activates the reference CLAP compressor at the same rate. The program Region starts at exact frame 367.5, the later detector Region starts at frame 735, and the compressor's 50 ms release spans 2205 frames. Both reference hosts and the separate reopen adapter check the stereo output. The offline verifier rejects an observation that claims 48 kHz for this archive. The platform comparison requires the 44.1 kHz reopen evidence and checks the request, package members, and stereo PCM across Linux, macOS, and Windows.
 
+The native Region gain fixture halves the stereo program and the later mono detector Region before mixing. The earlier detector Region retains its original level. The capture records the saved gain and the original crop hash separately. Offline verification reconstructs the input and verifies the compressor output, including the output from the separate reopen adapter.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

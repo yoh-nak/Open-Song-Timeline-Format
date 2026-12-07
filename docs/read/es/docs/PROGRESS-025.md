@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2425
+[Todos los registros](PROGRESS.md) · 2401–2426
+
+<a id="保存したリージョンゲインでclapを再生する"></a>
+## Reproducir CLAP con la ganancia guardada de región
+
+Se reduce a la mitad la amplitud de la región principal y de la región posterior del detector. La región anterior del detector se mezcla con ganancia unitaria. Al reabrir el proyecto se aplican las ganancias guardadas y se comprueban los hashes de los recortes y el audio resultante.
 
 <a id="441-khzで主入力と検出入力を再生する"></a>
 ## Reproducir la entrada principal y el detector a 44,1 kHz

@@ -704,6 +704,8 @@ La tarea multiplataforma también verifica la captura del adaptador nativo de ca
 
 La prueba de 44,1 kHz usa WAV nativos y activa el compresor CLAP de referencia a la misma frecuencia. La región principal comienza en la trama exacta 367,5, la región posterior del detector comienza en la trama 735 y la liberación de 50 ms abarca 2205 tramas. Los dos anfitriones de referencia y el adaptador que reabre el archivo comprueban la salida estéreo. El verificador sin conexión rechaza una observación que indique 48 kHz para este archivo. La comparación entre plataformas exige la prueba de reapertura a 44,1 kHz y coteja la solicitud, los miembros del paquete y el PCM estéreo en Linux, macOS y Windows.
 
+La prueba de ganancia de región nativa reduce a la mitad la amplitud de la señal principal estéreo y de la región mono posterior del detector antes de mezclarlas. La región anterior mantiene su nivel original. La captura registra por separado la ganancia guardada y el hash del recorte original. La verificación sin conexión reconstruye las entradas y comprueba la salida del compresor, incluida la del adaptador de reapertura.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

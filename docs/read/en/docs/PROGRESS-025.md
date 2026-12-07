@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2425
+[All entries](PROGRESS.md) · 2401–2426
+
+<a id="保存したリージョンゲインでclapを再生する"></a>
+## Replay CLAP with saved Region gain
+
+Halve the amplitude of the program Region and the later detector Region, and mix the earlier detector Region at unity. Reopen the project using the saved gains and verify the source crop hashes and the resulting audio.
 
 <a id="441-khzで主入力と検出入力を再生する"></a>
 ## Play program and detector inputs at 44.1 kHz

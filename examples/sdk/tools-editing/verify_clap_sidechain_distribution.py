@@ -31,6 +31,8 @@ def verify_distribution(probe, module, output, host_build):
     print(f"Offline verification matched {fractional_frames} frames with fractional boundaries.")
     rate_frames = check_native_region_capture(replay / "native-detector-rate-44100")
     print(f"Offline verification matched {rate_frames} frames at 44.1 kHz.")
+    gain_frames = check_native_region_capture(replay / "native-detector-region-gain")
+    print(f"Offline verification matched {gain_frames} frames with saved Region gain.")
     frames = verify_saved_reopen(replay)
     run("test_clap_host_capture.py", replay, "--native", probe, module, "--saved-reopen")
     run("test_clap_host_capture.py", replay / "after-save", "--native", probe, module)
@@ -86,6 +88,12 @@ def verify_distribution(probe, module, output, host_build):
     rate_receipt, _, _, _ = verify_native_host_reopen(read_verified_native_detector(rate_reference), rate_run)
     assert rate_receipt["capture"]["frames"] == rate_frames and rate_receipt["capture"]["sampleRate"] == 44_100
     assert rate_receipt["byteIdenticalToReference"]
+    gain_reference = replay / "native-detector-region-gain"
+    gain_run = host_run / "native-regions-gain"
+    run("run_clap_sidechain_host.py", gain_reference, gain_run, "--native-regions",
+        "--host-name", "JavaScript CLAP reference adapter", "--host-build", host_build, "--host-adapter", *adapter)
+    gain_receipt, _, _, _ = verify_native_host_reopen(read_verified_native_detector(gain_reference), gain_run)
+    assert gain_receipt["capture"]["frames"] == gain_frames and gain_receipt["byteIdenticalToReference"]
 
 
 def main():

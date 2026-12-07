@@ -537,7 +537,10 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     dry = (0.5, -0.25)
     frames = 3000
     sample_rate = 44_100 if timing == "rate-44100" else 48_000
-    native_program_case = timing in ("fractional", "rate-44100")
+    fractional = timing in ("fractional", "region-gain")
+    native_program_case = fractional or timing == "rate-44100"
+    gain_db = -6.020599913279624 if timing == "region-gain" else 0
+    region_gain = 0.5 if timing == "region-gain" else 1
     first_region_end = 1470 if sample_rate == 44_100 else 1500
     # At 128 BPM and 960 PPQ, 32 Source Ticks are exactly 750 frames at 48 kHz.
     score_override = None
@@ -562,16 +565,16 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             later = (16384,) * 750 + (20480,) * 1000
             label = "native-detector-tempo-change"
         score_override = json.dumps(score).encode()
-    elif timing == "fractional":
+    elif fractional:
         start_tick, later_start = 33, 774
         later = (16384, 20480) * 750
-        label = "native-detector-fractional"
+        label = "native-detector-region-gain" if timing == "region-gain" else "native-detector-fractional"
     later_end = later_start + len(later)
     source = (4096, *(8192,) * 1125, -32768, *later, -32768)
     next_region = {"id": "detector-later", "channelId": route["sourceChannelId"], "sourceAssetId": "reference-audio",
                    "startTick": start_tick, "durationTicks": 64, "sourceStartFrame": 1127,
-                   "sourceFrameCount": len(later) + (timing != "fractional"),
-                   "playbackMode": "native", "gainDb": 0, "mute": False}
+                   "sourceFrameCount": len(later) + (not fractional),
+                   "playbackMode": "native", "gainDb": gain_db, "mute": False}
     muted = {**next_region, "id": "detector-muted", "startTick": 0, "mute": True}
     main_crop = struct.pack("<hh", 16384, -8192) * frames
     main_pcm = main_crop
@@ -589,6 +592,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         else:
             interpolated = [(0.359375, -0.390625), (0.390625, -0.359375)] * 749 + [(0.359375, -0.390625), (0.25, -0.5)]
         expected_program = [(0.0, 0.0)] * main_start + interpolated + [(0.0, 0.0)] * (frames - main_start - len(interpolated))
+        expected_program = [(left * region_gain, right * region_gain) for left, right in expected_program]
 
     def build(later_region):
         return build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
@@ -600,7 +604,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                              sample_rate=sample_rate,
                              program_pcm16=main_pcm,
                              program_region={"channelId": bindings[target].channel_id, "sourceStartFrame": main_source_start,
-                                             "sourceFrameCount": main_source_count, **program_clock})
+                                             "sourceFrameCount": main_source_count, "gainDb": gain_db, **program_clock})
 
     archive = build(next_region)
     saved = directory / f"{label}.ostfp"
@@ -624,7 +628,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         else:
             raise AssertionError("accepted a fitted Region in the native placement query")
     later_signal = tuple(sample / 32768 for sample in later)
-    if timing == "fractional":
+    if fractional:
         # Tick 33 is frame 12375/16; first output frame 774 therefore starts 9/16 into the crop.
         later_signal = (0.5703125, 0.5546875) * 749 + (0.5703125, 0.625)
         placement = package.inspect_native_audio_region_placement("detector-later", 64)
@@ -652,6 +656,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                 assert error.diagnostic.code == code, error
             else:
                 raise AssertionError(code)
+    later_signal = tuple(sample * region_gain for sample in later_signal)
     overlap = 1125 - later_start
     expected = (0.25,) * later_start + tuple(0.25 + sample for sample in later_signal[:overlap]) + later_signal[overlap:]
     expected += (0.0,) * (frames - later_end)
@@ -673,7 +678,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         assert isclose(right, dry_frame[1] * gain, rel_tol=1e-7), (frame, right, dry_frame[1] * gain)
     for changed, reason in (
         ({"audioTakeGroups": [{}]}, "cannot resolve take selection"),
-        ({"audioRegions": [{**next_region, "gainDb": 1}]}, "unity Region gain"),
+        ({"audioRegions": [{**next_region, "fadeInTicks": 1}]}, "zero fades"),
     ):
         try:
             mix_native_regions(package, {**production, **changed}, route["sourceChannelId"], frames, 1)
@@ -699,8 +704,10 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
              "assetId": "reference-audio", "start": 1127, "frames": len(later), "channels": 1,
              "sha256": sha256(struct.pack(f"<{len(later)}h", *later)).hexdigest()},
         ]
-        if timing == "fractional":
+        if fractional:
             regions[1].update(exactStartFrame="12375/16", exactEndFrame="36375/16", renderedFrames=1500)
+        if gain_db:
+            regions[1]["gainDb"] = gain_db
         capture = pack_stereo(wet)
         detector_receipt = {"frames": frames, "channels": 1, "encoding": "float32le", "crops": regions,
                             **pcm_layout(1, sample_rate), "mixed": identity(struct.pack(f"<{frames}f", *detector))}
@@ -717,6 +724,8 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                     "start": 2, "frames": main_source_count, "channels": 2,
                     "sha256": identity(main_crop)["sha256"], "exactStartFrame": exact_start,
                     "exactEndFrame": exact_end, "renderedFrames": main_source_count}
+            if gain_db:
+                crop["gainDb"] = gain_db
             program_receipt = {"frames": frames, "channels": 2, "encoding": "float32le", "crops": [crop],
                                **pcm_layout(2, sample_rate), "mixed": identity(pack_stereo(expected_program))}
         reply = subprocess.run(args, stdout=subprocess.PIPE, check=True, timeout=30)
@@ -878,6 +887,8 @@ def check_checkpoint(command, directory, compare_js, export_replay):
                                   timing="fractional")
     check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
                                   timing="rate-44100")
+    check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
+                                  timing="region-gain")
 
 
 def main():

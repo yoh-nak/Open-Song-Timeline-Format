@@ -70,11 +70,14 @@ function readNativeInput(channel, frames, channels) {
   const owner = production.channels.find(row => row.id === channel);
   assert.equal(owner?.audioChannels, channels);
   const active = production.audioRegions.filter(region => region.channelId === channel && !region.mute);
-  for (const region of active) assert.ok(region.gainDb === 0 && !region.fadeInTicks && !region.fadeOutTicks);
+  for (const region of active) {
+    assert.ok(Number.isFinite(region.gainDb) && region.gainDb >= -120 && region.gainDb <= 24);
+    assert.ok(!region.fadeInTicks && !region.fadeOutTicks);
+  }
   const placements = project.inspectNativeAudioRegionPlacements(active.map(region => region.id), 1024);
   const samples = new Float64Array(frames * channels);
   const crops = [];
-  for (const placement of placements) {
+  for (const [index, placement] of placements.entries()) {
     assert.equal(placement.sampleRateHz, sampleRate);
     const start = fixturePosition(placement.start);
     const end = fixturePosition(placement.end);
@@ -89,13 +92,16 @@ function readNativeInput(channel, frames, channels) {
     if (start.weight !== 0 || end.exact.includes("/")) {
       Object.assign(crop, { exactStartFrame: start.exact, exactEndFrame: end.exact, renderedFrames: renderCount });
     }
+    const { gainDb } = active[index];
+    if (gainDb !== 0) crop.gainDb = gainDb;
     crops.push(crop);
+    const gain = 10 ** (gainDb / 20);
     for (let frame = 0; frame < renderCount; ++frame) {
       const nextFrame = Math.min(frame + 1, readCount - 1);
       for (let channel = 0; channel < channels; ++channel) {
         const sample = data.readInt16LE((frame * channels + channel) * 2);
         const following = data.readInt16LE((nextFrame * channels + channel) * 2);
-        samples[(timelineStartFrame + frame) * channels + channel] += (sample + (following - sample) * start.weight) / 32768;
+        samples[(timelineStartFrame + frame) * channels + channel] += (sample + (following - sample) * start.weight) * gain / 32768;
       }
     }
   }
