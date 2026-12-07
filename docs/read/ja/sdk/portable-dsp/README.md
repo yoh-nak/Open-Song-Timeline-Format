@@ -1605,6 +1605,13 @@ releaseFrames [0, 16777216] frames
 lookaheadFrames [1, 16777216] frames
 ```
 
+ホストは `SamplePeakLimiter::max_lookahead_frames(spec, max_history_bytes)` で、選択中のストリームと履歴用メモリ上限に合わせて先読みの入力範囲を絞れます。戻り値は設定可能な最大フレーム数です。ストリーム構成やメモリ上限のため先読みを有効にできない場合は0を返します。問い合わせ時のメモリ確保は不要です。`prepare_lookahead` は同じ上限で検証し、設定を確定する準備処理で履歴領域を確保します。
+
+```cpp
+const portable_dsp::ProcessSpec spec{48000, 64, 2};
+const auto maximum = portable_dsp::SamplePeakLimiter::max_lookahead_frames(spec, 1024);
+```
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>

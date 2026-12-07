@@ -11,11 +11,14 @@
 namespace portable_dsp {
 namespace {
 
-bool valid_settings(ProcessSpec spec, SamplePeakLimiterSettings settings) noexcept {
+bool valid_stream(ProcessSpec spec) noexcept {
     constexpr auto maximum_samples = static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(float);
     return std::isfinite(spec.sample_rate_hz) && spec.sample_rate_hz > 0 &&
-        spec.channels != 0 && spec.max_block_frames != 0 && spec.max_block_frames <= maximum_samples / spec.channels &&
-        SamplePeakLimiter::ceiling_parameter().contains(settings.ceiling_db) &&
+        spec.channels != 0 && spec.max_block_frames != 0 && spec.max_block_frames <= maximum_samples / spec.channels;
+}
+
+bool valid_settings(SamplePeakLimiterSettings settings) noexcept {
+    return SamplePeakLimiter::ceiling_parameter().contains(settings.ceiling_db) &&
         SamplePeakLimiter::release_parameter().contains(settings.release_frames);
 }
 
@@ -59,7 +62,7 @@ void SamplePeakLimiter::swap(SamplePeakLimiter& other) noexcept {
 }
 
 bool SamplePeakLimiter::prepare(ProcessSpec spec, SamplePeakLimiterSettings settings) noexcept {
-    if (!valid_settings(spec, settings)) {
+    if (!valid_stream(spec) || !valid_settings(settings)) {
         return false;
     }
     lookahead_ = 0;
@@ -69,18 +72,32 @@ bool SamplePeakLimiter::prepare(ProcessSpec spec, SamplePeakLimiterSettings sett
     return true;
 }
 
+std::size_t SamplePeakLimiter::max_lookahead_frames(ProcessSpec spec, std::size_t max_history_bytes) noexcept {
+    if (!valid_stream(spec) || max_history_bytes < sizeof(Peak)) {
+        return 0;
+    }
+    const auto channel_bytes = spec.channels * sizeof(float);
+    // The peak queue needs one extra entry, plus one entry per delayed frame.
+    const auto frame_budget = max_history_bytes - sizeof(Peak);
+    if (channel_bytes > frame_budget || sizeof(Peak) > frame_budget - channel_bytes) {
+        return 0;
+    }
+    const auto peak_capacity = std::vector<Peak>().max_size();
+    if (peak_capacity == 0) {
+        return 0;
+    }
+    const auto bytes_per_frame = channel_bytes + sizeof(Peak);
+    return std::min({lookahead_parameter().maximum, std::vector<float>().max_size() / spec.channels,
+                     peak_capacity - 1, frame_budget / bytes_per_frame});
+}
+
 bool SamplePeakLimiter::prepare_lookahead(ProcessSpec spec, SamplePeakLimiterSettings settings,
                                          std::size_t lookahead_frames, std::size_t max_history_bytes) {
-    if (!valid_settings(spec, settings) || !lookahead_parameter().contains(lookahead_frames) ||
-        lookahead_frames > delay_.max_size() / spec.channels || lookahead_frames + 1 > peaks_.max_size() ||
-        lookahead_frames > max_history_bytes / sizeof(float) / spec.channels) {
+    if (!valid_settings(settings) || lookahead_frames < lookahead_parameter().minimum ||
+        lookahead_frames > max_lookahead_frames(spec, max_history_bytes)) {
         return false;
     }
     const auto sample_count = lookahead_frames * spec.channels;
-    const auto delay_bytes = sample_count * sizeof(float);
-    if (lookahead_frames + 1 > (max_history_bytes - delay_bytes) / sizeof(Peak)) {
-        return false;
-    }
     std::vector<float> delay(sample_count);
     std::vector<Peak> peaks(lookahead_frames + 1);
     delay_.swap(delay);

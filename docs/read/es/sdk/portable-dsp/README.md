@@ -1605,6 +1605,13 @@ releaseFrames [0, 16777216] frames
 lookaheadFrames [1, 16777216] frames
 ```
 
+El anfitrión puede usar `SamplePeakLimiter::max_lookahead_frames(spec, max_history_bytes)` para limitar el control de anticipación según el flujo y el presupuesto de historial. La consulta devuelve el mayor valor positivo permitido en fotogramas, o cero si el flujo o el presupuesto no permite anticipación. No reserva memoria. `prepare_lookahead` usa el mismo límite y reserva el historial al preparar el ajuste.
+
+```cpp
+const portable_dsp::ProcessSpec spec{48000, 64, 2};
+const auto maximum = portable_dsp::SamplePeakLimiter::max_lookahead_frames(spec, 1024);
+```
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>

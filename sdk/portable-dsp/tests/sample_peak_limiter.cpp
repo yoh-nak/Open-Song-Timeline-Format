@@ -123,6 +123,39 @@ bool check_lookahead_and_drain() {
     return limiter.prepare(spec, {0, 0}) && limiter.latency_frames() == 0;
 }
 
+bool check_lookahead_budget_query() {
+    using portable_dsp::SamplePeakLimiter;
+    constexpr auto unlimited = std::numeric_limits<std::size_t>::max();
+    const portable_dsp::ProcessSpec stereo{48000, 64, 2};
+    if (SamplePeakLimiter::max_lookahead_frames(stereo, unlimited) != SamplePeakLimiter::lookahead_parameter().maximum ||
+        SamplePeakLimiter::max_lookahead_frames({0, 64, 2}, 256) != 0 ||
+        SamplePeakLimiter::max_lookahead_frames({48000, 0, 2}, 256) != 0 ||
+        SamplePeakLimiter::max_lookahead_frames({48000, 64, 0}, 256) != 0 ||
+        SamplePeakLimiter::max_lookahead_frames({48000, 1, unlimited}, unlimited) != 0) {
+        return false;
+    }
+    std::array<std::size_t, 2> first_usable{};
+    for (const std::size_t channels : {1, 2}) {
+        const portable_dsp::ProcessSpec spec{48000, 64, channels};
+        SamplePeakLimiter limiter;
+        std::size_t previous = 0;
+        for (std::size_t budget = 0; budget <= 256; ++budget) {
+            const auto limit = SamplePeakLimiter::max_lookahead_frames(spec, budget);
+            if (limit < previous || limit > previous + 1 ||
+                limiter.prepare_lookahead(spec, {0, 0}, limit + 1, budget) ||
+                (limit > 0 && !limiter.prepare_lookahead(spec, {0, 0}, limit, budget)) ||
+                limiter.latency_frames() != limit) {
+                return false;
+            }
+            if (previous == 0 && limit == 1) {
+                first_usable[channels - 1] = budget;
+            }
+            previous = limit;
+        }
+    }
+    return first_usable[0] > 0 && first_usable[1] == first_usable[0] + sizeof(float);
+}
+
 bool check_short_lookahead_stream() {
     portable_dsp::SamplePeakLimiter limiter;
     std::size_t written = 0;
@@ -155,7 +188,8 @@ bool check_copy_and_move() {
 
 int main() {
     if (!check_linked_release_and_layouts() || !check_ceiling_and_rejected_blocks() ||
-        !check_lookahead_and_drain() || !check_short_lookahead_stream() || !check_copy_and_move()) {
+        !check_lookahead_and_drain() || !check_lookahead_budget_query() ||
+        !check_short_lookahead_stream() || !check_copy_and_move()) {
         std::fputs("Sample peak limiter verification failed.\n", stderr);
         return 1;
     }

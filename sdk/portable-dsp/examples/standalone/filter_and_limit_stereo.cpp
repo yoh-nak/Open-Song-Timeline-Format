@@ -84,6 +84,7 @@ bool check_preparation_parameters() {
     const auto inside_cutoff = std::nextafter(cutoff_info->maximum, 0.0);
     const auto infinity = std::numeric_limits<double>::infinity();
     const auto nan = std::numeric_limits<double>::quiet_NaN();
+    const auto usable_lookahead = SamplePeakLimiter::max_lookahead_frames(spec, history_bytes);
     OnePoleLowPass filter;
     SamplePeakLimiter limiter;
     return !OnePoleLowPass::cutoff_parameter(infinity) && !OnePoleLowPass::cutoff_parameter(nan) &&
@@ -93,7 +94,9 @@ bool check_preparation_parameters() {
            limiter.prepare(spec, {ceiling.maximum, release.minimum}) &&
            !limiter.prepare(spec, {nan, release.minimum}) && !limiter.prepare(spec, {0.1, release.minimum}) &&
            !limiter.prepare(spec, {ceiling.maximum, release.maximum + 1}) &&
-           limiter.prepare_lookahead(spec, settings, latency.minimum, history_bytes) &&
+           usable_lookahead >= latency.minimum &&
+           limiter.prepare_lookahead(spec, settings, usable_lookahead, history_bytes) &&
+           !limiter.prepare_lookahead(spec, settings, usable_lookahead + 1, history_bytes) &&
            !limiter.prepare_lookahead(spec, settings, latency.minimum, 0);
 }
 

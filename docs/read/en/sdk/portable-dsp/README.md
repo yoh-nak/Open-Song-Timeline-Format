@@ -1530,6 +1530,13 @@ releaseFrames [0, 16777216] frames
 lookaheadFrames [1, 16777216] frames
 ```
 
+A host can use `SamplePeakLimiter::max_lookahead_frames(spec, max_history_bytes)` to constrain its lookahead control for the selected stream and storage budget. The query returns the largest permitted positive value in frames, or zero when the stream or budget cannot support positive lookahead. It allocates no memory. `prepare_lookahead` uses the same limit and allocates the history when the host commits the setting.
+
+```cpp
+const portable_dsp::ProcessSpec spec{48000, 64, 2};
+const auto maximum = portable_dsp::SamplePeakLimiter::max_lookahead_frames(spec, 1024);
+```
+
 <a name="standalone-sine-voice"></a>
 
 ### Render a standalone sine instrument voice

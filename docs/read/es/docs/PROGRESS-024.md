@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2319
+[Todos los registros](PROGRESS.md) · 2301–2320
+
+<a id="履歴用メモリ上限から先読み可能なフレーム数を取得する"></a>
+## Consultar cuántos fotogramas de anticipación permite la memoria
+
+El limitador C++ consulta el mayor número de fotogramas de anticipación para un flujo y un presupuesto sin reservar memoria. La preparación usa el mismo cálculo. Las pruebas mono y estéreo recorrieron todos los presupuestos de 0 a 256 bytes y comprobaron el último ajuste aceptado, el primero rechazado y el cero para configuraciones no válidas. La publicación formal sigue en pausa.
 
 <a id="独立cホストでパラメーターの範囲を表示する"></a>
 ## Mostrar rangos de parámetros desde el anfitrión C++ independiente

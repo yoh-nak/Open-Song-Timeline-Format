@@ -1,4 +1,22 @@
 {
+  "履歴用メモリ上限から先読み可能なフレーム数を取得する": {
+    "en": "Query the usable limiter lookahead for the host’s memory budget",
+    "ja": "履歴用メモリ上限から先読み可能なフレーム数を取得する",
+    "es": "Consultar cuántos fotogramas de anticipación permite la memoria",
+    "zh": "根据宿主内存预算查询可用限幅前瞻"
+  },
+  "C++の先読みリミッターが、ストリーム構成と履歴用メモリ上限から最大フレーム数を割り当て前に返す。準備処理も同じ計算を使う。モノラルとステレオで0〜256バイトの各上限を試し、最大値で準備でき、その次の値が拒否されることを確認した。無効なストリームで0になることも確認した。正式リリースは保留。": {
+    "en": "The C++ limiter exposes the largest lookahead frame count for a stream and byte budget without allocating. Preparation uses the same calculation. The mono and stereo tests exercised every budget from 0 through 256 bytes, verified the last accepted setting and the first rejected setting, and checked the zero result for unsupported stream configurations. The formal release remains on hold.",
+    "ja": "C++の先読みリミッターが、ストリーム構成と履歴用メモリ上限から最大フレーム数を割り当て前に返す。準備処理も同じ計算を使う。モノラルとステレオで0〜256バイトの各上限を試し、最大値で準備でき、その次の値が拒否されることを確認した。無効なストリームで0になることも確認した。正式リリースは保留。",
+    "es": "El limitador C++ consulta el mayor número de fotogramas de anticipación para un flujo y un presupuesto sin reservar memoria. La preparación usa el mismo cálculo. Las pruebas mono y estéreo recorrieron todos los presupuestos de 0 a 256 bytes y comprobaron el último ajuste aceptado, el primero rechazado y el cero para configuraciones no válidas. La publicación formal sigue en pausa.",
+    "zh": "C++ 限幅器可在不分配内存的情况下查询指定音频流与字节预算的最大前瞻帧数，准备时采用同一计算。单声道及立体声测试遍历 0 至 256 字节的预算，验证最后一个接受的设置和第一个拒绝的设置，并确认无效音频流返回零。正式发行仍暂缓。"
+  },
+  "The C++ limiter can query its budget-constrained maximum lookahead for a selected stream without allocating. The same bound is used when preparing the processor.": {
+    "en": "The C++ limiter can query its budget-constrained maximum lookahead for a selected stream without allocating. The same bound is used when preparing the processor.",
+    "ja": "C++のリミッターは、選択したストリームと履歴用メモリ上限から、メモリを割り当てずに先読みの最大値を取得できます。準備処理も同じ上限を使います。",
+    "es": "El limitador C++ consulta el máximo de anticipación para el flujo y el presupuesto sin reservar memoria. La preparación usa el mismo límite.",
+    "zh": "C++ 限幅器可在不分配内存的情况下查询所选音频流与预算所允许的最大前瞻。处理器准备时采用同一上限。"
+  },
   "独立C++ホストでパラメーターの範囲を表示する": {
     "en": "Display native parameter ranges from the standalone C++ host",
     "ja": "独立C++ホストでパラメーターの範囲を表示する",

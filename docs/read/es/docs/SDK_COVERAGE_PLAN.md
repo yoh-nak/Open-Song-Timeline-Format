@@ -647,6 +647,8 @@ La API C++ independiente ofrece descriptores tipados para el corte del paso bajo
 
 El ejemplo C++ instalado también muestra los rangos tipados para la frecuencia de muestreo elegida por el anfitrión antes de preparar los procesadores.
 
+El limitador C++ consulta el máximo de anticipación para el flujo y el presupuesto sin reservar memoria. La preparación usa el mismo límite.
+
 El ejemplo WAV independiente pasa PCM mono o estéreo en bloques por el paso bajo y el limitador. Conserva la frecuencia de muestreo, el número de canales y la duración de la entrada. El techo de muestras admite valores de −120 a 0 dBFS y su valor predeterminado es −6 dBFS.
 
 El ejemplo WAV por canales informa el pico realmente escrito en cada canal como fracción lineal de la escala completa del PCM entero. Las entradas vacías devuelven cero en cada canal.

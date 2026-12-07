@@ -32,6 +32,9 @@ public:
     static constexpr ParameterDescriptor<std::size_t> lookahead_parameter() noexcept {
         return {"lookaheadFrames", ParameterUnit::frames, 1, 16777216, true, true};
     }
+    // Largest lookahead that satisfies the stream and history-storage limits.
+    // Zero means no positive lookahead is available. This query does not allocate.
+    static std::size_t max_lookahead_frames(ProcessSpec spec, std::size_t max_history_bytes) noexcept;
 
     // Prepare zero lookahead. A rejected configuration retains the stream.
     bool prepare(ProcessSpec spec, SamplePeakLimiterSettings settings) noexcept;

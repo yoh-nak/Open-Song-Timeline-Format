@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 履歴用メモリ上限から先読み可能なフレーム数を取得する
+
+C++の先読みリミッターが、ストリーム構成と履歴用メモリ上限から最大フレーム数を割り当て前に返す。準備処理も同じ計算を使う。モノラルとステレオで0〜256バイトの各上限を試し、最大値で準備でき、その次の値が拒否されることを確認した。無効なストリームで0になることも確認した。正式リリースは保留。
+
 ## 独立C++ホストでパラメーターの範囲を表示する
 
 インストール済みC++ライブラリを使う実行例で、パラメーターID、単位、上下限と端点を含むかどうかを表示する。44.1 kHzと96 kHzのそれぞれでカットオフの境界を確認し、0 Hzと余分な文字を含む入力を拒否した。正式リリースは保留。

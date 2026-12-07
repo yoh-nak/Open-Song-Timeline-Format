@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2319
+[All entries](PROGRESS.md) · 2301–2320
+
+<a id="履歴用メモリ上限から先読み可能なフレーム数を取得する"></a>
+## Query the usable limiter lookahead for the host’s memory budget
+
+The C++ limiter exposes the largest lookahead frame count for a stream and byte budget without allocating. Preparation uses the same calculation. The mono and stereo tests exercised every budget from 0 through 256 bytes, verified the last accepted setting and the first rejected setting, and checked the zero result for unsupported stream configurations. The formal release remains on hold.
 
 <a id="独立cホストでパラメーターの範囲を表示する"></a>
 ## Display native parameter ranges from the standalone C++ host
