@@ -145,23 +145,23 @@ def stage_ostfp_native_audio_region_move(
 
 def stage_ostfp_audio_visit_comp_selection(
     source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str,
-    visit_id: str, comp_id: str | None, max_checks: int,
+    visit_id: str, comp_id: str | None, max_checks: int, *, review: ProductionWaveEvidenceReview | None = None,
 ) -> ByteSequence:
     """Stage a finite Visit override for a device-free OSTFP with supported Production companions."""
     if comp_id is not None and (not isinstance(comp_id, str) or not comp_id):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a Comp ID or explicit silence.")
-    return _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, comp_id, clear=False)
+    return _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, comp_id, clear=False, review=review)
 
 
 def clear_ostfp_audio_visit_comp_selection(
     source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str,
-    visit_id: str, max_checks: int,
+    visit_id: str, max_checks: int, *, review: ProductionWaveEvidenceReview | None = None,
 ) -> ByteSequence:
     """Remove a finite Visit override so playback uses the saved Take Group selection."""
-    return _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, None, clear=True)
+    return _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, None, clear=True, review=review)
 
 
-def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, comp_id, *, clear):
+def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, comp_id, *, clear, review):
     if not all(isinstance(identifier, str) and identifier for identifier in (group_id, plan_id, visit_id)):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group, Performance Plan and Visit IDs.")
     project = inspect_edition_ostfp(source, limits)
@@ -171,8 +171,9 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     documents = parse_json(manifest, require_number_round_trip=True)["documents"]
     production_index = next((i for i, doc in enumerate(documents) if doc["role"] == "productionSession"), None)
     if production_index is None or any(i != production_index and doc["role"] not in {"expression", "dsp"}
+                                       and not (review and doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY)
                                        for i, doc in enumerate(documents)):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires supported Production documents.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires supported Production documents and explicit review of active package evidence.")
     path = documents[production_index]["path"]
     production = project.read_member(path).copy_bytes()
     data = parse_json(production, require_number_round_trip=True)
@@ -208,7 +209,7 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
         changed = _append_validated_array_members(production, selection_path, (selection,), limit)
     else:
         changed = _replace_validated_array_scalars(production, selection_path, "compId", {existing: comp_id}, limit)
-    reopened = _reopen_production_edit(project, manifest, documents, production_index, changed, companions, limits)
+    reopened = _reopen_production_edit(project, manifest, documents, production_index, changed, companions, limits, review)
     visit = reopened.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)
     expected_source = "saved" if clear else "visit"

@@ -210,7 +210,7 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L55)
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
 
 ## clearOstfpAudioVisitCompSelection
 
@@ -225,12 +225,12 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 清除有限 Visit 的覆盖设置，改用 Take Group 已保存的选择进行播放。
 
 ~~~js
-await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks)
+await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks, review)
 ~~~
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/production-audio.ts#L158) · [操作约定](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L43)
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L158) · [操作约定](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
 
 ## extractOstfpInterchangeOriginal
 
@@ -1207,12 +1207,12 @@ await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)
 为带有受支持的 Production 附属文档且无设备的 OSTFP 生成有限 Visit 的选择候选。
 
 ~~~js
-await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)
+await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks, review)
 ~~~
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/production-audio.ts#L147) · [操作约定](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L44)
+[声明](../../../../../../sdk/typescript/src/production-audio.ts#L147) · [操作约定](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [调用示例](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
 
 ## stageOstfpNativeAudioRegionCrop
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Visit別Compの変更を証跡付きで保存・Undoする
+
+パッケージ証跡のあるOSTFPで、確認済みの原本を履歴に保持し、Compの指定・解除後のManifestに対して証跡を再発行できるようにした。付随文書のProduction参照を照合し、両参考ホストの保存・Undoから編集前のOSTFPをバイト単位で復元した。証跡の確認情報がない場合やIDが不足する場合も検証した。
+
 ## 付随文書を保持してVisit別Compを指定・解除する
 
 ExpressionとPortable DSPが素材だけを参照するOSTFPで、VisitのComp指定と解除に対応した。既存のProduction参照を更新し、Productionへの参照を持たない文書は元のバイト列を保持する。共有素材、スコア、WAVを保持し、両SDKが同じOSTFPを出力することを確認した。

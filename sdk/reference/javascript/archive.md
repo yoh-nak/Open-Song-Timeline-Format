@@ -193,7 +193,7 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L64) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L55)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L64) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
 
 ## clearOstfpAudioVisitCompSelection
 
@@ -206,12 +206,12 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 Remove a finite Visit override so playback uses the saved Take Group selection.
 
 ~~~js
-await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks)
+await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks, review)
 ~~~
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L158) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L43)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L158) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
 
 ## extractOstfpInterchangeOriginal
 
@@ -1090,12 +1090,12 @@ await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)
 Stage a finite Visit override for a device-free OSTFP with supported Production companions.
 
 ~~~js
-await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)
+await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks, review)
 ~~~
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L147) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L44)
+[宣言 / Source](../../../sdk/typescript/src/production-audio.ts#L147) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
 
 ## stageOstfpNativeAudioRegionCrop
 

@@ -152,6 +152,69 @@ async function checkRevisionGuardedEdit({ database, limits, original, expectedBy
   }
 }
 
+async function checkVisitCompEvidence(limits) {
+  const input = await readFile(join(directory, "visit-comp-evidence-input.ostfp"));
+  const project = await inspectEditionOstfp(input, limits);
+  const originalIdentity = await project.original.identify();
+  const reviewFor = mode => ({
+    historyId: `before-visit-${mode}`, historyPath: `history/before-visit-${mode}.ostfp`,
+    newIds: { generation: `visit-${mode}-generation`, reproducibility: `visit-${mode}-reproducibility` },
+    maxDocumentBytes: 16_000,
+  });
+  const set = (archive, expected, compId, review) => stageOstfpAudioVisitCompSelection(archive, expected, limits,
+    "room-group", "fade-plan", "fade-repeat", compId, 512, review);
+  const setReview = reviewFor("set");
+  await assert.rejects(set(input, originalIdentity, "alternate-comp"), failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+  await assert.rejects(set(input, originalIdentity, "alternate-comp", { ...setReview, newIds: { generation: "incomplete" } }),
+    failure => failure.diagnostic?.code === "SDK.INVALID_ARGUMENT");
+  const selected = await set(input, originalIdentity, "alternate-comp", setReview);
+  const selectedIdentity = await selected.identify();
+  const clearReview = reviewFor("clear");
+  const clear = (snapshot, review = clearReview) => clearOstfpAudioVisitCompSelection(snapshot.copyBytes(), selectedIdentity,
+    limits, "room-group", "fade-plan", "fade-repeat", 512, review);
+  await assert.rejects(clear(selected, setReview), failure => failure.diagnostic?.code === "SDK.INVALID_ARGUMENT");
+  const cleared = await clear(selected);
+  for (const [mode, candidate, before, compId, source] of [
+    ["set", selected, project.original, "alternate-comp", "visit"], ["clear", cleared, selected, "room-comp", "saved"],
+  ]) {
+    const bytes = candidate.copyBytes();
+    const view = await inspectEditionOstfp(bytes, limits);
+    const peer = await inspectEditionOstfp(await readFile(join(directory, `visit-comp-evidence-${mode}.ostfp`)), limits);
+    assert.deepEqual(view.memberPaths, peer.memberPaths);
+    for (const path of view.memberPaths) {
+      if (path !== "manifest.json" && !path.startsWith("evidence/") && !path.startsWith("history/")) {
+        assert.deepEqual(view.readMember(path).copyBytes(), peer.readMember(path).copyBytes(), path);
+      }
+    }
+    const stripHistoryIdentity = records => records?.map(({ sha256, byteLength, ...entry }) => entry);
+    const readJson = (archive, path) => JSON.parse(Buffer.from(archive.readMember(path).copyBytes()));
+    const comparableManifest = archive => {
+      const manifest = readJson(archive, "manifest.json");
+      // Each inspection verifies its own evidence and history digests before comparison.
+      manifest.history = stripHistoryIdentity(manifest.history);
+      for (const document of manifest.documents) if (document.path.startsWith("evidence/")) delete document.sha256;
+      return manifest;
+    };
+    assert.deepEqual(comparableManifest(view), comparableManifest(peer));
+    for (const role of ["generation", "reproducibility"]) {
+      const path = `evidence/${role}.json`;
+      const actual = readJson(view, path);
+      const expected = readJson(peer, path);
+      actual.subject.history = stripHistoryIdentity(actual.subject.history);
+      expected.subject.history = stripHistoryIdentity(expected.subject.history);
+      assert.deepEqual(actual, expected);
+    }
+    assert.deepEqual(view.inspectAudioVisit("fade-plan", "fade-repeat", 512).groups, [{ groupId: "room-group", compId, source }]);
+    const restored = await restoreCandidateHistorySnapshot(bytes, limits, `before-visit-${mode}`, limits);
+    assert.deepEqual(restored.output.copyBytes(), before.copyBytes());
+  }
+  const original = await restoreCandidateHistorySnapshot(cleared.copyBytes(), limits, setReview.historyId, limits);
+  assert.deepEqual(original.output.copyBytes(), project.original.copyBytes());
+  const competitor = await set(selected.copyBytes(), selectedIdentity, null, reviewFor("silence"));
+  await checkRevisionGuardedEdit({ database: join(directory, "visit-comp-evidence-js.sqlite"), limits, original: selected,
+    expectedBytes: cleared.copyBytes(), competitor, historyId: clearReview.historyId, stage: clear });
+}
+
 const cases = JSON.parse(await readFile(join(directory, "cases.json"), "utf8"));
 for (const test of cases) {
   const archive = await readFile(join(directory, `${test.name}.ostfp`));
@@ -265,6 +328,7 @@ for (const test of cases) {
       for (const [mode, candidate] of [["set", companionSet], ["clear", companionCleared]]) {
         assert.deepEqual(Buffer.from(candidate.copyBytes()), await readFile(join(directory, `visit-comp-companions-${mode}.ostfp`)));
       }
+      await checkVisitCompEvidence(test.limits);
       const stage = async (archive, compId, visitId = "fade-repeat", maxChecks = 512, identity) =>
         stageOstfpAudioVisitCompSelection(archive.copyBytes(), identity ?? await archive.identify(), test.limits,
           "room-group", "fade-plan", visitId, compId, maxChecks);

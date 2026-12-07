@@ -210,7 +210,7 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L55)
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
 
 ## clearOstfpAudioVisitCompSelection
 
@@ -225,12 +225,12 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 Elimina una selección para una Visit finita y reproduce la selección guardada del Take Group.
 
 ~~~js
-await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks)
+await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks, review)
 ~~~
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L158) · [Contrato de la operación](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L43)
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L158) · [Contrato de la operación](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
 
 ## extractOstfpInterchangeOriginal
 
@@ -1207,12 +1207,12 @@ await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)
 Prepara una selección para una Visit finita en un OSTFP sin dispositivos y con los documentos adjuntos admitidos.
 
 ~~~js
-await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)
+await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks, review)
 ~~~
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L147) · [Contrato de la operación](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L44)
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L147) · [Contrato de la operación](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
 
 ## stageOstfpNativeAudioRegionCrop
 

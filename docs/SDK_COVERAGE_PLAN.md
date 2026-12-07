@@ -765,6 +765,8 @@ The public TypeScript and Python APIs stage a Comp ID or explicit silence for on
 
 The JavaScript and Python reference hosts preview clearing explicit silence on the second Visit, then save with a revision check in SQLite. Undo restores the exact host-held OSTFP snapshot. If a competing alternate Comp edit has already been saved, stale Save and Undo leave that edit in place. Both hosts reopen the stored project for each outcome, verify the first Visit's explicit choice, and match all 110 stereo PCM frames against the expected default, silent or alternate playback. Independent DAW verification remains open.
 
+The Visit Comp writers also accept explicit package evidence review. They refresh supported companion pins, archive the exact input and issue new evidence for the updated Manifest. The reference hosts exercise two reviewed edits and revision-checked Save and Undo. Each host restores both of its original archives exactly. Across languages, preserved members match byte for byte and the reissued evidence describes equivalent contents. The history identities are specific to each host's archive bytes.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

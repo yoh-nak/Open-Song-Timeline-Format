@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2462
+[Todos los registros](PROGRESS.md) · 2401–2463
+
+<a id="visit別compの変更を証跡付きで保存undoする"></a>
+## Guardar y deshacer una edición de Comp por Visit con evidencia del paquete
+
+En un OSTFP con evidencia del paquete, el SDK conserva en el historial el archivo revisado y vuelve a emitir evidencia para el Manifest creado al asignar o quitar un Comp. Las pruebas comprobaron la referencia a Production en el documento adjunto y recuperaron los bytes exactos del archivo anterior mediante guardar y deshacer en ambos anfitriones de referencia. También comprobaron la ausencia de revisión y los ID de evidencia incompletos.
 
 <a id="付随文書を保持してvisit別compを指定解除する"></a>
 ## Asignar o quitar un Comp por Visit y conservar los documentos adjuntos

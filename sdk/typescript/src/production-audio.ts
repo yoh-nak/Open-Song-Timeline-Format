@@ -146,30 +146,31 @@ export async function stageOstfpNativeAudioRegionMove(
 /** Stage a finite Visit override for a device-free OSTFP with supported Production companions. */
 export async function stageOstfpAudioVisitCompSelection(
   source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string,
-  visitId: string, compId: string | null, maxChecks: number,
+  visitId: string, compId: string | null, maxChecks: number, review?: ProductionWaveEvidenceReview,
 ): Promise<ByteSequence> {
   if (compId !== null && (typeof compId !== "string" || !compId.length)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a Comp ID or explicit silence.");
   }
-  return stageAudioVisitCompChange(source, expected, limits, groupId, planId, visitId, maxChecks, compId);
+  return stageAudioVisitCompChange(source, expected, limits, groupId, planId, visitId, maxChecks, compId, review);
 }
 
 /** Remove a finite Visit override so playback uses the saved Take Group selection. */
 export function clearOstfpAudioVisitCompSelection(
   source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string,
-  visitId: string, maxChecks: number,
+  visitId: string, maxChecks: number, review?: ProductionWaveEvidenceReview,
 ): Promise<ByteSequence> {
-  return stageAudioVisitCompChange(source, expected, limits, groupId, planId, visitId, maxChecks, undefined);
+  return stageAudioVisitCompChange(source, expected, limits, groupId, planId, visitId, maxChecks, undefined, review);
 }
 
 async function stageAudioVisitCompChange(
   source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string,
-  visitId: string, maxChecks: number, compId: string | null | undefined,
+  visitId: string, maxChecks: number, compId: string | null | undefined, review?: ProductionWaveEvidenceReview,
 ): Promise<ByteSequence> {
   if (![groupId, planId, visitId].every(id => typeof id === "string" && id.length > 0)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group, Performance Plan and Visit IDs.");
   }
   const reviewed = { ...expected };
+  const evidenceReview = review && { ...review, newIds: { ...review.newIds } };
   const project = await inspectEditionOstfp(source, limits);
   const identity = await project.original.identify();
   if (identity.sha256 !== reviewed.sha256 || identity.byteLength !== reviewed.byteLength) {
@@ -179,8 +180,9 @@ async function stageAudioVisitCompChange(
   const { documents } = parseJson(manifest, "round-trip") as { documents: EvidenceDescriptor[] };
   const indexOfProduction = documents.findIndex(document => document.role === "productionSession");
   if (indexOfProduction < 0 || documents.some((document, index) =>
-    index !== indexOfProduction && document.role !== "expression" && document.role !== "dsp")) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires supported Production documents.");
+    index !== indexOfProduction && document.role !== "expression" && document.role !== "dsp" &&
+    !(evidenceReview && document.family === candidatePackageEvidenceFamily))) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires supported Production documents and explicit review of active package evidence.");
   }
   const { path } = documents[indexOfProduction]!;
   const production = project.readMember(path).copyBytes();
@@ -224,7 +226,7 @@ async function stageAudioVisitCompChange(
   } else {
     changed = replaceValidatedArrayScalars(production, selectionPath, "compId", new Map([[existing, compId]]), limit);
   }
-  const reopened = await reopenProductionEdit(project, manifest, documents, indexOfProduction, changed, companions, limits);
+  const reopened = await reopenProductionEdit(project, manifest, documents, indexOfProduction, changed, companions, limits, evidenceReview);
   const actual = reopened.inspectAudioVisit(planId, visitId, maxChecks).groups.find(row => row.groupId === groupId);
   const expectedSource = compId === undefined ? "saved" : "visit";
   const expectedComp = compId === undefined ? group.activeCompId : compId;

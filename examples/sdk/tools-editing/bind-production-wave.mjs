@@ -33,16 +33,20 @@ if (args[0] === "--restore-history") {
   const candidate = await stageOstfpNativeAudioRegionMove(source, expected, limits, regionId, Number(startTick), 1024, review);
   await writeFile(output, candidate.copyBytes(), { flag: "wx" });
 } else if (["--visit-comp", "--visit-silence", "--clear-visit-comp"].includes(args[0])) {
-  const [command, input, output, groupId, planId, visitId, compId] = args;
-  if (args.length !== (command === "--visit-comp" ? 7 : 6) || !input || !output || !groupId || !planId || !visitId) {
-    throw new Error("Usage: bind-production-wave.mjs MODE INPUT OUTPUT GROUP_ID PLAN_ID VISIT_ID [COMP_ID]");
+  const [command, input, output, groupId, planId, visitId] = args;
+  const requiresComp = command === "--visit-comp";
+  const requiredCount = requiresComp ? 7 : 6;
+  const compId = requiresComp ? args[6] : null;
+  const reviewFile = args[requiredCount];
+  if (args.length < requiredCount || args.length > requiredCount + 1 || !input || !output || !groupId || !planId || !visitId) {
+    throw new Error("Usage: bind-production-wave.mjs MODE INPUT OUTPUT GROUP_ID PLAN_ID VISIT_ID [COMP_ID] [REVIEW_JSON]");
   }
   const source = await readFile(input);
   const expected = await (await inspectEditionOstfp(source, limits)).original.identify();
+  const review = reviewFile === undefined ? undefined : JSON.parse(await readFile(reviewFile, "utf8"));
   const candidate = command === "--clear-visit-comp"
-    ? await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, 1024)
-    : await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId,
-      command === "--visit-silence" ? null : compId, 1024);
+    ? await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, 1024, review)
+    : await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, 1024, review);
   await writeFile(output, candidate.copyBytes(), { flag: "wx" });
 } else {
   const [input, output, resourceId, assetId, memberPath, waveFile, reviewFile] = args;

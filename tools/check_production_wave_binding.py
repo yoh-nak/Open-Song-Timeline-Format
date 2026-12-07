@@ -168,15 +168,18 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
     if active_evidence or companions_first:
         manifest["documents"].reverse()
     if active_evidence:
-        # Evidence binds the authored order.
-        for role in ("generation", "reproducibility"):
-            path, identifier = f"evidence/{role}.json", f"original-{role}"
-            evidence = build_package_evidence(manifest, role, identifier)
-            members[path] = encode(evidence)
-            manifest["documents"].append({"id": identifier, "role": role, "path": path, "family": evidence["profile"],
-                                          "version": evidence["profileVersion"], "sha256": digest(members[path])})
+        add_fixture_package_evidence(members, manifest)
     members["manifest.json"] = encode(manifest)
     return write_fixture_package(members)
+
+
+def add_fixture_package_evidence(members, manifest):
+    for role in ("generation", "reproducibility"):
+        path, identifier = f"evidence/{role}.json", f"original-{role}"
+        evidence = build_package_evidence(manifest, role, identifier)
+        members[path] = encode(evidence)
+        manifest["documents"].append({"id": identifier, "role": role, "path": path, "family": evidence["profile"],
+                                      "version": evidence["profileVersion"], "sha256": digest(members[path])})
 
 
 def write_fixture_package(members):
@@ -309,6 +312,63 @@ def check_visit_comp_companions(take, room, alternate_room, directory):
         assert after.inspect_audio_visit("fade-plan", "fade-cut", 512) == original_project.inspect_audio_visit("fade-plan", "fade-cut", 512)
         (directory / f"visit-comp-companions-{mode}.ostfp").write_bytes(edit.copy_bytes())
         current = edit
+
+    original_members = {path: original_project.read_member(path).copy_bytes() for path in original_project.member_paths}
+    manifest = json.loads(original_members["manifest.json"])
+    add_fixture_package_evidence(original_members, manifest)
+    original_members["manifest.json"] = encode(manifest)
+    original = ByteSequence.capture(write_fixture_package(original_members), LIMITS.max_archive_bytes)
+    (directory / "visit-comp-evidence-input.ostfp").write_bytes(original.copy_bytes())
+
+    def review_for(mode):
+        return ProductionWaveEvidenceReview(f"before-visit-{mode}", f"history/before-visit-{mode}.ostfp",
+                                           {role: f"visit-{mode}-{role}" for role in ("generation", "reproducibility")}, 16_000)
+
+    def set_comp(snapshot, expected, comp, review=None):
+        return stage_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), expected, LIMITS,
+                                                     "room-group", "fade-plan", "fade-repeat", comp, 512, review=review)
+
+    set_review, clear_review = review_for("set"), review_for("clear")
+    original_identity = original.identify()
+    for review, code in ((None, "SDK.UNSUPPORTED_FORMAT"),
+                         (ProductionWaveEvidenceReview(set_review.history_id, set_review.history_path,
+                                                      {"generation": "incomplete"}, 16_000), "SDK.INVALID_ARGUMENT")):
+        try:
+            set_comp(original, original_identity, "alternate-comp", review)
+        except SdkError as failure:
+            assert failure.diagnostic.code == code, failure
+        else:
+            raise AssertionError(f"Reviewed Visit Comp edit should refuse {code}")
+    selected = set_comp(original, original_identity, "alternate-comp", set_review)
+    selected_identity = selected.identify()
+
+    def clear_reviewed_comp(snapshot):
+        return clear_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), selected_identity, LIMITS,
+                                                     "room-group", "fade-plan", "fade-repeat", 512, review=clear_review).copy_bytes()
+
+    cleared = clear_reviewed_comp(selected)
+    for mode, reviewed, candidate, comp, origin in (("set", original, selected.copy_bytes(), "alternate-comp", "visit"),
+                                                    ("clear", selected, cleared, "room-comp", "saved")):
+        view = inspect_edition_ostfp(candidate, LIMITS)
+        group, = view.inspect_audio_visit("fade-plan", "fade-repeat", 512).groups
+        assert (group.comp_id, group.source) == (comp, origin)
+        restored = restore_candidate_history_snapshot(candidate, LIMITS, f"before-visit-{mode}", LIMITS)
+        assert restored.output.copy_bytes() == reviewed.copy_bytes()
+        production_hash = view.read_member(PRODUCTION).identify().sha256
+        expression = view.read_member("companions/expression.json")
+        assert json.loads(expression.copy_bytes())["productionSha256"] == production_hash
+        for role in ("generation", "reproducibility"):
+            evidence = json.loads(view.read_member(f"evidence/{role}.json").copy_bytes())
+            assert evidence["id"] == f"visit-{mode}-{role}"
+            assert next(doc for doc in evidence["subject"]["documents"] if doc["path"] == PRODUCTION)["sha256"] == production_hash
+        for name in (view.score_path, "shared/evidence.bin", "companions/dsp.json", TARGET_PATH,
+                     "recordings/room.wav", "recordings/alternate-room.wav"):
+            assert view.read_member(name).copy_bytes() == original_members[name]
+        (directory / f"visit-comp-evidence-{mode}.ostfp").write_bytes(candidate)
+    assert restore_candidate_history_snapshot(cleared, LIMITS, set_review.history_id, LIMITS).output.copy_bytes() == original.copy_bytes()
+    rival = set_comp(selected, selected_identity, None, review_for("silence"))
+    check_revision_guarded_recovery(directory / "visit-comp-evidence-py.sqlite", selected.copy_bytes(), cleared,
+                                    rival.copy_bytes(), clear_review.history_id, clear_reviewed_comp)
 
 
 def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None, verify=None):

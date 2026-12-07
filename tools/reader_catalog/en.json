@@ -1,4 +1,6 @@
 {
+  "Visit別Compの変更を証跡付きで保存・Undoする": "Save and undo a Visit Comp edit with package evidence",
+  "パッケージ証跡のあるOSTFPで、確認済みの原本を履歴に保持し、Compの指定・解除後のManifestに対して証跡を再発行できるようにした。付随文書のProduction参照を照合し、両参考ホストの保存・Undoから編集前のOSTFPをバイト単位で復元した。証跡の確認情報がない場合やIDが不足する場合も検証した。": "For OSTFP with package evidence, the SDK keeps the reviewed archive in history and reissues evidence for the Manifest produced by setting or clearing a Comp. The checks verified the Production pin in the companion document and restored the exact pre-edit OSTFP through Save and Undo in both reference hosts. Missing review and incomplete evidence IDs were also tested.",
   "ExpressionとPortable DSPが素材だけを参照するOSTFPで、VisitのComp指定と解除に対応した。既存のProduction参照を更新し、Productionへの参照を持たない文書は元のバイト列を保持する。共有素材、スコア、WAVを保持し、両SDKが同じOSTFPを出力することを確認した。": "Setting and clearing a Visit Comp now works in OSTFP where Expression and Portable DSP declare resources only. Existing Production digest pins are refreshed. Companion documents with no Production pin keep their original bytes. Both SDKs produced identical OSTFP archives and kept the shared resource, Score and WAVs.",
   "付随文書を保持してVisit別Compを指定・解除する": "Set or clear a Visit Comp while preserving companion documents",
   "Visitの無音指定を保存済みプロジェクトで解除・Undoする": "Save and undo clearing a Visit's silence override",

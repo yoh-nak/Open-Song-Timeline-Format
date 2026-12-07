@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2462
+[All entries](PROGRESS.md) · 2401–2463
+
+<a id="visit別compの変更を証跡付きで保存undoする"></a>
+## Save and undo a Visit Comp edit with package evidence
+
+For OSTFP with package evidence, the SDK keeps the reviewed archive in history and reissues evidence for the Manifest produced by setting or clearing a Comp. The checks verified the Production pin in the companion document and restored the exact pre-edit OSTFP through Save and Undo in both reference hosts. Missing review and incomplete evidence IDs were also tested.
 
 <a id="付随文書を保持してvisit別compを指定解除する"></a>
 ## Set or clear a Visit Comp while preserving companion documents

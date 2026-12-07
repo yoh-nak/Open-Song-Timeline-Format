@@ -210,7 +210,7 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L55)
+[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L59)
 
 ## clearOstfpAudioVisitCompSelection
 
@@ -225,12 +225,12 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 有限Visitの指定を解除し、Take Groupに保存された選択で再生する。
 
 ~~~js
-await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks)
+await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks, review)
 ~~~
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L158) · [操作の契約](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L43)
+[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L158) · [操作の契約](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L48)
 
 ## extractOstfpInterchangeOriginal
 
@@ -1207,12 +1207,12 @@ await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)
 対応するProductionの付随文書を含む、デバイスのないOSTFPで有限Visitの選択候補を作る。
 
 ~~~js
-await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)
+await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks, review)
 ~~~
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L147) · [操作の契約](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L44)
+[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L147) · [操作の契約](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L49)
 
 ## stageOstfpNativeAudioRegionCrop
 
