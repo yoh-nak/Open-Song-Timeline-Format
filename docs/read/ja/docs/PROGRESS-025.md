@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2401–2447
+[記録一覧](PROGRESS.md) · 2401–2448
+
+## 付随文書の参照更新と証拠の再発行を一度に照合する
+
+同じ切り出しでExpressionのProduction参照を更新し、Production参照を持たないDSP文書をバイト単位で保持した。両SDKで新しい証拠が更新後のManifest宣言を指すことを確認し、履歴IDから切り出し前のOSTFPを復元した。
 
 ## 切り出し後にExpressionとDSPのProduction参照を更新する
 

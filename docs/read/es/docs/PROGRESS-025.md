@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2447
+[Todos los registros](PROGRESS.md) · 2401–2448
+
+<a id="付随文書の参照更新と証拠の再発行を一度に照合する"></a>
+## Comprobar juntas las referencias de los documentos adjuntos y la nueva evidencia
+
+Un solo recorte actualizó la referencia de Expression a Production y conservó byte por byte el documento DSP sin referencia a Production. Ambos SDK verificaron la nueva evidencia frente a las declaraciones actualizadas del Manifest y recuperaron el OSTFP anterior mediante el ID de historial.
 
 <a id="切り出し後にexpressionとdspのproduction参照を更新する"></a>
 ## Actualizar las referencias a Production de Expression y DSP tras un recorte

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2447
+[All entries](PROGRESS.md) · 2401–2448
+
+<a id="付随文書の参照更新と証拠の再発行を一度に照合する"></a>
+## Verify companion pins and evidence reissue together
+
+A single crop refreshed the Expression reference to Production and preserved the DSP document without a Production pin byte for byte. Both SDKs verified the new evidence against the updated Manifest declarations and recovered the pre-crop OSTFP by history ID.
 
 <a id="切り出し後にexpressionとdspのproduction参照を更新する"></a>
 ## Update Production references in Expression and DSP after a crop

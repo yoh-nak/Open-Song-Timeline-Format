@@ -744,6 +744,8 @@ Los anfitriones de referencia de SQLite preparan el recorte a partir de los byte
 
 Ambos SDK actualizan las huellas de Production y las entradas del Manifest para documentos Expression y DSP con solo declaraciones de recursos. Al reabrir el paquete se comprueban el mismo recurso compartido y los bytes WAV originales. Se rechaza una pista de expresión escrita porque requiere una revisión más amplia.
 
+La prueba combinada coloca las declaraciones adjuntas antes de Production en el Manifest. En un solo recorte, ambos SDK actualizan la referencia de Expression, conservan byte por byte el documento DSP sin referencia a Production, vuelven a emitir la evidencia con las declaraciones actualizadas y recuperan el archivo exacto anterior al recorte mediante el ID de historial.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

@@ -78,6 +78,33 @@ for (const test of cases) {
     await assert.rejects(stageOstfpNativeAudioRegionCrop(edited.copyBytes(), identity, test.limits, "take-region", 1, 6, 64),
       error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
   }
+  if (test.name === "reviewed-companions") {
+    const review = { historyId: "before-mixed-crop", historyPath: "history/before-mixed-crop.ostfp",
+      newIds: { generation: "mixed-crop-generation", reproducibility: "mixed-crop-reproducibility" }, maxDocumentBytes: 16_000 };
+    const identity = await edited.identify();
+    const candidate = await stageOstfpNativeAudioRegionCrop(edited.copyBytes(), identity, test.limits, "take-region", 1, 6, 64, review);
+    const checked = await inspectEditionOstfp(candidate.copyBytes(), test.limits);
+    const production = checked.readMember("mix/production.json");
+    const expression = JSON.parse(Buffer.from(checked.readMember("companions/expression.json").copyBytes()));
+    assert.equal(expression.productionSha256, (await production.identify()).sha256);
+    assert.deepEqual(checked.readMember("companions/dsp.json").copyBytes(), reopened.readMember("companions/dsp.json").copyBytes());
+    const manifest = JSON.parse(Buffer.from(checked.readMember("manifest.json").copyBytes()));
+    const declarations = manifest.documents.filter(doc => !["generation", "reproducibility"].includes(doc.role));
+    assert.deepEqual(declarations.map(doc => doc.role), ["dsp", "expression", "productionSession"]);
+    for (const role of ["generation", "reproducibility"]) {
+      const evidence = JSON.parse(Buffer.from(checked.readMember(`evidence/${role}.json`).copyBytes()));
+      assert.equal(evidence.id, review.newIds[role]);
+      assert.deepEqual(evidence.subject.documents, declarations);
+      assert.equal(evidence.subject.history.at(-1).sha256, identity.sha256);
+      if (role === "reproducibility") assert.equal(evidence.assertion, "unknown");
+    }
+    for (const path of ["shared/evidence.bin", test.path]) {
+      assert.deepEqual(checked.readMember(path).copyBytes(), reopened.readMember(path).copyBytes());
+    }
+    const restored = await restoreCandidateHistorySnapshot(candidate.copyBytes(), test.limits, review.historyId, test.limits);
+    assert.deepEqual(restored.output.copyBytes(), edited.copyBytes());
+    await writeFile(join(directory, "mixed-crop-js.ostfp"), candidate.copyBytes(), { flag: "wx" });
+  }
   if (test.name === "history" || test.name === "reviewed-evidence") {
     const original = await readFile(join(directory, "active-evidence.ostfp"));
     const restored = await restoreCandidateHistorySnapshot(edited.copyBytes(), test.limits, test.review?.historyId ?? "reviewed", test.limits);

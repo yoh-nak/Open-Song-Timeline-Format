@@ -1,4 +1,6 @@
 {
+  "付随文書の参照更新と証拠の再発行を一度に照合する": "Verify companion pins and evidence reissue together",
+  "同じ切り出しでExpressionのProduction参照を更新し、Production参照を持たないDSP文書をバイト単位で保持した。両SDKで新しい証拠が更新後のManifest宣言を指すことを確認し、履歴IDから切り出し前のOSTFPを復元した。": "A single crop refreshed the Expression reference to Production and preserved the DSP document without a Production pin byte for byte. Both SDKs verified the new evidence against the updated Manifest declarations and recovered the pre-crop OSTFP by history ID.",
   "切り出し後にExpressionとDSPのProduction参照を更新する": "Update Production references in Expression and DSP after a crop",
   "資源宣言だけを持つExpressionとPortable DSPで、切り出し後のProductionを指すハッシュとManifestのハッシュを更新する。両SDKで再読込し、共有素材とWAVのバイト列を照合した。演奏表現レーンを持つ文書は個別の検討が必要なため、今回の操作では拒否する。": "For Expression and Portable DSP documents with only resource declarations, the crop refreshes the Production references and Manifest digests. Both SDKs reopened the file and checked the shared resource and original WAV bytes. An authored Expression lane requires separate review and is refused by this operation.",
   "切り出しのプレビューと確定を同じ改訂に結び付ける": "Tie crop preview and confirmation to the same revision",

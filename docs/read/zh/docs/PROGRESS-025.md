@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2447
+[全部记录](PROGRESS.md) · 2401–2448
+
+<a id="付随文書の参照更新と証拠の再発行を一度に照合する"></a>
+## 一并核验配套文档引用更新和证据重新签发
+
+一次裁剪更新了 Expression 对 Production 的引用，并逐字节保留了不含 Production 引用的 DSP 文档。两种 SDK 核验新证据与更新后的 Manifest 声明相符，并通过历史 ID 恢复裁剪前的 OSTFP。
 
 <a id="切り出し後にexpressionとdspのproduction参照を更新する"></a>
 ## 裁剪后更新 Expression 和 DSP 的 Production 引用

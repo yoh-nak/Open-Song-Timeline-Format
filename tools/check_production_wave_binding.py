@@ -43,7 +43,7 @@ def pcm_wav(channels, rate):
 
 
 def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, companions=False, opaque=False,
-            active_evidence=False, archived=None, expression_lane=False):
+            active_evidence=False, archived=None, expression_lane=False, pin_dsp=True):
     template = ROOT / "examples/6.0/a-path-into-the-chorus.ostfp"
     with ZipFile(template) as bundle:
         members = {name: bundle.read(name) for name in bundle.namelist()}
@@ -89,10 +89,13 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
                     "scope": {"target": {"kind": "song"}, "range": {"kind": "source-ticks", "startTick": 0, "durationTicks": 480}},
                     "adherence": "preferred", "priority": 1, "interpolation": "step",
                     "points": [{"atTick": 0, "value": 0.5}]}]
-            members[path] = encode({"profile": family, "profileVersion": "1.1.0", "id": role, **fields,
-                "score": production["score"], "productionSha256": digest(members[PRODUCTION]), "resources": [
+            companion = {"profile": family, "profileVersion": "1.1.0", "id": role, **fields,
+                "score": production["score"], "resources": [
                     {"id": "shared", "kind": "evidence", "uri": evidence_path, "sha256": digest(evidence),
-                     "mediaType": "application/octet-stream", "byteLength": len(evidence)}]})
+                     "mediaType": "application/octet-stream", "byteLength": len(evidence)}]}
+            if role != "dsp" or pin_dsp:
+                companion["productionSha256"] = digest(members[PRODUCTION])
+            members[path] = encode(companion)
             manifest["documents"].append({"role": role, "id": role, "path": path, "family": family, "version": "1.1.0",
                                           "sha256": digest(members[path])})
             manifest["bindings"].append({"documentPath": path, "resourceKind": role + "Resource", "resourceId": "shared",
@@ -108,6 +111,8 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
         manifest["history"] = [{"id": "reviewed", "path": history_path, "kind": "project", "formatVersion": "2.0.0",
                                 "sha256": digest(archived), "byteLength": len(archived)}]
     if active_evidence:
+        # Evidence binds the authored order. Exercise companion descriptors before Production.
+        manifest["documents"].reverse()
         for role in ("generation", "reproducibility"):
             path, identifier = f"evidence/{role}.json", f"original-{role}"
             evidence = build_package_evidence(manifest, role, identifier)
@@ -261,6 +266,30 @@ def check_room_crop(archive, edited, original_pcm):
     return rendered
 
 
+def check_reviewed_companion_crop(bound, review):
+    before = inspect_edition_ostfp(bound, LIMITS)
+    candidate = stage_ostfp_native_audio_region_crop(bound, before.original.identify(), LIMITS, "take-region", 1, 6, 64, review=review)
+    after = inspect_edition_ostfp(candidate.copy_bytes(), LIMITS)
+    production = after.read_member(PRODUCTION)
+    expression = after.read_member("companions/expression.json")
+    assert json.loads(expression.copy_bytes())["productionSha256"] == production.identify().sha256
+    assert after.read_member("companions/dsp.json").copy_bytes() == before.read_member("companions/dsp.json").copy_bytes()
+    manifest = json.loads(after.read_member("manifest.json").copy_bytes())
+    declarations = [doc for doc in manifest["documents"] if doc["role"] not in ("generation", "reproducibility")]
+    assert [doc["role"] for doc in declarations] == ["dsp", "expression", "productionSession"]
+    for role in ("generation", "reproducibility"):
+        evidence = json.loads(after.read_member(f"evidence/{role}.json").copy_bytes())
+        assert evidence["id"] == review.new_ids[role]
+        assert evidence["subject"]["documents"] == declarations
+        assert evidence["subject"]["history"][-1]["sha256"] == before.original.identify().sha256
+        if role == "reproducibility":
+            assert evidence["assertion"] == "unknown"
+    assert restore_candidate_history_snapshot(candidate.copy_bytes(), LIMITS, review.history_id, LIMITS).output.copy_bytes() == bound
+    for member in ("shared/evidence.bin", TARGET_PATH):
+        assert after.read_member(member).copy_bytes() == before.read_member(member).copy_bytes()
+    return candidate.copy_bytes()
+
+
 def main():
     take, room = pcm_wav(2, 44100), pcm_wav(1, 48000)
     source = fixture(take, room)
@@ -327,6 +356,12 @@ def main():
     assert history_reopened.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
     reviewed = ProductionWaveEvidenceReview("before-bind", "history/before-bind.ostfp",
                                             {"generation": "bound-generation", "reproducibility": "bound-reproducibility"}, 16_000)
+    mixed = fixture(take, room, companions=True, active_evidence=True, pin_dsp=False)
+    mixed_expected = inspect_edition_ostfp(mixed, LIMITS).original.identify()
+    mixed_bound = bind_ostfp_production_wave(mixed, mixed_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, review=reviewed)
+    mixed_review = ProductionWaveEvidenceReview("before-mixed-crop", "history/before-mixed-crop.ostfp",
+        {"generation": "mixed-crop-generation", "reproducibility": "mixed-crop-reproducibility"}, 16_000)
+    mixed_cropped = check_reviewed_companion_crop(mixed_bound.copy_bytes(), mixed_review)
     review_request = (active, active_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take)
     reviewed_candidate = bind_ostfp_production_wave(*review_request, review=reviewed).copy_bytes()
     rebound = inspect_edition_ostfp(reviewed_candidate, LIMITS)
@@ -402,10 +437,11 @@ def main():
                 ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("companions", shared, shared_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("companion-lane", with_lane, lane_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
+                ("reviewed-companions", mixed, mixed_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("history", history, history_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases,
                 *((label, *review_request, error) for label, (_, error) in review_cases.items())]:
             request = (archive, expected_identity, limits, resource, asset, path, wav)
-            review = review_cases[name][0] if name in review_cases else None
+            review = reviewed if name == "reviewed-companions" else review_cases.get(name, (None, None))[0]
             if error:
                 try:
                     bind_ostfp_production_wave(*request, review=review)
@@ -425,6 +461,10 @@ def main():
         subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory], check=True, timeout=30)
         assert rendered == (directory / "reopened-regions-js.pcm").read_bytes()
         assert crop_pcm == (directory / "room-crop-js.pcm").read_bytes()
+        mixed_peer = inspect_edition_ostfp((directory / "mixed-crop-js.ostfp").read_bytes(), LIMITS)
+        mixed_local = inspect_edition_ostfp(mixed_cropped, LIMITS)
+        for member in (PRODUCTION, "companions/expression.json", "companions/dsp.json", "shared/evidence.bin", TARGET_PATH):
+            assert mixed_peer.read_member(member).copy_bytes() == mixed_local.read_member(member).copy_bytes()
         for label, result in (("correct", candidate), ("companions", shared_candidate),
                               ("companion-lane", lane_bound.copy_bytes()), ("history", history_candidate),
                               ("reviewed-evidence", reviewed_candidate)):
@@ -441,7 +481,7 @@ def main():
                             if document["path"] in rewritten:
                                 del document["sha256"]  # Member digests were independently verified by each reader.
                     assert manifests[0] == manifests[1]
-    print("PASS installed Production WAV binding: sequential review, scoped crop and identical 48 kHz PCM, revision-checked save and Undo, and twelve refusals")
+    print("PASS installed Production WAV binding: reviewed companion crop, identical 48 kHz PCM, revision-checked save and Undo, and twelve binding refusals")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 付随文書の参照更新と証拠の再発行を一度に照合する
+
+同じ切り出しでExpressionのProduction参照を更新し、Production参照を持たないDSP文書をバイト単位で保持した。両SDKで新しい証拠が更新後のManifest宣言を指すことを確認し、履歴IDから切り出し前のOSTFPを復元した。
+
 ## 切り出し後にExpressionとDSPのProduction参照を更新する
 
 資源宣言だけを持つExpressionとPortable DSPで、切り出し後のProductionを指すハッシュとManifestのハッシュを更新する。両SDKで再読込し、共有素材とWAVのバイト列を照合した。演奏表現レーンを持つ文書は個別の検討が必要なため、今回の操作では拒否する。

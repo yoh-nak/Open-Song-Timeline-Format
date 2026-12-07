@@ -744,6 +744,8 @@ The SQLite reference hosts stage the crop from the checkpoint bytes and revision
 
 Both SDKs now update the Production digest pins and Manifest entries for resource-only Expression and DSP companions during a native crop. Reopening verifies the same shared resource and original WAV bytes. An authored Expression lane requires a broader review and is refused.
 
+The combined review fixture places the companion declarations before Production in the Manifest. In one crop, both SDKs refresh the Expression pin, retain the DSP document without a Production pin byte for byte, reissue evidence against the updated declarations and restore the exact pre-crop archive by history ID.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.
