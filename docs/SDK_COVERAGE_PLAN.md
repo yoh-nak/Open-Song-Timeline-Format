@@ -698,6 +698,8 @@ The Windows reference rejects a stereo source declaration for a live mono detect
 
 TypeScript and Python compare a saved sidechain with host-supplied native input metadata. The Windows references verified CLAP and VST3. The macOS AUv3 reference reopened the saved state, matched the mono auxiliary input and rejected stereo and main-input bindings. Its native render matched four expected samples. [Native input check](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input) · [macOS result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47809251715/job/146595111651)
 
+The macOS AU replay passed with distinct saved WAV start frames for the program and detector. The reference verifier can now reconstruct the input crops from a supplied OSTFP and recheck a saved route observation and PCM capture offline. [Saved WAV result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47810291366/job/146598630208)
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

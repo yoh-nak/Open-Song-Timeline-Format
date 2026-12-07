@@ -528,6 +528,12 @@ npm --prefix sdk/typescript run build
 python3 examples/sdk/tools-editing/check_au_sidechain_binding.py ./au-probe
 ```
 
+Añadir `--evidence-directory AU_EVIDENCE` para guardar el OSTFP abierto, el PCM mono Float32 y la observación de ruta. El verificador sin conexión vuelve a abrir el proyecto, comprueba el estado guardado y la conexión del detector y compara los hashes de ambos recortes de entrada y del audio capturado. La comprobación cubre el ejemplo de referencia. La observación indica el puerto que usó el anfitrión.
+
+```console
+python3 examples/sdk/tools-editing/check_au_sidechain_evidence.py AU_EVIDENCE
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## Validar las propuestas tipadas antes de enviarlas al complemento
 

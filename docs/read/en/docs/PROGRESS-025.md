@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2407
+[All entries](PROGRESS.md) · 2401–2408
+
+<a id="auの入力範囲と出力の検証結果を保存する"></a>
+## Save evidence of AU input crops and output
+
+On macOS the native AU received program and detector samples cropped from saved WAVs and produced the four expected outputs. A new command exports the OSTFP, output PCM and routing and source observation for offline verification. On Windows the simulated probe path rejected changes to the crop, port, state or output.
 
 <a id="保存済みwavをauのメイン入力と補助入力に渡す"></a>
 ## Feed saved WAVs to the AU program and auxiliary inputs

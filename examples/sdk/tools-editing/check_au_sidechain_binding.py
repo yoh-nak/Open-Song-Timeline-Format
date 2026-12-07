@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk/python/src"))
 
 from ostf_sdk import OstfpNativeSidechainPort, inspect_edition_ostfp
+from check_au_sidechain_evidence import describe_capture, verify_capture, verify_capture_files
 from native_plugin_state_package import PRODUCTION, DeviceBinding, LIMITS, NativeState, build_package, read_bound_states, read_region_pcm16
 
 
@@ -31,7 +32,7 @@ def identify_component(observation):
                     for field in ("type", "subtype", "manufacturer"))
 
 
-def check(command):
+def check(command, evidence_directory=None):
     normal, = probe_session(command, "inputs mix", sidechain=False)
     assert identify_component(normal) == "aufx/osgp/OSTF" and normal["buses"] == [{"index": 0, "channels": 1}]
     changed, captured, observed = probe_session(command, "set mix 9007199254740993 75 50", "capture-state mix", "inputs mix")
@@ -85,9 +86,28 @@ def check(command):
                 key = read_region_pcm16(package, key_region, port.channels, 4)
                 assert program == program_samples and key == detector_samples
                 samples = " ".join(str(sample / 32768) for sample in (*program, *key))
-                restored, rendered = probe_session(command, restore, f"render-inputs copy {samples}")
-                assert restored == {"status": "state-submitted"}
+                restored, rendering_ports, rendered = probe_session(command, restore, "inputs copy", f"render-inputs copy {samples}")
+                assert restored == {"status": "state-submitted"} and rendering_ports == live
                 assert rendered == {"status": "rendered", "samples": [0.0625, 0.0, 0.25, -0.1875]}, rendered
+                pcm = struct.pack("<4f", *rendered["samples"])
+                observation = describe_capture(reopened, pcm, route["id"], lead.channel_id, port)
+                assert verify_capture(reopened, pcm, observation) == observation
+                changed_crop = {**observation, "detector": {**observation["detector"], "sourceStartFrame": 0}}
+                changed_port = {**observation, "detectorPort": {"id": wrong_port.port_id, "channels": wrong_port.channels}}
+                changed_state = {**observation, "device": {**observation["device"], "state": {"byteLength": 0, "sha256": "0" * 64}}}
+                for samples, report in ((pcm, changed_crop), (pcm, changed_port), (pcm, changed_state), (bytes(len(pcm)), observation)):
+                    try:
+                        verify_capture(reopened, samples, report)
+                    except ValueError:
+                        pass
+                    else:
+                        raise AssertionError("AU capture verifier accepted a changed observation or different audio")
+                if evidence_directory is not None:
+                    evidence_directory.mkdir()
+                    (evidence_directory / "project.ostfp").write_bytes(reopened)
+                    (evidence_directory / "capture.f32le").write_bytes(pcm)
+                    (evidence_directory / "observation.json").write_text(json.dumps(observation, indent=2) + "\n", encoding="utf-8")
+                    assert verify_capture_files(evidence_directory) == observation
     print("Live AU auxiliary input matched the mono source and rejected stereo and main-input bindings in both SDKs.")
     print("AU rendered four expected samples from separately cropped, saved program and detector WAVs.")
 
@@ -95,5 +115,6 @@ def check(command):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("probe", type=Path)
+    parser.add_argument("--evidence-directory", type=Path, help="write the captured project, PCM and observation to a new directory")
     args = parser.parse_args()
-    check([args.probe.resolve()])
+    check([args.probe.resolve()], args.evidence_directory)

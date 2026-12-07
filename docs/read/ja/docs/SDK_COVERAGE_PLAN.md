@@ -703,6 +703,8 @@ Windows の参照実装では、実際の検出ポートがモノラルの場合
 
 TypeScript と Python は、保存済みのサイドチェーンをホストから受け取ったネイティブ入力情報と照合します。Windows では CLAP と VST3 を確認しました。macOS の AUv3 参照実装は保存状態を開き直し、モノラル補助入力との一致、ステレオ送信元とメイン入力への誤接続の拒否を確認しました。実際の出力4サンプルも期待値と一致しました。 [ネイティブ入力の照合](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input) · [macOS の結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47809251715/job/146595111651)
 
+macOS の AU 再生試験では、異なる開始フレームで切り出したメイン音声と検出信号を使って検証が通過しました。参照検証ツールは、渡された OSTFP から入力範囲を再構成し、保存されたポート照合記録と PCM をオフラインで再検証できます。 [保存済み WAV の検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47810291366/job/146598630208)
+
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 処理手順のクライアントは、圧縮後のファイルを独立したローカル検査ツールへ渡せます。処理前後の範囲を揃え、チャンネルごとのピークとRMSを返します。WindowsでデコードしたPCMから独立に算出した値と照合し、最後の範囲が短い場合や出力が空の場合も確認しました。 [実測値の比較](../sdk/portable-dsp/README.md#measure-wav-compression)

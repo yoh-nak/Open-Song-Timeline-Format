@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUの入力範囲と出力の検証結果を保存する
+
+macOSで、保存済みWAVから切り出したメイン音声と検出信号を実AUに渡し、4サンプルの出力を確認した。OSTFP、出力PCM、ポートと素材の照合記録を出力し、オフラインで再検証する手順を追加した。Windowsの模擬プローブでは、入力範囲、ポート、状態素材または出力を変えた記録を拒否した。
+
 ## 保存済みWAVをAUのメイン入力と補助入力に渡す
 
 macOSのCIで実AUの補助入力を照合し、4サンプルの出力を確認した。追加した試験では、OSTFPに保存した2つのWAVから異なる開始フレームで4サンプルずつ切り出し、メイン入力と補助入力に渡す。Windowsでは模擬プローブで切り出しと両SDKの照合を確認した。追加分のネイティブ再生はmacOSで検証する。

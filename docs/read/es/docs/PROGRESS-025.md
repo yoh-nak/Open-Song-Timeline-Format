@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2407
+[Todos los registros](PROGRESS.md) · 2401–2408
+
+<a id="auの入力範囲と出力の検証結果を保存する"></a>
+## Guardar la evidencia de las entradas y la salida de AU
+
+En macOS, la unidad AU recibió las muestras del programa y del detector recortadas de los WAV guardados y produjo las cuatro salidas esperadas. El nuevo procedimiento exporta el OSTFP, el PCM y la observación de puerto y recursos para comprobarlos sin conexión. En Windows, la sonda simulada comprobó el rechazo de cambios en el recorte, el puerto, el estado o la salida.
 
 <a id="保存済みwavをauのメイン入力と補助入力に渡す"></a>
 ## Enviar los WAV guardados a las entradas principal y auxiliar de AU

@@ -528,6 +528,12 @@ npm --prefix sdk/typescript run build
 python3 examples/sdk/tools-editing/check_au_sidechain_binding.py ./au-probe
 ```
 
+追加 `--evidence-directory AU_EVIDENCE` を指定して、開いた OSTFP、モノラル Float32 PCM、ポートの照合記録を保存できます。オフライン検証ではプロジェクトを開き直し、保存済みデバイス状態と検出入力の紐付けを確認してから、2つの入力範囲と出力音声のハッシュを比較します。この検証は参照試験を対象とし、照合記録にはホストが使用したポートが載ります。
+
+```console
+python3 examples/sdk/tools-editing/check_au_sidechain_evidence.py AU_EVIDENCE
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 型付き提案を適用前に照合する
 

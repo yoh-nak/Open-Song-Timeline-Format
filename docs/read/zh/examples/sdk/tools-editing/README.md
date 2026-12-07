@@ -528,6 +528,12 @@ npm --prefix sdk/typescript run build
 python3 examples/sdk/tools-editing/check_au_sidechain_binding.py ./au-probe
 ```
 
+添加 `--evidence-directory AU_EVIDENCE` 即可保存打开的 OSTFP、单声道 Float32 PCM 和路由观测。离线验证器重新打开项目，检查保存的设备状态及检测绑定，并比较两路截取输入和捕获音频的哈希。此验证针对参考样例。观测记录包含宿主所使用的端口。
+
+```console
+python3 examples/sdk/tools-editing/check_au_sidechain_evidence.py AU_EVIDENCE
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 向插件发送前验证有类型的提案
 

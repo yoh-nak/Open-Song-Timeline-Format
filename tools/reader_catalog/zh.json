@@ -1,4 +1,9 @@
 {
+  "Saved WAV result": "保存的 WAV 验证结果",
+  "The macOS AU replay passed with distinct saved WAV start frames for the program and detector. The reference verifier can now reconstruct the input crops from a supplied OSTFP and recheck a saved route observation and PCM capture offline.": "macOS 的 AU 回放使用起始帧不同的主信号和检测信号 WAV 并通过测试。参考验证器可从提供的 OSTFP 重建输入截取范围，并离线复核保存的路由观测和 PCM 捕获。",
+  "to save the opened OSTFP, mono Float32 PCM and route observation. The offline verifier reopens the project, checks the saved device state and detector binding, and compares the hashes of both input crops and the captured audio. The check covers the reference fixture. The observation reports which port the host used.": "即可保存打开的 OSTFP、单声道 Float32 PCM 和路由观测。离线验证器重新打开项目，检查保存的设备状态及检测绑定，并比较两路截取输入和捕获音频的哈希。此验证针对参考样例。观测记录包含宿主所使用的端口。",
+  "AUの入力範囲と出力の検証結果を保存する": "保存 AU 输入范围与输出的验证结果",
+  "macOSで、保存済みWAVから切り出したメイン音声と検出信号を実AUに渡し、4サンプルの出力を確認した。OSTFP、出力PCM、ポートと素材の照合記録を出力し、オフラインで再検証する手順を追加した。Windowsの模擬プローブでは、入力範囲、ポート、状態素材または出力を変えた記録を拒否した。": "macOS 上，实际 AU 接收从保存的 WAV 截取的主信号和检测信号，并产生四个预期输出。新增流程导出 OSTFP、输出 PCM、端口与素材观测，以进行离线复核。Windows 的模拟探针验证了截取范围、端口、状态或输出被修改时会拒绝该记录。",
   "AUv3 replay": "AUv3 回放",
   "The macOS comparison checks the mono detector binding and rejects a stereo source or the main-input ID. For a matching connection, the host follows the saved asset bindings and reads four samples each from the program and detector WAVs. The two regions start at different source frames, with extra samples outside the selected crops. The host sends only the selected samples to the AU and compares four output samples. Build the probe and TypeScript SDK before running the comparison.": "macOS 比较检查单声道检测绑定，并拒绝立体声源或主输入 ID。连接匹配时，宿主沿保存的素材绑定分别从主信号和检测信号的 WAV 读取四个采样。两个区域的源起始帧不同，截取范围之外还有采样。宿主仅将截取的采样发送到 AU，并比较四个输出采样。运行前请构建探针和 TypeScript SDK。",
   "The reference tests use live CLAP, VST3 and AUv3 inputs. The host adapter supplies its port mapping in each case.": "参考测试使用实际的 CLAP、VST3 和 AUv3 输入。各格式的端口映射均由宿主适配器提供。",
