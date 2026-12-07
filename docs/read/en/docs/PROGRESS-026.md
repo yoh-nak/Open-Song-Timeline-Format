@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2506
+[All entries](PROGRESS.md) · 2501–2507
+
+<a id="検出経路にある通常audio-regionのオートメーションを保持する"></a>
+## Preserve ordinary Audio Region automation in the detector path
+
+Changing a separate track's Visit selection retains the gain and mute on the same non-Comp Audio Region, source media and Source Ticks. JavaScript and Python on Windows compared 110 frames at 48 kHz and verified the repeat, the Region endpoint, Save and Undo.
 
 <a id="sendの有効化と送信元のミュートが同時に起きる場合を検証する"></a>
 ## Verify simultaneous Send enable and source mute

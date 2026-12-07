@@ -215,7 +215,18 @@ async function stageAudioVisitCompChange(
       ? [target.sendId] : []));
   const { sourceGraphs, automationTargets, sendTargets } = checkVisitPortableEffectSlots(
     project, data.channels, data.devices ?? [], data.sidechainConnections?.length ?? 0, maxChecks, activatedSends);
+  const regionTargets = new Set(lanes.filter(lane => lane.targetKind === "audioRegion").map(lane => lane.targetId));
+  if (regionTargets.size) {
+    const sourceRegions = new Set(project.playback?.regions
+      .filter(region => regionTargets.has(region.id) && automationTargets.has(region.channelId) &&
+        (region.selection === "ordinary" || region.selection === "muted")).map(region => region.id));
+    if (sourceRegions.size !== regionTargets.size) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Region automation requires ordinary Audio Regions on detector source tracks.");
+    }
+    project.inspectNativeAudioRegionPlacements([...sourceRegions], maxChecks);
+  }
   if (lanes.some(lane => {
+    if (lane.targetKind === "audioRegion") return lane.parameter !== "gainDb" && lane.parameter !== "mute";
     if (lane.targetKind === "send") {
       return !sendTargets.has(lane.targetId) || (lane.parameter !== "gainDb" && lane.parameter !== "enabled");
     }

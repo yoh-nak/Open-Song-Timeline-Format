@@ -778,6 +778,8 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-three-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-three-muted", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-three-silent", "postFader", False, True, True, None, "passes"),
+        ("stereo-bus-three-region-automation", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-three-region-automation-cleared", "postFader", False, True, True, "room-comp", "passes"),
         ("stereo-bus-three-cleared", "postFader", False, True, True, "room-comp", "passes"),
         ("stereo-bus-nested-pre", "preFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-nested-post", "postFader", False, True, True, "alternate-comp", "passes"),
@@ -835,6 +837,7 @@ def check_visit_sidechain_detector(detached, directory):
             "stereo-bus-send-disabled", "stereo-bus-send-contiguous-disabled"})
         three_inputs = nested or send_input or label.startswith("stereo-bus-three-")
         third_muted = label == "stereo-bus-three-muted"
+        third_automated = label.startswith("stereo-bus-three-region-automation")
         bus_clip = label.startswith(("stereo-bus-pan-clip-", "mono-bus-clip-"))
         input_automated = label.startswith("stereo-bus-input-")
         input_chain = label.startswith("stereo-bus-input-chain-")
@@ -970,6 +973,13 @@ def check_visit_sidechain_detector(detached, directory):
             take_region = next(region for region in production["audioRegions"] if region["id"] == "take-region")
             production["channels"].append({**take_track, "id": "third-track", "gainDb": half_gain_db, "pan": 1, "mute": third_muted})
             production["audioRegions"].append({**take_region, "id": "third-region", "channelId": "third-track"})
+        if third_automated:
+            production["automation"] = [
+                {"id": "third-region-gain", "target": {"kind": "audioRegion", "audioRegionId": "third-region", "parameter": "gainDb"},
+                 "interpolation": "step", "valueType": "number",
+                 "points": [{"atTick": 0, "value": half_gain_db}, {"atTick": 3, "value": 0}]},
+                {"id": "third-region-mute", "target": {"kind": "audioRegion", "audioRegionId": "third-region", "parameter": "mute"},
+                 "interpolation": "step", "valueType": "boolean", "points": [{"atTick": 1, "value": True}]}]
         if nested:
             outer = next(channel for channel in production["channels"] if channel["id"] == detector_source)
             production["channels"].append({**outer, "id": "inner-bus", "outputChannelId": detector_source,
@@ -1099,6 +1109,8 @@ def check_visit_sidechain_detector(detached, directory):
                 original_label, rival_label = "stereo-bus-nested-mute-auto", "stereo-bus-nested-muted"
             elif nested:
                 original_label, rival_label = "stereo-bus-nested-post", "stereo-bus-nested-silent"
+            elif third_automated:
+                original_label, rival_label = "stereo-bus-three-region-automation", "stereo-bus-three-muted"
             elif three_inputs:
                 original_label, rival_label = "stereo-bus-three-post", "stereo-bus-three-silent"
             elif bus_clip:
@@ -1229,6 +1241,22 @@ def check_visit_sidechain_detector(detached, directory):
                 assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "unambiguous Production routing" in str(failure), failure
             else:
                 raise AssertionError("Visit editing must reject feedback between detector Buses")
+        if label == "stereo-bus-three-region-automation":
+            for suffix, code in (("managed", "SDK.INVALID_MANIFEST"), ("unrelated", "SDK.UNSUPPORTED_FORMAT")):
+                unsupported = json.loads(encode(production))
+                if suffix == "managed":
+                    unsupported["automation"][0]["target"]["audioRegionId"] = "room-region"
+                else:
+                    third = next(channel for channel in unsupported["channels"] if channel["id"] == "third-track")
+                    third["outputChannelId"] = "master"
+                bad = write_with_production(members.copy(), json.loads(encode(manifest)), unsupported)
+                (directory / f"visit-sidechain-stereo-bus-three-region-{suffix}.ostfp").write_bytes(bad)
+                try:
+                    clear(inspect_edition_ostfp(bad, LIMITS).original)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == code, failure
+                else:
+                    raise AssertionError(f"Visit edit must refuse {suffix} Region automation")
         if label == "stereo-bus-three-post":
             shared = json.loads(encode(production))
             target = next(channel for channel in shared["channels"] if channel["id"] == "key-target")
@@ -1381,6 +1409,7 @@ def check_visit_sidechain_detector(detached, directory):
         frame_gain = []
         detector_gates = []
         inner_mutes = []
+        third_region_gains = []
         elapsed = 0
         boundaries = [0, 375, 625, 875] if contiguous_send else [0, 375, 875, 1375]
         for visit_id in ("fade-cut", "fade-repeat"):
@@ -1464,7 +1493,21 @@ def check_visit_sidechain_detector(detached, directory):
                             expected_inputs["third-track"] = "muted" if third_muted else "passes"
                         assert ("third-track" in master_path) is not (third_muted or effective_bus_mute)
                         assert any(row.segment_index == segment_index and row.region_id == "third-region" for row in visit.slices)
-                        third_segments.append((*interval, set() if third_muted else {"third-region"}))
+                        third_region_muted = third_muted
+                        if third_automated:
+                            gain, mute = view.inspect_production_automation(point.playback.source_tick)
+                            assert (gain.target_kind, gain.target_id, gain.parameter, gain.value, gain.source) == (
+                                "audioRegion", "third-region", "gainDb", half_gain_db, "held" if index else "point")
+                            assert (mute.target_id, mute.parameter, mute.value, mute.source) == (
+                                "third-region", "mute", index > 0, "held" if index else "static")
+                            region = next(row for row in point.playback.regions if row.id == "third-region")
+                            assert (region.selection, region.region_muted, region.channel_muted, region.status) == (
+                                "ordinary", mute.value, False, "not-required" if mute.value else "bound")
+                            third_region_muted = mute.value
+                            end = elapsed + boundaries[end_tick] - boundaries[start_tick]
+                            third_region_gains.extend([10 ** (gain.value / 20)] * ((end + 15) // 16 - (elapsed + 15) // 16))
+                            elapsed = end
+                        third_segments.append((*interval, set() if third_region_muted else {"third-region"}))
                     if send_input:
                         expected_inputs.pop("room-track")
                         send, = (row for row in point.playback.routing.edges if row.id == "room-send")
@@ -1488,6 +1531,10 @@ def check_visit_sidechain_detector(detached, directory):
                     assert any(row.segment_index == segment_index and row.region_id == "take-region" for row in visit.slices)
                     take_segments.append((*interval, set() if take_muted else {"take-region"}))
                 segments.append((*interval, selected if room_gate == "passes" else set()))
+        if third_automated:
+            outside = view.inspect_production_automation(3)
+            assert [(lane.source, lane.value) for lane in outside] == [("outside-region", None)] * 2
+            assert len(third_region_gains) == 110
         source_ticks = [] if linear or send_automated or contiguous else None
         mixed, scale = mix_faded_overlap(view, boundaries, segments, channel_id="room-track", source_ticks=source_ticks)
         if contiguous:
@@ -1536,6 +1583,8 @@ def check_visit_sidechain_detector(detached, directory):
             if three_inputs:
                 third, third_scale = mix_faded_overlap(view, boundaries, third_segments, channel_id="third-track")
                 assert third_scale == scale and len(third) == len(take)
+                if third_automated:
+                    third = [(left * gain, right * gain) for (left, right), gain in zip(third, third_region_gains, strict=True)]
                 if not nested:
                     take = [(left, right + third_frame[1] / 2) for (left, right), third_frame in zip(take, third)]
             input_balance = [(0.5, 0.5)] * 110
@@ -1857,6 +1906,13 @@ def check_visit_sidechain_detector(detached, directory):
     muted_room = results["stereo-bus-muted-room"]
     assert alternate[:110] == default[:110] == silent_repeat[:110] != muted_room[:110]
     assert len({alternate[110:], default[110:], silent_repeat[110:]}) == 3
+    for label, baseline, full_mix in (
+        ("stereo-bus-three-region-automation", alternate, results["stereo-bus-three-post"]),
+        ("stereo-bus-three-region-automation-cleared", default, results["stereo-bus-three-cleared"]),
+    ):
+        for index, (actual, independent, whole) in enumerate(zip(results[label], baseline, full_mix, strict=True)):
+            region_gain = 0.5 if index < 48 or 110 <= index < 158 else 0
+            assert abs(actual - (independent + (whole - independent) * region_gain)) <= 1e-14
     assert silent_repeat[110:] == muted_room[110:]
     assert all(any(muted_room[110 + channel::2]) for channel in range(2))
     assert results["stereo-bus-cleared"] == default

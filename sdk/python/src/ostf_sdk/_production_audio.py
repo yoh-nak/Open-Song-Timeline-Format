@@ -198,8 +198,17 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     source_graphs, automation_targets, send_targets = _check_visit_portable_effect_slots(
         project, data["channels"], data.get("devices", []), len(data.get("sidechainConnections", [])),
         max_checks, activated_sends)
+    region_targets = {lane.target_id for lane in lanes if lane.target_kind == "audioRegion"}
+    if region_targets:
+        source_regions = tuple(region.id for region in project.playback.regions
+                               if region.id in region_targets and region.channel_id in automation_targets
+                               and region.selection in {"ordinary", "muted"})
+        if len(source_regions) != len(region_targets):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Region automation requires ordinary Audio Regions on detector source tracks.")
+        project.inspect_native_audio_region_placements(source_regions, max_checks)
     for lane in lanes:
-        supported = (lane.target_kind == "channel" and lane.target_id in automation_targets
+        supported = (lane.target_kind == "audioRegion" and lane.parameter in {"gainDb", "mute"}
+                     or lane.target_kind == "channel" and lane.target_id in automation_targets
                      and lane.parameter in {"pan", "gainDb", "mute"}
                      or lane.target_kind == "send" and lane.target_id in send_targets and lane.parameter in {"gainDb", "enabled"})
         if not supported:

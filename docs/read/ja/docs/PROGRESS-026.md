@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2501–2506
+[記録一覧](PROGRESS.md) · 2501–2507
+
+## 検出経路にある通常Audio Regionのオートメーションを保持する
+
+別トラックのVisit選択を変更しても、Compに属さないAudio Regionのゲインとミュートが同じ素材とSource Tickに適用される。WindowsのJavaScript・Pythonで48 kHzの110フレームを照合し、反復、リージョン終端、保存とUndoを検証した。
 
 ## Sendの有効化と送信元のミュートが同時に起きる場合を検証する
 

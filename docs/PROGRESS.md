@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出経路にある通常Audio Regionのオートメーションを保持する
+
+別トラックのVisit選択を変更しても、Compに属さないAudio Regionのゲインとミュートが同じ素材とSource Tickに適用される。WindowsのJavaScript・Pythonで48 kHzの110フレームを照合し、反復、リージョン終端、保存とUndoを検証した。
+
 ## Sendの有効化と送信元のミュートが同時に起きる場合を検証する
 
 同じSource TickでSendを有効にして送信元をミュートすると、そのSendはミュート解除まで検出用Busへ信号を送らない。別経路からの信号は残る。WindowsのJavaScript・Pythonで48 kHzの110フレーム、Visit上書きの解除、保存とUndoを確認した。

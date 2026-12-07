@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2506
+[Todos los registros](PROGRESS.md) · 2501–2507
+
+<a id="検出経路にある通常audio-regionのオートメーションを保持する"></a>
+## Conservar la automatización de regiones de audio ordinarias en la ruta del detector
+
+Al cambiar la selección de Visit de otra pista, la ganancia y el silencio de una región de audio ajena al Comp siguen aplicándose al mismo audio y en los mismos Source Ticks. JavaScript y Python en Windows compararon 110 fotogramas a 48 kHz y verificaron la repetición, el final de la región, el guardado y la acción de deshacer.
 
 <a id="sendの有効化と送信元のミュートが同時に起きる場合を検証する"></a>
 ## Verificar la activación simultánea del envío y el silencio de su origen
