@@ -1657,6 +1657,8 @@ flowchart LR
 
 The installed-library example prepares one `SineVoice` for each note in C, E and G, assigns a distinct note ID to each, and routes note-off to the corresponding voice. The app sums three stereo buffers. E ends first while C and G continue. The test renders 128 frames in one block and in 17-frame blocks, and checks identical Float32 output against the individual sine and envelope equations.
 
+The same example also supplies the ordered events to `SineVoicePool` using one 128-frame block, 8-frame blocks and 17-frame blocks. The host subtracts the current block start from each event's frame offset. An event at the end of a block belongs to the next block at offset zero. All three pool renders match the separate-voice mix sample by sample.
+
 ![Three independently triggered and released voices on a 128-frame timeline](../../../../../sdk/portable-dsp/examples/standalone/three-voice-timeline.svg)
 
 `./example-build/portable_dsp_chord` [Standalone C++ source](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)

@@ -1,4 +1,7 @@
 {
+  "The same C++ chord example feeds ordered note events to the voice pool in one block and in 8- and 17-frame blocks. It compares each result with the separate-voice mix.": "同一 C++ 和弦示例将排序后的音符事件一次性、按 8 帧和按 17 帧交给声部池，分别与独立声部混音比较。",
+  "和音のイベント列をボイスプールに渡し、一括処理と8フレーム、17フレーム単位の処理を比較する。境界上のイベントは次のブロックで処理し、各ボイスを個別に合成した結果とサンプル単位で照合する。正式リリースは保留。": "和弦示例将事件交给声部池，分别一次性处理、按 8 帧和按 17 帧分块。落在边界上的事件在下一块处理，并与独立声部混音逐样本对照。正式发布暂缓。",
+  "独立C++の和音サンプルでボイスプールの分割処理を照合する": "在独立 C++ 和弦示例中对照声部池分块",
   "The Windows MinGW reference host also links the compiler runtime statically. Its four host tests ran with only Windows system directories on the executable search path.": "Windows MinGW 参考宿主同样静态链接编译器运行库。可执行文件搜索路径仅包含 Windows 系统目录时，四项宿主测试均已运行。",
   "CLAP参照ホストをWindows標準の検索パスで起動する": "通过 Windows 系统搜索路径启动 CLAP 参考宿主",
   "MinGWでビルドするCLAP参照ホストにもコンパイラのランタイムを静的リンクした。Windowsの標準ディレクトリだけを検索する環境で、参照ホストと独立バリデーターを実行する。正式リリースは保留。": "MinGW 构建的 CLAP 参考宿主现已静态链接编译器运行库。参考宿主和独立验证器在搜索路径仅包含 Windows 系统目录的环境中运行。正式发布暂缓。",

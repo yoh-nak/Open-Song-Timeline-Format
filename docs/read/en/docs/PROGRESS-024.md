@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2353
+[All entries](PROGRESS.md) · 2301–2354
+
+<a id="独立cの和音サンプルでボイスプールの分割処理を照合する"></a>
+## Compare voice pool block partitions in the standalone C++ chord example
+
+The chord example feeds its events to the voice pool in one block and in blocks of 8 and 17 frames. Events on a boundary go into the next block. The result is compared sample by sample with a mix of individual voices. Formal release is on hold.
 
 <a id="clap参照ホストをwindows標準の検索パスで起動する"></a>
 ## Run the CLAP reference host with only the Windows system search path

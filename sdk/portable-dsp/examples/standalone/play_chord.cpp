@@ -81,9 +81,9 @@ bool check_mix(const Mix& mix) {
     return true;
 }
 
-bool render_pool(Mix& mix) {
+bool render_pool(std::size_t block_frames, Mix& mix) {
     portable_dsp::SineVoicePool pool;
-    if (!pool.prepare({rate, frames, channels}, {{attack, release}, chord.size(), chord.size() * 2, 4096})) {
+    if (!pool.prepare({rate, block_frames, channels}, {{attack, release}, chord.size(), chord.size() * 2, 4096})) {
         return false;
     }
     std::array<SineVoiceEvent, chord.size() * 2> events{};
@@ -95,7 +95,20 @@ bool render_pool(Mix& mix) {
     std::stable_sort(events.begin(), events.end(), [](const auto& left, const auto& right) {
         return left.frame_offset < right.frame_offset;
     });
-    return pool.process(mix.data(), frames, events.data(), events.size());
+    std::array<SineVoiceEvent, events.size()> block_events{};
+    std::size_t next_event = 0;
+    for (std::size_t start = 0; start < frames; start += block_frames) {
+        const auto length = std::min(block_frames, frames - start);
+        std::size_t count = 0;
+        // An event on the end boundary belongs to the next block at offset zero.
+        while (next_event < events.size() && events[next_event].frame_offset < start + length) {
+            auto event = events[next_event++];
+            event.frame_offset -= start;
+            block_events[count++] = event;
+        }
+        if (!pool.process(mix.data() + start * channels, length, block_events.data(), count)) return false;
+    }
+    return true;
 }
 
 }  // namespace
@@ -104,8 +117,11 @@ int main() {
     Mix single{};
     Mix partitioned{};
     Mix pooled{};
-    if (!render(frames, single) || !render(17, partitioned) || !render_pool(pooled) ||
+    if (!render(frames, single) || !render(17, partitioned) || !render_pool(frames, pooled) ||
         single != partitioned || single != pooled || !check_mix(single)) return 1;
+    for (const auto block_frames : {8u, 17u}) {
+        if (!render_pool(block_frames, pooled) || single != pooled) return 1;
+    }
     for (const auto frame : {24, 56, 80, 104}) {
         std::printf("%d  %.6f  %.6f\n", frame, single[frame * channels], single[frame * channels + 1]);
     }

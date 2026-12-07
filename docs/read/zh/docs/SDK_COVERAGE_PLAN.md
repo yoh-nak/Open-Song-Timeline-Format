@@ -729,6 +729,8 @@ MCP 示例客户端利用独立分析服务器比较写出的 WAV 和输入，�
 
 使用已安装库的 C++ 和弦示例为三个单音声部分配不同音符 ID 与释放时间。应用将各自的立体声输出相加，检查最后一次释放后静音及不同分块的输出一致。 [独立声部组合](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
+同一 C++ 和弦示例将排序后的音符事件一次性、按 8 帧和按 17 帧交给声部池，分别与独立声部混音比较。
+
 C++ 的 `SineVoicePool` 将音符分配至预留容量。应用选择事件与存储预算。释放期间槽位保持占用。调用方可严格拒绝整个块，也可只丢弃未获分配的 Note On 并读取其数量。Windows 验证两种策略、槽位复用、重新触发、平面输出，以及与独立声部组合完全一致。 [声部分配 API](../sdk/portable-dsp/README.md#sine-voice-pool)
 
 C ABI 1 声部池沿用交错 Float32 的现有正弦波事件格式。安装后 C 示例检查声部耗尽、释放边界处复用、超预算拒绝与重置。Windows DLL 保留 ABI 1 的全部既有导出。 [C 声部池](../sdk/portable-dsp/README.md#c-abi-sine-voice-pool)

@@ -1,4 +1,5 @@
 {
+  "The same C++ chord example feeds ordered note events to the voice pool in one block and in 8- and 17-frame blocks. It compares each result with the separate-voice mix.": "同じC++の和音サンプルは、順序付けたノートイベントをボイスプールに一括で渡す場合と8フレーム、17フレームに分ける場合を、各ボイスの個別合成と比較します。",
   "The Windows MinGW reference host also links the compiler runtime statically. Its four host tests ran with only Windows system directories on the executable search path.": "WindowsのMinGW参照ホストもコンパイラーのランタイムを静的にリンクします。実行ファイルの検索パスをWindows標準ディレクトリだけに限定して、4件のホスト試験を実行しました。",
   "The CLAP host regression compares the lookahead limiter's exact stereo output across regular and irregular block lengths, including in-place buffers and both activation sample rates.": "CLAP参照ホストの試験は、一定長と不揃いなブロックで先読みリミッターのステレオ出力をサンプル単位で比較します。2つの有効化サンプルレートと、入出力に同じバッファーを使う場合を検証します。",
   "The optional audition score clock reports authored meter changes inside the excerpt with exact frame positions. Measurement SVGs label the new time signature and combine coincident tempo and meter marks.": "試聴結果のオプションのスコアクロックに、範囲内の拍子変更と正確なフレーム位置を記録します。計測SVGでは変更後の拍子を表示し、同じ位置のテンポ変更とマーカーを共有します。",

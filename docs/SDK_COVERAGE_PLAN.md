@@ -724,6 +724,8 @@ The planar comparison client can optionally return whole-file peak and RMS for e
 
 The installed-library C++ chord example gives three monophonic voices distinct note IDs and release times. The application sums their stereo outputs, checks silence after the last release, and verifies equal output across block partitions. [Independent voice composition](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
+The same C++ chord example feeds ordered note events to the voice pool in one block and in 8- and 17-frame blocks. It compares each result with the separate-voice mix.
+
 The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)
 
 The C ABI 1 pool uses the existing sine event layout for interleaved Float32. The installed C example checks voice exhaustion, release-boundary reuse, budget refusal and reset. The Windows DLL preserves all prior ABI 1 exports. [C voice pool](../sdk/portable-dsp/README.md#c-abi-sine-voice-pool)

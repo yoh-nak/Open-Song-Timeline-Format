@@ -1738,6 +1738,8 @@ flowchart LR
 
 El ejemplo prepara una instancia de `SineVoice` para cada nota C, E y G, asigna identificadores distintos y dirige cada note-off a su voz. El anfitrión suma las tres señales estéreo. E termina primero y C y G siguen sonando. Procesar 128 cuadros en un bloque o en bloques de 17 produce las mismas muestras y coincide con las tres señales y sus envolventes.
 
+El mismo ejemplo entrega los eventos ordenados a `SineVoicePool` en un bloque de 128 cuadros, en bloques de 8 y en bloques de 17. El anfitrión resta el inicio del bloque a la posición de cada evento. Un evento al final de un bloque pertenece al siguiente, con desplazamiento cero. Las tres salidas coinciden muestra a muestra con la mezcla de voces individuales.
+
 ![Tres voces con inicios y liberaciones independientes en 128 cuadros](../../../../../sdk/portable-dsp/examples/standalone/three-voice-timeline.svg)
 
 `./example-build/portable_dsp_chord` [Código C++ independiente](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)

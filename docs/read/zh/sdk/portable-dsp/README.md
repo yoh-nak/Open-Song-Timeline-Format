@@ -1738,6 +1738,8 @@ flowchart LR
 
 示例为 C、E、G 各准备一个 `SineVoice` 实例和独立音符 ID。宿主将每个 note-off 发送给相应声部，再叠加三路立体声输出。E 先结束，C 和 G 继续发声。测试分别一次处理 128 帧和按 17 帧分块，比较完整输出并与各正弦波及包络的计算结果核对。
 
+同一示例还会将排序后的事件交给 `SineVoicePool`，分别一次处理 128 帧、按 8 帧分块和按 17 帧分块。宿主用事件位置减去当前块的起始位置。恰好落在块结束位置的事件归入下一块，偏移为零。三次输出均与独立声部混音逐样本一致。
+
 ![128 帧内分别触发和释放的三个声部](../../../../../sdk/portable-dsp/examples/standalone/three-voice-timeline.svg)
 
 `./example-build/portable_dsp_chord` [独立 C++ 源码](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)
