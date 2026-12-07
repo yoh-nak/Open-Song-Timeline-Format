@@ -212,10 +212,14 @@ def run(path, selection, output, observation):
         return "stale"
     replace(path, edited)
     undo.append(original)
-    observation["undoDepth"][1] = len(undo)
+    observation["undoDepth"][1:] = [len(undo)] * 2
     committed = path.read_bytes()
     (output / "reopened.ostf").write_bytes(open_score(path, committed))
     (output / ("saved" + path.suffix)).write_bytes(committed)
+    if "concurrentUndo" in selection:
+        replace(path, Path(selection["concurrentUndo"]).read_bytes())
+    if path.read_bytes() != committed:
+        return "undo-stale"
     replace(path, undo.pop())
     observation["undoDepth"][2] = len(undo)
     assert open_score(path, path.read_bytes()) == score

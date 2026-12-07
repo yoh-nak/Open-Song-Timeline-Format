@@ -1,4 +1,6 @@
 {
+  "標準入出力の編集試験で古いUndoによる上書きを防ぐ": "Prevent stale Undo from overwriting a newer edit in the standard-I/O test",
+  "編集の保存・再読込後に別の変更を保存するケースを、標準入出力の試験にも追加した。古いUndoの拒否と、新しいプロジェクトおよびUndo件数の保持をCoreとOSTFPの両方で確認する。Linux CIの外部アダプター版の52ケースは、成果物を取得してWindowsでも再検証した。": "The portable suite now includes saving a competing edit after reopening the first saved edit. It checks that stale Undo preserves the newer project and Undo depth in Core and OSTFP. The Linux CI external-adapter artifact replayed all 52 earlier cases on Windows.",
   "外部ホストでもOSTF Toolsの標準入出力試験を実行する": "Run the OSTF Tools standard-I/O suite with an external host",
   "外部ホスト用アダプターからも、標準入出力の試験用Toolを呼び出せる。既存の独立したPython参照ホストを外部アダプターとして起動し、JavaScriptホストと照合する。前回のLinux CIの成果物は、ハッシュを照合してWindowsで52ケースを再検証した。": "An external host adapter can call the standard-I/O fixture Tool. The harness launches the independent Python reference host as an external adapter and compares it with JavaScript. The previous Linux CI artifact passed fingerprint verification and a 52-case offline replay on Windows.",
   "OSTF Toolsの編集試験をLinuxとmacOSのCIに追加する": "Add Linux and macOS CI for the OSTF Tools Editing Profile",

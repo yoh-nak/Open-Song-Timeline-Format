@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2523
+[Todos los registros](PROGRESS.md) · 2501–2524
+
+<a id="標準入出力の編集試験で古いundoによる上書きを防ぐ"></a>
+## Impedir que un Deshacer obsoleto sobrescriba un cambio más nuevo en la prueba portable
+
+La prueba portable guarda otro cambio tras guardar y reabrir la edición original. Comprueba que un Deshacer obsoleto conserva el proyecto más reciente y el recuento de Deshacer en Core y OSTFP. El artefacto de CI de Linux del adaptador externo volvió a verificar los 52 casos previos en Windows.
 
 <a id="外部ホストでもostf-toolsの標準入出力試験を実行する"></a>
 ## Ejecutar las pruebas de OSTF Tools por entrada y salida estándar con un anfitrión externo

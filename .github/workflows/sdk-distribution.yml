@@ -37,7 +37,7 @@ jobs:
         run: |
           evidence="$RUNNER_TEMP/editing-profile-stdio"
           mkdir "$evidence"
-          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply \
+          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict \
             --host-adapter "$(command -v python)" --adapter-arg examples/sdk/tools-editing/host.py \
             --host-build 'Independent Python SDK reference adapter (fixture)' \
             --evidence "$evidence/report.json" --artifacts "$evidence/exports"
@@ -80,7 +80,7 @@ jobs:
           if data["adapterBuild"] != "Independent Python SDK reference adapter (fixture)" or not data["adapterExecutableSha256"]:
               raise SystemExit("Expected the independently launched Python SDK adapter.")
           PY
-            python "$checker" --require-preview --require-preview-apply \
+            python "$checker" --require-preview --require-preview-apply --require-undo-conflict \
               --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
           done
 

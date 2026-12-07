@@ -1159,6 +1159,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
   --verify-evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
 ```
 
+用途 `--require-undo-conflict` 同时用于标准输入输出的实时命令和离线命令，可纳入过期撤销用例。由 `concurrentUndo` 提供竞争项目，宿主在保存并重新打开 Tool 编辑后接收该项目。尝试撤销旧编辑，并导出最终工作项目。验证工具要求返回 `undo-stale`、较新的项目，以及保留的一条 Tool 撤销记录。VST3 测试已包含该用例。Linux 和 macOS 的 CI 也为标准输入输出启用它。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

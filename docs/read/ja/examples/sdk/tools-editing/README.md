@@ -1159,6 +1159,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
   --verify-evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
 ```
 
+用途 `--require-undo-conflict` を標準入出力の実行・オフライン検証コマンドに指定すると、古いUndoの試験を追加する。競合するプロジェクトは `concurrentUndo` にある。Tool編集を保存・再読込してから、このファイルを保存する。元のTool編集に対するUndoを試み、最終プロジェクトを出力する。検証では `undo-stale`、新しいプロジェクト、Tool編集のUndoエントリが1件残ることを確認する。VST3の試験にはこのケースが含まれている。LinuxとmacOSのCIでは標準入出力でも有効にする。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

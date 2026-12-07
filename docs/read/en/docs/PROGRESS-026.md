@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2523
+[All entries](PROGRESS.md) · 2501–2524
+
+<a id="標準入出力の編集試験で古いundoによる上書きを防ぐ"></a>
+## Prevent stale Undo from overwriting a newer edit in the standard-I/O test
+
+The portable suite now includes saving a competing edit after reopening the first saved edit. It checks that stale Undo preserves the newer project and Undo depth in Core and OSTFP. The Linux CI external-adapter artifact replayed all 52 earlier cases on Windows.
 
 <a id="外部ホストでもostf-toolsの標準入出力試験を実行する"></a>
 ## Run the OSTF Tools standard-I/O suite with an external host

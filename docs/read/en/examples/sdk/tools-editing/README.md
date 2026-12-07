@@ -1112,6 +1112,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
   --verify-evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
 ```
 
+Use `--require-undo-conflict` on the live and offline standard-I/O commands to include stale Undo checks. The host receives the competing project at `concurrentUndo` after it saves and reopens the Tool edit. Attempt Undo against that older edit and export the resulting working project. The checker expects `undo-stale`, the newer project, and one retained Tool Undo entry. VST3 runs already include this case. Linux and macOS CI enable it for standard I/O.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

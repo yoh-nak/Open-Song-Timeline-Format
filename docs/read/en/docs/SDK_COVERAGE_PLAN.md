@@ -381,6 +381,8 @@ SDK distribution CI includes Linux and macOS standard-I/O Editing Profile runs w
 
 The standard-I/O Editing Profile runner also accepts an external host adapter and gives it the fixture Tool entry point. SDK distribution CI uses this entry point to launch the Python reference adapter and retains its saved project and Undo observations for offline replay.
 
+An optional standard-I/O case publishes a competing project after the Tool edit is saved and reopened. The checker verifies that stale Undo preserves the newer project and the reported Undo depth. Both Core and OSTFP are covered in the portable CI matrix.
+
 The editing evidence checker also accepts the Node.js reference host as an adapter. Windows verified the 30 native VST3 cases, their three Undo depths and the expected exports. The resulting report identifies the reference build. [Reference adapter command](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 A separate SQLite writer wins a checkpoint race in both Windows formats. The losing typed edit restores its live state and produces no notice or active Undo. The reference host reloads the winning successor, publishes its saved values once, and accepts a fresh edit and exact ZIP Undo. When several revisions were missed, it requires reopening. [Conflicting save and reload example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

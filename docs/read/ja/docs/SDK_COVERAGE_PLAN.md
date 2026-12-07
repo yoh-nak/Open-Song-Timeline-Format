@@ -381,6 +381,8 @@ SDK配布CIには、2種類のプレビュー検証を有効にしたLinuxとmac
 
 標準入出力のEditing Profile検証は、外部アダプターに試験用Toolの入口を渡せる。SDK配布CIは、この入口を使うPython参照アダプターを起動し、保存済みプロジェクトとUndoの観測をオフライン再検証のために保持する。
 
+標準入出力の任意試験では、Tool編集を保存して再読込した後に競合する別のプロジェクトを保存する。古いUndoから新しいプロジェクトと報告されたUndo件数を保持できるか照合する。移植可能なCIの試験ではCoreとOSTFPを対象とする。
+
 編集証跡チェッカーはNode.jsの参照ホストをアダプターとして利用できます。Windowsでは、ネイティブVST3の30ケース、3段階のUndo深度、期待される出力を照合しました。レポートには参照ビルドの識別情報が含まれます。 [参照アダプターのコマンド](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 Windowsの両形式で、別プロセスのSQLite書き込みが先にチェックポイントを確定する競合を試しました。競合で拒否された型付き編集はライブ状態を元に戻し、通知も実行可能なUndoも作りません。参照ホストは先に確定した次の改訂を再読込して保存値を一度だけ公開し、新しい編集とZIPを完全に戻すUndoを受け付けます。複数の改訂を取りこぼした場合は、開き直す必要があります。 [保存競合後に読み直す例](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

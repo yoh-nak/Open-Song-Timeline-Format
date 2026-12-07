@@ -106,7 +106,7 @@ def verify_undo_depth(observation, mode):
     return depth
 
 
-def case_matrix(native, preview=False, preview_apply=False):
+def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False):
     for extension in FORMATS:
         for operation in OPERATIONS:
             cases = list(CASES)
@@ -115,6 +115,7 @@ def case_matrix(native, preview=False, preview_apply=False):
             cases.append(("conflict", "rejected"))
             if native:
                 cases = [case for case in cases if case[0] in {"commit", "stale", "decline", "unavailable"}]
+            if native or undo_conflict:
                 cases.append(("undo-conflict", "undo-stale"))
             if preview:
                 cases.append(("preview", "previewed"))
@@ -357,7 +358,8 @@ def retain_artifacts(root, target, inputs, rows):
                 (retained / name).write_bytes(read_artifact(original / name))
 
 
-def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False):
+def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False,
+                    require_undo_conflict=False):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
@@ -368,6 +370,8 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     transport = report["transport"]
     assert transport in {"stdio", "vst3"}
     native = transport == "vst3"
+    undo_conflict = report.get("undoConflictEvidence", False)
+    assert type(undo_conflict) is bool and (native or undo_conflict or not require_undo_conflict), "The report needs stale Undo evidence"
     adapter = report["adapterExecutableSha256"] is not None
     assert not adapter or report["adapterBuild"]
     hosts = ("js", "adapter" if adapter else "py")
@@ -379,7 +383,8 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
         assert json.loads(verify_saved(source, demo, extension, bounded=True)) == core
         assert json.loads(verify_saved(competitor, demo, extension, bounded=True)) == edited
         inputs[extension] = (source, competitor)
-    for row, (extension, operation, mode, status) in zip(report["cases"], case_matrix(native, preview, preview_apply), strict=True):
+    matrix = case_matrix(native, preview, preview_apply, undo_conflict)
+    for row, (extension, operation, mode, status) in zip(report["cases"], matrix, strict=True):
         assert (row["format"], row["operation"], row["case"]) == (extension, operation, mode)
         wire, outputs = case_files(extension, mode)
         source, competitor = inputs[extension]
@@ -416,6 +421,7 @@ def main():
     parser.add_argument("--verify-evidence", type=Path, help="Compare an existing report with its retained artifacts without starting a host")
     parser.add_argument("--require-preview", action="store_true", help="Run preview-only cases or require them in a saved report")
     parser.add_argument("--require-preview-apply", action="store_true", help="Run preview-to-Apply cases or require them in a saved report")
+    parser.add_argument("--require-undo-conflict", action="store_true", help="Run stale Undo cases or require them in a saved report")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run the conformance checker without Python optimization.")
@@ -442,7 +448,7 @@ def main():
     demo = (DEMO / "a-path-into-the-chorus.ostfp").read_bytes()
     if args.verify_evidence:
         count = verify_evidence(args.verify_evidence, args.artifacts, core, edited, demo,
-                                args.require_preview, args.require_preview_apply)
+                                args.require_preview, args.require_preview_apply, args.require_undo_conflict)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -456,7 +462,8 @@ def main():
             concurrent = make_project(competitor, demo) if package else competitor
             input_identities[extension] = {"originalSha256": sha256(base), "competitorSha256": sha256(concurrent)}
             inputs[extension] = (base, concurrent)
-        for extension, operation, mode, status in case_matrix(native, args.require_preview, args.require_preview_apply):
+        matrix = case_matrix(native, args.require_preview, args.require_preview_apply, args.require_undo_conflict)
+        for extension, operation, mode, status in matrix:
             base, concurrent = inputs[extension]
             rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter))
         if args.artifacts:
@@ -469,6 +476,7 @@ def main():
                 "testRevision": 1,
                 "previewEvidence": args.require_preview,
                 "previewApplyEvidence": args.require_preview_apply,
+                "undoConflictEvidence": args.require_undo_conflict,
                 "transport": "vst3" if native else "stdio",
                 "toolSha256": tool_sha256,
                 "loaderSha256": sha256(native[0].read_bytes()) if native else None,

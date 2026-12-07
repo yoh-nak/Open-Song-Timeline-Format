@@ -1,4 +1,10 @@
 {
+  ", the newer project, and one retained Tool Undo entry. VST3 runs already include this case. Linux and macOS CI enable it for standard I/O.": "、较新的项目，以及保留的一条 Tool 撤销记录。VST3 测试已包含该用例。Linux 和 macOS 的 CI 也为标准输入输出启用它。",
+  "An optional standard-I/O case publishes a competing project after the Tool edit is saved and reopened. The checker verifies that stale Undo preserves the newer project and the reported Undo depth. Both Core and OSTFP are covered in the portable CI matrix.": "可选的标准输入输出用例会在保存并重新打开 Tool 编辑后保存一个竞争项目。验证工具检查过期撤销是否保留更新后的项目和报告的撤销深度。可移植 CI 用例覆盖 Core 和 OSTFP。",
+  "after it saves and reopens the Tool edit. Attempt Undo against that older edit and export the resulting working project. The checker expects": "提供竞争项目，宿主在保存并重新打开 Tool 编辑后接收该项目。尝试撤销旧编辑，并导出最终工作项目。验证工具要求返回",
+  "on the live and offline standard-I/O commands to include stale Undo checks. The host receives the competing project at": "同时用于标准输入输出的实时命令和离线命令，可纳入过期撤销用例。由",
+  "標準入出力の編集試験で古いUndoによる上書きを防ぐ": "在标准输入输出编辑测试中防止旧撤销覆盖较新的更改",
+  "編集の保存・再読込後に別の変更を保存するケースを、標準入出力の試験にも追加した。古いUndoの拒否と、新しいプロジェクトおよびUndo件数の保持をCoreとOSTFPの両方で確認する。Linux CIの外部アダプター版の52ケースは、成果物を取得してWindowsでも再検証した。": "可移植测试在保存并重新打开 Tool 编辑后保存另一个变更，检查旧撤销是否被拒绝，并在 Core 与 OSTFP 中保留较新的项目及撤销计数。Linux CI 的外部适配器产物已在 Windows 上离线复查原有 52 个用例。",
   ", the path to the fixture's JavaScript entry point. Invoke it with Node.js and": "，即测试工具的 JavaScript 入口。以 Node.js 启动并传入",
   "Run an external adapter over standard I/O": "通过标准输入输出运行外部适配器",
   "The standard-I/O Editing Profile runner also accepts an external host adapter and gives it the fixture Tool entry point. SDK distribution CI uses this entry point to launch the Python reference adapter and retains its saved project and Undo observations for offline replay.": "标准输入输出的编辑配置测试也接受外部宿主适配器，并提供测试工具入口。SDK 分发 CI 通过该入口启动 Python 参考适配器，并保存项目与撤销观测供离线复查。",
