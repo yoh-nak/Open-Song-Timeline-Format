@@ -3848,6 +3848,8 @@ Add `--export-replay NEW_DIR` to save `release.ostfp`, `reference.f32le` and `re
 python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --host-pcm HOST_OUTPUT.f32le
 ```
 
+Use `--write-host-receipt` with `--opened-archive`, `--host-name` and `--host-build` to save the comparison to a new JSON file. `--verify-host-receipt` rechecks the receipt against the PCM and the supplied input OSTFP. The host supplies its name, build and input file. The receipt marks restoration of the DAW's routing as unverified.
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

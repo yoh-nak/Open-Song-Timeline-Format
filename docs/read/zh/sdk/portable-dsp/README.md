@@ -3992,6 +3992,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST
 python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --host-pcm HOST_OUTPUT.f32le
 ```
 
+使用 `--write-host-receipt` 以及 `--opened-archive`、`--host-name` 和 `--host-build`，将比较结果保存到新的 JSON 文件。`--verify-host-receipt` 可用 PCM 和提交的输入 OSTFP 重新核对记录。宿主的名称、构建版本和输入文件由提交方提供。DAW 内部路由恢复会标记为未验证。
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

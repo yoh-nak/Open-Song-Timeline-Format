@@ -3992,6 +3992,8 @@ JavaScript SDK とも比較する場合は `npm --prefix sdk/typescript run buil
 python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --host-pcm HOST_OUTPUT.f32le
 ```
 
+比較結果を新しい JSON に保存するには、`--write-host-receipt` と `--opened-archive`、`--host-name`、`--host-build` を指定します。`--verify-host-receipt` で、PCM と提出された入力 OSTFP を使って照合をやり直せます。ホスト名、ビルド、入力ファイルは出力を提出する側が指定します。DAW 内部の経路復元は「未検証」と記録されます。
+
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

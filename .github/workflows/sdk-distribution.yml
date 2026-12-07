@@ -218,6 +218,7 @@ jobs:
             "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
             --checkpoint --compare-js --export-replay "$work/sidechain-replay"
           python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py "$work/sidechain-replay"
+          python -B examples/sdk/tools-editing/test_clap_host_capture.py "$work/sidechain-replay"
           PYTHONPATH=sdk/python/src python -B examples/sdk/compare-high-pass-biquad.py \
             "$work/install/lib/libportable_dsp_c.so" --audition "$work/audition/clap-24.wav" \
             "$work/effects/high-pass-half-gain.wav" --output-directory "$project"

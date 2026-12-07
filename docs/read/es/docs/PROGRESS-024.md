@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2391
+[Todos los registros](PROGRESS.md) · 2301–2392
+
+<a id="ホストのclap出力と入力ostfpを照合記録に残す"></a>
+## Registrar la salida CLAP y el OSTFP de entrada en un recibo
+
+En Windows se capturó la salida del host JavaScript de referencia y se generó un recibo con el nombre, la compilación y las identidades del OSTFP de entrada y del PCM. La nueva comprobación rechazó otro archivo de entrada y un recibo modificado para declarar el enrutamiento restaurado. El recibo registra la coincidencia del PCM y deja sin verificar el enrutamiento interno del DAW. La publicación formal sigue en pausa.
 
 <a id="第三者ホスト向けにclap再生の検証セットを出力する"></a>
 ## Exportar una prueba de reproducción CLAP para otros hosts

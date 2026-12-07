@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ホストのCLAP出力と入力OSTFPを照合記録に残す
+
+WindowsでJavaScript参照ホストの出力を採取し、ホスト名、ビルド、入力OSTFPとPCMの識別情報を含む照合記録を生成した。別の入力OSTFPや、経路復元を検証済みに変更した記録を再照合で拒否した。PCMの一致は記録し、DAW内部の経路復元は未検証とした。正式リリースは保留。
+
 ## 第三者ホスト向けにCLAP再生の検証セットを出力する
 
 Windowsの参照ホストで入力OSTFP、参照PCM、照合記録を出力した。プラグインを起動しない検査で保存経路と素材をたどり、4500フレームの出力を独立計算と照合した。PCMを書き換えると、ハッシュを更新した場合も拒否した。GitHubの自動検証に参照セットの出力を追加した。正式リリースは保留。

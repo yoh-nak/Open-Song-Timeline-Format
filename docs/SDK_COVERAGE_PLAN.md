@@ -676,6 +676,8 @@ The exercise extends the same offline edit and replay check to silence and repor
 
 The CLAP replay evidence export contains the saved OSTFP, observed Float32 PCM and a receipt. A separate checker verifies the saved state and route, the two bound WAV slices and the response calculated from the detector samples. It can also check stereo PCM supplied by an external host without loading a plug-in.
 
+The capture checker can record a supplied host name, build, input archive identity and PCM identity in a new receipt. It verifies the PCM comparison against the original fixture, with project routing restoration recorded as unverified. The Windows exercise checks a real reference-host capture and rejects a different archive or a changed routing claim.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

@@ -94,7 +94,7 @@ def save_replay_evidence(directory, archive, channel_id, device_id, pcm, probe, 
     (directory / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
 
-def verify_replay_evidence(directory, host_pcm=None):
+def _read_verified_replay(directory):
     receipt = json.loads((directory / "receipt.json").read_text(encoding="utf-8"))
     assert receipt["format"] == "OSTF-CLAP-Sidechain-Replay-1" and receipt["processor"] == PROCESSOR
     archive = (directory / "release.ostfp").read_bytes()
@@ -105,16 +105,77 @@ def verify_replay_evidence(directory, host_pcm=None):
     assert receipt["output"] == {"encoding": "float32le-interleaved", "sampleRate": RATE, "channels": 2,
                                  "frames": inputs["program"]["frames"], **identity(pcm)}, "PCM receipt mismatch"
     check_pcm(pcm, dry, key)
+    return receipt, dry, key, pcm
+
+
+def verify_replay_evidence(directory, host_pcm=None):
+    receipt, dry, key, _ = _read_verified_replay(directory)
     if host_pcm is not None:
         check_pcm(host_pcm.read_bytes(), dry, key)
-    return inputs["program"]["frames"]
+    return receipt["output"]["frames"]
+
+
+def make_host_capture_receipt(directory, host_pcm, opened_archive, host_name, host_build):
+    if not all(isinstance(value, str) and value.strip() for value in (host_name, host_build)):
+        raise ValueError("A host name and build are required")
+    receipt, dry, key, reference = _read_verified_replay(directory)
+    archive_identity = identity(opened_archive.read_bytes())
+    if archive_identity != receipt["archive"]:
+        raise ValueError("The supplied host input archive differs from the reference OSTFP")
+    observed = host_pcm.read_bytes()
+    check_pcm(observed, dry, key)
+    return {
+        "format": "OSTF-CLAP-Sidechain-Host-Capture-1",
+        "host": {"name": host_name, "build": host_build},
+        "suppliedInputArchive": archive_identity,
+        "referenceOutput": identity(reference),
+        "capture": {"encoding": "float32le-interleaved", "sampleRate": RATE, "channels": 2,
+                    "frames": receipt["output"]["frames"], **identity(observed)},
+        "comparison": {"pcmMatchesFixture": True, "byteIdenticalToReference": observed == reference,
+                       "projectRoutingRestoration": "unverified"},
+    }
+
+
+def verify_host_capture_receipt(directory, host_pcm, opened_archive, capture_receipt):
+    supplied = json.loads(capture_receipt.read_text(encoding="utf-8"))
+    host = supplied["host"]
+    actual = make_host_capture_receipt(directory, host_pcm, opened_archive, host["name"], host["build"])
+    if supplied != actual:
+        raise ValueError("Host capture receipt differs from the verified comparison")
+    return actual
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--host-pcm", type=Path, help="also compare interleaved stereo Float32 LE without a header")
+    receipts = parser.add_mutually_exclusive_group()
+    receipts.add_argument("--write-host-receipt", type=Path, help="save a capture comparison to a new JSON file")
+    receipts.add_argument("--verify-host-receipt", type=Path, help="recheck a saved capture comparison")
+    parser.add_argument("--opened-archive", type=Path, help="input OSTFP supplied by the capturing host")
+    parser.add_argument("--host-name")
+    parser.add_argument("--host-build")
     args = parser.parse_args()
+    if args.write_host_receipt or args.verify_host_receipt:
+        if args.host_pcm is None or args.opened_archive is None:
+            parser.error("host receipts require --host-pcm and --opened-archive")
+        if args.write_host_receipt:
+            if not args.host_name or not args.host_build:
+                parser.error("--write-host-receipt requires --host-name and --host-build")
+            result = make_host_capture_receipt(args.directory, args.host_pcm, args.opened_archive,
+                                               args.host_name, args.host_build)
+            with args.write_host_receipt.open("x", encoding="utf-8") as output:
+                json.dump(result, output, indent=2)
+                output.write("\n")
+        else:
+            if args.host_name is not None or args.host_build is not None:
+                parser.error("--verify-host-receipt reads the host name and build from the receipt")
+            result = verify_host_capture_receipt(args.directory, args.host_pcm, args.opened_archive,
+                                                 args.verify_host_receipt)
+        print(f"Verified {result['capture']['frames']} host PCM frames. Project routing restoration remains unverified.")
+        return
+    if args.opened_archive is not None or args.host_name is not None or args.host_build is not None:
+        parser.error("capture metadata requires --write-host-receipt or --verify-host-receipt")
     frames = verify_replay_evidence(args.directory, args.host_pcm)
     print(f"Verified {frames} stereo frames and the saved CLAP state, route and WAV slices.")
 

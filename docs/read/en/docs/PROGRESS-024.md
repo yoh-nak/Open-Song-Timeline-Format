@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2391
+[All entries](PROGRESS.md) · 2301–2392
+
+<a id="ホストのclap出力と入力ostfpを照合記録に残す"></a>
+## Record CLAP host output and input OSTFP in a capture receipt
+
+The Windows run captured output from the JavaScript reference host and generated a comparison receipt with the host name, build, input OSTFP and PCM identities. Rechecking rejected a different input archive and an edited receipt claiming routing restoration. The receipt records the PCM match and leaves internal DAW routing unverified. Formal release remains on hold.
 
 <a id="第三者ホスト向けにclap再生の検証セットを出力する"></a>
 ## Export a CLAP replay fixture for external hosts
