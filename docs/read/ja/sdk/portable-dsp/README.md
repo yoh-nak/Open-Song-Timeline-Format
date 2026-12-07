@@ -1827,6 +1827,12 @@ python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_w
 Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain.exe ./audio
 ```
 
+コマンドラインで `compare` に2つのWAVのファイル名を渡すと、同じ位置の区間どうしを比較できます。測定範囲を指定する場合は `--start-frame` と `--frame-count` を組み合わせます。`--include-rms` は範囲全体のRMS、`--include-window-rms` は区間ごとのRMSを追加します。結果はJSONの `compare` リクエストと同じです。対応する機能は、同じコマンド位置に `describe-comparison` を指定して確認できます。
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --frames-per-window 1024 --include-rms
+```
+
 次のリクエストでツール名、入力スキーマ、対応音声形式、結果とエラーの形式の版を確認できます。
 
 ```json

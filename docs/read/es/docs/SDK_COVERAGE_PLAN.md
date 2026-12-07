@@ -72,6 +72,8 @@ Los descriptores WAV de voz sinusoidal, envío con retardo y grupo de voces publ
 
 La unión estéreo y la concatenación publican los requisitos de igualdad entre entradas en el CLI, la herramienta JSON local y MCP.
 
+El adaptador WAV local ofrece `compare` y `describe-comparison` para comparar picos y RMS alineados y consultar las capacidades. Ambos reutilizan los contratos de entrada y resultado del JSON local.
+
 Las herramientas WAV autónomas también leen PCM16 y PCM24 empaquetado en WAVE_FORMAT_EXTENSIBLE cuando los bits válidos coinciden con el ancho del contenedor y la máscara indica mono frontal central o estéreo frontal izquierdo y derecho. CLI Windows verifica ambos anchos y disposiciones. MCP procesa PCM24 mono extensible. La escritura usa cabeceras PCM clásicas. [Formatos de entrada WAV](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 La inspección y la extracción autónomas admiten 24 bits válidos en un contenedor PCM extensible de 32 bits. La extracción conserva las muestras válidas en PCM24 empaquetado. CLI y MCP en Windows verifican metadatos, extremos con signo, intervalos e igualdad de bytes. CLI rechaza bytes bajos distintos de cero y elimina la salida interrumpida. [Importación PCM24](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

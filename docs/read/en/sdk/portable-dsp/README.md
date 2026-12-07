@@ -1743,6 +1743,12 @@ python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_w
 Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain.exe ./audio
 ```
 
+Pass `compare` with two WAV file names to measure aligned windows directly from the command line. Add `--start-frame` and `--frame-count` together to limit the measurement. `--include-rms` adds range RMS and `--include-window-rms` adds RMS per window. The command prints the same JSON result as the `compare` request. Use `describe-comparison` in the same command position to discover the supported capabilities.
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --frames-per-window 1024 --include-rms
+```
+
 Use this request to discover the tool name, input schema, supported audio format, and result and error versions.
 
 ```json

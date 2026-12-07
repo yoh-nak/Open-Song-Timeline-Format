@@ -1827,6 +1827,12 @@ python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_w
 Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain.exe ./audio
 ```
 
+在命令行中用 `compare` 指定两个 WAV 文件名，即可比较对齐的窗口。可同时指定 `--start-frame` 和 `--frame-count` 来限定测量范围。`--include-rms` 添加整段 RMS，`--include-window-rms` 添加逐窗口 RMS。命令返回与 JSON `compare` 请求相同的结果。可在同一命令位置使用 `describe-comparison` 查询支持的功能。
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --frames-per-window 1024 --include-rms
+```
+
 使用此请求查询工具名称、输入架构、受支持的音频格式以及结果和错误格式的版本。
 
 ```json

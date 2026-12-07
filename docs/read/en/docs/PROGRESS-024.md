@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2329
+[All entries](PROGRESS.md) · 2301–2330
+
+<a id="ローカルcliから2つのwavを比較する"></a>
+## Compare two WAV files from the local CLI
+
+The standalone WAV tool accepts the original and processed file names with `compare` and returns aligned peaks and RMS as JSON. Its `describe-comparison` command reports supported inputs and options. The formal release remains on hold.
 
 <a id="wav比較中の元ファイル変更を検出する"></a>
 ## Detect source-file changes during a WAV comparison

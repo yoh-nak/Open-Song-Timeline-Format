@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2329
+[Todos los registros](PROGRESS.md) · 2301–2330
+
+<a id="ローカルcliから2つのwavを比較する"></a>
+## Comparar dos WAV desde la CLI local
+
+La herramienta WAV independiente recibe los nombres de entrada y salida con `compare` y devuelve picos y RMS alineados como JSON. `describe-comparison` informa de las entradas y opciones disponibles. La publicación formal sigue en pausa.
 
 <a id="wav比較中の元ファイル変更を検出する"></a>
 ## Detectar cambios en el WAV de entrada durante la comparación

@@ -1827,6 +1827,12 @@ python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_w
 Get-Content -Raw request.json | python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain.exe ./audio
 ```
 
+Usa `compare` con dos nombres de WAV para comparar ventanas alineadas desde la línea de comandos. Especifica `--start-frame` y `--frame-count` juntos para acotar la medición. `--include-rms` añade el RMS del rango y `--include-window-rms` añade el RMS por ventana. El comando devuelve el mismo JSON que la solicitud `compare`. Usa `describe-comparison` en la misma posición para consultar las opciones disponibles.
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --frames-per-window 1024 --include-rms
+```
+
 Usa esta solicitud para consultar el nombre de la herramienta, el esquema de entrada, el formato de audio admitido y las versiones de los resultados y errores.
 
 ```json

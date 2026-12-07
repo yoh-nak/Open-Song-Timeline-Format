@@ -1,4 +1,22 @@
 {
+  "ローカルCLIから2つのWAVを比較する": {
+    "ja": "ローカルCLIから2つのWAVを比較する",
+    "en": "Compare two WAV files from the local CLI",
+    "es": "Comparar dos WAV desde la CLI local",
+    "zh": "通过本地 CLI 比较两个 WAV"
+  },
+  "独立WAVツールの `compare` に元と処理後のファイル名を渡し、区間ごとのピークやRMSをJSONで取得できる。同じアダプターの `describe-comparison` で対応項目を確認できる。正式リリースは保留。": {
+    "ja": "独立WAVツールの `compare` に元と処理後のファイル名を渡し、区間ごとのピークやRMSをJSONで取得できる。同じアダプターの `describe-comparison` で対応項目を確認できる。正式リリースは保留。",
+    "en": "The standalone WAV tool accepts the original and processed file names with `compare` and returns aligned peaks and RMS as JSON. Its `describe-comparison` command reports supported inputs and options. The formal release remains on hold.",
+    "es": "La herramienta WAV independiente recibe los nombres de entrada y salida con `compare` y devuelve picos y RMS alineados como JSON. `describe-comparison` informa de las entradas y opciones disponibles. La publicación formal sigue en pausa.",
+    "zh": "独立 WAV 工具通过 `compare` 接收原始和处理后文件的名称，并以 JSON 返回对齐的峰值和 RMS。`describe-comparison` 会报告支持的输入和选项。正式发布仍暂缓。"
+  },
+  "The local WAV adapter offers `compare` and `describe-comparison` subcommands for aligned peak and RMS comparisons and capability discovery. Both reuse the local JSON request and result contracts.": {
+    "en": "The local WAV adapter offers `compare` and `describe-comparison` subcommands for aligned peak and RMS comparisons and capability discovery. Both reuse the local JSON request and result contracts.",
+    "ja": "ローカル WAV アダプターの `compare` と `describe-comparison` で、位置をそろえたピークとRMSの比較と、対応機能の確認を行える。入出力にはローカルJSONと同じ契約を使う。",
+    "es": "El adaptador WAV local ofrece `compare` y `describe-comparison` para comparar picos y RMS alineados y consultar las capacidades. Ambos reutilizan los contratos de entrada y resultado del JSON local.",
+    "zh": "本地 WAV 适配器提供 `compare` 和 `describe-comparison` 子命令，用于比较对齐的峰值和 RMS，以及查询支持的功能。两者沿用本地 JSON 的请求和结果约定。"
+  },
   "WAV比較中の元ファイル変更を検出する": {
     "ja": "WAV比較中の元ファイル変更を検出する",
     "en": "Detect source-file changes during a WAV comparison",

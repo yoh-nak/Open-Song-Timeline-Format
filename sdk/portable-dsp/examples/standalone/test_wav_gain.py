@@ -593,6 +593,20 @@ def check_local_tool(tool, root, descriptor):
         "beforeRmsLinear": [1 / 32768], "afterRmsLinear": [2 / 32768], "rmsDeltaLinear": [1 / 32768],
     }]
     assert window_rms["rmsDeltaLinear"] == rms["rmsDeltaLinear"]
+    files_before = {path.name: path.read_bytes() for path in audio.iterdir() if not path.is_symlink()}
+    cli = [*adapter, "compare", "limits.wav", destination, "--frames-per-window", "1"]
+    description = subprocess.check_output([*adapter, "describe-comparison"], stdin=subprocess.DEVNULL)
+    assert json.loads(description) == {"result": compare_tool}
+    command = [*cli, "--start-frame", "0", "--frame-count", "1", "--include-rms", "--include-window-rms"]
+    result = subprocess.check_output(command, stdin=subprocess.DEVNULL)
+    expected = request({"method": "compare", "arguments": inputs | {
+        "startFrame": 0, "frameCount": 1, "includeRms": True, "includeWindowRms": True,
+    }})
+    assert json.loads(result) == {"result": expected}
+    invalid = subprocess.run([*cli, "--start-frame", "0"], stdin=subprocess.DEVNULL, capture_output=True)
+    assert invalid.returncode == 1 and not invalid.stderr
+    assert json.loads(invalid.stdout) == {"error": {"errorVersion": 1, "code": "invalid_frame_range"}}
+    assert {path.name: path.read_bytes() for path in audio.iterdir() if not path.is_symlink()} == files_before
     request({"method": "compare", "arguments": inputs | {"includeWindowRms": 1}}, "invalid_request")
     dc = request({"method": "compare", "arguments": inputs | {"includeWindowDcOffset": True}})
     assert dc["windows"] == [compared["windows"][0] | {

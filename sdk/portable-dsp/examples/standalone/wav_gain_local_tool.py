@@ -573,12 +573,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tool", type=Path, help="Path to the built portable_dsp_wav_gain executable")
     parser.add_argument("audio_directory", type=Path, help="Trusted existing directory for inputs and results")
+    commands = parser.add_subparsers(dest="command")
+    commands.add_parser("describe-comparison", help="Print the comparison request schema and capabilities.")
+    compare = commands.add_parser("compare", help="Compare two WAV files by name in the audio directory.")
+    compare.add_argument("before", help="Original WAV file name.")
+    compare.add_argument("after", help="Processed WAV file name.")
+    compare.add_argument("--frames-per-window", dest="framesPerWindow", type=int, required=True)
+    compare.add_argument("--start-frame", dest="startFrame", type=int)
+    compare.add_argument("--frame-count", dest="frameCount", type=int)
+    compare.add_argument("--include-rms", dest="includeRms", action="store_true", default=None)
+    compare.add_argument("--include-window-rms", dest="includeWindowRms", action="store_true", default=None)
     options = parser.parse_args()
     try:
-        try:
-            request = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
-        except ValueError as error:
-            raise ToolError("invalid_request") from error
+        if options.command == "compare":
+            arguments = {name: value for name, value in vars(options).items()
+                         if name not in {"tool", "audio_directory", "command"} and value is not None}
+            request = {"method": "compare", "arguments": arguments}
+        elif options.command == "describe-comparison":
+            request = {"method": "describe_comparison"}
+        else:
+            try:
+                request = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+            except ValueError as error:
+                raise ToolError("invalid_request") from error
         directory = options.audio_directory.resolve()
         if not directory.is_dir():
             raise ToolError("invalid_audio_directory")
