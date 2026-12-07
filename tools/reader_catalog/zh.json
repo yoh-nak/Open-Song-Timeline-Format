@@ -1,4 +1,7 @@
 {
+  "The direct and MCP phrase auditions accept a half-open Source Tick interval on Core and OSTFP. This selection uses the tempo map to place notes and supports scores with meter changes.": "Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间。此模式使用速度映射安排音符，支持拍号变化。",
+  "拍子が変わるスコアをSource Tickで区間試聴する": "按 Source Tick 试听含拍号变化的乐曲片段",
+  "通常の試聴とMCP経由の試聴で、Source Tickの開始と終了を指定できる。ノートが区間に収まることを確認し、音声フレーム位置はテンポマップから求める。正式リリースは保留。": "直接试听和 MCP 试听可以指定起止 Source Tick。客户端检查音符是否完整位于区间内，并依据速度映射计算音频帧。正式发布暂缓。",
   "The phrase audition client also opens the saved WAV, matches its header against the same request and reads its final PCM frame to detect truncation. This check runs on the regular render path without the optional WAV inspector.": "乐句试听客户端还会打开已保存的 WAV，将头部与同一请求核对，并读取最后一个 PCM 帧来检测截断。常规渲染流程无需可选的 WAV 检查工具即可执行此检查。",
   "フレーズ試聴の書き出し後にWAV本体を開き、ヘッダーの形式とフレーム数を照合する。最終PCMフレームを読み、ヘッダーに正しいフレーム数があっても末尾が欠けたファイルを検出する。正式リリースは保留。": "输出试听音频后，客户端会打开 WAV 并检查头部格式和帧数，再读取最后一个 PCM 帧。即使头部标注的帧数正确，也能发现尾部缺失。正式发布暂缓。",
   "試聴WAVのヘッダーと最終フレームを検査する": "检查试听 WAV 的头部及最后一帧",

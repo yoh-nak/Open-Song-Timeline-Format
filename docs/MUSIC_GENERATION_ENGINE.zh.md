@@ -436,6 +436,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 若要使用编曲备注中的显示小节号，请用 `--display-bar` 代替 `--start-bar`。Core 设置 `timeline.barOrigin: 12` 时，`--display-bar 13 --bars 1` 与 `--start-bar 2 --bars 1` 选择相同的音频。直接试听和 MCP 试听都支持此选项。按显示小节号选择时，Core 必须明确指定小节编号起点。
 
+在任一试听命令中使用 `--source-ticks 1440 2880`，即可选取 Core 时间线上的半开区间，乐曲中有拍号变化时也适用。请单独指定这个选项。音频帧位置仍随速度变化计算。请选择能完整包含每个被试听音符的区间边界。
+
 在任一试听命令中加上 `--note-velocity`，即可将旋律、贝斯或已启用的鼓点提示音的增益乘以音符保存的 `velocity / 127`。例如，力度为 64 时，增益约为通常的一半。没有保存力度的音符使用通常的增益。音高和发音位置仍沿用乐曲文件中的数值。
 
 只听贝斯时使用 `--part bass`。同时听旋律和鼓点提示音时使用 `--part lead --part drums`。显式选择声部时只用 `--part` 指定声部。两种试听命令均可结合小节选择和可选的力度调整。

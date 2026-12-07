@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2348
+[Todos los registros](PROGRESS.md) · 2301–2349
+
+<a id="拍子が変わるスコアをsource-tickで区間試聴する"></a>
+## Escuchar por ticks de origen un fragmento con cambios de compás
+
+La escucha directa y mediante MCP acepta los ticks de origen inicial y final. Comprueba que las notas queden dentro del intervalo y usa el mapa de tempo para calcular los fotogramas de audio. La publicación formal queda en espera.
 
 <a id="試聴wavのヘッダーと最終フレームを検査する"></a>
 ## Comprobar la cabecera y el último fotograma del WAV de escucha

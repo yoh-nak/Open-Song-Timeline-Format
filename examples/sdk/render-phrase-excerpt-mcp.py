@@ -28,9 +28,13 @@ ROUTING_OPTIONS = ("lead-track", "bass-track", "drum-track", "kick-slot", "snare
 
 
 def prepare(score, program_path, *, start_bar, display_bar, bars, drum_cues, note_velocity, parts, routing,
-            include_score_clock):
-    command = [sys.executable, str(HERE / "preview-generated-phrase.py"), str(score), str(program_path), "--bars", str(bars)]
-    if display_bar is not None:
+            include_score_clock, source_ticks=None):
+    command = [sys.executable, str(HERE / "preview-generated-phrase.py"), str(score), str(program_path)]
+    if bars is not None:
+        command.extend(("--bars", str(bars)))
+    if source_ticks is not None:
+        command.extend(("--source-ticks", *map(str, source_ticks)))
+    elif display_bar is not None:
         command.extend(("--display-bar", str(display_bar)))
     elif start_bar is not None:
         command.extend(("--start-bar", str(start_bar)))
@@ -266,7 +270,8 @@ def main():
     start = parser.add_mutually_exclusive_group()
     start.add_argument("--start-bar", type=int, help="One-based bar counted from Source Tick zero (default: 1).")
     start.add_argument("--display-bar", type=int, help="Displayed number based on the score's timeline.barOrigin.")
-    parser.add_argument("--bars", type=int, default=2)
+    start.add_argument("--source-ticks", type=int, nargs=2, metavar=("START", "END"), help="Half-open Source Tick interval.")
+    parser.add_argument("--bars", type=int, help="Number of bars (default: 2).")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--drum-cues", action="store_true", help="Add pitched drum cues to lead and bass.")
     selection.add_argument("--part", action="append", choices=("lead", "bass", "drums"),
@@ -294,6 +299,8 @@ def main():
     parser.add_argument("--compare-summary-only", action="store_true",
                         help="Compare range-level peak and RMS without windows or an SVG.")
     options = parser.parse_args()
+    if options.source_ticks is not None and options.bars is not None:
+        parser.error("--source-ticks and --bars are mutually exclusive")
     if options.measure_window_frames is not None and options.measure_with is None:
         parser.error("--measure-window-frames requires --measure-with")
     if options.measurement_svg is not None and options.measure_window_frames is None:
@@ -306,7 +313,10 @@ def main():
         parser.error("--compare-score requires --measure-window-frames or --compare-summary-only")
     if options.destination is None and options.measure_with is None:
         parser.error("supply a destination unless using --measure-with")
-    start_bar = 1 if options.start_bar is None else options.start_bar
+    excerpt_defaults = {} if options.source_ticks is not None else {
+        "startBar": 1 if options.start_bar is None else options.start_bar,
+        "barCount": 2 if options.bars is None else options.bars,
+    }
     try:
         library = options.library.resolve(strict=True)
         inspector = options.measure_with.resolve(strict=True) if options.measure_with is not None else None
@@ -318,6 +328,7 @@ def main():
                 destination = directory / "audition.wav"
             selection_options = {
                 "start_bar": options.start_bar, "display_bar": options.display_bar, "bars": options.bars,
+                "source_ticks": options.source_ticks,
                 "drum_cues": options.drum_cues, "note_velocity": options.note_velocity, "parts": options.part,
                 "include_score_clock": options.include_score_clock,
                 "routing": {option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS},
@@ -360,14 +371,14 @@ def main():
                     compared_score_clock = compared_excerpt.get("scoreClock")
                     if compared_score_clock is not None:
                         result["comparedPeakScorePositions"] = peak_score_positions(compared_inspection, compared_score_clock)
-                result["comparedExcerpt"] = {"startBar": start_bar, "barCount": options.bars, **compared_excerpt}
+                result["comparedExcerpt"] = excerpt_defaults | compared_excerpt
             if options.measurement_svg is not None or compared_inspection is not None:
                 result.update(present_measurements(result["inspection"], directory, comparison=compared_inspection,
                                                    plot=options.measurement_svg, score_clock=excerpt.get("scoreClock"),
                                                    compared_score_clock=compared_score_clock))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
-    print(json.dumps(result | {"excerpt": {"startBar": start_bar, "barCount": options.bars, **excerpt}},
+    print(json.dumps(result | {"excerpt": excerpt_defaults | excerpt},
                      ensure_ascii=True))
 
 

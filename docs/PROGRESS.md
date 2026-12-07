@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 拍子が変わるスコアをSource Tickで区間試聴する
+
+通常の試聴とMCP経由の試聴で、Source Tickの開始と終了を指定できる。ノートが区間に収まることを確認し、音声フレーム位置はテンポマップから求める。正式リリースは保留。
+
 ## 試聴WAVのヘッダーと最終フレームを検査する
 
 フレーズ試聴の書き出し後にWAV本体を開き、ヘッダーの形式とフレーム数を照合する。最終PCMフレームを読み、ヘッダーに正しいフレーム数があっても末尾が欠けたファイルを検出する。正式リリースは保留。

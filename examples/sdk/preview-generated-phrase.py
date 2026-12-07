@@ -35,18 +35,7 @@ def read_score(source):
     return data
 
 
-def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cues=False, note_velocity=False, parts=None,
-                 lead_track="lead", bass_track="bass", drum_track="drums", kick_slot="bd", snare_slot="sd", hat_slot="hh",
-                 include_score_clock=False):
-    if parts is None:
-        parts = PART_IDS if drum_cues else tuple(PITCHED_PARTS)
-    elif drum_cues or not parts or any(part not in PART_IDS for part in parts):
-        raise ValueError("Select one or more of lead, bass and drums, or use drum cues with the default parts.")
-    track_ids = {"lead": lead_track, "bass": bass_track, "drums": drum_track}
-    if len({track_ids[part] for part in parts}) != len(set(parts)):
-        raise ValueError("Select distinct Track IDs for the auditioned parts.")
-    score = json.loads(core, parse_float=Decimal)
-    timeline = score["timeline"]
+def bar_interval(timeline, ppq, start_bar, display_bar, bar_count):
     if display_bar is not None:
         origin = timeline.get("barOrigin")
         if (type(origin) is Decimal and origin.is_finite() and 0 <= origin <= MAX_SAFE_INTEGER
@@ -61,18 +50,43 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
         start_bar = 1
     if type(start_bar) is not int or start_bar <= 0:
         raise ValueError("The audition start bar must be positive.")
+    if bar_count is None:
+        bar_count = 2
     if type(bar_count) is not int or bar_count <= 0:
         raise ValueError("The audition bar count must be positive.")
     meters = timeline["meterChanges"]
     if (len(meters) != 1 or meters[0].get("at") != 0
             or (meters[0].get("numerator"), meters[0].get("denominator")) not in ((3, 4), (4, 4), (6, 8))):
         raise ValueError("The Phrase audition expects fixed 3/4, 4/4 or 6/8 from Source Tick zero.")
-    ppq = score["ppq"]
     ticks_per_bar, remainder = divmod(ppq * 4 * meters[0]["numerator"], meters[0]["denominator"])
     if remainder:
         raise ValueError("Each measure must end on an integer Source Tick.")
     start_tick = (start_bar - 1) * ticks_per_bar
-    end_tick = start_tick + bar_count * ticks_per_bar
+    return start_bar, ticks_per_bar, start_tick, start_tick + bar_count * ticks_per_bar
+
+
+def make_program(core, *, start_bar=None, display_bar=None, bar_count=None, source_ticks=None, drum_cues=False,
+                 note_velocity=False, parts=None, lead_track="lead", bass_track="bass", drum_track="drums",
+                 kick_slot="bd", snare_slot="sd", hat_slot="hh", include_score_clock=False):
+    if parts is None:
+        parts = PART_IDS if drum_cues else tuple(PITCHED_PARTS)
+    elif drum_cues or not parts or any(part not in PART_IDS for part in parts):
+        raise ValueError("Select one or more of lead, bass and drums, or use drum cues with the default parts.")
+    track_ids = {"lead": lead_track, "bass": bass_track, "drums": drum_track}
+    if len({track_ids[part] for part in parts}) != len(set(parts)):
+        raise ValueError("Select distinct Track IDs for the auditioned parts.")
+    score = json.loads(core, parse_float=Decimal)
+    timeline = score["timeline"]
+    ppq = score["ppq"]
+    ticks_per_bar = None
+    if source_ticks is None:
+        start_bar, ticks_per_bar, start_tick, end_tick = bar_interval(timeline, ppq, start_bar, display_bar, bar_count)
+    else:
+        if any(value is not None for value in (start_bar, display_bar, bar_count)):
+            raise ValueError("Source Tick selection cannot be combined with bar selection.")
+        start_tick, end_tick = source_ticks
+        if type(start_tick) is not int or type(end_tick) is not int or not 0 <= start_tick < end_tick <= MAX_SAFE_INTEGER:
+            raise ValueError("Expected a nonnegative half-open Source Tick interval with start before end.")
     frame_at = source_frame_clock(timeline["tempoChanges"], ppq, SAMPLE_RATE)
     origin_frame = frame_at(start_tick)
 
@@ -143,6 +157,8 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
     summary = {"tracks": counts, "frames": program["frames"], "eventCount": len(events)}
     if display_bar is not None:
         summary.update(startBar=start_bar, displayBar=display_bar)
+    if source_ticks is not None:
+        summary.update(startTick=start_tick, endTick=end_tick)
     if note_velocity:
         summary["noteVelocity"] = True
     if release < RELEASE_FRAMES:
@@ -158,8 +174,10 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
                 "frameDenominator": str(frame.denominator), "sampleFrame": round(frame),
             })
         summary["scoreClock"] = {
-            "ppq": ppq, "ticksPerBar": ticks_per_bar, "sampleRateHz": SAMPLE_RATE, "boundaries": positions,
+            "ppq": ppq, "sampleRateHz": SAMPLE_RATE, "boundaries": positions,
         }
+        if ticks_per_bar is not None:
+            summary["scoreClock"]["ticksPerBar"] = ticks_per_bar
     return program, summary
 
 
@@ -170,7 +188,8 @@ def main():
     start = parser.add_mutually_exclusive_group()
     start.add_argument("--start-bar", type=int, help="One-based bar counted from Source Tick zero (default: 1).")
     start.add_argument("--display-bar", type=int, help="Displayed number based on the score's timeline.barOrigin.")
-    parser.add_argument("--bars", type=int, default=2, help="Number of bars to render from the selected start.")
+    start.add_argument("--source-ticks", type=int, nargs=2, metavar=("START", "END"), help="Half-open Source Tick interval.")
+    parser.add_argument("--bars", type=int, help="Number of bars to render from the selected start (default: 2).")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--drum-cues", action="store_true", help="Add pitched drum cues to lead and bass.")
     selection.add_argument("--part", action="append", choices=PART_IDS, help="Audition only this part. Repeat to include others.")
@@ -184,10 +203,12 @@ def main():
     parser.add_argument("--snare-slot", default="sd", help="Sound Slot ID that uses the snare cue.")
     parser.add_argument("--hat-slot", default="hh", help="Sound Slot ID that uses the hi-hat cue.")
     options = parser.parse_args()
+    if options.source_ticks is not None and options.bars is not None:
+        parser.error("--source-ticks and --bars are mutually exclusive")
     try:
         core = read_score(options.score)
         program, summary = make_program(core, start_bar=options.start_bar, display_bar=options.display_bar,
-                                        bar_count=options.bars, drum_cues=options.drum_cues,
+                                        bar_count=options.bars, source_ticks=options.source_ticks, drum_cues=options.drum_cues,
                                         note_velocity=options.note_velocity, parts=options.part,
                                         lead_track=options.lead_track, bass_track=options.bass_track,
                                         drum_track=options.drum_track, kick_slot=options.kick_slot,

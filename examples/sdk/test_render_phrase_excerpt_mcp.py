@@ -307,6 +307,31 @@ def check(library, directory, inspector=None):
     assert failed.returncode == 1 and b"output_open" in failed.stderr
     assert output.read_bytes() == written and score.read_bytes() == original
 
+    mixed = json.loads(original)
+    mixed["timeline"]["meterChanges"].append({"at": 1440, "numerator": 4, "denominator": 4})
+    mixed_score = directory / "mixed-meter.ostf"
+    mixed_score.write_text(json.dumps(mixed), encoding="utf-8")
+    tick_program = directory / "source-ticks.json"
+    tick_wav = directory / "source-ticks.wav"
+    tick_flags = ("--source-ticks", "1440", "2880", "--drum-cues", "--include-score-clock")
+    preview = [sys.executable, HERE / "preview-generated-phrase.py", mixed_score, tick_program]
+    tick_summary = json.loads(subprocess.check_output([*preview, *tick_flags], timeout=30))
+    assert tick_program.read_bytes() == program.read_bytes()
+    assert (tick_summary["startTick"], tick_summary["endTick"]) == (1440, 2880)
+    clock = tick_summary["scoreClock"]
+    assert "ticksPerBar" not in clock
+    assert [(point["sourceTick"], point["sampleFrame"]) for point in clock["boundaries"]] == [
+        (1440, 0), (1800, 18000), (2880, 90000),
+    ]
+    tick_result = json.loads(subprocess.check_output([
+        sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, mixed_score, tick_wav, *tick_flags,
+    ], timeout=40))
+    assert tick_result["excerpt"] == tick_summary and tick_result["audioResult"] == receipt
+    assert tick_wav.read_bytes() == written
+    refused = subprocess.run([*preview, "--source-ticks", "1440", "1440"], capture_output=True, timeout=30)
+    assert refused.returncode == 1 and b"half-open Source Tick interval" in refused.stderr
+    assert tick_program.read_bytes() == program.read_bytes()
+
     expressive = directory / "velocity.wav"
     expressive_program = directory / "velocity.json"
     expressive_direct = directory / "velocity-direct.wav"

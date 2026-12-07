@@ -557,6 +557,8 @@ Antes de confirmar el resultado, el cliente de escucha comprueba que el recibo d
 
 El cliente de escucha también abre el WAV guardado, comprueba la cabecera frente a la misma solicitud y lee el último fotograma PCM para detectar truncamientos. La comprobación forma parte del renderizado habitual y funciona sin el inspector WAV opcional.
 
+Las escuchas directas y mediante MCP aceptan un intervalo semiabierto de ticks de origen en Core y OSTFP. Esta selección usa el mapa de tempo para situar las notas y admite cambios de compás.
+
 Ambos ejemplos aceptan `--list-clips` para listar los identificadores de clip aptos en las pistas elegidas y los rangos de ticks de origen de cada compás. La lista se obtiene de la entrada antes de aplicar la generación.
 
 El ejemplo de composición sin conexión de cuatro compases también aplica Harmony y Phrase a un OSTFP existente. Ambas versiones usan las operaciones acotadas del SDK, vuelven a abrir cada etapa y emiten el archivo final al completar los cuatro compases.

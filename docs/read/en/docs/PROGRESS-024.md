@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2348
+[All entries](PROGRESS.md) · 2301–2349
+
+<a id="拍子が変わるスコアをsource-tickで区間試聴する"></a>
+## Audition an excerpt by Source Tick in a score with meter changes
+
+Direct and MCP auditions accept start and end Source Ticks. They require notes to fit inside the interval and use the tempo map to calculate audio frames. Formal release is on hold.
 
 <a id="試聴wavのヘッダーと最終フレームを検査する"></a>
 ## Check the audition WAV header and final frame
