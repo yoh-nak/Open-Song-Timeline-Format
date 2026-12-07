@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2392
+[Todos los registros](PROGRESS.md) · 2301–2393
+
+<a id="clapの実ポートと素材参照を接続記録で照合する"></a>
+## Comparar el puerto CLAP activo y las entradas de audio en un registro de ruta
+
+En Windows, el host JavaScript de referencia abrió CLAP y registró el puerto de detección utilizado, el origen, el estado, ambos recortes WAV y el PCM resultante. El verificador cotejó el registro con OSTFP y rechazó otro puerto, destino, recorte o identidad de captura incluso con el mismo PCM. La publicación formal sigue en pausa.
 
 <a id="ホストのclap出力と入力ostfpを照合記録に残す"></a>
 ## Registrar la salida CLAP y el OSTFP de entrada en un recibo

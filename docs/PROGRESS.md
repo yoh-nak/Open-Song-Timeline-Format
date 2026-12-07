@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPの実ポートと素材参照を接続記録で照合する
+
+WindowsのJavaScript参照ホストがCLAPを起動し、実際に使った検出ポート、送信元、状態、2つのWAV区間と出力PCMを記録した。検査ツールはOSTFPと照合し、PCMが同じでもポートや対象のID、素材の切り出し範囲、出力の識別情報が異なる記録を拒否した。正式リリースは保留。
+
 ## ホストのCLAP出力と入力OSTFPを照合記録に残す
 
 WindowsでJavaScript参照ホストの出力を採取し、ホスト名、ビルド、入力OSTFPとPCMの識別情報を含む照合記録を生成した。別の入力OSTFPや、経路復元を検証済みに変更した記録を再照合で拒否した。PCMの一致は記録し、DAW内部の経路復元は未検証とした。正式リリースは保留。

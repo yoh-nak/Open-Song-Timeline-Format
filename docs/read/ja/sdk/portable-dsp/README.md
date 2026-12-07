@@ -3994,6 +3994,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --
 
 比較結果を新しい JSON に保存するには、`--write-host-receipt` と `--opened-archive`、`--host-name`、`--host-build` を指定します。`--verify-host-receipt` で、PCM と提出された入力 OSTFP を使って照合をやり直せます。ホスト名、ビルド、入力ファイルは出力を提出する側が指定します。DAW 内部の経路復元は「未検証」と記録されます。
 
+ホストから接続時の記録も提出する場合は `--host-routing-observation` を指定します。実際に使った検出ポート、送信元チャンネル、デバイスの状態、2つの WAV の切り出し範囲を保存内容と比較し、記録を採取した PCM に結び付けます。この照合は検証セットとの一致を示します。実際の DAW 内部の復元は別途確認します。
+
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

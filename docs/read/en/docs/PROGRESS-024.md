@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2392
+[All entries](PROGRESS.md) · 2301–2393
+
+<a id="clapの実ポートと素材参照を接続記録で照合する"></a>
+## Compare the live CLAP port and audio inputs in a routing observation
+
+On Windows, the JavaScript reference host opened CLAP and recorded the detector port it used, the source, state, both WAV slices and the resulting PCM. The checker compared the observation with OSTFP and rejected a different port, target, audio slice or capture identity even with unchanged PCM. Formal release remains on hold.
 
 <a id="ホストのclap出力と入力ostfpを照合記録に残す"></a>
 ## Record CLAP host output and input OSTFP in a capture receipt

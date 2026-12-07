@@ -3861,6 +3861,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --
 
 Use `--write-host-receipt` with `--opened-archive`, `--host-name` and `--host-build` to save the comparison to a new JSON file. `--verify-host-receipt` rechecks the receipt against the PCM and the supplied input OSTFP. The host supplies its name, build and input file. The receipt marks restoration of the DAW's routing as unverified.
 
+A host can also supply its routing observation with `--host-routing-observation`. The checker compares the live detector port, source channel, device state and both WAV slices with the saved project, then binds the report to the captured PCM. The receipt records agreement with the fixture. Restoration inside a DAW remains a separate verification.
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

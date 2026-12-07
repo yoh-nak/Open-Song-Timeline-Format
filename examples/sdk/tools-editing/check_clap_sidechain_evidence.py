@@ -115,7 +115,25 @@ def verify_replay_evidence(directory, host_pcm=None):
     return receipt["output"]["frames"]
 
 
-def make_host_capture_receipt(directory, host_pcm, opened_archive, host_name, host_build):
+def _check_routing_observation(source, replay, capture_identity):
+    saved = replay["inputs"]
+    route = saved["route"]
+    expected = {
+        "format": "OSTF-CLAP-Sidechain-Route-Observation-1",
+        "openedArchive": replay["archive"],
+        "capture": capture_identity,
+        "device": {name: saved[name] for name in ("format", "pluginId", "channelId", "deviceId", "state")},
+        "program": saved["program"],
+        "detector": {**saved["detector"], "sourceChannelId": route["sourceChannelId"],
+                     "routeId": route["id"], "livePortId": route["targetPortId"]},
+    }
+    observed = json.loads(source)
+    if observed != expected:
+        raise ValueError("Host routing observation differs from the saved route, state, input slices or capture")
+    return {"status": "matches-fixture", **identity(source)}
+
+
+def make_host_capture_receipt(directory, host_pcm, opened_archive, host_name, host_build, routing_observation=None):
     if not all(isinstance(value, str) and value.strip() for value in (host_name, host_build)):
         raise ValueError("A host name and build are required")
     receipt, dry, key, reference = _read_verified_replay(directory)
@@ -124,22 +142,26 @@ def make_host_capture_receipt(directory, host_pcm, opened_archive, host_name, ho
         raise ValueError("The supplied host input archive differs from the reference OSTFP")
     observed = host_pcm.read_bytes()
     check_pcm(observed, dry, key)
-    return {
+    capture_identity = identity(observed)
+    result = {
         "format": "OSTF-CLAP-Sidechain-Host-Capture-1",
         "host": {"name": host_name, "build": host_build},
         "suppliedInputArchive": archive_identity,
         "referenceOutput": identity(reference),
         "capture": {"encoding": "float32le-interleaved", "sampleRate": RATE, "channels": 2,
-                    "frames": receipt["output"]["frames"], **identity(observed)},
+                    "frames": receipt["output"]["frames"], **capture_identity},
         "comparison": {"pcmMatchesFixture": True, "byteIdenticalToReference": observed == reference,
                        "projectRoutingRestoration": "unverified"},
     }
+    if routing_observation is not None:
+        result["routingObservation"] = _check_routing_observation(routing_observation.read_bytes(), receipt, capture_identity)
+    return result
 
 
-def verify_host_capture_receipt(directory, host_pcm, opened_archive, capture_receipt):
+def verify_host_capture_receipt(directory, host_pcm, opened_archive, capture_receipt, routing_observation=None):
     supplied = json.loads(capture_receipt.read_text(encoding="utf-8"))
     host = supplied["host"]
-    actual = make_host_capture_receipt(directory, host_pcm, opened_archive, host["name"], host["build"])
+    actual = make_host_capture_receipt(directory, host_pcm, opened_archive, host["name"], host["build"], routing_observation)
     if supplied != actual:
         raise ValueError("Host capture receipt differs from the verified comparison")
     return actual
@@ -153,6 +175,7 @@ def main():
     receipts.add_argument("--write-host-receipt", type=Path, help="save a capture comparison to a new JSON file")
     receipts.add_argument("--verify-host-receipt", type=Path, help="recheck a saved capture comparison")
     parser.add_argument("--opened-archive", type=Path, help="input OSTFP supplied by the capturing host")
+    parser.add_argument("--host-routing-observation", type=Path, help="compare a supplied runtime route report with the fixture")
     parser.add_argument("--host-name")
     parser.add_argument("--host-build")
     args = parser.parse_args()
@@ -163,7 +186,7 @@ def main():
             if not args.host_name or not args.host_build:
                 parser.error("--write-host-receipt requires --host-name and --host-build")
             result = make_host_capture_receipt(args.directory, args.host_pcm, args.opened_archive,
-                                               args.host_name, args.host_build)
+                                               args.host_name, args.host_build, args.host_routing_observation)
             with args.write_host_receipt.open("x", encoding="utf-8") as output:
                 json.dump(result, output, indent=2)
                 output.write("\n")
@@ -171,10 +194,12 @@ def main():
             if args.host_name is not None or args.host_build is not None:
                 parser.error("--verify-host-receipt reads the host name and build from the receipt")
             result = verify_host_capture_receipt(args.directory, args.host_pcm, args.opened_archive,
-                                                 args.verify_host_receipt)
+                                                 args.verify_host_receipt, args.host_routing_observation)
         print(f"Verified {result['capture']['frames']} host PCM frames. Project routing restoration remains unverified.")
+        if "routingObservation" in result:
+            print("The host routing observation matches the saved fixture.")
         return
-    if args.opened_archive is not None or args.host_name is not None or args.host_build is not None:
+    if any(value is not None for value in (args.opened_archive, args.host_name, args.host_build, args.host_routing_observation)):
         parser.error("capture metadata requires --write-host-receipt or --verify-host-receipt")
     frames = verify_replay_evidence(args.directory, args.host_pcm)
     print(f"Verified {frames} stereo frames and the saved CLAP state, route and WAV slices.")

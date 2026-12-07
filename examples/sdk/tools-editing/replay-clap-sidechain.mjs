@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { inspectEditionOstfp } from "../../../sdk/typescript/dist/index.js";
 
-const [archive, probe, modulePath, channelId, deviceId] = process.argv.slice(2);
+const [archive, probe, modulePath, channelId, deviceId, observationPath] = process.argv.slice(2);
 const productionPath = "production.json";
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };
-const project = await inspectEditionOstfp(await readFile(archive), limits);
+const archiveBytes = await readFile(archive);
+const project = await inspectEditionOstfp(archiveBytes, limits);
 const production = JSON.parse(Buffer.from(project.readMember(productionPath).copyBytes()).toString("utf8"));
 const device = project.inspectProductionDeviceChain(channelId).find(slot => slot.deviceId === deviceId);
 assert.ok(device?.enabled && !device.bypass && device.plugin?.format === "clap" && device.stateBytes);
@@ -75,8 +76,8 @@ try {
   const [, portId, channels] = (await nextLine()).match(/^detector (\d+) (\d+)$/);
   assert.equal(channels, "1");
   assert.equal(link.targetPortId, `clap-port.${portId}`);
-  const state = Buffer.from(device.stateBytes.copyBytes()).toString("hex");
-  host.stdin.end(`restore ${state}\nreset\nrender-block ${frames} ${input.join(" ")}\nquit\n`);
+  const state = Buffer.from(device.stateBytes.copyBytes());
+  host.stdin.end(`restore ${state.toString("hex")}\nreset\nrender-block ${frames} ${input.join(" ")}\nquit\n`);
   assert.equal(await nextLine(), "restored");
   assert.equal(await nextLine(), "reset");
   const [kind, ...output] = (await nextLine()).split(" ");
@@ -89,6 +90,20 @@ try {
     pcm.writeFloatLE(value, index * 4);
   });
   assert.deepEqual(await exited, [0, null]);
+  if (observationPath !== undefined) {
+    const identity = bytes => ({ byteLength: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
+    const inputObservation = ({ receipt, data }) => {
+      const { assetId, start, frames, channels } = receipt;
+      return { assetId, start, frames, channels, crop: identity(data) };
+    };
+    const observation = {
+      format: "OSTF-CLAP-Sidechain-Route-Observation-1", openedArchive: identity(archiveBytes), capture: identity(pcm),
+      device: { format: device.plugin.format, pluginId: device.plugin.pluginId, channelId, deviceId, state: identity(state) },
+      program: inputObservation(program), detector: { ...inputObservation(detector), sourceChannelId: link.sourceChannelId,
+        routeId: link.id, livePortId: `clap-port.${portId}` },
+    };
+    await writeFile(observationPath, JSON.stringify(observation, null, 2) + "\n", { flag: "wx" });
+  }
   console.log(JSON.stringify({ channelId, deviceId, link, program: program.receipt, detector: detector.receipt,
     pcm: pcm.toString("base64") }));
 } finally {
