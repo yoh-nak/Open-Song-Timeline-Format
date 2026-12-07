@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2406
+[All entries](PROGRESS.md) · 2401–2407
+
+<a id="保存済みwavをauのメイン入力と補助入力に渡す"></a>
+## Feed saved WAVs to the AU program and auxiliary inputs
+
+macOS CI verified the live AU auxiliary binding and four output samples. The new test reads four samples each from two WAVs saved in OSTFP at different source-frame starts and sends them to the program and auxiliary inputs. On Windows, a simulated probe exercised the cuts and both SDKs. The added native render will be checked in macOS CI.
 
 <a id="auの補助入力を検証する参照試験を追加する"></a>
 ## Add a reference check for an AU auxiliary input

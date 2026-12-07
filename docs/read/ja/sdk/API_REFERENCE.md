@@ -1595,7 +1595,7 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 結果は `matched`, `disabled`, `device-mismatch`, `port-mismatch` あるいは `width-mismatch` のいずれかです。保存済みのネイティブレンダラーとプラグインの識別情報、ポート ID と送信元のチャンネル数、接続の有効フラグの順に確認します。入力に不備がある場合は `SDK.INVALID_ARGUMENT` が返ります。そのデバイス宛ての接続が見つからない場合、Production の経路を解決できない場合、または循環がある場合は `SDK.UNRESOLVED_RESOURCE` が返ります。SDK は受け取ったメタデータを照合します。ポートの発見・有効化、音声変換・処理はホストが担当します。
 
-ポート記述には CLAP、VST3、AU の識別情報を指定できます。参照試験では実際の CLAP と VST3 の入力を使用します。AU のサイドチェーンは未検証です。 [CLAP の再現](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor) · [VST3 の再現](../examples/sdk/tools-editing/README.md#check-a-live-vst3-auxiliary-input)
+参照試験では実際の CLAP、VST3、AUv3 の入力を使います。各形式のポートの対応付けはホストアダプターが渡します。 [CLAP の再現](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor) · [VST3 の再現](../examples/sdk/tools-editing/README.md#check-a-live-vst3-auxiliary-input) · [AUv3 の再現](../examples/sdk/tools-editing/README.md#check-an-au-auxiliary-input)
 
 <a id="edit-a-saved-sidechain-connection-gain"></a>
 ## 保存済みのサイドチェーン接続ゲインを編集する

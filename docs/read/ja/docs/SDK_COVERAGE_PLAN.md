@@ -701,7 +701,7 @@ TypeScript と Python で、対応範囲内の Production Session の検出入�
 
 Windows の参照実装では、実際の検出ポートがモノラルの場合に保存上ステレオと宣言された送信元を音声処理前に拒否します。モノラル WAV が関連付けられ、ポート ID が一致している場合も、宣言されたチャンネル数を照合します。Python、JavaScript、オフラインの証跡検証はいずれも同じ保存ファイルを拒否します。
 
-TypeScript と Python は保存済みのサイドチェーンをホストから受け取ったネイティブ入力情報と照合します。Windows で CLAP と VST3 を確認しました。VST3 では個別のモノラルメイン入力と補助入力を観測し、両 SDK はモノラル補助入力に対するステレオ送信元と、メイン入力への接続を拒否しました。AU の実入力は未検証です。 [ネイティブ入力の照合](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input)
+TypeScript と Python は、保存済みのサイドチェーンをホストから受け取ったネイティブ入力情報と照合します。Windows では CLAP と VST3 を確認しました。macOS の AUv3 参照実装は保存状態を開き直し、モノラル補助入力との一致、ステレオ送信元とメイン入力への誤接続の拒否を確認しました。実際の出力4サンプルも期待値と一致しました。 [ネイティブ入力の照合](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input) · [macOS の結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47809251715/job/146595111651)
 
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 

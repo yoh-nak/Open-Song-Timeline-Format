@@ -1,4 +1,11 @@
 {
+  "AUv3 replay": "AUv3 回放",
+  "The macOS comparison checks the mono detector binding and rejects a stereo source or the main-input ID. For a matching connection, the host follows the saved asset bindings and reads four samples each from the program and detector WAVs. The two regions start at different source frames, with extra samples outside the selected crops. The host sends only the selected samples to the AU and compares four output samples. Build the probe and TypeScript SDK before running the comparison.": "macOS 比较检查单声道检测绑定，并拒绝立体声源或主输入 ID。连接匹配时，宿主沿保存的素材绑定分别从主信号和检测信号的 WAV 读取四个采样。两个区域的源起始帧不同，截取范围之外还有采样。宿主仅将截取的采样发送到 AU，并比较四个输出采样。运行前请构建探针和 TypeScript SDK。",
+  "The reference tests use live CLAP, VST3 and AUv3 inputs. The host adapter supplies its port mapping in each case.": "参考测试使用实际的 CLAP、VST3 和 AUv3 输入。各格式的端口映射均由宿主适配器提供。",
+  "TypeScript and Python compare a saved sidechain with host-supplied native input metadata. The Windows references verified CLAP and VST3. The macOS AUv3 reference reopened the saved state, matched the mono auxiliary input and rejected stereo and main-input bindings. Its native render matched four expected samples.": "TypeScript 和 Python 将保存的侧链与宿主提供的原生输入元数据进行比较。Windows 参考测试验证了 CLAP 和 VST3。macOS 的 AUv3 参考测试重新打开保存的状态，匹配单声道辅助输入，并拒绝立体声源和误接主输入的情况。原生渲染的四个采样值均符合预期。",
+  "macOS result": "macOS 结果",
+  "macOSのCIで実AUの補助入力を照合し、4サンプルの出力を確認した。追加した試験では、OSTFPに保存した2つのWAVから異なる開始フレームで4サンプルずつ切り出し、メイン入力と補助入力に渡す。Windowsでは模擬プローブで切り出しと両SDKの照合を確認した。追加分のネイティブ再生はmacOSで検証する。": "macOS CI 验证了实际 AU 辅助输入及四个输出采样。新增测试从 OSTFP 中保存的两个 WAV 的不同源帧起点各截取四个采样，并送入主输入和辅助输入。Windows 上使用模拟探针验证了截取和两套 SDK 的核对流程。新增的原生回放将在 macOS CI 验证。",
+  "保存済みWAVをAUのメイン入力と補助入力に渡す": "将保存的 WAV 送入 AU 主输入和辅助输入",
   "Apple's input bus array": "Apple 的输入总线数组",
   "Check an AU auxiliary input": "检查 AU 的辅助输入",
   "The AUv3 reference variant declares two input buses and reads the live indices and channel counts after restoring a saved state. For this fixture the host uses input 0 for program audio and maps input 1 to the saved detector port. The adapter supplies that mapping to the SDK.": "AUv3 参考变体声明两个输入总线，并在恢复保存的状态后读取实际索引和声道数。此样例的宿主使用输入 0 接收主音频，将输入 1 映射到保存的检测端口。适配器把此映射提供给 SDK。",

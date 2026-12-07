@@ -273,7 +273,9 @@ struct OfflineRender {
     Float64 reserved_ramp_end = 0;
     bool sidechain = false;
 
-    void publish_samples(AUAudioFrameCount frames = signal.size()) {
+    void publish_samples(AUAudioFrameCount frames = signal.size(),
+                         const std::array<float, 4> program = signal,
+                         const std::array<float, 4> detector = detector_signal) {
         std::array<float, timed_frames> output{};
         const UInt32 bytes = frames * sizeof(float);
         AudioBufferList buffers{1, {{1, bytes, output.data()}}};
@@ -290,7 +292,7 @@ struct OfflineRender {
                 AudioBuffer& buffer = input->mBuffers[0];
                 if (!buffer.mData || buffer.mDataByteSize < frames * sizeof(float)) return kAudio_ParamError;
                 auto* samples = static_cast<float*>(buffer.mData);
-                const auto& source = bus == 0 ? signal : detector_signal;
+                const auto& source = bus == 0 ? program : detector;
                 for (AUAudioFrameCount index = 0; index < frames; ++index) samples[index] = source[index % source.size()];
                 return noErr;
             });
@@ -306,6 +308,21 @@ struct OfflineRender {
         publish(@{@"status": @"rendered", @"samples": samples});
     }
 };
+
+void render_inputs(OfflineRender& renderer, std::istringstream& input) {
+    if (!renderer.sidechain) throw std::runtime_error("Explicit detector input requires the sidechain fixture");
+    std::array<float, 4> program{}, detector{};
+    for (auto* samples : {&program, &detector}) {
+        for (auto& sample : *samples) {
+            if (!(input >> sample) || !std::isfinite(sample) || std::fabs(sample) > 1.0F) {
+                throw std::runtime_error("Invalid input sample for the sidechain fixture");
+            }
+        }
+    }
+    std::string trailing;
+    if (input >> trailing) throw std::runtime_error("Unexpected input after the sidechain block");
+    renderer.publish_samples(program.size(), program, detector);
+}
 
 void render_parameters(AUAudioUnit* unit, OfflineRender& renderer, std::istringstream& input, bool ramps) {
     struct Point {
@@ -398,6 +415,7 @@ int main(int argc, const char** argv) {
                     else if (operation == "set") set(tree, input);
                     else if (operation == "render") renders.at(key).publish_samples();
                     else if (operation == "render-block") renders.at(key).publish_samples(timed_frames);
+                    else if (operation == "render-inputs") render_inputs(renders.at(key), input);
                     else if (operation == "render-steps" || operation == "render-ramps") {
                         render_parameters(unit, renders.at(key), input, operation == "render-ramps");
                     }

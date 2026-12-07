@@ -502,7 +502,7 @@ python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST
 
 The AUv3 reference variant declares two input buses and reads the live indices and channel counts after restoring a saved state. For this fixture the host uses input 0 for program audio and maps input 1 to the saved detector port. The adapter supplies that mapping to the SDK. [Apple's input bus array](https://developer.apple.com/documentation/audiotoolbox/auaudiounitbusarray?language=objc)
 
-The macOS comparison checks the mono detector binding and rejects a stereo source or the main-input ID. It then compares four output samples from the AU's render block after applying the accepted detector signal. Build the probe and TypeScript SDK before running the comparison.
+The macOS comparison checks the mono detector binding and rejects a stereo source or the main-input ID. For a matching connection, the host follows the saved asset bindings and reads four samples each from the program and detector WAVs. The two regions start at different source frames, with extra samples outside the selected crops. The host sends only the selected samples to the AU and compares four output samples. Build the probe and TypeScript SDK before running the comparison.
 
 ```console
 xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm -framework AudioToolbox -framework AVFoundation -framework Foundation -o au-probe

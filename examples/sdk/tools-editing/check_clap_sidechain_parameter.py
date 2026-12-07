@@ -15,7 +15,6 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
-import wave
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
@@ -28,7 +27,7 @@ from ostf_sdk import (
 )
 from check_clap_sidechain_evidence import SAVED_PROCESSOR, check_pcm, inspect_inputs, pack_stereo, save_replay_evidence, verify_saved_reopen
 from immediate_parameter_replay import make_typed_request
-from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
+from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states, read_region_pcm16
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
@@ -176,15 +175,6 @@ def open_sidechain(command):
         finally:
             if process.poll() is None:
                 process.kill()
-
-
-def read_region_pcm16(package, region, channels, count):
-    assert (region["startTick"], region["sourceFrameCount"], region["gainDb"], region["mute"]) == (0, count, 0, False)
-    asset = package.resolve_resource(PRODUCTION, "productionAsset", region["sourceAssetId"])
-    with wave.open(BytesIO(asset.copy_bytes()), "rb") as pcm:
-        assert (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) == (channels, 2, 48_000)
-        pcm.setpos(region["sourceStartFrame"])
-        return struct.unpack(f"<{count * channels}h", pcm.readframes(count))
 
 
 def read_detector_frames(package, production, binding, live_port, count):

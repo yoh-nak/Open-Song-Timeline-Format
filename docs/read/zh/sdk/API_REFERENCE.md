@@ -1607,7 +1607,7 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 结果为 `matched`, `disabled`, `device-mismatch`, `port-mismatch` 或 `width-mismatch`。依次检查保存的原生渲染器和插件标识、端口 ID 与源声道数，以及保存的启用标志。输入无效时返回 `SDK.INVALID_ARGUMENT`。未找到发往该设备的连接、Production 路由不可用或存在环路时返回 `SDK.UNRESOLVED_RESOURCE`。SDK 比较传入的元数据。端口发现、激活、音频转换和处理由宿主负责。
 
-端口描述接受 CLAP、VST3 和 AU 标识。参考测试使用实际的 CLAP 和 VST3 输入。AU 侧链尚未验证。 [CLAP 回放](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor) · [VST3 回放](../examples/sdk/tools-editing/README.md#check-a-live-vst3-auxiliary-input)
+参考测试使用实际的 CLAP、VST3 和 AUv3 输入。各格式的端口映射均由宿主适配器提供。 [CLAP 回放](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor) · [VST3 回放](../examples/sdk/tools-editing/README.md#check-a-live-vst3-auxiliary-input) · [AUv3 回放](../examples/sdk/tools-editing/README.md#check-an-au-auxiliary-input)
 
 <a id="edit-a-saved-sidechain-connection-gain"></a>
 ## 编辑已保存的侧链连接增益

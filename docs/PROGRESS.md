@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みWAVをAUのメイン入力と補助入力に渡す
+
+macOSのCIで実AUの補助入力を照合し、4サンプルの出力を確認した。追加した試験では、OSTFPに保存した2つのWAVから異なる開始フレームで4サンプルずつ切り出し、メイン入力と補助入力に渡す。Windowsでは模擬プローブで切り出しと両SDKの照合を確認した。追加分のネイティブ再生はmacOSで検証する。
+
 ## AUの補助入力を検証する参照試験を追加する
 
 AUv3の参照モジュールに別IDの補助入力版を追加し、保存した状態を開き直して両SDKで照合する試験をmacOSのCIに接続した。Windowsでは模擬プローブでPythonとJavaScriptの検証経路を通過した。実AUのビルドと音声比較はmacOSで確認する。

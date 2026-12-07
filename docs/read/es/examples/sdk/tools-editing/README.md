@@ -520,7 +520,7 @@ python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST
 
 La variante de referencia AUv3 declara dos buses de entrada y lee sus índices y canales activos tras restaurar el estado guardado. En este módulo de prueba, el anfitrión usa la entrada 0 para el audio principal y asigna la entrada 1 al puerto de detector guardado. El adaptador proporciona esta asignación al SDK. [Matriz de buses de entrada de Apple](https://developer.apple.com/documentation/audiotoolbox/auaudiounitbusarray?language=objc)
 
-La comparación de macOS comprueba la conexión del detector mono y rechaza una fuente estéreo o el ID de la entrada principal. Después compara cuatro muestras de salida del bloque de procesamiento de AU con la señal de detector aplicada. Compile la sonda y el SDK de TypeScript antes de ejecutar la comparación.
+La comparación de macOS comprueba la entrada del detector mono y rechaza una fuente estéreo o el ID de la entrada principal. Cuando la conexión coincide, el anfitrión sigue las vinculaciones de recursos guardadas y lee cuatro muestras de cada WAV de programa y detector. Las dos regiones empiezan en fotogramas distintos y tienen muestras adicionales fuera del recorte. El anfitrión envía al AU solo las muestras seleccionadas y compara cuatro muestras de salida. Antes de ejecutar la comparación, compile la sonda y el SDK de TypeScript.
 
 ```console
 xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm -framework AudioToolbox -framework AVFoundation -framework Foundation -o au-probe

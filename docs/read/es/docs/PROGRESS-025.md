@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2406
+[Todos los registros](PROGRESS.md) · 2401–2407
+
+<a id="保存済みwavをauのメイン入力と補助入力に渡す"></a>
+## Enviar los WAV guardados a las entradas principal y auxiliar de AU
+
+La CI de macOS verificó la entrada auxiliar real de AU y cuatro muestras de salida. La nueva prueba lee cuatro muestras de cada uno de los dos WAV guardados en OSTFP, con inicios distintos, y las envía a las entradas principal y auxiliar. Una sonda simulada en Windows comprobó los recortes y ambos SDK. La reproducción nativa añadida se verificará en CI de macOS.
 
 <a id="auの補助入力を検証する参照試験を追加する"></a>
 ## Añadir una prueba de referencia para una entrada auxiliar AU

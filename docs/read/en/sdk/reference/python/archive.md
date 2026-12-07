@@ -3193,7 +3193,7 @@ replace_ostfp_sidechain_gain(source: bytes | bytearray, expected: ArtifactIdenti
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6361) · [Operation contract](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [Usage example](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L367)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6361) · [Operation contract](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [Usage example](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L357)
 
 ## set_candidate_score_subtitle
 

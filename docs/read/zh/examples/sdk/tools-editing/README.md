@@ -520,7 +520,7 @@ python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST
 
 AUv3 参考变体声明两个输入总线，并在恢复保存的状态后读取实际索引和声道数。此样例的宿主使用输入 0 接收主音频，将输入 1 映射到保存的检测端口。适配器把此映射提供给 SDK。 [Apple 的输入总线数组](https://developer.apple.com/documentation/audiotoolbox/auaudiounitbusarray?language=objc)
 
-macOS 比较检查单声道检测绑定，并拒绝立体声源或主输入 ID。随后将检测信号送入 AU 的处理块，并比较四个输出采样值。运行比较前请先构建探针和 TypeScript SDK。
+macOS 比较检查单声道检测绑定，并拒绝立体声源或主输入 ID。连接匹配时，宿主沿保存的素材绑定分别从主信号和检测信号的 WAV 读取四个采样。两个区域的源起始帧不同，截取范围之外还有采样。宿主仅将截取的采样发送到 AU，并比较四个输出采样。运行前请构建探针和 TypeScript SDK。
 
 ```console
 xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm -framework AudioToolbox -framework AVFoundation -framework Foundation -o au-probe

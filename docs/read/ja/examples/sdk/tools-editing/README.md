@@ -520,7 +520,7 @@ python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST
 
 AUv3 の補助入力版は2つの入力バスを宣言します。保存済み状態を復元してから、実際のバス番号とチャンネル数を取得します。この参照ホストは入力0をメイン音声に使い、入力1を保存上の検出ポートに対応付けて SDK に渡します。 [Apple の入力バス配列](https://developer.apple.com/documentation/audiotoolbox/auaudiounitbusarray?language=objc)
 
-macOS の比較試験では、モノラルの検出入力が一致し、ステレオの送信元やメイン入力の ID が拒否されることを確認します。検出信号を与えた AU の処理ブロックから、出力4サンプルを比較します。実行前に検証用プログラムと TypeScript SDK をビルドしてください。
+macOS の比較試験では、モノラルの検出入力を照合し、ステレオの送信元やメイン入力の ID を拒否します。接続が一致した場合、ホストは保存済みの素材の紐付けをたどり、メイン音声と検出信号の WAV から4サンプルずつ読みます。2つのリージョンは異なるソースフレームから始まり、切り出し範囲の外にもサンプルがあります。ホストは選択した範囲だけを AU に渡し、出力4サンプルを比較します。実行前に検証用プログラムと TypeScript SDK をビルドしてください。
 
 ```console
 xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm -framework AudioToolbox -framework AVFoundation -framework Foundation -o au-probe

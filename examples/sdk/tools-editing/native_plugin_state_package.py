@@ -5,6 +5,7 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
+import struct
 import wave
 from zipfile import ZIP_STORED, ZipFile
 
@@ -83,13 +84,24 @@ def _attach_pcm16(production, manifest, members, asset_id, member, data, channel
         {"documentPath": PRODUCTION, "resourceKind": "productionAsset", "resourceId": asset_id, "assetId": package_id})
 
 
+def read_region_pcm16(package, region, channels, count):
+    """Read the saved source crop for a reference region with unity gain and no mute."""
+    assert (region["startTick"], region["sourceFrameCount"], region["gainDb"], region["mute"]) == (0, count, 0, False)
+    asset = package.resolve_resource(PRODUCTION, "productionAsset", region["sourceAssetId"])
+    with wave.open(BytesIO(asset.copy_bytes()), "rb") as pcm:
+        assert (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) == (channels, 2, 48_000)
+        pcm.setpos(region["sourceStartFrame"])
+        return struct.unpack(f"<{count * channels}h", pcm.readframes(count))
+
+
 def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None, channel_widths=None,
                   project_id="native-gain-state", title="Native gain state example", sidechain=None, sidechain_peers=(),
                   sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_source_channels=1, sidechain_region=None,
-                  source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00", program_pcm16=None, program_region=None) -> bytes:
+                  source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00", program_pcm16=None,
+                  program_region=None, program_channels=2) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     if (program_pcm16 is None) != (program_region is None):
-        raise ValueError("Stereo program audio requires both PCM and a fixture region")
+        raise ValueError("Program audio requires both PCM and a fixture region")
     default_bindings = bindings is None
     if default_bindings:
         if tuple(state.format for state in states) != ("vst3", "clap"):
@@ -158,7 +170,7 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         production["audioRegions"] = [region]
         production["sidechainConnections"] = [*sidechain_peers, sidechain]
     if program_pcm16 is not None and program_region is not None:
-        _attach_pcm16(production, manifest, members, "program-audio", "assets/program.wav", program_pcm16, 2)
+        _attach_pcm16(production, manifest, members, "program-audio", "assets/program.wav", program_pcm16, program_channels)
         production.setdefault("audioRegions", []).append(
             {"id": "program-region", "sourceAssetId": "program-audio", "startTick": 0,
              "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False, **program_region})
