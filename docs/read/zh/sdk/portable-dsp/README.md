@@ -3984,6 +3984,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST
 
 如需使用 JavaScript SDK 比较同一个保存的工程，运行 `npm --prefix sdk/typescript run build` 构建 SDK，再在命令后加上 `--compare-js`。两个 SDK 解析出相同的通道、设备、端口和 WAV 裁剪区间。独立的 CLAP 进程产生逐字节一致的 Float32 立体声输出。
 
+测试还在对应 CLAP 插件不可用时打开工程。按照保存的 `preserveAndBypass` 策略，宿主报告插件缺失，并预听未经处理的主输入。参考宿主修改乐曲标题并保存工程。插件恢复可用后，新 CLAP 进程加载保留的状态和检测输入，复现原来的处理音频。
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

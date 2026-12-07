@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPが利用できない環境でOSTFPを編集する
+
+Windowsの参照ホストで、プラグインの不在を報告し、保存済みのバイパス方針に従って主入力をそのままプレビューした。スコアのタイトルを変更してOSTFPを保存しても、プラグイン状態、接続、音声素材は保持された。新しいCLAPプロセスで復元すると元の処理音とサンプル単位で一致した。状態の回帰試験7件が通過した。正式リリースは保留。
+
 ## JavaScriptとPythonで同じCLAP入力を復元する
 
 Windowsで両SDKが同じOSTFPから主入力と検出入力のWAV区間を独立に解決した。接続情報と切り出した素材が一致し、それぞれ別のCLAPプロセスで再生した4500フレームのステレオ出力もバイト単位で一致した。状態の回帰試験7件が通過した。正式リリースは保留。

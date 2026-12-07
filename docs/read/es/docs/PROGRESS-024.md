@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2388
+[Todos los registros](PROGRESS.md) · 2301–2389
+
+<a id="clapが利用できない環境でostfpを編集する"></a>
+## Editar un OSTFP sin el complemento CLAP disponible
+
+El host de referencia de Windows informó de la ausencia del complemento y ofreció una vista previa de la entrada sin procesar según la política guardada. Al cambiar el título de la partitura y guardar OSTFP, se conservaron el estado, la conexión y los recursos de audio. Un proceso CLAP nuevo reprodujo el audio procesado original muestra a muestra. Pasaron siete pruebas de regresión de estado. La publicación formal sigue en pausa.
 
 <a id="javascriptとpythonで同じclap入力を復元する"></a>
 ## Restaurar las mismas entradas CLAP con JavaScript y Python

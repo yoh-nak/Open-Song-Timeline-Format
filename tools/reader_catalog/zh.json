@@ -1,4 +1,7 @@
 {
+  "The Windows reference host also checks the saved bypass policy when its plug-in inventory lacks the matching CLAP effect. It reports the missing effect and previews the dry program. An offline Score title edit preserves both WAVs and opaque device states byte for byte, as well as the sidechain route. A fresh CLAP process reproduces the original processed output from the edited OSTFP.": "Windows 参考宿主在插件清单中找不到对应 CLAP 效果时检查保存的旁通策略。宿主报告插件缺失，并预听未经处理的主输入。离线修改乐曲标题会逐字节保留两个 WAV 和不透明设备状态，并保留侧链路由。新 CLAP 进程可从编辑后的 OSTFP 复现原始处理输出。",
+  "CLAPが利用できない環境でOSTFPを編集する": "在 CLAP 不可用时编辑 OSTFP",
+  "Windowsの参照ホストで、プラグインの不在を報告し、保存済みのバイパス方針に従って主入力をそのままプレビューした。スコアのタイトルを変更してOSTFPを保存しても、プラグイン状態、接続、音声素材は保持された。新しいCLAPプロセスで復元すると元の処理音とサンプル単位で一致した。状態の回帰試験7件が通過した。正式リリースは保留。": "Windows 参考宿主报告插件缺失，并根据保存的旁通策略预听未经处理的主输入。修改乐曲标题并保存 OSTFP 后，插件状态、路由和音频素材仍然保留。新 CLAP 进程逐样本复现了原来的处理音频。7 项状态回归测试均通过。正式发布暂缓。",
   "The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.": "JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。",
   "JavaScriptとPythonで同じCLAP入力を復元する": "使用 JavaScript 和 Python 恢复相同的 CLAP 输入",
   "Windowsで両SDKが同じOSTFPから主入力と検出入力のWAV区間を独立に解決した。接続情報と切り出した素材が一致し、それぞれ別のCLAPプロセスで再生した4500フレームのステレオ出力もバイト単位で一致した。状態の回帰試験7件が通過した。正式リリースは保留。": "在 Windows 上，两个 SDK 从同一个 OSTFP 独立解析主输入和检测输入的 WAV 裁剪区间。连接和输入区间一致，独立 CLAP 进程输出的 4,500 帧立体声也逐字节一致。7 项状态回归测试全部通过。正式发布暂缓。",

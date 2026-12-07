@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2301–2388
+[全部记录](PROGRESS.md) · 2301–2389
+
+<a id="clapが利用できない環境でostfpを編集する"></a>
+## 在 CLAP 不可用时编辑 OSTFP
+
+Windows 参考宿主报告插件缺失，并根据保存的旁通策略预听未经处理的主输入。修改乐曲标题并保存 OSTFP 后，插件状态、路由和音频素材仍然保留。新 CLAP 进程逐样本复现了原来的处理音频。7 项状态回归测试均通过。正式发布暂缓。
 
 <a id="javascriptとpythonで同じclap入力を復元する"></a>
 ## 使用 JavaScript 和 Python 恢复相同的 CLAP 输入

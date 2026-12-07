@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
 from ostf_sdk import (
     ByteSequence, SqliteEfficientCheckpointStorage, inspect_edition_ostfp,
-    parse_draft_tool_parameter_catalog, replace_ostfp_plugin_state,
+    parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
 )
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
@@ -229,6 +229,62 @@ def compare_javascript_replay(saved, command, binding, route, production, progra
     assert b64decode(observed["pcm"], validate=True) == expected, "JavaScript SDK replay changed native PCM"
 
 
+def read_stereo_program(package, production, channel_id, frames):
+    region, = [row for row in production["audioRegions"] if row["channelId"] == channel_id]
+    samples = iter(read_region_pcm16(package, region, 2, frames))
+    return [(left / 32768, right / 32768) for left, right in zip(samples, samples, strict=True)]
+
+
+def preview_unavailable_effect(package, production, binding, available_plugins, frames):
+    """Select the dry path for the reference host's unavailable effect preview."""
+    device = next(slot for slot in package.inspect_production_device_chain(binding.channel_id)
+                  if slot.device_id == binding.device_id)
+    plugin = device.plugin
+    assert plugin is not None and device.role == "effect" and device.enabled and not device.bypass
+    assert (plugin["format"], plugin["pluginId"]) not in available_plugins
+    assert device.on_unavailable == "preserveAndBypass" and device.state_bytes is not None
+    return {"status": "plugin-unavailable", "preview": "bypass", "deviceId": device.device_id,
+            "pluginId": plugin["pluginId"]}, read_stereo_program(package, production, binding.channel_id, frames)
+
+
+def check_unavailable_sidechain(command, directory, package, bindings, target, program, detector, wet):
+    # The host inventory has no matching native product. Saving and previewing use only the OSTFP reader.
+    available_plugins = set()
+    binding = bindings[target]
+    production = json.loads(package.read_member(PRODUCTION).copy_bytes())
+    states = read_bound_states(package.original.copy_bytes(), bindings)
+    notice, dry = preview_unavailable_effect(package, production, binding, available_plugins, len(program))
+    assert notice == {"status": "plugin-unavailable", "preview": "bypass", "deviceId": binding.device_id,
+                      "pluginId": states[binding.device_id].plugin_id}
+    assert dry == program and dry != wet
+    title = "Edited while CLAP is unavailable"
+    edited = replace_candidate_score_title(package.original.copy_bytes(), LIMITS, title)["output"]
+    assert edited.identify() != package.original.identify()
+    path = directory / "sidechain-offline-edit.ostfp"
+    path.write_bytes(edited.copy_bytes())
+    saved = path.read_bytes()
+    reopened = inspect_edition_ostfp(saved, LIMITS)
+    assert reopened.score.title == title
+    assert reopened.production_routing == package.production_routing
+    saved_states = read_bound_states(saved, bindings)
+    assert saved_states == states
+    saved_production = json.loads(reopened.read_member(PRODUCTION).copy_bytes())
+    expected_production = {**production, "score": {**production["score"], "sha256": reopened.score.original.identify().sha256}}
+    assert saved_production == expected_production
+    with ZipFile(BytesIO(package.original.copy_bytes())) as before, ZipFile(path) as after:
+        assert set(before.namelist()) == set(after.namelist())
+        changed = {name for name in before.namelist() if before.read(name) != after.read(name)}
+        assert changed == {"manifest.json", package.score_path, PRODUCTION}
+    assert preview_unavailable_effect(reopened, saved_production, binding, available_plugins, len(program)) == (notice, dry)
+    with open_sidechain(command) as backend:
+        backend.restore_state(saved_states[target])
+        restored_program = read_stereo_program(reopened, saved_production, binding.channel_id, len(program))
+        restored_key = read_detector_frames(reopened, saved_production, binding, backend.detector_id, len(detector))
+        assert restored_program == program and restored_key == detector
+        restored = [(left, right, key) for (left, right), key in zip(restored_program, restored_key, strict=True)]
+        assert backend.render_blocks([restored]) == wet
+
+
 def check_detector_release(command, directory, project, bindings, route, initial, compare_js):
     target = route["targetDeviceId"]
     frames, key_end = 4500, 20
@@ -251,9 +307,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
     states = read_bound_states(data, bindings)
     package = inspect_edition_ostfp(data, LIMITS)
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
-    program_region, = [row for row in production["audioRegions"] if row["channelId"] == bindings[target].channel_id]
-    samples = iter(read_region_pcm16(package, program_region, 2, frames))
-    program = [(left / 32768, right / 32768) for left, right in zip(samples, samples, strict=True)]
+    program = read_stereo_program(package, production, bindings[target].channel_id, frames)
     assert program == [(left / 32768, right / 32768) for left, right in expected_program]
     with open_sidechain(command) as backend:
         backend.restore_state(states[target])
@@ -278,6 +332,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
         assert isclose(right, dry_right * gain, rel_tol=1e-7), (frame, right, gain)
     if compare_js:
         compare_javascript_replay(saved, command, bindings[target], route, production, program, detector, whole)
+    check_unavailable_sidechain(command, directory, package, bindings, target, program, detector, whole)
 
 
 def check_detector_taps(command, directory, project, bindings, route, initial):
@@ -407,6 +462,7 @@ def main():
         with TemporaryDirectory() as directory:
             check_checkpoint(command, Path(directory), args.compare_js)
         print("OSTFP restored native state, Undo, six routing cases and 4500 frames of detector release.")
+        print("The unavailable CLAP effect bypassed with its saved routing and state preserved, then reopened with identical wet PCM.")
         if args.compare_js:
             print("JavaScript and Python resolved both saved input slices and reproduced identical native stereo PCM.")
 

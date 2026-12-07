@@ -675,6 +675,8 @@ CLAP 侧链存档测试保存同一混音通道上同一插件的两个实例中
 
 JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。
 
+Windows 参考宿主在插件清单中找不到对应 CLAP 效果时检查保存的旁通策略。宿主报告插件缺失，并预听未经处理的主输入。离线修改乐曲标题会逐字节保留两个 WAV 和不透明设备状态，并保留侧链路由。新 CLAP 进程可从编辑后的 OSTFP 复现原始处理输出。
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)

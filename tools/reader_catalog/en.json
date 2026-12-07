@@ -1,4 +1,6 @@
 {
+  "CLAPが利用できない環境でOSTFPを編集する": "Edit an OSTFP while CLAP is unavailable",
+  "Windowsの参照ホストで、プラグインの不在を報告し、保存済みのバイパス方針に従って主入力をそのままプレビューした。スコアのタイトルを変更してOSTFPを保存しても、プラグイン状態、接続、音声素材は保持された。新しいCLAPプロセスで復元すると元の処理音とサンプル単位で一致した。状態の回帰試験7件が通過した。正式リリースは保留。": "The Windows reference host reported the missing plug-in and previewed the dry program under the saved bypass policy. Editing the Score title and saving OSTFP retained plug-in state, routing and audio assets. A fresh CLAP process reproduced the original processed audio sample for sample. Seven state regression tests passed. Formal release remains on hold.",
   "JavaScriptとPythonで同じCLAP入力を復元する": "Restore the same CLAP inputs with JavaScript and Python",
   "Windowsで両SDKが同じOSTFPから主入力と検出入力のWAV区間を独立に解決した。接続情報と切り出した素材が一致し、それぞれ別のCLAPプロセスで再生した4500フレームのステレオ出力もバイト単位で一致した。状態の回帰試験7件が通過した。正式リリースは保留。": "On Windows, both SDKs independently resolved the program and detector WAV slices from the same OSTFP. The connection and input slices agreed, and 4,500 frames of stereo output from separate CLAP processes matched byte for byte. Seven state regression tests passed. Formal release remains on hold.",
   "CLAPの主入力と検出入力を別々の素材から復元する": "Restore CLAP program and detector inputs from separate assets",

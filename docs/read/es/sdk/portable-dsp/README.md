@@ -3984,6 +3984,8 @@ La prueba de recuperación restaura desde OSTFP regiones WAV separadas para la e
 
 Para comparar el mismo proyecto con el SDK de JavaScript, compílalo con `npm --prefix sdk/typescript run build` y añade `--compare-js` al comando. Los dos SDK resuelven el mismo canal, dispositivo, puerto y recortes WAV. Procesos CLAP separados producen una salida estéreo Float32 idéntica.
 
+La prueba también abre el proyecto cuando el complemento CLAP correspondiente no está disponible. Con `preserveAndBypass`, el host informa de la ausencia y ofrece una vista previa de la entrada sin procesar. El host de referencia cambia el título de la partitura y guarda el paquete. Cuando vuelve a estar disponible el complemento, un proceso CLAP nuevo restaura el estado y la entrada de detección y reproduce el audio procesado original.
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

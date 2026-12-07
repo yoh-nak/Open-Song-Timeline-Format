@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2388
+[All entries](PROGRESS.md) · 2301–2389
+
+<a id="clapが利用できない環境でostfpを編集する"></a>
+## Edit an OSTFP while CLAP is unavailable
+
+The Windows reference host reported the missing plug-in and previewed the dry program under the saved bypass policy. Editing the Score title and saving OSTFP retained plug-in state, routing and audio assets. A fresh CLAP process reproduced the original processed audio sample for sample. Seven state regression tests passed. Formal release remains on hold.
 
 <a id="javascriptとpythonで同じclap入力を復元する"></a>
 ## Restore the same CLAP inputs with JavaScript and Python

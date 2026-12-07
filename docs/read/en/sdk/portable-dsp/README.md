@@ -3840,6 +3840,8 @@ The release fixture restores separate stereo program and mono detector WAV regio
 
 To compare the same saved project using the JavaScript SDK, build it with `npm --prefix sdk/typescript run build` and add `--compare-js` to the command. The two SDKs resolve the same channel, device, port and WAV slices. Separate native CLAP processes produce identical Float32 stereo output.
 
+The checkpoint exercise also opens the project with no matching CLAP plug-in available. The saved `preserveAndBypass` policy yields a reported dry preview. The reference host changes the Score title and saves the package. When the plug-in becomes available, a fresh CLAP process restores the retained state and key input and reproduces the original processed audio.
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>
