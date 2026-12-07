@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2364
+[Todos los registros](PROGRESS.md) · 2301–2365
+
+<a id="clapとc-abiの演奏を試聴できる長さに伸ばす"></a>
+## Alargar la interpretación de CLAP y la ABI de C para escucharla
+
+La versión de escucha de 1,408 segundos alarga los tiempos de las notas. En Windows, CLAP y la ABI de C renderizaron 67 584 cuadros estéreo y produjeron archivos WAV idénticos en PCM16 y PCM24. El lanzamiento formal sigue en pausa.
 
 <a id="clapとc-abiで同じ演奏をwavにする"></a>
 ## Renderizar a WAV la misma interpretación con CLAP y la ABI de C

@@ -121,6 +121,8 @@ CLAP参考ホストは640フレームのネイティブノートイベントを3
 
 CLAPネイティブの参考ホストとインストール済みC ABIのWAVレンダラーが、同じ640フレームの演奏を異なるブロックサイズで処理する。WindowsではPCM16と3バイト格納PCM24で両チャンネルの全サンプルが一致した。LinuxとWindowsのCLAP検証でこの比較を実行する。
 
+比較にはノートの間隔と長さを伸ばした1.408秒の試聴版もある。Windowsでは、最後の音の前後にある無音を含め、CLAPとC ABIの67,584フレームのWAVが両方のPCM形式で一致した。
+
 任意の8ボイス試験では、各ブロックに宛先を指定した音量イベントを128件入れ、128個の連続ステレオブロックで直接処理とCLAP処理のサンプルが一致することを検証します。資料に示すWindowsの測定時間にはOSのスケジューリングが含まれます。 [高密度ノート音量の計測](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 OSTF ToolsのNode.js参照ホストは、模擬バックエンドでパラメーター1項目の編集とUndoを確認します。既存のSDK提案形式を再利用します。ネイティブ接続と保存済みプロジェクトの相互運用は今後の課題です。 [対応範囲と例](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

@@ -3768,6 +3768,8 @@ To compare the live CLAP output with the independent C ABI renderer, build the C
 python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output comparison
 ```
 
+Add `--audition` to render a 1.408-second version. It stretches the note timings while keeping the instrument's attack and release. Listen to the held note change pitch, the short break after the chord, and the final sustained note before the choke. For example, add `--audition --output audition` instead of `--output comparison` to keep this version's WAVs.
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Measure the eight-voice callback

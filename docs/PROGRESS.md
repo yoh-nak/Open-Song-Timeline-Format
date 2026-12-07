@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPとC ABIの演奏を試聴できる長さに伸ばす
+
+ノートの間隔と長さを伸ばした1.408秒の試聴版を追加した。WindowsでCLAPとC ABIの67,584ステレオフレームを比較し、PCM16とPCM24のそれぞれでWAVファイルが一致した。正式リリースは保留。
+
 ## CLAPとC ABIで同じ演奏をWAVにする
 
 発音中の音量・音程変更やチョークを含む640フレームの演奏を、CLAPとC ABIで異なるブロックサイズに分けて処理した。WindowsでPCM16とPCM24の両チャンネルが全サンプル一致した。正式リリースは保留。

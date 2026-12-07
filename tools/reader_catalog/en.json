@@ -1,4 +1,6 @@
 {
+  "CLAPとC ABIの演奏を試聴できる長さに伸ばす": "Extend the CLAP and C ABI performance for listening",
+  "ノートの間隔と長さを伸ばした1.408秒の試聴版を追加した。WindowsでCLAPとC ABIの67,584ステレオフレームを比較し、PCM16とPCM24のそれぞれでWAVファイルが一致した。正式リリースは保留。": "The 1.408-second audition extends the note timings. The 67,584 stereo frames rendered by CLAP and the C ABI on Windows produced identical WAV files in PCM16 and PCM24. The formal release remains on hold.",
   "CLAPとC ABIで同じ演奏をWAVにする": "Render the same performance to WAV with CLAP and the C ABI",
   "発音中の音量・音程変更やチョークを含む640フレームの演奏を、CLAPとC ABIで異なるブロックサイズに分けて処理した。WindowsでPCM16とPCM24の両チャンネルが全サンプル一致した。正式リリースは保留。": "CLAP and the C ABI rendered the same 640-frame performance with different block sizes. The events included gain and pitch changes while notes were sounding and a choke. On Windows every sample in both channels matched in PCM16 and PCM24. The formal release remains on hold.",
   "CLAPのブロック分割と終了通知の再送を照合する": "Compare CLAP block layouts and note-end retries",

@@ -3905,6 +3905,8 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output comparison
 ```
 
+添加 `--audition` 可以渲染 1.408 秒的试听版本。该选项延长音符时序，并保留乐器的起音和释放设置。可以听到持续音的音高变化、和弦后的短暂停顿，以及末尾持续音被强制停止。要保留此版本的 WAV，请将 `--output comparison` 替换为 `--audition --output audition`。
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

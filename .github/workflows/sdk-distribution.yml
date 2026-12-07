@@ -196,6 +196,8 @@ jobs:
           ctest --test-dir "$work/adapter" --output-on-failure
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/portable_dsp_clap_test" \
             "$work/adapter/portable_dsp_sine_native_clap.clap" "$work/install/lib/libportable_dsp_c.so"
+          python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/portable_dsp_clap_test" \
+            "$work/adapter/portable_dsp_sine_native_clap.clap" "$work/install/lib/libportable_dsp_c.so" --audition
 
   portable-dsp-clap-validator:
     runs-on: windows-2022
@@ -245,6 +247,8 @@ jobs:
           ctest --test-dir "$work/adapter" -C Release --verbose
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/Release/portable_dsp_clap_test.exe" `
             "$work/adapter/Release/portable_dsp_sine_native_clap.clap" "$work/install/bin/portable_dsp_c.dll"
+          python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/Release/portable_dsp_clap_test.exe" `
+            "$work/adapter/Release/portable_dsp_sine_native_clap.clap" "$work/install/bin/portable_dsp_c.dll" --audition
       - name: Verify native VST3 and CLAP checkpoint evidence
         shell: pwsh
         run: |

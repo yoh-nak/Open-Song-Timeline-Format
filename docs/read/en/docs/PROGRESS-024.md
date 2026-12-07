@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2364
+[All entries](PROGRESS.md) · 2301–2365
+
+<a id="clapとc-abiの演奏を試聴できる長さに伸ばす"></a>
+## Extend the CLAP and C ABI performance for listening
+
+The 1.408-second audition extends the note timings. The 67,584 stereo frames rendered by CLAP and the C ABI on Windows produced identical WAV files in PCM16 and PCM24. The formal release remains on hold.
 
 <a id="clapとc-abiで同じ演奏をwavにする"></a>
 ## Render the same performance to WAV with CLAP and the C ABI

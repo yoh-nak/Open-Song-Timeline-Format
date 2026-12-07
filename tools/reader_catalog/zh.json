@@ -1,4 +1,7 @@
 {
+  "The comparison also has a 1.408-second audition with stretched note timings. On Windows the 67,584-frame CLAP and C ABI WAVs matched in both PCM widths, including silence before the last note and after its choke.": "对比也包含一个延长音符时序的 1.408 秒试听版本。在 Windows 上，CLAP 与 C ABI 输出的 67,584 帧 WAV 在两种 PCM 位深下均一致，包括最后一个音符之前和强制停止之后的静音。",
+  "CLAPとC ABIの演奏を試聴できる長さに伸ばす": "延长 CLAP 和 C ABI 演奏以便试听",
+  "ノートの間隔と長さを伸ばした1.408秒の試聴版を追加した。WindowsでCLAPとC ABIの67,584ステレオフレームを比較し、PCM16とPCM24のそれぞれでWAVファイルが一致した。正式リリースは保留。": "1.408 秒的试听版本延长了音符时序。在 Windows 上，CLAP 与 C ABI 渲染的 67,584 个立体声帧在 PCM16 和 PCM24 下分别生成了完全相同的 WAV 文件。正式发布仍暂缓。",
   "The native CLAP reference host and the installed C ABI WAV renderer replay the same 640-frame performance using different block sizes. On Windows both channels matched at every sample in PCM16 and packed PCM24. The comparison runs in the Linux and Windows CLAP workflows.": "原生 CLAP 参考宿主与已安装的 C ABI WAV 渲染器使用不同块大小重放同一段 640 帧演奏。在 Windows 上，PCM16 和紧凑 PCM24 的双声道样本全部一致。Linux 和 Windows 的 CLAP 工作流都会运行此对比。",
   "CLAPとC ABIで同じ演奏をWAVにする": "用 CLAP 和 C ABI 将同一段演奏输出为 WAV",
   "発音中の音量・音程変更やチョークを含む640フレームの演奏を、CLAPとC ABIで異なるブロックサイズに分けて処理した。WindowsでPCM16とPCM24の両チャンネルが全サンプル一致した。正式リリースは保留。": "CLAP 与 C ABI 以不同块大小渲染同一段 640 帧演奏，包含发声中的音量和音高变化以及强制停止。在 Windows 上，PCM16 和 PCM24 的双声道样本全部一致。正式发布仍暂缓。",

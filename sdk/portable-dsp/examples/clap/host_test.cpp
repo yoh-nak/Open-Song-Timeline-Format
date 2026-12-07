@@ -1144,10 +1144,17 @@ bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
            received.count == 13 && ended(11, 7, 63) && ended(12, 9, 63);
 }
 
-bool check_native_note_stream(const clap_plugin_t* plugin, bool emit_pcm) {
+enum class NativeRender { check, pcm, audition };
+
+bool check_native_note_stream(const clap_plugin_t* plugin, NativeRender render) {
     using portable_dsp::SineVoiceEvent;
     using portable_dsp::SineVoiceEventKind;
-    constexpr uint32_t frames = 640;
+    const bool audition = render == NativeRender::audition;
+    const uint32_t stretch = audition ? 384 : 1;
+    const auto at = [stretch](uint32_t frame) { return frame * stretch; };
+    const uint32_t final_on = audition ? at(96) : 544;
+    const uint32_t final_choke = audition ? at(160) : 608;
+    const uint32_t frames = audition ? at(176) : 640;
     constexpr auto rate = 48000.0;
     constexpr float level = .125f;
     const auto gate = [](uint32_t frame, uint16_t type, int32_t id, int16_t channel = 0, int16_t key = 69) {
@@ -1155,24 +1162,24 @@ bool check_native_note_stream(const clap_plugin_t* plugin, bool emit_pcm) {
                                 id, 0, channel, key, type == CLAP_EVENT_NOTE_ON ? 1.0 : 0.0};
     };
     const auto a = gate(0, CLAP_EVENT_NOTE_ON, 10);
-    const auto b = gate(16, CLAP_EVENT_NOTE_ON, 11);
-    const auto c = gate(32, CLAP_EVENT_NOTE_ON, 12, 1, 76);
-    const auto d = gate(32, CLAP_EVENT_NOTE_ON, 14);
-    const auto e = gate(544, CLAP_EVENT_NOTE_ON, 13);
-    const auto off_a = gate(64, CLAP_EVENT_NOTE_OFF, 10);
-    const auto off_b = gate(64, CLAP_EVENT_NOTE_OFF, 11);
-    const auto choke_c = gate(80, CLAP_EVENT_NOTE_CHOKE, 12, 1, 76);
-    const auto choke_d = gate(80, CLAP_EVENT_NOTE_CHOKE, 14);
-    const auto choke_e = gate(608, CLAP_EVENT_NOTE_CHOKE, 13);
-    auto gain_a = note_volume_event(16, .5, 0, 69);
+    const auto b = gate(at(16), CLAP_EVENT_NOTE_ON, 11);
+    const auto c = gate(at(32), CLAP_EVENT_NOTE_ON, 12, 1, 76);
+    const auto d = gate(at(32), CLAP_EVENT_NOTE_ON, 14);
+    const auto e = gate(final_on, CLAP_EVENT_NOTE_ON, 13);
+    const auto off_a = gate(at(64), CLAP_EVENT_NOTE_OFF, 10);
+    const auto off_b = gate(at(64), CLAP_EVENT_NOTE_OFF, 11);
+    const auto choke_c = gate(at(80), CLAP_EVENT_NOTE_CHOKE, 12, 1, 76);
+    const auto choke_d = gate(at(80), CLAP_EVENT_NOTE_CHOKE, 14);
+    const auto choke_e = gate(final_choke, CLAP_EVENT_NOTE_CHOKE, 13);
+    auto gain_a = note_volume_event(at(16), .5, 0, 69);
     gain_a.note_id = 10;
-    auto tune_b = note_volume_event(16, 1, 0, 69);
+    auto tune_b = note_volume_event(at(16), 1, 0, 69);
     tune_b.expression_id = CLAP_NOTE_EXPRESSION_TUNING;
     tune_b.note_id = 11;
     auto retune_b = tune_b;
-    retune_b.header.time = 48;
+    retune_b.header.time = at(48);
     retune_b.value = .5;
-    auto gain_e = note_volume_event(544, .5, 0, 69);
+    auto gain_e = note_volume_event(final_on, .5, 0, 69);
     gain_e.note_id = 13;
     constexpr std::size_t stream_size = 14;
     const std::array<const clap_event_header_t*, stream_size> stream{
@@ -1183,28 +1190,27 @@ bool check_native_note_stream(const clap_plugin_t* plugin, bool emit_pcm) {
 
     const SineVoiceEvent voice_a[]{
         {0, SineVoiceEventKind::note_on, 10, 440, level},
-        {16, SineVoiceEventKind::note_gain, 10, 0, level * .5f},
-        {64, SineVoiceEventKind::note_off, 10},
+        {at(16), SineVoiceEventKind::note_gain, 10, 0, level * .5f},
+        {at(64), SineVoiceEventKind::note_off, 10},
     };
     const SineVoiceEvent voice_b[]{
-        {16, SineVoiceEventKind::note_on, 11, 440 * std::exp2(1.0 / 12), level},
-        {48, SineVoiceEventKind::note_frequency, 11, 440 * std::exp2(.5 / 12)},
-        {64, SineVoiceEventKind::note_off, 11},
+        {at(16), SineVoiceEventKind::note_on, 11, 440 * std::exp2(1.0 / 12), level},
+        {at(48), SineVoiceEventKind::note_frequency, 11, 440 * std::exp2(.5 / 12)},
+        {at(64), SineVoiceEventKind::note_off, 11},
     };
     const SineVoiceEvent voice_c[]{
-        {32, SineVoiceEventKind::note_on, 12, 440 * std::exp2(7.0 / 12), level},
-        {80, SineVoiceEventKind::note_choke, 12},
+        {at(32), SineVoiceEventKind::note_on, 12, 440 * std::exp2(7.0 / 12), level},
+        {at(80), SineVoiceEventKind::note_choke, 12},
     };
     const SineVoiceEvent voice_d[]{
-        {32, SineVoiceEventKind::note_on, 14, 440, level},
-        {80, SineVoiceEventKind::note_choke, 14},
+        {at(32), SineVoiceEventKind::note_on, 14, 440, level},
+        {at(80), SineVoiceEventKind::note_choke, 14},
     };
     const SineVoiceEvent voice_e[]{
-        {544, SineVoiceEventKind::note_on, 13, 440, level * .5f},
-        {608, SineVoiceEventKind::note_choke, 13},
+        {final_on, SineVoiceEventKind::note_on, 13, 440, level * .5f},
+        {final_choke, SineVoiceEventKind::note_choke, 13},
     };
-    using Samples = std::array<float, frames>;
-    Samples expected{}, scratch{};
+    std::vector<float> expected(frames), scratch(frames);
     const auto mix = [&](const auto& events) {
         portable_dsp::SineVoice voice;
         if (!voice.prepare({rate, frames, 1}, {48, 480}) ||
@@ -1229,8 +1235,8 @@ bool check_native_note_stream(const clap_plugin_t* plugin, bool emit_pcm) {
         std::array<const clap_event_header_t*, stream_size> headers{};
         uint32_t count{};
     };
-    const auto compare = [&](std::initializer_list<uint32_t> sizes, bool backpressure, bool report = false) {
-        Samples left{}, right{};
+    const auto compare = [&](const std::vector<uint32_t>& sizes, bool backpressure, bool report = false) {
+        std::vector<float> left(frames), right(frames);
         Capture capture{};
         capture.reject_second_at_choke = backpressure;
         const clap_output_events_t output{
@@ -1285,8 +1291,10 @@ bool check_native_note_stream(const clap_plugin_t* plugin, bool emit_pcm) {
             if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE) return false;
             capture.start += length;
         }
-        const std::array<uint32_t, 5> times{80, backpressure ? 96u : 80u, 544, 544, 608};
-        const std::array originals{c, d, a, b, e};
+        const auto release_end = at(64) + 480;
+        const auto times = audition ? std::array{release_end, release_end, at(80), at(80), final_choke} :
+            std::array{at(80), backpressure ? 96u : at(80), release_end, release_end, final_choke};
+        const auto originals = audition ? std::array{a, b, c, d, e} : std::array{c, d, a, b, e};
         if (capture.start != frames || next != stream.size() || capture.count != originals.size() ||
             capture.refused != backpressure || left != expected || right != expected) return false;
         for (std::size_t i = 0; i < originals.size(); ++i) {
@@ -1313,14 +1321,24 @@ bool check_native_note_stream(const clap_plugin_t* plugin, bool emit_pcm) {
         }
         return true;
     };
+    if (audition) {
+        constexpr std::array<uint32_t, 3> pattern{257, 509, 127};
+        std::vector<uint32_t> sizes;
+        for (uint32_t left = frames; left != 0;) {
+            const auto length = std::min(left, pattern[sizes.size() % pattern.size()]);
+            sizes.push_back(length);
+            left -= length;
+        }
+        return compare(sizes, false, true);
+    }
     return compare({640}, false) &&
            compare({16, 16, 32, 16, 16, 128, 256, 64, 64, 32}, false) &&
            compare({16, 16, 32, 16, 16, 128, 256, 64, 64, 32}, true) &&
-           compare({77, 173, 240, 53, 2, 33, 62}, false, emit_pcm);
+           compare({77, 173, 240, 53, 2, 33, 62}, false, render == NativeRender::pcm);
 }
 
 bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool native = false,
-                      bool emit_pcm = false) {
+                      NativeRender render = NativeRender::check) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -1346,7 +1364,7 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool na
     if (native) {
         if (!plugin->activate(plugin.get(), 48000, 1, 640)) return false;
         const bool passed = plugin->start_processing(plugin.get()) &&
-                            check_native_note_lifecycle(plugin.get()) && check_native_note_stream(plugin.get(), emit_pcm);
+                            check_native_note_lifecycle(plugin.get()) && check_native_note_stream(plugin.get(), render);
         plugin->stop_processing(plugin.get());
         plugin->deactivate(plugin.get());
         return passed;
@@ -1560,10 +1578,11 @@ int main(int argc, char** argv) {
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
     const bool native_sine = argc == 3 && std::strcmp(argv[2], "--sine-native") == 0;
     const bool native_pcm = argc == 3 && std::strcmp(argv[2], "--sine-native-pcm") == 0;
+    const bool native_audition = argc == 3 && std::strcmp(argv[2], "--sine-native-audition") == 0;
     const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
     const bool bend_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-bend-benchmark") == 0;
     const bool volume_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-volume-benchmark") == 0;
-    if (argc != 2 && !limiter && !sine && !polyphonic && !native_sine && !native_pcm &&
+    if (argc != 2 && !limiter && !sine && !polyphonic && !native_sine && !native_pcm && !native_audition &&
         !timing && !bend_timing && !volume_timing &&
         session == GainSession::off) return 1;
 #ifdef _WIN32
@@ -1583,7 +1602,11 @@ int main(int argc, char** argv) {
             passed = benchmark_sine_pool(*entry, scenario);
         }
         else if (sine || polyphonic) passed = test_sine_plugin(*entry, polyphonic);
-        else if (native_sine || native_pcm) passed = test_sine_plugin(*entry, true, true, native_pcm);
+        else if (native_sine || native_pcm || native_audition) {
+            const auto render = native_audition ? NativeRender::audition :
+                native_pcm ? NativeRender::pcm : NativeRender::check;
+            passed = test_sine_plugin(*entry, true, true, render);
+        }
         else if (limiter) passed = test_limiter_plugin(*entry);
         else passed = test_plugin(*entry, session);
         entry->deinit();

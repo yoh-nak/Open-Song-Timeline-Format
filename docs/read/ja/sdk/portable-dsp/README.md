@@ -3905,6 +3905,8 @@ MIDIキー69を440 Hzとし、他のキーは半音刻みで対応します。�
 python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output comparison
 ```
 
+`--audition` を加えると、1.408秒の試聴版を書き出します。音源のアタックとリリースはそのままで、ノートの間隔や長さを伸ばします。発音中の音程変化、和音の後の短い間、最後の持続音がチョークで止まるところを聴けます。試聴版のWAVを残すには、上の例の `--output comparison` を `--audition --output audition` に置き換えます。
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

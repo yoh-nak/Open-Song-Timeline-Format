@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2301–2364
+[全部记录](PROGRESS.md) · 2301–2365
+
+<a id="clapとc-abiの演奏を試聴できる長さに伸ばす"></a>
+## 延长 CLAP 和 C ABI 演奏以便试听
+
+1.408 秒的试听版本延长了音符时序。在 Windows 上，CLAP 与 C ABI 渲染的 67,584 个立体声帧在 PCM16 和 PCM24 下分别生成了完全相同的 WAV 文件。正式发布仍暂缓。
 
 <a id="clapとc-abiで同じ演奏をwavにする"></a>
 ## 用 CLAP 和 C ABI 将同一段演奏输出为 WAV
