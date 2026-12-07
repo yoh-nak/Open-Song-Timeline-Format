@@ -10,7 +10,9 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from zipfile import ZIP_STORED, ZipFile
 
-from check_clap_sidechain_evidence import HERE, PRODUCTION, identity, make_host_capture_receipt, verify_host_capture_receipt
+from check_clap_sidechain_evidence import (
+    HERE, PRODUCTION, identity, make_host_capture_receipt, verify_host_capture_receipt, verify_native_detector_evidence,
+)
 
 
 def check_capture(reference):
@@ -120,6 +122,58 @@ def check_saved_capture(reference, probe, module):
         with test.assertRaisesRegex(AssertionError, "unrelated Production data changed"):
             make_host_capture_receipt(reference, observed, original, "JavaScript reference host",
                                       "saved replay test", saved_archive=changed)
+
+
+def check_native_region_capture(reference):
+    test = TestCase()
+    frames = verify_native_detector_evidence(reference)
+    original_archive = (reference / "project.ostfp").read_bytes()
+    original_observation = (reference / "observation.json").read_bytes()
+    original_pcm = (reference / "output.f32le").read_bytes()
+    with TemporaryDirectory() as temporary:
+        folder = Path(temporary)
+        archive, observation, pcm = (folder / name for name in ("project.ostfp", "observation.json", "output.f32le"))
+        archive.write_bytes(original_archive)
+        pcm.write_bytes(original_pcm)
+        for field in ("crops", "mixed"):
+            report = json.loads(original_observation)
+            if field == "crops":
+                report["detector"]["crops"][0]["start"] += 1
+            else:
+                report["detector"][field]["sha256"] = "0" * 64
+            observation.write_text(json.dumps(report), encoding="utf-8")
+            with test.assertRaisesRegex(AssertionError, "detector crop or mixed identity differs"):
+                verify_native_detector_evidence(folder)
+
+        # Even a coherently rehashed output must agree with the expected audio.
+        damaged = struct.pack("<f", 0) + original_pcm[4:]
+        pcm.write_bytes(damaged)
+        report = json.loads(original_observation)
+        report["capture"] = identity(damaged)
+        observation.write_text(json.dumps(report), encoding="utf-8")
+        with test.assertRaisesRegex(AssertionError, "left"):
+            verify_native_detector_evidence(folder)
+        pcm.write_bytes(original_pcm)
+
+        with ZipFile(reference / "project.ostfp") as bundle:
+            members = {name: bundle.read(name) for name in bundle.namelist()}
+        production = json.loads(members[PRODUCTION])
+        muted, = [row for row in production["audioRegions"] if row["id"] == "detector-muted"]
+        muted["mute"] = False
+        members[PRODUCTION] = json.dumps(production).encode()
+        manifest = json.loads(members["manifest.json"])
+        document, = [row for row in manifest["documents"] if row["path"] == PRODUCTION]
+        document["sha256"] = identity(members[PRODUCTION])["sha256"]
+        members["manifest.json"] = json.dumps(manifest).encode()
+        with ZipFile(archive, "w", ZIP_STORED) as bundle:
+            for name, data in members.items():
+                bundle.writestr(name, data)
+        report = json.loads(original_observation)
+        report["openedArchive"] = identity(archive.read_bytes())
+        observation.write_text(json.dumps(report), encoding="utf-8")
+        with test.assertRaisesRegex(AssertionError, "detector crop or mixed identity differs"):
+            verify_native_detector_evidence(folder)
+    return frames
 
 
 def main():

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2415
+[Todos los registros](PROGRESS.md) · 2401–2416
+
+<a id="複数リージョンの実clap出力をオフラインで検証する"></a>
+## Verificar sin conexión la salida nativa de CLAP con varias regiones
+
+El OSTFP exportado permite reconstruir los recortes de origen y la señal del detector y comprobar la observación y la salida estéreo sin ejecutar CLAP. En Windows se verificaron 3000 tramas y se rechazaron un recorte en otra posición, un OSTFP reempaquetado con una región reactivada y cambios en la señal mezclada o la salida de audio.
 
 <a id="重なる検出リージョンを2つの参考ホストで照合する"></a>
 ## Comparar regiones superpuestas del detector en dos anfitriones de referencia

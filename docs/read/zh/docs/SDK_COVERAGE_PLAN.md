@@ -675,6 +675,12 @@ Python 的 CLAP 参考宿主在原生播放模式下混合重叠且未静音的�
 
 JavaScript 参考宿主使用 TypeScript SDK 重新打开同一个包含多个区域的 OSTFP，并把独立混合的检测信号送入另一 CLAP 进程。测试对比各片段的哈希和时间线位置、混合后的检测信号哈希，以及全部 3000 帧立体声输出。导出内容包含 OSTFP、观测到的 Float32 音频和独立的多区域观测记录。 [JavaScript CLAP 回放](../../../../examples/sdk/tools-editing/replay-clap-sidechain.mjs)
 
+将多区域目录传给检查器，即可离线验证导出的观测记录。检查器解析保存的路由和绑定的原生状态，从裁剪片段重建主输入与检测输入，并将保存的立体声音频与参考压缩器响应比对。分发测试会拒绝被修改的裁剪偏移和检测信号哈希、取消区域静音后重新打包的项目，以及连同立体声哈希一起修改的输出。
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py REPLAY_DIR/native-detector-regions --verify-native-regions
+```
+
 释放测试通过两个独立的 WAV 绑定和不同的保存偏移解析立体声主输入和单声道检测输入。Windows 宿主检查裁剪区间、逐样本比较不同块大小的输出，并验证输出准确恢复为保存的立体声主输入。
 
 JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。

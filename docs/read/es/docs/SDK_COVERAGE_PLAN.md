@@ -675,6 +675,12 @@ La referencia de CLAP en Python mezcla regiones PCM16 mono superpuestas y sin si
 
 La referencia de JavaScript reabre el mismo OSTFP con varias regiones mediante el SDK de TypeScript y envía la señal del detector, mezclada de forma independiente, a un proceso CLAP separado. La prueba compara el hash y la posición temporal de cada recorte, el hash del detector mezclado y las 3000 tramas de salida estéreo. La exportación incluye el OSTFP, el audio Float32 observado y un registro de observación para varias regiones. [Reproducción de CLAP con JavaScript](../../../../examples/sdk/tools-editing/replay-clap-sidechain.mjs)
 
+Para verificar la observación exportada sin conexión, indica al verificador el directorio con varias regiones. Resuelve la ruta guardada y el estado nativo vinculado, reconstruye las entradas a partir de sus recortes y comprueba el audio estéreo guardado con la respuesta del compresor de referencia. La prueba de distribución rechaza cambios en un desplazamiento de recorte o en el hash del detector, un proyecto reempaquetado con una región reactivada y una salida alterada incluso si se actualiza su hash estéreo.
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py REPLAY_DIR/native-detector-regions --verify-native-regions
+```
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

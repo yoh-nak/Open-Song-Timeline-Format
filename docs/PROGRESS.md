@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 複数リージョンの実CLAP出力をオフラインで検証する
+
+書き出したOSTFPから素材の切り出しと検出信号を再構成し、観測記録およびステレオ出力をCLAPの起動なしで照合できるようにした。Windowsで3,000フレームを確認し、位置の違う切り出し、ミュートを解除して詰め直したOSTFP、合成信号や出力音声の改変を拒否した。
+
 ## 重なる検出リージョンを2つの参考ホストで照合する
 
 JavaScriptの参考ホストも同じOSTFPを開き、リージョンの位置と切り出した素材を独立に解決するようにした。Pythonの試験と、各切り出しのハッシュ、合成した検出信号、実CLAPのステレオ出力を照合する。照合用にOSTFP、音声、観測JSONを書き出す。

@@ -114,16 +114,21 @@ def mix_native_detector_regions(package, production, channel_id, count):
         raise ValueError("The detector fixture requires Region boundaries on exact sample frames")
     frames = {position.source_tick: position.sample_frame for position in positions}
     mixed = [0] * count
+    crops = []
     for region in regions:
         start = frames[region["startTick"]]
         end = frames[region["startTick"] + region["durationTicks"]]
         length = min(end, count) - start
         length = min(length, region["sourceFrameCount"])
         if length > 0:
-            samples = _read_pcm16_crop(package, region["sourceAssetId"], region["sourceStartFrame"], 1, length)
+            asset_id, source_start = region["sourceAssetId"], region["sourceStartFrame"]
+            samples = _read_pcm16_crop(package, asset_id, source_start, 1, length)
+            crops.append({"regionId": region["id"], "timelineStartFrame": start, "timelineEndFrame": end,
+                          "assetId": asset_id, "start": source_start, "frames": length, "channels": 1,
+                          "sha256": hashlib.sha256(struct.pack(f"<{length}h", *samples)).hexdigest()})
             for frame, sample in enumerate(samples, start):
                 mixed[frame] += sample
-    return mixed
+    return mixed, crops
 
 
 def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None, channel_widths=None,

@@ -670,6 +670,12 @@ The Python CLAP reference also mixes overlapping, unmuted mono PCM16 regions in 
 
 The JavaScript reference reopens the same multi-Region OSTFP with the TypeScript SDK and sends its independently mixed detector signal to a separate CLAP process. The test compares each crop hash and timeline placement, the mixed detector hash and all 3000 stereo output frames. The export includes the OSTFP, observed Float32 audio and a separate multi-Region observation. [JavaScript CLAP replay](../examples/sdk/tools-editing/replay-clap-sidechain.mjs)
 
+Verify the exported observation offline by pointing the checker at the multi-Region directory. The checker resolves the saved route and bound native state, reconstructs both input crops, and checks the saved stereo audio against the reference compressor response. The distribution exercise rejects a changed crop offset, a changed detector hash, a repackaged project with an unmuted Region and altered output even when the stereo hash is updated.
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py REPLAY_DIR/native-detector-regions --verify-native-regions
+```
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

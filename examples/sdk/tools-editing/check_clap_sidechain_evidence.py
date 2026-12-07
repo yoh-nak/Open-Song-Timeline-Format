@@ -14,12 +14,15 @@ from zipfile import ZipFile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
-from ostf_sdk import inspect_edition_ostfp
-from native_plugin_state_package import LIMITS, PRODUCTION
+from ostf_sdk import OstfpNativeSidechainPort, inspect_edition_ostfp
+from native_plugin_state_package import LIMITS, PRODUCTION, mix_native_detector_regions
 
 RATE = 48_000
 PROCESSOR = {"thresholdDbFs": -18, "ratio": 4, "attackFrames": 0, "releaseFrames": 2400}
 SAVED_PROCESSOR = {**PROCESSOR, "thresholdDbFs": -12, "ratio": 2}
+NATIVE_OBSERVATION = "OSTF-CLAP-Native-Detector-Observation-1"
+REFERENCE_PLUGIN = "org.ostf.portable-dsp.sidechain-preview"
+REFERENCE_PORT = "clap-port.2"
 
 
 def identity(data):
@@ -30,7 +33,7 @@ def pack_stereo(pcm):
     return b"".join(struct.pack("<ff", *frame) for frame in pcm)
 
 
-def inspect_inputs(archive, channel_id, device_id):
+def _inspect_routed_fixture(archive, channel_id, device_id):
     package = inspect_edition_ostfp(archive, LIMITS)
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
     slot, = [item for item in package.inspect_production_device_chain(channel_id) if item.device_id == device_id]
@@ -42,25 +45,29 @@ def inspect_inputs(archive, channel_id, device_id):
     assert not routing.issues and routing.cycle_status == "not-detected"
     assert any(edge.kind == "sidechain" and edge.id == link["id"] and edge.source_channel_id == link["sourceChannelId"]
                and edge.target_channel_id == channel_id and edge.enabled for edge in routing.edges)
+    return package, production, slot, link
 
-    def input_region(owner, channels):
-        channel, = [row for row in production["channels"] if row["id"] == owner]
-        assert channel["audioChannels"] == channels, "Saved source channel count differs from reference input"
-        region, = [row for row in production["audioRegions"] if row["channelId"] == owner]
-        assert region["startTick"] == 0 and region["gainDb"] == 0 and not region["mute"]
-        asset_id = region["sourceAssetId"]
-        start, frames = region["sourceStartFrame"], region["sourceFrameCount"]
-        resource = package.resolve_resource(PRODUCTION, "productionAsset", asset_id).copy_bytes()
-        with wave.open(BytesIO(resource), "rb") as wav:
-            assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (channels, 2, RATE)
-            wav.setpos(start)
-            crop = wav.readframes(frames)
-        assert len(crop) == frames * channels * 2
-        return {"assetId": asset_id, "start": start, "frames": frames, "channels": channels,
-                "crop": identity(crop)}, crop
 
-    program, dry = input_region(channel_id, 2)
-    detector, key = input_region(link["sourceChannelId"], 1)
+def _input_region(package, production, owner, channels):
+    channel, = [row for row in production["channels"] if row["id"] == owner]
+    assert channel["audioChannels"] == channels, "Saved source channel count differs from reference input"
+    region, = [row for row in production["audioRegions"] if row["channelId"] == owner]
+    assert region["startTick"] == 0 and region["gainDb"] == 0 and not region["mute"]
+    asset_id = region["sourceAssetId"]
+    start, frames = region["sourceStartFrame"], region["sourceFrameCount"]
+    resource = package.resolve_resource(PRODUCTION, "productionAsset", asset_id).copy_bytes()
+    with wave.open(BytesIO(resource), "rb") as wav:
+        assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (channels, 2, RATE)
+        wav.setpos(start)
+        crop = wav.readframes(frames)
+    assert len(crop) == frames * channels * 2
+    return {"assetId": asset_id, "start": start, "frames": frames, "channels": channels, "crop": identity(crop)}, crop
+
+
+def inspect_inputs(archive, channel_id, device_id):
+    package, production, slot, link = _inspect_routed_fixture(archive, channel_id, device_id)
+    program, dry = _input_region(package, production, channel_id, 2)
+    detector, key = _input_region(package, production, link["sourceChannelId"], 1)
     assert program["frames"] == detector["frames"]
     return {"format": "clap", "pluginId": slot.plugin["pluginId"], "channelId": channel_id, "deviceId": device_id,
             "state": identity(slot.state_bytes.copy_bytes()), "route": link,
@@ -70,18 +77,54 @@ def inspect_inputs(archive, channel_id, device_id):
 def check_pcm(pcm, dry, key, processor=PROCESSOR):
     frames = len(key) // 2
     assert len(key) == frames * 2 and len(dry) == frames * 4 and len(pcm) == frames * 8, "unexpected PCM length"
+    _check_stereo_output(pcm, dry, (sample / 32768 for (sample,) in struct.iter_unpack("<h", key)), processor)
+
+
+def _check_stereo_output(pcm, dry, key_samples, processor):
     envelope = 0.0
     release = exp(-1 / processor["releaseFrames"])
     slope = 1 - 1 / processor["ratio"]
-    for index, ((left, right), (key_sample,), (out_left, out_right)) in enumerate(
-        zip(struct.iter_unpack("<hh", dry), struct.iter_unpack("<h", key), struct.iter_unpack("<ff", pcm), strict=True)
+    for index, ((left, right), key_sample, (out_left, out_right)) in enumerate(
+        zip(struct.iter_unpack("<hh", dry), key_samples, struct.iter_unpack("<ff", pcm), strict=True)
     ):
-        peak = abs(key_sample) / 32768
+        peak = abs(key_sample)
         envelope = peak if peak > envelope else release * envelope + (1 - release) * peak
         level = 20 * log10(max(envelope, 1e-20))
         gain = 10 ** (-slope * max(0, level - processor["thresholdDbFs"]) / 20)
         assert isclose(out_left, left / 32768 * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "left", out_left)
         assert isclose(out_right, right / 32768 * gain, rel_tol=1e-7, abs_tol=1e-8), (index, "right", out_right)
+
+
+def verify_native_detector_evidence(directory):
+    observed = json.loads((directory / "observation.json").read_bytes())
+    assert observed["format"] == NATIVE_OBSERVATION, "unexpected native detector observation format"
+    archive = (directory / "project.ostfp").read_bytes()
+    assert observed["openedArchive"] == identity(archive), "archive identity mismatch"
+    selection = observed["device"]
+    channel_id, device_id = selection["channelId"], selection["deviceId"]
+    package, production, slot, link = _inspect_routed_fixture(archive, channel_id, device_id)
+    state = slot.state_bytes.copy_bytes()
+    # This is the exact default state of the reference module, with fixed attack and release.
+    threshold_steps = (PROCESSOR["thresholdDbFs"] + 120) * 256
+    ratio_steps = (PROCESSOR["ratio"] - 1) * 64
+    assert state == struct.pack("<8sHH", b"PDSC\x01\0\0\0", threshold_steps, ratio_steps), "fixture compressor state differs"
+    port = OstfpNativeSidechainPort(device_id, "clap", REFERENCE_PLUGIN, REFERENCE_PORT, 1)
+    assert package.inspect_native_sidechain_binding(link["id"], port) == "matched", "fixture detector port differs"
+    assert selection == {"format": "clap", "pluginId": REFERENCE_PLUGIN, "channelId": channel_id,
+                         "deviceId": device_id, "state": identity(state)}, "device observation differs"
+    program, dry = _input_region(package, production, channel_id, 2)
+    assert observed["program"] == program, "program crop differs"
+    frames = program["frames"]
+    samples, crops = mix_native_detector_regions(package, production, link["sourceChannelId"], frames)
+    normalized = tuple(sample / 32768 for sample in samples)
+    detector = {"sourceChannelId": link["sourceChannelId"], "routeId": link["id"], "livePortId": REFERENCE_PORT,
+                "encoding": "float32le", "frames": frames, "channels": 1,
+                "mixed": identity(struct.pack(f"<{frames}f", *normalized)), "crops": crops}
+    assert observed["detector"] == detector, "native detector crop or mixed identity differs"
+    pcm = (directory / "output.f32le").read_bytes()
+    assert observed["capture"] == identity(pcm) and len(pcm) == frames * 8, "native output identity or length differs"
+    _check_stereo_output(pcm, dry, normalized, PROCESSOR)
+    return frames
 
 
 def save_replay_evidence(directory, archive, channel_id, device_id, pcm, probe, module, *, processor=PROCESSOR):
@@ -240,6 +283,7 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--host-pcm", type=Path, help="also compare interleaved stereo Float32 LE without a header")
     parser.add_argument("--verify-saved-reopen", action="store_true", help="also compare the after-save replay bundle")
+    parser.add_argument("--verify-native-regions", action="store_true", help="verify a multi-Region detector bundle offline")
     receipts = parser.add_mutually_exclusive_group()
     receipts.add_argument("--write-host-receipt", type=Path, help="save a capture comparison to a new JSON file")
     receipts.add_argument("--verify-host-receipt", type=Path, help="recheck a saved capture comparison")
@@ -249,6 +293,15 @@ def main():
     parser.add_argument("--host-name")
     parser.add_argument("--host-build")
     args = parser.parse_args()
+    if args.verify_native_regions:
+        if args.verify_saved_reopen or any(value is not None for value in (
+            args.host_pcm, args.write_host_receipt, args.verify_host_receipt, args.opened_archive,
+            args.host_saved_archive, args.host_routing_observation, args.host_name, args.host_build,
+        )):
+            parser.error("--verify-native-regions is a separate comparison")
+        frames = verify_native_detector_evidence(args.directory)
+        print(f"Verified native detector crops, mixed signal and {frames} stereo output frames.")
+        return
     if args.write_host_receipt or args.verify_host_receipt:
         if args.verify_saved_reopen:
             parser.error("--verify-saved-reopen is a separate comparison")

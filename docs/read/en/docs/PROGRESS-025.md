@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2415
+[All entries](PROGRESS.md) · 2401–2416
+
+<a id="複数リージョンの実clap出力をオフラインで検証する"></a>
+## Verify native CLAP output from multiple regions offline
+
+The exported OSTFP now provides enough information to reconstruct the source crops and detector signal and check the observation and stereo output without running CLAP. Windows verified 3,000 frames and rejected a crop at a different position, a repackaged OSTFP with a region unmuted, and changes to the mixed signal or output audio.
 
 <a id="重なる検出リージョンを2つの参考ホストで照合する"></a>
 ## Compare overlapping detector regions in two reference hosts

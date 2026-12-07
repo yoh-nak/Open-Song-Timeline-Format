@@ -203,7 +203,7 @@ def read_detector_frames(package, production, binding, live_port, count):
     if len(regions) == 1 and regions[0]["playbackMode"] == "fit":
         samples = read_region_pcm16(package, regions[0], route.source_channels, count)
     elif route.source_channels == 1:
-        samples = mix_native_detector_regions(package, production, route.source_channel_id, count)
+        samples, _ = mix_native_detector_regions(package, production, route.source_channel_id, count)
     else:
         raise ValueError("The detector fixture requires mono native regions")
     gain_db = route.gain_db
