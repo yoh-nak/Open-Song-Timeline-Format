@@ -1,4 +1,6 @@
 {
+  "Windowsの参照ホストで検出入力の接続ゲインを約6.02 dB下げて保存した。開き直すと検出信号の振幅が半分になり、CLAPの出力は独立計算と一致した。スコア、WAV、プラグイン状態はバイト単位で保持され、古い改訂と別デバイスに対する変更を拒否した。正式リリースは保留。": "The Windows reference host saved a detector connection gain reduction of about 6.02 dB. Reopening halved the detector amplitude and the CLAP output matched an independent calculation. Score, WAV and plug-in state bytes were preserved. Stale revisions and edits targeting a different device were refused. Formal release remains on hold.",
+  "保存したサイドチェーンの接続ゲインを編集する": "Edit the saved sidechain connection gain",
   "CLAPサイドチェーンの再生結果をOS間で照合する": "Compare CLAP sidechain replay across operating systems",
   "GitHubで生成したLinuxの記録と手元のWindowsの記録を比較した。変更前、保存後、アダプター再読込の各4500フレームは、左右ともバイト単位で一致した。保存内容と接続も一致した。3つのOSの成果物を集約して比較するCIジョブを追加した。正式リリースは保留。": "The GitHub Linux evidence and local Windows evidence were compared. All 4,500 stereo frames matched byte for byte before editing, after saving and after the adapter reopened. Saved content and routing matched as well. A CI job now gathers and compares results from all three operating systems. Formal release remains on hold.",
   "CLAPの保存と再読込を3つのOSで共通検証する": "Share CLAP Save and Reopen checks across three operating systems",

@@ -4012,6 +4012,8 @@ Linux、macOS 和 Windows 的 CI 使用同一个检查程序进行保存、重�
 
 跨平台任务重新验证各平台的结果，并比较编辑前、保存后和适配器重新打开后的工程内容和立体声 PCM。`clap-sidechain-cross-platform-comparison` 报告保留各平台的二进制文件标识，并记录每次采集的最大采样差值。
 
+参考测试还保存一项 Production 编辑，将检测输入的连接增益降低约 6.02 dB。重新打开后，检测信号的振幅减半，压缩器对立体声主输入的衰减减弱。测试逐字节核对插件状态、乐曲和 WAV 文件。
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

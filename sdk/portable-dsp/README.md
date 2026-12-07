@@ -3879,6 +3879,8 @@ The shared distribution check runs the same save, reopen and evidence verificati
 
 The cross-platform job rechecks each export and compares the saved project contents and stereo PCM before editing, after saving, and after the adapter reopens. The `clap-sidechain-cross-platform-comparison` report keeps each platform's binary identities and records the maximum sample difference for every capture.
 
+The reference exercise also saves a separate Production edit that reduces the detector connection gain by about 6.02 dB. On reopen the detector receives half its previous amplitude, so the compressor reduces the stereo program less. The exercise verifies the plug-in state, Score and WAV members byte for byte.
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

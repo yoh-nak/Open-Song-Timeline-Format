@@ -25,10 +25,11 @@ from ostf_sdk import (
     ByteSequence, SqliteEfficientCheckpointStorage, inspect_edition_ostfp,
     parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
 )
-from check_clap_sidechain_evidence import SAVED_PROCESSOR, save_replay_evidence, verify_saved_reopen
+from check_clap_sidechain_evidence import SAVED_PROCESSOR, check_pcm, pack_stereo, save_replay_evidence, verify_saved_reopen
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
+from sidechain_route_edit import stage_detector_gain
 
 
 class SidechainBackend:
@@ -349,6 +350,51 @@ def save_and_reopen_release(command, directory, package, bindings, target, frame
     return saved, production, program, detector, pcm
 
 
+def check_saved_detector_gain(command, directory, package, bindings, route, program, detector, wet):
+    target = route["targetDeviceId"]
+    binding = bindings[target]
+    source = package.original.copy_bytes()
+    previous = package.original.identify()
+    assert stage_detector_gain(source, previous, route["id"], target, 0) == source
+    gain_db = 20 * log10(0.5)
+    candidate = stage_detector_gain(source, previous, route["id"], target, gain_db)
+    saved = directory / "detector-gain-edit.ostfp"
+    saved.write_bytes(candidate)
+    data = saved.read_bytes()
+    rejected = (
+        (data, target, 0, "Saved archive identity has changed"),
+        (source, "another-device", gain_db, "Detector route does not address the selected active device"),
+        (source, target, -121, "Sidechain gain must be between −120 and 24 dB"),
+    )
+    for archive, device, gain, reason in rejected:
+        try:
+            stage_detector_gain(archive, previous, route["id"], device, gain)
+        except ValueError as error:
+            assert str(error) == reason
+        else:
+            raise AssertionError(f"Detector gain edit should have failed: {reason}")
+    with ZipFile(BytesIO(source)) as before, ZipFile(saved) as after:
+        assert set(before.namelist()) == set(after.namelist())
+        assert {name for name in before.namelist() if before.read(name) != after.read(name)} == {"manifest.json", PRODUCTION}
+    reopened = inspect_edition_ostfp(data, LIMITS)
+    production = json.loads(reopened.read_member(PRODUCTION).copy_bytes())
+    assert production["sidechainConnections"] == [{**route, "gainDb": gain_db}]
+    restored_program = read_stereo_program(reopened, production, binding.channel_id, len(program))
+    assert restored_program == program
+    states = read_bound_states(data, bindings)
+    assert states == read_bound_states(source, bindings)
+    with open_sidechain(command) as backend:
+        backend.restore_state(states[target])
+        key = read_detector_frames(reopened, production, binding, backend.detector_id, len(detector))
+        assert all(isclose(actual, sample / 2, abs_tol=1e-15) for actual, sample in zip(key, detector, strict=True))
+        inputs = [(left, right, sample) for (left, right), sample in zip(restored_program, key, strict=True)]
+        played = backend.render_blocks([inputs])
+    expected_key = b"".join(struct.pack("<h", int(sample * 16384)) for sample in detector)
+    expected_program = b"".join(struct.pack("<hh", int(left * 32768), int(right * 32768)) for left, right in program)
+    check_pcm(pack_stereo(played), expected_program, expected_key)
+    assert abs(played[4][0]) > abs(wet[4][0]), "lower detector gain did not reduce stereo attenuation"
+
+
 def check_detector_release(command, directory, project, bindings, route, initial, compare_js, export_replay):
     target = route["targetDeviceId"]
     frames, key_end = 4500, 20
@@ -399,6 +445,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
         assert isclose(right, dry_right * gain, rel_tol=1e-7), (frame, right, gain)
     if compare_js:
         compare_javascript_replay(saved, command, bindings[target], route, production, program, detector, whole)
+    check_saved_detector_gain(command, directory, package, bindings, route, program, detector, whole)
     check_unavailable_sidechain(command, directory, package, bindings, target, program, detector, whole)
     for policy in ("preserveAndSilence", "reportAndPreserve"):
         variant = {**bindings, target: replace(bindings[target], on_unavailable=policy)}
@@ -541,6 +588,7 @@ def main():
             check_checkpoint(command, Path(directory), args.compare_js, args.export_replay)
         print("OSTFP restored native state, Undo, six routing cases and 4500 frames of detector release.")
         print("Three unavailable policies preserved routing and state, refused decoys, and restored identical wet PCM.")
+        print("The saved detector gain edit preserved CLAP state and changed the reopened stereo PCM as expected.")
         print("A fresh host reopened the edited CLAP curve and matched the expected stereo PCM with its routing intact.")
         if args.compare_js:
             print("JavaScript and Python resolved both saved input slices and reproduced identical native stereo PCM.")

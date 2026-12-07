@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2398
+[All entries](PROGRESS.md) · 2301–2399
+
+<a id="保存したサイドチェーンの接続ゲインを編集する"></a>
+## Edit the saved sidechain connection gain
+
+The Windows reference host saved a detector connection gain reduction of about 6.02 dB. Reopening halved the detector amplitude and the CLAP output matched an independent calculation. Score, WAV and plug-in state bytes were preserved. Stale revisions and edits targeting a different device were refused. Formal release remains on hold.
 
 <a id="clapサイドチェーンの再生結果をos間で照合する"></a>
 ## Compare CLAP sidechain replay across operating systems

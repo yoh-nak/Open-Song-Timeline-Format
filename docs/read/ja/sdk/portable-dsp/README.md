@@ -4012,6 +4012,8 @@ python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_D
 
 OS 間の比較ジョブは、各成果物を再検査し、変更前・保存後・アダプターでの再読込について、保存内容とステレオ PCM を照合します。`clap-sidechain-cross-platform-comparison` には、各 OS の実行ファイルの識別情報と、各出力の最大サンプル差が記録されます。
 
+参照試験では、Production Session の検出入力の接続ゲインを約 6.02 dB 下げる編集も保存します。開き直すと検出信号の振幅が半分になり、主入力にかかる圧縮が弱まります。プラグイン状態、スコア、WAV はバイト単位で照合します。
+
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

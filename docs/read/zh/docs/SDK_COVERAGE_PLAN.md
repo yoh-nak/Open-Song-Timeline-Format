@@ -695,6 +695,8 @@ Linux、macOS 和 Windows 任务共用一个发布检查器，核对 OSTFP 对�
 
 离线比较任务重新验证各平台的导出结果、比较保存的工程成员和输入绑定，并测量三个采集阶段的立体声 PCM 差异。GitHub Linux 与本地 Windows 的每次采集均产生逐字节一致的 4,500 帧 PCM。报告保留各平台的原生二进制文件标识。
 
+参考宿主在有限范围的 Production Session 中暂存一次检测连接增益编辑。Windows 验证约 6.02 dB 的衰减使检测振幅减半，且立体声输出与独立计算一致。编辑保留乐曲、WAV 及原生状态字节，并拒绝过期工程、错误目标和超出范围的增益。
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)

@@ -4012,6 +4012,8 @@ La comprobación compartida usa el mismo guardado, reapertura y verificación en
 
 La tarea multiplataforma vuelve a verificar cada resultado y compara el contenido guardado y el PCM estéreo antes de editar, tras guardar y tras reabrir mediante el adaptador. El informe `clap-sidechain-cross-platform-comparison` conserva las identidades de los binarios de cada plataforma y registra la diferencia máxima entre muestras de cada captura.
 
+La prueba también guarda una edición de Production que reduce unos 6,02 dB la ganancia de la conexión del detector. Al reabrir, el detector recibe la mitad de la amplitud previa y el compresor reduce menos la entrada estéreo. La prueba comprueba byte a byte el estado, la partitura y los archivos WAV.
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

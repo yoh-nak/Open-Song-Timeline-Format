@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存したサイドチェーンの接続ゲインを編集する
+
+Windowsの参照ホストで検出入力の接続ゲインを約6.02 dB下げて保存した。開き直すと検出信号の振幅が半分になり、CLAPの出力は独立計算と一致した。スコア、WAV、プラグイン状態はバイト単位で保持され、古い改訂と別デバイスに対する変更を拒否した。正式リリースは保留。
+
 ## CLAPサイドチェーンの再生結果をOS間で照合する
 
 GitHubで生成したLinuxの記録と手元のWindowsの記録を比較した。変更前、保存後、アダプター再読込の各4500フレームは、左右ともバイト単位で一致した。保存内容と接続も一致した。3つのOSの成果物を集約して比較するCIジョブを追加した。正式リリースは保留。

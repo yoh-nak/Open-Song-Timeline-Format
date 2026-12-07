@@ -695,6 +695,8 @@ Las tareas de Linux, macOS y Windows usan una sola verificación de distribució
 
 Una tarea de comparación sin conexión revalida cada exportación, compara los archivos guardados y los vínculos de entradas, y mide las diferencias PCM estéreo en las tres capturas. La exportación de Linux en GitHub y la de Windows local produjeron PCM idéntico byte a byte en 4.500 cuadros por captura. El informe conserva las identidades de los binarios nativos de cada plataforma.
 
+El host de referencia prepara una edición de ganancia guardada del detector en una Production Session acotada. La reproducción en Windows verifica que una reducción de unos 6,02 dB reduce a la mitad la amplitud del detector y que la salida estéreo coincide con un cálculo independiente. Se preservan la partitura, los WAV y el estado nativo, y se rechazan un archivo obsoleto, otro destino y una ganancia fuera de rango.
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)

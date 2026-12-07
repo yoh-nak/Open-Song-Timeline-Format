@@ -695,6 +695,8 @@ The Linux, macOS and Windows jobs use one distribution checker for the paired OS
 
 An offline comparison job rechecks each platform export, compares the saved project members and input bindings, and measures stereo PCM differences in all three captures. The GitHub Linux export and the local Windows export both produced byte-identical PCM for 4500 frames per capture. The report retains each platform's native binary identities.
 
+The reference host stages one saved detector gain edit in a bounded Production Session. Windows replay verifies that a reduction of about 6.02 dB halves the detector amplitude and that the stereo output matches an independent calculation. The edit preserves Score, WAV and native state bytes and rejects a stale archive, the wrong target and an out-of-range gain.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

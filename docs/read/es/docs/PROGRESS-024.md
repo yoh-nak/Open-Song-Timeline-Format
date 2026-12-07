@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2398
+[Todos los registros](PROGRESS.md) · 2301–2399
+
+<a id="保存したサイドチェーンの接続ゲインを編集する"></a>
+## Editar la ganancia guardada de la conexión de cadena lateral
+
+El host de referencia de Windows guardó una reducción de unos 6,02 dB en la conexión del detector. Al reabrir, la amplitud del detector se redujo a la mitad y la salida CLAP coincidió con el cálculo independiente. Se conservaron byte a byte la partitura, los WAV y el estado del complemento. Se rechazaron revisiones obsoletas y ediciones dirigidas a otro dispositivo. La publicación formal sigue en pausa.
 
 <a id="clapサイドチェーンの再生結果をos間で照合する"></a>
 ## Comparar la cadena lateral CLAP entre sistemas operativos
