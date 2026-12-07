@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 作曲例が条件を満たす空クリップを選ぶようにする
+
+両SDKの作曲例で、既定IDのクリップにも有効・空・小節全体を覆う条件を適用した。既定が使えないときは同じトラックの代替候補が1つの場合に選ぶ。候補が複数ある場合と、対象小節に既存ノートがある場合の拒否を検証した。正式リリースは保留。
+
 ## ルーティング付きOSTFPの生成からPCM24試聴までを照合する
 
 6/8のテンプレートをルーティング付きOSTFPに入れて4小節を生成し、開き直したスコアと添付素材、Productionルーティングを確認した。第2小節の試聴イベントとPCM24 WAVは、単体Coreの場合と一致した。正式リリースは保留。

@@ -1,4 +1,22 @@
 {
+  "作曲例が条件を満たす空クリップを選ぶようにする": {
+    "ja": "作曲例が条件を満たす空クリップを選ぶようにする",
+    "en": "Select an eligible empty Clip in the composition example",
+    "es": "Seleccionar un Clip vacío elegible en el ejemplo de composición",
+    "zh": "让作曲示例选择符合条件的空片段"
+  },
+  "両SDKの作曲例で、既定IDのクリップにも有効・空・小節全体を覆う条件を適用した。既定が使えないときは同じトラックの代替候補が1つの場合に選ぶ。候補が複数ある場合と、対象小節に既存ノートがある場合の拒否を検証した。正式リリースは保留。": {
+    "ja": "両SDKの作曲例で、既定IDのクリップにも有効・空・小節全体を覆う条件を適用した。既定が使えないときは同じトラックの代替候補が1つの場合に選ぶ。候補が複数ある場合と、対象小節に既存ノートがある場合の拒否を検証した。正式リリースは保留。",
+    "en": "Both composer examples now require the preferred Clip to be enabled, empty and cover the complete bar. They use a unique eligible fallback on the same Track and reject ambiguous clips or a bar with existing Notes. The formal release remains on hold.",
+    "es": "Ambos compositores exigen que el clip preferido esté activo, vacío y cubra todo el compás. Usan una alternativa elegible única de la misma pista y rechazan candidatos ambiguos o compases con notas existentes. La publicación formal sigue en pausa.",
+    "zh": "两套作曲示例均要求首选片段已启用、为空且覆盖整小节。只在同一轨道存在唯一合格备选时采用它。测试覆盖候选不唯一和目标小节已有音符时的拒绝行为。正式发布仍暂缓。"
+  },
+  "The offline composer applies the same enabled, empty and full-bar checks to preferred and alternative Clips. A valid alternate is used only when unique, and the SDK rejects an occupied bar on the selected Track.": {
+    "en": "The offline composer applies the same enabled, empty and full-bar checks to preferred and alternative Clips. A valid alternate is used only when unique, and the SDK rejects an occupied bar on the selected Track.",
+    "ja": "オフライン作曲例は、既定・代替どちらのクリップにも有効・空・小節全体を覆う条件を適用する。代替は候補が1つの場合に選び、対象小節の同じトラックに既存ノートがある場合はSDKが生成を拒否する。",
+    "es": "El compositor aplica las mismas condiciones de clip activo, vacío y con el compás completo al preferido y a las alternativas. Solo usa una alternativa si es única, y el SDK rechaza un compás ocupado en la pista seleccionada.",
+    "zh": "离线作曲示例对首选及备选片段使用相同的已启用、为空、覆盖整小节条件。只有唯一备选时才使用它。所选轨道的目标小节已有音符时，SDK 拒绝生成。"
+  },
   "ルーティング付きOSTFPの生成からPCM24試聴までを照合する": {
     "ja": "ルーティング付きOSTFPの生成からPCM24試聴までを照合する",
     "en": "Verify routing OSTFP composition through PCM24 audition",

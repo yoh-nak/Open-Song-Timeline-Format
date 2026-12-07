@@ -8,9 +8,9 @@ import {
 
 function findClipId(tracks, trackId, preferredId, start, end) {
   const clips = tracks.find(track => track.id === trackId)?.clips ?? [];
-  const spanning = clips.filter(clip => clip.start <= start && clip.start + clip.duration >= end);
-  if (spanning.some(clip => clip.id === preferredId)) return preferredId;
-  const matches = spanning.filter(clip => clip.enabled !== false && clip.notes.length === 0);
+  const matches = clips.filter(clip => clip.enabled !== false && clip.notes.length === 0
+    && clip.start <= start && clip.start + clip.duration >= end);
+  if (matches.some(clip => clip.id === preferredId)) return preferredId;
   if (matches.length !== 1) {
     throw new Error(`Expected exactly one enabled empty Clip spanning Source Ticks ${start}–${end} on ${trackId}.`);
   }

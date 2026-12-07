@@ -19,10 +19,10 @@ PROJECT_LIMITS = OstfpLimits(max_archive_bytes=LIMIT, max_expanded_bytes=LIMIT, 
 
 def find_clip_id(tracks, track_id, preferred_id, start, end):
     clips = next((track["clips"] for track in tracks if track["id"] == track_id), [])
-    spanning = [clip for clip in clips if clip["start"] <= start and clip["start"] + clip["duration"] >= end]
-    if any(clip["id"] == preferred_id for clip in spanning):
+    matches = [clip["id"] for clip in clips if clip.get("enabled", True) and not clip["notes"]
+               and clip["start"] <= start and clip["start"] + clip["duration"] >= end]
+    if preferred_id in matches:
         return preferred_id
-    matches = [clip["id"] for clip in spanning if clip.get("enabled", True) and not clip["notes"]]
     if len(matches) != 1:
         raise ValueError(f"Expected exactly one enabled empty Clip spanning Source Ticks {start}–{end} on {track_id}.")
     return matches[0]

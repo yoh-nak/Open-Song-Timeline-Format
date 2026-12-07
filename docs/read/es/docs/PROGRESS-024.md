@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2340
+[Todos los registros](PROGRESS.md) · 2301–2341
+
+<a id="作曲例が条件を満たす空クリップを選ぶようにする"></a>
+## Seleccionar un Clip vacío elegible en el ejemplo de composición
+
+Ambos compositores exigen que el clip preferido esté activo, vacío y cubra todo el compás. Usan una alternativa elegible única de la misma pista y rechazan candidatos ambiguos o compases con notas existentes. La publicación formal sigue en pausa.
 
 <a id="ルーティング付きostfpの生成からpcm24試聴までを照合する"></a>
 ## Verificar la composición OSTFP con enrutamiento hasta la escucha PCM24

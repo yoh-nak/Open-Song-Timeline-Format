@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2340
+[All entries](PROGRESS.md) · 2301–2341
+
+<a id="作曲例が条件を満たす空クリップを選ぶようにする"></a>
+## Select an eligible empty Clip in the composition example
+
+Both composer examples now require the preferred Clip to be enabled, empty and cover the complete bar. They use a unique eligible fallback on the same Track and reject ambiguous clips or a bar with existing Notes. The formal release remains on hold.
 
 <a id="ルーティング付きostfpの生成からpcm24試聴までを照合する"></a>
 ## Verify routing OSTFP composition through PCM24 audition

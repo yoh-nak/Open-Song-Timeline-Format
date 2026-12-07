@@ -321,6 +321,56 @@ class PhraseSequenceTests(unittest.TestCase):
                 self.assertIn(b"Expected exactly one enabled empty Clip", result.stderr)
                 self.assertEqual(path.read_bytes(), ambiguous)
 
+    def test_compose_uses_an_eligible_alternative_to_an_unavailable_preferred_clip(self):
+        fixture = self.directory / "composition-with-intro.ostf"
+        note = {"id": "saved-note", "start": 0, "duration": 120, "pitch": 67, "velocity": 80}
+        commands = [[*command, "--start-tick", "1440"] for command in self.commands_for("compose-offline")]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "alternative.ostf"
+            output = Path(folder) / "refused.ostf"
+            for changes in ({"enabled": False}, {"start": 0, "duration": 2880, "notes": [note]}):
+                template = json.loads(fixture.read_bytes())
+                clips = template["tracks"][0]["clips"]
+                preferred = clips[1]
+                alternate = preferred | {"id": "prepared-lead"}
+                clips.append(alternate)
+                preferred.update(changes)
+                original = json.dumps(template).encode()
+                path.write_bytes(original)
+                result = [subprocess.check_output([*command, path], env=self.environment, timeout=30)
+                          for command in commands]
+                self.assertEqual(*result)
+                composed = {clip["id"]: clip for clip in json.loads(result[0])["tracks"][0]["clips"]}
+                self.assertEqual(composed["lead-1"], preferred)
+                self.assertTrue(composed["prepared-lead"]["notes"])
+                self.assertEqual(path.read_bytes(), original)
+
+                clips.append(alternate | {"id": "another-prepared-lead"})
+                ambiguous = json.dumps(template).encode()
+                path.write_bytes(ambiguous)
+                for command in commands:
+                    refused = subprocess.run([*command, path, "--output", output], env=self.environment,
+                                             capture_output=True, timeout=30)
+                    self.assertNotEqual(refused.returncode, 0)
+                    self.assertIn(b"Expected exactly one enabled empty Clip", refused.stderr)
+                    self.assertEqual(refused.stdout, b"")
+                    self.assertFalse(output.exists())
+                    self.assertEqual(path.read_bytes(), ambiguous)
+
+            template = json.loads(fixture.read_bytes())
+            clips = template["tracks"][0]["clips"]
+            clips.append(clips[1] | {"id": "prepared-lead"})
+            clips[1]["notes"] = [note]
+            original = json.dumps(template).encode()
+            path.write_bytes(original)
+            for command in commands:
+                refused = subprocess.run([*command, path, "--output", output], env=self.environment,
+                                         capture_output=True, timeout=30)
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertIn(b"The target Track has a Note", refused.stderr)
+                self.assertFalse(output.exists())
+                self.assertEqual(path.read_bytes(), original)
+
     def test_requested_tonic_does_not_override_the_existing_key(self):
         source = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())
         source["song"]["key"] = {"state": "tonal", "tonic": {"step": "G", "alter": 0}, "mode": "major"}
