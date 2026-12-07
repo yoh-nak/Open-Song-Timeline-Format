@@ -535,7 +535,7 @@ jobs:
           cmake --build "$work/consumer-build" --config Release
           ctest --test-dir "$work/consumer-build" -C Release --show-only=json-v1 | python -c '
           import json, sys
-          expected = {"portable_dsp_wav_gain", "portable_dsp_standalone_chord_wav", "portable_dsp_sidechain"}
+          expected = {"portable_dsp_wav_gain", "portable_dsp_standalone_chord_wav", "portable_dsp_sidechain", "portable_dsp_sidechain_planar"}
           missing = expected - {test["name"] for test in json.load(sys.stdin)["tests"]}
           if missing:
               sys.exit("Missing standalone tests: " + ", ".join(sorted(missing)))'

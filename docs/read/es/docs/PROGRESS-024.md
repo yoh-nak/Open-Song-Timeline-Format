@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2373
+[Todos los registros](PROGRESS.md) · 2301–2374
+
+<a id="チャンネル別バッファーでサイドチェーンを使う"></a>
+## Usar búferes por canal para la cadena lateral
+
+El compresor C++ de Portable DSP admite búferes por canal para el programa y el detector. En Windows, cambiar de formato intercalado a separado durante el flujo coincidió con procesar de forma intercalada de principio a fin. Se rechazaron los búferes de detector y salida solapados y las muestras no válidas, conservando el audio y el estado. La publicación formal sigue en pausa.
 
 <a id="独立cコンプレッサーでサイドチェーンを使う"></a>
 ## Usar una cadena lateral en el compresor C++ independiente

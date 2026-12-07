@@ -1521,6 +1521,22 @@ bool process_sidechain(float* interleaved, std::size_t frames,
 
 使用已安装的库构建并运行 `portable_dsp_sidechain`。压缩比 2:1、阈值约 −12.04 dBFS 时，一个单声道脉冲使对应立体声帧从 (0.5, −0.25) 变为 (0.25, −0.125)。本预览通过独立 C++ 接口提供侧链。 [C++](../../../../../sdk/portable-dsp/examples/standalone/duck_stereo.cpp) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a id="standalone-planar-sidechain"></a>
+
+#### 使用分声道侧链缓冲区
+
+如果宿主为每个声道提供单独缓冲区，请传入主信号的输入和输出平面，以及单声道或立体声检测平面。所有平面的帧数应一致。
+
+```cpp
+bool process_sidechain_planar(const float* const* inputs, float* const* outputs,
+                              std::size_t frames, std::size_t channels,
+                              const float* const* detector, std::size_t detector_channels) noexcept;
+```
+
+各声道输出可以复用同声道输入或使用单独缓冲区。检测平面须与所有输出分离，原地处理时也如此。输出独立时，检测信号可复用只读的主信号输入。交错处理与分声道处理可以连续使用同一个已初始化的压缩器，并延续包络状态。
+
+运行已安装库的示例 `portable_dsp_sidechain --planar`。左声道使用独立的输出缓冲区，右声道原地处理，衰减量与交错示例一致。
+
 <a name="standalone-hard-clip"></a>
 
 <a id="hard-clip-a-wet-signal"></a>

@@ -6,6 +6,12 @@
 
 namespace portable_dsp::detail {
 
+inline bool buffers_overlap(const float* left, std::size_t left_samples,
+                            const float* right, std::size_t right_samples) noexcept {
+    const std::less<const float*> less;
+    return less(left, right + right_samples) && less(right, left + left_samples);
+}
+
 struct InterleavedBlock {
     float* samples;
     std::size_t channels;
@@ -56,7 +62,7 @@ struct PlanarBlock {
         }
         for (std::size_t channel = 0; channel < channels; ++channel) {
             for (std::size_t other = 0; other < channel; ++other) {
-                if (overlap(outputs[channel], outputs[other], frames)) {
+                if (buffers_overlap(outputs[channel], frames, outputs[other], frames)) {
                     return false;
                 }
             }
@@ -64,18 +70,12 @@ struct PlanarBlock {
                 if (channel == source && outputs[channel] == inputs[source]) {
                     continue;
                 }
-                if (overlap(outputs[channel], inputs[source], frames)) {
+                if (buffers_overlap(outputs[channel], frames, inputs[source], frames)) {
                     return false;
                 }
             }
         }
         return true;
-    }
-
-private:
-    static bool overlap(const float* left, const float* right, std::size_t frames) noexcept {
-        const std::less<const float*> less;
-        return less(left, right + frames) && less(right, left + frames);
     }
 };
 

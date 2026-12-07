@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2373
+[All entries](PROGRESS.md) · 2301–2374
+
+<a id="チャンネル別バッファーでサイドチェーンを使う"></a>
+## Use channel-separated buffers for sidechain processing
+
+The Portable DSP C++ compressor now accepts channel-separated program and detector buffers. On Windows a mid-stream change from interleaved to separate channels matched a single interleaved run. Overlapping detector and output buffers and invalid samples were refused with audio and state intact. The formal release remains on hold.
 
 <a id="独立cコンプレッサーでサイドチェーンを使う"></a>
 ## Use a sidechain in the standalone C++ compressor

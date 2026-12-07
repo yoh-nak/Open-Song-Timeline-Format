@@ -42,6 +42,13 @@ public:
     bool process_sidechain(float* interleaved, std::size_t frames, const float* detector,
                            std::size_t detector_channels) noexcept;
 
+    // Process channel-separated program and mono or stereo detector planes.
+    // The program uses the same routing rules as process_planar. Detector
+    // planes are read-only and may not overlap any program output plane.
+    bool process_sidechain_planar(const float* const* inputs, float* const* outputs,
+                                  std::size_t frames, std::size_t channels,
+                                  const float* const* detector, std::size_t detector_channels) noexcept;
+
     // An output may exactly match its own input. Other input/output overlap
     // and overlapping outputs are invalid. Each buffer contains frames samples.
     bool process_planar(const float* const* inputs, float* const* outputs,

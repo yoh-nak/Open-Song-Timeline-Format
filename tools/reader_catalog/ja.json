@@ -1,4 +1,6 @@
 {
+  "Planar sidechain": "チャンネル別のサイドチェーン",
+  "The C++ compressor also accepts planar program and detector buffers. Windows verified a layout switch within one stream and checked that invalid or overlapping detector routes leave the program and envelope intact.": "C++コンプレッサーは処理対象と検出信号のチャンネル別バッファーにも対応します。Windowsで同じストリームの途中で形式を切り替え、不正または重複する検出経路で音声と検出状態が維持されることを確認しました。",
   "Standalone sidechain": "単体版のサイドチェーン",
   "The standalone C++ compressor can use a separate mono or stereo sidechain to duck interleaved program audio. The same envelope continues across detector layout changes and a rejected block preserves program samples and detector state.": "独立C++コンプレッサーは、別のモノまたはステレオの検出信号でインターリーブされた処理対象の音量を下げられます。検出入力のレイアウトが変わっても状態を引き継ぎ、不正なブロックでは処理対象のサンプルと検出状態を保持します。",
   "Saved-project level comparison": "保存プロジェクトの音量比較",

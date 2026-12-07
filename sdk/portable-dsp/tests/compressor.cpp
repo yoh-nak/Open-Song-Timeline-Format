@@ -104,6 +104,44 @@ bool check_sidechain() {
            left[0] == interleaved[0] && right[0] == interleaved[1];
 }
 
+bool check_planar_sidechain() {
+    constexpr portable_dsp::ProcessSpec spec{48000, 4, 2};
+    constexpr portable_dsp::CompressorSettings settings{-12, 2, 0, 2, 5, 0};
+    std::array<float, 8> interleaved{0.5f, -0.25f, 0.25f, -0.125f, 0.5f, -0.25f, 0.25f, -0.125f};
+    constexpr std::array<float, 8> stereo_key{0, -1, 0.125f, 0, 0.5f, -0.25f, 0.25f, 0};
+    const float left[]{0.25f, 0.5f, 0.25f};
+    float right[]{-0.125f, -0.25f, -0.125f};
+    const float key_left[]{0.125f, 0.5f, 0.25f};
+    const float key_right[]{0, -0.25f, 0};
+    const float* key[]{key_left, key_right};
+    const float* inputs[]{left, right};
+    float left_out[]{7, 7, 7, 7};
+    float* outputs[]{left_out, right};
+    const float* overlaps_output[]{key_left, left_out + 1};
+    const float* missing_plane[]{nullptr, key_right};
+    const float nonfinite[]{0, 0, std::numeric_limits<float>::quiet_NaN()};
+    const float* bad_key[]{key_left, nonfinite};
+    portable_dsp::Compressor compressor;
+    portable_dsp::Compressor reference;
+    float first[]{0.5f, -0.25f};
+    if (!reference.prepare(spec, settings) || !compressor.prepare(spec, settings) ||
+        !reference.process_sidechain(interleaved.data(), 4, stereo_key.data(), 2) ||
+        !compressor.process_sidechain(first, 1, stereo_key.data(), 2) ||
+        compressor.process_sidechain_planar(inputs, outputs, 3, 2, overlaps_output, 2) ||
+        compressor.process_sidechain_planar(inputs, outputs, 3, 2, missing_plane, 2) ||
+        compressor.process_sidechain_planar(inputs, outputs, 3, 2, nullptr, 1) ||
+        compressor.process_sidechain_planar(inputs, outputs, 3, 2, bad_key, 2) ||
+        left_out[0] != 7 || left_out[1] != 7 || left_out[2] != 7 ||
+        right[0] != -0.125f || right[1] != -0.25f || right[2] != -0.125f ||
+        !compressor.process_sidechain_planar(nullptr, nullptr, 0, 2, nullptr, 1) ||
+        !compressor.process_sidechain_planar(inputs, outputs, 3, 2, key, 2)) {
+        return false;
+    }
+    const std::array<float, 8> mixed{first[0], first[1], left_out[0], right[0],
+                                     left_out[1], right[1], left_out[2], right[2]};
+    return mixed == interleaved && left_out[3] == 7 && key_left[1] == 0.5f && key_right[1] == -0.25f;
+}
+
 bool check_transactionality() {
     constexpr portable_dsp::ProcessSpec spec{48000, 2, 2};
     constexpr portable_dsp::CompressorSettings settings{-6, 2, 12, 0, 3, 24};
@@ -138,7 +176,8 @@ bool check_transactionality() {
 }  // namespace
 
 int main() {
-    if (!check_layouts_and_release() || !check_soft_knee_and_makeup() || !check_sidechain() || !check_transactionality()) {
+    if (!check_layouts_and_release() || !check_soft_knee_and_makeup() || !check_sidechain() ||
+        !check_planar_sidechain() || !check_transactionality()) {
         std::fputs("Compressor stereo, layout or transactional verification failed.\n", stderr);
         return 1;
     }

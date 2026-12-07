@@ -645,6 +645,8 @@ MCP 片段比较通过一次协商的复音池会话提交两次试听，为每�
 
 独立 C++ 压缩器可使用单声道或立体声侧链衰减交错主信号。切换检测布局时包络连续，被拒绝的处理块保留主信号和检测状态。 [独立侧链](../sdk/portable-dsp/README.md#standalone-sidechain)
 
+C++ 压缩器也支持分声道主信号和检测缓冲区。Windows 验证了流中切换布局，并确认无效或重叠的检测路由会保留主信号与包络。 [分声道侧链](../sdk/portable-dsp/README.md#standalone-planar-sidechain)
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)

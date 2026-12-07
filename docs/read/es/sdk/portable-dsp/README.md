@@ -1521,6 +1521,22 @@ Prepara el compresor para el número de canales del programa y el tamaño máxim
 
 Compila y ejecuta el ejemplo `portable_dsp_sidechain` con la biblioteca instalada. Con relación 2:1 y umbral cercano a −12,04 dBFS, el pulso mono reduce un cuadro estéreo de (0,5, −0,25) a (0,25, −0,125). Esta vista previa ofrece la cadena lateral desde C++ independiente. [C++](../../../../../sdk/portable-dsp/examples/standalone/duck_stereo.cpp) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a id="standalone-planar-sidechain"></a>
+
+#### Usar búferes de cadena lateral por canal
+
+Si el host entrega un búfer por canal, pasa los planos de entrada y salida del programa y los planos del detector mono o estéreo. Usa el mismo número de cuadros en todos los planos.
+
+```cpp
+bool process_sidechain_planar(const float* const* inputs, float* const* outputs,
+                              std::size_t frames, std::size_t channels,
+                              const float* const* detector, std::size_t detector_channels) noexcept;
+```
+
+Cada salida del programa puede reutilizar la entrada de su canal o usar un búfer separado. Mantén los planos del detector separados de todas las salidas, también en el procesamiento in situ. El detector puede compartir una entrada de solo lectura si las salidas son independientes. Las llamadas intercaladas y planares pueden compartir el mismo compresor preparado y su envolvente.
+
+Ejecuta el ejemplo instalado con `portable_dsp_sidechain --planar`. La salida izquierda usa un búfer propio y la derecha modifica su entrada. La atenuación coincide con la del ejemplo intercalado.
+
 <a name="standalone-hard-clip"></a>
 
 <a id="hard-clip-a-wet-signal"></a>

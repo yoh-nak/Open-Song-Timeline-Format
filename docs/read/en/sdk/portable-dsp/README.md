@@ -1451,6 +1451,22 @@ Prepare the compressor for the program channel count and maximum block size. Sup
 
 Build and run the installed-library example target `portable_dsp_sidechain`. Its mono pulse halves stereo samples (0.5, −0.25) to (0.25, −0.125) for one frame at a 2:1 ratio and a threshold of about −12.04 dBFS. This preview exposes the sidechain through standalone C++. [C++](../../../../../sdk/portable-dsp/examples/standalone/duck_stereo.cpp) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a id="standalone-planar-sidechain"></a>
+
+#### Use channel-separated sidechain buffers
+
+If your host supplies one buffer per channel, pass the program input and output planes, followed by the mono or stereo detector planes. Provide the same frame count on every plane.
+
+```cpp
+bool process_sidechain_planar(const float* const* inputs, float* const* outputs,
+                              std::size_t frames, std::size_t channels,
+                              const float* const* detector, std::size_t detector_channels) noexcept;
+```
+
+Each program output can reuse its corresponding program input or use a separate buffer. Keep detector planes clear of all program outputs, including when processing in place. The detector may share a read-only program input when the outputs are separate. Contiguous interleaved and planar calls can share the same prepared compressor and envelope.
+
+Run the installed example with `portable_dsp_sidechain --planar`. Its left output uses a separate buffer, its right output is in place, and the music ducks by the same amount as in the interleaved run.
+
 <a name="standalone-hard-clip"></a>
 
 ### Hard-clip a wet signal

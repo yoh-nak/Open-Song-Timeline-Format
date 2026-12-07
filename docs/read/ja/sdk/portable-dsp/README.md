@@ -1521,6 +1521,22 @@ bool process_sidechain(float* interleaved, std::size_t frames,
 
 インストール済みライブラリのサンプル `portable_dsp_sidechain` を実行できます。比率2:1、しきい値約−12.04 dBFSの例で、モノのパルスが鳴る1フレームだけステレオの (0.5, −0.25) が (0.25, −0.125) になります。このプレビューのサイドチェーンは単体C++から利用できます。 [C++](../../../../../sdk/portable-dsp/examples/standalone/duck_stereo.cpp) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a id="standalone-planar-sidechain"></a>
+
+#### チャンネル別バッファーでサイドチェーンを使う
+
+ホストからチャンネルごとにバッファーを受け取る場合は、処理対象の入力・出力バッファーと、モノまたはステレオの検出バッファーを渡します。すべてのチャンネルでフレーム数を揃えます。
+
+```cpp
+bool process_sidechain_planar(const float* const* inputs, float* const* outputs,
+                              std::size_t frames, std::size_t channels,
+                              const float* const* detector, std::size_t detector_channels) noexcept;
+```
+
+出力先には、同じチャンネルの入力バッファーか独立したバッファーを指定できます。上書き処理時も、検出バッファーと出力先は重ならないようにします。読み取り専用の処理対象入力を検出に兼用する場合は、独立した出力先を指定します。インターリーブとチャンネル別の処理を連続して呼んでも、同じコンプレッサーが検出状態を引き継ぎます。
+
+インストール済みの例を `portable_dsp_sidechain --planar` で実行します。左は独立した出力先、右は入力バッファーへの上書きを使い、インターリーブの例と同じように音量を下げます。
+
 <a name="standalone-hard-clip"></a>
 
 <a id="hard-clip-a-wet-signal"></a>

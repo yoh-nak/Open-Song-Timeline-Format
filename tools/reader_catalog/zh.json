@@ -1,4 +1,8 @@
 {
+  "Planar sidechain": "分声道侧链",
+  "The C++ compressor also accepts planar program and detector buffers. Windows verified a layout switch within one stream and checked that invalid or overlapping detector routes leave the program and envelope intact.": "C++ 压缩器也支持分声道主信号和检测缓冲区。Windows 验证了流中切换布局，并确认无效或重叠的检测路由会保留主信号与包络。",
+  "Portable DSPのC++コンプレッサーがチャンネル別の処理対象と検出信号を受け取れるようにした。Windowsで、インターリーブからチャンネル別へ途中で切り替えた結果が通し処理と一致した。検出信号と出力の重複や不正な値は、音声や状態を変更せずに拒否した。正式リリースは保留。": "Portable DSP 的 C++ 压缩器现在可接收分声道的主信号与检测信号。Windows 上，流中从交错布局切换到分声道布局的结果与一次性交错处理一致。检测缓冲区与输出重叠或采样无效时，处理被拒绝并保留音频和状态。正式发布继续暂缓。",
+  "チャンネル別バッファーでサイドチェーンを使う": "使用分声道缓冲区进行侧链处理",
   "Standalone sidechain": "独立侧链",
   "The standalone C++ compressor can use a separate mono or stereo sidechain to duck interleaved program audio. The same envelope continues across detector layout changes and a rejected block preserves program samples and detector state.": "独立 C++ 压缩器可使用单声道或立体声侧链衰减交错主信号。切换检测布局时包络连续，被拒绝的处理块保留主信号和检测状态。",
   "別のモノまたはステレオの信号で、処理対象の音量を下げる機能をPortable DSPのC++コンプレッサーに追加した。Windowsの試験では、ブロックを分割して検出入力をモノからステレオへ切り替えても結果が一致し、不正な入力で音声や状態が変わらないことを確認した。正式リリースは保留。": "Portable DSP 的 C++ 压缩器新增使用独立单声道或立体声检测信号衰减主信号的功能。Windows 验证分块处理并将检测输入从单声道切换为立体声时结果一致。无效输入保留音频和状态。正式发布继续暂缓。",
