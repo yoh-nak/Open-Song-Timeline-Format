@@ -23,6 +23,7 @@ SAVED_PROCESSOR = {**PROCESSOR, "thresholdDbFs": -12, "ratio": 2}
 NATIVE_OBSERVATION = "OSTF-CLAP-Native-Detector-Observation-1"
 NATIVE_OBSERVATION_LAYOUT = "OSTF-CLAP-Native-Detector-Observation-2"
 NATIVE_REOPEN_REQUEST = "OSTF-CLAP-Native-Reopen-1"
+NATIVE_HOST_REOPEN = "OSTF-CLAP-Native-Host-Reopen-1"
 REFERENCE_PLUGIN = "org.ostf.portable-dsp.sidechain-preview"
 REFERENCE_PORT = "clap-port.2"
 
@@ -161,6 +162,44 @@ def read_verified_native_detector(directory):
 def verify_native_detector_evidence(directory):
     observed, _, _ = read_verified_native_detector(directory)
     return observed["detector"]["frames"]
+
+
+def native_reopen_request(observation, archive):
+    if observation["format"] != NATIVE_OBSERVATION_LAYOUT or observation["program"]["encoding"] != "float32le":
+        raise ValueError("Native reopen requires an observation with explicit native main and detector layouts")
+    device = observation["device"]
+    return {"format": NATIVE_REOPEN_REQUEST, "openedArchive": identity(archive),
+            "channelId": device["channelId"], "deviceId": device["deviceId"],
+            "frames": observation["capture"]["frames"], "sampleRate": observation["capture"]["sampleRate"],
+            "programLayout": observation["program"]["channelLayout"],
+            "detectorLayout": observation["detector"]["channelLayout"]}
+
+
+def inspect_native_host_reopen(reference, directory, host_name, host_build):
+    if not all(isinstance(value, str) and value.strip() for value in (host_name, host_build)):
+        raise ValueError("Native reopen needs a host name and build")
+    expected, archive, reference_pcm = reference
+    request_bytes = (directory / "request.json").read_bytes()
+    request = native_reopen_request(expected, archive)
+    if json.loads(request_bytes) != request:
+        raise ValueError("Native reopen request differs from the reference archive or layout")
+    actual, reopened, pcm = read_verified_native_detector(directory)
+    if reopened != archive or any(actual[key] != expected[key] for key in ("format", "device", "program", "detector")):
+        raise ValueError("Host adapter changed the submitted inputs or their layout")
+    receipt = {"format": NATIVE_HOST_REOPEN, "request": identity(request_bytes),
+               "capture": actual["capture"], "host": {"name": host_name, "build": host_build},
+               "byteIdenticalToReference": pcm == reference_pcm}
+    return receipt, request, reopened, pcm
+
+
+def verify_native_host_reopen(reference, directory):
+    declared = json.loads((directory / "capture.json").read_bytes())
+    receipt, request, archive, pcm = inspect_native_host_reopen(
+        reference, directory, declared["host"]["name"], declared["host"]["build"],
+    )
+    if type(declared.get("byteIdenticalToReference")) is not bool or declared != receipt:
+        raise ValueError("Native reopen receipt differs from the verified request or capture")
+    return receipt, request, archive, pcm
 
 
 def save_replay_evidence(directory, archive, channel_id, device_id, pcm, probe, module, *, processor=PROCESSOR):

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロセスで開き直したCLAP出力をOS間で照合する
+
+Linux・macOS・Windowsの比較に、ネイティブ主入力と検出入力を別プロセスで開き直した成果物を追加した。元のOSTFPから再オープン要求を再構成し、要求のハッシュ、入力のレイアウト、出力音声を照合する。
+
 ## 音声のレイアウトを明記して別プロセスで開き直す
 
 CLAPの観測記録にサンプルレートとチャンネル順を追加した。別プロセスの参考アダプターが、主入力を左・右の順、検出入力をモノラルとする要求を受けてOSTFPを開き直す。結果の音声と入力の観測を照合し、左右が逆の指定を拒否する。

@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 from check_clap_sidechain_evidence import (
     PRODUCTION, identity, read_verified_native_detector, verify_host_capture_receipt, verify_saved_reopen,
+    verify_native_host_reopen,
 )
 
 NATIVE_CASES = {
@@ -46,6 +47,7 @@ def read_platform(directory):
            "after": (replay / "after-save" / "reference.f32le").read_bytes(),
            "adapter": (host / "reopened.f32le").read_bytes()}
     native_inputs = {}
+    fractional_reference = None
     for stage, folder in NATIVE_CASES.items():
         native_path = replay / folder
         if native_path.exists():
@@ -61,8 +63,20 @@ def read_platform(directory):
                 native_inputs[stage]["tempoChanges"] = tempos
             if stage == "nativeDetectorFractional":
                 assert any("exactStartFrame" in crop for crop in observed["detector"]["crops"]), "fractional fixture differs"
+                fractional_reference = observed, archive, pcm[stage]
+    adapter_path = host / "native-regions"
+    native_adapter = None
+    if adapter_path.exists():
+        if fractional_reference is None:
+            raise ValueError("Native adapter evidence requires the fractional reference export")
+        native_adapter, request, archives["nativeAdapter"], pcm["nativeAdapter"] = verify_native_host_reopen(
+            fractional_reference, adapter_path,
+        )
+        # Each adapter reopened the exact archive on its own platform. ZIP bytes can differ across platforms.
+        native_inputs["nativeAdapter"] = {key: value for key, value in request.items() if key != "openedArchive"}
     return {"frames": frames, "inputs": [before["inputs"], after["inputs"]], "referenceBinaries": before["reference"],
-            "host": capture["host"], "archives": archives, "pcm": pcm, "nativeDetectorInputs": native_inputs}
+            "host": capture["host"], "archives": archives, "pcm": pcm, "nativeDetectorInputs": native_inputs,
+            "nativeAdapterReceipt": native_adapter}
 
 
 def compare_pcm(reference, candidate, label):
@@ -75,7 +89,8 @@ def compare_pcm(reference, candidate, label):
     return {"byteIdentical": reference == candidate, "maximumAbsoluteDifference": maximum}
 
 
-def compare_platforms(platforms, *, require_native_regions=False, require_tempo_change=False, require_fractional=False):
+def compare_platforms(platforms, *, require_native_regions=False, require_tempo_change=False, require_fractional=False,
+                      require_native_reopen=False):
     reference_label, reference_dir = platforms[0]
     reference = read_platform(reference_dir)
     native = reference["nativeDetectorInputs"]
@@ -85,6 +100,8 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
         raise ValueError(f"{reference_label}: missing tempo change detector evidence")
     if require_fractional and "nativeDetectorFractional" not in native:
         raise ValueError(f"{reference_label}: missing fractional detector evidence")
+    if require_native_reopen and "nativeAdapter" not in native:
+        raise ValueError(f"{reference_label}: missing native adapter reopen evidence")
     platforms_evidence = {}
     for label, directory in platforms:
         candidate = reference if label == reference_label else read_platform(directory)
@@ -100,6 +117,8 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
         platforms_evidence[label] = {"host": candidate["host"], "referenceBinaries": candidate["referenceBinaries"],
                                      "archiveIdentities": {stage: identity(data) for stage, data in candidate["archives"].items()},
                                      "audioAgainstReferencePlatform": audio}
+        if candidate["nativeAdapterReceipt"] is not None:
+            platforms_evidence[label]["nativeAdapterReceipt"] = candidate["nativeAdapterReceipt"]
     result = {"format": "OSTF-CLAP-Sidechain-Platform-Comparison-1", "referencePlatform": reference_label,
               "frames": reference["frames"], "platforms": platforms_evidence}
     for stage, inputs in native.items():
@@ -114,12 +133,15 @@ def main():
     parser.add_argument("--require-native-regions", action="store_true", help="require the multi-Region export from every platform")
     parser.add_argument("--require-tempo-change", action="store_true", help="require the tempo change export from every platform")
     parser.add_argument("--require-fractional", action="store_true", help="require the fractional export from every platform")
+    parser.add_argument("--require-native-reopen", action="store_true",
+                        help="require the separate native adapter capture from every platform")
     args = parser.parse_args()
     platforms = [(label, Path(path)) for label, path in args.platform]
     if len(platforms) < 2 or len({label for label, _ in platforms}) != len(platforms) or args.output.exists():
         parser.error("provide distinct labels for at least two exports and a new output file")
     result = compare_platforms(platforms, require_native_regions=args.require_native_regions,
-                               require_tempo_change=args.require_tempo_change, require_fractional=args.require_fractional)
+                               require_tempo_change=args.require_tempo_change, require_fractional=args.require_fractional,
+                               require_native_reopen=args.require_native_reopen)
     with args.output.open("x", encoding="utf-8") as report:
         json.dump(result, report, indent=2)
         report.write("\n")
@@ -133,6 +155,9 @@ def main():
     if "nativeDetectorFractionalInputs" in result:
         fractional_frames = result["nativeDetectorFractionalInputs"]["detector"]["frames"]
         print(f"Compared fractional inputs and {fractional_frames} stereo frames across {len(platforms)} platform exports.")
+    if "nativeAdapterInputs" in result:
+        native_frames = result["nativeAdapterInputs"]["frames"]
+        print(f"Compared native adapter requests and {native_frames} reopened stereo frames across {len(platforms)} platform exports.")
 
 
 if __name__ == "__main__":

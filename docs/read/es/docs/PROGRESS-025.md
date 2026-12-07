@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2423
+[Todos los registros](PROGRESS.md) · 2401–2424
+
+<a id="別プロセスで開き直したclap出力をos間で照合する"></a>
+## Comparar la salida CLAP reabierta en procesos separados entre sistemas
+
+Se añadieron a la comparación de Linux, macOS y Windows los resultados de reabrir la entrada principal y el detector nativos en otro proceso. El verificador reconstruye la solicitud a partir del OSTFP original y comprueba su hash, las disposiciones de entrada y el audio de salida.
 
 <a id="音声のレイアウトを明記して別プロセスで開き直す"></a>
 ## Reabrir el proyecto en un proceso separado con disposiciones de audio explícitas

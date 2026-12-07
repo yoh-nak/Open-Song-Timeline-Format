@@ -700,6 +700,8 @@ python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR/nativ
 python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN --verify-native-regions
 ```
 
+OS間の比較では、各OSのネイティブアダプターで取得した結果も検証します。検証済みの端数フレームの成果物から期待される再オープン要求を再構成し、保存された要求のハッシュと入力の観測を確認して、ステレオPCMを照合します。報告には各OSの要求ハッシュと最大サンプル差を記録します。 [OS間の比較](../../../../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
+
 リリース試験は、異なる保存開始位置を持つ別々のWAVバインディングから、ステレオ主入力とモノ検出入力を解決する。Windowsのホストは、各切り出し区間、異なるブロックサイズでの出力のサンプル単位の一致、保存済みステレオ主入力への正確な回復を確認する。
 
 JavaScriptとPythonのSDKは同じ保存済み経路とWAV区間を独立に開く。Windowsの試験は両方の切り出し素材を照合し、別々のCLAPプロセスで得た4500フレームすべてのステレオFloat32出力をバイト単位で比較する。

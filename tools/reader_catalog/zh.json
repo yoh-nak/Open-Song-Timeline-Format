@@ -1,4 +1,7 @@
 {
+  "The cross-platform job also verifies the native adapter capture from each platform. It reconstructs the expected reopen request from the verified fractional export, checks the saved request hash and input observations, and compares the adapter's stereo PCM. The report retains each platform's request hash and records the maximum sample difference.": "跨平台任务也验证各平台原生适配器的采集结果。它从已经验证的分数帧导出结果重建预期的重新打开请求，检查保存的请求哈希和输入观测，并对比适配器的立体声 PCM。报告保留各平台请求的哈希并记录最大采样差。",
+  "Linux・macOS・Windowsの比較に、ネイティブ主入力と検出入力を別プロセスで開き直した成果物を追加した。元のOSTFPから再オープン要求を再構成し、要求のハッシュ、入力のレイアウト、出力音声を照合する。": "在 Linux、macOS 和 Windows 的比较中加入在独立进程中重新打开原生主输入和检测输入的成果。验证器从原始 OSTFP 重建重新打开请求，并核对请求哈希、输入布局和输出音频。",
+  "別プロセスで開き直したCLAP出力をOS間で照合する": "跨操作系统比对独立进程重新打开后生成的 CLAP 输出",
   "Native reopen runner": "原生重新打开工具",
   "The native observation now identifies the sample rate and ordered channel layout for both inputs and the output. A separate reference adapter reopens the verified fractional OSTFP using a request with a stereo left-right program input and a mono detector at 48 kHz. The runner verifies the saved archive, unchanged request, captured PCM and returned input observations. The adapter rejects reversed stereo order before rendering.": "原生观测记录现在标明两个输入和输出的采样率及通道顺序。单独的参考适配器按 48 kHz、主输入为左至右的立体声、检测输入为单声道的请求，重新打开已经验证的分数帧 OSTFP。运行工具验证保存的归档、未被改动的请求、采集的 PCM 及返回的输入观测。适配器在渲染之前拒绝左右顺序颠倒的请求。",
   "CLAPの観測記録にサンプルレートとチャンネル順を追加した。別プロセスの参考アダプターが、主入力を左・右の順、検出入力をモノラルとする要求を受けてOSTFPを開き直す。結果の音声と入力の観測を照合し、左右が逆の指定を拒否する。": "在 CLAP 观测记录中加入采样率和通道顺序。独立参考适配器收到主输入为左至右、检测输入为单声道的请求后重新打开 OSTFP。测试比对输入观测和输出音频，并拒绝左右顺序颠倒的设置。",

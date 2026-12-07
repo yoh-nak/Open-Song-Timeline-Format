@@ -695,6 +695,8 @@ python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR/nativ
 python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN --verify-native-regions
 ```
 
+The cross-platform job also verifies the native adapter capture from each platform. It reconstructs the expected reopen request from the verified fractional export, checks the saved request hash and input observations, and compares the adapter's stereo PCM. The report retains each platform's request hash and records the maximum sample difference. [Cross-platform comparison](../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

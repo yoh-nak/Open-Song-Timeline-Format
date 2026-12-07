@@ -3,11 +3,14 @@
 from argparse import ArgumentParser
 import json
 from pathlib import Path
+from shutil import copytree
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from check_clap_sidechain_evidence import HERE, verify_host_capture_receipt, verify_saved_reopen
+from check_clap_sidechain_evidence import (
+    HERE, identity, read_verified_native_detector, verify_host_capture_receipt, verify_native_host_reopen, verify_saved_reopen,
+)
 from test_clap_host_capture import check_native_region_capture
 
 
@@ -40,7 +43,8 @@ def verify_distribution(probe, module, output, host_build):
     adapter = ("node", HERE / "clap-sidechain-reference-adapter.mjs", probe, module)
     run("run_clap_sidechain_host.py", replay / "native-detector-fractional", native_run, "--native-regions",
         "--host-name", "JavaScript CLAP reference adapter", "--host-build", host_build, "--host-adapter", *adapter)
-    native_receipt = json.loads((native_run / "capture.json").read_bytes())
+    native_reference = read_verified_native_detector(replay / "native-detector-fractional")
+    native_receipt, _, _, _ = verify_native_host_reopen(native_reference, native_run)
     assert native_receipt["capture"]["frames"] == fractional_frames and native_receipt["byteIdenticalToReference"]
     with TemporaryDirectory() as temporary:
         folder = Path(temporary)
@@ -53,6 +57,25 @@ def verify_distribution(probe, module, output, host_build):
         reply = subprocess.run([*adapter, "reopen-native", native_run / "project.ostfp", request, pcm, observation],
                                timeout=30, capture_output=True)
         assert reply.returncode and not pcm.exists() and not observation.exists()
+        changed = copytree(native_run, folder / "changed-evidence")
+        request_bytes = json.dumps(invalid).encode()
+        (changed / "request.json").write_bytes(request_bytes)
+        receipt_path = changed / "capture.json"
+        receipt_path.write_text(json.dumps({**native_receipt, "request": identity(request_bytes)}), encoding="utf-8")
+        try:
+            verify_native_host_reopen(native_reference, changed)
+        except ValueError as error:
+            assert "request differs" in str(error)
+        else:
+            raise AssertionError("The offline verifier accepted a changed request with an updated hash")
+        (changed / "request.json").write_bytes((native_run / "request.json").read_bytes())
+        receipt_path.write_text(json.dumps({**native_receipt, "byteIdenticalToReference": False}), encoding="utf-8")
+        try:
+            verify_native_host_reopen(native_reference, changed)
+        except ValueError as error:
+            assert "receipt differs" in str(error)
+        else:
+            raise AssertionError("The offline verifier accepted a modified PCM comparison result")
     print("Native reopen adapter reproduced the stereo capture and refused a reversed program layout.")
 
 

@@ -7,8 +7,8 @@ from pathlib import Path
 import subprocess
 
 from check_clap_sidechain_evidence import (
-    NATIVE_OBSERVATION_LAYOUT, NATIVE_REOPEN_REQUEST, identity, make_host_capture_receipt,
-    read_verified_native_detector, verify_saved_reopen,
+    inspect_native_host_reopen, make_host_capture_receipt, native_reopen_request, read_verified_native_detector,
+    verify_saved_reopen,
 )
 
 
@@ -38,15 +38,9 @@ def run_host(reference, output, adapter, host_name, host_build, timeout):
 
 
 def run_native_host(reference, output, adapter, host_name, host_build, timeout):
-    expected, archive, reference_pcm = read_verified_native_detector(reference)
-    if expected["format"] != NATIVE_OBSERVATION_LAYOUT or expected["program"]["encoding"] != "float32le":
-        raise ValueError("Native reopen requires an observation with explicit native main and detector layouts")
-    device = expected["device"]
-    request = {"format": NATIVE_REOPEN_REQUEST, "openedArchive": identity(archive),
-               "channelId": device["channelId"], "deviceId": device["deviceId"],
-               "frames": expected["capture"]["frames"], "sampleRate": expected["capture"]["sampleRate"],
-               "programLayout": expected["program"]["channelLayout"],
-               "detectorLayout": expected["detector"]["channelLayout"]}
+    reference_inputs = read_verified_native_detector(reference)
+    expected, archive, _ = reference_inputs
+    request = native_reopen_request(expected, archive)
     output.mkdir()
     original = (output / "project.ostfp").resolve()
     request_path = (output / "request.json").resolve()
@@ -58,12 +52,7 @@ def run_native_host(reference, output, adapter, host_name, host_build, timeout):
     subprocess.run([*adapter, "reopen-native", original, request_path, pcm_path, observation], timeout=timeout, check=True)
     if original.read_bytes() != archive or request_path.read_bytes() != request_bytes:
         raise ValueError("Host adapter changed the submitted archive or reopen request")
-    actual, reopened, pcm = read_verified_native_detector(output)
-    if reopened != archive or any(actual[key] != expected[key] for key in ("format", "device", "program", "detector")):
-        raise ValueError("Host adapter changed the submitted inputs or their layout")
-    receipt = {"format": "OSTF-CLAP-Native-Host-Reopen-1", "request": identity(request_bytes),
-               "capture": actual["capture"], "host": {"name": host_name, "build": host_build},
-               "byteIdenticalToReference": pcm == reference_pcm}
+    receipt, _, _, _ = inspect_native_host_reopen(reference_inputs, output, host_name, host_build)
     (output / "capture.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     return receipt
 

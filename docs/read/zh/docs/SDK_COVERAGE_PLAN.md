@@ -700,6 +700,8 @@ python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR/nativ
 python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN --verify-native-regions
 ```
 
+跨平台任务也验证各平台原生适配器的采集结果。它从已经验证的分数帧导出结果重建预期的重新打开请求，检查保存的请求哈希和输入观测，并对比适配器的立体声 PCM。报告保留各平台请求的哈希并记录最大采样差。 [跨平台比较](../../../../examples/sdk/tools-editing/compare_clap_sidechain_platforms.py)
+
 释放测试通过两个独立的 WAV 绑定和不同的保存偏移解析立体声主输入和单声道检测输入。Windows 宿主检查裁剪区间、逐样本比较不同块大小的输出，并验证输出准确恢复为保存的立体声主输入。
 
 JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。

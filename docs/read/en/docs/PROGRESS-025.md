@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2423
+[All entries](PROGRESS.md) · 2401–2424
+
+<a id="別プロセスで開き直したclap出力をos間で照合する"></a>
+## Compare CLAP output reopened in separate processes across operating systems
+
+Added the native main and detector inputs reopened in a separate process to the Linux, macOS and Windows comparison. The verifier reconstructs the reopen request from the original OSTFP and checks the request hash, input layouts and output audio.
 
 <a id="音声のレイアウトを明記して別プロセスで開き直す"></a>
 ## Reopen the project in a separate process with explicit audio layouts
