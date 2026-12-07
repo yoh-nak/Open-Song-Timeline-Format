@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2337
+[All entries](PROGRESS.md) · 2301–2338
+
+<a id="既存ostfpの4小節をルーティング付きで生成する"></a>
+## Arrange four bars in an existing OSTFP with routing
+
+Both offline composer examples can open an existing OSTFP and apply Harmony and four bars of Phrase. Windows checks compare the archive bytes between SDKs, the standalone Core Score, and preservation of Production routing and attached assets. A last-bar failure produces no intermediate output. The formal release remains on hold.
 
 <a id="フレーズ比較の2つの試聴を同じmcp接続で書き出す"></a>
 ## Render both phrase auditions over one MCP session

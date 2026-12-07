@@ -332,6 +332,12 @@ Para oír el cambio sobre el mismo arreglo, ejecuta `compose-offline` con `--mod
 
 <a name="compose-after-an-intro"></a>
 
+Pasa un archivo `.ostfp` preparado para arreglar cuatro compases de un proyecto existente. El ejemplo escribe el OSTFP completo en la salida estándar cuando terminan los cuatro compases. Usa las ediciones acotadas de Harmony y Phrase del SDK, vuelve a vincular el enrutamiento compatible de Production al nuevo Score y conserva los bytes de los recursos adjuntos. Este ejemplo admite 32 miembros como máximo y 64 KiB por separado para el ZIP y el contenido expandido.
+
+```sh
+python examples/sdk/compose-offline.py prepared.ostfp > arranged.ostfp
+```
+
 ### Componer después de una introducción existente
 
 El primer compás de la muestra ya contiene un acorde de Sol y una nota principal. Genera cuatro compases desde el Source Tick 1440, el comienzo del segundo compás en 3/4 a 480 PPQ. Los compases 2–5 reciben C–F–G–C y la introducción conserva su acorde y nota. El compositor necesita cuatro compases preparados desde el límite elegido. Si hay un acorde en el destino o el inicio cae dentro de un compás, no emite la partitura.

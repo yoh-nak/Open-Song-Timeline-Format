@@ -355,6 +355,12 @@ To hear the difference across the same arrangement, run either `compose-offline`
 
 <a name="compose-after-an-intro"></a>
 
+Pass a prepared `.ostfp` to arrange four bars in an existing project. The example writes a complete OSTFP to standard output after all four bars succeed. It uses the SDK’s bounded Harmony and Phrase edits, rebinds compatible Production routing to the new Score, and retains attached asset bytes. This example accepts up to 32 members and 64 KiB each of archive and expanded data.
+
+```sh
+python examples/sdk/compose-offline.py prepared.ostfp > arranged.ostfp
+```
+
 ### Compose after an existing intro
 
 The sample score has an existing G chord and lead note in bar 1. Start the four-bar generation at Source Tick 1440, the beginning of bar 2 in its 3/4 meter at 480 PPQ. Bars 2–5 get C–F–G–C and the intro keeps its chord and note. The composer requires four prepared bars at the selected boundary. It emits no score if the target already contains a chord or the start falls inside a bar.

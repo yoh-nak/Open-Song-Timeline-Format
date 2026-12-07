@@ -365,6 +365,12 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 
 <a name="compose-after-an-intro"></a>
 
+準備済みの `.ostfp` を入力すると、既存プロジェクトの4小節を生成できます。4小節すべての処理が成功すると、完成したOSTFPを標準出力に書き出します。SDKのHarmonyとPhraseの編集機能で、対応するProductionルーティングを更新後のスコアに結び直し、添付素材のバイト列を保持します。このサンプルの上限は32メンバーで、ZIPと展開後の合計はそれぞれ64 KiBです。
+
+```sh
+python examples/sdk/compose-offline.py prepared.ostfp > arranged.ostfp
+```
+
 ### イントロのあとに4小節を生成する
 
 サンプルの1小節目にはGのコードとリードノートがあります。3/4拍子・480 PPQでは、第2小節の頭にあたるSource Tick 1440から4小節を生成できます。第2〜5小節にC–F–G–Cを作り、イントロのコードとノートを保持します。生成先には小節の頭から4小節分の空のクリップが必要です。範囲に既存コードがある場合や開始位置が小節の途中にある場合は、スコアを出力しません。

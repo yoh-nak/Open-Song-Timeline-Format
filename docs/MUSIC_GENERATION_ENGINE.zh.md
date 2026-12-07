@@ -332,6 +332,12 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 
 <a name="compose-after-an-intro"></a>
 
+传入准备好的 `.ostfp`，可在现有项目中编排四小节。四小节全部成功后，示例会将完整的 OSTFP 写入标准输出。它使用 SDK 的 Harmony 和 Phrase 局部编辑，将兼容的 Production 路由重新绑定到更新后的 Score，并保留附件字节。该示例最多支持 32 个成员，ZIP 和解压后的数据总量分别限制为 64 KiB。
+
+```sh
+python examples/sdk/compose-offline.py prepared.ostfp > arranged.ostfp
+```
+
 ### 在已有前奏之后生成四小节
 
 示例的第 1 小节已有 G 和弦与主旋律音符。在 3/4 拍、480 PPQ 下，从第 2 小节开头的 Source Tick 1440 开始生成。第 2 至 5 小节写入 C–F–G–C，前奏和弦与音符保持原样。选定的小节边界之后必须有四个已准备好的小节。若目标范围已有和弦，或起点位于小节内部，则不输出乐曲文件。

@@ -543,6 +543,8 @@ JavaScript 与 Python 的 Harmony 示例通过受限的本地 JSON 交换调用�
 
 四小节应用示例将生成的每个 Harmony Chord 传入现有的单小节 Phrase 操作。两个已安装 SDK 的试验覆盖默认及带种子的作曲、字节一致性和最后一小节失败。也接受位于已准备小节边界的非零 Source Tick。两个 SDK 在前奏后生成相同的四个和弦与声部，保留前奏的和弦与音符，并拒绝重叠或小节中途的请求。符合条件的预备 Clip 可以使用自定义 ID，并在小节之前开始。两种绑定保留其局部时间；目标含糊时不生成乐曲文件。作曲器也接受调用方选择的 Track 和鼓槽 ID，并保留所选 Track 的鼓组。两个 SDK 均通过自定义路由测试，拒绝鼓组之外的槽位或重复 Track ID。独立试听 CLI 和 MCP 示例接受同一映射。Windows 在重命名每个 Track 与鼓槽后，验证两条渲染路径的音符程序与精确 WAV 字节。 [离线作曲](../../../MUSIC_GENERATION_ENGINE.zh.md#compose-four-bars-offline) · [前奏后作曲](../../../MUSIC_GENERATION_ENGINE.zh.md#compose-after-an-intro)
 
+四小节离线作曲示例还可将 Harmony 和 Phrase 应用到现有 OSTFP。两套 SDK 示例均使用限定范围的包编辑，每一步重新打开包，四小节全部完成后输出最终归档。
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

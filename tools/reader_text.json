@@ -1,4 +1,22 @@
 {
+  "既存OSTFPの4小節をルーティング付きで生成する": {
+    "ja": "既存OSTFPの4小節をルーティング付きで生成する",
+    "en": "Arrange four bars in an existing OSTFP with routing",
+    "es": "Arreglar cuatro compases en un OSTFP existente con enrutamiento",
+    "zh": "在现有 OSTFP 中编排四小节并保留路由"
+  },
+  "両SDKのオフライン作曲例が既存OSTFPを入力し、Harmonyと4小節のPhraseを順に反映できる。Windowsで両実装の出力バイト、単体Coreのスコア、Productionのルーティングと添付素材の保持を確認した。最終小節で失敗すると標準出力に中間成果物を出さない。正式リリースは保留。": {
+    "ja": "両SDKのオフライン作曲例が既存OSTFPを入力し、Harmonyと4小節のPhraseを順に反映できる。Windowsで両実装の出力バイト、単体Coreのスコア、Productionのルーティングと添付素材の保持を確認した。最終小節で失敗すると標準出力に中間成果物を出さない。正式リリースは保留。",
+    "en": "Both offline composer examples can open an existing OSTFP and apply Harmony and four bars of Phrase. Windows checks compare the archive bytes between SDKs, the standalone Core Score, and preservation of Production routing and attached assets. A last-bar failure produces no intermediate output. The formal release remains on hold.",
+    "es": "Los ejemplos de composición sin conexión de ambos SDK abren un OSTFP existente y aplican Harmony y cuatro compases de Phrase. Se compararon en Windows los bytes del archivo entre los SDK y el Score Core independiente, y se verificó la conservación del enrutamiento y los recursos. El fallo del último compás no emite resultados intermedios. La publicación formal sigue en pausa.",
+    "zh": "两套 SDK 的离线作曲示例都可打开已有 OSTFP，应用 Harmony 和四小节 Phrase。Windows 测试核对两套 SDK 的归档字节、独立 Core Score，以及 Production 路由和附件保留。最后一小节失败时，不向标准输出写出中间结果。正式发布仍暂缓。"
+  },
+  "The four-bar offline composer can also adopt Harmony and Phrase into an existing OSTFP. Both examples use the SDK's scoped package operations, reopen each stage and emit the final archive after the four bars succeed.": {
+    "en": "The four-bar offline composer can also adopt Harmony and Phrase into an existing OSTFP. Both examples use the SDK's scoped package operations, reopen each stage and emit the final archive after the four bars succeed.",
+    "ja": "4小節のオフライン作曲例は、既存のOSTFPにHarmonyとPhraseを反映できる。両SDKのサンプルは対象を限定したパッケージ編集を使い、段階ごとに再読込し、4小節がすべて成功した時点で完成したアーカイブを出力する。",
+    "es": "El ejemplo de composición sin conexión de cuatro compases también aplica Harmony y Phrase a un OSTFP existente. Ambas versiones usan las operaciones acotadas del SDK, vuelven a abrir cada etapa y emiten el archivo final al completar los cuatro compases.",
+    "zh": "四小节离线作曲示例还可将 Harmony 和 Phrase 应用到现有 OSTFP。两套 SDK 示例均使用限定范围的包编辑，每一步重新打开包，四小节全部完成后输出最终归档。"
+  },
   "フレーズ比較の2つの試聴を同じMCP接続で書き出す": {
     "ja": "フレーズ比較の2つの試聴を同じMCP接続で書き出す",
     "en": "Render both phrase auditions over one MCP session",

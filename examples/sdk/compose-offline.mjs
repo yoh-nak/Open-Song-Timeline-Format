@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import {
   generateHarmony, generatePhrase, materializeHarmonyCandidate, materializePhraseCandidate,
+  materializeOstfpHarmonyCandidate, materializeOstfpPhraseCandidate, openProject,
 } from "ostf-sdk-development";
 
 function findClipId(tracks, trackId, preferredId, start, end) {
@@ -36,7 +37,12 @@ if (new Set([leadTrack, bassTrack, drumTrack]).size !== 3) {
   throw new Error("Select three distinct Track IDs for lead, bass and drums.");
 }
 const limit = 65536;
-const source = await readFile(positionals[0] ?? new URL("./composition-four-bars.ostf", import.meta.url));
+const limits = {maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 32};
+const input = positionals[0] ?? new URL("./composition-four-bars.ostf", import.meta.url);
+const projectArchive = typeof input === "string" && input.toLowerCase().endsWith(".ostfp");
+let source = await readFile(input);
+let project = projectArchive ? await openProject(source, limits) : null;
+let core = project ? project.score.original.copyBytes() : source;
 const minor = values.mode === "minor" || values.mode === "harmonic-minor";
 const harmony = {
   id: "composition", key: values.key ?? (minor ? "A" : "C"), startTick: Number(values["start-tick"]),
@@ -44,8 +50,17 @@ const harmony = {
   ...(values.seed === undefined ? {} : {seed: Number(values.seed)}),
   ...(values.ending === undefined ? {} : {ending: values.ending}),
 };
-const progression = await generateHarmony(source, harmony, limit);
-let core = (await materializeHarmonyCandidate(source, harmony, progression, limit)).output.copyBytes();
+const progression = await generateHarmony(core, harmony, limit);
+if (project) {
+  const reviewed = await materializeOstfpHarmonyCandidate(
+    source, await project.original.identify(), limits, harmony, progression,
+  );
+  source = reviewed.copyBytes();
+  project = await openProject(source, limits);
+  core = project.score.original.copyBytes();
+} else {
+  core = (await materializeHarmonyCandidate(core, harmony, progression, limit)).output.copyBytes();
+}
 const drumKitId = JSON.parse(Buffer.from(core).toString("utf8")).tracks.find(track => track.id === drumTrack)?.drumKitId;
 if (!drumKitId) throw new Error("The selected drum Track must declare a drumKitId.");
 const midiRoots = {C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71};
@@ -68,6 +83,15 @@ for (const [index, chord] of progression.chords.entries()) {
       kitId: drumKitId, kickSlotId, snareSlotId, hatSlotId},
   };
   const candidate = await generatePhrase(core, phrase, limit);
-  core = (await materializePhraseCandidate(core, phrase, candidate, limit)).output.copyBytes();
+  if (project) {
+    const reviewed = await materializeOstfpPhraseCandidate(
+      source, await project.original.identify(), limits, phrase, candidate,
+    );
+    source = reviewed.copyBytes();
+    project = await openProject(source, limits);
+    core = project.score.original.copyBytes();
+  } else {
+    core = (await materializePhraseCandidate(core, phrase, candidate, limit)).output.copyBytes();
+  }
 }
-process.stdout.write(core);
+process.stdout.write(projectArchive ? source : core);

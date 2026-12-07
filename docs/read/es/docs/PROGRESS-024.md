@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2337
+[Todos los registros](PROGRESS.md) · 2301–2338
+
+<a id="既存ostfpの4小節をルーティング付きで生成する"></a>
+## Arreglar cuatro compases en un OSTFP existente con enrutamiento
+
+Los ejemplos de composición sin conexión de ambos SDK abren un OSTFP existente y aplican Harmony y cuatro compases de Phrase. Se compararon en Windows los bytes del archivo entre los SDK y el Score Core independiente, y se verificó la conservación del enrutamiento y los recursos. El fallo del último compás no emite resultados intermedios. La publicación formal sigue en pausa.
 
 <a id="フレーズ比較の2つの試聴を同じmcp接続で書き出す"></a>
 ## Renderizar ambas escuchas del fragmento en una sesión MCP

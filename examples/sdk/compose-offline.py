@@ -1,18 +1,20 @@
 # SPDX-License-Identifier: MIT
-"""Generate Harmony and arrange it across four prepared bars in one Core."""
+"""Generate Harmony and arrange four prepared bars in Core or OSTFP."""
 
 from argparse import ArgumentParser
 import json
 from pathlib import Path
 import sys
 
-from ostf_sdk import (BassGenerationRequest, HarmonyGenerationRequest, MelodyGenerationRequest,
+from ostf_sdk import (BassGenerationRequest, HarmonyGenerationRequest, MelodyGenerationRequest, OstfpLimits,
                       PhraseGenerationRequest, RhythmGenerationRequest, generate_harmony, generate_phrase,
-                      materialize_harmony_candidate, materialize_phrase_candidate)
+                      materialize_harmony_candidate, materialize_ostfp_harmony_candidate,
+                      materialize_ostfp_phrase_candidate, materialize_phrase_candidate, open_project)
 
 
 MIDI_ROOTS = {"C": 60, "D": 62, "E": 64, "F": 65, "G": 67, "A": 69, "B": 71}
 LIMIT = 65536
+PROJECT_LIMITS = OstfpLimits(max_archive_bytes=LIMIT, max_expanded_bytes=LIMIT, max_members=32)
 
 
 def find_clip_id(tracks, track_id, preferred_id, start, end):
@@ -26,7 +28,7 @@ def find_clip_id(tracks, track_id, preferred_id, start, end):
     return matches[0]
 
 
-def compose(source, *, key=None, mode=None, seed=None, ending=None, start_tick=0,
+def compose(source, *, project_archive=False, key=None, mode=None, seed=None, ending=None, start_tick=0,
             lead_track="lead", bass_track="bass", drum_track="drums", kick_slot="bd", snare_slot="sd", hat_slot="hh"):
     if len({lead_track, bass_track, drum_track}) != 3:
         raise ValueError("Select three distinct Track IDs for lead, bass and drums.")
@@ -34,8 +36,17 @@ def compose(source, *, key=None, mode=None, seed=None, ending=None, start_tick=0
     harmony = HarmonyGenerationRequest(
         id="composition", key=tonic, start_tick=start_tick, mode=mode, seed=seed, ending=ending,
     )
-    progression = generate_harmony(source, harmony, LIMIT)
-    core = materialize_harmony_candidate(source, harmony, progression, LIMIT).output.copy_bytes()
+    project = open_project(source, PROJECT_LIMITS) if project_archive else None
+    core = project.score.original.copy_bytes() if project is not None else source
+    progression = generate_harmony(core, harmony, LIMIT)
+    if project is not None:
+        source = materialize_ostfp_harmony_candidate(
+            source, project.original.identify(), PROJECT_LIMITS, harmony, progression,
+        ).copy_bytes()
+        project = open_project(source, PROJECT_LIMITS)
+        core = project.score.original.copy_bytes()
+    else:
+        core = materialize_harmony_candidate(core, harmony, progression, LIMIT).output.copy_bytes()
     drum_kit = next((track.get("drumKitId") for track in json.loads(core)["tracks"] if track["id"] == drum_track), None)
     if not drum_kit:
         raise ValueError("The selected drum Track must declare a drumKitId.")
@@ -56,8 +67,15 @@ def compose(source, *, key=None, mode=None, seed=None, ending=None, start_tick=0
                                     start, drum_kit, kick_slot, snare_slot, hat_slot),
         )
         candidate = generate_phrase(core, phrase, LIMIT)
-        core = materialize_phrase_candidate(core, phrase, candidate, LIMIT).output.copy_bytes()
-    return core
+        if project is not None:
+            source = materialize_ostfp_phrase_candidate(
+                source, project.original.identify(), PROJECT_LIMITS, phrase, candidate,
+            ).copy_bytes()
+            project = open_project(source, PROJECT_LIMITS)
+            core = project.score.original.copy_bytes()
+        else:
+            core = materialize_phrase_candidate(core, phrase, candidate, LIMIT).output.copy_bytes()
+    return source if project_archive else core
 
 
 def main():
@@ -77,7 +95,7 @@ def main():
     options = parser.parse_args()
     arguments = vars(options).copy()
     score = arguments.pop("score")
-    sys.stdout.buffer.write(compose(score.read_bytes(), **arguments))
+    sys.stdout.buffer.write(compose(score.read_bytes(), project_archive=score.suffix.lower() == ".ostfp", **arguments))
 
 
 if __name__ == "__main__":

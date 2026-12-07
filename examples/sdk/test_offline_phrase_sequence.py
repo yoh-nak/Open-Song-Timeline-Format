@@ -103,6 +103,67 @@ class PhraseSequenceTests(unittest.TestCase):
                 self.assertEqual(archive.read("settings.txt"), settings)
             self.assertEqual(fixture.read_bytes(), original)
 
+    def test_four_bar_composition_reopens_ostfp_and_preserves_routing(self):
+        fixture = self.directory / "phrase-routing-waltz.ostfp"
+        core = (self.directory / "composition-four-bars.ostf").read_bytes()
+        fixture_bytes = fixture.read_bytes()
+        options = ["--seed", "4", "--ending", "plagal"]
+        commands = self.commands_for("compose-offline")
+        standalone = subprocess.check_output([*commands[0], *options], env=self.environment, timeout=30)
+
+        def prepare_package(path, score):
+            with ZipFile(fixture) as original, ZipFile(path, "w") as prepared:
+                manifest = json.loads(original.read("manifest.json"))
+                production = json.loads(original.read("production.json"))
+                digest = sha256(score).hexdigest()
+                production["score"]["sha256"] = digest
+                production_bytes = json.dumps(production).encode()
+                manifest["score"]["sha256"] = digest
+                manifest["documents"][0]["sha256"] = sha256(production_bytes).hexdigest()
+                changes = {"manifest.json": json.dumps(manifest).encode(), "production.json": production_bytes,
+                           "score.ostf": score}
+                for entry in original.infolist():
+                    prepared.writestr(entry, changes[entry.filename] if entry.filename in changes else original.read(entry))
+
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            source = directory / "composition.OSTFP"
+            prepare_package(source, core)
+            original_bytes = source.read_bytes()
+            outputs = [subprocess.check_output([*command, source, *options], env=self.environment, timeout=30)
+                       for command in commands]
+            self.assertEqual(*outputs)
+            output = directory / "generated.ostfp"
+            output.write_bytes(outputs[0])
+            with ZipFile(source) as original, ZipFile(output) as generated:
+                manifest = json.loads(generated.read("manifest.json"))
+                original_manifest = json.loads(original.read("manifest.json"))
+                score = generated.read(manifest["score"]["path"])
+                self.assertEqual(score, standalone)
+                digest = sha256(score).hexdigest()
+                self.assertEqual(manifest["score"]["sha256"], digest)
+                production = json.loads(original.read("production.json"))
+                production["score"]["sha256"] = digest
+                production_bytes = generated.read("production.json")
+                self.assertEqual(json.loads(production_bytes), production)
+                self.assertEqual(manifest["documents"][0]["sha256"], sha256(production_bytes).hexdigest())
+                for field in ("assets", "bindings", "projectId"):
+                    self.assertEqual(manifest[field], original_manifest[field])
+                self.assertEqual(generated.read("settings.txt"), original.read("settings.txt"))
+            self.assertEqual(source.read_bytes(), original_bytes)
+
+            disabled = json.loads(core)
+            disabled["tracks"][2]["clips"][-1]["enabled"] = False
+            rejected = directory / "disabled.ostfp"
+            prepare_package(rejected, json.dumps(disabled).encode())
+            rejected_bytes = rejected.read_bytes()
+            for command in commands:
+                result = subprocess.run([*command, rejected], env=self.environment, timeout=30, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+                self.assertEqual(rejected.read_bytes(), rejected_bytes)
+        self.assertEqual(fixture.read_bytes(), fixture_bytes)
+
     def test_both_sdks_arrange_four_generated_chords(self):
         for arguments, labels, roots in (
             ([], ["C", "F", "G", "C"], [60, 65, 67, 60]),
