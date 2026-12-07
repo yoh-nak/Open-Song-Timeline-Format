@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2386
+[Todos los registros](PROGRESS.md) · 2301–2387
+
+<a id="clapの主入力と検出入力を別々の素材から復元する"></a>
+## Restaurar la entrada principal y el detector CLAP desde archivos separados
+
+El host de referencia de Windows restauró 4.500 cuadros de los WAV estéreo y mono de OSTFP desde distintos desplazamientos guardados. Con formas de onda distintas a izquierda y derecha, las salidas de bloque completo y bloques divididos coincidieron muestra a muestra. Tras la recuperación, ambos canales volvieron a la entrada principal guardada. Pasaron quince pruebas CLAP y siete de regresión de estado. La publicación formal sigue en pausa.
 
 <a id="clapサイドチェーンのリリースを複数ブロックで照合する"></a>
 ## Verificar la recuperación de la cadena lateral CLAP entre bloques

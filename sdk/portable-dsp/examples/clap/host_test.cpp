@@ -870,8 +870,10 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
             uint32_t frames = 1;
             if (command == "render-block" && (!(input >> frames) || !frames || frames > sidechain_session_max_frames)) return false;
             std::vector<float> key(frames), left(frames, 0.5f), right(frames, -0.25f), out_left(frames), out_right(frames);
-            for (auto& sample : key) {
-                if (!(input >> sample) || !std::isfinite(sample) || std::abs(sample) > 1) return false;
+            for (uint32_t frame = 0; frame < frames; ++frame) {
+                if (command == "render-block" && (!(input >> left[frame] >> right[frame]) ||
+                    !std::isfinite(left[frame]) || !std::isfinite(right[frame]))) return false;
+                if (!(input >> key[frame]) || !std::isfinite(key[frame]) || std::abs(key[frame]) > 1) return false;
             }
             float* program[]{left.data(), right.data()}, *detector[]{key.data()}, *output[]{out_left.data(), out_right.data()};
             const clap_audio_buffer_t inputs[]{{program, nullptr, 2, 0, 0}, {detector, nullptr, 1, 0, 0}};

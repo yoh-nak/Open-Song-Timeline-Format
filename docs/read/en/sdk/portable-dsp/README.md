@@ -3836,7 +3836,7 @@ With `--checkpoint`, the host saves the edited CLAP state in OSTFP and restores 
 
 The fixture reopens six saved detector configurations. With the source fader at half gain, the pre-fader sample is −0.5 and the post-fader sample is −0.25. A route gain of about +6.02 dB restores −0.5, and the mute-follow and route-enabled settings determine when the detector receives silence.
 
-The release fixture reads 4,500 frames from the saved WAV region and processes the pulse and recovery in one block and across 127-frame blocks. The split starts at the first silent detector frame. Both renders match sample for sample and return to the dry stereo level.
+The release fixture restores separate stereo program and mono detector WAV regions from OSTFP. The two assets have different saved source offsets and supply 4,500 frames each. One-block rendering matches a split at the first silent detector frame followed by 127-frame blocks. After recovery, the output matches the restored stereo program.
 
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 

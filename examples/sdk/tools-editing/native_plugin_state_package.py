@@ -60,11 +60,35 @@ def _zip(members):
     return output.getvalue()
 
 
+def _attach_pcm16(production, manifest, members, asset_id, member, data, channels):
+    if len(data) % (channels * 2):
+        raise ValueError("WAV fixture ends in a partial frame")
+    frame_count = len(data) // (channels * 2)
+    samples = BytesIO()
+    with wave.open(samples, "wb") as pcm:
+        pcm.setparams((channels, 2, 48_000, frame_count, "NONE", "not compressed"))
+        pcm.writeframes(data)
+    members[member] = samples.getvalue()
+    digest = hashlib.sha256(members[member]).hexdigest()
+    package_id = f"package-{asset_id}"
+    production["assets"].append(
+        {"id": asset_id, "purpose": "audioSource", "uri": member, "sha256": digest,
+         "mediaType": "audio/wav", "byteLength": len(members[member]), "sampleRateHz": 48_000,
+         "frameCount": frame_count, "audioChannels": channels})
+    manifest["assets"].append(
+        {"id": package_id, "path": member, "purpose": "audioSource", "mediaType": "audio/wav",
+         "sha256": digest, "sizeBytes": len(members[member])})
+    manifest["bindings"].append(
+        {"documentPath": PRODUCTION, "resourceKind": "productionAsset", "resourceId": asset_id, "assetId": package_id})
+
+
 def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None,
                   project_id="native-gain-state", title="Native gain state example", sidechain=None,
                   sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_region=None,
-                  source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00") -> bytes:
+                  source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00", program_pcm16=None, program_region=None) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
+    if (program_pcm16 is None) != (program_region is None):
+        raise ValueError("Stereo program audio requires both PCM and a fixture region")
     default_bindings = bindings is None
     if default_bindings:
         if tuple(state.format for state in states) != ("vst3", "clap"):
@@ -116,23 +140,7 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         members[member] = state.data
 
     production["channels"].append(_channel("master", "master", 2, []))
-    frame_count = len(source_pcm16) // 2
-    samples = BytesIO()
-    with wave.open(samples, "wb") as pcm:
-        pcm.setparams((1, 2, 48_000, frame_count, "NONE", "not compressed"))
-        pcm.writeframes(source_pcm16)
-    members[SOURCE_WAV] = samples.getvalue()
-    digest = hashlib.sha256(members[SOURCE_WAV]).hexdigest()
-    production["assets"].append(
-        {"id": "reference-audio", "purpose": "audioSource", "uri": SOURCE_WAV, "sha256": digest,
-         "mediaType": "audio/wav", "byteLength": len(members[SOURCE_WAV]), "sampleRateHz": 48_000,
-         "frameCount": frame_count, "audioChannels": 1})
-    manifest["assets"].append(
-        {"id": "package-reference-audio", "path": SOURCE_WAV, "purpose": "audioSource", "mediaType": "audio/wav",
-         "sha256": digest, "sizeBytes": len(members[SOURCE_WAV])})
-    manifest["bindings"].append(
-        {"documentPath": PRODUCTION, "resourceKind": "productionAsset", "resourceId": "reference-audio",
-         "assetId": "package-reference-audio"})
+    _attach_pcm16(production, manifest, members, "reference-audio", SOURCE_WAV, source_pcm16, 1)
     if sidechain is not None:
         key = sidechain["sourceChannelId"]
         if key in channels or key == "master":
@@ -147,6 +155,11 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
             region.update(sidechain_region)
         production["audioRegions"] = [region]
         production["sidechainConnections"] = [sidechain]
+    if program_pcm16 is not None and program_region is not None:
+        _attach_pcm16(production, manifest, members, "program-audio", "assets/program.wav", program_pcm16, 2)
+        production.setdefault("audioRegions", []).append(
+            {"id": "program-region", "sourceAssetId": "program-audio", "startTick": 0,
+             "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False, **program_region})
     members[PRODUCTION] = _encode(production)
     manifest["documents"].append(
         {"id": "production", "role": "productionSession", "path": PRODUCTION, "family": PROFILE, "version": VERSION,

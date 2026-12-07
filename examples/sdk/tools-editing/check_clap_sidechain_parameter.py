@@ -101,10 +101,10 @@ class SidechainBackend:
     def render_blocks(self, blocks):
         assert self._send("reset") == ["reset"]
         pcm = []
-        for key in blocks:
-            values = " ".join(f"{sample:.17g}" for sample in key)
-            status, *output = self._send(f"render-block {len(key)} {values}")
-            assert status == "pcm" and len(output) == len(key) * 2
+        for frames in blocks:
+            values = " ".join(f"{sample:.17g}" for frame in frames for sample in frame)
+            status, *output = self._send(f"render-block {len(frames)} {values}")
+            assert status == "pcm" and len(output) == len(frames) * 2
             samples = iter(map(float, output))
             pcm.extend(zip(samples, samples, strict=True))
         return pcm
@@ -169,6 +169,15 @@ def open_sidechain(command):
                 process.kill()
 
 
+def read_region_pcm16(package, region, channels, count):
+    assert (region["startTick"], region["sourceFrameCount"], region["gainDb"], region["mute"]) == (0, count, 0, False)
+    asset = package.resolve_resource(PRODUCTION, "productionAsset", region["sourceAssetId"])
+    with wave.open(BytesIO(asset.copy_bytes()), "rb") as pcm:
+        assert (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) == (channels, 2, 48_000)
+        pcm.setpos(region["sourceStartFrame"])
+        return struct.unpack(f"<{count * channels}h", pcm.readframes(count))
+
+
 def read_detector_frames(package, production, binding, live_port_id, count):
     connections = [link for link in production["sidechainConnections"] if link["targetDeviceId"] == binding.device_id]
     if not connections:
@@ -187,12 +196,7 @@ def read_detector_frames(package, production, binding, live_port_id, count):
     if channel["mute"] and link["followMute"]:
         return (0.0,) * count
     region, = [row for row in production["audioRegions"] if row["channelId"] == source]
-    assert (region["startTick"], region["sourceFrameCount"], region["gainDb"], region["mute"]) == (0, count, 0, False)
-    asset = package.resolve_resource(PRODUCTION, "productionAsset", region["sourceAssetId"])
-    with wave.open(BytesIO(asset.copy_bytes()), "rb") as pcm:
-        assert (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) == (1, 2, 48_000)
-        pcm.setpos(region["sourceStartFrame"])
-        samples = struct.unpack(f"<{count}h", pcm.readframes(count))
+    samples = read_region_pcm16(package, region, 1, count)
     gain_db = link["gainDb"]
     if link["tapPoint"] == "postFader":
         gain_db += channel["gainDb"]
@@ -211,35 +215,47 @@ def check_detector_release(command, directory, project, bindings, route, initial
     key = (0,) * 4 + (-24576,) * 16 + (0,) * (frames - key_end)
     # The first and last WAV samples are outside the saved region.
     wav_samples = (4096, *key, 16384)
+    pattern = ((16384, -8192), (4096, 12288), (-8192, 16384), (-12288, -4096))
+    expected_program = pattern * (frames // len(pattern))
+    program_samples = (-28672, 2048, 30720, -15360, *(sample for stereo in expected_program for sample in stereo), 4096, 0)
     archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
                             title="CLAP detector release", sidechain=route,
                             sidechain_region={"durationTicks": 192, "sourceStartFrame": 1, "sourceFrameCount": frames},
-                            source_pcm16=struct.pack(f"<{len(wav_samples)}h", *wav_samples))
+                            source_pcm16=struct.pack(f"<{len(wav_samples)}h", *wav_samples),
+                            program_pcm16=struct.pack(f"<{len(program_samples)}h", *program_samples),
+                            program_region={"channelId": bindings[target].channel_id, "durationTicks": 192,
+                                            "sourceStartFrame": 2, "sourceFrameCount": frames})
     saved = directory / "release.ostfp"
     saved.write_bytes(archive)
     data = saved.read_bytes()
     states = read_bound_states(data, bindings)
     package = inspect_edition_ostfp(data, LIMITS)
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
+    program_region, = [row for row in production["audioRegions"] if row["channelId"] == bindings[target].channel_id]
+    samples = iter(read_region_pcm16(package, program_region, 2, frames))
+    program = [(left / 32768, right / 32768) for left, right in zip(samples, samples, strict=True)]
+    assert program == [(left / 32768, right / 32768) for left, right in expected_program]
     with open_sidechain(command) as backend:
         backend.restore_state(states[target])
         detector = read_detector_frames(package, production, bindings[target], backend.detector_id, frames)
         assert detector == tuple(sample / 32768 for sample in key)
-        whole = backend.render_blocks([detector])
-        split = backend.render_blocks([detector[:key_end], *(
-            detector[start:start + 127] for start in range(key_end, frames, 127)
+        inputs = [(left, right, key_sample) for (left, right), key_sample in zip(program, detector, strict=True)]
+        whole = backend.render_blocks([inputs])
+        split = backend.render_blocks([inputs[:key_end], *(
+            inputs[start:start + 127] for start in range(key_end, frames, 127)
         )])
     assert whole == split
-    assert whole[0] == (0.5, -0.25) and whole[key_end - 1][0] < whole[key_end][0] < 0.5
-    assert whole[-1] == (0.5, -0.25)
-    for frame, (left, right) in enumerate(whole):
+    pressed = whole[key_end - 1][0] / program[key_end - 1][0]
+    releasing = whole[key_end][0] / program[key_end][0]
+    assert pressed < releasing < 1 and whole[:4] == program[:4] and whole[-1] == program[-1]
+    for frame, ((left, right), (dry_left, dry_right)) in enumerate(zip(whole, program, strict=True)):
         if frame < 4:
             gain = 1.0
         else:
             detector_envelope = 0.75 * exp(-max(0, frame - key_end + 1) / 2400)
             gain = 10 ** (-0.75 * max(0, 18 + 20 * log10(detector_envelope)) / 20)
-        assert isclose(left, 0.5 * gain, rel_tol=1e-7), (frame, left, gain)
-        assert isclose(right, -0.25 * gain, rel_tol=1e-7), (frame, right, gain)
+        assert isclose(left, dry_left * gain, rel_tol=1e-7), (frame, left, gain)
+        assert isclose(right, dry_right * gain, rel_tol=1e-7), (frame, right, gain)
 
 
 def check_detector_taps(command, directory, project, bindings, route, initial):

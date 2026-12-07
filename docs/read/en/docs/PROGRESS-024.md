@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2386
+[All entries](PROGRESS.md) · 2301–2387
+
+<a id="clapの主入力と検出入力を別々の素材から復元する"></a>
+## Restore CLAP program and detector inputs from separate assets
+
+The Windows reference host restored 4,500 frames from the stereo and mono WAV assets in OSTFP, each with a different saved offset. With different waveforms on the left and right, whole-block and split-block processing matched sample for sample. Both channels returned to the saved program input after release. Fifteen CLAP tests and seven state regression tests passed. Formal release remains on hold.
 
 <a id="clapサイドチェーンのリリースを複数ブロックで照合する"></a>
 ## Verify the CLAP sidechain release across processing blocks
