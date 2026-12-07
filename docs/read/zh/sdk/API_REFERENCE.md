@@ -1719,6 +1719,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 
 FIR 系数计入 Visit 的依赖检查预算。检测信号来源可以使用内联 FIR 系数、Manifest 绑定资源中的小端 binary64 系数，或已绑定 Production WAV 的显式窗口。使用 WAV 的图必须固定其 Production Session 摘要。采样率、声道映射和帧窗口必须与已保存资源和 WAV 文件头一致。缺少绑定时返回 `SDK.UNRESOLVED_RESOURCE`。字节数与声明的抽头数不符、WAV 窗口不一致或系数为非有限值时返回 `SDK.INVALID_STRUCTURE`。在单次调用中，参考宿主在相邻输出帧之间保留 FIR 状态，包括播放源位置跳转或 Visit 边界。单独启动的渲染以零历史开始。
 
+总线输入使用并行立体声 WAV 内核时，两个通道都计入 DSP 依赖检查预算。在参考测试中，FIR 位于该音轨的推子与总线求和之前。如果编辑后的 Visit 将第一条音轨设为显式静音，另一条总线输入仍有信号。
+
 存在有效的包证据时，传入与绑定 WAV 相同的审阅信息。须为历史记录提供新的 ID 和成员路径，为每种有效证据角色提供新的 ID，并指定每份证据文档的字节上限。候选文件在历史中保存原始 OSTFP，并为更新后的 Manifest 重新签发证据。缺少审阅信息时返回 `SDK.UNSUPPORTED_FORMAT`。ID 缺失或重复使用时返回 `SDK.INVALID_ARGUMENT`。确认后的编辑若没有变化，则返回原始字节。命令行示例接受审阅 JSON 作为最后一个参数。
 
 ```sh

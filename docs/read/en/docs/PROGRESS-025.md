@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2491
+[All entries](PROGRESS.md) · 2401–2492
+
+<a id="bus入力のfirで参照wavとフィルター履歴を保持する"></a>
+## Preserve the bound WAV and filter history for a Bus input FIR
+
+We bound a two-tap WAV with distinct left and right coefficients to the FIR on one Audio Track feeding the Bus. Windows JavaScript and Python references compared 110 stereo frames across the source jump and repeat. When one track fell silent on the repeat, the FIR used its previous sample for one more frame while the other track continued. Clearing the override and undoing the edit preserved the WAV bytes and binding. The edit rejects a missing binding or an exceeded check budget.
 
 <a id="bus入力のエフェクトとフェーダーの順番をvisit編集で保持する"></a>
 ## Preserve effect and fader order on Bus inputs during Visit edits

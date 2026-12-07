@@ -815,6 +815,8 @@ The Visit writers preserve step and linear gain and pan on the detector Bus and 
 
 Each direct input track may use one supported source effect. The Windows fixture clips one input before its automated fader and the Bus sum. Both hosts compare 110 stereo detector frames and compressor outputs, distinguish reversed processing order, and match the no-effect control on bypass. Clearing the repeat override preserves the graph and exact Undo restores the original archive. The same slot rejects a tanh saturator.
 
+A second fixture binds a two-tap WAV kernel with separate left and right coefficients to one Audio Track that feeds the Bus. Both hosts verify continuous FIR history across the source jump and repeat. When that track selects explicit silence on the repeat, its previous sample contributes for one more frame and the other track keeps playing. Save and exact Undo preserve the WAV bytes and their binding. A missing binding and a stereo kernel exceeding the DSP check budget are rejected.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

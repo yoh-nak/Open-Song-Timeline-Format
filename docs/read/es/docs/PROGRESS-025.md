@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2491
+[Todos los registros](PROGRESS.md) · 2401–2492
+
+<a id="bus入力のfirで参照wavとフィルター履歴を保持する"></a>
+## Conservar el WAV enlazado y el historial del FIR en una entrada del bus
+
+Se enlazó un WAV de dos coeficientes distintos por canal al FIR de una pista que alimenta el bus. Las referencias JavaScript y Python en Windows cotejaron 110 fotogramas estéreo a través del salto y la repetición. Al silenciar esa pista en la repetición, el FIR utilizó su muestra anterior durante un fotograma más y la otra pista siguió sonando. Guardar y deshacer el borrado de la selección preservan los bytes y el enlace WAV. El editor rechaza un enlace ausente o un presupuesto excedido.
 
 <a id="bus入力のエフェクトとフェーダーの順番をvisit編集で保持する"></a>
 ## Conservar el orden de efectos y fader en las entradas del bus al editar una Visit

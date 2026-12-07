@@ -1639,6 +1639,8 @@ A graph containing a single compressor can have one same-width detector input. A
 
 FIR coefficients count toward the Visit dependency check budget. The detector source accepts inline coefficients, little-endian binary64 coefficients in an asset bound by the Manifest, or an explicit window of a bound Production WAV. The WAV graph must pin the Production Session. Its rate, channel mapping and frame window must agree with the saved asset and the WAV header. A missing binding yields `SDK.UNRESOLVED_RESOURCE`. A byte count inconsistent with the declared number of taps, an inconsistent WAV window or a nonfinite coefficient yields `SDK.INVALID_STRUCTURE`. The reference hosts keep the FIR state through adjacent output frames in a single invocation, including a source jump or Visit boundary. A separately started render starts with zero history.
 
+A parallel stereo WAV kernel on a Bus input counts both channels against the DSP dependency check budget. In the reference fixture, the FIR runs before that track's fader and the Bus sum. The other Bus input continues to contribute if the edited Visit selects explicit silence for the first track.
+
 With active package evidence, pass the same review used by WAV binding. The review supplies a new history ID and member path, a fresh ID for each active evidence role, and a byte limit per evidence document. The candidate retains the original OSTFP in history and reissues evidence for the updated Manifest. Missing review yields `SDK.UNSUPPORTED_FORMAT`. Incomplete or reused IDs yield `SDK.INVALID_ARGUMENT`. A reviewed no-op returns the original bytes. The CLI accepts the review JSON as the final argument.
 
 ```sh

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Bus入力のFIRで参照WAVとフィルター履歴を保持する
+
+左右で係数が異なる2タップのWAVを、Busへ出力する片方のAudio TrackのFIRに割り当てた。WindowsのJavaScript・Pythonで、再生位置のジャンプと反復を含む110ステレオフレームを照合した。片方を無音にした反復区間では、FIRが直前のサンプルを1フレームだけ使い、もう片方は鳴り続けた。指定解除の保存とUndoでWAVのバイト列と紐付けを保持した。紐付けがない場合や検査上限を超えた場合は編集を拒否した。
+
 ## Bus入力のエフェクトとフェーダーの順番をVisit編集で保持する
 
 Busへ直接出力するAudio Trackに対応するPortable DSPエフェクトを1個置けるようにした。WindowsのJavaScriptとPythonで、ハードクリップ、トラック側のゲインとパン、Busでの合流の順に処理し、110ステレオフレームを照合した。反復区間の指定解除でエフェクトのグラフと設定を保持し、Undoで元のOSTFPを復元した。

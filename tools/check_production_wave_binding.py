@@ -637,9 +637,9 @@ def check_visit_sidechain_detector(detached, directory):
     wav_kernel_id = "detector-kernel"
     wav_kernel_path = "recordings/detector-kernel.wav"
 
-    def kernel_wave(rate=48000, channels=1):
+    def kernel_wave(rate=48000, channels=1, padding=0):
         # Sentinels outside the selected two-frame window reveal an incorrect offset.
-        frames = ((-0.25, 0.125), (1.0, 0.5), (0.75, -0.25), (0.125, -0.5))
+        frames = ((-0.25, 0.125), (1.0, 0.5), (0.75, -0.25), (0.125, -0.5)) + ((0, 0),) * padding
         samples = struct.pack(f"<{len(frames) * channels}f", *(value for frame in frames for value in frame[:channels]))
         fmt = struct.pack("<4sIHHIIHH", b"fmt ", 16, 3, channels, rate, rate * channels * 4, channels * 4, 32)
         data = struct.pack("<4sI", b"data", len(samples)) + samples
@@ -743,10 +743,16 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-input-clip-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-input-clip-bypassed", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-input-clip-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("stereo-bus-input-fir-pre", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-input-fir-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-input-fir-silent", "postFader", False, True, True, None, "passes"),
+        ("stereo-bus-input-fir-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         bus = label.startswith("stereo-bus-")
         input_automated = label.startswith("stereo-bus-input-")
         input_clip = label.startswith("stereo-bus-input-clip-")
+        input_fir = label.startswith("stereo-bus-input-fir-")
+        input_effect = "bus-input-fir" if input_fir else "bus-input-clip" if input_clip else None
         input_bypassed = label == "stereo-bus-input-clip-bypassed"
         bus_linear = label.startswith(("stereo-bus-pan-linear-", "stereo-bus-input-linear-"))
         bus_automated = bus_linear or label == "stereo-bus-pan-step-post" or input_automated
@@ -761,13 +767,13 @@ def check_visit_sidechain_detector(detached, directory):
         automated_gain = bus_automated or label.startswith("fir-wav-stereo-pan-automation-gain-")
         linear = bus_linear or label.startswith("fir-wav-stereo-pan-automation-gain-linear-")
         linear_boundaries = bus_linear or label.startswith("fir-wav-stereo-pan-automation-gain-linear-boundaries-")
-        parallel = stereo_wav and label != "fir-wav-stereo-shared"
+        parallel = input_fir or stereo_wav and label != "fir-wav-stereo-shared"
         kernel_channels = 2 if parallel else 1
         fir_taps = ((1, 0.75), (0.5, -0.25) if parallel else (1, 0.75))
         clip = label.startswith("clip-")
         fir = label.startswith("fir-")
         bound_fir = label.startswith("fir-resource-")
-        wav_fir = label.startswith("fir-wav-")
+        wav_fir = input_fir or label.startswith("fir-wav-")
         threshold_db = -96 if fir else -24
         insert = clip or label.startswith("insert-")
         source_order = ["source-fir"] if fir else ["source-gain"] if insert else []
@@ -824,10 +830,10 @@ def check_visit_sidechain_detector(detached, directory):
             room["deviceIds"] = source_order
             production["devices"].extend({**production["devices"][0], "id": device_id, "portableDspGraphId": device_id,
                                           "bypass": device_id == bypassed} for device_id in source_order)
-        if input_clip:
-            room["deviceIds"] = ["bus-input-clip"]
-            production["devices"].append({**production["devices"][0], "id": "bus-input-clip",
-                                          "portableDspGraphId": "bus-input-clip", "bypass": input_bypassed})
+        if input_effect:
+            room["deviceIds"] = [input_effect]
+            production["devices"].append({**production["devices"][0], "id": input_effect,
+                                          "portableDspGraphId": input_effect, "bypass": input_bypassed})
         production["sidechainConnections"] = [{"id": "room-key", "sourceChannelId": detector_source, "targetDeviceId": "key-comp",
                                                 "targetPortId": "detector", "tapPoint": tap, "followMute": follow,
                                                 "gainDb": 0, "enabled": enabled}]
@@ -880,17 +886,24 @@ def check_visit_sidechain_detector(detached, directory):
                         member["graphs"].append({**member["graphs"][-1], "id": "source-clip", "name": "Detector source clip",
                                                  "nodes": [{"id": "filter", "kind": "saturator", "channels": channels,
                                                             "algorithm": "hard-clip", "drive": 1, "ceiling": 0.25, "mix": 1}]})
-                    if input_clip:
-                        member["graphs"].append({**graph, "id": "bus-input-clip", "name": "Clip before Bus",
+                    if input_effect:
+                        node = {"id": "filter", "channels": 2}
+                        if input_fir:
+                            node.update(kind="fir", kernel={"kind": "audioAsset", "assetId": wav_kernel_id,
+                                        "startFrame": 1, "frameCount": 2, "channelMapping": "parallel"})
+                        else:
+                            node.update(kind="saturator", algorithm="hard-clip", drive=1, ceiling=1 / 128, mix=1)
+                        member["graphs"].append({**graph, "id": input_effect, "name": "Effect before Bus",
                                                  "inputs": graph["inputs"][:1], "connections": graph["connections"][:-1],
-                                                 "nodes": [{"id": "filter", "kind": "saturator", "channels": 2,
-                                                            "algorithm": "hard-clip", "drive": 1, "ceiling": 1 / 128, "mix": 1}]})
+                                                 "nodes": [node]})
                 members[path] = encode(member)
             document["sha256"] = digest(members[path])
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if input_clip:
+            if input_fir:
+                original_label, rival_label = "stereo-bus-input-fir-post", "stereo-bus-input-fir-silent"
+            elif input_clip:
                 original_label, rival_label = "stereo-bus-input-clip-post", "stereo-bus-input-clip-bypassed"
             elif input_automated:
                 original_label, rival_label = "stereo-bus-input-post", "stereo-bus-input-pre"
@@ -942,6 +955,31 @@ def check_visit_sidechain_detector(detached, directory):
                 assert (group.comp_id, group.source) == (None, "visit")
                 (directory / "visit-sidechain-stereo-bus-staged-silence.ostfp").write_bytes(silent.copy_bytes())
         view = inspect_edition_ostfp(archive, LIMITS)
+        if label == "stereo-bus-input-fir-post":
+            for variant, code in (("unbound", "SDK.UNRESOLVED_RESOURCE"), ("budget", "SDK.RESOURCE_LIMIT")):
+                test_members = members.copy()
+                test_manifest = json.loads(encode(manifest))
+                test_production = json.loads(encode(production))
+                if variant == "unbound":
+                    test_manifest["bindings"] = [row for row in test_manifest["bindings"] if row["resourceId"] != wav_kernel_id]
+                else:
+                    dsp_path = "companions/dsp.json"
+                    dsp = json.loads(test_members[dsp_path])
+                    graph = next(row for row in dsp["graphs"] if row["id"] == input_effect)
+                    graph["nodes"][0]["kernel"]["frameCount"] = 256
+                    test_members[dsp_path] = encode(dsp)
+                    set_kernel_wave(test_members, test_manifest, test_production, kernel_wave(channels=2, padding=254))
+                    next(asset for asset in test_production["assets"] if asset["id"] == wav_kernel_id)["frameCount"] = 258
+                candidate = write_with_production(test_members, test_manifest, test_production)
+                (directory / f"visit-sidechain-stereo-bus-input-fir-{variant}.ostfp").write_bytes(candidate)
+                try:
+                    clear(inspect_edition_ostfp(candidate, LIMITS).original)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == code, (variant, failure)
+                    if variant == "budget":
+                        assert "DSP dependency" in str(failure)
+                else:
+                    raise AssertionError(f"Visit editing must reject the {variant} detector input FIR")
         if label == "stereo-bus-input-clip-post":
             dsp_path = "companions/dsp.json"
             unsupported_members = dict(members)
@@ -1099,17 +1137,27 @@ def check_visit_sidechain_detector(detached, directory):
             dry = tuple((room_sample * input_balance[frame][channel] + take_sample) / (scale * 32768)
                         for frame, (room_frame, take_frame) in enumerate(zip(mixed, take))
                         for channel, (room_sample, take_sample) in enumerate(zip(room_frame, take_frame))) if expected_gate == "passes" else (0,) * (110 * channels)
-            if input_clip:
+            if input_effect:
                 slot, = view.inspect_production_device_chain("room-track")
-                assert (slot.device_id, slot.enabled, slot.bypass) == ("bus-input-clip", True, input_bypassed)
+                assert (slot.device_id, slot.enabled, slot.bypass) == (input_effect, True, input_bypassed)
                 if not slot.bypass:
                     scale_f64 = scale * 32768
                     room_dry = tuple(sample / scale_f64 for frame in mixed for sample in frame)
-                    room_dsp = render_portable_dsp_serial(view, "bus-input-clip", struct.pack("<220d", *room_dry), render_options)
+                    input_options = {**render_options, "maxDelaySamples": 4} if input_fir else render_options
+                    room_dsp = render_portable_dsp_serial(view, input_effect, struct.pack("<220d", *room_dry), input_options)
                     assert room_dsp["status"] == "complete" and room_dsp["completedFrames"] == 110
-                    clipped = struct.unpack("<220d", room_dsp["output"].copy_bytes())
-                    assert clipped == tuple(max(-1 / 128, min(1 / 128, sample)) for sample in room_dry)
-                    dry = tuple(clipped[frame * 2 + ch] * input_balance[frame][ch] + take[frame][ch] / scale_f64
+                    processed = struct.unpack("<220d", room_dsp["output"].copy_bytes())
+                    if input_fir:
+                        previous = (0, 0) + room_dry[:-2]
+                        expected = tuple(sample * fir_taps[index % 2][0] + previous[index] * fir_taps[index % 2][1]
+                                         for index, sample in enumerate(room_dry))
+                        for frame in (24, 55):
+                            for ch in (0, 1):
+                                assert expected[2 * frame + ch] != room_dry[2 * frame + ch] * fir_taps[ch][0]
+                    else:
+                        expected = tuple(max(-1 / 128, min(1 / 128, sample)) for sample in room_dry)
+                    assert processed == expected
+                    dry = tuple(processed[frame * 2 + ch] * input_balance[frame][ch] + take[frame][ch] / scale_f64
                                 for frame in range(110) for ch in range(2))
         wet = dry
         slots = view.inspect_production_device_chain(route.source_channel_id)
@@ -1398,6 +1446,15 @@ def check_visit_sidechain_detector(detached, directory):
     assert any(abs(actual - wrong) > 1e-14 for actual, wrong in zip(clip_pre, wrong_order))
     assert results["stereo-bus-input-clip-cleared"][:110] == clip_post[:110]
     assert results["stereo-bus-input-clip-cleared"][110:] != clip_post[110:]
+    fir_pre = results["stereo-bus-input-fir-pre"]
+    fir_post = results["stereo-bus-input-fir-post"]
+    fir_silent = results["stereo-bus-input-fir-silent"]
+    assert fir_post == tuple(sample / 2 for sample in fir_pre)
+    assert fir_silent[:110] == fir_post[:110]
+    assert fir_silent[110:112] != muted_room[110:112]
+    assert fir_silent[112:] == muted_room[112:]
+    assert results["stereo-bus-input-fir-cleared"][:110] == fir_post[:110]
+    assert results["stereo-bus-input-fir-cleared"][110:] != fir_post[110:]
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
