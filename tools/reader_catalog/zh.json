@@ -1,4 +1,7 @@
 {
+  "The CLAP replay evidence export contains the saved OSTFP, observed Float32 PCM and a receipt. A separate checker verifies the saved state and route, the two bound WAV slices and the response calculated from the detector samples. It can also check stereo PCM supplied by an external host without loading a plug-in.": "CLAP 回放验证材料包含保存的 OSTFP、实测 Float32 PCM 和验证记录。独立检查器验证状态、路由、两个绑定的 WAV 裁剪区间，并根据检测信号计算响应。它还可以在不加载插件的情况下核对外部宿主提供的立体声 PCM。",
+  "Windowsの参照ホストで入力OSTFP、参照PCM、照合記録を出力した。プラグインを起動しない検査で保存経路と素材をたどり、4500フレームの出力を独立計算と照合した。PCMを書き換えると、ハッシュを更新した場合も拒否した。GitHubの自動検証に参照セットの出力を追加した。正式リリースは保留。": "Windows 参考宿主导出了输入 OSTFP、参考 PCM 和验证记录。检查器无需启动插件，即可解析保存的路由和素材，并将 4,500 帧与独立计算结果比较。即使更新哈希值，修改后的 PCM 仍会被拒绝。GitHub 验证任务现已配置导出参考材料。正式发布暂缓。",
+  "第三者ホスト向けにCLAP再生の検証セットを出力する": "导出供外部宿主使用的 CLAP 回放验证材料",
   "The exercise extends the same offline edit and replay check to silence and report-only previews. It uses inventory entries with the same display name and a different ID or format. The reference host selects a renderer by exact format and ID and reports the unavailable effect under all three authored policies.": "测试将相同的离线编辑和重新播放检查扩展到静音和仅报告。清单中包含显示名称相同但 ID 或格式不同的条目。参考宿主按精确的格式和 ID 选择渲染器，并在三种保存策略下均报告效果不可用。",
   "CLAP不在時の3つの方針を照合する": "验证 CLAP 不可用时的三种策略",
   "Windowsの参照ホストで、主入力の再生、無音、プレビュー保留をそれぞれ保存済みの方針に従って確認した。同じ表示名でIDが異なる候補と、IDが同じで形式が異なる候補は選ばれなかった。各方針でスコアタイトルの編集後も状態と接続が保持され、元のCLAPを読み込むと同じ処理音を再現した。状態の回帰試験7件が通過した。正式リリースは保留。": "Windows 参考宿主验证了各自保存策略下的原始主输入、静音和暂停预听。同名但 ID 不同，或 ID 相同但格式不同的候选均未被选中。每种策略下编辑乐曲标题后都保留状态和路由。加载原始 CLAP 效果后复现了相同的处理音频。7 项状态回归测试均通过。正式发布暂缓。",

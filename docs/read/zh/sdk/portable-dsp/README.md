@@ -3986,6 +3986,12 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST
 
 保存的 CLAP 插件不可用时，参考宿主报告插件缺失，并按保存的策略处理预听。`preserveAndBypass` 播放未经处理的主输入，`preserveAndSilence` 播放静音，`reportAndPreserve` 保留设置并停用预听。选择插件时同时核对格式和 ID。三种策略均可在修改乐曲标题并保存工程后，使用重新可用的原插件复现处理音频。
 
+添加 `--export-replay NEW_DIR` 可保存 `release.ostfp`、`reference.f32le` 和 `receipt.json`。离线检查器验证保存的路由、状态、WAV 裁剪区间和音频采样。验证其他宿主时，可通过 `--host-pcm` 提供其 4,500 帧无头交错立体声 Float32 小端 PCM 输出。GitHub 验证任务将参考文件上传为 `portable-dsp-clap-sidechain-replay`。
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --host-pcm HOST_OUTPUT.f32le
+```
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

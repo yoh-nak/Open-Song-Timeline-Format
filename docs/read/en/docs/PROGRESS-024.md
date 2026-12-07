@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2390
+[All entries](PROGRESS.md) · 2301–2391
+
+<a id="第三者ホスト向けにclap再生の検証セットを出力する"></a>
+## Export a CLAP replay fixture for external hosts
+
+The Windows reference host exported the input OSTFP, reference PCM and receipt. Without starting a plug-in, the checker resolved the saved route and assets and compared 4,500 frames with an independent calculation. It rejected modified PCM even after its digest was refreshed. The GitHub check now exports the reference bundle. Formal release remains on hold.
 
 <a id="clap不在時の3つの方針を照合する"></a>
 ## Verify three unavailable CLAP policies

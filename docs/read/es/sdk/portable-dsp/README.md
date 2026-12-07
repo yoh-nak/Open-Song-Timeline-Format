@@ -3986,6 +3986,12 @@ Para comparar el mismo proyecto con el SDK de JavaScript, compílalo con `npm --
 
 Si el complemento CLAP guardado no está disponible, el host de referencia informa de su ausencia. La vista previa sigue la política guardada. `preserveAndBypass` reproduce la entrada sin procesar, `preserveAndSilence` reproduce silencio y `reportAndPreserve` deja la vista previa sin activar. La selección exige que coincidan el formato y el ID. En los tres casos, el host cambia el título, guarda el proyecto y reproduce el audio procesado original cuando vuelve a estar disponible el complemento correspondiente.
 
+Añade `--export-replay NEW_DIR` para guardar `release.ostfp`, `reference.f32le` y `receipt.json`. El comprobador sin conexión verifica la ruta, el estado, los recortes WAV y las muestras guardadas. Para comprobar otro host, pasa a `--host-pcm` su salida de 4.500 cuadros en PCM estéreo Float32 de orden little-endian, con canales intercalados y sin cabecera. La ejecución de GitHub publica los archivos de referencia como `portable-dsp-clap-sidechain-replay`.
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --host-pcm HOST_OUTPUT.f32le
+```
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

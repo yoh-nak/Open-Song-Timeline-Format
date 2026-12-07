@@ -215,7 +215,9 @@ jobs:
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
           python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py \
-            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" --checkpoint --compare-js
+            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
+            --checkpoint --compare-js --export-replay "$work/sidechain-replay"
+          python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py "$work/sidechain-replay"
           PYTHONPATH=sdk/python/src python -B examples/sdk/compare-high-pass-biquad.py \
             "$work/install/lib/libportable_dsp_c.so" --audition "$work/audition/clap-24.wav" \
             "$work/effects/high-pass-half-gain.wav" --output-directory "$project"
@@ -238,6 +240,11 @@ jobs:
             ${{ runner.temp }}/portable-dsp-clap/audition-levels/source.wav
             ${{ runner.temp }}/portable-dsp-clap/audition-levels/levels.json
             ${{ runner.temp }}/portable-dsp-clap/audition-levels/levels.svg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-clap-sidechain-replay
+          path: ${{ runner.temp }}/portable-dsp-clap/sidechain-replay/
           if-no-files-found: error
 
   portable-dsp-clap-validator:

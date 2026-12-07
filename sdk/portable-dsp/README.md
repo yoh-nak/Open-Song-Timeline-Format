@@ -3853,6 +3853,12 @@ To compare the same saved project using the JavaScript SDK, build it with `npm -
 
 When the saved CLAP identity is unavailable, the reference host reports the missing processor. The authored policy controls the preview. `preserveAndBypass` plays the dry input, `preserveAndSilence` plays silence, and `reportAndPreserve` leaves the preview unavailable. The host matches both plug-in format and ID. In all three cases, the host edits the Score title, saves the project, and reproduces the original processed audio after the exact plug-in becomes available.
 
+Add `--export-replay NEW_DIR` to save `release.ostfp`, `reference.f32le` and `receipt.json`. The offline checker verifies the saved route, state, WAV slices and audio samples. To test another host, supply its 4,500-frame output as headerless interleaved stereo Float32 little-endian PCM via `--host-pcm`. The GitHub conformance run uploads the reference files as `portable-dsp-clap-sidechain-replay`.
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py NEW_DIR --host-pcm HOST_OUTPUT.f32le
+```
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

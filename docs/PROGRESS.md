@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 第三者ホスト向けにCLAP再生の検証セットを出力する
+
+Windowsの参照ホストで入力OSTFP、参照PCM、照合記録を出力した。プラグインを起動しない検査で保存経路と素材をたどり、4500フレームの出力を独立計算と照合した。PCMを書き換えると、ハッシュを更新した場合も拒否した。GitHubの自動検証に参照セットの出力を追加した。正式リリースは保留。
+
 ## CLAP不在時の3つの方針を照合する
 
 Windowsの参照ホストで、主入力の再生、無音、プレビュー保留をそれぞれ保存済みの方針に従って確認した。同じ表示名でIDが異なる候補と、IDが同じで形式が異なる候補は選ばれなかった。各方針でスコアタイトルの編集後も状態と接続が保持され、元のCLAPを読み込むと同じ処理音を再現した。状態の回帰試験7件が通過した。正式リリースは保留。

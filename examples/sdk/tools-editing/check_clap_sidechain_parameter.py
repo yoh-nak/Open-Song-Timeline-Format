@@ -25,6 +25,7 @@ from ostf_sdk import (
     ByteSequence, SqliteEfficientCheckpointStorage, inspect_edition_ostfp,
     parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
 )
+from check_clap_sidechain_evidence import save_replay_evidence, verify_replay_evidence
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -306,7 +307,7 @@ def check_unavailable_sidechain(command, directory, package, bindings, target, p
         assert backend.render_blocks([restored]) == wet
 
 
-def check_detector_release(command, directory, project, bindings, route, initial, compare_js):
+def check_detector_release(command, directory, project, bindings, route, initial, compare_js, export_replay):
     target = route["targetDeviceId"]
     frames, key_end = 4500, 20
     key = (0,) * 4 + (-24576,) * 16 + (0,) * (frames - key_end)
@@ -361,6 +362,9 @@ def check_detector_release(command, directory, project, bindings, route, initial
         variant = {**bindings, target: replace(bindings[target], on_unavailable=policy)}
         variant_package = inspect_edition_ostfp(build(variant), LIMITS)
         check_unavailable_sidechain(command, directory, variant_package, variant, target, program, detector, whole)
+    if export_replay is not None:
+        save_replay_evidence(export_replay, data, bindings[target].channel_id, target, whole, *command[:2])
+        assert verify_replay_evidence(export_replay) == frames
 
 
 def check_detector_taps(command, directory, project, bindings, route, initial):
@@ -390,7 +394,7 @@ def check_detector_taps(command, directory, project, bindings, route, initial):
             backend.check_pcm(reduction, detector)
 
 
-def check_checkpoint(command, directory, compare_js):
+def check_checkpoint(command, directory, compare_js, export_replay):
     project = "sidechain-checkpoint"
     target, peer = "vocal-ducking", "drum-ducking"
     bindings = {key: DeviceBinding("mix", key, "Sidechain compressor") for key in (target, peer)}
@@ -470,7 +474,7 @@ def check_checkpoint(command, directory, compare_js):
         assert undone.revision == "3" and undone.bytes.copy_bytes() == archive
         reopen(undone.bytes.copy_bytes(), initial, 0.75 * (18 + 20 * log10(0.5)))
     check_detector_taps(command, directory, project, bindings, route, initial)
-    check_detector_release(command, directory, project, bindings, route, initial, compare_js)
+    check_detector_release(command, directory, project, bindings, route, initial, compare_js, export_replay)
 
 
 def main():
@@ -479,16 +483,19 @@ def main():
     parser.add_argument("module", type=Path)
     parser.add_argument("--checkpoint", action="store_true", help="also save, reopen and undo an OSTFP checkpoint")
     parser.add_argument("--compare-js", action="store_true", help="compare the checkpoint replay with the built JavaScript SDK")
+    parser.add_argument("--export-replay", type=Path, help="write the verified replay to a new directory")
     args = parser.parse_args()
     if args.compare_js and not args.checkpoint:
         parser.error("--compare-js requires --checkpoint")
+    if args.export_replay is not None and (not args.checkpoint or args.export_replay.exists()):
+        parser.error("--export-replay requires --checkpoint and a new directory")
     command = [args.probe.resolve(strict=True), args.module.resolve(strict=True), "--sidechain-parameter-session"]
     with open_sidechain(command) as backend:
         check_catalog(backend)
     print("CLAP threshold and ratio matched the OSTF Tools catalog, Apply, Undo and both detector PCM cases.")
     if args.checkpoint:
         with TemporaryDirectory() as directory:
-            check_checkpoint(command, Path(directory), args.compare_js)
+            check_checkpoint(command, Path(directory), args.compare_js, args.export_replay)
         print("OSTFP restored native state, Undo, six routing cases and 4500 frames of detector release.")
         print("Three unavailable policies preserved routing and state, refused decoys, and restored identical wet PCM.")
         if args.compare_js:

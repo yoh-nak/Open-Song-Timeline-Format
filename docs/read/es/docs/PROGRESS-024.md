@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2390
+[Todos los registros](PROGRESS.md) · 2301–2391
+
+<a id="第三者ホスト向けにclap再生の検証セットを出力する"></a>
+## Exportar una prueba de reproducción CLAP para otros hosts
+
+El host de referencia de Windows exportó el OSTFP de entrada, el PCM de referencia y el recibo. Sin iniciar un complemento, el verificador resolvió la ruta y los recursos guardados y comparó 4.500 cuadros con un cálculo independiente. Rechazó el PCM modificado incluso con un hash actualizado. La comprobación de GitHub ahora exporta los archivos de referencia. La publicación formal sigue en pausa.
 
 <a id="clap不在時の3つの方針を照合する"></a>
 ## Verificar tres políticas cuando CLAP no está disponible

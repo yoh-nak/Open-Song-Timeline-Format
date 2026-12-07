@@ -679,6 +679,8 @@ El host de referencia de Windows comprueba la política guardada cuando su inven
 
 La prueba amplía la edición sin el complemento y la reproducción posterior a las vistas previas de silencio y de solo aviso. Incluye entradas con el mismo nombre visible y otro ID o formato. El host de referencia selecciona el motor mediante el formato y el ID exactos e informa de la ausencia del efecto con las tres políticas guardadas.
 
+La exportación de la prueba CLAP contiene el OSTFP guardado, el PCM Float32 observado y un recibo. Un verificador separado comprueba el estado y la ruta guardados, los dos recortes WAV vinculados y la respuesta calculada a partir de las muestras de detección. También puede comprobar PCM estéreo de otro host sin cargar un complemento.
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)
