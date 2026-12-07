@@ -1186,6 +1186,32 @@ def check_planar_inspection_chain(command, directory):
     assert long_report["inspectionPeakLinear"] == long_report["audioResult"]["outputPeakLinear"] == peaks
     assert long_report["audioResult"]["outputFrames"] == 8193
 
+    summary_report = json.loads(subprocess.check_output(
+        [*command, source.name, "planar-long-summary.wav", *args, "--summary-only"], timeout=60,
+    ))
+    summary = summary_report["comparisonSummary"]
+    assert "comparison" not in summary_report and "windows" not in summary
+    assert (summary["startFrame"], summary["frames"], summary["channels"]) == (0, 8193, 2)
+    assert summary["afterPeakLinear"] == summary_report["inspectionPeakLinear"] == peaks
+    assert (directory / "planar-long-summary.wav").read_bytes() == (directory / "planar-long-inspected.wav").read_bytes()
+    for path, key in ((source, "beforeRmsLinear"), (directory / "planar-long-summary.wav", "afterRmsLinear")):
+        with wave.open(str(path), "rb") as audio:
+            samples = struct.unpack("<16386h", audio.readframes(8193))
+        expected = [math.sqrt(sum(value ** 2 for value in samples[channel::2]) / 8193) / 32768
+                    for channel in range(2)]
+        assert all(math.isclose(found, reference, rel_tol=1e-15)
+                   for found, reference in zip(summary[key], expected, strict=True))
+    assert summary["rmsDeltaLinear"] == [
+        after - before for before, after in zip(summary["beforeRmsLinear"], summary["afterRmsLinear"], strict=True)
+    ]
+    empty_summary = json.loads(subprocess.check_output(
+        [*command, "empty.wav", "planar-empty-summary.wav", *args, "--summary-only"], timeout=60,
+    ))
+    assert empty_summary["comparisonSummary"]["frames"] == 0
+    assert empty_summary["comparisonSummary"]["beforeRmsLinear"] == [0]
+    assert empty_summary["comparisonSummary"]["afterRmsLinear"] == [0]
+    assert empty_summary["inspectionPeakLinear"] == [0]
+
 
 def check_high_pass_chain(command, directory):
     source = directory / "constant-input.wav"

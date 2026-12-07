@@ -805,6 +805,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 
 解析サーバーが一度に返せる区間数をクライアントが取得し、上限を超えるWAVは複数の範囲に分けて測定します。結果の `comparison.windows` には指定した区間幅とファイル先頭からのフレーム位置が入り、最後の区間が短い場合もその長さを保持します。
 
+処理前後のファイル全体のピークとRMSだけが必要なら、コマンドに `--summary-only` を加えます。解析側は全フレームを一度に測定し、`comparisonSummary` にチャンネル別のピーク、RMS、処理前後の差を返します。空のファイルでは各値が0になります。
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

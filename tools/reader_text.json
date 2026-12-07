@@ -1,4 +1,22 @@
 {
+  "WAV全体のピークとRMSをMCPで要約する": {
+    "en": "Report whole-file peak and RMS from the planar MCP client",
+    "ja": "WAV全体のピークとRMSをMCPで要約する",
+    "es": "Informar el pico y RMS del archivo completo desde el cliente MCP",
+    "zh": "用分声道 MCP 客户端报告整个 WAV 的峰值和 RMS"
+  },
+  "WAV比較クライアントは、ファイル全体を一度に測定し、チャンネル別のピークとRMS、処理前後の差だけを返せる。ピークは処理側の報告と照合する。WindowsのMCP試験で8,193フレームのPCM16と空のWAVを使い、RMSをPCMからの独立計算と照合した。正式リリースは保留。": {
+    "en": "The planar comparison client can request one full-range measurement and return only its channel peaks, RMS and deltas. The peak remains cross-checked against the processor receipt. A focused Windows stdio test compared the RMS values with an independent calculation from 8,193 frames of written PCM16, as well as an empty WAV. The formal release remains on hold.",
+    "ja": "WAV比較クライアントは、ファイル全体を一度に測定し、チャンネル別のピークとRMS、処理前後の差だけを返せる。ピークは処理側の報告と照合する。WindowsのMCP試験で8,193フレームのPCM16と空のWAVを使い、RMSをPCMからの独立計算と照合した。正式リリースは保留。",
+    "es": "El cliente de comparación puede medir todo el rango en una solicitud y devolver solo los picos, RMS y diferencias de cada canal. El pico se coteja con el informe del procesador. Una prueba de entrada y salida estándar en Windows comprobó el RMS con un cálculo independiente sobre 8.193 cuadros PCM16 y un WAV vacío. La publicación formal sigue en pausa.",
+    "zh": "分声道比较客户端可以一次测量整个范围，仅返回各声道峰值、RMS 和差值，并继续用处理报告核对峰值。Windows 的 MCP 测试对 8,193 帧 PCM16 及空 WAV 的 RMS 进行了独立计算和核对。正式发行仍暂缓。"
+  },
+  "The planar comparison client can optionally return whole-file peak and RMS for each channel without including a table of windows.": {
+    "en": "The planar comparison client can optionally return whole-file peak and RMS for each channel without including a table of windows.",
+    "ja": "左右別WAV処理の比較クライアントは、区間の一覧を省き、ファイル全体のチャンネル別ピークとRMSを返すこともできます。",
+    "es": "El cliente puede devolver solo el pico y RMS del archivo completo para cada canal, sin la tabla de ventanas.",
+    "zh": "分声道比较客户端也可只返回整个文件的各声道峰值与 RMS，省略窗口列表。"
+  },
   "区間数の上限を超えるWAVを分割して比較する": {
     "en": "Compare long WAVs across multiple MCP inspection requests",
     "ja": "区間数の上限を超えるWAVを分割して比較する",

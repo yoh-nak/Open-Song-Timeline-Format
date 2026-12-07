@@ -148,7 +148,8 @@ async def _process_and_compare(library, inspect_adapter, wav_tool, directory, *,
             "source": source, "destination": destination, **settings,
         })
         frames = rendered["audioResult"]["sourceFrames"]
-        comparison = await compare_prefix(inspection, source, rendered["artifact"]["name"], frames, frames_per_window)
+        window_width = max(1, frames) if frames_per_window is None else frames_per_window
+        comparison = await compare_prefix(inspection, source, rendered["artifact"]["name"], frames, window_width)
     return rendered | {"comparison": comparison}
 
 
@@ -161,10 +162,11 @@ async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *,
 
 
 async def planar_chain_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
-                                   ceiling_db, frames_per_window):
+                                   ceiling_db, frames_per_window, summary_only=False):
     result = await _process_and_compare(
         library, inspect_adapter, wav_tool, directory, source=source, destination=destination,
-        tool="portable_dsp_wav_planar_chain", settings={"ceilingDb": ceiling_db}, frames_per_window=frames_per_window,
+        tool="portable_dsp_wav_planar_chain", settings={"ceilingDb": ceiling_db},
+        frames_per_window=None if summary_only else frames_per_window,
     )
     audio = result["audioResult"]
     comparison = result["comparison"]
@@ -179,6 +181,16 @@ async def planar_chain_and_compare(library, inspect_adapter, wav_tool, directory
     ]
     if measured_peaks != audio["outputPeakLinear"]:
         raise RuntimeError("The WAV inspector and planar chain report different output peaks.")
+    if summary_only:
+        summary = {field: value for field, value in comparison.items()
+                   if field not in {"operation", "resultVersion", "framesPerWindow", "windows"}}
+        level_fields = ("beforePeakLinear", "afterPeakLinear", "peakDeltaLinear",
+                        "beforeRmsLinear", "afterRmsLinear", "rmsDeltaLinear")
+        levels = ({field: windows[0][field] for field in level_fields} if windows else
+                  {field: [0] * audio["channels"] for field in level_fields})
+        summary.update(levels)
+        result.pop("comparison")
+        result["comparisonSummary"] = summary
     return result | {"inspectionPeakLinear": measured_peaks}
 
 
@@ -223,6 +235,7 @@ def main():
     parser.add_argument("--release-frames", type=int)
     parser.add_argument("--makeup-db", type=float)
     parser.add_argument("--frames-per-window", type=int, default=4096, help="Window size for peak and RMS comparison")
+    parser.add_argument("--summary-only", action="store_true", help="Report whole-file peaks and RMS for the planar chain.")
     options = parser.parse_args()
     backend = (options.library, options.inspect_adapter, options.wav_tool, options.audio_directory)
     files = {"source": options.source, "destination": options.destination}
@@ -235,6 +248,8 @@ def main():
         parser.error("Use compressor settings with --threshold-db.")
     if options.sample_bits is not None and not options.sine_program:
         parser.error("Use --sample-bits with --sine-program.")
+    if options.summary_only and options.planar_chain_ceiling_db is None:
+        parser.error("Use --summary-only with --planar-chain-ceiling-db.")
     if options.delay_frames is not None:
         operation = delay_and_inspect(*backend, **files, delay_frames=options.delay_frames)
     else:
@@ -259,6 +274,7 @@ def main():
         elif options.planar_chain_ceiling_db is not None:
             operation = planar_chain_and_compare(
                 *backend, **files, ceiling_db=options.planar_chain_ceiling_db, frames_per_window=options.frames_per_window,
+                summary_only=options.summary_only,
             )
         elif options.coefficients_json is not None:
             operation = fir_and_compare(*backend, **files, coefficients=options.coefficients_json,

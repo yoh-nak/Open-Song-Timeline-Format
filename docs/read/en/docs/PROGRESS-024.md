@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2315
+[All entries](PROGRESS.md) · 2301–2316
+
+<a id="wav全体のピークとrmsをmcpで要約する"></a>
+## Report whole-file peak and RMS from the planar MCP client
+
+The planar comparison client can request one full-range measurement and return only its channel peaks, RMS and deltas. The peak remains cross-checked against the processor receipt. A focused Windows stdio test compared the RMS values with an independent calculation from 8,193 frames of written PCM16, as well as an empty WAV. The formal release remains on hold.
 
 <a id="区間数の上限を超えるwavを分割して比較する"></a>
 ## Compare long WAVs across multiple MCP inspection requests

@@ -767,6 +767,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 
 The client reads the inspector’s advertised window limit and requests successive ranges for longer WAV files. The combined `comparison.windows` keeps the requested window size and absolute frame positions, including the shorter final window.
 
+Add `--summary-only` to the planar-chain command to get `comparisonSummary` with whole-file peak and RMS before and after processing, plus their deltas. The inspector measures the full range as a single window. The response contains only the range totals for this mode, and an empty file reports zero per channel.
+
 <a name="python-sine-voice"></a>
 
 #### Render the instrument from standalone Python

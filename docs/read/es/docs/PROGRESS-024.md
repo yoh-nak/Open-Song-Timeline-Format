@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2315
+[Todos los registros](PROGRESS.md) · 2301–2316
+
+<a id="wav全体のピークとrmsをmcpで要約する"></a>
+## Informar el pico y RMS del archivo completo desde el cliente MCP
+
+El cliente de comparación puede medir todo el rango en una solicitud y devolver solo los picos, RMS y diferencias de cada canal. El pico se coteja con el informe del procesador. Una prueba de entrada y salida estándar en Windows comprobó el RMS con un cálculo independiente sobre 8.193 cuadros PCM16 y un WAV vacío. La publicación formal sigue en pausa.
 
 <a id="区間数の上限を超えるwavを分割して比較する"></a>
 ## Comparar WAV largos con varias solicitudes MCP de inspección
