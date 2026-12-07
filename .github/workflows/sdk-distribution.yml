@@ -194,6 +194,8 @@ jobs:
             -DCMAKE_PREFIX_PATH="$work/install" -DCLAP_INCLUDE_DIR="$GITHUB_WORKSPACE/clap-sdk/include"
           cmake --build "$work/adapter"
           ctest --test-dir "$work/adapter" --output-on-failure
+          python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py \
+            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap"
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/portable_dsp_clap_test" \
             "$work/adapter/portable_dsp_sine_native_clap.clap" "$work/install/lib/libportable_dsp_c.so"
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/portable_dsp_clap_test" \

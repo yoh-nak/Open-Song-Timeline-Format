@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2381
+[Todos los registros](PROGRESS.md) · 2301–2382
+
+<a id="ostf-toolsからclapサイドチェーンを操作する"></a>
+## Controlar la cadena lateral CLAP desde OSTF Tools
+
+El host de referencia de Windows leyó el umbral y la relación del compresor CLAP y los publicó en el catálogo de OSTF Tools. La vista previa conservó los ajustes y el audio. Con el detector activo, aplicar y deshacer el ajuste cambió la reducción entre 9 dB y 13,5 dB. Con el detector en silencio, la entrada principal pasó intacta. Pasaron las 15 pruebas CLAP. La publicación formal sigue en pausa.
 
 <a id="clapサイドチェーンの処理中に設定を読み込む"></a>
 ## Cargar los ajustes de cadena lateral CLAP durante el procesamiento

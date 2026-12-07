@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2381
+[All entries](PROGRESS.md) · 2301–2382
+
+<a id="ostf-toolsからclapサイドチェーンを操作する"></a>
+## Control the CLAP sidechain through OSTF Tools
+
+The Windows reference host read threshold and ratio from the loaded CLAP compressor and exposed them in the OSTF Tools catalog. Preview preserved settings and audio. Applying and undoing the selected parameter changed reduction between 9 dB and 13.5 dB with an active detector. A silent detector passed the main input through. All 15 CLAP tests passed. Formal release remains on hold.
 
 <a id="clapサイドチェーンの処理中に設定を読み込む"></a>
 ## Recall CLAP sidechain settings during processing

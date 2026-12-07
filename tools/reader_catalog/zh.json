@@ -1,4 +1,7 @@
 {
+  "The OSTF Tools reference exercise exposes the loaded CLAP compressor threshold and ratio in a typed catalog. The Windows host checks Preview, Apply and Undo against both stereo samples with a silent or active detector. It rejects a stale proposal and an off-grid ratio without changing settings.": "OSTF Tools 参考测试在带类型的目录中公开已加载 CLAP 压缩器的阈值和压缩比。Windows 宿主使用静音或有效的检测信号，在两个立体声样本上检查预览、应用和撤销。过期提案和不符合步进精度的压缩比会被拒绝，设置保持原样。",
+  "OSTF ToolsからCLAPサイドチェーンを操作する": "通过 OSTF Tools 操作 CLAP 侧链",
+  "Windowsの参照ホストで実際のCLAPコンプレッサーからしきい値と圧縮比を読み込み、OSTF Toolsのカタログに公開した。プレビューでは設定と音声を保持し、選択したパラメーターの適用とUndoで、検出信号があるときの減衰が9 dBと13.5 dBの間で変化した。無音の検出入力では主入力がそのまま出力された。CLAPの15試験が通過した。正式リリースは保留。": "Windows 参考宿主从加载的 CLAP 压缩器读取阈值和压缩比，并将它们公开到 OSTF Tools 目录。预览保留设置和音频。检测信号有效时，应用和撤销所选参数会使衰减在 9 dB 和 13.5 dB 之间变化。检测信号静音时，主输入原样输出。15 项 CLAP 测试全部通过。正式发布暂缓。",
   "In the Windows reference host, reloading the same saved curve while a block is in flight preserves the recalled settings against that block's automation. The host checks the 3 dB and 6 dB gain reductions in the two consecutive blocks and the value rescan.": "在 Windows 参考宿主中，处理期间载入相同的压缩曲线后，该块的自动化不会覆盖载入的值。宿主检查连续两块分别衰减 3 dB 和 6 dB，并检查参数值刷新通知。",
   "CLAPサイドチェーンの処理中に設定を読み込む": "处理期间载入 CLAP 侧链设置",
   "Windowsの参照ホストで、音声処理の途中に同じ保存設定を読み込んだ。処理中のブロックはオートメーションどおり3 dB減衰し、次のブロックは読み込んだ設定で6 dB減衰した。ホストに通知された設定値も読み込んだ値と一致し、CLAPの15試験が通過した。正式リリースは保留。": "Windows 参考宿主在处理音频期间载入同一份保存设置。正在处理的块按自动化衰减 3 dB，下一块按载入的设置衰减 6 dB。宿主收到刷新通知后读到载入的值。15 项 CLAP 测试全部通过。正式发布暂缓。",

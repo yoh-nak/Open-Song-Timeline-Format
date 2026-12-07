@@ -3970,6 +3970,12 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 处理音频时载入状态，正在处理的块可以继续使用已接收的自动化事件，下一个块则以载入的设置开始。参考宿主将检测电平固定为 0 dBFS，确认自动化块衰减 3 dB，下一个块衰减 6 dB。
 
+OSTF Tools 示例从宿主参数目录读取以 dBFS 表示的阈值和以 `:1` 表示的压缩比。预览保留设置和 PCM。检测信号有效时，应用与撤销会改变选中的参数和 PCM。检测信号静音时，立体声主输入原样输出。 [参考示例](../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE
+```
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

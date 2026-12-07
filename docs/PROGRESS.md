@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF ToolsからCLAPサイドチェーンを操作する
+
+Windowsの参照ホストで実際のCLAPコンプレッサーからしきい値と圧縮比を読み込み、OSTF Toolsのカタログに公開した。プレビューでは設定と音声を保持し、選択したパラメーターの適用とUndoで、検出信号があるときの減衰が9 dBと13.5 dBの間で変化した。無音の検出入力では主入力がそのまま出力された。CLAPの15試験が通過した。正式リリースは保留。
+
 ## CLAPサイドチェーンの処理中に設定を読み込む
 
 Windowsの参照ホストで、音声処理の途中に同じ保存設定を読み込んだ。処理中のブロックはオートメーションどおり3 dB減衰し、次のブロックは読み込んだ設定で6 dB減衰した。ホストに通知された設定値も読み込んだ値と一致し、CLAPの15試験が通過した。正式リリースは保留。

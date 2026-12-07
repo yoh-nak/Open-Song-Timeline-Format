@@ -3970,6 +3970,12 @@ El host de referencia guarda un umbral de −12 dBFS y una relación de 2:1 y lo
 
 Si se carga el estado durante el procesamiento, el bloque en curso puede terminar con su propia automatización. El siguiente bloque comienza con los ajustes recuperados. Con el detector a 0 dBFS, el host de referencia comprueba una reducción de 3 dB en el bloque automatizado y de 6 dB en el siguiente.
 
+El ejemplo de OSTF Tools lee el umbral en dBFS y la relación como valor `:1` del catálogo del host. La vista previa conserva los ajustes y las muestras. Aplicar y deshacer cambian el parámetro seleccionado y el PCM con el detector activo. Con el detector en silencio, las muestras estéreo principales permanecen intactas. [Ejercicio de referencia](../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE
+```
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

@@ -11,10 +11,14 @@
 #include <cstdio>
 #include <cstring>
 #include <future>
+#include <iomanip>
 #include <initializer_list>
+#include <iostream>
 #include <limits>
 #include <memory>
 #include <optional>
+#include <sstream>
+#include <string>
 #include <vector>
 
 #if defined(__x86_64__) || defined(_M_X64)
@@ -797,7 +801,71 @@ bool check_sidechain_recall_during_automation(const clap_plugin_t* plugin, const
         params.get_value(plugin, 1, &ratio) && ratio == 2;
 }
 
-bool test_sidechain_plugin(const clap_plugin_entry_t& entry) {
+uint32_t CLAP_ABI single_parameter_count(const clap_input_events_t*) { return 1; }
+
+const clap_event_header_t* CLAP_ABI single_parameter(const clap_input_events_t* events, uint32_t index) {
+    return index == 0 ? &static_cast<const clap_event_param_value_t*>(events->ctx)->header : nullptr;
+}
+
+bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
+    const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
+    if (!params || params->count(plugin) != 2) return false;
+    std::cout << "ready " << plugin->desc->id << '\n';
+    for (uint32_t index = 0; index < 2; ++index) {
+        clap_param_info_t info{};
+        if (!params->get_info(plugin, index, &info) || info.id != index || (info.flags & CLAP_PARAM_IS_READONLY)) return false;
+        std::cout << "info " << info.id << ' ' << info.min_value << ' ' << info.max_value << ' '
+                  << gain_session::to_hex(info.name) << '\n';
+    }
+    std::cout << std::setprecision(std::numeric_limits<double>::max_digits10) << std::flush;
+
+    for (std::string line; std::getline(std::cin, line);) {
+        std::istringstream input(line);
+        std::string command;
+        input >> command;
+        if (command == "quit") return true;
+        if (command == "read") {
+            double threshold{}, ratio{};
+            if (!params->get_value(plugin, 0, &threshold) || !params->get_value(plugin, 1, &ratio)) return false;
+            std::cout << "values " << threshold << ' ' << ratio << std::endl;
+        } else if (command == "set") {
+            clap_id id{};
+            double before{}, after{}, current{};
+            if (!(input >> id >> before >> after) || !params->get_value(plugin, id, &current)) return false;
+            if (current != before) {
+                std::cout << "stale" << std::endl;
+                continue;
+            }
+            auto change = event(0, after);
+            change.param_id = id;
+            const clap_input_events_t changes{&change, single_parameter_count, single_parameter};
+            params->flush(plugin, &changes, nullptr);
+            if (!params->get_value(plugin, id, &current)) return false;
+            std::cout << "value " << current << std::endl;
+        } else if (command == "render") {
+            float key{}, left = 0.5f, right = -0.25f, out_left{}, out_right{};
+            if (!(input >> key) || (key != 0 && key != 1)) return false;
+            float* program[]{&left, &right}, *detector[]{&key}, *output[]{&out_left, &out_right};
+            const clap_audio_buffer_t inputs[]{{program, nullptr, 2, 0, 0}, {detector, nullptr, 1, 0, 0}};
+            clap_audio_buffer_t stereo{output, nullptr, 2, 0, 0};
+            clap_process_t block{};
+            block.steady_time = -1;
+            block.frames_count = 1;
+            block.audio_inputs = inputs;
+            block.audio_inputs_count = 2;
+            block.audio_outputs = &stereo;
+            block.audio_outputs_count = 1;
+            plugin->reset(plugin);
+            if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE) return false;
+            std::cout << "pcm " << out_left << ' ' << out_right << std::endl;
+        } else {
+            return false;
+        }
+    }
+    return false;
+}
+
+bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_session) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -822,15 +890,16 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry) {
     bool passed = false;
     StateStream saved;
     if (plugin->start_processing(plugin.get())) {
-        passed = check_sidechain_audio(plugin.get()) && check_sidechain_parameters(plugin.get(), notices, saved);
-        if (passed) {
+        passed = parameter_session ? run_sidechain_parameter_session(plugin.get()) :
+            check_sidechain_audio(plugin.get()) && check_sidechain_parameters(plugin.get(), notices, saved);
+        if (passed && !parameter_session) {
             plugin->reset(plugin.get());
             passed = check_sidechain_audio(plugin.get(), -12, 2);
         }
         plugin->stop_processing(plugin.get());
     }
     plugin->deactivate(plugin.get());
-    if (!passed) return false;
+    if (parameter_session || !passed) return passed;
 
     ParameterNotices fresh_notices;
     auto fresh_host = host;
@@ -1813,7 +1882,8 @@ int main(int argc, char** argv) {
         argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0 ? GainSession::gain :
         argc == 3 && std::strcmp(argv[2], "--metadata-session") == 0 ? GainSession::metadata : GainSession::off;
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
-    const bool sidechain = argc == 3 && std::strcmp(argv[2], "--sidechain") == 0;
+    const bool sidechain_session = argc == 3 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0;
+    const bool sidechain = sidechain_session || (argc == 3 && std::strcmp(argv[2], "--sidechain") == 0);
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
     const bool native_sine = argc == 3 && std::strcmp(argv[2], "--sine-native") == 0;
@@ -1848,7 +1918,7 @@ int main(int argc, char** argv) {
             passed = test_sine_plugin(*entry, true, true, render);
         }
         else if (limiter) passed = test_limiter_plugin(*entry);
-        else if (sidechain) passed = test_sidechain_plugin(*entry);
+        else if (sidechain) passed = test_sidechain_plugin(*entry, sidechain_session);
         else passed = test_plugin(*entry, session);
         entry->deinit();
     }

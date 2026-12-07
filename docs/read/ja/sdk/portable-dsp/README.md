@@ -3970,6 +3970,12 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 音声処理中に保存状態を読み込むと、処理中のブロックは受け取ったオートメーションを最後まで適用でき、次のブロックは読み込んだ設定で始まります。参照ホストは検出レベルを 0 dBFS に固定し、オートメーションを適用したブロックで 3 dB、次のブロックで 6 dB の減衰を確認します。
 
+OSTF Tools の例では、ホストのパラメーターカタログから、しきい値を dBFS、圧縮比を `:1` の値として読みます。プレビューでは設定と音声を保持し、適用と Undo では選択した設定と、検出信号があるときの音声が変化します。検出信号が無音なら主入力はそのまま出力されます。 [参照サンプル](../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
+
+```sh
+python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE
+```
+
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

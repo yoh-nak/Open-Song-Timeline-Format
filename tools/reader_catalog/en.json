@@ -1,4 +1,6 @@
 {
+  "OSTF ToolsからCLAPサイドチェーンを操作する": "Control the CLAP sidechain through OSTF Tools",
+  "Windowsの参照ホストで実際のCLAPコンプレッサーからしきい値と圧縮比を読み込み、OSTF Toolsのカタログに公開した。プレビューでは設定と音声を保持し、選択したパラメーターの適用とUndoで、検出信号があるときの減衰が9 dBと13.5 dBの間で変化した。無音の検出入力では主入力がそのまま出力された。CLAPの15試験が通過した。正式リリースは保留。": "The Windows reference host read threshold and ratio from the loaded CLAP compressor and exposed them in the OSTF Tools catalog. Preview preserved settings and audio. Applying and undoing the selected parameter changed reduction between 9 dB and 13.5 dB with an active detector. A silent detector passed the main input through. All 15 CLAP tests passed. Formal release remains on hold.",
   "CLAPサイドチェーンの処理中に設定を読み込む": "Recall CLAP sidechain settings during processing",
   "Windowsの参照ホストで、音声処理の途中に同じ保存設定を読み込んだ。処理中のブロックはオートメーションどおり3 dB減衰し、次のブロックは読み込んだ設定で6 dB減衰した。ホストに通知された設定値も読み込んだ値と一致し、CLAPの15試験が通過した。正式リリースは保留。": "The Windows reference host loaded the same saved settings while processing audio. Automation produced 3 dB of reduction in the active block, and the recalled settings produced 6 dB in the next block. The host received a rescan and read the recalled values. All 15 CLAP tests passed. Formal release remains on hold.",
   "CLAPサイドチェーンを別インスタンスで再現する": "Replay CLAP sidechain settings in a fresh instance",
