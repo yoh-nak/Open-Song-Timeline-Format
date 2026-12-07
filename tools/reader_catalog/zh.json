@@ -1,4 +1,7 @@
 {
+  "テンポ変更をまたぐリージョン移動を保存してUndoする": "保存并撤销跨越速度变化的区段移动",
+  "128 BPMから96 BPMに変わる境界をまたぐようリージョンを移動した。両SDKでタイムラインの正確なフレーム位置と切り出したPCMを照合し、同じ改訂に対する保存、古い確定の拒否、Undoによる復元を参考ホストで検証した。": "将区段移至跨越 128 BPM 到 96 BPM 的速度变化处。两种 SDK 的精确时间线帧位置和裁剪 PCM 一致。参考宿主验证了修订检查式保存、拒绝过期确认以及通过撤销恢复。",
+  "A second move fixture spans a change from 128 BPM to 96 BPM. Both SDKs compute the same exact frame fractions and nearest-even indices at 48 kHz, retaining the native source crop. The two SQLite reference hosts verify preview, Save, stale confirmation, Undo and recovery of the original save receipt.": "第二个移动测试跨越从 128 BPM 到 96 BPM 的速度变化。两种 SDK 保留原生源裁剪，并以 48 kHz 取得相同的精确帧分数及就近取偶索引。两个 SQLite 参考宿主验证了预览、保存、过期确认、撤销及原始保存回执恢复。",
   ". Moving to the current start returns the original bytes. Reopen the candidate to preview the new sample-frame location, then let the host confirm the save against the reviewed revision and record Undo.": "。移动到当前起点时返回原始字节。重新打开候选包以预览新采样帧位置，随后由宿主核对已审核修订、确认保存并记录撤销。",
   ". Pass the reviewed OSTFP identity and the new nonnegative Source Tick. The operation preserves the region duration, channel, source frame window and WAV bytes. It uses the same dependency, review and limit policy as crop staging.": "。传入经审核的 OSTFP 标识和新的非负源 Tick。此操作保留区段时长、通道、源帧窗口和 WAV 字节，并沿用裁剪暂存的依赖项、审核与限制策略。",
   "A negative, nonintegral or unsafe start, or a region end outside the safe Source Tick range, yields": "起点为负数、非整数或超出安全范围，或区段终点超出安全源 Tick 范围时，返回",

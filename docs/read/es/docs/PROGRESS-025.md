@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2449
+[Todos los registros](PROGRESS.md) · 2401–2450
+
+<a id="テンポ変更をまたぐリージョン移動を保存してundoする"></a>
+## Guardar y deshacer un movimiento de región que cruza un cambio de tempo
+
+Se movió la región a través de un cambio de 128 a 96 BPM. Ambos SDK coincidieron en las posiciones exactas de cuadros y en el PCM recortado. Los anfitriones de referencia comprobaron el guardado por revisión, el rechazo de una confirmación obsoleta y la recuperación mediante deshacer.
 
 <a id="音声リージョンの開始位置を移動する"></a>
 ## Mover el inicio de una región de audio

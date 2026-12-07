@@ -748,6 +748,8 @@ La prueba combinada coloca las declaraciones adjuntas antes de Production en el 
 
 Ambos SDK preparan un movimiento de región de audio nativa en Ticks de origen con la misma política de dependencias y evidencia. El PCM de referencia a 48 kHz confirma que el recorte mono pasa del cuadro de salida 11250 al 5625 y que el recorte estéreo permanece intacto. La prueba rechaza un inicio negativo y un final fuera del rango seguro de Ticks.
 
+Una segunda prueba desplaza la región a través de un cambio de 128 a 96 BPM. Ambos SDK calculan las mismas fracciones exactas y los mismos índices con redondeo al par a 48 kHz, conservando el recorte nativo. Los dos anfitriones SQLite verifican la vista previa, guardado, confirmación obsoleta, deshacer y recuperación del recibo original.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

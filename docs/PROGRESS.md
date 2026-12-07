@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## テンポ変更をまたぐリージョン移動を保存してUndoする
+
+128 BPMから96 BPMに変わる境界をまたぐようリージョンを移動した。両SDKでタイムラインの正確なフレーム位置と切り出したPCMを照合し、同じ改訂に対する保存、古い確定の拒否、Undoによる復元を参考ホストで検証した。
+
 ## 音声リージョンの開始位置を移動する
 
 両SDKから、元のWAV範囲とリージョンの長さを保ったまま、開始位置をSource Tickで変更した保存候補を作成できるようにした。48 kHzの試験ではモノラル素材の開始が11250フレームから5625フレームに移り、ステレオの出力は維持された。

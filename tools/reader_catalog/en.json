@@ -1,4 +1,6 @@
 {
+  "テンポ変更をまたぐリージョン移動を保存してUndoする": "Save and undo a region move across a tempo change",
+  "128 BPMから96 BPMに変わる境界をまたぐようリージョンを移動した。両SDKでタイムラインの正確なフレーム位置と切り出したPCMを照合し、同じ改訂に対する保存、古い確定の拒否、Undoによる復元を参考ホストで検証した。": "The region was moved across a change from 128 BPM to 96 BPM. Both SDKs agreed on exact timeline frame positions and cropped PCM. The reference hosts tested revision-checked Save, rejection of stale confirmation and restoration through Undo.",
   "両SDKから、元のWAV範囲とリージョンの長さを保ったまま、開始位置をSource Tickで変更した保存候補を作成できるようにした。48 kHzの試験ではモノラル素材の開始が11250フレームから5625フレームに移り、ステレオの出力は維持された。": "Both SDKs can stage a new start in Source Ticks while preserving the WAV crop and region duration. In the 48 kHz test the mono source moved from frame 11250 to frame 5625, and the stereo output was preserved.",
   "指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。": "Prepare an OSTFP candidate starting at the selected Source Tick. The region duration and WAV crop are preserved.",
   "束縛済みの音声リージョンを曲の別の位置に移したい": "Move a bound Audio Region to another position in the song",

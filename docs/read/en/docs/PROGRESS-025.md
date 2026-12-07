@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2449
+[All entries](PROGRESS.md) · 2401–2450
+
+<a id="テンポ変更をまたぐリージョン移動を保存してundoする"></a>
+## Save and undo a region move across a tempo change
+
+The region was moved across a change from 128 BPM to 96 BPM. Both SDKs agreed on exact timeline frame positions and cropped PCM. The reference hosts tested revision-checked Save, rejection of stale confirmation and restoration through Undo.
 
 <a id="音声リージョンの開始位置を移動する"></a>
 ## Move the start of an Audio Region

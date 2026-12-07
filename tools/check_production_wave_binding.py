@@ -44,13 +44,19 @@ def pcm_wav(channels, rate):
 
 
 def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, companions=False, opaque=False,
-            active_evidence=False, archived=None, expression_lane=False, pin_dsp=True):
+            active_evidence=False, archived=None, expression_lane=False, pin_dsp=True, tempo_change=False):
     template = ROOT / "examples/6.0/a-path-into-the-chorus.ostfp"
     with ZipFile(template) as bundle:
         members = {name: bundle.read(name) for name in bundle.namelist()}
     manifest = json.loads(members["manifest.json"])
     assert not manifest["documents"] and not manifest["assets"] and not manifest["bindings"]
     manifest["projectId"] = project_id
+    if tempo_change:
+        score_path = manifest["score"]["path"]
+        score = json.loads(members[score_path])
+        score["timeline"]["tempoChanges"].append({"at": 480, "bpm": 96})
+        members[score_path] = encode(score)
+        manifest["score"]["sha256"] = digest(members[score_path])
     channel = {"id": "take-track", "kind": "audioTrack", "audioChannels": 2, "gainDb": 0, "pan": 0, "mute": False,
                "solo": False, "soloSafe": False, "deviceIds": [], "sends": [], "outputChannelId": "master"}
     master = {key: value for key, value in channel.items() if key != "outputChannelId"}
@@ -392,6 +398,26 @@ def main():
     mixed_review = ProductionWaveEvidenceReview("before-mixed-crop", "history/before-mixed-crop.ostfp",
         {"generation": "mixed-crop-generation", "reproducibility": "mixed-crop-reproducibility"}, 16_000)
     mixed_cropped = check_reviewed_companion_crop(mixed_bound.copy_bytes(), mixed_review)
+    tempo_source = fixture(take, room, active_evidence=True, tempo_change=True)
+    tempo_identity = inspect_edition_ostfp(tempo_source, LIMITS).original.identify()
+    tempo_bound = bind_ostfp_production_wave(tempo_source, tempo_identity, LIMITS, "take", "pkg-take", TARGET_PATH, take, review=reviewed)
+    move_review = ProductionWaveEvidenceReview("before-tempo-move", "history/before-tempo-move.ostfp",
+                                               {"generation": "tempo-move-generation", "reproducibility": "tempo-move-reproducibility"}, 16_000)
+
+    def stage_tempo_move(snapshot, start=241):
+        return stage_ostfp_native_audio_region_move(snapshot.copy_bytes(), snapshot.identify(), LIMITS,
+                                                   "take-region", start, 64, review=move_review).copy_bytes()
+
+    tempo_moved = stage_tempo_move(tempo_bound)
+    tempo_reopened = inspect_edition_ostfp(tempo_moved, LIMITS)
+    placed = tempo_reopened.inspect_native_audio_region_placement("take-region", 64)
+    assert (placed.start.source_tick, placed.end.source_tick, placed.source_start_frame, placed.source_frame_count) == (241, 721, 0, 8)
+    positions = read_core_source_frame_positions(tempo_reopened.score.original.copy_bytes(), (241, 721), 48_000, LIMITS.max_expanded_bytes, 64)
+    assert [(row.numerator, row.denominator, row.sample_frame) for row in positions] == [
+        ("90375", "16", 5648), ("75125", "4", 18781),
+    ]
+    tempo_pcm = render_reference_pcm(tempo_reopened, (placed,))
+    assert not any(tempo_pcm[:5648 * 4]) and not any(tempo_pcm[5657 * 4:])
     review_request = (active, active_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take)
     reviewed_candidate = bind_ostfp_production_wave(*review_request, review=reviewed).copy_bytes()
     rebound = inspect_edition_ostfp(reviewed_candidate, LIMITS)
@@ -403,6 +429,7 @@ def main():
     assert rebound.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
     assert restore_candidate_history_snapshot(reviewed_candidate, LIMITS, reviewed.history_id, LIMITS).output.copy_bytes() == active
     twice, rendered = check_second_reviewed_binding(active, reviewed_candidate, take, room, reviewed.history_id)
+    assert tempo_pcm[5648 * 4:5657 * 4] == rendered[:36]
     moved_pcm = check_room_move(twice, rendered)
     crop_review = ProductionWaveEvidenceReview("before-room-crop", "history/before-room-crop.ostfp",
                                                {"generation": "crop-generation", "reproducibility": "crop-reproducibility"}, 16_000)
@@ -463,16 +490,19 @@ def main():
         check_revision_guarded_recovery(directory / "wave-binding-py.sqlite", active, reviewed_candidate, wrong_project, reviewed.history_id)
         check_revision_guarded_recovery(directory / "crop-save-py.sqlite", twice, cropped, winning_crop,
                                         "before-room-crop", stage_room_crop)
+        check_revision_guarded_recovery(directory / "tempo-move-py.sqlite", tempo_bound.copy_bytes(), tempo_moved,
+                                        stage_tempo_move(tempo_bound, 720), move_review.history_id, stage_tempo_move)
         cases = []
         for name, archive, expected_identity, limits, resource, asset, path, wav, error in [
                 ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("companions", shared, shared_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("companion-lane", with_lane, lane_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("reviewed-companions", mixed, mixed_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
+                ("tempo-move", tempo_source, tempo_identity, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("history", history, history_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases,
                 *((label, *review_request, error) for label, (_, error) in review_cases.items())]:
             request = (archive, expected_identity, limits, resource, asset, path, wav)
-            review = reviewed if name == "reviewed-companions" else review_cases.get(name, (None, None))[0]
+            review = reviewed if name in ("reviewed-companions", "tempo-move") else review_cases.get(name, (None, None))[0]
             if error:
                 try:
                     bind_ostfp_production_wave(*request, review=review)
@@ -493,6 +523,7 @@ def main():
         assert rendered == (directory / "reopened-regions-js.pcm").read_bytes()
         assert crop_pcm == (directory / "room-crop-js.pcm").read_bytes()
         assert moved_pcm == (directory / "room-move-js.pcm").read_bytes()
+        assert tempo_pcm == (directory / "tempo-move-js.pcm").read_bytes()
         mixed_peer = inspect_edition_ostfp((directory / "mixed-crop-js.ostfp").read_bytes(), LIMITS)
         mixed_local = inspect_edition_ostfp(mixed_cropped, LIMITS)
         for member in (PRODUCTION, "companions/expression.json", "companions/dsp.json", "shared/evidence.bin", TARGET_PATH):
