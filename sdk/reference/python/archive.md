@@ -16,6 +16,7 @@
 | [bind_ostfp_production_wave](#bind_ostfp_production_wave) | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 |
 | [CandidateAudioCompRenderReference](#candidateaudiocomprenderreference) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
 | [CandidateAudioCompSelectionInspection](#candidateaudiocompselectioninspection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
+| [clear_ostfp_audio_visit_comp_selection](#clear_ostfp_audio_visit_comp_selection) | 指定したVisitをTake Groupの既定のCompに戻したい | Visit別の上書き指定を取り除いた保存候補を作る。ほかのVisitの指定は保持する。 |
 | [CoreSourceFramePosition](#coresourceframeposition) | 音声のイベントが半フレームの前後どちらに置かれたか知りたい | Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。 |
 | [DraftAudioModelDeferredRender](#draftaudiomodeldeferredrender) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [DraftAudioModelDiagnostic](#draftaudiomodeldiagnostic) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
@@ -141,6 +142,7 @@
 | [stage_draft_track_rerender](#stage_draft_track_rerender) | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 |
 | [stage_draft_track_unfreeze](#stage_draft_track_unfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [stage_draft_track_unfreeze_all](#stage_draft_track_unfreeze_all) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
+| [stage_ostfp_audio_visit_comp_selection](#stage_ostfp_audio_visit_comp_selection) | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 |
 | [stage_ostfp_native_audio_region_crop](#stage_ostfp_native_audio_region_crop) | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 |
 | [stage_ostfp_native_audio_region_move](#stage_ostfp_native_audio_region_move) | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 |
 | [transfer_reviewed_production_host_extension](#transfer_reviewed_production_host_extension) | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
@@ -328,6 +330,26 @@ CandidateAudioCompSelectionInspection
 **この型を使う操作 / Used by** [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) · [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6337)
+
+## clear_ostfp_audio_visit_comp_selection
+
+**使う場面 / When to use**　指定したVisitをTake Groupの既定のCompに戻したい。
+
+**得られるもの / Outcome**　Visit別の上書き指定を取り除いた保存候補を作る。ほかのVisitの指定は保持する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
+Remove a finite Visit override so playback uses the saved Take Group selection.
+
+~~~python
+clear_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str, visit_id: str, max_checks: int) -> ByteSequence
+~~~
+
+**呼び出し方 / Call** `clear_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, max_checks)`
+
+**戻り値 / Returns** `ByteSequence`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_production_audio.py#L156) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
 
 ## CoreSourceFramePosition
 
@@ -3180,6 +3202,26 @@ stage_draft_track_unfreeze_all(source: bytes, limits: OstfpLimits, *, expected_p
 **戻り値 / Returns** `DraftTrackUnfreezeAllStaging`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [実際の呼び出し / Example](../../../examples/sdk/track-freeze/check-host.py#L146)
+
+## stage_ostfp_audio_visit_comp_selection
+
+**使う場面 / When to use**　繰り返す区間の一回だけ別のテイクを使うか、無音にしたい。
+
+**得られるもの / Outcome**　指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
+Stage a finite Visit override for a device-free Production-only OSTFP.
+
+~~~python
+stage_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str, visit_id: str, comp_id: str | None, max_checks: int) -> ByteSequence
+~~~
+
+**呼び出し方 / Call** `stage_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, comp_id, max_checks)`
+
+**戻り値 / Returns** `ByteSequence`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_production_audio.py#L146) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
 
 ## stage_ostfp_native_audio_region_crop
 

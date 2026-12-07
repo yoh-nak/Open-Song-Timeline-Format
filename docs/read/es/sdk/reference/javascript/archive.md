@@ -19,6 +19,7 @@ Abrir proyectos y resolver recursos
 | [attachDraftPackageEvidence](#attachdraftpackageevidence) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | Comprueba el Audio Model guardado y sus referencias de renderizado antes de reproducir las ediciones no destructivas. | Identifica el alcance comprobado, la ubicación de los problemas y los renders pendientes. La inspección no genera audio. |
 | [bindOstfpProductionWave](#bindostfpproductionwave) | Volver a usar en el paquete el WAV original sin vincular | Obtener un OSTFP con el vínculo de Manifest tras cotejar el ZIP y el WAV originales y conservar las referencias de Production. |
+| [clearOstfpAudioVisitCompSelection](#clearostfpaudiovisitcompselection) | Volver al Comp predeterminado del Take Group en una Visit | Prepara un candidato que quita la selección de una Visit y conserva las otras selecciones. |
 | [extractOstfpInterchangeOriginal](#extractostfpinterchangeoriginal) | Recupera el archivo externo original conservado al importar. | Obtén los bytes y la identidad de la fuente elegida en su formato original. |
 | [insertOstfpDeviceAutomationPoint](#insertostfpdeviceautomationpoint) | Añade un punto de automatización escalonada de un dispositivo en un Source Tick libre. | Devuelve un OSTFP tras comprobar el ZIP original y añadir un valor normalizado en la posición indicada, conservando los puntos existentes. |
 | [inspectCandidateAudioCompSelection](#inspectcandidateaudiocompselection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
@@ -67,6 +68,7 @@ Abrir proyectos y resolver recursos
 | [stageDraftTrackRerender](#stagedrafttrackrerender) | Cambiar una pista congelada a un render nuevo | Recibe un OSTFP candidato con la congelación reemplazada en la pista seleccionada y conserva el WAV anterior y las demás pistas. |
 | [stageDraftTrackUnfreeze](#stagedrafttrackunfreeze) | Descongelar una pista y conservar los ajustes actuales de mezcla | Recibe un OSTFP candidato con un registro de congelación retirado y conserva los renders y las demás congelaciones. |
 | [stageDraftTrackUnfreezeAll](#stagedrafttrackunfreezeall) | Descongelar todas las pistas del proyecto de una vez | Verifica todas las entradas originales y recibe un candidato de descongelación y una lista de pistas que conserva renders y ajustes. |
+| [stageOstfpAudioVisitCompSelection](#stageostfpaudiovisitcompselection) | Usar otra toma o silencio en una repetición del tramo | Prepara un candidato que guarda el Comp de una Visit y conserva la selección predeterminada y las demás selecciones. |
 | [stageOstfpNativeAudioRegionCrop](#stageostfpnativeaudioregioncrop) | Cambiar el cuadro inicial y la longitud reproducida de un WAV enlazado | Comprueba el identificador de origen y el rango de cuadros para preparar un candidato OSTFP. El anfitrión controla la confirmación y deshacer. |
 | [stageOstfpNativeAudioRegionMove](#stageostfpnativeaudioregionmove) | Mover una región de audio enlazada a otra posición de la canción | Prepara un candidato OSTFP que empieza en el Tick de origen indicado. Se conservan la duración de la región y el recorte WAV. |
 | [transferReviewedProductionHostExtension](#transferreviewedproductionhostextension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
@@ -208,7 +210,27 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L43)
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [Contrato de la operación](../../API_REFERENCE.md#bind-the-original-production-wav) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L55)
+
+## clearOstfpAudioVisitCompSelection
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#clearostfpaudiovisitcompselection) · [JA](../../../../ja/sdk/reference/javascript/archive.md#clearostfpaudiovisitcompselection) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#clearostfpaudiovisitcompselection)
+
+**Cuándo usarla**　Volver al Comp predeterminado del Take Group en una Visit.
+
+**Qué se obtiene**　Prepara un candidato que quita la selección de una Visit y conserva las otras selecciones.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Elimina una selección para una Visit finita y reproduce la selección guardada del Take Group.
+
+~~~js
+await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks)
+~~~
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L158) · [Contrato de la operación](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L43)
 
 ## extractOstfpInterchangeOriginal
 
@@ -1171,6 +1193,26 @@ await stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)
 **Devuelve** `Promise<DraftTrackUnfreezeAllStaging>`
 
 [Declaración](../../../../../../sdk/typescript/src/track-freeze.ts#L313) · [Contrato de la operación](../../API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [Ejemplo de uso](../../../../../../examples/sdk/track-freeze/check-host.mjs#L158)
+
+## stageOstfpAudioVisitCompSelection
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#stageostfpaudiovisitcompselection) · [JA](../../../../ja/sdk/reference/javascript/archive.md#stageostfpaudiovisitcompselection) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#stageostfpaudiovisitcompselection)
+
+**Cuándo usarla**　Usar otra toma o silencio en una repetición del tramo.
+
+**Qué se obtiene**　Prepara un candidato que guarda el Comp de una Visit y conserva la selección predeterminada y las demás selecciones.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Prepara una selección para una Visit finita en un OSTFP con Production Session y sin dispositivos.
+
+~~~js
+await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)
+~~~
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/production-audio.ts#L147) · [Contrato de la operación](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L44)
 
 ## stageOstfpNativeAudioRegionCrop
 

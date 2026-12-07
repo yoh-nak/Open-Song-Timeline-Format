@@ -1690,6 +1690,23 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 
 [参考示例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+<a id="stage-or-clear-an-audio-take-group-selection-for-one-visit"></a>
+## 为指定 Visit 设置或清除 Audio Take Group 选择
+
+`stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)` 和 `clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks)` 返回 `Promise<ByteSequence>`。在 Python 中， `stage_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, comp_id, max_checks)` 和 `clear_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, max_checks)` 返回 `ByteSequence`.
+
+传入已审阅的 OSTFP 字节及其标识、Audio Take Group ID、有限 Performance Plan ID 和 Visit ID。组的 Source Tick 范围必须与 Visit 重合。传入同组的 Comp ID 即可选择其已生成的输出。显式静音在 JavaScript 中传入 `null` ，在 Python 中传入 `None` 。清除 API 删除对应的行，Visit 播放时采用该组已保存的选择。编辑一项 Visit 会保留其他 Visit 项、组的已保存选择、Score 和 WAV。再次指定相同的显式值，或清除不存在的设置，都会返回原始归档字节。
+
+这些写入器适用于仅含一份 Production Session 且无设备的 OSTFP。附属文档、包证据、Audio Model、自动化或宿主扩展会导致 `SDK.UNSUPPORTED_FORMAT`。已审阅文件的标识过期时返回 `SDK.STALE_ARTIFACT`。Comp 不存在或组与 Visit 范围不重合时返回 `SDK.UNRESOLVED_RESOURCE`。参数或已保存结构无效时返回 `SDK.INVALID_ARGUMENT` 或 `SDK.INVALID_STRUCTURE`。ZIP 限制适用于两个归档文件， `maxChecks` 限制每次验证或 Visit 查询的工作量。超过限制时返回 `SDK.RESOURCE_LIMIT`。候选文件可用于预览。应用负责核对修订后保存及撤销。
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --visit-comp bound.ostfp alternate.ostfp room-group fade-plan fade-repeat alternate-comp
+node examples/sdk/tools-editing/bind-production-wave.mjs --visit-silence alternate.ostfp silent.ostfp room-group fade-plan fade-repeat
+node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp silent.ostfp restored.ostfp room-group fade-plan fade-repeat
+```
+
+[参考示例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 读取带类型的插件参数目录
 

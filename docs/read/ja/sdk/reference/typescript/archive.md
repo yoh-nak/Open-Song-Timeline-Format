@@ -19,6 +19,7 @@
 | [attachDraftPackageEvidence](#attachdraftpackageevidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。 | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [bindOstfpProductionWave](#bindostfpproductionwave) | パッケージに未束縛の元のWAVを再び利用できるようにしたい | 元のZIPとWAVを照合し、Productionの参照を保持したままManifestに素材の束縛を追加したOSTFPを得られる。 |
+| [clearOstfpAudioVisitCompSelection](#clearostfpaudiovisitcompselection) | 指定したVisitをTake Groupの既定のCompに戻したい | Visit別の上書き指定を取り除いた保存候補を作る。ほかのVisitの指定は保持する。 |
 | [CoreSourceFramePosition](#coresourceframeposition) | 音声のイベントが半フレームの前後どちらに置かれたか知りたい | Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。 |
 | [DraftAudioModelDeferredRender](#draftaudiomodeldeferredrender) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [DraftAudioModelDiagnostic](#draftaudiomodeldiagnostic) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
@@ -126,6 +127,7 @@
 | [stageDraftTrackRerender](#stagedrafttrackrerender) | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 |
 | [stageDraftTrackUnfreeze](#stagedrafttrackunfreeze) | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 |
 | [stageDraftTrackUnfreezeAll](#stagedrafttrackunfreezeall) | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 |
+| [stageOstfpAudioVisitCompSelection](#stageostfpaudiovisitcompselection) | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 |
 | [stageOstfpNativeAudioRegionCrop](#stageostfpnativeaudioregioncrop) | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 |
 | [stageOstfpNativeAudioRegionMove](#stageostfpnativeaudioregionmove) | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 |
 | [transferReviewedProductionHostExtension](#transferreviewedproductionhostextension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
@@ -278,7 +280,29 @@ bindOstfpProductionWave(source: Uint8Array, expected: ArtifactIdentity, limits: 
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L43)
+[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L64) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L55)
+
+## clearOstfpAudioVisitCompSelection
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#clearostfpaudiovisitcompselection) · [ES](../../../../es/sdk/reference/typescript/archive.md#clearostfpaudiovisitcompselection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#clearostfpaudiovisitcompselection)
+
+**使う場面**　指定したVisitをTake Groupの既定のCompに戻したい。
+
+**得られるもの**　Visit別の上書き指定を取り除いた保存候補を作る。ほかのVisitの指定は保持する。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+有限Visitの指定を解除し、Take Groupに保存された選択で再生する。
+
+~~~typescript
+clearOstfpAudioVisitCompSelection(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string, visitId: string, maxChecks: number): Promise<ByteSequence>
+~~~
+
+**呼び出し方** `await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks)`
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L158) · [操作の契約](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L43)
 
 ## CoreSourceFramePosition
 
@@ -2896,6 +2920,28 @@ stageDraftTrackUnfreezeAll(source: Uint8Array, limits: OstfpLimits, expectedProj
 **戻り値** `Promise<DraftTrackUnfreezeAllStaging>`
 
 [宣言](../../../../../../sdk/typescript/src/track-freeze.ts#L313) · [操作の契約](../../API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [実際の呼び出し](../../../../../../examples/sdk/track-freeze/check-host.mjs#L158)
+
+## stageOstfpAudioVisitCompSelection
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#stageostfpaudiovisitcompselection) · [ES](../../../../es/sdk/reference/typescript/archive.md#stageostfpaudiovisitcompselection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#stageostfpaudiovisitcompselection)
+
+**使う場面**　繰り返す区間の一回だけ別のテイクを使うか、無音にしたい。
+
+**得られるもの**　指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+デバイスがなくProduction Sessionだけを含むOSTFPで、有限Visitの選択候補を作る。
+
+~~~typescript
+stageOstfpAudioVisitCompSelection(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string, visitId: string, compId: string | null, maxChecks: number): Promise<ByteSequence>
+~~~
+
+**呼び出し方** `await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)`
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L147) · [操作の契約](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L44)
 
 ## stageOstfpNativeAudioRegionCrop
 

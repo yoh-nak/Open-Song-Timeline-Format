@@ -214,6 +214,7 @@
 | `checkDraftToolParameterProposal` | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 | [tool-parameter-proposal.ts](typescript/src/tool-parameter-proposal.ts#L41) |
 | `checkEfficientProposalResources` | 変更を採用する前に必要な素材がそろっているか知りたい | 提案に必要なリソースを照合し、取得すべき項目を特定できる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L1240) |
 | `checkImplementationOffer` | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1366) |
+| `clearOstfpAudioVisitCompSelection` | 指定したVisitをTake Groupの既定のCompに戻したい | Visit別の上書き指定を取り除いた保存候補を作る。ほかのVisitの指定は保持する。 | [production-audio.ts](typescript/src/production-audio.ts#L158) |
 | `collapseToLite` | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 | [lite.ts](typescript/src/lite.ts#L548) |
 | `commitBaselineSessionStateEvent` | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 | [baseline-session-storage.ts](typescript/src/baseline-session-storage.ts#L74) |
 | `commitGenerationProviderCandidate` | サービスから返す生成候補をジョブに記録したい | 確定結果を取得し、依頼と結び付いた候補として受け渡せる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2249) |
@@ -422,6 +423,7 @@
 | `stageDraftTrackRerender` | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L208) |
 | `stageDraftTrackUnfreeze` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L313) |
+| `stageOstfpAudioVisitCompSelection` | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 | [production-audio.ts](typescript/src/production-audio.ts#L147) |
 | `stageOstfpNativeAudioRegionCrop` | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 | [production-audio.ts](typescript/src/production-audio.ts#L124) |
 | `stageOstfpNativeAudioRegionMove` | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 | [production-audio.ts](typescript/src/production-audio.ts#L136) |
 | `transferReviewedProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L6110) |
@@ -805,6 +807,7 @@
 | `check_draft_tool_parameter_proposal` | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 | [_tool_parameter_proposal.py](python/src/ostf_sdk/_tool_parameter_proposal.py#L45) |
 | `check_efficient_proposal_resources` | 変更を採用する前に必要な素材がそろっているか知りたい | 提案に必要なリソースを照合し、取得すべき項目を特定できる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L1406) |
 | `check_implementation_offer` | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1387) |
+| `clear_ostfp_audio_visit_comp_selection` | 指定したVisitをTake Groupの既定のCompに戻したい | Visit別の上書き指定を取り除いた保存候補を作る。ほかのVisitの指定は保持する。 | [_production_audio.py](python/src/ostf_sdk/_production_audio.py#L156) |
 | `collapse_to_lite` | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 | [_lite.py](python/src/ostf_sdk/_lite.py#L493) |
 | `commit_baseline_session_state_event` | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 | [_baseline_session_storage.py](python/src/ostf_sdk/_baseline_session_storage.py#L75) |
 | `commit_generation_provider_candidate` | サービスから返す生成候補をジョブに記録したい | 確定結果を取得し、依頼と結び付いた候補として受け渡せる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2657) |
@@ -1010,6 +1013,7 @@
 | `stage_draft_track_rerender` | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L223) |
 | `stage_draft_track_unfreeze` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L316) |
 | `stage_draft_track_unfreeze_all` | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L326) |
+| `stage_ostfp_audio_visit_comp_selection` | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 | [_production_audio.py](python/src/ostf_sdk/_production_audio.py#L146) |
 | `stage_ostfp_native_audio_region_crop` | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 | [_production_audio.py](python/src/ostf_sdk/_production_audio.py#L123) |
 | `stage_ostfp_native_audio_region_move` | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 | [_production_audio.py](python/src/ostf_sdk/_production_audio.py#L136) |
 | `transfer_reviewed_production_host_extension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L6437) |

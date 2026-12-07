@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2401–2459
+[記録一覧](PROGRESS.md) · 2401–2460
+
+## SDKからVisit別のCompを指定・解除する
+
+TypeScriptとPythonの公開APIで、指定したVisitに別のCompや明示的な無音を保存する候補を作り、指定を解除してTake Groupの既定の選択に戻せるようにした。両SDKで同じOSTFPを生成し、別のVisitの指定とWAVを保持することを確認した。デバイスや付随文書を含むOSTFPの編集と、独立したDAWでの検証が残る。
 
 ## SDK内部でVisit別のComp選択を書き込む
 

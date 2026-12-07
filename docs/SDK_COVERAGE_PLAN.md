@@ -761,7 +761,7 @@ Another fixture selects a different room Comp only on the second Visit. Both SDK
 
 The Windows fixture also stages the second Visit selection from the exact reviewed OSTFP and keeps that archive in package history. Python verifies SQLite preview, Save, stale Save, Undo, stale Undo and receipt replay. JavaScript reopens the candidate and restores its history entry, then compares every restored member with its own original WAV bindings. The fixture authors the Production selection. A general SDK writer and independent DAW acceptance remain open.
 
-The internal SDK writer can insert, append or replace a finite Visit override in a device-free Production-only OSTFP. It checks the reviewed archive identity and the saved selections, preserves other Production tokens and package member bytes, and reopens the candidate to check the selected Comp or explicit silence. Passing the existing explicit selection returns the original archive. Public API exposure, override removal and packages with dependent documents remain open.
+The public TypeScript and Python APIs stage a Comp ID or explicit silence for one finite Visit. The clear API removes the matching override so playback follows the saved Audio Take Group selection. Clearing an absent override returns the exact original archive, and clearing one Visit preserves other Visit entries. The same device-free Production-only scope applies. The example CLI writes each result to a new file.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 

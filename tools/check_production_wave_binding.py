@@ -15,11 +15,10 @@ from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
 from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, SdkError, SqliteEfficientCheckpointStorage,
-                      bind_ostfp_production_wave, inspect_edition_ostfp, read_core_source_frame_positions,
-                      restore_candidate_history_snapshot, stage_ostfp_native_audio_region_crop,
+                      bind_ostfp_production_wave, clear_ostfp_audio_visit_comp_selection, inspect_edition_ostfp, read_core_source_frame_positions,
+                      restore_candidate_history_snapshot, stage_ostfp_audio_visit_comp_selection, stage_ostfp_native_audio_region_crop,
                       stage_ostfp_native_audio_region_move)
 from ostf_sdk._package_evidence import build_package_evidence
-from ostf_sdk._production_audio import stage_ostfp_audio_visit_comp_selection
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION = "mix/production.json"
@@ -248,6 +247,19 @@ def check_visit_comp_writer(base, with_companions):
         ("room-comp", "visit")]
     assert [(row.comp_id, row.source) for row in after.inspect_audio_visit("fade-plan", "fade-repeat", 512).groups] == [
         (None, "visit")]
+
+    def clear(archive, visit_id):
+        return clear_ostfp_audio_visit_comp_selection(archive.copy_bytes(), archive.identify(), LIMITS,
+                                                     "room-group", "fade-plan", visit_id, 512)
+
+    cleared = clear(silent, "fade-repeat")
+    cleared_project = inspect_edition_ostfp(cleared.copy_bytes(), LIMITS)
+    assert cleared_project.inspect_audio_visit("fade-plan", "fade-repeat", 512) == before.inspect_audio_visit("fade-plan", "fade-repeat", 512)
+    assert cleared_project.inspect_audio_visit("fade-plan", "fade-cut", 512) == after.inspect_audio_visit("fade-plan", "fade-cut", 512)
+    assert clear(cleared, "fade-repeat").copy_bytes() == cleared.copy_bytes()
+    assert clear(base, "fade-repeat").copy_bytes() == base.copy_bytes()
+    final = inspect_edition_ostfp(clear(cleared, "fade-cut").copy_bytes(), LIMITS)
+    assert final.read_member(PRODUCTION).copy_bytes().replace(b',"visitSelections":[]', b'') == original_production
     for code, arguments, keywords in (
         ("SDK.STALE_ARTIFACT", (silent, "alternate-comp"), {"expected": base.identify()}),
         ("SDK.UNRESOLVED_RESOURCE", (base, "missing-comp"), {}),
@@ -260,7 +272,7 @@ def check_visit_comp_writer(base, with_companions):
             assert failure.diagnostic.code == code, failure
         else:
             raise AssertionError(f"Visit Comp edit should refuse {code}")
-    return alternate, silent
+    return alternate, silent, cleared
 
 
 def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None):
@@ -797,9 +809,10 @@ def main():
             (directory / f"{label}-room.wav").write_bytes(mix_room)
         (directory / "alternate-room.wav").write_bytes(alternate_room)
         (directory / "repeat-comp-candidate.ostfp").write_bytes(repeat_candidate)
-        sdk_alternate, sdk_silent = check_visit_comp_writer(repeat_base, ByteSequence.capture(shared, LIMITS.max_archive_bytes))
+        sdk_alternate, sdk_silent, sdk_cleared = check_visit_comp_writer(repeat_base, ByteSequence.capture(shared, LIMITS.max_archive_bytes))
         (directory / "repeat-comp-sdk-alternate.ostfp").write_bytes(sdk_alternate.copy_bytes())
         (directory / "repeat-comp-sdk-silent.ostfp").write_bytes(sdk_silent.copy_bytes())
+        (directory / "repeat-comp-sdk-cleared.ostfp").write_bytes(sdk_cleared.copy_bytes())
         try:
             stage_repeated_room_selection(ByteSequence.capture(repeat_rival, LIMITS.max_archive_bytes),
                                           repeat_identity, "alternate-comp")

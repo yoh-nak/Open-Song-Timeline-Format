@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2459
+[Todos los registros](PROGRESS.md) · 2401–2460
+
+<a id="sdkからvisit別のcompを指定解除する"></a>
+## Asignar o quitar un Comp por Visit desde el SDK
+
+Las API públicas de TypeScript y Python preparan otro Comp o silencio explícito para una Visit. Quitar la selección vuelve a la opción predeterminada del Take Group. Ambos SDK generaron archivos OSTFP idénticos y conservaron la selección de la otra Visit y los WAV. Quedan pendientes la edición con dispositivos o documentos adjuntos y la verificación en un DAW independiente.
 
 <a id="sdk内部でvisit別のcomp選択を書き込む"></a>
 ## Escribir una selección de Comp por Visit dentro del SDK

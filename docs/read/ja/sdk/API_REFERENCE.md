@@ -1678,6 +1678,23 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 
 [参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+<a id="stage-or-clear-an-audio-take-group-selection-for-one-visit"></a>
+## 特定のVisitのAudio Take Groupの選択を指定・解除する
+
+`stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)` そして、 `clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks)` 帰還 `Promise<ByteSequence>` を返します。Python の `stage_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, comp_id, max_checks)` そして、 `clear_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, max_checks)` 帰還 `ByteSequence`.
+
+確認済みのOSTFPのバイト列と識別子、Audio Take Group ID、有限Performance Plan ID、Visit IDを渡します。グループのSource Tick範囲は指定したVisitと重なる必要があります。同じグループのComp IDを指定すると、そのCompの出力を使います。明示的に無音にする値はJavaScriptで `null` 、Pythonで `None` です。解除APIは該当する項目を削除し、そのVisitをTake Groupに保存された選択で再生するようにします。一つのVisitを編集しても、別のVisitの指定、Take Groupの保存時選択、スコア、WAVは保持します。同じ内容を再指定するか、指定のないVisitを解除すると、元のアーカイブのバイト列を返します。
+
+対象はデバイスを使わず、Production Session文書が一つのOSTFPです。付随文書、パッケージ証跡、Audio Model、オートメーション、ホスト拡張を含む場合は `SDK.UNSUPPORTED_FORMAT`。確認済みのOSTFPの識別子と一致しない場合は `SDK.STALE_ARTIFACT`。Compが見つからない場合や、グループがVisitの範囲と重ならない場合は `SDK.UNRESOLVED_RESOURCE`。引数や保存済みの構造が不正な場合は `SDK.INVALID_ARGUMENT` あるいは `SDK.INVALID_STRUCTURE`。ZIPの上限は両方のアーカイブに適用されます。 `maxChecks` は各検証とVisit照会の作業量を制限します。上限を超えると `SDK.RESOURCE_LIMIT`。候補をプレビューに使えます。改訂を確認した保存とUndoはアプリケーションが管理します。
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --visit-comp bound.ostfp alternate.ostfp room-group fade-plan fade-repeat alternate-comp
+node examples/sdk/tools-editing/bind-production-wave.mjs --visit-silence alternate.ostfp silent.ostfp room-group fade-plan fade-repeat
+node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp silent.ostfp restored.ostfp room-group fade-plan fade-repeat
+```
+
+[参考例](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 型付きプラグインパラメーターのカタログを読む
 

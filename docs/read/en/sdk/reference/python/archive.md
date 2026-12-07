@@ -20,6 +20,7 @@ Open packages and resolve resources
 | [bind_ostfp_production_wave](#bind_ostfp_production_wave) | Use the original WAV that is unbound in the package again | Get an OSTFP with a new Manifest binding after checking the source ZIP and WAV and retaining the Production references. |
 | [CandidateAudioCompRenderReference](#candidateaudiocomprenderreference) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
 | [CandidateAudioCompSelectionInspection](#candidateaudiocompselectioninspection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
+| [clear_ostfp_audio_visit_comp_selection](#clear_ostfp_audio_visit_comp_selection) | Return a Visit to the default Take Group Comp | Stage a candidate that removes one Visit override and keeps the selections for other Visits. |
 | [CoreSourceFramePosition](#coresourceframeposition) | Check the integer placement of an event near a half frame | Carries the Source Tick and reduced fraction, with exact half frames rounded to the even integer. |
 | [DraftAudioModelDeferredRender](#draftaudiomodeldeferredrender) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
 | [DraftAudioModelDiagnostic](#draftaudiomodeldiagnostic) | Check a saved Audio Model and its render references before replaying nondestructive edits. | Find the inspected scope, diagnostic locations and deferred renders. Inspection does not generate a waveform. |
@@ -145,6 +146,7 @@ Open packages and resolve resources
 | [stage_draft_track_rerender](#stage_draft_track_rerender) | Switch a frozen track to a new render | Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks. |
 | [stage_draft_track_unfreeze](#stage_draft_track_unfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [stage_draft_track_unfreeze_all](#stage_draft_track_unfreeze_all) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
+| [stage_ostfp_audio_visit_comp_selection](#stage_ostfp_audio_visit_comp_selection) | Use another take or silence for one repeat of a section | Stage a candidate that saves one Visit's Comp choice and keeps the Take Group default and other Visit choices. |
 | [stage_ostfp_native_audio_region_crop](#stage_ostfp_native_audio_region_crop) | Change the starting frame and length played from a bound WAV | Check the source identity and frame range to prepare an OSTFP candidate. The host controls commit and Undo. |
 | [stage_ostfp_native_audio_region_move](#stage_ostfp_native_audio_region_move) | Move a bound Audio Region to another position in the song | Prepare an OSTFP candidate starting at the selected Source Tick. The region duration and WAV crop are preserved. |
 | [transfer_reviewed_production_host_extension](#transfer_reviewed_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
@@ -348,6 +350,28 @@ CandidateAudioCompSelectionInspection
 **Used by** [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) · [inspect_ostfp_audio_comp_selection](archive.md#inspect_ostfp_audio_comp_selection)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6337)
+
+## clear_ostfp_audio_visit_comp_selection
+
+[JA](../../../../ja/sdk/reference/python/archive.md#clear_ostfp_audio_visit_comp_selection) · [ES](../../../../es/sdk/reference/python/archive.md#clear_ostfp_audio_visit_comp_selection) · [ZH](../../../../zh/sdk/reference/python/archive.md#clear_ostfp_audio_visit_comp_selection)
+
+**When to use**　Return a Visit to the default Take Group Comp.
+
+**What you get**　Stage a candidate that removes one Visit override and keeps the selections for other Visits.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Remove a finite Visit override so playback uses the saved Take Group selection.
+
+~~~python
+clear_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str, visit_id: str, max_checks: int) -> ByteSequence
+~~~
+
+**Call** `clear_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, max_checks)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L156) · [Operation contract](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
 
 ## CoreSourceFramePosition
 
@@ -3450,6 +3474,28 @@ stage_draft_track_unfreeze_all(source: bytes, limits: OstfpLimits, *, expected_p
 **Returns** `DraftTrackUnfreezeAllStaging`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_track_freeze.py#L326) · [Operation contract](../../API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate) · [Usage example](../../../../../../examples/sdk/track-freeze/check-host.py#L146)
+
+## stage_ostfp_audio_visit_comp_selection
+
+[JA](../../../../ja/sdk/reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) · [ES](../../../../es/sdk/reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) · [ZH](../../../../zh/sdk/reference/python/archive.md#stage_ostfp_audio_visit_comp_selection)
+
+**When to use**　Use another take or silence for one repeat of a section.
+
+**What you get**　Stage a candidate that saves one Visit's Comp choice and keeps the Take Group default and other Visit choices.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage a finite Visit override for a device-free Production-only OSTFP.
+
+~~~python
+stage_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str, visit_id: str, comp_id: str | None, max_checks: int) -> ByteSequence
+~~~
+
+**Call** `stage_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, comp_id, max_checks)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L146) · [Operation contract](../../API_REFERENCE.md#stage-or-clear-an-audio-take-group-selection-for-one-visit)
 
 ## stage_ostfp_native_audio_region_crop
 

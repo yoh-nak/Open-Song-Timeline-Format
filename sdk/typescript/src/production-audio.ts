@@ -1,5 +1,5 @@
 import { ByteSequence, SdkError, type ArtifactIdentity } from "./index.js";
-import { appendValidatedArrayMembers, appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, replaceValidatedArrayScalars, replaceValidatedNestedString } from "./json.js";
+import { appendValidatedArrayMembers, appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, removeValidatedArrayMember, replaceValidatedArrayScalars, replaceValidatedNestedString } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
 import { audioMemberIssue, inspectEditionOstfp, type OstfpInspection } from "./package.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, type PackageEvidenceRole } from "./package-evidence.js";
@@ -148,9 +148,26 @@ export async function stageOstfpAudioVisitCompSelection(
   source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string,
   visitId: string, compId: string | null, maxChecks: number,
 ): Promise<ByteSequence> {
-  if (![groupId, planId, visitId].every(id => typeof id === "string" && id.length > 0) ||
-      (compId !== null && (typeof compId !== "string" || !compId.length))) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group, Performance Plan and Visit IDs, and a Comp ID or explicit silence.");
+  if (compId !== null && (typeof compId !== "string" || !compId.length)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a Comp ID or explicit silence.");
+  }
+  return stageAudioVisitCompChange(source, expected, limits, groupId, planId, visitId, maxChecks, compId);
+}
+
+/** Remove a finite Visit override so playback uses the saved Take Group selection. */
+export function clearOstfpAudioVisitCompSelection(
+  source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string,
+  visitId: string, maxChecks: number,
+): Promise<ByteSequence> {
+  return stageAudioVisitCompChange(source, expected, limits, groupId, planId, visitId, maxChecks, undefined);
+}
+
+async function stageAudioVisitCompChange(
+  source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string,
+  visitId: string, maxChecks: number, compId: string | null | undefined,
+): Promise<ByteSequence> {
+  if (![groupId, planId, visitId].every(id => typeof id === "string" && id.length > 0)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group, Performance Plan and Visit IDs.");
   }
   const reviewed = { ...expected };
   const project = await inspectEditionOstfp(source, limits);
@@ -167,7 +184,7 @@ export async function stageOstfpAudioVisitCompSelection(
   const production = project.readMember(path).copyBytes();
   const data = parseJson(production, "round-trip") as {
     devices?: unknown[];
-    audioTakeGroups?: { id: string; comps: { id: string }[];
+    audioTakeGroups?: { id: string; activeCompId: string | null; comps: { id: string }[];
       visitSelections?: { performancePlanId: string; visitId: string; compId: string | null }[] }[];
   };
   const fields = ["profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes"];
@@ -184,16 +201,20 @@ export async function stageOstfpAudioVisitCompSelection(
     throw new SdkError("SDK.INVALID_STRUCTURE", "The Audio Take Group ID is ambiguous.");
   }
   const group = groups[index]!;
-  if (compId !== null && !group.comps.some(comp => comp.id === compId)) {
+  if (typeof compId === "string" && !group.comps.some(comp => comp.id === compId)) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The Comp does not exist in the selected Audio Take Group.");
   }
-  if (selected.source === "visit" && selected.compId === compId) return project.original;
+  if (compId === undefined ? selected.source === "saved" : selected.source === "visit" && selected.compId === compId) {
+    return project.original;
+  }
   const limit = limits.maxExpandedBytes;
   const selection = { performancePlanId: planId, visitId, compId };
   const selectionPath = ["audioTakeGroups", index, "visitSelections"];
   const existing = group.visitSelections?.findIndex(row => row.performancePlanId === planId && row.visitId === visitId) ?? -1;
   let changed: ByteSequence;
-  if (group.visitSelections === undefined) {
+  if (compId === undefined) {
+    changed = removeValidatedArrayMember(production, selectionPath, existing, limit);
+  } else if (group.visitSelections === undefined) {
     changed = insertValidatedNestedString(production, "audioTakeGroups", "id", "visitSelections", [selection], limit, index);
   } else if (existing < 0) {
     changed = appendValidatedArrayMembers(production, selectionPath, [selection], limit);
@@ -207,7 +228,9 @@ export async function stageOstfpAudioVisitCompSelection(
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updated, project.score.original, members, limits);
   const reopened = await inspectEditionOstfp(output.copyBytes(), limits);
   const actual = reopened.inspectAudioVisit(planId, visitId, maxChecks).groups.find(row => row.groupId === groupId);
-  if (actual?.source !== "visit" || actual.compId !== compId) {
+  const expectedSource = compId === undefined ? "saved" : "visit";
+  const expectedComp = compId === undefined ? group.activeCompId : compId;
+  if (actual?.source !== expectedSource || actual.compId !== expectedComp) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "The staged Visit Comp selection could not be resolved.");
   }
   return reopened.original;

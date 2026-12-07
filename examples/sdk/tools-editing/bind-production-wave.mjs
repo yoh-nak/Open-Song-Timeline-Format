@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { bindOstfpProductionWave, inspectEditionOstfp, restoreCandidateHistorySnapshot,
-  stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } from "../../../sdk/typescript/dist/index.js";
+import { bindOstfpProductionWave, clearOstfpAudioVisitCompSelection, inspectEditionOstfp, restoreCandidateHistorySnapshot,
+  stageOstfpAudioVisitCompSelection, stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } from "../../../sdk/typescript/dist/index.js";
 
 const args = process.argv.slice(2);
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };
@@ -31,6 +31,18 @@ if (args[0] === "--restore-history") {
   const expected = await (await inspectEditionOstfp(source, limits)).original.identify();
   const review = reviewFile === undefined ? undefined : JSON.parse(await readFile(reviewFile, "utf8"));
   const candidate = await stageOstfpNativeAudioRegionMove(source, expected, limits, regionId, Number(startTick), 1024, review);
+  await writeFile(output, candidate.copyBytes(), { flag: "wx" });
+} else if (["--visit-comp", "--visit-silence", "--clear-visit-comp"].includes(args[0])) {
+  const [command, input, output, groupId, planId, visitId, compId] = args;
+  if (args.length !== (command === "--visit-comp" ? 7 : 6) || !input || !output || !groupId || !planId || !visitId) {
+    throw new Error("Usage: bind-production-wave.mjs MODE INPUT OUTPUT GROUP_ID PLAN_ID VISIT_ID [COMP_ID]");
+  }
+  const source = await readFile(input);
+  const expected = await (await inspectEditionOstfp(source, limits)).original.identify();
+  const candidate = command === "--clear-visit-comp"
+    ? await clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, 1024)
+    : await stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId,
+      command === "--visit-silence" ? null : compId, 1024);
   await writeFile(output, candidate.copyBytes(), { flag: "wx" });
 } else {
   const [input, output, resourceId, assetId, memberPath, waveFile, reviewFile] = args;

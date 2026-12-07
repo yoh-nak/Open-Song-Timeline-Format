@@ -5,10 +5,9 @@ import { pathToFileURL } from "node:url";
 
 const [sdk, directory] = process.argv.slice(2);
 const sdkUrl = pathToFileURL(resolve(sdk));
-const { bindOstfpProductionWave, inspectEditionOstfp, readCoreSourceFramePositions,
-  restoreCandidateHistorySnapshot, stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } = await import(sdkUrl);
+const { bindOstfpProductionWave, clearOstfpAudioVisitCompSelection, inspectEditionOstfp, readCoreSourceFramePositions,
+  restoreCandidateHistorySnapshot, stageOstfpAudioVisitCompSelection, stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } = await import(sdkUrl);
 const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkUrl));
-const { stageOstfpAudioVisitCompSelection } = await import(new URL("./production-audio.js", sdkUrl));
 const { SqliteEfficientCheckpointStorage } = await import(new URL("../storage/sqlite.mjs", sdkUrl));
 
 function renderReferencePcm(project, placed, limits) {
@@ -261,7 +260,9 @@ for (const test of cases) {
       assert.deepEqual((await stage(alternateCandidate, "alternate-comp")).copyBytes(), alternateCandidate.copyBytes());
       const pinned = await stage(alternateCandidate, "room-comp", "fade-cut");
       const silent = await stage(pinned, null);
-      for (const [choice, output] of [["alternate", alternateCandidate], ["silent", silent]]) {
+      const cleared = await clearOstfpAudioVisitCompSelection(silent.copyBytes(), await silent.identify(), test.limits,
+        "room-group", "fade-plan", "fade-repeat", 512);
+      for (const [choice, output] of [["alternate", alternateCandidate], ["silent", silent], ["cleared", cleared]]) {
         assert.deepEqual(Buffer.from(output.copyBytes()), await readFile(join(directory, `repeat-comp-sdk-${choice}.ostfp`)));
       }
       await assert.rejects(stage(full, "missing-comp"), error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");

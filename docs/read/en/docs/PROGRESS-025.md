@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2459
+[All entries](PROGRESS.md) · 2401–2460
+
+<a id="sdkからvisit別のcompを指定解除する"></a>
+## Set or clear a Visit-specific Comp from the SDK
+
+The public TypeScript and Python APIs stage another Comp or explicit silence for a selected Visit. Clearing the override restores the default Take Group selection. Both SDKs produced identical OSTFP archives and kept the other Visit's selection and the WAVs. Package editing with devices or companion documents and verification in an independent DAW remain open.
 
 <a id="sdk内部でvisit別のcomp選択を書き込む"></a>
 ## Write a Visit-specific Comp selection within the SDK

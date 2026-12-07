@@ -7,7 +7,7 @@ import json
 from . import ArtifactIdentity, ByteSequence, SdkError
 from ._generation_exchange import _pcm_wave_frames
 from ._json import (_append_validated_array_members, _append_validated_root_array_member, _insert_validated_nested_string, _replace_validated_array_scalars,
-                    _replace_validated_nested_string, parse_json)
+                    _remove_validated_array_member, _replace_validated_nested_string, parse_json)
 from ._package import _audio_member_issue, inspect_edition_ostfp
 from ._package_evidence import CANDIDATE_PACKAGE_EVIDENCE_FAMILY, build_package_evidence
 from ._zip import OstfpLimits, _write_stored_ostfp
@@ -148,10 +148,22 @@ def stage_ostfp_audio_visit_comp_selection(
     visit_id: str, comp_id: str | None, max_checks: int,
 ) -> ByteSequence:
     """Stage a finite Visit override for a device-free Production-only OSTFP."""
-    if not all(isinstance(identifier, str) and identifier for identifier in (group_id, plan_id, visit_id)) or (
-        comp_id is not None and (not isinstance(comp_id, str) or not comp_id)
-    ):
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group, Performance Plan and Visit IDs, and a Comp ID or explicit silence.")
+    if comp_id is not None and (not isinstance(comp_id, str) or not comp_id):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a Comp ID or explicit silence.")
+    return _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, comp_id, clear=False)
+
+
+def clear_ostfp_audio_visit_comp_selection(
+    source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str,
+    visit_id: str, max_checks: int,
+) -> ByteSequence:
+    """Remove a finite Visit override so playback uses the saved Take Group selection."""
+    return _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, None, clear=True)
+
+
+def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, comp_id, *, clear):
+    if not all(isinstance(identifier, str) and identifier for identifier in (group_id, plan_id, visit_id)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group, Performance Plan and Visit IDs.")
     project = inspect_edition_ostfp(source, limits)
     if project.original.identify() != expected:
         raise SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.")
@@ -178,20 +190,21 @@ def stage_ostfp_audio_visit_comp_selection(
     index, group = matches[0]
     if comp_id is not None and not any(comp["id"] == comp_id for comp in group["comps"]):
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "The Comp does not exist in the selected Audio Take Group.")
-    if selected.source == "visit" and selected.comp_id == comp_id:
+    if (clear and selected.source == "saved") or (not clear and selected.source == "visit" and selected.comp_id == comp_id):
         return project.original
     limit = limits.max_expanded_bytes
     selection = {"performancePlanId": plan_id, "visitId": visit_id, "compId": comp_id}
     selection_path = ("audioTakeGroups", index, "visitSelections")
-    if "visitSelections" not in group:
+    existing = next((i for i, row in enumerate(group.get("visitSelections", []))
+                     if row["performancePlanId"] == plan_id and row["visitId"] == visit_id), None)
+    if clear:
+        changed = _remove_validated_array_member(production, selection_path, existing, limit)
+    elif "visitSelections" not in group:
         changed = _insert_validated_nested_string(production, "audioTakeGroups", "id", "visitSelections", [selection], limit, index=index)
+    elif existing is None:
+        changed = _append_validated_array_members(production, selection_path, (selection,), limit)
     else:
-        existing = next((i for i, row in enumerate(group["visitSelections"])
-                         if row["performancePlanId"] == plan_id and row["visitId"] == visit_id), None)
-        if existing is None:
-            changed = _append_validated_array_members(production, selection_path, (selection,), limit)
-        else:
-            changed = _replace_validated_array_scalars(production, selection_path, "compId", {existing: comp_id}, limit)
+        changed = _replace_validated_array_scalars(production, selection_path, "compId", {existing: comp_id}, limit)
     manifest = _replace_validated_nested_string(manifest, "documents", "sha256", changed.identify().sha256, limit, index=0)
     reserved = {"mimetype", "manifest.json", project.score_path}
     members = [(name, changed if name == path else project.read_member(name)) for name in project.member_paths if name not in reserved]
@@ -199,7 +212,9 @@ def stage_ostfp_audio_visit_comp_selection(
     reopened = inspect_edition_ostfp(output.copy_bytes(), limits)
     visit = reopened.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)
-    if selected is None or selected.source != "visit" or selected.comp_id != comp_id:
+    expected_source = "saved" if clear else "visit"
+    expected_comp = group["activeCompId"] if clear else comp_id
+    if selected is None or selected.source != expected_source or selected.comp_id != expected_comp:
         raise SdkError("SDK.INVALID_STRUCTURE", "The staged Visit Comp selection could not be resolved.")
     return reopened.original
 

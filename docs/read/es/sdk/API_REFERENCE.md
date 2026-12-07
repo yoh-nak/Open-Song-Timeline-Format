@@ -1690,6 +1690,23 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 
 [Ejemplo de referencia](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+<a id="stage-or-clear-an-audio-take-group-selection-for-one-visit"></a>
+## Preparar o quitar la selección de un Audio Take Group para una Visit
+
+`stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)` y `clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks)` regreso `Promise<ByteSequence>`. En Python, `stage_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, comp_id, max_checks)` y `clear_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, max_checks)` regreso `ByteSequence`.
+
+Pase los bytes del OSTFP revisado y su identidad, el ID del Audio Take Group, el ID del Performance Plan finito y el ID de la Visit. El intervalo de Source Tick del grupo debe cruzarse con la Visit. Para seleccionar la salida materializada, indique un ID de Comp del mismo grupo. Para guardar silencio explícito, use `null` en JavaScript y `None` en Python. La API de eliminación quita la fila correspondiente para que la Visit use la selección guardada del grupo. Editar una Visit conserva las otras filas, la selección guardada del grupo, el Score y los WAV. Repetir el mismo valor explícito o quitar una selección ausente devuelve los bytes originales del archivo.
+
+Estos escritores admiten OSTFP sin dispositivos con un solo documento Production Session. Los documentos adjuntos, la evidencia del paquete, Audio Model, la automatización y las extensiones del anfitrión producen `SDK.UNSUPPORTED_FORMAT`. Una identidad de archivo obsoleta produce `SDK.STALE_ARTIFACT`. Un Comp desconocido o un grupo fuera de la Visit produce `SDK.UNRESOLVED_RESOURCE`. Los argumentos o la estructura guardada no válidos producen `SDK.INVALID_ARGUMENT` o `SDK.INVALID_STRUCTURE`. Los límites ZIP se aplican a ambos archivos y `maxChecks` limita cada validación o consulta de Visit. Superar el límite produce `SDK.RESOURCE_LIMIT`. El candidato se puede previsualizar. La aplicación gestiona el guardado con control de revisión y la operación de deshacer.
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --visit-comp bound.ostfp alternate.ostfp room-group fade-plan fade-repeat alternate-comp
+node examples/sdk/tools-editing/bind-production-wave.mjs --visit-silence alternate.ostfp silent.ostfp room-group fade-plan fade-repeat
+node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp silent.ostfp restored.ostfp room-group fade-plan fade-repeat
+```
+
+[Ejemplo de referencia](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## Leer un catálogo tipado de parámetros de plug-ins
 

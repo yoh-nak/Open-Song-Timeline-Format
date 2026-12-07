@@ -315,9 +315,10 @@ from ._package import (
     replace_ostfp_device_automation_point, replace_ostfp_plugin_state, replace_ostfp_sidechain_gain,
 )
 from ._production_audio import (ProductionWaveEvidenceReview, bind_ostfp_production_wave, stage_ostfp_native_audio_region_crop,
-                                stage_ostfp_native_audio_region_move)
+                                stage_ostfp_native_audio_region_move, stage_ostfp_audio_visit_comp_selection,
+                                clear_ostfp_audio_visit_comp_selection)
 __all__ += ["ProductionWaveEvidenceReview", "bind_ostfp_production_wave", "stage_ostfp_native_audio_region_crop",
-            "stage_ostfp_native_audio_region_move"]
+            "stage_ostfp_native_audio_region_move", "stage_ostfp_audio_visit_comp_selection", "clear_ostfp_audio_visit_comp_selection"]
 __all__ += [
     "insert_ostfp_device_automation_point", "remove_ostfp_device_automation_point",
     "replace_ostfp_device_automation_point", "replace_ostfp_plugin_state", "replace_ostfp_sidechain_gain",

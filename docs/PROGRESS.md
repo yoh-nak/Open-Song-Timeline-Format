@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDKからVisit別のCompを指定・解除する
+
+TypeScriptとPythonの公開APIで、指定したVisitに別のCompや明示的な無音を保存する候補を作り、指定を解除してTake Groupの既定の選択に戻せるようにした。両SDKで同じOSTFPを生成し、別のVisitの指定とWAVを保持することを確認した。デバイスや付随文書を含むOSTFPの編集と、独立したDAWでの検証が残る。
+
 ## SDK内部でVisit別のComp選択を書き込む
 
 TypeScriptとPythonの内部処理は、確認済みのOSTFPを照合して、指定したVisitに別のCompまたは明示的な無音を保存する候補を作る。初回の指定、別のVisitへの追記、既存の指定の置換を検証した。指定済みの値を再指定すると元のOSTFPを返す。対象はデバイスや付随文書がないProduction Sessionで、公開APIと付随文書を含む編集は次の段階で扱う。

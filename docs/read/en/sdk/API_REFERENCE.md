@@ -1611,6 +1611,22 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 
 [Reference example](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
 
+## Stage or clear an Audio Take Group selection for one Visit
+
+`stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks)` and `clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks)` return `Promise<ByteSequence>`. Python's `stage_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, comp_id, max_checks)` and `clear_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, max_checks)` return `ByteSequence`.
+
+Pass the reviewed OSTFP bytes and their identity, the Audio Take Group ID, the finite Performance Plan ID and the Visit ID. The group's Source Tick range must intersect that Visit. Supply a Comp ID from the same group to select its materialized output, or pass `null` in JavaScript and `None` in Python to save explicit silence. Calling the clear API removes the matching row so the Visit follows the group's saved selection. Editing one Visit keeps the other Visit rows, the saved group selection, the Score and the WAV members. Repeating the same explicit setting or clearing an absent setting returns the original archive bytes.
+
+These writers handle device-free OSTFP with one Production Session document. Other companions, package evidence, Audio Model, automation and host extensions yield `SDK.UNSUPPORTED_FORMAT`. An obsolete archive identity yields `SDK.STALE_ARTIFACT`. An unknown Comp or a group outside the Visit yields `SDK.UNRESOLVED_RESOURCE`. Invalid arguments or saved structure yield `SDK.INVALID_ARGUMENT` or `SDK.INVALID_STRUCTURE`. The ZIP limits apply to both archives, and `maxChecks` caps each validation or Visit inspection. A check exceeding its limit yields `SDK.RESOURCE_LIMIT`. The candidate is suitable for preview. The application owns revision-checked Save and Undo.
+
+```sh
+node examples/sdk/tools-editing/bind-production-wave.mjs --visit-comp bound.ostfp alternate.ostfp room-group fade-plan fade-repeat alternate-comp
+node examples/sdk/tools-editing/bind-production-wave.mjs --visit-silence alternate.ostfp silent.ostfp room-group fade-plan fade-repeat
+node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp silent.ostfp restored.ostfp room-group fade-plan fade-repeat
+```
+
+[Reference example](../../../../examples/sdk/tools-editing/bind-production-wave.mjs)
+
 ## Read a typed plug-in parameter catalog
 
 `parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` and `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog` validate one draft catalog from the host. The typed parameter rows contain an ID, name, capabilities and a numeric, boolean or choice domain. A readable row supplies its current value. Numeric rows carry a unit and can declare a linear native interval. Semantic metadata is optional and identifies its source.

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2459
+[全部记录](PROGRESS.md) · 2401–2460
+
+<a id="sdkからvisit別のcompを指定解除する"></a>
+## 通过 SDK 设置或清除指定 Visit 的 Comp
+
+TypeScript 和 Python 的公开 API 可以为指定 Visit 生成另一个 Comp 或显式静音的候选。清除覆盖后恢复 Take Group 的默认选择。两个 SDK 生成了完全一致的 OSTFP，并保留了另一 Visit 的选择及 WAV。包含设备或附属文档的项目编辑，以及独立 DAW 的验证仍待完成。
 
 <a id="sdk内部でvisit別のcomp選択を書き込む"></a>
 ## 在 SDK 内部写入指定 Visit 的 Comp 选择
