@@ -36,6 +36,13 @@ def float_storage(samples):
     return count, storage
 
 
+def native_size(value):
+    count = operator.index(value)
+    if not 0 <= count <= _SIZE_MAX:
+        raise ValueError("Expected a nonnegative native size.")
+    return count
+
+
 def positive_size(value):
     count = operator.index(value)
     if not 1 <= count <= _SIZE_MAX:

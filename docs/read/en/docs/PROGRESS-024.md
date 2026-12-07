@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2321
+[All entries](PROGRESS.md) · 2301–2322
+
+<a id="独立pythonから先読みフレーム数の上限を取得する"></a>
+## Expose the native limiter budget query to standalone Python
+
+The Python limiter example can query the native lookahead limit before constructing a limiter. It distinguishes an unavailable optional ABI symbol from a zero-frame result and rejects integers that cannot fit a native size. Windows checked the exact preparation boundary, both older library paths and the existing stereo render. The formal release remains on hold.
 
 <a id="c-abiから先読みフレーム数の上限を取得する"></a>
 ## Expose the limiter budget query through the C ABI

@@ -1,4 +1,22 @@
 {
+  "独立Pythonから先読みフレーム数の上限を取得する": {
+    "en": "Expose the native limiter budget query to standalone Python",
+    "ja": "独立Pythonから先読みフレーム数の上限を取得する",
+    "es": "Exponer a Python independiente la consulta de anticipación nativa",
+    "zh": "向独立 Python 提供本机前瞻上限查询"
+  },
+  "Pythonのリミッターサンプルが、リミッター生成の前に先読み上限を問い合わせられる。問い合わせが未対応の状態と結果0を区別し、FFIで桁あふれする整数を拒否する。Windowsで生成の境界、2種類の旧ライブラリでの互換性、既存の左右別処理を確認した。正式リリースは保留。": {
+    "en": "The Python limiter example can query the native lookahead limit before constructing a limiter. It distinguishes an unavailable optional ABI symbol from a zero-frame result and rejects integers that cannot fit a native size. Windows checked the exact preparation boundary, both older library paths and the existing stereo render. The formal release remains on hold.",
+    "ja": "Pythonのリミッターサンプルが、リミッター生成の前に先読み上限を問い合わせられる。問い合わせが未対応の状態と結果0を区別し、FFIで桁あふれする整数を拒否する。Windowsで生成の境界、2種類の旧ライブラリでの互換性、既存の左右別処理を確認した。正式リリースは保留。",
+    "es": "El ejemplo Python consulta el límite nativo antes de crear el limitador. Distingue un símbolo opcional no disponible de un límite de cero cuadros y rechaza enteros que no caben en un tamaño nativo. En Windows se comprobó el límite de preparación, dos bibliotecas anteriores y la renderización estéreo existente. La publicación formal sigue en pausa.",
+    "zh": "Python 限幅器示例可在创建限幅器之前查询本机上限，区分缺少可选符号与零帧结果，并拒绝超出本机大小范围的整数。Windows 验证了准确的准备边界、两种旧库的兼容路径以及原有立体声处理。正式发行仍暂缓。"
+  },
+  "Standalone Python exposes the same lookahead budget query. A missing optional ABI 1 symbol produces `None`; a present query can return zero if positive lookahead is unavailable.": {
+    "en": "Standalone Python exposes the same lookahead budget query. A missing optional ABI 1 symbol produces `None`; a present query can return zero if positive lookahead is unavailable.",
+    "ja": "独立Pythonでも同じ先読み上限を取得できます。オプションのABI 1シンボルがなければ `None`、シンボルがあり先読みを有効にできなければ0です。",
+    "es": "Python independiente ofrece la misma consulta. Si falta el símbolo opcional de la ABI 1 devuelve `None`; la consulta disponible puede devolver cero cuando no se permite anticipación.",
+    "zh": "独立 Python 提供同一前瞻上限查询。缺少可选 ABI 1 符号时返回 `None`；已提供查询但无法使用正前瞻时可返回零。"
+  },
   "C ABIから先読みフレーム数の上限を取得する": {
     "en": "Expose the limiter budget query through the C ABI",
     "ja": "C ABIから先読みフレーム数の上限を取得する",

@@ -755,6 +755,21 @@ python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames
 
 The command prints seven output frames per channel and a linear peak of 1.0. Blocks of 1, 2, 3, 5 and 8 frames produce identical Float32 output with the tested library. The tests compare both channels with a single interleaved render using the same settings. [Standalone Python example](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [Tests](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
 
+<a name="query-the-limiters-memory-budget-from-python"></a>
+
+##### Query the limiter’s memory budget from Python
+
+Call `max_lookahead_frames` before deciding how many frames to pass to `LookaheadSamplePeakLimiter`. A positive result is the native limit in frames. Zero means the stream or budget allows no positive lookahead. `None` means the loaded ABI 1 library lacks the query. Applications can handle that case while continuing to use their existing lookahead settings. Negative integers and values larger than native `size_t` raise `ValueError`.
+
+```python
+from portable_dsp_sample_peak_limiter import max_lookahead_frames
+
+maximum = max_lookahead_frames(
+    "./c-abi-install/lib/libportable_dsp_c.so",
+    sample_rate_hz=48000, max_block_frames=64, channels=2, max_history_bytes=256,
+)
+```
+
 <a name="run-the-planar-chain-on-a-wav-file"></a>
 
 ##### Run the planar chain on a WAV file

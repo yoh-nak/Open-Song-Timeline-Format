@@ -646,6 +646,8 @@ The C++ limiter can query its budget-constrained maximum lookahead for a selecte
 
 The optional C ABI 1 capability `sample-peak-limiter-lookahead-budget` exposes the same allocation-free limit query to C hosts.
 
+Standalone Python exposes the same lookahead budget query. A missing optional ABI 1 symbol produces `None`; a present query can return zero if positive lookahead is unavailable.
+
 The standalone planar WAV example feeds mono or stereo PCM through the low-pass and limiter in blocks. It preserves the input sample rate, channel count and duration. Its sample ceiling is configurable from −120 to 0 dBFS and defaults to −6 dBFS.
 
 The planar WAV example reports the actual written peak for each channel as a linear fraction of integer PCM full scale. Empty inputs yield zero for every channel.

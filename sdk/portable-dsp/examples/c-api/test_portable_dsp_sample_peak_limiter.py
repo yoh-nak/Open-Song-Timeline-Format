@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MIT
 import argparse
 from array import array
+import ctypes
 from pathlib import Path
 import sys
 import unittest
 
-from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter, SamplePeakLimiter
+from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter, SamplePeakLimiter, max_lookahead_frames
 
 
 class SamplePeakLimiterTests(unittest.TestCase):
@@ -91,6 +92,37 @@ class LookaheadLimiterTests(unittest.TestCase):
             library if path is None else path, sample_rate_hz=48000, max_block_frames=3, channels=2,
             **({"lookahead_frames": 2, "max_history_bytes": 1024} | settings),
         )
+
+    def test_budget_query_matches_creation_and_accepts_zero(self):
+        stream = {"sample_rate_hz": 48000, "max_block_frames": 3, "channels": 2}
+        budget = 256
+        maximum = max_lookahead_frames(library, **stream, max_history_bytes=budget)
+        self.assertGreater(maximum, 0)
+        with LookaheadSamplePeakLimiter(library, **stream, lookahead_frames=maximum, max_history_bytes=budget) as limiter:
+            self.assertEqual(limiter.latency_frames, maximum)
+        with self.assertRaises(ValueError):
+            LookaheadSamplePeakLimiter(library, **stream, lookahead_frames=maximum + 1, max_history_bytes=budget)
+        self.assertEqual(max_lookahead_frames(library, **stream, max_history_bytes=0), 0)
+        for overrides in ({"sample_rate_hz": float("nan")}, {"max_block_frames": 0}, {"channels": 0}):
+            with self.subTest(overrides=overrides):
+                self.assertEqual(max_lookahead_frames(library, **(stream | overrides), max_history_bytes=budget), 0)
+
+    def test_budget_query_rejects_integers_that_would_wrap(self):
+        valid = {"sample_rate_hz": 48000, "max_block_frames": 3, "channels": 2, "max_history_bytes": 256}
+        too_large = ctypes.c_size_t(-1).value + 1
+        for name in ("max_block_frames", "channels", "max_history_bytes"):
+            for value in (-1, too_large):
+                with self.subTest(name=name, value=value), self.assertRaises(ValueError):
+                    max_lookahead_frames(library, **(valid | {name: value}))
+
+    def test_older_abi_one_without_budget_query_still_creates_a_limiter(self):
+        path = budgetless_library or interleaved_library
+        if path is None:
+            self.skipTest("Requires an older ABI 1 library without the budget query.")
+        self.assertIsNone(max_lookahead_frames(path, sample_rate_hz=48000, max_block_frames=3, channels=2,
+                                               max_history_bytes=256))
+        with self.create(path) as limiter:
+            self.assertEqual(limiter.latency_frames, 2)
 
     def test_process_drain_and_reset(self):
         with self.create() as limiter:
@@ -193,9 +225,11 @@ if __name__ == "__main__":
     parser.add_argument("legacy_library", nargs="?", help="ABI 1 library without a limiter, or -")
     parser.add_argument("zero_lookahead_library", nargs="?", help="ABI 1 library without the lookahead limiter")
     parser.add_argument("--without-planar", help="ABI 1 lookahead limiter without separate-channel processing")
+    parser.add_argument("--without-budget-query", help="ABI 1 lookahead limiter without the memory-budget query")
     args = parser.parse_args()
     library = Path(args.library).resolve(strict=True)
     legacy_library = Path(args.legacy_library).resolve(strict=True) if args.legacy_library not in (None, "-") else None
     zero_lookahead_library = Path(args.zero_lookahead_library).resolve(strict=True) if args.zero_lookahead_library else None
     interleaved_library = Path(args.without_planar).resolve(strict=True) if args.without_planar else None
+    budgetless_library = Path(args.without_budget_query).resolve(strict=True) if args.without_budget_query else None
     unittest.main(argv=[sys.argv[0]])

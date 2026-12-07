@@ -793,6 +793,21 @@ python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames
 
 コマンドは各チャンネル7フレームと線形ピーク1.0を表示します。検証したライブラリではブロック長を1、2、3、5、8フレームに変えてもFloat32出力は同一でした。テストでは、同じ設定でインターリーブ処理した結果とも左右を照合します。 [独立Pythonの例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [テスト](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
 
+<a name="query-the-limiters-memory-budget-from-python"></a>
+
+##### Pythonで先読みのメモリ上限を問い合わせる
+
+`LookaheadSamplePeakLimiter` に渡す先読みフレーム数は、準備前に `max_lookahead_frames` で確認できます。正の整数は設定できる最大フレーム数です。0はストリーム構成や予算のため先読みを有効にできない状態、`None` は読み込んだABI 1ライブラリが問い合わせに未対応であることを表します。問い合わせが未対応のライブラリでも、既存の先読み設定で処理を続けられます。負の整数や `size_t` の範囲を超える整数は `ValueError` になります。
+
+```python
+from portable_dsp_sample_peak_limiter import max_lookahead_frames
+
+maximum = max_lookahead_frames(
+    "./c-abi-install/lib/libportable_dsp_c.so",
+    sample_rate_hz=48000, max_block_frames=64, channels=2, max_history_bytes=256,
+)
+```
+
 <a name="run-the-planar-chain-on-a-wav-file"></a>
 
 ##### WAVファイルにローパスと先読みリミッターを適用する

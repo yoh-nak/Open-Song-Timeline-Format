@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立Pythonから先読みフレーム数の上限を取得する
+
+Pythonのリミッターサンプルが、リミッター生成の前に先読み上限を問い合わせられる。問い合わせが未対応の状態と結果0を区別し、FFIで桁あふれする整数を拒否する。Windowsで生成の境界、2種類の旧ライブラリでの互換性、既存の左右別処理を確認した。正式リリースは保留。
+
 ## C ABIから先読みフレーム数の上限を取得する
 
 Cホストが、リミッターを生成する前に先読みの最大フレーム数を取得できる。ABI 1に機能IDを追加した。Cの実行例では、取得値で生成できること、その次の値で失敗すること、先読みを設定できない状態とNULL出力を確認した。正式リリースは保留。

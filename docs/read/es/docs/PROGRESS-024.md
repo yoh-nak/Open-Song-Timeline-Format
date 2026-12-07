@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2321
+[Todos los registros](PROGRESS.md) · 2301–2322
+
+<a id="独立pythonから先読みフレーム数の上限を取得する"></a>
+## Exponer a Python independiente la consulta de anticipación nativa
+
+El ejemplo Python consulta el límite nativo antes de crear el limitador. Distingue un símbolo opcional no disponible de un límite de cero cuadros y rechaza enteros que no caben en un tamaño nativo. En Windows se comprobó el límite de preparación, dos bibliotecas anteriores y la renderización estéreo existente. La publicación formal sigue en pausa.
 
 <a id="c-abiから先読みフレーム数の上限を取得する"></a>
 ## Exponer la consulta de anticipación a través de la ABI de C

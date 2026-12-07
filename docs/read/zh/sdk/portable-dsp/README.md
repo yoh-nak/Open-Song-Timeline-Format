@@ -793,6 +793,21 @@ python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames
 
 命令输出每声道七帧及 1.0 的线性峰值。使用经验证的库时，1、2、3、5 和 8 帧的分块产生相同的 Float32 输出。测试将两个声道与相同设置的单块交错处理结果进行比较。 [独立 Python 示例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [测试](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
 
+<a name="query-the-limiters-memory-budget-from-python"></a>
+
+##### 从 Python 查询限幅器的前瞻内存预算
+
+在为 `LookaheadSamplePeakLimiter` 选择前瞻帧数之前，可调用 `max_lookahead_frames`。正数是本机允许的最大帧数。零表示流配置或预算不支持正前瞻。`None` 表示已加载的 ABI 1 库未提供此查询，应用仍可使用已有前瞻设置。负整数和超出本机 `size_t` 范围的整数会引发 `ValueError`。
+
+```python
+from portable_dsp_sample_peak_limiter import max_lookahead_frames
+
+maximum = max_lookahead_frames(
+    "./c-abi-install/lib/libportable_dsp_c.so",
+    sample_rate_hz=48000, max_block_frames=64, channels=2, max_history_bytes=256,
+)
+```
+
 <a name="run-the-planar-chain-on-a-wav-file"></a>
 
 ##### 用分声道处理链处理 WAV

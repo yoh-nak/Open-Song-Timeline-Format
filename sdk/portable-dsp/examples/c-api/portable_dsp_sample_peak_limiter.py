@@ -7,7 +7,7 @@ import operator
 from pathlib import Path
 import sys
 
-from portable_dsp_native import PreparedPlanarStream, positive_size
+from portable_dsp_native import PreparedPlanarStream, load_library, native_size, positive_size
 
 
 def _release_frames(value):
@@ -27,6 +27,23 @@ class SamplePeakLimiter(PreparedPlanarStream):
             sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames, channels=channels,
             settings=((ctypes.c_double, ceiling_db), (ctypes.c_size_t, _release_frames(release_frames))),
         )
+
+
+def max_lookahead_frames(library_path, *, sample_rate_hz, max_block_frames, channels, max_history_bytes) -> int | None:
+    """Return the native frame limit, or None if an older ABI 1 library lacks the query."""
+    rate = float(sample_rate_hz)
+    block_size, channel_count, budget = map(native_size, (max_block_frames, channels, max_history_bytes))
+    library = load_library(library_path)
+    query = getattr(library, "portable_dsp_c_sample_peak_limiter_max_lookahead_frames", None)
+    if query is None:
+        return None
+    query.argtypes = [ctypes.c_double, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
+    query.restype = ctypes.c_int32
+    limit = ctypes.c_size_t()
+    status = query(rate, block_size, channel_count, budget, ctypes.byref(limit))
+    if status != 0:
+        raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+    return limit.value
 
 
 class LookaheadSamplePeakLimiter(PreparedPlanarStream):

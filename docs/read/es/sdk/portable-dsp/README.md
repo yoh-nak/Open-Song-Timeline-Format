@@ -793,6 +793,21 @@ python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames
 
 El comando devuelve siete fotogramas por canal y un pico lineal de 1.0. Los bloques de 1, 2, 3, 5 y 8 fotogramas producen la misma salida Float32 con la biblioteca probada. La prueba compara ambos canales con un único render entrelazado usando los mismos ajustes. [Ejemplo autónomo de Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [Pruebas](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
 
+<a name="query-the-limiters-memory-budget-from-python"></a>
+
+##### Consultar desde Python el presupuesto de anticipación
+
+Llama a `max_lookahead_frames` antes de seleccionar los cuadros para `LookaheadSamplePeakLimiter`. Un resultado positivo es el máximo nativo en cuadros. Cero indica que el flujo o el presupuesto no permite anticipación. `None` indica que la biblioteca ABI 1 cargada carece de la consulta. La aplicación puede mantener sus ajustes de anticipación existentes en ese caso. Los enteros negativos o mayores que el `size_t` nativo provocan `ValueError`.
+
+```python
+from portable_dsp_sample_peak_limiter import max_lookahead_frames
+
+maximum = max_lookahead_frames(
+    "./c-abi-install/lib/libportable_dsp_c.so",
+    sample_rate_hz=48000, max_block_frames=64, channels=2, max_history_bytes=256,
+)
+```
+
 <a name="run-the-planar-chain-on-a-wav-file"></a>
 
 ##### Procesar un WAV con la cadena por canales
