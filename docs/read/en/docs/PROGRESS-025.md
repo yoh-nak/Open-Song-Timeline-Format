@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2430
+[All entries](PROGRESS.md) · 2401–2431
+
+<a id="素材がない無効なclap経路のゲインを保存してundoする"></a>
+## Save and undo gain on a disabled CLAP route with an unbound source
+
+Preview, save, reopen, and undo a gain change on the disabled detector route. The source remains unbound and the audio matches after save and Undo. In the earlier 44.1 kHz run, the GitHub Linux, macOS, and Windows reopens matched all 3000 stereo frames byte for byte.
 
 <a id="素材がない無効なclap検出経路を再オープンする"></a>
 ## Reopen a disabled CLAP detector with an unbound source

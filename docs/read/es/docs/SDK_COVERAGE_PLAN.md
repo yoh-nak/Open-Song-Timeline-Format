@@ -714,6 +714,8 @@ La prueba de una ruta nativa desactivada usa un canal de origen sin silenciar. E
 
 Un detector nativo desactivado puede reabrirse con un recurso de origen guardado sin vincular. La observación identifica el recurso y registra el hash de la señal silenciosa enrutada. Se conservan el paquete original y la ruta guardada. La prueba habilita la misma ruta y comprueba que no se escribe una captura.
 
+La prueba prepara un cambio de ganancia en una ruta nativa desactivada con un WAV sin vincular. TypeScript y Python producen los mismos miembros del paquete. La confirmación cambia la ganancia y el hash de Production, y conserva la referencia sin vincular. La reapertura tras guardar y deshacer conserva la salida estéreo. Deshacer restaura el archivo original byte a byte.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

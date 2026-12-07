@@ -25,6 +25,8 @@ NATIVE_CASES = {
     "nativeDetectorIgnoresMute": "native-detector-postFader-muted-independent",
     "nativeDetectorDisabled": "native-detector-postFader-disabled",
     "nativeDetectorDisabledUnbound": "native-detector-postFader-disabled-unbound",
+    "nativeDetectorUnboundGainEdited": "native-detector-unbound-gain-edited",
+    "nativeDetectorUnboundGainUndone": "native-detector-unbound-gain-undone",
 }
 NATIVE_REOPENS = {
     "nativeAdapter": ("nativeDetectorFractional", "native-regions"),
@@ -36,6 +38,8 @@ NATIVE_REOPENS = {
     "nativeAdapterIgnoresMute": ("nativeDetectorIgnoresMute", "native-regions-postFader-muted-independent"),
     "nativeAdapterDisabled": ("nativeDetectorDisabled", "native-regions-postFader-disabled"),
     "nativeAdapterDisabledUnbound": ("nativeDetectorDisabledUnbound", "native-regions-postFader-disabled-unbound"),
+    "nativeAdapterUnboundGainEdited": ("nativeDetectorUnboundGainEdited", "native-regions-unbound-gain-edited"),
+    "nativeAdapterUnboundGainUndone": ("nativeDetectorUnboundGainUndone", "native-regions-unbound-gain-undone"),
 }
 
 

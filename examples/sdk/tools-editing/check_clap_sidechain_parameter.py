@@ -27,7 +27,7 @@ from ostf_sdk import (
 )
 from check_clap_sidechain_evidence import (
     NATIVE_OBSERVATION_LAYOUT, SAVED_PROCESSOR, check_pcm, identity, inspect_inputs, pack_stereo, pcm_layout,
-    save_replay_evidence, verify_saved_reopen,
+    save_replay_evidence, verify_native_detector_evidence, verify_saved_reopen,
 )
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import (
@@ -800,7 +800,73 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             (evidence / "project.ostfp").write_bytes(archive)
             (evidence / "output.f32le").write_bytes(capture)
             (evidence / "observation.json").write_bytes(observation_path.read_bytes())
+            if not bind_detector_source:
+                check_unbound_detector_gain(command, directory, export_replay, saved, package, route, observation, capture)
         print("Both references matched saved input crops, detector signal and native stereo PCM.")
+
+
+def check_unbound_detector_gain(command, directory, export_replay, saved, package, route, observation, capture):
+    """Preview, save, reopen and undo a gain change on one disabled connection."""
+    channel_id, target = observation["device"]["channelId"], route["targetDeviceId"]
+    old_bytes = package.original
+    new_gain = -12
+    database = directory / "unbound-detector-gain.sqlite"
+
+    def storage():
+        return closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes))
+
+    with storage() as store:
+        assert store.replace("unbound-detector", None, old_bytes, "open").revision == "1"
+        preview = replace_ostfp_sidechain_gain(old_bytes.copy_bytes(), old_bytes.identify(), LIMITS, route["id"], target, new_gain)
+        base = store.read("unbound-detector")
+        assert base.revision == "1" and base.bytes.copy_bytes() == saved.read_bytes() == old_bytes.copy_bytes()
+    js_candidate = directory / "unbound-gain-js.ostfp"
+    subprocess.run(["node", HERE / "edit-sidechain-gain.mjs", saved, js_candidate, route["id"], target, str(new_gain)],
+                   check=True, timeout=30)
+    with ZipFile(BytesIO(old_bytes.copy_bytes())) as original, ZipFile(BytesIO(preview.copy_bytes())) as candidate, ZipFile(js_candidate) as js:
+        members = original.namelist()
+        assert set(members) == set(candidate.namelist()) == set(js.namelist())
+        assert all(candidate.read(name) == js.read(name) for name in members)
+        assert {name for name in members if original.read(name) != candidate.read(name)} == {"manifest.json", PRODUCTION}
+        before_manifest = json.loads(original.read("manifest.json"))
+        after_manifest = json.loads(candidate.read("manifest.json"))
+        assert after_manifest == {**before_manifest, "documents": [{**before_manifest["documents"][0],
+                                                                     "sha256": identity(candidate.read(PRODUCTION))["sha256"]}]}
+        original_production = json.loads(original.read(PRODUCTION))
+        assert json.loads(candidate.read(PRODUCTION)) == {**original_production, "sidechainConnections": [{**route, "gainDb": new_gain}]}
+
+    with storage() as store:
+        assert store.replace("unbound-detector", base.revision, preview, "apply").revision == "2"
+
+    def export_reopened(label, reopened, gain):
+        data = reopened.bytes.copy_bytes()
+        assert inspect_edition_ostfp(data, LIMITS).unbound_resources == package.unbound_resources
+        folder = export_replay / label
+        folder.mkdir()
+        archive_path = folder / "project.ostfp"
+        archive_path.write_bytes(data)
+        observation_path = folder / "observation.json"
+        expected_capture = observation["capture"]
+        reply = subprocess.check_output(["node", HERE / "replay-clap-sidechain.mjs", archive_path, *command[:2], channel_id,
+                                         target, observation_path, str(expected_capture["frames"]), str(expected_capture["sampleRate"])], timeout=30)
+        pcm = b64decode(json.loads(reply)["pcm"], validate=True)
+        assert capture == pcm
+        (folder / "output.f32le").write_bytes(pcm)
+        assert verify_native_detector_evidence(folder) == expected_capture["frames"]
+        report = json.loads(observation_path.read_bytes())
+        assert report["detector"]["routeProcessing"]["gainDb"] == gain
+
+    with storage() as store:
+        applied = store.read("unbound-detector")
+        assert applied.revision == "2" and applied.bytes.copy_bytes() == preview.copy_bytes()
+        export_reopened("native-detector-unbound-gain-edited", applied, new_gain)
+        assert store.replace("unbound-detector", applied.revision, old_bytes, "undo").revision == "3"
+        assert store.replace("unbound-detector", applied.revision, preview, "stale-save").state == "conflict"
+    with storage() as store:
+        undone = store.read("unbound-detector")
+        assert undone.revision == "3" and undone.bytes.copy_bytes() == old_bytes.copy_bytes()
+        export_reopened("native-detector-unbound-gain-undone", undone, route["gainDb"])
+    print("Saved and undid an unbound detector gain edit, with silent detector output after both reopens.")
 
 
 def check_detector_taps(command, directory, project, bindings, route, initial, compare_js):

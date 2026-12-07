@@ -1,4 +1,6 @@
 {
+  "素材がない無効なCLAP経路のゲインを保存してUndoする": "Save and undo gain on a disabled CLAP route with an unbound source",
+  "無効な検出経路のゲインを変更し、プレビュー、保存、再オープン、Undoを確認した。素材の未束縛状態を維持し、保存後もUndo後も同じ音声を出力する。先行する44.1 kHzの試験では、GitHubのLinux・macOS・Windowsで再オープンしたステレオ3,000フレームがバイト単位で一致した。": "Preview, save, reopen, and undo a gain change on the disabled detector route. The source remains unbound and the audio matches after save and Undo. In the earlier 44.1 kHz run, the GitHub Linux, macOS, and Windows reopens matched all 3000 stereo frames byte for byte.",
   "素材がない無効なCLAP検出経路を再オープンする": "Reopen a disabled CLAP detector with an unbound source",
   "OSTFPのリージョンと素材IDを保持し、検出用WAVとManifestの素材束縛だけを外した。経路を無効にしたままなら、WAVがあるときと同じ主入力を出力する。同じ経路を有効にすると、素材がないため再生を拒否する。先行するWAVありの試験では、GitHubのLinuxとWindowsの出力が3,000フレームすべて一致した。": "The OSTFP retains the Region and asset IDs while omitting the detector WAV and its Manifest binding. With the route disabled, the program output matches the case with the WAV present. Enabling the same route refuses playback because the source asset is unbound. In the earlier run with the WAV present, the GitHub Linux and Windows outputs matched over all 3000 frames.",
   "無効にしたCLAP検出経路を再オープンする": "Reopen a disabled CLAP detector route",

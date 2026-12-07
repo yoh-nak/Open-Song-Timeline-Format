@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2430
+[Todos los registros](PROGRESS.md) · 2401–2431
+
+<a id="素材がない無効なclap経路のゲインを保存してundoする"></a>
+## Guardar y deshacer la ganancia de una ruta CLAP desactivada con origen sin vincular
+
+Se verifica la vista previa, el guardado, la reapertura y la reversión de un cambio de ganancia en la ruta desactivada. El origen sigue sin vincular y el audio coincide tras guardar y deshacer. En la prueba anterior a 44,1 kHz, las reaperturas de GitHub en Linux, macOS y Windows coincidieron byte a byte en las 3000 tramas estéreo.
 
 <a id="素材がない無効なclap検出経路を再オープンする"></a>
 ## Reabrir un detector CLAP desactivado con un origen sin vincular

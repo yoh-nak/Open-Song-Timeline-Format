@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 素材がない無効なCLAP経路のゲインを保存してUndoする
+
+無効な検出経路のゲインを変更し、プレビュー、保存、再オープン、Undoを確認した。素材の未束縛状態を維持し、保存後もUndo後も同じ音声を出力する。先行する44.1 kHzの試験では、GitHubのLinux・macOS・Windowsで再オープンしたステレオ3,000フレームがバイト単位で一致した。
+
 ## 素材がない無効なCLAP検出経路を再オープンする
 
 OSTFPのリージョンと素材IDを保持し、検出用WAVとManifestの素材束縛だけを外した。経路を無効にしたままなら、WAVがあるときと同じ主入力を出力する。同じ経路を有効にすると、素材がないため再生を拒否する。先行するWAVありの試験では、GitHubのLinuxとWindowsの出力が3,000フレームすべて一致した。
