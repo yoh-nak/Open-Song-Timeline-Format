@@ -790,12 +790,14 @@ Run `python examples/c-api/portable_dsp_planar_chain_wav.py --describe` to read 
 To compare the WAV before and after processing, use the example client to connect to a second local MCP server for inspection. The client measures the new file in windows and checks the maximum per channel against the processor receipt. `comparison` contains the before and after peak and RMS values for each window. `inspectionPeakLinear` lists the independently measured output peaks. The client reports an error if the peaks disagree.
 
 ```sh
-python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --frames-per-window 1024
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --lookahead-frames 6 --max-history-bytes 256 --frames-per-window 1024
 ```
 
 The client reads the inspector’s advertised window limit and requests successive ranges for longer WAV files. The combined `comparison.windows` keeps the requested window size and absolute frame positions, including the shorter final window.
 
 Add `--summary-only` to the planar-chain command to get `comparisonSummary` with whole-file peak and RMS before and after processing, plus their deltas. The inspector measures the full range as a single window. The response contains only the range totals for this mode, and an empty file reports zero per channel.
+
+Pass `--lookahead-frames` and `--max-history-bytes` alongside `--planar-chain-ceiling-db` to compare the WAV written with a particular lookahead. The comparison works in both windowed and `--summary-only` modes. For a non-default lookahead, `audioResult.latencyFrames` reports the number of compensated startup frames.
 
 <a name="python-sine-voice"></a>
 

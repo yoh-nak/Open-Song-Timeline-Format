@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2323
+[All entries](PROGRESS.md) · 2301–2324
+
+<a id="指定した先読みで書き出したwavを比較する"></a>
+## Compare WAV renders using a selected lookahead
+
+The independent comparison client forwards optional lookahead and history budget settings to the planar WAV tool. It verifies the reported latency and measures the resulting WAV through the separate inspector. The CLI refuses these settings for other processing modes. The formal release remains on hold.
 
 <a id="wav処理で先読みフレーム数と履歴用メモリを指定する"></a>
 ## Configure compensated lookahead in the standalone planar WAV chain

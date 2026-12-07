@@ -1,4 +1,22 @@
 {
+  "指定した先読みで書き出したWAVを比較する": {
+    "en": "Compare WAV renders using a selected lookahead",
+    "ja": "指定した先読みで書き出したWAVを比較する",
+    "es": "Comparar WAV procesados con una anticipación elegida",
+    "zh": "比较使用指定前瞻写出的 WAV"
+  },
+  "独立した比較クライアントが、先読みフレーム数と履歴用メモリ上限をWAV処理ツールに渡す。報告された先読みを確認し、結果のWAVを別の解析サーバーで測定する。他の処理モードでこれらの指定を使うとCLIは拒否する。正式リリースは保留。": {
+    "en": "The independent comparison client forwards optional lookahead and history budget settings to the planar WAV tool. It verifies the reported latency and measures the resulting WAV through the separate inspector. The CLI refuses these settings for other processing modes. The formal release remains on hold.",
+    "ja": "独立した比較クライアントが、先読みフレーム数と履歴用メモリ上限をWAV処理ツールに渡す。報告された先読みを確認し、結果のWAVを別の解析サーバーで測定する。他の処理モードでこれらの指定を使うとCLIは拒否する。正式リリースは保留。",
+    "es": "El cliente de comparación independiente pasa los ajustes opcionales de anticipación y memoria de historial a la herramienta WAV. Comprueba la latencia indicada y mide el WAV resultante mediante el inspector separado. La CLI rechaza estos ajustes en otros modos. La publicación formal sigue en pausa.",
+    "zh": "独立比较客户端将可选的前瞻和历史内存设置传给 WAV 处理工具，核对报告的延迟，并通过独立检查服务测量输出 WAV。CLI 在其他处理模式下拒绝这些参数。正式发行仍暂缓。"
+  },
+  "The independent comparison client can forward the selected lookahead and history budget before measuring the resulting WAV, using either windowed comparison or a whole-file summary.": {
+    "en": "The independent comparison client can forward the selected lookahead and history budget before measuring the resulting WAV, using either windowed comparison or a whole-file summary.",
+    "ja": "独立した比較クライアントも、指定した先読みと履歴メモリの上限で書き出したWAVを、区間比較またはファイル全体の要約で測定できます。",
+    "es": "El cliente de comparación independiente transmite la anticipación y el presupuesto elegidos y mide el WAV resultante por ventanas o con un resumen de todo el archivo.",
+    "zh": "独立比较客户端可传入所选前瞻和历史预算，再对输出 WAV 分窗口比较或进行全文件汇总。"
+  },
   "WAV処理で先読みフレーム数と履歴用メモリを指定する": {
     "en": "Configure compensated lookahead in the standalone planar WAV chain",
     "ja": "WAV処理で先読みフレーム数と履歴用メモリを指定する",

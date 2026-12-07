@@ -12,6 +12,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from portable_dsp_fir_wav import parse_coefficient_array
+from portable_dsp_planar_chain import DEFAULT_LOOKAHEAD_FRAMES
 from portable_dsp_sine_voice_wav import read_sine_voice_program
 
 
@@ -162,13 +163,21 @@ async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *,
 
 
 async def planar_chain_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
-                                   ceiling_db, frames_per_window, summary_only=False):
+                                   ceiling_db, frames_per_window, summary_only=False,
+                                   lookahead_frames=None, max_history_bytes=None):
+    settings = {"ceilingDb": ceiling_db}
+    if lookahead_frames is not None:
+        settings["lookaheadFrames"] = lookahead_frames
+    if max_history_bytes is not None:
+        settings["maxHistoryBytes"] = max_history_bytes
     result = await _process_and_compare(
         library, inspect_adapter, wav_tool, directory, source=source, destination=destination,
-        tool="portable_dsp_wav_planar_chain", settings={"ceilingDb": ceiling_db},
+        tool="portable_dsp_wav_planar_chain", settings=settings,
         frames_per_window=None if summary_only else frames_per_window,
     )
     audio = result["audioResult"]
+    if lookahead_frames is not None and audio.get("latencyFrames", DEFAULT_LOOKAHEAD_FRAMES) != lookahead_frames:
+        raise RuntimeError("The planar chain reported a different lookahead from the requested value.")
     comparison = result["comparison"]
     if (comparison["frames"], comparison["channels"], comparison["sampleRateHz"]) != (
         audio["outputFrames"], audio["channels"], audio["sampleRateHz"],
@@ -236,6 +245,8 @@ def main():
     parser.add_argument("--makeup-db", type=float)
     parser.add_argument("--frames-per-window", type=int, default=4096, help="Window size for peak and RMS comparison")
     parser.add_argument("--summary-only", action="store_true", help="Report whole-file peaks and RMS for the planar chain.")
+    parser.add_argument("--lookahead-frames", type=int, help="Positive lookahead for the planar chain.")
+    parser.add_argument("--max-history-bytes", type=int, help="Native history budget for the planar chain.")
     options = parser.parse_args()
     backend = (options.library, options.inspect_adapter, options.wav_tool, options.audio_directory)
     files = {"source": options.source, "destination": options.destination}
@@ -250,6 +261,10 @@ def main():
         parser.error("Use --sample-bits with --sine-program.")
     if options.summary_only and options.planar_chain_ceiling_db is None:
         parser.error("Use --summary-only with --planar-chain-ceiling-db.")
+    if options.planar_chain_ceiling_db is None and (
+        options.lookahead_frames is not None or options.max_history_bytes is not None
+    ):
+        parser.error("Use --lookahead-frames and --max-history-bytes with --planar-chain-ceiling-db.")
     if options.delay_frames is not None:
         operation = delay_and_inspect(*backend, **files, delay_frames=options.delay_frames)
     else:
@@ -274,7 +289,8 @@ def main():
         elif options.planar_chain_ceiling_db is not None:
             operation = planar_chain_and_compare(
                 *backend, **files, ceiling_db=options.planar_chain_ceiling_db, frames_per_window=options.frames_per_window,
-                summary_only=options.summary_only,
+                summary_only=options.summary_only, lookahead_frames=options.lookahead_frames,
+                max_history_bytes=options.max_history_bytes,
             )
         elif options.coefficients_json is not None:
             operation = fir_and_compare(*backend, **files, coefficients=options.coefficients_json,

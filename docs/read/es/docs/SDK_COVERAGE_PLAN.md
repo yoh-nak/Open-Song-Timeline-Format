@@ -655,6 +655,8 @@ Python independiente ofrece la misma consulta. Si falta el símbolo opcional de 
 
 La cadena WAV permite elegir la anticipación y el presupuesto de historial, compensa la latencia y comprueba el presupuesto antes de publicar el archivo.
 
+El cliente de comparación independiente transmite la anticipación y el presupuesto elegidos y mide el WAV resultante por ventanas o con un resumen de todo el archivo.
+
 El ejemplo WAV independiente pasa PCM mono o estéreo en bloques por el paso bajo y el limitador. Conserva la frecuencia de muestreo, el número de canales y la duración de la entrada. El techo de muestras admite valores de −120 a 0 dBFS y su valor predeterminado es −6 dBFS.
 
 El ejemplo WAV por canales informa el pico realmente escrito en cada canal como fracción lineal de la escala completa del PCM entero. Las entradas vacías devuelven cero en cada canal.

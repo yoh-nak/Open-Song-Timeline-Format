@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 指定した先読みで書き出したWAVを比較する
+
+独立した比較クライアントが、先読みフレーム数と履歴用メモリ上限をWAV処理ツールに渡す。報告された先読みを確認し、結果のWAVを別の解析サーバーで測定する。他の処理モードでこれらの指定を使うとCLIは拒否する。正式リリースは保留。
+
 ## WAV処理で先読みフレーム数と履歴用メモリを指定する
 
 独立WAVサンプルで、CLI・Python・MCPから先読みフレーム数と履歴メモリの上限を指定できる。既定値と従来の出力報告は維持した。短い入力より先読みが長い場合も出力は入力と同じ長さになり、予算超過時は出力ファイルを公開しない。正式リリースは保留。

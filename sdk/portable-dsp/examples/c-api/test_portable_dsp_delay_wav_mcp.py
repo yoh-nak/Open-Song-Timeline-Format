@@ -1159,11 +1159,13 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
 def check_planar_inspection_chain(command, directory):
     args = ["--planar-chain-ceiling-db", "-12", "--frames-per-window", "2"]
     original = (directory / "planar-in.wav").read_bytes()
+    custom_settings = ["--lookahead-frames", "6", "--max-history-bytes", "256"]
     report = json.loads(subprocess.check_output(
-        [*command, "planar-in.wav", "planar-inspected.wav", *args], timeout=30,
+        [*command, "planar-in.wav", "planar-inspected.wav", *args, *custom_settings], timeout=30,
     ))
     assert report["artifact"] == {"name": "planar-inspected.wav", "mediaType": "audio/wav"}
     assert report["audioResult"]["outputFrames"] == 3 and report["audioResult"]["sampleBits"] == 24
+    assert report["audioResult"]["latencyFrames"] == 6
     assert report["comparison"]["afterSampleBits"] == 24
     first, last = report["comparison"]["windows"]
     assert (first["startFrame"], first["frames"], last["startFrame"], last["frames"]) == (0, 2, 2, 1)
@@ -1172,7 +1174,13 @@ def check_planar_inspection_chain(command, directory):
     peaks = [first["afterPeakLinear"][0], last["afterPeakLinear"][1]]
     assert report["inspectionPeakLinear"] == report["audioResult"]["outputPeakLinear"] == peaks
     assert (directory / "planar-in.wav").read_bytes() == original
-    assert (directory / "planar-inspected.wav").read_bytes() == (directory / "planar-out.wav").read_bytes()
+    assert (directory / "planar-inspected.wav").read_bytes() == (directory / "planar-custom.wav").read_bytes()
+    invalid_mode = subprocess.run(
+        [*command, "empty.wav", "planar-wrong-mode.wav", "--delay-frames", "2", *custom_settings],
+        capture_output=True, text=True, timeout=30, check=False,
+    )
+    assert invalid_mode.returncode == 2 and "with --planar-chain-ceiling-db" in invalid_mode.stderr
+    assert not (directory / "planar-wrong-mode.wav").exists()
     empty = json.loads(subprocess.check_output(
         [*command, "empty.wav", "planar-empty-inspected.wav", *args], timeout=30,
     ))

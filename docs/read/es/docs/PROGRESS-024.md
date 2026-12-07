@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2323
+[Todos los registros](PROGRESS.md) · 2301–2324
+
+<a id="指定した先読みで書き出したwavを比較する"></a>
+## Comparar WAV procesados con una anticipación elegida
+
+El cliente de comparación independiente pasa los ajustes opcionales de anticipación y memoria de historial a la herramienta WAV. Comprueba la latencia indicada y mide el WAV resultante mediante el inspector separado. La CLI rechaza estos ajustes en otros modos. La publicación formal sigue en pausa.
 
 <a id="wav処理で先読みフレーム数と履歴用メモリを指定する"></a>
 ## Configurar la anticipación compensada en la cadena WAV independiente

@@ -829,12 +829,14 @@ JSON 报告按 WAV 存储声道的顺序给出 `outputPeakLinear`。每个值是
 要比较处理前后的 WAV，可让示例客户端连接第二个本地 MCP 服务执行检查。客户端分窗口测量写出的音频，并将各声道最大值与处理报告核对。`comparison` 包含每个窗口处理前后的峰值和 RMS，`inspectionPeakLinear` 列出独立测得的输出峰值。峰值不一致时，客户端会报告错误。
 
 ```sh
-python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --frames-per-window 1024
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --lookahead-frames 6 --max-history-bytes 256 --frames-per-window 1024
 ```
 
 客户端读取检查服务公布的窗口数量上限，并对更长的 WAV 依次请求多个范围。汇总后的 `comparison.windows` 保留所请求的窗口大小与相对于文件开头的帧位置，最后一个不足整窗的区间也保持实际长度。
 
 如只需处理前后整个文件的峰值、RMS 及差值，可向处理链命令添加 `--summary-only`，读取 `comparisonSummary`。检查服务将整个范围作为单个窗口测量，只返回整段统计值。空文件的各声道均为零。
+
+将 `--lookahead-frames` 和 `--max-history-bytes` 与 `--planar-chain-ceiling-db` 一起传入，即可比较指定前瞻写出的 WAV。分窗口和 `--summary-only` 模式均适用。前瞻不同于默认值时，`audioResult.latencyFrames` 表示已补偿的起始帧数。
 
 <a name="python-sine-voice"></a>
 

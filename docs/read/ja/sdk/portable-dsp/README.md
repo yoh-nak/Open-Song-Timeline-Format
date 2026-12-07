@@ -829,12 +829,14 @@ JSONの `outputPeakLinear` は、WAVに保存されたチャンネル順に並�
 処理前後のWAVを比較するには、サンプルクライアントを使って解析用のローカルMCPにも接続します。書き出したWAVを区間ごとに測定し、チャンネルごとの最大値を処理時の報告と照合します。`comparison` には区間ごとの処理前後のピークとRMSが入り、`inspectionPeakLinear` には解析側で実測した出力のピークが入ります。値が一致しなければエラーを報告します。
 
 ```sh
-python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --frames-per-window 1024
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --lookahead-frames 6 --max-history-bytes 256 --frames-per-window 1024
 ```
 
 解析サーバーが一度に返せる区間数をクライアントが取得し、上限を超えるWAVは複数の範囲に分けて測定します。結果の `comparison.windows` には指定した区間幅とファイル先頭からのフレーム位置が入り、最後の区間が短い場合もその長さを保持します。
 
 処理前後のファイル全体のピークとRMSだけが必要なら、コマンドに `--summary-only` を加えます。解析側は全フレームを一度に測定し、`comparisonSummary` にチャンネル別のピーク、RMS、処理前後の差を返します。空のファイルでは各値が0になります。
+
+比較CLIでも `--planar-chain-ceiling-db` と一緒に `--lookahead-frames` と `--max-history-bytes` を指定できます。指定どおりに処理したWAVを、区間ごとの比較と `--summary-only` のどちらでも解析できます。既定値と異なる先読みを使う場合、補正したフレーム数は `audioResult.latencyFrames` に入ります。
 
 <a name="python-sine-voice"></a>
 
