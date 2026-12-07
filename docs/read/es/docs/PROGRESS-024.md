@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2317
+[Todos los registros](PROGRESS.md) · 2301–2318
+
+<a id="cでローパスとリミッターの設定範囲を公開する"></a>
+## Exponer rangos tipados para preparar el filtro y el limitador en C++
+
+El paso bajo y el limitador publican descriptores tipados de corte, techo, recuperación y anticipación en C++. La preparación usa los mismos límites. El ejemplo con la biblioteca instalada prueba el límite del corte a 48 kHz, los extremos y valores no válidos del limitador y el presupuesto de memoria de anticipación. La publicación formal sigue en pausa.
 
 <a id="インストール済みcライブラリで左右別の処理をつなぐ"></a>
 ## Ejecutar un filtro y un limitador por canales con la biblioteca C++ instalada

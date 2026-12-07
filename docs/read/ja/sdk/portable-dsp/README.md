@@ -1579,6 +1579,22 @@ ctest --test-dir example-build -C Release -R '^portable_dsp_planar_effect_chain$
 
 CTestでは1・2・3・5・8フレームに分割し、1ブロックのインターリーブ処理とFloat32サンプルを照合します。空の入力と1フレームの入力も確認します。7フレームの入力ではリニアピークが1.0になります。 [実行例のソース](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
 
+<a name="inspect-c-preparation-parameters"></a>
+
+### C++で準備パラメーターの範囲を取得する
+
+処理の準備前に、コントロールに単位と入力範囲を表示するためのパラメーター記述を取得できます。各記述にはID、単位、型付きの上下限、境界値を含むかどうかが入ります。処理側も準備時に同じ境界を使います。
+
+```cpp
+const auto cutoff = portable_dsp::OnePoleLowPass::cutoff_parameter(48000.0);
+const auto ceiling = portable_dsp::SamplePeakLimiter::ceiling_parameter();
+const auto release = portable_dsp::SamplePeakLimiter::release_parameter();
+const auto lookahead = portable_dsp::SamplePeakLimiter::lookahead_parameter();
+const bool supported_cutoff = cutoff && cutoff->contains(12000.0);
+```
+
+サンプルレートの半分が正の有限値にならない場合、カットオフの問い合わせは `std::nullopt` を返します。48 kHzの場合、カットオフは0 Hzより大きく24 kHz未満です。リミッターの上限は−120〜0 dBFS、リリースは0〜16,777,216フレーム、先読みは1〜16,777,216フレームです。リミッターの各範囲は両端を含みます。`prepare`・`prepare_lookahead` は、ストリーム構成や先読み履歴用のメモリ上限も確認します。 [パラメーター記述のヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/parameter_descriptor.hpp)
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>

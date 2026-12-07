@@ -6,6 +6,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <limits>
 
 namespace {
 
@@ -18,6 +19,40 @@ constexpr std::size_t history_bytes = 1024;
 
 template <std::size_t Frames>
 using Stereo = std::array<std::array<float, Frames>, channels>;
+
+bool check_preparation_parameters() {
+    using portable_dsp::OnePoleLowPass;
+    using portable_dsp::ParameterUnit;
+    using portable_dsp::SamplePeakLimiter;
+    constexpr auto cutoff_info = OnePoleLowPass::cutoff_parameter(sample_rate);
+    constexpr auto ceiling = SamplePeakLimiter::ceiling_parameter();
+    constexpr auto release = SamplePeakLimiter::release_parameter();
+    constexpr auto latency = SamplePeakLimiter::lookahead_parameter();
+    static_assert(cutoff_info && cutoff_info->id == "cutoffHz" && cutoff_info->unit == ParameterUnit::hertz);
+    static_assert(ceiling.id == "ceilingDb" && ceiling.unit == ParameterUnit::dbfs);
+    static_assert(release.id == "releaseFrames" && release.unit == ParameterUnit::frames);
+    static_assert(latency.id == "lookaheadFrames" && latency.unit == ParameterUnit::frames);
+    static_assert(cutoff_info->maximum == 24000 && !cutoff_info->contains(0) && !cutoff_info->contains(24000));
+    static_assert(ceiling.contains(-120) && ceiling.contains(0) && !ceiling.contains(1));
+    static_assert(release.contains(0) && release.contains(16777216) && !release.contains(16777217));
+    static_assert(!latency.contains(0) && latency.contains(1) && latency.contains(16777216));
+
+    const portable_dsp::ProcessSpec spec{sample_rate, 4, channels};
+    const auto inside_cutoff = std::nextafter(cutoff_info->maximum, 0.0);
+    const auto infinity = std::numeric_limits<double>::infinity();
+    const auto nan = std::numeric_limits<double>::quiet_NaN();
+    OnePoleLowPass filter;
+    SamplePeakLimiter limiter;
+    return !OnePoleLowPass::cutoff_parameter(infinity) && !OnePoleLowPass::cutoff_parameter(nan) &&
+           cutoff_info->contains(inside_cutoff) && filter.prepare(spec, inside_cutoff) &&
+           !filter.prepare(spec, cutoff_info->maximum) && !filter.prepare(spec, cutoff_info->minimum) &&
+           limiter.prepare(spec, {ceiling.minimum, release.maximum}) &&
+           limiter.prepare(spec, {ceiling.maximum, release.minimum}) &&
+           !limiter.prepare(spec, {nan, release.minimum}) && !limiter.prepare(spec, {0.1, release.minimum}) &&
+           !limiter.prepare(spec, {ceiling.maximum, release.maximum + 1}) &&
+           limiter.prepare_lookahead(spec, settings, latency.minimum, history_bytes) &&
+           !limiter.prepare_lookahead(spec, settings, latency.minimum, 0);
+}
 
 template <std::size_t Frames>
 bool render_planar(const Stereo<Frames>& source, std::size_t block_frames, Stereo<Frames>& output) {
@@ -94,6 +129,10 @@ bool check_partitioned_render(const Stereo<Frames>& source, Stereo<Frames>& outp
 }  // namespace
 
 int main() {
+    if (!check_preparation_parameters()) {
+        std::fputs("The preparation parameter metadata differed from runtime validation.\n", stderr);
+        return 1;
+    }
     const Stereo<7> input{{{0, 0.5F, 4, -4, 0.25F, 0, 0}, {0.25F, -0.25F, 0, 1, -0.5F, 0, 0}}};
     const Stereo<1> short_input{{{4}, {-2}}};
     Stereo<7> output{};

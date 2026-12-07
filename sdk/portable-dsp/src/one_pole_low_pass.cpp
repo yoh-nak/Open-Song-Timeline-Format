@@ -10,8 +10,8 @@
 namespace portable_dsp {
 
 bool OnePoleLowPass::prepare(ProcessSpec spec, double cutoff_hz) {
-    if (!std::isfinite(spec.sample_rate_hz) || !std::isfinite(cutoff_hz) ||
-        !(cutoff_hz > 0 && cutoff_hz < spec.sample_rate_hz / 2) ||
+    const auto cutoff = cutoff_parameter(spec.sample_rate_hz);
+    if (!cutoff || !cutoff->contains(cutoff_hz) ||
         spec.channels == 0 || spec.channels > history_.max_size() || spec.max_block_frames == 0 ||
         spec.max_block_frames > std::numeric_limits<std::size_t>::max() / spec.channels) {
         return false;

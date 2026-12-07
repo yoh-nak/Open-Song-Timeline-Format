@@ -1579,6 +1579,22 @@ ctest --test-dir example-build -C Release -R '^portable_dsp_planar_effect_chain$
 
 La prueba compara las muestras Float32 con una renderización intercalada en un bloque y usa tamaños de 1, 2, 3, 5 y 8 fotogramas. También cubre entradas vacías y de un fotograma. El pico lineal del clip de siete fotogramas es 1.0. [Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
 
+<a name="inspect-c-preparation-parameters"></a>
+
+### Consultar los parámetros de preparación en C++
+
+Consulta los descriptores antes de preparar el flujo para etiquetar los controles y aplicar sus límites numéricos. Cada descriptor expone un ID, una unidad y extremos tipados e indica si cada extremo se admite. El procesador aplica esos mismos límites al prepararse.
+
+```cpp
+const auto cutoff = portable_dsp::OnePoleLowPass::cutoff_parameter(48000.0);
+const auto ceiling = portable_dsp::SamplePeakLimiter::ceiling_parameter();
+const auto release = portable_dsp::SamplePeakLimiter::release_parameter();
+const auto lookahead = portable_dsp::SamplePeakLimiter::lookahead_parameter();
+const bool supported_cutoff = cutoff && cutoff->contains(12000.0);
+```
+
+La consulta del corte devuelve `std::nullopt` si la mitad de la frecuencia de muestreo no es positiva y finita. A 48 kHz, el corte debe ser mayor que cero y menor que 24 kHz. Los límites inclusivos del limitador son de −120 a 0 dBFS para el techo, de 0 a 16.777.216 cuadros para la recuperación y de 1 a 16.777.216 cuadros para la anticipación. `prepare` y `prepare_lookahead` también validan la configuración del flujo y el presupuesto de memoria del historial cuando se usa. [Cabecera de descriptores](../../../../../sdk/portable-dsp/include/portable_dsp/parameter_descriptor.hpp)
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>

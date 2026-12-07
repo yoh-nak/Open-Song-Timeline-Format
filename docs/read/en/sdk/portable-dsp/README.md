@@ -1504,6 +1504,22 @@ ctest --test-dir example-build -C Release -R '^portable_dsp_planar_effect_chain$
 
 The test compares Float32 samples against a one-block interleaved render at block sizes of 1, 2, 3, 5 and 8 frames. It also checks empty and single-frame clips. For the seven-frame clip the linear sample peak is 1.0. [Example source](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
 
+<a name="inspect-c-preparation-parameters"></a>
+
+### Inspect C++ preparation parameters
+
+Read the descriptors before preparing a stream to label controls and apply their numeric bounds. The descriptors expose an ID, unit and typed endpoints, including whether each endpoint is allowed. The processor uses the same bounds during preparation.
+
+```cpp
+const auto cutoff = portable_dsp::OnePoleLowPass::cutoff_parameter(48000.0);
+const auto ceiling = portable_dsp::SamplePeakLimiter::ceiling_parameter();
+const auto release = portable_dsp::SamplePeakLimiter::release_parameter();
+const auto lookahead = portable_dsp::SamplePeakLimiter::lookahead_parameter();
+const bool supported_cutoff = cutoff && cutoff->contains(12000.0);
+```
+
+The cutoff query returns `std::nullopt` if the sample rate has no positive finite half-rate. At 48 kHz the cutoff must be greater than 0 and strictly less than 24 kHz. The limiter ceiling is −120 through 0 dBFS, release is 0 through 16,777,216 frames, and lookahead is 1 through 16,777,216 frames. The endpoints of those three limiter ranges are included. The full `prepare` or `prepare_lookahead` call also checks stream dimensions and, when applicable, the caller’s history byte budget. [Parameter descriptor header](../../../../../sdk/portable-dsp/include/portable_dsp/parameter_descriptor.hpp)
+
 <a name="standalone-sine-voice"></a>
 
 ### Render a standalone sine instrument voice

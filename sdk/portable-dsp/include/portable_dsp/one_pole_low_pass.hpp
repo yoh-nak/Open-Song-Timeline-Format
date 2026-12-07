@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <portable_dsp/parameter_descriptor.hpp>
 #include <portable_dsp/process_spec.hpp>
 
 #include <cstddef>
+#include <limits>
+#include <optional>
 #include <vector>
 
 namespace portable_dsp {
@@ -15,6 +18,16 @@ public:
     OnePoleLowPass() = default;
     OnePoleLowPass(const OnePoleLowPass&) = delete;
     OnePoleLowPass& operator=(const OnePoleLowPass&) = delete;
+
+    // The upper cutoff boundary is half the sample rate and is excluded.
+    // Return no descriptor when the sample rate has no positive finite half-rate.
+    static constexpr std::optional<ParameterDescriptor<double>> cutoff_parameter(double sample_rate_hz) noexcept {
+        const double nyquist = sample_rate_hz / 2;
+        if (!(nyquist > 0 && sample_rate_hz <= std::numeric_limits<double>::max())) {
+            return std::nullopt;
+        }
+        return ParameterDescriptor<double>{"cutoffHz", ParameterUnit::hertz, 0, nyquist, false, false};
+    }
 
     // Allocate zero history with unity DC gain and a -3 dB point at cutoff_hz.
     // The cutoff must be strictly between zero and half the sample rate.

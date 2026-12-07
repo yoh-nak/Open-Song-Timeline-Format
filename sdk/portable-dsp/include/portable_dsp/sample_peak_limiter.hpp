@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <portable_dsp/parameter_descriptor.hpp>
 #include <portable_dsp/process_spec.hpp>
 
 #include <cstddef>
@@ -20,6 +21,17 @@ public:
     SamplePeakLimiter(const SamplePeakLimiter&) = default;
     SamplePeakLimiter(SamplePeakLimiter&& other) noexcept;
     SamplePeakLimiter& operator=(SamplePeakLimiter other) noexcept;
+
+    static constexpr ParameterDescriptor<double> ceiling_parameter() noexcept {
+        return {"ceilingDb", ParameterUnit::dbfs, -120, 0, true, true};
+    }
+    static constexpr ParameterDescriptor<std::size_t> release_parameter() noexcept {
+        return {"releaseFrames", ParameterUnit::frames, 0, 16777216, true, true};
+    }
+    // The available history byte budget may reduce the usable lookahead.
+    static constexpr ParameterDescriptor<std::size_t> lookahead_parameter() noexcept {
+        return {"lookaheadFrames", ParameterUnit::frames, 1, 16777216, true, true};
+    }
 
     // Prepare zero lookahead. A rejected configuration retains the stream.
     bool prepare(ProcessSpec spec, SamplePeakLimiterSettings settings) noexcept;

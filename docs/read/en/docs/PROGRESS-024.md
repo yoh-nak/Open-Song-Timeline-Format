@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2317
+[All entries](PROGRESS.md) · 2301–2318
+
+<a id="cでローパスとリミッターの設定範囲を公開する"></a>
+## Expose typed C++ ranges for low-pass and limiter preparation
+
+Low-pass and sample-peak limiting now publish typed C++ preparation descriptors for cutoff, ceiling, release and lookahead. Runtime preparation uses the bounds in those descriptors. The installed-library example checks the 48 kHz cutoff boundary, limiter endpoints and invalid parameters, and the lookahead memory budget. The formal release remains on hold.
 
 <a id="インストール済みcライブラリで左右別の処理をつなぐ"></a>
 ## Run a planar filter and limiter chain against the installed C++ library

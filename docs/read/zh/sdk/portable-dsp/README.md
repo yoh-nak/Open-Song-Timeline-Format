@@ -1579,6 +1579,22 @@ ctest --test-dir example-build -C Release -R '^portable_dsp_planar_effect_chain$
 
 测试将 1、2、3、5、8 帧分块处理的 Float32 样本与单块交错处理结果核对，并覆盖空输入与单帧输入。七帧片段的线性样本峰值为 1.0。 [示例源码](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
 
+<a name="inspect-c-preparation-parameters"></a>
+
+### 查询 C++ 准备参数
+
+可在准备音频流之前读取参数描述，用于标注控件和检查数值范围。每个描述提供 ID、单位、带类型的上下界及是否包含边界。处理器准备时使用同一组边界。
+
+```cpp
+const auto cutoff = portable_dsp::OnePoleLowPass::cutoff_parameter(48000.0);
+const auto ceiling = portable_dsp::SamplePeakLimiter::ceiling_parameter();
+const auto release = portable_dsp::SamplePeakLimiter::release_parameter();
+const auto lookahead = portable_dsp::SamplePeakLimiter::lookahead_parameter();
+const bool supported_cutoff = cutoff && cutoff->contains(12000.0);
+```
+
+如果采样率的一半不是正的有限值，截止频率查询返回 `std::nullopt`。在 48 kHz 下，截止频率须大于 0 且小于 24 kHz。限幅器上限为 −120 至 0 dBFS，释放为 0 至 16,777,216 帧，前瞻为 1 至 16,777,216 帧，这三个范围均包含边界。`prepare` 或 `prepare_lookahead` 还会检查音频流配置以及适用的历史数据内存限额。 [参数描述头文件](../../../../../sdk/portable-dsp/include/portable_dsp/parameter_descriptor.hpp)
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>

@@ -1,4 +1,22 @@
 {
+  "C++でローパスとリミッターの設定範囲を公開する": {
+    "en": "Expose typed C++ ranges for low-pass and limiter preparation",
+    "ja": "C++でローパスとリミッターの設定範囲を公開する",
+    "es": "Exponer rangos tipados para preparar el filtro y el limitador en C++",
+    "zh": "公开低通与限幅准备参数的 C++ 类型化范围"
+  },
+  "ローパスとサンプルピークリミッターのC++ APIで、カットオフ、上限、リリース、先読みの範囲を型付きで取得できる。処理側の準備も同じ範囲で検証する。インストール済みライブラリの実行例で、48 kHz時のカットオフ境界、リミッターの端点と無効値、先読みメモリ上限を照合した。正式リリースは保留。": {
+    "en": "Low-pass and sample-peak limiting now publish typed C++ preparation descriptors for cutoff, ceiling, release and lookahead. Runtime preparation uses the bounds in those descriptors. The installed-library example checks the 48 kHz cutoff boundary, limiter endpoints and invalid parameters, and the lookahead memory budget. The formal release remains on hold.",
+    "ja": "ローパスとサンプルピークリミッターのC++ APIで、カットオフ、上限、リリース、先読みの範囲を型付きで取得できる。処理側の準備も同じ範囲で検証する。インストール済みライブラリの実行例で、48 kHz時のカットオフ境界、リミッターの端点と無効値、先読みメモリ上限を照合した。正式リリースは保留。",
+    "es": "El paso bajo y el limitador publican descriptores tipados de corte, techo, recuperación y anticipación en C++. La preparación usa los mismos límites. El ejemplo con la biblioteca instalada prueba el límite del corte a 48 kHz, los extremos y valores no válidos del limitador y el presupuesto de memoria de anticipación. La publicación formal sigue en pausa.",
+    "zh": "低通与采样峰值限幅器在 C++ 中公开截止频率、上限、释放和前瞻的类型化描述，准备时使用同一边界。使用已安装库的示例检查 48 kHz 截止边界、限幅器端点和无效值，以及前瞻内存限额。正式发行仍暂缓。"
+  },
+  "The standalone C++ API exposes typed preparation descriptors for low-pass cutoff and sample-peak limiter ceiling, release and lookahead. The preparation code uses those numeric bounds and also checks the stream configuration and memory limits.": {
+    "en": "The standalone C++ API exposes typed preparation descriptors for low-pass cutoff and sample-peak limiter ceiling, release and lookahead. The preparation code uses those numeric bounds and also checks the stream configuration and memory limits.",
+    "ja": "独立C++ APIからローパスのカットオフとサンプルピークリミッターの上限、リリース、先読みの範囲を型付きで取得できます。準備処理はその範囲に加え、ストリーム構成やメモリ上限を確認します。",
+    "es": "La API C++ independiente ofrece descriptores tipados para el corte del paso bajo y el techo, la recuperación y la anticipación del limitador. La preparación usa esos límites numéricos y comprueba la configuración del flujo y los límites de memoria.",
+    "zh": "独立 C++ API 提供低通截止频率及采样峰值限幅上限、释放与前瞻的类型化描述。准备代码采用这些数值边界，并检查音频流配置和内存限额。"
+  },
   "インストール済みC++ライブラリで左右別の処理をつなぐ": {
     "en": "Run a planar filter and limiter chain against the installed C++ library",
     "ja": "インストール済みC++ライブラリで左右別の処理をつなぐ",

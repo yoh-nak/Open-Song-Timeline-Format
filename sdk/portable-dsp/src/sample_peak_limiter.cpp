@@ -15,7 +15,8 @@ bool valid_settings(ProcessSpec spec, SamplePeakLimiterSettings settings) noexce
     constexpr auto maximum_samples = static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(float);
     return std::isfinite(spec.sample_rate_hz) && spec.sample_rate_hz > 0 &&
         spec.channels != 0 && spec.max_block_frames != 0 && spec.max_block_frames <= maximum_samples / spec.channels &&
-        settings.ceiling_db >= -120 && settings.ceiling_db <= 0 && settings.release_frames <= 16777216;
+        SamplePeakLimiter::ceiling_parameter().contains(settings.ceiling_db) &&
+        SamplePeakLimiter::release_parameter().contains(settings.release_frames);
 }
 
 template <typename OutputBlock>
@@ -70,7 +71,7 @@ bool SamplePeakLimiter::prepare(ProcessSpec spec, SamplePeakLimiterSettings sett
 
 bool SamplePeakLimiter::prepare_lookahead(ProcessSpec spec, SamplePeakLimiterSettings settings,
                                          std::size_t lookahead_frames, std::size_t max_history_bytes) {
-    if (!valid_settings(spec, settings) || lookahead_frames == 0 || lookahead_frames > 16777216 ||
+    if (!valid_settings(spec, settings) || !lookahead_parameter().contains(lookahead_frames) ||
         lookahead_frames > delay_.max_size() / spec.channels || lookahead_frames + 1 > peaks_.max_size() ||
         lookahead_frames > max_history_bytes / sizeof(float) / spec.channels) {
         return false;
