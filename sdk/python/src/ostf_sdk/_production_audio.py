@@ -149,7 +149,7 @@ def stage_ostfp_audio_visit_comp_selection(
     source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str,
     visit_id: str, comp_id: str | None, max_checks: int, *, review: ProductionWaveEvidenceReview | None = None,
 ) -> ByteSequence:
-    """Stage a finite Visit override for a device-free OSTFP with supported Production companions."""
+    """Stage a finite Visit override for an OSTFP with supported Production routing and companions."""
     if comp_id is not None and (not isinstance(comp_id, str) or not comp_id):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a Comp ID or explicit silence.")
     return _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, visit_id, max_checks, comp_id, clear=False, review=review)
@@ -180,12 +180,13 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     production = project.read_member(path).copy_bytes()
     data = parse_json(production, require_number_round_trip=True)
     fields = {"profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes"}
-    if set(data) - fields or data.get("devices"):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires device-free Production without other editing dependencies.")
+    if set(data) - fields:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires Production without other editing dependencies.")
     issues = project.inspect_audio_visit_override_diagnostics(max_checks, include_saved_selection=True)
     if issues:
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", pointer=issues[0].pointer)
     companions = _read_production_edit_companion_pins(project, documents, max_checks)
+    _check_visit_portable_effect_slots(project, data["channels"], data.get("devices", []), max_checks)
     visit = project.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)
     if selected is None:
@@ -219,6 +220,26 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     if selected is None or selected.source != expected_source or selected.comp_id != expected_comp:
         raise SdkError("SDK.INVALID_STRUCTURE", "The staged Visit Comp selection could not be resolved.")
     return reopened.original
+
+
+def _check_visit_portable_effect_slots(project, channels, devices, max_checks):
+    if not devices:
+        return
+    routing = project.production_routing
+    if routing is None or routing.cycle_status != "not-detected":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires unambiguous Production routing.")
+    if len(channels) + len(devices) + len(routing.edges) > max_checks:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Visit device routing check limit exceeded.")
+    fields = {"id", "role", "enabled", "bypass", "portableDspGraphId", "rendererSelection"}
+    audio_tracks = {channel["id"] for channel in channels if channel["kind"] == "audioTrack"}
+    dependencies = {device.device_id: device for device in project.portable_device_dependencies}
+    for device in devices:
+        dependency = dependencies.get(device["id"])
+        slot = None if dependency is None or dependency.status != "mapped" else dependency.routing
+        if (set(device) - fields or device["role"] != "effect" or device["enabled"] is not True
+                or device.get("rendererSelection") != "portable" or slot is None or slot.slot_status != "mapped"
+                or slot.channel_id not in audio_tracks or slot.sidechains):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to Audio Tracks without sidechains.")
 
 
 def _stage_native_audio_region_change(source, expected, limits, region_id, change, max_checks, review):

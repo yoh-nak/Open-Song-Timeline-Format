@@ -37,7 +37,8 @@ export function checkDetachedDspForVisitEdit(project: OstfpInspection<CoreReadVe
     fieldsOnly(graph, ["id", "name", "description", "role", "sampleRateHz", "channels", "arithmetic", "initialization",
       "compensationFrames", "tailFrames", "inputs", "nodes", "connections", "parameters"]);
     if ((graph.role !== "effect" && graph.role !== "utility") || inputs.length !== 1 ||
-        inputs[0]?.binding !== "main" || inputs[0].required !== true || list(graph.parameters).length || !nodes.length) {
+        inputs[0]?.binding !== "main" || inputs[0].required !== true || inputs[0].channels !== graph.channels ||
+        list(graph.parameters).length || !nodes.length) {
       unsupported("Visit Comp edits require detached gain or FIR graphs with one required main input.");
     }
     fieldsOnly(inputs[0], ["id", "binding", "channels", "required", "description"]);

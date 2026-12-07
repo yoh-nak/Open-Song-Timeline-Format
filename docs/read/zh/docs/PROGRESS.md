@@ -7,7 +7,7 @@
 
 | 记录编号（最早为 1） | 日期 | 本页首个标题 |
 |---|---|---|
-| [2401–2466](PROGRESS-025.md) | — | 保存和撤销指定 Visit 的 Comp 编辑并保留 FIR 素材与证据 |
+| [2401–2467](PROGRESS-025.md) | — | 编辑 Visit 时保留 Audio Track 的 Portable DSP 效果 |
 | [2301–2400](PROGRESS-024.md) | — | 通过 SDK 保存侧链连接增益 |
 | [2201–2300](PROGRESS-023.md) | — | 将 Portable DSP 的 C 音源直接渲染到独立声道缓冲区 |
 | [2101–2200](PROGRESS-022.md) | — | 将档案 014 全部 100 条记录列入四种语言索引 |

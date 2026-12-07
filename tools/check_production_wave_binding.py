@@ -348,6 +348,7 @@ def check_visit_comp_companions(take, room, alternate_room, directory):
     else:
         raise AssertionError("Visit Comp edit should refuse Expression targeting an audio region")
     attached = check_visit_comp_detached_dsp(original_project, original_members, directory)
+    check_visit_comp_routed_dsp(attached, directory)
     dsp_path = "companions/dsp.json"
     original_members[dsp_path] = attached.read_member(dsp_path).copy_bytes()
     next(doc for doc in manifest["documents"] if doc["path"] == dsp_path)["sha256"] = digest(original_members[dsp_path])
@@ -503,6 +504,79 @@ def check_visit_comp_detached_dsp(original_project, original_members, directory)
         else:
             raise AssertionError(f"Visit DSP dependency check should refuse {expected}")
     return inspect_edition_ostfp(original.copy_bytes(), LIMITS)
+
+
+def check_visit_comp_routed_dsp(detached, directory):
+    def attach(channel_id):
+        members = {name: detached.read_member(name).copy_bytes() for name in detached.member_paths}
+        manifest = json.loads(members["manifest.json"])
+        production = json.loads(members[PRODUCTION])
+        production["devices"] = [{"id": "room-filter", "role": "effect", "enabled": True, "bypass": False,
+                                  "portableDspGraphId": "fixed-kernel", "rendererSelection": "portable"}]
+        next(channel for channel in production["channels"] if channel["id"] == channel_id)["deviceIds"] = ["room-filter"]
+        members[PRODUCTION] = encode(production)
+        production_digest = digest(members[PRODUCTION])
+        for document in manifest["documents"]:
+            path = document["path"]
+            if document["role"] in {"expression", "dsp"}:
+                member = json.loads(members[path])
+                member["productionSha256"] = production_digest
+                members[path] = encode(member)
+            document["sha256"] = digest(members[path])
+        members["manifest.json"] = encode(manifest)
+        return ByteSequence.capture(write_fixture_package(members), LIMITS.max_archive_bytes)
+
+    def select(source, comp):
+        return stage_ostfp_audio_visit_comp_selection(source.copy_bytes(), source.identify(), LIMITS,
+                                                     "room-group", "fade-plan", "fade-repeat", comp, 512)
+
+    original = attach("room-track")
+    selected = select(original, "alternate-comp")
+    silent = select(selected, None)
+    cleared = clear_ostfp_audio_visit_comp_selection(silent.copy_bytes(), silent.identify(), LIMITS,
+                                                   "room-group", "fade-plan", "fade-repeat", 512)
+    for label, candidate, expected_asset, expected in (
+        ("input", original, "room", -1 / 4096), ("set", selected, "alternate-room", 1 / 4096),
+        ("silence", silent, None, 0), ("clear", cleared, "room", -1 / 4096),
+    ):
+        view = inspect_edition_ostfp(candidate.copy_bytes(), LIMITS)
+        device, = view.portable_device_dependencies
+        slot, = view.inspect_production_device_chain("room-track")
+        assert (device.device_id, device.graph_id, device.status, slot.device_id) == ("room-filter", "fixed-kernel", "mapped", "room-filter")
+        assert (device.routing.channel_id, device.routing.slot_status) == ("room-track", "mapped")
+        assert any(edge.kind == "output" and edge.source_channel_id == "room-track" and edge.target_channel_id == "master"
+                   for edge in view.production_routing.edges)
+        point = view.inspect_visit_playback("fade-plan", "fade-repeat", 0, 512)
+        playing = {region.id for region in point.playback.regions
+                   if region.channel_id == "room-track" and not region.region_muted and region.status == "bound"}
+        inputs = [row for row in view.inspect_audio_visit("fade-plan", "fade-repeat", 512).slices
+                  if row.segment_index == 0 and row.region_id in playing]
+        if expected_asset is None:
+            assert not inputs
+            sample = 0
+        else:
+            slice_, = inputs
+            assert slice_.asset_id == expected_asset and slice_.phase.status == "integrated"
+            start = slice_.phase.start
+            assert int(start.numerator) == 2 * int(start.denominator)
+            wav = view.resolve_resource(PRODUCTION, "productionAsset", slice_.asset_id).copy_bytes()
+            with wave.open(BytesIO(wav), "rb") as source:
+                assert (source.getframerate(), source.getnchannels(), source.getsampwidth()) == (48_000, 1, 2)
+                source.setpos(2)
+                sample = struct.unpack("<h", source.readframes(1))[0] / 32768
+        rendered = render_portable_dsp_serial(view, device.graph_id, struct.pack("<d", sample),
+            {"sampleRateHz": 48000, "channels": 1, "includeTail": False, "maxFrames": 1, "maxNodeSamples": 1, "maxDelaySamples": 1})
+        assert rendered["status"] == "complete" and struct.unpack("<d", rendered["output"].copy_bytes()) == (expected,)
+        (directory / f"visit-routed-dsp-{label}.ostfp").write_bytes(candidate.copy_bytes())
+
+    wrong_width = attach("take-track")
+    (directory / "visit-routed-dsp-width.ostfp").write_bytes(wrong_width.copy_bytes())
+    try:
+        select(wrong_width, "alternate-comp")
+    except SdkError as failure:
+        assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT", failure
+    else:
+        raise AssertionError("Visit routed DSP should refuse a slot with a different channel width")
 
 
 def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None, verify=None, *, limits=LIMITS):

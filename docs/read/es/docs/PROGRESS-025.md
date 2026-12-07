@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2466
+[Todos los registros](PROGRESS.md) · 2401–2467
+
+<a id="audio-trackのportable-dspエフェクトを保持してvisitを編集する"></a>
+## Editar una Visit conservando el efecto Portable DSP de un Audio Track
+
+Ya es posible asignar un Comp, guardar silencio explícito o quitar la selección de una Visit con un efecto Portable DSP asignado a un Audio Track. Los anfitriones resuelven el dispositivo y el grafo guardados y pasan al FIR un cuadro del WAV seleccionado al inicio de la Visit. Ambos SDK coinciden en las salidas predeterminada, alternativa y silenciosa y rechazan la edición si el ancho del grafo difiere del de la pista.
 
 <a id="fir素材と証跡を保持してvisit別compを保存undoする"></a>
 ## Guardar y deshacer una edición de Comp por Visit conservando el recurso FIR y la evidencia

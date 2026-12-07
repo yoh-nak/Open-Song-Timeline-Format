@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Audio TrackのPortable DSPエフェクトを保持してVisitを編集する
+
+Audio Trackに割り当てたPortable DSPエフェクトを保持したまま、Visit別Compを指定・無音・解除できるようにした。参考ホストは保存済みのデバイスとグラフをたどって、選択されたWAVからVisit開始位置に対応する1フレームをFIRに渡した。両SDKで既定のテイク、別テイク、無音の出力が一致し、グラフとトラックのチャンネル数が合わない場合は編集を拒否した。
+
 ## FIR素材と証跡を保持してVisit別Compを保存・Undoする
 
 固定WAVを使うFIRグラフ付きのOSTFPで、Visit別Compの変更を証跡付きで保存・Undoした。両参考ホストが保存後の版、Undoで戻した版、競合する編集が先に保存された版を開き直し、Compの選択とFIRの素材・出力を照合した。証跡を更新していても、DSP文書のProduction参照が古ければ再読込を拒否することを確認した。

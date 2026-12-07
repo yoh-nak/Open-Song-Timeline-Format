@@ -145,7 +145,7 @@ export async function stageOstfpNativeAudioRegionMove(
   return stageNativeAudioRegionChange(source, expected, limits, regionId, { startTick }, maxChecks, review);
 }
 
-/** Stage a finite Visit override for a device-free OSTFP with supported Production companions. */
+/** Stage a finite Visit override for an OSTFP with supported Production routing and companions. */
 export async function stageOstfpAudioVisitCompSelection(
   source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string,
   visitId: string, compId: string | null, maxChecks: number, review?: ProductionWaveEvidenceReview,
@@ -189,17 +189,19 @@ async function stageAudioVisitCompChange(
   const { path } = documents[indexOfProduction]!;
   const production = project.readMember(path).copyBytes();
   const data = parseJson(production, "round-trip") as {
-    devices?: unknown[];
+    channels: { id: string; kind: string }[];
+    devices?: Record<string, unknown>[];
     audioTakeGroups?: { id: string; activeCompId: string | null; comps: { id: string }[];
       visitSelections?: { performancePlanId: string; visitId: string; compId: string | null }[] }[];
   };
   const fields = ["profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes"];
-  if (Object.keys(data).some(key => !fields.includes(key)) || data.devices?.length) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires device-free Production without other editing dependencies.");
+  if (Object.keys(data).some(key => !fields.includes(key))) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires Production without other editing dependencies.");
   }
   const issue = project.inspectAudioVisitOverrideDiagnostics(maxChecks, true)[0];
   if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", issue.pointer);
   const companions = await readProductionEditCompanionPins(project, documents, maxChecks);
+  checkVisitPortableEffectSlots(project, data.channels, data.devices ?? [], maxChecks);
   const selected = project.inspectAudioVisit(planId, visitId, maxChecks).groups.find(group => group.groupId === groupId);
   if (!selected) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The Audio Take Group does not intersect the selected Visit.");
   const groups = data.audioTakeGroups!;
@@ -236,6 +238,31 @@ async function stageAudioVisitCompChange(
     throw new SdkError("SDK.INVALID_STRUCTURE", "The staged Visit Comp selection could not be resolved.");
   }
   return reopened.original;
+}
+
+function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">, channels: { id: string; kind: string }[],
+  devices: Record<string, unknown>[], maxChecks: number) {
+  if (!devices.length) return;
+  const routing = project.productionRouting;
+  if (routing?.cycleStatus !== "not-detected") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires unambiguous Production routing.");
+  }
+  if (channels.length + devices.length + routing.edges.length > maxChecks) {
+    throw new SdkError("SDK.RESOURCE_LIMIT", "Visit device routing check limit exceeded.");
+  }
+  const fields = ["id", "role", "enabled", "bypass", "portableDspGraphId", "rendererSelection"];
+  const audioTracks = new Set(channels.filter(channel => channel.kind === "audioTrack").map(channel => channel.id));
+  const dependencies = new Map<unknown, OstfpInspection<"6.0.0">["portableDeviceDependencies"][number]>(
+    project.portableDeviceDependencies.map(device => [device.deviceId, device]));
+  for (const device of devices) {
+    const dependency = dependencies.get(device.id);
+    if (Object.keys(device).some(key => !fields.includes(key)) || device.role !== "effect" ||
+        device.enabled !== true || device.rendererSelection !== "portable" || dependency?.status !== "mapped" ||
+        dependency.routing?.slotStatus !== "mapped" || !audioTracks.has(dependency.routing.channelId ?? "") ||
+        dependency.routing.sidechains.length) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to Audio Tracks without sidechains.");
+    }
+  }
 }
 
 async function stageNativeAudioRegionChange(

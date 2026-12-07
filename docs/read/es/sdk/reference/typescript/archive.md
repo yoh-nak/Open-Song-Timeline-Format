@@ -2931,7 +2931,7 @@ stageDraftTrackUnfreezeAll(source: Uint8Array, limits: OstfpLimits, expectedProj
 
 **Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
 
-Prepara una selección para una Visit finita en un OSTFP sin dispositivos y con los documentos adjuntos admitidos.
+Prepara una selección para una Visit finita en un OSTFP con enrutamiento y documentos adjuntos de Production admitidos.
 
 ~~~typescript
 stageOstfpAudioVisitCompSelection(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string, visitId: string, compId: string | null, maxChecks: number, review?: ProductionWaveEvidenceReview): Promise<ByteSequence>

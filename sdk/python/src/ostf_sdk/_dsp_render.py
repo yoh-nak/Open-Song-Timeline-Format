@@ -61,7 +61,8 @@ def _check_detached_dsp_for_visit_edit(project, path, graphs, max_checks):
         _fields_only(graph, {"id", "name", "description", "role", "sampleRateHz", "channels", "arithmetic", "initialization",
                              "compensationFrames", "tailFrames", "inputs", "nodes", "connections", "parameters"})
         if (graph.get("role") not in ("effect", "utility") or len(inputs) != 1 or inputs[0].get("binding") != "main"
-                or inputs[0].get("required") is not True or _list(graph.get("parameters")) or not nodes):
+                or inputs[0].get("required") is not True or inputs[0].get("channels") != graph.get("channels")
+                or _list(graph.get("parameters")) or not nodes):
             _unsupported("Visit Comp edits require detached gain or FIR graphs with one required main input.")
         _fields_only(inputs[0], {"id", "binding", "channels", "required", "description"})
         for node in nodes:

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2466
+[All entries](PROGRESS.md) · 2401–2467
+
+<a id="audio-trackのportable-dspエフェクトを保持してvisitを編集する"></a>
+## Edit a Visit while preserving an Audio Track's Portable DSP effect
+
+Visit Comp set, silence and clear now work with a Portable DSP effect assigned to an Audio Track. The reference hosts resolve the saved device and graph and feed the FIR one frame from the selected WAV at the Visit entry. Both SDKs match the default, alternate and silent outputs and refuse edits if the graph and track channel counts differ.
 
 <a id="fir素材と証跡を保持してvisit別compを保存undoする"></a>
 ## Save and undo Visit Comp edits while preserving the FIR source and evidence

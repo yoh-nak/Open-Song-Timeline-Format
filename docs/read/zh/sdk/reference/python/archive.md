@@ -3486,7 +3486,7 @@ stage_draft_track_unfreeze_all(source: bytes, limits: OstfpLimits, *, expected_p
 
 **所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
 
-为带有受支持的 Production 附属文档且无设备的 OSTFP 生成有限 Visit 的选择候选。
+为带有受支持的 Production 路由和附属文档的 OSTFP 生成有限 Visit 的选择候选。
 
 ~~~python
 stage_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str, visit_id: str, comp_id: str | None, max_checks: int, *, review: ProductionWaveEvidenceReview | None=None) -> ByteSequence

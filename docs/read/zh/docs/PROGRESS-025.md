@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2466
+[全部记录](PROGRESS.md) · 2401–2467
+
+<a id="audio-trackのportable-dspエフェクトを保持してvisitを編集する"></a>
+## 编辑 Visit 时保留 Audio Track 的 Portable DSP 效果
+
+保留已分配给 Audio Track 的 Portable DSP 效果时，现可设置指定 Visit 的 Comp、静音或清除覆盖。参考宿主解析已保存的设备和图，从选定 WAV 的 Visit 起始位置读取一帧并传给 FIR。两个 SDK 在默认、另一录音和静音状态下的输出一致，图与轨道的声道数不匹配时拒绝编辑。
 
 <a id="fir素材と証跡を保持してvisit別compを保存undoする"></a>
 ## 保存和撤销指定 Visit 的 Comp 编辑并保留 FIR 素材与证据

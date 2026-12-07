@@ -2931,7 +2931,7 @@ stageDraftTrackUnfreezeAll(source: Uint8Array, limits: OstfpLimits, expectedProj
 
 **所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
 
-为带有受支持的 Production 附属文档且无设备的 OSTFP 生成有限 Visit 的选择候选。
+为带有受支持的 Production 路由和附属文档的 OSTFP 生成有限 Visit 的选择候选。
 
 ~~~typescript
 stageOstfpAudioVisitCompSelection(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string, visitId: string, compId: string | null, maxChecks: number, review?: ProductionWaveEvidenceReview): Promise<ByteSequence>

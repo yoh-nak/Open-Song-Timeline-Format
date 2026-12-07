@@ -269,6 +269,53 @@ async function checkVisitCompDetachedDsp(limits) {
   }
 }
 
+async function checkVisitCompRoutedDsp(limits) {
+  const original = (await inspectEditionOstfp(await readFile(join(directory, "visit-routed-dsp-input.ostfp")), limits)).original;
+  const select = async (archive, comp) => stageOstfpAudioVisitCompSelection(archive.copyBytes(), await archive.identify(), limits,
+    "room-group", "fade-plan", "fade-repeat", comp, 512);
+  const selected = await select(original, "alternate-comp");
+  const silent = await select(selected, null);
+  const cleared = await clearOstfpAudioVisitCompSelection(silent.copyBytes(), await silent.identify(), limits,
+    "room-group", "fade-plan", "fade-repeat", 512);
+  for (const [label, archive, asset, expected] of [["input", original, "room", -1 / 4096], ["set", selected, "alternate-room", 1 / 4096],
+    ["silence", silent, null, 0], ["clear", cleared, "room", -1 / 4096]]) {
+    assert.deepEqual(Buffer.from(archive.copyBytes()), await readFile(join(directory, `visit-routed-dsp-${label}.ostfp`)));
+    const view = await inspectEditionOstfp(archive.copyBytes(), limits);
+    const [device] = view.portableDeviceDependencies;
+    const [slot] = view.inspectProductionDeviceChain("room-track");
+    assert.deepEqual([device.deviceId, device.graphId, device.status, slot.deviceId], ["room-filter", "fixed-kernel", "mapped", "room-filter"]);
+    assert.deepEqual([device.routing.channelId, device.routing.slotStatus], ["room-track", "mapped"]);
+    assert.ok(view.productionRouting.edges.some(edge => edge.kind === "output" && edge.sourceChannelId === "room-track" && edge.targetChannelId === "master"));
+    const point = view.inspectVisitPlayback("fade-plan", "fade-repeat", 0, 512);
+    const playing = new Set(point.playback.regions.filter(region => region.channelId === "room-track" && !region.regionMuted && region.status === "bound")
+      .map(region => region.id));
+    const inputs = view.inspectAudioVisit("fade-plan", "fade-repeat", 512).slices.filter(row => row.segmentIndex === 0 && playing.has(row.regionId));
+    let sample = 0;
+    if (asset === null) {
+      assert.equal(inputs.length, 0);
+    } else {
+      assert.equal(inputs.length, 1);
+      const [slice] = inputs;
+      assert.equal(slice.assetId, asset);
+      assert.equal(slice.phase.status, "integrated");
+      assert.equal(BigInt(slice.phase.start.numerator), 2n * BigInt(slice.phase.start.denominator));
+      const wav = view.resolveResource("mix/production.json", "productionAsset", slice.assetId);
+      const shape = inspectPcmWave(wav);
+      assert.deepEqual([shape.sampleRate, shape.channels, shape.bits], [48_000, 1, 16]);
+      sample = Buffer.from(wav.copyBytes()).readInt16LE(shape.dataOffset + 4) / 32768;
+    }
+    const signal = Buffer.alloc(8);
+    signal.writeDoubleLE(sample);
+    const rendered = await renderPortableDspSerial(view, device.graphId, signal, {
+      sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: 1, maxNodeSamples: 1, maxDelaySamples: 1,
+    });
+    assert.equal(rendered.status, "complete");
+    assert.ok(Buffer.from(rendered.output.copyBytes()).readDoubleLE(0) === expected);
+  }
+  const bad = await inspectEditionOstfp(await readFile(join(directory, "visit-routed-dsp-width.ostfp")), limits);
+  await assert.rejects(select(bad.original, "alternate-comp"), failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+}
+
 const cases = JSON.parse(await readFile(join(directory, "cases.json"), "utf8"));
 for (const test of cases) {
   const archive = await readFile(join(directory, `${test.name}.ostfp`));
@@ -395,6 +442,7 @@ for (const test of cases) {
       failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
       await checkVisitCompEvidence({ ...test.limits, maxArchiveBytes: 160_000, maxExpandedBytes: 160_000 });
       await checkVisitCompDetachedDsp(test.limits);
+      await checkVisitCompRoutedDsp(test.limits);
       const stage = async (archive, compId, visitId = "fade-repeat", maxChecks = 512, identity) =>
         stageOstfpAudioVisitCompSelection(archive.copyBytes(), identity ?? await archive.identify(), test.limits,
           "room-group", "fade-plan", visitId, compId, maxChecks);

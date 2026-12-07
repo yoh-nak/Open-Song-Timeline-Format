@@ -2931,7 +2931,7 @@ stageDraftTrackUnfreezeAll(source: Uint8Array, limits: OstfpLimits, expectedProj
 
 **関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
 
-対応するProductionの付随文書を含む、デバイスのないOSTFPで有限Visitの選択候補を作る。
+対応するProductionルーティングと付随文書を含むOSTFPで、有限Visitの選択候補を作る。
 
 ~~~typescript
 stageOstfpAudioVisitCompSelection(source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string, visitId: string, compId: string | null, maxChecks: number, review?: ProductionWaveEvidenceReview): Promise<ByteSequence>

@@ -3486,7 +3486,7 @@ stage_draft_track_unfreeze_all(source: bytes, limits: OstfpLimits, *, expected_p
 
 **関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
 
-対応するProductionの付随文書を含む、デバイスのないOSTFPで有限Visitの選択候補を作る。
+対応するProductionルーティングと付随文書を含むOSTFPで、有限Visitの選択候補を作る。
 
 ~~~python
 stage_ostfp_audio_visit_comp_selection(source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str, visit_id: str, comp_id: str | None, max_checks: int, *, review: ProductionWaveEvidenceReview | None=None) -> ByteSequence
