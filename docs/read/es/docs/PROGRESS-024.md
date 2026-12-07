@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2345
+[Todos los registros](PROGRESS.md) · 2301–2346
+
+<a id="指定したクリップを含むostfpを再読込して試聴する"></a>
+## Volver a abrir y escuchar un OSTFP con un clip reservado
+
+La nueva prueba genera el segundo compás de un arreglo en 6/8 en un clip de dos compases, guarda el OSTFP y lo vuelve a abrir. Comprueba que los eventos de escucha y el WAV PCM24 coinciden con la disposición habitual y que el enrutamiento y el adjunto se conservan. La publicación formal queda en espera.
 
 <a id="後続小節で指定したクリップを自動選択から外す"></a>
 ## Reservar clips asignados a compases posteriores

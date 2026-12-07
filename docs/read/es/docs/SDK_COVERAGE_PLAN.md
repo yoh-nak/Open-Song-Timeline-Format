@@ -551,6 +551,8 @@ El compositor de cuatro compases detecta los identificadores de clip duplicados 
 
 La selección automática reserva los clips asignados explícitamente a compases posteriores de una misma parte.
 
+La prueba de regresión de escucha de Portable DSP vuelve a abrir un OSTFP cuyo clip de melodía abarca dos compases y se reserva para el segundo. Su programa de eventos y WAV PCM24 del segundo compás coinciden con la disposición habitual de clips. La prueba también comprueba el enrutamiento guardado, el resumen criptográfico de la partitura y el adjunto.
+
 Ambos ejemplos aceptan `--list-clips` para listar los identificadores de clip aptos en las pistas elegidas y los rangos de ticks de origen de cada compás. La lista se obtiene de la entrada antes de aplicar la generación.
 
 El ejemplo de composición sin conexión de cuatro compases también aplica Harmony y Phrase a un OSTFP existente. Ambas versiones usan las operaciones acotadas del SDK, vuelven a abrir cada etapa y emiten el archivo final al completar los cuatro compases.

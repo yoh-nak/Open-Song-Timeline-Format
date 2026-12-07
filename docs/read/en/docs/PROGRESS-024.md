@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2345
+[All entries](PROGRESS.md) · 2301–2346
+
+<a id="指定したクリップを含むostfpを再読込して試聴する"></a>
+## Reopen and audition an OSTFP with a reserved Clip
+
+The new test generates the second bar of a 6/8 arrangement into a Clip spanning two bars, saves the OSTFP and reopens it. It checks that the audition events and PCM24 WAV match the regular Clip layout and that routing and the attachment survive the save. Formal release is on hold.
 
 <a id="後続小節で指定したクリップを自動選択から外す"></a>
 ## Reserve Clips assigned to later bars

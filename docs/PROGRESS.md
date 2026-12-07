@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 指定したクリップを含むOSTFPを再読込して試聴する
+
+6/8の第2小節を2小節にまたがるクリップに生成し、OSTFPの保存後に開き直す試験を追加した。通常のクリップ配置と同じ試聴イベントとPCM24 WAVが得られ、ルーティングと添付ファイルも保存されることを確認する。正式リリースは保留。
+
 ## 後続小節で指定したクリップを自動選択から外す
 
 4小節の作曲例で、後続小節に明示指定されたクリップは先行小節の自動選択から除外する。別の空クリップがあれば既存の規則で選び、すべて指定済みなら対象の小節とトラックを報告する。正式リリースは保留。

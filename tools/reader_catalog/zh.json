@@ -1,4 +1,7 @@
 {
+  "The Portable DSP audition regression reopens an OSTFP whose lead Clip spans two bars and is reserved for the second. Its second-bar event program and PCM24 WAV match the regular Clip layout. The test also checks the saved routing, Score digest and attachment.": "Portable DSP 试听回归测试重新打开一个 OSTFP，其主旋律片段跨两个小节并预留给第二小节。第二小节的事件序列和 PCM24 WAV 与常规片段布局一致。测试还检查已保存的路由、乐曲数据摘要和附件。",
+  "6/8の第2小節を2小節にまたがるクリップに生成し、OSTFPの保存後に開き直す試験を追加した。通常のクリップ配置と同じ試聴イベントとPCM24 WAVが得られ、ルーティングと添付ファイルも保存されることを確認する。正式リリースは保留。": "新增测试将 6/8 拍编曲的第二小节生成到跨两个小节的片段，保存并重新打开 OSTFP。测试确认试听事件与 PCM24 WAV 和常规片段布局一致，路由和附件也得以保留。正式发布暂缓。",
+  "指定したクリップを含むOSTFPを再読込して試聴する": "重新打开并试听含预留片段的 OSTFP",
   "Automatic Clip selection reserves targets explicitly assigned to later bars of the same part.": "自动选择片段时，会保留同一声部中已显式分配给后续小节的目标。",
   "4小節の作曲例で、後続小節に明示指定されたクリップは先行小節の自動選択から除外する。別の空クリップがあれば既存の規則で選び、すべて指定済みなら対象の小節とトラックを報告する。正式リリースは保留。": "四小节作曲示例会从自动选择范围中排除已显式分配给后续小节的片段。若有其他空片段，则按既有规则选择。若所有候选均已预留，则报告相关小节和轨道。正式发布暂缓。",
   "後続小節で指定したクリップを自動選択から外す": "保留分配给后续小节的片段",

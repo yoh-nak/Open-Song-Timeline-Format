@@ -141,27 +141,52 @@ def check_composed_routing_audition(library, directory):
     routing["score"]["sha256"] = project.score.original.identify().sha256
     assert json.loads(project.read_member("production.json").copy_bytes()) == routing
 
+    reserved_template = json.loads(template.read_bytes())
+    lead_clips = next(track["clips"] for track in reserved_template["tracks"] if track["id"] == "lead")
+    lead_clips.append(lead_clips[0] | {"id": "lead-opening"})
+    lead_clips[0]["duration"] *= 2
+    prepared_reserved = directory / "prepared-reserved.ostfp"
+    prepare_composition_project(fixture, prepared_reserved, json.dumps(reserved_template).encode())
+    original_reserved = prepared_reserved.read_bytes()
+    clip_map = directory / "reserved-clips.json"
+    clip_map.write_text(json.dumps({"lead": [None, "lead-1", None, None]}), encoding="utf-8")
+    arranged_reserved = directory / "arranged-reserved.ostfp"
+    subprocess.run([*compose, prepared_reserved, "--clip-map", clip_map, "--output", arranged_reserved],
+                   check=True, capture_output=True, timeout=40)
+    reserved_bytes = arranged_reserved.read_bytes()
+    reserved = open_project(reserved_bytes, limits)
+    saved = json.loads(reserved.score.original.copy_bytes())
+    lead = next(track for track in saved["tracks"] if track["id"] == "lead")
+    clips = {clip["id"]: clip for clip in lead["clips"]}
+    assert clips["lead-opening"]["notes"][0]["start"] == 0
+    assert clips["lead-1"]["start"] == 0 and clips["lead-1"]["notes"][0]["start"] == 1440
+    assert clips["lead-2"]["notes"] == []
+    assert reserved.read_member("settings.txt").copy_bytes() == initial.read_member("settings.txt").copy_bytes()
+    routing["score"]["sha256"] = reserved.score.original.identify().sha256
+    assert json.loads(reserved.read_member("production.json").copy_bytes()) == routing
+
     client = runpy.run_path(str(HERE / "render-phrase-excerpt-mcp.py"))
     auditions = []
     excerpts = []
-    for id_, source in (("core", arranged_core), ("ostfp", arranged_project)):
+    for id_, source in (("core", arranged_core), ("ostfp", arranged_project), ("reserved", arranged_reserved)):
         program, excerpt = client["prepare"](
             source, directory / f"preview-{id_}.json", start_bar=2, display_bar=None, bars=1,
             drum_cues=True, note_velocity=False, parts=None, routing={}, include_score_clock=True,
         )
         auditions.append((directory / f"arranged-{id_}.wav", program))
         excerpts.append(excerpt)
-    assert auditions[0][1] == auditions[1][1] and auditions[0][1]["events"]
+    assert auditions[0][1] == auditions[1][1] == auditions[2][1] and auditions[0][1]["events"]
     assert auditions[0][1]["frames"] == 72000
-    assert excerpts[0] == excerpts[1]
+    assert excerpts[0] == excerpts[1] == excerpts[2]
     receipts = asyncio.run(client["render_auditions"](library, auditions, block_frames=257, max_voices=4,
                                                      max_storage_bytes=65536, sample_bits=24))
-    assert receipts[0]["audioResult"] == receipts[1]["audioResult"]
-    assert auditions[0][0].read_bytes() == auditions[1][0].read_bytes()
+    assert receipts[0]["audioResult"] == receipts[1]["audioResult"] == receipts[2]["audioResult"]
+    assert auditions[0][0].read_bytes() == auditions[1][0].read_bytes() == auditions[2][0].read_bytes()
     with wave.open(str(auditions[0][0]), "rb") as rendered:
         assert rendered.getparams()[:4] == (2, 3, 48000, 72000)
     assert arranged_project.read_bytes() == project_bytes and prepared.read_bytes() == prepared_bytes
-    print("Routing-only OSTFP and standalone Core produced identical audition programs and PCM24 WAVs.")
+    assert arranged_reserved.read_bytes() == reserved_bytes and prepared_reserved.read_bytes() == original_reserved
+    print("Standalone Core, routing-only OSTFP and reserved-Clip OSTFP produced identical audition programs and PCM24 WAVs.")
 
 
 def check(library, directory, inspector=None):
