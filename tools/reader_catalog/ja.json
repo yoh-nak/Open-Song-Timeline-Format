@@ -3970,5 +3970,11 @@
   "verification and limitations": "検証範囲と制約",
   "The Visit writer also preserves step mute automation on Buses in the supported detector path. At each Source Tick, an upstream Bus's effective mute gates its outgoing mixer routes. On the Bus connected to a detector port, effective mute gates ordinary output and gates the detector signal only when": "Visit編集は、対応する検出経路内のBusにあるステップ式ミュートを保持する。各Source Tickで、上流Busの実効ミュートをミキサーの出力経路に適用する。検出ポートにつないだBusでは、実効ミュートが通常出力に適用され、検出信号にも適用する条件は",
   "The Visit writers preserve step mute automation on detector-path Buses. In the Windows fixture the Bus stops feeding its ordinary output after a source jump. The detector follows that mute when requested, and resumes at the start of the repeated Visit. JavaScript and Python compare 110 frames, then check revision-guarded Save and exact Undo.": "Visit編集は、検出経路にあるBusのステップ式ミュートを保持する。Windowsの試験では、元の曲位置が飛んだ後にBusの通常出力が止まる。検出信号は設定に従ってミュートされ、反復の冒頭で再開する。JavaScriptとPythonで110フレームを比較し、改訂を照合する保存と正確なUndoを確認する。",
-  "is true. Each jump and repeat resolves mute from the original Source Tick.": "が真の場合。ジャンプや反復のたびに元のSource Tickからミュートを評価する。"
+  "is true. Each jump and repeat resolves mute from the original Source Tick.": "が真の場合。ジャンプや反復のたびに元のSource Tickからミュートを評価する。",
+  "For example, when two tracks feed an upstream Bus and a third track feeds the detector Bus directly, muting the upstream Bus removes the first two tracks from the detector mix. With": "たとえば2本のトラックが上流Bus、3本目が検出用Busに直接入る場合、上流Busのミュートで検出ミックスから最初の2本が除かれる。",
+  "The nested Bus fixture also verifies step mute on the upstream Bus while the detector Bus is muted with": "多段Busの試験では、検出用Bus自体をミュートし、",
+  "checks that result across a source jump and repeated Visit.": "で元の曲位置のジャンプとVisitの反復を照合する。",
+  "disabled, the detector still receives the third track while the detector Bus itself is muted. The": "を無効にすると、検出用Bus自体がミュートされても検出器には3本目のトラックが届く。",
+  "off. The detector retains the independent third track during each upstream mute and restores the upstream contribution at the start of the repeated Visit. The same comparison runs after clearing the saved Visit override and checks revision-guarded Save and exact Undo.": "をオフにした状態で、上流Busのステップ式ミュートも確認する。上流Busがミュートされる間も検出器には別経路のトラックが届き、反復の冒頭で上流の信号が戻る。Visitの上書きを解除した後も同様に照合し、改訂を確認した保存と正確なUndoを検証する。",
+  "runnable reference test": "実行可能な参照テスト"
 }

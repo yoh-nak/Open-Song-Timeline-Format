@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2502
+[All entries](PROGRESS.md) · 2501–2503
+
+<a id="上流busのミュートと別トラックの検出信号を照合する"></a>
+## Check upstream Bus mute alongside an independent detector signal
+
+Even when the detector Bus ignores its own mute for the key, muting the upstream Bus stops only that route. The independent track remains audible in the key, and the upstream signal returns at the start of the repeat. JavaScript and Python on Windows compared 110 frames and checked Save and Undo.
 
 <a id="検出用busのミュートをvisit編集で保持する"></a>
 ## Preserve detector Bus mute in Visit edits

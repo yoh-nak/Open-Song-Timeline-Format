@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 上流Busのミュートと別トラックの検出信号を照合する
+
+検出用Busが自身のミュートを検出信号へ適用しない設定でも、上流Busをミュートするとその経路の信号だけが止まる。別トラックの信号は残り、反復の冒頭で上流Busの信号が戻る。WindowsのJavaScript・Pythonで110フレーム、保存とUndoを照合した。
+
 ## 検出用BusのミュートをVisit編集で保持する
 
 ステップ式のミュートを元の曲位置から評価する。Busの出力はミュートに従い、検出信号は `followMute: true` のときに止まる。同じ区間を繰り返すと、冒頭の保存値から再評価する。WindowsのJavaScript・Python参照ホストで110フレーム、保存とUndoを照合した。

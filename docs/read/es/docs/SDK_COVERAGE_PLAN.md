@@ -834,6 +834,8 @@ La ruta del detector también admite un envío estéreo habilitado. Las dos refe
 
 Los editores de Visit conservan la automatización escalonada de silencio en los buses de la ruta de detección. En la prueba de Windows, el bus corta su salida ordinaria tras un salto en la posición de origen. La señal de detección sigue el silencio cuando se solicita y se reanuda al inicio de la repetición. JavaScript y Python comparan 110 fotogramas y comprueban el guardado con control de revisión y la restitución exacta al deshacer.
 
+La prueba de buses encadenados también verifica el silencio escalonado del bus anterior mientras el bus detector está silenciado con `followMute` desactivado. El detector conserva la tercera pista durante cada silencio del bus anterior y recupera su aporte al comenzar la repetición. La misma comparación se realiza tras borrar la selección de Visit guardada y comprueba el guardado con control de revisión y la restitución exacta al deshacer.
+
 Un envío a la ruta de origen del detector puede comenzar deshabilitado y activarse con automatización escalonada. Ambas referencias Windows verifican la ganancia escalonada y lineal del envío tras el salto y la repetición. El editor comprueba el envío que puede activarse y su fuente como dependencias, conserva las líneas al guardar y al deshacer de forma exacta, y rechaza la automatización de envíos fuera de la ruta.
 
 Un bus detector mono recibe entradas mono compatibles. Las pruebas JavaScript y Python en Windows usan dos WAV mono, cotejan la suma con cada entrada y verifican ambas tomas con recorte duro y bypass. El silencio explícito en la repetición conserva la otra pista. Guardar y deshacer de forma exacta preservan los WAV y la ruta.

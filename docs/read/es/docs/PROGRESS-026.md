@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2502
+[Todos los registros](PROGRESS.md) · 2501–2503
+
+<a id="上流busのミュートと別トラックの検出信号を照合する"></a>
+## Comprobar el silencio del bus anterior y una señal de detección independiente
+
+Aunque el bus detector ignore su propio silencio para la clave, silenciar el bus anterior solo detiene esa ruta. Se conserva la señal de la pista independiente y la señal del bus anterior vuelve al inicio de la repetición. JavaScript y Python en Windows compararon 110 fotogramas y comprobaron el guardado y la acción de deshacer.
 
 <a id="検出用busのミュートをvisit編集で保持する"></a>
 ## Conservar el silencio del bus detector al editar una Visit
