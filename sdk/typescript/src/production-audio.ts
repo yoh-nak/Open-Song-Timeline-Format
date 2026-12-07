@@ -280,7 +280,6 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
     inputs.push(edge);
     incoming.set(edge.targetChannelId, inputs);
   }
-  const detectorSources = new Set(routing.edges.filter(edge => edge.kind === "sidechain").map(edge => edge.sourceChannelId));
   let checkedSidechains = 0;
   for (const device of devices) {
     const dependency = dependencies.get(device.id);
@@ -291,9 +290,6 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
     }
     if (dependency.routing.missingRequiredSidechainPortIds.length) {
       throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Comp editing requires connected mandatory detector ports.");
-    }
-    if (dependency.routing.channelId && detectorSources.has(dependency.routing.channelId) && dependency.graphId) {
-      sourceGraphs.add(dependency.graphId);
     }
     for (const sidechain of dependency.routing.sidechains) {
       if (sidechain.status !== "mapped" && sidechain.status !== "disabled") {
@@ -307,10 +303,10 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
         source.deviceIds.length === 0 && inputs.length === 2 && inputs.every(edge => {
           const track = channelById.get(edge.sourceChannelId);
           return edge.kind === "output" && track?.kind === "audioTrack" && track.audioChannels === source.audioChannels &&
-            track.deviceIds.length === 0 && !incoming.has(track.id);
+            track.deviceIds.length <= 1 && !incoming.has(track.id);
         });
       if (!directTrack && !directBus) {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a direct Audio Track or a Bus fed by two direct effect-free stereo Audio Tracks.");
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a direct Audio Track or a Bus fed by two direct stereo Audio Tracks with at most one effect each.");
       }
       automationTargets.add(sourceChannelId);
       if (directBus) for (const input of inputs) automationTargets.add(input.sourceChannelId);
@@ -318,6 +314,12 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
     }
   }
   if (checkedSidechains !== sidechainCount) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires resolved sidechain destinations.");
+  for (const device of devices) {
+    const dependency = dependencies.get(device.id);
+    if (dependency?.graphId && automationTargets.has(dependency.routing?.channelId ?? "")) {
+      sourceGraphs.add(dependency.graphId);
+    }
+  }
   return { sourceGraphs, automationTargets };
 }
 

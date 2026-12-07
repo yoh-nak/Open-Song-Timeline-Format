@@ -813,6 +813,8 @@ The same Bus can now supply the pre-fader tap. Windows JavaScript and Python hos
 
 The Visit writers preserve step and linear gain and pan on the detector Bus and its two direct input Audio Tracks. Windows JavaScript and Python hosts match 110 stereo frames at their original Source Ticks. A track's automation affects its own contribution before summing and reaches both Bus taps. The Bus controls affect only its post-fader tap. Save and exact Undo preserve the input lanes and WAVs. A lane targeting the compressor's owning channel is rejected in this fixture. [Fixture](../tools/check_production_wave_binding.py)
 
+Each direct input track may use one supported source effect. The Windows fixture clips one input before its automated fader and the Bus sum. Both hosts compare 110 stereo detector frames and compressor outputs, distinguish reversed processing order, and match the no-effect control on bypass. Clearing the repeat override preserves the graph and exact Undo restores the original archive. The same slot rejects a tanh saturator.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

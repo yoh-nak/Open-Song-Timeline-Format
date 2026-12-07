@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2490
+[All entries](PROGRESS.md) · 2401–2491
+
+<a id="bus入力のエフェクトとフェーダーの順番をvisit編集で保持する"></a>
+## Preserve effect and fader order on Bus inputs during Visit edits
+
+An Audio Track that outputs directly to the Bus can use one supported Portable DSP effect. On Windows, JavaScript and Python references compare 110 stereo frames with hard clipping, track gain and pan, and Bus summing in that order. Clearing the repeat override preserves the effect graph and settings. Undo restores the original OSTFP.
 
 <a id="busへ入力するトラックのゲインとパンをvisit編集で保持する"></a>
 ## Preserve gain and pan on Bus input tracks in Visit edits

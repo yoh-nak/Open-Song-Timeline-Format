@@ -532,9 +532,15 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-bus-input-cleared", "postFader", false, true, true, "room-comp", "passes"],
     ["stereo-bus-input-linear-pre", "preFader", false, true, true, "alternate-comp", "passes"],
     ["stereo-bus-input-linear-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-input-clip-pre", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-input-clip-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-input-clip-bypassed", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-input-clip-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const bus = label.startsWith("stereo-bus-");
     const inputAutomated = label.startsWith("stereo-bus-input-");
+    const inputClip = label.startsWith("stereo-bus-input-clip-");
+    const inputBypassed = label === "stereo-bus-input-clip-bypassed";
     const busLinear = label.startsWith("stereo-bus-pan-linear-") || label.startsWith("stereo-bus-input-linear-");
     const busAutomated = busLinear || label === "stereo-bus-pan-step-post" || inputAutomated;
     const busPan = label.startsWith("stereo-bus-pan-") ? 0.5 : 0;
@@ -576,6 +582,7 @@ async function checkVisitSidechainDetector(limits) {
         "stereo-bus-pan-muted-cleared": ["stereo-bus-pan-muted-ignore", "stereo-bus-pan-muted-follow"],
         "stereo-bus-pan-linear-cleared": ["stereo-bus-pan-linear-post", "stereo-bus-pan-step-post"],
         "stereo-bus-input-cleared": ["stereo-bus-input-post", "stereo-bus-input-pre"],
+        "stereo-bus-input-clip-cleared": ["stereo-bus-input-clip-post", "stereo-bus-input-clip-bypassed"],
         "insert-cleared": ["insert-pre", "insert-silent-repeat"],
         "clip-cleared": ["clip-post", "clip-silent-repeat"],
         "fir-cleared": ["fir-post", "fir-silent-repeat"],
@@ -606,6 +613,9 @@ async function checkVisitSidechainDetector(limits) {
           [{ groupId: "room-group", compId: null, source: "visit" }]);
         await assert.rejects(clear(await readArchive("stereo-bus-nested")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /two direct/.test(failure.message));
+      } else if (inputClip) {
+        await assert.rejects(clear(await readArchive("stereo-bus-input-tanh")),
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /detector source effects/.test(failure.message));
       } else if (busLinear || inputAutomated) {
         await assert.rejects(clear(await readArchive("stereo-bus-automated-target")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /gain and pan/.test(failure.message));
@@ -768,6 +778,27 @@ async function checkVisitSidechainDetector(limits) {
       }) : Array(110).fill([0.5, 0.5]);
       wet = gate === "passes" ? mixed.mixed.flatMap((frame, index) => frame.map((sample, channel) =>
         (sample * inputBalance[index][channel] + take.mixed[index][channel]) / (mixed.scale * 32768))) : Array(110 * channels).fill(0);
+      if (inputClip) {
+        const slots = view.inspectProductionDeviceChain("room-track");
+        assert.deepEqual(slots.map(slot => [slot.deviceId, slot.enabled, slot.bypass]), [["bus-input-clip", true, inputBypassed]]);
+        if (!slots[0].bypass) {
+          const scale = mixed.scale * 32768;
+          const dryRoom = mixed.mixed.flat().map(sample => sample / scale);
+          const input = Buffer.alloc(220 * 8);
+          dryRoom.forEach((sample, index) => input.writeDoubleLE(sample, index * 8));
+          const dsp = await renderPortableDspSerial(view, "bus-input-clip", input, renderOptions);
+          assert.equal(dsp.status, "complete");
+          assert.equal(dsp.completedFrames, 110);
+          const clipped = Buffer.from(dsp.output.copyBytes());
+          wet = dryRoom.map((sample, index) => {
+            const processed = clipped.readDoubleLE(index * 8);
+            assert.equal(processed, Math.max(-1 / 128, Math.min(1 / 128, sample)));
+            const frame = Math.floor(index / 2);
+            const channel = index % 2;
+            return processed * inputBalance[frame][channel] + take.mixed[frame][channel] / scale;
+          });
+        }
+      }
     }
     const slots = view.inspectProductionDeviceChain(route.sourceChannelId);
     assert.deepEqual(slots.map(slot => [slot.deviceId, slot.enabled, slot.bypass]), sourceOrder.map(id => [id, true, id === bypassed]));
@@ -911,6 +942,18 @@ async function checkVisitSidechainDetector(limits) {
   const linearInputPre = results.get("stereo-bus-input-linear-pre");
   assert.deepEqual(results.get("stereo-bus-input-linear-post"), linearInputPre.map(sample => sample / 2));
   assert.notDeepEqual(linearInputPre, inputPre);
+  const clipPre = results.get("stereo-bus-input-clip-pre");
+  const clipPost = results.get("stereo-bus-input-clip-post");
+  assert.deepEqual(clipPost, clipPre.map(sample => sample / 2));
+  assert.deepEqual(results.get("stereo-bus-input-clip-bypassed"), inputPost);
+  assert.ok(inputPre.some((sample, index) => {
+    const takeOnly = 2 * mutedRoom[index];
+    const wrong = Math.max(-1 / 128, Math.min(1 / 128, sample - takeOnly)) + takeOnly;
+    return Math.abs(clipPre[index] - wrong) > 1e-14;
+  }));
+  const clearedClip = results.get("stereo-bus-input-clip-cleared");
+  assert.deepEqual(clearedClip.slice(0, 110), clipPost.slice(0, 110));
+  assert.notDeepEqual(clearedClip.slice(110), clipPost.slice(110));
   for (const channel of [0, 1]) {
     assert.ok(mutedRoom.slice(110).some((sample, index) => index % 2 === channel && sample !== 0));
   }

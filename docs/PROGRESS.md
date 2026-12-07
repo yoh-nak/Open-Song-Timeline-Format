@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Bus入力のエフェクトとフェーダーの順番をVisit編集で保持する
+
+Busへ直接出力するAudio Trackに対応するPortable DSPエフェクトを1個置けるようにした。WindowsのJavaScriptとPythonで、ハードクリップ、トラック側のゲインとパン、Busでの合流の順に処理し、110ステレオフレームを照合した。反復区間の指定解除でエフェクトのグラフと設定を保持し、Undoで元のOSTFPを復元した。
+
 ## Busへ入力するトラックのゲインとパンをVisit編集で保持する
 
 Busへ直接つながるAudio Trackの段階式・線形オートメーションを合流前に適用し、両方の検出経路でそのトラックの信号だけが変わることを確認した。WindowsのJavaScript・Python参照ホストで110ステレオフレームを照合した。反復区間の指定解除は両SDKで同じ保存候補を生成し、Undoは元のOSTFPをバイト単位で復元した。

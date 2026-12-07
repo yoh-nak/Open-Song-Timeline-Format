@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2490
+[Todos los registros](PROGRESS.md) · 2401–2491
+
+<a id="bus入力のエフェクトとフェーダーの順番をvisit編集で保持する"></a>
+## Conservar el orden de efectos y fader en las entradas del bus al editar una Visit
+
+Una pista de audio con salida directa al bus puede usar un efecto Portable DSP compatible. Las referencias JavaScript y Python en Windows cotejan 110 fotogramas estéreo con recorte duro, ganancia y paneo de pista y suma del bus, en ese orden. Borrar la selección de la repetición conserva el grafo y los ajustes del efecto. Deshacer restaura el OSTFP original.
 
 <a id="busへ入力するトラックのゲインとパンをvisit編集で保持する"></a>
 ## Conservar la ganancia y el paneo de las entradas del bus al editar una Visit
