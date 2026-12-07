@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 412" role="img" aria-labelledby="title description">
+  <title id="title">Portable DSP note event timeline</title>
+  <desc id="description">The note program used for the CLAP and C ABI WAV comparison. Each note has the same horizontal frame scale. Release tails and chokes are shown separately.</desc>
+  <rect width="1040" height="412" rx="14" fill="#f7f9f8" />
+  <g font-family="system-ui, sans-serif" fill="#172f3a">
+    <text x="28" y="36" font-size="24" font-weight="700">Note events</text>
+    <text x="1008" y="35" font-size="15" text-anchor="end">48,000 Hz  ·  1.408 s</text>
+    <text x="28" y="76" font-size="14" font-weight="700">Frame</text>
+    <line x1="184.0" x2="184.0" y1="84" y2="354" stroke="#c6d2d6" />
+    <text x="184.0" y="76" text-anchor="start" font-size="13">0</text>
+    <line x1="390.0" x2="390.0" y1="84" y2="354" stroke="#c6d2d6" />
+    <text x="390.0" y="76" text-anchor="middle" font-size="13">16,896</text>
+    <line x1="596.0" x2="596.0" y1="84" y2="354" stroke="#c6d2d6" />
+    <text x="596.0" y="76" text-anchor="middle" font-size="13">33,792</text>
+    <line x1="802.0" x2="802.0" y1="84" y2="354" stroke="#c6d2d6" />
+    <text x="802.0" y="76" text-anchor="middle" font-size="13">50,688</text>
+    <line x1="1008.0" x2="1008.0" y1="84" y2="354" stroke="#c6d2d6" />
+    <text x="1008.0" y="76" text-anchor="end" font-size="13">67,584</text>
+    <g data-note-id="10">
+      <text x="28" y="117" font-size="16" font-weight="700">Note 10</text>
+      <text x="28" y="136" font-size="13">440.00 Hz</text>
+      <rect x="184.0" y="104" width="299.64" height="14" rx="3" fill="#187a74" data-start-frame="0" data-end-frame="24576">
+        <title>Frames 0–24,576, initial gain 0.125</title>
+      </rect>
+      <rect x="483.64" y="104" width="5.85" height="14" fill="#b8dfd5" data-release-start="24576" data-release-end="25056" />
+      <g data-event="note-gain" data-frame="6144">
+        <title>Frame 6,144: Gain 0.0625</title>
+        <circle cx="258.91" cy="111" r="5" fill="#663da8" stroke="#fff" />
+        <text x="258.91" y="137" font-size="13" text-anchor="middle">6,144  ·  Gain 0.0625</text>
+      </g>
+    </g>
+    <g data-note-id="11">
+      <text x="28" y="167" font-size="16" font-weight="700">Note 11</text>
+      <text x="28" y="186" font-size="13">466.16 Hz</text>
+      <rect x="258.91" y="154" width="224.73" height="14" rx="3" fill="#187a74" data-start-frame="6144" data-end-frame="24576">
+        <title>Frames 6,144–24,576, initial gain 0.125</title>
+      </rect>
+      <rect x="483.64" y="154" width="5.85" height="14" fill="#b8dfd5" data-release-start="24576" data-release-end="25056" />
+      <g data-event="note-frequency" data-frame="18432">
+        <title>Frame 18,432: 452.89 Hz</title>
+        <circle cx="408.73" cy="161" r="5" fill="#663da8" stroke="#fff" />
+        <text x="408.73" y="187" font-size="13" text-anchor="middle">18,432  ·  452.89 Hz</text>
+      </g>
+    </g>
+    <g data-note-id="12">
+      <text x="28" y="217" font-size="16" font-weight="700">Note 12</text>
+      <text x="28" y="236" font-size="13">659.26 Hz</text>
+      <rect x="333.82" y="204" width="224.73" height="14" rx="3" fill="#187a74" data-start-frame="12288" data-end-frame="30720">
+        <title>Frames 12,288–30,720, initial gain 0.125</title>
+      </rect>
+      <line x1="558.55" x2="558.55" y1="201" y2="221" stroke="#a74337" stroke-width="3" data-choke-frame="30720" />
+    </g>
+    <g data-note-id="14">
+      <text x="28" y="267" font-size="16" font-weight="700">Note 14</text>
+      <text x="28" y="286" font-size="13">440.00 Hz</text>
+      <rect x="333.82" y="254" width="224.73" height="14" rx="3" fill="#187a74" data-start-frame="12288" data-end-frame="30720">
+        <title>Frames 12,288–30,720, initial gain 0.125</title>
+      </rect>
+      <line x1="558.55" x2="558.55" y1="251" y2="271" stroke="#a74337" stroke-width="3" data-choke-frame="30720" />
+    </g>
+    <g data-note-id="13">
+      <text x="28" y="317" font-size="16" font-weight="700">Note 13</text>
+      <text x="28" y="336" font-size="13">440.00 Hz</text>
+      <rect x="633.45" y="304" width="299.64" height="14" rx="3" fill="#187a74" data-start-frame="36864" data-end-frame="61440">
+        <title>Frames 36,864–61,440, initial gain 0.0625</title>
+      </rect>
+      <line x1="933.09" x2="933.09" y1="301" y2="321" stroke="#a74337" stroke-width="3" data-choke-frame="61440" />
+    </g>
+    <rect x="28" y="374" width="16" height="11" rx="2" fill="#187a74" />
+    <text x="51" y="385" font-size="13">Held</text>
+    <rect x="131" y="374" width="16" height="11" rx="2" fill="#b8dfd5" />
+    <text x="154" y="385" font-size="13">Release</text>
+    <rect x="258" y="374" width="16" height="11" rx="2" fill="#a74337" />
+    <text x="281" y="385" font-size="13">Choke</text>
+  </g>
+</svg>

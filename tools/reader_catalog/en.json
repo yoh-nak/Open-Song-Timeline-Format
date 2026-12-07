@@ -1,4 +1,6 @@
 {
+  "WAV比較で使うノートプログラムから、発音、音程とゲインの変更、リリース、チョークのフレーム位置を表示するSVGを生成した。マニュアルに試聴版の図を掲載し、GitHub検証で同じ図を再生成して照合する。正式リリースは保留。": "The comparison now draws an SVG of note starts, pitch and gain changes, releases and chokes from the WAV note program. The manual includes the audition figure, and GitHub checks regenerate and compare it. The formal release remains on hold.",
+  "試聴版のノートイベントをフレーム軸で図示する": "Draw the audition note events on a frame timeline",
   "CLAPとC ABIの演奏を試聴できる長さに伸ばす": "Extend the CLAP and C ABI performance for listening",
   "ノートの間隔と長さを伸ばした1.408秒の試聴版を追加した。WindowsでCLAPとC ABIの67,584ステレオフレームを比較し、PCM16とPCM24のそれぞれでWAVファイルが一致した。正式リリースは保留。": "The 1.408-second audition extends the note timings. The 67,584 stereo frames rendered by CLAP and the C ABI on Windows produced identical WAV files in PCM16 and PCM24. The formal release remains on hold.",
   "CLAPとC ABIで同じ演奏をWAVにする": "Render the same performance to WAV with CLAP and the C ABI",

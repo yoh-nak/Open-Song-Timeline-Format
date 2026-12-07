@@ -3907,6 +3907,10 @@ python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output
 
 添加 `--audition` 可以渲染 1.408 秒的试听版本。该选项延长音符时序，并保留乐器的起音和释放设置。可以听到持续音的音高变化、和弦后的短暂停顿，以及末尾持续音被强制停止。要保留此版本的 WAV，请将 `--output comparison` 替换为 `--audition --output audition`。
 
+输出目录还包含根据 C ABI 音符程序生成的 `notes.svg`。每行对应一个音符 ID。音高和增益变化标在指定帧上。浅色区段表示音符关闭后的释放，红色标记表示立即停止。
+
+![五个试听音符的帧时间轴，显示音高和增益变化、释放以及立即停止](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

@@ -1,4 +1,7 @@
 {
+  "The CLAP comparison writes a note timeline from the same program it sends to the C ABI renderer. The diagram places pitch and gain events on the source frame axis and distinguishes release tails from chokes. The Linux and Windows CLAP jobs compare the regenerated audition timeline with the figure in the manual.": "CLAP 对比使用发送给 C ABI 渲染器的同一音符程序生成时间轴。图中将音高和增益事件标在源帧轴上，并区分释放尾音与立即停止。Linux 和 Windows 的 CLAP 工作流会将重新生成的试听时间轴与手册插图对比。",
+  "WAV比較で使うノートプログラムから、発音、音程とゲインの変更、リリース、チョークのフレーム位置を表示するSVGを生成した。マニュアルに試聴版の図を掲載し、GitHub検証で同じ図を再生成して照合する。正式リリースは保留。": "从 WAV 对比所用的音符程序生成 SVG，显示音符开启、音高和增益变化、释放及立即停止的帧位置。手册加入了试听插图，GitHub 检查会重新生成并对比。正式发布仍暂缓。",
+  "試聴版のノートイベントをフレーム軸で図示する": "在帧时间轴上绘制试听音符事件",
   "The comparison also has a 1.408-second audition with stretched note timings. On Windows the 67,584-frame CLAP and C ABI WAVs matched in both PCM widths, including silence before the last note and after its choke.": "对比也包含一个延长音符时序的 1.408 秒试听版本。在 Windows 上，CLAP 与 C ABI 输出的 67,584 帧 WAV 在两种 PCM 位深下均一致，包括最后一个音符之前和强制停止之后的静音。",
   "CLAPとC ABIの演奏を試聴できる長さに伸ばす": "延长 CLAP 和 C ABI 演奏以便试听",
   "ノートの間隔と長さを伸ばした1.408秒の試聴版を追加した。WindowsでCLAPとC ABIの67,584ステレオフレームを比較し、PCM16とPCM24のそれぞれでWAVファイルが一致した。正式リリースは保留。": "1.408 秒的试听版本延长了音符时序。在 Windows 上，CLAP 与 C ABI 渲染的 67,584 个立体声帧在 PCM16 和 PCM24 下分别生成了完全相同的 WAV 文件。正式发布仍暂缓。",

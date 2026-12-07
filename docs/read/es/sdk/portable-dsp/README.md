@@ -3907,6 +3907,10 @@ python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output
 
 Añade `--audition` para renderizar una versión de 1,408 segundos. Esta opción alarga los tiempos de las notas y conserva el ataque y la liberación del instrumento. Se puede oír el cambio de afinación durante la nota, la breve pausa después del acorde y la última nota sostenida antes del corte. Para guardar estos WAV, sustituye `--output comparison` por `--audition --output audition`.
 
+El directorio de salida también contiene `notes.svg`, generado a partir del programa de notas de la ABI de C. Cada fila sigue un ID de nota. El tono y la ganancia se marcan en el cuadro indicado. El segmento claro muestra la liberación tras el apagado y la marca roja indica un corte inmediato.
+
+![Línea temporal de las cinco notas con cambios de tono y ganancia, liberación y corte](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

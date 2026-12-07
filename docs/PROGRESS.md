@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴版のノートイベントをフレーム軸で図示する
+
+WAV比較で使うノートプログラムから、発音、音程とゲインの変更、リリース、チョークのフレーム位置を表示するSVGを生成した。マニュアルに試聴版の図を掲載し、GitHub検証で同じ図を再生成して照合する。正式リリースは保留。
+
 ## CLAPとC ABIの演奏を試聴できる長さに伸ばす
 
 ノートの間隔と長さを伸ばした1.408秒の試聴版を追加した。WindowsでCLAPとC ABIの67,584ステレオフレームを比較し、PCM16とPCM24のそれぞれでWAVファイルが一致した。正式リリースは保留。

@@ -3907,6 +3907,10 @@ python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output
 
 `--audition` を加えると、1.408秒の試聴版を書き出します。音源のアタックとリリースはそのままで、ノートの間隔や長さを伸ばします。発音中の音程変化、和音の後の短い間、最後の持続音がチョークで止まるところを聴けます。試聴版のWAVを残すには、上の例の `--output comparison` を `--audition --output audition` に置き換えます。
 
+出力先の `notes.svg` は、C ABI用のノートプログラムから描いたタイムラインです。各行は1つのノートIDに対応します。音程・ゲインの変更は指定フレームに示し、ノートオフ後のリリース区間は淡色、すぐに消音するチョークは赤で示します。
+
+![試聴版の5音について、音程・ゲインの変更位置とリリース、チョークを示すフレーム軸](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

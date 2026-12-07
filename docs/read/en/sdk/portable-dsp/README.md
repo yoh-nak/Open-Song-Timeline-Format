@@ -3759,6 +3759,10 @@ python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output
 
 Add `--audition` to render a 1.408-second version. It stretches the note timings while keeping the instrument's attack and release. Listen to the held note change pitch, the short break after the chord, and the final sustained note before the choke. For example, add `--audition --output audition` instead of `--output comparison` to keep this version's WAVs.
 
+The output directory also contains `notes.svg`, drawn from the C ABI note program. Each row follows one note ID. Frequency and gain changes are marked at their authored frame. The pale segment continues through the release after note-off. A red mark shows an immediate choke.
+
+![Frame-by-frame timeline for the five audition notes, showing pitch and gain changes, release tails and chokes](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Measure the eight-voice callback

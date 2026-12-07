@@ -118,6 +118,8 @@ The native CLAP reference host and the installed C ABI WAV renderer replay the s
 
 The comparison also has a 1.408-second audition with stretched note timings. On Windows the 67,584-frame CLAP and C ABI WAVs matched in both PCM widths, including silence before the last note and after its choke.
 
+The CLAP comparison writes a note timeline from the same program it sends to the C ABI renderer. The diagram places pitch and gain events on the source frame axis and distinguishes release tails from chokes. The Linux and Windows CLAP jobs compare the regenerated audition timeline with the figure in the manual.
+
 The optional eight-voice timing probe verifies identical direct and CLAP samples over 128 consecutive stereo blocks with 128 addressed volume events per block. The documented Windows timings include OS scheduling. [Dense note-volume benchmark](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 The Node.js OSTF Tools reference host checks one plug-in parameter edit and Undo on a simulated backend. This example reuses the SDK proposal envelope. Native adapters and saved project interoperability remain open. [Scope and example](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

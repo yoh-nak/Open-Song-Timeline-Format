@@ -197,7 +197,9 @@ jobs:
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/portable_dsp_clap_test" \
             "$work/adapter/portable_dsp_sine_native_clap.clap" "$work/install/lib/libportable_dsp_c.so"
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/portable_dsp_clap_test" \
-            "$work/adapter/portable_dsp_sine_native_clap.clap" "$work/install/lib/libportable_dsp_c.so" --audition
+            "$work/adapter/portable_dsp_sine_native_clap.clap" "$work/install/lib/libportable_dsp_c.so" \
+            --audition --output "$work/audition"
+          cmp "$work/audition/notes.svg" "$work/source/examples/clap/audition-note-timeline.svg"
 
   portable-dsp-clap-validator:
     runs-on: windows-2022
@@ -248,7 +250,11 @@ jobs:
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/Release/portable_dsp_clap_test.exe" `
             "$work/adapter/Release/portable_dsp_sine_native_clap.clap" "$work/install/bin/portable_dsp_c.dll"
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/Release/portable_dsp_clap_test.exe" `
-            "$work/adapter/Release/portable_dsp_sine_native_clap.clap" "$work/install/bin/portable_dsp_c.dll" --audition
+            "$work/adapter/Release/portable_dsp_sine_native_clap.clap" "$work/install/bin/portable_dsp_c.dll" `
+            --audition --output "$work/audition"
+          $rendered = (Get-Content -Raw -Encoding utf8 "$work/audition/notes.svg") -replace '\r\n', "`n"
+          $reference = (Get-Content -Raw -Encoding utf8 "$work/source/examples/clap/audition-note-timeline.svg") -replace '\r\n', "`n"
+          if ($rendered -cne $reference) { throw 'Audition note timeline differs from the manual.' }
       - name: Verify native VST3 and CLAP checkpoint evidence
         shell: pwsh
         run: |

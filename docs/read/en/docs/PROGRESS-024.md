@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2365
+[All entries](PROGRESS.md) · 2301–2366
+
+<a id="試聴版のノートイベントをフレーム軸で図示する"></a>
+## Draw the audition note events on a frame timeline
+
+The comparison now draws an SVG of note starts, pitch and gain changes, releases and chokes from the WAV note program. The manual includes the audition figure, and GitHub checks regenerate and compare it. The formal release remains on hold.
 
 <a id="clapとc-abiの演奏を試聴できる長さに伸ばす"></a>
 ## Extend the CLAP and C ABI performance for listening

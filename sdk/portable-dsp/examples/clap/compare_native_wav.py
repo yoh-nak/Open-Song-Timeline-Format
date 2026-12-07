@@ -9,6 +9,8 @@ import sys
 import tempfile
 import wave
 
+from note_timeline import write_note_timeline
+
 
 RATE = 48000
 CHANNELS = 2
@@ -87,6 +89,7 @@ def compare(host, plugin, library, output, *, audition=False):
         if not any(from_clap[(final_on + 1) * CHANNELS:final_choke * CHANNELS]) or any(from_clap[final_choke * CHANNELS:]):
             raise ValueError(f"PCM{bits} does not contain the final note followed by silence")
         print(f"PCM{bits}: {frames} stereo frames, largest difference {worst} PCM code(s)")
+    write_note_timeline(output / "notes.svg", notes)
 
 
 def main():
@@ -95,7 +98,7 @@ def main():
     parser.add_argument("plugin", type=Path, help="Built portable_dsp_sine_native_clap module")
     parser.add_argument("library", type=Path, help="Installed Portable DSP C ABI library")
     parser.add_argument("--audition", action="store_true", help="Stretch the note timings for listening")
-    parser.add_argument("--output", type=Path, help="Create this directory and keep the WAVs and note program")
+    parser.add_argument("--output", type=Path, help="Create this directory and keep the WAVs, note program and timeline")
     args = parser.parse_args()
     paths = [path.resolve(strict=True) for path in (args.host, args.plugin, args.library)]
     if args.output is None:

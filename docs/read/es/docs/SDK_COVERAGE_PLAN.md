@@ -123,6 +123,8 @@ El host de referencia CLAP nativo y el renderizador WAV de la ABI de C instalada
 
 La comparación incluye una escucha de 1,408 segundos que alarga los tiempos de las notas. En Windows, los WAV de CLAP y de la ABI de C con 67 584 cuadros coincidieron en ambas profundidades PCM, incluido el silencio antes de la última nota y después de su corte.
 
+La comparación CLAP genera una línea temporal de notas a partir del mismo programa que envía al renderizador de la ABI de C. El diagrama sitúa los cambios de afinación y ganancia en el eje de cuadros de origen y distingue las colas de liberación de los cortes. Los flujos CLAP de Linux y Windows comparan el diagrama regenerado con la figura del manual.
+
 La prueba opcional de ocho voces verifica muestras idénticas entre procesamiento directo y CLAP en 128 bloques estéreo consecutivos, con 128 eventos de volumen dirigidos por bloque. Los tiempos documentados para Windows incluyen la planificación del sistema operativo. [Medición de volumen por nota con alta densidad](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 El host de referencia de OSTF Tools para Node.js verifica la edición y el deshacer de un parámetro con un backend simulado. El ejemplo reutiliza el formato de la propuesta del SDK. Quedan pendientes los adaptadores nativos y la interoperabilidad de proyectos guardados. [Alcance y ejemplo](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

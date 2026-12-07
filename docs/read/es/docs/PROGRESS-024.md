@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2365
+[Todos los registros](PROGRESS.md) · 2301–2366
+
+<a id="試聴版のノートイベントをフレーム軸で図示する"></a>
+## Dibujar los eventos de la escucha sobre una línea de cuadros
+
+La comparación genera ahora un SVG con los inicios de nota, cambios de tono y ganancia, liberaciones y cortes a partir del programa WAV. El manual incluye la figura de la escucha y las verificaciones de GitHub la regeneran y comparan. El lanzamiento formal sigue en pausa.
 
 <a id="clapとc-abiの演奏を試聴できる長さに伸ばす"></a>
 ## Alargar la interpretación de CLAP y la ABI de C para escucharla
