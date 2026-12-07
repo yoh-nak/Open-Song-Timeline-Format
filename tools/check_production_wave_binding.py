@@ -785,8 +785,14 @@ def check_visit_sidechain_detector(detached, directory):
         ("mono-bus-mute-take", "postFader", False, True, True, "alternate-comp", "passes"),
         ("mono-bus-clip-silent", "postFader", False, True, True, None, "passes"),
         ("mono-bus-clip-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("stereo-bus-mixed-unity", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-mixed-power", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-mixed-silent", "postFader", False, True, True, None, "passes"),
+        ("stereo-bus-mixed-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         mono_bus = label.startswith("mono-bus-")
+        mixed_bus = label.startswith("stereo-bus-mixed-")
+        power_pan = label == "stereo-bus-mixed-power"
         bus = mono_bus or label.startswith("stereo-bus-")
         take_muted = label == "mono-bus-mute-take"
         nested = label.startswith("stereo-bus-nested-")
@@ -820,6 +826,7 @@ def check_visit_sidechain_detector(detached, directory):
         bus_muted = label.startswith("stereo-bus-pan-muted-")
         stereo_wav = label.startswith("fir-wav-stereo-")
         channels = 2 if stereo_wav or label.startswith("stereo-") else 1
+        room_width = 1 if mixed_bus else channels
         source_pan = 0.5 if input_automated or send_input or label.startswith("fir-wav-stereo-pan-") else 0
         automated_pan = bus_automated or label.startswith("fir-wav-stereo-pan-automation-")
         automated_gain = bus_automated or label.startswith("fir-wav-stereo-pan-automation-gain-")
@@ -850,16 +857,16 @@ def check_visit_sidechain_detector(detached, directory):
         manifest = json.loads(members["manifest.json"])
         production = json.loads(members[PRODUCTION])
         source_waves = [("alternate-room", "recordings/alternate-room.wav", -0.5)]
-        if channels == 2:
+        if room_width == 2:
             source_waves.append(("room", "recordings/room.wav", 1))
         for resource_id, wave_path, amplitude in source_waves:
-            wav = pcm_wav(channels, 48000, 128, scale=amplitude, reverse_stereo=channels == 2 and resource_id == "alternate-room")
+            wav = pcm_wav(room_width, 48000, 128, scale=amplitude, reverse_stereo=room_width == 2 and resource_id == "alternate-room")
             members[wave_path] = wav
             next(asset for asset in manifest["assets"] if asset["path"] == wave_path).update(sha256=digest(wav), sizeBytes=len(wav))
             next(asset for asset in production["assets"] if asset["id"] == resource_id).update(
-                sha256=digest(wav), byteLength=len(wav), audioChannels=channels)
+                sha256=digest(wav), byteLength=len(wav), audioChannels=room_width)
         room = next(channel for channel in production["channels"] if channel["id"] == "room-track")
-        room.update(mute=muted, gainDb=half_gain_db, audioChannels=channels, pan=source_pan)
+        room.update(mute=muted, gainDb=half_gain_db, audioChannels=room_width, pan=source_pan)
         if mono_bus:
             take_track = next(channel for channel in production["channels"] if channel["id"] == "take-track")
             take_track.update(audioChannels=1, mute=take_muted)
@@ -887,7 +894,8 @@ def check_visit_sidechain_detector(detached, directory):
         elif linear:
             production["automation"][0].update(interpolation="linear", points=[{"atTick": 0, "value": 0.5}, {"atTick": 3, "value": -0.5}])
             production["automation"][1].update(interpolation="linear", points=[{"atTick": 0, "value": half_gain_db}, {"atTick": 3, "value": 0}])
-        production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "pan": 0, "deviceIds": ["key-comp"]})
+        production["channels"].append({**room, "id": "key-target", "audioChannels": channels, "mute": False,
+                                       "gainDb": 0, "pan": 0, "deviceIds": ["key-comp"]})
         if bus:
             production["channels"].append({"id": detector_source, "kind": "bus", "audioChannels": channels,
                 "gainDb": half_gain_db, "pan": bus_pan, "mute": bus_muted, "solo": False, "soloSafe": False,
@@ -1013,7 +1021,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if mono_bus:
+            if mixed_bus:
+                original_label, rival_label = "stereo-bus-mixed-unity", "stereo-bus-mixed-silent"
+            elif mono_bus:
                 original_label, rival_label = "mono-bus-clip-post", "mono-bus-clip-silent"
             elif send_automated:
                 original_label, rival_label = "stereo-bus-send-auto-linear", "stereo-bus-send-auto-silent"
@@ -1081,6 +1091,22 @@ def check_visit_sidechain_detector(detached, directory):
                 assert (group.comp_id, group.source) == (None, "visit")
                 (directory / "visit-sidechain-stereo-bus-staged-silence.ostfp").write_bytes(silent.copy_bytes())
         view = inspect_edition_ostfp(archive, LIMITS)
+        if power_pan:
+            assert archive == (directory / "visit-sidechain-stereo-bus-mixed-unity.ostfp").read_bytes()
+        if label == "stereo-bus-mixed-unity":
+            mismatched_port = json.loads(encode(production))
+            mismatched_port["sidechainConnections"][0]["sourceChannelId"] = "room-track"
+            bad = write_with_production(members.copy(), json.loads(encode(manifest)), mismatched_port)
+            (directory / "visit-sidechain-stereo-bus-mixed-port-mismatch.ostfp").write_bytes(bad)
+            invalid = inspect_edition_ostfp(bad, LIMITS)
+            device = next(row for row in invalid.portable_device_dependencies if row.device_id == "key-comp")
+            assert device.routing.sidechains[0].status == "width-mismatch"
+            try:
+                clear(invalid.original)
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "width-matched sidechain" in str(failure), failure
+            else:
+                raise AssertionError("Visit editing must reject mono directly into a stereo detector port")
         if label == "mono-bus-clip-post":
             mixed_width = json.loads(encode(production))
             next(row for row in mixed_width["channels"] if row["id"] == "take-track")["audioChannels"] = 2
@@ -1386,6 +1412,9 @@ def check_visit_sidechain_detector(detached, directory):
                 if not nested:
                     take = [(left, right + third_frame[1] / 2) for (left, right), third_frame in zip(take, third)]
             input_balance = [(0.5, 0.5)] * 110
+            if power_pan:
+                centered_gain = 0.5 * 0.7071067811865476
+                input_balance = [(centered_gain, centered_gain)] * 110
             if send_input and not send_pre:
                 input_balance = [(0.125, 0.25)] * 110
             if send_automated:
@@ -1836,6 +1865,14 @@ def check_visit_sidechain_detector(detached, directory):
             assert results["mono-bus-clip-silent"][index] == mix_clip(2 * results["mono-bus-mute-room"][index]) / 2
     assert results["mono-bus-clip-cleared"][:55] == mono_post[:55]
     assert results["mono-bus-clip-cleared"][55:] != mono_post[55:]
+    mixed_unity = results["stereo-bus-mixed-unity"]
+    mixed_power = results["stereo-bus-mixed-power"]
+    assert mixed_unity != mixed_power
+    assert all(abs(power - (take_only + (unity - take_only) * 0.7071067811865476)) <= 1e-14
+               for power, unity, take_only in zip(mixed_power, mixed_unity, muted_room))
+    assert results["stereo-bus-mixed-silent"][110:] == muted_room[110:]
+    assert results["stereo-bus-mixed-cleared"][:110] == mixed_unity[:110]
+    assert results["stereo-bus-mixed-cleared"][110:] != mixed_unity[110:]
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)

@@ -578,8 +578,14 @@ async function checkVisitSidechainDetector(limits) {
     ["mono-bus-mute-take", "postFader", false, true, true, "alternate-comp", "passes"],
     ["mono-bus-clip-silent", "postFader", false, true, true, null, "passes"],
     ["mono-bus-clip-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["stereo-bus-mixed-unity", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-mixed-power", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-mixed-silent", "postFader", false, true, true, null, "passes"],
+    ["stereo-bus-mixed-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const monoBus = label.startsWith("mono-bus-");
+    const mixedBus = label.startsWith("stereo-bus-mixed-");
+    const powerPan = label === "stereo-bus-mixed-power";
     const bus = monoBus || label.startsWith("stereo-bus-");
     const takeMuted = label === "mono-bus-mute-take";
     const nested = label.startsWith("stereo-bus-nested-");
@@ -656,6 +662,7 @@ async function checkVisitSidechainDetector(limits) {
         "stereo-bus-send-cleared": ["stereo-bus-send-post", "stereo-bus-send-silent"],
         "stereo-bus-send-auto-cleared": ["stereo-bus-send-auto-linear", "stereo-bus-send-auto-silent"],
         "mono-bus-clip-cleared": ["mono-bus-clip-post", "mono-bus-clip-silent"],
+        "stereo-bus-mixed-cleared": ["stereo-bus-mixed-unity", "stereo-bus-mixed-silent"],
         "insert-cleared": ["insert-pre", "insert-silent-repeat"],
         "clip-cleared": ["clip-post", "clip-silent-repeat"],
         "fir-cleared": ["fir-post", "fir-silent-repeat"],
@@ -686,6 +693,13 @@ async function checkVisitSidechainDetector(limits) {
           [{ groupId: "room-group", compId: null, source: "visit" }]);
         await assert.rejects(clear(await readArchive("stereo-bus-nested")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /two audio routes/.test(failure.message));
+      } else if (mixedBus) {
+        const mismatch = await readArchive("stereo-bus-mixed-port-mismatch");
+        const invalid = await inspectEditionOstfp(mismatch.copyBytes(), limits);
+        const device = invalid.portableDeviceDependencies.find(row => row.deviceId === "key-comp");
+        assert.equal(device.routing.sidechains[0].status, "width-mismatch");
+        await assert.rejects(clear(mismatch),
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /width-matched sidechain/.test(failure.message));
       } else if (monoBus) {
         await assert.rejects(clear(await readArchive("mono-bus-width-mismatch")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /matching channel width/.test(failure.message));
@@ -766,6 +780,7 @@ async function checkVisitSidechainDetector(limits) {
       const updated = await clear(view.original);
       assert.deepEqual(updated.copyBytes(), (await readArchive("stereo-bus-nested-automation-cleared")).copyBytes());
     }
+    if (powerPan) assert.deepEqual(archive.copyBytes(), (await readArchive("stereo-bus-mixed-unity")).copyBytes());
     if (boundFir) {
       const coefficients = Buffer.alloc(16);
       coefficients.writeDoubleLE(1, 0);
@@ -929,6 +944,10 @@ async function checkVisitSidechainDetector(limits) {
         const gain = 10 ** (frameGain[index] / 20);
         return [gain * (1 - Math.max(0, pan)), gain * (1 + Math.min(0, pan))];
       }) : Array(110).fill(sendInput && !sendPre ? [0.125, 0.25] : [0.5, 0.5]);
+      if (powerPan) {
+        const centeredGain = 0.5 * 0.7071067811865476;
+        inputBalance = Array(110).fill([centeredGain, centeredGain]);
+      }
       if (sendAutomated) {
         const controls = [0, 1, 2, 3].map(tick => view.inspectProductionAutomation(tick)
           .find(lane => lane.targetId === "room-send" && lane.parameter === "gainDb"));
@@ -1052,7 +1071,7 @@ async function checkVisitSidechainDetector(limits) {
     });
     assert.equal(mixed.mixed.length, 110);
     const peerDetector = await readFile(join(directory, `visit-sidechain-${label}.f64`));
-    if (linear || sendLinear) {
+    if (linear || sendLinear || powerPan) {
       assert.equal(peerDetector.byteLength, output.byteLength);
       assert.ok(samples.every((sample, index) => Math.abs(sample - peerDetector.readDoubleLE(index * 8)) <= 1e-14));
     } else assert.deepEqual(output, peerDetector);
@@ -1274,6 +1293,17 @@ async function checkVisitSidechainDetector(limits) {
   });
   assert.deepEqual(monoCleared.slice(0, 55), monoPost.slice(0, 55));
   assert.notDeepEqual(monoCleared.slice(55), monoPost.slice(55));
+  const mixedUnity = results.get("stereo-bus-mixed-unity");
+  const mixedPower = results.get("stereo-bus-mixed-power");
+  const mixedCleared = results.get("stereo-bus-mixed-cleared");
+  assert.notDeepEqual(mixedUnity, mixedPower);
+  mixedPower.forEach((sample, index) => {
+    const takeOnly = mutedRoom[index];
+    assert.ok(Math.abs(sample - (takeOnly + (mixedUnity[index] - takeOnly) * 0.7071067811865476)) <= 1e-14);
+  });
+  assert.deepEqual(results.get("stereo-bus-mixed-silent").slice(110), mutedRoom.slice(110));
+  assert.deepEqual(mixedCleared.slice(0, 110), mixedUnity.slice(0, 110));
+  assert.notDeepEqual(mixedCleared.slice(110), mixedUnity.slice(110));
   for (const channel of [0, 1]) {
     assert.ok(mutedRoom.slice(110).some((sample, index) => index % 2 === channel && sample !== 0));
   }

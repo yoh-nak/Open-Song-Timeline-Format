@@ -5,12 +5,17 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2499
+[All entries](PROGRESS.md) · 2401–2500
+
+<a id="モノラルトラックからステレオbusへの経路をvisit編集で保持する"></a>
+## Preserve a mono track routed to a stereo Bus in Visit edits
+
+We routed a mono and a stereo track to the stereo detector Bus. The Windows JavaScript and Python hosts compared 110 frames from the same OSTFP under unity duplication and equal-power center pan. Save and Undo retained the channel widths and routing. Direct detector port connections still require matching widths.
 
 <a id="モノラルの検出用busをvisit編集で保持する"></a>
 ## Preserve a mono detector Bus in Visit edits
 
-We summed two mono tracks on a mono Bus and applied hard clipping after the sum. Windows JavaScript and Python references compared 110 frames and checked both detector taps and bypass. Silencing one track on the repeat preserved the other track’s signal. Save and Undo preserved the WAVs and routing, and inputs of different widths were rejected.
+Two mono tracks were summed on a mono Bus and hard clipped after the sum. JavaScript and Python on Windows compared 110 frames and checked both taps and bypass. Silencing one track on the repeat preserved the other. Save and Undo preserved the WAVs and routing, and a stereo input to the mono Bus was rejected.
 
 <a id="sendのゲインと有効状態をvisit編集で保持する"></a>
 ## Preserve Send gain and enabled state in Visit edits

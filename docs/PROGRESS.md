@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## モノラルトラックからステレオBusへの経路をVisit編集で保持する
+
+モノラルとステレオのトラックをステレオの検出用Busへ送った。同じOSTFPで、モノラル信号を左右へ等倍で送る場合と等電力パンを使う場合を、WindowsのJavaScript・Pythonで110フレーム照合した。保存とUndoでチャンネル数と配線を保持した。検出ポートへの直接接続ではチャンネル数の一致を引き続き検査する。
+
 ## モノラルの検出用BusをVisit編集で保持する
 
-2本のモノラルトラックを1本のモノラルBusにまとめ、合流後にハードクリップをかけた。WindowsのJavaScript・Pythonで110フレームを照合し、両方の検出経路とバイパスを確認した。反復区間で片方を無音にしても、もう片方の信号は残った。保存とUndoでWAV素材と経路を保持し、チャンネル数が混在する入力は拒否した。
+2本のモノラルトラックを1本のモノラルBusにまとめ、合流後にハードクリップをかけた。WindowsのJavaScript・Pythonで110フレームを照合し、両方の検出経路とバイパスを確認した。反復区間で片方を無音にしても、もう片方の信号は残った。保存とUndoでWAV素材と経路を保持し、モノラルBusへのステレオ入力は拒否した。
 
 ## Sendのゲインと有効状態をVisit編集で保持する
 

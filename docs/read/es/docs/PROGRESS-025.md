@@ -5,12 +5,17 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2499
+[Todos los registros](PROGRESS.md) · 2401–2500
+
+<a id="モノラルトラックからステレオbusへの経路をvisit編集で保持する"></a>
+## Conservar una pista mono conectada a un bus estéreo al editar una Visit
+
+Se dirigieron una pista mono y otra estéreo al bus detector estéreo. Los hosts JavaScript y Python en Windows cotejaron 110 fotogramas del mismo OSTFP bajo duplicación unitaria y paneo central de potencia constante. Guardar y deshacer preservaron el número de canales y la ruta. Las conexiones directas a puertos de detector siguen requiriendo el mismo número de canales.
 
 <a id="モノラルの検出用busをvisit編集で保持する"></a>
 ## Conservar un bus detector mono al editar una Visit
 
-Se sumaron dos pistas mono en un bus mono y se aplicó recorte duro después de la suma. Las referencias JavaScript y Python en Windows cotejaron 110 fotogramas y comprobaron ambas tomas y el bypass. Silenciar una pista en la repetición conservó la señal de la otra. Guardar y deshacer preservaron los WAV y la ruta. Se rechazaron las entradas que no coinciden en número de canales.
+Se sumaron dos pistas mono en un bus mono y se aplicó recorte duro después de la suma. Las referencias JavaScript y Python en Windows cotejaron 110 fotogramas y comprobaron ambas tomas y el bypass. Silenciar una pista en la repetición conservó la señal de la otra. Guardar y deshacer preservaron los WAV y la ruta. Se rechazó una entrada estéreo al bus mono.
 
 <a id="sendのゲインと有効状態をvisit編集で保持する"></a>
 ## Conservar la ganancia y el estado de activación del envío al editar una Visit
