@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <portable_dsp/gain.hpp>
 #include <portable_dsp/gain_timeline.hpp>
+#include "wave_output.hpp"
 
 #include <algorithm>
 #include <array>
@@ -15,7 +16,6 @@
 #include <iostream>
 #include <limits>
 #include <locale>
-#include <memory>
 #include <optional>
 #include <sstream>
 #include <string_view>
@@ -24,12 +24,11 @@
 
 namespace {
 
-using Byte = unsigned char;
-
-struct WaveError {
-    const char* code;
-    const char* message;
-};
+using wave_output::Byte;
+using wave_output::WaveError;
+using wave_output::write_exact;
+using wave_output::write_le;
+using wave_output::write_new_wave;
 
 constexpr unsigned error_version = 1;
 
@@ -60,10 +59,6 @@ std::int32_t read_pcm24(const Byte* bytes) {
 std::int32_t read_pcm24_in_32(const Byte* bytes) {
     if (bytes[0] != 0) throw WaveError{"invalid_wave", "Nonzero padding bits in a 24-in-32 PCM sample."};
     return read_pcm24(bytes + 1);
-}
-
-void write_le(Byte* bytes, unsigned count, std::uint32_t value) {
-    for (unsigned i = 0; i < count; ++i) bytes[i] = static_cast<Byte>(value >> (8 * i));
 }
 
 void read_exact(std::ifstream& input, Byte* buffer, std::size_t size) {
@@ -738,10 +733,6 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     std::cout << "}\n";
 }
 
-void write_exact(std::FILE* output, const Byte* bytes, std::size_t size) {
-    if (std::fwrite(bytes, 1, size, output) != size) throw WaveError{"output_write", "Cannot write output WAVE."};
-}
-
 void write_data_padding(std::FILE* output, std::uint32_t data_size) {
     if (data_size & 1u) {
         const Byte padding = 0;
@@ -768,21 +759,7 @@ void copy_pcm(std::ifstream& input, std::FILE* output, std::size_t remaining, bo
 }
 
 void write_wave_header(std::FILE* output, const Wave& wave) {
-    std::array<Byte, 44> header{};
-    const auto frame_size = wave.sample_bytes * wave.channels;
-    std::memcpy(header.data(), "RIFF", 4);
-    write_le(header.data() + 4, 4, 36 + wave.data_size + (wave.data_size & 1u));
-    std::memcpy(header.data() + 8, "WAVEfmt ", 8);
-    write_le(header.data() + 16, 4, 16);
-    write_le(header.data() + 20, 2, 1);
-    write_le(header.data() + 22, 2, wave.channels);
-    write_le(header.data() + 24, 4, wave.rate);
-    write_le(header.data() + 28, 4, wave.rate * frame_size);
-    write_le(header.data() + 32, 2, frame_size);
-    write_le(header.data() + 34, 2, wave.sample_bytes * 8);
-    std::memcpy(header.data() + 36, "data", 4);
-    write_le(header.data() + 40, 4, wave.data_size);
-    write_exact(output, header.data(), header.size());
+    wave_output::write_wave_header(output, wave.channels, wave.rate, wave.sample_bytes, wave.data_size);
 }
 
 struct WriteResult {
@@ -861,28 +838,6 @@ WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, st
     }
     write_data_padding(output, destination_wave.data_size);
     return result;
-}
-
-template <typename Write>
-auto write_new_wave(const std::filesystem::path& path, Write write) {
-#ifdef _WIN32
-    auto* file = _wfopen(path.c_str(), L"wbx");
-#else
-    auto* file = std::fopen(path.c_str(), "wbx");
-#endif
-    if (!file) throw WaveError{"output_open", "Cannot create a new output WAVE. Check the path and use an unused name."};
-    const auto close_file = [](std::FILE* handle) { std::fclose(handle); };
-    std::unique_ptr<std::FILE, decltype(close_file)> output(file, close_file);
-    try {
-        const auto result = write(output.get());
-        if (std::fclose(output.release()) != 0) throw WaveError{"output_write", "Cannot finish writing the output WAVE."};
-        return result;
-    } catch (...) {
-        output.reset();
-        std::error_code ignored;
-        std::filesystem::remove(path, ignored);
-        throw;
-    }
 }
 
 WriteResult write_wave(std::ifstream& input, const std::filesystem::path& path, const Wave& wave,

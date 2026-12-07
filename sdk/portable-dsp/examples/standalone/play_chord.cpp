@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT
 #include <portable_dsp/sine_voice.hpp>
 #include <portable_dsp/sine_voice_pool.hpp>
+#include "wave_output.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
+#include <vector>
 
 namespace {
 
@@ -81,24 +84,26 @@ bool check_mix(const Mix& mix) {
     return true;
 }
 
-bool render_pool(std::size_t block_frames, Mix& mix) {
+bool render_pool(std::size_t block_frames, float* mix, std::size_t stretch = 1) {
     portable_dsp::SineVoicePool pool;
-    if (!pool.prepare({rate, block_frames, channels}, {{attack, release}, chord.size(), chord.size() * 2, 4096})) {
+    if (!pool.prepare({rate, block_frames, channels},
+                      {{attack * stretch, release * stretch}, chord.size(), chord.size() * 2, 4096})) {
         return false;
     }
     std::array<SineVoiceEvent, chord.size() * 2> events{};
     for (std::size_t i = 0; i < chord.size(); ++i) {
         const auto& note = chord[i];
-        events[2 * i] = {note.on, SineVoiceEventKind::note_on, note.id, note.frequency(), voice_level};
-        events[2 * i + 1] = {note.off, SineVoiceEventKind::note_off, note.id};
+        events[2 * i] = {note.on * stretch, SineVoiceEventKind::note_on, note.id, note.frequency(), voice_level};
+        events[2 * i + 1] = {note.off * stretch, SineVoiceEventKind::note_off, note.id};
     }
     std::stable_sort(events.begin(), events.end(), [](const auto& left, const auto& right) {
         return left.frame_offset < right.frame_offset;
     });
     std::array<SineVoiceEvent, events.size()> block_events{};
     std::size_t next_event = 0;
-    for (std::size_t start = 0; start < frames; start += block_frames) {
-        const auto length = std::min(block_frames, frames - start);
+    const auto total_frames = frames * stretch;
+    for (std::size_t start = 0; start < total_frames; start += block_frames) {
+        const auto length = std::min(block_frames, total_frames - start);
         std::size_t count = 0;
         // An event on the end boundary belongs to the next block at offset zero.
         while (next_event < events.size() && events[next_event].frame_offset < start + length) {
@@ -106,21 +111,58 @@ bool render_pool(std::size_t block_frames, Mix& mix) {
             event.frame_offset -= start;
             block_events[count++] = event;
         }
-        if (!pool.process(mix.data() + start * channels, length, block_events.data(), count)) return false;
+        if (!pool.process(mix + start * channels, length, block_events.data(), count)) return false;
     }
     return true;
 }
 
+int write_chord(const std::filesystem::path& path) {
+    // Keep the test fixture short, but lengthen its note gates and envelope for listening.
+    constexpr std::size_t stretch = 384;
+    constexpr std::size_t sample_bytes = 2;
+    std::vector<float> mix(frames * stretch * channels);
+    if (!render_pool(256, mix.data(), stretch)) {
+        std::fputs("Portable DSP could not render the chord.\n", stderr);
+        return 1;
+    }
+    std::vector<wave_output::Byte> pcm(mix.size() * sample_bytes);
+    for (std::size_t i = 0; i < mix.size(); ++i) {
+        const auto sample = std::clamp(std::lround(mix[i] * 32768.0), -32768L, 32767L);
+        wave_output::write_le(pcm.data() + i * sample_bytes, sample_bytes, static_cast<std::uint32_t>(sample));
+    }
+    try {
+        wave_output::write_new_wave(path, [&](std::FILE* output) {
+            wave_output::write_wave_header(output, channels, static_cast<std::uint32_t>(rate), sample_bytes,
+                                           static_cast<std::uint32_t>(pcm.size()));
+            wave_output::write_exact(output, pcm.data(), pcm.size());
+            return pcm.size();
+        });
+    } catch (const wave_output::WaveError& error) {
+        std::fprintf(stderr, "%s\n", error.message);
+        return 1;
+    }
+    return 0;
+}
+
 }  // namespace
 
-int main() {
+#ifdef _WIN32
+int wmain(int argc, wchar_t** argv) {
+#else
+int main(int argc, char** argv) {
+#endif
+    if (argc == 3 && std::filesystem::path(argv[1]) == "--output") return write_chord(argv[2]);
+    if (argc != 1) {
+        std::fputs("Usage: portable_dsp_chord [--output NEW.wav]\n", stderr);
+        return 1;
+    }
     Mix single{};
     Mix partitioned{};
     Mix pooled{};
-    if (!render(frames, single) || !render(17, partitioned) || !render_pool(frames, pooled) ||
+    if (!render(frames, single) || !render(17, partitioned) || !render_pool(frames, pooled.data()) ||
         single != partitioned || single != pooled || !check_mix(single)) return 1;
     for (const auto block_frames : {8u, 17u}) {
-        if (!render_pool(block_frames, pooled) || single != pooled) return 1;
+        if (!render_pool(block_frames, pooled.data()) || single != pooled) return 1;
     }
     for (const auto frame : {24, 56, 80, 104}) {
         std::printf("%d  %.6f  %.6f\n", frame, single[frame * channels], single[frame * channels + 1]);

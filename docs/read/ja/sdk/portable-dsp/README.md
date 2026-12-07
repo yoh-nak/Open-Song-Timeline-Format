@@ -1744,6 +1744,8 @@ C・E・Gそれぞれに `SineVoice` とノートIDを割り当てます。ホ�
 
 `./example-build/portable_dsp_chord` [独立C++の実行例](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)
 
+和音を聴くには、未使用の出力先を指定して `./example-build/portable_dsp_chord --output chord.wav` を実行します。C・E・Gを48 kHzステレオのPCM16 WAVに書き出し、末尾に短い無音を残します。既存ファイルは保持します。
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>

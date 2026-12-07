@@ -1,4 +1,7 @@
 {
+  "The installed C++ chord example can also write a playable stereo PCM16 WAV to an unused path. The test reads it independently, checks note and envelope positions, verifies silence after the release, and checks that a repeat request preserves the file.": "使用已安装库的 C++ 和弦示例还可以在未使用的路径写入可播放的立体声 PCM16 WAV。测试独立读取文件，检查音符与包络位置、释放后的静音以及重复请求时文件是否保持原样。",
+  "和音サンプルから48 kHzステレオのPCM16 WAVを書き出す。既存のWAVツールとヘッダー生成や新規ファイル作成を共有する。出力を読み直し、各音の位置、リリース後の無音、既存ファイルの保持を検証する。正式リリースは保留。": "和弦示例写入 48 kHz 立体声 PCM16 WAV，并与现有 WAV 工具共用头部写入和独占创建文件的逻辑。测试回读输出，验证音符位置、释放后的静音与已有文件的保留。正式发布暂缓。",
+  "独立C++の和音サンプルから再生用WAVを書き出す": "从独立 C++ 和弦示例导出可播放的 WAV",
   "The same C++ chord example feeds ordered note events to the voice pool in one block and in 8- and 17-frame blocks. It compares each result with the separate-voice mix.": "同一 C++ 和弦示例将排序后的音符事件一次性、按 8 帧和按 17 帧交给声部池，分别与独立声部混音比较。",
   "和音のイベント列をボイスプールに渡し、一括処理と8フレーム、17フレーム単位の処理を比較する。境界上のイベントは次のブロックで処理し、各ボイスを個別に合成した結果とサンプル単位で照合する。正式リリースは保留。": "和弦示例将事件交给声部池，分别一次性处理、按 8 帧和按 17 帧分块。落在边界上的事件在下一块处理，并与独立声部混音逐样本对照。正式发布暂缓。",
   "独立C++の和音サンプルでボイスプールの分割処理を照合する": "在独立 C++ 和弦示例中对照声部池分块",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++の和音サンプルから再生用WAVを書き出す
+
+和音サンプルから48 kHzステレオのPCM16 WAVを書き出す。既存のWAVツールとヘッダー生成や新規ファイル作成を共有する。出力を読み直し、各音の位置、リリース後の無音、既存ファイルの保持を検証する。正式リリースは保留。
+
 ## 独立C++の和音サンプルでボイスプールの分割処理を照合する
 
 和音のイベント列をボイスプールに渡し、一括処理と8フレーム、17フレーム単位の処理を比較する。境界上のイベントは次のブロックで処理し、各ボイスを個別に合成した結果とサンプル単位で照合する。正式リリースは保留。

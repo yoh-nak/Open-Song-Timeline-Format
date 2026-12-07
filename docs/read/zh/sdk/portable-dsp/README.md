@@ -1744,6 +1744,8 @@ flowchart LR
 
 `./example-build/portable_dsp_chord` [独立 C++ 源码](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)
 
+若要试听示例，请指定一个尚未使用的路径并运行 `./example-build/portable_dsp_chord --output chord.wav`。C++ 程序会将 C、E、G 渲染为 48 kHz 立体声 PCM16 WAV，并保留一小段结尾静音。已有文件会保留。
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>

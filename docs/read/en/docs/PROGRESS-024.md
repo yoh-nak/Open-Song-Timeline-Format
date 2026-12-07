@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2354
+[All entries](PROGRESS.md) · 2301–2355
+
+<a id="独立cの和音サンプルから再生用wavを書き出す"></a>
+## Export a playable WAV from the standalone C++ chord example
+
+The chord example writes a 48 kHz stereo PCM16 WAV and shares header writing and exclusive output creation with the existing WAV tool. The test reads the output back to verify note positions, silence after releases and preservation of an existing file. Formal release is on hold.
 
 <a id="独立cの和音サンプルでボイスプールの分割処理を照合する"></a>
 ## Compare voice pool block partitions in the standalone C++ chord example

@@ -731,6 +731,8 @@ El ejemplo C++ de acordes con la biblioteca instalada da a tres voces monofónic
 
 El mismo ejemplo de acordes en C++ entrega los eventos ordenados al banco de voces en un bloque y en bloques de 8 y 17 cuadros. Compara cada resultado con la mezcla de voces individuales.
 
+El ejemplo C++ de acordes también puede escribir un WAV PCM16 estéreo reproducible en una ruta sin usar. La prueba lee el archivo de forma independiente, comprueba las posiciones de las notas y sus envolventes, verifica el silencio tras la liberación y confirma que un segundo intento conserva el archivo.
+
 El `SineVoicePool` de C++ asigna notas hasta una capacidad reservada. La aplicación fija los presupuestos de eventos y almacenamiento. Las posiciones de voz siguen ocupadas durante la liberación. El solicitante puede rechazar el bloque completo o descartar solo los eventos de inicio de nota no admitidos y leer su número. Windows comprobó ambas políticas, reutilización, redisparo, salida planar e igualdad exacta con voces independientes. [API de asignación de voces](../sdk/portable-dsp/README.md#sine-voice-pool)
 
 El conjunto de voces de la ABI C 1 usa el formato de eventos senoidales existente para Float32 intercalado. El ejemplo C instalado comprueba el agotamiento de voces, la reutilización en el límite de liberación, el rechazo por presupuesto y el reinicio. La DLL de Windows conserva todos los símbolos previos de ABI 1. [Conjunto de voces en C](../sdk/portable-dsp/README.md#c-abi-sine-voice-pool)

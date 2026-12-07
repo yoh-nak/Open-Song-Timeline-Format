@@ -1744,6 +1744,8 @@ El mismo ejemplo entrega los eventos ordenados a `SineVoicePool` en un bloque de
 
 `./example-build/portable_dsp_chord` [Código C++ independiente](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)
 
+Para escuchar el ejemplo, ejecuta `./example-build/portable_dsp_chord --output chord.wav` con una ruta sin usar. El programa C++ renderiza C, E y G en un WAV PCM16 estéreo de 48 kHz con un breve tramo final de silencio. Conserva los archivos existentes.
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>

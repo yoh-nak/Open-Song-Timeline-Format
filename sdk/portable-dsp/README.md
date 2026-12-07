@@ -1664,6 +1664,8 @@ The same example also supplies the ordered events to `SineVoicePool` using one 1
 
 `./example-build/portable_dsp_chord` [Standalone C++ source](examples/standalone/play_chord.cpp)
 
+To hear the example, run `./example-build/portable_dsp_chord --output chord.wav` with an unused path. The C++ example renders C, E and G into a 48 kHz stereo PCM16 WAV with a short silent tail. Existing files are preserved.
+
 <a name="sine-voice-pool"></a>
 
 #### Allocate voices by note ID

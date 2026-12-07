@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2354
+[Todos los registros](PROGRESS.md) · 2301–2355
+
+<a id="独立cの和音サンプルから再生用wavを書き出す"></a>
+## Exportar un WAV reproducible desde el ejemplo autónomo de acordes en C++
+
+El ejemplo de acordes escribe un WAV PCM16 estéreo de 48 kHz y comparte la escritura de cabeceras y la creación exclusiva de archivos con la herramienta WAV. La prueba comprueba las posiciones de las notas, el silencio tras la liberación y la conservación de un archivo existente. La publicación formal queda en espera.
 
 <a id="独立cの和音サンプルでボイスプールの分割処理を照合する"></a>
 ## Comparar las divisiones de bloques del banco de voces en el ejemplo autónomo de acordes en C++
