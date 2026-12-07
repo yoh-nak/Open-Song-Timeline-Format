@@ -1,4 +1,22 @@
 {
+  "WAV処理で先読みフレーム数と履歴用メモリを指定する": {
+    "en": "Configure compensated lookahead in the standalone planar WAV chain",
+    "ja": "WAV処理で先読みフレーム数と履歴用メモリを指定する",
+    "es": "Configurar la anticipación compensada en la cadena WAV independiente",
+    "zh": "为独立 WAV 处理链设置补偿前瞻"
+  },
+  "独立WAVサンプルで、CLI・Python・MCPから先読みフレーム数と履歴メモリの上限を指定できる。既定値と従来の出力報告は維持した。短い入力より先読みが長い場合も出力は入力と同じ長さになり、予算超過時は出力ファイルを公開しない。正式リリースは保留。": {
+    "en": "The standalone planar WAV renderer accepts lookahead and history memory settings over CLI, Python and MCP. The original defaults and receipt are preserved. Longer lookahead preserves the input duration, including short files, while over-budget requests produce no output. The formal release remains on hold.",
+    "ja": "独立WAVサンプルで、CLI・Python・MCPから先読みフレーム数と履歴メモリの上限を指定できる。既定値と従来の出力報告は維持した。短い入力より先読みが長い場合も出力は入力と同じ長さになり、予算超過時は出力ファイルを公開しない。正式リリースは保留。",
+    "es": "La cadena WAV independiente acepta los ajustes de anticipación y memoria de historial por CLI, Python y MCP. Mantiene los valores predeterminados y el informe original. La anticipación mayor conserva la duración incluso en archivos cortos. Si se supera el presupuesto no se publica una salida. La publicación formal sigue en pausa.",
+    "zh": "独立 WAV 处理链支持通过 CLI、Python 和 MCP 配置前瞻与历史内存预算，并保留原有默认值和报告。较长的前瞻也保留短输入的时长。超出预算时不发布输出。正式发行仍暂缓。"
+  },
+  "The planar WAV chain supports a caller-selected lookahead and history budget, with latency compensation and native-budget validation before publishing the output file.": {
+    "en": "The planar WAV chain supports a caller-selected lookahead and history budget, with latency compensation and native-budget validation before publishing the output file.",
+    "ja": "WAV処理チェーンは、指定した先読みと履歴用メモリ上限を使い、遅延を補正して出力を作ります。予算に収まることを確認してから出力ファイルを公開します。",
+    "es": "La cadena WAV permite elegir la anticipación y el presupuesto de historial, compensa la latencia y comprueba el presupuesto antes de publicar el archivo.",
+    "zh": "WAV 处理链支持自定义前瞻及历史内存预算，在发布输出文件前进行延迟补偿和预算检查。"
+  },
   "独立Pythonから先読みフレーム数の上限を取得する": {
     "en": "Expose the native limiter budget query to standalone Python",
     "ja": "独立Pythonから先読みフレーム数の上限を取得する",

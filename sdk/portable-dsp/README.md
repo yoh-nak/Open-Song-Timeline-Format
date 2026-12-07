@@ -774,10 +774,10 @@ maximum = max_lookahead_frames(
 ##### Run the planar chain on a WAV file
 
 ```bash
-python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --ceiling-db -12 --block-frames 1024
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --ceiling-db -12 --lookahead-frames 6 --max-history-bytes 256 --block-frames 1024
 ```
 
-This standalone example reads mono or stereo PCM16 and packed PCM24. It uses a cutoff at one quarter of the sample rate. Set a sample ceiling from −120 to 0 dBFS with `--ceiling-db` or the Python `ceiling_db` keyword. The default is −6 dBFS. The WAV writer rounds the limit down to a whole PCM magnitude so the written samples stay within the requested ceiling. Two frames of lookahead are compensated so the new file has the same sample rate, channel count and frame count. Python 3.12 or later can also read extensible 24-in-32 PCM with zero padding bits and write it as packed PCM24. The command prints a JSON report and requires a new output path.
+This standalone example reads mono or stereo PCM16 and packed PCM24. It uses a cutoff at one quarter of the sample rate. Set a sample ceiling from −120 to 0 dBFS with `--ceiling-db` or the Python `ceiling_db` keyword. The default is −6 dBFS. The WAV writer rounds the limit down to a whole PCM magnitude so the written samples stay within the requested ceiling. Set `--lookahead-frames` and `--max-history-bytes` on the CLI, `lookahead_frames` and `max_history_bytes` in Python, or `lookaheadFrames` and `maxHistoryBytes` over MCP. The defaults are two frames and 1,024 bytes. Latency compensation preserves the input sample rate, channel count and frame count. The receipt includes `latencyFrames` when the lookahead differs from the default. With the native budget query available, CLI and Python errors include the maximum. The MCP adapter reports `invalid_input`. Libraries without the query still check the budget when creating the limiter. Python 3.12 or later can also read extensible 24-in-32 PCM with zero padding bits and write it as packed PCM24. The command prints a JSON report and requires a new output path.
 
 The JSON report includes `outputPeakLinear` in stored channel order. Each value is the largest absolute sample actually written after rounding and limiting, divided by the PCM full scale. An empty file reports zero for every channel.
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAV処理で先読みフレーム数と履歴用メモリを指定する
+
+独立WAVサンプルで、CLI・Python・MCPから先読みフレーム数と履歴メモリの上限を指定できる。既定値と従来の出力報告は維持した。短い入力より先読みが長い場合も出力は入力と同じ長さになり、予算超過時は出力ファイルを公開しない。正式リリースは保留。
+
 ## 独立Pythonから先読みフレーム数の上限を取得する
 
 Pythonのリミッターサンプルが、リミッター生成の前に先読み上限を問い合わせられる。問い合わせが未対応の状態と結果0を区別し、FFIで桁あふれする整数を拒否する。Windowsで生成の境界、2種類の旧ライブラリでの互換性、既存の左右別処理を確認した。正式リリースは保留。

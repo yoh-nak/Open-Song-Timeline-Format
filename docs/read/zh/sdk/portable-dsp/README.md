@@ -813,10 +813,10 @@ maximum = max_lookahead_frames(
 ##### 用分声道处理链处理 WAV
 
 ```bash
-python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --ceiling-db -12 --block-frames 1024
+python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --ceiling-db -12 --lookahead-frames 6 --max-history-bytes 256 --block-frames 1024
 ```
 
-此独立示例读取单声道或立体声 PCM16 和紧凑的 PCM24。低通截止频率为采样率的四分之一。可以用 `--ceiling-db` 或 Python 关键字参数 `ceiling_db` 将采样峰值上限设为 −120 至 0 dBFS，默认值为 −6 dBFS。写入时将上限向下取整到 PCM 整数幅度，确保实际写入的样本不越过指定上限。补偿两帧前瞻延迟后，输出保持原采样率、声道数和帧数。Python 3.12 及以上版本也可读取填充位为零的可扩展 24-in-32 PCM，并输出紧凑的 PCM24。命令打印 JSON 报告，输出路径必须尚不存在。
+此独立示例读取单声道或立体声 PCM16 和紧凑的 PCM24。低通截止频率为采样率的四分之一。可以用 `--ceiling-db` 或 Python 关键字参数 `ceiling_db` 将采样峰值上限设为 −120 至 0 dBFS，默认值为 −6 dBFS。写入时将上限向下取整到 PCM 整数幅度，确保实际写入的样本不越过指定上限。可在 CLI 指定 `--lookahead-frames` 和 `--max-history-bytes`，在 Python 指定 `lookahead_frames` 和 `max_history_bytes`，或在 MCP 指定 `lookaheadFrames` 和 `maxHistoryBytes`。默认值为两帧和 1,024 字节。延迟补偿保留原采样率、声道数和帧数。前瞻帧数不同于默认值时，报告返回 `latencyFrames`。支持本机预算查询的库会在 CLI 和 Python 错误中给出最大值，MCP 适配器返回 `invalid_input`。旧库仍会在创建限幅器时检查预算。Python 3.12 及以上版本也可读取填充位为零的可扩展 24-in-32 PCM，并输出紧凑的 PCM24。命令打印 JSON 报告，输出路径必须尚不存在。
 
 JSON 报告按 WAV 存储声道的顺序给出 `outputPeakLinear`。每个值是舍入和限幅后实际写入的 PCM 样本绝对值最大值除以满量程。空文件的各声道均报告 0。
 

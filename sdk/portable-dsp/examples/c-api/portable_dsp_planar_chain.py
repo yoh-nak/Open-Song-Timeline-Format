@@ -12,11 +12,17 @@ from portable_dsp_native import positive_size
 from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
 
 
+DEFAULT_LOOKAHEAD_FRAMES = 2
+DEFAULT_MAX_HISTORY_BYTES = 1024
+
+
 @contextmanager
-def prepare_planar_chain(library_path, *, sample_rate_hz, max_block_frames, channels, ceiling_db=0):
+def prepare_planar_chain(library_path, *, sample_rate_hz, max_block_frames, channels, ceiling_db=0,
+                         lookahead_frames=DEFAULT_LOOKAHEAD_FRAMES, max_history_bytes=DEFAULT_MAX_HISTORY_BYTES):
     stream = {"sample_rate_hz": sample_rate_hz, "max_block_frames": max_block_frames, "channels": channels}
     with OnePoleLowPass(library_path, cutoff_hz=sample_rate_hz / 4, **stream) as low_pass, LookaheadSamplePeakLimiter(
-        library_path, ceiling_db=ceiling_db, lookahead_frames=2, max_history_bytes=1024, release_frames=3, **stream,
+        library_path, ceiling_db=ceiling_db, lookahead_frames=lookahead_frames, max_history_bytes=max_history_bytes,
+        release_frames=3, **stream,
     ) as limiter:
         if not (low_pass.supports_planar and limiter.supports_planar and limiter.supports_planar_drain):
             raise RuntimeError("This example requires planar low-pass, limiting and tail draining.")

@@ -5,13 +5,15 @@ import argparse
 from contextlib import contextmanager
 from functools import partial
 import json
+import operator
 import sys
 import wave
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
-from portable_dsp_native import ABI_VERSION
-from portable_dsp_planar_chain import prepare_planar_chain
-from portable_dsp_sample_peak_limiter_wav import CEILING, pcm_sample_ceilings
+from portable_dsp_native import ABI_VERSION, positive_size
+from portable_dsp_planar_chain import DEFAULT_LOOKAHEAD_FRAMES, DEFAULT_MAX_HISTORY_BYTES, prepare_planar_chain
+from portable_dsp_sample_peak_limiter import max_lookahead_frames
+from portable_dsp_sample_peak_limiter_wav import CEILING, LOOKAHEAD, pcm_sample_ceilings
 
 
 DEFAULT_CEILING_DB = -6
@@ -21,10 +23,16 @@ def describe_planar_chain_wav():
     """Describe the file processor and its receipt without loading a library."""
     descriptor = describe_pcm16_or_pcm24_wav(
         "portable_dsp_wav_planar_chain",
-        "Apply a one-pole low-pass at one quarter of the sample rate, then limit with two frames of compensated lookahead.",
+        "Apply a one-pole low-pass at one quarter of the sample rate, then limit with compensated lookahead.",
         {"abiVersion": ABI_VERSION, "requires": "planar-low-pass-and-lookahead-limiter"},
         required={},
-        optional={"ceilingDb": CEILING | {"default": DEFAULT_CEILING_DB, "description": "Sample peak ceiling in dBFS."}},
+        optional={
+            "ceilingDb": CEILING | {"default": DEFAULT_CEILING_DB, "description": "Sample peak ceiling in dBFS."},
+            "lookaheadFrames": LOOKAHEAD | {"default": DEFAULT_LOOKAHEAD_FRAMES,
+                                             "description": "Positive lookahead in sample frames."},
+            "maxHistoryBytes": {"type": "integer", "minimum": 1, "default": DEFAULT_MAX_HISTORY_BYTES,
+                                "description": "Native history storage byte budget."},
+        },
         output={
             "tailFrames": {"const": 0},
             "ceilingDb": CEILING,
@@ -36,6 +44,9 @@ def describe_planar_chain_wav():
         },
     )
     schema = descriptor["outputSchema"]
+    schema["properties"]["latencyFrames"] = LOOKAHEAD | {
+        "description": "Compensated startup frames when a non-default lookahead was used.",
+    }
     schema["if"] = {"properties": {"channels": {"const": 1}}}
     schema["then"] = {"properties": {"outputPeakLinear": {"maxItems": 1}}}
     schema["else"] = {"properties": {"outputPeakLinear": {"minItems": 2}}}
@@ -69,25 +80,40 @@ class _WavChain:
 
 
 @contextmanager
-def _prepare_wav_chain(library_path, *, sample_rate_hz, max_block_frames, channels, ceiling_db):
+def _prepare_wav_chain(library_path, *, sample_rate_hz, max_block_frames, channels, ceiling_db,
+                       lookahead_frames, max_history_bytes):
+    stream = {"sample_rate_hz": sample_rate_hz, "max_block_frames": max_block_frames, "channels": channels}
+    maximum = max_lookahead_frames(library_path, **stream, max_history_bytes=max_history_bytes)
+    if maximum is not None and lookahead_frames > maximum:
+        raise ValueError(f"The history budget allows at most {maximum} lookahead frames for this WAV.")
     with prepare_planar_chain(
-        library_path, sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames, channels=channels,
-        ceiling_db=ceiling_db,
+        library_path, **stream, ceiling_db=ceiling_db,
+        lookahead_frames=lookahead_frames, max_history_bytes=max_history_bytes,
     ) as (low_pass, limiter):
         yield _WavChain(low_pass, limiter, channels)
 
 
 def process_planar_chain_wav(library_path, source, destination, *, block_frames=DEFAULT_BLOCK_FRAMES,
-                             ceiling_db=DEFAULT_CEILING_DB):
+                             ceiling_db=DEFAULT_CEILING_DB, lookahead_frames=DEFAULT_LOOKAHEAD_FRAMES,
+                             max_history_bytes=DEFAULT_MAX_HISTORY_BYTES):
     """Write a new latency-compensated WAV at the source sample rate."""
     ceiling_db = float(ceiling_db)
     pcm16, pcm24 = pcm_sample_ceilings(ceiling_db)
+    lookahead_frames = operator.index(lookahead_frames)
+    if not LOOKAHEAD["minimum"] <= lookahead_frames <= LOOKAHEAD["maximum"]:
+        raise ValueError("Lookahead must be between 1 and 16777216 frames.")
+    max_history_bytes = positive_size(max_history_bytes)
+    prepare = partial(_prepare_wav_chain, library_path, ceiling_db=ceiling_db,
+                      lookahead_frames=lookahead_frames, max_history_bytes=max_history_bytes)
     report = process_pcm16_or_pcm24_wav(
-        source, destination, prepare=partial(_prepare_wav_chain, library_path, ceiling_db=ceiling_db),
+        source, destination, prepare=prepare,
         block_frames=block_frames, compensate_latency=True, measure_output_peaks=True,
         sample_limit_pcm16=pcm16, sample_limit_pcm24=pcm24,
     )
-    return report | {"ceilingDb": ceiling_db}
+    report["ceilingDb"] = ceiling_db
+    if lookahead_frames != DEFAULT_LOOKAHEAD_FRAMES:
+        report["latencyFrames"] = lookahead_frames
+    return report
 
 
 def main():
@@ -101,12 +127,15 @@ def main():
     parser.add_argument("destination")
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     parser.add_argument("--ceiling-db", type=float, default=DEFAULT_CEILING_DB, help="Sample peak ceiling in dBFS.")
+    parser.add_argument("--lookahead-frames", type=int, default=DEFAULT_LOOKAHEAD_FRAMES)
+    parser.add_argument("--max-history-bytes", type=int, default=DEFAULT_MAX_HISTORY_BYTES)
     args = parser.parse_args()
     if args.describe:
         parser.error("--describe must be used on its own")
     try:
         report = process_planar_chain_wav(
             args.library, args.source, args.destination, block_frames=args.block_frames, ceiling_db=args.ceiling_db,
+            lookahead_frames=args.lookahead_frames, max_history_bytes=args.max_history_bytes,
         )
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")

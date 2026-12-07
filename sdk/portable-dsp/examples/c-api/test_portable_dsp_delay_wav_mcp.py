@@ -342,6 +342,18 @@ async def check_planar_chain(call, tool, library, directory):
     )
     assert json.loads(completed.stdout) == output["audioResult"]
     assert direct.read_bytes() == destination.read_bytes()
+    custom = directory / "planar-custom.wav"
+    custom_args = args | {"destination": custom.name, "lookaheadFrames": 6, "maxHistoryBytes": 256}
+    custom_reply = await call("tools/call", {"name": tool["name"], "arguments": custom_args})
+    assert not custom_reply.get("isError"), custom_reply
+    custom_result = custom_reply["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(custom_result)
+    assert custom_result["audioResult"]["latencyFrames"] == 6 and custom_result["audioResult"]["outputFrames"] == 3
+    over_budget = await call("tools/call", {"name": tool["name"], "arguments": custom_args | {
+        "destination": "budget-planar.wav", "maxHistoryBytes": 1,
+    }})
+    assert over_budget.get("isError") and over_budget["structuredContent"]["code"] == "invalid_input"
+    assert not (directory / "budget-planar.wav").exists()
     published = destination.read_bytes()
     collision = await call("tools/call", {"name": tool["name"], "arguments": args})
     assert collision.get("isError") and collision["structuredContent"]["code"] == "output_open"
@@ -354,7 +366,7 @@ async def check_planar_chain(call, tool, library, directory):
     descriptor = json.loads(subprocess.run([*command, "--describe"], capture_output=True, text=True, check=True).stdout)
     assert descriptor["name"] == tool["name"]
     assert descriptor["outputSchema"] == tool["outputSchema"]["properties"]["audioResult"]
-    return {source.name, destination.name, direct.name}
+    return {source.name, destination.name, direct.name, custom.name}
 
 
 async def check_compression(call, tool, library, directory, source):

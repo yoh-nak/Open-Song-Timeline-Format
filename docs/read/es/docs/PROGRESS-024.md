@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2322
+[Todos los registros](PROGRESS.md) · 2301–2323
+
+<a id="wav処理で先読みフレーム数と履歴用メモリを指定する"></a>
+## Configurar la anticipación compensada en la cadena WAV independiente
+
+La cadena WAV independiente acepta los ajustes de anticipación y memoria de historial por CLI, Python y MCP. Mantiene los valores predeterminados y el informe original. La anticipación mayor conserva la duración incluso en archivos cortos. Si se supera el presupuesto no se publica una salida. La publicación formal sigue en pausa.
 
 <a id="独立pythonから先読みフレーム数の上限を取得する"></a>
 ## Exponer a Python independiente la consulta de anticipación nativa

@@ -653,6 +653,8 @@ La capacidad opcional de la ABI de C 1, `sample-peak-limiter-lookahead-budget`, 
 
 Python independiente ofrece la misma consulta. Si falta el símbolo opcional de la ABI 1 devuelve `None`; la consulta disponible puede devolver cero cuando no se permite anticipación.
 
+La cadena WAV permite elegir la anticipación y el presupuesto de historial, compensa la latencia y comprueba el presupuesto antes de publicar el archivo.
+
 El ejemplo WAV independiente pasa PCM mono o estéreo en bloques por el paso bajo y el limitador. Conserva la frecuencia de muestreo, el número de canales y la duración de la entrada. El techo de muestras admite valores de −120 a 0 dBFS y su valor predeterminado es −6 dBFS.
 
 El ejemplo WAV por canales informa el pico realmente escrito en cada canal como fracción lineal de la escala completa del PCM entero. Las entradas vacías devuelven cero en cada canal.

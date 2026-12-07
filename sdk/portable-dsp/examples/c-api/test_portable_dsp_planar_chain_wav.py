@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Verify compensated PCM output against the native interleaved processors."""
 
+import argparse
 from array import array
 import json
 from pathlib import Path
@@ -33,22 +34,24 @@ class PlanarChainWavTests(unittest.TestCase):
         rate = 44100
         for width in (2, 3):
             ceiling_db = -6 if width == 2 else -9.25
+            lookahead_frames = 2 if width == 2 else 7
             full_scale = 1 << (8 * width - 1)
             samples = (full_scale - 1, 0, full_scale - 1, 0, 0, 0, 0, 0, 0, -(full_scale // 4))
             self.write_input(rate, 2, width, samples)
             original = self.source.read_bytes()
             reference = array("f", (sample / full_scale for sample in samples))
-            stream = {"sample_rate_hz": rate, "channels": 2, "max_block_frames": 5}
+            stream = {"sample_rate_hz": rate, "channels": 2, "max_block_frames": max(5, lookahead_frames)}
             with OnePoleLowPass(library, cutoff_hz=11025, **stream) as low_pass:
                 low_pass.process(reference)
             with LookaheadSamplePeakLimiter(
-                library, ceiling_db=ceiling_db, lookahead_frames=2, release_frames=3, max_history_bytes=1024, **stream,
+                library, ceiling_db=ceiling_db, lookahead_frames=lookahead_frames, release_frames=3,
+                max_history_bytes=1024, **stream,
             ) as limiter:
                 limiter.process(reference)
-                tail = array("f", [0]) * 4
-                self.assertEqual(limiter.drain(tail), 2)
+                tail = array("f", [0]) * (lookahead_frames * 2)
+                self.assertEqual(limiter.drain(tail), lookahead_frames)
                 reference.extend(tail)
-                del reference[:4]
+                del reference[:lookahead_frames * 2]
             expected_path = self.root / f"reference-{width}.wav"
             writer = write_pcm16_samples if width == 2 else write_pcm24_samples
             ceiling = int(full_scale * 10 ** (ceiling_db / 20))
@@ -60,10 +63,12 @@ class PlanarChainWavTests(unittest.TestCase):
                     path = self.root / f"chain-{width}-{block_frames}.wav"
                     result = process_planar_chain_wav(
                         library, self.source, path, block_frames=block_frames, ceiling_db=ceiling_db,
+                        lookahead_frames=lookahead_frames,
                     )
                     self.assertEqual(result["outputFrames"], 5)
                     self.assertEqual(result["tailFrames"], 0)
                     self.assertEqual(result["ceilingDb"], ceiling_db)
+                    self.assertEqual(result.get("latencyFrames"), None if width == 2 else lookahead_frames)
                     self.assertEqual(path.read_bytes(), expected_path.read_bytes())
                     with wave.open(str(path), "rb") as output:
                         pcm_bytes = output.readframes(5)
@@ -103,7 +108,7 @@ class PlanarChainWavTests(unittest.TestCase):
         destination = self.root / "limited.wav"
         completed = subprocess.run(
             [sys.executable, "-B", str(script), library, str(self.source), str(destination),
-             "--ceiling-db", "-12", "--block-frames", "1"],
+             "--ceiling-db", "-12", "--block-frames", "1", "--lookahead-frames", "5", "--max-history-bytes", "256"],
             check=True, capture_output=True, text=True,
         )
         report = json.loads(completed.stdout)
@@ -112,7 +117,25 @@ class PlanarChainWavTests(unittest.TestCase):
         ceiling = int(32768 * 10 ** (-12 / 20))
         self.assertEqual(max(map(abs, pcm)), ceiling)
         self.assertEqual(report["ceilingDb"], -12)
+        self.assertEqual(report["latencyFrames"], 5)
         self.assertEqual(report["outputPeakLinear"], [ceiling / 32768])
+
+    def test_history_budget_rejection_does_not_publish_output(self):
+        self.write_input(48000, 2, 2, (1, -1))
+        path = self.root / "over-budget.wav"
+        with self.assertRaisesRegex(ValueError, "allows at most 0 lookahead frames"):
+            process_planar_chain_wav(library, self.source, path, lookahead_frames=3, max_history_bytes=1)
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+
+    def test_older_lookahead_without_budget_query(self):
+        if budgetless_library is None:
+            self.skipTest("Pass an older planar library without the native budget query.")
+        self.write_input(48000, 2, 2, (32767, 0, 0, -8192))
+        new, old = self.root / "new.wav", self.root / "old.wav"
+        settings = {"lookahead_frames": 5, "max_history_bytes": 256, "block_frames": 1}
+        self.assertEqual(process_planar_chain_wav(library, self.source, new, **settings),
+                         process_planar_chain_wav(budgetless_library, self.source, old, **settings))
+        self.assertEqual(new.read_bytes(), old.read_bytes())
 
     def test_invalid_ceiling_does_not_create_output(self):
         self.write_input(48000, 1, 2, (32767,))
@@ -139,5 +162,9 @@ class PlanarChainWavTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    library = sys.argv.pop(1)
-    unittest.main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("library")
+    parser.add_argument("--without-budget-query")
+    args = parser.parse_args()
+    library, budgetless_library = args.library, args.without_budget_query
+    unittest.main(argv=[sys.argv[0]])

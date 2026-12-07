@@ -105,6 +105,7 @@ def available_operations(library):
         if all(hasattr(backend, f"portable_dsp_c_{name}") for name in planar_symbols):
             operations.append((describe_planar_chain_wav(), process_planar_chain_wav, {
                 "ceiling_db": "ceilingDb", "block_frames": "blockFrames",
+                "lookahead_frames": "lookaheadFrames", "max_history_bytes": "maxHistoryBytes",
             }))
     if all(hasattr(backend, f"portable_dsp_c_sine_voice_{name}") for name in ("create", "render", "reset", "destroy")):
         events = sine_event_capabilities(library, backend=backend)

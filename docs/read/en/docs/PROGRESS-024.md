@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2322
+[All entries](PROGRESS.md) · 2301–2323
+
+<a id="wav処理で先読みフレーム数と履歴用メモリを指定する"></a>
+## Configure compensated lookahead in the standalone planar WAV chain
+
+The standalone planar WAV renderer accepts lookahead and history memory settings over CLI, Python and MCP. The original defaults and receipt are preserved. Longer lookahead preserves the input duration, including short files, while over-budget requests produce no output. The formal release remains on hold.
 
 <a id="独立pythonから先読みフレーム数の上限を取得する"></a>
 ## Expose the native limiter budget query to standalone Python
