@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2492
+[Todos los registros](PROGRESS.md) · 2401–2493
+
+<a id="bus入力の直列エフェクトをvisit編集で保持する"></a>
+## Conservar los efectos en serie de una entrada del bus en las ediciones de Visit
+
+Se colocaron la ganancia y el recorte duro en serie en una pista con salida directa al bus. Invertir el orden cambió la señal del detector. El bypass de la ganancia coincidió con el control que solo usa recorte duro. JavaScript y Python en Windows cotejaron 110 fotogramas estéreo y preservaron el orden y los grafos al guardar la selección de la repetición borrada. Deshacer restauró el OSTFP original.
 
 <a id="bus入力のfirで参照wavとフィルター履歴を保持する"></a>
 ## Conservar el WAV enlazado y el historial del FIR en una entrada del bus

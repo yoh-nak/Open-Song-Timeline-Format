@@ -272,11 +272,11 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
                           and not source["deviceIds"] and len(inputs) == 2 and all(edge.kind == "output" for edge in inputs))
             if direct_bus:
                 tracks = (channel_by_id[edge.source_channel_id] for edge in inputs)
-                direct_bus = all(track["kind"] == "audioTrack" and track["audioChannels"] == 2 and len(track["deviceIds"]) <= 1
-                                 and track["id"] not in incoming for track in tracks)
+                direct_bus = all(track["kind"] == "audioTrack" and track["audioChannels"] == 2 and track["id"] not in incoming
+                                 for track in tracks)
             if not direct_track and not direct_bus:
                 raise SdkError("SDK.UNSUPPORTED_FORMAT",
-                               "Visit sidechains require a direct Audio Track or a Bus fed by two direct stereo Audio Tracks with at most one effect each.")
+                               "Visit sidechains require a direct Audio Track or a Bus fed by two direct stereo Audio Tracks.")
             automation_targets.add(source["id"])
             if direct_bus:
                 automation_targets.update(edge.source_channel_id for edge in inputs)

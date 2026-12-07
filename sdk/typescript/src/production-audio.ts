@@ -303,10 +303,10 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
         source.deviceIds.length === 0 && inputs.length === 2 && inputs.every(edge => {
           const track = channelById.get(edge.sourceChannelId);
           return edge.kind === "output" && track?.kind === "audioTrack" && track.audioChannels === source.audioChannels &&
-            track.deviceIds.length <= 1 && !incoming.has(track.id);
+            !incoming.has(track.id);
         });
       if (!directTrack && !directBus) {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a direct Audio Track or a Bus fed by two direct stereo Audio Tracks with at most one effect each.");
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a direct Audio Track or a Bus fed by two direct stereo Audio Tracks.");
       }
       automationTargets.add(sourceChannelId);
       if (directBus) for (const input of inputs) automationTargets.add(input.sourceChannelId);

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2492
+[All entries](PROGRESS.md) · 2401–2493
+
+<a id="bus入力の直列エフェクトをvisit編集で保持する"></a>
+## Preserve serial Bus input effects in Visit edits
+
+We placed gain and hard clipping in series on a track that outputs directly to the Bus. Reversing their order changed the detector signal. Bypassing the gain matched the hard-clip-only control. JavaScript and Python on Windows compared 110 stereo frames, preserved the effect order and graphs when saving a cleared repeat override, and restored the original OSTFP with Undo.
 
 <a id="bus入力のfirで参照wavとフィルター履歴を保持する"></a>
 ## Preserve the bound WAV and filter history for a Bus input FIR
