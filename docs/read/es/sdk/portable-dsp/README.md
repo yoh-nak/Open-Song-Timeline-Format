@@ -1837,6 +1837,12 @@ Para rangos largos, `compare` divide la medición según el límite de ventanas 
 
 En una comparación por lotes, la CLI coteja la identidad, el tamaño y las marcas de tiempo de las entradas tras medir el rango completo y después de cada lote. Si detecta un cambio, devuelve `input_changed` en lugar de las mediciones.
 
+Usa `--summary-only` para obtener el pico, el RMS y sus diferencias por canal en el rango seleccionado. El comando devuelve un resultado `comparePeaksSummary` sin lista de ventanas. Omite los límites de cuadros para comparar los archivos completos.
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --summary-only
+```
+
 Usa esta solicitud para consultar el nombre de la herramienta, el esquema de entrada, el formato de audio admitido y las versiones de los resultados y errores.
 
 ```json

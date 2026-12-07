@@ -1837,6 +1837,12 @@ python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_w
 
 分批比较时，CLI 会在整段测量后和每批结束后核对两个输入文件的标识、大小和时间戳。若检测到变化，返回 `input_changed`，并省略测量结果。
 
+用 `--summary-only` 获取选定范围内各声道的峰值、RMS 及其差值。命令返回 `comparePeaksSummary` 结果，省去窗口列表。省略帧范围时比较完整文件。
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --summary-only
+```
+
 使用此请求查询工具名称、输入架构、受支持的音频格式以及结果和错误格式的版本。
 
 ```json

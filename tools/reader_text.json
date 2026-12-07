@@ -1,4 +1,22 @@
 {
+  "ローカルWAV比較で範囲全体の値だけを取得する": {
+    "ja": "ローカルWAV比較で範囲全体の値だけを取得する",
+    "en": "Report range totals from the local WAV comparison CLI",
+    "es": "Obtener solo el resumen de rango en la CLI WAV local",
+    "zh": "通过本地 WAV 比较 CLI 获取整段摘要"
+  },
+  "独立WAV比較CLIの `--summary-only` は、チャンネル別のピークとRMSと差分を、窓の一覧を作らずにJSONで返す。フレーム範囲を指定した場合とファイル全体の場合に対応する。正式リリースは保留。": {
+    "ja": "独立WAV比較CLIの `--summary-only` は、チャンネル別のピークとRMSと差分を、窓の一覧を作らずにJSONで返す。フレーム範囲を指定した場合とファイル全体の場合に対応する。正式リリースは保留。",
+    "en": "The standalone WAV comparison CLI’s `--summary-only` option returns peak, RMS and differences by channel without building window data. It supports either a selected frame range or the whole file. The formal release remains on hold.",
+    "es": "La opción `--summary-only` devuelve picos, RMS y diferencias por canal sin generar una lista de ventanas. Funciona con rangos de cuadros y archivos completos. La publicación formal sigue en pausa.",
+    "zh": "独立 WAV 比较 CLI 的 `--summary-only` 选项返回各声道的峰值、RMS 和差值，并省去窗口数据。支持指定帧范围或整个文件。正式发布仍暂缓。"
+  },
+  "The standalone WAV comparison CLI can produce a versioned range summary with per-channel peak and RMS differences using unwindowed native inspections.": {
+    "en": "The standalone WAV comparison CLI can produce a versioned range summary with per-channel peak and RMS differences using unwindowed native inspections.",
+    "ja": "独立WAVの比較CLIは、窓を作らないネイティブ計測を使い、範囲内のチャンネル別ピーク差とRMS差を結果バージョン付きで取得できる。",
+    "es": "La CLI de comparación WAV independiente puede devolver un resumen versionado con diferencias de pico y RMS por canal usando inspecciones nativas sin ventanas.",
+    "zh": "独立 WAV 比较 CLI 可通过原生的无窗口测量，返回带结果版本的范围摘要及各声道峰值和 RMS 差值。"
+  },
   "分割比較中のWAV変更を検出する": {
     "ja": "分割比較中のWAV変更を検出する",
     "en": "Detect changed WAV inputs during a batched comparison",

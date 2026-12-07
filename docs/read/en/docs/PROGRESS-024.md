@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2332
+[All entries](PROGRESS.md) · 2301–2333
+
+<a id="ローカルwav比較で範囲全体の値だけを取得する"></a>
+## Report range totals from the local WAV comparison CLI
+
+The standalone WAV comparison CLI’s `--summary-only` option returns peak, RMS and differences by channel without building window data. It supports either a selected frame range or the whole file. The formal release remains on hold.
 
 <a id="分割比較中のwav変更を検出する"></a>
 ## Detect changed WAV inputs during a batched comparison

@@ -1762,6 +1762,12 @@ For long ranges, `compare` splits the work at the inspected window limit, then r
 
 During a batched comparison the CLI checks each input’s file identity, size and timestamps after the range inspection and after each batch. If it detects a change, it returns `input_changed` in place of measurements.
 
+Use `--summary-only` to get per-channel peak and RMS totals and their differences over the selected range. The command prints a `comparePeaksSummary` result without a list of windows. Omit the frame bounds to compare the whole files.
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --summary-only
+```
+
 Use this request to discover the tool name, input schema, supported audio format, and result and error versions.
 
 ```json

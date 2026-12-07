@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2332
+[Todos los registros](PROGRESS.md) · 2301–2333
+
+<a id="ローカルwav比較で範囲全体の値だけを取得する"></a>
+## Obtener solo el resumen de rango en la CLI WAV local
+
+La opción `--summary-only` devuelve picos, RMS y diferencias por canal sin generar una lista de ventanas. Funciona con rangos de cuadros y archivos completos. La publicación formal sigue en pausa.
 
 <a id="分割比較中のwav変更を検出する"></a>
 ## Detectar cambios de WAV durante la comparación por lotes

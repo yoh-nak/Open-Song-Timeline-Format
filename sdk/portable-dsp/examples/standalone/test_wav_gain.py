@@ -428,6 +428,7 @@ def check_external_client(tool, root, descriptor):
 
 
 def check_comparison_source_changes(root):
+    root = root.resolve()
     before = root / "changing-before.wav"
     after = root / "changing-after.wav"
     summary = {"sampleRateHz": 48000, "channels": 1, "frames": 4}
@@ -682,6 +683,25 @@ def check_local_tool(tool, root, descriptor):
     whole_rms = request({"method": "compare", "arguments": long_inputs | {"framesPerWindow": count}})
     for key in ("beforeRmsLinear", "afterRmsLinear", "rmsDeltaLinear"):
         assert result[key] == whole_rms[key]
+    summary_cli = [*adapter, "compare", long_inputs["before"], long_inputs["after"], "--summary-only"]
+    summary = json.loads(subprocess.check_output([
+        *summary_cli, "--start-frame", str(start), "--frame-count", str(count),
+    ], stdin=subprocess.DEVNULL))["result"]
+    assert summary == {
+        "operation": "comparePeaksSummary", "resultVersion": 1, "startFrame": start,
+        "frames": count, "sampleRateHz": 48000, "channels": 1,
+    } | {key: whole_rms[key] for key in ("beforeRmsLinear", "afterRmsLinear", "rmsDeltaLinear")} | {
+        key: whole_rms["windows"][0][key] for key in ("beforePeakLinear", "afterPeakLinear", "peakDeltaLinear")
+    }
+    empty_summary = json.loads(subprocess.check_output([
+        *summary_cli, "--start-frame", str(start + count), "--frame-count", "0",
+    ], stdin=subprocess.DEVNULL))["result"]
+    assert empty_summary["frames"] == 0 and empty_summary["peakDeltaLinear"] == empty_summary["rmsDeltaLinear"] == [0]
+    whole_summary = json.loads(subprocess.check_output(summary_cli, stdin=subprocess.DEVNULL))["result"]
+    assert (whole_summary["startFrame"], whole_summary["frames"]) == (0, start + count)
+    invalid_summary = subprocess.run([*summary_cli, "--frames-per-window", "2"],
+                                     capture_output=True, stdin=subprocess.DEVNULL)
+    assert invalid_summary.returncode == 2 and not invalid_summary.stdout
     full = json.loads(subprocess.check_output(long_cli, stdin=subprocess.DEVNULL))["result"]
     assert (full["startFrame"], full["frames"], len(full["windows"])) == (0, start + count, window_limit + 2)
     mismatch = subprocess.run([*adapter, "compare", "long-before.wav", "limits.wav", "--frames-per-window", "2"],

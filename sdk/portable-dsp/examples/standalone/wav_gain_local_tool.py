@@ -9,7 +9,7 @@ import stat
 import sys
 
 from wav_gain_client import ToolError, discover, invoke_operation, render
-from wav_preview import PEAK_COMPARISON_VERSION, compare_peaks, read_rms, rms_difference
+from wav_preview import PEAK_COMPARISON_VERSION, compare_peaks, read_rms, rms_difference, sample_bits
 
 
 INSPECTION_FLAGS = {
@@ -580,18 +580,7 @@ def comparison_source_stamp(path):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
-def compare_cli(executable, directory, arguments):
-    """Read long comparisons in aligned batches using the native inspection limit."""
-    try:
-        return execute(executable, directory, {"method": "compare", "arguments": arguments})
-    except ToolError as error:
-        if error.code != "window_limit":
-            raise
-
-    descriptor = execute(executable, directory, {"method": "describe_comparison"})
-    max_windows = descriptor["maxWindows"]
-    if type(max_windows) is not int or max_windows < 1:
-        raise ToolError("incompatible_descriptor")
+def inspect_comparison_range(executable, directory, arguments):
     paths = tuple(source_path(directory, arguments[key]) for key in ("before", "after"))
     source_stamps = tuple(comparison_source_stamp(path) for path in paths)
     if None in source_stamps:
@@ -612,6 +601,46 @@ def compare_cli(executable, directory, arguments):
     frames, rate, channels = (before[key] for key in fields)
     if start != after.get("startFrame", 0) or (frames, rate, channels) != tuple(after[key] for key in fields):
         raise ToolError("incompatible_inspections")
+    return before, after, (start, frames, rate, channels), check_sources
+
+
+def compare_summary(executable, directory, arguments):
+    before, after, (start, frames, rate, channels), _ = inspect_comparison_range(executable, directory, arguments)
+    result = {"operation": "comparePeaksSummary", "resultVersion": 1, "startFrame": start,
+              "frames": frames, "sampleRateHz": rate, "channels": channels}
+    try:
+        result.update(rms_difference(read_rms(before, channels), read_rms(after, channels)))
+        before_peaks, after_peaks = ([level.get("peakLinear") for level in report["levels"]]
+                                    for report in (before, after))
+        if any(type(value) not in (int, float) or not 0 <= value <= 1 for value in (*before_peaks, *after_peaks)):
+            raise ValueError("Expected one linear peak per channel for each WAV.")
+        before_bits, after_bits = sample_bits(before), sample_bits(after)
+    except ValueError as error:
+        raise ToolError("incompatible_inspections") from error
+    if 24 in (before_bits, after_bits):
+        result.update(beforeSampleBits=before_bits, afterSampleBits=after_bits)
+        for field, inspected in (("beforeSourceContainerBits", before), ("afterSourceContainerBits", after)):
+            if "sourceContainerBits" in inspected:
+                result[field] = inspected["sourceContainerBits"]
+    return result | {"beforePeakLinear": before_peaks, "afterPeakLinear": after_peaks,
+                     "peakDeltaLinear": [right - left for left, right in zip(before_peaks, after_peaks, strict=True)]}
+
+
+def compare_cli(executable, directory, arguments):
+    """Read long comparisons in aligned batches using the native inspection limit."""
+    try:
+        return execute(executable, directory, {"method": "compare", "arguments": arguments})
+    except ToolError as error:
+        if error.code != "window_limit":
+            raise
+
+    descriptor = execute(executable, directory, {"method": "describe_comparison"})
+    max_windows = descriptor["maxWindows"]
+    if type(max_windows) is not int or max_windows < 1:
+        raise ToolError("incompatible_descriptor")
+    before, after, (start, frames, rate, channels), check_sources = inspect_comparison_range(
+        executable, directory, arguments,
+    )
 
     batch_width = arguments["framesPerWindow"] * max_windows
     batch_args = arguments | {"includeRms": False}
@@ -649,16 +678,20 @@ def main():
     compare = commands.add_parser("compare", help="Compare two WAV files by name in the audio directory.")
     compare.add_argument("before", help="Original WAV file name.")
     compare.add_argument("after", help="Processed WAV file name.")
-    compare.add_argument("--frames-per-window", dest="framesPerWindow", type=int, required=True)
+    mode = compare.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--frames-per-window", dest="framesPerWindow", type=int)
+    mode.add_argument("--summary-only", action="store_true", help="Report peak and RMS for the range without windows.")
     compare.add_argument("--start-frame", dest="startFrame", type=int)
     compare.add_argument("--frame-count", dest="frameCount", type=int)
     compare.add_argument("--include-rms", dest="includeRms", action="store_true", default=None)
     compare.add_argument("--include-window-rms", dest="includeWindowRms", action="store_true", default=None)
     options = parser.parse_args()
+    if options.command == "compare" and options.summary_only and (options.includeRms or options.includeWindowRms):
+        compare.error("--summary-only includes range RMS and accepts no window or RMS switches")
     try:
         if options.command == "compare":
             arguments = {name: value for name, value in vars(options).items()
-                         if name not in {"tool", "audio_directory", "command"} and value is not None}
+                         if name not in {"tool", "audio_directory", "command", "summary_only"} and value is not None}
             request = {"method": "compare", "arguments": arguments}
         elif options.command == "describe-comparison":
             request = {"method": "describe_comparison"}
@@ -672,7 +705,8 @@ def main():
             raise ToolError("invalid_audio_directory")
         executable = options.tool.resolve()
         if options.command == "compare":
-            result = compare_cli(executable, directory, request["arguments"])
+            handler = compare_summary if options.summary_only else compare_cli
+            result = handler(executable, directory, request["arguments"])
         else:
             result = execute(executable, directory, request)
         reply = {"result": result}

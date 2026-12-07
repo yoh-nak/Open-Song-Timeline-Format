@@ -1837,6 +1837,12 @@ python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_w
 
 分割比較では、範囲全体の計測後と各分割区間の計測後に、両方の入力のファイル識別子、サイズ、時刻情報を照合します。変更を検出すると、測定結果の代わりに `input_changed` を返します。
 
+`--summary-only` を使うと、測定範囲全体のチャンネル別ピーク・RMSとそれぞれの差を取得できます。JSONの `comparePeaksSummary` には窓ごとの一覧がありません。フレーム範囲を省略するとファイル全体を比較します。
+
+```sh
+python examples/standalone/wav_gain_local_tool.py ./example-build/portable_dsp_wav_gain ./audio compare before.wav after.wav --summary-only
+```
+
 次のリクエストでツール名、入力スキーマ、対応音声形式、結果とエラーの形式の版を確認できます。
 
 ```json

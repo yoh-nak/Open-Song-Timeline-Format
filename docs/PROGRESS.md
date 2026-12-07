@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルWAV比較で範囲全体の値だけを取得する
+
+独立WAV比較CLIの `--summary-only` は、チャンネル別のピークとRMSと差分を、窓の一覧を作らずにJSONで返す。フレーム範囲を指定した場合とファイル全体の場合に対応する。正式リリースは保留。
+
 ## 分割比較中のWAV変更を検出する
 
 長いWAVを比較するローカルCLIが、範囲全体の計測後と各分割区間の計測後に入力2つのファイル情報を照合する。変更を検出すると `input_changed` で終了する。同じサイズの書き換えと計測中のファイル削除を試験した。正式リリースは保留。
