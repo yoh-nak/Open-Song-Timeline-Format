@@ -323,7 +323,7 @@ def _read_production_edit_companion_pins(project, documents, visit_checks=None, 
             if visit_checks is None:
                 raise SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.")
             if doc["role"] == "dsp":
-                _check_dsp_for_visit_edit(project, doc["path"], value["graphs"], visit_checks, source_graphs)
+                _check_dsp_for_visit_edit(project, doc["path"], value, visit_checks, source_graphs)
             elif value["lanes"]:
                 _check_score_scoped_expression_for_visit_edit(project, visit_checks)
             else:

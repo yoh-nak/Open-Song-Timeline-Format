@@ -796,6 +796,8 @@ A second source fixture applies the saved gain and hard clip in order before its
 
 A two-tap inline FIR at the detector source runs continuously across the hard cut and the repeated Visit boundary. For a silent second Visit, only its first frame retains a contribution from the preceding Visit. Both SDKs compare detector and compressor output against direct calculation, preserve the kernel through the edit and reject coefficients beyond the dependency check budget.
 
+The same two-tap FIR can read a coefficient file through its explicit Manifest binding. Both SDKs verify the same 110 detector and compressor frames as the inline fixture, with the second Visit selected, silenced or cleared. Save preserves the coefficient bytes. Missing bindings, coefficient count mismatches and nonfinite coefficients are refused.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFP内の係数ファイルを使うサイドチェーンのFIR
+
+Manifestが参照する係数ファイルを使い、インライン係数と同じ検出信号とコンプレッサー出力を得た。Visitの指定解除を保存しても係数ファイルのバイト列を保持し、元のOSTFPをUndoで復元した。参照の欠落、係数の個数の不一致、非有限の係数は編集時に拒否した。
+
 ## FIRを経由するサイドチェーンでVisitの境目を検証する
 
 2タップのFIRを通した検出信号を両SDKで照合した。再生位置が飛ぶ箇所と反復の境目で直前のサンプルが寄与し、2回目を無音に指定した場合も最初の1フレームだけその成分が残った。指定解除の保存・再読込・Undoと、係数が検証上限を超えた場合の拒否を確認した。

@@ -27,11 +27,26 @@ function fieldsOnly(value: Row, fields: string[]) {
   if (Object.keys(value).some(key => !fields.includes(key))) unsupported("Unrecognized fields on an executed DSP object.");
 }
 
+function coefficientReader(project: OstfpInspection<CoreReadVersion>, path: string, resources: unknown) {
+  let declarations: Map<unknown, Row> | undefined;
+  return (resourceId: string, tapCount: number) => {
+    const bytes = project.resolveResource(path, "dspResource", resourceId);
+    declarations ??= new Map(list(resources).map(resource => [resource.id, resource]));
+    const declaration = declarations.get(resourceId);
+    if (declaration?.kind !== "coefficients" || declaration.byteLength !== tapCount * 8 || bytes.byteLength !== tapCount * 8) {
+      invalid("FIR coefficient resource kind or byte length does not match the kernel.");
+    }
+    const data = new DataView(bytes.copyBytes().buffer);
+    return Array.from({length: tapCount}, (_, index) => data.getFloat64(index * 8, true));
+  };
+}
+
 /** Check the saved dependencies of supported Visit effect graphs without executing them. */
-export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, path: string, graphs: unknown, maxChecks: number,
+export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, path: string, document: Row, maxChecks: number,
   sourceGraphs?: ReadonlySet<string>) {
   let remaining = maxChecks;
-  for (const graph of list(graphs)) {
+  const readCoefficients = coefficientReader(project, path, document.resources);
+  for (const graph of list(document.graphs)) {
     const inputs = list(graph.inputs), nodes = list(graph.nodes), edges = list(graph.connections);
     remaining -= 1 + inputs.length + nodes.length + edges.length;
     if (remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.");
@@ -49,17 +64,19 @@ export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, 
     const noKernel = () => unsupported("This Visit sidechain graph cannot use a kernel.");
     if (sourceGraphs?.size && sourceGraphs.has(id(graph.id))) {
       const node = nodes[0]!;
-      const inline = node.kind === "fir" && object(node.kernel).kind === "inline";
-      const supportedNode = node.kind === "gain" || (node.kind === "saturator" && node.algorithm === "hard-clip") || inline;
+      const kernel = node.kind === "fir" ? object(node.kernel) : undefined;
+      const fixedFir = kernel?.kind === "inline" || kernel?.kind === "resource";
+      const supportedNode = node.kind === "gain" || (node.kind === "saturator" && node.algorithm === "hard-clip") || fixedFir;
       if (graph.role !== "effect" || (channels !== 1 && channels !== 2) || detector || nodes.length !== 1 || !supportedNode) {
-        unsupported("Visit detector source effects require a single fixed gain, hard-clip or inline FIR node.");
+        unsupported("Visit detector source effects require a single fixed gain, hard-clip or fixed-coefficient FIR node.");
       }
-      if (inline) {
-        const coefficients = object(node.kernel).coefficients;
-        if (Array.isArray(coefficients)) remaining -= coefficients.length;
+      if (fixedFir) {
+        const tapCount = kernel.kind === "resource" ? kernel.coefficientCount
+          : Array.isArray(kernel.coefficients) ? kernel.coefficients.length : 0;
+        if (count(tapCount)) remaining -= tapCount;
         if (remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.");
       }
-      orderStages(graph, channels, id(main.id), undefined, inline ? bufferSamples : 0, noKernel, noKernel);
+      orderStages(graph, channels, id(main.id), undefined, fixedFir ? bufferSamples : 0, readCoefficients, noKernel);
       continue;
     }
     if (detector) {
@@ -464,17 +481,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   if (detector?.required && !detectorInput) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "A required sidechain stream was not supplied.");
   if (!count(graph.compensationFrames) || !count(graph.tailFrames)) invalid("Invalid raw output alignment or tail.");
   const frames = inputFrames + (includeTail ? graph.tailFrames : 0);
-  let declarations: Map<unknown, Row> | undefined;
-  const readCoefficients = (resourceId: string, tapCount: number) => {
-    const bytes = project.resolveResource(member.path, "dspResource", resourceId);
-    declarations ??= new Map(list(document.resources).map(resource => [resource.id, resource]));
-    const declaration = declarations.get(resourceId);
-    if (declaration?.kind !== "coefficients" || declaration.byteLength !== tapCount * 8 || bytes.byteLength !== tapCount * 8) {
-      invalid("FIR coefficient resource kind or byte length does not match the kernel.");
-    }
-    const data = new DataView(bytes.copyBytes().buffer);
-    return Array.from({length: tapCount}, (_, index) => data.getFloat64(index * 8, true));
-  };
+  const readCoefficients = coefficientReader(project, member.path, document.resources);
   let audioSources: Map<unknown, Row> | undefined;
   const readAudioKernel = (kernel: AudioKernel, tapCount: number) => {
     const production = inventory.documents.find(entry => entry.role === "productionSession");

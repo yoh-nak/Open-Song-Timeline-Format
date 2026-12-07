@@ -360,7 +360,7 @@ async function readProductionEditCompanionPins(project: OstfpInspection<"6.0.0">
       if (visitChecks === undefined) {
         throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
       }
-      if (document.role === "dsp") checkDspForVisitEdit(project, document.path, value.graphs, visitChecks, sourceGraphs);
+      if (document.role === "dsp") checkDspForVisitEdit(project, document.path, value, visitChecks, sourceGraphs);
       else if ((value.lanes as unknown[]).length) await checkScoreScopedExpressionForVisitEdit(project, visitChecks);
       else throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Production edit requires separate review of active companion content.");
     }

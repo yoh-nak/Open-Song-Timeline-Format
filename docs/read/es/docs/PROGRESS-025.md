@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2477
+[Todos los registros](PROGRESS.md) · 2401–2478
+
+<a id="ostfp内の係数ファイルを使うサイドチェーンのfir"></a>
+## Usar un archivo de coeficientes de OSTFP para el FIR de cadena lateral
+
+Un archivo de coeficientes referenciado por el Manifest produjo la misma señal del detector y salida del compresor que los coeficientes en línea. Guardar la eliminación de la selección de Visit conservó los bytes del archivo, y Deshacer restauró el OSTFP original. La edición rechazó un enlace ausente, un número de coeficientes incoherente y un coeficiente no finito.
 
 <a id="firを経由するサイドチェーンでvisitの境目を検証する"></a>
 ## Verificar los límites de Visit con un FIR en la fuente de cadena lateral

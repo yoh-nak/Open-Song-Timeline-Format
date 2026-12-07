@@ -631,6 +631,9 @@ def check_visit_sidechain_detector(detached, directory):
     half_gain_db = -6.020599913279624
     results = {}
     rendered = {}
+    coefficients_id = "detector-coefficients"
+    coefficients_path = "resources/detector.f64le"
+    coefficients = struct.pack("<2d", 1, 0.75)
 
     def clear(snapshot):
         return clear_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), snapshot.identify(), LIMITS,
@@ -671,10 +674,14 @@ def check_visit_sidechain_detector(detached, directory):
         ("fir-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("fir-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("fir-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("fir-resource-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-resource-silent-repeat", "postFader", False, True, True, None, "passes"),
+        ("fir-resource-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         channels = 2 if label.startswith("stereo-") else 1
         clip = label.startswith("clip-")
         fir = label.startswith("fir-")
+        bound_fir = label.startswith("fir-resource-")
         threshold_db = -96 if fir else -24
         insert = clip or label.startswith("insert-")
         source_order = ["source-fir"] if fir else ["source-gain"] if insert else []
@@ -729,7 +736,19 @@ def check_visit_sidechain_detector(detached, directory):
                     graph["connections"].append({"from": {"kind": "input", "id": "detector"},
                                                  "to": {"kind": "node", "id": "filter", "port": "detector"}})
                     if source_order:
-                        kind = {"kind": "fir", "kernel": {"kind": "inline", "coefficients": [1, 0.75]}} if fir else {"kind": "gain", "gain": 4}
+                        if bound_fir:
+                            asset = {"id": coefficients_id, "sha256": digest(coefficients), "mediaType": "application/octet-stream"}
+                            member["resources"].append({**asset, "kind": "coefficients", "uri": coefficients_path,
+                                                        "byteLength": len(coefficients)})
+                            members[coefficients_path] = coefficients
+                            manifest["assets"].append({**asset, "path": coefficients_path, "purpose": "other", "sizeBytes": len(coefficients)})
+                            manifest["bindings"].append({"documentPath": path, "resourceKind": "dspResource", "resourceId": coefficients_id,
+                                                         "assetId": coefficients_id})
+                            kind = {"kind": "fir", "kernel": {"kind": "resource", "resourceId": coefficients_id, "coefficientCount": 2}}
+                        elif fir:
+                            kind = {"kind": "fir", "kernel": {"kind": "inline", "coefficients": [1, 0.75]}}
+                        else:
+                            kind = {"kind": "gain", "gain": 4}
                         source_id = "source-fir" if fir else "source-gain"
                         member["graphs"].append({**graph, "id": source_id, "name": "Detector source effect",
                                                  "inputs": graph["inputs"][:1], "connections": graph["connections"][:-1],
@@ -743,7 +762,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if fir:
+            if bound_fir:
+                original_label, rival_label = "fir-resource-post", "fir-resource-silent-repeat"
+            elif fir:
                 original_label, rival_label = "fir-post", "fir-silent-repeat"
             elif clip:
                 original_label, rival_label = "clip-post", "clip-silent-repeat"
@@ -760,6 +781,8 @@ def check_visit_sidechain_detector(detached, directory):
                                             (directory / f"visit-sidechain-{rival_label}.ostfp").read_bytes(), None,
                                             stage=lambda snapshot: clear(snapshot).copy_bytes())
         view = inspect_edition_ostfp(archive, LIMITS)
+        if bound_fir:
+            assert view.resolve_resource("companions/dsp.json", "dspResource", coefficients_id).copy_bytes() == coefficients
         if cleared_override:
             before = inspect_edition_ostfp(original.copy_bytes(), LIMITS)
             expected_production = json.loads(before.read_member(PRODUCTION).copy_bytes())
@@ -936,6 +959,34 @@ def check_visit_sidechain_detector(detached, directory):
                 assert failure.diagnostic.code == "SDK.RESOURCE_LIMIT" and "DSP dependency" in str(failure), failure
             else:
                 raise AssertionError("The inline FIR coefficients must count against the Visit dependency budget")
+        if label == "fir-resource-post":
+            dsp_path = "companions/dsp.json"
+            for case, code in (("unbound", "SDK.UNRESOLVED_RESOURCE"), ("count-mismatch", "SDK.INVALID_STRUCTURE"),
+                               ("nonfinite", "SDK.INVALID_STRUCTURE")):
+                broken_members = members.copy()
+                broken_manifest = json.loads(members["manifest.json"])
+                dsp = json.loads(members[dsp_path])
+                if case == "unbound":
+                    broken_manifest["bindings"] = [binding for binding in broken_manifest["bindings"] if binding["resourceId"] != coefficients_id]
+                elif case == "count-mismatch":
+                    source_graph = next(graph for graph in dsp["graphs"] if graph["id"] == "source-fir")
+                    source_graph["nodes"][0]["kernel"]["coefficientCount"] = 3
+                else:
+                    broken_members[coefficients_path] = struct.pack("<2d", 1, float("nan"))
+                    sha256 = digest(broken_members[coefficients_path])
+                    next(row for row in dsp["resources"] if row["id"] == coefficients_id)["sha256"] = sha256
+                    next(row for row in broken_manifest["assets"] if row["id"] == coefficients_id)["sha256"] = sha256
+                broken_members[dsp_path] = encode(dsp)
+                broken = write_with_production(broken_members, broken_manifest, production)
+                (directory / f"visit-sidechain-fir-resource-{case}.ostfp").write_bytes(broken)
+                view = inspect_edition_ostfp(broken, LIMITS)
+                assert view.read_member(coefficients_path).byte_length == 16
+                try:
+                    clear(view.original)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == code, (case, failure)
+                else:
+                    raise AssertionError(f"Visit editing must refuse the {case} coefficient resource")
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
@@ -979,6 +1030,9 @@ def check_visit_sidechain_detector(detached, directory):
     assert rendered["fir-silent-repeat"][56:] == (0.25,) * 54
     assert rendered["fir-cleared"][:55] == rendered["fir-post"][:55]
     assert rendered["fir-cleared"][55:] != rendered["fir-post"][55:]
+    for state in ("post", "silent-repeat", "cleared"):
+        assert results[f"fir-resource-{state}"] == results[f"fir-{state}"]
+        assert rendered[f"fir-resource-{state}"] == rendered[f"fir-{state}"]
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 

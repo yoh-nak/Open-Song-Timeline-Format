@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2477
+[All entries](PROGRESS.md) · 2401–2478
+
+<a id="ostfp内の係数ファイルを使うサイドチェーンのfir"></a>
+## Use an OSTFP coefficient file for a sidechain FIR
+
+A coefficient file referenced by the Manifest produced the same detector signal and compressor output as inline coefficients. Saving the Visit override clear preserved the coefficient bytes, and Undo restored the original OSTFP. Editing refused a missing binding, an inconsistent coefficient count and a nonfinite coefficient.
 
 <a id="firを経由するサイドチェーンでvisitの境目を検証する"></a>
 ## Verify Visit boundaries with FIR in the sidechain source

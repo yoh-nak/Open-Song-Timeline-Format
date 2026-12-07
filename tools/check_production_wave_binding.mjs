@@ -477,10 +477,14 @@ async function checkVisitSidechainDetector(limits) {
     ["fir-post", "postFader", false, true, true, "alternate-comp", "passes"],
     ["fir-silent-repeat", "postFader", false, true, true, null, "passes"],
     ["fir-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["fir-resource-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["fir-resource-silent-repeat", "postFader", false, true, true, null, "passes"],
+    ["fir-resource-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const channels = label.startsWith("stereo-") ? 2 : 1;
     const clip = label.startsWith("clip-");
     const fir = label.startsWith("fir-");
+    const boundFir = label.startsWith("fir-resource-");
     const thresholdDb = fir ? -96 : -24;
     const insert = clip || label.startsWith("insert-");
     const sourceOrder = fir ? ["source-fir"] : insert ? ["source-gain"] : [];
@@ -502,6 +506,7 @@ async function checkVisitSidechainDetector(limits) {
         "insert-cleared": ["insert-pre", "insert-silent-repeat"],
         "clip-cleared": ["clip-post", "clip-silent-repeat"],
         "fir-cleared": ["fir-post", "fir-silent-repeat"],
+        "fir-resource-cleared": ["fir-resource-post", "fir-resource-silent-repeat"],
       }[label];
       const original = await readArchive(originalLabel);
       archive = await clear(original);
@@ -511,6 +516,14 @@ async function checkVisitSidechainDetector(limits) {
       if (label === "insert-cleared") {
         await assert.rejects(clear(await readArchive("insert-unsupported")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /detector source effects/.test(failure.message));
+      } else if (boundFir) {
+        for (const [label, code] of [["unbound", "SDK.UNRESOLVED_RESOURCE"], ["count-mismatch", "SDK.INVALID_STRUCTURE"],
+          ["nonfinite", "SDK.INVALID_STRUCTURE"]]) {
+          const broken = await readArchive(`fir-resource-${label}`);
+          const brokenView = await inspectEditionOstfp(broken.copyBytes(), limits);
+          assert.equal(brokenView.readMember("resources/detector.f64le").byteLength, 16);
+          await assert.rejects(clear(broken), failure => failure.diagnostic?.code === code);
+        }
       } else if (fir) {
         await assert.rejects(clear(await readArchive("fir-budget")),
           failure => failure.diagnostic?.code === "SDK.RESOURCE_LIMIT" && /DSP dependency/.test(failure.message));
@@ -524,6 +537,12 @@ async function checkVisitSidechainDetector(limits) {
       }
     }
     const view = await inspectEditionOstfp(archive.copyBytes(), limits);
+    if (boundFir) {
+      const coefficients = Buffer.alloc(16);
+      coefficients.writeDoubleLE(1, 0);
+      coefficients.writeDoubleLE(0.75, 8);
+      assert.deepEqual(Buffer.from(view.resolveResource("companions/dsp.json", "dspResource", "detector-coefficients").copyBytes()), coefficients);
+    }
     const route = view.inspectProductionSidechain("room-key");
     assert.deepEqual([route.sourceChannelId, route.targetChannelId, route.targetDeviceId, route.targetPortId],
       ["room-track", "key-target", "key-comp", "detector"]);
@@ -676,6 +695,10 @@ async function checkVisitSidechainDetector(limits) {
   assert.deepEqual(outputs.get("fir-silent-repeat").slice(56), Array(54).fill(0.25));
   assert.deepEqual(outputs.get("fir-cleared").slice(0, 55), outputs.get("fir-post").slice(0, 55));
   assert.notDeepEqual(outputs.get("fir-cleared").slice(55), outputs.get("fir-post").slice(55));
+  for (const state of ["post", "silent-repeat", "cleared"]) {
+    assert.deepEqual(results.get(`fir-resource-${state}`), results.get(`fir-${state}`));
+    assert.deepEqual(outputs.get(`fir-resource-${state}`), outputs.get(`fir-${state}`));
+  }
   assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }
 

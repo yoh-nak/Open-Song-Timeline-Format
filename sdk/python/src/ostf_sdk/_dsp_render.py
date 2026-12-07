@@ -50,10 +50,28 @@ def _fields_only(value, allowed):
         _unsupported("Unrecognized fields on an executed DSP object.")
 
 
-def _check_dsp_for_visit_edit(project, path, graphs, max_checks, source_graphs=()):
+def _coefficient_reader(project, path, resources):
+    declarations = None
+
+    def read_coefficients(resource_id, tap_count):
+        nonlocal declarations
+        data = project.resolve_resource(path, "dspResource", resource_id)
+        if declarations is None:
+            declarations = {row.get("id"): row for row in _list(resources)}
+        declaration = declarations.get(resource_id, {})
+        if (declaration.get("kind") != "coefficients" or declaration.get("byteLength") != tap_count * 8
+                or data.byte_length != tap_count * 8):
+            _invalid("FIR coefficient resource kind or byte length does not match the kernel.")
+        return struct.unpack(f"<{tap_count}d", data.copy_bytes())
+
+    return read_coefficients
+
+
+def _check_dsp_for_visit_edit(project, path, document, max_checks, source_graphs=()):
     """Check the saved dependencies of supported Visit effect graphs without executing them."""
     remaining = max_checks
-    for graph in _list(graphs):
+    read_coefficients = _coefficient_reader(project, path, document.get("resources"))
+    for graph in _list(document.get("graphs")):
         inputs, nodes, edges = (_list(graph.get(key)) for key in ("inputs", "nodes", "connections"))
         remaining -= 1 + len(inputs) + len(nodes) + len(edges)
         if remaining < 0:
@@ -75,19 +93,23 @@ def _check_dsp_for_visit_edit(project, path, graphs, max_checks, source_graphs=(
 
         if source_graphs and _id(graph.get("id")) in source_graphs:
             node = nodes[0]
-            inline = node.get("kind") == "fir" and _row(node.get("kernel")).get("kind") == "inline"
+            kernel = _row(node.get("kernel")) if node.get("kind") == "fir" else {}
+            fixed_fir = kernel.get("kind") in {"inline", "resource"}
             supported_node = (node.get("kind") == "gain" or
-                              (node.get("kind") == "saturator" and node.get("algorithm") == "hard-clip") or inline)
+                              (node.get("kind") == "saturator" and node.get("algorithm") == "hard-clip") or fixed_fir)
             if (graph.get("role") != "effect" or channels not in (1, 2) or detector
                     or len(nodes) != 1 or not supported_node):
-                _unsupported("Visit detector source effects require a single fixed gain, hard-clip or inline FIR node.")
-            if inline:
-                coefficients = node["kernel"].get("coefficients")
-                if isinstance(coefficients, list):
-                    remaining -= len(coefficients)
+                _unsupported("Visit detector source effects require a single fixed gain, hard-clip or fixed-coefficient FIR node.")
+            if fixed_fir:
+                coefficients = kernel.get("coefficients")
+                tap_count = kernel.get("coefficientCount") if kernel["kind"] == "resource" else (
+                    len(coefficients) if isinstance(coefficients, list) else 0)
+                if _count(tap_count):
+                    remaining -= int(tap_count)
                 if remaining < 0:
                     raise SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.")
-            _order_stages(graph, channels, _id(main.get("id")), None, _BUFFER_SAMPLES if inline else 0, no_kernel, no_kernel)
+            _order_stages(graph, channels, _id(main.get("id")), None, _BUFFER_SAMPLES if fixed_fir else 0,
+                          read_coefficients, no_kernel)
             continue
         if detector:
             if (graph.get("role") != "effect" or channels not in (1, 2) or detector.get("channels") != channels
@@ -534,19 +556,7 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
     if not _count(graph.get("compensationFrames")) or not _count(graph.get("tailFrames")):
         _invalid("Invalid raw output alignment or tail.")
     frames = input_frames + (int(graph["tailFrames"]) if tail else 0)
-    declarations = None
-
-    def read_coefficients(resource_id, tap_count):
-        nonlocal declarations
-        data = project.resolve_resource(member["path"], "dspResource", resource_id)
-        if declarations is None:
-            declarations = {row.get("id"): row for row in _list(document.get("resources"))}
-        declaration = declarations.get(resource_id, {})
-        if (declaration.get("kind") != "coefficients" or declaration.get("byteLength") != tap_count * 8
-                or data.byte_length != tap_count * 8):
-            _invalid("FIR coefficient resource kind or byte length does not match the kernel.")
-        return struct.unpack(f"<{tap_count}d", data.copy_bytes())
-
+    read_coefficients = _coefficient_reader(project, member["path"], document.get("resources"))
     audio_sources = None
 
     def read_audio_kernel(asset_id, start, tap_count, source_channels):
