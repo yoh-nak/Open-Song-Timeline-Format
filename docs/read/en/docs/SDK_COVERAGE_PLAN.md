@@ -810,6 +810,8 @@ With step fader and pan lanes on the same detector source, the post-fader detect
 
 The linear gain and pan fixture derives fractional Source Ticks for all 110 output frames using the tempo and Visit segments. The reference hosts interpolate between integer Tick evaluations on a continuous authored ramp and check the result against the direct formula. Both retain the ramps through the hard cut, the repeated pass and the saved Comp edit. The fixture's sampling policy belongs to the reference hosts.
 
+A second linear fixture holds the saved pan before its first point and holds the last fader point after the source jump. Both hosts verify all 110 frames against the piecewise curve and preserve the two lanes through Save and Undo. On each repeated Visit the original Source Tick controls which part of the curve applies.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

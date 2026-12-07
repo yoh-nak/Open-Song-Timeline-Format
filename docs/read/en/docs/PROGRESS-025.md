@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2484
+[All entries](PROGRESS.md) · 2401–2485
+
+<a id="線形オートメーションの最初と最後の制御点を検証する"></a>
+## Verify the first and last points of linear automation
+
+The saved pan applies before the first point, and the final fader value is held after the last point. Across all 110 frames, including a source jump and repeat, the hosts verified that pan does not ramp before the first point and the fader does not change after the last. Save, reopen and Undo preserve both lanes.
 
 <a id="線形フェーダーとパンをvisitのフレームで照合する"></a>
 ## Verify linear fader and pan at each Visit frame

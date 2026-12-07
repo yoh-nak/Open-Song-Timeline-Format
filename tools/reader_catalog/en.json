@@ -1,4 +1,6 @@
 {
+  "パンの最初の点へ到達するまでは保存値を使い、フェーダーの最後の点を越えたらその値を保持した。再生位置のジャンプと反復を含む全110フレームで、パンの変化が最初の点より前にかからないことと、フェーダーが最後の値を越えて変化しないことを確認した。保存・再読込・Undoでも両方のレーンを保持した。": "The saved pan applies before the first point, and the final fader value is held after the last point. Across all 110 frames, including a source jump and repeat, the hosts verified that pan does not ramp before the first point and the fader does not change after the last. Save, reopen and Undo preserve both lanes.",
+  "線形オートメーションの最初と最後の制御点を検証する": "Verify the first and last points of linear automation",
   "各出力フレームを元のSource Tickに対応付け、ゲインとパンの線形補間を照合した。再生位置が飛ぶと、カーブは移動先の時刻の値を使う。反復の開始時は、最初の出力フレームが参照する時刻から再開する。コンプ指定解除の保存・再読込・Undoで両方のレーンを保持した。": "The hosts mapped each output frame to its original Source Tick and checked the linear gain and pan values. After a source jump, the curve uses the destination time. A repeated Visit resumes at the time of its first output frame. Saving, reopening and undoing the cleared Comp override preserved both lanes.",
   "線形フェーダーとパンをVisitのフレームで照合する": "Verify linear fader and pan at each Visit frame",
   "各Visitでパンとフェーダーを元のSource Tickで評価した。フェーダーが半分から等倍へ変わる区間では、パンだけを変えた場合に比べてポストフェーダーの検出信号が2倍になった。プリフェーダーの信号は一致し、指定解除・保存・Undoで両方のレーンを保持した。": "Use step fader and pan on the same sidechain source",

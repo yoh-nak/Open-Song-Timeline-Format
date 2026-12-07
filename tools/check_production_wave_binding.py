@@ -716,6 +716,10 @@ def check_visit_sidechain_detector(detached, directory):
         ("fir-wav-stereo-pan-automation-gain-linear-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("fir-wav-stereo-pan-automation-gain-linear-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("fir-wav-stereo-pan-automation-gain-linear-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-gain-linear-boundaries-pre", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-gain-linear-boundaries-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-gain-linear-boundaries-silent-repeat", "postFader", False, True, True, None, "passes"),
+        ("fir-wav-stereo-pan-automation-gain-linear-boundaries-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         stereo_wav = label.startswith("fir-wav-stereo-")
         channels = 2 if stereo_wav or label.startswith("stereo-") else 1
@@ -723,6 +727,7 @@ def check_visit_sidechain_detector(detached, directory):
         automated_pan = label.startswith("fir-wav-stereo-pan-automation-")
         automated_gain = label.startswith("fir-wav-stereo-pan-automation-gain-")
         linear = label.startswith("fir-wav-stereo-pan-automation-gain-linear-")
+        linear_boundaries = label.startswith("fir-wav-stereo-pan-automation-gain-linear-boundaries-")
         parallel = stereo_wav and label != "fir-wav-stereo-shared"
         kernel_channels = 2 if parallel else 1
         fir_taps = ((1, 0.75), (0.5, -0.25) if parallel else (1, 0.75))
@@ -766,7 +771,10 @@ def check_visit_sidechain_detector(detached, directory):
                                                                              "parameter": "gainDb"},
                                              "interpolation": "step", "valueType": "number",
                                              "points": [{"atTick": 1, "value": 0}]})
-        if linear:
+        if linear_boundaries:
+            production["automation"][0].update(interpolation="linear", points=[{"atTick": 1, "value": -0.75}, {"atTick": 3, "value": 0.25}])
+            production["automation"][1].update(interpolation="linear", points=[{"atTick": 0, "value": half_gain_db}, {"atTick": 2, "value": 0}])
+        elif linear:
             production["automation"][0].update(interpolation="linear", points=[{"atTick": 0, "value": 0.5}, {"atTick": 3, "value": -0.5}])
             production["automation"][1].update(interpolation="linear", points=[{"atTick": 0, "value": half_gain_db}, {"atTick": 3, "value": 0}])
         production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "pan": 0, "deviceIds": ["key-comp"]})
@@ -833,7 +841,10 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if linear:
+            if linear_boundaries:
+                prefix = "fir-wav-stereo-pan-automation-gain-linear-boundaries-"
+                original_label, rival_label = prefix + "post", prefix + "silent-repeat"
+            elif linear:
                 prefix = "fir-wav-stereo-pan-automation-gain-linear-"
                 original_label, rival_label = prefix + "post", prefix + "silent-repeat"
             elif automated_gain:
@@ -931,17 +942,26 @@ def check_visit_sidechain_detector(detached, directory):
         source_ticks = [] if linear else None
         mixed, scale = mix_faded_overlap(view, boundaries, segments, channel_id="room-track", source_ticks=source_ticks)
         if linear:
-            # These lanes span the whole source window with no discontinuity at integer Tick boundaries.
-            controls = [{value.parameter: value.value for value in view.inspect_production_automation(tick)} for tick in range(4)]
+            controls = [{value.parameter: value for value in view.inspect_production_automation(tick)} for tick in range(4)]
+            if linear_boundaries:
+                assert (controls[0]["pan"].source, controls[1]["pan"].source) == ("static", "point")
+                assert (controls[2]["gainDb"].source, controls[3]["gainDb"].source) == ("point", "held")
             for source_tick in source_ticks:
                 left = floor(source_tick)
                 fraction = source_tick - left
-                pan, fader = (controls[left][kind] + (controls[left + 1][kind] - controls[left][kind]) * fraction
-                              for kind in ("pan", "gainDb"))
-                assert abs(pan - (0.5 - source_tick / 3)) <= 1e-14
-                assert abs(fader - half_gain_db * (1 - source_tick / 3)) <= 1e-14
-                frame_pan.append(pan)
-                frame_gain.append(fader)
+                if linear_boundaries:
+                    expected_pan = 0.5 if source_tick < 1 else -0.75 + (source_tick - 1) * 0.5
+                    expected_fader = half_gain_db * (1 - min(source_tick, 2) / 2)
+                else:
+                    expected_pan = 0.5 - source_tick / 3
+                    expected_fader = half_gain_db * (1 - source_tick / 3)
+                for kind, target, expected_value in (("pan", frame_pan, expected_pan), ("gainDb", frame_gain, expected_fader)):
+                    entry = controls[left][kind]
+                    value = entry.value
+                    if entry.source in ("point", "linear"):
+                        value += (controls[left + 1][kind].value - value) * fraction
+                    assert abs(value - expected_value) <= 1e-14
+                    target.append(value)
             assert source_ticks[0] == 0 < source_ticks[55] < 1
             assert 2 < source_ticks[24] < 3 and 2 < source_ticks[79] < 3
         route_gain = 10 ** (route.gain_db / 20)
@@ -1270,6 +1290,11 @@ def check_visit_sidechain_detector(detached, directory):
     assert results[linear_prefix + "post"] != results[prefix + "post"]
     assert rendered[linear_prefix + "cleared"][:110] == rendered[linear_prefix + "post"][:110]
     assert rendered[linear_prefix + "cleared"][110:] != rendered[linear_prefix + "post"][110:]
+    boundary_prefix = linear_prefix + "boundaries-"
+    assert results[boundary_prefix + "pre"] == results[linear_prefix + "pre"]
+    assert results[boundary_prefix + "post"] != results[linear_prefix + "post"]
+    assert rendered[boundary_prefix + "cleared"][:110] == rendered[boundary_prefix + "post"][:110]
+    assert rendered[boundary_prefix + "cleared"][110:] != rendered[boundary_prefix + "post"][110:]
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 

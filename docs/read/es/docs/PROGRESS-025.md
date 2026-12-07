@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2484
+[Todos los registros](PROGRESS.md) · 2401–2485
+
+<a id="線形オートメーションの最初と最後の制御点を検証する"></a>
+## Verificar el primer y último punto de la automatización lineal
+
+Se aplica el panorama guardado antes del primer punto y se mantiene el último valor del fader después del último punto. En los 110 cuadros, incluidos el salto y la repetición, los anfitriones verificaron que el panorama no cambia antes del primer punto y que el fader no cambia después del último. Guardar, reabrir y deshacer conserva ambas pistas.
 
 <a id="線形フェーダーとパンをvisitのフレームで照合する"></a>
 ## Verificar el fader y el panorama lineales en cada cuadro de Visit

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 線形オートメーションの最初と最後の制御点を検証する
+
+パンの最初の点へ到達するまでは保存値を使い、フェーダーの最後の点を越えたらその値を保持した。再生位置のジャンプと反復を含む全110フレームで、パンの変化が最初の点より前にかからないことと、フェーダーが最後の値を越えて変化しないことを確認した。保存・再読込・Undoでも両方のレーンを保持した。
+
 ## 線形フェーダーとパンをVisitのフレームで照合する
 
 各出力フレームを元のSource Tickに対応付け、ゲインとパンの線形補間を照合した。再生位置が飛ぶと、カーブは移動先の時刻の値を使う。反復の開始時は、最初の出力フレームが参照する時刻から再開する。コンプ指定解除の保存・再読込・Undoで両方のレーンを保持した。

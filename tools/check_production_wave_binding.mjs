@@ -509,6 +509,10 @@ async function checkVisitSidechainDetector(limits) {
     ["fir-wav-stereo-pan-automation-gain-linear-post", "postFader", false, true, true, "alternate-comp", "passes"],
     ["fir-wav-stereo-pan-automation-gain-linear-silent-repeat", "postFader", false, true, true, null, "passes"],
     ["fir-wav-stereo-pan-automation-gain-linear-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["fir-wav-stereo-pan-automation-gain-linear-boundaries-pre", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["fir-wav-stereo-pan-automation-gain-linear-boundaries-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["fir-wav-stereo-pan-automation-gain-linear-boundaries-silent-repeat", "postFader", false, true, true, null, "passes"],
+    ["fir-wav-stereo-pan-automation-gain-linear-boundaries-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const stereoWav = label.startsWith("fir-wav-stereo-");
     const channels = stereoWav || label.startsWith("stereo-") ? 2 : 1;
@@ -516,6 +520,7 @@ async function checkVisitSidechainDetector(limits) {
     const automatedPan = label.startsWith("fir-wav-stereo-pan-automation-");
     const automatedGain = label.startsWith("fir-wav-stereo-pan-automation-gain-");
     const linear = label.startsWith("fir-wav-stereo-pan-automation-gain-linear-");
+    const linearBoundaries = label.startsWith("fir-wav-stereo-pan-automation-gain-linear-boundaries-");
     const parallel = stereoWav && label !== "fir-wav-stereo-shared";
     const firTaps = [[1, 0.75], parallel ? [0.5, -0.25] : [1, 0.75]];
     const clip = label.startsWith("clip-");
@@ -551,6 +556,9 @@ async function checkVisitSidechainDetector(limits) {
         "fir-wav-stereo-pan-automation-gain-cleared": ["fir-wav-stereo-pan-automation-gain-post", "fir-wav-stereo-pan-automation-gain-silent-repeat"],
         "fir-wav-stereo-pan-automation-gain-linear-cleared": [
           "fir-wav-stereo-pan-automation-gain-linear-post", "fir-wav-stereo-pan-automation-gain-linear-silent-repeat",
+        ],
+        "fir-wav-stereo-pan-automation-gain-linear-boundaries-cleared": [
+          "fir-wav-stereo-pan-automation-gain-linear-boundaries-post", "fir-wav-stereo-pan-automation-gain-linear-boundaries-silent-repeat",
         ],
       }[label];
       const original = await readArchive(originalLabel);
@@ -660,17 +668,23 @@ async function checkVisitSidechainDetector(limits) {
     const sourceTicks = linear ? [] : undefined;
     const mixed = mixFadedOverlap(view, limits, boundaries, segments, "room-track", sourceTicks);
     if (linear) {
-      // These lanes span the whole source window with no discontinuity at integer Tick boundaries.
-      const controls = [0, 1, 2, 3].map(tick => new Map(view.inspectProductionAutomation(tick).map(row => [row.parameter, row.value])));
+      const controls = [0, 1, 2, 3].map(tick => new Map(view.inspectProductionAutomation(tick).map(row => [row.parameter, row])));
+      if (linearBoundaries) {
+        assert.deepEqual([controls[0].get("pan").source, controls[1].get("pan").source], ["static", "point"]);
+        assert.deepEqual([controls[2].get("gainDb").source, controls[3].get("gainDb").source], ["point", "held"]);
+      }
       for (const sourceTick of sourceTicks) {
         const left = Math.floor(sourceTick);
         const fraction = sourceTick - left;
         const [pan, fader] = ["pan", "gainDb"].map(kind => {
-          const start = controls[left].get(kind), end = controls[left + 1].get(kind);
-          return start + (end - start) * fraction;
+          const entry = controls[left].get(kind);
+          if (entry.source !== "point" && entry.source !== "linear") return entry.value;
+          return entry.value + (controls[left + 1].get(kind).value - entry.value) * fraction;
         });
-        assert.ok(Math.abs(pan - (0.5 - sourceTick / 3)) <= 1e-14);
-        assert.ok(Math.abs(fader - route.sourceGainDb * (1 - sourceTick / 3)) <= 1e-14);
+        const expectedPan = linearBoundaries ? (sourceTick < 1 ? 0.5 : -0.75 + (sourceTick - 1) * 0.5) : 0.5 - sourceTick / 3;
+        const expectedFader = route.sourceGainDb * (linearBoundaries ? 1 - Math.min(sourceTick, 2) / 2 : 1 - sourceTick / 3);
+        assert.ok(Math.abs(pan - expectedPan) <= 1e-14);
+        assert.ok(Math.abs(fader - expectedFader) <= 1e-14);
         framePan.push(pan);
         frameGain.push(fader);
       }
@@ -875,6 +889,11 @@ async function checkVisitSidechainDetector(limits) {
   assert.notDeepEqual(results.get(linearPrefix + "post"), results.get(prefix + "post"));
   assert.deepEqual(outputs.get(linearPrefix + "cleared").slice(0, 110), outputs.get(linearPrefix + "post").slice(0, 110));
   assert.notDeepEqual(outputs.get(linearPrefix + "cleared").slice(110), outputs.get(linearPrefix + "post").slice(110));
+  const boundaryPrefix = linearPrefix + "boundaries-";
+  assert.deepEqual(results.get(boundaryPrefix + "pre"), results.get(linearPrefix + "pre"));
+  assert.notDeepEqual(results.get(boundaryPrefix + "post"), results.get(linearPrefix + "post"));
+  assert.deepEqual(outputs.get(boundaryPrefix + "cleared").slice(0, 110), outputs.get(boundaryPrefix + "post").slice(0, 110));
+  assert.notDeepEqual(outputs.get(boundaryPrefix + "cleared").slice(110), outputs.get(boundaryPrefix + "post").slice(110));
   assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }
 
