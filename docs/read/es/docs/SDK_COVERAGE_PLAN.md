@@ -808,6 +808,8 @@ La prueba de panorama por pasos lee el valor mantenido en los Source Ticks origi
 
 Con pistas de fader y panorama por pasos en la misma fuente del detector, la señal posterior al fader duplica la amplitud del control con solo panorama al pasar el fader de media ganancia a ganancia unitaria. Ambos anfitriones verifican el cambio en cada Visit y comprueban que las señales anteriores al fader coinciden. Guardar y Deshacer conservan ambas pistas.
 
+La prueba de ganancia y panorama lineales obtiene los Source Ticks fraccionarios de los 110 cuadros de salida a partir del tempo y los segmentos de Visit. Los anfitriones de referencia interpolan evaluaciones de ticks enteros en una rampa continua y comparan el resultado con la fórmula directa. Ambos conservan las rampas tras el salto, la repetición y el guardado de la edición Comp. La política de muestreo es propia de los anfitriones de referencia.
+
 La prueba de guardado y deshacer con revisión también incluye ese grafo FIR con referencia a Production. Ambos anfitriones reabren el cambio guardado, el archivo exacto recuperado al deshacer y la edición concurrente, y ejecutan el FIR con la misma entrada explícita. Verifican que la nueva evidencia referencia al documento DSP actualizado y que una referencia DSP obsoleta a Production impide reabrir el paquete aunque coincidan los hashes del Manifest y de la evidencia.
 
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.

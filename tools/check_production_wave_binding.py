@@ -712,12 +712,17 @@ def check_visit_sidechain_detector(detached, directory):
         ("fir-wav-stereo-pan-automation-gain-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("fir-wav-stereo-pan-automation-gain-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("fir-wav-stereo-pan-automation-gain-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-gain-linear-pre", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-gain-linear-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-pan-automation-gain-linear-silent-repeat", "postFader", False, True, True, None, "passes"),
+        ("fir-wav-stereo-pan-automation-gain-linear-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         stereo_wav = label.startswith("fir-wav-stereo-")
         channels = 2 if stereo_wav or label.startswith("stereo-") else 1
         source_pan = 0.5 if label.startswith("fir-wav-stereo-pan-") else 0
         automated_pan = label.startswith("fir-wav-stereo-pan-automation-")
         automated_gain = label.startswith("fir-wav-stereo-pan-automation-gain-")
+        linear = label.startswith("fir-wav-stereo-pan-automation-gain-linear-")
         parallel = stereo_wav and label != "fir-wav-stereo-shared"
         kernel_channels = 2 if parallel else 1
         fir_taps = ((1, 0.75), (0.5, -0.25) if parallel else (1, 0.75))
@@ -761,6 +766,9 @@ def check_visit_sidechain_detector(detached, directory):
                                                                              "parameter": "gainDb"},
                                              "interpolation": "step", "valueType": "number",
                                              "points": [{"atTick": 1, "value": 0}]})
+        if linear:
+            production["automation"][0].update(interpolation="linear", points=[{"atTick": 0, "value": 0.5}, {"atTick": 3, "value": -0.5}])
+            production["automation"][1].update(interpolation="linear", points=[{"atTick": 0, "value": half_gain_db}, {"atTick": 3, "value": 0}])
         production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "pan": 0, "deviceIds": ["key-comp"]})
         production["devices"] = [{"id": "key-comp", "role": "effect", "enabled": True, "bypass": False,
                                   "portableDspGraphId": "key-comp", "rendererSelection": "portable"}]
@@ -825,7 +833,10 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if automated_gain:
+            if linear:
+                prefix = "fir-wav-stereo-pan-automation-gain-linear-"
+                original_label, rival_label = prefix + "post", prefix + "silent-repeat"
+            elif automated_gain:
                 original_label, rival_label = "fir-wav-stereo-pan-automation-gain-post", "fir-wav-stereo-pan-automation-gain-silent-repeat"
             elif automated_pan:
                 original_label, rival_label = "fir-wav-stereo-pan-automation-post", "fir-wav-stereo-pan-automation-silent-repeat"
@@ -894,7 +905,7 @@ def check_visit_sidechain_detector(detached, directory):
                 assert (group.comp_id, group.source) == ("room-comp", "saved")
             for index, segment in enumerate(visit.segments):
                 point = view.inspect_visit_playback("fade-plan", visit_id, segment.visit_start_tick, 512)
-                if automated_pan:
+                if automated_pan and not linear:
                     values = {value.parameter: value for value in view.inspect_production_automation(point.playback.source_tick)}
                     value = values["pan"]
                     expected_pan = 0.5 if index == 0 else -0.5
@@ -917,7 +928,22 @@ def check_visit_sidechain_detector(detached, directory):
                 expected_region = "room-region" if visit_id == "fade-cut" or cleared_override else "alternate-room-output" if comp is not None else None
                 assert selected == ({expected_region} if expected_region else set())
                 segments.append((segment.source_start_tick, segment.source_end_tick, selected if edge.gate == "passes" else set()))
-        mixed, scale = mix_faded_overlap(view, boundaries, segments, channel_id="room-track")
+        source_ticks = [] if linear else None
+        mixed, scale = mix_faded_overlap(view, boundaries, segments, channel_id="room-track", source_ticks=source_ticks)
+        if linear:
+            # These lanes span the whole source window with no discontinuity at integer Tick boundaries.
+            controls = [{value.parameter: value.value for value in view.inspect_production_automation(tick)} for tick in range(4)]
+            for source_tick in source_ticks:
+                left = floor(source_tick)
+                fraction = source_tick - left
+                pan, fader = (controls[left][kind] + (controls[left + 1][kind] - controls[left][kind]) * fraction
+                              for kind in ("pan", "gainDb"))
+                assert abs(pan - (0.5 - source_tick / 3)) <= 1e-14
+                assert abs(fader - half_gain_db * (1 - source_tick / 3)) <= 1e-14
+                frame_pan.append(pan)
+                frame_gain.append(fader)
+            assert source_ticks[0] == 0 < source_ticks[55] < 1
+            assert 2 < source_ticks[24] < 3 and 2 < source_ticks[79] < 3
         route_gain = 10 ** (route.gain_db / 20)
         gains = [route_gain] * 110
         if route.tap_point == "postFader":
@@ -1131,11 +1157,13 @@ def check_visit_sidechain_detector(detached, directory):
             else:
                 raise AssertionError("Visit editing must refuse a mono WAV for a parallel stereo kernel")
         if label == "fir-wav-stereo-pan-automation-post":
-            for kind, code in (("linear", "SDK.UNSUPPORTED_FORMAT"), ("missing-points", "SDK.INVALID_STRUCTURE")):
+            for kind, code in (("mute", "SDK.UNSUPPORTED_FORMAT"), ("missing-points", "SDK.INVALID_STRUCTURE")):
                 broken = json.loads(members[PRODUCTION])
                 lane = broken["automation"][0]
-                if kind == "linear":
-                    lane["interpolation"] = "linear"
+                if kind == "mute":
+                    lane["target"]["parameter"] = "mute"
+                    lane["valueType"] = "boolean"
+                    lane["points"] = [{"atTick": 1, "value": False}]
                 else:
                     del lane["points"]
                 unsupported = write_with_production(members.copy(), json.loads(members["manifest.json"]), broken)
@@ -1237,6 +1265,11 @@ def check_visit_sidechain_detector(detached, directory):
     assert rendered[prefix + "post"] != before
     assert rendered[prefix + "cleared"][:110] == rendered[prefix + "post"][:110]
     assert rendered[prefix + "cleared"][110:] != rendered[prefix + "post"][110:]
+    linear_prefix = prefix + "linear-"
+    assert results[linear_prefix + "pre"] == results[prefix + "pre"]
+    assert results[linear_prefix + "post"] != results[prefix + "post"]
+    assert rendered[linear_prefix + "cleared"][:110] == rendered[linear_prefix + "post"][:110]
+    assert rendered[linear_prefix + "cleared"][110:] != rendered[linear_prefix + "post"][110:]
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 
@@ -1503,7 +1536,7 @@ def check_faded_overlap(bound, room):
     return moved.copy_bytes()
 
 
-def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, channel_id=None):
+def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, channel_id=None, source_ticks=None):
     """Return unquantized fixture samples in units of 1 / scale PCM16."""
     production = json.loads(project.read_member(PRODUCTION).copy_bytes())
     region_ids = tuple(region["id"] for region in production["audioRegions"]
@@ -1529,6 +1562,10 @@ def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, cha
         source_positions.extend((first + output_frame * stride - visit_start, audible) for output_frame in
                                 range((visit_start + stride - 1) // stride, (visit_end + stride - 1) // stride))
         visit_start = visit_end
+    if source_ticks is not None:
+        for at, _ in source_positions:
+            tick = next(index for index in range(duration) if boundaries[index + 1] > at)
+            source_ticks.append(tick + (at - boundaries[tick]) / widths[tick])
     mixed = [[0, 0] for _ in source_positions]
     by_id = {row["id"]: row for row in production["audioRegions"]}
     for position in placed:

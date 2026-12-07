@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2483
+[Todos los registros](PROGRESS.md) · 2401–2484
+
+<a id="線形フェーダーとパンをvisitのフレームで照合する"></a>
+## Verificar el fader y el panorama lineales en cada cuadro de Visit
+
+Los anfitriones relacionaron cada cuadro de salida con su Source Tick original y comprobaron la ganancia y el panorama lineales. Después de un salto, la curva usa el tiempo de destino. La repetición comienza en el tiempo que corresponde a su primer cuadro de salida. Guardar, reabrir y deshacer la eliminación de la selección Comp conservó ambas pistas.
 
 <a id="段階式フェーダーとパンを同じサイドチェーンで使う"></a>
 ## Usar fader y panorama por pasos en la misma fuente de cadena lateral

@@ -192,7 +192,7 @@ async function stageAudioVisitCompChange(
     channels: { id: string; kind: string }[];
     devices?: Record<string, unknown>[];
     sidechainConnections?: unknown[];
-    automation?: {interpolation: string; points: unknown[]}[];
+    automation?: {points: unknown[]}[];
     audioTakeGroups?: { id: string; activeCompId: string | null; comps: { id: string }[];
       visitSelections?: { performancePlanId: string; visitId: string; compId: string | null }[] }[];
   };
@@ -211,10 +211,9 @@ async function stageAudioVisitCompChange(
     const count = data.automation.reduce((total, lane) => total + 1 + lane.points.length, 0);
     if (count > maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.");
     const sources = new Set(project.productionRouting?.edges.filter(edge => edge.kind === "sidechain").map(edge => edge.sourceChannelId));
-    if (data.automation.some(lane => lane.interpolation !== "step") ||
-        project.inspectProductionAutomation(0).some(lane =>
+    if (project.inspectProductionAutomation(0).some(lane =>
           lane.targetKind !== "channel" || (lane.parameter !== "pan" && lane.parameter !== "gainDb") || !sources.has(lane.targetId))) {
-      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports step gain and pan automation on saved detector sources.");
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on saved detector sources.");
     }
   }
   const companions = await readProductionEditCompanionPins(project, documents, maxChecks, sourceGraphs);
