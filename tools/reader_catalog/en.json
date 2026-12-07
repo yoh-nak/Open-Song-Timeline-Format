@@ -9199,5 +9199,7 @@
   "上流Busのミュートと別トラックの検出信号を照合する": "Check upstream Bus mute alongside an independent detector signal",
   "検出用Busが自身のミュートを検出信号へ適用しない設定でも、上流Busをミュートするとその経路の信号だけが止まる。別トラックの信号は残り、反復の冒頭で上流Busの信号が戻る。WindowsのJavaScript・Pythonで110フレーム、保存とUndoを照合した。": "Even when the detector Bus ignores its own mute for the key, muting the upstream Bus stops only that route. The independent track remains audible in the key, and the upstream signal returns at the start of the repeat. JavaScript and Python on Windows compared 110 frames and checked Save and Undo.",
   "Audio Trackがステップ式ミュートに入ると、通常出力とSendから検出用Busへの信号が止まる。検出ポートに直接送る信号は側鎖のミュート設定に従う。WindowsのJavaScript・Pythonで110フレーム、Visitの上書き解除、保存とUndoを照合した。": "When step mute takes effect on an Audio Track, its ordinary output and Send stop contributing to the detector Bus. A direct detector connection follows its mute policy. JavaScript and Python on Windows compared 110 frames and checked clearing the Visit override, Save and Undo.",
-  "検出経路のAudio TrackミュートをVisit編集で保持する": "Preserve Audio Track mute in the detector path during Visit edits"
+  "検出経路のAudio TrackミュートをVisit編集で保持する": "Preserve Audio Track mute in the detector path during Visit edits",
+  "1つの連続区間内にあるミュート点を、48 kHzの直接検出入力とBus経由で照合した。0始まりの24フレーム目でミュートになり、反復を開始する55フレーム目で解除され、79フレーム目で再びミュートになる。WindowsのJavaScript・Pythonで110フレームと保存・Undoを確認した。": "The test compares a mute point inside a continuous source segment at 48 kHz with direct detector and Bus inputs. Muting starts at zero-based frame 24, stops at frame 55 when the repeat starts, and starts again at frame 79. JavaScript and Python on Windows compared 110 frames and checked Save and Undo.",
+  "連続したVisit内でミュートが効くフレームを照合する": "Check the frames where mute takes effect within a continuous Visit"
 }

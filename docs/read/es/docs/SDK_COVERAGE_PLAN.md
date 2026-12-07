@@ -838,6 +838,8 @@ La prueba de buses encadenados también verifica el silencio escalonado del bus 
 
 La edición de Visit también conserva el silencio escalonado en las pistas de audio de origen de la ruta de detección validada. Los hosts de referencia en Windows comparan la entrada directa con ambas políticas de silencio y los aportes de la salida del mezclador y del envío prefader durante un salto y una repetición. Al borrar la selección, guardar y deshacer conservan la automatización. Se rechaza una pista de silencio en una pista de audio ajena a la ruta.
 
+La prueba de una Visit continua sitúa un punto de silencio escalonado dentro del segmento de origen. A 48 kHz, la entrada directa del detector y la entrada por bus cambian en los fotogramas 24 y 79, numerados desde cero, y recuperan el estado sin silencio en el fotograma 55. Los hosts de referencia en Windows comparan los controles con y sin silencio y comprueban que borrar la selección de Visit conserva la transición y permite deshacerla de forma exacta.
+
 Un envío a la ruta de origen del detector puede comenzar deshabilitado y activarse con automatización escalonada. Ambas referencias Windows verifican la ganancia escalonada y lineal del envío tras el salto y la repetición. El editor comprueba el envío que puede activarse y su fuente como dependencias, conserva las líneas al guardar y al deshacer de forma exacta, y rechaza la automatización de envíos fuera de la ruta.
 
 Un bus detector mono recibe entradas mono compatibles. Las pruebas JavaScript y Python en Windows usan dos WAV mono, cotejan la suma con cada entrada y verifican ambas tomas con recorte duro y bypass. El silencio explícito en la repetición conserva la otra pista. Guardar y deshacer de forma exacta preservan los WAV y la ruta.

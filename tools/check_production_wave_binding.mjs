@@ -521,6 +521,12 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-track-mute-cleared", "preFader", false, true, true, "room-comp", "passes"],
     ["stereo-bus-track-mute", "postFader", false, false, true, "alternate-comp", "passes"],
     ["stereo-bus-send-track-mute", "postFader", false, false, true, "alternate-comp", "passes"],
+    ["stereo-track-mute-contiguous-ignore", "preFader", false, false, true, "alternate-comp", "passes"],
+    ["stereo-track-mute-contiguous-follow", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-track-mute-contiguous-cleared", "preFader", false, true, true, "room-comp", "passes"],
+    ["stereo-bus-contiguous-open", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-contiguous-muted", "postFader", true, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-contiguous-track-mute", "postFader", false, true, true, "alternate-comp", "passes"],
     ["stereo-bus-muted-room", "postFader", true, true, true, "room-comp", "passes"],
     ["stereo-bus-cleared", "postFader", false, true, true, "room-comp", "passes"],
     ["stereo-bus-pan-pre", "preFader", false, true, true, "alternate-comp", "passes"],
@@ -634,7 +640,8 @@ async function checkVisitSidechainDetector(limits) {
     const busMuted = label.startsWith("stereo-bus-pan-muted-") || innerMuteAutomated;
     const busMuteAutomated = label.startsWith("stereo-bus-mute-auto-");
     const trackMuteAutomated = label.startsWith("stereo-track-mute-") ||
-      ["stereo-bus-track-mute", "stereo-bus-send-track-mute"].includes(label);
+      ["stereo-bus-track-mute", "stereo-bus-send-track-mute", "stereo-bus-contiguous-track-mute"].includes(label);
+    const contiguous = label.includes("-contiguous-");
     const detectorMuteAutomated = busMuteAutomated || (trackMuteAutomated && !bus);
     const detectorSource = bus ? "key-bus" : "room-track";
     const controlChannel = inputAutomated ? "room-track" : innerAutomated ? "inner-bus" : detectorSource;
@@ -670,6 +677,7 @@ async function checkVisitSidechainDetector(limits) {
       const [originalLabel, rivalLabel] = {
         cleared: ["pre-ignore-mute", "silent-repeat"],
         "stereo-cleared": ["stereo-original", "stereo-silent-repeat"],
+        "stereo-track-mute-contiguous-cleared": ["stereo-track-mute-contiguous-follow", "stereo-track-mute-contiguous-ignore"],
         "stereo-track-mute-cleared": ["stereo-track-mute-follow", "stereo-track-mute-ignore"],
         "stereo-bus-cleared": ["stereo-bus-alternate", "stereo-bus-silent-repeat"],
         "stereo-bus-mute-auto-cleared": ["stereo-bus-mute-auto-follow", "stereo-bus-mute-auto-ignore"],
@@ -850,15 +858,23 @@ async function checkVisitSidechainDetector(limits) {
     for (const visitId of ["fade-cut", "fade-repeat"]) {
       const visit = view.inspectAudioVisit("fade-plan", visitId, 512);
       if (clearedOverride) assert.deepEqual(visit.groups, [{ groupId: "room-group", compId: "room-comp", source: "saved" }]);
-      for (const [index, segment] of visit.segments.entries()) {
-        const point = view.inspectVisitPlayback("fade-plan", visitId, segment.visitStartTick, 512);
+      let spans = visit.segments.map((segment, index) =>
+        [segment.sourceStartTick, segment.sourceEndTick, segment.visitStartTick, index]);
+      if (contiguous) {
+        assert.deepEqual(spans, [[0, 2, 0, 0]]);
+        // Query both sides of the saved mute point inside the same Visit segment.
+        spans = [[0, 1, 0, 0], [1, 2, 1, 0]];
+      }
+      for (const [index, [startTick, endTick, visitTick, segmentIndex]] of spans.entries()) {
+        const point = view.inspectVisitPlayback("fade-plan", visitId, visitTick, 512);
+        if (contiguous) assert.equal(point.playback.sourceTick, startTick);
         if (automatedPan && !linear) {
           const values = new Map(view.inspectProductionAutomation(point.playback.sourceTick).map(row => [row.parameter, row]));
           const value = values.get("pan");
           assert.deepEqual([point.playback.sourceTick, value.value, value.source], index === 0 ? [0, 0.5, "static"] : [2, -0.5, "held"]);
           assert.equal(value.targetId, controlChannel);
           assert.equal(value.parameter, "pan");
-          const end = elapsed + boundaries[segment.sourceEndTick] - boundaries[segment.sourceStartTick];
+          const end = elapsed + boundaries[endTick] - boundaries[startTick];
           const count = Math.ceil(end / 16) - Math.ceil(elapsed / 16);
           framePan.push(...Array(count).fill(value.value));
           if (automatedGain) {
@@ -875,14 +891,14 @@ async function checkVisitSidechainDetector(limits) {
         if (trackMuteAutomated) {
           const [lane] = view.inspectProductionAutomation(point.playback.sourceTick);
           assert.deepEqual([lane.targetId, lane.parameter, lane.value, lane.source],
-            ["room-track", "mute", effectiveRoomMute, index ? "held" : "static"]);
+            ["room-track", "mute", effectiveRoomMute, index ? (contiguous ? "point" : "held") : "static"]);
         }
         const effectiveInnerMute = innerMuteAutomated ? index > 0 : innerMuted;
         if (innerMuteAutomated) {
           const [lane] = view.inspectProductionAutomation(point.playback.sourceTick);
           assert.deepEqual([lane.targetId, lane.parameter, lane.value, lane.source],
             ["inner-bus", "mute", effectiveInnerMute, index ? "held" : "static"]);
-          const end = elapsed + boundaries[segment.sourceEndTick] - boundaries[segment.sourceStartTick];
+          const end = elapsed + boundaries[endTick] - boundaries[startTick];
           innerMutes.push(...Array(Math.ceil(end / 16) - Math.ceil(elapsed / 16)).fill(effectiveInnerMute));
           elapsed = end;
         }
@@ -894,19 +910,19 @@ async function checkVisitSidechainDetector(limits) {
             [detectorSource, "mute", effectiveBusMute, index ? "held" : "static"]);
         }
         if (detectorMuteAutomated) {
-          const end = elapsed + boundaries[segment.sourceEndTick] - boundaries[segment.sourceStartTick];
+          const end = elapsed + boundaries[endTick] - boundaries[startTick];
           detectorGates.push(...Array(Math.ceil(end / 16) - Math.ceil(elapsed / 16)).fill(expectedGate === "passes"));
           elapsed = end;
         }
         assert.deepEqual([edge.gate, edge.tapPoint], [expectedGate, tap]);
         const masterPath = point.playback.routing.masterPathChannelIds;
         assert.equal(masterPath.includes("room-track"), !effectiveRoomMute && !effectiveBusMute && !effectiveInnerMute);
-        const selected = new Set(visit.slices.filter(row => row.segmentIndex === index &&
+        const selected = new Set(visit.slices.filter(row => row.segmentIndex === segmentIndex &&
           ["room-region", "alternate-room-output"].includes(row.regionId)).map(row => row.regionId));
         const expected = visitId === "fade-cut" || comp === "room-comp" ? ["room-region"] : comp !== null ? ["alternate-room-output"] : [];
         assert.deepEqual(selected, new Set(expected));
         let roomGate = detectorMuteAutomated ? "passes" : edge.gate;
-        const interval = [segment.sourceStartTick, segment.sourceEndTick];
+        const interval = [startTick, endTick];
         if (bus) {
           const mixBus = nested ? "inner-bus" : detectorSource;
           const inputs = Object.fromEntries(point.playback.routing.edges
@@ -923,7 +939,7 @@ async function checkVisitSidechainDetector(limits) {
               expectedInputs["third-track"] = thirdMuted ? "muted" : "passes";
             }
             assert.equal(masterPath.includes("third-track"), !thirdMuted && !effectiveBusMute);
-            assert.ok(visit.slices.some(row => row.segmentIndex === index && row.regionId === "third-region"));
+            assert.ok(visit.slices.some(row => row.segmentIndex === segmentIndex && row.regionId === "third-region"));
             thirdSegments.push([...interval, new Set(thirdMuted ? [] : ["third-region"])]);
           }
           if (sendInput) {
@@ -946,14 +962,20 @@ async function checkVisitSidechainDetector(limits) {
           assert.deepEqual(inputs, expectedInputs);
           assert.equal(masterPath.includes("key-bus"), !effectiveBusMute);
           assert.equal(masterPath.includes("take-track"), !effectiveBusMute && !effectiveInnerMute && !takeMuted);
-          assert.ok(visit.slices.some(row => row.segmentIndex === index && row.regionId === "take-region"));
+          assert.ok(visit.slices.some(row => row.segmentIndex === segmentIndex && row.regionId === "take-region"));
           takeSegments.push([...interval, new Set(takeMuted ? [] : ["take-region"])]);
         }
         segments.push([...interval, roomGate === "passes" ? selected : new Set()]);
       }
     }
-    const sourceTicks = linear || sendAutomated ? [] : undefined;
+    const sourceTicks = linear || sendAutomated || contiguous ? [] : undefined;
     const mixed = mixFadedOverlap(view, limits, boundaries, segments, "room-track", sourceTicks);
+    if (contiguous) {
+      for (const [before, after] of [[23, 24], [78, 79]]) {
+        assert.ok(sourceTicks[before] < 1 && sourceTicks[after] >= 1);
+      }
+      assert.ok(sourceTicks[54] >= 1 && sourceTicks[55] < 1);
+    }
     if (linear) {
       const controls = [0, 1, 2, 3].map(tick => new Map(view.inspectProductionAutomation(tick).map(row => [row.parameter, row])));
       if (linearBoundaries) {
@@ -1330,6 +1352,26 @@ async function checkVisitSidechainDetector(limits) {
   assert.notDeepEqual(nestedCleared.slice(110), nestedPost.slice(110));
   assert.deepEqual(results.get("stereo-bus-send-pre"), threePost);
   assert.deepEqual(results.get("stereo-track-mute-ignore"), results.get("stereo-original"));
+  const directOpen = results.get("stereo-track-mute-contiguous-ignore");
+  const directFollow = results.get("stereo-track-mute-contiguous-follow");
+  const mixedOpen = results.get("stereo-bus-contiguous-open");
+  const mixedMuted = results.get("stereo-bus-contiguous-muted");
+  for (const [label, active, mutedResult] of [
+    ["stereo-track-mute-contiguous-follow", directOpen, Array(220).fill(0)],
+    ["stereo-bus-contiguous-track-mute", mixedOpen, mixedMuted],
+  ]) {
+    assert.deepEqual(results.get(label), active.map((sample, index) =>
+      index < 48 || (index >= 110 && index < 158) ? sample : mutedResult[index]));
+    for (const frame of [24, 55, 79]) {
+      const at = frame * 2;
+      assert.notDeepEqual(active.slice(at, at + 2), mutedResult.slice(at, at + 2));
+      assert.notDeepEqual(active.slice(at - 2, at), mutedResult.slice(at - 2, at));
+    }
+  }
+  const directCleared = results.get("stereo-track-mute-contiguous-cleared");
+  assert.deepEqual(directCleared.slice(0, 110), directFollow.slice(0, 110));
+  assert.notDeepEqual(directCleared.slice(110, 158), directFollow.slice(110, 158));
+  assert.deepEqual(directCleared.slice(158), Array(62).fill(0));
   for (const [label, active, mutedResult] of [
     ["stereo-track-mute-follow", results.get("stereo-original"), Array(220).fill(0)],
     ["stereo-track-mute-cleared", results.get("stereo-cleared"), Array(220).fill(0)],

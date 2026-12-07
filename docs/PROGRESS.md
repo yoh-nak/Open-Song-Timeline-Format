@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 連続したVisit内でミュートが効くフレームを照合する
+
+1つの連続区間内にあるミュート点を、48 kHzの直接検出入力とBus経由で照合した。0始まりの24フレーム目でミュートになり、反復を開始する55フレーム目で解除され、79フレーム目で再びミュートになる。WindowsのJavaScript・Pythonで110フレームと保存・Undoを確認した。
+
 ## 検出経路のAudio TrackミュートをVisit編集で保持する
 
 Audio Trackがステップ式ミュートに入ると、通常出力とSendから検出用Busへの信号が止まる。検出ポートに直接送る信号は側鎖のミュート設定に従う。WindowsのJavaScript・Pythonで110フレーム、Visitの上書き解除、保存とUndoを照合した。

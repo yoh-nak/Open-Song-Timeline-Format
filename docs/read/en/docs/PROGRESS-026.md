@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2504
+[All entries](PROGRESS.md) · 2501–2505
+
+<a id="連続したvisit内でミュートが効くフレームを照合する"></a>
+## Check the frames where mute takes effect within a continuous Visit
+
+The test compares a mute point inside a continuous source segment at 48 kHz with direct detector and Bus inputs. Muting starts at zero-based frame 24, stops at frame 55 when the repeat starts, and starts again at frame 79. JavaScript and Python on Windows compared 110 frames and checked Save and Undo.
 
 <a id="検出経路のaudio-trackミュートをvisit編集で保持する"></a>
 ## Preserve Audio Track mute in the detector path during Visit edits

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2504
+[Todos los registros](PROGRESS.md) · 2501–2505
+
+<a id="連続したvisit内でミュートが効くフレームを照合する"></a>
+## Comprobar en qué fotogramas se aplica el silencio dentro de una Visit continua
+
+La prueba compara un punto de silencio dentro de un segmento continuo a 48 kHz con entradas directas al detector y por bus. El silencio empieza en el fotograma 24, numerado desde cero, se levanta en el 55 al comenzar la repetición y vuelve en el 79. JavaScript y Python en Windows compararon 110 fotogramas y comprobaron el guardado y la acción de deshacer.
 
 <a id="検出経路のaudio-trackミュートをvisit編集で保持する"></a>
 ## Conservar el silencio de una pista de audio de la ruta detectora al editar una Visit
