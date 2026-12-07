@@ -5,12 +5,17 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2486
+[All entries](PROGRESS.md) · 2401–2487
+
+<a id="bus経由のサイドチェーンを保ったままvisitのテイクを編集する"></a>
+## Edit a Visit take while preserving the Bus sidechain
+
+Visit editing now clears a repeat take override or sets explicit silence when two stereo Audio Tracks output directly to a Bus. The Windows JavaScript and Python candidates match byte for byte. After clearing, the detector and compressor output match the saved default take. Revision-checked Save and Undo restore the exact original OSTFP. Nested Bus inputs are rejected.
 
 <a id="2本のオーディオトラックからbus経由でサイドチェーンへ送る"></a>
 ## Send two Audio Tracks to a sidechain through a Bus
 
-A saved OSTFP routes the outputs of two Audio Tracks to a Bus and sends its post-fader signal to the compressor detector. Changing one take on the repeat changes the detector signal. Silencing that take leaves the other track audible at the detector. The Windows JavaScript and Python reference hosts matched the detector and output across all 110 stereo frames. The current Visit edit API refuses to clear the selection on this Bus route.[Reproduction test](../../../../tools/check_production_wave_binding.py)
+A saved OSTFP routes two Audio Tracks to a Bus and sends its post-fader signal to the compressor detector. Changing one take on the repeat changes the detector signal. Silencing that take leaves the other track audible at the detector. The Windows JavaScript and Python reference hosts matched the detector and output across all 110 stereo frames. At the time of this test, the Visit edit API refused to clear the selection on this Bus route.[Reproduction test](../../../../tools/check_production_wave_binding.py)
 
 <a id="線形オートメーションの最初と最後の制御点を検証する"></a>
 ## Verify the first and last points of linear automation

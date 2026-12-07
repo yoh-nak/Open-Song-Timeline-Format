@@ -195,7 +195,9 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
         if sum(1 + len(lane["points"]) for lane in automation) > max_checks:
             raise SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.")
         routing = project.production_routing
-        sources = {edge.source_channel_id for edge in routing.edges if edge.kind == "sidechain"} if routing else set()
+        audio_tracks = {channel["id"] for channel in data["channels"] if channel["kind"] == "audioTrack"}
+        sources = {edge.source_channel_id for edge in routing.edges
+                   if edge.kind == "sidechain" and edge.source_channel_id in audio_tracks} if routing else set()
         if any(lane.target_kind != "channel" or lane.parameter not in {"pan", "gainDb"} or lane.target_id not in sources
                for lane in project.inspect_production_automation(0)):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on saved detector sources.")
@@ -247,7 +249,11 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
     fields = {"id", "role", "enabled", "bypass", "portableDspGraphId", "rendererSelection"}
     audio_tracks = {channel["id"] for channel in channels if channel["kind"] == "audioTrack"}
     dependencies = {device.device_id: device for device in project.portable_device_dependencies}
-    incoming_channels = {edge.target_channel_id for edge in routing.edges if edge.kind == "sidechain" or edge.enabled}
+    channel_by_id = {channel["id"]: channel for channel in channels}
+    incoming = {}
+    for edge in routing.edges:
+        if edge.kind == "sidechain" or edge.enabled:
+            incoming.setdefault(edge.target_channel_id, []).append(edge)
     detector_sources = {edge.source_channel_id for edge in routing.edges if edge.kind == "sidechain"}
     checked_sidechains = 0
     for device in devices:
@@ -262,12 +268,21 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
         if slot.channel_id in detector_sources and dependency.graph_id:
             source_graphs.add(dependency.graph_id)
         for sidechain in slot.sidechains:
-            source = sidechain.source_channel_id
-            if (sidechain.status not in {"mapped", "disabled"} or source not in audio_tracks
-                    or source in incoming_channels):
+            if sidechain.status not in {"mapped", "disabled"}:
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit editing requires a resolved, width-matched sidechain.")
+            connection = project.inspect_production_sidechain(sidechain.id)
+            source = channel_by_id[connection.source_channel_id]
+            inputs = incoming.get(source["id"], ())
+            direct_track = source["kind"] == "audioTrack" and not inputs
+            direct_bus = (source["kind"] == "bus" and connection.tap_point == "postFader" and source["audioChannels"] == 2
+                          and not source["deviceIds"] and len(inputs) == 2 and all(edge.kind == "output" for edge in inputs))
+            if direct_bus:
+                tracks = (channel_by_id[edge.source_channel_id] for edge in inputs)
+                direct_bus = all(track["kind"] == "audioTrack" and track["audioChannels"] == 2 and not track["deviceIds"]
+                                 and track["id"] not in incoming for track in tracks)
+            if not direct_track and not direct_bus:
                 raise SdkError("SDK.UNSUPPORTED_FORMAT",
-                               "Visit sidechains require a detector fed by an Audio Track without incoming mix or detector routes.")
-            project.inspect_production_sidechain(sidechain.id)
+                               "Visit sidechains require a direct Audio Track or a post-fader Bus fed by two direct effect-free stereo Audio Tracks.")
             checked_sidechains += 1
     if checked_sidechains != sidechain_count:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires resolved sidechain destinations.")

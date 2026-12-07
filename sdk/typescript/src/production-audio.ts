@@ -189,7 +189,7 @@ async function stageAudioVisitCompChange(
   const { path } = documents[indexOfProduction]!;
   const production = project.readMember(path).copyBytes();
   const data = parseJson(production, "round-trip") as {
-    channels: { id: string; kind: string }[];
+    channels: { id: string; kind: string; audioChannels: number; deviceIds: string[] }[];
     devices?: Record<string, unknown>[];
     sidechainConnections?: unknown[];
     automation?: {points: unknown[]}[];
@@ -210,7 +210,9 @@ async function stageAudioVisitCompChange(
   if (data.automation?.length) {
     const count = data.automation.reduce((total, lane) => total + 1 + lane.points.length, 0);
     if (count > maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.");
-    const sources = new Set(project.productionRouting?.edges.filter(edge => edge.kind === "sidechain").map(edge => edge.sourceChannelId));
+    const audioTracks = new Set(data.channels.filter(channel => channel.kind === "audioTrack").map(channel => channel.id));
+    const sources = new Set(project.productionRouting?.edges
+      .filter(edge => edge.kind === "sidechain" && audioTracks.has(edge.sourceChannelId)).map(edge => edge.sourceChannelId));
     if (project.inspectProductionAutomation(0).some(lane =>
           lane.targetKind !== "channel" || (lane.parameter !== "pan" && lane.parameter !== "gainDb") || !sources.has(lane.targetId))) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on saved detector sources.");
@@ -255,7 +257,8 @@ async function stageAudioVisitCompChange(
   return reopened.original;
 }
 
-function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">, channels: { id: string; kind: string }[],
+function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
+  channels: { id: string; kind: string; audioChannels: number; deviceIds: string[] }[],
   devices: Record<string, unknown>[], sidechainCount: number, maxChecks: number) {
   const sourceGraphs = new Set<string>();
   if (!devices.length && !sidechainCount) return sourceGraphs;
@@ -270,8 +273,14 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">, channe
   const audioTracks = new Set(channels.filter(channel => channel.kind === "audioTrack").map(channel => channel.id));
   const dependencies = new Map<unknown, OstfpInspection<"6.0.0">["portableDeviceDependencies"][number]>(
     project.portableDeviceDependencies.map(device => [device.deviceId, device]));
-  const incomingChannels = new Set(routing.edges.filter(edge => edge.kind === "sidechain" || edge.enabled)
-    .map(edge => edge.targetChannelId));
+  const channelById = new Map(channels.map(channel => [channel.id, channel]));
+  const incoming = new Map<string, Array<(typeof routing.edges)[number]>>();
+  for (const edge of routing.edges) {
+    if (edge.kind !== "sidechain" && !edge.enabled) continue;
+    const inputs = incoming.get(edge.targetChannelId) ?? [];
+    inputs.push(edge);
+    incoming.set(edge.targetChannelId, inputs);
+  }
   const detectorSources = new Set(routing.edges.filter(edge => edge.kind === "sidechain").map(edge => edge.sourceChannelId));
   let checkedSidechains = 0;
   for (const device of devices) {
@@ -288,11 +297,22 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">, channe
       sourceGraphs.add(dependency.graphId);
     }
     for (const sidechain of dependency.routing.sidechains) {
-      if ((sidechain.status !== "mapped" && sidechain.status !== "disabled") || !audioTracks.has(sidechain.sourceChannelId) ||
-          incomingChannels.has(sidechain.sourceChannelId)) {
-        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a detector fed by an Audio Track without incoming mix or detector routes.");
+      if (sidechain.status !== "mapped" && sidechain.status !== "disabled") {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit editing requires a resolved, width-matched sidechain.");
       }
-      project.inspectProductionSidechain(sidechain.id);
+      const { sourceChannelId, tapPoint } = project.inspectProductionSidechain(sidechain.id);
+      const source = channelById.get(sourceChannelId);
+      const inputs = incoming.get(sourceChannelId) ?? [];
+      const directTrack = source?.kind === "audioTrack" && inputs.length === 0;
+      const directBus = source?.kind === "bus" && tapPoint === "postFader" && source.audioChannels === 2 &&
+        source.deviceIds.length === 0 && inputs.length === 2 && inputs.every(edge => {
+          const track = channelById.get(edge.sourceChannelId);
+          return edge.kind === "output" && track?.kind === "audioTrack" && track.audioChannels === source.audioChannels &&
+            track.deviceIds.length === 0 && !incoming.has(track.id);
+        });
+      if (!directTrack && !directBus) {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require a direct Audio Track or a post-fader Bus fed by two direct effect-free stereo Audio Tracks.");
+      }
       checkedSidechains++;
     }
   }

@@ -517,6 +517,7 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-bus-default", "postFader", false, true, true, "room-comp", "passes"],
     ["stereo-bus-silent-repeat", "postFader", false, true, true, null, "passes"],
     ["stereo-bus-muted-room", "postFader", true, true, true, "room-comp", "passes"],
+    ["stereo-bus-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const bus = label.startsWith("stereo-bus-");
     const detectorSource = bus ? "key-bus" : "room-track";
@@ -551,6 +552,7 @@ async function checkVisitSidechainDetector(limits) {
       const [originalLabel, rivalLabel] = {
         cleared: ["pre-ignore-mute", "silent-repeat"],
         "stereo-cleared": ["stereo-original", "stereo-silent-repeat"],
+        "stereo-bus-cleared": ["stereo-bus-alternate", "stereo-bus-silent-repeat"],
         "insert-cleared": ["insert-pre", "insert-silent-repeat"],
         "clip-cleared": ["clip-post", "clip-silent-repeat"],
         "fir-cleared": ["fir-post", "fir-silent-repeat"],
@@ -572,7 +574,16 @@ async function checkVisitSidechainDetector(limits) {
       assert.deepEqual(archive.copyBytes(), expectedArchive.copyBytes());
       await checkRevisionGuardedEdit({ database: join(directory, `visit-sidechain-${label}-js.sqlite`), limits, original,
         expectedBytes: archive.copyBytes(), competitor: await readArchive(rivalLabel), historyId: null, stage: clear });
-      if (label === "insert-cleared") {
+      if (bus) {
+        const silent = await stageOstfpAudioVisitCompSelection(archive.copyBytes(), await archive.identify(), limits,
+          "room-group", "fade-plan", "fade-repeat", null, 512);
+        assert.deepEqual(silent.copyBytes(), (await readArchive("stereo-bus-staged-silence")).copyBytes());
+        const silentView = await inspectEditionOstfp(silent.copyBytes(), limits);
+        assert.deepEqual(silentView.inspectAudioVisit("fade-plan", "fade-repeat", 512).groups,
+          [{ groupId: "room-group", compId: null, source: "visit" }]);
+        await assert.rejects(clear(await readArchive("stereo-bus-nested")),
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /two direct/.test(failure.message));
+      } else if (label === "insert-cleared") {
         await assert.rejects(clear(await readArchive("insert-unsupported")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /detector source effects/.test(failure.message));
       } else if (automatedGain) {
@@ -612,9 +623,6 @@ async function checkVisitSidechainDetector(limits) {
       }
     }
     const view = await inspectEditionOstfp(archive.copyBytes(), limits);
-    if (label === "stereo-bus-alternate") {
-      await assert.rejects(clear(view.original), failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /incoming mix/.test(failure.message));
-    }
     if (boundFir) {
       const coefficients = Buffer.alloc(16);
       coefficients.writeDoubleLE(1, 0);
@@ -831,6 +839,8 @@ async function checkVisitSidechainDetector(limits) {
   assert.notDeepEqual(alternate.slice(0, 110), mutedRoom.slice(0, 110));
   assert.equal(new Set([alternate, defaultComp, silentRepeat].map(samples => JSON.stringify(samples.slice(110)))).size, 3);
   assert.deepEqual(silentRepeat.slice(110), mutedRoom.slice(110));
+  assert.deepEqual(results.get("stereo-bus-cleared"), defaultComp);
+  assert.deepEqual(outputs.get("stereo-bus-cleared"), outputs.get("stereo-bus-default"));
   for (const channel of [0, 1]) {
     assert.ok(mutedRoom.slice(110).some((sample, index) => index % 2 === channel && sample !== 0));
   }

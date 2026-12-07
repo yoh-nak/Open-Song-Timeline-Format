@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Bus経由のサイドチェーンを保ったままVisitのテイクを編集する
+
+2本のステレオAudio TrackからBusへ直接出力する構成で、反復区間のテイク指定解除と明示的な無音を設定できるようにした。WindowsのJavaScript・Pythonで保存候補のバイト列が一致し、指定解除後は保存済みの既定テイクと同じ検出信号とコンプレッサー出力になった。改訂を確認して保存し、Undoで編集前のOSTFPをバイト単位で復元した。Busを入れ子にした場合は編集を拒否する。
+
 ## 2本のオーディオトラックからBus経由でサイドチェーンへ送る
 
-保存済みOSTFPで、2本のオーディオトラックの出力をBusに送り、Busのフェーダー後の信号をコンプレッサーの検出器に渡した。反復区間で片方のテイクを差し替えると検出信号が変わり、そのテイクを無音にするともう片方の信号が残った。WindowsのJavaScriptとPythonの参照ホストで、全110ステレオフレームの検出信号とコンプレッサー出力を照合した。現行のVisit編集APIがこのBus経路で指定解除を拒否することも確認した。[再現テスト](../tools/check_production_wave_binding.py)
+保存済みOSTFPで、2本のオーディオトラックの出力をBusに送り、Busのフェーダー後の信号をコンプレッサーの検出器に渡した。反復区間で片方のテイクを差し替えると検出信号が変わり、そのテイクを無音にするともう片方の信号が残った。WindowsのJavaScriptとPythonの参照ホストで、全110ステレオフレームの検出信号とコンプレッサー出力を照合した。この検証の時点では、Visit編集APIはこのBus経路での指定解除を拒否していた。[再現テスト](../tools/check_production_wave_binding.py)
 
 ## 線形オートメーションの最初と最後の制御点を検証する
 

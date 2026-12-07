@@ -5,12 +5,17 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2486
+[Todos los registros](PROGRESS.md) · 2401–2487
+
+<a id="bus経由のサイドチェーンを保ったままvisitのテイクを編集する"></a>
+## Editar una toma de Visit conservando la cadena lateral del bus
+
+La edición de Visit puede borrar la selección de una toma repetida o establecer silencio explícito cuando dos pistas estéreo salen directamente a un bus. En Windows, los candidatos de JavaScript y Python coinciden byte a byte. Al borrar la selección, el detector y la salida del compresor coinciden con la toma predeterminada guardada. Guardar con control de revisión y deshacer restaura el OSTFP original exacto. Se rechazan los buses anidados.
 
 <a id="2本のオーディオトラックからbus経由でサイドチェーンへ送る"></a>
 ## Enviar dos pistas de audio a la cadena lateral a través de un bus
 
-Un OSTFP guardado dirige las salidas de dos pistas de audio a un bus y envía su señal posterior al fader al detector del compresor. Cambiar una toma durante la repetición modifica la señal del detector. Silenciarla deja la señal de la otra pista. Los hosts de referencia JavaScript y Python en Windows cotejaron el detector y la salida en los 110 fotogramas estéreo. La API de edición de Visit rechaza borrar la selección con esta ruta de bus.[Prueba de reproducción](../../../../tools/check_production_wave_binding.py)
+Un OSTFP guardado dirige dos pistas a un bus y envía la señal posterior al fader al detector. Cambiar una toma en la repetición modifica la detección. Al silenciarla se conserva la señal de la otra pista. Los hosts JavaScript y Python en Windows cotejaron el detector y la salida en los 110 fotogramas estéreo. En esa prueba, la API de Visit aún rechazaba borrar la selección en esta ruta.[Prueba de reproducción](../../../../tools/check_production_wave_binding.py)
 
 <a id="線形オートメーションの最初と最後の制御点を検証する"></a>
 ## Verificar el primer y último punto de la automatización lineal

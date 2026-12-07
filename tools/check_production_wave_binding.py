@@ -724,6 +724,7 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-default", "postFader", False, True, True, "room-comp", "passes"),
         ("stereo-bus-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("stereo-bus-muted-room", "postFader", True, True, True, "room-comp", "passes"),
+        ("stereo-bus-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         bus = label.startswith("stereo-bus-")
         stereo_wav = label.startswith("fir-wav-stereo-")
@@ -854,7 +855,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if linear_boundaries:
+            if bus:
+                original_label, rival_label = "stereo-bus-alternate", "stereo-bus-silent-repeat"
+            elif linear_boundaries:
                 prefix = "fir-wav-stereo-pan-automation-gain-linear-boundaries-"
                 original_label, rival_label = prefix + "post", prefix + "silent-repeat"
             elif linear:
@@ -888,14 +891,27 @@ def check_visit_sidechain_detector(detached, directory):
             check_revision_guarded_recovery(directory / f"visit-sidechain-{label}-py.sqlite", original.copy_bytes(), archive,
                                             (directory / f"visit-sidechain-{rival_label}.ostfp").read_bytes(), None,
                                             stage=lambda snapshot: clear(snapshot).copy_bytes())
+            if bus:
+                silent = stage_ostfp_audio_visit_comp_selection(archive, cleared.identify(), LIMITS,
+                                                                "room-group", "fade-plan", "fade-repeat", None, 512)
+                silent_view = inspect_edition_ostfp(silent.copy_bytes(), LIMITS)
+                group, = silent_view.inspect_audio_visit("fade-plan", "fade-repeat", 512).groups
+                assert (group.comp_id, group.source) == (None, "visit")
+                (directory / "visit-sidechain-stereo-bus-staged-silence.ostfp").write_bytes(silent.copy_bytes())
         view = inspect_edition_ostfp(archive, LIMITS)
         if label == "stereo-bus-alternate":
+            nested = json.loads(encode(production))
+            nested["channels"].append({**next(channel for channel in nested["channels"] if channel["id"] == "key-bus"),
+                                       "id": "nested-bus", "outputChannelId": "key-bus"})
+            next(channel for channel in nested["channels"] if channel["id"] == "take-track")["outputChannelId"] = "nested-bus"
+            unsupported = write_with_production(dict(members), json.loads(encode(manifest)), nested)
+            (directory / "visit-sidechain-stereo-bus-nested.ostfp").write_bytes(unsupported)
             try:
-                clear(view.original)
+                clear(inspect_edition_ostfp(unsupported, LIMITS).original)
             except SdkError as failure:
-                assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "incoming mix" in str(failure), failure
+                assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "two direct" in str(failure), failure
             else:
-                raise AssertionError("Visit editing currently refuses a Bus detector source")
+                raise AssertionError("Visit editing must refuse a nested Bus detector input")
         if bound_fir:
             assert view.resolve_resource("companions/dsp.json", "dspResource", coefficients_id).copy_bytes() == coefficients
         if wav_fir:
@@ -1250,6 +1266,8 @@ def check_visit_sidechain_detector(detached, directory):
     assert len({alternate[110:], default[110:], silent_repeat[110:]}) == 3
     assert silent_repeat[110:] == muted_room[110:]
     assert all(any(muted_room[110 + channel::2]) for channel in range(2))
+    assert results["stereo-bus-cleared"] == default
+    assert rendered["stereo-bus-cleared"] == rendered["stereo-bus-default"]
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)

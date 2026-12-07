@@ -812,7 +812,7 @@ The linear gain and pan fixture derives fractional Source Ticks for all 110 outp
 
 A second linear fixture holds the saved pan before its first point and holds the last fader point after the source jump. Both hosts verify all 110 frames against the piecewise curve and preserve the two lanes through Save and Undo. On each repeated Visit the original Source Tick controls which part of the curve applies.
 
-A saved OSTFP fixture routes two stereo Audio Tracks to one Bus and sends its post-fader mix to the compressor detector. Windows JavaScript and Python reference hosts check 110 frames for the saved default, alternate take, explicit silence on the repeat, and one muted track. The other track still contributes when one is silent. The Visit edit API currently rejects this Bus source. [Fixture](../../../../tools/check_production_wave_binding.py)
+A saved OSTFP fixture routes two effect-free stereo Audio Tracks directly to one effect-free Bus and sends its post-fader mix to the compressor detector. Windows JavaScript and Python reference hosts match 110 frames and stage identical archives when clearing the repeat override and setting explicit silence. The other track still contributes when one is silent. Revision-checked Save and exact Undo preserve the route and WAV assets. Nested Bus inputs are rejected. [Fixture](../../../../tools/check_production_wave_binding.py)
 
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 

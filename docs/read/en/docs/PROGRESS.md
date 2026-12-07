@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2401–2486](PROGRESS-025.md) | — | Send two Audio Tracks to a sidechain through a Bus |
+| [2401–2487](PROGRESS-025.md) | — | Edit a Visit take while preserving the Bus sidechain |
 | [2301–2400](PROGRESS-024.md) | — | Save a sidechain connection gain through the SDK |
 | [2201–2300](PROGRESS-023.md) | — | Render Portable DSP C instruments directly into separate channel buffers |
 | [2101–2200](PROGRESS-022.md) | — | List all 100 archive 014 entries in the four language indexes |
