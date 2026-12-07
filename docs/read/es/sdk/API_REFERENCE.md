@@ -1609,6 +1609,8 @@ Por ejemplo, reducir unos 6.02 dB la señal que llega al detector de un compreso
 
 Si el ZIP de origen ha cambiado, se devuelve `SDK.STALE_ARTIFACT`. Una ganancia no válida o un destino distinto producen `SDK.INVALID_ARGUMENT`. Una conexión ausente o ambigua, el enrutamiento sin resolver o un ciclo producen `SDK.UNRESOLVED_RESOURCE`. Esta función admite un único documento Production adjunto en OSTFP 2.0.0. Otros documentos adjuntos, el historial, los recursos externos, Audio Model o las extensiones opacas del anfitrión producen `SDK.UNSUPPORTED_FORMAT`.
 
+Una ganancia no válida en la conexión guardada seleccionada produce `SDK.INVALID_STRUCTURE`.
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## Leer un catálogo tipado de parámetros de plug-ins
 

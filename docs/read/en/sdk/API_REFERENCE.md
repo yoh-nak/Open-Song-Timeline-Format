@@ -1536,6 +1536,8 @@ For example, lowering the saved detector feed of a compressor by about 6.02 dB h
 
 A changed base ZIP yields `SDK.STALE_ARTIFACT`. An invalid gain or different target yields `SDK.INVALID_ARGUMENT`. An absent or ambiguous route, unresolved routing or a cycle yields `SDK.UNRESOLVED_RESOURCE`. The scoped writer accepts a single Production companion in OSTFP 2.0.0. Additional companion documents, history, external assets, Audio Model or opaque host extensions yield `SDK.UNSUPPORTED_FORMAT`.
 
+An invalid gain in the selected saved connection yields `SDK.INVALID_STRUCTURE`.
+
 ## Read a typed plug-in parameter catalog
 
 `parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` and `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog` validate one draft catalog from the host. The typed parameter rows contain an ID, name, capabilities and a numeric, boolean or choice domain. A readable row supplies its current value. Numeric rows carry a unit and can declare a linear native interval. Semantic metadata is optional and identifies its source.

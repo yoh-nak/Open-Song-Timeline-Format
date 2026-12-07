@@ -103,7 +103,7 @@ await addCandidateProductionHostExtension(source, expected, limits, namespace, v
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5916) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5919) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
 
 ## addOstfpScoreSubtitle
 
@@ -225,7 +225,7 @@ await insertOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick,
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5810) · [Contrato de la operación](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5813) · [Contrato de la operación](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
 
 ## inspectCandidateAudioCompSelection
 
@@ -767,7 +767,7 @@ await removeCandidateProductionHostExtension(source, expected, limits, namespace
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5946) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5949) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
 
 ## removeOstfpDeviceAutomationPoint
 
@@ -787,7 +787,7 @@ await removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick)
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5818) · [Contrato de la operación](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5821) · [Contrato de la operación](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
 
 ## removeOstfpScoreSubtitle
 
@@ -847,7 +847,7 @@ await replaceCandidateProductionHostExtension(source, expected, limits, namespac
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5908) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5911) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
 
 ## replaceCandidateScoreTitle
 
@@ -947,7 +947,7 @@ await replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5802) · [Contrato de la operación](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5805) · [Contrato de la operación](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
 
 ## replaceOstfpPluginState
 
@@ -1167,7 +1167,7 @@ await transferReviewedProductionHostExtension(source, expectedSource, target, ex
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5924) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5927) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
 
 ## validateCandidateAudioModel
 

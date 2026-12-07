@@ -103,7 +103,7 @@ await addCandidateProductionHostExtension(source, expected, limits, namespace, v
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5916) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5919) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
 
 ## addOstfpScoreSubtitle
 
@@ -225,7 +225,7 @@ await insertOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick,
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5810) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5813) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
 
 ## inspectCandidateAudioCompSelection
 
@@ -767,7 +767,7 @@ await removeCandidateProductionHostExtension(source, expected, limits, namespace
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5946) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5949) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
 
 ## removeOstfpDeviceAutomationPoint
 
@@ -787,7 +787,7 @@ await removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick)
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5818) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5821) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
 
 ## removeOstfpScoreSubtitle
 
@@ -847,7 +847,7 @@ await replaceCandidateProductionHostExtension(source, expected, limits, namespac
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5908) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5911) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
 
 ## replaceCandidateScoreTitle
 
@@ -947,7 +947,7 @@ await replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5802) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5805) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
 
 ## replaceOstfpPluginState
 
@@ -1167,7 +1167,7 @@ await transferReviewedProductionHostExtension(source, expectedSource, target, ex
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5924) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5927) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
 
 ## validateCandidateAudioModel
 

@@ -648,7 +648,7 @@ insert_ostfp_device_automation_point(source: bytes | bytearray, expected: Artifa
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6370) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L207)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6373) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L207)
 
 ## inspect_candidate_audio_comp_selection
 
@@ -2887,7 +2887,7 @@ remove_ostfp_device_automation_point(source: bytes | bytearray, expected: Artifa
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6378) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L381)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6381) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L381)
 
 ## remove_ostfp_score_subtitle
 
@@ -3059,7 +3059,7 @@ replace_ostfp_device_automation_point(source: bytes | bytearray, expected: Artif
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6362) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_mixer.py#L140)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6365) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_mixer.py#L140)
 
 ## replace_ostfp_plugin_state
 

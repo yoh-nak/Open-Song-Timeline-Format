@@ -1597,6 +1597,8 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 元の ZIP が変わっている場合は `SDK.STALE_ARTIFACT` が返ります。ゲインが無効か送信先が異なる場合は `SDK.INVALID_ARGUMENT` が返ります。接続の欠落・重複、経路の未解決、循環がある場合は `SDK.UNRESOLVED_RESOURCE` が返ります。この API は、付随文書が Production だけの OSTFP 2.0.0 に対応します。ほかの付随文書、履歴、外部素材、Audio Model、解釈できないホスト拡張がある場合は `SDK.UNSUPPORTED_FORMAT`.
 
+選択した接続の保存済みゲインが無効な場合は、次の診断が返ります。 `SDK.INVALID_STRUCTURE`.
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 型付きプラグインパラメーターのカタログを読む
 

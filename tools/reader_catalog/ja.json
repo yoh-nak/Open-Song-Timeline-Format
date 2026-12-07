@@ -1,4 +1,5 @@
 {
+  "An invalid gain in the selected saved connection yields": "選択した接続の保存済みゲインが無効な場合は、次の診断が返ります。",
   ", and a finite gain from −120 to +24 dB inclusive.": "、および −120〜+24 dB の有限値を渡します。",
   ". An absent or ambiguous route, unresolved routing or a cycle yields": " が返ります。接続の欠落・重複、経路の未解決、循環がある場合は",
   ". An invalid gain or different target yields": " が返ります。ゲインが無効か送信先が異なる場合は",

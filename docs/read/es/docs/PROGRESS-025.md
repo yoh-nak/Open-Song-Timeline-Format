@@ -1,0 +1,13 @@
+<a id="開発引き継ぎ記録"></a>
+# Registro de desarrollo y verificación
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-025.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-025.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS-025.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-025.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
+
+[Todos los registros](PROGRESS.md) · 2401–2401
+
+<a id="サイドチェーンの保存済みゲインを検証する"></a>
+## Validar la ganancia guardada de cadena lateral
+
+Ambos SDK rechazan editar una conexión guardada con una ganancia no numérica o fuera del intervalo. La prueba de referencia cubre esos dos valores guardados inválidos y una edición válida.

@@ -477,7 +477,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
     assert verify_saved_reopen(replay_directory) == frames
 
 
-def check_detector_taps(command, directory, project, bindings, route, initial):
+def check_detector_taps(command, directory, project, bindings, route, initial, compare_js):
     target = route["targetDeviceId"]
     half_gain_db = 20 * log10(0.5)
     cases = (
@@ -502,6 +502,24 @@ def check_detector_taps(command, directory, project, bindings, route, initial):
             assert isclose(detector, expected_key, abs_tol=1e-15), (name, detector, expected_key)
             reduction = 0 if expected_key == 0 else 0.75 * (18 + 20 * log10(abs(expected_key)))
             backend.check_pcm(reduction, detector)
+
+    for label, gain in (("string", "unknown"), ("out-of-range", 25)):
+        archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
+                                sidechain={**route, "gainDb": gain})
+        package = inspect_edition_ostfp(archive, LIMITS)
+        try:
+            replace_ostfp_sidechain_gain(archive, package.original.identify(), LIMITS, route["id"], target, 0)
+        except SdkError as error:
+            assert error.diagnostic.code == "SDK.INVALID_STRUCTURE"
+        else:
+            raise AssertionError(f"Replaced malformed saved detector gain {gain!r}")
+        if compare_js:
+            base = directory / f"malformed-{label}.ostfp"
+            base.write_bytes(archive)
+            result = directory / f"malformed-{label}-js.ostfp"
+            reply = subprocess.run(["node", HERE / "edit-clap-sidechain-gain.mjs", base, result,
+                                    route["id"], target, "0"], capture_output=True, timeout=30)
+            assert reply.returncode and b"SDK.INVALID_STRUCTURE" in reply.stderr and not result.exists(), reply.stderr
 
 
 def check_checkpoint(command, directory, compare_js, export_replay):
@@ -576,7 +594,7 @@ def check_checkpoint(command, directory, compare_js, export_replay):
         undone = store.read(project)
         assert undone.revision == "3" and undone.bytes.copy_bytes() == archive
         reopen(undone.bytes.copy_bytes(), initial, 0.75 * (18 + 20 * log10(0.5)))
-    check_detector_taps(command, directory, project, bindings, route, initial)
+    check_detector_taps(command, directory, project, bindings, route, initial, compare_js)
     check_detector_release(command, directory, project, bindings, route, initial, compare_js, export_replay)
 
 

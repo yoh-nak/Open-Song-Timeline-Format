@@ -5784,6 +5784,9 @@ export async function replaceOstfpSidechainGain(
   if (route.targetDeviceId !== targetDeviceId) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Sidechain connection addresses a different saved device.");
   }
+  if (typeof route.gainDb !== "number" || !Number.isFinite(route.gainDb) || route.gainDb < -120 || route.gainDb > 24) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Selected sidechain connection has an invalid saved gain.");
+  }
   if (route.gainDb === gainDb) return project.original;
 
   const limit = limits.maxExpandedBytes;

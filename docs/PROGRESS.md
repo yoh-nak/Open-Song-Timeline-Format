@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サイドチェーンの保存済みゲインを検証する
+
+保存済み接続のゲインが数値以外、または範囲外の場合は、両SDKで変更を拒否するようにした。通常の編集に加え、不正な型と範囲外の保存値を参照試験に追加した。
+
 ## SDKからサイドチェーンの接続ゲインを保存する
 
 TypeScriptとPythonに、OSTFP内のサイドチェーン接続ゲインを変更するAPIを追加した。Windowsで両SDKの出力をメンバー単位で照合し、実CLAPで開き直した4,500フレームの出力が独立計算と一致した。次はGitHubの3 OSの参照ジョブで同じ編集を確認する。正式リリースは保留。

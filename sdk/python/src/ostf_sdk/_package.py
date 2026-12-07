@@ -6344,7 +6344,10 @@ def replace_ostfp_sidechain_gain(
     index, route = matches[0]
     if route["targetDeviceId"] != target_device_id:
         raise SdkError("SDK.INVALID_ARGUMENT", "Sidechain connection addresses a different saved device.")
-    if route["gainDb"] == gain_db:
+    saved_gain = route.get("gainDb")
+    if type(saved_gain) not in (float, int) or not -120 <= saved_gain <= 24:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Selected sidechain connection has an invalid saved gain.")
+    if saved_gain == gain_db:
         return project.original
 
     limit = limits.max_expanded_bytes

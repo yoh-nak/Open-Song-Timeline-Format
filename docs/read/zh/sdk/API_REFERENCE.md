@@ -1609,6 +1609,8 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 原始 ZIP 已更改时返回 `SDK.STALE_ARTIFACT`。增益无效或目标设备不匹配时返回 `SDK.INVALID_ARGUMENT`。连接不存在或不唯一、路由无法解析或存在环路时返回 `SDK.UNRESOLVED_RESOURCE`。此函数支持仅包含一个 Production 附属文档的 OSTFP 2.0.0。存在其他附属文档、历史记录、外部素材、Audio Model 或不透明的宿主扩展时返回 `SDK.UNSUPPORTED_FORMAT`.
 
+所选连接保存的增益无效时返回 `SDK.INVALID_STRUCTURE`.
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 读取带类型的插件参数目录
 

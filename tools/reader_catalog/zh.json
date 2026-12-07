@@ -1,4 +1,7 @@
 {
+  "An invalid gain in the selected saved connection yields": "所选连接保存的增益无效时返回",
+  "サイドチェーンの保存済みゲインを検証する": "验证已保存的侧链增益",
+  "保存済み接続のゲインが数値以外、または範囲外の場合は、両SDKで変更を拒否するようにした。通常の編集に加え、不正な型と範囲外の保存値を参照試験に追加した。": "如果已保存连接的增益为非数值或超出范围，两套 SDK 都会拒绝修改。参考回放同时覆盖这两种无效的保存值和有效修改。",
   ", and a finite gain from −120 to +24 dB inclusive.": "，以及 −120 至 +24 dB（含上下限）的有限增益值。",
   ". An absent or ambiguous route, unresolved routing or a cycle yields": "。连接不存在或不唯一、路由无法解析或存在环路时返回",
   ". An invalid gain or different target yields": "。增益无效或目标设备不匹配时返回",
