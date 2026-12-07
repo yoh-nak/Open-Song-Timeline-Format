@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2458
+[全部记录](PROGRESS.md) · 2401–2459
+
+<a id="sdk内部でvisit別のcomp選択を書き込む"></a>
+## 在 SDK 内部写入指定 Visit 的 Comp 选择
+
+TypeScript 和 Python 的内部写入器核对已审阅的 OSTFP，并生成保存指定 Visit 的另一 Comp 或显式静音的候选。测试覆盖首次指定、为另一次 Visit 追加指定以及替换现有指定。重复指定已显式保存的值时返回原 OSTFP。写入器适用于没有设备和附属文档的 Production Session。公开 API 和涉及附属文档的编辑仍待开发。
 
 <a id="visit別のcomp選択をプレビュー保存undoする"></a>
 ## 预览、保存和撤销指定 Visit 的 Comp 选择

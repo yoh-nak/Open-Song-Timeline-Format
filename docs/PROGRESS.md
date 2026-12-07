@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK内部でVisit別のComp選択を書き込む
+
+TypeScriptとPythonの内部処理は、確認済みのOSTFPを照合して、指定したVisitに別のCompまたは明示的な無音を保存する候補を作る。初回の指定、別のVisitへの追記、既存の指定の置換を検証した。指定済みの値を再指定すると元のOSTFPを返す。対象はデバイスや付随文書がないProduction Sessionで、公開APIと付随文書を含む編集は次の段階で扱う。
+
 ## Visit別のComp選択をプレビュー・保存・Undoする
 
 Pythonの参考ホストは、両方のVisitが既定のルームテイクを使うOSTFPから、二回目だけ別テイクを使う候補を作った。SQLiteでプレビュー後も保存状態が維持されること、同時編集後の古い保存とUndoを拒否すること、直前のOSTFPをバイト単位で復元できることを検証した。JavaScriptでも保存候補と履歴を開き、一回目の再生計画と両方のWAVを保持し、PCM全110フレームが一致した。この書き込みは検証用フィクスチャが担当する。汎用SDKライターと独立したDAWでの検証が残る。

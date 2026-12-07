@@ -8,6 +8,7 @@ const sdkUrl = pathToFileURL(resolve(sdk));
 const { bindOstfpProductionWave, inspectEditionOstfp, readCoreSourceFramePositions,
   restoreCandidateHistorySnapshot, stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } = await import(sdkUrl);
 const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkUrl));
+const { stageOstfpAudioVisitCompSelection } = await import(new URL("./production-audio.js", sdkUrl));
 const { SqliteEfficientCheckpointStorage } = await import(new URL("../storage/sqlite.mjs", sdkUrl));
 
 function renderReferencePcm(project, placed, limits) {
@@ -173,6 +174,8 @@ for (const test of cases) {
   }
   if (test.name === "companions") {
     const identity = await edited.identify();
+    await assert.rejects(stageOstfpAudioVisitCompSelection(edited.copyBytes(), identity, test.limits,
+      "room-group", "fade-plan", "fade-repeat", null, 512), error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
     const cropped = await stageOstfpNativeAudioRegionCrop(edited.copyBytes(), identity, test.limits, "take-region", 1, 6, 64);
     const checked = await inspectEditionOstfp(cropped.copyBytes(), test.limits);
     const oldPin = (await reopened.readMember("mix/production.json").identify()).sha256;
@@ -251,6 +254,20 @@ for (const test of cases) {
     if (alternate) {
       full = await bindOstfpProductionWave(full.copyBytes(), await full.identify(), test.limits,
         "alternate-room", "pkg-alternate", "recordings/alternate-room.wav", alternate);
+      const stage = async (archive, compId, visitId = "fade-repeat", maxChecks = 512, identity) =>
+        stageOstfpAudioVisitCompSelection(archive.copyBytes(), identity ?? await archive.identify(), test.limits,
+          "room-group", "fade-plan", visitId, compId, maxChecks);
+      const alternateCandidate = await stage(full, "alternate-comp");
+      assert.deepEqual((await stage(alternateCandidate, "alternate-comp")).copyBytes(), alternateCandidate.copyBytes());
+      const pinned = await stage(alternateCandidate, "room-comp", "fade-cut");
+      const silent = await stage(pinned, null);
+      for (const [choice, output] of [["alternate", alternateCandidate], ["silent", silent]]) {
+        assert.deepEqual(Buffer.from(output.copyBytes()), await readFile(join(directory, `repeat-comp-sdk-${choice}.ostfp`)));
+      }
+      await assert.rejects(stage(full, "missing-comp"), error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
+      await assert.rejects(stage(full, null, "fade-repeat", 0), error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
+      await assert.rejects(stage(silent, "alternate-comp", "fade-repeat", 512, await full.identify()),
+        error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
     }
     const savedBytes = alternate ? await readFile(join(directory, "repeat-comp-candidate.ostfp")) : full.copyBytes();
     const after = await inspectEditionOstfp(savedBytes, test.limits);

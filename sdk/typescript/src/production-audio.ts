@@ -1,5 +1,5 @@
 import { ByteSequence, SdkError, type ArtifactIdentity } from "./index.js";
-import { appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, replaceValidatedArrayScalars, replaceValidatedNestedString } from "./json.js";
+import { appendValidatedArrayMembers, appendValidatedRootArrayMember, insertValidatedNestedString, parseJson, replaceValidatedArrayScalars, replaceValidatedNestedString } from "./json.js";
 import { inspectPcmWave } from "./generation_exchange.js";
 import { audioMemberIssue, inspectEditionOstfp, type OstfpInspection } from "./package.js";
 import { buildPackageEvidence, candidatePackageEvidenceFamily, type PackageEvidenceRole } from "./package-evidence.js";
@@ -141,6 +141,76 @@ export async function stageOstfpNativeAudioRegionMove(
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe Source Tick.");
   }
   return stageNativeAudioRegionChange(source, expected, limits, regionId, { startTick }, maxChecks, review);
+}
+
+/** Stage a finite Visit override for a device-free Production-only OSTFP. */
+export async function stageOstfpAudioVisitCompSelection(
+  source: Uint8Array, expected: ArtifactIdentity, limits: OstfpLimits, groupId: string, planId: string,
+  visitId: string, compId: string | null, maxChecks: number,
+): Promise<ByteSequence> {
+  if (![groupId, planId, visitId].every(id => typeof id === "string" && id.length > 0) ||
+      (compId !== null && (typeof compId !== "string" || !compId.length))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group, Performance Plan and Visit IDs, and a Comp ID or explicit silence.");
+  }
+  const reviewed = { ...expected };
+  const project = await inspectEditionOstfp(source, limits);
+  const identity = await project.original.identify();
+  if (identity.sha256 !== reviewed.sha256 || identity.byteLength !== reviewed.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.");
+  }
+  const manifest = project.readMember("manifest.json").copyBytes();
+  const { documents } = parseJson(manifest, "round-trip") as { documents: EvidenceDescriptor[] };
+  if (documents.length !== 1 || documents[0]!.role !== "productionSession") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires a Production-only package.");
+  }
+  const { path } = documents[0]!;
+  const production = project.readMember(path).copyBytes();
+  const data = parseJson(production, "round-trip") as {
+    devices?: unknown[];
+    audioTakeGroups?: { id: string; comps: { id: string }[];
+      visitSelections?: { performancePlanId: string; visitId: string; compId: string | null }[] }[];
+  };
+  const fields = ["profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes"];
+  if (Object.keys(data).some(key => !fields.includes(key)) || data.devices?.length) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires device-free Production without other editing dependencies.");
+  }
+  const issue = project.inspectAudioVisitOverrideDiagnostics(maxChecks, true)[0];
+  if (issue) throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", issue.pointer);
+  const selected = project.inspectAudioVisit(planId, visitId, maxChecks).groups.find(group => group.groupId === groupId);
+  if (!selected) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The Audio Take Group does not intersect the selected Visit.");
+  const groups = data.audioTakeGroups!;
+  const index = groups.findIndex(group => group.id === groupId);
+  if (groups.some((group, otherIndex) => otherIndex !== index && group.id === groupId)) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "The Audio Take Group ID is ambiguous.");
+  }
+  const group = groups[index]!;
+  if (compId !== null && !group.comps.some(comp => comp.id === compId)) {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The Comp does not exist in the selected Audio Take Group.");
+  }
+  if (selected.source === "visit" && selected.compId === compId) return project.original;
+  const limit = limits.maxExpandedBytes;
+  const selection = { performancePlanId: planId, visitId, compId };
+  const selectionPath = ["audioTakeGroups", index, "visitSelections"];
+  const existing = group.visitSelections?.findIndex(row => row.performancePlanId === planId && row.visitId === visitId) ?? -1;
+  let changed: ByteSequence;
+  if (group.visitSelections === undefined) {
+    changed = insertValidatedNestedString(production, "audioTakeGroups", "id", "visitSelections", [selection], limit, index);
+  } else if (existing < 0) {
+    changed = appendValidatedArrayMembers(production, selectionPath, [selection], limit);
+  } else {
+    changed = replaceValidatedArrayScalars(production, selectionPath, "compId", new Map([[existing, compId]]), limit);
+  }
+  const updated = replaceValidatedNestedString(manifest, "documents", "sha256", (await changed.identify()).sha256, limit, 0);
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const members = project.memberPaths.filter(name => !reserved.has(name)).map(name =>
+    [name, name === path ? changed : project.readMember(name)] as const);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updated, project.score.original, members, limits);
+  const reopened = await inspectEditionOstfp(output.copyBytes(), limits);
+  const actual = reopened.inspectAudioVisit(planId, visitId, maxChecks).groups.find(row => row.groupId === groupId);
+  if (actual?.source !== "visit" || actual.compId !== compId) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "The staged Visit Comp selection could not be resolved.");
+  }
+  return reopened.original;
 }
 
 async function stageNativeAudioRegionChange(

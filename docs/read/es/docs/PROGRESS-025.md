@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2458
+[Todos los registros](PROGRESS.md) · 2401–2459
+
+<a id="sdk内部でvisit別のcomp選択を書き込む"></a>
+## Escribir una selección de Comp por Visit dentro del SDK
+
+Los escritores internos de TypeScript y Python comprueban el OSTFP revisado y preparan un candidato que guarda otro Comp o silencio explícito para una Visit. Las pruebas cubrieron la primera selección, la incorporación de una para otra Visit y el reemplazo de una selección guardada. Repetir un valor ya explícito devuelve el OSTFP original. El escritor abarca Production Session sin dispositivos ni documentos adjuntos. Quedan pendientes la API pública y la edición con documentos adjuntos.
 
 <a id="visit別のcomp選択をプレビュー保存undoする"></a>
 ## Previsualizar, guardar y deshacer una selección de Comp por Visit

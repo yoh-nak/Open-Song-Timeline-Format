@@ -11,7 +11,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import wave
-from zipfile import ZIP_STORED, ZipFile
+from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
 from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, SdkError, SqliteEfficientCheckpointStorage,
@@ -19,6 +19,7 @@ from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, S
                       restore_candidate_history_snapshot, stage_ostfp_native_audio_region_crop,
                       stage_ostfp_native_audio_region_move)
 from ostf_sdk._package_evidence import build_package_evidence
+from ostf_sdk._production_audio import stage_ostfp_audio_visit_comp_selection
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION = "mix/production.json"
@@ -182,7 +183,7 @@ def write_fixture_package(members):
     buffer = BytesIO()
     with ZipFile(buffer, "w", ZIP_STORED) as bundle:
         for name, data in members.items():
-            bundle.writestr(name, data)
+            bundle.writestr(ZipInfo(name), data)
     return buffer.getvalue()
 
 
@@ -222,6 +223,44 @@ def stage_repeated_room_selection(reviewed, expected, comp_id):
         if name not in {"manifest.json", PRODUCTION}:
             assert reopened.read_member(name).copy_bytes() == base.read_member(name).copy_bytes()
     return candidate
+
+
+def check_visit_comp_writer(base, with_companions):
+    def stage(archive, comp_id, visit_id="fade-repeat", expected=None, max_checks=512):
+        return stage_ostfp_audio_visit_comp_selection(archive.copy_bytes(), expected or archive.identify(), LIMITS,
+                                                     "room-group", "fade-plan", visit_id, comp_id, max_checks)
+
+    alternate = stage(base, "alternate-comp")
+    assert stage(alternate, "alternate-comp").copy_bytes() == alternate.copy_bytes()
+    pinned = stage(alternate, "room-comp", "fade-cut")
+    silent = stage(pinned, None)
+    before = inspect_edition_ostfp(base.copy_bytes(), LIMITS)
+    after = inspect_edition_ostfp(silent.copy_bytes(), LIMITS)
+    original_production = before.read_member(PRODUCTION).copy_bytes()
+    updated_production = after.read_member(PRODUCTION).copy_bytes()
+    earlier = b'{"performancePlanId":"fade-plan","visitId":"fade-cut","compId":"room-comp"}'
+    later = b'{"performancePlanId":"fade-plan","visitId":"fade-repeat","compId":null}'
+    assert updated_production.replace(b',"visitSelections":[' + later + b',' + earlier + b']', b'') == original_production
+    for name in before.member_paths:
+        if name not in {"manifest.json", PRODUCTION}:
+            assert after.read_member(name).copy_bytes() == before.read_member(name).copy_bytes()
+    assert [(row.comp_id, row.source) for row in after.inspect_audio_visit("fade-plan", "fade-cut", 512).groups] == [
+        ("room-comp", "visit")]
+    assert [(row.comp_id, row.source) for row in after.inspect_audio_visit("fade-plan", "fade-repeat", 512).groups] == [
+        (None, "visit")]
+    for code, arguments, keywords in (
+        ("SDK.STALE_ARTIFACT", (silent, "alternate-comp"), {"expected": base.identify()}),
+        ("SDK.UNRESOLVED_RESOURCE", (base, "missing-comp"), {}),
+        ("SDK.RESOURCE_LIMIT", (base, None), {"max_checks": 0}),
+        ("SDK.UNSUPPORTED_FORMAT", (with_companions, None), {}),
+    ):
+        try:
+            stage(*arguments, **keywords)
+        except SdkError as failure:
+            assert failure.diagnostic.code == code, failure
+        else:
+            raise AssertionError(f"Visit Comp edit should refuse {code}")
+    return alternate, silent
 
 
 def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None):
@@ -758,6 +797,9 @@ def main():
             (directory / f"{label}-room.wav").write_bytes(mix_room)
         (directory / "alternate-room.wav").write_bytes(alternate_room)
         (directory / "repeat-comp-candidate.ostfp").write_bytes(repeat_candidate)
+        sdk_alternate, sdk_silent = check_visit_comp_writer(repeat_base, ByteSequence.capture(shared, LIMITS.max_archive_bytes))
+        (directory / "repeat-comp-sdk-alternate.ostfp").write_bytes(sdk_alternate.copy_bytes())
+        (directory / "repeat-comp-sdk-silent.ostfp").write_bytes(sdk_silent.copy_bytes())
         try:
             stage_repeated_room_selection(ByteSequence.capture(repeat_rival, LIMITS.max_archive_bytes),
                                           repeat_identity, "alternate-comp")
@@ -832,7 +874,7 @@ def main():
                             if document["path"] in rewritten:
                                 del document["sha256"]  # Member digests were independently verified by each reader.
                     assert manifests[0] == manifests[1]
-    print("PASS installed Production WAV binding: reviewed companion crop, identical 48 kHz PCM, revision-checked save and Undo, and twelve binding refusals")
+    print("PASS Production WAV binding: reviewed crop, Visit Comp edits, matching 48 kHz PCM, revision-checked save and Undo, and refusals")
 
 
 if __name__ == "__main__":

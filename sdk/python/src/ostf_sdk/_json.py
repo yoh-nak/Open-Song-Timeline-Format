@@ -328,11 +328,12 @@ def _replace_validated_nested_string(
 
 
 def _replace_validated_array_scalars(
-    source: bytes, array_key: str, field: str, replacements: dict[int, str | int | float | bool | None], max_byte_length: int,
+    source: bytes, array_key: str | tuple[str | int, ...], field: str,
+    replacements: dict[int, str | int | float | bool | None], max_byte_length: int,
 ) -> ByteSequence:
-    """Replace existing scalar fields in validated root array rows in one pass."""
+    """Replace existing scalar fields in validated array rows in one pass."""
     decoded = source.decode("utf-8")
-    array = _object_field_token(decoded, 0, array_key)
+    array = _array_path_token(decoded, (array_key,) if isinstance(array_key, str) else array_key)
     fragments = []
     cursor = replaced = 0
     for index, row in enumerate(_array_value_tokens(decoded, array)):
@@ -372,11 +373,14 @@ def _replace_validated_root_array_member(
 
 
 def _insert_validated_nested_string(
-    source: bytes, owner_key: str | None, after_key: str, key: str, value: object, max_byte_length: int,
+    source: bytes, owner_key: str | None, after_key: str, key: str, value: object, max_byte_length: int, *, index: int | None = None,
 ) -> ByteSequence:
     """Add a member after a known string field in an already validated object."""
     decoded = source.decode("utf-8")
-    start = 0 if owner_key is None else _object_field_token(decoded, 0, owner_key).start()
+    owner = None if owner_key is None else _object_field_token(decoded, 0, owner_key)
+    if owner is not None and index is not None:
+        owner = _array_item_token(decoded, owner, index)
+    start = 0 if owner is None else owner.start()
     anchor = _object_field_token(decoded, start, after_key)
     member = "," + json.dumps(key, ensure_ascii=False) + ":" + json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     return ByteSequence.capture((decoded[:anchor.end()] + member + decoded[anchor.end():]).encode("utf-8"), max_byte_length)

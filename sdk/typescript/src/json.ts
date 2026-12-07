@@ -322,11 +322,11 @@ export function replaceValidatedRootArrayMember(
 
 /** Replace existing scalar fields of validated root array rows in one pass. */
 export function replaceValidatedArrayScalars(
-  source: Uint8Array, arrayKey: string, field: string,
+  source: Uint8Array, arrayKey: string | readonly (string | number)[], field: string,
   replacements: ReadonlyMap<number, string | number | boolean | null>, maxByteLength: number,
 ): ByteSequence {
   const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
-  const array = objectFieldToken(decoded, 0, arrayKey);
+  const array = arrayPathToken(decoded, typeof arrayKey === "string" ? [arrayKey] : arrayKey);
   const fragments: string[] = [];
   let cursor = 0, index = 0, replaced = 0;
   for (const row of arrayValueTokens(decoded, array)) {
@@ -437,10 +437,11 @@ export function rewriteValidatedNoteVelocities(
 
 /** Add a member after a known string field in an already validated object. */
 export function insertValidatedNestedString(
-  source: Uint8Array, ownerKey: string | null, afterKey: string, key: string, value: unknown, maxByteLength: number,
+  source: Uint8Array, ownerKey: string | null, afterKey: string, key: string, value: unknown, maxByteLength: number, index?: number,
 ): ByteSequence {
   const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
-  const start = ownerKey === null ? 0 : objectFieldToken(decoded, 0, ownerKey).index;
+  const owner = ownerKey === null ? undefined : objectFieldToken(decoded, 0, ownerKey);
+  const start = owner && index !== undefined ? arrayItemToken(decoded, owner, index).index : owner?.index ?? 0;
   const anchor = objectFieldToken(decoded, start, afterKey);
   const end = anchor.index + anchor[0].length;
   const next = decoded.slice(0, end) + "," + JSON.stringify(key) + ":" + JSON.stringify(value) + decoded.slice(end);

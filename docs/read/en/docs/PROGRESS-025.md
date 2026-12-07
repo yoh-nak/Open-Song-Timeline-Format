@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2458
+[All entries](PROGRESS.md) · 2401–2459
+
+<a id="sdk内部でvisit別のcomp選択を書き込む"></a>
+## Write a Visit-specific Comp selection within the SDK
+
+The internal TypeScript and Python writers check the reviewed OSTFP and stage a candidate that saves another Comp or explicit silence for a selected Visit. Tests covered the first override, adding one for a different Visit, and replacing a saved override. Selecting the same explicit value returns the original OSTFP. The writer covers Production Session without devices or companion documents. Public APIs and edits involving companion documents remain future work.
 
 <a id="visit別のcomp選択をプレビュー保存undoする"></a>
 ## Preview, save and undo a Visit-specific Comp selection

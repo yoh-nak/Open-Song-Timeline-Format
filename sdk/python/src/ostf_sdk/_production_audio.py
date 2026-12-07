@@ -6,7 +6,7 @@ import json
 
 from . import ArtifactIdentity, ByteSequence, SdkError
 from ._generation_exchange import _pcm_wave_frames
-from ._json import (_append_validated_root_array_member, _insert_validated_nested_string, _replace_validated_array_scalars,
+from ._json import (_append_validated_array_members, _append_validated_root_array_member, _insert_validated_nested_string, _replace_validated_array_scalars,
                     _replace_validated_nested_string, parse_json)
 from ._package import _audio_member_issue, inspect_edition_ostfp
 from ._package_evidence import CANDIDATE_PACKAGE_EVIDENCE_FAMILY, build_package_evidence
@@ -141,6 +141,67 @@ def stage_ostfp_native_audio_region_move(
     if type(start_tick) is not int or not 0 <= start_tick <= (1 << 53) - 1:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe Source Tick.")
     return _stage_native_audio_region_change(source, expected, limits, region_id, {"startTick": start_tick}, max_checks, review)
+
+
+def stage_ostfp_audio_visit_comp_selection(
+    source: bytes, expected: ArtifactIdentity, limits: OstfpLimits, group_id: str, plan_id: str,
+    visit_id: str, comp_id: str | None, max_checks: int,
+) -> ByteSequence:
+    """Stage a finite Visit override for a device-free Production-only OSTFP."""
+    if not all(isinstance(identifier, str) and identifier for identifier in (group_id, plan_id, visit_id)) or (
+        comp_id is not None and (not isinstance(comp_id, str) or not comp_id)
+    ):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected Take Group, Performance Plan and Visit IDs, and a Comp ID or explicit silence.")
+    project = inspect_edition_ostfp(source, limits)
+    if project.original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.")
+    manifest = project.read_member("manifest.json").copy_bytes()
+    documents = parse_json(manifest, require_number_round_trip=True)["documents"]
+    if len(documents) != 1 or documents[0]["role"] != "productionSession":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires a Production-only package.")
+    path = documents[0]["path"]
+    production = project.read_member(path).copy_bytes()
+    data = parse_json(production, require_number_round_trip=True)
+    fields = {"profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes"}
+    if set(data) - fields or data.get("devices"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires device-free Production without other editing dependencies.")
+    issues = project.inspect_audio_visit_override_diagnostics(max_checks, include_saved_selection=True)
+    if issues:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", pointer=issues[0].pointer)
+    visit = project.inspect_audio_visit(plan_id, visit_id, max_checks)
+    selected = next((row for row in visit.groups if row.group_id == group_id), None)
+    if selected is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "The Audio Take Group does not intersect the selected Visit.")
+    matches = [(i, row) for i, row in enumerate(data["audioTakeGroups"]) if row["id"] == group_id]
+    if len(matches) != 1:
+        raise SdkError("SDK.INVALID_STRUCTURE", "The Audio Take Group ID is ambiguous.")
+    index, group = matches[0]
+    if comp_id is not None and not any(comp["id"] == comp_id for comp in group["comps"]):
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "The Comp does not exist in the selected Audio Take Group.")
+    if selected.source == "visit" and selected.comp_id == comp_id:
+        return project.original
+    limit = limits.max_expanded_bytes
+    selection = {"performancePlanId": plan_id, "visitId": visit_id, "compId": comp_id}
+    selection_path = ("audioTakeGroups", index, "visitSelections")
+    if "visitSelections" not in group:
+        changed = _insert_validated_nested_string(production, "audioTakeGroups", "id", "visitSelections", [selection], limit, index=index)
+    else:
+        existing = next((i for i, row in enumerate(group["visitSelections"])
+                         if row["performancePlanId"] == plan_id and row["visitId"] == visit_id), None)
+        if existing is None:
+            changed = _append_validated_array_members(production, selection_path, (selection,), limit)
+        else:
+            changed = _replace_validated_array_scalars(production, selection_path, "compId", {existing: comp_id}, limit)
+    manifest = _replace_validated_nested_string(manifest, "documents", "sha256", changed.identify().sha256, limit, index=0)
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    members = [(name, changed if name == path else project.read_member(name)) for name in project.member_paths if name not in reserved]
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), manifest, project.score.original, members, limits)
+    reopened = inspect_edition_ostfp(output.copy_bytes(), limits)
+    visit = reopened.inspect_audio_visit(plan_id, visit_id, max_checks)
+    selected = next((row for row in visit.groups if row.group_id == group_id), None)
+    if selected is None or selected.source != "visit" or selected.comp_id != comp_id:
+        raise SdkError("SDK.INVALID_STRUCTURE", "The staged Visit Comp selection could not be resolved.")
+    return reopened.original
 
 
 def _stage_native_audio_region_change(source, expected, limits, region_id, change, max_checks, review):
