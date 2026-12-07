@@ -389,7 +389,7 @@ def check_saved_detector_gain(command, directory, package, bindings, route, prog
         base = directory / "detector-gain-base.ostfp"
         base.write_bytes(source)
         result = directory / "detector-gain-js.ostfp"
-        subprocess.run(["node", HERE / "edit-clap-sidechain-gain.mjs", base, result,
+        subprocess.run(["node", HERE / "edit-sidechain-gain.mjs", base, result,
                         route["id"], target, str(gain_db)], check=True, timeout=30)
         with ZipFile(result) as js, ZipFile(saved) as py:
             assert set(js.namelist()) == set(py.namelist())
@@ -557,7 +557,7 @@ def check_detector_taps(command, directory, project, bindings, route, initial, c
             base = directory / f"malformed-{label}.ostfp"
             base.write_bytes(archive)
             result = directory / f"malformed-{label}-js.ostfp"
-            reply = subprocess.run(["node", HERE / "edit-clap-sidechain-gain.mjs", base, result,
+            reply = subprocess.run(["node", HERE / "edit-sidechain-gain.mjs", base, result,
                                     route["id"], target, "0"], capture_output=True, timeout=30)
             assert reply.returncode and b"SDK.INVALID_STRUCTURE" in reply.stderr and not result.exists(), reply.stderr
 

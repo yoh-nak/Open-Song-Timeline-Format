@@ -27,7 +27,7 @@ def reopen(probe, source, output_pcm, output_observation, channel_id, device_id)
     assert main == {"index": 0, "channels": 1} and key_bus["index"] == 1
     port = OstfpNativeSidechainPort(device_id, "au", identify_component(observed), f"au-input.{key_bus['index']}", key_bus["channels"])
     _, _, _, program, detector = read_capture_inputs(package, route["id"], channel_id, port)
-    samples = " ".join(str(sample / 32768) for sample in (*program, *detector))
+    samples = " ".join(str(sample) for sample in (*program, *detector))
     restored, rendering_ports, rendered = probe_session([probe], restore, "inputs copy", f"render-inputs copy {samples}")
     assert restored == {"status": "state-submitted"} and rendering_ports == observed and rendered["status"] == "rendered"
     pcm = struct.pack("<4f", *rendered["samples"])

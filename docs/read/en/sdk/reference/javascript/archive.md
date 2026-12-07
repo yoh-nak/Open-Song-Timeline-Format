@@ -1026,7 +1026,7 @@ await replaceOstfpSidechainGain(source, expected, limits, connectionId, targetDe
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L5779) · [Operation contract](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [Usage example](../../../../../../examples/sdk/tools-editing/edit-clap-sidechain-gain.mjs#L9)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5779) · [Operation contract](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [Usage example](../../../../../../examples/sdk/tools-editing/edit-sidechain-gain.mjs#L10)
 
 ## setCandidateScoreSubtitle
 

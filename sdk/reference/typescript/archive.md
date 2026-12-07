@@ -2426,7 +2426,7 @@ replaceOstfpSidechainGain(source: Uint8Array, expected: Readonly<ArtifactIdentit
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5779) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/edit-clap-sidechain-gain.mjs#L9)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5779) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/edit-sidechain-gain.mjs#L10)
 
 ## setCandidateScoreSubtitle
 

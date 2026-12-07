@@ -707,6 +707,8 @@ macOS の AU 再生試験では、異なる開始フレームで切り出した�
 
 macOS で作成した AU の参照キャプチャを取得し、Windows で再検証しました。別プロセスのホスト検証では CLAP アダプターと同じ順序で再読込の引数を渡します。入力 OSTFP の原本、デバイス、ポート、素材範囲、PCM を照合し、記録した結果をオフラインで確認できます。 [AU のキャプチャ成果物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47811280069/artifacts/16056556104)
 
+別プロセスの実 AU ホストで作った照合結果も Windows でオフライン検証を通過しました。保存ゲインの比較では、CLAP の参照試験と同じ TypeScript と Python の API を使用し、AU の状態と素材範囲を保持します。 [実 AU ホストの成果物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47812604346/artifacts/16055952336)
+
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 処理手順のクライアントは、圧縮後のファイルを独立したローカル検査ツールへ渡せます。処理前後の範囲を揃え、チャンネルごとのピークとRMSを返します。WindowsでデコードしたPCMから独立に算出した値と照合し、最後の範囲が短い場合や出力が空の場合も確認しました。 [実測値の比較](../sdk/portable-dsp/README.md#measure-wav-compression)

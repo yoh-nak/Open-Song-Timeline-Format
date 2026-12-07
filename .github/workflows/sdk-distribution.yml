@@ -151,6 +151,8 @@ jobs:
             --host-name 'AUv3 reference adapter' --host-build "$GITHUB_SHA" --host-adapter python3 -B \
             examples/sdk/tools-editing/au_sidechain_reference_adapter.py "$work/ostf-au-parameter-tree"
           python3 -B examples/sdk/tools-editing/run_au_sidechain_host.py "$work/au-sidechain-evidence" "$work/au-sidechain-host-run" --verify
+          python3 -B examples/sdk/tools-editing/check_au_saved_sidechain_edit.py "$work/ostf-au-parameter-tree" \
+            "$work/au-sidechain-evidence" "$work/au-sidechain-gain-edit"
           python3 -B examples/sdk/tools-editing/verify_clap_sidechain_distribution.py \
             "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
             "$work/sidechain-evidence" --host-build "$GITHUB_SHA"
@@ -163,6 +165,11 @@ jobs:
         with:
           name: macos-au-sidechain-host-run
           path: ${{ runner.temp }}/ostf-au-clap/au-sidechain-host-run/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-au-sidechain-gain-edit
+          path: ${{ runner.temp }}/ostf-au-clap/au-sidechain-gain-edit/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:

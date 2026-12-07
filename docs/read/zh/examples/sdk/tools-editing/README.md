@@ -543,6 +543,12 @@ python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN
 
 同一命令也接受 DAW 适配器。适配器提供从该 DAW 实际观察到的输入和捕获的 PCM。凭据记录与此参考样例相符的结果。
 
+保存增益对比在 TypeScript 和 Python 中暂存相同修改。检测信号降低约 6.02 dB 后振幅减半。测试比较 ZIP 成员，并在新的 AU 实例中分别重新打开修改后的归档和原始归档。插件状态和两个 WAV 截取范围的字节保持一致。
+
+```console
+python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py ./au-probe AU_EVIDENCE AU_GAIN_EDIT
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 向插件发送前验证有类型的提案
 

@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { inspectEditionOstfp, replaceOstfpSidechainGain } from "../../../sdk/typescript/dist/index.js";
 
+// The saved connection edit is shared by the CLAP and AU reference tests.
 const [input, output, connectionId, targetDeviceId, gainDb] = process.argv.slice(2);
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 64, maxExpandedBytes: 1_000_000 };
 const source = await readFile(input);

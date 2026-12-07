@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存したAUの検出ゲインを開き直して比較する
+
+macOSの別プロセス試験で保存したAUの照合結果を取得し、Windowsで再検証した。両SDKで同じAU接続ゲインを保存し、変更後と元のOSTFPを開き直す試験を追加した。Windowsの模擬プローブでは、約6.02 dB下げると検出信号が半分になり、状態素材とWAVが保持されることを確認した。変更後の実AUの音声はmacOSで確認する。
+
 ## 別プロセスで取得したAUの音声と接続を照合する
 
 macOSのCIから実AUの成果物を取得し、WindowsでOSTFP、照合記録、出力4サンプルを再検証した。別プロセスでアダプターを呼び、同じファイルと照合結果を再検証するCLIを追加した。Windowsでは模擬アダプターで、入力の書き換え、ポートの違い、照合結果の変更が拒否された。

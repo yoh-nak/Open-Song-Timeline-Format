@@ -543,6 +543,12 @@ python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN
 
 El mismo comando admite un adaptador de DAW. El adaptador entrega la observación de entrada y el PCM capturado en ese DAW. El recibo registra la coincidencia con este ejemplo.
 
+La comparación de ganancia guardada prepara la misma edición en TypeScript y Python. Una reducción de unos 6.02 dB divide por dos la amplitud de la señal del detector. La prueba compara los miembros ZIP y vuelve a abrir el archivo editado y el original en instancias nuevas de AU. Se conservan exactamente los bytes del estado del plug-in y de ambos recortes WAV.
+
+```console
+python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py ./au-probe AU_EVIDENCE AU_GAIN_EDIT
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## Validar las propuestas tipadas antes de enviarlas al complemento
 

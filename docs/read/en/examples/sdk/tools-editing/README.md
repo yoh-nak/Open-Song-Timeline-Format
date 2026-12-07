@@ -525,6 +525,12 @@ python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN
 
 The same command accepts an adapter to a DAW. The adapter supplies the actual input observation and captured PCM from that DAW. A receipt reports agreement with this fixture.
 
+The saved-gain comparison stages the same edit in TypeScript and Python. Lowering the detector feed by about 6.02 dB halves its amplitude. The test compares the ZIP members, reopens the edited archive in a fresh AU instance and then reopens the original archive. The plug-in state and both WAV crops stay byte-identical.
+
+```console
+python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py ./au-probe AU_EVIDENCE AU_GAIN_EDIT
+```
+
 ## Check typed proposals before dispatch
 
 Build the JavaScript SDK and make the Python SDK importable, for example by installing the local SDK or pointing `PYTHONPATH` to the absolute `sdk/python/src` directory. From the repository root run `python examples/sdk/tools-editing/test_typed_parameter_gate.py`. Both references check 23 immediate proposals and 26 block automation proposals. The example covers numeric, boolean and choice values, wrong instances, revoked or missing access, old revisions, wrong units and stale current values.

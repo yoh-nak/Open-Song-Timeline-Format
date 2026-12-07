@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2409
+[Todos los registros](PROGRESS.md) · 2401–2410
+
+<a id="保存したauの検出ゲインを開き直して比較する"></a>
+## Reabrir y comparar la ganancia guardada de un detector AU
+
+Se descargó el recibo de la ejecución separada con AU en macOS y se revisó en Windows. La nueva prueba guarda la misma ganancia de conexión en ambos SDK y vuelve a abrir el OSTFP editado y el original. Con la sonda simulada de Windows, una reducción de unos 6.02 dB dividió por dos la señal del detector y conservó el estado y los WAV. La salida AU editada se comprobará en macOS.
 
 <a id="別プロセスで取得したauの音声と接続を照合する"></a>
 ## Comprobar el audio y el enrutamiento de AU desde otro proceso anfitrión

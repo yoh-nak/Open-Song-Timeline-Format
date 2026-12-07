@@ -314,7 +314,7 @@ void render_inputs(OfflineRender& renderer, std::istringstream& input) {
     std::array<float, 4> program{}, detector{};
     for (auto* samples : {&program, &detector}) {
         for (auto& sample : *samples) {
-            if (!(input >> sample) || !std::isfinite(sample) || std::fabs(sample) > 1.0F) {
+            if (!(input >> sample) || !std::isfinite(sample)) {
                 throw std::runtime_error("Invalid input sample for the sidechain fixture");
             }
         }

@@ -543,6 +543,12 @@ python3 examples/sdk/tools-editing/run_au_sidechain_host.py AU_EVIDENCE HOST_RUN
 
 同じコマンドに DAW 用のアダプターを指定できます。アダプターは DAW で観測した入力と取得した PCM を渡します。照合結果には、この参照試験との一致が記録されます。
 
+保存ゲインの比較では、TypeScript と Python で同じ編集を用意します。検出入力を約 6.02 dB 下げると振幅が半分になります。ZIP のメンバーを照合し、編集済みのアーカイブと元のアーカイブをそれぞれ新しい AU インスタンスで開き直します。プラグイン状態と2つの WAV の切り出し範囲のバイトは保持されます。
+
+```console
+python3 examples/sdk/tools-editing/check_au_saved_sidechain_edit.py ./au-probe AU_EVIDENCE AU_GAIN_EDIT
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 型付き提案を適用前に照合する
 

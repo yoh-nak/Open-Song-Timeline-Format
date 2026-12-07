@@ -707,6 +707,8 @@ The macOS AU replay passed with distinct saved WAV start frames for the program 
 
 The AU reference capture from macOS was downloaded and rechecked on Windows. The separate host checker uses the same reopen argument order as the CLAP adapter. It checks the unmodified input OSTFP, device, port, source crops and PCM, and can recheck the recorded result offline. [AU capture artifact](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47811280069/artifacts/16056556104)
 
+The separate native AU host-run receipt also passed offline verification on Windows. A saved-gain comparison now exercises the same TypeScript and Python writer used by the CLAP reference, preserving the AU state and source crops. [Native host-run artifact](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47812604346/artifacts/16055952336)
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

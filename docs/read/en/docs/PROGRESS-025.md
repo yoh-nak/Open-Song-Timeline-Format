@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2409
+[All entries](PROGRESS.md) · 2401–2410
+
+<a id="保存したauの検出ゲインを開き直して比較する"></a>
+## Reopen and compare a saved AU detector gain
+
+The separate macOS AU host receipt was downloaded and rechecked on Windows. A new test uses both SDKs to save the same AU connection gain and reopens the edited and original OSTFP files. With the simulated Windows probe, a reduction of about 6.02 dB halved the detector signal while preserving state and WAV bytes. The edited native AU output will be checked on macOS.
 
 <a id="別プロセスで取得したauの音声と接続を照合する"></a>
 ## Check AU audio and routing from a separate host process

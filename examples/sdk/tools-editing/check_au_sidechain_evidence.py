@@ -21,6 +21,10 @@ def identity(data):
     return {"byteLength": len(data), "sha256": sha256(data).hexdigest()}
 
 
+def float32(value):
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
 def read_capture_inputs(package, connection_id, channel_id, port):
     if port.format != "au" or port.plugin_id != "aufx/ossd/OSTF" or port.channels != 1:
         raise ValueError("Expected the reference AU with a mono detector")
@@ -31,8 +35,10 @@ def read_capture_inputs(package, connection_id, channel_id, port):
         raise ValueError("The saved reference device requires bound state and an enabled slot")
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
     route, = [row for row in production["sidechainConnections"] if row["id"] == connection_id]
-    if route["tapPoint"] != "preFader" or route["gainDb"] != 0 or route["followMute"]:
-        raise ValueError("Expected the reference route's unity pre-fader detector feed")
+    gain = route["gainDb"]
+    if (route["tapPoint"] != "preFader" or route["followMute"]
+            or type(gain) not in (int, float) or not -120 <= gain <= 24):
+        raise ValueError("Expected a pre-fader detector feed with a valid saved gain")
 
     def read_input(owner):
         channel, = [row for row in production["channels"] if row["id"] == owner]
@@ -45,14 +51,16 @@ def read_capture_inputs(package, connection_id, channel_id, port):
 
     program, dry = read_input(channel_id)
     detector, key = read_input(route["sourceChannelId"])
-    return device, program, detector, dry, key
+    detector_gain = 10 ** (gain / 20)
+    return device, program, detector, tuple(sample / 32768 for sample in dry), tuple(
+        float32(sample / 32768 * detector_gain) for sample in key)
 
 
 def describe_capture(archive, pcm, connection_id, channel_id, port):
     package = inspect_edition_ostfp(archive, LIMITS)
     device, program, detector, dry, key = read_capture_inputs(package, connection_id, channel_id, port)
     # The reference captures the fixture at 50% gain with the accepted detector input.
-    expected = tuple(sample / 65536 * (1 - abs(detector_sample) / 32768)
+    expected = tuple(float32(sample * 0.5 * float32(1 - min(abs(detector_sample), 1.0)))
                      for sample, detector_sample in zip(dry, key, strict=True))
     if len(pcm) != FRAMES * 4 or struct.unpack(f"<{FRAMES}f", pcm) != expected:
         raise ValueError("Captured PCM differs from the reference AU output for the saved WAV crops")
