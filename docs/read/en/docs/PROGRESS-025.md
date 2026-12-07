@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2489
+[All entries](PROGRESS.md) · 2401–2490
+
+<a id="busへ入力するトラックのゲインとパンをvisit編集で保持する"></a>
+## Preserve gain and pan on Bus input tracks in Visit edits
+
+We applied stepped and linear Audio Track automation before the Bus sum and verified that only that track’s contribution changed at both detector taps. The Windows JavaScript and Python reference hosts compared 110 stereo frames. Clearing the repeat override produced identical save candidates from both SDKs. Undo restored the original OSTFP byte for byte.
 
 <a id="busのゲインとパンのオートメーションをvisit編集で保持する"></a>
 ## Preserve Bus gain and pan automation in Visit edits

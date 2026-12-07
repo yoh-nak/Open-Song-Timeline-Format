@@ -816,7 +816,7 @@ Visit別のComp編集は、Audio Trackから単一コンプレッサーのPortab
 
 同じBusでフェーダー前の信号も供給できる。WindowsのJavaScript・Python参照ホストは、保存されたBusの減衰と右寄りのバランス、および両方のミュート設定で110フレームを照合した。Busのミュートはマスターへの経路を閉じる。接続がソースのミュートに従わない設定なら、検出用ミックスは維持される。反復区間の指定解除を保存・Undoしても、取り出し位置とミュート設定を保持する。
 
-Visit編集APIは、検出器につながるこのBusの段階式・線形のゲインとパンを保持する。WindowsのJavaScript・Python参照ホストは、ジャンプと反復を含めて元のSource Tickで110ステレオフレームを照合した。フェーダー前の信号にはBusの制御がかからない。この例でBusへ入力するトラックを対象にしたレーンは、両SDKが拒否する。 [Fixture](../../../../tools/check_production_wave_binding.py)
+Visit編集APIは検出用Busと、それへ直接入力する2本のAudio Trackの段階式・線形ゲインとパンを保持する。WindowsのJavaScript・Python参照ホストで、元のSource Tickに対応する110ステレオフレームを照合した。入力側の制御は合流前にそのトラックの信号だけに作用し、Busの両方の取り出し位置へ届く。Bus自身の制御はフェーダー後だけに作用する。保存と正確なUndoでは入力レーンとWAVを保持した。この例でコンプレッサーを置いたチャンネルへのオートメーションは拒否される。 [Fixture](../../../../tools/check_production_wave_binding.py)
 
 証跡付きの保存・Undoの検証には、同じ参照付きFIRグラフを含めます。両参考ホストは、保存後、Undoで戻した原本、競合する編集の各OSTFPを読み直し、同じ入力でFIRを実行します。更新した証跡が編集後のDSP文書を参照することと、Manifestと証跡のダイジェストが一致しても、DSP文書のProduction参照が古ければ再読込が拒否されることを確認します。
 

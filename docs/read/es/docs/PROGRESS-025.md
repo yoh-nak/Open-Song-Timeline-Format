@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2489
+[Todos los registros](PROGRESS.md) · 2401–2490
+
+<a id="busへ入力するトラックのゲインとパンをvisit編集で保持する"></a>
+## Conservar la ganancia y el paneo de las entradas del bus al editar una Visit
+
+Se aplicó automatización escalonada y lineal de una pista de audio antes de la suma del bus y se comprobó que solo cambia la contribución de esa pista en ambas tomas del detector. Los hosts JavaScript y Python en Windows cotejaron 110 fotogramas estéreo. Al borrar la selección de la repetición, ambos SDK generaron candidatos idénticos. Deshacer restauró el OSTFP original byte a byte.
 
 <a id="busのゲインとパンのオートメーションをvisit編集で保持する"></a>
 ## Conservar la automatización de ganancia y paneo del bus al editar una Visit
