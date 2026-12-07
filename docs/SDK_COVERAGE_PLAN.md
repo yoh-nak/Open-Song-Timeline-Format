@@ -732,6 +732,8 @@ The same chord example accepts packed PCM24. The regression confirms the same ev
 
 The independent C++ and C ABI chord renderers agreed within one PCM code at every stereo frame in both PCM16 and PCM24 on Windows. The Linux, macOS and Windows source ZIP jobs include this comparison.
 
+The expressive chord example halves the middle note's linear gain at frame 8192 and retunes it from E4 to F4 at frame 8224. The Windows comparison checked both PCM widths across different block boundaries and tested continuous phase at the retune against an independent calculation.
+
 The source ZIP jobs require both the chord WAV and the WAV tool regression to be registered in the separate installed-library consumer on Linux, macOS and Windows.
 
 The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)

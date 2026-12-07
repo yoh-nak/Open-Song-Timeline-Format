@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2358
+[Todos los registros](PROGRESS.md) · 2301–2359
+
+<a id="和音の一音に演奏表現を適用する"></a>
+## Aplicar expresión a una nota del acorde
+
+El ejemplo WAV cambia la ganancia y eleva a F4 el E4 que está sonando. En Windows, las dos rutas de renderizado usaron distintos límites de bloque y coincidieron con una diferencia de hasta un paso de cuantización en los 49 152 cuadros estéreo de PCM16 y PCM24. El lanzamiento formal sigue en pausa.
 
 <a id="独立cとc-abiの和音wavを比較する"></a>
 ## Comparar los WAV del acorde en C++ y mediante la ABI de C

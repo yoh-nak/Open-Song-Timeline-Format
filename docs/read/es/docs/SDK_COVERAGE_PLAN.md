@@ -737,6 +737,8 @@ El mismo ejemplo de acordes acepta PCM24 empaquetado. La prueba comprueba los mi
 
 En Windows, las salidas del acorde en C++ y mediante la ABI de C coincidieron en todos los cuadros estéreo de PCM16 y PCM24 con una diferencia máxima de un paso de cuantización. La comparación forma parte de las pruebas del ZIP de código fuente en Linux, macOS y Windows.
 
+El ejemplo reduce a la mitad la ganancia lineal de la nota central en el cuadro 8192 y la cambia de E4 a F4 en el 8224. La comparación en Windows verificó ambas profundidades de PCM con distintos límites de bloque y contrastó la continuidad de fase en el cambio de afinación con un cálculo independiente.
+
 Los trabajos del ZIP de código fuente requieren que las pruebas del WAV de acordes y de la herramienta WAV se registren en el consumidor independiente de la biblioteca instalada en Linux, macOS y Windows.
 
 El `SineVoicePool` de C++ asigna notas hasta una capacidad reservada. La aplicación fija los presupuestos de eventos y almacenamiento. Las posiciones de voz siguen ocupadas durante la liberación. El solicitante puede rechazar el bloque completo o descartar solo los eventos de inicio de nota no admitidos y leer su número. Windows comprobó ambas políticas, reutilización, redisparo, salida planar e igualdad exacta con voces independientes. [API de asignación de voces](../sdk/portable-dsp/README.md#sine-voice-pool)

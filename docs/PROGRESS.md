@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 和音の一音に演奏表現を適用する
+
+発音中のE4だけにゲイン変更とF4への音程変更を加えるWAVサンプルを追加した。異なるブロック境界で処理した独立C++とC ABIをWindowsで照合し、PCM16・PCM24の全49,152ステレオフレームが量子化の1段階以内で一致した。正式リリースは保留。
+
 ## 独立C++とC ABIの和音WAVを比較する
 
 Windowsで同じ3音の和音を両経路から書き出し、PCM16とPCM24の全49,152ステレオフレームが量子化の1段階以内で一致した。配布ZIPを使う3 OSの検証に比較を追加した。ホスト上の結果確認は進行中。正式リリースは保留。

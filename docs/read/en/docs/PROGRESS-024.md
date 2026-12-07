@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2358
+[All entries](PROGRESS.md) · 2301–2359
+
+<a id="和音の一音に演奏表現を適用する"></a>
+## Apply expression to one note in a chord
+
+The WAV example changes the gain and retunes the held E4 to F4. On Windows, the independent C++ and C ABI renders used different block boundaries and agreed within one PCM code across all 49,152 stereo frames in PCM16 and PCM24. The formal release remains on hold.
 
 <a id="独立cとc-abiの和音wavを比較する"></a>
 ## Compare the independent C++ and C ABI chord WAVs

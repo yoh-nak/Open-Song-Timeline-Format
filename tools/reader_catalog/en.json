@@ -1,4 +1,6 @@
 {
+  "和音の一音に演奏表現を適用する": "Apply expression to one note in a chord",
+  "発音中のE4だけにゲイン変更とF4への音程変更を加えるWAVサンプルを追加した。異なるブロック境界で処理した独立C++とC ABIをWindowsで照合し、PCM16・PCM24の全49,152ステレオフレームが量子化の1段階以内で一致した。正式リリースは保留。": "The WAV example changes the gain and retunes the held E4 to F4. On Windows, the independent C++ and C ABI renders used different block boundaries and agreed within one PCM code across all 49,152 stereo frames in PCM16 and PCM24. The formal release remains on hold.",
   "Windowsで同じ3音の和音を両経路から書き出し、PCM16とPCM24の全49,152ステレオフレームが量子化の1段階以内で一致した。配布ZIPを使う3 OSの検証に比較を追加した。ホスト上の結果確認は進行中。正式リリースは保留。": "On Windows, both renderers wrote the same three-note chord. All 49,152 stereo frames in PCM16 and PCM24 agreed within one PCM code. The three OS checks using the source ZIP include this comparison. Hosted results are pending. The formal release remains on hold.",
   "独立C++とC ABIの和音WAVを比較する": "Compare the independent C++ and C ABI chord WAVs",
   "和音サンプルで3バイト格納のPCM24を選べるようにした。同じ演奏をPCM16とPCM24で読み直し、フレーム数、音の位置、PCM16ではゼロになる微小なサンプルの保持を照合する。正式リリースは保留。": "The chord example now offers packed 24-bit PCM. The same performance is read back from PCM16 and PCM24 and checked for frame count, note positions and a small sample that rounds to zero in PCM16. Formal release is on hold.",

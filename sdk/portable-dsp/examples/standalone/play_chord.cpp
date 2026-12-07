@@ -18,6 +18,8 @@ constexpr std::size_t frames = 128;
 constexpr std::size_t attack = 8;
 constexpr std::size_t release = 16;
 constexpr float voice_level = .25f;
+constexpr std::size_t gain_frame = 8192;
+constexpr std::size_t retune_frame = 8224;
 using Mix = std::array<float, frames * channels>;
 using portable_dsp::SineVoiceEvent;
 using portable_dsp::SineVoiceEventKind;
@@ -84,19 +86,27 @@ bool check_mix(const Mix& mix) {
     return true;
 }
 
-bool render_pool(std::size_t block_frames, float* mix, std::size_t stretch = 1) {
+bool render_pool(std::size_t block_frames, float* mix, std::size_t stretch = 1, bool expression = false) {
+    constexpr auto note_events = chord.size() * 2;
+    std::array<SineVoiceEvent, note_events + 2> events{};
+    const auto event_count = expression ? events.size() : note_events;
     portable_dsp::SineVoicePool pool;
     if (!pool.prepare({rate, block_frames, channels},
-                      {{attack * stretch, release * stretch}, chord.size(), chord.size() * 2, 4096})) {
+                      {{attack * stretch, release * stretch}, chord.size(), event_count, 4096})) {
         return false;
     }
-    std::array<SineVoiceEvent, chord.size() * 2> events{};
     for (std::size_t i = 0; i < chord.size(); ++i) {
         const auto& note = chord[i];
         events[2 * i] = {note.on * stretch, SineVoiceEventKind::note_on, note.id, note.frequency(), voice_level};
         events[2 * i + 1] = {note.off * stretch, SineVoiceEventKind::note_off, note.id};
     }
-    std::stable_sort(events.begin(), events.end(), [](const auto& left, const auto& right) {
+    if (expression) {
+        const auto& middle = chord[1];
+        const auto higher = Note{middle.id, middle.midi_key + 1, middle.on, middle.off};
+        events[note_events] = {gain_frame, SineVoiceEventKind::note_gain, middle.id, 0, voice_level / 2};
+        events[note_events + 1] = {retune_frame, SineVoiceEventKind::note_frequency, middle.id, higher.frequency()};
+    }
+    std::stable_sort(events.begin(), events.begin() + event_count, [](const auto& left, const auto& right) {
         return left.frame_offset < right.frame_offset;
     });
     std::array<SineVoiceEvent, events.size()> block_events{};
@@ -106,7 +116,7 @@ bool render_pool(std::size_t block_frames, float* mix, std::size_t stretch = 1) 
         const auto length = std::min(block_frames, total_frames - start);
         std::size_t count = 0;
         // An event on the end boundary belongs to the next block at offset zero.
-        while (next_event < events.size() && events[next_event].frame_offset < start + length) {
+        while (next_event < event_count && events[next_event].frame_offset < start + length) {
             auto event = events[next_event++];
             event.frame_offset -= start;
             block_events[count++] = event;
@@ -116,13 +126,13 @@ bool render_pool(std::size_t block_frames, float* mix, std::size_t stretch = 1) 
     return true;
 }
 
-int write_chord(const std::filesystem::path& path, unsigned sample_bits) {
+int write_chord(const std::filesystem::path& path, unsigned sample_bits, bool expression) {
     // Keep the test fixture short, but lengthen its note gates and envelope for listening.
     constexpr std::size_t stretch = 384;
     const auto sample_bytes = sample_bits / 8;
     const auto scale = 1L << (sample_bits - 1);
     std::vector<float> mix(frames * stretch * channels);
-    if (!render_pool(256, mix.data(), stretch)) {
+    if (!render_pool(256, mix.data(), stretch, expression)) {
         std::fputs("Portable DSP could not render the chord.\n", stderr);
         return 1;
     }
@@ -152,16 +162,19 @@ int wmain(int argc, wchar_t** argv) {
 #else
 int main(int argc, char** argv) {
 #endif
-    if ((argc == 3 || argc == 5) && std::filesystem::path(argv[1]) == "--output") {
-        if (argc == 3) return write_chord(argv[2], 16);
-        if (std::filesystem::path(argv[3]) == "--sample-bits") {
-            const std::filesystem::path bits(argv[4]);
-            if (bits == "16") return write_chord(argv[2], 16);
-            if (bits == "24") return write_chord(argv[2], 24);
+    const bool expression = argc > 1 && std::filesystem::path(argv[1]) == "--expression";
+    const auto output = expression ? 2 : 1;
+    const auto remaining = argc - output;
+    if ((remaining == 2 || remaining == 4) && std::filesystem::path(argv[output]) == "--output") {
+        if (remaining == 2) return write_chord(argv[output + 1], 16, expression);
+        if (std::filesystem::path(argv[output + 2]) == "--sample-bits") {
+            const std::filesystem::path bits(argv[output + 3]);
+            if (bits == "16") return write_chord(argv[output + 1], 16, expression);
+            if (bits == "24") return write_chord(argv[output + 1], 24, expression);
         }
     }
     if (argc != 1) {
-        std::fputs("Usage: portable_dsp_chord [--output NEW.wav [--sample-bits 16|24]]\n", stderr);
+        std::fputs("Usage: portable_dsp_chord [[--expression] --output NEW.wav [--sample-bits 16|24]]\n", stderr);
         return 1;
     }
     Mix single{};

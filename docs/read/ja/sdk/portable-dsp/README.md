@@ -1754,6 +1754,8 @@ C・E・Gそれぞれに `SineVoice` とノートIDを割り当てます。ホ�
 python examples/standalone/test_chord_wav.py "$chord" --c-abi examples/c-api/portable_dsp_sine_voice_wav.py "$library"
 ```
 
+ノート単位の演奏表現を聴くには `portable_dsp_chord --expression --output expression.wav --sample-bits 24` を実行します。C4とG4が鳴り続ける間に、E4だけがフレーム8,192でリニアゲイン0.25から0.125に下がり、フレーム8,224でF4に上がります。位相とエンベロープはそのまま続きます。2つのイベントがブロック境界に来る位置はC++とC ABIで異なります。
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>

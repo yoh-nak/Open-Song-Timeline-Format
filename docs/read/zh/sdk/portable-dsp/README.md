@@ -1754,6 +1754,8 @@ flowchart LR
 python examples/standalone/test_chord_wav.py "$chord" --c-abi examples/c-api/portable_dsp_sine_voice_wav.py "$library"
 ```
 
+要试听逐音符演奏表情，请运行 `portable_dsp_chord --expression --output expression.wav --sample-bits 24`。C4 和 G4 持续发声时，E4 在第 8192 帧将线性增益从 0.25 降至 0.125，并在第 8224 帧升至 F4，相位和包络保持连续。两个事件分别落在 C++ 和 C ABI 不同的块边界上。
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>

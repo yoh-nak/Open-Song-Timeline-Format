@@ -1673,6 +1673,8 @@ To compare both widths with the installed C ABI, pass the built chord executable
 python examples/standalone/test_chord_wav.py "$chord" --c-abi examples/c-api/portable_dsp_sine_voice_wav.py "$library"
 ```
 
+For per-note expression, run `portable_dsp_chord --expression --output expression.wav --sample-bits 24`. While C4 and G4 keep playing, E4 drops from 0.25 to 0.125 linear gain at frame 8,192 and moves up to F4 at frame 8,224 without restarting its phase or envelope. The events land on different block boundaries in the C++ and C ABI renders.
+
 <a name="sine-voice-pool"></a>
 
 #### Allocate voices by note ID

@@ -737,6 +737,8 @@ MCP 示例客户端利用独立分析服务器比较写出的 WAV 和输入，�
 
 在 Windows 上，独立 C++ 和 C ABI 渲染器输出的和弦在 PCM16 和 PCM24 的每个立体声帧中相差至多一个量化级。Linux、macOS 和 Windows 的源码 ZIP 检查均包含此比较。
 
+和弦示例在第 8192 帧将中间音符的线性增益减半，并在第 8224 帧从 E4 升至 F4。Windows 测试在不同的块边界下比较了两种 PCM 位深，并用独立计算验证了变调时的相位连续性。
+
 Linux、macOS 和 Windows 的源代码 ZIP 作业要求独立使用已安装库的示例同时注册和弦 WAV 与 WAV 工具的回归测试。
 
 C++ 的 `SineVoicePool` 将音符分配至预留容量。应用选择事件与存储预算。释放期间槽位保持占用。调用方可严格拒绝整个块，也可只丢弃未获分配的 Note On 并读取其数量。Windows 验证两种策略、槽位复用、重新触发、平面输出，以及与独立声部组合完全一致。 [声部分配 API](../sdk/portable-dsp/README.md#sine-voice-pool)

@@ -1,4 +1,7 @@
 {
+  "The expressive chord example halves the middle note's linear gain at frame 8192 and retunes it from E4 to F4 at frame 8224. The Windows comparison checked both PCM widths across different block boundaries and tested continuous phase at the retune against an independent calculation.": "和弦示例在第 8192 帧将中间音符的线性增益减半，并在第 8224 帧从 E4 升至 F4。Windows 测试在不同的块边界下比较了两种 PCM 位深，并用独立计算验证了变调时的相位连续性。",
+  "和音の一音に演奏表現を適用する": "为和弦中的单个音符应用演奏表情",
+  "発音中のE4だけにゲイン変更とF4への音程変更を加えるWAVサンプルを追加した。異なるブロック境界で処理した独立C++とC ABIをWindowsで照合し、PCM16・PCM24の全49,152ステレオフレームが量子化の1段階以内で一致した。正式リリースは保留。": "WAV 示例只调整仍在发声的 E4 的增益，并将其升至 F4。在 Windows 上，用不同块边界运行独立 C++ 和 C ABI，两条路径的 PCM16 和 PCM24 输出在全部 49,152 个立体声帧中均相差至多一个量化级。正式发布仍暂缓。",
   "The independent C++ and C ABI chord renderers agreed within one PCM code at every stereo frame in both PCM16 and PCM24 on Windows. The Linux, macOS and Windows source ZIP jobs include this comparison.": "在 Windows 上，独立 C++ 和 C ABI 渲染器输出的和弦在 PCM16 和 PCM24 的每个立体声帧中相差至多一个量化级。Linux、macOS 和 Windows 的源码 ZIP 检查均包含此比较。",
   "Windowsで同じ3音の和音を両経路から書き出し、PCM16とPCM24の全49,152ステレオフレームが量子化の1段階以内で一致した。配布ZIPを使う3 OSの検証に比較を追加した。ホスト上の結果確認は進行中。正式リリースは保留。": "在 Windows 上，两条路径渲染了同一个三音和弦。PCM16 和 PCM24 的全部 49,152 个立体声帧均相差至多一个量化级。三个操作系统的源码 ZIP 检查均已加入此比较。托管验证结果待确认。正式发布仍暂缓。",
   "独立C++とC ABIの和音WAVを比較する": "比较独立 C++ 和 C ABI 输出的和弦 WAV",

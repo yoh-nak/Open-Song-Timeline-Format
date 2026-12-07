@@ -1754,6 +1754,8 @@ Para comparar ambas profundidades con la ABI de C instalada, pasa el ejecutable 
 python examples/standalone/test_chord_wav.py "$chord" --c-abi examples/c-api/portable_dsp_sine_voice_wav.py "$library"
 ```
 
+Para escuchar la expresión por nota, ejecuta `portable_dsp_chord --expression --output expression.wav --sample-bits 24`. Mientras siguen sonando C4 y G4, E4 baja de 0,25 a 0,125 de ganancia lineal en el cuadro 8192 y sube a F4 en el 8224 sin reiniciar su fase ni su envolvente. Los eventos coinciden con límites de bloque distintos en C++ y en la ABI de C.
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>
