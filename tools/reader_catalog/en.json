@@ -1,4 +1,6 @@
 {
+  "外部ホストでもOSTF Toolsの標準入出力試験を実行する": "Run the OSTF Tools standard-I/O suite with an external host",
+  "外部ホスト用アダプターからも、標準入出力の試験用Toolを呼び出せる。既存の独立したPython参照ホストを外部アダプターとして起動し、JavaScriptホストと照合する。前回のLinux CIの成果物は、ハッシュを照合してWindowsで52ケースを再検証した。": "An external host adapter can call the standard-I/O fixture Tool. The harness launches the independent Python reference host as an external adapter and compares it with JavaScript. The previous Linux CI artifact passed fingerprint verification and a 52-case offline replay on Windows.",
   "OSTF Toolsの編集試験をLinuxとmacOSのCIに追加する": "Add Linux and macOS CI for the OSTF Tools Editing Profile",
   "標準入出力でJavaScriptとPythonの参照ホストを動かし、プレビューの取り消し、適用、保存、再読込、Undoを検証する。LinuxとmacOSで保存した証跡を、別のLinuxジョブでホストを起動せず再検証する。": "The JavaScript and Python reference hosts use standard I/O to check cancelled previews, Apply, Save, reopen and Undo. A separate Linux job rechecks the evidence retained by both Linux and macOS without starting the hosts.",
   "OSTF Toolsのプレビューから適用と再読込までを照合する": "Check OSTF Tools from preview through Apply and reopen",

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2501–2522
+[全部记录](PROGRESS.md) · 2501–2523
+
+<a id="外部ホストでもostf-toolsの標準入出力試験を実行する"></a>
+## 使用外部宿主运行 OSTF Tools 标准输入输出测试
+
+外部宿主适配器可以调用标准输入输出参考工具。测试程序将独立的 Python 参考宿主作为外部适配器启动并与 JavaScript 对照。上一轮 Linux CI 的产物通过指纹核对，并在 Windows 上离线通过 52 个用例。
 
 <a id="ostf-toolsの編集試験をlinuxとmacosのciに追加する"></a>
 ## 在 Linux 和 macOS 的 CI 中加入 OSTF Tools 编辑测试

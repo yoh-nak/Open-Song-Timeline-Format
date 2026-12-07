@@ -30,7 +30,7 @@ def tool(mode, selection, output, request=None):
         if request is not None:
             args.append(output / "request.json")
     else:
-        args = [Path(__file__).with_name("tool.mjs"), mode]
+        args = [selection.get("stdioTool", Path(__file__).with_name("tool.mjs")), mode]
     result = subprocess.run(["node", *args], input=request, stdout=subprocess.PIPE,
                             check=True, timeout=15)
     if len(result.stdout) > 65536:
@@ -134,7 +134,7 @@ def publish_sqlite(path, original, edited, selection, output, undo_stack, observ
 
     assert result.state == "saved"
     undo_stack.append(original)
-    apply_depth = len(undo_stack)
+    observation["undoDepth"][1:] = [len(undo_stack)] * 2
     committed = read()
     saved = committed.bytes.copy_bytes()
     assert saved == edited and committed.revision == result.revision
@@ -150,8 +150,7 @@ def publish_sqlite(path, original, edited, selection, output, undo_stack, observ
         return "undo-stale"
     assert undo.state == "saved"
     undo_stack.pop()
-    if selection["mode"] == "preview-apply":
-        observation["undoDepth"].extend((apply_depth, len(undo_stack)))
+    observation["undoDepth"][2] = len(undo_stack)
     restored = read().bytes.copy_bytes()
     assert restored == original
     open_score(path, restored)
@@ -161,7 +160,7 @@ def publish_sqlite(path, original, edited, selection, output, undo_stack, observ
 def run(path, selection, output, observation):
     original = path.read_bytes()
     undo = []
-    initial_undo_depth = len(undo)
+    observation["undoDepth"] = [len(undo)] * 3
     score = open_score(path, original)
     operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
@@ -200,10 +199,9 @@ def run(path, selection, output, observation):
         (output / ("preview" + path.suffix)).write_bytes(edited)
         (output / ("preview-working" + path.suffix)).write_bytes(working_during_preview)
         if mode == "preview":
-            observation["undoDepth"] = [initial_undo_depth, len(undo), len(undo)]
+            observation["undoDepth"][1:] = [len(undo)] * 2
             return "previewed"
         observation["previewUndoDepth"] = len(undo)
-        observation["undoDepth"] = [initial_undo_depth]
 
     if "native" in selection:
         return publish_sqlite(path, original, edited, selection, output, undo, observation)
@@ -214,13 +212,12 @@ def run(path, selection, output, observation):
         return "stale"
     replace(path, edited)
     undo.append(original)
-    apply_depth = len(undo)
+    observation["undoDepth"][1] = len(undo)
     committed = path.read_bytes()
     (output / "reopened.ostf").write_bytes(open_score(path, committed))
     (output / ("saved" + path.suffix)).write_bytes(committed)
     replace(path, undo.pop())
-    if mode == "preview-apply":
-        observation["undoDepth"] = [initial_undo_depth, apply_depth, len(undo)]
+    observation["undoDepth"][2] = len(undo)
     assert open_score(path, path.read_bytes()) == score
     assert path.read_bytes() == original
     return "committed-and-undone"
@@ -232,5 +229,5 @@ if __name__ == "__main__":
     try:
         observation["status"] = run(working_file, json.loads(case_file.read_bytes()), output_dir, observation)
     except sdk.SdkError as error:
-        observation = {"status": "rejected", "diagnostic": error.diagnostic.code}
+        observation.update(status="rejected", diagnostic=error.diagnostic.code)
     print(json.dumps(observation))

@@ -1100,6 +1100,18 @@ python examples/sdk/tools-editing/check.py --require-preview --require-preview-a
 
 SDK distribution CI runs this portable Editing Profile suite on Linux and macOS. Each runner uploads its report and exports. A separate Linux job verifies both downloads against the checked-out checker without launching either host.
 
+### Run an external adapter over standard I/O
+
+Omit `--vst3` to use the standard-I/O fixture with an external adapter. The case JSON supplies `stdioTool`, the path to the fixture's JavaScript entry point. Invoke it with Node.js and `describe` for capability discovery. For a proposal, pass the case mode as the argument and send the exact common request on standard input. An empty reply is a decline. Use the same candidate, saved-project and Undo observations as the other adapter cases. The portable matrix adds invalid, conflicting and no-op proposals.
+
+```bash
+python3 examples/sdk/tools-editing/check.py --host-adapter "$(command -v python3)" \
+  --adapter-arg examples/sdk/tools-editing/host.py --host-build "Python SDK reference adapter (fixture)" \
+  --require-preview --require-preview-apply --evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
+python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-apply \
+  --verify-evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
+```
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

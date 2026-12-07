@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2522
+[All entries](PROGRESS.md) · 2501–2523
+
+<a id="外部ホストでもostf-toolsの標準入出力試験を実行する"></a>
+## Run the OSTF Tools standard-I/O suite with an external host
+
+An external host adapter can call the standard-I/O fixture Tool. The harness launches the independent Python reference host as an external adapter and compares it with JavaScript. The previous Linux CI artifact passed fingerprint verification and a 52-case offline replay on Windows.
 
 <a id="ostf-toolsの編集試験をlinuxとmacosのciに追加する"></a>
 ## Add Linux and macOS CI for the OSTF Tools Editing Profile

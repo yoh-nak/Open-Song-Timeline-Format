@@ -265,6 +265,8 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         configuration = fixture_selection(operation, mode, native)
         if native:
             configuration["native"] = [str(path) for path in native]
+        else:
+            configuration["stdioTool"] = str(HERE / "tool.mjs")
         if mode in {"stale", "undo-conflict"}:
             competing = directory / "concurrent"
             competing.write_bytes(competitor)
@@ -367,7 +369,7 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     assert transport in {"stdio", "vst3"}
     native = transport == "vst3"
     adapter = report["adapterExecutableSha256"] is not None
-    assert not adapter or (native and report["adapterBuild"])
+    assert not adapter or report["adapterBuild"]
     hosts = ("js", "adapter" if adapter else "py")
     inputs = {}
     for extension in FORMATS:
@@ -421,8 +423,8 @@ def main():
         parser.error("--verify-evidence requires --artifacts and excludes live-run options.")
     if args.artifacts and not args.verify_evidence and (not args.evidence or args.artifacts.exists()):
         parser.error("Live --artifacts requires --evidence and a new destination directory.")
-    if args.host_adapter and not (args.vst3 and args.host_build and args.evidence):
-        parser.error("--host-adapter requires --vst3, --host-build and --evidence.")
+    if args.host_adapter and not (args.host_build and args.evidence):
+        parser.error("--host-adapter requires --host-build and --evidence.")
     if not args.host_adapter and (args.adapter_arg or args.host_build):
         parser.error("--adapter-arg and --host-build require --host-adapter.")
     if args.evidence and args.evidence.exists():

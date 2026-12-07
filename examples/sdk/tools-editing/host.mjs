@@ -17,7 +17,7 @@ const readScore = async bytes => packaged
 const score = await readScore(original);
 const { operation, mode, startTick, endTick, target } = selection;
 const targetKind = operation === "edit-scale" ? "harmony-range" : "note-selection";
-const toolPath = fileURLToPath(new URL("./tool.mjs", import.meta.url));
+const toolPath = selection.stdioTool ?? fileURLToPath(new URL("./tool.mjs", import.meta.url));
 const requestPath = join(outputDir, "request.json");
 const adapter = fileURLToPath(new URL("./vst3-transport.mjs", import.meta.url));
 function call(command, input) {
@@ -134,5 +134,5 @@ try {
   console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth }));
 } catch (error) {
   if (!(error instanceof sdk.SdkError)) throw error;
-  console.log(JSON.stringify({ status: "rejected", diagnostic: error.diagnostic.code }));
+  console.log(JSON.stringify({ status: "rejected", diagnostic: error.diagnostic.code, undoDepth: [...undoDepth, undo.length] }));
 }

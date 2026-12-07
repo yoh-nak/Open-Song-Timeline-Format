@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部ホストでもOSTF Toolsの標準入出力試験を実行する
+
+外部ホスト用アダプターからも、標準入出力の試験用Toolを呼び出せる。既存の独立したPython参照ホストを外部アダプターとして起動し、JavaScriptホストと照合する。前回のLinux CIの成果物は、ハッシュを照合してWindowsで52ケースを再検証した。
+
 ## OSTF Toolsの編集試験をLinuxとmacOSのCIに追加する
 
 標準入出力でJavaScriptとPythonの参照ホストを動かし、プレビューの取り消し、適用、保存、再読込、Undoを検証する。LinuxとmacOSで保存した証跡を、別のLinuxジョブでホストを起動せず再検証する。

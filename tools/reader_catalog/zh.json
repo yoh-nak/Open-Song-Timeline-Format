@@ -1,4 +1,11 @@
 {
+  ", the path to the fixture's JavaScript entry point. Invoke it with Node.js and": "，即测试工具的 JavaScript 入口。以 Node.js 启动并传入",
+  "Run an external adapter over standard I/O": "通过标准输入输出运行外部适配器",
+  "The standard-I/O Editing Profile runner also accepts an external host adapter and gives it the fixture Tool entry point. SDK distribution CI uses this entry point to launch the Python reference adapter and retains its saved project and Undo observations for offline replay.": "标准输入输出的编辑配置测试也接受外部宿主适配器，并提供测试工具入口。SDK 分发 CI 通过该入口启动 Python 参考适配器，并保存项目与撤销观测供离线复查。",
+  "for capability discovery. For a proposal, pass the case mode as the argument and send the exact common request on standard input. An empty reply is a decline. Use the same candidate, saved-project and Undo observations as the other adapter cases. The portable matrix adds invalid, conflicting and no-op proposals.": "查询能力。请求提案时将用例模式作为参数，从标准输入发送原始的共用请求。空响应表示谢绝提案。按其他适配器用例的方式记录候选项目、已保存项目和撤销数据。可移植用例还包括无效、冲突和无变化的提案。",
+  "to use the standard-I/O fixture with an external adapter. The case JSON supplies": "可让外部适配器使用标准输入输出测试工具。用例 JSON 提供",
+  "外部ホストでもOSTF Toolsの標準入出力試験を実行する": "使用外部宿主运行 OSTF Tools 标准输入输出测试",
+  "外部ホスト用アダプターからも、標準入出力の試験用Toolを呼び出せる。既存の独立したPython参照ホストを外部アダプターとして起動し、JavaScriptホストと照合する。前回のLinux CIの成果物は、ハッシュを照合してWindowsで52ケースを再検証した。": "外部宿主适配器可以调用标准输入输出参考工具。测试程序将独立的 Python 参考宿主作为外部适配器启动并与 JavaScript 对照。上一轮 Linux CI 的产物通过指纹核对，并在 Windows 上离线通过 52 个用例。",
   "SDK distribution CI includes Linux and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks both runners' retained files offline.": "SDK 分发 CI 在 Linux 和 macOS 上通过标准输入输出运行编辑配置测试，并启用两种预览检查。独立的 Linux 作业会离线复查两个运行环境保留的文件。",
   "SDK distribution CI runs this portable Editing Profile suite on Linux and macOS. Each runner uploads its report and exports. A separate Linux job verifies both downloads against the checked-out checker without launching either host.": "SDK 分发 CI 在 Linux 和 macOS 上运行这组可移植的编辑配置测试，各环境上传报告和导出文件。另一个 Linux 作业根据检出的验证程序核对两份下载，无需启动宿主。",
   "OSTF Toolsの編集試験をLinuxとmacOSのCIに追加する": "在 Linux 和 macOS 的 CI 中加入 OSTF Tools 编辑测试",

@@ -1146,6 +1146,19 @@ python examples/sdk/tools-editing/check.py --require-preview --require-preview-a
 
 La CI de distribución del SDK ejecuta estas pruebas portables del perfil de edición en Linux y macOS. Cada ejecutor publica su informe y sus exportaciones. Un trabajo independiente en Linux contrasta ambas descargas con el verificador del código fuente, sin iniciar los anfitriones.
 
+<a id="run-an-external-adapter-over-standard-io"></a>
+### Ejecutar un adaptador externo mediante entrada y salida estándar
+
+Omit `--vst3` para usar la herramienta de entrada y salida estándar con un adaptador externo. El JSON del caso proporciona `stdioTool`, la ruta al punto de entrada JavaScript de la herramienta de prueba. Ejecútelo con Node.js y `describe` para consultar las capacidades. Para pedir una propuesta, pase el modo del caso como argumento y envíe la solicitud común exacta por la entrada estándar. Una respuesta vacía indica que se rechazó la propuesta. Use las mismas observaciones del candidato, el proyecto guardado y Deshacer que los demás casos. La matriz portátil incluye propuestas no válidas, en conflicto y sin cambios.
+
+```bash
+python3 examples/sdk/tools-editing/check.py --host-adapter "$(command -v python3)" \
+  --adapter-arg examples/sdk/tools-editing/host.py --host-build "Python SDK reference adapter (fixture)" \
+  --require-preview --require-preview-apply --evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
+python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-apply \
+  --verify-evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

@@ -1146,6 +1146,19 @@ python examples/sdk/tools-editing/check.py --require-preview --require-preview-a
 
 SDK配布CIでは、この移植可能なEditing Profile試験をLinuxとmacOSで実行する。各環境でレポートと出力をアップロードする。別のLinuxジョブが、チェックアウトした検証ツールで両方を照合し、ホストを起動せず再検証する。
 
+<a id="run-an-external-adapter-over-standard-io"></a>
+### 標準入出力で外部アダプターを実行する
+
+Omit `--vst3` を省略すると、外部アダプターは標準入出力で試験用Toolを使う。ケースJSONの `stdioTool`に、試験用JavaScript Toolの入口パスが入る。Node.jsで起動し、 `describe` で能力を確認する。提案を求めるときは試験モードを引数に指定し、共通要求の原本を標準入力へ渡す。応答が空なら提案の辞退として扱う。候補、保存済みプロジェクト、Undoの観測は他のアダプター試験と同じ。標準入出力の試験には不正な提案、競合する提案、変更がない提案も含む。
+
+```bash
+python3 examples/sdk/tools-editing/check.py --host-adapter "$(command -v python3)" \
+  --adapter-arg examples/sdk/tools-editing/host.py --host-build "Python SDK reference adapter (fixture)" \
+  --require-preview --require-preview-apply --evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
+python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-apply \
+  --verify-evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

@@ -1146,6 +1146,19 @@ python examples/sdk/tools-editing/check.py --require-preview --require-preview-a
 
 SDK 分发 CI 在 Linux 和 macOS 上运行这组可移植的编辑配置测试，各环境上传报告和导出文件。另一个 Linux 作业根据检出的验证程序核对两份下载，无需启动宿主。
 
+<a id="run-an-external-adapter-over-standard-io"></a>
+### 通过标准输入输出运行外部适配器
+
+Omit `--vst3` 可让外部适配器使用标准输入输出测试工具。用例 JSON 提供 `stdioTool`，即测试工具的 JavaScript 入口。以 Node.js 启动并传入 `describe` 查询能力。请求提案时将用例模式作为参数，从标准输入发送原始的共用请求。空响应表示谢绝提案。按其他适配器用例的方式记录候选项目、已保存项目和撤销数据。可移植用例还包括无效、冲突和无变化的提案。
+
+```bash
+python3 examples/sdk/tools-editing/check.py --host-adapter "$(command -v python3)" \
+  --adapter-arg examples/sdk/tools-editing/host.py --host-build "Python SDK reference adapter (fixture)" \
+  --require-preview --require-preview-apply --evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
+python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-apply \
+  --verify-evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

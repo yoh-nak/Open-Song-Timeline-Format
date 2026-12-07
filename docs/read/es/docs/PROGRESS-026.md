@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2522
+[Todos los registros](PROGRESS.md) · 2501–2523
+
+<a id="外部ホストでもostf-toolsの標準入出力試験を実行する"></a>
+## Ejecutar las pruebas de OSTF Tools por entrada y salida estándar con un anfitrión externo
+
+Un adaptador externo puede invocar la herramienta de prueba por entrada y salida estándar. El verificador ejecuta el anfitrión de referencia independiente de Python como adaptador externo y lo compara con JavaScript. El artefacto anterior de Linux pasó la comprobación de huella y la revisión sin conexión de 52 casos en Windows.
 
 <a id="ostf-toolsの編集試験をlinuxとmacosのciに追加する"></a>
 ## Añadir pruebas de OSTF Tools en Linux y macOS a la CI

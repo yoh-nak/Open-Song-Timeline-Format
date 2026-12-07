@@ -1,4 +1,9 @@
 {
+  ", the path to the fixture's JavaScript entry point. Invoke it with Node.js and": "に、試験用JavaScript Toolの入口パスが入る。Node.jsで起動し、",
+  "Run an external adapter over standard I/O": "標準入出力で外部アダプターを実行する",
+  "The standard-I/O Editing Profile runner also accepts an external host adapter and gives it the fixture Tool entry point. SDK distribution CI uses this entry point to launch the Python reference adapter and retains its saved project and Undo observations for offline replay.": "標準入出力のEditing Profile検証は、外部アダプターに試験用Toolの入口を渡せる。SDK配布CIは、この入口を使うPython参照アダプターを起動し、保存済みプロジェクトとUndoの観測をオフライン再検証のために保持する。",
+  "for capability discovery. For a proposal, pass the case mode as the argument and send the exact common request on standard input. An empty reply is a decline. Use the same candidate, saved-project and Undo observations as the other adapter cases. The portable matrix adds invalid, conflicting and no-op proposals.": "で能力を確認する。提案を求めるときは試験モードを引数に指定し、共通要求の原本を標準入力へ渡す。応答が空なら提案の辞退として扱う。候補、保存済みプロジェクト、Undoの観測は他のアダプター試験と同じ。標準入出力の試験には不正な提案、競合する提案、変更がない提案も含む。",
+  "to use the standard-I/O fixture with an external adapter. The case JSON supplies": "を省略すると、外部アダプターは標準入出力で試験用Toolを使う。ケースJSONの",
   "SDK distribution CI includes Linux and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks both runners' retained files offline.": "SDK配布CIには、2種類のプレビュー検証を有効にしたLinuxとmacOSの標準入出力によるEditing Profile試験がある。別のLinuxジョブが、両環境から保持したファイルをオフラインで再検証する。",
   "SDK distribution CI runs this portable Editing Profile suite on Linux and macOS. Each runner uploads its report and exports. A separate Linux job verifies both downloads against the checked-out checker without launching either host.": "SDK配布CIでは、この移植可能なEditing Profile試験をLinuxとmacOSで実行する。各環境でレポートと出力をアップロードする。別のLinuxジョブが、チェックアウトした検証ツールで両方を照合し、ホストを起動せず再検証する。",
   ", export the same preview files as in the cancellation case. Record": "では取り消し試験と同じプレビューファイルを出力する。この時点で",
