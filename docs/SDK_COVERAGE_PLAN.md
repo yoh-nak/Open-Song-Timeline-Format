@@ -540,6 +540,8 @@ The four-bar application example feeds each generated Harmony Chord into the exi
 
 The four-bar offline composer can also adopt Harmony and Phrase into an existing OSTFP. Both examples use the SDK's scoped package operations, reopen each stage and emit the final archive after the four bars succeed.
 
+Both offline composition examples can write the final Core or OSTFP to a new path with `--output`. The composed package can be used directly by the Phrase audition client.
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../examples/sdk/render-phrase-excerpt-mcp.py)

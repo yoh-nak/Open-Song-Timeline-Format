@@ -545,6 +545,8 @@ JavaScript 与 Python 的 Harmony 示例通过受限的本地 JSON 交换调用�
 
 四小节离线作曲示例还可将 Harmony 和 Phrase 应用到现有 OSTFP。两套 SDK 示例均使用限定范围的包编辑，每一步重新打开包，四小节全部完成后输出最终归档。
 
+两套离线作曲示例都可用 `--output` 将最终 Core 或 OSTFP 保存到新路径。生成的 OSTFP 可直接用于乐句试听。
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

@@ -334,8 +334,10 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 
 传入准备好的 `.ostfp`，可在现有项目中编排四小节。四小节全部成功后，示例会将完整的 OSTFP 写入标准输出。它使用 SDK 的 Harmony 和 Phrase 局部编辑，将兼容的 Production 路由重新绑定到更新后的 Score，并保留附件字节。该示例最多支持 32 个成员，ZIP 和解压后的数据总量分别限制为 64 KiB。
 
+使用 `--output` 将完成的 Core 或 OSTFP 写入新路径。示例会拒绝覆盖已有文件。生成的文件可直接传入乐句试听命令。
+
 ```sh
-python examples/sdk/compose-offline.py prepared.ostfp > arranged.ostfp
+python examples/sdk/compose-offline.py prepared.ostfp --output arranged.ostfp
 ```
 
 ### 在已有前奏之后生成四小节

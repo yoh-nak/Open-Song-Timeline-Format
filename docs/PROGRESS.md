@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 作曲結果を新しいファイルへ保存して試聴する
+
+オフライン作曲例に `--output` を追加した。両SDKで既存の保存先を上書きせず、最終小節の生成に失敗した場合は出力を作成しない。生成したOSTFPと単体Coreを同じ条件で試聴し、書き出したPCM24を照合した。APIリファレンスのサンプル参照行を再生成した。正式リリースは保留。
+
 ## 既存OSTFPの4小節をルーティング付きで生成する
 
 両SDKのオフライン作曲例が既存OSTFPを入力し、Harmonyと4小節のPhraseを順に反映できる。Windowsで両実装の出力バイト、単体Coreのスコア、Productionのルーティングと添付素材の保持を確認した。最終小節で失敗すると標準出力に中間成果物を出さない。正式リリースは保留。

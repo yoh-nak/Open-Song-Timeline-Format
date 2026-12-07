@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import {
   generateHarmony, generatePhrase, materializeHarmonyCandidate, materializePhraseCandidate,
@@ -20,6 +20,7 @@ function findClipId(tracks, trackId, preferredId, start, end) {
 const {positionals, values} = parseArgs({
   allowPositionals: true,
   options: {
+    output: {type: "string"},
     seed: {type: "string"}, ending: {type: "string"}, key: {type: "string"}, mode: {type: "string"},
     "start-tick": {type: "string", default: "0"},
     "lead-track": {type: "string", default: "lead"}, "bass-track": {type: "string", default: "bass"},
@@ -94,4 +95,9 @@ for (const [index, chord] of progression.chords.entries()) {
     core = (await materializePhraseCandidate(core, phrase, candidate, limit)).output.copyBytes();
   }
 }
-process.stdout.write(projectArchive ? source : core);
+const composed = projectArchive ? source : core;
+if (values.output === undefined) {
+  process.stdout.write(composed);
+} else {
+  await writeFile(values.output, composed, {flag: "wx"});
+}

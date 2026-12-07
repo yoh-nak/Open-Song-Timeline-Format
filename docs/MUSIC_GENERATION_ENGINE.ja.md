@@ -367,8 +367,10 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 
 準備済みの `.ostfp` を入力すると、既存プロジェクトの4小節を生成できます。4小節すべての処理が成功すると、完成したOSTFPを標準出力に書き出します。SDKのHarmonyとPhraseの編集機能で、対応するProductionルーティングを更新後のスコアに結び直し、添付素材のバイト列を保持します。このサンプルの上限は32メンバーで、ZIPと展開後の合計はそれぞれ64 KiBです。
 
+`--output` で完成したCoreまたはOSTFPの保存先を指定できます。既存のファイルがある場合は上書きせずに終了します。生成したファイルはそのままフレーズ試聴コマンドに渡せます。
+
 ```sh
-python examples/sdk/compose-offline.py prepared.ostfp > arranged.ostfp
+python examples/sdk/compose-offline.py prepared.ostfp --output arranged.ostfp
 ```
 
 ### イントロのあとに4小節を生成する

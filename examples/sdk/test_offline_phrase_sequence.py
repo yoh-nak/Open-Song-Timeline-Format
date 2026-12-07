@@ -134,7 +134,16 @@ class PhraseSequenceTests(unittest.TestCase):
                        for command in commands]
             self.assertEqual(*outputs)
             output = directory / "generated.ostfp"
-            output.write_bytes(outputs[0])
+            for command, expected, destination in zip(commands, outputs,
+                                                       (output, directory / "python.ostfp"), strict=True):
+                saved = subprocess.run([*command, source, *options, "--output", destination],
+                                       env=self.environment, capture_output=True, check=True, timeout=30)
+                self.assertEqual(saved.stdout, b"")
+                self.assertEqual(destination.read_bytes(), expected)
+                refused = subprocess.run([*command, source, *options, "--output", destination],
+                                         env=self.environment, capture_output=True, timeout=30)
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertEqual(destination.read_bytes(), expected)
             with ZipFile(source) as original, ZipFile(output) as generated:
                 manifest = json.loads(generated.read("manifest.json"))
                 original_manifest = json.loads(original.read("manifest.json"))
@@ -157,10 +166,13 @@ class PhraseSequenceTests(unittest.TestCase):
             rejected = directory / "disabled.ostfp"
             prepare_package(rejected, json.dumps(disabled).encode())
             rejected_bytes = rejected.read_bytes()
+            missing = directory / "failed.ostfp"
             for command in commands:
-                result = subprocess.run([*command, rejected], env=self.environment, timeout=30, capture_output=True)
+                result = subprocess.run([*command, rejected, "--output", missing], env=self.environment,
+                                        timeout=30, capture_output=True)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(result.stdout, b"")
+                self.assertFalse(missing.exists())
                 self.assertEqual(rejected.read_bytes(), rejected_bytes)
         self.assertEqual(fixture.read_bytes(), fixture_bytes)
 

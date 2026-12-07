@@ -1,4 +1,22 @@
 {
+  "作曲結果を新しいファイルへ保存して試聴する": {
+    "ja": "作曲結果を新しいファイルへ保存して試聴する",
+    "en": "Save generated compositions to a new path and audition them",
+    "es": "Guardar composiciones en una ruta nueva y escucharlas",
+    "zh": "将生成的作品保存到新路径并试听"
+  },
+  "オフライン作曲例に `--output` を追加した。両SDKで既存の保存先を上書きせず、最終小節の生成に失敗した場合は出力を作成しない。生成したOSTFPと単体Coreを同じ条件で試聴し、書き出したPCM24を照合した。APIリファレンスのサンプル参照行を再生成した。正式リリースは保留。": {
+    "ja": "オフライン作曲例に `--output` を追加した。両SDKで既存の保存先を上書きせず、最終小節の生成に失敗した場合は出力を作成しない。生成したOSTFPと単体Coreを同じ条件で試聴し、書き出したPCM24を照合した。APIリファレンスのサンプル参照行を再生成した。正式リリースは保留。",
+    "en": "Both offline composers accept `--output`, reject overwriting existing files and leave no output when the final bar fails. The generated OSTFP and standalone Core were auditioned with the same settings and compared as PCM24 WAV. The API reference example links were regenerated. The formal release remains on hold.",
+    "es": "Ambos ejemplos aceptan `--output`, rechazan sobrescribir archivos y no crean salida si falla el último compás. Se escucharon el OSTFP y el Core con los mismos ajustes y se compararon sus WAV PCM24. Se regeneraron los enlaces de ejemplos de la referencia API. La publicación formal sigue en pausa.",
+    "zh": "两套离线作曲示例均支持 `--output`，拒绝覆盖已有文件，末小节失败时不会创建输出。以相同配置试听生成的 OSTFP 与独立 Core，并核对 PCM24 WAV。已重新生成 API 参考的示例链接。正式发布仍暂缓。"
+  },
+  "Both offline composition examples can write the final Core or OSTFP to a new path with `--output`. The composed package can be used directly by the Phrase audition client.": {
+    "en": "Both offline composition examples can write the final Core or OSTFP to a new path with `--output`. The composed package can be used directly by the Phrase audition client.",
+    "ja": "両SDKのオフライン作曲例は、`--output` で完成したCoreまたはOSTFPを新しいパスに保存できる。生成したOSTFPはそのままフレーズ試聴に渡せる。",
+    "es": "Ambos ejemplos de composición pueden guardar el Core u OSTFP final mediante `--output` en una ruta nueva. El OSTFP generado se puede usar directamente en la escucha de fragmentos.",
+    "zh": "两套离线作曲示例都可用 `--output` 将最终 Core 或 OSTFP 保存到新路径。生成的 OSTFP 可直接用于乐句试听。"
+  },
   "既存OSTFPの4小節をルーティング付きで生成する": {
     "ja": "既存OSTFPの4小節をルーティング付きで生成する",
     "en": "Arrange four bars in an existing OSTFP with routing",

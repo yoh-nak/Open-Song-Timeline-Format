@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2338
+[Todos los registros](PROGRESS.md) · 2301–2339
+
+<a id="作曲結果を新しいファイルへ保存して試聴する"></a>
+## Guardar composiciones en una ruta nueva y escucharlas
+
+Ambos ejemplos aceptan `--output`, rechazan sobrescribir archivos y no crean salida si falla el último compás. Se escucharon el OSTFP y el Core con los mismos ajustes y se compararon sus WAV PCM24. Se regeneraron los enlaces de ejemplos de la referencia API. La publicación formal sigue en pausa.
 
 <a id="既存ostfpの4小節をルーティング付きで生成する"></a>
 ## Arreglar cuatro compases en un OSTFP existente con enrutamiento

@@ -357,8 +357,10 @@ To hear the difference across the same arrangement, run either `compose-offline`
 
 Pass a prepared `.ostfp` to arrange four bars in an existing project. The example writes a complete OSTFP to standard output after all four bars succeed. It uses the SDK’s bounded Harmony and Phrase edits, rebinds compatible Production routing to the new Score, and retains attached asset bytes. This example accepts up to 32 members and 64 KiB each of archive and expanded data.
 
+Use `--output` to write the completed Core or OSTFP to a new path. The examples refuse to overwrite an existing path. You can pass the resulting file directly to the Phrase audition command.
+
 ```sh
-python examples/sdk/compose-offline.py prepared.ostfp > arranged.ostfp
+python examples/sdk/compose-offline.py prepared.ostfp --output arranged.ostfp
 ```
 
 ### Compose after an existing intro

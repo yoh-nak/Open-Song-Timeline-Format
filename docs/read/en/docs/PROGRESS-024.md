@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2338
+[All entries](PROGRESS.md) · 2301–2339
+
+<a id="作曲結果を新しいファイルへ保存して試聴する"></a>
+## Save generated compositions to a new path and audition them
+
+Both offline composers accept `--output`, reject overwriting existing files and leave no output when the final bar fails. The generated OSTFP and standalone Core were auditioned with the same settings and compared as PCM24 WAV. The API reference example links were regenerated. The formal release remains on hold.
 
 <a id="既存ostfpの4小節をルーティング付きで生成する"></a>
 ## Arrange four bars in an existing OSTFP with routing

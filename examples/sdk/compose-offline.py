@@ -81,6 +81,7 @@ def compose(source, *, project_archive=False, key=None, mode=None, seed=None, en
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("score", type=Path, nargs="?", default=Path(__file__).with_name("composition-four-bars.ostf"))
+    parser.add_argument("--output", type=Path, help="Write the completed Core or OSTFP to a new file.")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--key", help="Spelled tonic such as Db or E.")
     parser.add_argument("--mode", choices=("major", "minor", "harmonic-minor"))
@@ -95,7 +96,13 @@ def main():
     options = parser.parse_args()
     arguments = vars(options).copy()
     score = arguments.pop("score")
-    sys.stdout.buffer.write(compose(score.read_bytes(), project_archive=score.suffix.lower() == ".ostfp", **arguments))
+    output = arguments.pop("output")
+    composed = compose(score.read_bytes(), project_archive=score.suffix.lower() == ".ostfp", **arguments)
+    if output is None:
+        sys.stdout.buffer.write(composed)
+    else:
+        with output.open("xb") as destination:
+            destination.write(composed)
 
 
 if __name__ == "__main__":

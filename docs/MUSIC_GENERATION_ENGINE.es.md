@@ -334,8 +334,10 @@ Para oír el cambio sobre el mismo arreglo, ejecuta `compose-offline` con `--mod
 
 Pasa un archivo `.ostfp` preparado para arreglar cuatro compases de un proyecto existente. El ejemplo escribe el OSTFP completo en la salida estándar cuando terminan los cuatro compases. Usa las ediciones acotadas de Harmony y Phrase del SDK, vuelve a vincular el enrutamiento compatible de Production al nuevo Score y conserva los bytes de los recursos adjuntos. Este ejemplo admite 32 miembros como máximo y 64 KiB por separado para el ZIP y el contenido expandido.
 
+Usa `--output` para guardar el Core u OSTFP terminado en una ruta nueva. Los ejemplos rechazan sobrescribir un archivo existente. El resultado se puede pasar directamente al comando de escucha de fragmentos.
+
 ```sh
-python examples/sdk/compose-offline.py prepared.ostfp > arranged.ostfp
+python examples/sdk/compose-offline.py prepared.ostfp --output arranged.ostfp
 ```
 
 ### Componer después de una introducción existente
