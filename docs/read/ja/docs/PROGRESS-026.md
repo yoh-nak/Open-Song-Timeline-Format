@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2501–2513
+[記録一覧](PROGRESS.md) · 2501–2514
+
+## 小数BPMとVisitの保存順を検証する
+
+BPMに96.100000000000001と96.1を保存した2つのスコアで、出力フレームに対応する分数のSource Tickが異なることを照合した。VisitのJSON配列を逆順にしても、順序番号が同じなら結果は一致する。WindowsのJavaScript・PythonでProductionを含まないOSTFPを使って検証した。
 
 ## 有限Planの出力フレームから元のSource Tickを取得する
 

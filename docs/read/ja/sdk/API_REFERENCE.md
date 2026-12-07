@@ -1673,6 +1673,8 @@ positions = project.inspect_plan_source_ticks("fade-plan", [24, 55], 48_000, 128
 
 参照試験では、出力フレームが最初のVisitではSource Tick 1009/500、反復では1/75に対応する。引数が無効な場合やフレームが範囲外の場合は `SDK.INVALID_ARGUMENT`。有限Planやテンポマップが欠落または無効なら `SDK.INVALID_STRUCTURE`。検査や精度の上限を超えた場合は `SDK.RESOURCE_LIMIT`。空のフレームリストには空の結果を返す。 [実行できる参考テスト](../../../../tools/check_production_wave_binding.py)
 
+この時刻取得APIは、ScoreだけのOSTFPでも使える。Scoreに書かれた10進BPM値を正確に読む。JSON配列の保存順にかかわらず、Visitの順序番号で再生順が決まる。
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 保存済みサイドチェーンと実際のネイティブ入力を照合する
 

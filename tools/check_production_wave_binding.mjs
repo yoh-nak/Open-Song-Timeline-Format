@@ -892,6 +892,33 @@ async function checkVisitSidechainDetector(limits) {
         sourceTick: { numerator: "509", denominator: "500" } });
     }
     if (label === "stereo-region-fir-fit") {
+      const decimal = [
+        ["48697700000000000257", "24000000000000000000"], ["32288300000000000003", "16000000000000000000"],
+        ["106100000000000101", "7207500000000000075"], ["106100000000000101", "7207500000000000075"],
+        ["71761700000000000497", "24000000000000000000"], ["368", "375"],
+      ];
+      const rounded = [
+        ["486977", "240000"], ["322883", "160000"], ["1061", "72075"], ["1061", "72075"],
+        ["717617", "240000"], ["368", "375"],
+      ];
+      for (const variant of ["decimal", "reordered", "rounded", "duplicate-ordinal"]) {
+        const clockArchive = await readArchive(`plan-${variant}`);
+        const clockView = await inspectEditionOstfp(clockArchive.copyBytes(), limits);
+        assert.equal(clockView.playback, null);
+        const query = () => clockView.inspectPlanSourceTicks("fade-plan", [79, 24, 55, 55, 109, 23], 48_000, 128);
+        if (variant === "duplicate-ordinal") {
+          assert.throws(query, failure => failure.diagnostic?.code === "SDK.INVALID_STRUCTURE");
+          continue;
+        }
+        const mapped = query();
+        assert.deepEqual(mapped.map(point => [point.outputFrame, point.visitId, point.segmentIndex]), [
+          [79, "fade-repeat", 1], [24, "fade-cut", 1], [55, "fade-repeat", 0],
+          [55, "fade-repeat", 0], [109, "fade-repeat", 1], [23, "fade-cut", 0],
+        ]);
+        assert.deepEqual(mapped.map(point => [point.sourceTick.numerator, point.sourceTick.denominator]),
+          variant === "rounded" ? rounded : decimal);
+        assert.deepEqual(clockView.original.copyBytes(), clockArchive.copyBytes());
+      }
       const frameOrder = [79, 0, 55, 24, 55, 109];
       const points = view.inspectPlanSourceTicks("fade-plan", frameOrder, 48_000, 128);
       assert.deepEqual(points.map(point => point.outputFrame), frameOrder);

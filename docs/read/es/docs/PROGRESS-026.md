@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2513
+[Todos los registros](PROGRESS.md) · 2501–2514
+
+<a id="小数bpmとvisitの保存順を検証する"></a>
+## Verificar BPM decimal y el orden guardado de Visit
+
+La prueba compara dos Scores con valores de BPM 96.100000000000001 y 96.1 y confirma que los fotogramas de salida se corresponden con fracciones exactas distintas. Invertir la lista JSON de Visit conserva el resultado si los ordinales se mantienen. JavaScript y Python en Windows verifican un OSTFP sin documento Production.
 
 <a id="有限planの出力フレームから元のsource-tickを取得する"></a>
 ## Leer los Source Ticks originales de los fotogramas de salida de un Plan finito

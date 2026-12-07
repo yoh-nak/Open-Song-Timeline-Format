@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2501–2513
+[全部记录](PROGRESS.md) · 2501–2514
+
+<a id="小数bpmとvisitの保存順を検証する"></a>
+## 验证十进制 BPM 与 Visit 保存顺序
+
+测试比较两个 BPM 分别为 96.100000000000001 和 96.1 的 Score，确认输出帧对应不同的精确源节拍分数。Visit 序号不变时，反转 JSON 数组不会改变结果。Windows 上的 JavaScript 和 Python 验证的是不含 Production 文档的 OSTFP。
 
 <a id="有限planの出力フレームから元のsource-tickを取得する"></a>
 ## 从有限 Plan 的输出帧读取原始源节拍

@@ -1591,6 +1591,8 @@ positions = project.inspect_plan_source_ticks("fade-plan", [24, 55], 48_000, 128
 
 In the reference fixture those output frames map to Source Ticks 1009/500 in the first Visit and 1/75 in its repeat. Invalid arguments and out-of-range frames yield `SDK.INVALID_ARGUMENT`. Missing or invalid finite plans and tempo maps yield `SDK.INVALID_STRUCTURE`. Work and precision ceilings yield `SDK.RESOURCE_LIMIT`. An empty frame list returns an empty result. [Runnable reference test](../tools/check_production_wave_binding.py)
 
+The timing query works on a score-only OSTFP. It reads the exact decimal BPM token stored in the Score. The Visit ordinal controls playback order even when the JSON array is stored in a different order.
+
 ## Check a saved sidechain against a live native input
 
 Call `project.inspectNativeSidechainBinding(connectionId, port)` or Python's `project.inspect_native_sidechain_binding(connection_id, port)`. Pass an `OstfpNativeSidechainPort` built from one observed sidechain input on the loaded device. Supply the project device ID, native format, plug-in ID, port ID and positive integer channel count. The host supplies the saved port identifier corresponding to the observed port and rechecks it after a device or bus configuration change. Compare exact identifiers and never infer port identity from a name.

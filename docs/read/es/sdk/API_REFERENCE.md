@@ -1685,6 +1685,8 @@ positions = project.inspect_plan_source_ticks("fade-plan", [24, 55], 48_000, 128
 
 En la prueba, esos fotogramas corresponden a Source Ticks 1009/500 en la primera Visit y 1/75 en su repetición. Los argumentos inválidos y los fotogramas fuera del intervalo devuelven `SDK.INVALID_ARGUMENT`. Los planes finitos y mapas de tempo ausentes o inválidos devuelven `SDK.INVALID_STRUCTURE`. Superar los límites de trabajo o precisión devuelve `SDK.RESOURCE_LIMIT`. Una lista de fotogramas vacía devuelve un resultado vacío. [Prueba de referencia ejecutable](../../../../tools/check_production_wave_binding.py)
 
+La consulta temporal funciona en un OSTFP que solo contiene la partitura. Lee el valor decimal exacto de BPM guardado en el Score. El ordinal de Visit determina el orden de reproducción aunque el arreglo JSON se guarde en otro orden.
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## Comprobar una cadena lateral guardada frente a una entrada nativa activa
 

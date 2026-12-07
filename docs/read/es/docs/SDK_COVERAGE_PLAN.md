@@ -856,6 +856,8 @@ La consulta por lotes de fotogramas fit convierte Source Ticks enteros o raciona
 
 La consulta de Source Tick del Plan ubica los fotogramas de salida según las Visit ordenadas y el mapa de tempo guardado. Las pruebas de Windows verifican límites de tempo y Visit enteros y fraccionarios, solicitudes repetidas y desordenadas y 110 fotogramas pasados a la consulta por lotes de una región fit.
 
+Una prueba con un OSTFP que solo contiene la partitura verifica los valores decimales exactos 96.100000000000001 y 96.1. Los hosts de Windows distinguen los resultados racionales aunque los valores se redondeen al mismo número de coma flotante. Invertir la lista de Visit guardada conserva el resultado si los ordinales se mantienen. Se rechazan los ordinales duplicados.
+
 Un envío a la ruta de origen del detector puede comenzar deshabilitado y activarse con automatización escalonada. Ambas referencias Windows verifican la ganancia escalonada y lineal del envío tras el salto y la repetición. El editor comprueba el envío que puede activarse y su fuente como dependencias, conserva las líneas al guardar y al deshacer de forma exacta, y rechaza la automatización de envíos fuera de la ruta.
 
 Un bus detector mono recibe entradas mono compatibles. Las pruebas JavaScript y Python en Windows usan dos WAV mono, cotejan la suma con cada entrada y verifican ambas tomas con recorte duro y bypass. El silencio explícito en la repetición conserva la otra pista. Guardar y deshacer de forma exacta preservan los WAV y la ruta.

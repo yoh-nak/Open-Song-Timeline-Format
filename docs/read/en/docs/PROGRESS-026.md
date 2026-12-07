@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2513
+[All entries](PROGRESS.md) · 2501–2514
+
+<a id="小数bpmとvisitの保存順を検証する"></a>
+## Verify decimal BPM and saved Visit order
+
+The test compares two Scores with BPM tokens 96.100000000000001 and 96.1 and confirms that output frames map to different exact Source Tick fractions. Reversing the Visit JSON array preserves the result when the ordinals stay the same. JavaScript and Python on Windows verify a score-only OSTFP with no Production document.
 
 <a id="有限planの出力フレームから元のsource-tickを取得する"></a>
 ## Read original Source Ticks from finite Plan output frames

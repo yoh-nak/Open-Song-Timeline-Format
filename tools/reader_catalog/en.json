@@ -9226,5 +9226,7 @@
   "反復やジャンプのある再生で、出力フレームが元の曲のどこか知りたい": "Find where an output frame comes from during a repeat or jump",
   "反復やジャンプのある再生で、出力フレームが元の曲のどこか知りたい。": "Find where an output frame comes from during a repeat or jump.",
   "有限Planの出力フレームから元のSource Tickを取得する": "Read original Source Ticks from finite Plan output frames",
-  "有限Planの出力フレームを、Visitと元のSource Tickに対応付ける。": "Map finite Plan output frames to their Visit and original Source Tick."
+  "有限Planの出力フレームを、Visitと元のSource Tickに対応付ける。": "Map finite Plan output frames to their Visit and original Source Tick.",
+  "BPMに96.100000000000001と96.1を保存した2つのスコアで、出力フレームに対応する分数のSource Tickが異なることを照合した。VisitのJSON配列を逆順にしても、順序番号が同じなら結果は一致する。WindowsのJavaScript・PythonでProductionを含まないOSTFPを使って検証した。": "The test compares two Scores with BPM tokens 96.100000000000001 and 96.1 and confirms that output frames map to different exact Source Tick fractions. Reversing the Visit JSON array preserves the result when the ordinals stay the same. JavaScript and Python on Windows verify a score-only OSTFP with no Production document.",
+  "小数BPMとVisitの保存順を検証する": "Verify decimal BPM and saved Visit order"
 }

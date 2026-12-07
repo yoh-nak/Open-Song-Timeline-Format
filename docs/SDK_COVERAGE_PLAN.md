@@ -851,6 +851,8 @@ The fit frame batch query maps integer and rational Source Ticks using one Regio
 
 The Plan source Tick query maps output frames through ordered finite Visits and the saved tempo map. The Windows fixtures verify exact and fractional tempo and Visit boundaries, repeated and unsorted frame requests, and 110 frames passed into the fit Region batch query.
 
+A score-only OSTFP fixture checks the exact decimal tempo tokens 96.100000000000001 and 96.1. Windows hosts distinguish the rational results even when the tokens round to the same floating-point number. Reversing the saved Visit array leaves the result unchanged while the Visit ordinals stay the same. Duplicate ordinals are rejected.
+
 A Send into the detector source path can start disabled and be enabled by step automation. Both Windows reference hosts verify step and linear Send gain across the source jump and repeat. The writer includes the potentially enabled Send and its source in the dependency checks, preserves the lanes through Save and exact Undo, and refuses Send automation outside the detector path.
 
 A mono detector Bus can receive matching mono inputs. The Windows JavaScript and Python fixtures use two mono WAV sources, compare the Bus sum against each input independently, and verify both taps with a Bus hard clip and its bypass. Explicit silence on the repeat retains the other track. Save and exact Undo preserve the WAVs and routing.

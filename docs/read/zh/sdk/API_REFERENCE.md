@@ -1685,6 +1685,8 @@ positions = project.inspect_plan_source_ticks("fade-plan", [24, 55], 48_000, 128
 
 在参考测试中，两个输出帧分别对应首次 Visit 的 1009/500 和重复 Visit 的 1/75 源节拍。参数无效或帧超出范围时返回 `SDK.INVALID_ARGUMENT`。有限 Plan 或速度映射不存在或无效时返回 `SDK.INVALID_STRUCTURE`。超出工作量或精度上限时返回 `SDK.RESOURCE_LIMIT`。空帧列表返回空结果。 [可运行的参考测试](../../../../tools/check_production_wave_binding.py)
 
+时间查询可用于仅包含乐谱的 OSTFP。它读取 Score 中保存的精确十进制 BPM 值。即使 JSON 数组以不同顺序保存，播放仍按 Visit 序号进行。
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 将已保存侧链与实际原生输入进行核对
 

@@ -1282,6 +1282,52 @@ def check_visit_sidechain_detector(detached, directory):
             assert (tempo.visit_id, tempo.segment_index, tempo.source_tick.numerator, tempo.source_tick.denominator) == (
                 "fade-cut", 0, "509", "500")
         if label == "stereo-region-fir-fit":
+            # A score-only package has no Production document to supply a clock.
+            score_path = manifest["score"]["path"]
+            clock_manifest = json.loads(encode(manifest))
+            clock_manifest.update(documents=[], assets=[], bindings=[])
+            clock_score = json.loads(members[score_path])
+            next(tempo for tempo in clock_score["timeline"]["tempoChanges"] if tempo["at"] == 1)["bpm"] = 96.1
+            for case in ("decimal", "reordered", "rounded", "duplicate-ordinal"):
+                score_case = json.loads(encode(clock_score))
+                visits = score_case["performancePlans"][0]["visits"]
+                if case == "reordered":
+                    visits.reverse()
+                elif case == "duplicate-ordinal":
+                    visits[1]["ordinal"] = visits[0]["ordinal"]
+                score_bytes = encode(score_case)
+                if case != "rounded":
+                    assert score_bytes.count(b'"bpm": 96.1') == 1
+                    score_bytes = score_bytes.replace(b'"bpm": 96.1', b'"bpm": 96.100000000000001')
+                clock_manifest["score"]["sha256"] = digest(score_bytes)
+                clock_archive = write_fixture_package({"mimetype": members["mimetype"],
+                    "manifest.json": encode(clock_manifest), score_path: score_bytes})
+                (directory / f"visit-sidechain-plan-{case}.ostfp").write_bytes(clock_archive)
+                clock_view = inspect_edition_ostfp(clock_archive, LIMITS)
+                frames = [79, 24, 55, 55, 109, 23]
+                if case == "duplicate-ordinal":
+                    try:
+                        clock_view.inspect_plan_source_ticks("fade-plan", frames, 48_000, 128)
+                    except SdkError as failure:
+                        assert failure.diagnostic.code == "SDK.INVALID_STRUCTURE", failure
+                    else:
+                        raise AssertionError("Plan source Tick query must refuse duplicate ordinals")
+                    continue
+                mapped = clock_view.inspect_plan_source_ticks("fade-plan", frames, 48_000, 128)
+                fractions = [(point.source_tick.numerator, point.source_tick.denominator) for point in mapped]
+                assert not clock_view.playback
+                assert [(point.output_frame, point.visit_id, point.segment_index) for point in mapped] == [
+                    (79, "fade-repeat", 1), (24, "fade-cut", 1), (55, "fade-repeat", 0),
+                    (55, "fade-repeat", 0), (109, "fade-repeat", 1), (23, "fade-cut", 0)]
+                decimal = [("48697700000000000257", "24000000000000000000"),
+                           ("32288300000000000003", "16000000000000000000"),
+                           ("106100000000000101", "7207500000000000075"),
+                           ("106100000000000101", "7207500000000000075"),
+                           ("71761700000000000497", "24000000000000000000"), ("368", "375")]
+                rounded = [("486977", "240000"), ("322883", "160000"), ("1061", "72075"),
+                           ("1061", "72075"), ("717617", "240000"), ("368", "375")]
+                assert fractions == (rounded if case == "rounded" else decimal)
+                assert clock_view.original.copy_bytes() == clock_archive
             plan_frames = [79, 0, 55, 24, 55, 109]
             points = view.inspect_plan_source_ticks("fade-plan", plan_frames, 48_000, 128)
             assert [point.output_frame for point in points] == plan_frames
