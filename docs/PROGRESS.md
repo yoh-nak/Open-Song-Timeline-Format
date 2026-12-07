@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 有限Visitの途中で飛んでも元のフェードを保持する
+
+元のタイムラインで1 Tickを飛ばす有限Visitを開き直し、切り替え後のPCMを照合した。両SDKの参考ホストはフェードを最初からかけ直さず、元のリージョン上の位置と小数フレームの位相を使って同じ55フレームを出力した。
+
 ## テンポ変更の途中にあるフェードをサンプル単位で照合する
 
 ステレオのフェードインの途中で128 BPMから96 BPMに切り替わる音声を、両SDKを使う参考ホストで出力した。48 kHzのステレオPCM 86フレームが一致し、テンポ境界の前後、フェードの折り返し、終端直前のサンプルを期待値と照合した。

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2453
+[All entries](PROGRESS.md) · 2401–2454
+
+<a id="有限visitの途中で飛んでも元のフェードを保持する"></a>
+## Preserve the original fade across a finite Visit cut
+
+The PCM was checked after reopening a finite Visit that skips one source Tick. Both reference hosts retained the original region positions and fractional frame phase across the cut and produced the same 55 frames without restarting the fade.
 
 <a id="テンポ変更の途中にあるフェードをサンプル単位で照合する"></a>
 ## Compare fade samples across a tempo change

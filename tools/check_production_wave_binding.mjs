@@ -37,7 +37,7 @@ function renderReferencePcm(project, placed, limits) {
   return rendered;
 }
 
-function renderFadedOverlap(project, limits, expectedBoundaries) {
+function renderFadedOverlap(project, limits, expectedBoundaries, sourceSegments) {
   const document = JSON.parse(Buffer.from(project.readMember("mix/production.json").copyBytes()));
   const placed = project.inspectNativeAudioRegionPlacements(["take-region", "room-region"], 64);
   const duration = expectedBoundaries.length - 1;
@@ -50,8 +50,17 @@ function renderFadedOverlap(project, limits, expectedBoundaries) {
   const widths = boundaries.slice(1).map((end, index) => end - boundaries[index]);
   const fades = new Set(document.audioRegions.flatMap(row => [row.fadeInTicks, row.fadeOutTicks]).filter(Boolean));
   const unit = [...new Set(widths), ...fades].reduce((product, value) => product * value, 1);
-  const frames = Math.ceil(boundaries.at(-1) / stride);
-  const mixed = Array.from({ length: frames }, () => [0, 0]);
+  const sourcePositions = [];
+  let visitStart = 0;
+  for (const [start, end] of sourceSegments ?? [[0, duration]]) {
+    const first = boundaries[start], last = boundaries[end];
+    const visitEnd = visitStart + last - first;
+    for (let frame = Math.ceil(visitStart / stride); frame < Math.ceil(visitEnd / stride); frame++) {
+      sourcePositions.push(first + frame * stride - visitStart);
+    }
+    visitStart = visitEnd;
+  }
+  const mixed = sourcePositions.map(() => [0, 0]);
   for (const [index, row] of document.audioRegions.entries()) {
     const position = placed[index];
     assert.deepEqual([position.start.sourceTick, position.end.sourceTick, row.gainDb, row.mute], [0, duration, 0, false]);
@@ -59,13 +68,11 @@ function renderFadedOverlap(project, limits, expectedBoundaries) {
     const wave = inspectPcmWave(wav);
     assert.ok(wave?.bits === 16 && wave.sampleRate === position.sampleRateHz && [1, 2].includes(wave.channels));
     const pcm = Buffer.from(wav.copyBytes());
-    let tick = 0;
-    for (let frame = 0; frame < frames; frame++) {
-      const sourceFrame = position.sourceStartFrame + Math.floor(frame * position.sampleRateHz / 48_000);
+    for (const [frame, at] of sourcePositions.entries()) {
+      const sourceFrame = position.sourceStartFrame + Math.floor(at * position.sampleRateHz / (stride * 48_000));
       assert.ok(sourceFrame < position.sourceStartFrame + position.sourceFrameCount);
       const offset = wave.dataOffset + sourceFrame * wave.channels * 2;
-      const at = frame * stride;
-      while (at >= boundaries[tick + 1]) tick++;
+      const tick = boundaries.findIndex(boundary => boundary > at) - 1;
       const width = widths[tick];
       const tickNumerator = tick * width + at - boundaries[tick];
       const fadeIn = row.fadeInTicks ? unit / row.fadeInTicks / width * tickNumerator : unit;
@@ -75,7 +82,7 @@ function renderFadedOverlap(project, limits, expectedBoundaries) {
       mixed[frame][1] += pcm.readInt16LE(offset + (wave.channels - 1) * 2) * weight;
     }
   }
-  const output = Buffer.alloc(frames * 4);
+  const output = Buffer.alloc(mixed.length * 4);
   for (const [frame, pair] of mixed.entries()) {
     for (const [channel, value] of pair.entries()) {
       output.writeInt16LE(Math.floor((2 * value + unit) / (2 * unit)), frame * 4 + channel * 2);
@@ -238,6 +245,20 @@ for (const test of cases) {
     const after = await inspectEditionOstfp(moved.copyBytes(), test.limits);
     const boundaries = test.name === "tempo-fade-render" ? [0, 375, 875, 1375] : [0, 375, 750];
     await writeFile(join(directory, `${test.name}-js.pcm`), renderFadedOverlap(after, test.limits, boundaries), { flag: "wx" });
+    if (test.name === "tempo-fade-render") {
+      const visit = after.inspectAudioVisit("fade-plan", "fade-cut", 256);
+      const sourceSegments = visit.segments.map(segment => [segment.sourceStartTick, segment.sourceEndTick]);
+      assert.deepEqual(sourceSegments, [[0, 1], [2, 3]]);
+      assert.deepEqual(visit.segments.map(segment => segment.entry), ["visit-entry", "hard-cut"]);
+      const resumed = new Map(visit.slices.filter(row => row.segmentIndex === 1).map(row => [row.regionId, row]));
+      for (const [region, numerator, denominator] of [["take-region", "25725", "512"], ["room-region", "907", "16"]]) {
+        const slice = resumed.get(region);
+        assert.equal(slice.regionStartOffsetTicks, 2);
+        assert.equal(slice.phase.status, "integrated");
+        assert.deepEqual(slice.phase.start, { numerator, denominator });
+      }
+      await writeFile(join(directory, "tempo-cut-js.pcm"), renderFadedOverlap(after, test.limits, boundaries, sourceSegments), { flag: "wx" });
+    }
   }
   if (test.name === "faded-overlap") {
     const roomWave = await readFile(join(directory, "room-source.wav"));

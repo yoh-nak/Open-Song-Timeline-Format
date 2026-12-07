@@ -1,4 +1,7 @@
 {
+  "有限Visitの途中で飛んでも元のフェードを保持する": "在有限 Visit 切换后保留原始淡变",
+  "元のタイムラインで1 Tickを飛ばす有限Visitを開き直し、切り替え後のPCMを照合した。両SDKの参考ホストはフェードを最初からかけ直さず、元のリージョン上の位置と小数フレームの位相を使って同じ55フレームを出力した。": "重新打开跳过一个源 Tick 的有限 Visit 后核对 PCM。两个参考宿主使用原始区段位置和小数帧相位跨越切换点，输出相同的 55 帧，淡变没有重新开始。",
+  "The finite Visit selects source intervals [0, 1) and [2, 3), leaving a hard cut between them. Both references use the original region offsets and the fractional playback time at the cut. The resulting 55 PCM frames match byte for byte, including entry into the saved fade-out.": "有限 Visit 选择源区间 [0, 1) 和 [2, 3)，两者之间发生硬切。两个参考实现均使用原始区段偏移和切换点的小数帧播放位置。55 个 PCM 帧逐字节一致，包括进入已保存淡出的位置。",
   "テンポ変更の途中にあるフェードをサンプル単位で照合する": "逐样本核验跨越速度变化的淡变",
   "ステレオのフェードインの途中で128 BPMから96 BPMに切り替わる音声を、両SDKを使う参考ホストで出力した。48 kHzのステレオPCM 86フレームが一致し、テンポ境界の前後、フェードの折り返し、終端直前のサンプルを期待値と照合した。": "两种 SDK 的参考宿主渲染了从 128 BPM 跨到 96 BPM 的立体声淡入。48 kHz 的 86 个立体声 PCM 帧全部一致，速度边界前后、淡变转折和最后一帧的采样值均符合预期。",
   "A variable-tempo variant changes from 128 BPM to 96 BPM midway through the stereo fade-in. Both references use the exact frame position of each Tick boundary to evaluate the fade at every output sample. The resulting 86 stereo PCM frames match byte for byte, including the samples on both sides of the tempo change.": "可变速度测试在立体声淡入中途从 128 BPM 变为 96 BPM。两个参考实现均使用各 Tick 边界的精确帧位置来求取每个输出样本的淡变值。86 个立体声 PCM 帧逐字节一致，包括速度变化两侧的采样值。",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2453
+[Todos los registros](PROGRESS.md) · 2401–2454
+
+<a id="有限visitの途中で飛んでも元のフェードを保持する"></a>
+## Conservar el fundido original a través de un corte en una visita finita
+
+Se comprobó el PCM tras reabrir una visita finita que omite un Tick de origen. Ambos anfitriones conservaron las posiciones originales y la fase fraccionaria a través del corte, y produjeron los mismos 55 cuadros sin reiniciar el fundido.
 
 <a id="テンポ変更の途中にあるフェードをサンプル単位で照合する"></a>
 ## Comparar muestras del fundido durante un cambio de tempo

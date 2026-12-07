@@ -57,6 +57,13 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
         score_path = manifest["score"]["path"]
         score = json.loads(members[score_path])
         score["timeline"]["tempoChanges"].append({"at": 1 if overlap_render else 480, "bpm": 96})
+        if overlap_render:
+            score["timeline"]["sections"].extend([
+                {"id": "fade-entry", "start": 0, "duration": 1},
+                {"id": "fade-return", "start": 2, "duration": 1},
+            ])
+            score["performancePlans"] = [{"id": "fade-plan", "mode": "orderedFinite", "defaultRealization": "fixed",
+                "visits": [{"id": "fade-cut", "ordinal": 0, "sourceSectionIds": ["fade-entry", "fade-return"], "parts": []}]}]
         members[score_path] = encode(score)
         manifest["score"]["sha256"] = digest(members[score_path])
     channel = {"id": "take-track", "kind": "audioTrack", "audioChannels": 2, "gainDb": 0, "pan": 0, "mute": False,
@@ -357,7 +364,7 @@ def check_faded_overlap(bound, room):
     return moved.copy_bytes()
 
 
-def render_faded_overlap(project, expected_boundaries):
+def render_faded_overlap(project, expected_boundaries, source_segments=None):
     """Render the short two-region fixture in PCM16 stereo at 48 kHz."""
     production = json.loads(project.read_member(PRODUCTION).copy_bytes())
     placed = project.inspect_native_audio_region_placements(("take-region", "room-region"), 64)
@@ -371,8 +378,15 @@ def render_faded_overlap(project, expected_boundaries):
     widths = [end - start for start, end in zip(boundaries, boundaries[1:])]
     unit = prod(set(widths)) * prod({length for region in production["audioRegions"]
                                     for length in (region["fadeInTicks"], region["fadeOutTicks"]) if length})
-    frames = (boundaries[-1] + stride - 1) // stride
-    mixed = [[0, 0] for _ in range(frames)]
+    source_positions = []
+    visit_start = 0
+    for start, end in source_segments or [(0, duration)]:
+        first, last = boundaries[start], boundaries[end]
+        visit_end = visit_start + last - first
+        source_positions.extend(first + output_frame * stride - visit_start for output_frame in
+                                range((visit_start + stride - 1) // stride, (visit_end + stride - 1) // stride))
+        visit_start = visit_end
+    mixed = [[0, 0] for _ in source_positions]
     for row, position in zip(production["audioRegions"], placed, strict=True):
         assert position.start.source_tick == 0 and position.end.source_tick == duration
         assert (row["gainDb"], row["mute"]) == (0, False)
@@ -382,13 +396,10 @@ def render_faded_overlap(project, expected_boundaries):
             channels = wav.getnchannels()
             wav.setpos(position.source_start_frame)
             crop = wav.readframes(position.source_frame_count)
-        tick = 0
-        for frame in range(frames):
-            offset = frame * position.sample_rate_hz // 48_000 * channels * 2
+        for frame, at in enumerate(source_positions):
+            offset = at * position.sample_rate_hz // (stride * 48_000) * channels * 2
             values = struct.unpack_from("<" + "h" * channels, crop, offset)
-            at = frame * stride
-            while at >= boundaries[tick + 1]:
-                tick += 1
+            tick = next(index - 1 for index, boundary in enumerate(boundaries) if boundary > at)
             width = widths[tick]
             tick_numerator = tick * width + at - boundaries[tick]
             fade_in = unit // row["fadeInTicks"] // width * tick_numerator if row["fadeInTicks"] else unit
@@ -415,10 +426,24 @@ def main():
         mix_bound = bind_ostfp_production_wave(mix_input, mix_identity, LIMITS, "take", "pkg-take", TARGET_PATH, mix_take)
         mix_full = bind_ostfp_production_wave(mix_bound.copy_bytes(), mix_bound.identify(), LIMITS, "room", "pkg-room", "recordings/room.wav", mix_room)
         mix_moved = stage_ostfp_native_audio_region_move(mix_full.copy_bytes(), mix_full.identify(), LIMITS, "room-region", 0, 64)
-        pcm = render_faded_overlap(inspect_edition_ostfp(mix_moved.copy_bytes(), LIMITS), boundaries)
+        mix_project = inspect_edition_ostfp(mix_moved.copy_bytes(), LIMITS)
+        pcm = render_faded_overlap(mix_project, boundaries)
         assert len(pcm) == max(checks) + 1 and all(pcm[frame] == expected for frame, expected in checks.items())
         mix_inputs.append((label, mix_input, mix_identity, LIMITS, "take", "pkg-take", TARGET_PATH, mix_take, None))
         mix_outputs[label] = (mix_room, b"".join(struct.pack("<hh", *pair) for pair in pcm))
+        if tempo:
+            visit = mix_project.inspect_audio_visit("fade-plan", "fade-cut", 256)
+            source_segments = [(segment.source_start_tick, segment.source_end_tick) for segment in visit.segments]
+            assert source_segments == [(0, 1), (2, 3)]
+            assert [segment.entry for segment in visit.segments] == ["visit-entry", "hard-cut"]
+            resumed = {row.region_id: row for row in visit.slices if row.segment_index == 1}
+            assert all(row.region_start_offset_ticks == 2 and row.phase.status == "integrated" for row in resumed.values())
+            assert (resumed["take-region"].phase.start.numerator, resumed["take-region"].phase.start.denominator) == ("25725", "512")
+            assert (resumed["room-region"].phase.start.numerator, resumed["room-region"].phase.start.denominator) == ("907", "16")
+            cut = render_faded_overlap(mix_project, boundaries, source_segments)
+            assert len(cut) == 55 and cut[:24] == pcm[:24]
+            assert cut[24] == (13952, 4148) and cut[-1] == (476, 138)
+            cut_pcm = b"".join(struct.pack("<hh", *pair) for pair in cut)
     fade_cases = []
     for label, options, error in (
         ("faded-overlap", {"fades": (60, 120)}, None),
@@ -642,6 +667,7 @@ def main():
         assert expected_overlap == (directory / "faded-overlap-js.ostfp").read_bytes()
         for label, (_, pcm) in mix_outputs.items():
             assert pcm == (directory / f"{label}-js.pcm").read_bytes()
+        assert cut_pcm == (directory / "tempo-cut-js.pcm").read_bytes()
         mixed_peer = inspect_edition_ostfp((directory / "mixed-crop-js.ostfp").read_bytes(), LIMITS)
         mixed_local = inspect_edition_ostfp(mixed_cropped, LIMITS)
         for member in (PRODUCTION, "companions/expression.json", "companions/dsp.json", "shared/evidence.bin", TARGET_PATH):

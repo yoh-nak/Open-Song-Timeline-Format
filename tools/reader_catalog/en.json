@@ -1,4 +1,6 @@
 {
+  "有限Visitの途中で飛んでも元のフェードを保持する": "Preserve the original fade across a finite Visit cut",
+  "元のタイムラインで1 Tickを飛ばす有限Visitを開き直し、切り替え後のPCMを照合した。両SDKの参考ホストはフェードを最初からかけ直さず、元のリージョン上の位置と小数フレームの位相を使って同じ55フレームを出力した。": "The PCM was checked after reopening a finite Visit that skips one source Tick. Both reference hosts retained the original region positions and fractional frame phase across the cut and produced the same 55 frames without restarting the fade.",
   "テンポ変更の途中にあるフェードをサンプル単位で照合する": "Compare fade samples across a tempo change",
   "ステレオのフェードインの途中で128 BPMから96 BPMに切り替わる音声を、両SDKを使う参考ホストで出力した。48 kHzのステレオPCM 86フレームが一致し、テンポ境界の前後、フェードの折り返し、終端直前のサンプルを期待値と照合した。": "Reference hosts using both SDKs rendered a stereo fade-in that crosses from 128 BPM to 96 BPM. All 86 stereo PCM frames matched at 48 kHz. Samples around the tempo boundary, the turn in the fade and the final frame matched expected values.",
   "重なる音声リージョンのフェードをPCMで照合する": "Compare overlapping region fades in PCM",

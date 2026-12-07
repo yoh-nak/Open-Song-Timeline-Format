@@ -751,6 +751,8 @@ The device-free overlap fixture renders both reopened regions at 48 kHz with the
 
 A variable-tempo variant changes from 128 BPM to 96 BPM midway through the stereo fade-in. Both references use the exact frame position of each Tick boundary to evaluate the fade at every output sample. The resulting 86 stereo PCM frames match byte for byte, including the samples on both sides of the tempo change.
 
+The finite Visit selects source intervals [0, 1) and [2, 3), leaving a hard cut between them. Both references use the original region offsets and the fractional playback time at the cut. The resulting 55 PCM frames match byte for byte, including entry into the saved fade-out.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

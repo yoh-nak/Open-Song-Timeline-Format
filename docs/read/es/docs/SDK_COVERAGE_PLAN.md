@@ -756,6 +756,8 @@ La prueba de solapamiento sin dispositivo renderiza ambas regiones reabiertas a 
 
 Una variante cambia de 128 a 96 BPM en mitad del fundido de entrada estéreo. Ambas referencias calculan el fundido en cada muestra a partir del cuadro exacto de cada límite de Tick. Los 86 cuadros de PCM estéreo coinciden byte por byte, incluidas las muestras a ambos lados del cambio.
 
+La visita finita selecciona los intervalos de origen [0, 1) y [2, 3), con un corte entre ambos. Las dos referencias usan los desplazamientos originales de la región y la posición fraccionaria de reproducción en el corte. Los 55 cuadros PCM coinciden byte por byte, incluida la entrada en el fundido de salida guardado.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.
