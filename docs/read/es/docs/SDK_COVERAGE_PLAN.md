@@ -734,6 +734,8 @@ Al reabrir el proyecto, una sola lectura devuelve las posiciones de ambas region
 
 La prueba sin dispositivo renderiza los recortes reabiertos a PCM estéreo con signo de 16 bits a 48 kHz. Su política de referencia mantiene la muestra anterior durante la conversión de frecuencia y envía el recorte mono a ambos canales. Ambas ejecuciones coinciden byte por byte, incluido el silencio entre regiones. La política es específica de esta prueba.
 
+Una prueba preparada por el anfitrión acorta únicamente el recorte mono. Ambos SDK vuelven a abrir el paquete y el PCM de referencia confirma que la parte estéreo y el silencio anterior se conservan con exactitud. Se guardan ambos WAV y el paquete original en el historial. El anfitrión de Python verifica el guardado y deshacer de este recorte con control de revisión.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

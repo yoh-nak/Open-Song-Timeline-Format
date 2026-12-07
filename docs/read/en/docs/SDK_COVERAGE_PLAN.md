@@ -734,6 +734,8 @@ The reopened project exposes both native Audio Region placements in a single rea
 
 The device-free fixture renders the reopened crops to signed 16-bit stereo PCM at 48 kHz. Its reference policy holds the preceding source sample during rate conversion and sends the mono crop to both channels. The two SDK runs agree byte for byte, including the silence between regions. The policy is specific to this fixture.
 
+A host-authored fixture then shortens only the mono source crop. Both SDKs reopen the changed package, and the reference PCM confirms that the stereo part and preceding silence stay exact. The fixture retains both WAV members and the original package in history. The Python host verifies revision-checked Save and Undo for this crop.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

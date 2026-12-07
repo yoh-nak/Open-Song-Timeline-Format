@@ -107,6 +107,10 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
             manifest["documents"].append({"id": identifier, "role": role, "path": path, "family": evidence["profile"],
                                           "version": evidence["profileVersion"], "sha256": digest(members[path])})
     members["manifest.json"] = encode(manifest)
+    return write_fixture_package(members)
+
+
+def write_fixture_package(members):
     buffer = BytesIO()
     with ZipFile(buffer, "w", ZIP_STORED) as bundle:
         for name, data in members.items():
@@ -168,13 +172,16 @@ def render_reference_pcm(project, placed):
             left = struct.unpack_from("<h", crop, index * channels * 2)[0]
             right = struct.unpack_from("<h", crop, index * channels * 2 + 2)[0] if channels == 2 else left
             struct.pack_into("<hh", rendered, (starts[row.start.source_tick] + frame) * 4, left, right)
+    return rendered
+
+
+def check_original_pcm(rendered):
     assert list(struct.iter_unpack("<hh", rendered[:36])) == [
         (256, -128), (256, -128), (384, -192), (512, -256), (640, -320),
         (768, -384), (896, -448), (1024, -512), (1152, -576),
     ]
     assert not any(rendered[36:45_000])
     assert list(struct.iter_unpack("<hh", rendered[45_000:])) == [(512, 512), (640, 640), (768, 768), (896, 896)]
-    return rendered
 
 
 def check_second_reviewed_binding(archive, first, take, room, original_history_id):
@@ -205,7 +212,51 @@ def check_second_reviewed_binding(archive, first, take, room, original_history_i
     assert [row["resourceId"] for row in evidence["subject"]["bindings"]] == ["take", "room"]
     for identifier, expected in ((review.history_id, first), (original_history_id, archive)):
         assert restore_candidate_history_snapshot(twice, LIMITS, identifier, LIMITS).output.copy_bytes() == expected
-    return render_reference_pcm(reopened, placed)
+    rendered = render_reference_pcm(reopened, placed)
+    check_original_pcm(rendered)
+    return twice, rendered
+
+
+def write_room_crop_fixture(archive):
+    """Stage the host's scoped edit and reissue fixture evidence against the new subject."""
+    with ZipFile(BytesIO(archive)) as bundle:
+        members = {name: bundle.read(name) for name in bundle.namelist()}
+    manifest = json.loads(members["manifest.json"])
+    production = json.loads(members[PRODUCTION])
+    room = next(region for region in production["audioRegions"] if region["id"] == "room-region")
+    room.update(sourceStartFrame=3, sourceFrameCount=3)
+    members[PRODUCTION] = encode(production)
+    history_path = "history/before-room-crop.ostfp"
+    members[history_path] = archive
+    manifest["history"].append({"id": "before-room-crop", "path": history_path, "kind": "project",
+                                "formatVersion": "2.0.0", "sha256": digest(archive), "byteLength": len(archive)})
+    next(row for row in manifest["documents"] if row["path"] == PRODUCTION)["sha256"] = digest(members[PRODUCTION])
+    for row in manifest["documents"]:
+        if row["role"] in ("generation", "reproducibility"):
+            identifier = f"crop-{row['role']}"
+            members[row["path"]] = encode(build_package_evidence(manifest, row["role"], identifier))
+            row.update(id=identifier, sha256=digest(members[row["path"]]))
+    members["manifest.json"] = encode(manifest)
+    return write_fixture_package(members)
+
+
+def check_room_crop(archive, edited, original_pcm):
+    before = inspect_edition_ostfp(archive, LIMITS)
+    reopened = inspect_edition_ostfp(edited, LIMITS)
+    regions = ("room-region", "take-region")
+    original_room, original_take = before.inspect_native_audio_region_placements(regions, 64)
+    room, take = reopened.inspect_native_audio_region_placements(regions, 64)
+    assert take == original_take
+    assert (room.start, room.end, room.source_asset_id) == (original_room.start, original_room.end, original_room.source_asset_id)
+    assert (room.source_start_frame, room.source_frame_count) == (3, 3)
+    for name in before.member_paths:
+        if name not in ("manifest.json", PRODUCTION, "evidence/generation.json", "evidence/reproducibility.json"):
+            assert before.read_member(name).copy_bytes() == reopened.read_member(name).copy_bytes()
+    assert restore_candidate_history_snapshot(edited, LIMITS, "before-room-crop", LIMITS).output.copy_bytes() == archive
+    rendered = render_reference_pcm(reopened, (room, take))
+    assert rendered[:45_000] == original_pcm[:45_000]
+    assert list(struct.iter_unpack("<hh", rendered[45_000:])) == [(640, 640), (768, 768), (896, 896), (0, 0)]
+    return rendered
 
 
 def main():
@@ -257,7 +308,9 @@ def main():
     assert json.loads(rebound.read_member("evidence/generation.json").copy_bytes())["id"] == "bound-generation"
     assert rebound.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
     assert restore_candidate_history_snapshot(reviewed_candidate, LIMITS, reviewed.history_id, LIMITS).output.copy_bytes() == active
-    rendered = check_second_reviewed_binding(active, reviewed_candidate, take, room, reviewed.history_id)
+    twice, rendered = check_second_reviewed_binding(active, reviewed_candidate, take, room, reviewed.history_id)
+    cropped = write_room_crop_fixture(twice)
+    crop_pcm = check_room_crop(twice, cropped, rendered)
 
     wrong_project = fixture(take, room, project_id="different-project")
     wrong_metadata = fixture(take, room, frame_count=9)
@@ -285,7 +338,10 @@ def main():
     with TemporaryDirectory() as tmp:
         directory = Path(tmp)
         (directory / "room-source.wav").write_bytes(room)
+        (directory / "before-room-crop.ostfp").write_bytes(twice)
+        (directory / "room-crop.ostfp").write_bytes(cropped)
         check_revision_guarded_recovery(directory / "wave-binding-py.sqlite", active, reviewed_candidate, wrong_project, reviewed.history_id)
+        check_revision_guarded_recovery(directory / "crop-save-py.sqlite", twice, cropped, wrong_project, "before-room-crop")
         cases = []
         for name, archive, expected_identity, limits, resource, asset, path, wav, error in [
                 ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
@@ -312,6 +368,7 @@ def main():
         (directory / "cases.json").write_bytes(encode(cases))
         subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory], check=True, timeout=30)
         assert rendered == (directory / "reopened-regions-js.pcm").read_bytes()
+        assert crop_pcm == (directory / "room-crop-js.pcm").read_bytes()
         for label, result in (("correct", candidate), ("companions", shared_candidate), ("history", history_candidate),
                               ("reviewed-evidence", reviewed_candidate)):
             with ZipFile(BytesIO(result)) as py, ZipFile(directory / f"{label}-bound-js.ostfp") as js:
@@ -327,7 +384,7 @@ def main():
                             if document["path"] in rewritten:
                                 del document["sha256"]  # Member digests were independently verified by each reader.
                     assert manifests[0] == manifests[1]
-    print("PASS installed Production WAV binding: sequential review, identical 48 kHz PCM, revision-checked save and Undo, and twelve refusals")
+    print("PASS installed Production WAV binding: sequential review, scoped crop and identical 48 kHz PCM, revision-checked save and Undo, and twelve refusals")
 
 
 if __name__ == "__main__":

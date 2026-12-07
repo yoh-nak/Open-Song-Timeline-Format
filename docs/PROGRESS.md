@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 片方の音声リージョンだけを切り詰めて再読込する
+
+参考ホストでモノラル側の切り出しを4フレームから3フレームに変更した。両SDKで再読込し、ステレオ側の配置とPCMを保持しながら、モノラル側の出力だけが意図どおり変わることを確認した。Python側では改訂を照合して保存とUndoも検証した。
+
 ## 再読込した二つのWAVから48 kHzのPCMを照合する
 
 二つの束縛を持つOSTFPを開き直し、保存済みの切り出し範囲を出力した。参考処理では変換時に直前のサンプルを保持し、モノラルを左右に配った。両SDKで、素材間の無音を含むステレオPCMがバイト単位で一致した。

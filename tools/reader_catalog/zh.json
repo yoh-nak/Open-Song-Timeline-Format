@@ -1,4 +1,7 @@
 {
+  "片方の音声リージョンだけを切り詰めて再読込する": "仅缩短一个音频区段的裁剪并重新打开项目",
+  "参考ホストでモノラル側の切り出しを4フレームから3フレームに変更した。両SDKで再読込し、ステレオ側の配置とPCMを保持しながら、モノラル側の出力だけが意図どおり変わることを確認した。Python側では改訂を照合して保存とUndoも検証した。": "参考宿主将单声道裁剪从四帧缩短至三帧。两种 SDK 重新打开包后确认立体声位置及 PCM 得到保留，而单声道输出的起始采样点和末尾按预期变化。Python 宿主还通过修订号验证了保存与撤销。",
+  "A host-authored fixture then shortens only the mono source crop. Both SDKs reopen the changed package, and the reference PCM confirms that the stereo part and preceding silence stay exact. The fixture retains both WAV members and the original package in history. The Python host verifies revision-checked Save and Undo for this crop.": "宿主制作的测试包仅缩短单声道源裁剪。两种 SDK 重新打开修改后的包，通过参考 PCM 确认立体声片段及单声道之前的静音保持一致。测试包保留两个 WAV，并在历史中保留原始包。Python 宿主验证此次裁剪的保存和撤销是否检查修订号。",
   "再読込した二つのWAVから48 kHzのPCMを照合する": "比较两个重新打开的 WAV 产生的 48 kHz PCM",
   "二つの束縛を持つOSTFPを開き直し、保存済みの切り出し範囲を出力した。参考処理では変換時に直前のサンプルを保持し、モノラルを左右に配った。両SDKで、素材間の無音を含むステレオPCMがバイト単位で一致した。": "重新打开包含两条绑定的 OSTFP，并渲染已保存的裁剪区段。参考处理在转换采样率时保持前一个样本，并将单声道送往左右通道。两种 SDK 生成的立体声 PCM 逐字节一致，包括素材之间的静音。",
   "The device-free fixture renders the reopened crops to signed 16-bit stereo PCM at 48 kHz. Its reference policy holds the preceding source sample during rate conversion and sends the mono crop to both channels. The two SDK runs agree byte for byte, including the silence between regions. The policy is specific to this fixture.": "无需设备的测试将重新打开的裁剪区段渲染为 48 kHz 的有符号 16 位立体声 PCM。参考做法在转换采样率时保持前一个样本，并将单声道裁剪送往两个通道。两种 SDK 的输出逐字节一致，包括区段之间的静音。该做法仅用于此测试。",

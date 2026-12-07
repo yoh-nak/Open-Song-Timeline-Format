@@ -83,6 +83,14 @@ for (const test of cases) {
       assert.deepEqual(Buffer.from(twiceReopened.resolveResource("mix/production.json", "productionAsset", resource).copyBytes()), originalWave);
     }
     await writeFile(join(directory, "reopened-regions-js.pcm"), renderReferencePcm(twiceReopened, placed, test.limits), { flag: "wx" });
+    const croppedBytes = await readFile(join(directory, "room-crop.ostfp"));
+    const cropped = await inspectEditionOstfp(croppedBytes, test.limits);
+    const cropPlacements = cropped.inspectNativeAudioRegionPlacements(regions, 64);
+    assert.deepEqual(cropPlacements[1], placed[1]);
+    assert.deepEqual(cropPlacements[0], { ...placed[0], sourceStartFrame: 3, sourceFrameCount: 3 });
+    const beforeCrop = await restoreCandidateHistorySnapshot(croppedBytes, test.limits, "before-room-crop", test.limits);
+    assert.deepEqual(Buffer.from(beforeCrop.output.copyBytes()), await readFile(join(directory, "before-room-crop.ostfp")));
+    await writeFile(join(directory, "room-crop-js.pcm"), renderReferencePcm(cropped, cropPlacements, test.limits), { flag: "wx" });
     const secondEvidence = JSON.parse(Buffer.from(twiceReopened.readMember("evidence/reproducibility.json").copyBytes()));
     assert.equal(secondEvidence.id, "room-reproducibility");
     assert.equal(secondEvidence.assertion, "unknown");

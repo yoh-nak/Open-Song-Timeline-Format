@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2442
+[All entries](PROGRESS.md) · 2401–2443
+
+<a id="片方の音声リージョンだけを切り詰めて再読込する"></a>
+## Shorten one Audio Region crop and reopen the project
+
+The reference host shortened the mono crop from four frames to three. Both SDKs reopened the package and confirmed the stereo placement and PCM were preserved, with the expected change to the start sample and end of the mono output. The Python host also checked Save and Undo by revision.
 
 <a id="再読込した二つのwavから48-khzのpcmを照合する"></a>
 ## Compare 48 kHz PCM from two reopened WAVs

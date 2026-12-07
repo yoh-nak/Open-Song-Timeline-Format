@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2442
+[Todos los registros](PROGRESS.md) · 2401–2443
+
+<a id="片方の音声リージョンだけを切り詰めて再読込する"></a>
+## Acortar el recorte de una región de audio y volver a abrir el proyecto
+
+El anfitrión de referencia redujo el recorte mono de cuatro cuadros a tres. Ambos SDK volvieron a abrir el paquete y verificaron que se conservaban la posición y el PCM estéreo, con los cambios esperados en la muestra inicial y el final de la salida mono. El anfitrión de Python también comprobó el guardado y deshacer por revisión.
 
 <a id="再読込した二つのwavから48-khzのpcmを照合する"></a>
 ## Comparar PCM de 48 kHz a partir de dos WAV reabiertos

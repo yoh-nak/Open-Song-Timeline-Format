@@ -1,4 +1,6 @@
 {
+  "片方の音声リージョンだけを切り詰めて再読込する": "Shorten one Audio Region crop and reopen the project",
+  "参考ホストでモノラル側の切り出しを4フレームから3フレームに変更した。両SDKで再読込し、ステレオ側の配置とPCMを保持しながら、モノラル側の出力だけが意図どおり変わることを確認した。Python側では改訂を照合して保存とUndoも検証した。": "The reference host shortened the mono crop from four frames to three. Both SDKs reopened the package and confirmed the stereo placement and PCM were preserved, with the expected change to the start sample and end of the mono output. The Python host also checked Save and Undo by revision.",
   "再読込した二つのWAVから48 kHzのPCMを照合する": "Compare 48 kHz PCM from two reopened WAVs",
   "二つの束縛を持つOSTFPを開き直し、保存済みの切り出し範囲を出力した。参考処理では変換時に直前のサンプルを保持し、モノラルを左右に配った。両SDKで、素材間の無音を含むステレオPCMがバイト単位で一致した。": "The OSTFP was reopened with both bindings and the saved crops were rendered. The reference holds the preceding sample during rate conversion and sends mono to both channels. The two SDK runs produced byte-identical stereo PCM, including the silence between sources.",
   "束縛した二つのWAVの配置を再読込する": "Reopen both bound WAV placements",
