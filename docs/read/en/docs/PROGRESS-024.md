@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2352
+[All entries](PROGRESS.md) · 2301–2353
+
+<a id="clap参照ホストをwindows標準の検索パスで起動する"></a>
+## Run the CLAP reference host with only the Windows system search path
+
+The MinGW CLAP reference host now links its compiler runtime statically. Run the reference host and the independent validator with only Windows system directories in the search path. Formal release is on hold.
 
 <a id="先読みリミッターのブロック分割を照合する"></a>
 ## Compare lookahead limiter block partitions

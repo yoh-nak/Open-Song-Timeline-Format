@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2352
+[Todos los registros](PROGRESS.md) · 2301–2353
+
+<a id="clap参照ホストをwindows標準の検索パスで起動する"></a>
+## Ejecutar el anfitrión CLAP de referencia con la ruta de búsqueda del sistema de Windows
+
+El anfitrión CLAP de referencia compilado con MinGW enlaza estáticamente el entorno de ejecución del compilador. El anfitrión y el validador independiente se ejecutan con solo los directorios de sistema de Windows en la ruta de búsqueda. La publicación formal queda en espera.
 
 <a id="先読みリミッターのブロック分割を照合する"></a>
 ## Comparar distintas divisiones de bloques del limitador con anticipación

@@ -60,6 +60,10 @@ if(BUILD_TESTING)
     target_compile_features(portable_dsp_clap_test PRIVATE cxx_std_17)
     target_include_directories(portable_dsp_clap_test SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
     target_link_libraries(portable_dsp_clap_test PRIVATE PortableDSP::portable_dsp Threads::Threads ${CMAKE_DL_LIBS})
+    if(MINGW)
+        # Run the reference host with the same system-only PATH as the modules.
+        target_link_options(portable_dsp_clap_test PRIVATE -static)
+    endif()
     add_test(NAME portable_dsp_clap_host COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap>)
     set_tests_properties(portable_dsp_clap_host PROPERTIES TIMEOUT 30)
     add_test(NAME portable_dsp_clap_limiter_host

@@ -40,6 +40,8 @@ Las pruebas de checkpoints de Distributed Session 0.7 fijo en los SDK instalados
 
 Los módulos CLAP opcionales compilados con MinGW en Windows enlazan estáticamente el entorno de ejecución del compilador. Los efectos de ganancia y limitación, los instrumentos de una y ocho voces y los tres plug-ins de prueba pasaron clap-validator 0.4.1 con solo directorios de sistema de Windows en `PATH`. [Compilación y distribución](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+El anfitrión de referencia compilado con MinGW también enlaza estáticamente el entorno de ejecución del compilador. Sus cuatro pruebas se ejecutaron con solo los directorios de sistema de Windows en la ruta de búsqueda de ejecutables.
+
 El host de referencia OSTF Tools en el mismo proceso vuelve a comprobar permisos después de leer el estado nativo. Las pruebas VST3 y CLAP de Windows verifican desconectar durante lectura de catálogo, Preview, Apply, recuperación de recibo y deshacer. Mientras la publicación Project Sync está pendiente, un reenvío autorizado recupera el resultado confirmado e informa la espera. Las nuevas escrituras y el deshacer confirmado esperan la publicación. No se verificaron DAW independientes ni transporte externo. [Reproducción con plugins nativos](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
 Las cuatro ediciones conectan la primera edición simulada de parámetros con la reproducción en VST3 y CLAP nativos de Windows. El recorrido incluye propuestas obsoletas tras cambios de catálogo, recibos separados por llamante y recuperación de la publicación Project Sync. [Guía del cliente común](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

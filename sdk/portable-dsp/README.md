@@ -3654,6 +3654,8 @@ ctest --test-dir clap-build -C Release --output-on-failure
 
 Windows builds using MinGW link the compiler runtime into the CLAP modules. A host can load the modules without finding the compiler’s DLLs on its `PATH`. Include applicable toolchain runtime notices when distributing the binaries.
 
+The MinGW reference host also links its compiler runtime statically. After building, CTest can run the host tests with `PATH` limited to the Windows system directories. The independent validator can run in the same environment when configured by absolute path.
+
 The test host loads the built module and checks stereo Float32 processing, separate input and output buffers, and in-place processing. The Gain parameter uses linear amplitude. Automation applies at its frame offset. For multiple gain changes at the same offset, the last one applies.
 
 This preview has a single gain parameter and stereo audio ports. DAW validation and a custom interface are pending. If you distribute the module, retain the MIT notices for Portable DSP and the CLAP SDK.

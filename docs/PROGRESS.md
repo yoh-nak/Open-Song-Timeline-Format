@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAP参照ホストをWindows標準の検索パスで起動する
+
+MinGWでビルドするCLAP参照ホストにもコンパイラのランタイムを静的リンクした。Windowsの標準ディレクトリだけを検索する環境で、参照ホストと独立バリデーターを実行する。正式リリースは保留。
+
 ## 先読みリミッターのブロック分割を照合する
 
 CLAPの参照ホストで、48 kHzと44.1 kHzのステレオ入力を一定長と不揃いなブロックに分け、出力をサンプル単位で比較する。入出力に同じバッファーを使った場合も照合する。正式リリースは保留。

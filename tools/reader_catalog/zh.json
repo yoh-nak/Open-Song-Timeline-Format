@@ -1,4 +1,7 @@
 {
+  "The Windows MinGW reference host also links the compiler runtime statically. Its four host tests ran with only Windows system directories on the executable search path.": "Windows MinGW 参考宿主同样静态链接编译器运行库。可执行文件搜索路径仅包含 Windows 系统目录时，四项宿主测试均已运行。",
+  "CLAP参照ホストをWindows標準の検索パスで起動する": "通过 Windows 系统搜索路径启动 CLAP 参考宿主",
+  "MinGWでビルドするCLAP参照ホストにもコンパイラのランタイムを静的リンクした。Windowsの標準ディレクトリだけを検索する環境で、参照ホストと独立バリデーターを実行する。正式リリースは保留。": "MinGW 构建的 CLAP 参考宿主现已静态链接编译器运行库。参考宿主和独立验证器在搜索路径仅包含 Windows 系统目录的环境中运行。正式发布暂缓。",
   "The CLAP host regression compares the lookahead limiter's exact stereo output across regular and irregular block lengths, including in-place buffers and both activation sample rates.": "CLAP 宿主回归测试在两种激活采样率下比较规则与不规则块长的前瞻限制器立体声输出，也检查原位缓冲区处理。",
   "CLAPの参照ホストで、48 kHzと44.1 kHzのステレオ入力を一定長と不揃いなブロックに分け、出力をサンプル単位で比較する。入出力に同じバッファーを使った場合も照合する。正式リリースは保留。": "CLAP 参考宿主将 48 kHz 和 44.1 kHz 的立体声输入拆分成规则块和不规则块，逐样本比较输出，并验证输入输出共用缓冲区的情形。正式发布暂缓。",
   "先読みリミッターのブロック分割を照合する": "对照前瞻限制器的不同块划分",

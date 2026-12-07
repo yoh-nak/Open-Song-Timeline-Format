@@ -40,6 +40,8 @@ PythonとJavaScriptの即時編集参照ホストは共通の出力スキーマ�
 
 WindowsのMinGWでビルドする任意のCLAPモジュールは、コンパイラーのランタイムを静的にリンクします。ゲイン、リミッター、単音・8音の音源、および試験用プラグイン3種が、Windowsのシステムディレクトリーだけを `PATH` に設定してclap-validator 0.4.1を通過しました。 [ビルドと配布](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+WindowsのMinGW参照ホストもコンパイラーのランタイムを静的にリンクします。実行ファイルの検索パスをWindows標準ディレクトリだけに限定して、4件のホスト試験を実行しました。
+
 同一プロセスのOSTF Tools参照ホストは、実プラグインの状態取得後にローカルクライアントの権限を再確認します。WindowsのVST3・CLAP試験では、カタログ取得、Preview、Apply、確定結果の照会、Undoの途中で切断した場合を検証します。Project Syncへの通知待ちでも、許可済みの同一要求を再送すると確定結果と通知待ちの状態を取得できます。新しい書き込みと確認済みのUndoは通知完了を待ちます。独立DAW接続と外部搬送は未検証です。 [実プラグインでの再現](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
 4言語の閲覧版は、模擬パラメーター編集の最初の例から、Windowsの実VST3・CLAPでの再現手順へ案内します。カタログの変更で古くなった提案、呼び出し元ごとの確定結果、Project Syncの通知復旧を扱います。 [共通クライアントの手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

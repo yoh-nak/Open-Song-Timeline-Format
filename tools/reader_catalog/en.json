@@ -1,4 +1,6 @@
 {
+  "CLAP参照ホストをWindows標準の検索パスで起動する": "Run the CLAP reference host with only the Windows system search path",
+  "MinGWでビルドするCLAP参照ホストにもコンパイラのランタイムを静的リンクした。Windowsの標準ディレクトリだけを検索する環境で、参照ホストと独立バリデーターを実行する。正式リリースは保留。": "The MinGW CLAP reference host now links its compiler runtime statically. Run the reference host and the independent validator with only Windows system directories in the search path. Formal release is on hold.",
   "CLAPの参照ホストで、48 kHzと44.1 kHzのステレオ入力を一定長と不揃いなブロックに分け、出力をサンプル単位で比較する。入出力に同じバッファーを使った場合も照合する。正式リリースは保留。": "The CLAP reference host divides stereo input at 48 kHz and 44.1 kHz into regular and uneven blocks, then compares the output sample by sample. It also checks processing with the same input and output buffer. Formal release is on hold.",
   "先読みリミッターのブロック分割を照合する": "Compare lookahead limiter block partitions",
   "試聴範囲内の拍子変更について、Source Tickと正確な音声フレーム位置をスコアクロックへ出力する。計測SVGにも変更後の拍子を示し、テンポ変更と同じ位置ではマーカーを共有する。正式リリースは保留。": "The score clock reports the Source Tick and exact audio-frame position of each meter change in the excerpt. The measurement SVG labels the new time signature and shares a marker with a tempo change at the same position. Formal release is on hold.",

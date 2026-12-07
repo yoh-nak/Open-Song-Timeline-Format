@@ -40,6 +40,8 @@ Python 和 JavaScript 即时编辑参考宿主共用输出架构。Windows 上�
 
 使用 MinGW 构建的 Windows 可选 CLAP 模块静态链接编译器运行库。在 `PATH` 仅包含 Windows 系统目录时，增益和限幅效果器、单音和八音乐器，以及三个测试插件均通过了 clap-validator 0.4.1。 [构建与分发](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+Windows MinGW 参考宿主同样静态链接编译器运行库。可执行文件搜索路径仅包含 Windows 系统目录时，四项宿主测试均已运行。
+
 同进程 OSTF Tools 参考宿主在读取原生状态后再次检查本地客户端权限。Windows VST3 和 CLAP 测试核对目录读取、Preview、Apply、回执恢复和撤销期间断开连接的情况。Project Sync 待发布时，获授权的重发仍能取回已提交结果并报告待发布状态。新写入与已确认的撤销等待发布。独立 DAW 接入与外部传输尚未验证。 [实机插件复现](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
 四种语言阅读版从首次模拟参数编辑引导至 Windows 实机 VST3 和 CLAP 复现步骤，涵盖目录变更后过期的提案、按调用方隔离回执及 Project Sync 发布恢复。 [共用客户端步骤](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
