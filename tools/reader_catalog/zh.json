@@ -1,4 +1,7 @@
 {
+  "The source ZIP jobs require both the chord WAV and the WAV tool regression to be registered in the separate installed-library consumer on Linux, macOS and Windows.": "Linux、macOS 和 Windows 的源代码 ZIP 作业要求独立使用已安装库的示例同时注册和弦 WAV 与 WAV 工具的回归测试。",
+  "Linux、macOS、Windowsの配布ZIP試験で、インストール済みライブラリを使う独立サンプルに和音WAVとWAVツールの両試験が登録されていることを確認する。正式リリースは保留。": "从源代码 ZIP 运行和弦与 WAV 工具测试",
+  "配布ZIPから和音とWAVツールの試験を実行する": "Linux、macOS 和 Windows 的源代码 ZIP 作业确认，链接已安装库的独立示例同时注册和弦 WAV 与 WAV 工具测试。正式发布暂缓。",
   "The installed C++ chord example can also write a playable stereo PCM16 WAV to an unused path. The test reads it independently, checks note and envelope positions, verifies silence after the release, and checks that a repeat request preserves the file.": "使用已安装库的 C++ 和弦示例还可以在未使用的路径写入可播放的立体声 PCM16 WAV。测试独立读取文件，检查音符与包络位置、释放后的静音以及重复请求时文件是否保持原样。",
   "和音サンプルから48 kHzステレオのPCM16 WAVを書き出す。既存のWAVツールとヘッダー生成や新規ファイル作成を共有する。出力を読み直し、各音の位置、リリース後の無音、既存ファイルの保持を検証する。正式リリースは保留。": "和弦示例写入 48 kHz 立体声 PCM16 WAV，并与现有 WAV 工具共用头部写入和独占创建文件的逻辑。测试回读输出，验证音符位置、释放后的静音与已有文件的保留。正式发布暂缓。",
   "独立C++の和音サンプルから再生用WAVを書き出す": "从独立 C++ 和弦示例导出可播放的 WAV",

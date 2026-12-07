@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2355
+[Todos los registros](PROGRESS.md) · 2301–2356
+
+<a id="配布zipから和音とwavツールの試験を実行する"></a>
+## En Linux, macOS y Windows, se comprueba que el ejemplo autónomo compilado contra la biblioteca instalada registre las dos pruebas: WAV de acordes y herramienta WAV. La publicación formal queda en espera.
+
+Ejecutar las pruebas del acorde y de la herramienta WAV desde el ZIP de código fuente
 
 <a id="独立cの和音サンプルから再生用wavを書き出す"></a>
 ## Exportar un WAV reproducible desde el ejemplo autónomo de acordes en C++

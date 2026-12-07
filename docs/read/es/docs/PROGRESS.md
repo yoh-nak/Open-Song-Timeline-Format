@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2301–2355](PROGRESS-024.md) | — | Exportar un WAV reproducible desde el ejemplo autónomo de acordes en C++ |
+| [2301–2356](PROGRESS-024.md) | — | En Linux, macOS y Windows, se comprueba que el ejemplo autónomo compilado contra la biblioteca instalada registre las dos pruebas: WAV de acordes y herramienta WAV. La publicación formal queda en espera. |
 | [2201–2300](PROGRESS-023.md) | — | Renderizar instrumentos C de Portable DSP directamente en búferes por canal |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2100](PROGRESS-021.md) | — | Generar cuatro compases con los ID de clip del proyecto |

@@ -733,6 +733,8 @@ MCP 示例客户端利用独立分析服务器比较写出的 WAV 和输入，�
 
 使用已安装库的 C++ 和弦示例还可以在未使用的路径写入可播放的立体声 PCM16 WAV。测试独立读取文件，检查音符与包络位置、释放后的静音以及重复请求时文件是否保持原样。
 
+Linux、macOS 和 Windows 的源代码 ZIP 作业要求独立使用已安装库的示例同时注册和弦 WAV 与 WAV 工具的回归测试。
+
 C++ 的 `SineVoicePool` 将音符分配至预留容量。应用选择事件与存储预算。释放期间槽位保持占用。调用方可严格拒绝整个块，也可只丢弃未获分配的 Note On 并读取其数量。Windows 验证两种策略、槽位复用、重新触发、平面输出，以及与独立声部组合完全一致。 [声部分配 API](../sdk/portable-dsp/README.md#sine-voice-pool)
 
 C ABI 1 声部池沿用交错 Float32 的现有正弦波事件格式。安装后 C 示例检查声部耗尽、释放边界处复用、超预算拒绝与重置。Windows DLL 保留 ABI 1 的全部既有导出。 [C 声部池](../sdk/portable-dsp/README.md#c-abi-sine-voice-pool)

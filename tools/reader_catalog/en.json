@@ -1,4 +1,6 @@
 {
+  "Linux、macOS、Windowsの配布ZIP試験で、インストール済みライブラリを使う独立サンプルに和音WAVとWAVツールの両試験が登録されていることを確認する。正式リリースは保留。": "Run the chord and WAV tool tests from the source ZIP",
+  "配布ZIPから和音とWAVツールの試験を実行する": "The Linux, macOS and Windows source ZIP jobs confirm that the chord WAV and WAV tool tests are both registered in the standalone example built against the installed library. Formal release is on hold.",
   "和音サンプルから48 kHzステレオのPCM16 WAVを書き出す。既存のWAVツールとヘッダー生成や新規ファイル作成を共有する。出力を読み直し、各音の位置、リリース後の無音、既存ファイルの保持を検証する。正式リリースは保留。": "The chord example writes a 48 kHz stereo PCM16 WAV and shares header writing and exclusive output creation with the existing WAV tool. The test reads the output back to verify note positions, silence after releases and preservation of an existing file. Formal release is on hold.",
   "独立C++の和音サンプルから再生用WAVを書き出す": "Export a playable WAV from the standalone C++ chord example",
   "和音のイベント列をボイスプールに渡し、一括処理と8フレーム、17フレーム単位の処理を比較する。境界上のイベントは次のブロックで処理し、各ボイスを個別に合成した結果とサンプル単位で照合する。正式リリースは保留。": "The chord example feeds its events to the voice pool in one block and in blocks of 8 and 17 frames. Events on a boundary go into the next block. The result is compared sample by sample with a mix of individual voices. Formal release is on hold.",

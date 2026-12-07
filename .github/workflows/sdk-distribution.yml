@@ -470,9 +470,17 @@ jobs:
           cmake --install "$work/build" --config Release --prefix "$work/install"
           cmake -S "$work/source/tests/cmake-package" -B "$work/core-probe" -DCMAKE_PREFIX_PATH="$work/install"
           cp -R "$work/source/examples/standalone" "$work/consumer"
-          cmake -S "$work/consumer" -B "$work/consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/install"
+          cmake -S "$work/consumer" -B "$work/consumer-build" -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$work/install" -DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF \
+            -DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF -DPython3_EXECUTABLE:FILEPATH="$(command -v python)"
           cmake --build "$work/consumer-build" --config Release
-          ctest --test-dir "$work/consumer-build" -C Release --output-on-failure
+          ctest --test-dir "$work/consumer-build" -C Release --show-only=json-v1 | python -c '
+          import json, sys
+          expected = {"portable_dsp_wav_gain", "portable_dsp_standalone_chord_wav"}
+          missing = expected - {test["name"] for test in json.load(sys.stdin)["tests"]}
+          if missing:
+              sys.exit("Missing standalone WAV tests: " + ", ".join(sorted(missing)))'
+          ctest --test-dir "$work/consumer-build" -C Release --output-on-failure --no-tests=error
       - name: Build and consume the optional C ABI
         run: |
           work="$RUNNER_TEMP/portable-dsp"
@@ -678,8 +686,10 @@ jobs:
             cmake --build $build --config Release
             if ($example -eq 'standalone') {
               $tests = ctest --test-dir $build -C Release --show-only=json-v1 | ConvertFrom-Json
-              if ('portable_dsp_wav_gain' -notin $tests.tests.name) {
-                throw 'The standalone WAV regression was not registered.'
+              foreach ($expectedTest in 'portable_dsp_wav_gain', 'portable_dsp_standalone_chord_wav') {
+                if ($expectedTest -notin $tests.tests.name) {
+                  throw "The standalone test $expectedTest was not registered."
+                }
               }
             }
             ctest --test-dir $build -C Release --output-on-failure --no-tests=error

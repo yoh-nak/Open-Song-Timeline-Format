@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2355
+[All entries](PROGRESS.md) · 2301–2356
+
+<a id="配布zipから和音とwavツールの試験を実行する"></a>
+## The Linux, macOS and Windows source ZIP jobs confirm that the chord WAV and WAV tool tests are both registered in the standalone example built against the installed library. Formal release is on hold.
+
+Run the chord and WAV tool tests from the source ZIP
 
 <a id="独立cの和音サンプルから再生用wavを書き出す"></a>
 ## Export a playable WAV from the standalone C++ chord example

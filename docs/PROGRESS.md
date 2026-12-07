@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 配布ZIPから和音とWAVツールの試験を実行する
+
+Linux、macOS、Windowsの配布ZIP試験で、インストール済みライブラリを使う独立サンプルに和音WAVとWAVツールの両試験が登録されていることを確認する。正式リリースは保留。
+
 ## 独立C++の和音サンプルから再生用WAVを書き出す
 
 和音サンプルから48 kHzステレオのPCM16 WAVを書き出す。既存のWAVツールとヘッダー生成や新規ファイル作成を共有する。出力を読み直し、各音の位置、リリース後の無音、既存ファイルの保持を検証する。正式リリースは保留。
