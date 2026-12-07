@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## BusのゲインとパンのオートメーションをVisit編集で保持する
+
+サイドチェーンへ直接つながるBusのゲインとパンについて、段階式・線形オートメーションを元のSource Tickで照合した。WindowsのJavaScript・Pythonで110ステレオフレームを確認し、フェーダー後にだけ制御が反映されることを確かめた。反復区間の指定解除では両レーンと素材を保ったまま同じアーカイブを生成し、Undoで元のバイト列を復元した。
+
 ## Busのフェーダー前の信号とミュートの扱いを検証する
 
 2本のAudio Trackを直接受けるBusでは、Visit編集時にフェーダー前の接続も保持できるようにした。WindowsのJavaScript・Python参照ホストで、フェーダー後にだけBusのゲインとパンがかかることを110ステレオフレームで照合した。Busをミュートするとマスターへの経路が閉じ、検出信号は接続の設定に従って維持または遮断された。検出信号を維持する接続で反復区間の指定解除を保存し、Undoで元のOSTFPを復元した。

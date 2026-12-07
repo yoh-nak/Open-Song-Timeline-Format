@@ -730,17 +730,24 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-pan-muted-ignore", "preFader", False, False, True, "alternate-comp", "passes"),
         ("stereo-bus-pan-muted-follow", "preFader", False, True, True, "alternate-comp", "muted"),
         ("stereo-bus-pan-muted-cleared", "preFader", False, False, True, "room-comp", "passes"),
+        ("stereo-bus-pan-step-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-pan-linear-pre", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-pan-linear-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-bus-pan-linear-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         bus = label.startswith("stereo-bus-")
+        bus_linear = label.startswith("stereo-bus-pan-linear-")
+        bus_automated = bus_linear or label == "stereo-bus-pan-step-post"
+        detector_source = "key-bus" if bus else "room-track"
         bus_pan = 0.5 if label.startswith("stereo-bus-pan-") else 0
         bus_muted = label.startswith("stereo-bus-pan-muted-")
         stereo_wav = label.startswith("fir-wav-stereo-")
         channels = 2 if stereo_wav or label.startswith("stereo-") else 1
         source_pan = 0.5 if label.startswith("fir-wav-stereo-pan-") else 0
-        automated_pan = label.startswith("fir-wav-stereo-pan-automation-")
-        automated_gain = label.startswith("fir-wav-stereo-pan-automation-gain-")
-        linear = label.startswith("fir-wav-stereo-pan-automation-gain-linear-")
-        linear_boundaries = label.startswith("fir-wav-stereo-pan-automation-gain-linear-boundaries-")
+        automated_pan = bus_automated or label.startswith("fir-wav-stereo-pan-automation-")
+        automated_gain = bus_automated or label.startswith("fir-wav-stereo-pan-automation-gain-")
+        linear = bus_linear or label.startswith("fir-wav-stereo-pan-automation-gain-linear-")
+        linear_boundaries = bus_linear or label.startswith("fir-wav-stereo-pan-automation-gain-linear-boundaries-")
         parallel = stereo_wav and label != "fir-wav-stereo-shared"
         kernel_channels = 2 if parallel else 1
         fir_taps = ((1, 0.75), (0.5, -0.25) if parallel else (1, 0.75))
@@ -776,11 +783,11 @@ def check_visit_sidechain_detector(detached, directory):
         room = next(channel for channel in production["channels"] if channel["id"] == "room-track")
         room.update(mute=muted, gainDb=half_gain_db, audioChannels=channels, pan=source_pan)
         if automated_pan:
-            production["automation"] = [{"id": "detector-pan", "target": {"kind": "channel", "channelId": "room-track", "parameter": "pan"},
+            production["automation"] = [{"id": "detector-pan", "target": {"kind": "channel", "channelId": detector_source, "parameter": "pan"},
                                          "interpolation": "step", "valueType": "number",
                                          "points": [{"atTick": 1, "value": -0.5}, {"atTick": 4, "value": 0.75}]}]
         if automated_gain:
-            production["automation"].append({"id": "detector-gain", "target": {"kind": "channel", "channelId": "room-track",
+            production["automation"].append({"id": "detector-gain", "target": {"kind": "channel", "channelId": detector_source,
                                                                              "parameter": "gainDb"},
                                              "interpolation": "step", "valueType": "number",
                                              "points": [{"atTick": 1, "value": 0}]})
@@ -791,7 +798,6 @@ def check_visit_sidechain_detector(detached, directory):
             production["automation"][0].update(interpolation="linear", points=[{"atTick": 0, "value": 0.5}, {"atTick": 3, "value": -0.5}])
             production["automation"][1].update(interpolation="linear", points=[{"atTick": 0, "value": half_gain_db}, {"atTick": 3, "value": 0}])
         production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "pan": 0, "deviceIds": ["key-comp"]})
-        detector_source = "key-bus" if bus else "room-track"
         if bus:
             production["channels"].append({"id": detector_source, "kind": "bus", "audioChannels": 2,
                 "gainDb": half_gain_db, "pan": bus_pan, "mute": bus_muted, "solo": False, "soloSafe": False,
@@ -862,7 +868,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if bus_muted:
+            if bus_linear:
+                original_label, rival_label = "stereo-bus-pan-linear-post", "stereo-bus-pan-step-post"
+            elif bus_muted:
                 original_label, rival_label = "stereo-bus-pan-muted-ignore", "stereo-bus-pan-muted-follow"
             elif bus:
                 original_label, rival_label = "stereo-bus-alternate", "stereo-bus-silent-repeat"
@@ -908,6 +916,17 @@ def check_visit_sidechain_detector(detached, directory):
                 assert (group.comp_id, group.source) == (None, "visit")
                 (directory / "visit-sidechain-stereo-bus-staged-silence.ostfp").write_bytes(silent.copy_bytes())
         view = inspect_edition_ostfp(archive, LIMITS)
+        if label == "stereo-bus-pan-linear-post":
+            upstream = json.loads(encode(production))
+            upstream["automation"][1]["target"]["channelId"] = "take-track"
+            unsupported = write_with_production(dict(members), json.loads(encode(manifest)), upstream)
+            (directory / "visit-sidechain-stereo-bus-automated-upstream.ostfp").write_bytes(unsupported)
+            try:
+                clear(inspect_edition_ostfp(unsupported, LIMITS).original)
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "gain and pan" in str(failure), failure
+            else:
+                raise AssertionError("Visit editing must refuse automation on a Bus input track")
         if label == "stereo-bus-alternate":
             nested = json.loads(encode(production))
             nested["channels"].append({**next(channel for channel in nested["channels"] if channel["id"] == "key-bus"),
@@ -1015,6 +1034,7 @@ def check_visit_sidechain_detector(detached, directory):
                     expected_fader = half_gain_db * (1 - source_tick / 3)
                 for kind, target, expected_value in (("pan", frame_pan, expected_pan), ("gainDb", frame_gain, expected_fader)):
                     entry = controls[left][kind]
+                    assert entry.target_id == detector_source
                     value = entry.value
                     if entry.source in ("point", "linear"):
                         value += (controls[left + 1][kind].value - value) * fraction
@@ -1286,6 +1306,16 @@ def check_visit_sidechain_detector(detached, directory):
     assert results["stereo-bus-pan-muted-follow"] == (0,) * 220
     assert rendered["stereo-bus-pan-muted-follow"] == (0.25, 0.125) * 110
     assert results["stereo-bus-pan-muted-cleared"] == tuple(sample * 2 for sample in default)
+    assert results["stereo-bus-pan-linear-pre"] == pre_bus
+    step_bus = results["stereo-bus-pan-step-post"]
+    for frame in range(110):
+        first_segment = frame < 24 or 55 <= frame < 79
+        factors = (0.25, 0.5) if first_segment else (1, 0.5)
+        assert step_bus[2 * frame:2 * frame + 2] == tuple(pre_bus[2 * frame + ch] * factors[ch] for ch in range(2))
+    linear_bus = results["stereo-bus-pan-linear-post"]
+    assert linear_bus != step_bus
+    assert results["stereo-bus-pan-linear-cleared"][:110] == linear_bus[:110]
+    assert results["stereo-bus-pan-linear-cleared"][110:] != linear_bus[110:]
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)

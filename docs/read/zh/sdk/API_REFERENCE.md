@@ -1713,7 +1713,7 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 
 这些写入器适用于包含一份 Production Session 并可附带 Portable DSP 和 Expression 文档的 OSTFP。Expression 可包含以 Source Tick 表示、采用内联基本维度且以整首曲目或现有 Core 轨道为目标的轨道。SDK 核对轨道范围并保留已编写的数据。Portable DSP 可含增益、硬削波饱和或固定核 FIR 效果或工具，仅有一个必需的主输入且无图参数。Production 可将受支持的图作为已启用的便携效果，绑定到具有唯一映射的 Audio Track 插槽。原生插件状态不受支持。SDK 保留已保存的设备顺序和旁路状态，并在无需执行图的情况下核对路由和已绑定的核依赖。现有的 Production 引用摘要和相应的 Manifest 摘要会更新。未引用 Production 的文档和已绑定资源保留原始字节。Expression 的解释、报告或 Production 目标、不支持的 DSP 路由或图类型、不支持的附属文档、Audio Model、其他自动化和宿主扩展会导致 `SDK.UNSUPPORTED_FORMAT`。已审阅文件的标识过期时返回 `SDK.STALE_ARTIFACT`。Comp 不存在、组与 Visit 范围不重合或 DSP 核依赖无法解析时返回 `SDK.UNRESOLVED_RESOURCE`。参数或已保存结构无效时返回 `SDK.INVALID_ARGUMENT` 或 `SDK.INVALID_STRUCTURE`。ZIP 限制适用于两个归档文件， `maxChecks` 限制每次验证或 Visit 查询的工作量。超过限制时返回 `SDK.RESOURCE_LIMIT`。候选文件可用于预览。应用负责核对修订后保存及撤销。
 
-直接连接检测器的音轨支持阶梯和线性增益及声像自动化。编辑器保留自动化轨道，并将每条轨道和每个控制点计入检查预算。预览推子后信号时，各输出位置使用原始 Source Tick。首个控制点之前使用保存的通道值，保持值包含跳过的 Source Tick 上出现的阶梯变化。参考宿主在各帧的分数 Source Tick 处对整数 Tick 之间的连续斜坡进行插值。推子前检测器不受通道增益或声像自动化影响。编辑器会拒绝其他自动化目标。
+在下述路由范围内，直接连接检测器的音轨和总线支持阶梯和线性增益及声像自动化。编辑器保留自动化轨道，并将每条轨道和每个控制点计入检查预算。预览推子后信号时，各输出位置使用原始 Source Tick。首个控制点之前使用保存的通道值，保持值包含跳过的 Source Tick 上出现的阶梯变化。参考宿主在各帧的分数 Source Tick 处对整数 Tick 之间的连续斜坡进行插值。推子前检测器不受通道增益或声像自动化影响。编辑器会拒绝其他自动化目标。
 
 仅含一个压缩器的图可拥有一个通道数相同的检测器输入。没有混音或检测器输入路由的独立音轨可以供给推子前或推子后信号。每个已启用的设备图可包含一个固定增益、硬削波或固定系数 FIR 节点。正好有两条立体声音轨直接输出到立体声总线时，总线可以提供推子前或推子后信号。该路径上的三个通道均无设备，两条音轨没有输入路由，总线仅接收这两条音轨的输出。编辑器保留设备顺序、旁通、检测器连接、取样位置和静音策略。两种取样位置都在源效果之后，推子后还含通道推子及声像。不支持的路由返回 `SDK.UNSUPPORTED_FORMAT`。必需的检测器没有已启用的连接时返回 `SDK.UNRESOLVED_RESOURCE`。参考宿主从选中的 Visit 组装检测器 PCM，再传给串行渲染器。 [可运行的参考测试](../../../../tools/check_production_wave_binding.py)
 

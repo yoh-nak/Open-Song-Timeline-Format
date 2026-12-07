@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2488
+[Todos los registros](PROGRESS.md) · 2401–2489
+
+<a id="busのゲインとパンのオートメーションをvisit編集で保持する"></a>
+## Conservar la automatización de ganancia y paneo del bus al editar una Visit
+
+Se cotejó la automatización escalonada y lineal de ganancia y paneo en un bus conectado directamente a la cadena lateral usando los Source Ticks originales. Los hosts JavaScript y Python en Windows cotejaron 110 fotogramas estéreo y confirmaron que los controles solo se aplican después del fader. Borrar la selección de la repetición generó archivos idénticos conservando ambas líneas y los recursos. Deshacer restauró los bytes originales.
 
 <a id="busのフェーダー前の信号とミュートの扱いを検証する"></a>
 ## Verificar la señal anterior al fader y el silencio del bus

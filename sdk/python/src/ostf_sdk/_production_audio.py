@@ -195,9 +195,7 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
         if sum(1 + len(lane["points"]) for lane in automation) > max_checks:
             raise SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.")
         routing = project.production_routing
-        audio_tracks = {channel["id"] for channel in data["channels"] if channel["kind"] == "audioTrack"}
-        sources = {edge.source_channel_id for edge in routing.edges
-                   if edge.kind == "sidechain" and edge.source_channel_id in audio_tracks} if routing else set()
+        sources = {edge.source_channel_id for edge in routing.edges if edge.kind == "sidechain"} if routing else set()
         if any(lane.target_kind != "channel" or lane.parameter not in {"pan", "gainDb"} or lane.target_id not in sources
                for lane in project.inspect_production_automation(0)):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on saved detector sources.")

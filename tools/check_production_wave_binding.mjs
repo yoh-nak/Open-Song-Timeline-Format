@@ -523,18 +523,24 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-bus-pan-muted-ignore", "preFader", false, false, true, "alternate-comp", "passes"],
     ["stereo-bus-pan-muted-follow", "preFader", false, true, true, "alternate-comp", "muted"],
     ["stereo-bus-pan-muted-cleared", "preFader", false, false, true, "room-comp", "passes"],
+    ["stereo-bus-pan-step-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-pan-linear-pre", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-pan-linear-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-bus-pan-linear-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const bus = label.startsWith("stereo-bus-");
+    const busLinear = label.startsWith("stereo-bus-pan-linear-");
+    const busAutomated = busLinear || label === "stereo-bus-pan-step-post";
     const busPan = label.startsWith("stereo-bus-pan-") ? 0.5 : 0;
     const busMuted = label.startsWith("stereo-bus-pan-muted-");
     const detectorSource = bus ? "key-bus" : "room-track";
     const stereoWav = label.startsWith("fir-wav-stereo-");
     const channels = stereoWav || label.startsWith("stereo-") ? 2 : 1;
     const sourcePan = label.startsWith("fir-wav-stereo-pan-") ? 0.5 : 0;
-    const automatedPan = label.startsWith("fir-wav-stereo-pan-automation-");
-    const automatedGain = label.startsWith("fir-wav-stereo-pan-automation-gain-");
-    const linear = label.startsWith("fir-wav-stereo-pan-automation-gain-linear-");
-    const linearBoundaries = label.startsWith("fir-wav-stereo-pan-automation-gain-linear-boundaries-");
+    const automatedPan = busAutomated || label.startsWith("fir-wav-stereo-pan-automation-");
+    const automatedGain = busAutomated || label.startsWith("fir-wav-stereo-pan-automation-gain-");
+    const linear = busLinear || label.startsWith("fir-wav-stereo-pan-automation-gain-linear-");
+    const linearBoundaries = busLinear || label.startsWith("fir-wav-stereo-pan-automation-gain-linear-boundaries-");
     const parallel = stereoWav && label !== "fir-wav-stereo-shared";
     const firTaps = [[1, 0.75], parallel ? [0.5, -0.25] : [1, 0.75]];
     const clip = label.startsWith("clip-");
@@ -561,6 +567,7 @@ async function checkVisitSidechainDetector(limits) {
         "stereo-cleared": ["stereo-original", "stereo-silent-repeat"],
         "stereo-bus-cleared": ["stereo-bus-alternate", "stereo-bus-silent-repeat"],
         "stereo-bus-pan-muted-cleared": ["stereo-bus-pan-muted-ignore", "stereo-bus-pan-muted-follow"],
+        "stereo-bus-pan-linear-cleared": ["stereo-bus-pan-linear-post", "stereo-bus-pan-step-post"],
         "insert-cleared": ["insert-pre", "insert-silent-repeat"],
         "clip-cleared": ["clip-post", "clip-silent-repeat"],
         "fir-cleared": ["fir-post", "fir-silent-repeat"],
@@ -591,6 +598,9 @@ async function checkVisitSidechainDetector(limits) {
           [{ groupId: "room-group", compId: null, source: "visit" }]);
         await assert.rejects(clear(await readArchive("stereo-bus-nested")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /two direct/.test(failure.message));
+      } else if (busLinear) {
+        await assert.rejects(clear(await readArchive("stereo-bus-automated-upstream")),
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /gain and pan/.test(failure.message));
       } else if (label === "insert-cleared") {
         await assert.rejects(clear(await readArchive("insert-unsupported")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /detector source effects/.test(failure.message));
@@ -718,6 +728,7 @@ async function checkVisitSidechainDetector(limits) {
         const fraction = sourceTick - left;
         const [pan, fader] = ["pan", "gainDb"].map(kind => {
           const entry = controls[left].get(kind);
+          assert.equal(entry.targetId, detectorSource);
           if (entry.source !== "point" && entry.source !== "linear") return entry.value;
           return entry.value + (controls[left + 1].get(kind).value - entry.value) * fraction;
         });
@@ -859,6 +870,18 @@ async function checkVisitSidechainDetector(limits) {
   assert.deepEqual(results.get("stereo-bus-pan-muted-follow"), Array(220).fill(0));
   assert.deepEqual(outputs.get("stereo-bus-pan-muted-follow"), Array.from({length: 110}, () => [0.25, 0.125]).flat());
   assert.deepEqual(results.get("stereo-bus-pan-muted-cleared"), defaultComp.map(sample => sample * 2));
+  assert.deepEqual(results.get("stereo-bus-pan-linear-pre"), preBus);
+  const stepBus = results.get("stereo-bus-pan-step-post");
+  for (let frame = 0; frame < 110; frame++) {
+    const firstSegment = frame < 24 || (frame >= 55 && frame < 79);
+    const factors = firstSegment ? [0.25, 0.5] : [1, 0.5];
+    assert.deepEqual(stepBus.slice(2 * frame, 2 * frame + 2), preBus.slice(2 * frame, 2 * frame + 2).map((value, ch) => value * factors[ch]));
+  }
+  const linearBus = results.get("stereo-bus-pan-linear-post");
+  assert.notDeepEqual(linearBus, stepBus);
+  const clearedBus = results.get("stereo-bus-pan-linear-cleared");
+  assert.deepEqual(clearedBus.slice(0, 110), linearBus.slice(0, 110));
+  assert.notDeepEqual(clearedBus.slice(110), linearBus.slice(110));
   for (const channel of [0, 1]) {
     assert.ok(mutedRoom.slice(110).some((sample, index) => index % 2 === channel && sample !== 0));
   }

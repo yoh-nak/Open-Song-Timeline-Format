@@ -811,6 +811,8 @@ A saved OSTFP fixture routes two effect-free stereo Audio Tracks directly to one
 
 The same Bus can now supply the pre-fader tap. Windows JavaScript and Python hosts match 110 frames with saved Bus attenuation, rightward balance and both mute policies. A muted Bus drops the master path. Its detector mix remains available when the connection ignores source mute. Clearing the repeat override preserves the tap and mute policy through Save and exact Undo.
 
+The Visit writers preserve step and linear gain and pan on that detector Bus. Windows JavaScript and Python hosts match 110 stereo frames at their original Source Ticks, including the jump and repeat. The pre-fader signal remains independent of the Bus controls. Both writers reject a lane targeting an upstream input track in this fixture. [Fixture](../tools/check_production_wave_binding.py)
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2488
+[All entries](PROGRESS.md) · 2401–2489
+
+<a id="busのゲインとパンのオートメーションをvisit編集で保持する"></a>
+## Preserve Bus gain and pan automation in Visit edits
+
+We checked stepped and linear gain and pan automation on a Bus connected directly to the sidechain using the original Source Ticks. The JavaScript and Python hosts on Windows matched 110 stereo frames and confirmed that the controls apply only to the post-fader signal. Clearing the repeat override produced identical archives with both lanes and assets intact. Undo restored the original bytes.
 
 <a id="busのフェーダー前の信号とミュートの扱いを検証する"></a>
 ## Verify the Bus pre-fader signal and mute policy

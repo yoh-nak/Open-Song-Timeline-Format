@@ -210,9 +210,7 @@ async function stageAudioVisitCompChange(
   if (data.automation?.length) {
     const count = data.automation.reduce((total, lane) => total + 1 + lane.points.length, 0);
     if (count > maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit automation check limit exceeded.");
-    const audioTracks = new Set(data.channels.filter(channel => channel.kind === "audioTrack").map(channel => channel.id));
-    const sources = new Set(project.productionRouting?.edges
-      .filter(edge => edge.kind === "sidechain" && audioTracks.has(edge.sourceChannelId)).map(edge => edge.sourceChannelId));
+    const sources = new Set(project.productionRouting?.edges.filter(edge => edge.kind === "sidechain").map(edge => edge.sourceChannelId));
     if (project.inspectProductionAutomation(0).some(lane =>
           lane.targetKind !== "channel" || (lane.parameter !== "pan" && lane.parameter !== "gainDb") || !sources.has(lane.targetId))) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports gain and pan automation on saved detector sources.");
