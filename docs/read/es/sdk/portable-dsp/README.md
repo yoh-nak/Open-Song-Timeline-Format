@@ -4111,6 +4111,8 @@ Ejecuta los comandos desde la raíz del repositorio con ambos SDK disponibles. P
 
 JavaScript también decodifica el WAV PCM24 vinculado antes de procesarlo y coteja su entrada Float64 con la de Python. El ejemplo rechaza el PCM de comparación alterado aunque se haya actualizado su huella. También rechaza un WAV PCM16 vinculado o la ausencia del vínculo con el recurso de Core.
 
+Escucha `output.wav` en el directorio de comparación. Contiene la salida del grafo guardado en PCM24 estéreo a 48 kHz. El registro incluye su SHA-256 y JavaScript coteja las muestras del WAV con las de su propia salida Float64 redondeada. Cuando la verificación de Linux pasa, el artefacto `portable-dsp-ostfp-audition` contiene el WAV, el OSTFP y el registro.
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>

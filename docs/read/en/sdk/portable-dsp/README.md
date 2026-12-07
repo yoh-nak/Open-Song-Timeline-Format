@@ -3963,6 +3963,8 @@ Run from the repository root with the SDKs available. The example reopens `filte
 
 JavaScript also decodes the bound PCM24 WAV before rendering and compares its Float64 input with Python's. The example refuses altered comparison PCM even if its receipt has been updated. It also refuses a bound PCM16 WAV or a missing Core resource binding.
 
+Listen to `output.wav` in the comparison directory. It contains the saved-graph output at 48 kHz, stereo PCM24. The receipt records its SHA-256, and JavaScript compares its decoded samples with the rounded output of its own Float64 render. When the Linux workflow passes, its `portable-dsp-ostfp-audition` artifact contains the WAV, OSTFP and receipt.
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 ## Measure 128 pitch bends per block

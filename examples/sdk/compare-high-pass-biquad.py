@@ -6,7 +6,7 @@ from array import array
 import hashlib
 from io import BytesIO
 import json
-from math import copysign, log10, sin, tau, trunc
+from math import log10, sin, tau
 from pathlib import Path
 import struct
 import sys
@@ -19,6 +19,7 @@ from ostf_sdk import (OstfpLimits, inspect_native_ostfp_candidate, migrate_draft
 
 STANDALONE = Path(__file__).resolve().parents[2] / "sdk/portable-dsp/examples/c-api"
 sys.path.insert(0, str(STANDALONE))
+from pcm16_wav import write_pcm24_samples
 from portable_dsp_biquad import Biquad, design_band_pass, design_first_order_high_pass, design_notch, design_peaking_eq
 
 
@@ -127,11 +128,13 @@ def compare_audition(library, source_wave, reference_wave):
     if result["status"] != "complete" or result["completedFrames"] != AUDITION_FRAMES:
         raise RuntimeError(f"The OSTF serial renderer did not finish the audition: {result.get('failure')}")
     output_f64 = result["output"].copy_bytes()
+    output_buffer = BytesIO()
+    with wave.open(output_buffer, "wb") as output:
+        output.setparams((CHANNELS, 3, SAMPLE_RATE, AUDITION_FRAMES, "NONE", "not compressed"))
+        write_pcm24_samples(output, struct.unpack(f"<{len(samples)}d", output_f64))
+    output_wav = output_buffer.getvalue()
     reference = audition_pcm24(reference_wave)
-    differences = []
-    for (sample,), expected in zip(struct.iter_unpack("<d", output_f64), reference, strict=True):
-        code = trunc(sample * PCM24_SCALE + copysign(0.5, sample))
-        differences.append(abs(max(-PCM24_SCALE, min(code, PCM24_SCALE - 1)) - expected))
+    differences = [abs(actual - expected) for actual, expected in zip(audition_pcm24(output_wav), reference, strict=True)]
     maximum = max(differences)
     if maximum > 1:
         raise RuntimeError(f"Saved graph and standalone WAV differ by {maximum} PCM24 codes.")
@@ -141,9 +144,10 @@ def compare_audition(library, source_wave, reference_wave):
         "sourceWavSha256": hashlib.sha256(source).hexdigest(),
         "referenceWavSha256": hashlib.sha256(reference_wave).hexdigest(),
         "inputFloat64Sha256": hashlib.sha256(input_f64).hexdigest(),
-        "float64Sha256": hashlib.sha256(output_f64).hexdigest(), "maxPcm24Difference": maximum,
+        "float64Sha256": hashlib.sha256(output_f64).hexdigest(), "outputWavSha256": hashlib.sha256(output_wav).hexdigest(),
+        "maxPcm24Difference": maximum,
         "pcm24SamplesDifferent": sum(delta != 0 for delta in differences),
-    }, project, input_f64, output_f64
+    }, project, input_f64, output_f64, output_wav
 
 
 def compare(library, *, filter_kind="high-pass"):
@@ -231,8 +235,9 @@ def main():
     parser.add_argument("--output-directory", type=Path, help="Unused directory for the comparison artifacts")
     options = parser.parse_args()
     if options.audition:
-        report, project, input_f64, output_f64 = compare_audition(options.library,
-                                                                 *(path.read_bytes() for path in options.audition))
+        report, project, input_f64, output_f64, output_wav = compare_audition(
+            options.library, *(path.read_bytes() for path in options.audition),
+        )
     else:
         report, project, input_f64, output_f64 = compare(options.library, filter_kind=options.filter_kind)
     if options.output_directory is not None:
@@ -240,6 +245,7 @@ def main():
         for file, data in (("filter.ostfp", project), ("source.f64le", input_f64), ("output.f64le", output_f64)):
             (options.output_directory / file).write_bytes(data)
         if options.audition:
+            (options.output_directory / "output.wav").write_bytes(output_wav)
             (options.output_directory / "receipt.json").write_text(json.dumps(report, indent=2) + "\n",
                                                                    encoding="utf-8")
     print(json.dumps(report))

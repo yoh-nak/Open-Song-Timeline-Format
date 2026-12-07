@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2370
+[All entries](PROGRESS.md) · 2301–2371
+
+<a id="ostfpの再現音をwavで試聴する"></a>
+## Listen to the saved OSTFP render as WAV
+
+The example now writes a PCM24 `output.wav` after reopening and rendering the OSTFP. On Windows, every sample matched JavaScript's render and an independent WAV inspector agreed over 176 windows of 384 frames. The checker caught an altered WAV even with its recorded hash updated. The formal release remains on hold.
 
 <a id="同梱wavから両sdkが独立にpcmを読み込む"></a>
 ## Decode the packaged WAV independently in each SDK

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2301–2370
+[全部记录](PROGRESS.md) · 2301–2371
+
+<a id="ostfpの再現音をwavで試聴する"></a>
+## 试听已保存 OSTFP 渲染出的 WAV
+
+示例重新打开并处理 OSTFP 后会写出 PCM24 的 `output.wav` 。在 Windows 上，所有采样都与 JavaScript 输出一致，独立 WAV 检查工具核对了 176 个各含 384 帧的区间峰值。即使更新了记录中的哈希，检查也能发现 WAV 被修改。正式发布继续暂缓。
 
 <a id="同梱wavから両sdkが独立にpcmを読み込む"></a>
 ## 两个 SDK 独立解码包内 WAV

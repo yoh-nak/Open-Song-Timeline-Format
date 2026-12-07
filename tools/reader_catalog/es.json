@@ -1,4 +1,10 @@
 {
+  ". JavaScript checks every PCM24 sample against its render and the standalone WAV inspector checks peaks.": ". JavaScript contrasta cada muestra PCM24 con su propia salida y el inspector WAV independiente comprueba los picos.",
+  "Audition output": "Salida de audición",
+  "The audition comparison exports the saved-graph render as": "La comparación exporta la salida del grafo guardado como",
+  "OSTFPの再現音をWAVで試聴する": "Escuchar como WAV la salida del OSTFP guardado",
+  "OSTFPを開き直して処理した音をPCM24の": "El ejemplo ahora escribe un",
+  "に出力するようにした。WindowsでJavaScriptの再処理結果と全サンプルを照合し、独立したWAV検査ツールとも384フレーム単位の176区間でピークが一致した。比較記録のハッシュも更新したWAV改変を検出した。正式リリースは保留。": "PCM24 tras volver a abrir y procesar el OSTFP. En Windows, todas las muestras coincidieron con la salida de JavaScript y un inspector WAV independiente confirmó los picos en 176 ventanas de 384 cuadros. La comprobación detectó un WAV modificado incluso con su huella actualizada. La publicación formal sigue en pausa.",
   "Audition comparison": "Comparación de la audición",
   "Both SDKs independently decode the bound PCM24 WAV before running the graph. The comparison rejects changed intermediate PCM, a bound PCM16 WAV and a missing Core binding.": "Ambos SDK decodifican de forma independiente el WAV PCM24 vinculado antes de ejecutar el grafo. La comparación rechaza PCM intermedio modificado, un WAV PCM16 vinculado y un vínculo de Core ausente.",
   "JavaScriptもOSTFPのCoreリソースを解決し、同梱のPCM24 WAVからFloat64入力を生成するようにした。Windowsで両SDKの入力と出力が全バイト一致した。比較用入力の改変、PCM16への差し替え、Coreリソースの紐付け欠落を拒否した。正式リリースは保留。": "JavaScript también resuelve el recurso Core de OSTFP y decodifica el WAV PCM24 del paquete como entrada Float64. En Windows las entradas y salidas de ambos SDK coincidieron byte a byte. La comparación rechazó la entrada de referencia alterada, una sustitución por PCM16 y la ausencia del vínculo con el recurso Core. La publicación formal sigue en pausa.",

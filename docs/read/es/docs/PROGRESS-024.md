@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2370
+[Todos los registros](PROGRESS.md) · 2301–2371
+
+<a id="ostfpの再現音をwavで試聴する"></a>
+## Escuchar como WAV la salida del OSTFP guardado
+
+El ejemplo ahora escribe un `output.wav` PCM24 tras volver a abrir y procesar el OSTFP. En Windows, todas las muestras coincidieron con la salida de JavaScript y un inspector WAV independiente confirmó los picos en 176 ventanas de 384 cuadros. La comprobación detectó un WAV modificado incluso con su huella actualizada. La publicación formal sigue en pausa.
 
 <a id="同梱wavから両sdkが独立にpcmを読み込む"></a>
 ## Decodificar el WAV del paquete por separado en ambos SDK

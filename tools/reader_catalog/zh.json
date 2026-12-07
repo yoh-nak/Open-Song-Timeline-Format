@@ -1,4 +1,10 @@
 {
+  ". JavaScript checks every PCM24 sample against its render and the standalone WAV inspector checks peaks.": "。JavaScript 逐个核对 PCM24 采样，独立的 WAV 检查工具核对峰值。",
+  "Audition output": "试听输出",
+  "The audition comparison exports the saved-graph render as": "对照示例将已保存处理图的输出导出为",
+  "OSTFPの再現音をWAVで試聴する": "试听已保存 OSTFP 渲染出的 WAV",
+  "OSTFPを開き直して処理した音をPCM24の": "示例重新打开并处理 OSTFP 后会写出 PCM24 的",
+  "に出力するようにした。WindowsでJavaScriptの再処理結果と全サンプルを照合し、独立したWAV検査ツールとも384フレーム単位の176区間でピークが一致した。比較記録のハッシュも更新したWAV改変を検出した。正式リリースは保留。": "。在 Windows 上，所有采样都与 JavaScript 输出一致，独立 WAV 检查工具核对了 176 个各含 384 帧的区间峰值。即使更新了记录中的哈希，检查也能发现 WAV 被修改。正式发布继续暂缓。",
   "Audition comparison": "试听对照",
   "Both SDKs independently decode the bound PCM24 WAV before running the graph. The comparison rejects changed intermediate PCM, a bound PCM16 WAV and a missing Core binding.": "两个 SDK 分别解码绑定的 PCM24 WAV，再执行处理图。若中间 PCM 被修改、绑定的是 PCM16 WAV 或缺少 Core 绑定，对照会停止。",
   "JavaScriptもOSTFPのCoreリソースを解決し、同梱のPCM24 WAVからFloat64入力を生成するようにした。Windowsで両SDKの入力と出力が全バイト一致した。比較用入力の改変、PCM16への差し替え、Coreリソースの紐付け欠落を拒否した。正式リリースは保留。": "JavaScript 也会解析 OSTFP 的 Core 资源，将包内 PCM24 WAV 解码为 Float64 输入。在 Windows 上，两个 SDK 的输入和输出逐字节一致。对照拒绝了被修改的输入、替换成 PCM16 的 WAV 以及缺失的 Core 资源绑定。正式发布继续暂缓。",

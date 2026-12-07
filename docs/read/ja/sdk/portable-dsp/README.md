@@ -4111,6 +4111,8 @@ node examples/sdk/compare-high-pass-biquad.mjs audition-project --audition
 
 JavaScriptも、Coreリソースに紐付いたPCM24 WAVをデコードしてから処理し、Float64入力をPythonの入力と比較します。比較用PCMの改変は、確認用のハッシュが更新されていても拒否します。同梱WAVがPCM16の場合と、Coreリソースの紐付けがない場合も処理を止めます。
 
+比較用ディレクトリの `output.wav` を試聴できます。保存したグラフを処理した48 kHzのステレオPCM24です。照合記録にWAVのSHA-256を保存し、JavaScriptは自分のFloat64出力を丸めて、WAVの全サンプルと照合します。Linuxの検証が通ると、成果物 `portable-dsp-ostfp-audition` にWAV・OSTFP・照合記録が入ります。
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>

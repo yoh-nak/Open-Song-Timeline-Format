@@ -14,7 +14,7 @@ import wave
 from zipfile import ZipFile
 
 
-def main(fixture):
+def main(fixture, wav_tool):
     here = Path(__file__).resolve().parent
     helpers = runpy.run_path(str(here / "compare-high-pass-biquad.py"))
     script = (here / "compare-high-pass-biquad.mjs").read_bytes()
@@ -22,10 +22,25 @@ def main(fixture):
     original = (fixture / "filter.ostfp").read_bytes()
     expected_input = (fixture / "source.f64le").read_bytes()
     receipt = json.loads((fixture / "receipt.json").read_bytes())
+    output_path = fixture / "output.wav"
+    output_wav = output_path.read_bytes()
+    codes = helpers["audition_pcm24"](output_wav)
+    window_frames = 384
+    report = json.loads(subprocess.check_output(
+        [wav_tool, "--inspect", output_path, "--frames-per-window", str(window_frames)], timeout=30,
+    ))
+    assert (report["sampleRateHz"], report["channels"], report["frames"], report["sampleBits"]) == (48000, 2, 67584, 24)
+    windows = []
+    for start in range(0, report["frames"], window_frames):
+        stop = min(start + window_frames, report["frames"])
+        peaks = [max(map(abs, codes[start * 2 + channel:stop * 2:2])) / (1 << 23) for channel in range(2)]
+        windows.append({"startFrame": start, "frames": stop - start, "peakLinear": peaks})
+    assert report["windows"] == windows
 
     with TemporaryDirectory() as directory:
         case = Path(directory)
         (case / "output.f64le").write_bytes((fixture / "output.f64le").read_bytes())
+        (case / "output.wav").write_bytes(output_wav)
 
         def run(project, samples, fields, error):
             (case / "filter.ostfp").write_bytes(project)
@@ -62,8 +77,14 @@ def main(fixture):
             unbound = helpers["replace_project_members"](archive, {"manifest.json": json.dumps(manifest).encode()})
         run(unbound, expected_input, receipt, "SDK.UNRESOLVED_RESOURCE")
 
-    print("Refused altered Float64 evidence, a bound PCM16 WAV and a missing Core resource binding.")
+        changed_wav = bytearray(output_wav)
+        changed_wav[-1] ^= 1
+        (case / "output.wav").write_bytes(changed_wav)
+        run(original, expected_input, {**receipt, "outputWavSha256": sha256(changed_wav).hexdigest()},
+            "The audition WAV differs from the SDK render at sample 135167.")
+
+    print(f"Native WAV inspector agreed over {len(windows)} windows. Refused all four negative cases.")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

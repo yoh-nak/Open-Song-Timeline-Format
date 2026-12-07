@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPの再現音をWAVで試聴する
+
+OSTFPを開き直して処理した音をPCM24の `output.wav` に出力するようにした。WindowsでJavaScriptの再処理結果と全サンプルを照合し、独立したWAV検査ツールとも384フレーム単位の176区間でピークが一致した。比較記録のハッシュも更新したWAV改変を検出した。正式リリースは保留。
+
 ## 同梱WAVから両SDKが独立にPCMを読み込む
 
 JavaScriptもOSTFPのCoreリソースを解決し、同梱のPCM24 WAVからFloat64入力を生成するようにした。Windowsで両SDKの入力と出力が全バイト一致した。比較用入力の改変、PCM16への差し替え、Coreリソースの紐付け欠落を拒否した。正式リリースは保留。
