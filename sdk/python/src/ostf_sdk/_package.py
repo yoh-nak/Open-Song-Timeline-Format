@@ -591,7 +591,7 @@ class OstfpInspection:
     _inspect_production_sidechain: Callable[[str], OstfpProductionSidechain] = field(repr=False, compare=False)
     _inspect_production_sidechains: Callable[[str], tuple[OstfpProductionSidechain, ...]] = field(repr=False, compare=False)
     _inspect_native_sidechain_binding: Callable[[str, OstfpNativeSidechainPort], OstfpNativeSidechainBindingStatus] = field(repr=False, compare=False)
-    _inspect_native_audio_region_placement: Callable[[str, int], "OstfpNativeAudioRegionPlacement"] = field(repr=False, compare=False)
+    _inspect_native_audio_region_placements: Callable[[Sequence[str], int], tuple["OstfpNativeAudioRegionPlacement", ...]] = field(repr=False, compare=False)
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
 
@@ -621,7 +621,13 @@ class OstfpInspection:
 
     def inspect_native_audio_region_placement(self, region_id: str, max_checks: int) -> "OstfpNativeAudioRegionPlacement":
         """Read exact Source Tick placement and the bound native audio crop."""
-        return self._inspect_native_audio_region_placement(region_id, max_checks)
+        return self._inspect_native_audio_region_placements((region_id,), max_checks)[0]
+
+    def inspect_native_audio_region_placements(
+        self, region_ids: Sequence[str], max_checks: int,
+    ) -> tuple["OstfpNativeAudioRegionPlacement", ...]:
+        """Read several saved native placements with one shared check budget."""
+        return self._inspect_native_audio_region_placements(region_ids, max_checks)
 
     def inspect_production_sidechains(self, device_id: str) -> tuple[OstfpProductionSidechain, ...]:
         """Read saved sidechains targeting a device in Production order."""
@@ -1714,10 +1720,19 @@ def read_core_source_frame_positions(
     original = ByteSequence.capture(source, max_input_bytes)
     inspection = _inspect_edition_core(original)
     score = _record(parse_json(original.copy_bytes()))
+    return _source_frame_positions(source_ticks, sample_rate_hz, inspection.ppq,
+                                   _placement_tempos(score, original, spend), spend)
+
+
+def _placement_tempos(score, original, spend):
     tempos = _source_tempos(score, spend, source=original)
     if not tempos or tempos[0][0] != 0:
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected a valid tempo map starting at Source Tick zero.")
-    integrate = _integrate_sample_frames(tempos, inspection.ppq, sample_rate_hz, 0, 0, 0, spend)
+    return tempos
+
+
+def _source_frame_positions(source_ticks, sample_rate_hz, ppq, tempos, spend):
+    integrate = _integrate_sample_frames(tempos, ppq, sample_rate_hz, 0, 0, 0, spend)
     previous = 0
     positions = []
     for tick in source_ticks:
@@ -4497,39 +4512,81 @@ def _inspect_ostfp_members(
             return "width-mismatch"
         return "matched" if connection["enabled"] else "disabled"
 
-    def inspect_native_audio_region_placement(region_id: str, max_checks: int) -> OstfpNativeAudioRegionPlacement:
-        if not isinstance(region_id, str) or not region_id or type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER:
-            raise SdkError("SDK.INVALID_ARGUMENT", "Expected an Audio Region ID and a check limit.")
+    def inspect_native_audio_region_placements(
+        region_ids: Sequence[str], max_checks: int,
+    ) -> tuple[OstfpNativeAudioRegionPlacement, ...]:
+        if (not isinstance(region_ids, Sequence) or isinstance(region_ids, (str, bytes, bytearray))
+                or type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected Audio Region IDs and a check limit.")
+        ids = tuple(region_ids)
+        if not all(isinstance(identifier, str) and identifier for identifier in ids):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty Audio Region IDs.")
+        if not ids:
+            return ()
         if production_document is None or routing_index is None or production_path is None:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "Audio Region placement requires Production.")
-        for region in _records(production_document.get("audioRegions", [])):
+
+        def spend():
+            nonlocal max_checks
             if max_checks <= 0:
                 raise SdkError("SDK.RESOURCE_LIMIT", "Audio Region placement check limit exceeded.")
             max_checks -= 1
-            if region.get("id") == region_id:
+
+        if len(ids) > max_checks:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Audio Region placement check limit exceeded.")
+        missing = set(ids)
+        requested = {}
+        for row in _records(production_document.get("audioRegions", [])):
+            spend()
+            identifier = _string(row.get("id"))
+            if identifier not in missing:
+                continue
+            requested[identifier] = row
+            missing.remove(identifier)
+            if not missing:
                 break
-        else:
+        if missing:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region could not be resolved.")
-        if region.get("playbackMode") != "native":
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Region placement requires native playback.")
-        channel_id, asset_id = _string(region.get("channelId")), _string(region.get("sourceAssetId"))
-        asset = registries[production_path][1].get(asset_id)
-        status = _audio_region_source_status(region, routing_index.channels.get(channel_id), asset,
-                                            (production_path, "productionAsset", asset_id) in bindings)
-        if status == "source-frame-range":
-            raise _invalid("The saved Audio Region crop exceeds its source.")
-        if status != "bound":
-            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region requires an owning channel and a bound audio source.")
-        assert asset is not None
-        rate, start_tick, duration = asset.get("sampleRateHz"), region.get("startTick"), region.get("durationTicks")
-        if (not _integer_in(rate, 1, 768000) or not _integer_in(start_tick, 0, MAX_SAFE_INTEGER)
-                or not _integer_in(duration, 1, MAX_SAFE_INTEGER - start_tick) or "pitchPolicy" in region):
-            raise _invalid("Invalid native Audio Region timing or sample rate.")
-        score_bytes = score.original.copy_bytes()
-        start, end = read_core_source_frame_positions(score_bytes, (int(start_tick), int(start_tick) + int(duration)),
-                                                      int(rate), len(score_bytes), max_checks)
-        return OstfpNativeAudioRegionPlacement(region_id, channel_id, production_path, asset_id, int(rate),
-                                              int(region["sourceStartFrame"]), int(region["sourceFrameCount"]), start, end)
+
+        ticks_by_rate: dict[int, set[int]] = {}
+        placements = {}
+        for region_id in dict.fromkeys(ids):
+            region = requested[region_id]
+            if region.get("playbackMode") != "native":
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Region placement requires native playback.")
+            channel_id, asset_id = _string(region.get("channelId")), _string(region.get("sourceAssetId"))
+            asset = registries[production_path][1].get(asset_id)
+            status = _audio_region_source_status(region, routing_index.channels.get(channel_id), asset,
+                                                (production_path, "productionAsset", asset_id) in bindings)
+            if status == "source-frame-range":
+                raise _invalid("The saved Audio Region crop exceeds its source.")
+            if status != "bound":
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region requires an owning channel and a bound audio source.")
+            assert asset is not None
+            rate, start_tick, duration = asset.get("sampleRateHz"), region.get("startTick"), region.get("durationTicks")
+            if (not _integer_in(rate, 1, 768000) or not _integer_in(start_tick, 0, MAX_SAFE_INTEGER)
+                    or not _integer_in(duration, 1, MAX_SAFE_INTEGER - start_tick) or "pitchPolicy" in region):
+                raise _invalid("Invalid native Audio Region timing or sample rate.")
+            sample_rate = int(rate)
+            start_tick = int(start_tick)
+            end_tick = start_tick + int(duration)
+            ticks_by_rate.setdefault(sample_rate, set()).update((start_tick, end_tick))
+            placements[region_id] = (channel_id, asset_id, sample_rate, start_tick, end_tick,
+                                     int(region["sourceStartFrame"]), int(region["sourceFrameCount"]))
+        tempos = _placement_tempos(score_root, score.original, spend)
+        positions_by_rate = {
+            rate: {position.source_tick: position for position in
+                   _source_frame_positions(sorted(ticks), rate, score.ppq, tempos, spend)}
+            for rate, ticks in ticks_by_rate.items()
+        }
+        resolved = {
+            region_id: OstfpNativeAudioRegionPlacement(
+                region_id, channel_id, production_path, asset_id, rate, source_start, source_count,
+                positions_by_rate[rate][start_tick], positions_by_rate[rate][end_tick],
+            )
+            for region_id, (channel_id, asset_id, rate, start_tick, end_tick, source_start, source_count) in placements.items()
+        }
+        return tuple(resolved[region_id] for region_id in ids)
 
     return OstfpInspection(
         stored_renderers,
@@ -4540,7 +4597,7 @@ def _inspect_ostfp_members(
         tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
         inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain,
         inspect_production_sidechain, inspect_production_sidechains, inspect_native_sidechain_binding,
-        inspect_native_audio_region_placement, history=history,
+        inspect_native_audio_region_placements, history=history,
         _prepared_anchor=prepared_anchor,
     )
 

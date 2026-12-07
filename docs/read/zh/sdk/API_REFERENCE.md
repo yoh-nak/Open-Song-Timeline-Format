@@ -1618,6 +1618,8 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 预算涵盖区域查找和速度积分。参数无效时返回 `SDK.INVALID_ARGUMENT`；找不到区域或绑定的音频素材时返回 `SDK.UNRESOLVED_RESOURCE`；使用适配时长播放的区域会返回 `SDK.UNSUPPORTED_FORMAT`。时间、采样率元数据或裁剪范围无效时返回 `SDK.INVALID_STRUCTURE`。达到工作量或精度上限时返回 `SDK.RESOURCE_LIMIT`.
 
+用途 `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` ，Python 中使用 `project.inspect_native_audio_region_placements(region_ids, max_checks)` 可用于安排多个原生区域。不可变的结果按请求顺序返回，包括重复 ID。SDK 只遍历一次查找区域，在统一检查预算内，按采样率对每个不同的端点积分一次。空输入返回空结果。如果有区域无法解析或不受支持，则整个请求失败。
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 将已保存侧链与实际原生输入进行核对
 

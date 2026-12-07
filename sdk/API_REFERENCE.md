@@ -1527,6 +1527,8 @@ For example, a host can place a detector Region starting at Tick 33 in a 128 BPM
 
 The budget covers the Region lookup and tempo integration. An invalid argument yields `SDK.INVALID_ARGUMENT`, a missing Region or bound audio source yields `SDK.UNRESOLVED_RESOURCE`, and a fitted Region yields `SDK.UNSUPPORTED_FORMAT`. Invalid timing, sample-rate metadata or crop range yields `SDK.INVALID_STRUCTURE`. Reaching the work or precision limit yields `SDK.RESOURCE_LIMIT`.
 
+Use `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` or Python's `project.inspect_native_audio_region_placements(region_ids, max_checks)` to schedule several native Regions. The immutable result follows the requested order, including repeated IDs. The SDK looks up the Regions in one pass and integrates each distinct endpoint once per sample rate with a shared check budget. Empty input returns an empty result. An unresolved or unsupported Region fails the whole request.
+
 ## Check a saved sidechain against a live native input
 
 Call `project.inspectNativeSidechainBinding(connectionId, port)` or Python's `project.inspect_native_sidechain_binding(connection_id, port)`. Pass an `OstfpNativeSidechainPort` built from one observed sidechain input on the loaded device. Supply the project device ID, native format, plug-in ID, port ID and positive integer channel count. The host supplies the saved port identifier corresponding to the observed port and rechecks it after a device or bus configuration change. Compare exact identifiers and never infer port identity from a name.

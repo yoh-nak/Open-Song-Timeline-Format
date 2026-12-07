@@ -689,6 +689,8 @@ Cuando hay posiciones fraccionarias, el anfitrión de referencia renderiza en tr
 
 Ambos SDK exponen las posiciones guardadas de las regiones de audio nativas, incluidos los límites exactos a la frecuencia del origen vinculado y el recorte guardado. Las referencias CLAP consultan este API en los casos de tempo constante, cambio de tempo y posiciones fraccionarias. [Posición de una región de audio nativa](../sdk/API_REFERENCE.md#read-a-saved-native-audio-region-placement)
 
+La consulta por lotes devuelve los mismos registros en el orden solicitado. La referencia de CLAP lee todas las posiciones del detector con una sola búsqueda acotada y agrupa el cálculo exacto de los extremos por frecuencia de muestreo del origen.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

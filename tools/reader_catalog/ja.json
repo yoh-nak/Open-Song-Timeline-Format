@@ -1,4 +1,7 @@
 {
+  "Read several saved native placements with one shared check budget.": "複数の保存済みネイティブ配置を共通の検査上限で取得します。",
+  "The batch placement query serves the same records in caller order. The CLAP reference reads all detector placements with one bounded lookup and groups exact endpoint calculations by source sample rate.": "一括取得は同じ配置情報を要求順で返します。CLAPの参考ホストは一度の上限付き検索で全検出リージョンの配置を読み、素材のサンプルレートごとに正確な境界位置を計算します。",
+  "to schedule several native Regions. The immutable result follows the requested order, including repeated IDs. The SDK looks up the Regions in one pass and integrates each distinct endpoint once per sample rate with a shared check budget. Empty input returns an empty result. An unresolved or unsupported Region fails the whole request.": "を呼び出すと、複数のネイティブリージョンの配置を取得できます。変更できない結果には重複IDも含まれ、要求順で返ります。SDKはリージョンを一度の走査で検索し、共通の処理量上限のもと、サンプルレートごとに各境界を一度だけ積分します。空の要求には空の結果を返します。解決不能または未対応のリージョンがあると、要求全体が失敗します。",
   ", a missing Region or bound audio source yields": "、リージョンや束縛済み音声素材を解決できない場合は",
   ", and a fitted Region yields": "、フィット再生のリージョンには",
   ". Invalid timing, sample-rate metadata or crop range yields": "。時刻、サンプルレートのメタデータ、切り出し範囲が不正な場合は",

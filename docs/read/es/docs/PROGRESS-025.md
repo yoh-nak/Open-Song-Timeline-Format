@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2420
+[Todos los registros](PROGRESS.md) · 2401–2421
+
+<a id="ネイティブリージョンの配置を一括で取得する"></a>
+## Consultar en lote las posiciones nativas de las regiones
+
+Ambos SDK consultan varias posiciones en una llamada. Conservan el orden y los ID repetidos y calculan cada límite una vez por frecuencia de muestreo. Los anfitriones de referencia de CLAP recuperan varias regiones del detector a la vez.
 
 <a id="保存したネイティブリージョンの配置をsdkから読む"></a>
 ## Leer desde el SDK la posición guardada de una región nativa

@@ -592,6 +592,19 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                 placement.start.sample_frame) == (33, "12375", "16", 773)
         assert (placement.end.source_tick, placement.end.numerator, placement.end.denominator,
                 placement.end.sample_frame) == (97, "36375", "16", 2273)
+        first = package.inspect_native_audio_region_placement("detector-region", 64)
+        ids = ("detector-later", "detector-region", "detector-later")
+        assert package.inspect_native_audio_region_placements(ids, 64) == (placement, first, placement)
+        assert package.inspect_native_audio_region_placements((), 0) == ()
+        for requested, budget, code in ((ids, 2, "SDK.RESOURCE_LIMIT"),
+                                        (("detector-later", "missing"), 64, "SDK.UNRESOLVED_RESOURCE"),
+                                        (("detector-later", "program-region"), 64, "SDK.UNSUPPORTED_FORMAT")):
+            try:
+                package.inspect_native_audio_region_placements(requested, budget)
+            except SdkError as error:
+                assert error.diagnostic.code == code, error
+            else:
+                raise AssertionError(code)
         for region_id, budget, code in (("detector-later", 2, "SDK.RESOURCE_LIMIT"),
                                         ("missing", 64, "SDK.UNRESOLVED_RESOURCE"),
                                         ("program-region", 64, "SDK.UNSUPPORTED_FORMAT")):

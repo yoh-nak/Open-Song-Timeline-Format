@@ -1618,6 +1618,8 @@ Por ejemplo, un anfitrión puede colocar una región del detector que empieza en
 
 El presupuesto cubre la búsqueda de la región y la integración del tempo. Un argumento no válido devuelve `SDK.INVALID_ARGUMENT`, si falta la región o el origen de audio vinculado se devuelve `SDK.UNRESOLVED_RESOURCE`, y una región con ajuste de duración devuelve `SDK.UNSUPPORTED_FORMAT`. Los tiempos, los metadatos de frecuencia o el intervalo de recorte no válidos devuelven `SDK.INVALID_STRUCTURE`. Al alcanzar el límite de trabajo o precisión, devuelve `SDK.RESOURCE_LIMIT`.
 
+Uso `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` o, en Python, `project.inspect_native_audio_region_placements(region_ids, max_checks)` para programar varias regiones nativas. El resultado inmutable respeta el orden solicitado, incluidos los ID repetidos. El SDK busca las regiones en una pasada e integra una vez cada extremo distinto por frecuencia de muestreo con un presupuesto compartido. Una entrada vacía devuelve un resultado vacío. Una región sin resolver o sin compatibilidad hace fallar toda la petición.
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## Comprobar una cadena lateral guardada frente a una entrada nativa activa
 

@@ -1606,6 +1606,8 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 リージョンの検索とテンポの積分に処理量の上限を適用します。引数が不正な場合は `SDK.INVALID_ARGUMENT`、リージョンや束縛済み音声素材を解決できない場合は `SDK.UNRESOLVED_RESOURCE`、フィット再生のリージョンには `SDK.UNSUPPORTED_FORMAT`。時刻、サンプルレートのメタデータ、切り出し範囲が不正な場合は `SDK.INVALID_STRUCTURE`。処理量または精度の上限に達した場合は `SDK.RESOURCE_LIMIT`.
 
+用途 `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` 、Python では `project.inspect_native_audio_region_placements(region_ids, max_checks)` を呼び出すと、複数のネイティブリージョンの配置を取得できます。変更できない結果には重複IDも含まれ、要求順で返ります。SDKはリージョンを一度の走査で検索し、共通の処理量上限のもと、サンプルレートごとに各境界を一度だけ積分します。空の要求には空の結果を返します。解決不能または未対応のリージョンがあると、要求全体が失敗します。
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 保存済みサイドチェーンと実際のネイティブ入力を照合する
 

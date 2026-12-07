@@ -689,6 +689,8 @@ For fractional positions, the reference host renders on integer frames inside th
 
 Both SDKs expose saved native Audio Region placements, including exact timeline boundaries at the bound source sample rate and the saved crop. The CLAP references consume these queries for the constant-tempo, tempo-change and fractional cases. [Native Audio Region placement](../sdk/API_REFERENCE.md#read-a-saved-native-audio-region-placement)
 
+The batch placement query serves the same records in caller order. The CLAP reference reads all detector placements with one bounded lookup and groups exact endpoint calculations by source sample rate.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

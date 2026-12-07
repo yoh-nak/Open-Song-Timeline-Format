@@ -111,8 +111,8 @@ def mix_native_detector_regions(package, production, channel_id, count):
             raise ValueError("The detector fixture requires native playback, unity Region gain and zero fades")
     mixed = [0] * count
     crops = []
-    for region in regions:
-        placement = package.inspect_native_audio_region_placement(region["id"], 1024)
+    placements = package.inspect_native_audio_region_placements([region["id"] for region in regions], 1024)
+    for placement in placements:
         if placement.sample_rate_hz != 48_000:
             raise ValueError("The detector fixture requires 48 kHz audio")
         exact_start = Fraction(int(placement.start.numerator), int(placement.start.denominator))
@@ -127,7 +127,7 @@ def mix_native_detector_regions(package, production, channel_id, count):
             phase = start - exact_start
             read_count = min(length + bool(phase), placement.source_frame_count)
             samples = _read_pcm16_crop(package, asset_id, source_start, 1, read_count)
-            crop = {"regionId": region["id"], "timelineStartFrame": start, "timelineEndFrame": end,
+            crop = {"regionId": placement.region_id, "timelineStartFrame": start, "timelineEndFrame": end,
                     "assetId": asset_id, "start": source_start, "frames": read_count, "channels": 1,
                     "sha256": hashlib.sha256(struct.pack(f"<{read_count}h", *samples)).hexdigest()}
             if phase or exact_end.denominator != 1:

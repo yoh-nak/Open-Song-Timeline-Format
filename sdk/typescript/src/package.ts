@@ -392,6 +392,7 @@ export interface OstfpVisitPlaybackInspection {
 
 export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
   inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement;
+  inspectNativeAudioRegionPlacements(regionIds: readonly string[], maxChecks: number): readonly OstfpNativeAudioRegionPlacement[];
   inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number;
     route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> | null;
   inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>;
@@ -1446,10 +1447,19 @@ export function readCoreSourceFramePositions(source: Uint8Array, sourceTicks: re
   const original = ByteSequence.capture(source, maxInputBytes);
   const {ppq} = inspectEditionCore(original);
   const score = record(parseJson(original.copyBytes()));
+  return sourceFramePositions(sourceTicks, sampleRateHz, ppq, placementTempos(score, original, spend), spend);
+}
+
+function placementTempos(score: RecordValue, original: ByteSequence, spend: () => void): TempoPoint[] {
   const tempos = sourceTempos(score, spend, original);
   if (tempos === null || tempos[0]?.at !== 0) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a valid tempo map starting at Source Tick zero.");
   }
+  return tempos;
+}
+
+function sourceFramePositions(sourceTicks: readonly number[], sampleRateHz: number, ppq: number,
+  tempos: TempoPoint[], spend: () => void): readonly CoreSourceFramePosition[] {
   const integrate = integrateSampleFrames(tempos, ppq, sampleRateHz, 0, 0, 0, spend);
   let previous = 0;
   const positions: CoreSourceFramePosition[] = [];
@@ -3824,29 +3834,38 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       targetPortId: requiredString(connection.targetPortId), gainDb, tapPoint, followMute, enabled });
   }
 
-  let statesByDevice: Map<string, OstfpNativeStateInspection> | undefined;
-  return Object.freeze({
-    scope: "manifest-member-bindings",
-    original, score, scorePath: scoreMember.path,
-    ...(history === undefined ? {} : { history }),
-    memberPaths: Object.freeze([...members.keys()]),
-    opaqueDocumentPaths: Object.freeze(opaque),
-    requiredOpaqueDocumentPaths: Object.freeze(requiredOpaque),
-    unresolvedExternalAssetIds: Object.freeze([...external]),
-    playback, storedRenderers,
-    inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement {
-      if (typeof regionId !== "string" || !regionId || !integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
-        throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an Audio Region ID and a check limit.");
-      }
-      if (!productionDocument || !routingIndex || path === null) {
-        throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Audio Region placement requires Production.");
-      }
-      const region = records(productionDocument.audioRegions ?? []).find(row => {
-        if (maxChecks <= 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Audio Region placement check limit exceeded.");
-        maxChecks--;
-        return row.id === regionId;
-      });
-      if (!region) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region could not be resolved.");
+  function inspectNativeAudioRegionPlacements(regionIds: readonly string[], maxChecks: number): readonly OstfpNativeAudioRegionPlacement[] {
+    if (!Array.isArray(regionIds) || !integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Audio Region IDs and a check limit.");
+    }
+    for (const id of regionIds) {
+      if (typeof id !== "string" || !id) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonempty Audio Region IDs.");
+    }
+    if (!regionIds.length) return Object.freeze([]);
+    if (!productionDocument || !routingIndex || path === null) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Audio Region placement requires Production.");
+    }
+    function spend() {
+      if (maxChecks <= 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Audio Region placement check limit exceeded.");
+      maxChecks--;
+    }
+    if (regionIds.length > maxChecks) {
+      throw new SdkError("SDK.RESOURCE_LIMIT", "Audio Region placement check limit exceeded.");
+    }
+    const missing = new Set(regionIds);
+    const requested = new Map<string, RecordValue>();
+    for (const row of records(productionDocument.audioRegions ?? [])) {
+      spend();
+      const id = requiredString(row.id);
+      if (!missing.delete(id)) continue;
+      requested.set(id, row);
+      if (!missing.size) break;
+    }
+    if (missing.size) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region could not be resolved.");
+
+    const ticksByRate = new Map<number, Set<number>>();
+    const placements = new Map([...new Set(regionIds)].map(regionId => {
+      const region = requested.get(regionId)!;
       if (region.playbackMode !== "native") {
         throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Audio Region placement requires native playback.");
       }
@@ -3865,13 +3884,41 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
           !integerIn(durationTicks, 1, Number.MAX_SAFE_INTEGER - startTick) || Object.hasOwn(region, "pitchPolicy")) {
         invalid("Invalid native Audio Region timing or sample rate.");
       }
-      const scoreBytes = score.original.copyBytes();
-      const [start, end] = readCoreSourceFramePositions(scoreBytes, [startTick, startTick + durationTicks], rate,
-        scoreBytes.byteLength, maxChecks);
-      return Object.freeze({ regionId, channelId, documentPath: path, sourceAssetId, sampleRateHz: rate,
-        sourceStartFrame: region.sourceStartFrame as number, sourceFrameCount: region.sourceFrameCount as number,
-        start: start!, end: end! });
+      const endTick = startTick + durationTicks;
+      const ticks = ticksByRate.get(rate) ?? new Set<number>();
+      ticks.add(startTick);
+      ticks.add(endTick);
+      ticksByRate.set(rate, ticks);
+      return [regionId, { startTick, endTick, regionId, channelId, documentPath: path, sourceAssetId, sampleRateHz: rate,
+        sourceStartFrame: region.sourceStartFrame as number, sourceFrameCount: region.sourceFrameCount as number }] as const;
+    }));
+    const tempos = placementTempos(scoreRoot, score.original, spend);
+    const positionsByRate = new Map<number, ReadonlyMap<number, CoreSourceFramePosition>>();
+    for (const [rate, ticks] of ticksByRate) {
+      const positions = sourceFramePositions([...ticks].sort((left, right) => left - right), rate, score.ppq, tempos, spend);
+      positionsByRate.set(rate, new Map(positions.map(position => [position.sourceTick, position])));
+    }
+    const resolved = new Map([...placements].map(([regionId, { startTick, endTick, ...placement }]) => {
+      const positions = positionsByRate.get(placement.sampleRateHz)!;
+      return [regionId, Object.freeze({ ...placement, start: positions.get(startTick)!, end: positions.get(endTick)! })] as const;
+    }));
+    return Object.freeze(regionIds.map(regionId => resolved.get(regionId)!));
+  }
+
+  let statesByDevice: Map<string, OstfpNativeStateInspection> | undefined;
+  return Object.freeze({
+    scope: "manifest-member-bindings",
+    original, score, scorePath: scoreMember.path,
+    ...(history === undefined ? {} : { history }),
+    memberPaths: Object.freeze([...members.keys()]),
+    opaqueDocumentPaths: Object.freeze(opaque),
+    requiredOpaqueDocumentPaths: Object.freeze(requiredOpaque),
+    unresolvedExternalAssetIds: Object.freeze([...external]),
+    playback, storedRenderers,
+    inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement {
+      return inspectNativeAudioRegionPlacements([regionId], maxChecks)[0]!;
     },
+    inspectNativeAudioRegionPlacements,
     inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection = false) {
       if (!integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
         throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid Audio Visit override check limit.");

@@ -689,6 +689,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py REPLAY_DIR
 
 两个 SDK 都能查询保存的原生 Audio Region 位置，包括按绑定素材采样率表示的精确时间线边界及保存的裁剪范围。CLAP 参考宿主在固定速度、速度变化和分数帧三种测试中使用此查询。 [原生 Audio Region 位置](../sdk/API_REFERENCE.md#read-a-saved-native-audio-region-placement)
 
+批量查询按调用顺序返回相同的区域位置。CLAP 参考宿主通过一次有上限的查找读取所有检测区域位置，并按源采样率分组计算精确边界。
+
 释放测试通过两个独立的 WAV 绑定和不同的保存偏移解析立体声主输入和单声道检测输入。Windows 宿主检查裁剪区间、逐样本比较不同块大小的输出，并验证输出准确恢复为保存的立体声主输入。
 
 JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。

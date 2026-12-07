@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2420
+[All entries](PROGRESS.md) · 2401–2421
+
+<a id="ネイティブリージョンの配置を一括で取得する"></a>
+## Read native Region placements in a batch
+
+Both SDKs can now read multiple placements in one call. They preserve request order and repeated IDs and calculate each boundary once per sample rate. The CLAP reference hosts fetch several detector Regions at once.
 
 <a id="保存したネイティブリージョンの配置をsdkから読む"></a>
 ## Read saved native Region placement from the SDK

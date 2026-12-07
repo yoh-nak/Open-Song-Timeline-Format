@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ネイティブリージョンの配置を一括で取得する
+
+両SDKに一括取得を追加した。要求順と重複IDを保ち、サンプルレートごとに各境界を一度だけ計算する。CLAPの参考ホストは複数の検出リージョンを一度の呼び出しで取得する。
+
 ## 保存したネイティブリージョンの配置をSDKから読む
 
 両SDKに、リージョンIDから正確な開始・終端、サンプルレート、素材の切り出し範囲を取得するAPIを追加した。CLAPの参考ホストはこのAPIから配置を読み、一定テンポ、テンポ変更、端数フレームの各試験を実行する。

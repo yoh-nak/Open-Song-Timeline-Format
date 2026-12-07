@@ -66,11 +66,11 @@ function readNativeDetector(regions, frames) {
   assert.ok(!production.audioTakeGroups?.length && !production.audioModel && !production.automation?.length);
   assert.equal(connection.sourceChannels, 1);
   const active = regions.filter(region => !region.mute);
+  for (const region of active) assert.ok(region.gainDb === 0 && !region.fadeInTicks && !region.fadeOutTicks);
+  const placements = project.inspectNativeAudioRegionPlacements(active.map(region => region.id), 1024);
   const samples = new Float64Array(frames);
   const crops = [];
-  for (const region of active) {
-    assert.ok(region.gainDb === 0 && !region.fadeInTicks && !region.fadeOutTicks);
-    const placement = project.inspectNativeAudioRegionPlacement(region.id, 1024);
+  for (const placement of placements) {
     assert.equal(placement.sampleRateHz, 48_000);
     const start = fixturePosition(placement.start);
     const end = fixturePosition(placement.end);
@@ -81,7 +81,7 @@ function readNativeDetector(regions, frames) {
     if (renderCount <= 0) continue;
     const readCount = Math.min(renderCount + Number(start.weight !== 0), placement.sourceFrameCount);
     const { receipt, data } = readCrop(placement.sourceAssetId, placement.sourceStartFrame, readCount, 1);
-    const crop = { regionId: region.id, timelineStartFrame, timelineEndFrame, ...receipt };
+    const crop = { regionId: placement.regionId, timelineStartFrame, timelineEndFrame, ...receipt };
     if (start.weight !== 0 || end.exact.includes("/")) {
       Object.assign(crop, { exactStartFrame: start.exact, exactEndFrame: end.exact, renderedFrames: renderCount });
     }
