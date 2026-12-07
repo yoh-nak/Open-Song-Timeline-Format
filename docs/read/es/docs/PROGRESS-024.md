@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2350
+[Todos los registros](PROGRESS.md) · 2301–2351
+
+<a id="試聴結果と計測svgに拍子変更を示す"></a>
+## Mostrar cambios de compás en la escucha y en el SVG de medición
+
+El reloj de la partitura informa del tick de origen y la posición exacta en fotogramas de cada cambio de compás del fragmento. El SVG de medición muestra la nueva métrica y comparte un marcador con el cambio de tempo si coinciden. La publicación formal queda en espera.
 
 <a id="拍子が変わるスコアを小節番号で試聴する"></a>
 ## Escuchar compases numerados con cambios de métrica

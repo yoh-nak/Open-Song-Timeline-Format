@@ -141,6 +141,26 @@ def check_shared_render_connection(directory):
         assert "sampleBits" not in legacy["audioResult"]
 
 
+def check_meter_plot_markers(directory):
+    client = runpy.run_path(str(HERE / "render-phrase-excerpt-mcp.py"))
+    clock = {
+        "boundaries": [{"sourceTick": 0, "sampleFrame": 0}, {"sourceTick": 1800, "sampleFrame": 90000},
+                       {"sourceTick": 3360, "sampleFrame": 194000}],
+        "meterChanges": [
+            {"sourceTick": 1440, "sampleFrame": 72000, "numerator": 4, "denominator": 4},
+            {"sourceTick": 1800, "sampleFrame": 90000, "numerator": 6, "denominator": 8},
+        ],
+    }
+    path = directory / "meter-plot-markers.json"
+    assert client["plot_marker_args"](clock, path, "--markers") == ("--markers", path)
+    assert json.loads(path.read_bytes()) == [
+        {"frame": 0, "label": "Tick 0"},
+        {"frame": 72000, "label": "Tick 1,440 (4/4)"},
+        {"frame": 90000, "label": "Tick 1,800 (6/8)"},
+        {"frame": 194000, "label": "Tick 3,360"},
+    ]
+
+
 def check_fractional_peak_positions():
     client = runpy.run_path(str(HERE / "render-phrase-excerpt-mcp.py"))
     clock = {"boundaries": [
@@ -637,6 +657,7 @@ if __name__ == "__main__":
     check_fractional_peak_positions()
     with TemporaryDirectory(prefix="ostf-phrase-mcp-test-") as temporary:
         check_shared_render_connection(Path(temporary))
+        check_meter_plot_markers(Path(temporary))
         inspector = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
         check(Path(sys.argv[1]).resolve(strict=True), Path(temporary), inspector)
         check_composed_routing_audition(Path(sys.argv[1]).resolve(strict=True), Path(temporary))

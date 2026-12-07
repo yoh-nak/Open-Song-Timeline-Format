@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2350
+[All entries](PROGRESS.md) · 2301–2351
+
+<a id="試聴結果と計測svgに拍子変更を示す"></a>
+## Show meter changes in audition results and measurement SVGs
+
+The score clock reports the Source Tick and exact audio-frame position of each meter change in the excerpt. The measurement SVG labels the new time signature and shares a marker with a tempo change at the same position. Formal release is on hold.
 
 <a id="拍子が変わるスコアを小節番号で試聴する"></a>
 ## Audition numbered bars in a score with meter changes

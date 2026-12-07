@@ -473,6 +473,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 拍子が小節の境界で変わる場合は、小節番号でも選べます。480 PPQでTick 1440から6/8が4/4に変わる場合、`--start-bar 2 --bars 1` はTick 1440以上3360未満を選びます。小節の途中で拍子が変わる場合は `--source-ticks` で範囲を指定してください。
 
+`--include-score-clock` を使うと、試聴範囲内の拍子変更を `scoreClock.meterChanges` で確認できます。Source Tick、正確な音声フレーム位置、変更後の拍子を記録します。計測SVGのマーカーにも拍子を表示し、テンポと拍子が同じTickで変わるときは1つのマーカーにまとめます。
+
 どちらの試聴コマンドでも `--note-velocity` を付けると、メロディー、ベース、有効にしたドラムの目印音のゲインに、ノートに保存した `velocity / 127` を掛けます。たとえば `64` なら通常のゲインの約半分です。値が省略されたノートには通常のゲインを使います。音程と発音位置は上の図と共通です。
 
 ベースだけを聴くには `--part bass`、メロディーとドラムの目印音を一緒に聴くには `--part lead --part drums` を指定します。パートを個別に指定するときは `--part` を使います。通常の試聴とMCP試聴の両方で、小節指定や `--note-velocity` と組み合わせられます。

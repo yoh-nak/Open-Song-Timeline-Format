@@ -187,20 +187,26 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=None, sour
     if release < RELEASE_FRAMES:
         summary.update(attackFrames=attack, releaseFrames=release)
     if include_score_clock:
+        def clock_position(tick):
+            frame = frame_at(tick) - origin_frame
+            return {"sourceTick": int(tick), "frameNumerator": str(frame.numerator),
+                    "frameDenominator": str(frame.denominator), "sampleFrame": round(frame)}
+
         boundaries = [start_tick, *(change["at"] for change in timeline["tempoChanges"]
                                     if start_tick < change["at"] < end_tick), end_tick]
-        positions = []
-        for tick in boundaries:
-            frame = frame_at(tick) - origin_frame
-            positions.append({
-                "sourceTick": int(tick), "frameNumerator": str(frame.numerator),
-                "frameDenominator": str(frame.denominator), "sampleFrame": round(frame),
-            })
-        summary["scoreClock"] = {
-            "ppq": ppq, "sampleRateHz": SAMPLE_RATE, "boundaries": positions,
+        score_clock = {
+            "ppq": ppq, "sampleRateHz": SAMPLE_RATE, "boundaries": [clock_position(tick) for tick in boundaries],
         }
         if ticks_per_bar is not None:
-            summary["scoreClock"]["ticksPerBar"] = ticks_per_bar
+            score_clock["ticksPerBar"] = ticks_per_bar
+        meter_positions = [
+            clock_position(meter["at"]) | {"numerator": int(meter["numerator"]), "denominator": int(meter["denominator"])}
+            for meter in timeline["meterChanges"]
+            if meter["at"] > 0 and start_tick <= meter["at"] < end_tick
+        ]
+        if meter_positions:
+            score_clock["meterChanges"] = meter_positions
+        summary["scoreClock"] = score_clock
     return program, summary
 
 

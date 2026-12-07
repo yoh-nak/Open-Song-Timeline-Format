@@ -1,4 +1,7 @@
 {
+  "The optional audition score clock reports authored meter changes inside the excerpt with exact frame positions. Measurement SVGs label the new time signature and combine coincident tempo and meter marks.": "可选的试听乐曲时钟会报告区间内的拍号变化及其精确音频帧位置。测量 SVG 显示新拍号，并合并位置相同的速度与拍号标记。",
+  "試聴範囲内の拍子変更について、Source Tickと正確な音声フレーム位置をスコアクロックへ出力する。計測SVGにも変更後の拍子を示し、テンポ変更と同じ位置ではマーカーを共有する。正式リリースは保留。": "乐曲时钟会输出试听区间内拍号变化的 Source Tick 和精确音频帧位置。测量 SVG 也显示新拍号，与同一位置的速度变化共用标记。正式发布暂缓。",
+  "試聴結果と計測SVGに拍子変更を示す": "在试听结果和测量 SVG 中显示拍号变化",
   "Numbered audition bars follow the meter map when changes land on whole-bar boundaries. Mid-bar meter changes require explicit Source Tick selection.": "拍号在小节边界变化时，按小节编号试听会遵循拍号映射。若拍号在小节中途变化，则需显式指定 Source Tick 区间。",
   "小節境界で拍子が変わるスコアでは、試聴範囲を通しの小節番号または表示小節番号から求める。6/8から4/4へ切り替わる例でSource Tick指定と照合する。正式リリースは保留。": "拍号在小节边界变化时，试听支持按顺序小节号或显示小节号选择范围。测试从 6/8 拍切换到 4/4 拍，并与显式 Source Tick 区间对照。正式发布暂缓。",
   "拍子が変わるスコアを小節番号で試聴する": "按小节号试听含拍号变化的乐曲",

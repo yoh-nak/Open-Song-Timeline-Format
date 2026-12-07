@@ -236,8 +236,16 @@ def run_measurement_preview(report_path, output, *arguments):
 def plot_marker_args(clock, path, flag):
     if clock is None:
         return ()
-    markers = [{"frame": boundary["sampleFrame"], "label": f"Tick {boundary['sourceTick']:,}"}
-               for boundary in clock["boundaries"]]
+    markers_by_tick = {
+        boundary["sourceTick"]: {"frame": boundary["sampleFrame"], "label": f"Tick {boundary['sourceTick']:,}"}
+        for boundary in clock["boundaries"]
+    }
+    for change in clock.get("meterChanges", []):
+        tick = change["sourceTick"]
+        markers_by_tick[tick] = {
+            "frame": change["sampleFrame"], "label": f"Tick {tick:,} ({change['numerator']}/{change['denominator']})",
+        }
+    markers = [markers_by_tick[tick] for tick in sorted(markers_by_tick)]
     path.write_text(json.dumps(markers), encoding="utf-8")
     return flag, path
 

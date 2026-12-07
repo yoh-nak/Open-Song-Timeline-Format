@@ -400,6 +400,11 @@ class PhraseAuditionTests(unittest.TestCase):
                 clock = result["scoreClock"]
                 self.assertNotIn("ticksPerBar", clock)
                 self.assertEqual([point["sourceTick"] for point in clock["boundaries"]], list(ticks))
+                meter_frame = 72000 if name == "crossing" else 0
+                self.assertEqual(clock["meterChanges"], [{
+                    "sourceTick": 1440, "sampleFrame": meter_frame, "frameNumerator": str(meter_frame),
+                    "frameDenominator": "1", "numerator": 4, "denominator": 4,
+                }])
                 subprocess.check_call([sys.executable, self.preview, score, explicit, "--source-ticks", *map(str, ticks)],
                                       stdout=subprocess.DEVNULL, timeout=30)
                 self.assertEqual(program.read_bytes(), explicit.read_bytes())

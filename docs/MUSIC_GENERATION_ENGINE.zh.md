@@ -440,6 +440,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 拍号在小节边界变化时，也可以按小节编号选择。在 480 PPQ 下，如果 6/8 拍在 Tick 1440 变为 4/4 拍，`--start-bar 2 --bars 1` 选择从 Tick 1440 到 Tick 3360 的区间，终点不包含在内。如果拍号在小节中途变化，请用 `--source-ticks` 指定区间。
 
+使用 `--include-score-clock` 时，试听区间内的拍号变化记录在 `scoreClock.meterChanges` 中，包含 Source Tick、精确音频帧位置和新拍号。测量 SVG 的标记也会显示拍号。速度和拍号在同一个 Tick 变化时共用一个标记。
+
 在任一试听命令中加上 `--note-velocity`，即可将旋律、贝斯或已启用的鼓点提示音的增益乘以音符保存的 `velocity / 127`。例如，力度为 64 时，增益约为通常的一半。没有保存力度的音符使用通常的增益。音高和发音位置仍沿用乐曲文件中的数值。
 
 只听贝斯时使用 `--part bass`。同时听旋律和鼓点提示音时使用 `--part lead --part drums`。显式选择声部时只用 `--part` 指定声部。两种试听命令均可结合小节选择和可选的力度调整。

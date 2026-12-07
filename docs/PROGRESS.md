@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴結果と計測SVGに拍子変更を示す
+
+試聴範囲内の拍子変更について、Source Tickと正確な音声フレーム位置をスコアクロックへ出力する。計測SVGにも変更後の拍子を示し、テンポ変更と同じ位置ではマーカーを共有する。正式リリースは保留。
+
 ## 拍子が変わるスコアを小節番号で試聴する
 
 小節境界で拍子が変わるスコアでは、試聴範囲を通しの小節番号または表示小節番号から求める。6/8から4/4へ切り替わる例でSource Tick指定と照合する。正式リリースは保留。

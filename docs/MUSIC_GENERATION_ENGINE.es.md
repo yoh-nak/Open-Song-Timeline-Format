@@ -440,6 +440,8 @@ Usa `--source-ticks 1440 2880` en cualquiera de los comandos de escucha para sel
 
 La selección por número de compás también sigue los cambios que coinciden con un límite de compás. A 480 PPQ, si el compás pasa de 6/8 a 4/4 en el tick 1440, `--start-bar 2 --bars 1` selecciona desde el tick 1440 hasta el 3360, sin incluir el final. Para un cambio dentro de un compás, selecciona el intervalo con `--source-ticks`.
 
+Con `--include-score-clock`, los cambios de compás dentro del fragmento aparecen en `scoreClock.meterChanges` con su tick de origen, posición exacta en fotogramas y nueva métrica. El marcador del SVG de medición también muestra la métrica. Si un cambio de tempo y uno de compás coinciden en el mismo tick, comparten marcador.
+
 Añade `--note-velocity` a cualquiera de los comandos de escucha para multiplicar la ganancia de cada nota de melodía, bajo o señal de batería habilitada por su `velocity / 127` guardada. Una nota con valor 64 suena con aproximadamente la mitad de su ganancia habitual. Las notas sin velocidad usan su ganancia habitual. Altura y posición siguen los mismos valores de la partitura.
 
 Para escuchar solo el bajo, pasa `--part bass`. Para escuchar la melodía con las señales de batería, pasa `--part lead --part drums`. Usa únicamente `--part` para seleccionar partes de forma explícita. Ambos comandos admiten la misma selección de compases y el ajuste opcional de velocidad.

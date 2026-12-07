@@ -561,6 +561,8 @@ The direct and MCP phrase auditions accept a half-open Source Tick interval on C
 
 Numbered audition bars follow the meter map when changes land on whole-bar boundaries. Mid-bar meter changes require explicit Source Tick selection.
 
+The optional audition score clock reports authored meter changes inside the excerpt with exact frame positions. Measurement SVGs label the new time signature and combine coincident tempo and meter marks.
+
 Both examples accept `--list-clips` for a read-only list of eligible Clip IDs on the selected Tracks and their per-bar Source Tick ranges. The list is computed from the input, before any generation is applied.
 
 The four-bar offline composer can also adopt Harmony and Phrase into an existing OSTFP. Both examples use the SDK's scoped package operations, reopen each stage and emit the final archive after the four bars succeed.

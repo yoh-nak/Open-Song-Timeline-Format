@@ -1,4 +1,6 @@
 {
+  "試聴範囲内の拍子変更について、Source Tickと正確な音声フレーム位置をスコアクロックへ出力する。計測SVGにも変更後の拍子を示し、テンポ変更と同じ位置ではマーカーを共有する。正式リリースは保留。": "The score clock reports the Source Tick and exact audio-frame position of each meter change in the excerpt. The measurement SVG labels the new time signature and shares a marker with a tempo change at the same position. Formal release is on hold.",
+  "試聴結果と計測SVGに拍子変更を示す": "Show meter changes in audition results and measurement SVGs",
   "小節境界で拍子が変わるスコアでは、試聴範囲を通しの小節番号または表示小節番号から求める。6/8から4/4へ切り替わる例でSource Tick指定と照合する。正式リリースは保留。": "When meter changes fall on bar boundaries, the audition resolves ordinal or displayed bar numbers. The 6/8 to 4/4 test compares these intervals with explicit Source Tick selection. Formal release is on hold.",
   "拍子が変わるスコアを小節番号で試聴する": "Audition numbered bars in a score with meter changes",
   "拍子が変わるスコアをSource Tickで区間試聴する": "Audition an excerpt by Source Tick in a score with meter changes",
