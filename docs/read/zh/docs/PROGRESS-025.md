@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2446
+[全部记录](PROGRESS.md) · 2401–2447
+
+<a id="切り出し後にexpressionとdspのproduction参照を更新する"></a>
+## 裁剪后更新 Expression 和 DSP 的 Production 引用
+
+对仅声明资源的 Expression 和 Portable DSP 文档，裁剪会刷新 Production 引用和 Manifest 摘要。两种 SDK 均重新打开包，核对共享资源与原始 WAV 字节。含已编写表情轨道的包须另行审核，此操作会拒绝。
 
 <a id="切り出しのプレビューと確定を同じ改訂に結び付ける"></a>
 ## 将裁剪预览和确认绑定到同一修订

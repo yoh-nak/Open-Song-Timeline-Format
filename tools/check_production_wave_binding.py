@@ -43,7 +43,7 @@ def pcm_wav(channels, rate):
 
 
 def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, companions=False, opaque=False,
-            active_evidence=False, archived=None):
+            active_evidence=False, archived=None, expression_lane=False):
     template = ROOT / "examples/6.0/a-path-into-the-chorus.ostfp"
     with ZipFile(template) as bundle:
         members = {name: bundle.read(name) for name in bundle.namelist()}
@@ -81,6 +81,14 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
             ("dsp", "OSTF-Portable-DSP", {"graphs": []}),
         ):
             path = f"companions/{role}.json"
+            if role == "expression" and expression_lane:
+                fields["vocabularies"] = [{"id": "test", "namespace": "urn:example:crop", "version": "1",
+                    "dimensions": [{"id": "energy", "label": "Energy", "definition": "Fixture energy",
+                                    "quantity": "relative-intent", "unit": "ratio", "minimum": 0, "maximum": 1}]}]
+                fields["lanes"] = [{"id": "energy", "dimension": {"vocabularyId": "test", "dimensionId": "energy"},
+                    "scope": {"target": {"kind": "song"}, "range": {"kind": "source-ticks", "startTick": 0, "durationTicks": 480}},
+                    "adherence": "preferred", "priority": 1, "interpolation": "step",
+                    "points": [{"atTick": 0, "value": 0.5}]}]
             members[path] = encode({"profile": family, "profileVersion": "1.1.0", "id": role, **fields,
                 "score": production["score"], "productionSha256": digest(members[PRODUCTION]), "resources": [
                     {"id": "shared", "kind": "evidence", "uri": evidence_path, "sha256": digest(evidence),
@@ -275,12 +283,29 @@ def main():
     shared_expected = shared_project.original.identify()
     shared_candidate = bind_ostfp_production_wave(shared, shared_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take).copy_bytes()
     shared_reopened = inspect_edition_ostfp(shared_candidate, LIMITS)
+    cropped_shared = stage_ostfp_native_audio_region_crop(
+        shared_candidate, shared_reopened.original.identify(), LIMITS, "take-region", 1, 6, 64)
+    cropped_shared_project = inspect_edition_ostfp(cropped_shared.copy_bytes(), LIMITS)
+    old_pin = shared_reopened.read_member(PRODUCTION).identify().sha256.encode()
+    new_pin = cropped_shared_project.read_member(PRODUCTION).identify().sha256.encode()
+    assert new_pin != old_pin
+    for role in ("expression", "dsp"):
+        path = f"companions/{role}.json"
+        original_bytes = shared_reopened.read_member(path).copy_bytes()
+        assert cropped_shared_project.read_member(path).copy_bytes() == original_bytes.replace(old_pin, new_pin)
+        assert cropped_shared_project.resolve_resource(path, role + "Resource", "shared").copy_bytes() == (
+            shared_reopened.read_member("shared/evidence.bin").copy_bytes()
+        )
+    assert cropped_shared_project.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
+    with_lane = fixture(take, room, companions=True, expression_lane=True)
+    lane_expected = inspect_edition_ostfp(with_lane, LIMITS).original.identify()
+    lane_bound = bind_ostfp_production_wave(with_lane, lane_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take)
     try:
-        stage_ostfp_native_audio_region_crop(shared_candidate, shared_reopened.original.identify(), LIMITS, "take-region", 1, 6, 64)
+        stage_ostfp_native_audio_region_crop(lane_bound.copy_bytes(), lane_bound.identify(), LIMITS, "take-region", 1, 6, 64)
     except SdkError as error:
         assert error.diagnostic.code == "SDK.UNSUPPORTED_FORMAT"
     else:
-        raise AssertionError("Crop accepted Production with dependent companions")
+        raise AssertionError("Crop accepted a companion with an active Expression lane")
     assert all(shared_reopened.read_member(name).copy_bytes() == shared_project.read_member(name).copy_bytes()
                for name in shared_project.member_paths if name != "manifest.json")
     for role in ("expression", "dsp"):
@@ -376,6 +401,7 @@ def main():
         for name, archive, expected_identity, limits, resource, asset, path, wav, error in [
                 ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("companions", shared, shared_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
+                ("companion-lane", with_lane, lane_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
                 ("history", history, history_expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None), *bad_cases,
                 *((label, *review_request, error) for label, (_, error) in review_cases.items())]:
             request = (archive, expected_identity, limits, resource, asset, path, wav)
@@ -399,7 +425,8 @@ def main():
         subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory], check=True, timeout=30)
         assert rendered == (directory / "reopened-regions-js.pcm").read_bytes()
         assert crop_pcm == (directory / "room-crop-js.pcm").read_bytes()
-        for label, result in (("correct", candidate), ("companions", shared_candidate), ("history", history_candidate),
+        for label, result in (("correct", candidate), ("companions", shared_candidate),
+                              ("companion-lane", lane_bound.copy_bytes()), ("history", history_candidate),
                               ("reviewed-evidence", reviewed_candidate)):
             with ZipFile(BytesIO(result)) as py, ZipFile(directory / f"{label}-bound-js.ostfp") as js:
                 assert set(py.namelist()) == set(js.namelist())

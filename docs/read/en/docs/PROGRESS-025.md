@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2446
+[All entries](PROGRESS.md) · 2401–2447
+
+<a id="切り出し後にexpressionとdspのproduction参照を更新する"></a>
+## Update Production references in Expression and DSP after a crop
+
+For Expression and Portable DSP documents with only resource declarations, the crop refreshes the Production references and Manifest digests. Both SDKs reopened the file and checked the shared resource and original WAV bytes. An authored Expression lane requires separate review and is refused by this operation.
 
 <a id="切り出しのプレビューと確定を同じ改訂に結び付ける"></a>
 ## Tie crop preview and confirmation to the same revision

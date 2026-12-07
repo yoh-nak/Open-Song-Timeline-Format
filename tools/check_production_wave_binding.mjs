@@ -59,6 +59,22 @@ for (const test of cases) {
   }
   if (test.name === "companions") {
     const identity = await edited.identify();
+    const cropped = await stageOstfpNativeAudioRegionCrop(edited.copyBytes(), identity, test.limits, "take-region", 1, 6, 64);
+    const checked = await inspectEditionOstfp(cropped.copyBytes(), test.limits);
+    const oldPin = (await reopened.readMember("mix/production.json").identify()).sha256;
+    const newPin = (await checked.readMember("mix/production.json").identify()).sha256;
+    assert.notEqual(newPin, oldPin);
+    for (const role of ["expression", "dsp"]) {
+      const path = `companions/${role}.json`;
+      const before = Buffer.from(reopened.readMember(path).copyBytes()).toString("utf8");
+      assert.equal(Buffer.from(checked.readMember(path).copyBytes()).toString("utf8"), before.replace(oldPin, newPin));
+      assert.deepEqual(checked.resolveResource(path, `${role}Resource`, "shared").copyBytes(),
+        reopened.readMember("shared/evidence.bin").copyBytes());
+    }
+    assert.deepEqual(Buffer.from(checked.resolveResource("mix/production.json", "productionAsset", "take").copyBytes()), wav);
+  }
+  if (test.name === "companion-lane") {
+    const identity = await edited.identify();
     await assert.rejects(stageOstfpNativeAudioRegionCrop(edited.copyBytes(), identity, test.limits, "take-region", 1, 6, 64),
       error => error.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
   }

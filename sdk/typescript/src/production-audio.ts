@@ -136,9 +136,9 @@ export async function stageOstfpNativeAudioRegionCrop(
   }
   const manifest = project.readMember("manifest.json");
   const { documents } = parseJson(manifest.copyBytes(), "round-trip") as { documents: EvidenceDescriptor[] };
-  if (documents.some(document => document.role !== "productionSession" &&
+  if (documents.some(document => !["productionSession", "expression", "dsp"].includes(document.role) &&
       !(review && document.family === candidatePackageEvidenceFamily))) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Crop needs Production and explicit review of any package evidence.");
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Crop needs Production with supported companions and explicit review of any package evidence.");
   }
   const placement = project.inspectNativeAudioRegionPlacement(regionId, maxChecks);
   const production = project.readMember(placement.documentPath).copyBytes();
@@ -154,17 +154,36 @@ export async function stageOstfpNativeAudioRegionCrop(
   if (sourceStartFrame + sourceFrameCount > wave.frameCount) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.");
   }
+  const companions = documents.flatMap((document, index) => {
+    if (document.role !== "expression" && document.role !== "dsp") return [];
+    const bytes = project.readMember(document.path);
+    const value = parseJson(bytes.copyBytes(), "round-trip") as Record<string, unknown>;
+    const common = ["profile", "profileVersion", "id", "score", "resources", "productionSha256"];
+    const fields = document.role === "expression" ? ["vocabularies", "lanes"] : ["graphs"];
+    if (Object.keys(value).some(key => !common.includes(key) && !fields.includes(key)) ||
+        fields.some(key => !Array.isArray(value[key]) || value[key].length)) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires separate review of active companion content.");
+    }
+    return value.productionSha256 === undefined ? [] : [{ path: document.path, bytes, index }];
+  });
   if (sourceStartFrame === placement.sourceStartFrame && sourceFrameCount === placement.sourceFrameCount) return project.original;
   const index = data.audioRegions.findIndex(row => row.id === regionId);
   const limit = limits.maxExpandedBytes;
   const withStart = replaceValidatedArrayScalars(production, "audioRegions", "sourceStartFrame", new Map([[index, sourceStartFrame]]), limit);
   const changed = replaceValidatedArrayScalars(withStart.copyBytes(), "audioRegions", "sourceFrameCount", new Map([[index, sourceFrameCount]]), limit);
   const productionIndex = documents.findIndex(document => document.path === placement.documentPath);
-  const updated = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", (await changed.identify()).sha256, limit, productionIndex);
+  const productionDigest = (await changed.identify()).sha256;
+  let updated = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256", productionDigest, limit, productionIndex);
+  const replacements = new Map([[placement.documentPath, changed]]);
+  for (const companion of companions) {
+    const rebound = replaceValidatedNestedString(companion.bytes.copyBytes(), null, "productionSha256", productionDigest, limit);
+    replacements.set(companion.path, rebound);
+    updated = replaceValidatedNestedString(updated.copyBytes(), "documents", "sha256", (await rebound.identify()).sha256, limit, companion.index);
+  }
   const checkpoint = review && await checkpointProductionEvidence(project, updated, documents, review, undefined, limits);
   const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
   const members = project.memberPaths.filter(path => !reserved.has(path)).map(path =>
-    [path, path === placement.documentPath ? changed : checkpoint?.replacements.get(path) ?? project.readMember(path)] as const);
+    [path, replacements.get(path) ?? checkpoint?.replacements.get(path) ?? project.readMember(path)] as const);
   if (review) members.push([review.historyPath, project.original]);
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), checkpoint?.manifest ?? updated,
     project.score.original, members, limits);

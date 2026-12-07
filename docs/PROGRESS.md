@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 切り出し後にExpressionとDSPのProduction参照を更新する
+
+資源宣言だけを持つExpressionとPortable DSPで、切り出し後のProductionを指すハッシュとManifestのハッシュを更新する。両SDKで再読込し、共有素材とWAVのバイト列を照合した。演奏表現レーンを持つ文書は個別の検討が必要なため、今回の操作では拒否する。
+
 ## 切り出しのプレビューと確定を同じ改訂に結び付ける
 
 両SDKの参考ホストで、プレビューが保存済みデータを変更しないことを確認した。同じOSTFPの別の編集が先に保存されたときは古い確定を拒否する。確定済みの要求を再送すると元の保存結果を返し、現在の改訂は変更しない。

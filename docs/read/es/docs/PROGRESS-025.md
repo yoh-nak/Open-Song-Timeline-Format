@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2446
+[Todos los registros](PROGRESS.md) · 2401–2447
+
+<a id="切り出し後にexpressionとdspのproduction参照を更新する"></a>
+## Actualizar las referencias a Production de Expression y DSP tras un recorte
+
+Para documentos Expression y Portable DSP con solo declaraciones de recursos, el recorte actualiza las referencias a Production y las huellas del Manifest. Ambos SDK reabrieron el paquete y comprobaron el recurso compartido y los bytes WAV originales. Una pista de expresión escrita requiere una revisión aparte y se rechaza en esta operación.
 
 <a id="切り出しのプレビューと確定を同じ改訂に結び付ける"></a>
 ## Vincular la vista previa y la confirmación del recorte a la misma revisión

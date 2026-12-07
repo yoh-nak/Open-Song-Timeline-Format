@@ -134,9 +134,9 @@ def stage_ostfp_native_audio_region_crop(
         raise SdkError("SDK.STALE_ARTIFACT", "The reviewed OSTFP has changed.")
     manifest = project.read_member("manifest.json")
     documents = parse_json(manifest.copy_bytes(), require_number_round_trip=True)["documents"]
-    if any(doc["role"] != "productionSession" and
+    if any(doc["role"] not in {"productionSession", "expression", "dsp"} and
            not (review and doc["family"] == CANDIDATE_PACKAGE_EVIDENCE_FAMILY) for doc in documents):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop needs Production and explicit review of any package evidence.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop needs Production with supported companions and explicit review of any package evidence.")
     placement = project.inspect_native_audio_region_placement(region_id, max_checks)
     path = placement.document_path
     production = project.read_member(path).copy_bytes()
@@ -148,6 +148,18 @@ def stage_ostfp_native_audio_region_crop(
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires a bound PCM WAVE at the saved sample rate.")
     if source_start_frame + source_frame_count > wave[0]:
         raise SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.")
+    companions = []
+    for index, doc in enumerate(documents):
+        if doc["role"] not in {"expression", "dsp"}:
+            continue
+        member = project.read_member(doc["path"])
+        value = parse_json(member.copy_bytes(), require_number_round_trip=True)
+        common = {"profile", "profileVersion", "id", "score", "resources", "productionSha256"}
+        fields = {"vocabularies", "lanes"} if doc["role"] == "expression" else {"graphs"}
+        if set(value) - common - fields or any(value.get(key) != [] for key in fields):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Crop requires separate review of active companion content.")
+        if "productionSha256" in value:
+            companions.append((doc["path"], member, index))
     if (source_start_frame, source_frame_count) == (placement.source_start_frame, placement.source_frame_count):
         return project.original
     index = next(i for i, row in enumerate(data["audioRegions"]) if row["id"] == region_id)
@@ -155,11 +167,17 @@ def stage_ostfp_native_audio_region_crop(
     with_start = _replace_validated_array_scalars(production, "audioRegions", "sourceStartFrame", {index: source_start_frame}, limit)
     changed = _replace_validated_array_scalars(with_start.copy_bytes(), "audioRegions", "sourceFrameCount", {index: source_frame_count}, limit)
     doc_index = next(i for i, doc in enumerate(documents) if doc["path"] == path)
-    updated = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256",
-                                              changed.identify().sha256, limit, index=doc_index)
+    production_digest = changed.identify().sha256
+    updated = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256", production_digest, limit, index=doc_index)
     replacements = {}
+    for companion_path, member, index in companions:
+        rebound = _replace_validated_nested_string(member.copy_bytes(), None, "productionSha256", production_digest, limit)
+        replacements[companion_path] = rebound
+        updated = _replace_validated_nested_string(updated.copy_bytes(), "documents", "sha256",
+                                                  rebound.identify().sha256, limit, index=index)
     if review is not None:
-        updated, replacements = _checkpoint_production_evidence(project, updated, documents, review, None, limits)
+        updated, evidence = _checkpoint_production_evidence(project, updated, documents, review, None, limits)
+        replacements.update(evidence)
     replacements[path] = changed
     reserved = {"mimetype", "manifest.json", project.score_path}
     members = [(name, replacements[name] if name in replacements else project.read_member(name))

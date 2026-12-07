@@ -740,7 +740,9 @@ El mismo recorte utiliza ahora funciones internas de TypeScript y Python para Pr
 
 Los puntos de entrada de TypeScript y Python preparan recortes de regiones de audio nativas. La prueba cubre la evidencia revisada y los paquetes simples sin entradas de historial. El anfitrión controla la vista previa, el guardado condicionado y deshacer.
 
-Los anfitriones de referencia de SQLite preparan el recorte a partir de los bytes y la revisión del punto de control leído para la vista previa. La vista previa conserva la revisión actual y los recibos. Si gana otro recorte del mismo proyecto, falla la confirmación anterior y no genera recibo. Al repetir un guardado confirmado, se devuelve su recibo original sin sobrescribir una edición posterior o una acción de deshacer. Se rechazan los paquetes con documentos dependientes de Expression y DSP.
+Los anfitriones de referencia de SQLite preparan el recorte a partir de los bytes y la revisión del punto de control leído para la vista previa. La vista previa conserva la revisión y los recibos. Si gana otro recorte del mismo proyecto, falla la confirmación anterior y no se genera recibo. Un reintento de guardado confirmado devuelve el recibo original sin sobrescribir un cambio o deshacer posterior.
+
+Ambos SDK actualizan las huellas de Production y las entradas del Manifest para documentos Expression y DSP con solo declaraciones de recursos. Al reabrir el paquete se comprueban el mismo recurso compartido y los bytes WAV originales. Se rechaza una pista de expresión escrita porque requiere una revisión más amplia.
 
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
