@@ -1,5 +1,7 @@
 """Python reference host for the Editing Profile test fixture."""
 
+import argparse
+from contextlib import closing
 import json
 from pathlib import Path
 import subprocess
@@ -99,69 +101,72 @@ def replace(path, data):
         staged.unlink(missing_ok=True)
 
 
-def publish_sqlite(path, original, edited, selection, output, undo_stack, observation):
-    # Open a new connection for every stage to exercise durable commit and Undo.
-    database = output / "host.sqlite"
+class SqliteProject:
+    """Reopen the store for each stage of a reference host transaction."""
 
-    def storage():
-        return sdk.SqliteEfficientCheckpointStorage(database, LIMIT)
+    def __init__(self, output):
+        self.database = output / "host.sqlite"
 
-    def write(namespace, revision, data):
-        connection = storage()
-        try:
+    def write(self, namespace, revision, data):
+        with closing(sdk.SqliteEfficientCheckpointStorage(self.database, LIMIT)) as connection:
             return connection.replace(namespace, revision, sdk.ByteSequence.capture(data, LIMIT))
-        finally:
-            connection.close()
 
-    def read():
-        connection = storage()
-        try:
-            return connection.read("project")
-        finally:
-            connection.close()
+    def read(self):
+        with closing(sdk.SqliteEfficientCheckpointStorage(self.database, LIMIT)) as connection:
+            project = connection.read("project")
+        assert project is not None
+        return project
 
-    assert write("project", None, original).state == "saved"
-    assert write("unrelated", None, b"unrelated project").state == "saved"
-    expected = read().revision
+    def prepare(self, original):
+        project = self.write("project", None, original)
+        unrelated = self.write("unrelated", None, b"unrelated project")
+        assert project.state == unrelated.state == "saved"
+        return self.read().revision
+
+
+def publish_sqlite(path, original, edited, selection, output, undo_stack, observation, database, expected):
     if "concurrent" in selection:
         competitor = Path(selection["concurrent"]).read_bytes()
-        assert write("project", expected, competitor).state == "saved"
-    result = write("project", expected, edited)
+        competing_save = database.write("project", expected, competitor)
+        assert competing_save.state == "saved"
+    result = database.write("project", expected, edited)
     if result.state == "conflict":
         assert "concurrent" in selection
-        assert read().bytes.copy_bytes() == competitor
+        assert database.read().bytes.copy_bytes() == competitor
         return "stale"
 
     assert result.state == "saved"
     undo_stack.append(original)
     observation["undoDepth"][1:] = [len(undo_stack)] * 2
-    committed = read()
+    committed = database.read()
     saved = committed.bytes.copy_bytes()
     assert saved == edited and committed.revision == result.revision
     (output / "reopened.ostf").write_bytes(open_score(path, saved))
     (output / ("saved" + path.suffix)).write_bytes(saved)
     if "concurrentUndo" in selection:
         competitor = Path(selection["concurrentUndo"]).read_bytes()
-        assert write("project", committed.revision, competitor).state == "saved"
-    undo = write("project", committed.revision, undo_stack[-1])
+        competing_save = database.write("project", committed.revision, competitor)
+        assert competing_save.state == "saved"
+    undo = database.write("project", committed.revision, undo_stack[-1])
     if undo.state == "conflict":
         assert "concurrentUndo" in selection
-        assert read().bytes.copy_bytes() == competitor
+        assert database.read().bytes.copy_bytes() == competitor
         return "undo-stale"
     assert undo.state == "saved"
     undo_stack.pop()
     observation["undoDepth"][2] = len(undo_stack)
-    restored = read().bytes.copy_bytes()
+    restored = database.read().bytes.copy_bytes()
     assert restored == original
     open_score(path, restored)
     return "committed-and-undone"
 
 
-def run(path, selection, output, observation):
+def run(path, selection, output, observation, database=None):
     original = path.read_bytes()
     undo = []
     observation["undoDepth"] = [len(undo)] * 3
     score = open_score(path, original)
+    expected = database.prepare(original) if database is not None else None
     operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
     descriptor = sdk.parse_draft_tool_description(tool("describe", selection, output))
@@ -194,7 +199,12 @@ def run(path, selection, output, observation):
     if open_score(path, edited) == score:
         return "noop"
     if mode in {"preview", "preview-apply"}:
-        working_during_preview = path.read_bytes()
+        if database is None:
+            working_during_preview = path.read_bytes()
+        else:
+            snapshot = database.read()
+            assert snapshot.revision == expected
+            working_during_preview = snapshot.bytes.copy_bytes()
         assert working_during_preview == original
         (output / ("preview" + path.suffix)).write_bytes(edited)
         (output / ("preview-working" + path.suffix)).write_bytes(working_during_preview)
@@ -203,8 +213,11 @@ def run(path, selection, output, observation):
             return "previewed"
         observation["previewUndoDepth"] = len(undo)
 
-    if "native" in selection:
-        return publish_sqlite(path, original, edited, selection, output, undo, observation)
+    if database is None and "native" in selection:
+        database = SqliteProject(output)
+        expected = database.prepare(original)
+    if database is not None:
+        return publish_sqlite(path, original, edited, selection, output, undo, observation, database, expected)
 
     if "concurrent" in selection:
         replace(path, Path(selection["concurrent"]).read_bytes())
@@ -228,10 +241,21 @@ def run(path, selection, output, observation):
 
 
 if __name__ == "__main__":
-    working_file, case_file, output_dir = map(Path, sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sqlite", action="store_true", help="Use a SQLite checkpoint and export the final project")
+    parser.add_argument("working_file", type=Path)
+    parser.add_argument("case_file", type=Path)
+    parser.add_argument("output_dir", type=Path)
+    args = parser.parse_args()
     observation = {}
+    database = SqliteProject(args.output_dir) if args.sqlite else None
+    selection = json.loads(args.case_file.read_bytes())
     try:
-        observation["status"] = run(working_file, json.loads(case_file.read_bytes()), output_dir, observation)
+        observation["status"] = run(args.working_file, selection, args.output_dir, observation, database)
     except sdk.SdkError as error:
         observation.update(status="rejected", diagnostic=error.diagnostic.code)
+    if database is not None:
+        final_project = database.read().bytes.copy_bytes()
+        if args.working_file.read_bytes() != final_project:
+            replace(args.working_file, final_project)
     print(json.dumps(observation))

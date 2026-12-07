@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2524
+[All entries](PROGRESS.md) · 2501–2525
+
+<a id="ostf-toolsの標準入出力試験をsqliteの保存処理につなぐ"></a>
+## Connect the OSTF Tools standard-I/O tests to SQLite storage
+
+The Python reference host can use SQLite over the standard-I/O path. During preview it reads the saved revision and bytes. Apply and Undo replace the checkpoint only at the expected revision. The final Core or OSTFP export is checked against the JavaScript host.
 
 <a id="標準入出力の編集試験で古いundoによる上書きを防ぐ"></a>
 ## Prevent stale Undo from overwriting a newer edit in the standard-I/O test

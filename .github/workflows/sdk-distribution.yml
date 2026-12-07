@@ -39,7 +39,7 @@ jobs:
           mkdir "$evidence"
           python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict \
             --host-adapter "$(command -v python)" --adapter-arg examples/sdk/tools-editing/host.py \
-            --host-build 'Independent Python SDK reference adapter (fixture)' \
+            --adapter-arg=--sqlite --host-build 'Python SQLite SDK reference adapter (fixture)' \
             --evidence "$evidence/report.json" --artifacts "$evidence/exports"
       - uses: actions/upload-artifact@v4
         with:
@@ -77,8 +77,8 @@ jobs:
           data = json.loads(report.read_bytes())
           if data["checkerSha256"] != hashlib.sha256(checker.read_bytes()).hexdigest() or data["transport"] != "stdio":
               raise SystemExit("Expected portable Editing Profile evidence from this checker build.")
-          if data["adapterBuild"] != "Independent Python SDK reference adapter (fixture)" or not data["adapterExecutableSha256"]:
-              raise SystemExit("Expected the independently launched Python SDK adapter.")
+          if data["adapterBuild"] != "Python SQLite SDK reference adapter (fixture)" or not data["adapterExecutableSha256"]:
+              raise SystemExit("Expected the independently launched Python SQLite SDK adapter.")
           PY
             python "$checker" --require-preview --require-preview-apply --require-undo-conflict \
               --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"

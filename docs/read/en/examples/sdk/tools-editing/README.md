@@ -1114,6 +1114,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 Use `--require-undo-conflict` on the live and offline standard-I/O commands to include stale Undo checks. The host receives the competing project at `concurrentUndo` after it saves and reopens the Tool edit. Attempt Undo against that older edit and export the resulting working project. The checker expects `undo-stale`, the newer project, and one retained Tool Undo entry. VST3 runs already include this case. Linux and macOS CI enable it for standard I/O.
 
+Pass `--adapter-arg=--sqlite` with the Python reference adapter to use SQLite for the working project. The adapter reads the preview snapshot from the store, then reopens the database for each write, Save, reopen and Undo check. Apply and Undo both compare the expected storage revision before replacing bytes. The adapter exports the final checkpoint to the working file for comparison by the harness. Linux and macOS CI use this setup for the standard-I/O cases.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

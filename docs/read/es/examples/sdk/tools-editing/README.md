@@ -1161,6 +1161,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 Uso `--require-undo-conflict` en los comandos en vivo y sin conexión de entrada y salida estándar para incluir la comprobación de Deshacer obsoleto. El anfitrión recibe el proyecto competidor en `concurrentUndo` después de guardar y reabrir la edición de la herramienta. Intente deshacer esa edición anterior y exporte el proyecto de trabajo resultante. El verificador espera `undo-stale`, el proyecto más reciente y una entrada de Deshacer de la herramienta conservada. Las ejecuciones VST3 ya incluyen este caso. La CI de Linux y macOS lo activa para la entrada y salida estándar.
 
+Pasar `--adapter-arg=--sqlite` al adaptador de referencia de Python para usar SQLite con el proyecto de trabajo. El adaptador lee la instantánea de vista previa del almacén y vuelve a abrir la base de datos para cada escritura y para comprobar guardar, reabrir y deshacer. Tanto al aplicar como al deshacer se verifica la revisión esperada antes de reemplazar los bytes. El adaptador exporta el punto de control final al archivo de trabajo para que el verificador lo compare. La CI de Linux y macOS usa esta configuración en las pruebas portables.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

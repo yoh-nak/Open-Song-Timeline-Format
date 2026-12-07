@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2524
+[Todos los registros](PROGRESS.md) · 2501–2525
+
+<a id="ostf-toolsの標準入出力試験をsqliteの保存処理につなぐ"></a>
+## Conectar las pruebas de OSTF Tools por entrada y salida estándar a SQLite
+
+El anfitrión de referencia de Python puede usar SQLite por la vía de entrada y salida estándar. La vista previa lee la revisión y los bytes guardados. Al aplicar o deshacer solo se reemplaza el punto de control en la revisión esperada. La exportación final Core u OSTFP se compara con el anfitrión de JavaScript.
 
 <a id="標準入出力の編集試験で古いundoによる上書きを防ぐ"></a>
 ## Impedir que un Deshacer obsoleto sobrescriba un cambio más nuevo en la prueba portable

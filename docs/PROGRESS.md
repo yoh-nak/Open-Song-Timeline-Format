@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの標準入出力試験をSQLiteの保存処理につなぐ
+
+Python参照ホストを標準入出力のままSQLiteの保存処理で動かせる。プレビュー中は保存済みの改訂とバイト列を読み、適用とUndoでは改訂が一致するときだけ保存する。最終状態をCoreまたはOSTFPで出力し、JavaScriptホストとの試験で照合する。
+
 ## 標準入出力の編集試験で古いUndoによる上書きを防ぐ
 
 編集の保存・再読込後に別の変更を保存するケースを、標準入出力の試験にも追加した。古いUndoの拒否と、新しいプロジェクトおよびUndo件数の保持をCoreとOSTFPの両方で確認する。Linux CIの外部アダプター版の52ケースは、成果物を取得してWindowsでも再検証した。

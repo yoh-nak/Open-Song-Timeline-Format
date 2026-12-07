@@ -383,6 +383,8 @@ The standard-I/O Editing Profile runner also accepts an external host adapter an
 
 An optional standard-I/O case publishes a competing project after the Tool edit is saved and reopened. The checker verifies that stale Undo preserves the newer project and the reported Undo depth. Both Core and OSTFP are covered in the portable CI matrix.
 
+The standard-I/O Python reference adapter can store its project in SQLite. The test observes the stored revision during preview and uses revision-checked replacement for Apply and Undo. It exports the final checkpoint to the two-host comparison.
+
 The editing evidence checker also accepts the Node.js reference host as an adapter. Windows verified the 30 native VST3 cases, their three Undo depths and the expected exports. The resulting report identifies the reference build. [Reference adapter command](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 A separate SQLite writer wins a checkpoint race in both Windows formats. The losing typed edit restores its live state and produces no notice or active Undo. The reference host reloads the winning successor, publishes its saved values once, and accepts a fresh edit and exact ZIP Undo. When several revisions were missed, it requires reopening. [Conflicting save and reload example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

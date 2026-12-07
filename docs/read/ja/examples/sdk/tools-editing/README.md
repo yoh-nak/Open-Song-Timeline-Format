@@ -1161,6 +1161,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 用途 `--require-undo-conflict` を標準入出力の実行・オフライン検証コマンドに指定すると、古いUndoの試験を追加する。競合するプロジェクトは `concurrentUndo` にある。Tool編集を保存・再読込してから、このファイルを保存する。元のTool編集に対するUndoを試み、最終プロジェクトを出力する。検証では `undo-stale`、新しいプロジェクト、Tool編集のUndoエントリが1件残ることを確認する。VST3の試験にはこのケースが含まれている。LinuxとmacOSのCIでは標準入出力でも有効にする。
 
+渡す `--adapter-arg=--sqlite` をPython参照アダプターに渡すと、作業プロジェクトをSQLiteで扱う。プレビューのスナップショットを保存先から読み、書き込み、保存、再読込、Undoを確認するたびにデータベースを開き直す。適用とUndoでは期待する改訂を照合してからバイト列を置き換える。最後のチェックポイントは、試験で比較できるよう作業ファイルに出力する。LinuxとmacOSのCIでは標準入出力の試験にこの構成を使う。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 
