@@ -1,4 +1,7 @@
 {
+  "A separate release fixture reopens a 4500-frame detector region, excludes the WAV frames outside the saved slice, and compares both stereo outputs across one block and across 127-frame recovery blocks. The Windows output agrees with an independent envelope calculation and returns to the dry level.": "单独的释放测试重新打开 4,500 帧的检测区域，排除保存裁剪范围之外的 WAV 帧，并比较整块与 127 帧恢复分块下的两个立体声输出。Windows 输出与独立的包络计算一致，最后恢复到原始音量。",
+  "CLAPサイドチェーンのリリースを複数ブロックで照合する": "验证跨块处理的 CLAP 侧链释放",
+  "Windowsの参照ホストで保存したWAVリージョンから4500フレームの検出信号を再生した。検出信号が止まる位置で区切り、後続を127フレームずつ処理した結果は、一括処理とサンプル単位で一致した。独立計算した減衰と回復に両チャンネルが一致し、最後には元の音量に戻った。CLAPの15試験と状態の7回帰試験が通過した。正式リリースは保留。": "Windows 参考宿主从保存的 WAV 区域读取 4,500 个检测帧。在检测信号首次变为静音处切分，随后按 127 帧分块处理，结果与整块处理逐样本一致。两个声道在衰减和回升时均与独立计算一致，最终回到原始音量。15 项 CLAP 测试和 7 项状态回归测试均通过。正式发布暂缓。",
   "Six additional saved fixtures compare a pre-fader sample of minus one half, a post-fader sample at half that level, and restoration with the route gain. Both channels of the native CLAP output agree with the expected processing. A muted source passes its detector signal when mute following is off, and a disabled route sends silence.": "另外六个已保存的测试文件比较推子前的负二分之一采样值、减半后的推子后采样值，以及通过连接增益恢复的采样值。CLAP 实际输出的两个通道均符合预期。关闭静音跟随时，已静音源仍可提供检测信号。禁用的连接发送静音。",
   "CLAPサイドチェーンのフェーダーとミュートを照合する": "验证 CLAP 侧链推子与静音设置",
   "Windowsの参照ホストで6つのOSTFPを開き直し、プリ／ポストフェーダーと接続ゲインの違いを両チャンネルの出力で確認した。ミュート追従では検出入力が無音になり、追従を外すと信号が残った。無効な接続も無音になった。状態の回帰試験7件が通過した。正式リリースは保留。": "Windows 参考宿主重新打开六个 OSTFP 文件，在两个输出通道上核对推子前、推子后和连接增益的差异。跟随静音时检测输入静音，关闭跟随时保留信号。禁用连接也会使检测输入静音。7 项状态回归测试全部通过。正式发布暂缓。",

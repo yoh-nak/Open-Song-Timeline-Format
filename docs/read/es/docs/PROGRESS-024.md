@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2385
+[Todos los registros](PROGRESS.md) · 2301–2386
+
+<a id="clapサイドチェーンのリリースを複数ブロックで照合する"></a>
+## Verificar la recuperación de la cadena lateral CLAP entre bloques
+
+El host de referencia de Windows leyó 4.500 cuadros de detección de una región WAV guardada. Dividir en el primer cuadro silencioso del detector y procesar el resto en bloques de 127 cuadros produjo el mismo resultado muestra a muestra que el bloque completo. Ambos canales coincidieron con un cálculo independiente durante la atenuación y la recuperación, y volvieron al nivel original. Pasaron quince pruebas CLAP y siete de regresión de estado. La publicación formal sigue en pausa.
 
 <a id="clapサイドチェーンのフェーダーとミュートを照合する"></a>
 ## Verificar el fader y el silencio de la cadena lateral CLAP

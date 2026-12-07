@@ -3980,6 +3980,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST
 
 测试重新打开六种已保存的检测设置，每种处理一帧。源通道推子增益减半时，推子前样本为 −0.5，推子后为 −0.25。连接增益约为 +6.02 dB 时恢复为 −0.5。静音跟随与连接启用设置决定检测输入何时收到静音。
 
+释放测试从保存的 WAV 区域读取 4,500 帧。在检测信号首次变为静音时切分，随后按 127 帧处理，并与整块处理比较。两次输出逐样本一致，两个声道最终恢复至原始音量。
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

@@ -807,6 +807,8 @@ const clap_event_header_t* CLAP_ABI single_parameter(const clap_input_events_t* 
     return index == 0 ? &static_cast<const clap_event_param_value_t*>(events->ctx)->header : nullptr;
 }
 
+constexpr uint32_t sidechain_session_max_frames = 8192;
+
 bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
     const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
     const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
@@ -861,22 +863,31 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
             std::memcpy(stream.bytes.data(), data.data(), stream.size);
             const clap_istream_t reader{&stream, read_state};
             std::cout << (state->load(plugin, &reader) ? "restored" : "invalid") << std::endl;
-        } else if (command == "render") {
-            float key{}, left = 0.5f, right = -0.25f, out_left{}, out_right{};
-            if (!(input >> key) || !std::isfinite(key) || std::abs(key) > 1) return false;
-            float* program[]{&left, &right}, *detector[]{&key}, *output[]{&out_left, &out_right};
+        } else if (command == "reset") {
+            plugin->reset(plugin);
+            std::cout << "reset" << std::endl;
+        } else if (command == "render" || command == "render-block") {
+            uint32_t frames = 1;
+            if (command == "render-block" && (!(input >> frames) || !frames || frames > sidechain_session_max_frames)) return false;
+            std::vector<float> key(frames), left(frames, 0.5f), right(frames, -0.25f), out_left(frames), out_right(frames);
+            for (auto& sample : key) {
+                if (!(input >> sample) || !std::isfinite(sample) || std::abs(sample) > 1) return false;
+            }
+            float* program[]{left.data(), right.data()}, *detector[]{key.data()}, *output[]{out_left.data(), out_right.data()};
             const clap_audio_buffer_t inputs[]{{program, nullptr, 2, 0, 0}, {detector, nullptr, 1, 0, 0}};
             clap_audio_buffer_t stereo{output, nullptr, 2, 0, 0};
             clap_process_t block{};
             block.steady_time = -1;
-            block.frames_count = 1;
+            block.frames_count = frames;
             block.audio_inputs = inputs;
             block.audio_inputs_count = 2;
             block.audio_outputs = &stereo;
             block.audio_outputs_count = 1;
-            plugin->reset(plugin);
+            if (command == "render") plugin->reset(plugin);
             if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE) return false;
-            std::cout << "pcm " << out_left << ' ' << out_right << std::endl;
+            std::cout << "pcm";
+            for (uint32_t frame = 0; frame < frames; ++frame) std::cout << ' ' << out_left[frame] << ' ' << out_right[frame];
+            std::cout << std::endl;
         } else {
             return false;
         }
@@ -905,7 +916,8 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_sess
         detector.id == program.id || detector.in_place_pair != CLAP_INVALID_ID ||
         program.in_place_pair != output.id || output.in_place_pair != program.id ||
         !detector.port_type || std::strcmp(detector.port_type, CLAP_PORT_MONO) != 0 ||
-        plugin->activate(plugin.get(), 0, 1, 8) || !plugin->activate(plugin.get(), 48000, 1, 8)) return false;
+        plugin->activate(plugin.get(), 0, 1, 8) ||
+        !plugin->activate(plugin.get(), 48000, 1, parameter_session ? sidechain_session_max_frames : 8)) return false;
     bool passed = false;
     StateStream saved;
     if (plugin->start_processing(plugin.get())) {

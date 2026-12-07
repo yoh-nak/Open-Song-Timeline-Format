@@ -3980,6 +3980,8 @@ Con `--checkpoint`, el host guarda el estado CLAP editado en OSTFP y restaura do
 
 La prueba reabre seis configuraciones guardadas del detector. Con el fader de origen a media ganancia, la muestra anterior al fader es −0,5 y la posterior es −0,25. Una ganancia de ruta de unos +6,02 dB recupera −0,5. El seguimiento del silencio y el estado de la conexión determinan cuándo el detector recibe silencio.
 
+La prueba de recuperación lee 4.500 cuadros de la región WAV guardada. Compara un bloque completo con una división en el primer cuadro silencioso del detector, seguida de bloques de 127 cuadros. Ambas salidas coinciden muestra a muestra y vuelven al nivel estéreo original.
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

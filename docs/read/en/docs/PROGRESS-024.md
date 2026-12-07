@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2385
+[All entries](PROGRESS.md) · 2301–2386
+
+<a id="clapサイドチェーンのリリースを複数ブロックで照合する"></a>
+## Verify the CLAP sidechain release across processing blocks
+
+The Windows reference host read 4,500 detector frames from a saved WAV region. Splitting at the first silent detector frame and processing the rest in 127-frame blocks matched the single-block result sample for sample. Both channels matched an independent calculation during attenuation and recovery, and returned to the original level. Fifteen CLAP tests and seven state regression tests passed. Formal release remains on hold.
 
 <a id="clapサイドチェーンのフェーダーとミュートを照合する"></a>
 ## Verify CLAP sidechain fader and mute settings

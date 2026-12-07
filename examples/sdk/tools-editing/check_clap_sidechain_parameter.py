@@ -4,7 +4,7 @@ from argparse import ArgumentParser
 from contextlib import closing, contextmanager
 from io import BytesIO
 import json
-from math import isclose, log10
+from math import exp, isclose, log10
 from pathlib import Path
 from queue import Empty, Queue
 import struct
@@ -98,6 +98,17 @@ class SidechainBackend:
         assert status == "pcm" and isclose(float(left), 0.5 * gain, rel_tol=1e-7)
         assert isclose(float(right), -0.25 * gain, rel_tol=1e-7)
 
+    def render_blocks(self, blocks):
+        assert self._send("reset") == ["reset"]
+        pcm = []
+        for key in blocks:
+            values = " ".join(f"{sample:.17g}" for sample in key)
+            status, *output = self._send(f"render-block {len(key)} {values}")
+            assert status == "pcm" and len(output) == len(key) * 2
+            samples = iter(map(float, output))
+            pcm.extend(zip(samples, samples, strict=True))
+        return pcm
+
     def capture_state(self):
         status, data = self._send("state")
         assert status == "state"
@@ -158,10 +169,10 @@ def open_sidechain(command):
                 process.kill()
 
 
-def read_detector_sample(package, production, binding, live_port_id):
+def read_detector_frames(package, production, binding, live_port_id, count):
     connections = [link for link in production["sidechainConnections"] if link["targetDeviceId"] == binding.device_id]
     if not connections:
-        return 0.0
+        return (0.0,) * count
     link, = connections
     routing = package.production_routing
     assert routing is not None and not routing.issues and routing.cycle_status == "not-detected"
@@ -169,23 +180,66 @@ def read_detector_sample(package, production, binding, live_port_id):
     assert any(edge.kind == "sidechain" and edge.id == link["id"] and edge.enabled == link["enabled"] and
                edge.source_channel_id == source and edge.target_channel_id == binding.channel_id for edge in routing.edges)
     if not link["enabled"]:
-        return 0.0
+        return (0.0,) * count
     if link["targetPortId"] != live_port_id:
         raise ValueError("Saved detector port differs from live CLAP port")
     channel, = [row for row in production["channels"] if row["id"] == source]
     if channel["mute"] and link["followMute"]:
-        return 0.0
+        return (0.0,) * count
     region, = [row for row in production["audioRegions"] if row["channelId"] == source]
-    assert (region["startTick"], region["sourceFrameCount"], region["gainDb"], region["mute"]) == (0, 1, 0, False)
+    assert (region["startTick"], region["sourceFrameCount"], region["gainDb"], region["mute"]) == (0, count, 0, False)
     asset = package.resolve_resource(PRODUCTION, "productionAsset", region["sourceAssetId"])
     with wave.open(BytesIO(asset.copy_bytes()), "rb") as pcm:
         assert (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) == (1, 2, 48_000)
         pcm.setpos(region["sourceStartFrame"])
-        sample, = struct.unpack("<h", pcm.readframes(1))
+        samples = struct.unpack(f"<{count}h", pcm.readframes(count))
     gain_db = link["gainDb"]
     if link["tapPoint"] == "postFader":
         gain_db += channel["gainDb"]
-    return sample / 32768 * 10 ** (gain_db / 20)
+    scale = 10 ** (gain_db / 20) / 32768
+    return tuple(sample * scale for sample in samples)
+
+
+def read_detector_sample(package, production, binding, live_port_id):
+    sample, = read_detector_frames(package, production, binding, live_port_id, 1)
+    return sample
+
+
+def check_detector_release(command, directory, project, bindings, route, initial):
+    target = route["targetDeviceId"]
+    frames, key_end = 4500, 20
+    key = (0,) * 4 + (-24576,) * 16 + (0,) * (frames - key_end)
+    # The first and last WAV samples are outside the saved region.
+    wav_samples = (4096, *key, 16384)
+    archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
+                            title="CLAP detector release", sidechain=route,
+                            sidechain_region={"durationTicks": 192, "sourceStartFrame": 1, "sourceFrameCount": frames},
+                            source_pcm16=struct.pack(f"<{len(wav_samples)}h", *wav_samples))
+    saved = directory / "release.ostfp"
+    saved.write_bytes(archive)
+    data = saved.read_bytes()
+    states = read_bound_states(data, bindings)
+    package = inspect_edition_ostfp(data, LIMITS)
+    production = json.loads(package.read_member(PRODUCTION).copy_bytes())
+    with open_sidechain(command) as backend:
+        backend.restore_state(states[target])
+        detector = read_detector_frames(package, production, bindings[target], backend.detector_id, frames)
+        assert detector == tuple(sample / 32768 for sample in key)
+        whole = backend.render_blocks([detector])
+        split = backend.render_blocks([detector[:key_end], *(
+            detector[start:start + 127] for start in range(key_end, frames, 127)
+        )])
+    assert whole == split
+    assert whole[0] == (0.5, -0.25) and whole[key_end - 1][0] < whole[key_end][0] < 0.5
+    assert whole[-1] == (0.5, -0.25)
+    for frame, (left, right) in enumerate(whole):
+        if frame < 4:
+            gain = 1.0
+        else:
+            detector_envelope = 0.75 * exp(-max(0, frame - key_end + 1) / 2400)
+            gain = 10 ** (-0.75 * max(0, 18 + 20 * log10(detector_envelope)) / 20)
+        assert isclose(left, 0.5 * gain, rel_tol=1e-7), (frame, left, gain)
+        assert isclose(right, -0.25 * gain, rel_tol=1e-7), (frame, right, gain)
 
 
 def check_detector_taps(command, directory, project, bindings, route, initial):
@@ -295,6 +349,7 @@ def check_checkpoint(command, directory):
         assert undone.revision == "3" and undone.bytes.copy_bytes() == archive
         reopen(undone.bytes.copy_bytes(), initial, 0.75 * (18 + 20 * log10(0.5)))
     check_detector_taps(command, directory, project, bindings, route, initial)
+    check_detector_release(command, directory, project, bindings, route, initial)
 
 
 def main():
@@ -310,7 +365,7 @@ def main():
     if args.checkpoint:
         with TemporaryDirectory() as directory:
             check_checkpoint(command, Path(directory))
-        print("The saved OSTFP restored both native instances, Undo, and six detector tap and mute cases.")
+        print("OSTFP restored native state, Undo, six routing cases and 4500 frames of detector release.")
 
 
 if __name__ == "__main__":

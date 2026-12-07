@@ -669,6 +669,8 @@ Al reabrir el proyecto de prueba, el host de Windows sigue la conexión de caden
 
 Seis archivos de prueba guardados comparan una muestra previa al fader de menos un medio, una muestra posterior a la mitad de ese nivel y la recuperación mediante la ganancia de la conexión. Ambos canales de la salida CLAP concuerdan con el procesamiento esperado. Un origen silenciado conserva su señal de detección cuando el seguimiento del silencio está desactivado, y una conexión inactiva envía silencio.
 
+Una prueba de recuperación abre una región de detección de 4.500 cuadros, excluye los cuadros del WAV fuera del recorte guardado y compara ambos canales con un solo bloque y con bloques de recuperación de 127 cuadros. La salida de Windows coincide con un cálculo independiente de la envolvente y vuelve al nivel original.
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)

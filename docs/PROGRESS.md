@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPサイドチェーンのリリースを複数ブロックで照合する
+
+Windowsの参照ホストで保存したWAVリージョンから4500フレームの検出信号を再生した。検出信号が止まる位置で区切り、後続を127フレームずつ処理した結果は、一括処理とサンプル単位で一致した。独立計算した減衰と回復に両チャンネルが一致し、最後には元の音量に戻った。CLAPの15試験と状態の7回帰試験が通過した。正式リリースは保留。
+
 ## CLAPサイドチェーンのフェーダーとミュートを照合する
 
 Windowsの参照ホストで6つのOSTFPを開き直し、プリ／ポストフェーダーと接続ゲインの違いを両チャンネルの出力で確認した。ミュート追従では検出入力が無音になり、追従を外すと信号が残った。無効な接続も無音になった。状態の回帰試験7件が通過した。正式リリースは保留。

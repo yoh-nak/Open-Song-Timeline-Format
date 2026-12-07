@@ -62,7 +62,8 @@ def _zip(members):
 
 def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None,
                   project_id="native-gain-state", title="Native gain state example", sidechain=None,
-                  sidechain_source_gain_db=0, sidechain_source_muted=False) -> bytes:
+                  sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_region=None,
+                  source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00") -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     default_bindings = bindings is None
     if default_bindings:
@@ -115,16 +116,17 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         members[member] = state.data
 
     production["channels"].append(_channel("master", "master", 2, []))
+    frame_count = len(source_pcm16) // 2
     samples = BytesIO()
     with wave.open(samples, "wb") as pcm:
-        pcm.setparams((1, 2, 48_000, 4, "NONE", "not compressed"))
-        pcm.writeframes(b"\x00\x00\xff\x3f\x00\xc0\x00\x00")
+        pcm.setparams((1, 2, 48_000, frame_count, "NONE", "not compressed"))
+        pcm.writeframes(source_pcm16)
     members[SOURCE_WAV] = samples.getvalue()
     digest = hashlib.sha256(members[SOURCE_WAV]).hexdigest()
     production["assets"].append(
         {"id": "reference-audio", "purpose": "audioSource", "uri": SOURCE_WAV, "sha256": digest,
          "mediaType": "audio/wav", "byteLength": len(members[SOURCE_WAV]), "sampleRateHz": 48_000,
-         "frameCount": 4, "audioChannels": 1})
+         "frameCount": frame_count, "audioChannels": 1})
     manifest["assets"].append(
         {"id": "package-reference-audio", "path": SOURCE_WAV, "purpose": "audioSource", "mediaType": "audio/wav",
          "sha256": digest, "sizeBytes": len(members[SOURCE_WAV])})
@@ -138,9 +140,12 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         channel = _channel(key, "audioTrack", 1, [], "master")
         channel.update(gainDb=sidechain_source_gain_db, mute=sidechain_source_muted)
         production["channels"].append(channel)
-        production["audioRegions"] = [{"id": "detector-region", "channelId": key, "sourceAssetId": "reference-audio",
-                                       "startTick": 0, "durationTicks": 1, "sourceStartFrame": 2, "sourceFrameCount": 1,
-                                       "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False}]
+        region = {"id": "detector-region", "channelId": key, "sourceAssetId": "reference-audio",
+                  "startTick": 0, "durationTicks": 1, "sourceStartFrame": 2, "sourceFrameCount": 1,
+                  "playbackMode": "fit", "pitchPolicy": "followRate", "gainDb": 0, "mute": False}
+        if sidechain_region is not None:
+            region.update(sidechain_region)
+        production["audioRegions"] = [region]
         production["sidechainConnections"] = [sidechain]
     members[PRODUCTION] = _encode(production)
     manifest["documents"].append(
