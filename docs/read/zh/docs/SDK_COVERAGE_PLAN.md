@@ -651,6 +651,8 @@ C++ 压缩器也支持分声道主信号和检测缓冲区。Windows 验证了�
 
 独立 Python 压缩器使用相同的可选入口，并可按布局查询支持情况。在 Windows 上验证了两种布局、缓冲区检查，以及旧版 ABI 1 库仍可执行普通压缩。 [Python 侧链](../sdk/portable-dsp/README.md#python-compressor-sidechain)
 
+独立 WAV 压缩器支持使用采样率和帧数相同的另一个 WAV 作为检测信号。Windows 验证了混用 PCM16 和 PCM24、不同块长输出完全一致，以及失败时不会发布未完成的输出。 [基于文件的侧链](../sdk/portable-dsp/README.md#compress-wav-with-sidechain)
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)

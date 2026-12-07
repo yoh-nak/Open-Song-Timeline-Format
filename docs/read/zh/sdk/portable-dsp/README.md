@@ -1087,6 +1087,19 @@ python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libport
 
 CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE_FORMAT_EXTENSIBLE，其中 32 位容器包含 24 个有效位，低位填充为零。两种输入均输出紧凑 PCM24，并保留原始采样率和帧数。结果含 `sampleBits: 24`，扩展格式输入还会返回 `sourceContainerBits: 32`。
 
+<a id="compress-wav-with-sidechain"></a>
+
+#### 用另一个 WAV 作为检测信号降低音量
+
+通过 `--sidechain` 传入对齐的单声道或立体声检测 WAV。两个文件的采样率及帧数必须一致。压缩器按对齐的块读取两者，使用检测信号的联动峰值计算增益，并输出处理后的主信号。
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
+python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
+```
+
+输入可以混用 PCM16、打包 PCM24，以及由 Python 3.12 以上版本读取的 32 位容器内的有效 24 位 PCM。输出保留主信号的采样率、声道数和帧数，以三字节打包 PCM24。结果会报告检测信号的声道数和采样位深。此方式需要 `compressor-sidechain` 能力。时钟不匹配、库不支持或输入损坏时不会发布输出。
+
 <a name="compress-wav-over-mcp"></a>
 
 <a id="compress-pcm16-wav-over-local-mcp"></a>

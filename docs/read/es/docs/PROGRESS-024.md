@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2376
+[Todos los registros](PROGRESS.md) · 2301–2377
+
+<a id="2本のwavでサイドチェーンを実行する"></a>
+## Ejecutar una cadena lateral con dos WAV
+
+El compresor WAV independiente admite archivos separados para el programa y el detector. En Windows se verificaron entradas PCM16 y PCM24 mezcladas, salidas idénticas con distintos tamaños de bloque y el rechazo de frecuencias o longitudes distintas y de un detector WAV truncado. La publicación formal sigue en pausa.
 
 <a id="pythonからサイドチェーンを使う"></a>
 ## Usar una cadena lateral externa desde Python

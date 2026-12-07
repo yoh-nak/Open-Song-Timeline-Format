@@ -85,6 +85,34 @@ def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, re
                             measure_output_peaks=measure_output_peaks)
 
 
+def process_pcm16_or_pcm24_wav_with_sidechain(source, detector, destination, *, prepare, block_frames):
+    """Read two synchronized PCM streams and publish a new program WAV."""
+    block_frames = operator.index(block_frames)
+    if block_frames <= 0:
+        raise ValueError("Block length must be a positive frame count.")
+    with (_open_pcm_wav(source, (2, 3, 4)) as (program, width, channels, rate),
+          _open_pcm_wav(detector, (2, 3, 4)) as (key, key_width, key_channels, key_rate)):
+        frames = program.getnframes()
+        if key_rate != rate or key.getnframes() != frames:
+            raise ValueError("The program and sidechain WAVs must have the same sample rate and frame count.")
+        with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
+            if not processor.supports_sidechain:
+                raise RuntimeError("The loaded Portable DSP library does not expose interleaved compressor sidechain processing.")
+            writer = write_pcm16_samples if width == 2 else write_pcm24_samples
+            with _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=min(width, 3)) as output:
+                program_blocks = _read_pcm_blocks(program, frames, width, channels, block_frames)
+                key_blocks = _read_pcm_blocks(key, frames, key_width, key_channels, block_frames)
+                for samples, detection in zip(program_blocks, key_blocks, strict=True):
+                    processor.process_sidechain(samples, detection, detector_channels=key_channels)
+                    writer(output, samples)
+
+    result = _wav_result(width, channels, rate, frames, frames, 0)
+    result.update({"detectorChannels": key_channels, "detectorSampleBits": min(key_width, 3) * 8})
+    if key_width == 4:
+        result["detectorContainerBits"] = 32
+    return result
+
+
 @contextmanager
 def _open_pcm_wav(source, widths):
     with open(source, "rb") as source_stream, wave.open(source_stream, "rb") as original:
@@ -153,15 +181,20 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
                         frames = min(block_frames, tail_frames - start)
                         write_pcm16_block(processor, output, array("f", [0]) * (frames * channels), sample_limit)
 
+    result = _wav_result(width, channels, rate, source_frames, output_frames, tail_frames)
+    if peaks is not None:
+        full_scale = 32768 if width == 2 else 8388608
+        result["outputPeakLinear"] = [peak / full_scale for peak in peaks]
+    return result
+
+
+def _wav_result(width, channels, rate, source_frames, output_frames, tail_frames):
     result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": source_frames,
               "outputFrames": output_frames, "tailFrames": tail_frames}
     if width != 2:
         result["sampleBits"] = 24
     if width == 4:
         result["sourceContainerBits"] = 32
-    if peaks is not None:
-        full_scale = 32768 if width == 2 else 8388608
-        result["outputPeakLinear"] = [peak / full_scale for peak in peaks]
     return result
 
 

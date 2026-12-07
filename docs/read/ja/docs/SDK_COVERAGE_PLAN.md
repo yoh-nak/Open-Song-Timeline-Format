@@ -651,6 +651,8 @@ C++コンプレッサーは処理対象と検出信号のチャンネル別バ�
 
 単体Pythonコンプレッサーは同じオプション関数を使い、バッファー形式ごとに利用可否を確認できます。Windowsで両形式の処理、バッファーの検証、旧ABI 1ライブラリで通常の圧縮を続けられることを確認しました。 [Pythonのサイドチェーン](../sdk/portable-dsp/README.md#python-compressor-sidechain)
 
+単体WAVコンプレッサーは、サンプルレートとフレーム数が同じ別のWAVを検出信号にできます。WindowsでPCM16・PCM24の混在、ブロック長を変えたときの完全一致、異常時に途中の出力が作られないことを検証しました。 [ファイルによるサイドチェーン](../sdk/portable-dsp/README.md#compress-wav-with-sidechain)
+
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 処理手順のクライアントは、圧縮後のファイルを独立したローカル検査ツールへ渡せます。処理前後の範囲を揃え、チャンネルごとのピークとRMSを返します。WindowsでデコードしたPCMから独立に算出した値と照合し、最後の範囲が短い場合や出力が空の場合も確認しました。 [実測値の比較](../sdk/portable-dsp/README.md#measure-wav-compression)

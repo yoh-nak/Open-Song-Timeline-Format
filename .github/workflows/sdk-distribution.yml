@@ -784,6 +784,8 @@ jobs:
             $compressorTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_compressor.py'
             $olderCompressor = Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY
             python -B $compressorTest $library --without-planar $olderCompressor --without-sidechain $olderCompressor
+            $compressorWavTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_compressor_wav.py'
+            python -B $compressorWavTest $library --without-sidechain $olderCompressor
             $limiterTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_sample_peak_limiter.py'
             python -B $limiterTest $library --without-planar (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY)
             $planarFilterTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_planar_filters.py'

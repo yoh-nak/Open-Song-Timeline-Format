@@ -1038,6 +1038,19 @@ With the example settings, the first stereo pair (16384, −8192) becomes (11585
 
 The CLI and MCP also accept packed PCM24. With Python 3.12 or later, they can read WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container and zero low padding bits. Both inputs produce packed PCM24 at the original sample rate and frame count. The result includes `sampleBits: 24` and adds `sourceContainerBits: 32` for the extensible input.
 
+<a id="compress-wav-with-sidechain"></a>
+
+#### Duck one WAV with another WAV as the detector
+
+Pass an aligned mono or stereo detector WAV with `--sidechain`. Both files need the same sample rate and number of frames. The compressor reads them in matching blocks and uses the detector's linked peak. The result contains the processed program audio.
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
+python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
+```
+
+PCM16, packed PCM24 and, with Python 3.12 or later, 24 valid bits in a 32-bit PCM container can be mixed between inputs. The output keeps the program's sample rate, channel count and frame count, and packs 24-bit PCM into three bytes. The result reports detector channels and sample depth. The sidechain descriptor requires the `compressor-sidechain` capability. A mismatched clock, unsupported library or malformed input leaves the destination unpublished.
+
 <a name="compress-wav-over-mcp"></a>
 
 #### Compress PCM16 WAV over local MCP

@@ -1,4 +1,6 @@
 {
+  "File-based sidechain": "ファイルによるサイドチェーン",
+  "The standalone WAV compressor can follow a separate detector WAV with the same sample rate and frame count. Windows verified mixed PCM16 and PCM24 inputs, exact block-size parity and rejection without publishing a partial output.": "単体WAVコンプレッサーは、サンプルレートとフレーム数が同じ別のWAVを検出信号にできます。WindowsでPCM16・PCM24の混在、ブロック長を変えたときの完全一致、異常時に途中の出力が作られないことを検証しました。",
   "Python sidechain": "Pythonのサイドチェーン",
   "The standalone Python compressor uses the same optional entry points and reports support per layout. Windows verified both layouts, buffer validation and continued ordinary compression with an older ABI 1 library.": "単体Pythonコンプレッサーは同じオプション関数を使い、バッファー形式ごとに利用可否を確認できます。Windowsで両形式の処理、バッファーの検証、旧ABI 1ライブラリで通常の圧縮を続けられることを確認しました。",
   "C sidechain": "Cのサイドチェーン",

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import argparse
 import json
 from pathlib import Path
 import struct
@@ -16,6 +17,10 @@ INPUT = (16384, -8192, 4096, 2048, -24576, 8192, 0, 0)
 EXPECTED = (11585, -5793, 3264, 1632, -14189, 4730, 0, 0)
 
 
+def pcm24_bytes(samples):
+    return b"".join(value.to_bytes(3, "little", signed=True) for value in samples)
+
+
 class CompressorWavTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -25,9 +30,9 @@ class CompressorWavTests(unittest.TestCase):
         self.destination = self.root / "compressed.wav"
         self.script = Path(__file__).with_name("portable_dsp_compressor_wav.py").resolve()
 
-    def write_source(self, values, channels=2, width=2):
-        with wave.open(str(self.source), "wb") as audio:
-            audio.setparams((channels, width, 48000, 0, "NONE", "not compressed"))
+    def write_source(self, values, channels=2, width=2, *, path=None, rate=48000):
+        with wave.open(str(path or self.source), "wb") as audio:
+            audio.setparams((channels, width, rate, 0, "NONE", "not compressed"))
             raw = struct.pack(f"<{len(values)}h", *values) if width == 2 else bytes(values)
             audio.writeframes(raw)
 
@@ -67,7 +72,7 @@ class CompressorWavTests(unittest.TestCase):
     def test_pcm24_release_preserves_sub_pcm16_samples_across_blocks(self):
         values = (4194304, -2097152, 1048576, 128)
         expected = (2965821, -1482910, 835579, 102)
-        pcm = b"".join(value.to_bytes(3, "little", signed=True) for value in values)
+        pcm = pcm24_bytes(values)
         self.write_source(pcm, width=3)
         original = self.source.read_bytes()
         for block_frames in (1, 2, 4):
@@ -78,9 +83,7 @@ class CompressorWavTests(unittest.TestCase):
                                   result["tailFrames"]), (24, 2, 2, 0))
                 with wave.open(str(self.destination), "rb") as audio:
                     self.assertEqual(audio.getparams()[:4], (2, 3, 48000, 2))
-                    self.assertEqual(audio.readframes(2), b"".join(
-                        value.to_bytes(3, "little", signed=True) for value in expected
-                    ))
+                    self.assertEqual(audio.readframes(2), pcm24_bytes(expected))
         self.assertEqual(self.source.read_bytes(), original)
 
     @unittest.skipUnless(sys.version_info >= (3, 12), "Python wave needs WAVE_FORMAT_EXTENSIBLE support.")
@@ -142,9 +145,97 @@ class CompressorWavTests(unittest.TestCase):
         self.assertEqual(set(json.loads(output)), set(descriptor["outputSchema"]["required"]))
         self.read_output(self.destination, EXPECTED)
 
+    def test_sidechain_cli_and_mixed_pcm_widths(self):
+        key = self.root / "key.wav"
+        self.write_source((16384, -8192) * 3)
+        # The negative pulse has amplitude 0.5, 6.02 dB above the threshold.
+        self.write_source(pcm24_bytes((0, 0, -4194304, 0, 0, 0)), path=key, width=3)
+        original_inputs = self.source.read_bytes(), key.read_bytes()
+        descriptor = json.loads(subprocess.check_output([sys.executable, "-B", self.script, "--describe-sidechain"],
+                                                        cwd=self.root))
+        self.assertEqual(descriptor["backend"], {"abiVersion": 1, "requires": "compressor-sidechain"})
+        self.assertIn("sidechain", descriptor["inputSchema"]["required"])
+        output = subprocess.check_output([sys.executable, "-B", self.script, library_path, self.source,
+                                          self.destination, f"--threshold-db={THRESHOLD}", "--ratio", "2",
+                                          "--sidechain", key, "--block-frames", "1"], cwd=self.root)
+        fields = json.loads(output)
+        self.assertEqual(set(fields), set(descriptor["outputSchema"]["required"]))
+        self.assertEqual((fields["detectorChannels"], fields["detectorSampleBits"], fields["tailFrames"]), (2, 24, 0))
+        self.read_output(self.destination, (16384, -8192, 11585, -5793, 16384, -8192))
+        self.assertEqual((self.source.read_bytes(), key.read_bytes()), original_inputs)
+
+        self.write_source(pcm24_bytes((4194304, -2097152) * 3), width=3)
+        self.write_source((0, -16384, 0), path=key, channels=1)
+        outputs = []
+        for capacity in (1, 2, 7):
+            self.destination = self.root / f"sidechain-pcm24-{capacity}.wav"
+            result = self.process(sidechain=key, block_frames=capacity)
+            self.assertEqual((result["sampleBits"], result["detectorSampleBits"], result["outputFrames"]), (24, 16, 3))
+            outputs.append(self.destination.read_bytes())
+        self.assertEqual(outputs[0], outputs[1])
+        self.assertEqual(outputs[0], outputs[2])
+        with wave.open(str(self.destination), "rb") as audio:
+            self.assertEqual(audio.getparams()[:4], (2, 3, 48000, 3))
+            self.assertEqual(audio.readframes(2), pcm24_bytes((4194304, -2097152, 2965821, -1482910)))
+
+    def test_sidechain_refuses_different_clock_truncation_and_existing_output(self):
+        key = self.root / "key.wav"
+        self.write_source(INPUT)
+        self.write_source((0, 0, 0, 0), 1, path=key, rate=44100)
+        with self.assertRaisesRegex(ValueError, "same sample rate and frame count"):
+            self.process(sidechain=key)
+        self.write_source((0, 0, 0), 1, path=key)
+        with self.assertRaisesRegex(ValueError, "same sample rate and frame count"):
+            self.process(sidechain=key)
+        self.write_source((0, 0, -16384, 0), 1, path=key)
+        correct = key.read_bytes()
+        key.write_bytes(correct[:-1])
+        with self.assertRaises(ValueError):
+            self.process(sidechain=key, block_frames=1)
+        self.assertEqual(set(self.root.iterdir()), {self.source, key})
+        key.write_bytes(correct)
+        self.destination.write_bytes(b"existing output")
+        with self.assertRaises(FileExistsError):
+            self.process(sidechain=key)
+        self.assertEqual(self.destination.read_bytes(), b"existing output")
+
+    @unittest.skipUnless(sys.version_info >= (3, 12), "Python wave needs WAVE_FORMAT_EXTENSIBLE support.")
+    def test_extensible_detector_and_atomic_rejection_of_bad_padding(self):
+        key = self.root / "key.wav"
+        self.write_source((16384, -8192) * 2)
+        pcm_guid = bytes.fromhex("0100000000001000800000aa00389b71")
+        fmt = struct.pack("<HHIIHHHHI", 0xFFFE, 1, 48000, 192000, 4, 32, 22, 24, 4) + pcm_guid
+        samples = struct.pack("<2i", 0, -4194304 << 8)
+        chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(samples)) + samples
+        data = b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
+        key.write_bytes(data)
+        result = self.process(sidechain=key, block_frames=1)
+        self.assertEqual((result["detectorChannels"], result["detectorSampleBits"], result["detectorContainerBits"]),
+                         (1, 24, 32))
+        self.read_output(self.destination, (16384, -8192, 11585, -5793))
+        self.destination.unlink()
+        key.write_bytes(data[:-4] + b"\x01" + data[-3:])
+        with self.assertRaisesRegex(ValueError, "padding bits"):
+            self.process(sidechain=key, block_frames=1)
+        self.assertEqual(set(self.root.iterdir()), {self.source, key})
+
+    def test_sidechain_does_not_fall_back_on_an_older_library(self):
+        if legacy_library is None:
+            self.skipTest("Pass an ABI 1 library predating external sidechains.")
+        key = self.root / "key.wav"
+        self.write_source(INPUT)
+        self.write_source((0, 0, 0, 0), 1, path=key)
+        with self.assertRaisesRegex(RuntimeError, "does not expose interleaved compressor sidechain"):
+            process_compressor_wav(legacy_library, self.source, self.destination, threshold_db=THRESHOLD,
+                                   ratio=2, sidechain=key)
+        self.assertFalse(self.destination.exists())
+
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY")
-    library_path = Path(sys.argv.pop()).resolve(strict=True)
-    unittest.main()
+    parser = argparse.ArgumentParser(description="Check the standalone compressor WAV paths.")
+    parser.add_argument("library", type=Path)
+    parser.add_argument("--without-sidechain", type=Path)
+    args = parser.parse_args()
+    library_path = args.library.resolve(strict=True)
+    legacy_library = args.without_sidechain
+    unittest.main(argv=[sys.argv[0]])

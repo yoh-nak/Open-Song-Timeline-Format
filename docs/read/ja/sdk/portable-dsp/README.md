@@ -1087,6 +1087,19 @@ python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libport
 
 CLIとMCPはパック形式のPCM24にも対応します。Python 3.12以降では、32ビットコンテナに24有効ビットを持ち、下位のパディングがゼロのWAVE_FORMAT_EXTENSIBLEも読み取れます。どちらの入力も元のサンプルレートとフレーム数を保ち、パック形式のPCM24を出力します。結果には `sampleBits: 24` が入り、拡張形式では `sourceContainerBits: 32` も返ります。
 
+<a id="compress-wav-with-sidechain"></a>
+
+#### 別のWAVを検出信号にして音量を下げる
+
+`--sidechain` に、処理対象と位置を揃えたモノまたはステレオWAVを指定します。両方のサンプルレートとフレーム数を揃えます。対応するブロックを読み、検出WAVのピークでゲインを決め、処理対象の音だけを書き出します。
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
+python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
+```
+
+入力はPCM16とパック済みPCM24を組み合わせられます。Python 3.12以降は有効24ビットの32ビットPCMコンテナも扱えます。出力は処理対象のサンプルレート、チャンネル数、フレーム数を引き継ぎ、24ビットは3バイトに詰めて保存します。結果には検出WAVのチャンネル数とビット深度が入ります。サイドチェーンには `compressor-sidechain` 対応ライブラリが必要です。サンプルレートや長さの不一致、未対応ライブラリ、不正な入力では出力を作成しません。
+
 <a name="compress-wav-over-mcp"></a>
 
 <a id="compress-pcm16-wav-over-local-mcp"></a>

@@ -1087,6 +1087,19 @@ Con los ajustes del ejemplo, el primer par (16384, −8192) pasa a (11585, −57
 
 La CLI y MCP aceptan también PCM24 empaquetado. Con Python 3.12 o posterior leen WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits y relleno inferior de ceros. Ambas entradas producen PCM24 empaquetado y conservan la frecuencia de muestreo y el número de fotogramas. El resultado incluye `sampleBits: 24` y añade `sourceContainerBits: 32` para la entrada extensible.
 
+<a id="compress-wav-with-sidechain"></a>
+
+#### Atenuar un WAV usando otro WAV como detector
+
+Pasa un WAV detector mono o estéreo alineado con `--sidechain`. Los dos archivos deben tener la misma frecuencia de muestreo y el mismo número de cuadros. El compresor lee ambos por bloques coincidentes y usa el pico enlazado del detector. Se escribe el audio procesado del programa.
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
+python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
+```
+
+Las entradas pueden combinar PCM16, PCM24 empaquetado y, desde Python 3.12, PCM con 24 bits válidos en un contenedor de 32 bits. La salida conserva la frecuencia, los canales y los cuadros del programa y escribe PCM24 en tres bytes. El resultado indica los canales y la profundidad del detector. Se requiere la capacidad `compressor-sidechain`. Una discrepancia de reloj, una biblioteca incompatible o una entrada malformada impiden publicar la salida.
+
 <a name="compress-wav-over-mcp"></a>
 
 <a id="compress-pcm16-wav-over-local-mcp"></a>

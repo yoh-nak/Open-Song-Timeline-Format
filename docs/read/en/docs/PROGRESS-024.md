@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2376
+[All entries](PROGRESS.md) · 2301–2377
+
+<a id="2本のwavでサイドチェーンを実行する"></a>
+## Run a sidechain with two WAV files
+
+The standalone WAV compressor can use separate program and detector files. Windows verified mixed PCM16 and PCM24 inputs, identical output at different block sizes, and rejection of mismatched sample rates, frame counts and a truncated detector WAV. The formal release remains on hold.
 
 <a id="pythonからサイドチェーンを使う"></a>
 ## Use an external sidechain from Python
