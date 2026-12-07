@@ -469,9 +469,19 @@ async function checkVisitSidechainDetector(limits) {
     ["insert-bypassed", "preFader", true, false, true, "alternate-comp", "passes"],
     ["insert-silent-repeat", "preFader", true, false, true, null, "passes"],
     ["insert-cleared", "preFader", true, false, true, "room-comp", "passes"],
+    ["clip-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["clip-reversed", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["clip-bypassed", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["clip-silent-repeat", "postFader", false, true, true, null, "passes"],
+    ["clip-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const channels = label.startsWith("stereo-") ? 2 : 1;
-    const insert = label.startsWith("insert-");
+    const clip = label.startsWith("clip-");
+    const insert = clip || label.startsWith("insert-");
+    const sourceOrder = insert ? ["source-gain"] : [];
+    if (clip) sourceOrder.push("source-clip");
+    if (label === "clip-reversed") sourceOrder.reverse();
+    const bypassed = { "insert-bypassed": "source-gain", "clip-bypassed": "source-clip" }[label];
     const clearedOverride = label.endsWith("cleared");
     const mainFrame = [0.25, 0.125].slice(0, channels);
     const main = Buffer.alloc(110 * channels * 8);
@@ -485,18 +495,19 @@ async function checkVisitSidechainDetector(limits) {
         cleared: ["pre-ignore-mute", "silent-repeat"],
         "stereo-cleared": ["stereo-original", "stereo-silent-repeat"],
         "insert-cleared": ["insert-pre", "insert-silent-repeat"],
+        "clip-cleared": ["clip-post", "clip-silent-repeat"],
       }[label];
       const original = await readArchive(originalLabel);
       archive = await clear(original);
       assert.deepEqual(archive.copyBytes(), expectedArchive.copyBytes());
       await checkRevisionGuardedEdit({ database: join(directory, `visit-sidechain-${label}-js.sqlite`), limits, original,
         expectedBytes: archive.copyBytes(), competitor: await readArchive(rivalLabel), historyId: null, stage: clear });
-      if (insert) {
+      if (label === "insert-cleared") {
         await assert.rejects(clear(await readArchive("insert-unsupported")),
-          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /fixed-gain/.test(failure.message));
-      } else if (channels === 1) {
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /detector source effects/.test(failure.message));
+      } else if (label === "cleared") {
         await assert.rejects(clear(await readArchive("disconnected")), failure => failure.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
-      } else {
+      } else if (channels === 2) {
         const mismatch = await readArchive("stereo-mismatch");
         const mismatchView = await inspectEditionOstfp(mismatch.copyBytes(), limits);
         assert.equal(mismatchView.portableDeviceDependencies[0].routing.sidechains[0].status, "width-mismatch");
@@ -531,26 +542,24 @@ async function checkVisitSidechainDetector(limits) {
     }
     const mixed = mixFadedOverlap(view, limits, [0, 375, 875, 1375], segments, "room-track");
     const gain = 10 ** (route.gainDb / 20) * (tap === "postFader" ? 10 ** (route.sourceGainDb / 20) : 1);
-    const dry = mixed.mixed.flatMap(frame => frame.slice(0, channels)).map(sample => sample / (mixed.scale * 32768));
-    let wet = dry;
-    if (insert) {
-      const [slot] = view.inspectProductionDeviceChain(route.sourceChannelId);
-      assert.deepEqual([slot.deviceId, slot.enabled, slot.bypass], ["source-gain", true, label === "insert-bypassed"]);
-      if (!slot.bypass) {
-        const sourceDevice = view.portableDeviceDependencies.find(device => device.deviceId === slot.deviceId);
-        assert.equal(sourceDevice.status, "mapped");
-        const input = Buffer.alloc(dry.length * 8);
-        dry.forEach((sample, index) => input.writeDoubleLE(sample, index * 8));
-        const source = await renderPortableDspSerial(view, sourceDevice.graphId, input, renderOptions);
-        assert.equal(source.status, "complete");
-        assert.equal(source.completedFrames, 110);
-        const rendered = Buffer.from(source.output.copyBytes());
-        wet = dry.map((sample, index) => {
-          const actual = rendered.readDoubleLE(index * 8);
-          assert.equal(actual, sample * 4);
-          return actual;
-        });
-      }
+    let wet = mixed.mixed.flatMap(frame => frame.slice(0, channels)).map(sample => sample / (mixed.scale * 32768));
+    const slots = view.inspectProductionDeviceChain(route.sourceChannelId);
+    assert.deepEqual(slots.map(slot => [slot.deviceId, slot.enabled, slot.bypass]), sourceOrder.map(id => [id, true, id === bypassed]));
+    for (const slot of slots) {
+      if (slot.bypass) continue;
+      const sourceDevice = view.portableDeviceDependencies.find(device => device.deviceId === slot.deviceId);
+      assert.equal(sourceDevice.status, "mapped");
+      const input = Buffer.alloc(wet.length * 8);
+      wet.forEach((sample, index) => input.writeDoubleLE(sample, index * 8));
+      const source = await renderPortableDspSerial(view, sourceDevice.graphId, input, renderOptions);
+      assert.equal(source.status, "complete");
+      assert.equal(source.completedFrames, 110);
+      const rendered = Buffer.from(source.output.copyBytes());
+      wet = wet.map((sample, index) => {
+        const actual = rendered.readDoubleLE(index * 8);
+        assert.equal(actual, slot.deviceId === "source-gain" ? sample * 4 : Math.max(-0.25, Math.min(0.25, sample)));
+        return actual;
+      });
     }
     const output = Buffer.alloc(mixed.mixed.length * channels * 8);
     const samples = wet.map((value, index) => {
@@ -635,6 +644,16 @@ async function checkVisitSidechainDetector(limits) {
   assert.ok(outputs.get("insert-pre").some((sample, index) => sample !== outputs.get("insert-bypassed")[index]));
   assert.deepEqual(outputs.get("insert-cleared").slice(0, 55), outputs.get("insert-pre").slice(0, 55));
   assert.notDeepEqual(outputs.get("insert-cleared").slice(55), outputs.get("insert-pre").slice(55));
+  const clipped = results.get("clip-post");
+  const clip = value => Math.max(-0.25, Math.min(0.25, value));
+  assert.deepEqual(clipped, pre.map(sample => clip(sample * 4) / 2));
+  assert.ok(clipped.some((sample, index) => sample !== clip(pre[index] * 2)));
+  assert.deepEqual(results.get("clip-reversed"), pre.map(sample => clip(sample) * 2));
+  assert.notDeepEqual(outputs.get("clip-reversed"), outputs.get("clip-post"));
+  assert.deepEqual(results.get("clip-bypassed"), results.get("insert-post"));
+  assert.deepEqual(results.get("clip-silent-repeat"), [...clipped.slice(0, 55), ...Array(55).fill(0)]);
+  assert.deepEqual(outputs.get("clip-cleared").slice(0, 55), outputs.get("clip-post").slice(0, 55));
+  assert.notDeepEqual(outputs.get("clip-cleared").slice(55), outputs.get("clip-post").slice(55));
   assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }
 

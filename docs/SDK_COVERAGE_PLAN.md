@@ -787,6 +787,8 @@ Visit Comp editing supports saved direct mono and stereo Audio Track routes into
 
 The reference hosts also replay a detector source with a saved fixed-gain insert. Its 4× gain reaches both taps, and the post-fader tap adds the saved 0.5× channel gain. Bypassing the insert restores the original detector level. The fixture checks all 110 mono frames and preserves the insert, tap and routing through a Visit edit, Save and Undo.
 
+A second source fixture applies the saved gain and hard clip in order before its post-fader tap. Reversing the device order or applying the fader first changes the detector signal. Both SDKs check all 110 mono frames and preserve the two-slot chain through a second-Visit override clear, Save and Undo.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

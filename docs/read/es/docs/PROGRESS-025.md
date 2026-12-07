@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2475
+[Todos los registros](PROGRESS.md) · 2401–2476
+
+<a id="送信元のハードクリップとフェーダーの順序を検証する"></a>
+## Verificar el orden del recorte duro y el fader de la fuente
+
+La ruta verificada aplica la ganancia fija, el recorte duro y el fader en ese orden antes de enviar la señal al detector del compresor. Invertir los efectos o aplicar primero el fader cambia la señal del detector. Quitar la selección Comp de la segunda Visit conserva el orden de los dispositivos y la ruta guardada.
 
 <a id="固定ゲインを通るサイドチェーンのvisit編集"></a>
 ## Editar una Visit con una fuente de cadena lateral de ganancia fija

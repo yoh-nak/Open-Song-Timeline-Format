@@ -792,6 +792,8 @@ La edición Comp por Visit admite rutas directas mono y estéreo guardadas de un
 
 Los anfitriones de referencia también reproducen una fuente de detector con una inserción de ganancia fija guardada. Su ganancia de 4× llega a ambas tomas, y la posterior al fader aplica también la ganancia del canal guardada de 0,5×. El bypass restablece el nivel original del detector. La prueba verifica los 110 cuadros mono y conserva la inserción, la toma y la ruta durante la edición por Visit, el guardado y la operación Deshacer.
 
+Una segunda prueba de la fuente aplica la ganancia y el recorte duro guardados en orden antes de la toma posterior al fader. Invertir el orden de los dispositivos o aplicar primero el fader cambia la señal del detector. Ambos SDK comprueban los 110 cuadros mono y conservan la cadena de dos ranuras al eliminar la selección de la segunda Visit, guardar y deshacer.
+
 La prueba de guardado y deshacer con revisión también incluye ese grafo FIR con referencia a Production. Ambos anfitriones reabren el cambio guardado, el archivo exacto recuperado al deshacer y la edición concurrente, y ejecutan el FIR con la misma entrada explícita. Verifican que la nueva evidencia referencia al documento DSP actualizado y que una referencia DSP obsoleta a Production impide reabrir el paquete aunque coincidan los hashes del Manifest y de la evidencia.
 
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.

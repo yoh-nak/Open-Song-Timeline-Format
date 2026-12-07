@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 送信元のハードクリップとフェーダーの順序を検証する
+
+固定ゲイン、ハードクリップ、フェーダーの順に処理してコンプレッサーへ送る経路を検証した。エフェクトの順序を入れ替えた場合や、先にフェーダーを適用した場合は検出信号が変わる。2回目のコンプ指定を解除しても、保存したエフェクトの順序と経路を保持する。
+
 ## 固定ゲインを通るサイドチェーンのVisit編集
 
 送信元の固定ゲインをプリフェーダーとポストフェーダーの両方で適用した。参考ホストで4倍のゲイン、半分のフェーダー、エフェクトのバイパスを照合し、2回目のコンプ指定解除を保存・再読込・Undoした。

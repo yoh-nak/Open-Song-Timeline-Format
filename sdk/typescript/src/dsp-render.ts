@@ -48,9 +48,10 @@ export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, 
     const channels = graph.channels;
     const noKernel = () => unsupported("This Visit sidechain graph cannot use a kernel.");
     if (sourceGraphs?.size && sourceGraphs.has(id(graph.id))) {
-      if (graph.role !== "effect" || (channels !== 1 && channels !== 2) || detector ||
-          nodes.length !== 1 || nodes[0]?.kind !== "gain") {
-        unsupported("Visit detector source effects require single-node fixed-gain graphs.");
+      const node = nodes[0]!;
+      const supportedNode = node.kind === "gain" || (node.kind === "saturator" && node.algorithm === "hard-clip");
+      if (graph.role !== "effect" || (channels !== 1 && channels !== 2) || detector || nodes.length !== 1 || !supportedNode) {
+        unsupported("Visit detector source effects require a single fixed gain or hard-clip node.");
       }
       orderStages(graph, channels, id(main.id), undefined, 0, noKernel, noKernel);
       continue;

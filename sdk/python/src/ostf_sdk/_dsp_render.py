@@ -74,9 +74,11 @@ def _check_dsp_for_visit_edit(project, path, graphs, max_checks, source_graphs=(
             _unsupported("This Visit sidechain graph cannot use a kernel.")
 
         if source_graphs and _id(graph.get("id")) in source_graphs:
+            node = nodes[0]
+            supported_node = node.get("kind") == "gain" or (node.get("kind") == "saturator" and node.get("algorithm") == "hard-clip")
             if (graph.get("role") != "effect" or channels not in (1, 2) or detector
-                    or len(nodes) != 1 or nodes[0].get("kind") != "gain"):
-                _unsupported("Visit detector source effects require single-node fixed-gain graphs.")
+                    or len(nodes) != 1 or not supported_node):
+                _unsupported("Visit detector source effects require a single fixed gain or hard-clip node.")
             _order_stages(graph, channels, _id(main.get("id")), None, 0, no_kernel, no_kernel)
             continue
         if detector:

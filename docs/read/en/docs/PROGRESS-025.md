@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2475
+[All entries](PROGRESS.md) · 2401–2476
+
+<a id="送信元のハードクリップとフェーダーの順序を検証する"></a>
+## Verify source hard clip and fader order
+
+The verified route applies fixed gain, hard clip and the fader in that order before sending the detector signal to the compressor. Reversing the effects or applying the fader first changes the detector signal. Clearing the Comp override for the second Visit preserves the saved device order and route.
 
 <a id="固定ゲインを通るサイドチェーンのvisit編集"></a>
 ## Edit a Visit with a fixed-gain sidechain source
