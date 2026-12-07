@@ -758,6 +758,8 @@ Una variante cambia de 128 a 96 BPM en mitad del fundido de entrada estéreo. Am
 
 La visita finita selecciona los intervalos de origen [0, 1) y [2, 3), con un corte entre ambos. Las dos referencias usan los desplazamientos originales de la región y la posición fraccionaria de reproducción en el corte. Los 55 cuadros PCM coinciden byte por byte, incluida la entrada en el fundido de salida guardado.
 
+Una segunda visita repite ambos intervalos de origen en el siguiente Tick de interpretación. Ambos SDK devuelven los mismos segmentos locales y la misma fase nativa para las dos visitas. Los anfitriones de referencia mantienen un solo reloj de salida, por lo que la repetición comienza con una fase de cuadro fraccionaria distinta. Los 110 cuadros PCM estéreo coinciden byte por byte.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

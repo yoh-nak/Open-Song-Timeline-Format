@@ -63,7 +63,8 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
                 {"id": "fade-return", "start": 2, "duration": 1},
             ])
             score["performancePlans"] = [{"id": "fade-plan", "mode": "orderedFinite", "defaultRealization": "fixed",
-                "visits": [{"id": "fade-cut", "ordinal": 0, "sourceSectionIds": ["fade-entry", "fade-return"], "parts": []}]}]
+                "visits": [{"id": identifier, "ordinal": ordinal, "sourceSectionIds": ["fade-entry", "fade-return"], "parts": []}
+                           for ordinal, identifier in enumerate(("fade-cut", "fade-repeat"))]}]
         members[score_path] = encode(score)
         manifest["score"]["sha256"] = digest(members[score_path])
     channel = {"id": "take-track", "kind": "audioTrack", "audioChannels": 2, "gainDb": 0, "pan": 0, "mute": False,
@@ -444,6 +445,20 @@ def main():
             assert len(cut) == 55 and cut[:24] == pcm[:24]
             assert cut[24] == (13952, 4148) and cut[-1] == (476, 138)
             cut_pcm = b"".join(struct.pack("<hh", *pair) for pair in cut)
+            route = mix_project.inspect_performance_plan_route("fade-plan")
+            assert [(row["visitId"], row["sourceTick"], row["performanceTick"]) for row in route["visits"]] == [
+                ("fade-cut", 0, 0), ("fade-repeat", 0, 2),
+            ]
+            assert mix_project.inspect_audio_visit("fade-plan", "fade-repeat", 256) == visit
+            plan_segments = [segment for item in route["visitSegments"] for segment in item["segments"]]
+            assert [(row["sourceStartTick"], row["performanceStartTick"], row["durationTicks"]) for row in plan_segments] == [
+                (0, 0, 1), (2, 1, 1), (0, 2, 1), (2, 3, 1),
+            ]
+            repeat_pcm = render_faded_overlap(mix_project, boundaries,
+                [(row["sourceStartTick"], row["sourceStartTick"] + row["durationTicks"]) for row in plan_segments])
+            assert len(repeat_pcm) == 110 and repeat_pcm[:55] == cut
+            assert [repeat_pcm[index] for index in (55, 79, 109)] == [(514, 511), (13935, 4044), (260, 75)]
+            repeated_pcm = b"".join(struct.pack("<hh", *pair) for pair in repeat_pcm)
     fade_cases = []
     for label, options, error in (
         ("faded-overlap", {"fades": (60, 120)}, None),
@@ -668,6 +683,7 @@ def main():
         for label, (_, pcm) in mix_outputs.items():
             assert pcm == (directory / f"{label}-js.pcm").read_bytes()
         assert cut_pcm == (directory / "tempo-cut-js.pcm").read_bytes()
+        assert repeated_pcm == (directory / "tempo-repeat-js.pcm").read_bytes()
         mixed_peer = inspect_edition_ostfp((directory / "mixed-crop-js.ostfp").read_bytes(), LIMITS)
         mixed_local = inspect_edition_ostfp(mixed_cropped, LIMITS)
         for member in (PRODUCTION, "companions/expression.json", "companions/dsp.json", "shared/evidence.bin", TARGET_PATH):

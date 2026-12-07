@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2454
+[All entries](PROGRESS.md) · 2401–2455
+
+<a id="繰り返すvisitで出力サンプルの時刻を引き継ぐ"></a>
+## Keep the sample clock continuous through a repeated Visit
+
+The same two audio intervals were played twice. Both SDKs returned the same source ranges and phases for each Visit. The reference hosts kept one output clock across the Visits. All 110 stereo PCM frames matched, including the fractional start of the second Visit.
 
 <a id="有限visitの途中で飛んでも元のフェードを保持する"></a>
 ## Preserve the original fade across a finite Visit cut

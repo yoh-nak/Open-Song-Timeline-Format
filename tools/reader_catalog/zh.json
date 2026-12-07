@@ -1,4 +1,7 @@
 {
+  "繰り返すVisitで出力サンプルの時刻を引き継ぐ": "重复 Visit 时保持连续的采样时钟",
+  "同じ二つの音声区間を続けて再生した。両SDKは各Visitで同じ素材範囲と位相を返し、参考ホストはVisit間で同じ出力クロックを使った。二度目の先頭の小数フレーム位置を含め、ステレオPCM全110フレームが一致した。": "连续播放相同的两个音频区间两次。两种 SDK 均对各 Visit 返回相同的源范围和相位。参考宿主跨 Visit 保持同一输出时钟。110 个立体声 PCM 帧全部一致，包括第二次 Visit 的小数帧起点。",
+  "A second Visit repeats both source intervals at the next Performance Tick. Both SDKs report the same local source slices and native phase for each Visit. The reference hosts keep one output sample clock through both Visits, so the repeated part begins at a different fractional frame phase. The full 110 stereo PCM frames match byte for byte.": "第二个 Visit 从下一 Performance Tick 起重复两个源区间。两种 SDK 对每个 Visit 均返回相同的局部源切片和原生相位。参考宿主在两个 Visit 间保持同一个输出采样时钟，因此重复段以不同的小数帧相位开始。110 个立体声 PCM 帧逐字节一致。",
   "有限Visitの途中で飛んでも元のフェードを保持する": "在有限 Visit 切换后保留原始淡变",
   "元のタイムラインで1 Tickを飛ばす有限Visitを開き直し、切り替え後のPCMを照合した。両SDKの参考ホストはフェードを最初からかけ直さず、元のリージョン上の位置と小数フレームの位相を使って同じ55フレームを出力した。": "重新打开跳过一个源 Tick 的有限 Visit 后核对 PCM。两个参考宿主使用原始区段位置和小数帧相位跨越切换点，输出相同的 55 帧，淡变没有重新开始。",
   "The finite Visit selects source intervals [0, 1) and [2, 3), leaving a hard cut between them. Both references use the original region offsets and the fractional playback time at the cut. The resulting 55 PCM frames match byte for byte, including entry into the saved fade-out.": "有限 Visit 选择源区间 [0, 1) 和 [2, 3)，两者之间发生硬切。两个参考实现均使用原始区段偏移和切换点的小数帧播放位置。55 个 PCM 帧逐字节一致，包括进入已保存淡出的位置。",

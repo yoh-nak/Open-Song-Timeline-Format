@@ -758,6 +758,8 @@ A variable-tempo variant changes from 128 BPM to 96 BPM midway through the stere
 
 The finite Visit selects source intervals [0, 1) and [2, 3), leaving a hard cut between them. Both references use the original region offsets and the fractional playback time at the cut. The resulting 55 PCM frames match byte for byte, including entry into the saved fade-out.
 
+A second Visit repeats both source intervals at the next Performance Tick. Both SDKs report the same local source slices and native phase for each Visit. The reference hosts keep one output sample clock through both Visits, so the repeated part begins at a different fractional frame phase. The full 110 stereo PCM frames match byte for byte.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

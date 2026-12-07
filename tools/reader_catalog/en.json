@@ -1,4 +1,6 @@
 {
+  "繰り返すVisitで出力サンプルの時刻を引き継ぐ": "Keep the sample clock continuous through a repeated Visit",
+  "同じ二つの音声区間を続けて再生した。両SDKは各Visitで同じ素材範囲と位相を返し、参考ホストはVisit間で同じ出力クロックを使った。二度目の先頭の小数フレーム位置を含め、ステレオPCM全110フレームが一致した。": "The same two audio intervals were played twice. Both SDKs returned the same source ranges and phases for each Visit. The reference hosts kept one output clock across the Visits. All 110 stereo PCM frames matched, including the fractional start of the second Visit.",
   "有限Visitの途中で飛んでも元のフェードを保持する": "Preserve the original fade across a finite Visit cut",
   "元のタイムラインで1 Tickを飛ばす有限Visitを開き直し、切り替え後のPCMを照合した。両SDKの参考ホストはフェードを最初からかけ直さず、元のリージョン上の位置と小数フレームの位相を使って同じ55フレームを出力した。": "The PCM was checked after reopening a finite Visit that skips one source Tick. Both reference hosts retained the original region positions and fractional frame phase across the cut and produced the same 55 frames without restarting the fade.",
   "テンポ変更の途中にあるフェードをサンプル単位で照合する": "Compare fade samples across a tempo change",

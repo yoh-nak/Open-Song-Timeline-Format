@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2454
+[Todos los registros](PROGRESS.md) · 2401–2455
+
+<a id="繰り返すvisitで出力サンプルの時刻を引き継ぐ"></a>
+## Mantener el reloj de muestras al repetir una visita
+
+Se reprodujeron dos veces los mismos intervalos de audio. Ambos SDK devolvieron los mismos rangos y fases de origen para cada visita. Los anfitriones de referencia conservaron un reloj de salida continuo. Coincidieron los 110 cuadros PCM estéreo, incluido el inicio fraccionario de la segunda visita.
 
 <a id="有限visitの途中で飛んでも元のフェードを保持する"></a>
 ## Conservar el fundido original a través de un corte en una visita finita

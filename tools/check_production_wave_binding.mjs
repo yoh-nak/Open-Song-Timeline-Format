@@ -257,7 +257,22 @@ for (const test of cases) {
         assert.equal(slice.phase.status, "integrated");
         assert.deepEqual(slice.phase.start, { numerator, denominator });
       }
-      await writeFile(join(directory, "tempo-cut-js.pcm"), renderFadedOverlap(after, test.limits, boundaries, sourceSegments), { flag: "wx" });
+      const cut = renderFadedOverlap(after, test.limits, boundaries, sourceSegments);
+      await writeFile(join(directory, "tempo-cut-js.pcm"), cut, { flag: "wx" });
+      const route = after.inspectPerformancePlanRoute("fade-plan");
+      assert.deepEqual(route.visits.map(row => [row.visitId, row.sourceTick, row.performanceTick]), [
+        ["fade-cut", 0, 0], ["fade-repeat", 0, 2],
+      ]);
+      assert.deepEqual(after.inspectAudioVisit("fade-plan", "fade-repeat", 256), visit);
+      const planSegments = route.visitSegments.flatMap(row => row.segments);
+      assert.deepEqual(planSegments.map(row => [row.sourceStartTick, row.performanceStartTick, row.durationTicks]), [
+        [0, 0, 1], [2, 1, 1], [0, 2, 1], [2, 3, 1],
+      ]);
+      const repeated = renderFadedOverlap(after, test.limits, boundaries,
+        planSegments.map(row => [row.sourceStartTick, row.sourceStartTick + row.durationTicks]));
+      assert.equal(repeated.length, 110 * 4);
+      assert.deepEqual(repeated.subarray(0, cut.length), cut);
+      await writeFile(join(directory, "tempo-repeat-js.pcm"), repeated, { flag: "wx" });
     }
   }
   if (test.name === "faded-overlap") {
