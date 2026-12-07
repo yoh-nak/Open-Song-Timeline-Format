@@ -700,7 +700,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **戻り値 / Returns** `Promise<HarmonyCandidate>`
 
-[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L247) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L114)
+[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L272) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L114)
 
 ## generateMelody
 
@@ -941,7 +941,7 @@ HarmonyGenerationContext
 | `ppq: number` | — |
 | `startTick: number` | — |
 | `ticksPerBar: number` | — |
-| `meter?: "3/4" \| "4/4" \| "6/8"` | Fixed source meter. Older candidates may omit this field. |
+| `meter?: "3/4" \| "4/4" \| "6/8"` | Meter of the four selected bars. Older candidates may omit this field. |
 | `mode?: HarmonyGenerationRequest["mode"]` | — |
 | `ending?: HarmonyGenerationRequest["ending"]` | — |
 | `seed?: number` | — |
@@ -1350,7 +1350,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L260) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L132)
+[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L285) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L132)
 
 ## materializeMelodyCandidate
 

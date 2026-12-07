@@ -53,7 +53,9 @@ En la ruta de recuperación del proveedor, identifica al solicitante a partir de
 <a id="generate-four-bars-of-harmony-offline"></a>
 ## Generar cuatro compases de armonía sin conexión
 
-`generateHarmony` y `generate_harmony` reciben bytes de Core 6.0.0 independiente, un ID de solicitud de hasta 120 caracteres, un Source Tick alineado al compás, una tónica escrita y un límite de bytes. Puedes proteger hasta 128 intervalos. Con 3/4, 4/4 o 6/8 fijo desde el Source Tick 0, cada acorde ocupa un compás. Usa `--waltz` para ver 2880 Source Ticks por acorde a 960 PPQ. La progresión predeterminada en do mayor es C, F, G y C. Un HarmonyProvider opcional recibe tonalidad, PPQ, intervalo e identidad de entrada, y devuelve cuatro grados diatónicos y la identidad de su motor.
+`generateHarmony` y `generate_harmony` reciben los bytes de un Core 6.0.0 independiente, un ID de solicitud de hasta 120 caracteres, un Source Tick en un límite de compás, una tónica escrita y un límite de bytes. La solicitud puede proteger hasta 128 intervalos. Cada acorde ocupa un compás de una selección de cuatro compases completos dentro de un mismo tramo en 3/4, 4/4 o 6/8. Ejecuta cualquiera de los ejemplos de Harmony sin conexión con `--waltz` para mostrar 2880 Source Ticks por acorde a 960 PPQ. La receta predeterminada propone C, F, G y C en do mayor. Un HarmonyProvider opcional recibe tonalidad, PPQ, intervalo e identidad de entrada, y devuelve cuatro grados diatónicos y la identidad de su motor.
+
+Con una introducción en 4/4 a 480 PPQ y una declaración de 6/8 en el tick 1920, `--mixed-meter` coloca los cuatro acordes en 1920, 3360, 4800 y 6240. El siguiente compás puede comenzar en el extremo final excluido, el tick 7680. Los cambios previos hasta el inicio seleccionado deben caer en límites de compás completos. El proveedor recibe 6/8 y 1440 ticks por compás. Al aplicar la propuesta se conservan todas las declaraciones de tempo y compás.
 
 El ejemplo `--six-eight` guarda un compás fijo de 6/8. Cada acorde ocupa seis corcheas, es decir, 2880 Source Ticks a 960 PPQ.
 

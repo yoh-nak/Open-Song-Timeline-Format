@@ -53,7 +53,9 @@
 <a id="generate-four-bars-of-harmony-offline"></a>
 ## 离线生成四小节和声
 
-`generateHarmony` 和 `generate_harmony` 接收独立 Core 6.0.0 字节、最多 120 字符的请求 ID、对齐到小节的 Source Tick、按音名拼写的主音和字节上限。每个请求最多可保护 128 个区间。如果从 Source Tick 0 起固定为 3/4、4/4 或 6/8，则每个和弦占一小节。以 `--waltz` 运行任一示例可看到 960 PPQ 下每个和弦占 2880 Source Tick。C 大调默认进行为 C、F、G、C。可选 HarmonyProvider 接收调、PPQ、区间和输入标识，并返回四个自然音级和引擎标识。
+`generateHarmony` 和 `generate_harmony` 接收单独的 Core 6.0.0 字节、最多 120 个字符的请求 ID、小节对齐的 Source Tick、带明确拼写的主音和字节上限。请求最多可指定 128 个保护区间。选区由同一 3/4、4/4 或 6/8 拍号区间内的四个完整小节组成，每小节放置一个和弦。任一离线 Harmony 示例可加上 `--waltz` 在 960 PPQ 下显示每个和弦占 2880 Source Tick。C 大调的默认方案是 C、F、G、C。可选的 HarmonyProvider 接收调性、PPQ、范围和输入身份，并返回四个自然音级与引擎身份。
+
+若 480 PPQ 的 4/4 前奏后在 Tick 1920 开始 6/8， `--mixed-meter` 会在 1920、3360、4800 和 6240 开始四个和弦。下一个拍号可从不包含在选区的 Tick 7680 开始。选区起点及之前的拍号变化应落在完整小节边界。Provider 接收 6/8 与每小节 1440 tick。应用候选时保留所有速度与拍号声明。
 
 `--six-eight` 示例保存固定 6/8 拍。每个和弦覆盖六个八分音符，960 PPQ 时为 2880 Source Tick。
 

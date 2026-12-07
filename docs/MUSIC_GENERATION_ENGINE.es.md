@@ -270,6 +270,8 @@ Harmony también admite 3/4 fijo a partir del compás declarado en el tick 0. Co
 
 Usa `--six-eight` para conservar el compás compuesto en Core. Cada acorde ocupa seis corcheas. A 960 PPQ, sus posiciones coinciden con las del ejemplo 3/4. Los ejemplos independientes de Bass y Phrase también aceptan `--six-eight`. A 480 PPQ, el bajo comienza en los Source Ticks 1440 y 2160 y cada nota dura 720 ticks. Phrase reúne dos notas de melodía, dos de bajo y ocho golpes.
 
+Usa `--mixed-meter` con cualquiera de los ejemplos `offline-harmony` para generar cuatro compases de 6/8 después de una introducción en 4/4 a 480 PPQ. Al reabrir el OSTFP, C–F–G–C comienza en los Source Ticks 1920, 3360, 4800 y 6240. Cada acorde dura 1440 ticks. El siguiente 3/4 comienza en el tick 7680, el límite final excluido. Los cuatro compases seleccionados deben quedar en un mismo tramo de compás.
+
 Los ejemplos `offline-melody --six-eight` colocan la fundamental en el Source Tick 2880 y la quinta en el 4320 a 960 PPQ. Ambas notas duran 1440 ticks.
 
 Rhythm admite `--six-eight`. El patrón integrado da bombo en la corchea 0 y caja en la 3, con charles en las seis. A 480 PPQ, bombo y caja empiezan en Source Tick 1440 y 2160. El Provider recibe `meter: "6/8"`.

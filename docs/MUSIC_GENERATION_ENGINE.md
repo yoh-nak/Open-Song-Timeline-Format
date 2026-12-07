@@ -287,6 +287,8 @@ Fixed 3/4 is also supported for Harmony. A single meter declaration at tick 0 su
 
 Use `--six-eight` to keep the compound meter in the saved Core. Each chord covers six eighth notes. At 960 PPQ, the other inputs and output ticks match the 3/4 example. The standalone Bass and Phrase examples also accept `--six-eight`. At 480 PPQ, the two Bass notes start at Source Tick 1440 and 2160 and each lasts 720 ticks. Phrase combines two melody notes, two bass notes and eight drum hits.
 
+Use `--mixed-meter` with either `offline-harmony` example to generate four 6/8 bars after a 4/4 intro at 480 PPQ. Reopening the OSTFP shows C–F–G–C at Source Ticks 1920, 3360, 4800 and 6240. Each chord lasts 1440 ticks. The following 3/4 starts at Tick 7680, the exclusive end. The four selected bars must fit within one meter span.
+
 Run either `offline-melody` example with `--six-eight`. At 960 PPQ the provider receives two 1440-tick slots and chooses a chord pitch for each.
 
 | Note | Source Tick · start | Source Tick · end |

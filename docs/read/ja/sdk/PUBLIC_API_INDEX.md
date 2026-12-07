@@ -250,7 +250,7 @@
 | `extractOstfpMigrationEvidence` | 移行に伴い再発行すべき既存の根拠資料を特定したい。 | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L47) |
 | `extractOstfpMigrationReviewCompanions` | 移行後に人のレビューが必要な付随資料を保管したい。 | 参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L833) |
 | `generateBass` | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 | [bass-generation.ts](../../../../sdk/typescript/src/bass-generation.ts#L79) |
-| `generateHarmony` | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L247) |
+| `generateHarmony` | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L272) |
 | `generateMelody` | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L256) |
 | `generatePhrase` | 1小節に3パートをまとめて提案したい | 同じ元Coreに結び付くMelody、Bass、Rhythmの候補を得る。 | [phrase-generation.ts](../../../../sdk/typescript/src/phrase-generation.ts#L62) |
 | `generateRhythm` | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 | [rhythm-generation.ts](../../../../sdk/typescript/src/rhythm-generation.ts#L134) |
@@ -323,7 +323,7 @@
 | `makeMusicalSnapshotInventory` | 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。 | 対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L120) |
 | `matchesMigrationHistoryMember` | 取り出した履歴ファイルが記録どおりの原本か確かめたい。 | 宣言された識別情報と実際のバイト列との一致を判定できる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L417) |
 | `materializeBassCandidate` | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 | [bass-generation.ts](../../../../sdk/typescript/src/bass-generation.ts#L100) |
-| `materializeHarmonyCandidate` | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L260) |
+| `materializeHarmonyCandidate` | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L285) |
 | `materializeMelodyCandidate` | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L279) |
 | `materializeOstfpHarmonyCandidate` | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5719) |
 | `materializeOstfpMelodyCandidate` | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5732) |
@@ -845,7 +845,7 @@
 | `extract_ostfp_migration_evidence` | 移行に伴い再発行すべき既存の根拠資料を特定したい。 | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) |
 | `extract_ostfp_migration_review_companions` | 移行後に人のレビューが必要な付随資料を保管したい。 | 参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) |
 | `generate_bass` | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 | [_bass_generation.py](../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) |
-| `generate_harmony` | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L238) |
+| `generate_harmony` | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L259) |
 | `generate_melody` | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L267) |
 | `generate_phrase` | 1小節に3パートをまとめて提案したい | 同じ元Coreに結び付くMelody、Bass、Rhythmの候補を得る。 | [_phrase_generation.py](../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) |
 | `generate_rhythm` | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 | [_rhythm_generation.py](../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L162) |
@@ -918,7 +918,7 @@
 | `make_musical_snapshot_inventory` | 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい。 | 対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) |
 | `matches_migration_history_member` | 取り出した履歴ファイルが記録どおりの原本か確かめたい。 | 宣言された識別情報と実際のバイト列との一致を判定できる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L403) |
 | `materialize_bass_candidate` | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 | [_bass_generation.py](../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L126) |
-| `materialize_harmony_candidate` | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L251) |
+| `materialize_harmony_candidate` | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L272) |
 | `materialize_melody_candidate` | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L291) |
 | `materialize_ostfp_harmony_candidate` | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6327) |
 | `materialize_ostfp_melody_candidate` | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6341) |

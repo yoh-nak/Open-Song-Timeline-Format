@@ -298,6 +298,8 @@ Harmonyは固定3/4にも対応します。Source Tick 0にある拍子から1�
 
 `--six-eight` では6/8の拍子を保持し、八分音符6つ分にコードを1つ置きます。960 PPQのコード位置は3/4の例と同じです。BassとPhraseの単体Coreの例にも `--six-eight` を指定できます。480 PPQでは、ルート音はSource Tick 1440、第5音は2160に始まり、それぞれ720 tick続きます。Phraseはメロディー2音・ベース2音・ドラム8打です。
 
+`offline-harmony` の両言語の例に `--mixed-meter` を指定すると、480 PPQで4/4のイントロに続く6/8の4小節にコードを生成します。OSTFPを開き直すとSource Tick 1920・3360・4800・6240にC・F・G・Cが並び、それぞれ1440 Tick続きます。次の3/4は選択範囲の終端であるTick 7680から始まります。選択した4小節は同じ拍子の区間内に収まる必要があります。
+
 `offline-melody` を `--six-eight` で実行します。960 PPQでは、Providerは1440 tickの枠を2つ受け取り、それぞれの和音構成音を選びます。
 
 | ノート | Source Tickの開始 | Source Tickの終了 |

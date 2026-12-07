@@ -535,6 +535,8 @@ Python 3.12 或更高版本的五种独立 WAV 滤波器支持 32 位容器内�
 
 首个获批的 SDK 实现使用 TypeScript/JavaScript 和 Python 基于独立 Core 6.0.0 离线生成四小节和声。同一候选检查接受调用方提供的 Provider，并可生成单独的乐曲文件供审阅。对已有 OSTFP 的限定编辑核对两项输入身份、更新兼容的 Production Session 引用并保留附件。真实 AI 通信另行开发。 [离线 Harmony API 与示例](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
+四小节 Harmony 生成使用选中的 3/4、4/4 或 6/8 拍号区间。选区前后可采用不同拍号，并在写入 Core 和 OSTFP 时保留速度与拍号声明。
+
 两个 SDK 的五种生成器都使用从 0 开始的 Source Tick 网格。保存的 `timeline.barOrigin` 影响界面显示的编号，并在将生成结果写入乐曲时保留。
 
 `offline-harmony-3-4` 在 Source Tick 0 声明固定的 3/4 拍，每小节放置一个和弦。两个示例接受 `--waltz` 并重新打开生成的工程。

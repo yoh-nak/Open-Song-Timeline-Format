@@ -1,4 +1,6 @@
 {
+  "拍子が変わる曲の中でHarmonyを4小節生成する": "Generate four Harmony bars in a song with meter changes",
+  "選んだ4小節が同じ対応拍子に収まる場合、曲の前後に拍子変更があってもHarmonyを生成できる。4/4のイントロに続く6/8の例では、CoreとOSTFPを開き直し、イントロのコードと拍子変更を保持したまま4つのコードを生成したことを確認する。": "Harmony generation accepts four complete bars in one supported meter even when the song changes meter before or after the selection. The 6/8 example after a 4/4 intro verifies four chords and the preserved introductory chord and meter declarations after reopening Core and OSTFP.",
   "OSTF ToolsのSQLiteチェックポイントを証跡から再検証する": "Recheck OSTF Tools SQLite checkpoints from retained evidence",
   "SQLiteの参照試験で閉じたデータベースを証跡に含め、改訂番号、保存済みプロジェクトのバイト列、別プロジェクトの保持を照合する。LinuxとmacOSでは各環境の証跡をアップロード前に再検証し、別のLinuxジョブでも両方を照合する。": "The SQLite reference retains the closed database as evidence and checks its revision, saved project bytes and the second project's preservation. Linux and macOS replay their own evidence before upload. A separate Linux job also verifies both.",
   "OSTF Toolsの標準入出力試験をSQLiteの保存処理につなぐ": "Connect the OSTF Tools standard-I/O tests to SQLite storage",

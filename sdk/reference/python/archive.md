@@ -2722,7 +2722,7 @@ package_score(source: bytes | bytearray, limits: OstfpLimits, project_id: str, t
 
 **戻り値 / Returns** `OstfpInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3375) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.py#L44)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3375) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.py#L49)
 
 ## preview_ostfp_score_subtitle_addition
 
@@ -3647,7 +3647,7 @@ write_ostfp_note_splits(source: bytes | bytearray, expected: ArtifactIdentity, l
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6311) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L86)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6311) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L88)
 
 ## write_ostfp_note_velocities
 
@@ -3671,7 +3671,7 @@ write_ostfp_note_velocities(source: bytes | bytearray, expected: ArtifactIdentit
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6247) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L75)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6247) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L77)
 
 ## write_ostfp_scale_additions
 
@@ -3691,7 +3691,7 @@ write_ostfp_scale_additions(source: bytes | bytearray, expected: ArtifactIdentit
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6296) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L65)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6296) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L67)
 
 ## write_ostfp_velocity_batch
 

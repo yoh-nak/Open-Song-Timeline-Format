@@ -535,6 +535,8 @@ Las cuatro ediciones incluyen la preparación de la ABI C, el procesamiento en P
 
 La primera implementación aprobada del SDK genera armonía de cuatro compases sin conexión en Core 6.0.0 independiente con TypeScript/JavaScript y Python. La misma comprobación de candidatos acepta un Provider del solicitante y puede crear una partitura aparte para revisión. Una edición acotada de un OSTFP existente comprueba las identidades de ambas entradas, actualiza referencias compatibles de Production Session y conserva sus adjuntos. El transporte con IA en vivo queda para otra etapa. [API y ejemplos de armonía sin conexión](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
+La generación de cuatro compases de Harmony usa el tramo seleccionado en 3/4, 4/4 o 6/8. Admite un compás distinto antes o después de la selección y conserva el tempo y los compases al escribir Core y OSTFP.
+
 Ambos SDK usan la rejilla de Source Tick a partir de 0 para los cinco generadores. El valor guardado `timeline.barOrigin` afecta la numeración visible y se conserva al materializar el resultado.
 
 La oferta `offline-harmony-3-4` declara un compás fijo de 3/4 en Source Tick 0 y coloca un acorde por compás. Ambos ejemplos aceptan `--waltz` y vuelven a abrir el proyecto generado.

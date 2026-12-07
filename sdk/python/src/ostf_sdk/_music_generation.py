@@ -101,6 +101,37 @@ def _tick(value):
     return type(value) in (int, float) and 0 <= value <= MAX_SAFE_INTEGER and int(value) == value
 
 
+def _harmony_bars(values, ppq, start):
+    spans = []
+    selected = 0
+    for value in values:
+        declaration = _row(value)
+        at, numerator, denominator = (declaration.get(field) for field in ("at", "numerator", "denominator"))
+        if (not _tick(at) or not _tick(numerator) or not 1 <= numerator <= 64 or not _tick(denominator)
+                or denominator not in (1, 2, 4, 8, 16, 32, 64)):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Harmony meter declaration.")
+        at, numerator, denominator = int(at), int(numerator), int(denominator)
+        width, remainder = divmod(4 * ppq * numerator, denominator)
+        increasing = at > spans[-1][0] if spans else at == 0
+        if not increasing or (at <= start and (remainder or (spans and (at - spans[-1][0]) % spans[-1][1]))):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony generation needs increasing meter changes on whole-bar boundaries.")
+        if at <= start:
+            selected = len(spans)
+        spans.append((at, width, numerator, denominator))
+    meter = None
+    if spans:
+        at, width, numerator, denominator = spans[selected]
+        meter = {(3, 4): "3/4", (4, 4): "4/4", (6, 8): "6/8"}.get((numerator, denominator))
+    if meter is None:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony generation requires 3/4, 4/4 or 6/8 in the selection.")
+    end = start + 4 * width
+    if not _tick(end) or (start - at) % width:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected four complete bars within the Score timeline.")
+    if selected + 1 < len(spans) and spans[selected + 1][0] < end:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "The four Harmony bars must stay in one meter span.")
+    return meter, width, end
+
+
 def _identifier(value):
     return isinstance(value, str) and _ID.fullmatch(value) is not None
 
@@ -171,17 +202,8 @@ def _read_context(source, request, max_byte_length):
     data = original.copy_bytes()
     root = _row(parse_json(data))
     timeline = _row(root["timeline"])
-    meters = timeline["meterChanges"]
-    meter = _row(meters[0]) if len(meters) == 1 else {}
-    numerator, denominator = meter.get("numerator"), meter.get("denominator")
-    simple = denominator == 4 and numerator in (3, 4)
-    compound = denominator == 8 and numerator == 6
-    if meter.get("at") != 0 or not (simple or compound):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony generation requires fixed 3/4, 4/4 or 6/8.")
-    ticks_per_bar = (3 if compound else int(numerator)) * ppq
-    end = start + 4 * ticks_per_bar
-    if (not _tick(end) or start % ticks_per_bar
-            or ("duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]))):
+    meter_signature, ticks_per_bar, end = _harmony_bars(timeline["meterChanges"], ppq, start)
+    if "duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected four complete bars within the Score timeline.")
     for value in protected:
         if (not isinstance(value, (list, tuple)) or len(value) != 2
@@ -200,7 +222,6 @@ def _read_context(source, request, max_byte_length):
         ids.add(chord_id)
         if at < end and start < at + duration:
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range already contains Harmony Chords.")
-    meter_signature = "6/8" if compound else "3/4" if numerator == 3 else "4/4"
     context = HarmonyGenerationContext(original.identify(), key, ppq, start, ticks_per_bar, ending, request.mode, seed,
                                        meter=meter_signature)
     return identifier, original, data, root, context, ids

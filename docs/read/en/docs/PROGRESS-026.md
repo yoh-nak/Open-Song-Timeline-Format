@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2526
+[All entries](PROGRESS.md) · 2501–2527
+
+<a id="拍子が変わる曲の中でharmonyを4小節生成する"></a>
+## Generate four Harmony bars in a song with meter changes
+
+Harmony generation accepts four complete bars in one supported meter even when the song changes meter before or after the selection. The 6/8 example after a 4/4 intro verifies four chords and the preserved introductory chord and meter declarations after reopening Core and OSTFP.
 
 <a id="ostf-toolsのsqliteチェックポイントを証跡から再検証する"></a>
 ## Recheck OSTF Tools SQLite checkpoints from retained evidence

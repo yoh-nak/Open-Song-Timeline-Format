@@ -535,6 +535,8 @@ Python 3.12以降では、単体WAV用の5つのフィルターが、32ビット
 
 承認済みの最初のSDK実装では、TypeScript/JavaScriptとPythonが単体Core 6.0.0で4小節のハーモニーをオフライン生成します。同じ候補検査は呼び出し元が指定したProviderを受け付け、確認用の別スコアを作成できます。既存OSTFPの範囲付き編集は、2つの入力の識別情報を照合し、互換性のあるProduction Sessionの参照を更新して添付を保持します。外部AIとの実通信は別の開発項目です。 [オフラインHarmonyのAPIと例](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
+Harmonyの4小節生成には、選択範囲に適用される3/4・4/4・6/8の拍子を使う。選択範囲の前後には別の拍子を置ける。CoreとOSTFPへ反映するときにテンポと拍子の宣言を保持する。
+
 両SDKの5つのジェネレーターはすべて、0から始まるSource Tickのグリッドを使います。保存した `timeline.barOrigin` は画面の小節番号に反映され、生成結果をスコアに反映する際も保持されます。
 
 `offline-harmony-3-4` はSource Tick 0に固定の3/4拍子を指定し、1小節にコードを1つ置きます。両言語のサンプルは `--waltz` を受け付け、生成したプロジェクトを開き直します。

@@ -270,6 +270,8 @@ Harmony 也支持固定 3/4，使用 Source Tick 0 的拍号计算小节长度�
 
 使用 `--six-eight` 在 Core 中保留 6/8 复拍子。每个和弦覆盖六个八分音符。960 PPQ 时，和弦的位置与 3/4 示例一致。独立 Core 的 Bass 和 Phrase 示例也接受 `--six-eight`。480 PPQ 时，贝斯的两个音符分别从 Source Tick 1440 和 2160 开始，各持续 720 tick。Phrase 包含两个旋律音符、两个贝斯音符和八个鼓点。
 
+两个 `offline-harmony` 示例都可加上 `--mixed-meter`，在 480 PPQ 下为 4/4 前奏后的四个 6/8 小节生成和弦。重新打开 OSTFP 后，C、F、G、C 从 Source Tick 1920、3360、4800 和 6240 开始，各持续 1440 tick。后续 3/4 从不包含在选区内的终点 Tick 7680 开始。所选四小节必须处于同一拍号区间。
+
 使用 `offline-melody --six-eight`，在 960 PPQ 时将根音与五音放在 Source Tick 2880 和 4320。每个音符持续 1440 tick。
 
 Rhythm 示例支持 `--six-eight`。内置模式在第 0 个八分位置放底鼓，在第 3 个位置放军鼓，六个位置都放闭镲。在 480 PPQ 时，底鼓与军鼓从 Source Tick 1440 和 2160 开始。Provider 接收 `meter: "6/8"`。

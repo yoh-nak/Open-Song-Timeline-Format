@@ -83,6 +83,36 @@ test("Harmony preserves the fixed 6/8 signature and gives the provider the full 
   await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
 });
 
+test("Harmony uses the local bar origin between meter changes", async () => {
+  const core = JSON.parse(source);
+  core.ppq = 480;
+  core.timeline.meterChanges = [
+    {at: 0, numerator: 4, denominator: 4},
+    {at: 1920, numerator: 6, denominator: 8},
+    {at: 7680, numerator: 3, denominator: 4},
+  ];
+  const intro = {id: "intro", start: 0, duration: 1920, label: "G"};
+  core.harmony.chords.push(intro);
+  const input = encode(core);
+  const request = {...fixture.offline.request, startTick: 1920, protectedRanges: [{startTick: 0, endTick: 1920}]};
+  const candidate = await generateHarmony(input, request, cap);
+  assert.equal(candidate.context.meter, "6/8");
+  assert.deepEqual(candidate.chords.map(chord => [chord.label, chord.start, chord.duration]),
+    [["C", 1920, 1440], ["F", 3360, 1440], ["G", 4800, 1440], ["C", 6240, 1440]]);
+  const {output} = await materializeHarmonyCandidate(input, request, candidate, cap);
+  const reopened = JSON.parse(Buffer.from(output.copyBytes()));
+  assert.deepEqual(reopened.timeline, core.timeline);
+  assert.deepEqual(reopened.harmony.chords[0], intro);
+  const archive = await packageScore(input, limits, "meter-span", "Meter span");
+  const applied = await materializeOstfpHarmonyCandidate(archive.original.copyBytes(), await archive.original.identify(),
+    limits, request, candidate);
+  assert.deepEqual((await openProject(applied.copyBytes(), limits)).score.original.copyBytes(), output.copyBytes());
+  await assert.rejects(generateHarmony(input, {...request, startTick: 2880}, cap), codeIs("SDK.INVALID_ARGUMENT"));
+  await assert.rejects(generateHarmony(input, {...request, startTick: 3360}, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+  core.timeline.meterChanges[1].at = 1919;
+  await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+});
+
 test("Source Tick generation preserves display bar numbering", async () => {
   const harmonyCore = JSON.parse(source);
   harmonyCore.timeline.barOrigin = 1;

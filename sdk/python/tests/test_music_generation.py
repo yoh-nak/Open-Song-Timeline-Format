@@ -550,6 +550,36 @@ class HarmonyGenerationTests(unittest.TestCase):
         core["timeline"]["meterChanges"][0]["numerator"] = 9
         self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
 
+    def test_harmony_uses_local_bar_origin_between_meter_changes(self):
+        core = json.loads(SOURCE)
+        core["ppq"] = 480
+        core["timeline"]["meterChanges"] = [
+            dict(at=0, numerator=4, denominator=4),
+            dict(at=1920, numerator=6, denominator=8),
+            dict(at=7680, numerator=3, denominator=4),
+        ]
+        intro = dict(id="intro", start=0, duration=1920, label="G")
+        core["harmony"]["chords"].append(intro)
+        source = json.dumps(core).encode()
+        request = replace(request_for(FIXTURE["offline"]), start_tick=1920, protected_ranges=((0, 1920),))
+        candidate = generate_harmony(source, request, CAP)
+        self.assertEqual(candidate.context.meter, "6/8")
+        self.assertEqual([(chord.label, chord.start, chord.duration) for chord in candidate.chords],
+                         [("C", 1920, 1440), ("F", 3360, 1440), ("G", 4800, 1440), ("C", 6240, 1440)])
+        output = materialize_harmony_candidate(source, request, candidate, CAP).output.copy_bytes()
+        reopened = json.loads(output)
+        self.assertEqual(reopened["timeline"], core["timeline"])
+        self.assertEqual(reopened["harmony"]["chords"][0], intro)
+        bounds = OstfpLimits(max_archive_bytes=CAP, max_expanded_bytes=CAP, max_members=8)
+        archive = package_score(source, bounds, "meter-span", "Meter span")
+        applied = materialize_ostfp_harmony_candidate(archive.original.copy_bytes(), archive.original.identify(),
+                                                      bounds, request, candidate)
+        self.assertEqual(open_project(applied.copy_bytes(), bounds).score.original.copy_bytes(), output)
+        self.assert_code("SDK.INVALID_ARGUMENT", generate_harmony, source, replace(request, start_tick=2880), CAP)
+        self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, source, replace(request, start_tick=3360), CAP)
+        core["timeline"]["meterChanges"][1]["at"] = 1919
+        self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
+
     def check_chords(self, chords, config):
         self.assertEqual([chord["id"] for chord in chords],
                          [f"{config['request']['id']}.chord.{i + 1}" for i in range(4)])

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2526
+[Todos los registros](PROGRESS.md) · 2501–2527
+
+<a id="拍子が変わる曲の中でharmonyを4小節生成する"></a>
+## Generar cuatro compases de Harmony en una canción con cambios de compás
+
+Harmony acepta cuatro compases completos en un mismo compás compatible aunque la canción cambie antes o después. El ejemplo de 6/8 después de una introducción en 4/4 verifica cuatro acordes y comprueba que el acorde inicial y los cambios de compás se conservan al reabrir Core y OSTFP.
 
 <a id="ostf-toolsのsqliteチェックポイントを証跡から再検証する"></a>
 ## Verificar los puntos de control SQLite de OSTF Tools desde los archivos conservados
