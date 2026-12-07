@@ -3959,6 +3959,19 @@ node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 
 Run from the repository root with the respective SDKs available. On the 4800-frame stereo input at 48 kHz, the two SDKs agreed on every Float64 byte. Rounding that result to Float32 matched the independent native output. [Python design and render](../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript comparison](../../examples/sdk/compare-high-pass-biquad.mjs)
 
+<a id="clap-audition-ostfp"></a>
+
+### Reopen the audition and its effect chain from OSTFP
+
+The optional comparison takes the dry `clap-24.wav` and the standalone `high-pass-half-gain.wav` from the audition above. It saves the dry WAV in `assets/audition.wav`, binds it to a Core resource, and saves the 880 Hz biquad followed by linear gain 0.5 in the Portable DSP companion document.
+
+```sh
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --audition clap-24.wav high-pass-half-gain.wav --output-directory audition-project
+node examples/sdk/compare-high-pass-biquad.mjs audition-project --audition
+```
+
+Run from the repository root with the SDKs available. The example reopens `filter.ostfp`, decodes the archived WAV and supplies Float64 PCM to the graph's `main` input. The JavaScript comparison opens the archive, checks its WAV and the comparison files against `receipt.json`, then compares the renders byte for byte. On Windows both SDKs returned identical Float64 bytes for all 67,584 stereo frames. The Float64 rendition rounded to PCM24 differed from the standalone reference by at most one sample code. The standalone file chain quantizes between stages, while the saved graph keeps Float64 samples through both stages. [Python example](../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript comparison](../../examples/sdk/compare-high-pass-biquad.mjs)
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 ## Measure 128 pitch bends per block

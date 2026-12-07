@@ -1,4 +1,8 @@
 {
+  "An OSTFP comparison example saves the audition WAV and the same filter and gain graph. On Windows, both SDKs produced identical Float64 audio and both package checks reported no diagnostics. The graph output rounded to PCM24 stayed within one sample code of the standalone two-file processing chain.": "OSTFP 对照示例保存试听 WAV 和相同的滤波与增益图。在 Windows 上，两个 SDK 输出的 Float64 音频逐字节一致，两种包检查均未报告诊断。图输出舍入为 PCM24 后，与分两步处理 WAV 的独立流程相比，最大相差一个采样码值。",
+  "Saved audition graph": "已保存的试听处理图",
+  "試聴WAVと880 Hzのハイパス、線形ゲイン0.5を同じOSTFPに保存する例を追加した。Windowsで67,584ステレオフレームを再計算し、PythonとJavaScriptのFloat64出力は全バイト一致した。単体WAV処理との差は最大1 PCM24コードだった。両SDKのパッケージ検査は診断なし。LinuxのGitHub Actionsに同じ比較を追加した。正式リリースは保留。": "新增示例将试听 WAV、880 Hz 高通滤波器和 0.5 线性增益保存在同一个 OSTFP 中。Windows 上重新处理了 67,584 个立体声帧，Python 与 JavaScript 的 Float64 输出逐字节一致，与独立 WAV 处理的最大差异为一个 PCM24 码值。两个 SDK 的包检查均未报告诊断。Linux 的 GitHub Actions 已加入相同对照。正式发布继续暂缓。",
+  "試聴WAVとエフェクトをOSTFPから再現する": "通过 OSTFP 重现试听 WAV 和效果",
   "Audition effect chain": "试听效果链",
   "The CLAP audition can be processed with the existing C ABI high-pass and the standalone WAV gain tool. The Windows example verified identical filter output at two block sizes, exact half-gain PCM rounding, and aligned input and output measurements.": "CLAP 试听可以用现有的 C ABI 高通和独立 WAV 增益工具处理。Windows 示例验证了两种块大小的滤波结果一致、0.5 倍增益的 PCM 舍入准确，以及输入与输出的测量窗口对齐。",
   "CLAPの試聴WAVに880 Hzのハイパスと線形ゲイン0.5を適用し、処理前後のピークを同じ軸に描いた。Windowsでは最後のA4の出力RMSが入力の22.28%で、計算値は22.35%だった。正式リリースは保留。": "对 CLAP 试听 WAV 应用 880 Hz 高通和 0.5 倍线性增益，并在同一轴上绘制处理前后的峰值。在 Windows 上，最后一个 A4 的输出 RMS 为原始值的 22.28%，理论值为 22.35%。正式发布仍暂缓。",

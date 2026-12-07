@@ -4096,6 +4096,19 @@ python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --output-director
 node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 ```
 
+<a id="clap-audition-ostfp"></a>
+
+### Reabrir la audición y sus efectos desde OSTFP
+
+El ejemplo recibe el WAV original `clap-24.wav` y el WAV procesado por separado `high-pass-half-gain.wav`. Guarda el original en `assets/audition.wav`, lo vincula a un recurso de Core y guarda el filtro pasaaltos de 880 Hz y la ganancia lineal de 0,5 en el documento Portable DSP.
+
+```sh
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --audition clap-24.wav high-pass-half-gain.wav --output-directory audition-project
+node examples/sdk/compare-high-pass-biquad.mjs audition-project --audition
+```
+
+Ejecuta los comandos desde la raíz del repositorio con ambos SDK disponibles. Python reabre `filter.ostfp`, decodifica el WAV archivado y entrega PCM Float64 a la entrada `main`. JavaScript coteja el WAV archivado y los archivos de comparación con `receipt.json` y compara las salidas. En Windows, los 67 584 cuadros estéreo Float64 coincidieron byte a byte. Tras redondear a PCM24, la diferencia con el WAV procesado por separado fue de un código como máximo. El proceso por archivos cuantiza entre etapas y el grafo conserva Float64 en ambas.
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>

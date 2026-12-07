@@ -124,6 +124,8 @@ The audition timeline also displays the measured CLAP PCM24 peak on that axis. T
 
 The CLAP audition can be processed with the existing C ABI high-pass and the standalone WAV gain tool. The Windows example verified identical filter output at two block sizes, exact half-gain PCM rounding, and aligned input and output measurements. [Audition effect chain](../sdk/portable-dsp/README.md#clap-audition-effects)
 
+An OSTFP comparison example saves the audition WAV and the same filter and gain graph. On Windows, both SDKs produced identical Float64 audio and both package checks reported no diagnostics. The graph output rounded to PCM24 stayed within one sample code of the standalone two-file processing chain. [Saved audition graph](../sdk/portable-dsp/README.md#clap-audition-ostfp)
+
 The optional eight-voice timing probe verifies identical direct and CLAP samples over 128 consecutive stereo blocks with 128 addressed volume events per block. The documented Windows timings include OS scheduling. [Dense note-volume benchmark](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 The Node.js OSTF Tools reference host checks one plug-in parameter edit and Undo on a simulated backend. This example reuses the SDK proposal envelope. Native adapters and saved project interoperability remain open. [Scope and example](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

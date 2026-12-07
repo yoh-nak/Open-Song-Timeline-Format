@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴WAVとエフェクトをOSTFPから再現する
+
+試聴WAVと880 Hzのハイパス、線形ゲイン0.5を同じOSTFPに保存する例を追加した。Windowsで67,584ステレオフレームを再計算し、PythonとJavaScriptのFloat64出力は全バイト一致した。単体WAV処理との差は最大1 PCM24コードだった。両SDKのパッケージ検査は診断なし。LinuxのGitHub Actionsに同じ比較を追加した。正式リリースは保留。
+
 ## 試聴WAVのハイパスとゲインを実測で照合する
 
 CLAPの試聴WAVに880 Hzのハイパスと線形ゲイン0.5を適用し、処理前後のピークを同じ軸に描いた。Windowsでは最後のA4の出力RMSが入力の22.28%で、計算値は22.35%だった。正式リリースは保留。

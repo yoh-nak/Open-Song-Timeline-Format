@@ -1,4 +1,6 @@
 {
+  "試聴WAVと880 Hzのハイパス、線形ゲイン0.5を同じOSTFPに保存する例を追加した。Windowsで67,584ステレオフレームを再計算し、PythonとJavaScriptのFloat64出力は全バイト一致した。単体WAV処理との差は最大1 PCM24コードだった。両SDKのパッケージ検査は診断なし。LinuxのGitHub Actionsに同じ比較を追加した。正式リリースは保留。": "Added an example that saves the audition WAV, an 880 Hz high-pass and linear gain of 0.5 in one OSTFP. On Windows the Python and JavaScript Float64 outputs matched byte for byte over 67,584 stereo frames, and the largest difference from standalone WAV processing was one PCM24 code. Both package checks reported no diagnostics. The same comparison was added to GitHub Actions on Linux. The formal release remains on hold.",
+  "試聴WAVとエフェクトをOSTFPから再現する": "Reproduce the audition WAV and effects from OSTFP",
   "CLAPの試聴WAVに880 Hzのハイパスと線形ゲイン0.5を適用し、処理前後のピークを同じ軸に描いた。Windowsでは最後のA4の出力RMSが入力の22.28%で、計算値は22.35%だった。正式リリースは保留。": "The CLAP audition WAV was processed with an 880 Hz high-pass and 0.5 linear gain, then measured on one aligned axis before and after. On Windows, the final A4 output RMS was 22.28% of the input, versus 22.35% calculated. The formal release remains on hold.",
   "試聴WAVのハイパスとゲインを実測で照合する": "Verify high-pass and gain on the audition WAV",
   "ノート図とWAVの実測ピークを同じ軸で確認する": "Compare the note timeline and measured WAV peaks on one axis",

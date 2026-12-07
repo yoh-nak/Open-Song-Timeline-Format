@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2368
+[All entries](PROGRESS.md) · 2301–2369
+
+<a id="試聴wavとエフェクトをostfpから再現する"></a>
+## Reproduce the audition WAV and effects from OSTFP
+
+Added an example that saves the audition WAV, an 880 Hz high-pass and linear gain of 0.5 in one OSTFP. On Windows the Python and JavaScript Float64 outputs matched byte for byte over 67,584 stereo frames, and the largest difference from standalone WAV processing was one PCM24 code. Both package checks reported no diagnostics. The same comparison was added to GitHub Actions on Linux. The formal release remains on hold.
 
 <a id="試聴wavのハイパスとゲインを実測で照合する"></a>
 ## Verify high-pass and gain on the audition WAV

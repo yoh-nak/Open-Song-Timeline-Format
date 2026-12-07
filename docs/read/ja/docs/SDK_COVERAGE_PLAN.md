@@ -129,6 +129,8 @@ CLAPの比較機能は、C ABIレンダラーに送るノートプログラム�
 
 CLAPの試聴版は、既存のC ABIハイパスと独立WAVゲインツールで処理できる。Windowsの例では、2種類のブロックサイズでフィルター出力が一致し、ゲイン0.5のPCM丸めと処理前後の測定区間が合うことを確認した。 [試聴版のエフェクトチェーン](../sdk/portable-dsp/README.md#clap-audition-effects)
 
+OSTFPの比較例は、試聴WAVと同じフィルター・ゲインのグラフを保存します。Windowsでは両SDKのFloat64音声が全バイト一致し、パッケージ検査はいずれも診断なしでした。グラフの出力をPCM24に丸めると、ファイルを介して2段階で処理した結果との差は最大1サンプルコードでした。 [保存した試聴用グラフ](../sdk/portable-dsp/README.md#clap-audition-ostfp)
+
 任意の8ボイス試験では、各ブロックに宛先を指定した音量イベントを128件入れ、128個の連続ステレオブロックで直接処理とCLAP処理のサンプルが一致することを検証します。資料に示すWindowsの測定時間にはOSのスケジューリングが含まれます。 [高密度ノート音量の計測](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 OSTF ToolsのNode.js参照ホストは、模擬バックエンドでパラメーター1項目の編集とUndoを確認します。既存のSDK提案形式を再利用します。ネイティブ接続と保存済みプロジェクトの相互運用は今後の課題です。 [対応範囲と例](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

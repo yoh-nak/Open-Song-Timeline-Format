@@ -205,6 +205,21 @@ jobs:
           cmake --build "$work/wav-tool" --target portable_dsp_wav_gain
           python -B "$work/source/examples/clap/process_audition_wav.py" "$work/install/lib/libportable_dsp_c.so" \
             "$work/wav-tool/portable_dsp_wav_gain" "$work/audition/clap-24.wav" "$work/effects"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - name: Reopen and render the saved audition graph with both SDKs
+        run: |
+          work="$RUNNER_TEMP/portable-dsp-clap"
+          project="$work/audition-project"
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          npm --prefix sdk/typescript run build
+          PYTHONPATH=sdk/python/src python -B examples/sdk/compare-high-pass-biquad.py \
+            "$work/install/lib/libportable_dsp_c.so" --audition "$work/audition/clap-24.wav" \
+            "$work/effects/high-pass-half-gain.wav" --output-directory "$project"
+          (cd sdk/typescript && node --input-type=module - "$project" --audition < ../../examples/sdk/compare-high-pass-biquad.mjs)
+          PYTHONPATH=sdk/python/src python -B -m ostf_sdk.validate_cli --auto "$project/filter.ostfp"
+          node sdk/typescript/bin/ostf-validate.mjs --auto "$project/filter.ostfp"
 
   portable-dsp-clap-validator:
     runs-on: windows-2022

@@ -1,4 +1,6 @@
 {
+  "An OSTFP comparison example saves the audition WAV and the same filter and gain graph. On Windows, both SDKs produced identical Float64 audio and both package checks reported no diagnostics. The graph output rounded to PCM24 stayed within one sample code of the standalone two-file processing chain.": "OSTFPの比較例は、試聴WAVと同じフィルター・ゲインのグラフを保存します。Windowsでは両SDKのFloat64音声が全バイト一致し、パッケージ検査はいずれも診断なしでした。グラフの出力をPCM24に丸めると、ファイルを介して2段階で処理した結果との差は最大1サンプルコードでした。",
+  "Saved audition graph": "保存した試聴用グラフ",
   "Audition effect chain": "試聴版のエフェクトチェーン",
   "The CLAP audition can be processed with the existing C ABI high-pass and the standalone WAV gain tool. The Windows example verified identical filter output at two block sizes, exact half-gain PCM rounding, and aligned input and output measurements.": "CLAPの試聴版は、既存のC ABIハイパスと独立WAVゲインツールで処理できる。Windowsの例では、2種類のブロックサイズでフィルター出力が一致し、ゲイン0.5のPCM丸めと処理前後の測定区間が合うことを確認した。",
   "The audition timeline also displays the measured CLAP PCM24 peak on that axis. The comparison keeps the exact maximum absolute PCM code across both channels per 384-frame window. The Windows audition's 176 windows matched the independent WAV inspector.": "試聴版のタイムラインには、CLAPのPCM24 WAVから測ったピークも同じ軸に表示する。比較機能は384フレームごとに両チャンネルを対象とした最大絶対PCM値を保持し、Windowsでは176区間が独立したWAV検査ツールと一致した。",

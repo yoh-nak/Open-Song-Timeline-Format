@@ -4096,6 +4096,19 @@ python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --output-director
 node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 ```
 
+<a id="clap-audition-ostfp"></a>
+
+### OSTFPから試聴WAVとエフェクトを再現する
+
+試聴の元WAV `clap-24.wav` と、単体で処理した `high-pass-half-gain.wav` を渡します。元WAVを `assets/audition.wav` に保存してCoreのリソースに結び付け、880 Hzのハイパスと線形ゲイン0.5をPortable DSPの付随文書に保存します。
+
+```sh
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --audition clap-24.wav high-pass-half-gain.wav --output-directory audition-project
+node examples/sdk/compare-high-pass-biquad.mjs audition-project --audition
+```
+
+両SDKを利用できる状態でリポジトリのルートから実行します。Pythonの例は `filter.ostfp` を開き直し、同梱WAVをFloat64 PCMにしてグラフの `main` 入力へ渡します。JavaScriptの例は同梱WAVと比較ファイルを `receipt.json` に照合し、処理結果を比較します。Windowsでは67,584ステレオフレームのFloat64が全バイト一致しました。PCM24へ丸めると、単体WAV処理との差は最大1コードでした。単体処理は段の間でもPCM24に丸め、グラフは2段ともFloat64で処理します。
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>

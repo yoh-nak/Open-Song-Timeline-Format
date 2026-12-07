@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2368
+[Todos los registros](PROGRESS.md) · 2301–2369
+
+<a id="試聴wavとエフェクトをostfpから再現する"></a>
+## Reproducir el WAV de audición y sus efectos desde OSTFP
+
+Se añadió un ejemplo que guarda el WAV de audición, un filtro pasaaltos de 880 Hz y una ganancia lineal de 0,5 en un OSTFP. En Windows, las salidas Float64 de Python y JavaScript coincidieron byte a byte en 67 584 cuadros estéreo. Frente al procesamiento independiente del WAV, la diferencia máxima fue de un código PCM24. Las dos comprobaciones del paquete terminaron sin diagnósticos. La misma comparación se añadió a GitHub Actions en Linux. La publicación formal sigue en pausa.
 
 <a id="試聴wavのハイパスとゲインを実測で照合する"></a>
 ## Verificar el paso alto y la ganancia en el WAV de escucha

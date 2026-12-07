@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2301–2368
+[全部记录](PROGRESS.md) · 2301–2369
+
+<a id="試聴wavとエフェクトをostfpから再現する"></a>
+## 通过 OSTFP 重现试听 WAV 和效果
+
+新增示例将试听 WAV、880 Hz 高通滤波器和 0.5 线性增益保存在同一个 OSTFP 中。Windows 上重新处理了 67,584 个立体声帧，Python 与 JavaScript 的 Float64 输出逐字节一致，与独立 WAV 处理的最大差异为一个 PCM24 码值。两个 SDK 的包检查均未报告诊断。Linux 的 GitHub Actions 已加入相同对照。正式发布继续暂缓。
 
 <a id="試聴wavのハイパスとゲインを実測で照合する"></a>
 ## 验证试听 WAV 的高通和增益

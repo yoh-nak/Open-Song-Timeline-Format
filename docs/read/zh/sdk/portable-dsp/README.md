@@ -4096,6 +4096,19 @@ python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --output-director
 node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 ```
 
+<a id="clap-audition-ostfp"></a>
+
+### 从 OSTFP 复现试听音频和效果
+
+向示例传入原始试听文件 `clap-24.wav` 和独立处理后的 `high-pass-half-gain.wav`。原始 WAV 保存在 `assets/audition.wav` 并绑定到 Core 资源，880 Hz 高通滤波与 0.5 线性增益保存在 Portable DSP 附属文档中。
+
+```sh
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --audition clap-24.wav high-pass-half-gain.wav --output-directory audition-project
+node examples/sdk/compare-high-pass-biquad.mjs audition-project --audition
+```
+
+配置好两个 SDK 后，从仓库根目录运行。Python 重新打开 `filter.ostfp`，将包内 WAV 解码为 Float64 PCM 并送入处理图的 `main` 输入。JavaScript 根据 `receipt.json` 核对包内 WAV 和比较文件，再逐字节比较输出。在 Windows 上，两者的 67,584 个立体声帧完全一致。舍入为 PCM24 后，与独立 WAV 流程的最大差异为一个采样码值。独立流程在两个阶段之间也执行量化，处理图在两个阶段始终使用 Float64。
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>
