@@ -6,7 +6,7 @@ import ctypes
 from pathlib import Path
 import sys
 
-from portable_dsp_native import PreparedStream, load_library
+from portable_dsp_native import PreparedPlanarStream, load_library
 
 
 class _Coefficients(ctypes.Structure):
@@ -54,7 +54,7 @@ def design_band_pass(library_path, *, sample_rate_hz, center_hz, quality_factor)
                    "Expected a stable band-pass with a positive Q and a center above zero and below Nyquist.")
 
 
-class Biquad(PreparedStream):
+class Biquad(PreparedPlanarStream):
     """Own one prepared biquad filter with normalized coefficients."""
 
     def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels, coefficients):

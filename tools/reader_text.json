@@ -5,6 +5,24 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "Pythonのローパス・バイクアッド・FIRを左右別に使う": {
+    "en": "Use the Python low-pass, biquad and FIR with separate channels",
+    "ja": "Pythonのローパス・バイクアッド・FIRを左右別に使う",
+    "es": "Usar el paso bajo, biquad y FIR de Python con canales separados",
+    "zh": "在 Python 中分声道使用低通、双二阶和 FIR 滤波器"
+  },
+  "独立Pythonサンプルの3種類のフィルターをチャンネル別処理に対応させた。左右で異なるインパルスを使い、処理形式を切り替えても履歴が続くことを照合した。左右別のC APIが追加される前のライブラリでも、3種類すべてのインターリーブ処理を確認した。": {
+    "en": "The three standalone Python filters now process separate channels. Distinct left and right impulses verified that history survives layout changes. All three filters also processed interleaved audio with a library predating the planar C API.",
+    "ja": "独立Pythonサンプルの3種類のフィルターをチャンネル別処理に対応させた。左右で異なるインパルスを使い、処理形式を切り替えても履歴が続くことを照合した。左右別のC APIが追加される前のライブラリでも、3種類すべてのインターリーブ処理を確認した。",
+    "es": "Los tres filtros autónomos de Python procesan canales separados. Se usaron impulsos distintos para comprobar que el historial persiste al cambiar de disposición. Los tres también procesaron audio entrelazado con una biblioteca anterior a la API C por canal.",
+    "zh": "三个独立 Python 滤波器现在均可分声道处理。使用不同的左右脉冲，验证布局切换时仍保留滤波历史。三个滤波器在尚未加入分声道 C API 的旧库上也通过了交错处理验证。"
+  },
+  "The standalone Python `OnePoleLowPass`, `Biquad` and `Fir` wrappers borrow separate Float32 channel buffers through `process_planar` and report whether the installed library supports it. Older ABI 1 libraries retain interleaved `process`.": {
+    "en": "The standalone Python `OnePoleLowPass`, `Biquad` and `Fir` wrappers borrow separate Float32 channel buffers through `process_planar` and report whether the installed library supports it. Older ABI 1 libraries retain interleaved `process`.",
+    "ja": "独立Pythonサンプルの `OnePoleLowPass`、`Biquad`、`Fir` は `process_planar` でチャンネル別のFloat32バッファを借用し、インストール済みライブラリの対応を確認できます。旧ABI 1でもインターリーブの `process` が使えます。",
+    "es": "Los ejemplos autónomos de Python `OnePoleLowPass`, `Biquad` y `Fir` usan búferes Float32 por canal mediante `process_planar` e indican si la biblioteca instalada lo admite. Las bibliotecas ABI 1 anteriores conservan el procesamiento entrelazado mediante `process`.",
+    "zh": "独立 Python 示例 `OnePoleLowPass`、`Biquad` 和 `Fir` 通过 `process_planar` 借用分声道 Float32 缓冲区，并报告已安装库是否支持该操作。较早的 ABI 1 库仍可使用交错 `process`。"
+  },
   "Cのローパス・バイクアッド・FIRをチャンネル別に処理する": {
     "en": "Process the C low-pass, biquad and FIR in separate channels",
     "ja": "Cのローパス・バイクアッド・FIRをチャンネル別に処理する",

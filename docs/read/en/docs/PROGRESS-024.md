@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2307
+[All entries](PROGRESS.md) · 2301–2308
+
+<a id="pythonのローパスバイクアッドfirを左右別に使う"></a>
+## Use the Python low-pass, biquad and FIR with separate channels
+
+The three standalone Python filters now process separate channels. Distinct left and right impulses verified that history survives layout changes. All three filters also processed interleaved audio with a library predating the planar C API.
 
 <a id="cのローパスバイクアッドfirをチャンネル別に処理する"></a>
 ## Process the C low-pass, biquad and FIR in separate channels

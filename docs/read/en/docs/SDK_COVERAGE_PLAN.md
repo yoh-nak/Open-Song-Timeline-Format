@@ -637,6 +637,8 @@ The standalone Python limiter examples borrow Float32 channel buffers through `p
 
 Portable DSP C ABI low-pass, biquad and FIR filters accept separate Float32 channels and retain their channel histories across layouts. The biquad and FIR distinguish invalid routing from numerical failure for planar calls.
 
+The standalone Python `OnePoleLowPass`, `Biquad` and `Fir` wrappers borrow separate Float32 channel buffers through `process_planar` and report whether the installed library supports it. Older ABI 1 libraries retain interleaved `process`.
+
 The installed-library C++ chord example gives three monophonic voices distinct note IDs and release times. The application sums their stereo outputs, checks silence after the last release, and verifies equal output across block partitions. [Independent voice composition](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)

@@ -650,6 +650,28 @@ with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 <a name="python-fir"></a>
 
+<a id="filter-separate-channels-from-python"></a>
+
+#### Pythonで左右別のバッファをフィルターに通す
+
+独立サンプルの `OnePoleLowPass`、`Biquad`、`Fir` では `supports_planar` と `process_planar(inputs, outputs=None)` が使えます。書き込み可能で連続したネイティブFloat32バッファを同じフレーム数でチャンネルごとに渡します。`outputs` を省略すると入力をその場で更新します。`process` と切り替えてもチャンネルごとの履歴が続きます。
+
+```python
+from array import array
+from portable_dsp_fir import Fir
+
+with Fir("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+         channels=2, coefficients=(.5, .25, -.125)) as fir:
+    if fir.supports_planar:
+        impulse = array("f", [1, -2])
+        fir.process(impulse)
+        left, right = array("f", [0, 0]), array("f", [0, 0])
+        fir.process_planar((left, right))
+        print(list(left), list(right))  # [0.25, -0.125] [-0.5, 0.25]
+```
+
+旧ABI 1で `supports_planar` が偽の場合は `process` でインターリーブ処理を使います。バイクアッドとFIRでは不正なバッファの割り当てで `ValueError`、数値エラーで `ArithmeticError` が発生します。ローパスには有限の入力を渡します。 [現行版と旧版のテスト](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_filters.py)
+
 <a name="python-compressor"></a>
 
 <a id="compress-a-stereo-buffer-from-python"></a>

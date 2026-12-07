@@ -650,6 +650,28 @@ Un bloque con una muestra no finita o con un resultado fuera del rango finito de
 
 <a name="python-fir"></a>
 
+<a id="filter-separate-channels-from-python"></a>
+
+#### Filtrar canales separados desde Python
+
+Las clases autónomas `OnePoleLowPass`, `Biquad` y `Fir` incorporan `supports_planar` y `process_planar(inputs, outputs=None)`. Pasa un búfer Float32 nativo, contiguo y escribible por canal, con el mismo número de fotogramas en todos. Omite `outputs` para actualizar la entrada. Cada canal conserva su historial al alternar con `process`.
+
+```python
+from array import array
+from portable_dsp_fir import Fir
+
+with Fir("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+         channels=2, coefficients=(.5, .25, -.125)) as fir:
+    if fir.supports_planar:
+        impulse = array("f", [1, -2])
+        fir.process(impulse)
+        left, right = array("f", [0, 0]), array("f", [0, 0])
+        fir.process_planar((left, right))
+        print(list(left), list(right))  # [0.25, -0.125] [-0.5, 0.25]
+```
+
+Con una biblioteca ABI 1 anterior, usa `process` con audio entrelazado si `supports_planar` es falso. En el biquad y el FIR, un enrutamiento inválido produce `ValueError` y un error numérico produce `ArithmeticError`. El paso bajo espera muestras finitas. [Pruebas con bibliotecas actuales y anteriores](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_filters.py)
+
 <a name="python-compressor"></a>
 
 <a id="compress-a-stereo-buffer-from-python"></a>

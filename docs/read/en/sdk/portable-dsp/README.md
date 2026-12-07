@@ -623,6 +623,26 @@ A block with a non-finite sample or a result outside the finite Float32 range ra
 
 <a name="python-fir"></a>
 
+#### Filter separate channels from Python
+
+The standalone `OnePoleLowPass`, `Biquad` and `Fir` classes expose `supports_planar` and `process_planar(inputs, outputs=None)`. Pass one contiguous, writable native Float32 buffer per channel, with the same number of frames in each buffer. Omit `outputs` to update the input planes. Each channel keeps its history when switching to or from `process`.
+
+```python
+from array import array
+from portable_dsp_fir import Fir
+
+with Fir("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+         channels=2, coefficients=(.5, .25, -.125)) as fir:
+    if fir.supports_planar:
+        impulse = array("f", [1, -2])
+        fir.process(impulse)
+        left, right = array("f", [0, 0]), array("f", [0, 0])
+        fir.process_planar((left, right))
+        print(list(left), list(right))  # [0.25, -0.125] [-0.5, 0.25]
+```
+
+With an older ABI 1 library, use interleaved `process` when `supports_planar` is false. For biquad and FIR, invalid routing raises `ValueError` and numerical failure raises `ArithmeticError`. A low-pass expects finite input. [Current and old-library tests](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_filters.py)
+
 <a name="python-compressor"></a>
 
 #### Compress a stereo buffer from Python

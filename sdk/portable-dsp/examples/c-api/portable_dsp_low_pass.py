@@ -6,10 +6,10 @@ import ctypes
 from pathlib import Path
 import sys
 
-from portable_dsp_native import PreparedStream
+from portable_dsp_native import PreparedPlanarStream
 
 
-class OnePoleLowPass(PreparedStream):
+class OnePoleLowPass(PreparedPlanarStream):
     """Own one prepared low-pass stream and process interleaved Float32 blocks."""
 
     def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels, cutoff_hz):

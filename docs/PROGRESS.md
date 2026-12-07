@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonのローパス・バイクアッド・FIRを左右別に使う
+
+独立Pythonサンプルの3種類のフィルターをチャンネル別処理に対応させた。左右で異なるインパルスを使い、処理形式を切り替えても履歴が続くことを照合した。左右別のC APIが追加される前のライブラリでも、3種類すべてのインターリーブ処理を確認した。
+
 ## Cのローパス・バイクアッド・FIRをチャンネル別に処理する
 
 Portable DSPの3種類のCフィルターに左右別の入出力を追加した。外部Cサンプルはチャンネルごとに異なるインパルスを使い、インターリーブと左右別の処理を切り替えても各フィルターの履歴が続くことを確認した。

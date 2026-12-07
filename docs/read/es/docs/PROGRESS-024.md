@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2307
+[Todos los registros](PROGRESS.md) · 2301–2308
+
+<a id="pythonのローパスバイクアッドfirを左右別に使う"></a>
+## Usar el paso bajo, biquad y FIR de Python con canales separados
+
+Los tres filtros autónomos de Python procesan canales separados. Se usaron impulsos distintos para comprobar que el historial persiste al cambiar de disposición. Los tres también procesaron audio entrelazado con una biblioteca anterior a la API C por canal.
 
 <a id="cのローパスバイクアッドfirをチャンネル別に処理する"></a>
 ## Procesar los filtros C paso bajo, biquad y FIR por canales separados

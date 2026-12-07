@@ -6,10 +6,10 @@ import ctypes
 from pathlib import Path
 import sys
 
-from portable_dsp_native import PreparedStream
+from portable_dsp_native import PreparedPlanarStream
 
 
-class Fir(PreparedStream):
+class Fir(PreparedPlanarStream):
     """Own one prepared FIR with a shared kernel and per-channel input history."""
 
     def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels, coefficients):
