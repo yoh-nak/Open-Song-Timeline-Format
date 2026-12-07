@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2473
+[All entries](PROGRESS.md) · 2401–2474
+
+<a id="左右で異なる検出信号を使うサイドチェーンのvisit編集を検証する"></a>
+## Verify Visit editing with different left and right sidechain signals
+
+The stereo detector peaks on the left in the first Visit and on the right in the second. Both SDKs matched all 110 frames and applied the same gain, computed from the highest peak in each frame, to both channels. The test covered clearing the second Visit override, silence, Save and Undo. Both SDKs refused the edit when a mono route was connected to the stereo detector.
 
 <a id="サイドチェーン付きのvisit別comp指定を解除する"></a>
 ## Clear a per-Visit Comp override with a saved sidechain

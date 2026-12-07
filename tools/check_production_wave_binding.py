@@ -35,12 +35,14 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def pcm_wav(channels, rate, frames=8, scale=1):
+def pcm_wav(channels, rate, frames=8, scale=1, *, reverse_stereo=False):
     buffer = BytesIO()
     with wave.open(buffer, "wb") as stream:
         stream.setparams((channels, 2, rate, frames, "NONE", "not compressed"))
         for frame in range(frames):
             samples = (256 + 128 * frame, -128 - 64 * frame)
+            if reverse_stereo:
+                samples = samples[::-1]
             stream.writeframesraw(struct.pack("<" + "h" * channels, *(int(sample * scale) for sample in samples[:channels])))
     return buffer.getvalue()
 
@@ -629,13 +631,22 @@ def check_visit_sidechain_detector(detached, directory):
     half_gain_db = -6.020599913279624
     results = {}
     rendered = {}
-    main = struct.pack("<110d", *([0.25] * 110))
-    render_options = {"sampleRateHz": 48000, "channels": 1, "includeTail": False, "maxFrames": 110,
-                      "maxNodeSamples": 220, "maxDelaySamples": 0}
 
     def clear(snapshot):
         return clear_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), snapshot.identify(), LIMITS,
                                                      "room-group", "fade-plan", "fade-repeat", 512)
+
+    def write_with_production(members, manifest, production):
+        members[PRODUCTION] = encode(production)
+        for document in manifest["documents"]:
+            path = document["path"]
+            if document["role"] in {"expression", "dsp"}:
+                companion = json.loads(members[path])
+                companion["productionSha256"] = digest(members[PRODUCTION])
+                members[path] = encode(companion)
+            document["sha256"] = digest(members[path])
+        members["manifest.json"] = encode(manifest)
+        return write_fixture_package(members)
 
     for label, tap, muted, follow, enabled, comp, expected_gate in (
         ("pre-ignore-mute", "preFader", True, False, True, "alternate-comp", "passes"),
@@ -644,17 +655,30 @@ def check_visit_sidechain_detector(detached, directory):
         ("disabled", "preFader", False, False, False, "alternate-comp", "disabled"),
         ("silent-repeat", "preFader", True, False, True, None, "passes"),
         ("cleared", "preFader", True, False, True, "room-comp", "passes"),
+        ("stereo-original", "preFader", True, False, True, "alternate-comp", "passes"),
+        ("stereo-silent-repeat", "preFader", True, False, True, None, "passes"),
+        ("stereo-cleared", "preFader", True, False, True, "room-comp", "passes"),
     ):
+        channels = 2 if label.startswith("stereo-") else 1
+        cleared_override = label.endswith("cleared")
+        main_frame = (0.25, 0.125)[:channels]
+        main = struct.pack(f"<{110 * channels}d", *(main_frame * 110))
+        render_options = {"sampleRateHz": 48000, "channels": channels, "includeTail": False, "maxFrames": 110,
+                          "maxNodeSamples": 220 * channels, "maxDelaySamples": 0}
         members = {name: detached.read_member(name).copy_bytes() for name in detached.member_paths}
         manifest = json.loads(members["manifest.json"])
         production = json.loads(members[PRODUCTION])
-        alternate_path = "recordings/alternate-room.wav"
-        alternate = pcm_wav(1, 48000, 128, scale=-0.5)
-        members[alternate_path] = alternate
-        next(asset for asset in manifest["assets"] if asset["path"] == alternate_path)["sha256"] = digest(alternate)
-        next(asset for asset in production["assets"] if asset["id"] == "alternate-room")["sha256"] = digest(alternate)
+        source_waves = [("alternate-room", "recordings/alternate-room.wav", -0.5)]
+        if channels == 2:
+            source_waves.append(("room", "recordings/room.wav", 1))
+        for resource_id, wave_path, amplitude in source_waves:
+            wav = pcm_wav(channels, 48000, 128, scale=amplitude, reverse_stereo=channels == 2 and resource_id == "alternate-room")
+            members[wave_path] = wav
+            next(asset for asset in manifest["assets"] if asset["path"] == wave_path).update(sha256=digest(wav), sizeBytes=len(wav))
+            next(asset for asset in production["assets"] if asset["id"] == resource_id).update(
+                sha256=digest(wav), byteLength=len(wav), audioChannels=channels)
         room = next(channel for channel in production["channels"] if channel["id"] == "room-track")
-        room.update(mute=muted, gainDb=half_gain_db)
+        room.update(mute=muted, gainDb=half_gain_db, audioChannels=channels)
         production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "deviceIds": ["key-comp"]})
         production["devices"] = [{"id": "key-comp", "role": "effect", "enabled": True, "bypass": False,
                                   "portableDspGraphId": "key-comp", "rendererSelection": "portable"}]
@@ -670,25 +694,27 @@ def check_visit_sidechain_detector(detached, directory):
                 member["productionSha256"] = digest(members[PRODUCTION])
                 if document["role"] == "dsp":
                     graph, = member["graphs"]
-                    graph.update(id="key-comp", name="Room key compressor", tailFrames=0,
-                                 nodes=[{"id": "filter", "kind": "compressor", "channels": 1, "thresholdDb": -24, "ratio": 4,
+                    graph.update(id="key-comp", name="Room key compressor", tailFrames=0, channels=channels,
+                                 nodes=[{"id": "filter", "kind": "compressor", "channels": channels, "thresholdDb": -24, "ratio": 4,
                                          "kneeDb": 0, "attackFrames": 0, "releaseFrames": 0, "makeupDb": 0}])
-                    graph["inputs"].append({"id": "detector", "binding": "sidechain", "channels": 1, "required": False})
+                    graph["inputs"][0]["channels"] = channels
+                    graph["inputs"].append({"id": "detector", "binding": "sidechain", "channels": channels, "required": False})
                     graph["connections"].append({"from": {"kind": "input", "id": "detector"},
                                                  "to": {"kind": "node", "id": "filter", "port": "detector"}})
                 members[path] = encode(member)
             document["sha256"] = digest(members[path])
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
-        if label == "cleared":
-            original = ByteSequence.capture((directory / "visit-sidechain-pre-ignore-mute.ostfp").read_bytes(), LIMITS.max_archive_bytes)
+        if cleared_override:
+            original_label, rival_label = ("stereo-original", "stereo-silent-repeat") if channels == 2 else ("pre-ignore-mute", "silent-repeat")
+            original = ByteSequence.capture((directory / f"visit-sidechain-{original_label}.ostfp").read_bytes(), LIMITS.max_archive_bytes)
             cleared = clear(original)
             archive = cleared.copy_bytes()
-            check_revision_guarded_recovery(directory / "visit-sidechain-edit-py.sqlite", original.copy_bytes(), archive,
-                                            (directory / "visit-sidechain-silent-repeat.ostfp").read_bytes(), None,
+            check_revision_guarded_recovery(directory / f"visit-sidechain-{label}-py.sqlite", original.copy_bytes(), archive,
+                                            (directory / f"visit-sidechain-{rival_label}.ostfp").read_bytes(), None,
                                             stage=lambda snapshot: clear(snapshot).copy_bytes())
         view = inspect_edition_ostfp(archive, LIMITS)
-        if label == "cleared":
+        if cleared_override:
             before = inspect_edition_ostfp(original.copy_bytes(), LIMITS)
             expected_production = json.loads(before.read_member(PRODUCTION).copy_bytes())
             expected_production["audioTakeGroups"][0]["visitSelections"] = []
@@ -705,7 +731,7 @@ def check_visit_sidechain_detector(detached, directory):
         route = view.inspect_production_sidechain("room-key")
         assert (route.source_channel_id, route.target_channel_id, route.target_device_id, route.target_port_id) == (
             "room-track", "key-target", "key-comp", "detector")
-        assert (route.tap_point, route.follow_mute, route.source_muted, route.enabled, route.source_channels) == (tap, follow, muted, enabled, 1)
+        assert (route.tap_point, route.follow_mute, route.source_muted, route.enabled, route.source_channels) == (tap, follow, muted, enabled, channels)
         device, = view.portable_device_dependencies
         assert (device.graph_id, device.status, device.routing.slot_status) == ("key-comp", "mapped", "mapped")
         port, = device.routing.sidechains
@@ -713,7 +739,7 @@ def check_visit_sidechain_detector(detached, directory):
         segments = []
         for visit_id in ("fade-cut", "fade-repeat"):
             visit = view.inspect_audio_visit("fade-plan", visit_id, 512)
-            if label == "cleared":
+            if cleared_override:
                 group, = visit.groups
                 assert (group.comp_id, group.source) == ("room-comp", "saved")
             for index, segment in enumerate(visit.segments):
@@ -723,26 +749,28 @@ def check_visit_sidechain_detector(detached, directory):
                 assert ("room-track" in point.playback.routing.master_path_channel_ids) is not muted
                 selected = {row.region_id for row in visit.slices if row.segment_index == index
                             and row.region_id in {"room-region", "alternate-room-output"}}
-                expected_region = "room-region" if visit_id == "fade-cut" or label == "cleared" else "alternate-room-output" if comp is not None else None
+                expected_region = "room-region" if visit_id == "fade-cut" or cleared_override else "alternate-room-output" if comp is not None else None
                 assert selected == ({expected_region} if expected_region else set())
                 segments.append((segment.source_start_tick, segment.source_end_tick, selected if edge.gate == "passes" else set()))
         mixed, scale = mix_faded_overlap(view, [0, 375, 875, 1375], segments, channel_id="room-track")
         gain = 10 ** (route.gain_db / 20)
         if route.tap_point == "postFader":
             gain *= 10 ** (route.source_gain_db / 20)
-        samples = tuple(left / (scale * 32768) * gain for left, _ in mixed)
-        assert len(samples) == 110 and all(left == right for left, right in mixed)
+        samples = tuple(sample / (scale * 32768) * gain for frame in mixed for sample in frame[:channels])
+        assert len(mixed) == 110
         results[label] = samples
         (directory / f"visit-sidechain-{label}.ostfp").write_bytes(archive)
-        key = struct.pack("<110d", *samples)
+        key = struct.pack(f"<{len(samples)}d", *samples)
         (directory / f"visit-sidechain-{label}.f64").write_bytes(key)
         options = {**render_options, "sidechain": {"portId": "detector", "inputF64le": key}}
         result = render_portable_dsp_serial(view, "key-comp", main, options)
         assert result["status"] == "complete" and result["completedFrames"] == 110
         assert result["sidechainIdentity"] == {"portId": "detector", "sha256": digest(key), "byteLength": len(key)}
-        expected = tuple(0.25 * 10 ** (-0.75 * max(0, 20 * log10(max(abs(value), 1e-20)) + 24) / 20) for value in samples)
+        peaks = (max(map(abs, samples[index:index + channels])) for index in range(0, len(samples), channels))
+        expected = tuple(sample * 10 ** (-0.75 * max(0, 20 * log10(max(peak, 1e-20)) + 24) / 20)
+                         for peak in peaks for sample in main_frame)
         output = result["output"].copy_bytes()
-        rendered[label] = struct.unpack("<110d", output)
+        rendered[label] = struct.unpack(f"<{len(samples)}d", output)
         assert all(abs(actual - predict) <= 1e-14 for actual, predict in zip(rendered[label], expected))
         (directory / f"visit-sidechain-{label}-rendered.f64").write_bytes(output)
         if label == "pre-ignore-mute":
@@ -772,16 +800,7 @@ def check_visit_sidechain_detector(detached, directory):
             required = write_fixture_package(members)
             (directory / "visit-sidechain-required.ostfp").write_bytes(required)
             production["sidechainConnections"][0]["enabled"] = False
-            members[PRODUCTION] = encode(production)
-            for document in manifest["documents"]:
-                path = document["path"]
-                if document["role"] in {"expression", "dsp"}:
-                    companion = json.loads(members[path])
-                    companion["productionSha256"] = digest(members[PRODUCTION])
-                    members[path] = encode(companion)
-                document["sha256"] = digest(members[path])
-            members["manifest.json"] = encode(manifest)
-            disconnected = write_fixture_package(members)
+            disconnected = write_with_production(members, manifest, production)
             (directory / "visit-sidechain-disconnected.ostfp").write_bytes(disconnected)
             try:
                 clear(ByteSequence.capture(disconnected, LIMITS.max_archive_bytes))
@@ -805,6 +824,19 @@ def check_visit_sidechain_detector(detached, directory):
                 assert failure.diagnostic.code == "SDK.RESOURCE_LIMIT", failure
             else:
                 raise AssertionError("The detector read must count against the work limit")
+        if label == "stereo-original":
+            production["channels"].append({**room, "id": "mono-key", "audioChannels": 1})
+            production["sidechainConnections"][0]["sourceChannelId"] = "mono-key"
+            mismatch = write_with_production(members, manifest, production)
+            (directory / "visit-sidechain-stereo-mismatch.ostfp").write_bytes(mismatch)
+            mismatch_view = inspect_edition_ostfp(mismatch, LIMITS)
+            assert mismatch_view.portable_device_dependencies[0].routing.sidechains[0].status == "width-mismatch"
+            try:
+                clear(mismatch_view.original)
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT", failure
+            else:
+                raise AssertionError("Visit editing must refuse a mono source for a stereo detector")
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
@@ -814,6 +846,15 @@ def check_visit_sidechain_detector(detached, directory):
     assert rendered["silent-repeat"] == rendered["pre-ignore-mute"][:55] + (0.25,) * 55
     assert rendered["cleared"][:55] == rendered["pre-ignore-mute"][:55]
     assert results["cleared"][55:] != pre[55:] and rendered["cleared"][55:] != rendered["pre-ignore-mute"][55:]
+    stereo = rendered["stereo-original"]
+    assert rendered["stereo-cleared"][:110] == stereo[:110]
+    assert rendered["stereo-silent-repeat"] == stereo[:110] + (0.25, 0.125) * 55
+    for channel in range(2):
+        assert rendered["stereo-cleared"][110 + channel::2] != stereo[110 + channel::2]
+    assert all(left / 0.25 == right / 0.125 for left, right in zip(stereo[::2], stereo[1::2]))
+    detector = results["stereo-original"]
+    assert all(abs(left) > abs(right) for left, right in zip(detector[:110:2], detector[1:110:2]))
+    assert all(abs(left) < abs(right) for left, right in zip(detector[110::2], detector[111::2]))
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 

@@ -1,4 +1,6 @@
 {
+  "ステレオの検出信号で、最初のVisitは左、2回目は右のピークが大きくなるようにした。両SDKで全110フレームを比較し、各フレームの最大ピークから計算した同じゲインが左右に適用されることを確認した。2回目の指定解除、無音、保存とUndoを検証し、ステレオの検出ポートにモノラルの経路をつないだ場合は編集を拒否した。": "The stereo detector peaks on the left in the first Visit and on the right in the second. Both SDKs matched all 110 frames and applied the same gain, computed from the highest peak in each frame, to both channels. The test covered clearing the second Visit override, silence, Save and Undo. Both SDKs refused the edit when a mono route was connected to the stereo detector.",
+  "左右で異なる検出信号を使うサイドチェーンのVisit編集を検証する": "Verify Visit editing with different left and right sidechain signals",
   "サイドチェーン付きのVisit別Comp指定を解除する": "Clear a per-Visit Comp override with a saved sidechain",
   "反復の2回目だけに適用していたコンプ指定を解除しても、別のAudio Trackからコンプレッサーに送る経路を保持する。保存とUndoで元の経路を保ち、2回目の検出信号と出力の変化を検証する。必須の検出ポートへの接続が無効なら編集を拒否する。": "Clearing the Comp override on the second pass preserves the route from another Audio Track to the compressor. Save and Undo retain the route, and the fixture checks the change to the second pass detector and output. The edit is refused if the required detector connection is disabled.",
   "サンプルレート、チャンネル数、テール、処理や遅延の上限を指定できる。必要に応じてサイドチェーンの入力ポートIDとPCMを渡せる。": "Set the sample rate, channel count, tail and processing limits. Pass a sidechain port ID and PCM when needed.",

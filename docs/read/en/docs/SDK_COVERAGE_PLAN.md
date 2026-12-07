@@ -788,7 +788,7 @@ An authored sidechain fixture routes the repeated room track to a compressor det
 
 The serial Portable DSP renderer accepts one explicit sidechain stream named by its graph port ID. Both SDKs use the 110-frame Visit fixture to verify the compressor output and test optional silence, a missing required stream, port and length mismatches, tail zeros, work limits and a nonfinite detector frame. The host assembles and supplies the sidechain stream.
 
-Visit Comp editing supports a saved direct Audio Track route into a single-compressor Portable DSP graph. The reference fixture clears a second-Visit override, compares the reopened PCM in both SDKs, and checks revision-guarded Save and Undo. Stereo route execution and independent DAW conformance remain to be verified.
+Visit Comp editing supports saved direct mono and stereo Audio Track routes into a single-compressor Portable DSP graph. The stereo fixture changes the detector peak from left to right on the second Visit and verifies the shared gain on both output channels. Both SDKs clear the override, compare all 110 reopened frames at 48 kHz, verify revision-guarded Save and Undo, and reject a mono source connected to the stereo detector. Independent DAW conformance remains to be verified.
 
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 

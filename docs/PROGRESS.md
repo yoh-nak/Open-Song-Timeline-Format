@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 左右で異なる検出信号を使うサイドチェーンのVisit編集を検証する
+
+ステレオの検出信号で、最初のVisitは左、2回目は右のピークが大きくなるようにした。両SDKで全110フレームを比較し、各フレームの最大ピークから計算した同じゲインが左右に適用されることを確認した。2回目の指定解除、無音、保存とUndoを検証し、ステレオの検出ポートにモノラルの経路をつないだ場合は編集を拒否した。
+
 ## サイドチェーン付きのVisit別Comp指定を解除する
 
 反復の2回目だけに適用していたコンプ指定を解除しても、別のAudio Trackからコンプレッサーに送る経路を保持する。保存とUndoで元の経路を保ち、2回目の検出信号と出力の変化を検証する。必須の検出ポートへの接続が無効なら編集を拒否する。

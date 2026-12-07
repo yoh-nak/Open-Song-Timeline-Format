@@ -451,9 +451,6 @@ async function checkReviewedVisitChain(limits) {
 async function checkVisitSidechainDetector(limits) {
   const results = new Map();
   const outputs = new Map();
-  const main = Buffer.alloc(110 * 8);
-  for (let index = 0; index < 110; index++) main.writeDoubleLE(0.25, index * 8);
-  const renderOptions = { sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: 110, maxNodeSamples: 220, maxDelaySamples: 0 };
   const readArchive = async label => ByteSequence.capture(await readFile(join(directory, `visit-sidechain-${label}.ostfp`)), limits.maxArchiveBytes);
   const clear = async snapshot => clearOstfpAudioVisitCompSelection(snapshot.copyBytes(), await snapshot.identify(), limits,
     "room-group", "fade-plan", "fade-repeat", 512);
@@ -464,23 +461,41 @@ async function checkVisitSidechainDetector(limits) {
     ["disabled", "preFader", false, false, false, "alternate-comp", "disabled"],
     ["silent-repeat", "preFader", true, false, true, null, "passes"],
     ["cleared", "preFader", true, false, true, "room-comp", "passes"],
+    ["stereo-original", "preFader", true, false, true, "alternate-comp", "passes"],
+    ["stereo-silent-repeat", "preFader", true, false, true, null, "passes"],
+    ["stereo-cleared", "preFader", true, false, true, "room-comp", "passes"],
   ]) {
+    const channels = label.startsWith("stereo-") ? 2 : 1;
+    const clearedOverride = label.endsWith("cleared");
+    const mainFrame = [0.25, 0.125].slice(0, channels);
+    const main = Buffer.alloc(110 * channels * 8);
+    for (let index = 0; index < 110 * channels; index++) main.writeDoubleLE(mainFrame[index % channels], index * 8);
+    const renderOptions = { sampleRateHz: 48_000, channels, includeTail: false, maxFrames: 110,
+      maxNodeSamples: 220 * channels, maxDelaySamples: 0 };
     const expectedArchive = await readArchive(label);
     let archive = expectedArchive;
-    if (label === "cleared") {
-      const original = await readArchive("pre-ignore-mute");
+    if (clearedOverride) {
+      const [originalLabel, rivalLabel] = channels === 2 ? ["stereo-original", "stereo-silent-repeat"] : ["pre-ignore-mute", "silent-repeat"];
+      const original = await readArchive(originalLabel);
       archive = await clear(original);
       assert.deepEqual(archive.copyBytes(), expectedArchive.copyBytes());
-      await checkRevisionGuardedEdit({ database: join(directory, "visit-sidechain-edit-js.sqlite"), limits, original,
-        expectedBytes: archive.copyBytes(), competitor: await readArchive("silent-repeat"), historyId: null, stage: clear });
-      await assert.rejects(clear(await readArchive("disconnected")), failure => failure.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
+      await checkRevisionGuardedEdit({ database: join(directory, `visit-sidechain-${label}-js.sqlite`), limits, original,
+        expectedBytes: archive.copyBytes(), competitor: await readArchive(rivalLabel), historyId: null, stage: clear });
+      if (channels === 1) {
+        await assert.rejects(clear(await readArchive("disconnected")), failure => failure.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
+      } else {
+        const mismatch = await readArchive("stereo-mismatch");
+        const mismatchView = await inspectEditionOstfp(mismatch.copyBytes(), limits);
+        assert.equal(mismatchView.portableDeviceDependencies[0].routing.sidechains[0].status, "width-mismatch");
+        await assert.rejects(clear(mismatch), failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
+      }
     }
     const view = await inspectEditionOstfp(archive.copyBytes(), limits);
     const route = view.inspectProductionSidechain("room-key");
     assert.deepEqual([route.sourceChannelId, route.targetChannelId, route.targetDeviceId, route.targetPortId],
       ["room-track", "key-target", "key-comp", "detector"]);
     assert.deepEqual([route.tapPoint, route.followMute, route.sourceMuted, route.enabled, route.sourceChannels],
-      [tap, follow, muted, enabled, 1]);
+      [tap, follow, muted, enabled, channels]);
     const [device] = view.portableDeviceDependencies;
     const [port] = device.routing.sidechains;
     assert.deepEqual([device.graphId, device.status, device.routing.slotStatus, port.id, port.status],
@@ -488,7 +503,7 @@ async function checkVisitSidechainDetector(limits) {
     const segments = [];
     for (const visitId of ["fade-cut", "fade-repeat"]) {
       const visit = view.inspectAudioVisit("fade-plan", visitId, 512);
-      if (label === "cleared") assert.deepEqual(visit.groups, [{ groupId: "room-group", compId: "room-comp", source: "saved" }]);
+      if (clearedOverride) assert.deepEqual(visit.groups, [{ groupId: "room-group", compId: "room-comp", source: "saved" }]);
       for (const [index, segment] of visit.segments.entries()) {
         const point = view.inspectVisitPlayback("fade-plan", visitId, segment.visitStartTick, 512);
         const edge = point.playback.routing.edges.find(edge => edge.id === "room-key");
@@ -496,21 +511,20 @@ async function checkVisitSidechainDetector(limits) {
         assert.equal(point.playback.routing.masterPathChannelIds.includes("room-track"), !muted);
         const selected = new Set(visit.slices.filter(row => row.segmentIndex === index &&
           ["room-region", "alternate-room-output"].includes(row.regionId)).map(row => row.regionId));
-        const expected = visitId === "fade-cut" || label === "cleared" ? ["room-region"] : comp !== null ? ["alternate-room-output"] : [];
+        const expected = visitId === "fade-cut" || clearedOverride ? ["room-region"] : comp !== null ? ["alternate-room-output"] : [];
         assert.deepEqual(selected, new Set(expected));
         segments.push([segment.sourceStartTick, segment.sourceEndTick, edge.gate === "passes" ? selected : new Set()]);
       }
     }
     const mixed = mixFadedOverlap(view, limits, [0, 375, 875, 1375], segments, "room-track");
     const gain = 10 ** (route.gainDb / 20) * (tap === "postFader" ? 10 ** (route.sourceGainDb / 20) : 1);
-    const output = Buffer.alloc(mixed.mixed.length * 8);
-    const samples = mixed.mixed.map(([left, right], index) => {
-      assert.equal(left, right);
-      const sample = left / (mixed.scale * 32768) * gain;
+    const output = Buffer.alloc(mixed.mixed.length * channels * 8);
+    const samples = mixed.mixed.flatMap(frame => frame.slice(0, channels)).map((value, index) => {
+      const sample = value / (mixed.scale * 32768) * gain;
       output.writeDoubleLE(sample, index * 8);
       return sample;
     });
-    assert.equal(samples.length, 110);
+    assert.equal(mixed.mixed.length, 110);
     assert.deepEqual(output, await readFile(join(directory, `visit-sidechain-${label}.f64`)));
     results.set(label, samples);
     const result = await renderPortableDspSerial(view, "key-comp", main,
@@ -520,9 +534,11 @@ async function checkVisitSidechainDetector(limits) {
     assert.deepEqual(result.sidechainIdentity, { portId: "detector", sha256: createHash("sha256").update(output).digest("hex"), byteLength: output.length });
     const rendered = Buffer.from(result.output.copyBytes());
     const peer = await readFile(join(directory, `visit-sidechain-${label}-rendered.f64`));
-    outputs.set(label, samples.map((sample, index) => {
+    outputs.set(label, samples.map((_, index) => {
       const actual = rendered.readDoubleLE(index * 8);
-      const expected = 0.25 * 10 ** (-0.75 * Math.max(0, 20 * Math.log10(Math.max(Math.abs(sample), 1e-20)) + 24) / 20);
+      const start = index - index % channels;
+      const peak = Math.max(...samples.slice(start, start + channels).map(Math.abs));
+      const expected = mainFrame[index % channels] * 10 ** (-0.75 * Math.max(0, 20 * Math.log10(Math.max(peak, 1e-20)) + 24) / 20);
       assert.ok(Math.abs(actual - expected) <= 1e-14 && Math.abs(actual - peer.readDoubleLE(index * 8)) <= 1e-14);
       return actual;
     }));
@@ -567,6 +583,17 @@ async function checkVisitSidechainDetector(limits) {
   assert.deepEqual(outputs.get("silent-repeat"), [...outputs.get("pre-ignore-mute").slice(0, 55), ...Array(55).fill(0.25)]);
   assert.deepEqual(outputs.get("cleared").slice(0, 55), outputs.get("pre-ignore-mute").slice(0, 55));
   assert.notDeepEqual(outputs.get("cleared").slice(55), outputs.get("pre-ignore-mute").slice(55));
+  const stereo = outputs.get("stereo-original");
+  const stereoCleared = outputs.get("stereo-cleared");
+  assert.deepEqual(stereoCleared.slice(0, 110), stereo.slice(0, 110));
+  assert.deepEqual(outputs.get("stereo-silent-repeat"), [...stereo.slice(0, 110), ...Array.from({length: 55}, () => [0.25, 0.125]).flat()]);
+  for (const channel of [0, 1]) {
+    assert.ok(stereoCleared.slice(110).some((sample, index) => index % 2 === channel && sample !== stereo[110 + index]));
+  }
+  assert.ok(stereo.every((sample, index) => index % 2 === 1 || sample / 0.25 === stereo[index + 1] / 0.125));
+  const detector = results.get("stereo-original");
+  assert.ok(detector.every((sample, index) => index % 2 === 1 ||
+    (index < 110 ? Math.abs(sample) > Math.abs(detector[index + 1]) : Math.abs(sample) < Math.abs(detector[index + 1]))));
   assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }
 

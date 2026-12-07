@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2473
+[Todos los registros](PROGRESS.md) · 2401–2474
+
+<a id="左右で異なる検出信号を使うサイドチェーンのvisit編集を検証する"></a>
+## Comprobar la edición por Visit con señales de cadena lateral distintas a izquierda y derecha
+
+El detector estéreo alcanza su mayor pico en el canal izquierdo durante la primera Visit y en el derecho durante la segunda. Ambos SDK coincidieron en los 110 cuadros y aplicaron a ambos canales la misma ganancia, calculada a partir del mayor pico de cada cuadro. La prueba cubrió la eliminación de la selección de la segunda Visit, el silencio, el guardado y la operación Deshacer. Ambos SDK rechazaron la edición cuando una ruta mono estaba conectada al detector estéreo.
 
 <a id="サイドチェーン付きのvisit別comp指定を解除する"></a>
 ## Eliminar una selección Comp por Visit con cadena lateral guardada
