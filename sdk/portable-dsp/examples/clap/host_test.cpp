@@ -809,7 +809,8 @@ const clap_event_header_t* CLAP_ABI single_parameter(const clap_input_events_t* 
 
 bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
     const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
-    if (!params || params->count(plugin) != 2) return false;
+    const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
+    if (!state || !params || params->count(plugin) != 2) return false;
     std::cout << "ready " << plugin->desc->id << '\n';
     for (uint32_t index = 0; index < 2; ++index) {
         clap_param_info_t info{};
@@ -842,6 +843,21 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
             params->flush(plugin, &changes, nullptr);
             if (!params->get_value(plugin, id, &current)) return false;
             std::cout << "value " << current << std::endl;
+        } else if (command == "state") {
+            StateStream stream;
+            const clap_ostream_t writer{&stream, write_state};
+            if (!state->save(plugin, &writer)) return false;
+            const std::string data(reinterpret_cast<const char*>(stream.bytes.data()), stream.size);
+            std::cout << "state " << gain_session::to_hex(data) << std::endl;
+        } else if (command == "restore") {
+            std::string hex, extra;
+            StateStream stream;
+            const auto data = (input >> hex) && !(input >> extra) && hex.size() <= stream.bytes.size() * 2 ?
+                gain_session::from_hex(hex) : std::string{};
+            stream.size = data.size();
+            std::memcpy(stream.bytes.data(), data.data(), stream.size);
+            const clap_istream_t reader{&stream, read_state};
+            std::cout << (state->load(plugin, &reader) ? "restored" : "invalid") << std::endl;
         } else if (command == "render") {
             float key{}, left = 0.5f, right = -0.25f, out_left{}, out_right{};
             if (!(input >> key) || (key != 0 && key != 1)) return false;

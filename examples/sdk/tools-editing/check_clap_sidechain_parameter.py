@@ -1,20 +1,24 @@
 """Apply and undo OSTF Tools edits on a live CLAP sidechain compressor."""
 
 from argparse import ArgumentParser
-from contextlib import closing
+from contextlib import closing, contextmanager
+from io import BytesIO
 import json
 from math import isclose
 from pathlib import Path
 from queue import Empty, Queue
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from threading import Thread
+from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
-from ostf_sdk import parse_draft_tool_parameter_catalog
+from ostf_sdk import ByteSequence, SqliteEfficientCheckpointStorage, parse_draft_tool_parameter_catalog, replace_ostfp_plugin_state
 from immediate_parameter_replay import make_typed_request
+from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
@@ -86,6 +90,15 @@ class SidechainBackend:
         assert status == "pcm" and isclose(float(left), 0.5 * gain, rel_tol=1e-7)
         assert isclose(float(right), -0.25 * gain, rel_tol=1e-7)
 
+    def capture_state(self):
+        status, data = self._send("state")
+        assert status == "state"
+        return NativeState(self.format, self.plugin_id, bytes.fromhex(data))
+
+    def restore_state(self, state):
+        assert (state.format, state.plugin_id) == (self.format, self.plugin_id)
+        assert self._send(f"restore {state.data.hex()}") == ["restored"]
+
 
 def check_catalog(backend):
     instance = "vocal-ducking"
@@ -125,21 +138,99 @@ def check_catalog(backend):
             backend.check_pcm(13.5)
 
 
-def main():
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("probe", type=Path)
-    parser.add_argument("module", type=Path)
-    args = parser.parse_args()
-    command = [args.probe.resolve(strict=True), args.module.resolve(strict=True), "--sidechain-parameter-session"]
+@contextmanager
+def open_sidechain(command):
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8") as process:
         try:
-            check_catalog(SidechainBackend(process))
+            yield SidechainBackend(process)
             print("quit", file=process.stdin, flush=True)
             assert process.wait(timeout=10) == 0
         finally:
             if process.poll() is None:
                 process.kill()
+
+
+def check_checkpoint(command, directory):
+    project = "sidechain-checkpoint"
+    target, peer = "vocal-ducking", "drum-ducking"
+    bindings = {key: DeviceBinding("mix", key, "Sidechain compressor") for key in (target, peer)}
+    database = directory / "sidechain.sqlite"
+
+    def storage():
+        return closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes))
+
+    with open_sidechain(command) as lead, open_sidechain(command) as other:
+        assert other.compare_and_set(1, "ratio", 4, 2) == {"status": "applied", "value": 2}
+        other.check_pcm(9)
+        initial = {key: backend.capture_state() for key, backend in ((target, lead), (peer, other))}
+        archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()),
+                                project_id=project, title="CLAP sidechain state example")
+        original = ByteSequence.capture(archive, LIMITS.max_archive_bytes)
+        assert read_bound_states(archive, bindings) == initial
+
+        session = ReferencePluginSession(project, {target: lead, peer: other}, lambda _: True, lambda *_: True)
+        with closing(ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)) as client:
+            for parameter, value in (("threshold", -12), ("ratio", 2)):
+                catalog = client.read_catalog(target)
+                selected = next(row for row in catalog["parameters"] if row["id"] == parameter)
+                request = make_typed_request({**catalog, "parameters": [selected]}, value)
+                assert client.apply_change(target, request, request_id=f"checkpoint-{parameter}") == {
+                    "status": "applied", "revision": catalog["projectRevision"] + 1, "value": value,
+                }
+        lead.check_pcm(6)
+        edited = lead.capture_state()
+        assert other.capture_state() == initial[peer] and edited != initial[target] and edited != initial[peer]
+        with storage() as store:
+            assert store.replace(project, None, original, "open").revision == "1"
+            base = store.read(project)
+            binding = bindings[target]
+            candidate = replace_ostfp_plugin_state(base.bytes.copy_bytes(), base.bytes.identify(), LIMITS,
+                                                  binding.channel_id, binding.device_id, edited.format,
+                                                  edited.plugin_id, edited.data)
+            assert store.replace(project, base.revision, candidate, "apply").revision == "2"
+
+    def reopen(data, expected, attenuation):
+        states = read_bound_states(data, bindings)
+        assert states == expected
+        for key, reduction in ((target, attenuation), (peer, 9)):
+            with open_sidechain(command) as backend:
+                assert backend.capture_state() == initial[target]
+                backend.restore_state(states[key])
+                assert backend.capture_state() == expected[key]
+                backend.check_pcm(reduction)
+
+    with storage() as store:
+        applied = store.read(project)
+        data = applied.bytes.copy_bytes()
+        assert applied.revision == "2" and data == candidate.copy_bytes()
+        with ZipFile(BytesIO(archive)) as before, ZipFile(BytesIO(data)) as after:
+            assert set(before.namelist()) == set(after.namelist())
+            changed = {name for name in before.namelist() if before.read(name) != after.read(name)}
+            assert changed == {"manifest.json", PRODUCTION, f"assets/{target}-state.bin"}
+        reopen(data, {**initial, target: edited}, 6)
+        assert store.replace(project, applied.revision, original, "undo").revision == "3"
+        assert store.replace(project, applied.revision, candidate, "stale-save").state == "conflict"
+
+    with storage() as store:
+        undone = store.read(project)
+        assert undone.revision == "3" and undone.bytes.copy_bytes() == archive
+        reopen(undone.bytes.copy_bytes(), initial, 13.5)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("probe", type=Path)
+    parser.add_argument("module", type=Path)
+    parser.add_argument("--checkpoint", action="store_true", help="also save, reopen and undo an OSTFP checkpoint")
+    args = parser.parse_args()
+    command = [args.probe.resolve(strict=True), args.module.resolve(strict=True), "--sidechain-parameter-session"]
+    with open_sidechain(command) as backend:
+        check_catalog(backend)
     print("CLAP threshold and ratio matched the OSTF Tools catalog, Apply, Undo and both detector PCM cases.")
+    if args.checkpoint:
+        with TemporaryDirectory() as directory:
+            check_checkpoint(command, Path(directory))
+        print("The saved OSTFP reopened both native instances and Undo restored the original ZIP and PCM.")
 
 
 if __name__ == "__main__":

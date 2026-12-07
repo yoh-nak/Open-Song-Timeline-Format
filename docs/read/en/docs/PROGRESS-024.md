@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2382
+[All entries](PROGRESS.md) · 2301–2383
+
+<a id="clapサイドチェーンの設定をostfpで再現する"></a>
+## Restore CLAP sidechain settings from OSTFP
+
+The Windows reference host identified two CLAP instances on one mixer channel by device ID and saved the edited instance to OSTFP. Fresh processes reproduced each instance's settings and audio output. The score, WAV and peer state were preserved byte for byte, and Undo restored the original ZIP. Fifteen CLAP tests and seven state regression tests passed. Formal release remains on hold.
 
 <a id="ostf-toolsからclapサイドチェーンを操作する"></a>
 ## Control the CLAP sidechain through OSTF Tools

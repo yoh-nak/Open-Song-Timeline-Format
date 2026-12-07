@@ -3973,8 +3973,10 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 OSTF Tools 示例从宿主参数目录读取以 dBFS 表示的阈值和以 `:1` 表示的压缩比。预览保留设置和 PCM。检测信号有效时，应用与撤销会改变选中的参数和 PCM。检测信号静音时，立体声主输入原样输出。 [参考示例](../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
 
 ```sh
-python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE
+python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --checkpoint
 ```
+
+使用 `--checkpoint` 时，宿主将修改后的 CLAP 状态保存到 OSTFP，并启动新进程，按设备 ID 恢复同一混音通道中的两个实例。撤销会恢复原始 ZIP。重新打开后，测试提供相同的主输入和检测信号，可独立于 DAW 路由验证状态恢复。
 
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 

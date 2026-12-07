@@ -3973,8 +3973,10 @@ Si se carga el estado durante el procesamiento, el bloque en curso puede termina
 El ejemplo de OSTF Tools lee el umbral en dBFS y la relación como valor `:1` del catálogo del host. La vista previa conserva los ajustes y las muestras. Aplicar y deshacer cambian el parámetro seleccionado y el PCM con el detector activo. Con el detector en silencio, las muestras estéreo principales permanecen intactas. [Ejercicio de referencia](../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
 
 ```sh
-python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE
+python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --checkpoint
 ```
+
+Con `--checkpoint`, el host guarda el estado CLAP editado en OSTFP e inicia procesos nuevos para restaurar por ID de dispositivo dos instancias del mismo canal de mezcla. Deshacer restaura el ZIP original. La prueba suministra las mismas señales principal y de detección tras la reapertura y comprueba la restauración del estado de forma independiente del enrutamiento del DAW.
 
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 

@@ -658,6 +658,8 @@ In the Windows reference host, reloading the same saved curve while a block is i
 
 The OSTF Tools reference exercise exposes the loaded CLAP compressor threshold and ratio in a typed catalog. The Windows host checks Preview, Apply and Undo against both stereo samples with a silent or active detector. It rejects a stale proposal and an off-grid ratio without changing settings.
 
+The CLAP sidechain checkpoint exercise saves one of two instances of the same plug-in on one mixer channel. It restores each instance by its saved device ID in a fresh process, verifies the stereo output, preserves the score, WAV and peer state byte for byte, and restores the original OSTFP bytes on Undo. The fixture supplies the detector signal after reopen.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

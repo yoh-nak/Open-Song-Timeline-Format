@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2382
+[Todos los registros](PROGRESS.md) · 2301–2383
+
+<a id="clapサイドチェーンの設定をostfpで再現する"></a>
+## Recuperar los ajustes de cadena lateral CLAP desde OSTFP
+
+El host de referencia de Windows identificó dos instancias CLAP del mismo canal de mezcla por ID de dispositivo y guardó en OSTFP la instancia editada. Procesos nuevos reprodujeron los ajustes y la salida de audio de cada instancia. La partitura, el WAV y el estado de la otra instancia se conservaron byte a byte. Deshacer restauró el ZIP original. Pasaron quince pruebas CLAP y siete de regresión de estado. La publicación formal sigue en pausa.
 
 <a id="ostf-toolsからclapサイドチェーンを操作する"></a>
 ## Controlar la cadena lateral CLAP desde OSTF Tools

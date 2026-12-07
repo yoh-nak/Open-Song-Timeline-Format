@@ -3829,8 +3829,10 @@ If state loads during audio processing, an in-flight block can finish with its o
 The OSTF Tools example reads Threshold in dBFS and Ratio as a `:1` value from the host's parameter catalog. Preview leaves both settings and PCM intact. Apply and Undo change the selected parameter and the PCM with an active detector. A silent detector keeps the main stereo samples unchanged. [Reference exercise](../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
 
 ```sh
-python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE
+python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --checkpoint
 ```
+
+With `--checkpoint`, the host saves the edited CLAP state in OSTFP and starts fresh plug-in processes to restore two instances on the same mixer channel by device ID. Undo restores the original ZIP. The fixture supplies the same main and detector signals after reopening. It exercises state restoration independently of DAW routing.
 
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 

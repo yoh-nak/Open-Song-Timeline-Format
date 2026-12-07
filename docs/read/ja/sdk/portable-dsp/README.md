@@ -3973,8 +3973,10 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 OSTF Tools の例では、ホストのパラメーターカタログから、しきい値を dBFS、圧縮比を `:1` の値として読みます。プレビューでは設定と音声を保持し、適用と Undo では選択した設定と、検出信号があるときの音声が変化します。検出信号が無音なら主入力はそのまま出力されます。 [参照サンプル](../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py)
 
 ```sh
-python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE
+python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --checkpoint
 ```
+
+`--checkpoint` を付けると、編集した CLAP の状態を OSTFP に保存し、新しいプラグインプロセスで、同じミキサーチャンネルの2つのインスタンスをデバイスIDで復元します。Undo では元の ZIP が戻ります。再読込後の主入力と検出信号は試験側が同じものを渡すため、DAW のルーティングから独立して状態の復元を確認できます。
 
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 

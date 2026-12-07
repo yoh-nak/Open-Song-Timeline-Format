@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPサイドチェーンの設定をOSTFPで再現する
+
+Windowsの参照ホストで、同じミキサーチャンネルの2つのCLAPインスタンスをデバイスIDで識別し、編集した一方の設定をOSTFPに保存した。新しいプロセスでそれぞれの設定と音声出力を再現した。スコア、WAV、もう一方の設定はバイト単位で保持され、UndoではZIP原本が戻った。CLAPの15試験と状態の7回帰試験が通過した。正式リリースは保留。
+
 ## OSTF ToolsからCLAPサイドチェーンを操作する
 
 Windowsの参照ホストで実際のCLAPコンプレッサーからしきい値と圧縮比を読み込み、OSTF Toolsのカタログに公開した。プレビューでは設定と音声を保持し、選択したパラメーターの適用とUndoで、検出信号があるときの減衰が9 dBと13.5 dBの間で変化した。無音の検出入力では主入力がそのまま出力された。CLAPの15試験が通過した。正式リリースは保留。

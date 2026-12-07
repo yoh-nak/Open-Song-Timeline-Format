@@ -33,6 +33,7 @@ class NativeState:
 class DeviceBinding:
     channel_id: str
     device_id: str
+    plugin_name: str = "Gain"
 
 
 def fixture_binding(format_name):
@@ -59,7 +60,8 @@ def _zip(members):
     return output.getvalue()
 
 
-def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None) -> bytes:
+def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None,
+                  project_id="native-gain-state", title="Native gain state example") -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     default_bindings = bindings is None
     if default_bindings:
@@ -73,7 +75,7 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         score_path = manifest["score"]["path"]
         score = original.read(score_path)
         members = {"mimetype": original.read("mimetype"), "manifest.json": b"", score_path: score}
-    manifest.update(projectId="native-gain-state", title="Native gain state example")
+    manifest.update(projectId=project_id, title=title)
     if score_override is not None:
         members[score_path] = score_override
         manifest["score"]["sha256"] = hashlib.sha256(score_override).hexdigest()
@@ -98,7 +100,7 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         channels[channel_id]["deviceIds"].append(device_id)
         production["devices"].append(
             {"id": device_id, "role": "effect", "enabled": True, "bypass": False,
-             "plugin": {"format": format_name, "pluginId": state.plugin_id, "name": "Gain"},
+             "plugin": {"format": format_name, "pluginId": state.plugin_id, "name": binding.plugin_name},
              "stateAssetId": resource_id, "onUnavailable": "preserveAndBypass"})
         production["assets"].append(
             {"id": resource_id, "purpose": "pluginState", "uri": member, "sha256": digest,
