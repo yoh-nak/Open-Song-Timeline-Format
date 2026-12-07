@@ -779,6 +779,8 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-three-muted", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-three-silent", "postFader", False, True, True, None, "passes"),
         ("stereo-region-fir-control", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-region-fir-fit", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("stereo-region-fir-fit-cleared", "preFader", False, True, True, "room-comp", "passes"),
         ("stereo-region-fir-linear", "preFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-region-fir-linear-cleared", "preFader", False, True, True, "room-comp", "passes"),
         ("stereo-bus-three-region-automation", "postFader", False, True, True, "alternate-comp", "passes"),
@@ -857,7 +859,8 @@ def check_visit_sidechain_detector(detached, directory):
         bus_linear = label.startswith(("stereo-bus-pan-linear-", "stereo-bus-input-linear-"))
         bus_automated = bus_linear or label == "stereo-bus-pan-step-post" or input_automated or inner_automated
         region_fir = label.startswith("stereo-region-fir-")
-        region_fir_linear = label.startswith("stereo-region-fir-linear")
+        region_fit = label.startswith("stereo-region-fir-fit")
+        region_fir_linear = region_fit or label.startswith("stereo-region-fir-linear")
         detector_source = "take-track" if region_fir else "key-bus" if bus else "room-track"
         control_channel = "room-track" if input_automated else "inner-bus" if inner_automated else detector_source
         bus_pan = 0.5 if label.startswith("stereo-bus-pan-") else 0
@@ -978,6 +981,9 @@ def check_visit_sidechain_detector(detached, directory):
             take_region = next(region for region in production["audioRegions"] if region["id"] == "take-region")
             production["channels"].append({**take_track, "id": "third-track", "gainDb": half_gain_db, "pan": 1, "mute": third_muted})
             production["audioRegions"].append({**take_region, "id": "third-region", "channelId": "third-track"})
+        if region_fit:
+            take_region = next(region for region in production["audioRegions"] if region["id"] == "take-region")
+            take_region.update(playbackMode="fit", pitchPolicy="followRate", sourceStartFrame=5, sourceFrameCount=63)
         if region_fir_linear:
             production["automation"] = [{
                 "id": "take-region-gain", "target": {"kind": "audioRegion", "audioRegionId": "take-region", "parameter": "gainDb"},
@@ -1154,6 +1160,8 @@ def check_visit_sidechain_detector(detached, directory):
                 original_label, rival_label = "fir-wav-stereo-pan-automation-post", "fir-wav-stereo-pan-automation-silent-repeat"
             elif label == "fir-wav-stereo-pan-cleared":
                 original_label, rival_label = "fir-wav-stereo-pan-post", "fir-wav-stereo-pan-silent-repeat"
+            elif region_fit:
+                original_label, rival_label = "stereo-region-fir-fit", "stereo-region-fir-control"
             elif region_fir_linear:
                 original_label, rival_label = "stereo-region-fir-linear", "stereo-region-fir-control"
             elif stereo_wav:
@@ -1254,6 +1262,22 @@ def check_visit_sidechain_detector(detached, directory):
                 assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "unambiguous Production routing" in str(failure), failure
             else:
                 raise AssertionError("Visit editing must reject feedback between detector Buses")
+        if label == "stereo-region-fir-fit":
+            for suffix, code in (("preserve", "SDK.UNSUPPORTED_FORMAT"), ("invalid-crop", "SDK.INVALID_STRUCTURE")):
+                unsupported = json.loads(encode(production))
+                region = next(row for row in unsupported["audioRegions"] if row["id"] == "take-region")
+                if suffix == "preserve":
+                    region["pitchPolicy"] = "preserve"
+                else:
+                    region["sourceStartFrame"] = 128
+                bad = write_with_production(members.copy(), json.loads(encode(manifest)), unsupported)
+                (directory / f"visit-sidechain-stereo-region-fir-fit-{suffix}.ostfp").write_bytes(bad)
+                try:
+                    clear(inspect_edition_ostfp(bad, LIMITS).original)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == code, failure
+                else:
+                    raise AssertionError(f"Visit edit must refuse fit {suffix}")
         if label == "stereo-bus-three-region-automation":
             for suffix, code in (("managed", "SDK.INVALID_MANIFEST"), ("unrelated", "SDK.UNSUPPORTED_FORMAT")):
                 unsupported = json.loads(encode(production))
@@ -1950,6 +1974,8 @@ def check_visit_sidechain_detector(detached, directory):
     silent_repeat = results["stereo-bus-silent-repeat"]
     muted_room = results["stereo-bus-muted-room"]
     assert alternate[:110] == default[:110] == silent_repeat[:110] != muted_room[:110]
+    assert results["stereo-region-fir-fit"] == results["stereo-region-fir-fit-cleared"]
+    assert results["stereo-region-fir-fit"] != results["stereo-region-fir-linear"]
     assert results["stereo-region-fir-linear"] == results["stereo-region-fir-linear-cleared"]
     assert results["stereo-region-fir-linear"] != results["stereo-region-fir-control"]
     assert len({alternate[110:], default[110:], silent_repeat[110:]}) == 3
@@ -2530,7 +2556,9 @@ def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, cha
     region_ids = tuple(region["id"] for region in production["audioRegions"]
                        if region["id"] in {"take-region", "room-region", "alternate-room-output", "third-region"}
                        and (channel_id is None or region["channelId"] == channel_id))
-    placed = project.inspect_native_audio_region_placements(region_ids, 64)
+    by_id = {row["id"]: row for row in production["audioRegions"]}
+    native_ids = tuple(identifier for identifier in region_ids if by_id[identifier]["playbackMode"] == "native")
+    placed = {position.region_id: position for position in project.inspect_native_audio_region_placements(native_ids, 64)}
     duration = len(expected_boundaries) - 1
     positions = read_core_source_frame_positions(project.score.original.copy_bytes(), tuple(range(duration + 1)),
                                                   48_000, LIMITS.max_expanded_bytes, 64)
@@ -2555,27 +2583,41 @@ def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, cha
             tick = next(index for index in range(duration) if boundaries[index + 1] > at)
             source_ticks.append(tick + (at - boundaries[tick]) / widths[tick])
     mixed = [[0, 0] for _ in source_positions]
-    by_id = {row["id"]: row for row in production["audioRegions"]}
-    for position in placed:
-        row = by_id[position.region_id]
-        assert position.start.source_tick == 0 and position.end.source_tick == duration
-        assert row["gainDb"] == 0
+    for region_id in region_ids:
+        row = by_id[region_id]
+        position = placed.get(region_id)
+        assert (row["startTick"], row["durationTicks"], row["gainDb"]) == (0, duration, 0)
+        if position is None:
+            assert row["playbackMode"] == "fit" and row["pitchPolicy"] == "followRate"
+            assert (row["sourceStartFrame"], row["sourceFrameCount"]) == (5, 63)
+        else:
+            assert position.start.source_tick == 0 and position.end.source_tick == duration
         # Slice selection supplies the effective gate for each Visit.
         assert not row["mute"] or source_segments is not None
-        resource = project.resolve_resource(PRODUCTION, "productionAsset", position.source_asset_id).copy_bytes()
+        resource = project.resolve_resource(PRODUCTION, "productionAsset", row["sourceAssetId"]).copy_bytes()
         with wave.open(BytesIO(resource), "rb") as wav:
-            assert wav.getsampwidth() == 2 and wav.getframerate() == position.sample_rate_hz
+            sample_rate = wav.getframerate()
+            assert wav.getsampwidth() == 2
+            if position:
+                assert sample_rate == position.sample_rate_hz
             channels = wav.getnchannels()
-            wav.setpos(position.source_start_frame)
-            crop = wav.readframes(position.source_frame_count)
+            wav.setpos(row["sourceStartFrame"])
+            crop = wav.readframes(row["sourceFrameCount"])
+            assert len(crop) == row["sourceFrameCount"] * channels * 2
+        expected_fit_frames = {0: 5, 23: 25, 24: 47, 54: 67, 55: 5, 79: 47, 109: 67}
         for frame, (at, audible) in enumerate(source_positions):
-            if audible is not None and position.region_id not in audible:
+            if audible is not None and region_id not in audible:
                 continue
-            offset = at * position.sample_rate_hz // (stride * 48_000) * channels * 2
-            values = struct.unpack_from("<" + "h" * channels, crop, offset)
             tick = next(index - 1 for index, boundary in enumerate(boundaries) if boundary > at)
             width = widths[tick]
             tick_numerator = tick * width + at - boundaries[tick]
+            # The reference fit renderer floors the selected frame phase.
+            source_frame = (at * sample_rate // (stride * 48_000) if position else
+                            row["sourceFrameCount"] * tick_numerator // (duration * width))
+            assert source_frame < row["sourceFrameCount"]
+            if not position and frame in expected_fit_frames:
+                assert row["sourceStartFrame"] + source_frame == expected_fit_frames[frame]
+            values = struct.unpack_from("<" + "h" * channels, crop, source_frame * channels * 2)
             fade_in = unit // row["fadeInTicks"] // width * tick_numerator if row["fadeInTicks"] else unit
             fade_out = unit // row["fadeOutTicks"] // width * (duration * width - tick_numerator) if row["fadeOutTicks"] else unit
             weight = min(unit, fade_in, fade_out)

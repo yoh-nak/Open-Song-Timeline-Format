@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出経路のfit Audio Regionでゲインを保持する
+
+曲の尺に合わせて再生するAudio Regionを、元の曲位置から素材の選択範囲へ割り当てた。再生速度に応じて音程が変わるfollowRateで線形ゲインを適用し、WindowsのJavaScript・Pythonで48 kHzの110フレーム、Visit上書き解除、保存とUndoを照合した。
+
 ## 検出ポートへ直結するAudio Regionの線形ゲインを検証する
 
 Audio Regionのゲインを元の曲位置からフレームごとに求め、トラックのFIRエフェクトの入力に適用した。エフェクトの後に同じゲインを適用した場合と信号が異なることを確認した。WindowsのJavaScript・Pythonで48 kHzの110フレーム、反復とリージョン終端、別トラックのVisit上書き解除、保存とUndoを照合した。

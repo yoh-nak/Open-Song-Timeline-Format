@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2501–2508
+[記録一覧](PROGRESS.md) · 2501–2509
+
+## 検出経路のfit Audio Regionでゲインを保持する
+
+曲の尺に合わせて再生するAudio Regionを、元の曲位置から素材の選択範囲へ割り当てた。再生速度に応じて音程が変わるfollowRateで線形ゲインを適用し、WindowsのJavaScript・Pythonで48 kHzの110フレーム、Visit上書き解除、保存とUndoを照合した。
 
 ## 検出ポートへ直結するAudio Regionの線形ゲインを検証する
 

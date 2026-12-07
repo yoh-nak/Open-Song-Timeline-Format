@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2508
+[Todos los registros](PROGRESS.md) · 2501–2509
+
+<a id="検出経路のfit-audio-regionでゲインを保持する"></a>
+## Conservar la ganancia de una región fit en la ruta del detector
+
+Los hosts de referencia asignan cada posición original del tema al intervalo de audio elegido en una región ajustada a la duración de la canción. Aplican ganancia lineal con followRate, donde el tono sigue la velocidad de reproducción. JavaScript y Python en Windows compararon 110 fotogramas a 48 kHz y comprobaron el borrado de la selección de Visit, el guardado y la acción de deshacer.
 
 <a id="検出ポートへ直結するaudio-regionの線形ゲインを検証する"></a>
 ## Verificar la ganancia lineal de una región conectada directamente al detector

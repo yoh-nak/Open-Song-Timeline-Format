@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2508
+[All entries](PROGRESS.md) · 2501–2509
+
+<a id="検出経路のfit-audio-regionでゲインを保持する"></a>
+## Preserve gain on a fit Audio Region in the detector path
+
+The reference hosts map an Audio Region fitted to the song duration from the original song position to the selected source window. They apply linear gain with followRate, where pitch follows playback speed. JavaScript and Python on Windows compared 110 frames at 48 kHz and checked clearing the Visit override, Save and Undo.
 
 <a id="検出ポートへ直結するaudio-regionの線形ゲインを検証する"></a>
 ## Verify linear gain on an Audio Region feeding a detector directly

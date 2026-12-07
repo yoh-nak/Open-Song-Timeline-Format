@@ -205,7 +205,23 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
                                and region.selection in {"ordinary", "muted"})
         if len(source_regions) != len(region_targets):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Region automation requires ordinary Audio Regions on detector source tracks.")
-        project.inspect_native_audio_region_placements(source_regions, max_checks)
+        source_ids = set(source_regions)
+        native_regions = []
+        assets = {asset["id"]: asset for asset in data.get("assets", [])}
+        for index, region in enumerate(data.get("audioRegions", [])):
+            if region["id"] not in source_ids:
+                continue
+            if region["playbackMode"] != "fit":
+                native_regions.append(region["id"])
+                continue
+            if region.get("pitchPolicy") != "followRate":
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Region automation supports fit with followRate pitch policy.")
+            issue = _audio_member_issue(region, assets, int(region["durationTicks"]))
+            if issue:
+                raise SdkError("SDK.INVALID_STRUCTURE", "The fit Audio Region has an invalid fade or source range.",
+                               pointer=f"/audioRegions/{index}/{issue[1]}")
+            project.resolve_resource(path, "productionAsset", region["sourceAssetId"])
+        project.inspect_native_audio_region_placements(tuple(native_regions), max_checks)
     for lane in lanes:
         supported = (lane.target_kind == "audioRegion" and lane.parameter in {"gainDb", "mute"}
                      or lane.target_kind == "channel" and lane.target_id in automation_targets

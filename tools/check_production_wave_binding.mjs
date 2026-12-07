@@ -44,7 +44,9 @@ function mixFadedOverlap(project, limits, expectedBoundaries, sourceSegments, ch
   const regionIds = document.audioRegions.filter(row =>
     ["take-region", "room-region", "alternate-room-output", "third-region"].includes(row.id) &&
     (channelId === undefined || row.channelId === channelId)).map(row => row.id);
-  const placed = project.inspectNativeAudioRegionPlacements(regionIds, 64);
+  const byId = new Map(document.audioRegions.map(row => [row.id, row]));
+  const nativeIds = regionIds.filter(id => byId.get(id).playbackMode === "native");
+  const placed = new Map(project.inspectNativeAudioRegionPlacements(nativeIds, 64).map(position => [position.regionId, position]));
   const duration = expectedBoundaries.length - 1;
   const positions = readCoreSourceFramePositions(project.score.original.copyBytes(),
     expectedBoundaries.map((_, tick) => tick), 48_000, limits.maxExpandedBytes, 64);
@@ -72,23 +74,34 @@ function mixFadedOverlap(project, limits, expectedBoundaries, sourceSegments, ch
     }
   }
   const mixed = sourcePositions.map(() => [0, 0]);
-  const byId = new Map(document.audioRegions.map(row => [row.id, row]));
-  for (const position of placed) {
-    const row = byId.get(position.regionId);
-    assert.deepEqual([position.start.sourceTick, position.end.sourceTick, row.gainDb], [0, duration, 0]);
+  for (const regionId of regionIds) {
+    const row = byId.get(regionId);
+    const position = placed.get(regionId);
+    assert.deepEqual([row.startTick, row.durationTicks, row.gainDb], [0, duration, 0]);
+    if (position) {
+      assert.deepEqual([position.start.sourceTick, position.end.sourceTick], [0, duration]);
+    } else {
+      assert.deepEqual([row.playbackMode, row.pitchPolicy, row.sourceStartFrame, row.sourceFrameCount],
+        ["fit", "followRate", 5, 63]);
+    }
     assert.ok(!row.mute || sourceSegments);
-    const wav = project.resolveResource(position.documentPath, "productionAsset", position.sourceAssetId);
+    const wav = project.resolveResource("mix/production.json", "productionAsset", row.sourceAssetId);
     const wave = inspectPcmWave(wav);
-    assert.ok(wave?.bits === 16 && wave.sampleRate === position.sampleRateHz && [1, 2].includes(wave.channels));
+    assert.ok(wave?.bits === 16 && [1, 2].includes(wave.channels));
+    if (position) assert.equal(wave.sampleRate, position.sampleRateHz);
     const pcm = Buffer.from(wav.copyBytes());
+    const expectedFitFrames = new Map([[0, 5], [23, 25], [24, 47], [54, 67], [55, 5], [79, 47], [109, 67]]);
     for (const [frame, [at, audible]] of sourcePositions.entries()) {
-      if (audible && !audible.has(position.regionId)) continue;
-      const sourceFrame = position.sourceStartFrame + Math.floor(at * position.sampleRateHz / (stride * 48_000));
-      assert.ok(sourceFrame < position.sourceStartFrame + position.sourceFrameCount);
-      const offset = wave.dataOffset + sourceFrame * wave.channels * 2;
+      if (audible && !audible.has(regionId)) continue;
       const tick = boundaries.findIndex(boundary => boundary > at) - 1;
       const width = widths[tick];
       const tickNumerator = tick * width + at - boundaries[tick];
+      // The reference fit renderer floors the selected frame phase.
+      const phase = position ? at * wave.sampleRate / (stride * 48_000) : row.sourceFrameCount * tickNumerator / (duration * width);
+      const sourceFrame = row.sourceStartFrame + Math.floor(phase);
+      assert.ok(sourceFrame < row.sourceStartFrame + row.sourceFrameCount);
+      if (!position && expectedFitFrames.has(frame)) assert.equal(sourceFrame, expectedFitFrames.get(frame));
+      const offset = wave.dataOffset + sourceFrame * wave.channels * 2;
       const fadeIn = row.fadeInTicks ? unit / row.fadeInTicks / width * tickNumerator : unit;
       const fadeOut = row.fadeOutTicks ? unit / row.fadeOutTicks / width * (duration * width - tickNumerator) : unit;
       const weight = Math.min(unit, fadeIn, fadeOut);
@@ -572,6 +585,8 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-bus-three-muted", "postFader", false, true, true, "alternate-comp", "passes"],
     ["stereo-bus-three-silent", "postFader", false, true, true, null, "passes"],
     ["stereo-region-fir-control", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-region-fir-fit", "preFader", false, true, true, "alternate-comp", "passes"],
+    ["stereo-region-fir-fit-cleared", "preFader", false, true, true, "room-comp", "passes"],
     ["stereo-region-fir-linear", "preFader", false, true, true, "alternate-comp", "passes"],
     ["stereo-region-fir-linear-cleared", "preFader", false, true, true, "room-comp", "passes"],
     ["stereo-bus-three-region-automation", "postFader", false, true, true, "alternate-comp", "passes"],
@@ -658,7 +673,8 @@ async function checkVisitSidechainDetector(limits) {
     const contiguous = label.includes("-contiguous-");
     const detectorMuteAutomated = busMuteAutomated || (trackMuteAutomated && !bus);
     const regionFir = label.startsWith("stereo-region-fir-");
-    const regionFirLinear = label.startsWith("stereo-region-fir-linear");
+    const regionFit = label.startsWith("stereo-region-fir-fit");
+    const regionFirLinear = regionFit || label.startsWith("stereo-region-fir-linear");
     const detectorSource = regionFir ? "take-track" : bus ? "key-bus" : "room-track";
     const controlChannel = inputAutomated ? "room-track" : innerAutomated ? "inner-bus" : detectorSource;
     const stereoWav = label.startsWith("fir-wav-stereo-");
@@ -704,6 +720,7 @@ async function checkVisitSidechainDetector(limits) {
         "stereo-bus-input-fir-cleared": ["stereo-bus-input-fir-post", "stereo-bus-input-fir-silent"],
         "stereo-bus-input-chain-cleared": ["stereo-bus-input-chain-post", "stereo-bus-input-chain-reversed"],
         "stereo-bus-pan-clip-cleared": ["stereo-bus-pan-clip-post", "stereo-bus-pan-clip-bypassed"],
+        "stereo-region-fir-fit-cleared": ["stereo-region-fir-fit", "stereo-region-fir-control"],
         "stereo-region-fir-linear-cleared": ["stereo-region-fir-linear", "stereo-region-fir-control"],
         "stereo-bus-three-region-automation-cleared": ["stereo-bus-three-region-automation", "stereo-bus-three-muted"],
         "stereo-bus-three-cleared": ["stereo-bus-three-post", "stereo-bus-three-silent"],
@@ -765,6 +782,11 @@ async function checkVisitSidechainDetector(limits) {
       } else if (nested) {
         await assert.rejects(clear(await readArchive("stereo-bus-nested-cycle")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /unambiguous Production routing/.test(failure.message));
+      } else if (regionFit) {
+        for (const [suffix, code] of [["preserve", "SDK.UNSUPPORTED_FORMAT"], ["invalid-crop", "SDK.INVALID_STRUCTURE"]]) {
+          await assert.rejects(clear(await readArchive(`stereo-region-fir-fit-${suffix}`)),
+            failure => failure.diagnostic?.code === code);
+        }
       } else if (thirdAutomated) {
         for (const [suffix, code] of [["managed", "SDK.INVALID_MANIFEST"], ["unrelated", "SDK.UNSUPPORTED_FORMAT"]]) {
           await assert.rejects(clear(await readArchive(`stereo-bus-three-region-${suffix}`)),
@@ -1408,6 +1430,8 @@ async function checkVisitSidechainDetector(limits) {
   const threeCleared = results.get("stereo-bus-three-cleared");
   assert.deepEqual(threePost, threePre.map(sample => sample / 2));
   assert.deepEqual(results.get("stereo-bus-three-muted"), alternate);
+  assert.deepEqual(results.get("stereo-region-fir-fit"), results.get("stereo-region-fir-fit-cleared"));
+  assert.notDeepEqual(results.get("stereo-region-fir-fit"), results.get("stereo-region-fir-linear"));
   assert.deepEqual(results.get("stereo-region-fir-linear"), results.get("stereo-region-fir-linear-cleared"));
   assert.notDeepEqual(results.get("stereo-region-fir-linear"), results.get("stereo-region-fir-control"));
   for (const [label, baseline, fullMix] of [

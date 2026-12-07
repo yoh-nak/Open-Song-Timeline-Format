@@ -192,6 +192,8 @@ async function stageAudioVisitCompChange(
     channels: { id: string; kind: string }[];
     devices?: Record<string, unknown>[];
     sidechainConnections?: unknown[];
+    audioRegions?: Record<string, unknown>[];
+    assets?: Record<string, unknown>[];
     automation?: { target: { kind: string; parameter: string; sendId?: string }; points: { value: unknown }[] }[];
     audioTakeGroups?: { id: string; activeCompId: string | null; comps: { id: string }[];
       visitSelections?: { performancePlanId: string; visitId: string; compId: string | null }[] }[];
@@ -223,7 +225,25 @@ async function stageAudioVisitCompChange(
     if (sourceRegions.size !== regionTargets.size) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Region automation requires ordinary Audio Regions on detector source tracks.");
     }
-    project.inspectNativeAudioRegionPlacements([...sourceRegions], maxChecks);
+    const nativeRegions: string[] = [];
+    const assets = new Map((data.assets ?? []).map(asset => [asset.id as string, asset]));
+    for (const [index, region] of (data.audioRegions ?? []).entries()) {
+      if (!sourceRegions.has(region.id as string)) continue;
+      if (region.playbackMode !== "fit") {
+        nativeRegions.push(region.id as string);
+        continue;
+      }
+      if (region.pitchPolicy !== "followRate") {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Region automation supports fit with followRate pitch policy.");
+      }
+      const issue = audioMemberIssue(region, assets, region.durationTicks as number);
+      if (issue) {
+        throw new SdkError("SDK.INVALID_STRUCTURE", "The fit Audio Region has an invalid fade or source range.",
+          `/audioRegions/${index}/${issue.field}`);
+      }
+      project.resolveResource(path, "productionAsset", region.sourceAssetId as string);
+    }
+    project.inspectNativeAudioRegionPlacements(nativeRegions, maxChecks);
   }
   if (lanes.some(lane => {
     if (lane.targetKind === "audioRegion") return lane.parameter !== "gainDb" && lane.parameter !== "mute";
