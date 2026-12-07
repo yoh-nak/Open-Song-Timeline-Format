@@ -1,4 +1,6 @@
 {
+  "無効にしたCLAP検出経路を再オープンする": "Reopen a disabled CLAP detector route",
+  "送信元をミュートせず、サイドチェインの経路だけを無効にして保存する。再オープン時は経路とポートの対応を照合し、コンプレッサーへ無音の検出信号を渡す。主入力のステレオ音声はそのまま出力される。先行するミュート追従試験のGitHub成果物では、LinuxとWindowsで追従する場合と追従しない場合の出力が、それぞれステレオ3,000フレームでバイト単位に一致した。": "Save the project with the sidechain route disabled and the source channel unmuted. On reopen, verify the saved route against the live port and pass a silent detector signal to the compressor. The stereo program passes through unchanged. In the earlier mute-policy run, the GitHub artifacts from Linux and Windows matched all 3000 reopened stereo frames byte for byte for each policy.",
   "CLAPの検出経路がミュートに追従する設定を検証する": "Verify whether the CLAP detector follows source mute",
   "送信元チャンネルをミュートしたOSTFPを二つ作り、ポストフェーダーの followMute だけを切り替える。追従する設定では検出信号が無音になり、追従しない設定ではミュート前と同じステレオ出力になる。先行するタップ位置のGitHub試験では、LinuxとWindowsでプリ／ポストそれぞれの再オープン出力3,000フレームがバイト単位で一致した。": "Use two OSTFP projects with a muted source channel and toggle only followMute on the post-fader route. Following mute silences the detector. The independent route produces the same stereo output as before the source was muted. In the earlier GitHub tap run, Linux and Windows produced byte-identical output for all 3000 reopened stereo frames per tap.",
   "CLAPのプリ／ポストフェーダーを再オープンで照合する": "Verify CLAP pre-fader and post-fader taps after reopening",

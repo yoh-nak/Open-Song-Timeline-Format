@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 無効にしたCLAP検出経路を再オープンする
+
+送信元をミュートせず、サイドチェインの経路だけを無効にして保存する。再オープン時は経路とポートの対応を照合し、コンプレッサーへ無音の検出信号を渡す。主入力のステレオ音声はそのまま出力される。先行するミュート追従試験のGitHub成果物では、LinuxとWindowsで追従する場合と追従しない場合の出力が、それぞれステレオ3,000フレームでバイト単位に一致した。
+
 ## CLAPの検出経路がミュートに追従する設定を検証する
 
 送信元チャンネルをミュートしたOSTFPを二つ作り、ポストフェーダーの followMute だけを切り替える。追従する設定では検出信号が無音になり、追従しない設定ではミュート前と同じステレオ出力になる。先行するタップ位置のGitHub試験では、LinuxとWindowsでプリ／ポストそれぞれの再オープン出力3,000フレームがバイト単位で一致した。

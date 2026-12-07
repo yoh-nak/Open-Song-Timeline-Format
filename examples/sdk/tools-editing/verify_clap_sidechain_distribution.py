@@ -95,7 +95,7 @@ def verify_distribution(probe, module, output, host_build):
     gain_receipt, _, _, _ = verify_native_host_reopen(read_verified_native_detector(gain_reference), gain_run)
     assert gain_receipt["capture"]["frames"] == gain_frames and gain_receipt["byteIdenticalToReference"]
     tap_outputs = {}
-    for tap in ("preFader", "postFader", "postFader-muted-follow", "postFader-muted-independent"):
+    for tap in ("preFader", "postFader", "postFader-muted-follow", "postFader-muted-independent", "postFader-disabled"):
         tap_reference = replay / f"native-detector-{tap}"
         tap_run = host_run / f"native-regions-{tap}"
         tap_frames = check_native_region_capture(tap_reference)
@@ -107,6 +107,7 @@ def verify_distribution(probe, module, output, host_build):
     assert tap_outputs["preFader"] != tap_outputs["postFader"], "Pre-fader and post-fader captures must differ"
     assert tap_outputs["postFader-muted-follow"] != tap_outputs["postFader"], "Following mute must change the compressor output"
     assert tap_outputs["postFader-muted-independent"] == tap_outputs["postFader"], "Independent detector must ignore source mute"
+    assert tap_outputs["postFader-disabled"] == tap_outputs["postFader-muted-follow"], "Disabled detector must render as silence"
 
 
 def main():

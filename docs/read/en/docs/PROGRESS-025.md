@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2428
+[All entries](PROGRESS.md) · 2401–2429
+
+<a id="無効にしたclap検出経路を再オープンする"></a>
+## Reopen a disabled CLAP detector route
+
+Save the project with the sidechain route disabled and the source channel unmuted. On reopen, verify the saved route against the live port and pass a silent detector signal to the compressor. The stereo program passes through unchanged. In the earlier mute-policy run, the GitHub artifacts from Linux and Windows matched all 3000 reopened stereo frames byte for byte for each policy.
 
 <a id="clapの検出経路がミュートに追従する設定を検証する"></a>
 ## Verify whether the CLAP detector follows source mute

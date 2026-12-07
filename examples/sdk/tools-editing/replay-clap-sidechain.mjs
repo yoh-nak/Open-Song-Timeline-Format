@@ -20,7 +20,6 @@ const connections = project.inspectProductionSidechains(deviceId);
 assert.equal(connections.length, 1);
 const [connection] = connections;
 const link = production.sidechainConnections.find(row => row.id === connection.id);
-assert.ok(connection.enabled);
 assert.equal(connection.targetChannelId, channelId);
 
 const identity = bytes => ({ byteLength: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
@@ -130,7 +129,7 @@ try {
     deviceId, format: "clap", pluginId: ready.slice("ready ".length), portId: `clap-port.${portId}`, channels: Number(channels),
   });
   assert.notEqual(status, "width-mismatch", "Saved detector channel count differs from live CLAP port");
-  assert.equal(status, "matched");
+  assert.equal(status, connection.enabled ? "matched" : "disabled");
   let program;
   if (nativeFrameCount !== undefined) {
     const frames = Number(nativeFrameCount);
@@ -142,18 +141,19 @@ try {
   const frames = program.receipt.frames;
   const regions = production.audioRegions.filter(region => region.channelId === connection.sourceChannelId);
   const native = regions.some(region => region.playbackMode === "native");
-  if (!native) assert.ok(connection.tapPoint === "preFader" && connection.gainDb === 0 && !connection.followMute);
+  if (!native) assert.ok(connection.enabled && connection.tapPoint === "preFader" && connection.gainDb === 0 && !connection.followMute);
   const detector = native ? readNativeInput(connection.sourceChannelId, frames, connection.sourceChannels)
     : readInput(connection.sourceChannelId, connection.sourceChannels);
   assert.equal(frames, detector.receipt.frames);
-  const { tapPoint, gainDb, followMute, sourceGainDb, sourceMuted } = connection;
+  const { enabled, tapPoint, gainDb, followMute, sourceGainDb, sourceMuted } = connection;
   const routedDb = gainDb + (tapPoint === "postFader" ? sourceGainDb : 0);
   const scale = native ? 10 ** (routedDb / 20) : 1;
-  const muted = native && followMute && sourceMuted;
-  if (native && (tapPoint !== "preFader" || gainDb !== 0 || followMute || sourceGainDb !== 0 || sourceMuted)) {
+  const muted = native && (!enabled || (followMute && sourceMuted));
+  if (native && (!enabled || tapPoint !== "preFader" || gainDb !== 0 || followMute || sourceGainDb !== 0 || sourceMuted)) {
     const routed = Buffer.alloc(frames * 4);
     detector.samples.forEach((sample, frame) => routed.writeFloatLE(muted ? 0 : sample * scale, frame * 4));
     detector.receipt.routeProcessing = { tapPoint, gainDb, followMute, sourceGainDb, sourceMuted, routed: identity(routed) };
+    if (!enabled) detector.receipt.routeProcessing.enabled = false;
   }
   const input = [];
   const sampleAt = (block, index) => block.samples?.[index] ?? block.data.readInt16LE(index * 2) / 32768;

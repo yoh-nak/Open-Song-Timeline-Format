@@ -532,7 +532,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
 
 
 def check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
-                                  *, timing="constant", tap=None, mute_policy=None):
+                                  *, timing="constant", tap=None, mute_policy=None, disable_route=False):
     target = route["targetDeviceId"]
     dry = (0.5, -0.25)
     frames = 3000
@@ -545,6 +545,8 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     source_muted = mute_policy is not None
     if tap:
         route = {**route, "tapPoint": tap, "gainDb": gain_db, "followMute": mute_policy == "follow"}
+    if disable_route:
+        route = {**route, "enabled": False}
     first_region_end = 1470 if sample_rate == 44_100 else 1500
     # At 128 BPM and 960 PPQ, 32 Source Ticks are exactly 750 frames at 48 kHz.
     score_override = None
@@ -577,6 +579,8 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         label = f"native-detector-{tap}"
     if source_muted:
         label += f"-muted-{mute_policy}"
+    if disable_route:
+        label += "-disabled"
     later_end = later_start + len(later)
     source = (4096, *(8192,) * 1125, -32768, *later, -32768)
     next_region = {"id": "detector-later", "channelId": route["sourceChannelId"], "sourceAssetId": "reference-audio",
@@ -671,7 +675,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     expected = (0.25,) * later_start + tuple(0.25 + sample for sample in later_signal[:overlap]) + later_signal[overlap:]
     expected += (0.0,) * (frames - later_end)
     mixed_detector = expected
-    if source_muted and route["followMute"]:
+    if disable_route or (source_muted and route["followMute"]):
         expected = (0.0,) * frames
     elif tap:
         tap_gain = 0.5 if tap == "preFader" else 0.25
@@ -732,6 +736,8 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                 "tapPoint": tap, "gainDb": gain_db, "followMute": route["followMute"], "sourceGainDb": channel_gain_db,
                 "sourceMuted": source_muted, "routed": identity(struct.pack(f"<{frames}f", *expected)),
             }
+            if disable_route:
+                detector_receipt["routeProcessing"]["enabled"] = False
         channel_id = bindings[target].channel_id
         observation_path = directory / f"{label}-observation.json"
         args = ["node", HERE / "replay-clap-sidechain.mjs", saved, *command[:2], channel_id, target, observation_path]
@@ -916,6 +922,8 @@ def check_checkpoint(command, directory, compare_js, export_replay):
     for mute_policy in ("follow", "independent"):
         check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
                                       timing="region-gain", tap="postFader", mute_policy=mute_policy)
+    check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
+                                  timing="region-gain", tap="postFader", disable_route=True)
 
 
 def main():

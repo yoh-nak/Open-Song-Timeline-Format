@@ -48,11 +48,10 @@ def _inspect_routed_fixture(archive, channel_id, device_id):
     assert slot.role == "effect" and slot.enabled and not slot.bypass
     assert slot.plugin["format"] == "clap" and slot.state.status == "bound" and slot.state_bytes
     link, = [row for row in production["sidechainConnections"] if row["targetDeviceId"] == device_id]
-    assert link["enabled"]
     routing = package.production_routing
     assert not routing.issues and routing.cycle_status == "not-detected"
     assert any(edge.kind == "sidechain" and edge.id == link["id"] and edge.source_channel_id == link["sourceChannelId"]
-               and edge.target_channel_id == channel_id and edge.enabled for edge in routing.edges)
+               and edge.target_channel_id == channel_id and edge.enabled == link["enabled"] for edge in routing.edges)
     return package, production, slot, link
 
 
@@ -74,7 +73,7 @@ def _input_region(package, production, owner, channels):
 
 def inspect_inputs(archive, channel_id, device_id):
     package, production, slot, link = _inspect_routed_fixture(archive, channel_id, device_id)
-    assert link["tapPoint"] == "preFader" and not link["followMute"] and link["gainDb"] == 0
+    assert link["enabled"] and link["tapPoint"] == "preFader" and not link["followMute"] and link["gainDb"] == 0
     program, dry = _input_region(package, production, channel_id, 2)
     detector, key = _input_region(package, production, link["sourceChannelId"], 1)
     assert program["frames"] == detector["frames"]
@@ -132,7 +131,8 @@ def read_verified_native_detector(directory):
     ratio_steps = (PROCESSOR["ratio"] - 1) * 64
     assert state == struct.pack("<8sHH", b"PDSC\x01\0\0\0", threshold_steps, ratio_steps), "fixture compressor state differs"
     port = OstfpNativeSidechainPort(device_id, "clap", REFERENCE_PLUGIN, REFERENCE_PORT, 1)
-    assert package.inspect_native_sidechain_binding(link["id"], port) == "matched", "fixture detector port differs"
+    binding = "matched" if link["enabled"] else "disabled"
+    assert package.inspect_native_sidechain_binding(link["id"], port) == binding, "fixture detector port differs"
     assert selection == {"format": "clap", "pluginId": REFERENCE_PLUGIN, "channelId": channel_id,
                          "deviceId": device_id, "state": identity(state)}, "device observation differs"
     if observed["program"].get("encoding") == "float32le":
@@ -152,16 +152,17 @@ def read_verified_native_detector(directory):
     assert observed["program"] == program, "program crop differs"
     detector, normalized = _native_input(package, production, link["sourceChannelId"], frames, 1, rate)
     route, = package.inspect_production_sidechains(device_id)
-    if route.tap_point != "preFader" or route.gain_db or route.follow_mute or route.source_gain_db or route.source_muted:
+    if not route.enabled or route.tap_point != "preFader" or route.gain_db or route.follow_mute or route.source_gain_db or route.source_muted:
         assert has_layout, "route processing needs an explicit native observation"
         routed_db = route.gain_db + (route.source_gain_db if route.tap_point == "postFader" else 0)
         gain = 10 ** (routed_db / 20)
-        normalized = (0.0,) * frames if route.follow_mute and route.source_muted else tuple(
-            sample * gain for sample in normalized
-        )
+        silent = not route.enabled or (route.follow_mute and route.source_muted)
+        normalized = (0.0,) * frames if silent else tuple(sample * gain for sample in normalized)
         detector["routeProcessing"] = {"tapPoint": route.tap_point, "gainDb": route.gain_db, "followMute": route.follow_mute,
                                        "sourceGainDb": route.source_gain_db, "sourceMuted": route.source_muted,
                                        "routed": identity(struct.pack(f"<{frames}f", *normalized))}
+        if not route.enabled:
+            detector["routeProcessing"]["enabled"] = False
     detector.update(sourceChannelId=link["sourceChannelId"], routeId=link["id"], livePortId=REFERENCE_PORT)
     if has_layout:
         detector.update(pcm_layout(1, rate))

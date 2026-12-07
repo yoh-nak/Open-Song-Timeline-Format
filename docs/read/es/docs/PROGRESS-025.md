@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2428
+[Todos los registros](PROGRESS.md) · 2401–2429
+
+<a id="無効にしたclap検出経路を再オープンする"></a>
+## Reabrir una ruta de detección CLAP desactivada
+
+Se guarda el proyecto con la ruta de cadena lateral desactivada y el canal de origen sin silenciar. Al reabrirlo se coteja la ruta guardada con el puerto y se pasa una señal de detector silenciosa al compresor. La señal principal estéreo se conserva. En la prueba anterior de política de silencio, los resultados de GitHub de Linux y Windows coincidieron byte a byte en las 3000 tramas estéreo reabiertas de cada política.
 
 <a id="clapの検出経路がミュートに追従する設定を検証する"></a>
 ## Verificar si el detector CLAP sigue el silencio del origen
