@@ -3802,7 +3802,7 @@ flowchart LR
     Sidechain["Mono key"] --> Compressor --> Output["Stereo result"]
 ```
 
-The example uses Float32, a fixed threshold of −18 dBFS, a 4:1 ratio, immediate attack and 50 ms release. The host may pair the stereo main input and output for in-place processing. The detector has a separate read-only buffer. The module prepares its compressor at activation and calls it directly from the audio callback.
+The example uses Float32, a default threshold of −18 dBFS, a 4:1 ratio, immediate attack and 50 ms release. The host may pair the stereo main input and output for in-place processing. The detector has a separate read-only buffer. The module prepares its compressor at activation and calls it directly from the audio callback.
 
 Use the separate CLAP CMake project above. The reference host checks the detector port and compares whole and split blocks with the C++ compressor. [C++](../../../../../sdk/portable-dsp/examples/clap/sidechain_plugin.cpp)
 
@@ -3810,6 +3810,19 @@ Use the separate CLAP CMake project above. The reference host checks the detecto
 cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap portable_dsp_clap_test
 ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
 ```
+
+<a id="clap-sidechain-controls"></a>
+
+### Automate and save the sidechain settings
+
+| ID | Parameter | Range | Resolution |
+| --- | --- | --- | --- |
+| 0 | Threshold | −120 to 24 dBFS | 1/256 dB |
+| 1 | Ratio | 1:1 to 1000:1 | 1/64 |
+
+The host sends each change at its sample offset. Changes at the same offset are applied in event order, then the new curve is used for that frame. The detector envelope continues without resetting. Saving plugin state captures both settings. Loading that state restores the settings for the next processing block. A malformed state or failed audio block leaves the current settings intact.
+
+Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>
 

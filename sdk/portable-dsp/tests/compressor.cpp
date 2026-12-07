@@ -142,6 +142,27 @@ bool check_planar_sidechain() {
     return mixed == interleaved && left_out[3] == 7 && key_left[1] == 0.5f && key_right[1] == -0.25f;
 }
 
+bool check_curve_events() {
+    portable_dsp::Compressor compressor;
+    const float program[]{0.5f, -0.5f, 0.25f};
+    const float key[]{4, 4, 4};
+    const float broken_key[]{4, 4, std::numeric_limits<float>::quiet_NaN()};
+    float output[]{9, 9, 9};
+    const float* inputs[]{program}, *detector[]{key}, *broken_detector[]{broken_key};
+    float* outputs[]{output};
+    const portable_dsp::CompressorCurveEvent duplicate[]{ {1, 0, 2}, {1, 0, 4} };
+    const portable_dsp::CompressorCurveEvent change{1, 0, 2};
+    if (!compressor.prepare({48000, 3, 1}, {0, 1, 0, 0, 0, 0}) ||
+        compressor.process_sidechain_planar(inputs, outputs, 3, 1, detector, 1, duplicate, 2) ||
+        compressor.process_sidechain_planar(inputs, outputs, 3, 1, broken_detector, 1, &change, 1) ||
+        output[0] != 9 || output[1] != 9 || output[2] != 9 ||
+        !compressor.process_sidechain_planar(inputs, outputs, 3, 1, detector, 1) || output[1] != -0.5f ||
+        !compressor.process_sidechain_planar(inputs, outputs, 3, 1, detector, 1, &change, 1) ||
+        output[0] != 0.5f || output[1] != -0.25f || output[2] != 0.125f) return false;
+    compressor.reset();
+    return compressor.process_sidechain_planar(inputs, outputs, 1, 1, detector, 1) && output[0] == 0.25f;
+}
+
 bool check_transactionality() {
     constexpr portable_dsp::ProcessSpec spec{48000, 2, 2};
     constexpr portable_dsp::CompressorSettings settings{-6, 2, 12, 0, 3, 24};
@@ -177,7 +198,7 @@ bool check_transactionality() {
 
 int main() {
     if (!check_layouts_and_release() || !check_soft_knee_and_makeup() || !check_sidechain() ||
-        !check_planar_sidechain() || !check_transactionality()) {
+        !check_planar_sidechain() || !check_curve_events() || !check_transactionality()) {
         std::fputs("Compressor stereo, layout or transactional verification failed.\n", stderr);
         return 1;
     }

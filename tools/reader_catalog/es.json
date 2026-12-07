@@ -1,4 +1,8 @@
 {
+  "CLAP sidechain controls": "Controles de cadena lateral CLAP",
+  "The CLAP sidechain also exposes threshold and ratio in physical units. The reference host verifies sample-offset changes, shared envelope, parameter state recall and rejection of a truncated state or failed audio block.": "La cadena lateral CLAP ofrece umbral y relación en unidades físicas. El host de referencia verifica cambios en posiciones de muestreo, envolvente compartida, recuperación del estado y rechazo de un estado truncado o un bloque inválido.",
+  "CLAPサイドチェーンのしきい値と比率を調整する": "Ajustar umbral y relación en la cadena lateral CLAP",
+  "CLAPホストにしきい値と圧縮比を公開した。変更は指定フレームで適用し、検出エンベロープは引き継ぐ。設定の保存と再読込、同じ位置での複数の変更、処理エラー時の設定保持を参照ホストで確認した。正式リリースは保留。": "El host CLAP puede controlar el umbral y la relación. Cada cambio se aplica en el cuadro indicado y conserva la envolvente del detector. El host de referencia verificó guardado y recuperación del estado, varios cambios en una posición y la conservación de ajustes tras un bloque fallido. La publicación formal sigue en pausa.",
   "An optional CLAP example exposes a stereo main input and dedicated mono detector port. The reference host checks port metadata, in-place processing, block partitioning and failed routing against the standalone C++ compressor.": "Un ejemplo opcional de CLAP ofrece una entrada principal estéreo y un puerto detector mono. El host de referencia coteja los metadatos del puerto, el procesamiento in situ, los bloques divididos y las rutas rechazadas con el compresor independiente en C++.",
   "CLAP sidechain": "Cadena lateral CLAP",
   "CLAPホストでサイドチェーンを試す": "Probar una cadena lateral en el host CLAP de referencia",

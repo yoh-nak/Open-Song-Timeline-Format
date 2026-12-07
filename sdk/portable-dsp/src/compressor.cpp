@@ -24,6 +24,10 @@ bool valid_db(double value) noexcept {
     return value >= -120.0 && value <= 24.0;
 }
 
+bool valid_ratio(double ratio) noexcept {
+    return ratio >= 1.0 && ratio <= 1000.0;
+}
+
 }  // namespace
 
 bool Compressor::prepare(ProcessSpec spec, CompressorSettings settings) {
@@ -31,7 +35,7 @@ bool Compressor::prepare(ProcessSpec spec, CompressorSettings settings) {
         spec.channels == 0 || spec.max_block_frames == 0 ||
         spec.max_block_frames > output_.max_size() / spec.channels ||
         !valid_db(settings.threshold_db) || !valid_db(settings.makeup_db) ||
-        !(settings.ratio >= 1.0 && settings.ratio <= 1000.0) ||
+        !valid_ratio(settings.ratio) ||
         !(settings.knee_db >= 0.0 && settings.knee_db <= 48.0) ||
         settings.attack_frames > max_smoothing_frames || settings.release_frames > max_smoothing_frames) {
         return false;
@@ -82,10 +86,23 @@ bool Compressor::process_sidechain(float* interleaved, std::size_t frames, const
 bool Compressor::process_sidechain_planar(const float* const* inputs, float* const* outputs,
                                           std::size_t frames, std::size_t channels,
                                           const float* const* detector, std::size_t detector_channels) noexcept {
+    return process_sidechain_planar(inputs, outputs, frames, channels, detector, detector_channels, nullptr, 0);
+}
+
+bool Compressor::process_sidechain_planar(const float* const* inputs, float* const* outputs,
+                                          std::size_t frames, std::size_t channels,
+                                          const float* const* detector, std::size_t detector_channels,
+                                          const CompressorCurveEvent* events, std::size_t event_count) noexcept {
     const detail::PlanarBlock block{inputs, outputs, channels};
     if (channels_ == 0 || frames > max_block_frames_ || channels != channels_ ||
-        !block.valid_detector(detector, detector_channels, frames)) {
+        !block.valid_detector(detector, detector_channels, frames) || event_count > frames ||
+        (event_count != 0 && events == nullptr)) {
         return false;
+    }
+    for (std::size_t i = 0; i < event_count; ++i) {
+        const auto& event = events[i];
+        if (event.frame_offset >= frames || (i != 0 && event.frame_offset <= events[i - 1].frame_offset) ||
+            !valid_db(event.threshold_db) || !valid_ratio(event.ratio)) return false;
     }
     struct Sidechain {
         const float* const* planes;
@@ -93,7 +110,7 @@ bool Compressor::process_sidechain_planar(const float* const* inputs, float* con
             return planes[channel][frame];
         }
     };
-    return process_block(block, Sidechain{detector}, detector_channels, frames);
+    return process_block(block, Sidechain{detector}, detector_channels, frames, events, event_count);
 }
 
 bool Compressor::process_planar(float* const* buffers, std::size_t frames, std::size_t channels) noexcept {
@@ -110,25 +127,32 @@ bool Compressor::process_planar(const float* const* inputs, float* const* output
     return process_block(block, block, channels_, frames);
 }
 
-double Compressor::gain_for(double envelope) const noexcept {
+double Compressor::gain_for(double envelope, double threshold, double slope) const noexcept {
     const double level = (20.0 * std::log(std::max(envelope, 1e-20))) / std::log(10.0);
-    const double over = normalized(level - threshold_);
+    const double over = normalized(level - threshold);
     double reduction = 0.0;
     if (over >= half_knee_) {
-        reduction = normalized(slope_ * over);
+        reduction = normalized(slope * over);
     } else if (over > -half_knee_) {
         const double q = normalized(over + half_knee_);
-        reduction = normalized(normalized(normalized(slope_ * q) * q) / knee_width_twice_);
+        reduction = normalized(normalized(normalized(slope * q) * q) / knee_width_twice_);
     }
     const double exponent = normalized(normalized(normalized(reduction + makeup_) / 20.0) * std::log(10.0));
     return normalized(std::exp(exponent));
 }
 
 template <typename Block, typename Detector>
-bool Compressor::process_block(Block block, Detector detector, std::size_t detector_channels, std::size_t frames) noexcept {
+bool Compressor::process_block(Block block, Detector detector, std::size_t detector_channels, std::size_t frames,
+                               const CompressorCurveEvent* events, std::size_t event_count) noexcept {
     double envelope = envelope_;
+    double threshold = threshold_, slope = slope_;
+    std::size_t next_event = 0;
     constexpr double max_sample = std::numeric_limits<float>::max();
     for (std::size_t frame = 0; frame < frames; ++frame) {
+        if (next_event < event_count && events[next_event].frame_offset == frame) {
+            threshold = events[next_event].threshold_db;
+            slope = 1.0 / events[next_event++].ratio - 1.0;
+        }
         double peak = 0.0;
         for (std::size_t channel = 0; channel < detector_channels; ++channel) {
             const double input = detector.input(frame, channel);
@@ -139,7 +163,7 @@ bool Compressor::process_block(Block block, Detector detector, std::size_t detec
         }
         const double a = peak > envelope ? attack_ : release_;
         envelope = normalized(normalized(a * envelope) + normalized(normalized(1.0 - a) * peak));
-        const double gain = gain_for(envelope);
+        const double gain = gain_for(envelope, threshold, slope);
         for (std::size_t channel = 0; channel < channels_; ++channel) {
             const double sample = normalized(block.input(frame, channel) * gain);
             if (!(std::abs(sample) <= max_sample)) {
@@ -154,6 +178,8 @@ bool Compressor::process_block(Block block, Detector detector, std::size_t detec
         }
     }
     envelope_ = envelope;
+    threshold_ = threshold;
+    slope_ = slope;
     return true;
 }
 

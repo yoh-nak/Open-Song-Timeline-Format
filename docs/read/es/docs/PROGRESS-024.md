@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2378
+[Todos los registros](PROGRESS.md) · 2301–2379
+
+<a id="clapサイドチェーンのしきい値と比率を調整する"></a>
+## Ajustar umbral y relación en la cadena lateral CLAP
+
+El host CLAP puede controlar el umbral y la relación. Cada cambio se aplica en el cuadro indicado y conserva la envolvente del detector. El host de referencia verificó guardado y recuperación del estado, varios cambios en una posición y la conservación de ajustes tras un bloque fallido. La publicación formal sigue en pausa.
 
 <a id="clapホストでサイドチェーンを試す"></a>
 ## Probar una cadena lateral en el host CLAP de referencia

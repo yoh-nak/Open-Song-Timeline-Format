@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPサイドチェーンのしきい値と比率を調整する
+
+CLAPホストにしきい値と圧縮比を公開した。変更は指定フレームで適用し、検出エンベロープは引き継ぐ。設定の保存と再読込、同じ位置での複数の変更、処理エラー時の設定保持を参照ホストで確認した。正式リリースは保留。
+
 ## CLAPホストでサイドチェーンを試す
 
 Portable DSPの独立CLAP例に、ステレオの主入力とモノの検出入力を持つコンプレッサーを追加した。参照ホストで、検出入力による音量変化、ブロック分割、上書き処理、不正な接続の拒否をC++の直接処理と照合した。正式リリースは保留。

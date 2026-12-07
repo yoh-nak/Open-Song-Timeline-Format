@@ -1,4 +1,6 @@
 {
+  "CLAP sidechain controls": "CLAPサイドチェーンの設定",
+  "The CLAP sidechain also exposes threshold and ratio in physical units. The reference host verifies sample-offset changes, shared envelope, parameter state recall and rejection of a truncated state or failed audio block.": "CLAPサイドチェーンはしきい値と比率を物理単位で公開します。参照ホストでサンプル位置での変更、エンベロープの継続、設定の再読込、途中で切れた状態や不正な音声ブロックの拒否を検証します。",
   "An optional CLAP example exposes a stereo main input and dedicated mono detector port. The reference host checks port metadata, in-place processing, block partitioning and failed routing against the standalone C++ compressor.": "オプションのCLAP例はステレオ主入力と専用のモノ検出入力を公開します。参照ホストでポートの宣言を確認し、上書き処理、ブロック分割、不正な経路を独立C++コンプレッサーと照合します。",
   "CLAP sidechain": "CLAPのサイドチェーン",
   "File-based sidechain": "ファイルによるサイドチェーン",

@@ -655,6 +655,8 @@ C++ 压缩器也支持分声道主信号和检测缓冲区。Windows 验证了�
 
 可选的 CLAP 示例提供立体声主输入和专用单声道检测端口。参考宿主对照独立 C++ 压缩器检查了端口元数据、原地处理、分块处理和无效路由。 [CLAP 侧链](../sdk/portable-dsp/README.md#clap-sidechain-compressor)
 
+CLAP 侧链以物理单位公开阈值和压缩比。参考宿主验证采样偏移变更、包络连续、状态恢复，以及拒绝截断的状态或无效音频块。 [CLAP 侧链控制](../sdk/portable-dsp/README.md#clap-sidechain-controls)
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2378
+[All entries](PROGRESS.md) · 2301–2379
+
+<a id="clapサイドチェーンのしきい値と比率を調整する"></a>
+## Adjust threshold and ratio in the CLAP sidechain
+
+The CLAP host can access threshold and ratio. Changes take effect at the requested sample frame and preserve the detector envelope. The reference host verified state save and recall, multiple changes at one position and unchanged settings after a failed block. The formal release remains on hold.
 
 <a id="clapホストでサイドチェーンを試す"></a>
 ## Try a sidechain in the CLAP reference host

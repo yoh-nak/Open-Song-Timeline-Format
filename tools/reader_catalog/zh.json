@@ -1,4 +1,8 @@
 {
+  "CLAP sidechain controls": "CLAP 侧链控制",
+  "The CLAP sidechain also exposes threshold and ratio in physical units. The reference host verifies sample-offset changes, shared envelope, parameter state recall and rejection of a truncated state or failed audio block.": "CLAP 侧链以物理单位公开阈值和压缩比。参考宿主验证采样偏移变更、包络连续、状态恢复，以及拒绝截断的状态或无效音频块。",
+  "CLAPサイドチェーンのしきい値と比率を調整する": "调整 CLAP 侧链的阈值与压缩比",
+  "CLAPホストにしきい値と圧縮比を公開した。変更は指定フレームで適用し、検出エンベロープは引き継ぐ。設定の保存と再読込、同じ位置での複数の変更、処理エラー時の設定保持を参照ホストで確認した。正式リリースは保留。": "CLAP 宿主可以控制阈值和压缩比。变更在指定采样帧生效，检测包络连续。参考宿主验证了状态保存与恢复、同一位置的多项变更，以及处理失败时保留设置。正式发布继续暂缓。",
   "An optional CLAP example exposes a stereo main input and dedicated mono detector port. The reference host checks port metadata, in-place processing, block partitioning and failed routing against the standalone C++ compressor.": "可选的 CLAP 示例提供立体声主输入和专用单声道检测端口。参考宿主对照独立 C++ 压缩器检查了端口元数据、原地处理、分块处理和无效路由。",
   "CLAP sidechain": "CLAP 侧链",
   "CLAPホストでサイドチェーンを試す": "在 CLAP 参考宿主中试用侧链",

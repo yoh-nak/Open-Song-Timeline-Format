@@ -25,39 +25,48 @@ inline float gain_value(uint32_t bits) noexcept {
     return gain;
 }
 
-class GainParameter {
+class ParameterWord {
 public:
-    explicit GainParameter(float value) noexcept : bits_(gain_bits(value)) {}
+    explicit ParameterWord(uint32_t value) noexcept : bits_(value) {}
 
     uint64_t snapshot() const noexcept { return bits_.load(std::memory_order_relaxed); }
 
-    static float value(uint64_t snapshot) noexcept { return gain_value(static_cast<uint32_t>(snapshot)); }
-
-    void apply_automation(uint64_t before, float value) noexcept {
+    void apply_automation(uint64_t before, uint32_t value) noexcept {
         constexpr auto generation_mask = uint64_t{0xffffffff} << 32;
-        const auto after = (before & generation_mask) | gain_bits(value);
+        const auto after = (before & generation_mask) | value;
         bits_.compare_exchange_strong(before, after, std::memory_order_relaxed);
     }
 
-    void recall(float value) noexcept {
+    void recall(uint32_t value) noexcept {
         auto before = snapshot();
         // A concurrent audio block must not store an old automation value after recall.
-        while (!bits_.compare_exchange_weak(before, (((before >> 32) + 1) << 32) | gain_bits(value),
+        while (!bits_.compare_exchange_weak(before, (((before >> 32) + 1) << 32) | value,
                                              std::memory_order_relaxed)) {}
     }
 
 private:
-    static_assert(std::atomic<uint64_t>::is_always_lock_free, "Expected lock-free gain storage");
+    static_assert(std::atomic<uint64_t>::is_always_lock_free, "Expected lock-free parameter storage");
     std::atomic<uint64_t> bits_;
+};
+
+class GainParameter {
+public:
+    explicit GainParameter(float value) noexcept : word_(gain_bits(value)) {}
+    uint64_t snapshot() const noexcept { return word_.snapshot(); }
+    static float value(uint64_t snapshot) noexcept { return gain_value(static_cast<uint32_t>(snapshot)); }
+    void apply_automation(uint64_t before, float value) noexcept { word_.apply_automation(before, gain_bits(value)); }
+    void recall(float value) noexcept { word_.recall(gain_bits(value)); }
+
+private:
+    ParameterWord word_;
 };
 
 using GainStateHeader = std::array<unsigned char, 8>;
 
-inline bool write_gain_state(const clap_ostream_t* stream, const GainStateHeader& header, float value) noexcept {
+inline bool write_state_word(const clap_ostream_t* stream, const GainStateHeader& header, uint32_t bits) noexcept {
     if (!stream || !stream->write) return false;
     std::array<unsigned char, 12> record{};
     std::memcpy(record.data(), header.data(), header.size());
-    const auto bits = gain_bits(value);
     for (std::size_t i = 0; i < 4; ++i) record[header.size() + i] = static_cast<unsigned char>(bits >> (i * 8));
     for (std::size_t offset = 0; offset < record.size();) {
         const auto remaining = record.size() - offset;
@@ -68,7 +77,7 @@ inline bool write_gain_state(const clap_ostream_t* stream, const GainStateHeader
     return true;
 }
 
-inline bool read_gain_state(const clap_istream_t* stream, const GainStateHeader& header, float& value) noexcept {
+inline bool read_state_word(const clap_istream_t* stream, const GainStateHeader& header, uint32_t& value) noexcept {
     if (!stream || !stream->read) return false;
     std::array<unsigned char, 12> record{};
     for (std::size_t offset = 0; offset < record.size();) {
@@ -82,6 +91,17 @@ inline bool read_gain_state(const clap_istream_t* stream, const GainStateHeader&
         stream->read(stream, &trailing, 1) != 0) return false;
     uint32_t bits = 0;
     for (std::size_t i = 0; i < 4; ++i) bits |= static_cast<uint32_t>(record[header.size() + i]) << (i * 8);
+    value = bits;
+    return true;
+}
+
+inline bool write_gain_state(const clap_ostream_t* stream, const GainStateHeader& header, float value) noexcept {
+    return write_state_word(stream, header, gain_bits(value));
+}
+
+inline bool read_gain_state(const clap_istream_t* stream, const GainStateHeader& header, float& value) noexcept {
+    uint32_t bits = 0;
+    if (!read_state_word(stream, header, bits)) return false;
     value = gain_value(bits);
     return true;
 }

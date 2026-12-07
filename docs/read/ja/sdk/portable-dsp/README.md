@@ -3946,7 +3946,7 @@ flowchart LR
     Sidechain["モノの検出入力"] --> Compressor --> Output["ステレオ出力"]
 ```
 
-Float32を使用し、しきい値−18 dBFS、比率4:1、即時アタック、50 msリリースに設定した例です。ステレオの主入出力は同じバッファーを使えます。検出用には独立した読み取り専用バッファーを渡します。コンプレッサーは有効化時に準備し、オーディオコールバックから直接呼び出します。
+Float32を使用し、既定のしきい値−18 dBFS、比率4:1、即時アタック、50 msリリースに設定した例です。ステレオの主入出力は同じバッファーを使えます。検出用には独立した読み取り専用バッファーを渡します。コンプレッサーは有効化時に準備し、オーディオコールバックから直接呼び出します。
 
 上の独立したCLAP用CMakeプロジェクトでビルドします。参照ホストは検出入力の宣言を確認し、ブロックを通した処理と分割処理をC++コンプレッサーと照合します。 [C++](../../../../../sdk/portable-dsp/examples/clap/sidechain_plugin.cpp)
 
@@ -3954,6 +3954,19 @@ Float32を使用し、しきい値−18 dBFS、比率4:1、即時アタック、
 cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap portable_dsp_clap_test
 ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
 ```
+
+<a id="clap-sidechain-controls"></a>
+
+### しきい値と圧縮比をオートメーション・保存する
+
+| ID | パラメーター | 範囲 | 分解能 |
+| --- | --- | --- | --- |
+| 0 | しきい値 | −120〜24 dBFS | 1/256 dB |
+| 1 | 圧縮比 | 1:1〜1000:1 | 1/64 |
+
+ホストは変更をサンプル位置付きで渡せます。同じ位置の変更はイベント順に適用し、そのフレームから新しい設定で処理します。検出エンベロープは引き継ぎます。プラグインの状態には両方の設定を保存し、再読込すると次の処理ブロックから反映します。壊れた保存状態や処理に失敗したブロックでは設定を保持します。
+
+独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>
 

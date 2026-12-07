@@ -3946,7 +3946,7 @@ flowchart LR
     Sidechain["Detector mono"] --> Compressor --> Output["Salida estéreo"]
 ```
 
-El ejemplo usa Float32, un umbral fijo de −18 dBFS, una relación 4:1, ataque inmediato y relajación de 50 ms. La entrada y salida estéreo principales admiten procesamiento in situ. El detector usa un búfer independiente y de solo lectura. El módulo prepara el compresor al activarse y lo llama directamente desde el procesamiento de audio.
+El ejemplo usa Float32, un umbral predeterminado de −18 dBFS, una relación 4:1, ataque inmediato y relajación de 50 ms. La entrada y salida estéreo principales admiten procesamiento in situ. El detector usa un búfer independiente y de solo lectura. El módulo prepara el compresor al activarse y lo llama directamente desde el procesamiento de audio.
 
 Compila con el proyecto CMake de CLAP descrito arriba. El host de referencia comprueba el puerto detector y coteja los bloques completos y divididos con el compresor en C++. [C++](../../../../../sdk/portable-dsp/examples/clap/sidechain_plugin.cpp)
 
@@ -3954,6 +3954,19 @@ Compila con el proyecto CMake de CLAP descrito arriba. El host de referencia com
 cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap portable_dsp_clap_test
 ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
 ```
+
+<a id="clap-sidechain-controls"></a>
+
+### Automatizar y guardar los ajustes de cadena lateral
+
+| ID | Parámetro | Rango | Resolución |
+| --- | --- | --- | --- |
+| 0 | Umbral | −120 a 24 dBFS | 1/256 dB |
+| 1 | Relación | 1:1 a 1000:1 | 1/64 |
+
+El host envía cada cambio con su posición de muestreo. Para una misma posición se combinan los cambios en el orden de los eventos y se aplica la nueva curva en ese cuadro. La envolvente del detector continúa. Al guardar el estado se conservan ambos ajustes. Al cargarlo se recuperan para el bloque siguiente. Un estado mal formado o un bloque de audio fallido conserva los valores vigentes.
+
+Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>
 

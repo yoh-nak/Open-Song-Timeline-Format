@@ -658,11 +658,79 @@ bool check_sidechain_audio(const clap_plugin_t* plugin) {
         out_left == expected_left && right == expected_right && left == dry_left && key == original_key;
 }
 
+bool check_sidechain_parameters(const clap_plugin_t* plugin, const ParameterNotices& notices) {
+    const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
+    const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
+    clap_param_info_t threshold{}, ratio{};
+    char display[32]{};
+    double parsed{};
+    if (!params || !state || params->count(plugin) != 2 || !params->get_info(plugin, 0, &threshold) ||
+        !params->get_info(plugin, 1, &ratio) || threshold.id != 0 || ratio.id != 1 ||
+        threshold.default_value != -18 || ratio.default_value != 4 ||
+        !params->value_to_text(plugin, threshold.id, -6, display, sizeof(display)) || std::strcmp(display, "-6 dBFS") != 0 ||
+        !params->text_to_value(plugin, threshold.id, display, &parsed) || parsed != -6 ||
+        !params->value_to_text(plugin, ratio.id, 2, display, sizeof(display)) || std::strcmp(display, "2:1") != 0) return false;
+    const auto make = [](uint32_t frame, clap_id id, double value) {
+        auto result = event(frame, value);
+        result.param_id = id;
+        return result;
+    };
+    EventList events{make(0, threshold.id, -12), make(2, ratio.id, 4), make(2, ratio.id, 2)};
+    const clap_input_events_t changes{&events, event_count, get_event};
+    float left[]{0.5f, 0.5f, 0.5f, 0.5f}, right[]{-0.25f, -0.25f, -0.25f, -0.25f};
+    float key[]{1, 1, 1, 1};
+    std::array<float, 4> out_left{}, out_right{};
+    float* program[]{left, right}, *detector[]{key}, *out[]{out_left.data(), out_right.data()};
+    const clap_audio_buffer_t inputs[]{{program, nullptr, 2, 0, 0}, {detector, nullptr, 1, 0, 0}};
+    clap_audio_buffer_t output{out, nullptr, 2, 0, 0};
+    clap_process_t block{};
+    block.steady_time = -1;
+    block.frames_count = 4;
+    block.audio_inputs = inputs;
+    block.audio_outputs = &output;
+    block.audio_inputs_count = 2;
+    block.audio_outputs_count = 1;
+    block.in_events = &changes;
+    const auto values = [&](double expected_threshold, double expected_ratio) {
+        double threshold_value = 0, ratio_value = 0;
+        return params->get_value(plugin, threshold.id, &threshold_value) &&
+            params->get_value(plugin, ratio.id, &ratio_value) && threshold_value == expected_threshold && ratio_value == expected_ratio;
+    };
+    plugin->reset(plugin);
+    if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE || !values(-12, 2) ||
+        std::abs(out_left[1] - 0.5 * std::pow(10.0, -9.0 / 20)) > 1e-7 ||
+        std::abs(out_left[2] - 0.5 * std::pow(10.0, -6.0 / 20)) > 1e-7 ||
+        out_right[2] != -0.5f * out_left[2]) return false;
+
+    StateStream saved;
+    const clap_ostream_t writer{&saved, write_state};
+    if (!state->save(plugin, &writer) || saved.size != 12) return false;
+    const auto saved_left = out_left, saved_right = out_right;
+    events = {make(0, threshold.id, -6), make(1, ratio.id, 3), make(2, ratio.id, 4)};
+    key[3] = std::numeric_limits<float>::quiet_NaN();
+    if (plugin->process(plugin, &block) != CLAP_PROCESS_ERROR || !values(-12, 2) ||
+        out_left != saved_left || out_right != saved_right) return false;
+    key[3] = 1;
+    params->flush(plugin, &changes, nullptr);
+    if (!values(-6, 4)) return false;
+    const auto notice_count = notices.values;
+    StateStream truncated = saved;
+    --truncated.size;
+    const clap_istream_t invalid{&truncated, read_state};
+    const clap_istream_t reader{&saved, read_state};
+    if (state->load(plugin, &invalid) || notices.values != notice_count || !values(-6, 4) ||
+        !state->load(plugin, &reader) || notices.values != notice_count + 1 || !values(-12, 2)) return false;
+    block.in_events = nullptr;
+    return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE &&
+        out_left == std::array<float, 4>{saved_left[2], saved_left[2], saved_left[2], saved_left[2]};
+}
+
 bool test_sidechain_plugin(const clap_plugin_entry_t& entry) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
-    const clap_host_t host{CLAP_VERSION, nullptr, "Portable DSP sidechain test", "OSTF contributors", "", "0.1",
+    ParameterNotices notices;
+    const clap_host_t host{CLAP_VERSION, &notices, "Portable DSP sidechain test", "OSTF contributors", "", "0.1",
                            host_extension, host_request, host_request, host_request};
     const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
     const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
@@ -681,7 +749,7 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry) {
         plugin->activate(plugin.get(), 0, 1, 8) || !plugin->activate(plugin.get(), 48000, 1, 8)) return false;
     bool passed = false;
     if (plugin->start_processing(plugin.get())) {
-        passed = check_sidechain_audio(plugin.get());
+        passed = check_sidechain_audio(plugin.get()) && check_sidechain_parameters(plugin.get(), notices);
         plugin->stop_processing(plugin.get());
     }
     plugin->deactivate(plugin.get());

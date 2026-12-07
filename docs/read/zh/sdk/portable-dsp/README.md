@@ -3946,7 +3946,7 @@ flowchart LR
     Sidechain["单声道检测"] --> Compressor --> Output["立体声输出"]
 ```
 
-示例使用 Float32，固定阈值为 −18 dBFS、压缩比 4:1、立即起音和 50 ms 释放。立体声主输入和输出支持原地处理。检测信号使用独立的只读缓冲区。模块在激活时准备压缩器，并从音频回调直接调用。
+示例使用 Float32，默认阈值为 −18 dBFS、压缩比 4:1、立即起音和 50 ms 释放。立体声主输入和输出支持原地处理。检测信号使用独立的只读缓冲区。模块在激活时准备压缩器，并从音频回调直接调用。
 
 使用上面的独立 CLAP CMake 项目。参考宿主会检查检测端口，并将整块和分块处理结果与 C++ 压缩器对照。 [C++](../../../../../sdk/portable-dsp/examples/clap/sidechain_plugin.cpp)
 
@@ -3954,6 +3954,19 @@ flowchart LR
 cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap portable_dsp_clap_test
 ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
 ```
+
+<a id="clap-sidechain-controls"></a>
+
+### 自动化并保存侧链设置
+
+| ID | 参数 | 范围 | 分辨率 |
+| --- | --- | --- | --- |
+| 0 | 阈值 | −120 至 24 dBFS | 1/256 dB |
+| 1 | 压缩比 | 1:1 至 1000:1 | 1/64 |
+
+宿主按采样偏移发送变更。同一偏移的变更按事件顺序合并，新曲线在该帧生效，检测包络保持连续。保存插件状态时会记录两项设置，加载后从下一处理块开始生效。损坏的状态或失败的音频块会保留当前设置。
+
+独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>
 

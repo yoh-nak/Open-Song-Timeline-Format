@@ -1,4 +1,6 @@
 {
+  "CLAPサイドチェーンのしきい値と比率を調整する": "Adjust threshold and ratio in the CLAP sidechain",
+  "CLAPホストにしきい値と圧縮比を公開した。変更は指定フレームで適用し、検出エンベロープは引き継ぐ。設定の保存と再読込、同じ位置での複数の変更、処理エラー時の設定保持を参照ホストで確認した。正式リリースは保留。": "The CLAP host can access threshold and ratio. Changes take effect at the requested sample frame and preserve the detector envelope. The reference host verified state save and recall, multiple changes at one position and unchanged settings after a failed block. The formal release remains on hold.",
   "CLAPホストでサイドチェーンを試す": "Try a sidechain in the CLAP reference host",
   "Portable DSPの独立CLAP例に、ステレオの主入力とモノの検出入力を持つコンプレッサーを追加した。参照ホストで、検出入力による音量変化、ブロック分割、上書き処理、不正な接続の拒否をC++の直接処理と照合した。正式リリースは保留。": "Added a Portable DSP CLAP example with a stereo main input and a mono detector input. The reference host checked detector-driven gain, block splitting, in-place processing and rejection of invalid connections against the direct C++ processor. The formal release remains on hold.",
   "2本のWAVでサイドチェーンを実行する": "Run a sidechain with two WAV files",

@@ -17,6 +17,12 @@ struct CompressorSettings {
     double makeup_db{};
 };
 
+struct CompressorCurveEvent {
+    std::size_t frame_offset{};
+    double threshold_db{};
+    double ratio{1};
+};
+
 // Linked peak compression with a program or external detector.
 class Compressor final {
 public:
@@ -49,6 +55,14 @@ public:
                                   std::size_t frames, std::size_t channels,
                                   const float* const* detector, std::size_t detector_channels) noexcept;
 
+    // Curve events apply before their frame. Offsets must be strictly increasing
+    // within the block. A successful block retains its final curve and envelope.
+    // Invalid routing, events or samples preserve the previous curve and envelope.
+    bool process_sidechain_planar(const float* const* inputs, float* const* outputs,
+                                  std::size_t frames, std::size_t channels,
+                                  const float* const* detector, std::size_t detector_channels,
+                                  const CompressorCurveEvent* events, std::size_t event_count) noexcept;
+
     // An output may exactly match its own input. Other input/output overlap
     // and overlapping outputs are invalid. Each buffer contains frames samples.
     bool process_planar(const float* const* inputs, float* const* outputs,
@@ -56,8 +70,9 @@ public:
 
 private:
     template <typename Block, typename Detector>
-    bool process_block(Block block, Detector detector, std::size_t detector_channels, std::size_t frames) noexcept;
-    double gain_for(double envelope) const noexcept;
+    bool process_block(Block block, Detector detector, std::size_t detector_channels, std::size_t frames,
+                       const CompressorCurveEvent* events = nullptr, std::size_t event_count = 0) noexcept;
+    double gain_for(double envelope, double threshold, double slope) const noexcept;
 
     std::vector<float> output_;
     std::size_t channels_{};
