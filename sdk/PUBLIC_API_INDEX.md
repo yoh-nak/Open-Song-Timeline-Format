@@ -10,7 +10,7 @@
 |---|---|---|---|
 | `AiConnectionManager` | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。 | [ai-connection.ts](typescript/src/ai-connection.ts#L33) |
 | `ArtifactIdentity` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [index.ts](typescript/src/index.ts#L27) |
-| `AudioModelPlaybackError` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L5144) |
+| `AudioModelPlaybackError` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L5149) |
 | `BaselineAudioRenderReplayOptions` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1095) |
 | `BaselinePreparedSessionProjection` | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 | [conversion.ts](typescript/src/conversion.ts#L873) |
 | `BaselineSessionEventEvidence` | 参加者から届いた状態変更を受理できるか判断したい | ホストが保持するリビジョンと0.7版のイベントを照合できる。 | [native-session.ts](typescript/src/native-session.ts#L383) |
@@ -24,7 +24,7 @@
 | `ByteSequence` | 編集で入力バッファーが変わっても、読込時の原本を再利用したい | 上限内で元バイトを保持し、必要な範囲を後から読み出せる。 | [index.ts](typescript/src/index.ts#L46) |
 | `CoreInspection` | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 | [core.ts](typescript/src/core.ts#L16) |
 | `CoreLyricWindow` | 選んだ歌唱区間を歌詞付きで別のエディターに渡したい | 歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。 | [validation.ts](typescript/src/validation.ts#L1803) |
-| `CoreSourceFramePosition` | 音声のイベントが半フレームの前後どちらに置かれたか知りたい | Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。 | [package.ts](typescript/src/package.ts#L1413) |
+| `CoreSourceFramePosition` | 音声のイベントが半フレームの前後どちらに置かれたか知りたい | Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。 | [package.ts](typescript/src/package.ts#L1415) |
 | `CoreSubtitleEditPreview` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [core.ts](typescript/src/core.ts#L207) |
 | `CoreSubtitlePresenceEditPreview` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [core.ts](typescript/src/core.ts#L215) |
 | `CoreTakeGroupDiagnostic` | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 | [validation.ts](typescript/src/validation.ts#L1324) |
@@ -36,8 +36,8 @@
 | `CoreWindowPhoneme` | 作者が記録した音素を、別のエディターへ時刻付きで渡したい | 記号と表記体系、ユニットID、任意のノートID、時刻、同時刻に指定された順序を読める。 | [validation.ts](typescript/src/validation.ts#L1852) |
 | `Diagnostic` | 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい | 安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。 | [errors.ts](typescript/src/errors.ts#L19) |
 | `DiagnosticCode` | 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい | 安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。 | [errors.ts](typescript/src/errors.ts#L2) |
-| `DraftAudioModelDeferredRender` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3163) |
-| `DraftAudioModelDiagnostic` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3158) |
+| `DraftAudioModelDeferredRender` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3165) |
+| `DraftAudioModelDiagnostic` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3160) |
 | `DraftAudioRenderMigrationDiagnostic` | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 | [conversion.ts](typescript/src/conversion.ts#L1084) |
 | `DraftAudioRenderProvenanceDiagnostic` | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1467) |
 | `DraftAudioRenderProvenanceHop` | 移行を重ねた音声レンダーがどの過去資料に由来するか追いたい | 指定した履歴探索の上限内で由来をたどり、確認できた段階や診断を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1463) |
@@ -55,7 +55,7 @@
 | `DraftOwnedVelocityChange` | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L192) |
 | `DraftScaleAddition` | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L6) |
 | `DraftScalePlacement` | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L14) |
-| `DraftScoreMetadataEditOptions` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [package.ts](typescript/src/package.ts#L3300) |
+| `DraftScoreMetadataEditOptions` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [package.ts](typescript/src/package.ts#L3302) |
 | `DraftSessionInput` | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 | [native-session.ts](typescript/src/native-session.ts#L8) |
 | `DraftSplitNote` | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L7) |
 | `DraftTimeCoordinate` | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 | [native-time-map.ts](typescript/src/native-time-map.ts#L9) |
@@ -130,7 +130,7 @@
 | `OstfpMidiEntryProgram` | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 | [package.ts](typescript/src/package.ts#L363) |
 | `OstfpMidiEntryState` | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 | [package.ts](typescript/src/package.ts#L353) |
 | `OstfpMidiEntryWarning` | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 | [package.ts](typescript/src/package.ts#L332) |
-| `OstfpNativeAudioRegionPlacement` | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 | [package.ts](typescript/src/package.ts#L1423) |
+| `OstfpNativeAudioRegionPlacement` | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 | [package.ts](typescript/src/package.ts#L1425) |
 | `OstfpNativePhase` | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 | [package.ts](typescript/src/package.ts#L212) |
 | `OstfpNativeSidechainBindingStatus` | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 | [package.ts](typescript/src/package.ts#L439) |
 | `OstfpNativeSidechainPort` | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 | [package.ts](typescript/src/package.ts#L431) |
@@ -144,22 +144,22 @@
 | `OstfpPortableDeviceInspection` | デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい | 出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。 | [package.ts](typescript/src/package.ts#L122) |
 | `OstfpPortableRoutingInspection` | デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい | 出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。 | [package.ts](typescript/src/package.ts#L115) |
 | `OstfpPrefixInspection` | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 | [ostfp.ts](typescript/src/ostfp.ts#L3) |
-| `OstfpProductionDeviceSlot` | ミキサーのエフェクト列を保存時の順番と状態で表示したい | 各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。 | [package.ts](typescript/src/package.ts#L457) |
+| `OstfpProductionDeviceSlot` | ミキサーのエフェクト列を保存時の順番と状態で表示したい | 各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。 | [package.ts](typescript/src/package.ts#L459) |
 | `OstfpProductionRoute` | チャンネルの音がどの経路を通ってマスターへ届くか調べたい | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 | [package.ts](typescript/src/package.ts#L133) |
 | `OstfpProductionRoutingInspection` | チャンネルの音がどの経路を通ってマスターへ届くか調べたい | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 | [package.ts](typescript/src/package.ts#L141) |
-| `OstfpProductionSidechain` | 保存済みのサイドチェーンの信号源とゲイン設定を取得したい | 接続IDから、送信元チャンネル、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。 | [package.ts](typescript/src/package.ts#L442) |
+| `OstfpProductionSidechain` | 保存済みのサイドチェーンの信号源とゲイン・パンを取得したい | 接続IDから、送信元チャンネルとパン、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。 | [package.ts](typescript/src/package.ts#L442) |
 | `OstfpRenderAlternativeInspection` | プラグインを使えない環境で、保存された代替レンダーを探したい | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 | [package.ts](typescript/src/package.ts#L186) |
 | `OstfpResourceMetadataIssue` | グラフや付属文書から指した素材が使えない理由を調べたい | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 | [package.ts](typescript/src/package.ts#L89) |
 | `OstfpResourceUseInspection` | グラフや付属文書から指した素材が使えない理由を調べたい | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 | [package.ts](typescript/src/package.ts#L96) |
-| `OstfpScoreSubtitleEditPreview` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [package.ts](typescript/src/package.ts#L4359) |
-| `OstfpScoreSubtitlePresenceEditPreview` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [package.ts](typescript/src/package.ts#L4361) |
-| `OstfpScoreTitleEditPreview` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [package.ts](typescript/src/package.ts#L4358) |
-| `OstfpScoreTitleImpact` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [package.ts](typescript/src/package.ts#L4339) |
+| `OstfpScoreSubtitleEditPreview` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [package.ts](typescript/src/package.ts#L4364) |
+| `OstfpScoreSubtitlePresenceEditPreview` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [package.ts](typescript/src/package.ts#L4366) |
+| `OstfpScoreTitleEditPreview` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [package.ts](typescript/src/package.ts#L4363) |
+| `OstfpScoreTitleImpact` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [package.ts](typescript/src/package.ts#L4344) |
 | `OstfpSidechainInspection` | ソロ再生やサイドチェーンで実際に残る信号経路を確認したい | 選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。 | [package.ts](typescript/src/package.ts#L107) |
 | `OstfpSoloInspection` | ソロ再生やサイドチェーンで実際に残る信号経路を確認したい | 選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。 | [package.ts](typescript/src/package.ts#L297) |
 | `OstfpStoredRenderersInspection` | プラグインを使えない環境で、保存された代替レンダーを探したい | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 | [package.ts](typescript/src/package.ts#L199) |
-| `OstfpVelocityEditReview` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [package.ts](typescript/src/package.ts#L5565) |
-| `OstfpVelocityEditReviewError` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [package.ts](typescript/src/package.ts#L5571) |
+| `OstfpVelocityEditReview` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [package.ts](typescript/src/package.ts#L5570) |
+| `OstfpVelocityEditReviewError` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [package.ts](typescript/src/package.ts#L5576) |
 | `OstfpVisitPlaybackInspection` | 同じ小節を再演したときのトラックごとの発音条件を知りたい | Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。 | [package.ts](typescript/src/package.ts#L384) |
 | `OstfpVisitScoreTrackInspection` | 同じ小節を再演したときのトラックごとの発音条件を知りたい | Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。 | [package.ts](typescript/src/package.ts#L319) |
 | `PackageEvidenceRole` | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 | [package-evidence.ts](typescript/src/package-evidence.ts#L9) |
@@ -186,18 +186,18 @@
 | `ToolOperation` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L6) |
 | `ToolProposalRequest` | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L17) |
 | `UnboundOstfpResource` | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 | [package.ts](typescript/src/package.ts#L83) |
-| `addCandidateProductionHostExtension` | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 | [package.ts](typescript/src/package.ts#L6102) |
+| `addCandidateProductionHostExtension` | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 | [package.ts](typescript/src/package.ts#L6107) |
 | `addCoreSubtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [core.ts](typescript/src/core.ts#L269) |
-| `addOstfpScoreSubtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [package.ts](typescript/src/package.ts#L5382) |
+| `addOstfpScoreSubtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [package.ts](typescript/src/package.ts#L5387) |
 | `adoptDraftDspFallbackReplacement` | DSPの代替レンダーを用いる生成候補を採用したい | 代替素材とその結び付きを確認して、対応する採用処理を進められる。 | [native-adoption.ts](typescript/src/native-adoption.ts#L91) |
 | `adoptDraftGenerationCandidate` | 確認した生成候補をプロジェクトに採用したい | 採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。 | [native-adoption.ts](typescript/src/native-adoption.ts#L60) |
 | `adoptDraftRenderReplacementCandidate` | 古いレンダーを検査済み候補に差し替えたい | 対応するレンダー交換の採用状態を得られる。 | [native-adoption.ts](typescript/src/native-adoption.ts#L75) |
 | `advanceEfficientProposalStatus` | 提案がどの段階にあるかを記録し、相手に伝えたい | 初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L1375) |
 | `appendCandidateHistorySnapshot` | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 | [conversion.ts](typescript/src/conversion.ts#L369) |
-| `appendCandidateHistorySnapshotAndReissueEvidence` | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 | [package.ts](typescript/src/package.ts#L3270) |
+| `appendCandidateHistorySnapshotAndReissueEvidence` | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 | [package.ts](typescript/src/package.ts#L3272) |
 | `assembleEfficientBlob` | 分割転送した素材を受信側で復元したい | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L430) |
 | `attachBaselineGenerationContext` | 作成した5.4生成Contextをプロジェクトと一緒に渡したい | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L287) |
-| `attachDraftPackageEvidence` | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 | [package.ts](typescript/src/package.ts#L3225) |
+| `attachDraftPackageEvidence` | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 | [package.ts](typescript/src/package.ts#L3227) |
 | `attachDraftSessionSnapshot` | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 | [native-session.ts](typescript/src/native-session.ts#L266) |
 | `authorBaselineGenerationContext` | 5.4の生成サービスに、今回の入力曲を明示したい | 指定した楽曲スナップショットに結び付くContext文書を作成できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L259) |
 | `authorBaselinePreparedSession` | 5.4の参加者に共通の譜面でセッションを準備したい | 参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。 | [native-session.ts](typescript/src/native-session.ts#L678) |
@@ -238,7 +238,7 @@
 | `expandLite` | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 | [lite.ts](typescript/src/lite.ts#L415) |
 | `expandLiteBytes` | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 | [lite.ts](typescript/src/lite.ts#L8) |
 | `extractDraftOstfpBaselineBlockedCompanions` | 5.4に戻せない付随文書も元の状態で保管したい | 投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。 | [conversion.ts](typescript/src/conversion.ts#L820) |
-| `extractOstfpInterchangeOriginal` | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 | [package.ts](typescript/src/package.ts#L2951) |
+| `extractOstfpInterchangeOriginal` | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 | [package.ts](typescript/src/package.ts#L2953) |
 | `extractOstfpMigrationEvidence` | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [conversion.ts](typescript/src/conversion.ts#L47) |
 | `extractOstfpMigrationReviewCompanions` | 移行後に人のレビューが必要な付随資料を保管したい | 参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。 | [conversion.ts](typescript/src/conversion.ts#L833) |
 | `generateBass` | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 | [bass-generation.ts](typescript/src/bass-generation.ts#L79) |
@@ -249,10 +249,10 @@
 | `identifyBytes` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [index.ts](typescript/src/index.ts#L124) |
 | `initializeBaselineSessionHistory` | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 | [baseline-session-storage.ts](typescript/src/baseline-session-storage.ts#L56) |
 | `initializeDraftAdoption` | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 | [native-adoption.ts](typescript/src/native-adoption.ts#L54) |
-| `insertOstfpDeviceAutomationPoint` | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L5996) |
+| `insertOstfpDeviceAutomationPoint` | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L6001) |
 | `inspectBaselineSessionStateEvent` | 参加者から届いた状態変更を受理できるか判断したい | ホストが保持するリビジョンと0.7版のイベントを照合できる。 | [native-session.ts](typescript/src/native-session.ts#L390) |
 | `inspectBoundInventory` | 受信した目録が手元の実ファイルに対応するかを調べたい | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L186) |
-| `inspectCandidateAudioCompSelection` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [package.ts](typescript/src/package.ts#L5766) |
+| `inspectCandidateAudioCompSelection` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [package.ts](typescript/src/package.ts#L5771) |
 | `inspectCandidateGenerationInput` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [native-generation.ts](typescript/src/native-generation.ts#L27) |
 | `inspectCore` | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 | [core.ts](typescript/src/core.ts#L25) |
 | `inspectCoreMigrationSource` | 旧版Scoreを移行する前に何が引っかかるか知りたい | 原本、版、素材宣言、移行を妨げる項目を確認できる。 | [validation.ts](typescript/src/validation.ts#L617) |
@@ -265,7 +265,7 @@
 | `inspectDraftOstfpTrackFreezes` | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L149) |
 | `inspectDraftTrackFreezes` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L93) |
 | `inspectEditionGenerationContext` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L343) |
-| `inspectEditionOstfp` | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 | [package.ts](typescript/src/package.ts#L3147) |
+| `inspectEditionOstfp` | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 | [package.ts](typescript/src/package.ts#L3149) |
 | `inspectEfficientBlobChunk` | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L404) |
 | `inspectEfficientBlobRequest` | 大きな素材のどのバイト範囲を相手が要求しているか知りたい | Blob要求に基づき、送信対象の範囲を決められる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L392) |
 | `inspectEfficientCommitRequest` | 編集案を確定するよう要求されたホストで内容を点検したい | コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L1419) |
@@ -293,15 +293,15 @@
 | `inspectMigratedGenerationLineage` | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 | [conversion.ts](typescript/src/conversion.ts#L174) |
 | `inspectNativeCoreCandidate` | 6.0.0の単体Scoreを版指定で読みたい | 6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。 | [validation.ts](typescript/src/validation.ts#L163) |
 | `inspectNativeCoreDraft` | 初期の実験版Coreを開きたい | 草案の識別子に対応する読取経路で、原本と譜面概要を得られる。 | [validation.ts](typescript/src/validation.ts#L159) |
-| `inspectNativeOstfpCandidate` | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 | [package.ts](typescript/src/package.ts#L3141) |
-| `inspectNativeOstfpDraft` | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 | [package.ts](typescript/src/package.ts#L3135) |
-| `inspectOstfp` | プロジェクト内の譜面と素材をたどりたい | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。 | [package.ts](typescript/src/package.ts#L2889) |
-| `inspectOstfpAudioCompSelection` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [package.ts](typescript/src/package.ts#L5773) |
+| `inspectNativeOstfpCandidate` | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 | [package.ts](typescript/src/package.ts#L3143) |
+| `inspectNativeOstfpDraft` | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 | [package.ts](typescript/src/package.ts#L3137) |
+| `inspectOstfp` | プロジェクト内の譜面と素材をたどりたい | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。 | [package.ts](typescript/src/package.ts#L2891) |
+| `inspectOstfpAudioCompSelection` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [package.ts](typescript/src/package.ts#L5778) |
 | `inspectOstfpHostInventory` | 読み込む前に、ホストが扱う必要のある文書や素材を棚卸ししたい | 受け取ったプロジェクトの収録内容を列挙できる。外部素材の取得はホストが行う。 | [ostfp-host-inventory.ts](typescript/src/ostfp-host-inventory.ts#L17) |
-| `inspectOstfpMigrationSource` | 旧版プロジェクトを移行してよいか事前に調べたい | 譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。 | [package.ts](typescript/src/package.ts#L4265) |
+| `inspectOstfpMigrationSource` | 旧版プロジェクトを移行してよいか事前に調べたい | 譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。 | [package.ts](typescript/src/package.ts#L4270) |
 | `inspectOstfpPrefix` | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 | [ostfp.ts](typescript/src/ostfp.ts#L11) |
-| `inspectOstfpProductionHostExtension` | 制作セッションのホスト拡張を扱えるアダプターへ渡したい | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 | [package.ts](typescript/src/package.ts#L5593) |
-| `inspectOstfpVelocityEditScope` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [package.ts](typescript/src/package.ts#L5579) |
+| `inspectOstfpProductionHostExtension` | 制作セッションのホスト拡張を扱えるアダプターへ渡したい | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 | [package.ts](typescript/src/package.ts#L5598) |
+| `inspectOstfpVelocityEditScope` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [package.ts](typescript/src/package.ts#L5584) |
 | `inspectPackagedObservationAvailability` | 再現性の観測に使われた素材がそろっているか確認したい | 観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L418) |
 | `inspectScorePerformancePlanRoute` | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。 | [native-session.ts](typescript/src/native-session.ts#L109) |
 | `inspectSuppliedCoreResource` | 単体スコアに記録した素材IDと受け取ったファイルを照合したい | 指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。 | [validation.ts](typescript/src/validation.ts#L208) |
@@ -317,9 +317,9 @@
 | `materializeBassCandidate` | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 | [bass-generation.ts](typescript/src/bass-generation.ts#L100) |
 | `materializeHarmonyCandidate` | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 | [music-generation.ts](typescript/src/music-generation.ts#L260) |
 | `materializeMelodyCandidate` | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 | [melody-generation.ts](typescript/src/melody-generation.ts#L279) |
-| `materializeOstfpHarmonyCandidate` | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 | [package.ts](typescript/src/package.ts#L5454) |
-| `materializeOstfpMelodyCandidate` | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [package.ts](typescript/src/package.ts#L5467) |
-| `materializeOstfpPhraseCandidate` | 3パートのフレーズを一度に既存プロジェクトへ反映したい | 元のOSTFPとCoreを照合し、3つの候補をまとめて採用する。対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [package.ts](typescript/src/package.ts#L5480) |
+| `materializeOstfpHarmonyCandidate` | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 | [package.ts](typescript/src/package.ts#L5459) |
+| `materializeOstfpMelodyCandidate` | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [package.ts](typescript/src/package.ts#L5472) |
+| `materializeOstfpPhraseCandidate` | 3パートのフレーズを一度に既存プロジェクトへ反映したい | 元のOSTFPとCoreを照合し、3つの候補をまとめて採用する。対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [package.ts](typescript/src/package.ts#L5485) |
 | `materializePhraseCandidate` | 確認した3パートを一度にスコアへ反映したい | すべてを同じ元バイトと照合し、選択クリップ3つのノートを含む別のCoreを得る。 | [phrase-generation.ts](typescript/src/phrase-generation.ts#L79) |
 | `materializeRhythmCandidate` | ビート候補を照合し指定クリップに反映したい | 元Coreを照合し、指定クリップにスロットを参照するノートを追加した別のCoreを得る。 | [rhythm-generation.ts](typescript/src/rhythm-generation.ts#L157) |
 | `migrateCoreToNativeDraft` | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 | [conversion.ts](typescript/src/conversion.ts#L478) |
@@ -328,8 +328,8 @@
 | `migrateDraftOstfpToCandidate` | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 | [conversion.ts](typescript/src/conversion.ts#L636) |
 | `migrateOstfpToNativeDraft` | 5.4プロジェクトから草案形式のパッケージを作りたい | 対応する版へ移行したZIPを得て、後から移行元をたどれる。 | [conversion.ts](typescript/src/conversion.ts#L559) |
 | `negotiateDraftTool` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L80) |
-| `openProject` | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 | [package.ts](typescript/src/package.ts#L2917) |
-| `packageScore` | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 | [package.ts](typescript/src/package.ts#L2896) |
+| `openProject` | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 | [package.ts](typescript/src/package.ts#L2919) |
+| `packageScore` | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 | [package.ts](typescript/src/package.ts#L2898) |
 | `parseDraftNoteSplits` | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L440) |
 | `parseDraftScaleAdditions` | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L133) |
 | `parseDraftToolDescription` | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L58) |
@@ -345,10 +345,10 @@
 | `previewCoreSubtitleEdit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [core.ts](typescript/src/core.ts#L221) |
 | `previewCoreSubtitleRemoval` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [core.ts](typescript/src/core.ts#L236) |
 | `previewCoreTitleEdit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [core.ts](typescript/src/core.ts#L157) |
-| `previewOstfpScoreSubtitleAddition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [package.ts](typescript/src/package.ts#L5293) |
-| `previewOstfpScoreSubtitleEdit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [package.ts](typescript/src/package.ts#L5284) |
-| `previewOstfpScoreSubtitleRemoval` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [package.ts](typescript/src/package.ts#L5302) |
-| `previewOstfpScoreTitleEdit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [package.ts](typescript/src/package.ts#L5275) |
+| `previewOstfpScoreSubtitleAddition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [package.ts](typescript/src/package.ts#L5298) |
+| `previewOstfpScoreSubtitleEdit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [package.ts](typescript/src/package.ts#L5289) |
+| `previewOstfpScoreSubtitleRemoval` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [package.ts](typescript/src/package.ts#L5307) |
+| `previewOstfpScoreTitleEdit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [package.ts](typescript/src/package.ts#L5280) |
 | `projectCandidateCoreToBaseline` | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 | [conversion.ts](typescript/src/conversion.ts#L541) |
 | `projectCandidateOstfpToBaseline` | 対応する制作プロジェクトを5.4アプリで開ける形にしたい | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 | [conversion.ts](typescript/src/conversion.ts#L890) |
 | `projectCoreToLite` | 曲情報の一部を省略してLiteで交換したい | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 | [lite.ts](typescript/src/lite.ts#L60) |
@@ -364,37 +364,37 @@
 | `readCoreMidiEventWindow` | コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい | 指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。 | [validation.ts](typescript/src/validation.ts#L1940) |
 | `readCoreNoteWindow` | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。 | [validation.ts](typescript/src/validation.ts#L1620) |
 | `readCorePhonemeWindow` | 歌唱エディターでノートに先行する子音の位置を表示したい | 音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。 | [validation.ts](typescript/src/validation.ts#L1866) |
-| `readCoreSourceFramePositions` | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 | [package.ts](typescript/src/package.ts#L1436) |
+| `readCoreSourceFramePositions` | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 | [package.ts](typescript/src/package.ts#L1438) |
 | `readCoreVisitNoteWindow` | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | 演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。 | [validation.ts](typescript/src/validation.ts#L1714) |
 | `readDraftAdoption` | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 | [native-adoption.ts](typescript/src/native-adoption.ts#L32) |
 | `readDraftScaleContext` | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L20) |
 | `readGenerationProviderSubmission` | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2393) |
 | `readLiteNoteWindow` | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 | [lite-note-window.ts](typescript/src/lite-note-window.ts#L14) |
-| `readOstfpDocumentBytes` | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 | [package.ts](typescript/src/package.ts#L4241) |
+| `readOstfpDocumentBytes` | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 | [package.ts](typescript/src/package.ts#L4246) |
 | `recomputeImplementationObservationEquality` | 再現性レポートの一致判定を実データで追試したい | 検証した参照先を使い、対象の一致条件を評価できる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L879) |
 | `recomputeImplementationObservationPcm` | 異なるビット深度の録音にどれだけ差があるか調べたい | 16・24ビットのWAVEを同じ振幅単位で比較し、最大誤差またはRMSを確認できる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1221) |
 | `recomputePackagedObservation` | パッケージ内の観測結果を、指定した根拠資料を使って追試したい | パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L816) |
 | `reconstructEfficientBlobRecipe` | 分割転送した素材を受信側で復元したい | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L834) |
 | `recordPackagedEqualityObservation` | ローカル素材の一致を検証し、今回の観測として記録したい | 固定版の対応条件について比較を実行し、その結果を記録できる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L915) |
-| `removeCandidateProductionHostExtension` | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 | [package.ts](typescript/src/package.ts#L6132) |
+| `removeCandidateProductionHostExtension` | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 | [package.ts](typescript/src/package.ts#L6137) |
 | `removeCoreSubtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [core.ts](typescript/src/core.ts#L276) |
-| `removeOstfpDeviceAutomationPoint` | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L6004) |
-| `removeOstfpScoreSubtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [package.ts](typescript/src/package.ts#L5389) |
+| `removeOstfpDeviceAutomationPoint` | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L6009) |
+| `removeOstfpScoreSubtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [package.ts](typescript/src/package.ts#L5394) |
 | `renderPortableDspSerial` | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 | [dsp-render.ts](typescript/src/dsp-render.ts#L468) |
 | `replaceCandidateCoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [core.ts](typescript/src/core.ts#L193) |
-| `replaceCandidatePackageTitleAndReissueEvidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [package.ts](typescript/src/package.ts#L3261) |
-| `replaceCandidateProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L6094) |
-| `replaceCandidateScoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [package.ts](typescript/src/package.ts#L3280) |
+| `replaceCandidatePackageTitleAndReissueEvidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [package.ts](typescript/src/package.ts#L3263) |
+| `replaceCandidateProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L6099) |
+| `replaceCandidateScoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [package.ts](typescript/src/package.ts#L3282) |
 | `replaceCoreSubtitle` | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 | [core.ts](typescript/src/core.ts#L262) |
 | `replaceCoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [core.ts](typescript/src/core.ts#L186) |
-| `replaceDraftPackageTitleAndReissueEvidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [package.ts](typescript/src/package.ts#L3245) |
-| `replaceDraftScoreTitleAndReissueEvidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [package.ts](typescript/src/package.ts#L3252) |
-| `replaceMinimalOstfpScoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [package.ts](typescript/src/package.ts#L5361) |
-| `replaceOstfpDeviceAutomationPoint` | デバイスの保存済みステップオートメーションを1点編集したい | 元のZIPを照合し、指定したSource Tickの正規化値とProduction文書のハッシュを更新したOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L5988) |
-| `replaceOstfpPluginState` | 既存のプラグインスロットに編集後の状態を保存したい | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L5858) |
-| `replaceOstfpScoreSubtitle` | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 | [package.ts](typescript/src/package.ts#L5375) |
-| `replaceOstfpScoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [package.ts](typescript/src/package.ts#L5368) |
-| `replaceOstfpSidechainGain` | コンプレッサーなどの検出入力に送る静的なゲインを保存したい | 元のZIP、接続ID、送信先デバイスIDを照合し、接続ゲインとProduction文書のハッシュを更新したOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L5931) |
+| `replaceDraftPackageTitleAndReissueEvidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [package.ts](typescript/src/package.ts#L3247) |
+| `replaceDraftScoreTitleAndReissueEvidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [package.ts](typescript/src/package.ts#L3254) |
+| `replaceMinimalOstfpScoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [package.ts](typescript/src/package.ts#L5366) |
+| `replaceOstfpDeviceAutomationPoint` | デバイスの保存済みステップオートメーションを1点編集したい | 元のZIPを照合し、指定したSource Tickの正規化値とProduction文書のハッシュを更新したOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L5993) |
+| `replaceOstfpPluginState` | 既存のプラグインスロットに編集後の状態を保存したい | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L5863) |
+| `replaceOstfpScoreSubtitle` | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 | [package.ts](typescript/src/package.ts#L5380) |
+| `replaceOstfpScoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [package.ts](typescript/src/package.ts#L5373) |
+| `replaceOstfpSidechainGain` | コンプレッサーなどの検出入力に送る静的なゲインを保存したい | 元のZIP、接続ID、送信先デバイスIDを照合し、接続ゲインとProduction文書のハッシュを更新したOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L5936) |
 | `resolveDraftCoreCompOutputNotes` | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L92) |
 | `resolveDraftCoreVelocityCompSpans` | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L74) |
 | `resolveDraftVelocityCompSpans` | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L159) |
@@ -415,8 +415,8 @@
 | `saveGenerationProviderCheckpoint` | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L2146) |
 | `selectOffer` | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1375) |
 | `setCandidateCoreSubtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [core.ts](typescript/src/core.ts#L200) |
-| `setCandidateScoreSubtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [package.ts](typescript/src/package.ts#L3286) |
-| `setDraftScoreSubtitleAndReissueEvidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [package.ts](typescript/src/package.ts#L3292) |
+| `setCandidateScoreSubtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [package.ts](typescript/src/package.ts#L3288) |
+| `setDraftScoreSubtitleAndReissueEvidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [package.ts](typescript/src/package.ts#L3294) |
 | `stageDraftNoteSplits` | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L409) |
 | `stageDraftScaleAdditions` | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L87) |
 | `stageDraftTrackFreeze` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L201) |
@@ -426,11 +426,11 @@
 | `stageOstfpAudioVisitCompSelection` | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 | [production-audio.ts](typescript/src/production-audio.ts#L149) |
 | `stageOstfpNativeAudioRegionCrop` | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 | [production-audio.ts](typescript/src/production-audio.ts#L126) |
 | `stageOstfpNativeAudioRegionMove` | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 | [production-audio.ts](typescript/src/production-audio.ts#L138) |
-| `transferReviewedProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L6110) |
+| `transferReviewedProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L6115) |
 | `validateBaselineActiveGenerationContext` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1110) |
-| `validateCandidateAudioModel` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3196) |
-| `validateCandidateAudioTakeGroups` | テイクグループやCompの参照ミスを再生前に検出したい | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 | [package.ts](typescript/src/package.ts#L4325) |
+| `validateCandidateAudioModel` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3198) |
+| `validateCandidateAudioTakeGroups` | テイクグループやCompの参照ミスを再生前に検出したい | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 | [package.ts](typescript/src/package.ts#L4330) |
 | `validateCandidateCoreTakeGroups` | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 | [validation.ts](typescript/src/validation.ts#L1401) |
 | `validateCoreInterchange` | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 | [validation.ts](typescript/src/validation.ts#L10) |
 | `validateCoreResourceStructure` | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 | [validation.ts](typescript/src/validation.ts#L230) |
@@ -438,18 +438,18 @@
 | `validateCoreSpecialTrackReferences` | 専用トラックを開く前に、その参照先を確かめたい | 専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。 | [validation.ts](typescript/src/validation.ts#L69) |
 | `validateCoreTakeGroups` | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 | [validation.ts](typescript/src/validation.ts#L1395) |
 | `validateCoreVocalReferences` | 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい | 検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。 | [validation.ts](typescript/src/validation.ts#L55) |
-| `validateDraftAudioModel` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3191) |
+| `validateDraftAudioModel` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3193) |
 | `validateDraftAudioRenderMigrations` | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 | [conversion.ts](typescript/src/conversion.ts#L1407) |
 | `validateDraftAudioRenderScoreEdits` | 譜面メタデータ編集後に再発行したレンダー記録を確認したい | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 | [conversion.ts](typescript/src/conversion.ts#L1412) |
 | `validateGenerationCandidate` | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1859) |
 | `validateNativeOstfpHistory` | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 | [native-history.ts](typescript/src/native-history.ts#L20) |
-| `validateOstfp` | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 | [package.ts](typescript/src/package.ts#L3035) |
-| `validateOstfpAudioModel` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3201) |
-| `validateOstfpAudioTakeGroups` | テイクグループやCompの参照ミスを再生前に検出したい | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 | [package.ts](typescript/src/package.ts#L4320) |
-| `validateOstfpCoreResourceStructure` | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 | [package.ts](typescript/src/package.ts#L3000) |
-| `validateOstfpManifestAssetStructure` | 素材一覧と資源束縛を読み込む前に記述ミスを確認したい | Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。 | [package.ts](typescript/src/package.ts#L2970) |
-| `validateOstfpManifestStructure` | Manifest自体の記述を検査したい | Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。 | [package.ts](typescript/src/package.ts#L2977) |
-| `validateOstfpResourceStructure` | 譜面やDSP文書の資源行をまとめて点検したい | 対応する文書の資源構造について、文書ごとの問題箇所を取得できる。 | [package.ts](typescript/src/package.ts#L3008) |
+| `validateOstfp` | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 | [package.ts](typescript/src/package.ts#L3037) |
+| `validateOstfpAudioModel` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3203) |
+| `validateOstfpAudioTakeGroups` | テイクグループやCompの参照ミスを再生前に検出したい | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 | [package.ts](typescript/src/package.ts#L4325) |
+| `validateOstfpCoreResourceStructure` | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 | [package.ts](typescript/src/package.ts#L3002) |
+| `validateOstfpManifestAssetStructure` | 素材一覧と資源束縛を読み込む前に記述ミスを確認したい | Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。 | [package.ts](typescript/src/package.ts#L2972) |
+| `validateOstfpManifestStructure` | Manifest自体の記述を検査したい | Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。 | [package.ts](typescript/src/package.ts#L2979) |
+| `validateOstfpResourceStructure` | 譜面やDSP文書の資源行をまとめて点検したい | 対応する文書の資源構造について、文書ごとの問題箇所を取得できる。 | [package.ts](typescript/src/package.ts#L3010) |
 | `validateReproducibilityGraph` | 対応宣言を支える根拠の構造や参照を確認したい | グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L571) |
 | `verifyBaselineAudioRenderProjection` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1100) |
 | `verifyBaselinePreparedSessionProjection` | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 | [conversion.ts](typescript/src/conversion.ts#L1176) |
@@ -474,18 +474,18 @@
 | `verifyPackagedPcmAuditOrigins` | プロジェクトと一緒に渡されたPCM監査を点検したい | 対象パッケージで監査の記録や由来を検証できる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1119) |
 | `verifyPcmAuditRecord` | 音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい | 記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1091) |
 | `verifyPcmAuditScope` | 音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい | 記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1174) |
-| `writeCandidateAudioCompSelection` | 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい | 保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。 | [package.ts](typescript/src/package.ts#L5636) |
+| `writeCandidateAudioCompSelection` | 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい | 保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。 | [package.ts](typescript/src/package.ts#L5641) |
 | `writeDraftCoreCompOutputVelocities` | テイク編集で採用したCompの出力ノートに強弱を付けたい | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L114) |
 | `writeDraftCoreNoteSplits` | 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | 指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L19) |
 | `writeDraftCoreNoteVelocities` | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | 指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L446) |
 | `writeDraftCoreScaleAdditions` | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L61) |
 | `writeDraftCoreVelocityBatch` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L33) |
-| `writeOstfpAudioCompSelection` | 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい | 保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。 | [package.ts](typescript/src/package.ts#L5647) |
-| `writeOstfpCompOutputVelocities` | テイク編集で採用したCompの出力ノートに強弱を付けたい | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。 | [package.ts](typescript/src/package.ts#L5426) |
-| `writeOstfpNoteSplits` | 素材を含む.ostfpプロジェクトのノートを分割して保存したい | 対象クリップのノート分割と関連する束縛を反映したZIPを得られる。入力ZIPの識別情報と対応する構成を確認して使う。 | [package.ts](typescript/src/package.ts#L5493) |
-| `writeOstfpNoteVelocities` | .ostfpプロジェクトに含まれるノートの強弱を調整して保存したい | 選択したノートのベロシティと関連する束縛を更新したZIPを得る。対応するパッケージ構成で使う。 | [package.ts](typescript/src/package.ts#L5399) |
-| `writeOstfpScaleAdditions` | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 | [package.ts](typescript/src/package.ts#L5441) |
-| `writeOstfpVelocityBatch` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [package.ts](typescript/src/package.ts#L5413) |
+| `writeOstfpAudioCompSelection` | 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい | 保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。 | [package.ts](typescript/src/package.ts#L5652) |
+| `writeOstfpCompOutputVelocities` | テイク編集で採用したCompの出力ノートに強弱を付けたい | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。 | [package.ts](typescript/src/package.ts#L5431) |
+| `writeOstfpNoteSplits` | 素材を含む.ostfpプロジェクトのノートを分割して保存したい | 対象クリップのノート分割と関連する束縛を反映したZIPを得られる。入力ZIPの識別情報と対応する構成を確認して使う。 | [package.ts](typescript/src/package.ts#L5498) |
+| `writeOstfpNoteVelocities` | .ostfpプロジェクトに含まれるノートの強弱を調整して保存したい | 選択したノートのベロシティと関連する束縛を更新したZIPを得る。対応するパッケージ構成で使う。 | [package.ts](typescript/src/package.ts#L5404) |
+| `writeOstfpScaleAdditions` | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 | [package.ts](typescript/src/package.ts#L5446) |
+| `writeOstfpVelocityBatch` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [package.ts](typescript/src/package.ts#L5418) |
 
 ## TypeScript / JavaScript · storage/sqlite
 
@@ -499,7 +499,7 @@
 |---|---|---|---|
 | `AiConnectionManager` | DAWとプラグインから許可されたAI接続を再利用し、切断後に同じ生成ジョブを照会したい | 接続元・提供元・送信範囲を照合し、切断後の古い応答や二重送信を防ぐ。 | [_ai_connection.py](python/src/ostf_sdk/_ai_connection.py#L80) |
 | `ArtifactIdentity` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [__init__.py](python/src/ostf_sdk/__init__.py#L90) |
-| `AudioModelPlaybackError` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L5736) |
+| `AudioModelPlaybackError` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L5739) |
 | `BaselineActiveGenerationContextDiagnostic` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L476) |
 | `BaselineActiveGenerationContextValidation` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L484) |
 | `BaselineAudioRenderProjectionValidation` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1642) |
@@ -519,8 +519,8 @@
 | `BassProviderResult` | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 | [_bass_generation.py](python/src/ostf_sdk/_bass_generation.py#L41) |
 | `BoundInventoryInspection` | 受信した目録が手元の実ファイルに対応するかを調べたい | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L129) |
 | `ByteSequence` | 編集で入力バッファーが変わっても、読込時の原本を再利用したい | 上限内で元バイトを保持し、必要な範囲を後から読み出せる。 | [__init__.py](python/src/ostf_sdk/__init__.py#L110) |
-| `CandidateAudioCompRenderReference` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [_package.py](python/src/ostf_sdk/_package.py#L6330) |
-| `CandidateAudioCompSelectionInspection` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [_package.py](python/src/ostf_sdk/_package.py#L6337) |
+| `CandidateAudioCompRenderReference` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [_package.py](python/src/ostf_sdk/_package.py#L6333) |
+| `CandidateAudioCompSelectionInspection` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [_package.py](python/src/ostf_sdk/_package.py#L6340) |
 | `CandidateAudioRenderMigrationVerification` | 候補形式に移行したレンダーの根拠を確認したい | 履歴の草案資料から移行を再現し、対象ZIPとのバイト一致を検査できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1294) |
 | `CandidateGenerationInput` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [_native_generation.py](python/src/ostf_sdk/_native_generation.py#L32) |
 | `CandidateOstfpMigration` | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1172) |
@@ -532,7 +532,7 @@
 | `CoreResourceStructureDiagnostic` | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L231) |
 | `CoreResourceStructureInspection` | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L237) |
 | `CoreSongReferenceInspection` | 曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい | 検査対象のSong参照が解決するかを確認できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L32) |
-| `CoreSourceFramePosition` | 音声のイベントが半フレームの前後どちらに置かれたか知りたい | Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。 | [_package.py](python/src/ostf_sdk/_package.py#L1680) |
+| `CoreSourceFramePosition` | 音声のイベントが半フレームの前後どちらに置かれたか知りたい | Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。 | [_package.py](python/src/ostf_sdk/_package.py#L1681) |
 | `CoreSpecialTrackReferenceInspection` | 専用トラックを開く前に、その参照先を確かめたい | 専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L92) |
 | `CoreSubtitleEditPreview` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_core.py](python/src/ostf_sdk/_core.py#L212) |
 | `CoreSubtitlePresenceEditPreview` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_core.py](python/src/ostf_sdk/_core.py#L221) |
@@ -548,9 +548,9 @@
 | `DRAFT_VST3_TOOL_DISCOVERY_ID` | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L10) |
 | `Diagnostic` | 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい | 安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。 | [__init__.py](python/src/ostf_sdk/__init__.py#L75) |
 | `DraftAdoptionCheckpoint` | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L26) |
-| `DraftAudioModelDeferredRender` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3516) |
-| `DraftAudioModelDiagnostic` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3508) |
-| `DraftAudioModelValidation` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3524) |
+| `DraftAudioModelDeferredRender` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3517) |
+| `DraftAudioModelDiagnostic` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3509) |
+| `DraftAudioModelValidation` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3525) |
 | `DraftAudioRenderMigrationDiagnostic` | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L565) |
 | `DraftAudioRenderMigrationValidation` | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L573) |
 | `DraftAudioRenderMigrationVerification` | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L533) |
@@ -680,27 +680,27 @@
 | `NativeOstfpMigrationPlan` | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L39) |
 | `OstfpAudioCropCheck` | 採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい | 候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L309) |
 | `OstfpAudioSelectionDiagnostic` | 採用したテイクの切り出し位置・ゲイン・フェードにずれがないか点検したい | 候補リージョンと出力リージョンの比較状態、対象IDや理想のフレーム範囲を手掛かりに原因を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L201) |
-| `OstfpAudioTakeGroupValidation` | テイクグループやCompの参照ミスを再生前に検出したい | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L4607) |
+| `OstfpAudioTakeGroupValidation` | テイクグループやCompの参照ミスを再生前に検出したい | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L4610) |
 | `OstfpAudioVisitGroup` | 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい | Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L253) |
 | `OstfpAudioVisitInspection` | 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい | Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L321) |
 | `OstfpAudioVisitSegment` | 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい | Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L260) |
 | `OstfpAudioVisitSlice` | 繰り返しやジャンプを含む演奏で、どのテイクのどの部分を鳴らすか知りたい | Visitの区間と元の譜面位置を対応付け、選択されたCompや素材の使用範囲をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L294) |
 | `OstfpAutomationValue` | 再生カーソルの位置でどのパラメーター値を使うか表示したい | レーン、制御先、値の出典と評価値を対応付けて扱える。 | [_package.py](python/src/ostf_sdk/_package.py#L345) |
-| `OstfpCoreResourceStructureDiagnostic` | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L3294) |
-| `OstfpCoreResourceStructureInspection` | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L3349) |
-| `OstfpDocumentBytes` | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 | [_package.py](python/src/ostf_sdk/_package.py#L4671) |
+| `OstfpCoreResourceStructureDiagnostic` | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L3295) |
+| `OstfpCoreResourceStructureInspection` | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L3350) |
+| `OstfpDocumentBytes` | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 | [_package.py](python/src/ostf_sdk/_package.py#L4674) |
 | `OstfpFitPhase` | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 | [_package.py](python/src/ostf_sdk/_package.py#L286) |
 | `OstfpFixedVisitEvents` | 有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい | Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。 | [_package.py](python/src/ostf_sdk/_package.py#L500) |
 | `OstfpFixedVisitGate` | 有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい | Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。 | [_package.py](python/src/ostf_sdk/_package.py#L437) |
 | `OstfpFixedVisitMidiEvent` | 有限Visitの境界をまたぐMIDIノートやイベントを再生予定に載せたい | Visit内の発音・消音や離散イベントを元のトラック・クリップ・ノートに対応付けて扱える。 | [_package.py](python/src/ostf_sdk/_package.py#L449) |
 | `OstfpFrameFraction` | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 | [_package.py](python/src/ostf_sdk/_package.py#L269) |
 | `OstfpGenerationReissuePlan` | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L166) |
-| `OstfpInspection` | プロジェクト内の譜面と素材をたどりたい | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。 | [_package.py](python/src/ostf_sdk/_package.py#L566) |
-| `OstfpInterchangeOriginal` | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 | [_package.py](python/src/ostf_sdk/_package.py#L3265) |
+| `OstfpInspection` | プロジェクト内の譜面と素材をたどりたい | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。 | [_package.py](python/src/ostf_sdk/_package.py#L567) |
+| `OstfpInterchangeOriginal` | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 | [_package.py](python/src/ostf_sdk/_package.py#L3266) |
 | `OstfpLimits` | 大きすぎるプロジェクトを開く際のメモリ使用を制限したい | アーカイブのサイズ、メンバー数、展開量などに、呼び出し側で扱える上限を指定する。 | [_zip.py](python/src/ostf_sdk/_zip.py#L12) |
 | `OstfpLiveAudioInspection` | 演奏時に手動指定や起動順などの条件でテイクを選びたい | ライブ選択の条件を与え、使われるCompやリージョン、代替選択の理由を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L333) |
-| `OstfpManifestAssetStructureInspection` | 素材一覧と資源束縛を読み込む前に記述ミスを確認したい | Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。 | [_package.py](python/src/ostf_sdk/_package.py#L3299) |
-| `OstfpManifestStructureInspection` | Manifest自体の記述を検査したい | Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3317) |
+| `OstfpManifestAssetStructureInspection` | 素材一覧と資源束縛を読み込む前に記述ミスを確認したい | Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。 | [_package.py](python/src/ostf_sdk/_package.py#L3300) |
+| `OstfpManifestStructureInspection` | Manifest自体の記述を検査したい | Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3318) |
 | `OstfpMidiEntryOrder` | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L472) |
 | `OstfpMidiEntryProgram` | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L492) |
 | `OstfpMidiEntryState` | 曲の途中へジャンプしても、MIDI音色やコントローラーの開始状態を説明したい | 進入点でのイベント順、バンク・プログラム、引き継ぐ値や不確定な点を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L481) |
@@ -709,8 +709,8 @@
 | `OstfpMigrationEvidenceBinding` | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L75) |
 | `OstfpMigrationEvidenceExtraction` | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L102) |
 | `OstfpMigrationEvidenceResource` | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L82) |
-| `OstfpMigrationSource` | 旧版プロジェクトを移行してよいか事前に調べたい | 譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。 | [_package.py](python/src/ostf_sdk/_package.py#L4639) |
-| `OstfpNativeAudioRegionPlacement` | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 | [_package.py](python/src/ostf_sdk/_package.py#L1690) |
+| `OstfpMigrationSource` | 旧版プロジェクトを移行してよいか事前に調べたい | 譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。 | [_package.py](python/src/ostf_sdk/_package.py#L4642) |
+| `OstfpNativeAudioRegionPlacement` | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。 | [_package.py](python/src/ostf_sdk/_package.py#L1691) |
 | `OstfpNativePhase` | 音声リージョンの途中から再生するとき、元素材のどこを読むか計算したい | 開始・終了の位相やフレーム端数を保持し、境界の丸めや素材の終端処理を決められる。 | [_package.py](python/src/ostf_sdk/_package.py#L275) |
 | `OstfpNativeSidechainBindingStatus` | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 | [_package.py](python/src/ostf_sdk/_package.py#L532) |
 | `OstfpNativeSidechainPort` | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 | [_package.py](python/src/ostf_sdk/_package.py#L522) |
@@ -726,27 +726,27 @@
 | `OstfpPortableDeviceInspection` | デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい | 出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。 | [_package.py](python/src/ostf_sdk/_package.py#L133) |
 | `OstfpPortableRoutingInspection` | デバイスをPortable DSPで実現するのに必要なグラフと接続を調べたい | 出力ノードや資源参照、必要なサイドチェーンなど、実行を準備するための情報を確認できる。 | [_package.py](python/src/ostf_sdk/_package.py#L125) |
 | `OstfpPrefixInspection` | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 | [_ostfp.py](python/src/ostf_sdk/_ostfp.py#L13) |
-| `OstfpProductionDeviceSlot` | ミキサーのエフェクト列を保存時の順番と状態で表示したい | 各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。 | [_package.py](python/src/ostf_sdk/_package.py#L554) |
-| `OstfpProductionHostExtension` | 制作セッションのホスト拡張を扱えるアダプターへ渡したい | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 | [_package.py](python/src/ostf_sdk/_package.py#L6159) |
+| `OstfpProductionDeviceSlot` | ミキサーのエフェクト列を保存時の順番と状態で表示したい | 各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。 | [_package.py](python/src/ostf_sdk/_package.py#L555) |
+| `OstfpProductionHostExtension` | 制作セッションのホスト拡張を扱えるアダプターへ渡したい | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 | [_package.py](python/src/ostf_sdk/_package.py#L6162) |
 | `OstfpProductionRoute` | チャンネルの音がどの経路を通ってマスターへ届くか調べたい | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 | [_package.py](python/src/ostf_sdk/_package.py#L145) |
 | `OstfpProductionRoutingInspection` | チャンネルの音がどの経路を通ってマスターへ届くか調べたい | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 | [_package.py](python/src/ostf_sdk/_package.py#L160) |
 | `OstfpProductionRoutingIssue` | チャンネルの音がどの経路を通ってマスターへ届くか調べたい | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 | [_package.py](python/src/ostf_sdk/_package.py#L154) |
-| `OstfpProductionSidechain` | 保存済みのサイドチェーンの信号源とゲイン設定を取得したい | 接続IDから、送信元チャンネル、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。 | [_package.py](python/src/ostf_sdk/_package.py#L536) |
+| `OstfpProductionSidechain` | 保存済みのサイドチェーンの信号源とゲイン・パンを取得したい | 接続IDから、送信元チャンネルとパン、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。 | [_package.py](python/src/ostf_sdk/_package.py#L536) |
 | `OstfpRenderAlternativeInspection` | プラグインを使えない環境で、保存された代替レンダーを探したい | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L233) |
 | `OstfpResourceMetadataIssue` | グラフや付属文書から指した素材が使えない理由を調べたい | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L94) |
-| `OstfpResourceStructureInspection` | 譜面やDSP文書の資源行をまとめて点検したい | 対応する文書の資源構造について、文書ごとの問題箇所を取得できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3367) |
+| `OstfpResourceStructureInspection` | 譜面やDSP文書の資源行をまとめて点検したい | 対応する文書の資源構造について、文書ごとの問題箇所を取得できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3368) |
 | `OstfpResourceUseInspection` | グラフや付属文書から指した素材が使えない理由を調べたい | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L98) |
-| `OstfpScoreSubtitleEditPreview` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_package.py](python/src/ostf_sdk/_package.py#L4805) |
-| `OstfpScoreSubtitlePresenceEditPreview` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_package.py](python/src/ostf_sdk/_package.py#L4810) |
-| `OstfpScoreTitleEditPreview` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [_package.py](python/src/ostf_sdk/_package.py#L4800) |
-| `OstfpScoreTitleImpact` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [_package.py](python/src/ostf_sdk/_package.py#L4776) |
+| `OstfpScoreSubtitleEditPreview` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_package.py](python/src/ostf_sdk/_package.py#L4808) |
+| `OstfpScoreSubtitlePresenceEditPreview` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_package.py](python/src/ostf_sdk/_package.py#L4813) |
+| `OstfpScoreTitleEditPreview` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [_package.py](python/src/ostf_sdk/_package.py#L4803) |
+| `OstfpScoreTitleImpact` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [_package.py](python/src/ostf_sdk/_package.py#L4779) |
 | `OstfpSidechainInspection` | ソロ再生やサイドチェーンで実際に残る信号経路を確認したい | 選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L116) |
 | `OstfpSoloInspection` | ソロ再生やサイドチェーンで実際に残る信号経路を確認したい | 選択された音源チャンネルやサイドチェーンの接続・有効状態を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L394) |
 | `OstfpStoredRenderersInspection` | プラグインを使えない環境で、保存された代替レンダーを探したい | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L247) |
-| `OstfpValidationReport` | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3396) |
-| `OstfpVelocityEditReview` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L6126) |
-| `OstfpVelocityEditReviewError` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L6132) |
-| `OstfpVelocityEditScope` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L6139) |
+| `OstfpValidationReport` | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3397) |
+| `OstfpVelocityEditReview` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L6129) |
+| `OstfpVelocityEditReviewError` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L6135) |
+| `OstfpVelocityEditScope` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L6142) |
 | `OstfpVisitPlaybackInspection` | 同じ小節を再演したときのトラックごとの発音条件を知りたい | Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。 | [_package.py](python/src/ostf_sdk/_package.py#L512) |
 | `OstfpVisitScoreTrackInspection` | 同じ小節を再演したときのトラックごとの発音条件を知りたい | Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。 | [_package.py](python/src/ostf_sdk/_package.py#L423) |
 | `PCM_WAVE_S16LE_DECODER` | WAVE録音をどのデコーダーで読んだか記録したい | 対象のビット深度に合う識別子をdecodedAudio.decoderDescriptionに記録できる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1042) |
@@ -779,18 +779,18 @@
 | `ToolOperation` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L13) |
 | `ToolProposalRequest` | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L29) |
 | `UnboundOstfpResource` | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 | [_package.py](python/src/ostf_sdk/_package.py#L86) |
-| `add_candidate_production_host_extension` | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6429) |
+| `add_candidate_production_host_extension` | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6432) |
 | `add_core_subtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [_core.py](python/src/ostf_sdk/_core.py#L274) |
-| `add_ostfp_score_subtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L5938) |
+| `add_ostfp_score_subtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L5941) |
 | `adopt_draft_dsp_fallback_replacement` | DSPの代替レンダーを用いる生成候補を採用したい | 代替素材とその結び付きを確認して、対応する採用処理を進められる。 | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L101) |
 | `adopt_draft_generation_candidate` | 確認した生成候補をプロジェクトに採用したい | 採用条件を照合し、採用後の状態を得られる。候補を検査するだけなら検証操作を使う。 | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L66) |
 | `adopt_draft_render_replacement_candidate` | 古いレンダーを検査済み候補に差し替えたい | 対応するレンダー交換の採用状態を得られる。 | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L81) |
 | `advance_efficient_proposal_status` | 提案がどの段階にあるかを記録し、相手に伝えたい | 初期状態の作成、状態遷移、受信状態の確認をそれぞれの操作で扱える。診断は状態の問題を説明する。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L1566) |
 | `append_candidate_history_snapshot` | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L484) |
-| `append_candidate_history_snapshot_and_reissue_evidence` | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 | [_package.py](python/src/ostf_sdk/_package.py#L3611) |
+| `append_candidate_history_snapshot_and_reissue_evidence` | 現在のプロジェクトに戻れるチェックポイントを残したい | 入力ZIPを名前付き履歴として保存できる。根拠再発行を伴う操作では対応する資料も更新する。 | [_package.py](python/src/ostf_sdk/_package.py#L3612) |
 | `assemble_efficient_blob` | 分割転送した素材を受信側で復元したい | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L511) |
 | `attach_baseline_generation_context` | 作成した5.4生成Contextをプロジェクトと一緒に渡したい | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L428) |
-| `attach_draft_package_evidence` | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 | [_package.py](python/src/ostf_sdk/_package.py#L3578) |
+| `attach_draft_package_evidence` | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 | [_package.py](python/src/ostf_sdk/_package.py#L3579) |
 | `attach_draft_session_snapshot` | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 | [_native_session.py](python/src/ostf_sdk/_native_session.py#L324) |
 | `author_baseline_generation_context` | 5.4の生成サービスに、今回の入力曲を明示したい | 指定した楽曲スナップショットに結び付くContext文書を作成できる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L392) |
 | `author_baseline_prepared_session` | 5.4の参加者に共通の譜面でセッションを準備したい | 参加者と譜面を結び付けた、開始位置を持たない0.7版の準備済みスナップショットを作れる。 | [_native_session.py](python/src/ostf_sdk/_native_session.py#L755) |
@@ -830,7 +830,7 @@
 | `expand_lite` | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 | [_lite.py](python/src/ostf_sdk/_lite.py#L355) |
 | `expand_lite_bytes` | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 | [_lite.py](python/src/ostf_sdk/_lite.py#L21) |
 | `extract_draft_ostfp_baseline_blocked_companions` | 5.4に戻せない付随文書も元の状態で保管したい | 投影できなかったメンバーを元ZIPの識別情報と一緒に取り出せる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1447) |
-| `extract_ostfp_interchange_original` | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 | [_package.py](python/src/ostf_sdk/_package.py#L3273) |
+| `extract_ostfp_interchange_original` | 取り込み時に保存した外部形式の原本を取り出したい | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 | [_package.py](python/src/ostf_sdk/_package.py#L3274) |
 | `extract_ostfp_migration_evidence` | 移行に伴い再発行すべき既存の根拠資料を特定したい | 元の資料・参照・素材の対応を調べ、5.4で記録された根拠を取り出せる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L107) |
 | `extract_ostfp_migration_review_companions` | 移行後に人のレビューが必要な付随資料を保管したい | 参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1457) |
 | `generate_bass` | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 | [_bass_generation.py](python/src/ostf_sdk/_bass_generation.py#L106) |
@@ -841,10 +841,10 @@
 | `identify_bytes` | 別の保存時点や転送先のデータが元のバイト列と同じか照合したい | SHA-256を比較に使える。成果物の識別情報には全体のバイト長も含まれる。 | [__init__.py](python/src/ostf_sdk/__init__.py#L162) |
 | `initialize_baseline_session_history` | セッションの状態変更を記録し、再開時に読み直したい | 開始履歴を用意し、受理したイベントを確定して、記録された履歴を取得できる。 | [_baseline_session_storage.py](python/src/ostf_sdk/_baseline_session_storage.py#L54) |
 | `initialize_draft_adoption` | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L59) |
-| `insert_ostfp_device_automation_point` | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6590) |
+| `insert_ostfp_device_automation_point` | 空いているSource Tickにデバイスのステップオートメーション点を追加したい | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6593) |
 | `inspect_baseline_session_state_event` | 参加者から届いた状態変更を受理できるか判断したい | ホストが保持するリビジョンと0.7版のイベントを照合できる。 | [_native_session.py](python/src/ostf_sdk/_native_session.py#L452) |
 | `inspect_bound_inventory` | 受信した目録が手元の実ファイルに対応するかを調べたい | 目録と指定した資料の対応を点検して、確認できた範囲を扱える。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L245) |
-| `inspect_candidate_audio_comp_selection` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [_package.py](python/src/ostf_sdk/_package.py#L6345) |
+| `inspect_candidate_audio_comp_selection` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [_package.py](python/src/ostf_sdk/_package.py#L6348) |
 | `inspect_candidate_generation_input` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [_native_generation.py](python/src/ostf_sdk/_native_generation.py#L42) |
 | `inspect_core` | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 | [_core.py](python/src/ostf_sdk/_core.py#L28) |
 | `inspect_core_migration_source` | 旧版Scoreを移行する前に何が引っかかるか知りたい | 原本、版、素材宣言、移行を妨げる項目を確認できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L769) |
@@ -857,7 +857,7 @@
 | `inspect_draft_ostfp_track_freezes` | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L163) |
 | `inspect_draft_track_freezes` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L97) |
 | `inspect_edition_generation_context` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L506) |
-| `inspect_edition_ostfp` | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3847) |
+| `inspect_edition_ostfp` | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3848) |
 | `inspect_efficient_blob_chunk` | 分割して届いた素材の断片を点検したい | チャンクの位置・識別情報を読んで、対象素材のどの部分に当たるか確認できる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L481) |
 | `inspect_efficient_blob_request` | 大きな素材のどのバイト範囲を相手が要求しているか知りたい | Blob要求に基づき、送信対象の範囲を決められる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L468) |
 | `inspect_efficient_commit_request` | 編集案を確定するよう要求されたホストで内容を点検したい | コミット要求の対象と条件を読み、現在の状態と照合する準備ができる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L1632) |
@@ -885,15 +885,15 @@
 | `inspect_migrated_generation_lineage` | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L289) |
 | `inspect_native_core_candidate` | 6.0.0の単体Scoreを版指定で読みたい | 6.0.0のヘッダーと対応範囲を検査し、原本と基本情報を取り出せる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L193) |
 | `inspect_native_core_draft` | 初期の実験版Coreを開きたい | 草案の識別子に対応する読取経路で、原本と譜面概要を得られる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L188) |
-| `inspect_native_ostfp_candidate` | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 | [_package.py](python/src/ostf_sdk/_package.py#L3841) |
-| `inspect_native_ostfp_draft` | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 | [_package.py](python/src/ostf_sdk/_package.py#L3501) |
-| `inspect_ostfp` | プロジェクト内の譜面と素材をたどりたい | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。 | [_package.py](python/src/ostf_sdk/_package.py#L3207) |
-| `inspect_ostfp_audio_comp_selection` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [_package.py](python/src/ostf_sdk/_package.py#L6354) |
+| `inspect_native_ostfp_candidate` | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 | [_package.py](python/src/ostf_sdk/_package.py#L3842) |
+| `inspect_native_ostfp_draft` | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。 | [_package.py](python/src/ostf_sdk/_package.py#L3502) |
+| `inspect_ostfp` | プロジェクト内の譜面と素材をたどりたい | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。 | [_package.py](python/src/ostf_sdk/_package.py#L3208) |
+| `inspect_ostfp_audio_comp_selection` | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 | [_package.py](python/src/ostf_sdk/_package.py#L6357) |
 | `inspect_ostfp_host_inventory` | 読み込む前に、ホストが扱う必要のある文書や素材を棚卸ししたい | 受け取ったプロジェクトの収録内容を列挙できる。外部素材の取得はホストが行う。 | [_ostfp_host_inventory.py](python/src/ostf_sdk/_ostfp_host_inventory.py#L8) |
-| `inspect_ostfp_migration_source` | 旧版プロジェクトを移行してよいか事前に調べたい | 譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。 | [_package.py](python/src/ostf_sdk/_package.py#L4706) |
+| `inspect_ostfp_migration_source` | 旧版プロジェクトを移行してよいか事前に調べたい | 譜面とパッケージの版、文書・素材の一覧、移行を妨げる項目と原本を確認できる。 | [_package.py](python/src/ostf_sdk/_package.py#L4709) |
 | `inspect_ostfp_prefix` | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 | [_ostfp.py](python/src/ostf_sdk/_ostfp.py#L18) |
-| `inspect_ostfp_production_host_extension` | 制作セッションのホスト拡張を扱えるアダプターへ渡したい | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 | [_package.py](python/src/ostf_sdk/_package.py#L6167) |
-| `inspect_ostfp_velocity_edit_scope` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L6145) |
+| `inspect_ostfp_production_host_extension` | 制作セッションのホスト拡張を扱えるアダプターへ渡したい | 対象拡張のデータと所属文書を特定し、汎用SDKで内部形式を解釈せずに引き渡せる。 | [_package.py](python/src/ostf_sdk/_package.py#L6170) |
+| `inspect_ostfp_velocity_edit_scope` | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L6148) |
 | `inspect_packaged_observation_availability` | 再現性の観測に使われた素材がそろっているか確認したい | 観測の参照と資料の対応や、パッケージから取得できる素材を確認できる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L434) |
 | `inspect_score_performance_plan_route` | リピートやジャンプのある曲で、どの小節をどんな順番で通るか確認したい | 有限の演奏計画に保存されたVisitと区間の順序から、譜面上の位置と演奏順を対応付けられる。 | [_native_session.py](python/src/ostf_sdk/_native_session.py#L123) |
 | `inspect_supplied_core_resource` | 単体スコアに記録した素材IDと受け取ったファイルを照合したい | 指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L253) |
@@ -909,9 +909,9 @@
 | `materialize_bass_candidate` | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 | [_bass_generation.py](python/src/ostf_sdk/_bass_generation.py#L126) |
 | `materialize_harmony_candidate` | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 | [_music_generation.py](python/src/ostf_sdk/_music_generation.py#L251) |
 | `materialize_melody_candidate` | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 | [_melody_generation.py](python/src/ostf_sdk/_melody_generation.py#L291) |
-| `materialize_ostfp_harmony_candidate` | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 | [_package.py](python/src/ostf_sdk/_package.py#L6039) |
-| `materialize_ostfp_melody_candidate` | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [_package.py](python/src/ostf_sdk/_package.py#L6053) |
-| `materialize_ostfp_phrase_candidate` | 3パートのフレーズを一度に既存プロジェクトへ反映したい | 元のOSTFPとCoreを照合し、3つの候補をまとめて採用する。対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [_package.py](python/src/ostf_sdk/_package.py#L6067) |
+| `materialize_ostfp_harmony_candidate` | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 | [_package.py](python/src/ostf_sdk/_package.py#L6042) |
+| `materialize_ostfp_melody_candidate` | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [_package.py](python/src/ostf_sdk/_package.py#L6056) |
+| `materialize_ostfp_phrase_candidate` | 3パートのフレーズを一度に既存プロジェクトへ反映したい | 元のOSTFPとCoreを照合し、3つの候補をまとめて採用する。対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 | [_package.py](python/src/ostf_sdk/_package.py#L6070) |
 | `materialize_phrase_candidate` | 確認した3パートを一度にスコアへ反映したい | すべてを同じ元バイトと照合し、選択クリップ3つのノートを含む別のCoreを得る。 | [_phrase_generation.py](python/src/ostf_sdk/_phrase_generation.py#L89) |
 | `materialize_rhythm_candidate` | ビート候補を照合し指定クリップに反映したい | 元Coreを照合し、指定クリップにスロットを参照するノートを追加した別のCoreを得る。 | [_rhythm_generation.py](python/src/ostf_sdk/_rhythm_generation.py#L183) |
 | `migrate_core_to_native_draft` | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L962) |
@@ -920,8 +920,8 @@
 | `migrate_draft_ostfp_to_candidate` | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1180) |
 | `migrate_ostfp_to_native_draft` | 5.4プロジェクトから草案形式のパッケージを作りたい | 対応する版へ移行したZIPを得て、後から移行元をたどれる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1088) |
 | `negotiate_draft_tool` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L87) |
-| `open_project` | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 | [_package.py](python/src/ostf_sdk/_package.py#L3238) |
-| `package_score` | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L3214) |
+| `open_project` | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 | [_package.py](python/src/ostf_sdk/_package.py#L3239) |
+| `package_score` | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L3215) |
 | `parse_draft_note_splits` | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [_tool_note_split.py](python/src/ostf_sdk/_tool_note_split.py#L455) |
 | `parse_draft_scale_additions` | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L138) |
 | `parse_draft_tool_description` | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L65) |
@@ -935,10 +935,10 @@
 | `preview_core_subtitle_edit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_core.py](python/src/ostf_sdk/_core.py#L229) |
 | `preview_core_subtitle_removal` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_core.py](python/src/ostf_sdk/_core.py#L245) |
 | `preview_core_title_edit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [_core.py](python/src/ostf_sdk/_core.py#L164) |
-| `preview_ostfp_score_subtitle_addition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [_package.py](python/src/ostf_sdk/_package.py#L5844) |
-| `preview_ostfp_score_subtitle_edit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_package.py](python/src/ostf_sdk/_package.py#L5833) |
-| `preview_ostfp_score_subtitle_removal` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_package.py](python/src/ostf_sdk/_package.py#L5855) |
-| `preview_ostfp_score_title_edit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [_package.py](python/src/ostf_sdk/_package.py#L5822) |
+| `preview_ostfp_score_subtitle_addition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [_package.py](python/src/ostf_sdk/_package.py#L5847) |
+| `preview_ostfp_score_subtitle_edit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_package.py](python/src/ostf_sdk/_package.py#L5836) |
+| `preview_ostfp_score_subtitle_removal` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_package.py](python/src/ostf_sdk/_package.py#L5858) |
+| `preview_ostfp_score_title_edit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [_package.py](python/src/ostf_sdk/_package.py#L5825) |
 | `project_candidate_core_to_baseline` | 古いDAWに渡すために対応する6.0譜面を5.4へ戻したい | 再移行で元の譜面を再現できる範囲で、5.4 Coreの投影結果を得られる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1030) |
 | `project_candidate_ostfp_to_baseline` | 対応する制作プロジェクトを5.4アプリで開ける形にしたい | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1504) |
 | `project_core_to_lite` | 曲情報の一部を省略してLiteで交換したい | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 | [_lite.py](python/src/ostf_sdk/_lite.py#L68) |
@@ -954,37 +954,37 @@
 | `read_core_midi_event_window` | コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい | 指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L2177) |
 | `read_core_note_window` | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。 | [_validation.py](python/src/ostf_sdk/_validation.py#L1839) |
 | `read_core_phoneme_window` | 歌唱エディターでノートに先行する子音の位置を表示したい | 音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L2089) |
-| `read_core_source_frame_positions` | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 | [_package.py](python/src/ostf_sdk/_package.py#L1704) |
+| `read_core_source_frame_positions` | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 | [_package.py](python/src/ostf_sdk/_package.py#L1705) |
 | `read_core_visit_note_window` | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | 演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L1934) |
 | `read_draft_adoption` | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L32) |
 | `read_draft_scale_context` | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L29) |
 | `read_generation_provider_submission` | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2861) |
 | `read_lite_note_window` | 小さなLite譜面で、表示中の小節に重なる旋律だけを読みたい | 960 PPQで展開したノートの元の開始・終了、音高、指定されたベロシティを取得できる。 | [_lite_note_window.py](python/src/ostf_sdk/_lite_note_window.py#L17) |
-| `read_ostfp_document_bytes` | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 | [_package.py](python/src/ostf_sdk/_package.py#L4680) |
+| `read_ostfp_document_bytes` | パッケージから特定のScoreや付属文書を原本のまま取り出したい | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 | [_package.py](python/src/ostf_sdk/_package.py#L4683) |
 | `recompute_implementation_observation_equality` | 再現性レポートの一致判定を実データで追試したい | 検証した参照先を使い、対象の一致条件を評価できる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L928) |
 | `recompute_implementation_observation_pcm` | 異なるビット深度の録音にどれだけ差があるか調べたい | 16・24ビットのWAVEを同じ振幅単位で比較し、最大誤差またはRMSを確認できる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1266) |
 | `recompute_packaged_observation` | パッケージ内の観測結果を、指定した根拠資料を使って追試したい | パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L460) |
 | `reconstruct_efficient_blob_recipe` | 分割転送した素材を受信側で復元したい | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L962) |
 | `record_packaged_equality_observation` | ローカル素材の一致を検証し、今回の観測として記録したい | 固定版の対応条件について比較を実行し、その結果を記録できる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L969) |
-| `remove_candidate_production_host_extension` | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6455) |
+| `remove_candidate_production_host_extension` | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6458) |
 | `remove_core_subtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [_core.py](python/src/ostf_sdk/_core.py#L281) |
-| `remove_ostfp_device_automation_point` | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6598) |
-| `remove_ostfp_score_subtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L5946) |
+| `remove_ostfp_device_automation_point` | デバイスのステップオートメーション点を1点削除したい | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6601) |
+| `remove_ostfp_score_subtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L5949) |
 | `render_portable_dsp_serial` | 保存済みのDSPグラフで音声を処理し、必要ならコンプレッサーに別の検出信号を渡したい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。外部検出信号は入力ポートIDで指定できる。 | [_dsp_render.py](python/src/ostf_sdk/_dsp_render.py#L534) |
 | `replace_candidate_core_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_core.py](python/src/ostf_sdk/_core.py#L196) |
-| `replace_candidate_package_title_and_reissue_evidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L3623) |
-| `replace_candidate_production_host_extension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L6421) |
-| `replace_candidate_score_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_package.py](python/src/ostf_sdk/_package.py#L3694) |
+| `replace_candidate_package_title_and_reissue_evidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L3624) |
+| `replace_candidate_production_host_extension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L6424) |
+| `replace_candidate_score_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_package.py](python/src/ostf_sdk/_package.py#L3695) |
 | `replace_core_subtitle` | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 | [_core.py](python/src/ostf_sdk/_core.py#L267) |
 | `replace_core_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_core.py](python/src/ostf_sdk/_core.py#L189) |
-| `replace_draft_package_title_and_reissue_evidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L3604) |
-| `replace_draft_score_title_and_reissue_evidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [_package.py](python/src/ostf_sdk/_package.py#L3633) |
-| `replace_minimal_ostfp_score_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_package.py](python/src/ostf_sdk/_package.py#L5916) |
-| `replace_ostfp_device_automation_point` | デバイスの保存済みステップオートメーションを1点編集したい | 元のZIPを照合し、指定したSource Tickの正規化値とProduction文書のハッシュを更新したOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6582) |
-| `replace_ostfp_plugin_state` | 既存のプラグインスロットに編集後の状態を保存したい | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6462) |
-| `replace_ostfp_score_subtitle` | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L5930) |
-| `replace_ostfp_score_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_package.py](python/src/ostf_sdk/_package.py#L5923) |
-| `replace_ostfp_sidechain_gain` | コンプレッサーなどの検出入力に送る静的なゲインを保存したい | 元のZIP、接続ID、送信先デバイスIDを照合し、接続ゲインとProduction文書のハッシュを更新したOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6532) |
+| `replace_draft_package_title_and_reissue_evidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L3605) |
+| `replace_draft_score_title_and_reissue_evidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [_package.py](python/src/ostf_sdk/_package.py#L3634) |
+| `replace_minimal_ostfp_score_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_package.py](python/src/ostf_sdk/_package.py#L5919) |
+| `replace_ostfp_device_automation_point` | デバイスの保存済みステップオートメーションを1点編集したい | 元のZIPを照合し、指定したSource Tickの正規化値とProduction文書のハッシュを更新したOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6585) |
+| `replace_ostfp_plugin_state` | 既存のプラグインスロットに編集後の状態を保存したい | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6465) |
+| `replace_ostfp_score_subtitle` | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L5933) |
+| `replace_ostfp_score_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_package.py](python/src/ostf_sdk/_package.py#L5926) |
+| `replace_ostfp_sidechain_gain` | コンプレッサーなどの検出入力に送る静的なゲインを保存したい | 元のZIP、接続ID、送信先デバイスIDを照合し、接続ゲインとProduction文書のハッシュを更新したOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6535) |
 | `resolve_draft_core_comp_output_notes` | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L83) |
 | `resolve_draft_core_velocity_comp_spans` | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L64) |
 | `resolve_draft_velocity_comp_spans` | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L150) |
@@ -1005,8 +1005,8 @@
 | `save_generation_provider_checkpoint` | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L2531) |
 | `select_offer` | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1398) |
 | `set_candidate_core_subtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [_core.py](python/src/ostf_sdk/_core.py#L203) |
-| `set_candidate_score_subtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3700) |
-| `set_draft_score_subtitle_and_reissue_evidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [_package.py](python/src/ostf_sdk/_package.py#L3642) |
+| `set_candidate_score_subtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3701) |
+| `set_draft_score_subtitle_and_reissue_evidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [_package.py](python/src/ostf_sdk/_package.py#L3643) |
 | `stage_draft_note_splits` | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 | [_tool_note_split.py](python/src/ostf_sdk/_tool_note_split.py#L426) |
 | `stage_draft_scale_additions` | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L97) |
 | `stage_draft_track_freeze` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L214) |
@@ -1016,11 +1016,11 @@
 | `stage_ostfp_audio_visit_comp_selection` | 繰り返す区間の一回だけ別のテイクを使うか、無音にしたい | 指定したVisitのComp選択を保存する候補を作る。Take Groupの既定の選択と他のVisitの設定を保持する。 | [_production_audio.py](python/src/ostf_sdk/_production_audio.py#L148) |
 | `stage_ostfp_native_audio_region_crop` | 束縛済みの音声リージョンで、元のWAVのどこから何フレームを鳴らすか変更したい | 編集元の識別子とフレーム範囲を照合し、保存候補のOSTFPを取得できる。ホストが確定とUndoを管理する。 | [_production_audio.py](python/src/ostf_sdk/_production_audio.py#L125) |
 | `stage_ostfp_native_audio_region_move` | 束縛済みの音声リージョンを曲の別の位置に移したい | 指定したSource Tickから始まる保存候補のOSTFPを取得できる。リージョンの長さとWAVの切り出し範囲は保持する。 | [_production_audio.py](python/src/ostf_sdk/_production_audio.py#L138) |
-| `transfer_reviewed_production_host_extension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L6437) |
+| `transfer_reviewed_production_host_extension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L6440) |
 | `validate_baseline_active_generation_context` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L493) |
 | `validate_baseline_audio_render_projections` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1662) |
-| `validate_candidate_audio_model` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3547) |
-| `validate_candidate_audio_take_groups` | テイクグループやCompの参照ミスを再生前に検出したい | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L4761) |
+| `validate_candidate_audio_model` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3548) |
+| `validate_candidate_audio_take_groups` | テイクグループやCompの参照ミスを再生前に検出したい | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L4764) |
 | `validate_candidate_core_take_groups` | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 | [_validation.py](python/src/ostf_sdk/_validation.py#L1617) |
 | `validate_core_interchange` | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L23) |
 | `validate_core_resource_structure` | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L276) |
@@ -1028,18 +1028,18 @@
 | `validate_core_special_track_references` | 専用トラックを開く前に、その参照先を確かめたい | 専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L97) |
 | `validate_core_take_groups` | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 | [_validation.py](python/src/ostf_sdk/_validation.py#L1611) |
 | `validate_core_vocal_references` | 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい | 検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L79) |
-| `validate_draft_audio_model` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3542) |
+| `validate_draft_audio_model` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3543) |
 | `validate_draft_audio_render_migrations` | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L754) |
 | `validate_draft_audio_render_score_edits` | 譜面メタデータ編集後に再発行したレンダー記録を確認したい | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L762) |
 | `validate_generation_candidate` | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L1404) |
 | `validate_native_ostfp_history` | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 | [_native_history.py](python/src/ostf_sdk/_native_history.py#L42) |
-| `validate_ostfp` | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3407) |
-| `validate_ostfp_audio_model` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3552) |
-| `validate_ostfp_audio_take_groups` | テイクグループやCompの参照ミスを再生前に検出したい | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L4754) |
-| `validate_ostfp_core_resource_structure` | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L3355) |
-| `validate_ostfp_manifest_asset_structure` | 素材一覧と資源束縛を読み込む前に記述ミスを確認したい | Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。 | [_package.py](python/src/ostf_sdk/_package.py#L3306) |
-| `validate_ostfp_manifest_structure` | Manifest自体の記述を検査したい | Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3324) |
-| `validate_ostfp_resource_structure` | 譜面やDSP文書の資源行をまとめて点検したい | 対応する文書の資源構造について、文書ごとの問題箇所を取得できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3373) |
+| `validate_ostfp` | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3408) |
+| `validate_ostfp_audio_model` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3553) |
+| `validate_ostfp_audio_take_groups` | テイクグループやCompの参照ミスを再生前に検出したい | 対応するProductionのテイク構成について、所属や選択の問題箇所を調べられる。 | [_package.py](python/src/ostf_sdk/_package.py#L4757) |
+| `validate_ostfp_core_resource_structure` | 内包Scoreの資源宣言で不正な行を見つけたい | 対象のメンバーと診断の位置から、直すべき宣言をたどれる。 | [_package.py](python/src/ostf_sdk/_package.py#L3356) |
+| `validate_ostfp_manifest_asset_structure` | 素材一覧と資源束縛を読み込む前に記述ミスを確認したい | Manifestの素材行・束縛行を構造診断し、修正対象を絞れる。 | [_package.py](python/src/ostf_sdk/_package.py#L3307) |
+| `validate_ostfp_manifest_structure` | Manifest自体の記述を検査したい | Manifestの構造上の問題を、パッケージ全体の検査と分けて特定できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3325) |
+| `validate_ostfp_resource_structure` | 譜面やDSP文書の資源行をまとめて点検したい | 対応する文書の資源構造について、文書ごとの問題箇所を取得できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3374) |
 | `validate_reproducibility_graph` | 対応宣言を支える根拠の構造や参照を確認したい | グラフ検査は文書内の関係を扱う。プロファイルの根拠検査には照合対象の外部資料を渡す。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L665) |
 | `verify_baseline_audio_render_projection` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1648) |
 | `verify_baseline_prepared_session_projection` | 5.4対応ホストに移したセッションを別の参加者が追試できるようにしたい | 状態履歴を0.7として再発行できる。投影検証には別途用意した参加者一覧を使う。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1740) |
@@ -1064,15 +1064,15 @@
 | `verify_packaged_pcm_audit_origins` | プロジェクトと一緒に渡されたPCM監査を点検したい | 対象パッケージで監査の記録や由来を検証できる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1162) |
 | `verify_pcm_audit_record` | 音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい | 記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1136) |
 | `verify_pcm_audit_scope` | 音声比較の監査記録が今回の対象や比較条件に対応するか確かめたい | 記録単位または対象範囲単位で照合できる。波形の編集には音声処理の項目を使う。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1218) |
-| `write_candidate_audio_comp_selection` | 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい | 保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L6213) |
+| `write_candidate_audio_comp_selection` | 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい | 保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L6216) |
 | `write_draft_core_comp_output_velocities` | テイク編集で採用したCompの出力ノートに強弱を付けたい | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L110) |
 | `write_draft_core_note_splits` | 単体の.ostf譜面で、長い1音を刻んで途中に休符を入れたい | 指定したクリップ内のノートを分割したCoreを取得できる。打点ごとに開始・終了・強さを指定する。 | [_tool_note_split.py](python/src/ostf_sdk/_tool_note_split.py#L20) |
 | `write_draft_core_note_velocities` | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | 指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L336) |
 | `write_draft_core_scale_additions` | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L70) |
 | `write_draft_core_velocity_batch` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L29) |
-| `write_ostfp_audio_comp_selection` | 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい | 保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L6222) |
-| `write_ostfp_comp_output_velocities` | テイク編集で採用したCompの出力ノートに強弱を付けたい | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L5990) |
-| `write_ostfp_note_splits` | 素材を含む.ostfpプロジェクトのノートを分割して保存したい | 対象クリップのノート分割と関連する束縛を反映したZIPを得られる。入力ZIPの識別情報と対応する構成を確認して使う。 | [_package.py](python/src/ostf_sdk/_package.py#L6023) |
-| `write_ostfp_note_velocities` | .ostfpプロジェクトに含まれるノートの強弱を調整して保存したい | 選択したノートのベロシティと関連する束縛を更新したZIPを得る。対応するパッケージ構成で使う。 | [_package.py](python/src/ostf_sdk/_package.py#L5959) |
-| `write_ostfp_scale_additions` | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6008) |
-| `write_ostfp_velocity_batch` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [_package.py](python/src/ostf_sdk/_package.py#L5975) |
+| `write_ostfp_audio_comp_selection` | 編集済みの候補テイクから、次に開いたときに選ばれるAudio Compを切り替えたい | 保存時の選択を更新したパッケージを得られる。切替後の音声の合成は再生側で行う。 | [_package.py](python/src/ostf_sdk/_package.py#L6225) |
+| `write_ostfp_comp_output_velocities` | テイク編集で採用したCompの出力ノートに強弱を付けたい | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L5993) |
+| `write_ostfp_note_splits` | 素材を含む.ostfpプロジェクトのノートを分割して保存したい | 対象クリップのノート分割と関連する束縛を反映したZIPを得られる。入力ZIPの識別情報と対応する構成を確認して使う。 | [_package.py](python/src/ostf_sdk/_package.py#L6026) |
+| `write_ostfp_note_velocities` | .ostfpプロジェクトに含まれるノートの強弱を調整して保存したい | 選択したノートのベロシティと関連する束縛を更新したZIPを得る。対応するパッケージ構成で使う。 | [_package.py](python/src/ostf_sdk/_package.py#L5962) |
+| `write_ostfp_scale_additions` | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6011) |
+| `write_ostfp_velocity_batch` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [_package.py](python/src/ostf_sdk/_package.py#L5978) |

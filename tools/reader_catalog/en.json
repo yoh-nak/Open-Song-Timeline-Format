@@ -1,4 +1,9 @@
 {
+  "サイドチェーンの送信元から保存済みのパンを取得できるようにした。参考ホストのステレオバランスで、パンを右へ寄せるとポストフェーダーの左側だけが小さくなり、プリフェーダーの信号にはパンもフェーダーもかからないことを照合した。Visitの指定解除とUndoでも保存したパンを保持した。": "The sidechain reader exposes the saved source pan. The reference hosts verified that panning right reduces only the left post-fader level and that neither pan nor the fader affects the pre-fader signal. Clearing and undoing the Visit override preserved the saved pan.",
+  "保存したパンをサイドチェーンの読み取り結果に加える": "Expose saved pan in sidechain inspection",
+  "保存済みのサイドチェーンの信号源とゲイン・パンを取得したい": "Read a saved sidechain source, gain and pan",
+  "保存済みのサイドチェーンの信号源とゲイン・パンを取得したい。": "Read a saved sidechain source, gain and pan.",
+  "接続IDから、送信元チャンネルとパン、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。": "Use the connection ID to read the source channel and pan, destination device and port, gain, tap and mute controls.",
   "ステレオWAVの指定範囲をチャンネル別のFIR係数として読み、各チャンネルの畳み込みと、コンプレッサーが左右に適用する共通ゲインを両SDKで照合した。Visitの指定解除と無音を試し、保存・UndoでWAVとルーティングを保持した。ステレオの係数が必要な設定でモノラルWAVを参照すると編集を拒否した。": "The two SDKs read a stereo WAV window as separate FIR coefficients and matched the convolution on each channel and the compressor gain shared by both channels. The checks covered clearing the Visit override, silence, and preserving the WAV and routing through Save and Undo. Editing was refused when a mono WAV was supplied for separate stereo coefficients.",
   "左右別のWAV係数でサイドチェーンを処理する": "Process a sidechain with separate left and right WAV coefficients",
   "OSTFPに保存したWAVの途中から2フレームを係数として読み、インライン版と同じ出力を確認した。Visitの指定解除を保存してもWAVのバイト列を保持する。フレーム範囲、サンプルレート、チャンネル数が宣言と合わない場合は編集を拒否した。": "Reading two frames from inside an OSTFP WAV as FIR coefficients reproduced the inline output. Saving the cleared Visit override preserved the WAV bytes. The edit was refused when the frame range, sample rate or channel count disagreed with the declaration.",

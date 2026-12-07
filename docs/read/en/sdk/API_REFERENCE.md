@@ -1544,11 +1544,11 @@ A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty 
 
 ## Read saved sidechain controls
 
-Use `project.inspectProductionSidechain(connectionId)` or Python's `project.inspect_production_sidechain(connection_id)` to get an `OstfpProductionSidechain`. The immutable result names the source channel and its saved width, gain and mute, the target channel, device and port, and the connection gain, tap point, mute-follow and enabled flag.
+Use `project.inspectProductionSidechain(connectionId)` or Python's `project.inspect_production_sidechain(connection_id)` to get an `OstfpProductionSidechain`. The immutable result names the source channel and its saved width, gain, pan and mute, the target channel, device and port, and the connection gain, tap point, mute-follow and enabled flag.
 
 To populate a device's sidechain panel, call `project.inspectProductionSidechains(deviceId)` or Python's `project.inspect_production_sidechains(device_id)`. The immutable list follows Production document order and includes disabled connections. A known device with no saved connections returns an empty list or tuple. An invalid ID yields `SDK.INVALID_ARGUMENT`. An unknown device or unresolved Production routing yields `SDK.UNRESOLVED_RESOURCE`. Each connection uses the same checks as the single-connection reader.
 
-For example, a host can use the saved source gain when preparing a post-fader detector signal. The result describes stored values. The host evaluates playback automation and checks the live native port separately. An invalid ID yields `SDK.INVALID_ARGUMENT`. An unresolved or cyclic route yields `SDK.UNRESOLVED_RESOURCE`. Invalid saved controls yield `SDK.INVALID_STRUCTURE`.
+Use the saved source gain and pan when preparing a post-fader detector signal. Read the TypeScript field `sourcePan` or the Python field `source_pan`. The saved pan ranges from −1 to +1. A source without declared pan omits the TypeScript field and returns Python `None`. Both taps follow the source device chain. Only the post-fader tap includes the channel gain and pan, using the host's pan law. The host evaluates playback automation and checks the live native port separately. An invalid ID yields `SDK.INVALID_ARGUMENT`. An unresolved or cyclic route yields `SDK.UNRESOLVED_RESOURCE`. The reader reports `SDK.INVALID_STRUCTURE` for invalid saved controls. [Reference host test](../../../../tools/check_production_wave_binding.py)
 
 ## Read a saved native Audio Region placement
 

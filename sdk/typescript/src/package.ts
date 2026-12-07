@@ -444,6 +444,8 @@ export interface OstfpProductionSidechain {
   readonly sourceChannelId: string;
   readonly sourceChannels: 1 | 2;
   readonly sourceGainDb: number;
+  /** The saved source pan, when present in the Production channel. */
+  readonly sourcePan?: number;
   readonly sourceMuted: boolean;
   readonly targetChannelId: string;
   readonly targetDeviceId: string;
@@ -3823,13 +3825,16 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     const target = routingIndex.slots.get(targetDeviceId)![0]!;
     const source = routingIndex.channels.get(sourceChannelId)!;
     const sourceChannels = audioWidth(source.audioChannels);
+    const sourcePan = source.pan;
     const { gainDb, tapPoint, followMute, enabled } = connection;
     if (sourceChannels === undefined || typeof source.gainDb !== "number" || !(source.gainDb >= -120 && source.gainDb <= 24) ||
+        (sourcePan !== undefined && (typeof sourcePan !== "number" || !(sourcePan >= -1 && sourcePan <= 1))) ||
         typeof source.mute !== "boolean" || typeof gainDb !== "number" || !(gainDb >= -120 && gainDb <= 24) ||
         (tapPoint !== "preFader" && tapPoint !== "postFader") || typeof followMute !== "boolean" || typeof enabled !== "boolean") {
       throw new SdkError("SDK.INVALID_STRUCTURE", "The saved sidechain connection or its source controls are invalid.");
     }
     return Object.freeze({ id: connectionId, sourceChannelId, sourceChannels, sourceGainDb: source.gainDb,
+      ...(sourcePan === undefined ? {} : {sourcePan}),
       sourceMuted: source.mute, targetChannelId: requiredString(target.id), targetDeviceId,
       targetPortId: requiredString(connection.targetPortId), gainDb, tapPoint, followMute, enabled });
   }

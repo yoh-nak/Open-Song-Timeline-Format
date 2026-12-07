@@ -548,6 +548,7 @@ class OstfpProductionSidechain:
     follow_mute: bool
     gain_db: float
     enabled: bool
+    source_pan: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -4470,15 +4471,17 @@ def _inspect_ostfp_members(
         source = routing_index.channels[source_id]
         source_channels = _audio_width(source.get("audioChannels"))
         source_gain, source_mute = source.get("gainDb"), source.get("mute")
+        source_pan = source.get("pan")
         tap, gain = connection.get("tapPoint"), connection.get("gainDb")
         follow_mute, enabled = connection.get("followMute"), connection.get("enabled")
         if (source_channels is None or type(source_gain) not in (int, float) or not -120 <= source_gain <= 24
+                or ("pan" in source and (type(source_pan) not in (int, float) or not -1 <= source_pan <= 1))
                 or type(source_mute) is not bool or type(gain) not in (int, float) or not -120 <= gain <= 24
                 or tap not in ("preFader", "postFader") or type(follow_mute) is not bool or type(enabled) is not bool):
             raise SdkError("SDK.INVALID_STRUCTURE", "The saved sidechain connection or its source controls are invalid.")
         return OstfpProductionSidechain(connection_id, source_id, source_channels, source_gain, source_mute,
                                       _string(target["id"]), target_id, _string(connection["targetPortId"]),
-                                      tap, follow_mute, gain, enabled)
+                                      tap, follow_mute, gain, enabled, source_pan=source_pan)
 
     def inspect_production_sidechains(device_id: str) -> tuple[OstfpProductionSidechain, ...]:
         if not isinstance(device_id, str) or not device_id:

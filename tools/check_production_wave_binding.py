@@ -700,9 +700,14 @@ def check_visit_sidechain_detector(detached, directory):
         ("fir-wav-stereo-shared", "postFader", False, True, True, "alternate-comp", "passes"),
         ("fir-wav-stereo-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("fir-wav-stereo-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("fir-wav-stereo-pan-pre", "preFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-pan-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-pan-silent-repeat", "postFader", False, True, True, None, "passes"),
+        ("fir-wav-stereo-pan-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         stereo_wav = label.startswith("fir-wav-stereo-")
         channels = 2 if stereo_wav or label.startswith("stereo-") else 1
+        source_pan = 0.5 if label.startswith("fir-wav-stereo-pan-") else 0
         parallel = stereo_wav and label != "fir-wav-stereo-shared"
         kernel_channels = 2 if parallel else 1
         fir_taps = ((1, 0.75), (0.5, -0.25) if parallel else (1, 0.75))
@@ -736,8 +741,8 @@ def check_visit_sidechain_detector(detached, directory):
             next(asset for asset in production["assets"] if asset["id"] == resource_id).update(
                 sha256=digest(wav), byteLength=len(wav), audioChannels=channels)
         room = next(channel for channel in production["channels"] if channel["id"] == "room-track")
-        room.update(mute=muted, gainDb=half_gain_db, audioChannels=channels)
-        production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "deviceIds": ["key-comp"]})
+        room.update(mute=muted, gainDb=half_gain_db, audioChannels=channels, pan=source_pan)
+        production["channels"].append({**room, "id": "key-target", "mute": False, "gainDb": 0, "pan": 0, "deviceIds": ["key-comp"]})
         production["devices"] = [{"id": "key-comp", "role": "effect", "enabled": True, "bypass": False,
                                   "portableDspGraphId": "key-comp", "rendererSelection": "portable"}]
         if source_order:
@@ -801,7 +806,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if stereo_wav:
+            if label == "fir-wav-stereo-pan-cleared":
+                original_label, rival_label = "fir-wav-stereo-pan-post", "fir-wav-stereo-pan-silent-repeat"
+            elif stereo_wav:
                 original_label, rival_label = "fir-wav-stereo-post", "fir-wav-stereo-silent-repeat"
             elif wav_fir:
                 original_label, rival_label = "fir-wav-post", "fir-wav-silent-repeat"
@@ -843,6 +850,8 @@ def check_visit_sidechain_detector(detached, directory):
                     expected = expected.replace(old_digest, new_digest)
                 assert view.read_member(path).copy_bytes() == expected, path
         route = view.inspect_production_sidechain("room-key")
+        assert route.source_pan == source_pan
+        assert view.inspect_production_sidechains("key-comp") == (route,)
         assert (route.source_channel_id, route.target_channel_id, route.target_device_id, route.target_port_id) == (
             "room-track", "key-target", "key-comp", "detector")
         assert (route.tap_point, route.follow_mute, route.source_muted, route.enabled, route.source_channels) == (tap, follow, muted, enabled, channels)
@@ -901,7 +910,11 @@ def check_visit_sidechain_detector(detached, directory):
                 expected = tuple(max(-0.25, min(0.25, sample)) for sample in wet)
             assert actual == expected
             wet = actual
-        samples = tuple(sample * gain for sample in wet)
+        # The reference hosts use linear stereo balance. Production leaves the pan law to the host.
+        balance = (1, 1)
+        if channels == 2 and route.tap_point == "postFader":
+            balance = (1 - max(0, route.source_pan), 1 + min(0, route.source_pan))
+        samples = tuple(sample * gain * balance[index % channels] for index, sample in enumerate(wet))
         assert len(mixed) == 110
         results[label] = samples
         (directory / f"visit-sidechain-{label}.ostfp").write_bytes(archive)
@@ -1129,6 +1142,13 @@ def check_visit_sidechain_detector(detached, directory):
     assert all(left / 0.25 == right / 0.125 for left, right in zip(output[::2], output[1::2]))
     assert rendered["fir-wav-stereo-cleared"][:110] == output[:110]
     assert rendered["fir-wav-stereo-cleared"][110:] != output[110:]
+    assert results["fir-wav-stereo-pan-pre"] == tuple(sample * 2 for sample in parallel)
+    assert results["fir-wav-stereo-pan-post"] == tuple(sample * (0.5 if index % 2 == 0 else 1)
+                                                      for index, sample in enumerate(parallel))
+    panned = rendered["fir-wav-stereo-pan-post"]
+    assert panned != output
+    assert rendered["fir-wav-stereo-pan-cleared"][:110] == panned[:110]
+    assert rendered["fir-wav-stereo-pan-cleared"][110:] != panned[110:]
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 

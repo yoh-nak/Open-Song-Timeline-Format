@@ -802,6 +802,8 @@ Both SDKs also verify a FIR source window of two frames from a bound Float32 WAV
 
 The stereo WAV fixture uses different coefficients on the left and right with parallel mapping, then confirms that the compressor applies one gain to both output channels. An otherwise equivalent mono-shared fixture changes the right detector channel while preserving the left. Both SDKs preserve the WAV and routing through the Visit edit, Save and Undo, and reject a mono WAV used as a parallel stereo kernel.
 
+The sidechain inspection APIs return the saved source pan. The reference hosts use linear stereo balance to compare a centered source with pan at +0.5. The panned pre-fader signal excludes both channel fader and pan. For the post-fader signal, the left side is half the centered left level and the right matches the centered right level. The tests preserve pan through the Visit edit, Save and Undo. The reference balance policy belongs to these hosts.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

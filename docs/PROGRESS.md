@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存したパンをサイドチェーンの読み取り結果に加える
+
+サイドチェーンの送信元から保存済みのパンを取得できるようにした。参考ホストのステレオバランスで、パンを右へ寄せるとポストフェーダーの左側だけが小さくなり、プリフェーダーの信号にはパンもフェーダーもかからないことを照合した。Visitの指定解除とUndoでも保存したパンを保持した。
+
 ## 左右別のWAV係数でサイドチェーンを処理する
 
 ステレオWAVの指定範囲をチャンネル別のFIR係数として読み、各チャンネルの畳み込みと、コンプレッサーが左右に適用する共通ゲインを両SDKで照合した。Visitの指定解除と無音を試し、保存・UndoでWAVとルーティングを保持した。ステレオの係数が必要な設定でモノラルWAVを参照すると編集を拒否した。

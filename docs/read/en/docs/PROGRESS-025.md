@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2480
+[All entries](PROGRESS.md) · 2401–2481
+
+<a id="保存したパンをサイドチェーンの読み取り結果に加える"></a>
+## Expose saved pan in sidechain inspection
+
+The sidechain reader exposes the saved source pan. The reference hosts verified that panning right reduces only the left post-fader level and that neither pan nor the fader affects the pre-fader signal. Clearing and undoing the Visit override preserved the saved pan.
 
 <a id="左右別のwav係数でサイドチェーンを処理する"></a>
 ## Process a sidechain with separate left and right WAV coefficients

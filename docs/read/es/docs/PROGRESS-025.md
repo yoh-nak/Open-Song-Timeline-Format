@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2480
+[Todos los registros](PROGRESS.md) · 2401–2481
+
+<a id="保存したパンをサイドチェーンの読み取り結果に加える"></a>
+## Exponer el panorama guardado al inspeccionar la cadena lateral
+
+La lectura de la cadena lateral devuelve el panorama guardado de origen. Los anfitriones de referencia verificaron que desplazar el panorama hacia la derecha reduce solo el nivel izquierdo posterior al fader, y que el panorama y el fader no afectan a la señal anterior al fader. Quitar y deshacer la selección de Visit conservó el panorama guardado.
 
 <a id="左右別のwav係数でサイドチェーンを処理する"></a>
 ## Procesar una cadena lateral con coeficientes WAV distintos a izquierda y derecha

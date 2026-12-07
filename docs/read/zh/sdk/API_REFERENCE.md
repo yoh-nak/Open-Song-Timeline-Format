@@ -1617,11 +1617,11 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 <a id="read-saved-sidechain-controls"></a>
 ## 读取保存的侧链控制值
 
-用途 `project.inspectProductionSidechain(connectionId)` ，Python 中使用 `project.inspect_production_sidechain(connection_id)` 来获取 `OstfpProductionSidechain`。不可变结果包含源声道及保存的声道数、增益和静音状态，目标声道、设备及端口，以及连接增益、取样点、静音跟随和启用标志。
+用途 `project.inspectProductionSidechain(connectionId)` ，Python 中使用 `project.inspect_production_sidechain(connection_id)` 来获取 `OstfpProductionSidechain`。不可变结果提供来源声道及其保存的声道数、增益、声像和静音状态，目标声道、设备和端口，以及连接增益、取样点、静音跟随和启用状态。
 
 要填充设备的侧链面板，请调用 `project.inspectProductionSidechains(deviceId)` ，Python 中使用 `project.inspect_production_sidechains(device_id)`。不可变列表按 Production 文档中的顺序返回，包含已禁用的连接。已知设备没有保存的连接时返回空列表或空元组。ID 无效时会返回 `SDK.INVALID_ARGUMENT`。设备未知或无法解析 Production 路由时会返回 `SDK.UNRESOLVED_RESOURCE`。每条连接均按单条连接读取接口的相同规则进行检查。
 
-例如，宿主可在准备推子后检测信号时使用保存的源增益。返回结果描述保存值。宿主分别评估播放自动化和实际的原生端口。ID 无效时返回 `SDK.INVALID_ARGUMENT`。路由无法解析或包含环路时返回 `SDK.UNRESOLVED_RESOURCE`。保存的控制值无效时返回 `SDK.INVALID_STRUCTURE`.
+准备推子后的检测信号时，使用保存的源增益和声像。读取 TypeScript 字段 `sourcePan` 或 Python 字段 `source_pan`。保存的声像范围为 −1 至 +1。来源未声明声像时，TypeScript 省略该字段，Python 返回 `None`。两个取样点均在来源设备链之后。仅推子后取样按宿主的声像规则应用声道增益和声像。播放自动化与实际使用的原生端口由宿主单独核对。ID 无效时返回 `SDK.INVALID_ARGUMENT`。路由无法解析或包含环路时返回 `SDK.UNRESOLVED_RESOURCE`。保存的控制值无效时，读取返回 `SDK.INVALID_STRUCTURE` 。 [参考宿主测试](../../../../tools/check_production_wave_binding.py)
 
 <a id="read-a-saved-native-audio-region-placement"></a>
 ## 读取保存的原生 Audio Region 位置
