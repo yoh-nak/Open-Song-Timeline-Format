@@ -582,8 +582,14 @@ async function checkVisitSidechainDetector(limits) {
     ["stereo-bus-mixed-power", "postFader", false, true, true, "alternate-comp", "passes"],
     ["stereo-bus-mixed-silent", "postFader", false, true, true, null, "passes"],
     ["stereo-bus-mixed-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["mono-bus-downmix-average", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["mono-bus-downmix-power", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["mono-bus-downmix-silent", "postFader", false, true, true, null, "passes"],
+    ["mono-bus-downmix-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
     const monoBus = label.startsWith("mono-bus-");
+    const downmix = label.startsWith("mono-bus-downmix-");
+    const powerDownmix = label === "mono-bus-downmix-power";
     const mixedBus = label.startsWith("stereo-bus-mixed-");
     const powerPan = label === "stereo-bus-mixed-power";
     const bus = monoBus || label.startsWith("stereo-bus-");
@@ -663,6 +669,7 @@ async function checkVisitSidechainDetector(limits) {
         "stereo-bus-send-auto-cleared": ["stereo-bus-send-auto-linear", "stereo-bus-send-auto-silent"],
         "mono-bus-clip-cleared": ["mono-bus-clip-post", "mono-bus-clip-silent"],
         "stereo-bus-mixed-cleared": ["stereo-bus-mixed-unity", "stereo-bus-mixed-silent"],
+        "mono-bus-downmix-cleared": ["mono-bus-downmix-average", "mono-bus-downmix-silent"],
         "insert-cleared": ["insert-pre", "insert-silent-repeat"],
         "clip-cleared": ["clip-post", "clip-silent-repeat"],
         "fir-cleared": ["fir-post", "fir-silent-repeat"],
@@ -700,9 +707,13 @@ async function checkVisitSidechainDetector(limits) {
         assert.equal(device.routing.sidechains[0].status, "width-mismatch");
         await assert.rejects(clear(mismatch),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /width-matched sidechain/.test(failure.message));
-      } else if (monoBus) {
-        await assert.rejects(clear(await readArchive("mono-bus-width-mismatch")),
-          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /matching channel width/.test(failure.message));
+      } else if (downmix) {
+        const mismatch = await readArchive("mono-bus-downmix-port-mismatch");
+        const invalid = await inspectEditionOstfp(mismatch.copyBytes(), limits);
+        const device = invalid.portableDeviceDependencies.find(row => row.deviceId === "key-comp");
+        assert.equal(device.routing.sidechains[0].status, "width-mismatch");
+        await assert.rejects(clear(mismatch),
+          failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /width-matched sidechain/.test(failure.message));
       } else if (sendAutomated) {
         await assert.rejects(clear(await readArchive("stereo-bus-send-auto-unrelated")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /their Sends/.test(failure.message));
@@ -781,6 +792,7 @@ async function checkVisitSidechainDetector(limits) {
       assert.deepEqual(updated.copyBytes(), (await readArchive("stereo-bus-nested-automation-cleared")).copyBytes());
     }
     if (powerPan) assert.deepEqual(archive.copyBytes(), (await readArchive("stereo-bus-mixed-unity")).copyBytes());
+    if (powerDownmix) assert.deepEqual(archive.copyBytes(), (await readArchive("mono-bus-downmix-average")).copyBytes());
     if (boundFir) {
       const coefficients = Buffer.alloc(16);
       coefficients.writeDoubleLE(1, 0);
@@ -932,6 +944,10 @@ async function checkVisitSidechainDetector(limits) {
       assert.equal(take.scale, mixed.scale);
       assert.equal(take.mixed.length, mixed.mixed.length);
       let otherInputs = take.mixed;
+      if (downmix) {
+        const coefficient = powerDownmix ? 0.7071067811865476 : 0.5;
+        otherInputs = otherInputs.map(([left, right]) => [(left + right) * coefficient]);
+      }
       let thirdFrames;
       if (threeInputs) {
         const third = mixFadedOverlap(view, limits, boundaries, thirdSegments, "third-track");
@@ -1071,7 +1087,7 @@ async function checkVisitSidechainDetector(limits) {
     });
     assert.equal(mixed.mixed.length, 110);
     const peerDetector = await readFile(join(directory, `visit-sidechain-${label}.f64`));
-    if (linear || sendLinear || powerPan) {
+    if (linear || sendLinear || powerPan || powerDownmix) {
       assert.equal(peerDetector.byteLength, output.byteLength);
       assert.ok(samples.every((sample, index) => Math.abs(sample - peerDetector.readDoubleLE(index * 8)) <= 1e-14));
     } else assert.deepEqual(output, peerDetector);
@@ -1304,6 +1320,20 @@ async function checkVisitSidechainDetector(limits) {
   assert.deepEqual(results.get("stereo-bus-mixed-silent").slice(110), mutedRoom.slice(110));
   assert.deepEqual(mixedCleared.slice(0, 110), mixedUnity.slice(0, 110));
   assert.notDeepEqual(mixedCleared.slice(110), mixedUnity.slice(110));
+  const downmixAverage = results.get("mono-bus-downmix-average");
+  const downmixPower = results.get("mono-bus-downmix-power");
+  const downmixSilent = results.get("mono-bus-downmix-silent");
+  const downmixCleared = results.get("mono-bus-downmix-cleared");
+  assert.notDeepEqual(downmixAverage, downmixPower);
+  downmixAverage.forEach((sample, frame) => {
+    const sum = mutedRoom[frame * 2] + mutedRoom[frame * 2 + 1];
+    const unaffected = monoMuteTake[frame];
+    assert.ok(Math.abs(sample - (unaffected + sum / 2)) <= 1e-14);
+    assert.ok(Math.abs(downmixPower[frame] - (unaffected + sum * 0.7071067811865476)) <= 1e-14);
+    if (frame >= 55) assert.ok(Math.abs(downmixSilent[frame] - sum / 2) <= 1e-14);
+  });
+  assert.deepEqual(downmixCleared.slice(0, 55), downmixAverage.slice(0, 55));
+  assert.notDeepEqual(downmixCleared.slice(55), downmixAverage.slice(55));
   for (const channel of [0, 1]) {
     assert.ok(mutedRoom.slice(110).some((sample, index) => index % 2 === channel && sample !== 0));
   }

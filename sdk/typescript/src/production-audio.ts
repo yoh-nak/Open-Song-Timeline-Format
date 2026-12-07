@@ -189,7 +189,7 @@ async function stageAudioVisitCompChange(
   const { path } = documents[indexOfProduction]!;
   const production = project.readMember(path).copyBytes();
   const data = parseJson(production, "round-trip") as {
-    channels: { id: string; kind: string; audioChannels: number }[];
+    channels: { id: string; kind: string }[];
     devices?: Record<string, unknown>[];
     sidechainConnections?: unknown[];
     automation?: { target: { kind: string; parameter: string; sendId?: string }; points: { value: unknown }[] }[];
@@ -264,7 +264,7 @@ async function stageAudioVisitCompChange(
 }
 
 function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
-  channels: { id: string; kind: string; audioChannels: number }[],
+  channels: { id: string; kind: string }[],
   devices: Record<string, unknown>[], sidechainCount: number, maxChecks: number, activatedSends: ReadonlySet<string>) {
   const sourceGraphs = new Set<string>();
   const automationTargets = new Set<string>();
@@ -313,14 +313,11 @@ function checkVisitPortableEffectSlots(project: OstfpInspection<"6.0.0">,
         const channel = channelById.get(channelId);
         const inputs = incoming.get(channelId) ?? [];
         const track = channel?.kind === "audioTrack" && inputs.length === 0;
-        const bus = channel?.kind === "bus" && inputs.length >= 2 && inputs.every(edge => {
-          const width = channelById.get(edge.sourceChannelId)?.audioChannels;
-          // Production mixer links preserve mono pan intent. Detector ports still require exact width.
-          return (edge.kind === "output" || edge.kind === "send") &&
-            (width === channel.audioChannels || (width === 1 && channel.audioChannels === 2));
-        });
+        // The host maps channel widths on mixer links. Detector ports still require exact width.
+        const bus = channel?.kind === "bus" && inputs.length >= 2 &&
+          inputs.every(edge => edge.kind === "output" || edge.kind === "send");
         if (!track && !bus) {
-          throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require leaf Audio Tracks and Buses fed by at least two audio routes of matching channel width or mono inputs to stereo Buses.");
+          throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Visit sidechains require leaf Audio Tracks and Buses fed by at least two audio routes.");
         }
         automationTargets.add(channelId);
         for (const input of inputs) pending.push(input.sourceChannelId);

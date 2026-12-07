@@ -1,0 +1,13 @@
+<a id="開発引き継ぎ記録"></a>
+# Registro de desarrollo y verificación
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-026.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-026.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS-026.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-026.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
+
+[Todos los registros](PROGRESS.md) · 2501–2501
+
+<a id="ステレオトラックからモノラルbusへの経路をvisit編集で保持する"></a>
+## Conservar una pista estéreo conectada a un bus mono al editar una Visit
+
+Se dirigieron una pista estéreo y otra mono a un bus detector mono. Los hosts JavaScript y Python en Windows cotejaron 110 fotogramas del mismo OSTFP por promedio de canales y mezcla descendente de potencia constante. Guardar y deshacer preservaron los canales y la ruta. Se rechazó una conexión estéreo directa al puerto detector mono.

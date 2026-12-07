@@ -279,15 +279,12 @@ def _check_visit_portable_effect_slots(project, channels, devices, sidechain_cou
                 channel = channel_by_id[channel_id]
                 inputs = incoming.get(channel_id, ())
                 track = channel["kind"] == "audioTrack" and not inputs
-                # Production mixer links preserve mono pan intent. Detector ports still require exact width.
-                input_widths = {1, 2} if channel["audioChannels"] == 2 else {1}
+                # The host maps channel widths on mixer links. Detector ports still require exact width.
                 bus = (channel["kind"] == "bus" and len(inputs) >= 2
-                       and all(edge.kind in {"output", "send"}
-                               and channel_by_id[edge.source_channel_id]["audioChannels"] in input_widths
-                               for edge in inputs))
+                       and all(edge.kind in {"output", "send"} for edge in inputs))
                 if not track and not bus:
                     raise SdkError("SDK.UNSUPPORTED_FORMAT",
-                                   "Visit sidechains require leaf Audio Tracks and Buses fed by at least two audio routes of matching channel width or mono inputs to stereo Buses.")
+                                   "Visit sidechains require leaf Audio Tracks and Buses fed by at least two audio routes.")
                 automation_targets.add(channel_id)
                 pending.extend(edge.source_channel_id for edge in inputs)
     if checked_sidechains != sidechain_count:

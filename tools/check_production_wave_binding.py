@@ -789,8 +789,14 @@ def check_visit_sidechain_detector(detached, directory):
         ("stereo-bus-mixed-power", "postFader", False, True, True, "alternate-comp", "passes"),
         ("stereo-bus-mixed-silent", "postFader", False, True, True, None, "passes"),
         ("stereo-bus-mixed-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("mono-bus-downmix-average", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("mono-bus-downmix-power", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("mono-bus-downmix-silent", "postFader", False, True, True, None, "passes"),
+        ("mono-bus-downmix-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
         mono_bus = label.startswith("mono-bus-")
+        downmix = label.startswith("mono-bus-downmix-")
+        power_downmix = label == "mono-bus-downmix-power"
         mixed_bus = label.startswith("stereo-bus-mixed-")
         power_pan = label == "stereo-bus-mixed-power"
         bus = mono_bus or label.startswith("stereo-bus-")
@@ -868,9 +874,10 @@ def check_visit_sidechain_detector(detached, directory):
         room = next(channel for channel in production["channels"] if channel["id"] == "room-track")
         room.update(mute=muted, gainDb=half_gain_db, audioChannels=room_width, pan=source_pan)
         if mono_bus:
+            next(channel for channel in production["channels"] if channel["id"] == "master")["audioChannels"] = 1
+        if mono_bus and not downmix:
             take_track = next(channel for channel in production["channels"] if channel["id"] == "take-track")
             take_track.update(audioChannels=1, mute=take_muted)
-            next(channel for channel in production["channels"] if channel["id"] == "master")["audioChannels"] = 1
             asset = next(row for row in production["assets"] if row["id"] == "take")
             binding = next(row for row in manifest["bindings"] if row["documentPath"] == PRODUCTION
                            and row["resourceKind"] == "productionAsset" and row["resourceId"] == "take")
@@ -1023,6 +1030,8 @@ def check_visit_sidechain_detector(detached, directory):
         if cleared_override:
             if mixed_bus:
                 original_label, rival_label = "stereo-bus-mixed-unity", "stereo-bus-mixed-silent"
+            elif downmix:
+                original_label, rival_label = "mono-bus-downmix-average", "mono-bus-downmix-silent"
             elif mono_bus:
                 original_label, rival_label = "mono-bus-clip-post", "mono-bus-clip-silent"
             elif send_automated:
@@ -1093,6 +1102,8 @@ def check_visit_sidechain_detector(detached, directory):
         view = inspect_edition_ostfp(archive, LIMITS)
         if power_pan:
             assert archive == (directory / "visit-sidechain-stereo-bus-mixed-unity.ostfp").read_bytes()
+        if power_downmix:
+            assert archive == (directory / "visit-sidechain-mono-bus-downmix-average.ostfp").read_bytes()
         if label == "stereo-bus-mixed-unity":
             mismatched_port = json.loads(encode(production))
             mismatched_port["sidechainConnections"][0]["sourceChannelId"] = "room-track"
@@ -1107,17 +1118,20 @@ def check_visit_sidechain_detector(detached, directory):
                 assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "width-matched sidechain" in str(failure), failure
             else:
                 raise AssertionError("Visit editing must reject mono directly into a stereo detector port")
-        if label == "mono-bus-clip-post":
-            mixed_width = json.loads(encode(production))
-            next(row for row in mixed_width["channels"] if row["id"] == "take-track")["audioChannels"] = 2
-            bad = write_with_production(members.copy(), json.loads(encode(manifest)), mixed_width)
-            (directory / "visit-sidechain-mono-bus-width-mismatch.ostfp").write_bytes(bad)
+        if label == "mono-bus-downmix-average":
+            mismatched_port = json.loads(encode(production))
+            mismatched_port["sidechainConnections"][0]["sourceChannelId"] = "take-track"
+            bad = write_with_production(members.copy(), json.loads(encode(manifest)), mismatched_port)
+            (directory / "visit-sidechain-mono-bus-downmix-port-mismatch.ostfp").write_bytes(bad)
+            invalid = inspect_edition_ostfp(bad, LIMITS)
+            device = next(row for row in invalid.portable_device_dependencies if row.device_id == "key-comp")
+            assert device.routing.sidechains[0].status == "width-mismatch"
             try:
-                clear(inspect_edition_ostfp(bad, LIMITS).original)
+                clear(invalid.original)
             except SdkError as failure:
-                assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "matching channel width" in str(failure), failure
+                assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "width-matched sidechain" in str(failure), failure
             else:
-                raise AssertionError("Visit editing must reject a mixed-width input to the detector Bus")
+                raise AssertionError("Visit editing must reject stereo directly into a mono detector port")
         if label == "stereo-bus-send-auto-linear":
             unrelated = json.loads(encode(production))
             key_bus = next(row for row in unrelated["channels"] if row["id"] == detector_source)
@@ -1406,6 +1420,9 @@ def check_visit_sidechain_detector(detached, directory):
         if bus:
             take, take_scale = mix_faded_overlap(view, boundaries, take_segments, channel_id="take-track")
             assert take_scale == scale and len(take) == len(mixed)
+            if downmix:
+                coefficient = 0.7071067811865476 if power_downmix else 0.5
+                take = [((left + right) * coefficient,) for left, right in take]
             if three_inputs:
                 third, third_scale = mix_faded_overlap(view, boundaries, third_segments, channel_id="third-track")
                 assert third_scale == scale and len(third) == len(take)
@@ -1873,6 +1890,18 @@ def check_visit_sidechain_detector(detached, directory):
     assert results["stereo-bus-mixed-silent"][110:] == muted_room[110:]
     assert results["stereo-bus-mixed-cleared"][:110] == mixed_unity[:110]
     assert results["stereo-bus-mixed-cleared"][110:] != mixed_unity[110:]
+    downmix_average = results["mono-bus-downmix-average"]
+    downmix_power = results["mono-bus-downmix-power"]
+    assert downmix_average != downmix_power
+    for frame, sample in enumerate(downmix_average):
+        pair = muted_room[frame * 2:frame * 2 + 2]
+        unaffected = results["mono-bus-mute-take"][frame]
+        assert abs(sample - (unaffected + sum(pair) / 2)) <= 1e-14
+        assert abs(downmix_power[frame] - (unaffected + sum(pair) * 0.7071067811865476)) <= 1e-14
+        if frame >= 55:
+            assert abs(results["mono-bus-downmix-silent"][frame] - sum(pair) / 2) <= 1e-14
+    assert results["mono-bus-downmix-cleared"][:55] == downmix_average[:55]
+    assert results["mono-bus-downmix-cleared"][55:] != downmix_average[55:]
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)

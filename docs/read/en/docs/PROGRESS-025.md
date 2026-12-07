@@ -15,7 +15,7 @@ We routed a mono and a stereo track to the stereo detector Bus. The Windows Java
 <a id="モノラルの検出用busをvisit編集で保持する"></a>
 ## Preserve a mono detector Bus in Visit edits
 
-Two mono tracks were summed on a mono Bus and hard clipped after the sum. JavaScript and Python on Windows compared 110 frames and checked both taps and bypass. Silencing one track on the repeat preserved the other. Save and Undo preserved the WAVs and routing, and a stereo input to the mono Bus was rejected.
+Two mono tracks were summed on a mono Bus and hard clipped after the sum. JavaScript and Python on Windows compared 110 frames and checked both taps and bypass. Silencing one track on the repeat preserved the other. Save and Undo preserved the WAVs and routing.
 
 <a id="sendのゲインと有効状態をvisit編集で保持する"></a>
 ## Preserve Send gain and enabled state in Visit edits

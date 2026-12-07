@@ -834,9 +834,11 @@ La ruta del detector también admite un envío estéreo habilitado. Las dos refe
 
 Un envío a la ruta de origen del detector puede comenzar deshabilitado y activarse con automatización escalonada. Ambas referencias Windows verifican la ganancia escalonada y lineal del envío tras el salto y la repetición. El editor comprueba el envío que puede activarse y su fuente como dependencias, conserva las líneas al guardar y al deshacer de forma exacta, y rechaza la automatización de envíos fuera de la ruta.
 
-Un bus detector mono recibe entradas mono compatibles. Las pruebas JavaScript y Python en Windows usan dos WAV mono, cotejan la suma con cada entrada y verifican ambas tomas con recorte duro y bypass. El silencio explícito en la repetición conserva la otra pista. Guardar y deshacer de forma exacta preservan los WAV y la ruta. Se rechaza una entrada estéreo al bus mono.
+Un bus detector mono recibe entradas mono compatibles. Las pruebas JavaScript y Python en Windows usan dos WAV mono, cotejan la suma con cada entrada y verifican ambas tomas con recorte duro y bypass. El silencio explícito en la repetición conserva la otra pista. Guardar y deshacer de forma exacta preservan los WAV y la ruta.
 
 Los editores de Visit preservan la conexión de una pista mono y otra estéreo independiente a un bus detector estéreo. Las referencias Windows cotejan 110 fotogramas del mismo proyecto con duplicación unitaria y paneo central de potencia constante. El detector recibe señales diferentes según la política del host. Ambos SDK preservan las rutas y los recursos al guardar y deshacer, y rechazan la conexión mono directa al puerto detector estéreo.
+
+También se preserva la ruta inversa del mezclador. Una pista estéreo y otra mono alimentan un bus detector mono. Las referencias Windows cotejan 110 fotogramas del mismo proyecto con mezcla descendente por promedio y por potencia constante. Borrar y deshacer preservan la ruta y los bytes WAV. Se rechaza conectar estéreo directamente al puerto detector mono.
 
 La prueba de guardado y deshacer con revisión también incluye ese grafo FIR con referencia a Production. Ambos anfitriones reabren el cambio guardado, el archivo exacto recuperado al deshacer y la edición concurrente, y ejecutan el FIR con la misma entrada explícita. Verifican que la nueva evidencia referencia al documento DSP actualizado y que una referencia DSP obsoleta a Production impide reabrir el paquete aunque coincidan los hashes del Manifest y de la evidencia.
 

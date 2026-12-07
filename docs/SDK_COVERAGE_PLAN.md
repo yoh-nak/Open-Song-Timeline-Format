@@ -829,9 +829,11 @@ The detector path can also receive an enabled stereo Send. Both Windows referenc
 
 A Send into the detector source path can start disabled and be enabled by step automation. Both Windows reference hosts verify step and linear Send gain across the source jump and repeat. The writer includes the potentially enabled Send and its source in the dependency checks, preserves the lanes through Save and exact Undo, and refuses Send automation outside the detector path.
 
-A mono detector Bus can receive matching mono inputs. The Windows JavaScript and Python fixtures use two mono WAV sources, compare the Bus sum against each input independently, and verify both taps with a Bus hard clip and its bypass. Explicit silence on the repeat retains the other track. Save and exact Undo preserve the WAVs and routing. A stereo input to the mono Bus is rejected.
+A mono detector Bus can receive matching mono inputs. The Windows JavaScript and Python fixtures use two mono WAV sources, compare the Bus sum against each input independently, and verify both taps with a Bus hard clip and its bypass. Explicit silence on the repeat retains the other track. Save and exact Undo preserve the WAVs and routing.
 
 The Visit writers preserve a mono Track feeding a stereo detector Bus along with a separate stereo Track. The Windows references compare 110 frames with unity duplication and equal-power center pan on the same saved project. The detector receives different samples under the two host policies. Both SDKs preserve the layout and assets through Save and exact Undo, and reject a direct mono connection to the stereo detector port.
+
+The reverse mixer route is also preserved. A stereo Track and a mono Track feed a mono detector Bus. The Windows references verify 110 frames for both averaged and equal-power downmix on the same saved project. Clear and exact Undo restore the route and WAV bytes, and a direct stereo connection to the mono detector port is rejected.
 
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
