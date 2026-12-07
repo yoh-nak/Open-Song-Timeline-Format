@@ -22,6 +22,7 @@ assert.ok(connection.enabled && connection.tapPoint === "preFader" && connection
 assert.equal(connection.targetChannelId, channelId);
 
 const identity = bytes => ({ byteLength: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
+const pcmLayout = channels => ({ sampleRate: 48_000, channelLayout: channels === 1 ? "mono" : "stereo-lr" });
 
 function readInput(inputChannel, channels) {
   const regions = production.audioRegions.filter(region => region.channelId === inputChannel);
@@ -98,7 +99,7 @@ function readNativeInput(channel, frames, channels) {
   }
   const mixed = Buffer.alloc(samples.length * 4);
   samples.forEach((sample, index) => mixed.writeFloatLE(sample, index * 4));
-  return { samples, receipt: { frames, channels, encoding: "float32le", mixed: identity(mixed), crops } };
+  return { samples, receipt: { frames, channels, ...pcmLayout(channels), encoding: "float32le", mixed: identity(mixed), crops } };
 }
 
 const host = spawn(probe, [modulePath, "--sidechain-parameter-session"], { stdio: ["pipe", "pipe", "inherit"] });
@@ -158,11 +159,14 @@ try {
     const inputObservation = ({ receipt, data }) => {
       if (receipt.encoding === "float32le") return receipt;
       const { assetId, start, frames, channels } = receipt;
-      return { assetId, start, frames, channels, crop: identity(data) };
+      const layout = native ? { ...pcmLayout(channels), encoding: "pcm16le" } : {};
+      return { assetId, start, frames, channels, ...layout, crop: identity(data) };
     };
+    const capture = native ? { ...identity(pcm), ...pcmLayout(2), frames, channels: 2, encoding: "float32le-interleaved" }
+      : identity(pcm);
     const observation = {
-      format: native ? "OSTF-CLAP-Native-Detector-Observation-1" : "OSTF-CLAP-Sidechain-Route-Observation-1",
-      openedArchive: identity(archiveBytes), capture: identity(pcm),
+      format: native ? "OSTF-CLAP-Native-Detector-Observation-2" : "OSTF-CLAP-Sidechain-Route-Observation-1",
+      openedArchive: identity(archiveBytes), capture,
       device: { format: device.plugin.format, pluginId: device.plugin.pluginId, channelId, deviceId, state: identity(state) },
       program: inputObservation(program), detector: { ...(native ? detector.receipt : inputObservation(detector)), sourceChannelId: connection.sourceChannelId,
         routeId: connection.id, livePortId: `clap-port.${portId}` },

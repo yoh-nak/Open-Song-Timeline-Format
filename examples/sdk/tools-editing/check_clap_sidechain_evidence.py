@@ -21,12 +21,18 @@ RATE = 48_000
 PROCESSOR = {"thresholdDbFs": -18, "ratio": 4, "attackFrames": 0, "releaseFrames": 2400}
 SAVED_PROCESSOR = {**PROCESSOR, "thresholdDbFs": -12, "ratio": 2}
 NATIVE_OBSERVATION = "OSTF-CLAP-Native-Detector-Observation-1"
+NATIVE_OBSERVATION_LAYOUT = "OSTF-CLAP-Native-Detector-Observation-2"
+NATIVE_REOPEN_REQUEST = "OSTF-CLAP-Native-Reopen-1"
 REFERENCE_PLUGIN = "org.ostf.portable-dsp.sidechain-preview"
 REFERENCE_PORT = "clap-port.2"
 
 
 def identity(data):
     return {"byteLength": len(data), "sha256": sha256(data).hexdigest()}
+
+
+def pcm_layout(channels):
+    return {"sampleRate": RATE, "channelLayout": "mono" if channels == 1 else "stereo-lr"}
 
 
 def pack_stereo(pcm):
@@ -108,7 +114,8 @@ def _native_input(package, production, channel_id, frames, channels):
 
 def read_verified_native_detector(directory):
     observed = json.loads((directory / "observation.json").read_bytes())
-    assert observed["format"] == NATIVE_OBSERVATION, "unexpected native detector observation format"
+    assert observed["format"] in (NATIVE_OBSERVATION, NATIVE_OBSERVATION_LAYOUT), "unexpected native detector observation format"
+    has_layout = observed["format"] == NATIVE_OBSERVATION_LAYOUT
     archive = (directory / "project.ostfp").read_bytes()
     assert observed["openedArchive"] == identity(archive), "archive identity mismatch"
     selection = observed["device"]
@@ -133,12 +140,20 @@ def read_verified_native_detector(directory):
         program, legacy_program = _input_region(package, production, channel_id, 2)
         frames = program["frames"]
         dry = _pcm16_stereo(legacy_program)
+    if has_layout:
+        program.update(pcm_layout(2))
+        program.setdefault("encoding", "pcm16le")
     assert observed["program"] == program, "program crop differs"
     detector, normalized = _native_input(package, production, link["sourceChannelId"], frames, 1)
     detector.update(sourceChannelId=link["sourceChannelId"], routeId=link["id"], livePortId=REFERENCE_PORT)
+    if has_layout:
+        detector.update(pcm_layout(1))
     assert observed["detector"] == detector, "native detector crop or mixed identity differs"
     pcm = (directory / "output.f32le").read_bytes()
-    assert observed["capture"] == identity(pcm) and len(pcm) == frames * 8, "native output identity or length differs"
+    capture = identity(pcm)
+    if has_layout:
+        capture.update(pcm_layout(2), frames=frames, channels=2, encoding="float32le-interleaved")
+    assert observed["capture"] == capture and len(pcm) == frames * 8, "native output identity, layout or length differs"
     _check_stereo_output(pcm, dry, normalized, PROCESSOR)
     return observed, archive, pcm
 

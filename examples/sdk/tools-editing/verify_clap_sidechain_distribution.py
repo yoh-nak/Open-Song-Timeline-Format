@@ -1,9 +1,11 @@
 """Run the CLAP sidechain distribution checks with the same steps on all hosts."""
 
 from argparse import ArgumentParser
+import json
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 from check_clap_sidechain_evidence import HERE, verify_host_capture_receipt, verify_saved_reopen
 from test_clap_host_capture import check_native_region_capture
@@ -34,6 +36,24 @@ def verify_distribution(probe, module, output, host_build):
                                          saved_archive=host_run / "host-save.ostfp")
     assert frames == receipt["capture"]["frames"]
     print(f"Verified the exported replay and separate adapter Save and Reopen at {frames} frames per capture.")
+    native_run = host_run / "native-regions"
+    adapter = ("node", HERE / "clap-sidechain-reference-adapter.mjs", probe, module)
+    run("run_clap_sidechain_host.py", replay / "native-detector-fractional", native_run, "--native-regions",
+        "--host-name", "JavaScript CLAP reference adapter", "--host-build", host_build, "--host-adapter", *adapter)
+    native_receipt = json.loads((native_run / "capture.json").read_bytes())
+    assert native_receipt["capture"]["frames"] == fractional_frames and native_receipt["byteIdenticalToReference"]
+    with TemporaryDirectory() as temporary:
+        folder = Path(temporary)
+        request = folder / "bad-request.json"
+        pcm = folder / "unexpected.f32le"
+        observation = folder / "unexpected.json"
+        invalid = json.loads((native_run / "request.json").read_bytes())
+        invalid["programLayout"] = "stereo-rl"
+        request.write_text(json.dumps(invalid), encoding="utf-8")
+        reply = subprocess.run([*adapter, "reopen-native", native_run / "project.ostfp", request, pcm, observation],
+                               timeout=30, capture_output=True)
+        assert reply.returncode and not pcm.exists() and not observation.exists()
+    print("Native reopen adapter reproduced the stereo capture and refused a reversed program layout.")
 
 
 def main():

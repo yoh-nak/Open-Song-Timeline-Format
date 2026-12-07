@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音声のレイアウトを明記して別プロセスで開き直す
+
+CLAPの観測記録にサンプルレートとチャンネル順を追加した。別プロセスの参考アダプターが、主入力を左・右の順、検出入力をモノラルとする要求を受けてOSTFPを開き直す。結果の音声と入力の観測を照合し、左右が逆の指定を拒否する。
+
 ## CLAPのステレオ主入力を保存した位置に配置する
 
 端数フレームの試験では、主入力を検出入力と同じ配置APIで読み、保存した範囲の外を無音にする。主入力と検出入力それぞれの切り出しと合成信号を記録し、出力音声とともにオフラインで照合する。

@@ -1,4 +1,6 @@
 {
+  "CLAPの観測記録にサンプルレートとチャンネル順を追加した。別プロセスの参考アダプターが、主入力を左・右の順、検出入力をモノラルとする要求を受けてOSTFPを開き直す。結果の音声と入力の観測を照合し、左右が逆の指定を拒否する。": "Added sample rate and channel order to the CLAP observation. A separate reference adapter reopens the OSTFP with a request for left-right program audio and a mono detector. The test checks both the returned input observation and output audio and rejects reversed stereo order.",
+  "音声のレイアウトを明記して別プロセスで開き直す": "Reopen the project in a separate process with explicit audio layouts",
   "CLAPのステレオ主入力を保存した位置に配置する": "Place the stereo CLAP main input at its saved position",
   "端数フレームの試験では、主入力を検出入力と同じ配置APIで読み、保存した範囲の外を無音にする。主入力と検出入力それぞれの切り出しと合成信号を記録し、出力音声とともにオフラインで照合する。": "The fractional fixture reads the main input through the same placement API as the detector and renders silence outside the saved range. It records each input crop and mixed signal and verifies both offline along with the output audio.",
   "ネイティブリージョンの配置を一括で取得する": "Read native Region placements in a batch",

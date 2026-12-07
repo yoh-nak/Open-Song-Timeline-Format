@@ -693,6 +693,13 @@ La consulta por lotes devuelve los mismos registros en el orden solicitado. La r
 
 La prueba de posiciones fraccionarias también coloca la entrada principal estéreo mediante la posición nativa de la región. A 48 kHz reproduce desde la trama 399 hasta la 1898 del recorte guardado, con silencio fuera de la región. El detector empieza más tarde. Los registros identifican los recortes y las señales mezcladas Float32 de ambas entradas. El verificador comprueba la posición de la entrada principal antes de validar la salida del compresor.
 
+La observación nativa registra la frecuencia de muestreo y el orden de los canales de ambas entradas y la salida. Un adaptador separado reabre el OSTFP fraccionario verificado mediante una solicitud a 48 kHz con entrada principal estéreo izquierda-derecha y detector mono. La herramienta verifica el archivo guardado y que la solicitud quede intacta, además del PCM capturado y las observaciones de entrada devueltas. El adaptador rechaza el orden estéreo invertido antes de renderizar. [Herramienta de reapertura nativa](../../../../examples/sdk/tools-editing/run_clap_sidechain_host.py)
+
+```sh
+python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR/native-detector-fractional HOST_RUN --native-regions --host-name "CLAP reference" --host-build BUILD_ID --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_PROBE CLAP_MODULE
+python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN --verify-native-regions
+```
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

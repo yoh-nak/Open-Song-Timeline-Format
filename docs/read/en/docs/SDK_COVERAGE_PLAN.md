@@ -693,6 +693,13 @@ The batch placement query serves the same records in caller order. The CLAP refe
 
 The fractional fixture also places the stereo program input using native Region placement. At 48 kHz it renders frames 399 through 1898 from the saved crop, with silence outside the Region. The detector starts later. Both input records identify their crops and mixed Float32 signals, and the offline verifier checks the program placement before validating the compressor output.
 
+The native observation now identifies the sample rate and ordered channel layout for both inputs and the output. A separate reference adapter reopens the verified fractional OSTFP using a request with a stereo left-right program input and a mono detector at 48 kHz. The runner verifies the saved archive, unchanged request, captured PCM and returned input observations. The adapter rejects reversed stereo order before rendering. [Native reopen runner](../../../../examples/sdk/tools-editing/run_clap_sidechain_host.py)
+
+```sh
+python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR/native-detector-fractional HOST_RUN --native-regions --host-name "CLAP reference" --host-build BUILD_ID --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_PROBE CLAP_MODULE
+python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN --verify-native-regions
+```
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

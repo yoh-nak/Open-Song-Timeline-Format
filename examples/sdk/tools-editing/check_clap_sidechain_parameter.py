@@ -26,7 +26,8 @@ from ostf_sdk import (
     replace_ostfp_sidechain_gain,
 )
 from check_clap_sidechain_evidence import (
-    SAVED_PROCESSOR, check_pcm, identity, inspect_inputs, pack_stereo, save_replay_evidence, verify_saved_reopen,
+    NATIVE_OBSERVATION_LAYOUT, SAVED_PROCESSOR, check_pcm, identity, inspect_inputs, pack_stereo, pcm_layout,
+    save_replay_evidence, verify_saved_reopen,
 )
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import (
@@ -684,12 +685,12 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             regions[1].update(exactStartFrame="12375/16", exactEndFrame="36375/16", renderedFrames=1500)
         capture = pack_stereo(wet)
         detector_receipt = {"frames": frames, "channels": 1, "encoding": "float32le", "crops": regions,
-                            "mixed": identity(struct.pack(f"<{frames}f", *detector))}
+                            **pcm_layout(1), "mixed": identity(struct.pack(f"<{frames}f", *detector))}
         channel_id = bindings[target].channel_id
         observation_path = directory / f"{label}-observation.json"
         args = ["node", HERE / "replay-clap-sidechain.mjs", saved, *command[:2], channel_id, target, observation_path]
         program_receipt = {"assetId": "program-audio", "start": 0, "frames": frames, "channels": 2,
-                           "crop": identity(main_crop)}
+                           "encoding": "pcm16le", **pcm_layout(2), "crop": identity(main_crop)}
         if timing == "fractional":
             args.append(str(frames))
             crop = {"regionId": "program-region", "timelineStartFrame": 399, "timelineEndFrame": 1899,
@@ -697,7 +698,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                     "sha256": identity(main_crop)["sha256"], "exactStartFrame": "6375/16",
                     "exactEndFrame": "30375/16", "renderedFrames": 1500}
             program_receipt = {"frames": frames, "channels": 2, "encoding": "float32le", "crops": [crop],
-                               "mixed": identity(pack_stereo(expected_program))}
+                               **pcm_layout(2), "mixed": identity(pack_stereo(expected_program))}
         reply = subprocess.run(args, stdout=subprocess.PIPE, check=True, timeout=30)
         observed = json.loads(reply.stdout)
         assert (observed["channelId"], observed["deviceId"], observed["link"], observed["detector"]) == (
@@ -705,9 +706,10 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         assert b64decode(observed["pcm"], validate=True) == capture
         observation = json.loads(observation_path.read_bytes())
         assert observation == {
-            "format": "OSTF-CLAP-Native-Detector-Observation-1",
+            "format": NATIVE_OBSERVATION_LAYOUT,
             "openedArchive": identity(archive),
-            "capture": identity(capture),
+            "capture": {**identity(capture), **pcm_layout(2), "frames": frames, "channels": 2,
+                        "encoding": "float32le-interleaved"},
             "device": {"format": "clap", "pluginId": initial[target].plugin_id, "channelId": channel_id,
                        "deviceId": target, "state": identity(initial[target].data)},
             "program": program_receipt,

@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { inspectEditionOstfp, replaceOstfpPluginState } from "../../../sdk/typescript/dist/index.js";
 
 const [probe, modulePath, operation, ...args] = process.argv.slice(2);
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };
+const replay = fileURLToPath(new URL("./replay-clap-sidechain.mjs", import.meta.url));
 
 function run(executable, parameters, input) {
   const result = spawnSync(executable, parameters, { input, encoding: "utf8", timeout: 30_000 });
@@ -34,9 +36,20 @@ if (operation === "save") {
 } else if (operation === "reopen") {
   const [saved, output, observation, channel, device] = args;
   assert.equal(args.length, 5);
-  const replay = fileURLToPath(new URL("./replay-clap-sidechain.mjs", import.meta.url));
   const result = JSON.parse(run(process.execPath, [replay, saved, probe, modulePath, channel, device, observation]));
   await writeFile(output, Buffer.from(result.pcm, "base64"), { flag: "wx" });
+} else if (operation === "reopen-native") {
+  const [saved, requestPath, output, observation] = args;
+  assert.equal(args.length, 4);
+  const request = JSON.parse(await readFile(requestPath, "utf8"));
+  assert.equal(request.format, "OSTF-CLAP-Native-Reopen-1");
+  assert.ok(Number.isSafeInteger(request.frames) && request.frames > 0 && request.frames <= 48_000);
+  assert.deepEqual([request.sampleRate, request.programLayout, request.detectorLayout], [48_000, "stereo-lr", "mono"]);
+  const archive = await readFile(saved);
+  assert.deepEqual(request.openedArchive, { byteLength: archive.length, sha256: createHash("sha256").update(archive).digest("hex") });
+  const result = JSON.parse(run(process.execPath, [replay, saved, probe, modulePath, request.channelId, request.deviceId,
+    observation, String(request.frames)]));
+  await writeFile(output, Buffer.from(result.pcm, "base64"), { flag: "wx" });
 } else {
-  throw new Error("Expected save or reopen");
+  throw new Error("Expected save, reopen or reopen-native");
 }

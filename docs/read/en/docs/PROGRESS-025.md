@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2422
+[All entries](PROGRESS.md) · 2401–2423
+
+<a id="音声のレイアウトを明記して別プロセスで開き直す"></a>
+## Reopen the project in a separate process with explicit audio layouts
+
+Added sample rate and channel order to the CLAP observation. A separate reference adapter reopens the OSTFP with a request for left-right program audio and a mono detector. The test checks both the returned input observation and output audio and rejects reversed stereo order.
 
 <a id="clapのステレオ主入力を保存した位置に配置する"></a>
 ## Place the stereo CLAP main input at its saved position

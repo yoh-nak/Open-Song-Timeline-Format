@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2422
+[Todos los registros](PROGRESS.md) · 2401–2423
+
+<a id="音声のレイアウトを明記して別プロセスで開き直す"></a>
+## Reabrir el proyecto en un proceso separado con disposiciones de audio explícitas
+
+Se añadieron la frecuencia de muestreo y el orden de canales a la observación de CLAP. Un adaptador de referencia separado reabre el OSTFP con una solicitud de entrada principal izquierda-derecha y detector mono. La prueba comprueba la observación de entrada y el audio de salida y rechaza el orden estéreo invertido.
 
 <a id="clapのステレオ主入力を保存した位置に配置する"></a>
 ## Colocar la entrada principal estéreo de CLAP en su posición guardada

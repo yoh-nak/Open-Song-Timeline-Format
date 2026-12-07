@@ -693,6 +693,13 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py REPLAY_DIR
 
 分数帧测试也使用原生区域位置来放置立体声主输入。在 48 kHz 下，保存的裁剪从第 399 帧播放到第 1898 帧，区域外为静音。检测输入稍后开始。两个输入的记录均标识裁剪范围和混合后的 Float32 信号。离线验证器先检查主输入的位置，再验证压缩器输出。
 
+原生观测记录现在标明两个输入和输出的采样率及通道顺序。单独的参考适配器按 48 kHz、主输入为左至右的立体声、检测输入为单声道的请求，重新打开已经验证的分数帧 OSTFP。运行工具验证保存的归档、未被改动的请求、采集的 PCM 及返回的输入观测。适配器在渲染之前拒绝左右顺序颠倒的请求。 [原生重新打开工具](../../../../examples/sdk/tools-editing/run_clap_sidechain_host.py)
+
+```sh
+python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR/native-detector-fractional HOST_RUN --native-regions --host-name "CLAP reference" --host-build BUILD_ID --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_PROBE CLAP_MODULE
+python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN --verify-native-regions
+```
+
 释放测试通过两个独立的 WAV 绑定和不同的保存偏移解析立体声主输入和单声道检测输入。Windows 宿主检查裁剪区间、逐样本比较不同块大小的输出，并验证输出准确恢复为保存的立体声主输入。
 
 JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。

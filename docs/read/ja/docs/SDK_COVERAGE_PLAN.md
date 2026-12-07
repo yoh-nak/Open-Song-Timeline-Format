@@ -693,6 +693,13 @@ OS間の比較では、Linux、macOS、Windowsそれぞれの複数リージョ�
 
 端数フレームの試験では、ステレオの主入力にもネイティブリージョンの配置を使います。48 kHzでは、保存された素材をフレーム399から1898まで再生し、範囲外は無音です。検出入力は後から始まります。両入力の観測記録に切り出し範囲と合成後のFloat32信号を記載し、オフライン検証ではコンプレッサーの出力に先立ち、主入力の配置を確認します。
 
+ネイティブ観測記録に、2つの入力と出力のサンプルレートおよびチャンネル順を記録します。別の参考アダプターは48 kHz、主入力はステレオの左・右、検出入力はモノラルという要求で、検証済みの端数フレームOSTFPを開き直します。実行ツールは、保存済みのアーカイブ、要求が変更されていないこと、取得したPCMと入力の観測を検証します。左右を逆にした指定は音声処理前に拒否します。 [ネイティブ再オープン用ツール](../../../../examples/sdk/tools-editing/run_clap_sidechain_host.py)
+
+```sh
+python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR/native-detector-fractional HOST_RUN --native-regions --host-name "CLAP reference" --host-build BUILD_ID --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_PROBE CLAP_MODULE
+python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN --verify-native-regions
+```
+
 リリース試験は、異なる保存開始位置を持つ別々のWAVバインディングから、ステレオ主入力とモノ検出入力を解決する。Windowsのホストは、各切り出し区間、異なるブロックサイズでの出力のサンプル単位の一致、保存済みステレオ主入力への正確な回復を確認する。
 
 JavaScriptとPythonのSDKは同じ保存済み経路とWAV区間を独立に開く。Windowsの試験は両方の切り出し素材を照合し、別々のCLAPプロセスで得た4500フレームすべてのステレオFloat32出力をバイト単位で比較する。
