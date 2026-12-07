@@ -977,7 +977,7 @@ materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: Artifac
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5822) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L69)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5822) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L76)
 
 ## materialize_ostfp_melody_candidate
 
@@ -1021,7 +1021,7 @@ materialize_ostfp_phrase_candidate(source: bytes | bytearray, expected: Artifact
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L98)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L105)
 
 ## open_project
 
@@ -1043,7 +1043,7 @@ open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspection |
 
 **戻り値** `CoreInspection | OstfpInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3153) · [操作の契約](../../API_REFERENCE.md#edition-companion-resources) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L63)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3153) · [操作の契約](../../API_REFERENCE.md#edition-companion-resources) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L70)
 
 ## OstfpAudioCropCheck
 

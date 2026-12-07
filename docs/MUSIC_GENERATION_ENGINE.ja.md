@@ -390,6 +390,8 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 準備済みクリップが複数ある場合は `--clip-map clips.json` で選択できます。キーは `lead`、`bass`、`drums` です。指定したパートごとに4小節分のクリップIDを小節順に並べ、自動で選ぶ小節には `null` を指定します。明示したクリップにも、有効・空・小節全体を覆う条件が適用されます。
 
+同じパートで同一のクリップIDを2つの小節に指定すると、作曲前にパート名、クリップID、該当する小節番号を表示します。
+
 `python examples/sdk/compose-offline.py template.ostfp --list-clips` を実行すると、各小節のSource Tick範囲と、選んだトラック上の候補クリップIDを確認できます。JavaScript版でも同じオプションが使えます。既定のクリップが候補に含まれない場合、`preferredClipId` は `null` です。候補は入力時点の状態を小節ごとに示します。一度生成に使ったクリップにはノートが入るため、後の小節で再利用できません。`--clip-map` や `--output` を指定する前に一覧を確認してください。
 
 ```json

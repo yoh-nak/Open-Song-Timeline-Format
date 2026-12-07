@@ -547,6 +547,8 @@ The offline composer applies the same enabled, empty and full-bar checks to pref
 
 The four-bar composer accepts explicit per-bar target Clip IDs for lead, bass and drums through `--clip-map`. Unspecified bars use the regular selection rules. The examples validate explicit targets against the approved Track and bar scope.
 
+The four-bar composer reports duplicate explicit Clip IDs within a part before generation and names both affected bars.
+
 Both examples accept `--list-clips` for a read-only list of eligible Clip IDs on the selected Tracks and their per-bar Source Tick ranges. The list is computed from the input, before any generation is applied.
 
 The four-bar offline composer can also adopt Harmony and Phrase into an existing OSTFP. Both examples use the SDK's scoped package operations, reopen each stage and emit the final archive after the four bars succeed.

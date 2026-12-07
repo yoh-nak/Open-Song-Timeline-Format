@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 生成先クリップの重複を作曲前に検出する
+
+4小節の作曲例で、同じパート内に同じクリップIDが指定された場合は、作曲せずにパート名と該当する小節番号を表示する。単体CoreとOSTFPで、2小節を覆うクリップの重複指定を拒否し、入力のバイトを保持する試験を追加した。正式リリースは保留。
+
 ## 作曲前に各小節の候補クリップを確認する
 
 両SDKのオフライン作曲例に `--list-clips` を追加した。選んだトラックの候補IDと小節ごとのSource Tick範囲を表示する。Windowsの比較試験では、単体CoreとOSTFPで同じ一覧が得られ、無効なクリップは候補に入らず、入力のバイトも変わらなかった。正式リリースは保留。

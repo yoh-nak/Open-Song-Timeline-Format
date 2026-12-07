@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2343
+[Todos los registros](PROGRESS.md) · 2301–2344
+
+<a id="生成先クリップの重複を作曲前に検出する"></a>
+## Detectar clips de destino duplicados antes de componer
+
+Si una parte del ejemplo de composición de cuatro compases repite el mismo identificador de clip, el ejemplo indica la parte y los compases afectados antes de componer. La nueva prueba comprueba que Core independiente y OSTFP rechazan el duplicado de un clip de dos compases y conservan los bytes de entrada. La publicación formal queda en espera.
 
 <a id="作曲前に各小節の候補クリップを確認する"></a>
 ## Consultar los clips aptos para cada compás antes de componer

@@ -357,6 +357,8 @@ De forma predeterminada se usan las pistas `lead`, `bass` y `drums`. Se elige un
 
 Para elegir entre varios clips preparados, usa `--clip-map clips.json`. Las claves son `lead`, `bass` y `drums`. Cada parte incluida toma cuatro identificadores de clip en orden de compás. Usa `null` para elegir automáticamente en ese compás. Un clip explícito debe estar activo, vacío y abarcar su compás.
 
+Si una parte repite el mismo identificador de clip en dos compases, los ejemplos indican la parte, el identificador y ambos números de compás antes de componer.
+
 Ejecuta `python examples/sdk/compose-offline.py template.ostfp --list-clips` para ver el rango de ticks de origen de cada compás y los identificadores de clip aptos en las pistas elegidas. El ejemplo de JavaScript acepta la misma opción. `preferredClipId` es nulo si el clip predeterminado no figura entre los candidatos. Cada compás se evalúa sobre la entrada original. Un clip que recibe notas en un compás no se puede reutilizar en otro posterior. Consulta la lista antes de indicar `--clip-map` o `--output`.
 
 ```json

@@ -1,4 +1,7 @@
 {
+  "The four-bar composer reports duplicate explicit Clip IDs within a part before generation and names both affected bars.": "四小节作曲示例会在生成前报告同一声部中重复指定的片段 ID，并指出两个相关小节。",
+  "4小節の作曲例で、同じパート内に同じクリップIDが指定された場合は、作曲せずにパート名と該当する小節番号を表示する。単体CoreとOSTFPで、2小節を覆うクリップの重複指定を拒否し、入力のバイトを保持する試験を追加した。正式リリースは保留。": "四小节作曲示例会在作曲前报告重复片段 ID 所在的声部和小节。新增测试确认独立 Core 和 OSTFP 均拒绝重复指定跨两个小节的片段，并保留输入字节。正式发布暂缓。",
+  "生成先クリップの重複を作曲前に検出する": "作曲前检测重复的目标片段",
   "Both examples accept": "两个示例均接受",
   "for a read-only list of eligible Clip IDs on the selected Tracks and their per-bar Source Tick ranges. The list is computed from the input, before any generation is applied.": "以只读方式列出所选轨道上的候选片段 ID 和每小节的 Source Tick 范围。列表根据生成前的输入计算。",
   "を追加した。選んだトラックの候補IDと小節ごとのSource Tick範囲を表示する。Windowsの比較試験では、単体CoreとOSTFPで同じ一覧が得られ、無効なクリップは候補に入らず、入力のバイトも変わらなかった。正式リリースは保留。": "选项。列表显示所选轨道上的候选片段 ID 和每小节的 Source Tick 范围。在 Windows 上，独立 Core 与 OSTFP 返回相同列表，均排除禁用片段，并保留输入字节。正式发布暂缓。",

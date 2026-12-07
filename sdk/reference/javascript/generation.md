@@ -456,7 +456,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **戻り値 / Returns** `Promise<HarmonyCandidate>`
 
-[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L247) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L99)
+[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L247) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L108)
 
 ## generateMelody
 
@@ -492,7 +492,7 @@ await generatePhrase(source, request, maxByteLength, providers)
 
 **戻り値 / Returns** `Promise<PhraseCandidate>`
 
-[宣言 / Source](../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L143)
+[宣言 / Source](../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L152)
 
 ## generateRhythm
 
@@ -846,7 +846,7 @@ await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L260) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L117)
+[宣言 / Source](../../../sdk/typescript/src/music-generation.ts#L260) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L126)
 
 ## materializeMelodyCandidate
 
@@ -882,7 +882,7 @@ await materializePhraseCandidate(source, request, candidate, maxByteLength)
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L152)
+[宣言 / Source](../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/compose-offline.mjs#L161)
 
 ## materializeRhythmCandidate
 

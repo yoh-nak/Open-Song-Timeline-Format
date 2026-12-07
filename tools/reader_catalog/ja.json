@@ -1,4 +1,5 @@
 {
+  "The four-bar composer reports duplicate explicit Clip IDs within a part before generation and names both affected bars.": "4小節の作曲例は、同じパートの明示指定に重複したクリップIDがあると生成前に検出し、該当する両方の小節を表示します。",
   "Both examples accept": "両方の例で",
   "for a read-only list of eligible Clip IDs on the selected Tracks and their per-bar Source Tick ranges. The list is computed from the input, before any generation is applied.": "を使うと、選んだトラック上の候補クリップIDと小節別のSource Tick範囲を読み取り専用で確認できます。一覧は生成前の入力から作ります。",
   "Replay the parameter views through VST3": "VST3経由でパラメーターのビューを再生する",

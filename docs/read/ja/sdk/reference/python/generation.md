@@ -1146,7 +1146,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **戻り値** `HarmonyCandidate`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L238) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L65)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L238) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L72)
 
 ## generate_melody
 
@@ -1190,7 +1190,7 @@ generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length
 
 **戻り値** `PhraseCandidate`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L96)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L103)
 
 ## generate_rhythm
 
@@ -2411,7 +2411,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **戻り値** `HarmonyCoreOutput`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L251) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L75)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L251) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L82)
 
 ## materialize_melody_candidate
 
@@ -2455,7 +2455,7 @@ materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, ca
 
 **戻り値** `PhraseCoreOutput`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L104)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.py#L111)
 
 ## materialize_rhythm_candidate
 

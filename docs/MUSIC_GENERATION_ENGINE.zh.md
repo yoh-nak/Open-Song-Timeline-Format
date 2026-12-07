@@ -357,6 +357,8 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 如果有多个准备好的片段，可用 `--clip-map clips.json` 选择。键为 `lead`、`bass`、`drums`，每个指定声部按小节顺序提供四个片段 ID。某小节由程序自动选择时填 `null`。显式指定的片段仍须已启用、为空并覆盖整小节。
 
+如果同一声部的两个小节指定了相同的片段 ID，示例会在作曲前报告声部、片段 ID 和两个小节编号。
+
 运行 `python examples/sdk/compose-offline.py template.ostfp --list-clips`，可查看每小节的 Source Tick 范围和所选轨道上符合条件的片段 ID。JavaScript 示例接受相同选项。默认片段不在候选列表中时，`preferredClipId` 为 `null`。候选按输入文件的初始状态逐小节列出。片段在某个小节写入音符后，后续小节无法再次使用它。请先查看列表，再指定 `--clip-map` 或 `--output`。
 
 ```json

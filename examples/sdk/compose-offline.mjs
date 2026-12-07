@@ -16,6 +16,15 @@ async function readClipMap(path) {
     if (!Array.isArray(ids) || ids.length !== 4 || ids.some(id => id !== null && (typeof id !== "string" || !id))) {
       throw new Error(`Clip map for ${part} must contain four nonempty Clip IDs or nulls.`);
     }
+    const barsById = new Map();
+    for (const [index, clipId] of ids.entries()) {
+      if (clipId === null) continue;
+      const bar = index + 1;
+      if (barsById.has(clipId)) {
+        throw new Error(`Clip map for ${part} repeats Clip ${clipId} in bars ${barsById.get(clipId)} and ${bar}.`);
+      }
+      barsById.set(clipId, bar);
+    }
   }
   return clipMap;
 }

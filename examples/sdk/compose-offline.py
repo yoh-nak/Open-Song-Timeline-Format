@@ -28,6 +28,13 @@ def read_clip_map(path):
             id_ is not None and (not isinstance(id_, str) or not id_) for id_ in ids
         ):
             raise ValueError(f"Clip map for {part} must contain four nonempty Clip IDs or nulls.")
+        bars_by_id = {}
+        for bar, clip_id in enumerate(ids, 1):
+            if clip_id is None:
+                continue
+            if clip_id in bars_by_id:
+                raise ValueError(f"Clip map for {part} repeats Clip {clip_id} in bars {bars_by_id[clip_id]} and {bar}.")
+            bars_by_id[clip_id] = bar
     return clip_map
 
 

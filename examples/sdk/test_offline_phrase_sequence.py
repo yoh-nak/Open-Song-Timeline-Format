@@ -379,6 +379,7 @@ class PhraseSequenceTests(unittest.TestCase):
         lead[0]["id"] = "lead-alternative-a"
         lead.append(lead[0] | {"id": "lead-alternative-b"})
         lead.append(lead[0] | {"id": "lead-disabled", "enabled": False})
+        lead[0]["duration"] = 2880
         bass.append(bass[0] | {"id": "bass-alternative"})
         source = json.dumps(core).encode()
         commands = self.commands_for("compose-offline")
@@ -400,6 +401,7 @@ class PhraseSequenceTests(unittest.TestCase):
             self.assertEqual(bars[0]["parts"]["lead"], {
                 "trackId": "lead", "eligibleClipIds": ["lead-alternative-a", "lead-alternative-b"], "preferredClipId": None,
             })
+            self.assertEqual(bars[1]["parts"]["lead"]["eligibleClipIds"], ["lead-alternative-a", "lead-2"])
             self.assertEqual(bars[0]["parts"]["bass"], {
                 "trackId": "bass", "eligibleClipIds": ["bass-1", "bass-alternative"], "preferredClipId": "bass-1",
             })
@@ -430,17 +432,21 @@ class PhraseSequenceTests(unittest.TestCase):
                 self.assertEqual(archive.read("settings.txt"), original.read("settings.txt"))
 
             for bad_map, diagnostic in (
+                ({"lead": ["lead-alternative-a", "lead-alternative-a", None, None]},
+                 b"Clip map for lead repeats Clip lead-alternative-a in bars 1 and 2."),
                 ({"lead": ["lead-2", None, None, None]}, b"must be enabled, empty and span"),
                 ({"lead": ["lead-alternative-b", None]}, b"four nonempty Clip IDs or nulls"),
             ):
                 clip_map.write_text(json.dumps(bad_map), encoding="utf-8")
                 output = directory / "refused.ostfp"
-                for command in commands:
-                    refused = subprocess.run([*command, project, "--clip-map", clip_map, "--output", output],
+                checks = ((command, input_path) for command in commands for input_path in (path, project))
+                for command, input_path in checks:
+                    refused = subprocess.run([*command, input_path, "--clip-map", clip_map, "--output", output],
                                              env=self.environment, capture_output=True, timeout=30)
                     self.assertNotEqual(refused.returncode, 0)
                     self.assertIn(diagnostic, refused.stderr)
                     self.assertFalse(output.exists())
+                    self.assertEqual(refused.stdout, b"")
             self.assertEqual(path.read_bytes(), source)
             self.assertEqual(project.read_bytes(), original_project)
 

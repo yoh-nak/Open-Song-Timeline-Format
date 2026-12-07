@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2343
+[All entries](PROGRESS.md) · 2301–2344
+
+<a id="生成先クリップの重複を作曲前に検出する"></a>
+## Detect duplicate target Clips before composing
+
+When a part in the four-bar composition example specifies the same Clip ID twice, the example reports the part and the affected bars before composing. The new test checks that both standalone Core and OSTFP reject the duplicate for a Clip spanning two bars and preserve the input bytes. Formal release is on hold.
 
 <a id="作曲前に各小節の候補クリップを確認する"></a>
 ## List eligible clips for each bar before composing
