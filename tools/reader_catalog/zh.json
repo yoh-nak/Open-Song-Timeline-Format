@@ -1,4 +1,7 @@
 {
+  "繰り返しの二回目だけ別のルームテイクを使う": "仅在第二次 Visit 使用另一条房间声录音",
+  "保存したVisit別のComp選択によって、二回目だけ別のルームテイクを再生した。両SDKで一回目の出力、Visit外の既定のComp、両方のWAVを保持し、参考ホストのステレオPCM全110フレームが一致した。": "按 Visit 保存的 Comp 选择使另一条房间声只在第二次 Visit 播放。两种 SDK 均保留第一次输出、Visit 外的默认 Comp 及两份 WAV。两个参考宿主的全部 110 个立体声 PCM 帧一致。",
+  "Another fixture selects a different room Comp only on the second Visit. Both SDKs report its bound output as audible there and retain the saved default at the same Source Tick outside the Visit. The reference hosts match all 110 PCM frames, including the original first Visit, and preserve both room WAVs.": "另一项测试只在第二次 Visit 选择不同的房间声 Comp。两种 SDK 均报告此 Visit 中其绑定输出可听，并在 Visit 外相同的源 Tick 保留已保存的默认选择。两个参考宿主的 110 个 PCM 帧全部一致，包括原来的第一次 Visit，并保留两份房间声 WAV。",
   "繰り返しの二回目だけルーム音声を無音にする": "仅在第二次 Visit 将房间声设为静音",
   "Audio Take Groupに保存したVisit別の無音指定を読み取り、一回目はステレオとルーム音声、二回目はステレオ音声だけを出力した。一回目の55フレームは通常の繰り返しと一致し、ルームWAVのバイト列は保持された。": "音频录制组中按 Visit 保存的静音选择使第一次播放包含立体声和房间声，第二次只输出立体声。前 55 帧与普通重复一致，房间声 WAV 字节保持不变。",
   "A saved Audio Take Group override selects explicit silence for the room Comp only on the second Visit. Both reference hosts use the active Audio Region slices from the SDK. The first 55 PCM frames match the ordinary repeat and the second Visit retains only the stereo source. The original room WAV stays bound and byte-exact.": "已保存的音频录制组覆盖仅在第二次 Visit 为房间声 Comp 选择显式静音。两个参考宿主均使用 SDK 返回的活动音频区段切片。前 55 个 PCM 帧与普通重复一致，第二次 Visit 只保留立体声源。原始房间声 WAV 仍已绑定且字节保持不变。",

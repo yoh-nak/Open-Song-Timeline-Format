@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2456
+[All entries](PROGRESS.md) · 2401–2457
+
+<a id="繰り返しの二回目だけ別のルームテイクを使う"></a>
+## Use a different room take on the second Visit only
+
+A saved per-Visit Comp selection played another room take only on the second Visit. Both SDKs preserved the first Visit's output, the default Comp outside the Visit and both WAVs. The reference hosts matched all 110 stereo PCM frames.
 
 <a id="繰り返しの二回目だけルーム音声を無音にする"></a>
 ## Silence the room source on the second Visit only

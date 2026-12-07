@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 繰り返しの二回目だけ別のルームテイクを使う
+
+保存したVisit別のComp選択によって、二回目だけ別のルームテイクを再生した。両SDKで一回目の出力、Visit外の既定のComp、両方のWAVを保持し、参考ホストのステレオPCM全110フレームが一致した。
+
 ## 繰り返しの二回目だけルーム音声を無音にする
 
 Audio Take Groupに保存したVisit別の無音指定を読み取り、一回目はステレオとルーム音声、二回目はステレオ音声だけを出力した。一回目の55フレームは通常の繰り返しと一致し、ルームWAVのバイト列は保持された。

@@ -1,4 +1,6 @@
 {
+  "繰り返しの二回目だけ別のルームテイクを使う": "Use a different room take on the second Visit only",
+  "保存したVisit別のComp選択によって、二回目だけ別のルームテイクを再生した。両SDKで一回目の出力、Visit外の既定のComp、両方のWAVを保持し、参考ホストのステレオPCM全110フレームが一致した。": "A saved per-Visit Comp selection played another room take only on the second Visit. Both SDKs preserved the first Visit's output, the default Comp outside the Visit and both WAVs. The reference hosts matched all 110 stereo PCM frames.",
   "繰り返しの二回目だけルーム音声を無音にする": "Silence the room source on the second Visit only",
   "Audio Take Groupに保存したVisit別の無音指定を読み取り、一回目はステレオとルーム音声、二回目はステレオ音声だけを出力した。一回目の55フレームは通常の繰り返しと一致し、ルームWAVのバイト列は保持された。": "The saved per-Visit selection in the Audio Take Group produced stereo and room audio on the first Visit, and stereo audio alone on the second. The first 55 frames matched the ordinary repeat and the room WAV bytes were preserved.",
   "繰り返すVisitで出力サンプルの時刻を引き継ぐ": "Keep the sample clock continuous through a repeated Visit",

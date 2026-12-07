@@ -34,19 +34,19 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def pcm_wav(channels, rate, frames=8):
+def pcm_wav(channels, rate, frames=8, polarity=1):
     buffer = BytesIO()
     with wave.open(buffer, "wb") as stream:
         stream.setparams((channels, 2, rate, frames, "NONE", "not compressed"))
         for frame in range(frames):
             samples = (256 + 128 * frame, -128 - 64 * frame)
-            stream.writeframesraw(struct.pack("<" + "h" * channels, *samples[:channels]))
+            stream.writeframesraw(struct.pack("<" + "h" * channels, *(sample * polarity for sample in samples[:channels])))
     return buffer.getvalue()
 
 
 def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, companions=False, opaque=False,
             active_evidence=False, archived=None, expression_lane=False, pin_dsp=True, tempo_change=False,
-            fades=None, managed_take=False, overlap_render=False, mute_repeated_room=False):
+            fades=None, managed_take=False, overlap_render=False, mute_repeated_room=False, alternate_room=None):
     template = ROOT / "examples/6.0/a-path-into-the-chorus.ostfp"
     with ZipFile(template) as bundle:
         members = {name: bundle.read(name) for name in bundle.namelist()}
@@ -94,7 +94,7 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
         duration = 3 if tempo_change else 2
         stereo.update(durationTicks=duration, sourceFrameCount=frame_count - 16, fadeInTicks=duration - 1, fadeOutTicks=1)
         mono.update(durationTicks=duration, sourceFrameCount=frame_count - 16, fadeInTicks=0, fadeOutTicks=1)
-    if mute_repeated_room:
+    if mute_repeated_room or alternate_room is not None:
         mono["startTick"] = 0
         production["audioRegions"].append({**mono, "id": "room-take", "mute": True})
         production["audioTakeGroups"] = [{
@@ -106,6 +106,19 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
                                         "takeId": "room-recording", "audioRegionId": "room-take"}]}],
             "visitSelections": [{"performancePlanId": "fade-plan", "visitId": "fade-repeat", "compId": None}],
         }]
+        if alternate_room is not None:
+            production["assets"].append({**production["assets"][1], "id": "alternate-room", "uri": "original/alternate-room.wav",
+                                        "sha256": digest(alternate_room), "byteLength": len(alternate_room)})
+            production["audioRegions"].extend([
+                {**mono, "id": "alternate-room-take", "sourceAssetId": "alternate-room", "mute": True},
+                {**mono, "id": "alternate-room-output", "sourceAssetId": "alternate-room", "mute": True},
+            ])
+            group, = production["audioTakeGroups"]
+            group["takes"].append({"id": "alternate-recording", "kind": "take", "audioRegionIds": ["alternate-room-take"]})
+            group["comps"].append({"id": "alternate-comp", "outputMode": "regions", "outputAudioRegionIds": ["alternate-room-output"],
+                "compRegions": [{"id": "alternate-use", "kind": "source", "startTick": 0, "durationTicks": 3,
+                                 "takeId": "alternate-recording", "audioRegionId": "alternate-room-take"}]})
+            group["visitSelections"][0]["compId"] = "alternate-comp"
     if managed_take:
         production["audioRegions"][0]["mute"] = True
         production["audioTakeGroups"] = [{"id": "take-group", "channelId": "take-track", "startTick": 0, "durationTicks": 480,
@@ -380,7 +393,9 @@ def check_faded_overlap(bound, room):
 def render_faded_overlap(project, expected_boundaries, source_segments=None):
     """Render the short two-region fixture in PCM16 stereo at 48 kHz."""
     production = json.loads(project.read_member(PRODUCTION).copy_bytes())
-    placed = project.inspect_native_audio_region_placements(("take-region", "room-region"), 64)
+    region_ids = tuple(region["id"] for region in production["audioRegions"]
+                       if region["id"] in {"take-region", "room-region", "alternate-room-output"})
+    placed = project.inspect_native_audio_region_placements(region_ids, 64)
     duration = len(expected_boundaries) - 1
     positions = read_core_source_frame_positions(project.score.original.copy_bytes(), tuple(range(duration + 1)),
                                                   48_000, LIMITS.max_expanded_bytes, 64)
@@ -405,7 +420,9 @@ def render_faded_overlap(project, expected_boundaries, source_segments=None):
     for position in placed:
         row = by_id[position.region_id]
         assert position.start.source_tick == 0 and position.end.source_tick == duration
-        assert (row["gainDb"], row["mute"]) == (0, False)
+        assert row["gainDb"] == 0
+        # Slice selection supplies the effective gate for each Visit.
+        assert not row["mute"] or source_segments is not None
         resource = project.resolve_resource(PRODUCTION, "productionAsset", position.source_asset_id).copy_bytes()
         with wave.open(BytesIO(resource), "rb") as wav:
             assert wav.getsampwidth() == 2 and wav.getframerate() == position.sample_rate_hz
@@ -432,6 +449,7 @@ def main():
     take, room = pcm_wav(2, 44100), pcm_wav(1, 48000)
     mix_inputs = []
     mix_outputs = {}
+    alternate_room = pcm_wav(1, 48000, 128, polarity=-1)
     for label, tempo, frames, boundaries, checks in (
         ("overlap-render", False, 64, [0, 375, 750],
          {0: (512, 512), 1: (651, 635), 23: (6345, 2011), 24: (6496, 1999), 46: (449, 134)}),
@@ -476,28 +494,44 @@ def main():
             assert len(repeat_pcm) == 110 and repeat_pcm[:55] == cut
             assert [repeat_pcm[index] for index in (55, 79, 109)] == [(514, 511), (13935, 4044), (260, 75)]
             repeated_pcm = b"".join(struct.pack("<hh", *pair) for pair in repeat_pcm)
-            selective = fixture(mix_take, mix_room, frame_count=frames, overlap_render=True, tempo_change=True,
-                                mute_repeated_room=True)
-            identity = inspect_edition_ostfp(selective, LIMITS).original.identify()
-            bound = bind_ostfp_production_wave(selective, identity, LIMITS, "take", "pkg-take", TARGET_PATH, mix_take)
-            full = bind_ostfp_production_wave(bound.copy_bytes(), bound.identify(), LIMITS,
-                                             "room", "pkg-room", "recordings/room.wav", mix_room)
-            project = inspect_edition_ostfp(full.copy_bytes(), LIMITS)
-            selected_segments = []
-            for visit_id, comp_id, origin in (("fade-cut", "room-comp", "saved"), ("fade-repeat", None, "visit")):
-                selected = project.inspect_audio_visit("fade-plan", visit_id, 512)
-                group, = selected.groups
-                assert (group.group_id, group.comp_id, group.source) == ("room-group", comp_id, origin)
-                for index, segment in enumerate(selected.segments):
-                    audible = {row.region_id for row in selected.slices if row.segment_index == index}
-                    assert audible == ({"take-region", "room-region"} if comp_id else {"take-region"})
-                    selected_segments.append((segment.source_start_tick, segment.source_end_tick, audible))
-            selective_pcm = render_faded_overlap(project, boundaries, selected_segments)
-            assert len(selective_pcm) == 110 and selective_pcm[:55] == repeat_pcm[:55]
-            assert [selective_pcm[i] for i in (55, 79, 109)] == [(2, -1), (6594, -3297), (123, -61)]
-            assert project.read_member("recordings/room.wav").copy_bytes() == mix_room
-            mix_inputs.append(("selective-repeat-render", selective, identity, LIMITS, "take", "pkg-take", TARGET_PATH, mix_take, None))
-            mix_outputs["selective-repeat-render"] = (mix_room, b"".join(struct.pack("<hh", *pair) for pair in selective_pcm))
+            for case, alternate, repeated_comp, repeated_region, samples in (
+                ("selective-repeat-render", None, None, None, [(2, -1), (6594, -3297), (123, -61)]),
+                ("alternate-repeat-render", alternate_room, "alternate-comp", "alternate-room-output",
+                 [(-510, -513), (-746, -10638), (-14, -198)]),
+            ):
+                selective = fixture(mix_take, mix_room, frame_count=frames, overlap_render=True, tempo_change=True,
+                                    mute_repeated_room=alternate is None, alternate_room=alternate)
+                identity = inspect_edition_ostfp(selective, LIMITS).original.identify()
+                bound = bind_ostfp_production_wave(selective, identity, LIMITS, "take", "pkg-take", TARGET_PATH, mix_take)
+                full = bind_ostfp_production_wave(bound.copy_bytes(), bound.identify(), LIMITS,
+                                                 "room", "pkg-room", "recordings/room.wav", mix_room)
+                if alternate is not None:
+                    full = bind_ostfp_production_wave(full.copy_bytes(), full.identify(), LIMITS,
+                                                     "alternate-room", "pkg-alternate", "recordings/alternate-room.wav", alternate)
+                project = inspect_edition_ostfp(full.copy_bytes(), LIMITS)
+                selected_segments = []
+                for visit_id, comp_id, origin, output in (("fade-cut", "room-comp", "saved", "room-region"),
+                                                           ("fade-repeat", repeated_comp, "visit", repeated_region)):
+                    selected = project.inspect_audio_visit("fade-plan", visit_id, 512)
+                    group, = selected.groups
+                    assert (group.group_id, group.comp_id, group.source) == ("room-group", comp_id, origin)
+                    for index, segment in enumerate(selected.segments):
+                        audible = {row.region_id for row in selected.slices if row.segment_index == index}
+                        assert audible == ({"take-region", output} if output else {"take-region"})
+                        selected_segments.append((segment.source_start_tick, segment.source_end_tick, audible))
+                selective_pcm = render_faded_overlap(project, boundaries, selected_segments)
+                assert len(selective_pcm) == 110 and selective_pcm[:55] == repeat_pcm[:55]
+                assert [selective_pcm[i] for i in (55, 79, 109)] == samples
+                assert project.read_member("recordings/room.wav").copy_bytes() == mix_room
+                if alternate is not None:
+                    assert project.read_member("recordings/alternate-room.wav").copy_bytes() == alternate
+                    point = project.inspect_visit_playback("fade-plan", "fade-repeat", 1, 512)
+                    selected = next(region for region in point.playback.regions if region.id == repeated_region)
+                    assert not selected.region_muted and selected.status == "bound"
+                    default = {region.id: region for region in project.inspect_playback_at(point.playback.source_tick).regions}
+                    assert not default["room-region"].region_muted and default[repeated_region].region_muted
+                mix_inputs.append((case, selective, identity, LIMITS, "take", "pkg-take", TARGET_PATH, mix_take, None))
+                mix_outputs[case] = (mix_room, b"".join(struct.pack("<hh", *pair) for pair in selective_pcm))
     fade_cases = []
     for label, options, error in (
         ("faded-overlap", {"fades": (60, 120)}, None),
@@ -679,6 +713,7 @@ def main():
         (directory / "room-source.wav").write_bytes(room)
         for label, (mix_room, _) in mix_outputs.items():
             (directory / f"{label}-room.wav").write_bytes(mix_room)
+        (directory / "alternate-room.wav").write_bytes(alternate_room)
         (directory / "room-crop.ostfp").write_bytes(cropped)
         check_revision_guarded_recovery(directory / "wave-binding-py.sqlite", active, reviewed_candidate, wrong_project, reviewed.history_id)
         check_revision_guarded_recovery(directory / "crop-save-py.sqlite", twice, cropped, winning_crop,

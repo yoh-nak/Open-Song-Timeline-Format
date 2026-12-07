@@ -757,6 +757,8 @@ A second Visit repeats both source intervals at the next Performance Tick. Both 
 
 A saved Audio Take Group override selects explicit silence for the room Comp only on the second Visit. Both reference hosts use the active Audio Region slices from the SDK. The first 55 PCM frames match the ordinary repeat and the second Visit retains only the stereo source. The original room WAV stays bound and byte-exact.
 
+Another fixture selects a different room Comp only on the second Visit. Both SDKs report its bound output as audible there and retain the saved default at the same Source Tick outside the Visit. The reference hosts match all 110 PCM frames, including the original first Visit, and preserve both room WAVs.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

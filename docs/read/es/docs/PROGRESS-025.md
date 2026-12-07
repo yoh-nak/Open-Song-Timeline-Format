@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2456
+[Todos los registros](PROGRESS.md) · 2401–2457
+
+<a id="繰り返しの二回目だけ別のルームテイクを使う"></a>
+## Usar una toma ambiente distinta solo en la segunda visita
+
+Una selección de Comp guardada por visita reprodujo otra toma ambiente solo en la segunda visita. Ambos SDK conservaron la salida de la primera visita, la compilación predeterminada fuera de la visita y los dos WAV. Los anfitriones de referencia coincidieron en los 110 cuadros PCM estéreo.
 
 <a id="繰り返しの二回目だけルーム音声を無音にする"></a>
 ## Silenciar el audio ambiente solo en la segunda visita

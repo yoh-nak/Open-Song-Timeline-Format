@@ -39,7 +39,9 @@ function renderReferencePcm(project, placed, limits) {
 
 function renderFadedOverlap(project, limits, expectedBoundaries, sourceSegments) {
   const document = JSON.parse(Buffer.from(project.readMember("mix/production.json").copyBytes()));
-  const placed = project.inspectNativeAudioRegionPlacements(["take-region", "room-region"], 64);
+  const regionIds = document.audioRegions.map(row => row.id).filter(id =>
+    ["take-region", "room-region", "alternate-room-output"].includes(id));
+  const placed = project.inspectNativeAudioRegionPlacements(regionIds, 64);
   const duration = expectedBoundaries.length - 1;
   const positions = readCoreSourceFramePositions(project.score.original.copyBytes(),
     expectedBoundaries.map((_, tick) => tick), 48_000, limits.maxExpandedBytes, 64);
@@ -64,7 +66,8 @@ function renderFadedOverlap(project, limits, expectedBoundaries, sourceSegments)
   const byId = new Map(document.audioRegions.map(row => [row.id, row]));
   for (const position of placed) {
     const row = byId.get(position.regionId);
-    assert.deepEqual([position.start.sourceTick, position.end.sourceTick, row.gainDb, row.mute], [0, duration, 0, false]);
+    assert.deepEqual([position.start.sourceTick, position.end.sourceTick, row.gainDb], [0, duration, 0]);
+    assert.ok(!row.mute || sourceSegments);
     const wav = project.resolveResource(position.documentPath, "productionAsset", position.sourceAssetId);
     const wave = inspectPcmWave(wav);
     assert.ok(wave?.bits === 16 && wave.sampleRate === position.sampleRateHz && [1, 2].includes(wave.channels));
@@ -157,7 +160,8 @@ for (const test of cases) {
   }
   const edited = await bind();
   const reopened = await inspectEditionOstfp(edited.copyBytes(), test.limits);
-  assert.deepEqual(reopened.unboundResources.map(row => row.resourceId), ["room"]);
+  assert.deepEqual(reopened.unboundResources.map(row => row.resourceId),
+    test.name === "alternate-repeat-render" ? ["room", "alternate-room"] : ["room"]);
   assert.deepEqual(Buffer.from(reopened.resolveResource("mix/production.json", "productionAsset", "take").copyBytes()), wav);
   assert.equal(reopened.inspectNativeAudioRegionPlacement("take-region", 64).sampleRateHz, 44_100);
   if (test.name === "correct") {
@@ -239,22 +243,39 @@ for (const test of cases) {
     const restored = await restoreCandidateHistorySnapshot(edited.copyBytes(), test.limits, test.review?.historyId ?? "reviewed", test.limits);
     assert.deepEqual(Buffer.from(restored.output.copyBytes()), original);
   }
-  if (test.name === "selective-repeat-render") {
+  if (test.name === "selective-repeat-render" || test.name === "alternate-repeat-render") {
     const roomWave = await readFile(join(directory, `${test.name}-room.wav`));
-    const full = await bindOstfpProductionWave(edited.copyBytes(), await edited.identify(), test.limits,
+    let full = await bindOstfpProductionWave(edited.copyBytes(), await edited.identify(), test.limits,
       "room", "pkg-room", "recordings/room.wav", roomWave);
+    const alternate = test.name === "alternate-repeat-render" ? await readFile(join(directory, "alternate-room.wav")) : null;
+    if (alternate) {
+      full = await bindOstfpProductionWave(full.copyBytes(), await full.identify(), test.limits,
+        "alternate-room", "pkg-alternate", "recordings/alternate-room.wav", alternate);
+    }
     const after = await inspectEditionOstfp(full.copyBytes(), test.limits);
     const selectedSegments = [];
-    for (const [visitId, compId, source] of [["fade-cut", "room-comp", "saved"], ["fade-repeat", null, "visit"]]) {
+    const repeatedOutput = alternate ? "alternate-room-output" : null;
+    for (const [visitId, compId, source, output] of [
+      ["fade-cut", "room-comp", "saved", "room-region"], ["fade-repeat", alternate ? "alternate-comp" : null, "visit", repeatedOutput],
+    ]) {
       const selected = after.inspectAudioVisit("fade-plan", visitId, 512);
       assert.deepEqual(selected.groups, [{ groupId: "room-group", compId, source }]);
       for (const [index, segment] of selected.segments.entries()) {
         const audible = new Set(selected.slices.filter(row => row.segmentIndex === index).map(row => row.regionId));
-        assert.deepEqual(audible, new Set(compId ? ["take-region", "room-region"] : ["take-region"]));
+        assert.deepEqual(audible, new Set(output ? ["take-region", output] : ["take-region"]));
         selectedSegments.push([segment.sourceStartTick, segment.sourceEndTick, audible]);
       }
     }
     assert.deepEqual(Buffer.from(after.readMember("recordings/room.wav").copyBytes()), roomWave);
+    if (alternate) {
+      assert.deepEqual(Buffer.from(after.readMember("recordings/alternate-room.wav").copyBytes()), alternate);
+      const point = after.inspectVisitPlayback("fade-plan", "fade-repeat", 1, 512);
+      const selected = point.playback.regions.find(region => region.id === repeatedOutput);
+      assert.ok(selected && !selected.regionMuted && selected.status === "bound");
+      const saved = new Map(after.inspectPlaybackAt(point.playback.sourceTick).regions.map(region => [region.id, region]));
+      assert.equal(saved.get("room-region").regionMuted, false);
+      assert.equal(saved.get(repeatedOutput).regionMuted, true);
+    }
     await writeFile(join(directory, `${test.name}-js.pcm`),
       renderFadedOverlap(after, test.limits, [0, 375, 875, 1375], selectedSegments), { flag: "wx" });
   }
