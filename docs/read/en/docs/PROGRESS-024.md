@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2387
+[All entries](PROGRESS.md) · 2301–2388
+
+<a id="javascriptとpythonで同じclap入力を復元する"></a>
+## Restore the same CLAP inputs with JavaScript and Python
+
+On Windows, both SDKs independently resolved the program and detector WAV slices from the same OSTFP. The connection and input slices agreed, and 4,500 frames of stereo output from separate CLAP processes matched byte for byte. Seven state regression tests passed. Formal release remains on hold.
 
 <a id="clapの主入力と検出入力を別々の素材から復元する"></a>
 ## Restore CLAP program and detector inputs from separate assets

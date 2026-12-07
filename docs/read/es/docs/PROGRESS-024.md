@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2387
+[Todos los registros](PROGRESS.md) · 2301–2388
+
+<a id="javascriptとpythonで同じclap入力を復元する"></a>
+## Restaurar las mismas entradas CLAP con JavaScript y Python
+
+En Windows, ambos SDK resolvieron de forma independiente los recortes WAV de entrada principal y detección en el mismo OSTFP. Coincidieron la conexión y los recortes, y los 4.500 cuadros de salida estéreo de procesos CLAP independientes coincidieron byte a byte. Pasaron siete pruebas de regresión de estado. La publicación formal sigue en pausa.
 
 <a id="clapの主入力と検出入力を別々の素材から復元する"></a>
 ## Restaurar la entrada principal y el detector CLAP desde archivos separados

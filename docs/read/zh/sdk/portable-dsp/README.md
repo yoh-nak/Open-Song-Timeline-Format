@@ -3982,6 +3982,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST
 
 释放测试从 OSTFP 中分别恢复立体声主输入和单声道检测输入的 WAV 区域。两个素材从各自不同的源偏移处读取 4,500 帧。在检测信号首次变为静音时切分，随后按 127 帧处理，结果与整块处理逐样本一致。释放结束后，输出与恢复的立体声主输入一致。
 
+如需使用 JavaScript SDK 比较同一个保存的工程，运行 `npm --prefix sdk/typescript run build` 构建 SDK，再在命令后加上 `--compare-js`。两个 SDK 解析出相同的通道、设备、端口和 WAV 裁剪区间。独立的 CLAP 进程产生逐字节一致的 Float32 立体声输出。
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

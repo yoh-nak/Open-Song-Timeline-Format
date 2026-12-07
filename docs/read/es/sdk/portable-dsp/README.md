@@ -3982,6 +3982,8 @@ La prueba reabre seis configuraciones guardadas del detector. Con el fader de or
 
 La prueba de recuperación restaura desde OSTFP regiones WAV separadas para la entrada principal estéreo y el detector mono. Lee 4.500 cuadros de cada archivo con distintos desplazamientos de origen. La salida en un bloque coincide muestra a muestra con la división en el primer cuadro silencioso seguida de bloques de 127 cuadros. Tras la recuperación, la salida coincide con la entrada estéreo restaurada.
 
+Para comparar el mismo proyecto con el SDK de JavaScript, compílalo con `npm --prefix sdk/typescript run build` y añade `--compare-js` al comando. Los dos SDK resuelven el mismo canal, dispositivo, puerto y recortes WAV. Procesos CLAP separados producen una salida estéreo Float32 idéntica.
+
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

@@ -3982,6 +3982,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST
 
 リリースの試験では、ステレオ主入力とモノ検出入力を OSTFP 内の別々の WAV リージョンから復元します。各素材の異なる開始位置から4,500フレームずつ読み込みます。検出信号が最初に無音になる位置で区切り、以降を127フレームずつ処理した結果は、一括処理とサンプル単位で一致します。回復後の出力は復元したステレオ主入力と一致します。
 
+JavaScript SDK とも比較する場合は `npm --prefix sdk/typescript run build` でビルドし、上のコマンドに `--compare-js` を加えます。両 SDK が解決したチャンネル、デバイス、ポート、WAV の切り出し範囲を照合します。別々の CLAP プロセスで処理したステレオの Float32 出力はバイト単位で一致します。
+
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

@@ -673,6 +673,8 @@ Una prueba de recuperación abre una región de detección de 4.500 cuadros, exc
 
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
+Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)

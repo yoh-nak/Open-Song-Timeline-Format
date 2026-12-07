@@ -1,7 +1,9 @@
 """Apply and undo OSTF Tools edits on a live CLAP sidechain compressor."""
 
 from argparse import ArgumentParser
+from base64 import b64decode
 from contextlib import closing, contextmanager
+from hashlib import sha256
 from io import BytesIO
 import json
 from math import exp, isclose, log10
@@ -209,7 +211,25 @@ def read_detector_sample(package, production, binding, live_port_id):
     return sample
 
 
-def check_detector_release(command, directory, project, bindings, route, initial):
+def compare_javascript_replay(saved, command, binding, route, production, program, detector, pcm):
+    result = subprocess.run(["node", str(HERE / "replay-clap-sidechain.mjs"), saved, *command[:2],
+                             binding.channel_id, binding.device_id], stdout=subprocess.PIPE, check=True, timeout=30)
+    observed = json.loads(result.stdout)
+    assert (observed["channelId"], observed["deviceId"], observed["link"]) == (binding.channel_id, binding.device_id, route)
+    for name, channel, channels, samples in (
+        ("program", binding.channel_id, 2, (sample for frame in program for sample in frame)),
+        ("detector", route["sourceChannelId"], 1, detector),
+    ):
+        region, = [row for row in production["audioRegions"] if row["channelId"] == channel]
+        frames = region["sourceFrameCount"]
+        digest = sha256(struct.pack(f"<{frames * channels}h", *(int(sample * 32768) for sample in samples))).hexdigest()
+        assert observed[name] == {"assetId": region["sourceAssetId"], "start": region["sourceStartFrame"],
+                                  "frames": frames, "channels": channels, "sha256": digest}
+    expected = struct.pack(f"<{len(pcm) * 2}f", *(sample for frame in pcm for sample in frame))
+    assert b64decode(observed["pcm"], validate=True) == expected, "JavaScript SDK replay changed native PCM"
+
+
+def check_detector_release(command, directory, project, bindings, route, initial, compare_js):
     target = route["targetDeviceId"]
     frames, key_end = 4500, 20
     key = (0,) * 4 + (-24576,) * 16 + (0,) * (frames - key_end)
@@ -256,6 +276,8 @@ def check_detector_release(command, directory, project, bindings, route, initial
             gain = 10 ** (-0.75 * max(0, 18 + 20 * log10(detector_envelope)) / 20)
         assert isclose(left, dry_left * gain, rel_tol=1e-7), (frame, left, gain)
         assert isclose(right, dry_right * gain, rel_tol=1e-7), (frame, right, gain)
+    if compare_js:
+        compare_javascript_replay(saved, command, bindings[target], route, production, program, detector, whole)
 
 
 def check_detector_taps(command, directory, project, bindings, route, initial):
@@ -285,7 +307,7 @@ def check_detector_taps(command, directory, project, bindings, route, initial):
             backend.check_pcm(reduction, detector)
 
 
-def check_checkpoint(command, directory):
+def check_checkpoint(command, directory, compare_js):
     project = "sidechain-checkpoint"
     target, peer = "vocal-ducking", "drum-ducking"
     bindings = {key: DeviceBinding("mix", key, "Sidechain compressor") for key in (target, peer)}
@@ -365,7 +387,7 @@ def check_checkpoint(command, directory):
         assert undone.revision == "3" and undone.bytes.copy_bytes() == archive
         reopen(undone.bytes.copy_bytes(), initial, 0.75 * (18 + 20 * log10(0.5)))
     check_detector_taps(command, directory, project, bindings, route, initial)
-    check_detector_release(command, directory, project, bindings, route, initial)
+    check_detector_release(command, directory, project, bindings, route, initial, compare_js)
 
 
 def main():
@@ -373,15 +395,20 @@ def main():
     parser.add_argument("probe", type=Path)
     parser.add_argument("module", type=Path)
     parser.add_argument("--checkpoint", action="store_true", help="also save, reopen and undo an OSTFP checkpoint")
+    parser.add_argument("--compare-js", action="store_true", help="compare the checkpoint replay with the built JavaScript SDK")
     args = parser.parse_args()
+    if args.compare_js and not args.checkpoint:
+        parser.error("--compare-js requires --checkpoint")
     command = [args.probe.resolve(strict=True), args.module.resolve(strict=True), "--sidechain-parameter-session"]
     with open_sidechain(command) as backend:
         check_catalog(backend)
     print("CLAP threshold and ratio matched the OSTF Tools catalog, Apply, Undo and both detector PCM cases.")
     if args.checkpoint:
         with TemporaryDirectory() as directory:
-            check_checkpoint(command, Path(directory))
+            check_checkpoint(command, Path(directory), args.compare_js)
         print("OSTFP restored native state, Undo, six routing cases and 4500 frames of detector release.")
+        if args.compare_js:
+            print("JavaScript and Python resolved both saved input slices and reproduced identical native stereo PCM.")
 
 
 if __name__ == "__main__":

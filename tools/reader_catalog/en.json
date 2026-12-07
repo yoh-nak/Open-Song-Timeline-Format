@@ -1,4 +1,6 @@
 {
+  "JavaScriptとPythonで同じCLAP入力を復元する": "Restore the same CLAP inputs with JavaScript and Python",
+  "Windowsで両SDKが同じOSTFPから主入力と検出入力のWAV区間を独立に解決した。接続情報と切り出した素材が一致し、それぞれ別のCLAPプロセスで再生した4500フレームのステレオ出力もバイト単位で一致した。状態の回帰試験7件が通過した。正式リリースは保留。": "On Windows, both SDKs independently resolved the program and detector WAV slices from the same OSTFP. The connection and input slices agreed, and 4,500 frames of stereo output from separate CLAP processes matched byte for byte. Seven state regression tests passed. Formal release remains on hold.",
   "CLAPの主入力と検出入力を別々の素材から復元する": "Restore CLAP program and detector inputs from separate assets",
   "Windowsの参照ホストで、OSTFP内のステレオWAVとモノWAVをそれぞれ異なる保存開始位置から4500フレーム復元した。波形が異なる左右の主入力を使い、一括処理と分割処理がサンプル単位で一致し、回復後は保存した主入力の左右に戻ることを確認した。CLAPの15試験と状態の7回帰試験が通過した。正式リリースは保留。": "The Windows reference host restored 4,500 frames from the stereo and mono WAV assets in OSTFP, each with a different saved offset. With different waveforms on the left and right, whole-block and split-block processing matched sample for sample. Both channels returned to the saved program input after release. Fifteen CLAP tests and seven state regression tests passed. Formal release remains on hold.",
   "CLAPサイドチェーンのリリースを複数ブロックで照合する": "Verify the CLAP sidechain release across processing blocks",

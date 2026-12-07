@@ -194,8 +194,6 @@ jobs:
             -DCMAKE_PREFIX_PATH="$work/install" -DCLAP_INCLUDE_DIR="$GITHUB_WORKSPACE/clap-sdk/include"
           cmake --build "$work/adapter"
           ctest --test-dir "$work/adapter" --output-on-failure
-          python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py \
-            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" --checkpoint
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/portable_dsp_clap_test" \
             "$work/adapter/portable_dsp_sine_native_clap.clap" "$work/install/lib/libportable_dsp_c.so"
           python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/portable_dsp_clap_test" \
@@ -216,6 +214,8 @@ jobs:
           project="$work/audition-project"
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
+          python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py \
+            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" --checkpoint --compare-js
           PYTHONPATH=sdk/python/src python -B examples/sdk/compare-high-pass-biquad.py \
             "$work/install/lib/libportable_dsp_c.so" --audition "$work/audition/clap-24.wav" \
             "$work/effects/high-pass-half-gain.wav" --output-directory "$project"

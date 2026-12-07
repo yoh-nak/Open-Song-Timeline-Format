@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { once } from "node:events";
+import { readFile } from "node:fs/promises";
+import { createInterface } from "node:readline";
+import { inspectEditionOstfp } from "../../../sdk/typescript/dist/index.js";
+
+const [archive, probe, modulePath, channelId, deviceId] = process.argv.slice(2);
+const productionPath = "production.json";
+const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };
+const project = await inspectEditionOstfp(await readFile(archive), limits);
+const production = JSON.parse(Buffer.from(project.readMember(productionPath).copyBytes()).toString("utf8"));
+const device = project.inspectProductionDeviceChain(channelId).find(slot => slot.deviceId === deviceId);
+assert.ok(device?.enabled && !device.bypass && device.plugin?.format === "clap" && device.stateBytes);
+const links = production.sidechainConnections.filter(link => link.targetDeviceId === deviceId);
+assert.equal(links.length, 1);
+const [link] = links;
+assert.ok(link.enabled && link.tapPoint === "preFader" && link.gainDb === 0 && !link.followMute);
+const routing = project.productionRouting;
+assert.deepEqual(routing.issues, []);
+assert.equal(routing.cycleStatus, "not-detected");
+assert.ok(routing.edges.some(edge => edge.kind === "sidechain" && edge.id === link.id && edge.enabled &&
+  edge.sourceChannelId === link.sourceChannelId && edge.targetChannelId === channelId));
+
+function readInput(inputChannel, channels) {
+  const regions = production.audioRegions.filter(region => region.channelId === inputChannel);
+  assert.equal(regions.length, 1);
+  const [region] = regions;
+  assert.ok(region.startTick === 0 && region.gainDb === 0 && !region.mute);
+  const assetId = region.sourceAssetId;
+  const wave = Buffer.from(project.resolveResource(productionPath, "productionAsset", assetId).copyBytes());
+  // The exercise authors these PCM16 files with a canonical WAV header.
+  assert.equal(wave.toString("ascii", 0, 4), "RIFF");
+  assert.equal(wave.readUInt32LE(4) + 8, wave.length);
+  assert.equal(wave.toString("ascii", 8, 16), "WAVEfmt ");
+  assert.equal(wave.readUInt32LE(16), 16);
+  assert.equal(wave.readUInt16LE(20), 1);
+  assert.equal(wave.readUInt16LE(22), channels);
+  assert.equal(wave.readUInt32LE(24), 48_000);
+  assert.equal(wave.readUInt16LE(32), channels * 2);
+  assert.equal(wave.readUInt16LE(34), 16);
+  assert.equal(wave.toString("ascii", 36, 40), "data");
+  assert.equal(wave.readUInt32LE(40) + 44, wave.length);
+  const start = region.sourceStartFrame;
+  const frames = region.sourceFrameCount;
+  assert.ok(start >= 0 && frames > 0 && 44 + (start + frames) * channels * 2 <= wave.length);
+  const data = wave.subarray(44 + start * channels * 2, 44 + (start + frames) * channels * 2);
+  const sha256 = createHash("sha256").update(data).digest("hex");
+  return { data, receipt: { assetId, start, frames, channels, sha256 } };
+}
+
+const program = readInput(channelId, 2);
+const detector = readInput(link.sourceChannelId, 1);
+assert.equal(program.receipt.frames, detector.receipt.frames);
+const frames = program.receipt.frames;
+const input = [];
+for (let frame = 0; frame < frames; ++frame) {
+  input.push(program.data.readInt16LE(frame * 4) / 32768, program.data.readInt16LE(frame * 4 + 2) / 32768,
+    detector.data.readInt16LE(frame * 2) / 32768);
+}
+
+const host = spawn(probe, [modulePath, "--sidechain-parameter-session"], { stdio: ["pipe", "pipe", "inherit"] });
+const exited = once(host, "exit");
+const lines = createInterface({ input: host.stdout })[Symbol.asyncIterator]();
+async function nextLine() {
+  const result = await lines.next();
+  assert.ok(!result.done, "CLAP probe closed before replying");
+  return result.value;
+}
+try {
+  assert.equal(await nextLine(), `ready ${device.plugin.pluginId}`);
+  assert.match(await nextLine(), /^info 0 /);
+  assert.match(await nextLine(), /^info 1 /);
+  const [, portId, channels] = (await nextLine()).match(/^detector (\d+) (\d+)$/);
+  assert.equal(channels, "1");
+  assert.equal(link.targetPortId, `clap-port.${portId}`);
+  const state = Buffer.from(device.stateBytes.copyBytes()).toString("hex");
+  host.stdin.end(`restore ${state}\nreset\nrender-block ${frames} ${input.join(" ")}\nquit\n`);
+  assert.equal(await nextLine(), "restored");
+  assert.equal(await nextLine(), "reset");
+  const [kind, ...output] = (await nextLine()).split(" ");
+  assert.equal(kind, "pcm");
+  assert.equal(output.length, frames * 2);
+  const pcm = Buffer.alloc(output.length * 4);
+  output.forEach((sample, index) => {
+    const value = Number(sample);
+    assert.ok(Number.isFinite(value));
+    pcm.writeFloatLE(value, index * 4);
+  });
+  assert.deepEqual(await exited, [0, null]);
+  console.log(JSON.stringify({ channelId, deviceId, link, program: program.receipt, detector: detector.receipt,
+    pcm: pcm.toString("base64") }));
+} finally {
+  if (host.exitCode === null && host.signalCode === null) host.kill();
+  await lines.return();
+}
