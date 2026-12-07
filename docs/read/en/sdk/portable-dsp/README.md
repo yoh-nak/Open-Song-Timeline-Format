@@ -481,6 +481,20 @@ int main(void) {
 
 The example prints 0.5 and −1. Pass the frame count and the exact number of interleaved Float32 samples. A layout error returns `PORTABLE_DSP_C_INVALID_ARGUMENT`. Non-finite input returns `PORTABLE_DSP_C_NUMERIC_ERROR`. Both preserve the buffer and gain. `reset` restores unity gain. Serialize calls on each handle. [Settings and installed C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="query-the-lookahead-budget-from-c"></a>
+
+#### Query the lookahead budget from C
+
+An application can query the largest usable lookahead for its stream and history budget with `portable_dsp_c_sample_peak_limiter_max_lookahead_frames`. The query allocates no limiter. `PORTABLE_DSP_C_OK` with a zero result means the stream or budget cannot support positive lookahead. A null result pointer returns `PORTABLE_DSP_C_INVALID_ARGUMENT`.
+
+```c
+size_t maximum = 0;
+int32_t status = portable_dsp_c_sample_peak_limiter_max_lookahead_frames(
+    48000, 64, 2, 1024, &maximum);
+```
+
+Dynamically loaded hosts can check the `sample-peak-limiter-lookahead-budget` capability before resolving the symbol. This query is additive to ABI 1.
+
 <a name="c-abi-limiter-lookahead"></a>
 
 #### Use a C lookahead limiter

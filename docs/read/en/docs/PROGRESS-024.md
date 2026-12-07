@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2320
+[All entries](PROGRESS.md) · 2301–2321
+
+<a id="c-abiから先読みフレーム数の上限を取得する"></a>
+## Expose the limiter budget query through the C ABI
+
+C hosts can query usable lookahead without allocating a limiter. The new ABI 1 capability identifies the optional symbol. The C example tests an exact-budget creation, the next frame count being rejected, no available lookahead, and a null output pointer. The formal release remains on hold.
 
 <a id="履歴用メモリ上限から先読み可能なフレーム数を取得する"></a>
 ## Query the usable limiter lookahead for the host’s memory budget

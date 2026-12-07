@@ -498,6 +498,20 @@ int main(void) {
 
 例は0.5と−1を出力します。フレーム数と、左右を交互に並べたFloat32の総サンプル数を渡します。配置・サイズの不正は `PORTABLE_DSP_C_INVALID_ARGUMENT`、有限でない入力は `PORTABLE_DSP_C_NUMERIC_ERROR` です。どちらも音声とゲインを保持します。`reset` でゲインを1に戻します。同じハンドルへの呼び出しは直列化します。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="query-the-lookahead-budget-from-c"></a>
+
+#### Cで先読みフレーム数の上限を取得する
+
+Cアプリから `portable_dsp_c_sample_peak_limiter_max_lookahead_frames` を呼ぶと、選んだストリーム構成と履歴用メモリ上限で利用できる最大先読みフレーム数が得られます。問い合わせ時にリミッターを生成する必要はありません。`PORTABLE_DSP_C_OK` で結果が0の場合、そのストリームやメモリ上限では先読みを有効にできません。結果ポインターがNULLなら `PORTABLE_DSP_C_INVALID_ARGUMENT` を返します。
+
+```c
+size_t maximum = 0;
+int32_t status = portable_dsp_c_sample_peak_limiter_max_lookahead_frames(
+    48000, 64, 2, 1024, &maximum);
+```
+
+動的ロードするホストは、シンボルを取得する前に `sample-peak-limiter-lookahead-budget` を確認できます。この問い合わせはC ABI 1への追加です。
+
 <a name="c-abi-limiter-lookahead"></a>
 
 <a id="use-a-c-lookahead-limiter"></a>

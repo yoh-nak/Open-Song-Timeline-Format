@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C ABIから先読みフレーム数の上限を取得する
+
+Cホストが、リミッターを生成する前に先読みの最大フレーム数を取得できる。ABI 1に機能IDを追加した。Cの実行例では、取得値で生成できること、その次の値で失敗すること、先読みを設定できない状態とNULL出力を確認した。正式リリースは保留。
+
 ## 履歴用メモリ上限から先読み可能なフレーム数を取得する
 
 C++の先読みリミッターが、ストリーム構成と履歴用メモリ上限から最大フレーム数を割り当て前に返す。準備処理も同じ計算を使う。モノラルとステレオで0〜256バイトの各上限を試し、最大値で準備でき、その次の値が拒否されることを確認した。無効なストリームで0になることも確認した。正式リリースは保留。

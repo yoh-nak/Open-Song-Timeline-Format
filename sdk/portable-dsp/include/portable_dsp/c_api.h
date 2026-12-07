@@ -47,6 +47,7 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    sample-peak-limiter, sample-peak-limiter-planar,
    sample-peak-limiter-lookahead (includes drain),
    sample-peak-limiter-lookahead-planar (includes planar drain),
+   sample-peak-limiter-lookahead-budget,
    sine-voice, sine-voice-planar, sine-voice-pool, sine-voice-pool-planar.
    Biquad designer IDs: biquad-design-first-order-high-pass,
    biquad-design-peaking-eq, biquad-design-notch, biquad-design-band-pass.
@@ -319,6 +320,13 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limite
     portable_dsp_c_sample_peak_limiter* limiter);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_destroy(
     portable_dsp_c_sample_peak_limiter* limiter);
+
+/* Additive ABI 1. Query the largest usable positive lookahead for a stream
+   and history budget without allocating a limiter. On OK, zero means the
+   stream or budget cannot support positive lookahead. A NULL result
+   returns INVALID_ARGUMENT. Discover sample-peak-limiter-lookahead-budget. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_max_lookahead_frames(
+    double sample_rate_hz, size_t max_block_frames, size_t channels, size_t max_history_bytes, size_t* result);
 
 /* Additive ABI 1 symbols. Create off the audio callback. The positive
    lookahead is at most 16777216 frames; history storage must fit the byte

@@ -498,6 +498,20 @@ int main(void) {
 
 示例输出 0.5 和 −1。传入帧数以及交错 Float32 样本的总数。布局或长度错误返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`，非有限输入返回 `PORTABLE_DSP_C_NUMERIC_ERROR`。两种错误都保留样本和增益。`reset` 将增益重置为 1。同一句柄的调用应串行执行。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="query-the-lookahead-budget-from-c"></a>
+
+#### 从 C 查询前瞻帧数上限
+
+C 应用可用 `portable_dsp_c_sample_peak_limiter_max_lookahead_frames` 查询给定音频流和历史内存预算允许的最大前瞻帧数。查询无需创建限幅器。返回 `PORTABLE_DSP_C_OK` 且结果为零表示该音频流或预算无法支持正前瞻。输出指针为空则返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`。
+
+```c
+size_t maximum = 0;
+int32_t status = portable_dsp_c_sample_peak_limiter_max_lookahead_frames(
+    48000, 64, 2, 1024, &maximum);
+```
+
+动态加载的宿主可先检查 `sample-peak-limiter-lookahead-budget` 能力，再解析符号。该查询是 ABI 1 的新增接口。
+
 <a name="c-abi-limiter-lookahead"></a>
 
 <a id="use-a-c-lookahead-limiter"></a>

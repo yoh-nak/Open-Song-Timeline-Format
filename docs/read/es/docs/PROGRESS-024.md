@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2320
+[Todos los registros](PROGRESS.md) · 2301–2321
+
+<a id="c-abiから先読みフレーム数の上限を取得する"></a>
+## Exponer la consulta de anticipación a través de la ABI de C
+
+Los anfitriones C consultan la anticipación permitida sin crear el limitador. Una capacidad de la ABI 1 identifica el símbolo opcional. El ejemplo C verifica la creación en el límite, el rechazo del siguiente valor, la falta de anticipación disponible y un puntero de salida nulo. La publicación formal sigue en pausa.
 
 <a id="履歴用メモリ上限から先読み可能なフレーム数を取得する"></a>
 ## Consultar cuántos fotogramas de anticipación permite la memoria

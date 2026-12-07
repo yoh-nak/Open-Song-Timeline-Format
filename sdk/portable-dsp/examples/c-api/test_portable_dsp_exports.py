@@ -15,7 +15,7 @@ CAPABILITY_IDS = {
     b"biquad-design-first-order-high-pass",
     b"biquad-design-peaking-eq", b"biquad-design-notch", b"biquad-design-band-pass",
     b"fir", b"fir-planar", b"compressor", b"compressor-planar", b"sample-peak-limiter", b"sample-peak-limiter-planar",
-    b"sample-peak-limiter-lookahead", b"sample-peak-limiter-lookahead-planar",
+    b"sample-peak-limiter-lookahead", b"sample-peak-limiter-lookahead-planar", b"sample-peak-limiter-lookahead-budget",
     b"sine-voice", b"sine-voice-planar", b"sine-voice-pool", b"sine-voice-pool-planar",
     b"sine-note-choke", b"sine-note-gain",
     b"sine-note-frequency",

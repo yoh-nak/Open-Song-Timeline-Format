@@ -4,6 +4,7 @@
 #include <float.h>
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 static int check_delay(portable_dsp_c_delay* delay) {
     float first[] = {1.0f, -1.0f};
@@ -370,6 +371,46 @@ static int check_sample_peak_limiter(void) {
     portable_dsp_c_sample_peak_limiter_destroy(limiter);
     portable_dsp_c_sample_peak_limiter_destroy(NULL);
     return valid && portable_dsp_c_sample_peak_limiter_reset(NULL) == PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
+static int check_limiter_lookahead_budget(void) {
+    int offered = 0;
+    const char* capability = NULL;
+    for (size_t index = 0; (capability = portable_dsp_c_capability_id(index)) != NULL; ++index) {
+        if (strcmp(capability, "sample-peak-limiter-lookahead-budget") == 0) {
+            offered = 1;
+            break;
+        }
+    }
+    size_t maximum = 0;
+    size_t latency = 0;
+    size_t unavailable = 1;
+    if (!offered || portable_dsp_c_sample_peak_limiter_max_lookahead_frames(48000, 3, 2, 256, NULL) !=
+            PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_sample_peak_limiter_max_lookahead_frames(48000, 3, 2, 256, &maximum) != PORTABLE_DSP_C_OK ||
+        maximum == 0 ||
+        portable_dsp_c_sample_peak_limiter_max_lookahead_frames(48000, 3, 2, 0, &unavailable) != PORTABLE_DSP_C_OK ||
+        unavailable != 0) {
+        return 0;
+    }
+    unavailable = 1;
+    if (portable_dsp_c_sample_peak_limiter_max_lookahead_frames(0, 3, 2, 256, &unavailable) != PORTABLE_DSP_C_OK ||
+        unavailable != 0) {
+        return 0;
+    }
+    portable_dsp_c_sample_peak_limiter* limiter = NULL;
+    if (portable_dsp_c_sample_peak_limiter_create_lookahead(48000, 3, 2, 0, 0, maximum, 256, &limiter) !=
+        PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    const int valid = portable_dsp_c_sample_peak_limiter_latency_frames(limiter, &latency) == PORTABLE_DSP_C_OK &&
+        latency == maximum;
+    portable_dsp_c_sample_peak_limiter_destroy(limiter);
+    limiter = NULL;
+    const int32_t rejected = portable_dsp_c_sample_peak_limiter_create_lookahead(48000, 3, 2, 0, 0, maximum + 1, 256, &limiter);
+    const int unchanged = limiter == NULL;
+    portable_dsp_c_sample_peak_limiter_destroy(limiter);
+    return valid && rejected == PORTABLE_DSP_C_INVALID_ARGUMENT && unchanged;
 }
 
 static int check_limiter_lookahead(void) {
@@ -855,7 +896,7 @@ int main(void) {
         fputs("Unexpected sample-peak limiter output, status or gain history.\n", stderr);
         return 1;
     }
-    if (!check_limiter_lookahead() || !check_planar_limiter()) {
+    if (!check_limiter_lookahead_budget() || !check_limiter_lookahead() || !check_planar_limiter()) {
         fputs("Unexpected lookahead limiter latency, tail or lifecycle.\n", stderr);
         return 1;
     }

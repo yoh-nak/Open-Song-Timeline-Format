@@ -498,6 +498,20 @@ int main(void) {
 
 El ejemplo imprime 0.5 y −1. Indica el número de fotogramas y el total de muestras Float32 intercaladas. Un error de disposición devuelve `PORTABLE_DSP_C_INVALID_ARGUMENT` y una entrada no finita devuelve `PORTABLE_DSP_C_NUMERIC_ERROR`. Ambos preservan las muestras y la ganancia. `reset` restablece la ganancia a uno. Serializa las llamadas para cada identificador. [Ejemplo de C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a name="query-the-lookahead-budget-from-c"></a>
+
+#### Consultar desde C el límite de anticipación
+
+Una aplicación puede consultar la anticipación máxima permitida para su flujo y presupuesto con `portable_dsp_c_sample_peak_limiter_max_lookahead_frames`. La consulta no crea un limitador. `PORTABLE_DSP_C_OK` con resultado cero indica que el flujo o el presupuesto no permite anticipación positiva. Un puntero de resultado nulo devuelve `PORTABLE_DSP_C_INVALID_ARGUMENT`.
+
+```c
+size_t maximum = 0;
+int32_t status = portable_dsp_c_sample_peak_limiter_max_lookahead_frames(
+    48000, 64, 2, 1024, &maximum);
+```
+
+Los anfitriones con carga dinámica pueden comprobar `sample-peak-limiter-lookahead-budget` antes de resolver el símbolo. Esta consulta se añade a la ABI 1.
+
 <a name="c-abi-limiter-lookahead"></a>
 
 <a id="use-a-c-lookahead-limiter"></a>

@@ -107,6 +107,7 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "sine-note-choke",
         "sine-note-gain",
         "sine-note-frequency",
+        "sample-peak-limiter-lookahead-budget",
     };
     return index < sizeof ids / sizeof ids[0] ? ids[index] : nullptr;
 }
@@ -482,6 +483,16 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_reset(portable_ds
 
 void PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_destroy(portable_dsp_c_sample_peak_limiter* limiter) {
     delete limiter;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_max_lookahead_frames(
+    double sample_rate_hz, size_t max_block_frames, size_t channels, size_t max_history_bytes, size_t* result) {
+    if (result == nullptr) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    const portable_dsp::ProcessSpec spec{sample_rate_hz, max_block_frames, channels};
+    *result = portable_dsp::SamplePeakLimiter::max_lookahead_frames(spec, max_history_bytes);
+    return PORTABLE_DSP_C_OK;
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_create_lookahead(
