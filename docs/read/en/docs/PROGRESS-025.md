@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2469
+[All entries](PROGRESS.md) · 2401–2470
+
+<a id="エフェクトチェーン付きのvisit別comp編集を保存undoする"></a>
+## Save and undo Visit Comp edits with an effect chain
+
+The reference hosts previewed and saved clearing a Comp override in an OSTFP with a four-slot effect chain, then restored the exact pre-edit OSTFP on Undo. Both hosts reopened each outcome, including when a competing silence edit won, and checked device order, bypass, DSP references and all 110 PCM frames.
 
 <a id="visit再生でエフェクトの順序とバイパスを保持する"></a>
 ## Preserve effect order and bypass during Visit playback

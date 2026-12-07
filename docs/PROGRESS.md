@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## エフェクトチェーン付きのVisit別Comp編集を保存・Undoする
+
+4スロットのエフェクトチェーンがあるOSTFPで、Comp指定の解除をプレビューして保存し、Undoで編集直前のOSTFPを復元した。両参考ホストは、競合する無音指定が先に保存された場合も含めて各版を開き直し、デバイス順、バイパス、DSPの参照、全110フレームのPCMを確認した。
+
 ## Visit再生でエフェクトの順序とバイパスを保持する
 
 ゲイン、ハードクリップ、FIRを持つAudio Trackで、Visit別Compを編集しても、保存済みのデバイス順とバイパス指定を保持することを確認した。両参考ホストはその順序で処理し、バイパスしたスロットを通過させる。全110フレームが一致し、順序を入れ替えた場合やバイパスを解除した場合は出力が変わった。

@@ -403,6 +403,50 @@ async function checkVisitCompRoutedDsp(limits) {
   await assert.rejects(select(bad.original, "alternate-comp"), failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT");
 }
 
+async function checkReviewedVisitChain(limits) {
+  const original = (await inspectEditionOstfp(await readFile(join(directory, "visit-chain-reviewed-input.ostfp")), limits)).original;
+  const review = operation => ({ historyId: `chain-before-${operation}`, historyPath: `history/chain-before-${operation}.ostfp`,
+    newIds: { generation: `chain-${operation}-generation`, reproducibility: `chain-${operation}-reproducibility` },
+    maxDocumentBytes: 16_000 });
+  const select = async (archive, comp, operation) => stageOstfpAudioVisitCompSelection(archive.copyBytes(), await archive.identify(),
+    limits, "room-group", "fade-plan", "fade-repeat", comp, 512, review(operation));
+  const selected = await select(original, "alternate-comp", "set");
+  const selectedIdentity = await selected.identify();
+  const clearReview = review("clear");
+  const clear = snapshot => clearOstfpAudioVisitCompSelection(snapshot.copyBytes(), selectedIdentity, limits,
+    "room-group", "fade-plan", "fade-repeat", 512, clearReview);
+  const cleared = await clear(selected);
+  const rival = await select(selected, null, "silence");
+  const restored = await restoreCandidateHistorySnapshot(cleared.copyBytes(), limits, review("set").historyId, limits);
+  assert.deepEqual(restored.output.copyBytes(), original.copyBytes());
+  const originalView = await inspectEditionOstfp(original.copyBytes(), limits);
+  const kernel = originalView.readMember("recordings/alternate-room.wav").copyBytes();
+
+  const verify = async (snapshot, state) => {
+    const view = await inspectEditionOstfp(snapshot.copyBytes(), limits);
+    const [compId, source, pcm] = {
+      edited: ["room-comp", "saved", "default"], original: ["alternate-comp", "visit", "alternate"], rival: [null, "visit", "silence"],
+    }[state];
+    assert.deepEqual(view.inspectAudioVisit("fade-plan", "fade-repeat", 512).groups, [{ groupId: "room-group", compId, source }]);
+    const chain = view.inspectProductionDeviceChain("room-track");
+    assert.deepEqual(chain.map(slot => slot.deviceId), ["boost", "skip", "clip", "room-filter"]);
+    assert.deepEqual(chain.filter(slot => slot.bypass).map(slot => slot.deviceId), ["skip"]);
+    const path = "companions/dsp.json";
+    const dsp = view.readMember(path);
+    assert.equal(JSON.parse(Buffer.from(dsp.copyBytes())).productionSha256, (await view.readMember("mix/production.json").identify()).sha256);
+    const dspHash = (await dsp.identify()).sha256;
+    for (const role of ["generation", "reproducibility"]) {
+      const evidence = JSON.parse(Buffer.from(view.readMember(`evidence/${role}.json`).copyBytes()));
+      assert.equal(evidence.subject.documents.find(document => document.path === path).sha256, dspHash);
+    }
+    assert.deepEqual(view.readMember("recordings/alternate-room.wav").copyBytes(), kernel);
+    assert.deepEqual(await renderRoutedVisitFixture(view, limits), await readFile(join(directory, `visit-chain-reviewed-${pcm}.pcm`)));
+  };
+  await verify(cleared, "edited");
+  await checkRevisionGuardedEdit({ database: join(directory, "visit-chain-reviewed-js.sqlite"), limits, original: selected,
+    expectedBytes: cleared.copyBytes(), competitor: rival, historyId: clearReview.historyId, stage: clear, verify });
+}
+
 const cases = JSON.parse(await readFile(join(directory, "cases.json"), "utf8"));
 for (const test of cases) {
   const archive = await readFile(join(directory, `${test.name}.ostfp`));
@@ -530,6 +574,7 @@ for (const test of cases) {
       await checkVisitCompEvidence({ ...test.limits, maxArchiveBytes: 160_000, maxExpandedBytes: 160_000 });
       await checkVisitCompDetachedDsp(test.limits);
       await checkVisitCompRoutedDsp(test.limits);
+      await checkReviewedVisitChain({ ...test.limits, maxArchiveBytes: 250_000, maxExpandedBytes: 250_000 });
       const stage = async (archive, compId, visitId = "fade-repeat", maxChecks = 512, identity) =>
         stageOstfpAudioVisitCompSelection(archive.copyBytes(), identity ?? await archive.identify(), test.limits,
           "room-group", "fade-plan", visitId, compId, maxChecks);

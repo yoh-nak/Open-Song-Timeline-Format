@@ -603,6 +603,8 @@ def check_visit_comp_routed_dsp(detached, directory):
         if label == "ordered":
             original_view = inspect_edition_ostfp(source.copy_bytes(), LIMITS)
             initial_pcm = render_routed_visit_fixture(original_view)
+            silent_view = inspect_edition_ostfp(select(edited, None).copy_bytes(), LIMITS)
+            silence_pcm = render_routed_visit_fixture(silent_view)
         chain_outputs[label] = render_routed_visit_fixture(view)
         (directory / f"visit-chain-{label}-input.ostfp").write_bytes(source.copy_bytes())
         (directory / f"visit-chain-{label}-set.ostfp").write_bytes(edited.copy_bytes())
@@ -610,6 +612,7 @@ def check_visit_comp_routed_dsp(detached, directory):
     assert chain_outputs["ordered"][:55 * 4] == initial_pcm[:55 * 4]
     assert chain_outputs["ordered"][55 * 4:] != initial_pcm[55 * 4:]
     assert len(set(chain_outputs.values())) == 3
+    check_reviewed_visit_chain(original_view, directory, order, initial_pcm, chain_outputs["ordered"], silence_pcm)
 
     wrong_width = attach("take-track")
     (directory / "visit-routed-dsp-width.ostfp").write_bytes(wrong_width.copy_bytes())
@@ -619,6 +622,60 @@ def check_visit_comp_routed_dsp(detached, directory):
         assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT", failure
     else:
         raise AssertionError("Visit routed DSP should refuse a slot with a different channel width")
+
+
+def check_reviewed_visit_chain(project, directory, order, default_pcm, alternate_pcm, silence_pcm):
+    limits = OstfpLimits(250_000, LIMITS.max_members, 250_000)
+    members = {name: project.read_member(name).copy_bytes() for name in project.member_paths}
+    manifest = json.loads(members["manifest.json"])
+    add_fixture_package_evidence(members, manifest)
+    members["manifest.json"] = encode(manifest)
+    original = ByteSequence.capture(write_fixture_package(members), limits.max_archive_bytes)
+    (directory / "visit-chain-reviewed-input.ostfp").write_bytes(original.copy_bytes())
+    for label, pcm in (("default", default_pcm), ("alternate", alternate_pcm), ("silence", silence_pcm)):
+        (directory / f"visit-chain-reviewed-{label}.pcm").write_bytes(pcm)
+
+    def review(operation):
+        return ProductionWaveEvidenceReview(f"chain-before-{operation}", f"history/chain-before-{operation}.ostfp",
+                                           {role: f"chain-{operation}-{role}" for role in ("generation", "reproducibility")}, 16_000)
+
+    selected = stage_ostfp_audio_visit_comp_selection(original.copy_bytes(), original.identify(), limits,
+                                                      "room-group", "fade-plan", "fade-repeat", "alternate-comp", 512,
+                                                      review=review("set"))
+    selected_identity = selected.identify()
+    clear_review = review("clear")
+
+    def clear(snapshot):
+        return clear_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), selected_identity, limits,
+                                                     "room-group", "fade-plan", "fade-repeat", 512, review=clear_review).copy_bytes()
+
+    cleared = clear(selected)
+    rival = stage_ostfp_audio_visit_comp_selection(selected.copy_bytes(), selected_identity, limits,
+                                                   "room-group", "fade-plan", "fade-repeat", None, 512, review=review("silence"))
+    assert restore_candidate_history_snapshot(cleared, limits, review("set").history_id, limits).output.copy_bytes() == original.copy_bytes()
+
+    def verify(payload, state):
+        view = inspect_edition_ostfp(payload, limits)
+        comp_id, origin, expected = {"edited": ("room-comp", "saved", default_pcm),
+                                     "original": ("alternate-comp", "visit", alternate_pcm),
+                                     "rival": (None, "visit", silence_pcm)}[state]
+        group, = view.inspect_audio_visit("fade-plan", "fade-repeat", 512).groups
+        assert (group.comp_id, group.source) == (comp_id, origin)
+        chain = view.inspect_production_device_chain("room-track")
+        assert [slot.device_id for slot in chain] == order
+        assert [slot.device_id for slot in chain if slot.bypass] == ["skip"]
+        dsp_path = "companions/dsp.json"
+        dsp = view.read_member(dsp_path)
+        assert json.loads(dsp.copy_bytes())["productionSha256"] == view.read_member(PRODUCTION).identify().sha256
+        for role in ("generation", "reproducibility"):
+            evidence = json.loads(view.read_member(f"evidence/{role}.json").copy_bytes())
+            assert next(doc for doc in evidence["subject"]["documents"] if doc["path"] == dsp_path)["sha256"] == dsp.identify().sha256
+        assert view.read_member("recordings/alternate-room.wav").copy_bytes() == members["recordings/alternate-room.wav"]
+        assert render_routed_visit_fixture(view) == expected
+
+    verify(cleared, "edited")
+    check_revision_guarded_recovery(directory / "visit-chain-reviewed-py.sqlite", selected.copy_bytes(), cleared,
+                                    rival.copy_bytes(), clear_review.history_id, clear, verify, limits=limits)
 
 
 def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None, verify=None, *, limits=LIMITS):

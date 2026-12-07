@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2469
+[Todos los registros](PROGRESS.md) · 2401–2470
+
+<a id="エフェクトチェーン付きのvisit別comp編集を保存undoする"></a>
+## Guardar y deshacer una edición de Comp por Visit con una cadena de efectos
+
+Los anfitriones de referencia previsualizaron y guardaron la eliminación de una selección de Comp en un OSTFP con una cadena de cuatro ranuras. Al deshacer, recuperaron el OSTFP exacto anterior. Ambos reabrieron cada resultado, incluido el caso en que una edición concurrente de silencio tuvo prioridad, y comprobaron el orden de los dispositivos, el bypass, las referencias DSP y los 110 cuadros PCM.
 
 <a id="visit再生でエフェクトの順序とバイパスを保持する"></a>
 ## Conservar el orden y el bypass de los efectos al reproducir una Visit
