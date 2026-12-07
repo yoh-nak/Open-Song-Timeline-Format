@@ -1600,6 +1600,15 @@ El escritor prepara un OSTFP 2.0.0 con un solo documento Production. El disposit
 
 Un ZIP base cambiado devuelve `SDK.STALE_ARTIFACT`; un ID distinto o estado vacío, `SDK.INVALID_ARGUMENT`; y un dispositivo o vínculo ausente, `SDK.UNRESOLVED_RESOURCE`. Estado compartido, otras dependencias, historial, recursos externos o dependencias opacas de Production requieren revisión y devuelven `SDK.UNSUPPORTED_FORMAT`. El host autoriza la escritura, captura el estado y controla la confirmación y Undo. [Prueba con dos formatos](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+<a id="check-a-saved-sidechain-against-a-live-native-input"></a>
+## Comprobar una cadena lateral guardada frente a una entrada nativa activa
+
+Llamada `project.inspectNativeSidechainBinding(connectionId, port)` o, en Python, `project.inspect_native_sidechain_binding(connection_id, port)`. Pase un `OstfpNativeSidechainPort` creado a partir de una entrada de cadena lateral que el anfitrión observó en el dispositivo cargado. Incluya el ID del dispositivo del proyecto, el formato nativo, el ID del plug-in, el ID del puerto y el número entero positivo de canales. El anfitrión proporciona el identificador guardado que corresponde al puerto observado y lo vuelve a comprobar al cambiar el dispositivo o la configuración de los buses. Compare los identificadores exactos. El nombre visible no determina la identidad del puerto.
+
+El resultado es `matched`, `disabled`, `device-mismatch`, `port-mismatch` o `width-mismatch`. La comparación comprueba el procesador nativo guardado y la identidad del plug-in, luego el ID del puerto y el número de canales de origen, y al final el indicador de conexión activa. Una entrada inválida produce `SDK.INVALID_ARGUMENT`. Una conexión ausente para ese dispositivo, un enrutamiento de Production no disponible o un ciclo producen `SDK.UNRESOLVED_RESOURCE`. El SDK compara los metadatos suministrados. El anfitrión sigue a cargo del descubrimiento y la activación de puertos, la conversión de audio y el procesamiento.
+
+La descripción del puerto admite identidades CLAP, VST3 y AU. La prueba de referencia usa una entrada en CLAP. [Reproducción de referencia](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor)
+
 <a id="edit-a-saved-sidechain-connection-gain"></a>
 ## Editar la ganancia guardada de una conexión de cadena lateral
 

@@ -519,6 +519,20 @@ class OstfpVisitPlaybackInspection:
 
 
 @dataclass(frozen=True, slots=True)
+class OstfpNativeSidechainPort:
+    """A sidechain input observed on one loaded device by a host adapter."""
+
+    device_id: str
+    format: Literal["clap", "vst3", "au"]
+    plugin_id: str
+    port_id: str
+    channels: int
+
+
+OstfpNativeSidechainBindingStatus = Literal["device-mismatch", "port-mismatch", "width-mismatch", "disabled", "matched"]
+
+
+@dataclass(frozen=True, slots=True)
 class OstfpProductionDeviceSlot:
     device_id: str
     role: str
@@ -556,6 +570,7 @@ class OstfpInspection:
     _inspect_audio_visit_overrides: Callable[[int, bool], tuple[OstfpAudioSelectionDiagnostic, ...]] = field(repr=False, compare=False)
     _validate_visit_audio_model: Callable[[str, str, int, int], tuple[int, int]] = field(repr=False, compare=False)
     _inspect_production_device_chain: Callable[[str], tuple[OstfpProductionDeviceSlot, ...]] = field(repr=False, compare=False)
+    _inspect_native_sidechain_binding: Callable[[str, OstfpNativeSidechainPort], OstfpNativeSidechainBindingStatus] = field(repr=False, compare=False)
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
 
@@ -578,6 +593,12 @@ class OstfpInspection:
     def inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]:
         """Read saved slots and opaque local state in channel order."""
         return self._inspect_production_device_chain(channel_id)
+
+    def inspect_native_sidechain_binding(
+        self, connection_id: str, port: OstfpNativeSidechainPort,
+    ) -> OstfpNativeSidechainBindingStatus:
+        """Compare one saved connection with an adapter's live sidechain port observation."""
+        return self._inspect_native_sidechain_binding(connection_id, port)
 
     def inspect_audio_visit_override_diagnostics(
         self, max_checks: int, include_saved_selection: bool = False,
@@ -4373,6 +4394,30 @@ def _inspect_ostfp_members(
                                                     device["bypass"], policy, plugin, state, state_bytes))
         return tuple(result)
 
+    def inspect_native_sidechain_binding(connection_id, port):
+        if (not isinstance(port, OstfpNativeSidechainPort)
+                or not all(isinstance(value, str) and value for value in (connection_id, port.device_id, port.plugin_id, port.port_id))
+                or port.format not in ("clap", "vst3", "au") or type(port.channels) is not int
+                or not 1 <= port.channels <= 9007199254740991):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a connection ID and a live native sidechain port observation.")
+        if routing_index is None or production_routing is None or production_routing.cycle_status != "not-detected":
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved sidechain connection or its routing could not be resolved.")
+        connection = next((row for _, row in routing_index.sidechains.get(port.device_id, ())
+                           if row["id"] == connection_id), None)
+        if connection is None:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved sidechain connection or its routing could not be resolved.")
+        device = routing_index.devices[port.device_id]
+        plugin = _record(device["plugin"]) if "plugin" in device else {}
+        if ((device.get("rendererSelection") != "native" and ("rendererSelection" in device or "portableDspGraphId" in device))
+                or plugin.get("format") != port.format or plugin.get("pluginId") != port.plugin_id):
+            return "device-mismatch"
+        if connection["targetPortId"] != port.port_id:
+            return "port-mismatch"
+        source = routing_index.channels[_string(connection["sourceChannelId"])]
+        if _audio_width(source.get("audioChannels")) != port.channels:
+            return "width-mismatch"
+        return "matched" if connection["enabled"] else "disabled"
+
     return OstfpInspection(
         stored_renderers,
         playback,
@@ -4380,7 +4425,8 @@ def _inspect_ostfp_members(
         _inspect_portable_devices(routing_index, dsp_document, resource_use_inspections, draft_track_freezes),
         original, score, score_path, tuple(members), tuple(opaque), tuple(required_opaque),
         tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
-        inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain, history=history,
+        inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain,
+        inspect_native_sidechain_binding, history=history,
         _prepared_anchor=prepared_anchor,
     )
 

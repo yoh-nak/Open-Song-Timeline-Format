@@ -360,11 +360,12 @@ __all__ += ["write_draft_core_comp_output_velocities"]
 __all__ += ["DraftClipVelocityEdit", "inspect_draft_core_comp_note_links", "plan_draft_velocity_clip_edits", "resolve_draft_core_comp_output_notes", "resolve_draft_core_velocity_comp_spans", "resolve_draft_velocity_comp_spans", "resolve_draft_velocity_owner_notes", "resolve_draft_velocity_owner_spans", "resolve_draft_velocity_target_range", "write_draft_core_velocity_batch"]
 from ._tool_scale import parse_draft_scale_additions, stage_draft_scale_additions, write_draft_core_scale_additions
 from ._tool_scale import DraftScaleContext, encode_draft_scale_context, read_draft_scale_context
-from ._package import OstfpProductionDeviceSlot
+from ._package import OstfpNativeSidechainBindingStatus, OstfpNativeSidechainPort, OstfpProductionDeviceSlot
 from ._tool_note_split import DraftCoreNoteSplitOutput, parse_draft_note_splits, stage_draft_note_splits, write_draft_core_note_splits
 __all__ += ["DraftCoreNoteSplitOutput", "parse_draft_note_splits", "stage_draft_note_splits", "write_draft_core_note_splits"]
 __all__ += ["parse_draft_scale_additions", "stage_draft_scale_additions", "write_draft_core_scale_additions"]
-__all__ += ["DraftScaleContext", "encode_draft_scale_context", "read_draft_scale_context", "OstfpProductionDeviceSlot"]
+__all__ += ["DraftScaleContext", "encode_draft_scale_context", "read_draft_scale_context", "OstfpProductionDeviceSlot",
+            "OstfpNativeSidechainBindingStatus", "OstfpNativeSidechainPort"]
 from ._tool_scale_host import DraftOstfpScaleHost, DraftOstfpScaleSelection, DraftOstfpScaleSnapshot
 __all__ += ["DraftOstfpScaleHost", "DraftOstfpScaleSelection", "DraftOstfpScaleSnapshot"]
 from ._dsp_fallback_replacement import DraftDspFallbackReplacement, verify_draft_dsp_fallback_replacement

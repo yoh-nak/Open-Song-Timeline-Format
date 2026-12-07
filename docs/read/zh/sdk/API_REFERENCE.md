@@ -1600,6 +1600,15 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 基准 ZIP 已变更返回 `SDK.STALE_ARTIFACT`，插件 ID 不同或状态为空返回 `SDK.INVALID_ARGUMENT`，设备或状态绑定缺失返回 `SDK.UNRESOLVED_RESOURCE`。共享状态、其他配套文档依赖、历史、外部素材或不透明的 Production 依赖需单独复核，并返回 `SDK.UNSUPPORTED_FORMAT`。宿主授权写入、采集原生状态并负责提交与撤销。[两种格式的重放](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+<a id="check-a-saved-sidechain-against-a-live-native-input"></a>
+## 将已保存侧链与实际原生输入进行核对
+
+调用 `project.inspectNativeSidechainBinding(connectionId, port)` ，Python 中使用 `project.inspect_native_sidechain_binding(connection_id, port)`。请传入 `OstfpNativeSidechainPort` ，其内容来自已加载设备上观察到的一条侧链输入。提供项目设备 ID、原生格式、插件 ID、端口 ID 和正整数声道数。宿主提供与所观察端口对应的保存标识，并在设备或总线配置改变后重新检查。请使用精确标识进行比较。
+
+结果为 `matched`, `disabled`, `device-mismatch`, `port-mismatch` 或 `width-mismatch`。依次检查保存的原生渲染器和插件标识、端口 ID 与源声道数，以及保存的启用标志。输入无效时返回 `SDK.INVALID_ARGUMENT`。未找到发往该设备的连接、Production 路由不可用或存在环路时返回 `SDK.UNRESOLVED_RESOURCE`。SDK 比较传入的元数据。端口发现、激活、音频转换和处理由宿主负责。
+
+端口描述接受 CLAP、VST3 和 AU 标识。参考回放使用实际的 CLAP 输入。 [参考回放](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor)
+
 <a id="edit-a-saved-sidechain-connection-gain"></a>
 ## 编辑已保存的侧链连接增益
 

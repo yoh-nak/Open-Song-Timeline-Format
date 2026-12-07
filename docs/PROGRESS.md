@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みサイドチェーンを実際の入力ポートと照合する
+
+TypeScriptとPythonのSDKで、ホストが観測したプラグイン、ポートID、チャンネル数を保存済み接続と照合できるようにした。Windowsで実CLAPを使って一致・幅の不一致・無効な接続を確認した。VST3とAUのライブ接続は未検証。
+
 ## 検出入力のチャンネル数を接続前に確認する
 
 保存上はステレオの送信元を実CLAPのモノラル検出入力につなごうとする例を追加した。WindowsでPythonとJavaScriptの参照再生が音声処理前に拒否すること、およびオフラインの検証でも拒否することを確認した。正常な4,500フレームの再生と保存の照合も通過した。

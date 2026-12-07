@@ -60,14 +60,17 @@ async function nextLine() {
   return result.value;
 }
 try {
-  assert.equal(await nextLine(), `ready ${device.plugin.pluginId}`);
+  const ready = await nextLine();
+  assert.equal(ready, `ready ${device.plugin.pluginId}`);
   assert.match(await nextLine(), /^info 0 /);
   assert.match(await nextLine(), /^info 1 /);
   const [, portId, channels] = (await nextLine()).match(/^detector (\d+) (\d+)$/);
   assert.equal(channels, "1");
-  assert.equal(link.targetPortId, `clap-port.${portId}`);
-  const source = production.channels.find(channel => channel.id === link.sourceChannelId);
-  assert.equal(source?.audioChannels, Number(channels), "Saved detector channel count differs from live CLAP port");
+  const status = project.inspectNativeSidechainBinding(link.id, {
+    deviceId, format: "clap", pluginId: ready.slice("ready ".length), portId: `clap-port.${portId}`, channels: Number(channels),
+  });
+  assert.notEqual(status, "width-mismatch", "Saved detector channel count differs from live CLAP port");
+  assert.equal(status, "matched");
   const program = readInput(channelId, 2);
   const detector = readInput(link.sourceChannelId, Number(channels));
   assert.equal(program.receipt.frames, detector.receipt.frames);

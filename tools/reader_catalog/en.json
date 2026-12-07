@@ -1,4 +1,9 @@
 {
+  "TypeScriptとPythonのSDKで、ホストが観測したプラグイン、ポートID、チャンネル数を保存済み接続と照合できるようにした。Windowsで実CLAPを使って一致・幅の不一致・無効な接続を確認した。VST3とAUのライブ接続は未検証。": "The TypeScript and Python SDKs compare host-observed plug-in identity, port ID and channel count with a saved connection. On Windows, the live CLAP reference verified matching, channel-count mismatch and disabled connections. Live VST3 and AU inputs remain unverified.",
+  "デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。": "Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch.",
+  "保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい": "Check whether a saved sidechain matches a port observed by the host",
+  "保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい。": "Check whether a saved sidechain matches a port observed by the host.",
+  "保存済みサイドチェーンを実際の入力ポートと照合する": "Compare a saved sidechain with a live input port",
   "保存上はステレオの送信元を実CLAPのモノラル検出入力につなごうとする例を追加した。WindowsでPythonとJavaScriptの参照再生が音声処理前に拒否すること、およびオフラインの検証でも拒否することを確認した。正常な4,500フレームの再生と保存の照合も通過した。": "The new fixture connects a source declared stereo to a live CLAP mono detector. Windows verified that the Python and JavaScript reference clients refuse it before audio processing and that the offline verifier also rejects it. The valid 4,500-frame playback and saved-project comparisons passed.",
   "検出入力のチャンネル数を接続前に確認する": "Check the detector channel count before binding",
   "同じCLAPエフェクトの2つのインスタンスに接続を保存した。WindowsでTypeScriptとPythonの出力を照合し、2番目の接続だけが変わることを確認した。無効な1番目の接続は保存値を保持し、再読込後も検出入力は無音で、ステレオ出力は元の入力と一致した。": "Two instances of the same CLAP effect each had a saved detector connection. The Windows replay compared the TypeScript and Python results and verified that only the second connection changed. The disabled first connection retained its saved values. After reopening, its detector input was silent and its stereo output matched the dry input.",

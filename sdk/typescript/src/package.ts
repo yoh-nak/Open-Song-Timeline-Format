@@ -395,6 +395,7 @@ export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
     route: ReturnType<typeof inspectBoundScorePerformancePlanRoute> }> | null;
   inspectPerformancePlanRoute(planId: string): ReturnType<typeof inspectBoundScorePerformancePlanRoute>;
   inspectProductionDeviceChain(channelId: string): readonly OstfpProductionDeviceSlot[];
+  inspectNativeSidechainBinding(connectionId: string, port: OstfpNativeSidechainPort): OstfpNativeSidechainBindingStatus;
   inspectAudioVisitOverrideDiagnostics(maxChecks: number, includeSavedSelection?: boolean): readonly OstfpAudioSelectionDiagnostic[];
   inspectVisitPlayback(planId: string, visitId: string, visitTick: number, maxChecks: number): OstfpVisitPlaybackInspection;
   inspectPlaybackAt(sourceTick: number): OstfpPlaybackAtInspection;
@@ -421,6 +422,17 @@ export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
   readMember(path: string): ByteSequence;
   resolveResource(documentPath: string, resourceKind: string, resourceId: string): ByteSequence;
 }
+
+/** A sidechain input observed on one loaded device by a host adapter. */
+export interface OstfpNativeSidechainPort {
+  readonly deviceId: string;
+  readonly format: "clap" | "vst3" | "au";
+  readonly pluginId: string;
+  readonly portId: string;
+  readonly channels: number;
+}
+
+export type OstfpNativeSidechainBindingStatus = "device-mismatch" | "port-mismatch" | "width-mismatch" | "disabled" | "matched";
 
 export interface OstfpProductionDeviceSlot {
   readonly deviceId: string;
@@ -4016,6 +4028,25 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
             ? bindings.get(bindingKey(path, "productionAsset", state.assetId)) ?? null : null,
         });
       }));
+    },
+    inspectNativeSidechainBinding(connectionId: string, port: OstfpNativeSidechainPort): OstfpNativeSidechainBindingStatus {
+      if (!port || ![connectionId, port.deviceId, port.pluginId, port.portId].every(id => typeof id === "string" && id.length) ||
+          !["clap", "vst3", "au"].includes(port.format) || !Number.isSafeInteger(port.channels) || port.channels < 1) {
+        throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a connection ID and a live native sidechain port observation.");
+      }
+      const connection = routingIndex?.sidechains.get(port.deviceId)?.find(row => row.connection.id === connectionId)?.connection;
+      if (!routingIndex || !connection || !productionRouting || productionRouting.cycleStatus !== "not-detected") {
+        throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved sidechain connection or its routing could not be resolved.");
+      }
+      const device = routingIndex.devices.get(port.deviceId)!;
+      const plugin = device.plugin === undefined ? null : record(device.plugin);
+      if ((device.rendererSelection !== "native" &&
+           (device.rendererSelection !== undefined || device.portableDspGraphId !== undefined)) ||
+          plugin?.format !== port.format || plugin.pluginId !== port.pluginId) return "device-mismatch";
+      if (connection.targetPortId !== port.portId) return "port-mismatch";
+      const source = routingIndex.channels.get(requiredString(connection.sourceChannelId));
+      if (audioWidth(source?.audioChannels) !== port.channels) return "width-mismatch";
+      return connection.enabled ? "matched" : "disabled";
     },
     productionRouting,
     portableDeviceDependencies: Object.freeze(inspectPortableDevices(routingIndex, dspDocument, resourceUseInspections,

@@ -1511,6 +1511,14 @@ The writer stages an OSTFP 2.0.0 with a single Production companion. The device 
 
 A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty state yields `SDK.INVALID_ARGUMENT`. A missing device or state binding yields `SDK.UNRESOLVED_RESOURCE`. Shared state, other companion dependencies, history, external assets, or opaque Production dependencies require separate review and yield `SDK.UNSUPPORTED_FORMAT`. The host authorizes the write, captures native state, and owns commit and Undo. [Two-format replay](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+## Check a saved sidechain against a live native input
+
+Call `project.inspectNativeSidechainBinding(connectionId, port)` or Python's `project.inspect_native_sidechain_binding(connection_id, port)`. Pass an `OstfpNativeSidechainPort` built from one observed sidechain input on the loaded device. Supply the project device ID, native format, plug-in ID, port ID and positive integer channel count. The host supplies the saved port identifier corresponding to the observed port and rechecks it after a device or bus configuration change. Compare exact identifiers and never infer port identity from a name.
+
+The result is `matched`, `disabled`, `device-mismatch`, `port-mismatch` or `width-mismatch`. The comparison checks the saved native renderer and plug-in identity, then the port ID and source width, then the saved enabled flag. Malformed input yields `SDK.INVALID_ARGUMENT`. A missing connection for that device, unavailable Production routing or a cycle yields `SDK.UNRESOLVED_RESOURCE`. The SDK compares supplied metadata. The host still owns port discovery, activation, audio conversion and processing.
+
+The port description accepts CLAP, VST3 and AU identities. The reference replay uses a live CLAP input. [Reference replay](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor)
+
 ## Edit a saved sidechain connection gain
 
 `replaceOstfpSidechainGain(source, expected, limits, connectionId, targetDeviceId, gainDb)` returns a `Promise<ByteSequence>`. Python's `replace_ostfp_sidechain_gain(source, expected, limits, connection_id, target_device_id, gain_db)` returns a `ByteSequence`. Pass the exact base ZIP identity, the saved `sidechainConnections[].id` and `targetDeviceId`, and a finite gain from −120 to +24 dB inclusive.

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2403
+[Todos los registros](PROGRESS.md) · 2401–2404
+
+<a id="保存済みサイドチェーンを実際の入力ポートと照合する"></a>
+## Comparar una cadena lateral guardada con un puerto de entrada activo
+
+Los SDK de TypeScript y Python comparan la identidad del plug-in, el ID del puerto y el número de canales observados por el anfitrión con la conexión guardada. En Windows, la referencia con CLAP verificó coincidencias, diferencias de canales y conexiones desactivadas. Las entradas reales de VST3 y AU siguen pendientes de verificación.
 
 <a id="検出入力のチャンネル数を接続前に確認する"></a>
 ## Comprobar el número de canales del detector antes de conectar

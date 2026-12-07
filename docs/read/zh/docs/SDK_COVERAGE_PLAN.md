@@ -701,6 +701,8 @@ TypeScript 和 Python 可以暂存对限定范围内 Production Session 的检�
 
 Windows 参考实现会在提交音频前拒绝把声明为立体声的源连到实际的单声道检测端口。即使绑定了单声道 WAV 且端口 ID 相同，也会检查声明的声道数。Python、JavaScript 和离线证据验证器都会拒绝同一个保存样例。
 
+TypeScript 和 Python 将保存的侧链与宿主提供的原生输入元数据进行比较。Windows 的 CLAP 参考实现会在把音频传给检测器之前运行此检查。实际 VST3 和 AU 侧链连接仍待验证。 [检查原生输入](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input)
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)

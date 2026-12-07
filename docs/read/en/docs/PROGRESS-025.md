@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2403
+[All entries](PROGRESS.md) · 2401–2404
+
+<a id="保存済みサイドチェーンを実際の入力ポートと照合する"></a>
+## Compare a saved sidechain with a live input port
+
+The TypeScript and Python SDKs compare host-observed plug-in identity, port ID and channel count with a saved connection. On Windows, the live CLAP reference verified matching, channel-count mismatch and disabled connections. Live VST3 and AU inputs remain unverified.
 
 <a id="検出入力のチャンネル数を接続前に確認する"></a>
 ## Check the detector channel count before binding

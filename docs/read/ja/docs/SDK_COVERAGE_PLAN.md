@@ -701,6 +701,8 @@ TypeScript と Python で、対応範囲内の Production Session の検出入�
 
 Windows の参照実装では、実際の検出ポートがモノラルの場合に保存上ステレオと宣言された送信元を音声処理前に拒否します。モノラル WAV が関連付けられ、ポート ID が一致している場合も、宣言されたチャンネル数を照合します。Python、JavaScript、オフラインの証跡検証はいずれも同じ保存ファイルを拒否します。
 
+TypeScript と Python は、保存済みサイドチェーンと、ホストから受け取ったネイティブ入力情報を照合します。Windows の CLAP 参照実装は、検出入力に音声を渡す前にこの照合を行います。VST3 と AU の実ポートは検証待ちです。 [ネイティブ入力の照合](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input)
+
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 処理手順のクライアントは、圧縮後のファイルを独立したローカル検査ツールへ渡せます。処理前後の範囲を揃え、チャンネルごとのピークとRMSを返します。WindowsでデコードしたPCMから独立に算出した値と照合し、最後の範囲が短い場合や出力が空の場合も確認しました。 [実測値の比較](../sdk/portable-dsp/README.md#measure-wav-compression)

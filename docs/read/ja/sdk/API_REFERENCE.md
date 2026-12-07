@@ -1588,6 +1588,15 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 元ZIPの変更は `SDK.STALE_ARTIFACT`、別のプラグインIDや空の状態は `SDK.INVALID_ARGUMENT`、デバイスや状態の紐付けがなければ `SDK.UNRESOLVED_RESOURCE` です。状態の共有、他の付随文書への依存、履歴、外部素材、不透明なProduction依存は別途確認が必要で `SDK.UNSUPPORTED_FORMAT` を返します。ホストが書き込みの許可、ネイティブ状態の取得、確定、Undoを担当します。[2形式の再現試験](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+<a id="check-a-saved-sidechain-against-a-live-native-input"></a>
+## 保存済みサイドチェーンと実際のネイティブ入力を照合する
+
+呼び出し `project.inspectNativeSidechainBinding(connectionId, port)` 、Python では `project.inspect_native_sidechain_binding(connection_id, port)` を呼び出します。実際の入力を示す `OstfpNativeSidechainPort` を渡します。プロジェクト内のデバイス ID、ネイティブ形式、プラグイン ID、ポート ID、正の整数のチャンネル数を指定します。ホストは観測したポートに対応する保存上の ID を渡し、デバイスやバス構成の変更後に再確認します。ポートは正確な ID で照合します。
+
+結果は `matched`, `disabled`, `device-mismatch`, `port-mismatch` あるいは `width-mismatch` のいずれかです。保存済みのネイティブレンダラーとプラグインの識別情報、ポート ID と送信元のチャンネル数、接続の有効フラグの順に確認します。入力に不備がある場合は `SDK.INVALID_ARGUMENT` が返ります。そのデバイス宛ての接続が見つからない場合、Production の経路を解決できない場合、または循環がある場合は `SDK.UNRESOLVED_RESOURCE` が返ります。SDK は受け取ったメタデータを照合します。ポートの発見・有効化、音声変換・処理はホストが担当します。
+
+ポートの記述には CLAP、VST3、AU の識別情報を指定できます。参照試験は実際の CLAP 入力を使います。 [参照試験](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor)
+
 <a id="edit-a-saved-sidechain-connection-gain"></a>
 ## 保存済みのサイドチェーン接続ゲインを編集する
 
