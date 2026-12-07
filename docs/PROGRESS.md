@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++ホストでパラメーターの範囲を表示する
+
+インストール済みC++ライブラリを使う実行例で、パラメーターID、単位、上下限と端点を含むかどうかを表示する。44.1 kHzと96 kHzのそれぞれでカットオフの境界を確認し、0 Hzと余分な文字を含む入力を拒否した。正式リリースは保留。
+
 ## C++でローパスとリミッターの設定範囲を公開する
 
 ローパスとサンプルピークリミッターのC++ APIで、カットオフ、上限、リリース、先読みの範囲を型付きで取得できる。処理側の準備も同じ範囲で検証する。インストール済みライブラリの実行例で、48 kHz時のカットオフ境界、リミッターの端点と無効値、先読みメモリ上限を照合した。正式リリースは保留。

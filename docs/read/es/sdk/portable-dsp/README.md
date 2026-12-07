@@ -1595,6 +1595,16 @@ const bool supported_cutoff = cutoff && cutoff->contains(12000.0);
 
 La consulta del corte devuelve `std::nullopt` si la mitad de la frecuencia de muestreo no es positiva y finita. A 48 kHz, el corte debe ser mayor que cero y menor que 24 kHz. Los límites inclusivos del limitador son de −120 a 0 dBFS para el techo, de 0 a 16.777.216 cuadros para la recuperación y de 1 a 16.777.216 cuadros para la anticipación. `prepare` y `prepare_lookahead` también validan la configuración del flujo y el presupuesto de memoria del historial cuando se usa. [Cabecera de descriptores](../../../../../sdk/portable-dsp/include/portable_dsp/parameter_descriptor.hpp)
 
+El ejemplo independiente también muestra los rangos de control del anfitrión antes de preparar el flujo. A 44,1 kHz, el corte es mayor que 0 y menor que 22.050 Hz. Los paréntesis excluyen los extremos y los corchetes los incluyen. Otra frecuencia de muestreo cambia el rango de corte.
+
+```text
+portable_dsp_planar_effect_chain --parameters 44100
+cutoffHz (0, 22050) Hz
+ceilingDb [-120, 0] dBFS
+releaseFrames [0, 16777216] frames
+lookaheadFrames [1, 16777216] frames
+```
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>

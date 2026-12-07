@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2318
+[Todos los registros](PROGRESS.md) · 2301–2319
+
+<a id="独立cホストでパラメーターの範囲を表示する"></a>
+## Mostrar rangos de parámetros desde el anfitrión C++ independiente
+
+El ejemplo C++ instalado muestra los identificadores, las unidades y los límites inclusivos o exclusivos de los descriptores públicos. Las pruebas a 44,1 kHz y 96 kHz validaron el rango de corte. El ejemplo rechazó una frecuencia cero y texto no válido. La publicación formal sigue en pausa.
 
 <a id="cでローパスとリミッターの設定範囲を公開する"></a>
 ## Exponer rangos tipados para preparar el filtro y el limitador en C++

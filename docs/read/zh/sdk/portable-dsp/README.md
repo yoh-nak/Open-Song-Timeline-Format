@@ -1595,6 +1595,16 @@ const bool supported_cutoff = cutoff && cutoff->contains(12000.0);
 
 如果采样率的一半不是正的有限值，截止频率查询返回 `std::nullopt`。在 48 kHz 下，截止频率须大于 0 且小于 24 kHz。限幅器上限为 −120 至 0 dBFS，释放为 0 至 16,777,216 帧，前瞻为 1 至 16,777,216 帧，这三个范围均包含边界。`prepare` 或 `prepare_lookahead` 还会检查音频流配置以及适用的历史数据内存限额。 [参数描述头文件](../../../../../sdk/portable-dsp/include/portable_dsp/parameter_descriptor.hpp)
 
+独立示例也可在准备音频流之前打印原生宿主的控件范围。采样率为 44.1 kHz 时，截止频率大于 0 且小于 22,050 Hz。圆括号表示不含边界，方括号表示包含边界。改变采样率会相应改变截止频率范围。
+
+```text
+portable_dsp_planar_effect_chain --parameters 44100
+cutoffHz (0, 22050) Hz
+ceilingDb [-120, 0] dBFS
+releaseFrames [0, 16777216] frames
+lookaheadFrames [1, 16777216] frames
+```
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>

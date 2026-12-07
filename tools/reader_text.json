@@ -1,4 +1,22 @@
 {
+  "独立C++ホストでパラメーターの範囲を表示する": {
+    "en": "Display native parameter ranges from the standalone C++ host",
+    "ja": "独立C++ホストでパラメーターの範囲を表示する",
+    "es": "Mostrar rangos de parámetros desde el anfitrión C++ independiente",
+    "zh": "在独立 C++ 宿主中显示参数范围"
+  },
+  "インストール済みC++ライブラリを使う実行例で、パラメーターID、単位、上下限と端点を含むかどうかを表示する。44.1 kHzと96 kHzのそれぞれでカットオフの境界を確認し、0 Hzと余分な文字を含む入力を拒否した。正式リリースは保留。": {
+    "en": "The installed C++ example prints parameter IDs, units and inclusive or exclusive bounds from the public descriptors. The 44.1 kHz and 96 kHz tests confirmed the corresponding cutoff boundaries and rejected zero and invalid sample-rate text. The formal release remains on hold.",
+    "ja": "インストール済みC++ライブラリを使う実行例で、パラメーターID、単位、上下限と端点を含むかどうかを表示する。44.1 kHzと96 kHzのそれぞれでカットオフの境界を確認し、0 Hzと余分な文字を含む入力を拒否した。正式リリースは保留。",
+    "es": "El ejemplo C++ instalado muestra los identificadores, las unidades y los límites inclusivos o exclusivos de los descriptores públicos. Las pruebas a 44,1 kHz y 96 kHz validaron el rango de corte. El ejemplo rechazó una frecuencia cero y texto no válido. La publicación formal sigue en pausa.",
+    "zh": "使用已安装库的 C++ 示例根据公开描述打印参数 ID、单位及是否包含上下界。测试核对了 44.1 kHz 与 96 kHz 对应的截止频率范围，并拒绝零采样率和含无效字符的输入。正式发行仍暂缓。"
+  },
+  "The installed C++ planar chain example also displays those typed range descriptors for a host-selected sample rate before preparing any audio processors.": {
+    "en": "The installed C++ planar chain example also displays those typed range descriptors for a host-selected sample rate before preparing any audio processors.",
+    "ja": "インストール済みC++のサンプルは、ホストが選んだサンプルレートで、音声処理の準備前に型付きの設定範囲を表示できます。",
+    "es": "El ejemplo C++ instalado también muestra los rangos tipados para la frecuencia de muestreo elegida por el anfitrión antes de preparar los procesadores.",
+    "zh": "使用已安装库的 C++ 示例还可在准备音频处理器前，显示宿主所选采样率对应的类型化参数范围。"
+  },
   "C++でローパスとリミッターの設定範囲を公開する": {
     "en": "Expose typed C++ ranges for low-pass and limiter preparation",
     "ja": "C++でローパスとリミッターの設定範囲を公開する",

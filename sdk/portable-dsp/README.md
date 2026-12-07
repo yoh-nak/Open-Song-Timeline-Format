@@ -1521,6 +1521,16 @@ const bool supported_cutoff = cutoff && cutoff->contains(12000.0);
 
 The cutoff query returns `std::nullopt` if the sample rate has no positive finite half-rate. At 48 kHz the cutoff must be greater than 0 and strictly less than 24 kHz. The limiter ceiling is −120 through 0 dBFS, release is 0 through 16,777,216 frames, and lookahead is 1 through 16,777,216 frames. The endpoints of those three limiter ranges are included. The full `prepare` or `prepare_lookahead` call also checks stream dimensions and, when applicable, the caller’s history byte budget. [Parameter descriptor header](include/portable_dsp/parameter_descriptor.hpp)
 
+The standalone example also prints the native host’s control ranges before it prepares an audio stream. At 44.1 kHz the cutoff is greater than 0 and below 22,050 Hz. Parentheses exclude the endpoints and square brackets include them. Selecting another sample rate changes the cutoff range.
+
+```text
+portable_dsp_planar_effect_chain --parameters 44100
+cutoffHz (0, 22050) Hz
+ceilingDb [-120, 0] dBFS
+releaseFrames [0, 16777216] frames
+lookaheadFrames [1, 16777216] frames
+```
+
 <a name="standalone-sine-voice"></a>
 
 ### Render a standalone sine instrument voice

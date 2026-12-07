@@ -49,6 +49,15 @@ add_test(NAME portable_dsp_stereo_compressor COMMAND portable_dsp_stereo_compres
 add_test(NAME portable_dsp_stereo_limiter COMMAND portable_dsp_stereo_limiter)
 add_test(NAME portable_dsp_stereo_lookahead COMMAND portable_dsp_stereo_limiter --lookahead)
 add_test(NAME portable_dsp_planar_effect_chain COMMAND portable_dsp_planar_effect_chain)
+add_test(NAME portable_dsp_planar_parameters_44100 COMMAND portable_dsp_planar_effect_chain --parameters 44100)
+set_tests_properties(portable_dsp_planar_parameters_44100 PROPERTIES PASS_REGULAR_EXPRESSION
+    "cutoffHz \\(0, 22050\\) Hz[\r\n]+ceilingDb \\[-120, 0\\] dBFS[\r\n]+releaseFrames \\[0, 16777216\\] frames[\r\n]+lookaheadFrames \\[1, 16777216\\] frames")
+add_test(NAME portable_dsp_planar_parameters_96000 COMMAND portable_dsp_planar_effect_chain --parameters 96000)
+set_tests_properties(portable_dsp_planar_parameters_96000 PROPERTIES PASS_REGULAR_EXPRESSION "cutoffHz \\(0, 48000\\) Hz")
+add_test(NAME portable_dsp_planar_parameters_invalid_rate COMMAND portable_dsp_planar_effect_chain --parameters 0)
+add_test(NAME portable_dsp_planar_parameters_invalid_text COMMAND portable_dsp_planar_effect_chain --parameters 48000Hz)
+set_tests_properties(portable_dsp_planar_parameters_invalid_rate portable_dsp_planar_parameters_invalid_text
+    PROPERTIES WILL_FAIL TRUE)
 add_test(NAME portable_dsp_standalone_sine COMMAND portable_dsp_sine_voice)
 add_test(NAME portable_dsp_standalone_sine_planar COMMAND portable_dsp_sine_voice --planar)
 add_test(NAME portable_dsp_standalone_sine_note_gain COMMAND portable_dsp_sine_voice --note-gain)

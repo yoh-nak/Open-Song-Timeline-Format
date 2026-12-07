@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2318
+[All entries](PROGRESS.md) · 2301–2319
+
+<a id="独立cホストでパラメーターの範囲を表示する"></a>
+## Display native parameter ranges from the standalone C++ host
+
+The installed C++ example prints parameter IDs, units and inclusive or exclusive bounds from the public descriptors. The 44.1 kHz and 96 kHz tests confirmed the corresponding cutoff boundaries and rejected zero and invalid sample-rate text. The formal release remains on hold.
 
 <a id="cでローパスとリミッターの設定範囲を公開する"></a>
 ## Expose typed C++ ranges for low-pass and limiter preparation

@@ -6,7 +6,12 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <iomanip>
+#include <iostream>
 #include <limits>
+#include <locale>
+#include <sstream>
+#include <string_view>
 
 namespace {
 
@@ -19,6 +24,44 @@ constexpr std::size_t history_bytes = 1024;
 
 template <std::size_t Frames>
 using Stereo = std::array<std::array<float, Frames>, channels>;
+
+std::string_view unit_label(portable_dsp::ParameterUnit unit) {
+    switch (unit) {
+        case portable_dsp::ParameterUnit::hertz: return "Hz";
+        case portable_dsp::ParameterUnit::dbfs: return "dBFS";
+        case portable_dsp::ParameterUnit::frames: return "frames";
+    }
+    return {};
+}
+
+template <typename Value>
+void print_parameter(portable_dsp::ParameterDescriptor<Value> parameter) {
+    std::cout << parameter.id << ' ' << (parameter.minimum_inclusive ? '[' : '(') << parameter.minimum
+              << ", " << parameter.maximum << (parameter.maximum_inclusive ? ']' : ')')
+              << ' ' << unit_label(parameter.unit) << '\n';
+}
+
+int print_parameters(const char* rate_text) {
+    std::istringstream input(rate_text);
+    input.imbue(std::locale::classic());
+    double rate = 0;
+    if (!(input >> rate) || !(input >> std::ws).eof()) {
+        std::fputs("Expected a sample rate in Hz.\n", stderr);
+        return 2;
+    }
+    const auto cutoff = portable_dsp::OnePoleLowPass::cutoff_parameter(rate);
+    if (!cutoff) {
+        std::fputs("The sample rate must have a positive finite half-rate.\n", stderr);
+        return 2;
+    }
+    std::cout.imbue(std::locale::classic());
+    std::cout << std::setprecision(std::numeric_limits<double>::max_digits10);
+    print_parameter(*cutoff);
+    print_parameter(portable_dsp::SamplePeakLimiter::ceiling_parameter());
+    print_parameter(portable_dsp::SamplePeakLimiter::release_parameter());
+    print_parameter(portable_dsp::SamplePeakLimiter::lookahead_parameter());
+    return std::cout ? 0 : 1;
+}
 
 bool check_preparation_parameters() {
     using portable_dsp::OnePoleLowPass;
@@ -128,7 +171,14 @@ bool check_partitioned_render(const Stereo<Frames>& source, Stereo<Frames>& outp
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 3 && std::string_view(argv[1]) == "--parameters") {
+        return print_parameters(argv[2]);
+    }
+    if (argc != 1) {
+        std::fputs("Usage: portable_dsp_planar_effect_chain [--parameters SAMPLE_RATE_HZ]\n", stderr);
+        return 2;
+    }
     if (!check_preparation_parameters()) {
         std::fputs("The preparation parameter metadata differed from runtime validation.\n", stderr);
         return 1;

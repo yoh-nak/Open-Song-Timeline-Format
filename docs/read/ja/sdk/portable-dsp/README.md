@@ -1595,6 +1595,16 @@ const bool supported_cutoff = cutoff && cutoff->contains(12000.0);
 
 サンプルレートの半分が正の有限値にならない場合、カットオフの問い合わせは `std::nullopt` を返します。48 kHzの場合、カットオフは0 Hzより大きく24 kHz未満です。リミッターの上限は−120〜0 dBFS、リリースは0〜16,777,216フレーム、先読みは1〜16,777,216フレームです。リミッターの各範囲は両端を含みます。`prepare`・`prepare_lookahead` は、ストリーム構成や先読み履歴用のメモリ上限も確認します。 [パラメーター記述のヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/parameter_descriptor.hpp)
 
+独立サンプルでは、音声処理を始める前にC++ホストの入力範囲を表示できます。44.1 kHzの場合、カットオフは0 Hzより大きく22,050 Hz未満です。丸括弧は境界値を含まない範囲、角括弧は両端を含む範囲です。サンプルレートを変えるとカットオフの範囲も変わります。
+
+```text
+portable_dsp_planar_effect_chain --parameters 44100
+cutoffHz (0, 22050) Hz
+ceilingDb [-120, 0] dBFS
+releaseFrames [0, 16777216] frames
+lookaheadFrames [1, 16777216] frames
+```
+
 <a name="standalone-sine-voice"></a>
 
 <a id="render-a-standalone-sine-instrument-voice"></a>
