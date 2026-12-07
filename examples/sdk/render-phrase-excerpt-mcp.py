@@ -69,9 +69,13 @@ def select_wav_output(voice_pool, program, sample_bits):
     }
 
 
-async def render(library, destination, program, *, block_frames, max_voices, max_storage_bytes, sample_bits,
-                 describe_output=False):
-    server = StdioServerParameters(command=sys.executable, args=[str(ADAPTER), str(library), str(destination.parent)])
+async def render_auditions(library, auditions, *, block_frames, max_voices, max_storage_bytes, sample_bits,
+                           describe_output=False):
+    directory = auditions[0][0].parent
+    if any(destination.parent != directory for destination, _ in auditions):
+        raise ValueError("Audition WAVs must share a local audio directory.")
+    server = StdioServerParameters(command=sys.executable, args=[str(ADAPTER), str(library), str(directory)])
+    results = []
     async with AsyncExitStack() as stack:
         streams = await stack.enter_async_context(stdio_client(server))
         session = await stack.enter_async_context(ClientSession(*streams))
@@ -80,21 +84,25 @@ async def render(library, destination, program, *, block_frames, max_voices, max
         voice_pool = next((tool for tool in tools.tools if tool.name == POOL_TOOL), None)
         if voice_pool is None:
             raise RuntimeError("The local adapter did not advertise the Portable DSP sine voice pool.")
-        output = select_wav_output(voice_pool, program, sample_bits)
-        if describe_output:
-            return {"outputAudio": output}
-        arguments = {
-            "program": program, "destination": destination.name, "blockFrames": block_frames,
-            "maxVoices": max_voices, "maxStorageBytes": max_storage_bytes,
-        }
-        if "sampleBits" in voice_pool.inputSchema.get("properties", {}):
-            arguments["sampleBits"] = sample_bits
-        reply = await session.call_tool(POOL_TOOL, arguments)
-    result = reply.structuredContent
-    if reply.isError or not isinstance(result, dict):
-        code = result.get("code") if isinstance(result, dict) else None
-        raise RuntimeError(f"Portable DSP rendering failed: {code or 'no structured result'}")
-    return result
+        supports_sample_bits = "sampleBits" in voice_pool.inputSchema.get("properties", {})
+        for destination, program in auditions:
+            output = select_wav_output(voice_pool, program, sample_bits)
+            if describe_output:
+                results.append({"outputAudio": output})
+                continue
+            arguments = {
+                "program": program, "destination": destination.name, "blockFrames": block_frames,
+                "maxVoices": max_voices, "maxStorageBytes": max_storage_bytes,
+            }
+            if supports_sample_bits:
+                arguments["sampleBits"] = sample_bits
+            reply = await session.call_tool(POOL_TOOL, arguments)
+            result = reply.structuredContent
+            if reply.isError or not isinstance(result, dict):
+                code = result.get("code") if isinstance(result, dict) else None
+                raise RuntimeError(f"Portable DSP rendering failed: {code or 'no structured result'}")
+            results.append(result)
+    return results
 
 
 def run_inspector(inspector, *arguments):
@@ -293,7 +301,11 @@ def main():
             voices, storage = options.voice_pool
             render_options = {"block_frames": options.block_frames, "max_voices": voices, "max_storage_bytes": storage,
                               "sample_bits": options.sample_bits, "describe_output": options.describe_output}
-            result = asyncio.run(render(library, destination, program, **render_options))
+            auditions = [(destination, program)]
+            compared_wav = directory / "compared.wav"
+            if compared_program is not None:
+                auditions.append((compared_wav, compared_program))
+            result, *compared_results = asyncio.run(render_auditions(library, auditions, **render_options))
             if inspector is not None and not options.compare_summary_only:
                 result = inspect_render(inspector, destination, result["audioResult"], window_args)
                 if options.include_score_clock and window_args:
@@ -301,8 +313,7 @@ def main():
             compared_inspection = None
             compared_score_clock = None
             if compared_program is not None:
-                compared_wav = directory / "compared.wav"
-                compared_result = asyncio.run(render(library, compared_wav, compared_program, **render_options))
+                compared_result, = compared_results
                 if options.compare_summary_only:
                     baseline = result["audioResult"]
                     compared = compared_result["audioResult"]

@@ -1,4 +1,22 @@
 {
+  "フレーズ比較の2つの試聴を同じMCP接続で書き出す": {
+    "ja": "フレーズ比較の2つの試聴を同じMCP接続で書き出す",
+    "en": "Render both phrase auditions over one MCP session",
+    "es": "Renderizar ambas escuchas del fragmento en una sesión MCP",
+    "zh": "在一个 MCP 会话中渲染两次乐句试听"
+  },
+  "フレーズ比較がボイスプールを一度だけ確認し、同じ接続に2つの試聴プログラムと別のWAV名を順に渡す。比較結果は両方の書き出しを終えてから計測する。正式リリースは保留。": {
+    "ja": "フレーズ比較がボイスプールを一度だけ確認し、同じ接続に2つの試聴プログラムと別のWAV名を順に渡す。比較結果は両方の書き出しを終えてから計測する。正式リリースは保留。",
+    "en": "The phrase comparison discovers the voice pool once and sends both audition programs and separate WAV names through one session. Measurement starts after both renders. The formal release remains on hold.",
+    "es": "La comparación descubre el grupo de voces una vez y envía ambos programas con nombres WAV distintos mediante una sesión. La medición comienza tras ambos renderizados. La publicación formal sigue en pausa.",
+    "zh": "乐句比较只发现一次复音池，并通过同一会话依次传递两个试听程序及各自的 WAV 名称。两次渲染完成后开始测量。正式发布仍暂缓。"
+  },
+  "The MCP Phrase comparison submits both auditions through one negotiated voice-pool session, with separate programs and output WAV names.": {
+    "en": "The MCP Phrase comparison submits both auditions through one negotiated voice-pool session, with separate programs and output WAV names.",
+    "ja": "MCPのフレーズ比較は、ボイスプールを確認した1つの接続で両方の試聴を書き出す。それぞれにプログラムとWAV名を指定する。",
+    "es": "La comparación de fragmentos MCP usa una sesión con un grupo de voces negociado para ambas escuchas y envía programas y nombres WAV independientes.",
+    "zh": "MCP 片段比较通过一次协商的复音池会话提交两次试听，为每次试听指定各自的程序和 WAV 文件名。"
+  },
   "フレーズ試聴のピークとRMSを範囲全体で比較する": {
     "ja": "フレーズ試聴のピークとRMSを範囲全体で比較する",
     "en": "Compare full-range peak and RMS for phrase auditions",

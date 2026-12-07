@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Verify a generated Core excerpt through the local MCP and direct WAV entry points."""
 
+import asyncio
+from contextlib import asynccontextmanager
 from hashlib import sha256
 from fractions import Fraction
 import json
@@ -11,6 +13,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from unittest.mock import patch
 import wave
 from xml.etree import ElementTree as ET
 
@@ -39,6 +42,44 @@ def check_legacy_output_discovery():
             assert expected in str(error)
         else:
             raise AssertionError("PCM24 selection should have been rejected")
+
+
+def check_shared_render_connection(directory):
+    render = runpy.run_path(str(HERE / "render-phrase-excerpt-mcp.py"))["render_auditions"]
+    pool = SimpleNamespace(name="portable_dsp_wav_sine_voice_pool", meta=None,
+                           inputSchema={"properties": {"sampleBits": {"enum": [16, 24]}}})
+    events = []
+
+    async def initialize():
+        events.append("initialize")
+
+    async def list_tools():
+        events.append("list")
+        return SimpleNamespace(tools=[pool])
+
+    async def call_tool(name, arguments):
+        assert name == pool.name and arguments["sampleBits"] == 24
+        assert arguments["blockFrames"] == 257 and arguments["maxVoices"] == 4
+        events.append((arguments["destination"], arguments["program"]["frames"]))
+        return SimpleNamespace(structuredContent={"frames": arguments["program"]["frames"]}, isError=False)
+
+    @asynccontextmanager
+    async def connect(server):
+        assert Path(server.args[-1]) == directory
+        events.append("connect")
+        yield None, None
+
+    @asynccontextmanager
+    async def session(*_):
+        yield SimpleNamespace(initialize=initialize, list_tools=list_tools, call_tool=call_tool)
+
+    program = {"sampleRateHz": 48000, "channels": 2, "frames": 3}
+    auditions = [(directory / "before.wav", program), (directory / "after.wav", program | {"frames": 4})]
+    with patch.dict(render.__globals__, {"stdio_client": connect, "ClientSession": session}):
+        results = asyncio.run(render("unused.dll", auditions, block_frames=257, max_voices=4,
+                                     max_storage_bytes=65536, sample_bits=24))
+    assert events == ["connect", "initialize", "list", ("before.wav", 3), ("after.wav", 4)]
+    assert results == [{"frames": 3}, {"frames": 4}]
 
 
 def check_fractional_peak_positions():
@@ -442,5 +483,6 @@ if __name__ == "__main__":
     check_legacy_output_discovery()
     check_fractional_peak_positions()
     with TemporaryDirectory(prefix="ostf-phrase-mcp-test-") as temporary:
+        check_shared_render_connection(Path(temporary))
         inspector = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
         check(Path(sys.argv[1]).resolve(strict=True), Path(temporary), inspector)

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2336
+[Todos los registros](PROGRESS.md) · 2301–2337
+
+<a id="フレーズ比較の2つの試聴を同じmcp接続で書き出す"></a>
+## Renderizar ambas escuchas del fragmento en una sesión MCP
+
+La comparación descubre el grupo de voces una vez y envía ambos programas con nombres WAV distintos mediante una sesión. La medición comienza tras ambos renderizados. La publicación formal sigue en pausa.
 
 <a id="フレーズ試聴のピークとrmsを範囲全体で比較する"></a>
 ## Comparar pico y RMS de todo el fragmento de escucha

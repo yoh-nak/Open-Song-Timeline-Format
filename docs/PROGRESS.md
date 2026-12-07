@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フレーズ比較の2つの試聴を同じMCP接続で書き出す
+
+フレーズ比較がボイスプールを一度だけ確認し、同じ接続に2つの試聴プログラムと別のWAV名を順に渡す。比較結果は両方の書き出しを終えてから計測する。正式リリースは保留。
+
 ## フレーズ試聴のピークとRMSを範囲全体で比較する
 
 MCPのフレーズ試聴例に `--compare-summary-only` を追加した。2つの試聴WAVを一時ファイルとして書き出し、ローカルWAVサマリーでピーク差とRMS差を取得する。窓ごとのピーク位置とSVGは区間測定で取得できる。正式リリースは保留。

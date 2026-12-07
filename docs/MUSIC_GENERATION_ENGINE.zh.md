@@ -402,7 +402,7 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 在按窗口测量时添加 `--compare-score revised.ostf`，可比较同一片段的两个版本。两个 Core 或 OSTFP 输入共用小节和声部选项。采样率、声道数和总帧数必须一致。`comparison` 报告第二次渲染相对第一次的峰值、RMS 和峰值帧差。可选 `--measurement-svg` 使用同一帧轴和振幅尺度显示结果。两个试听 WAV 都是临时文件。
 
-使用 `--compare-score revised.ostf --compare-summary-only --measure-with WAV_TOOL` 可比较整个试听范围的峰值和 RMS。响应包含带版本的 `comparisonSummary`、两次渲染报告和两个片段说明。试听 WAV 为临时文件。需要峰值位置或 SVG 时，请使用分窗测量。
+使用 `--compare-score revised.ostf --compare-summary-only --measure-with WAV_TOOL` 可比较整个试听范围的峰值和 RMS。响应包含带版本的 `comparisonSummary`、两次渲染报告和两个片段说明。试听 WAV 为临时文件。需要峰值位置或 SVG 时，请使用分窗测量。 两次试听渲染共用一个本地 MCP 会话。客户端只发现一次复音池，并为每次试听发送独立的程序与输出文件名。
 
 在程序预览或 MCP 试听中添加 `--include-score-clock`，片段摘要会包含 `scoreClock`。它列出 PPQ、每小节 tick 数、采样率，以及起始 Source Tick、区间内各速度变化和结束 Source Tick 对应的精确相对帧位置。`frameNumerator` 和 `frameDenominator` 为十进制字符串。边界间采用线性插值，最后仅舍入一次到最近的样本帧，中间值取偶数。比较时两个曲谱分别提供时钟表，便于在各自速度图中追踪同一音频位置。
 

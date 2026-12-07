@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2336
+[All entries](PROGRESS.md) · 2301–2337
+
+<a id="フレーズ比較の2つの試聴を同じmcp接続で書き出す"></a>
+## Render both phrase auditions over one MCP session
+
+The phrase comparison discovers the voice pool once and sends both audition programs and separate WAV names through one session. Measurement starts after both renders. The formal release remains on hold.
 
 <a id="フレーズ試聴のピークとrmsを範囲全体で比較する"></a>
 ## Compare full-range peak and RMS for phrase auditions

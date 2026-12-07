@@ -562,6 +562,8 @@ Windowed Phrase measurement can compare two Core or OSTFP inputs with matching s
 
 The MCP Phrase example can compare range-level peak and RMS for two temporary auditions through the local WAV summary adapter. It reports both render receipts and the versioned comparison summary.
 
+The MCP Phrase comparison submits both auditions through one negotiated voice-pool session, with separate programs and output WAV names.
+
 Phrase audition can expose exact excerpt-relative frames at Source Tick boundaries without modifying its DSP program. Each compared Score carries its own clock.
 
 Phrase measurement SVGs can mark Source Tick boundaries separately for each score on a shared WAV frame scale.

@@ -567,6 +567,8 @@ La medición de frases por ventanas compara dos archivos Core u OSTFP con la mis
 
 El ejemplo MCP de fragmentos puede comparar pico y RMS de dos escuchas temporales mediante el adaptador local de resumen WAV. Devuelve ambos informes de renderizado y el resumen versionado.
 
+La comparación de fragmentos MCP usa una sesión con un grupo de voces negociado para ambas escuchas y envía programas y nombres WAV independientes.
+
 La escucha de frases expone los fotogramas relativos exactos en los límites de Source Tick. Cada partitura comparada tiene su propio reloj y el programa DSP se conserva.
 
 Los SVG de frases pueden marcar los límites de Source Tick de ambas partituras sobre la misma escala de fotogramas WAV.
