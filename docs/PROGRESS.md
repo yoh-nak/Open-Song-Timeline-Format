@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPでWAVの先読み上限を調べる
+
+Portable DSPのローカルMCPで、音声ディレクトリ内のWAVとメモリ予算を指定し、書き出しに先立って先読み上限を取得できる。Windowsのstdio検証でCLIと同じ結果になり、出力先の指定、音声ディレクトリ外のパス、存在しない入力を拒否し、ファイルが増えないことを確認した。正式リリースは保留。
+
 ## WAVを書き出す前に先読み上限を調べる
 
 Portable DSPのCLIとPythonサンプルで、入力WAVを分割して検査し、指定した履歴用メモリで確保できる先読みフレーム数を出力ファイルの作成前に取得できる。Windowsで上限値の書き出しと1フレーム超過の拒否、予算不足の0、旧ライブラリのnull、切れたWAVと24-in-32 PCMの非ゼロパディングの拒否を確認した。次はローカルMCPで事前確認を利用する経路を検証する。正式リリースは保留。

@@ -25,7 +25,10 @@ from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
 from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
 from portable_dsp_notch_wav import describe_notch_wav, process_notch_wav
 from portable_dsp_peaking_eq_wav import describe_peaking_eq_wav, process_peaking_eq_wav
-from portable_dsp_planar_chain_wav import describe_planar_chain_wav, process_planar_chain_wav
+from portable_dsp_planar_chain_wav import (
+    describe_planar_chain_wav, describe_planar_chain_wav_budget, inspect_planar_chain_wav_budget,
+    process_planar_chain_wav,
+)
 from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
 from portable_dsp_sine_voice import sine_event_capabilities
 from portable_dsp_sine_voice_wav import (describe_sine_delay_send_wav, describe_sine_voice_pool_wav,
@@ -107,6 +110,9 @@ def available_operations(library):
                 "ceiling_db": "ceilingDb", "block_frames": "blockFrames",
                 "lookahead_frames": "lookaheadFrames", "max_history_bytes": "maxHistoryBytes",
             }))
+            operations.append((describe_planar_chain_wav_budget(), inspect_planar_chain_wav_budget, {
+                "block_frames": "blockFrames", "max_history_bytes": "maxHistoryBytes",
+            }))
     if all(hasattr(backend, f"portable_dsp_c_sine_voice_{name}") for name in ("create", "render", "reset", "destroy")):
         events = sine_event_capabilities(library, backend=backend)
         operations.append((describe_sine_voice_wav(**events), render_sine_voice_wav, {
@@ -127,6 +133,7 @@ def available_operations(library):
 
 def describe_tool(descriptor):
     schema = descriptor["inputSchema"]
+    read_only = descriptor.get("readOnly", False)
     for key in ("source", "destination"):
         if key in schema["properties"]:
             schema["properties"][key]["description"] = "WAV file name in the configured audio directory."
@@ -134,26 +141,28 @@ def describe_tool(descriptor):
         "type": "object", "required": ["name", "mediaType"], "additionalProperties": False,
         "properties": {"name": {"type": "string", "minLength": 1}, "mediaType": {"const": "audio/wav"}},
     }
-    metadata = None
+    formats = {}
     if "outputAudio" in descriptor:
-        formats = {"output": descriptor["outputAudio"]}
-        if "audio" in descriptor:
-            audio = descriptor["audio"]
-            input_keys = ("container", "encoding", "encodings", "channels", "inputOnlyEncodings",
-                          "extensibleValidBitsByContainerBits")
-            formats["input"] = {key: audio[key] for key in input_keys if key in audio}
-        metadata = {"io.github.yoh-nak/portable-dsp-audio": formats}
+        formats["output"] = descriptor["outputAudio"]
+    if "audio" in descriptor and (formats or read_only):
+        audio = descriptor["audio"]
+        input_keys = ("container", "encoding", "encodings", "channels", "inputOnlyEncodings",
+                      "extensibleValidBitsByContainerBits")
+        formats["input"] = {key: audio[key] for key in input_keys if key in audio}
+    output_schema = descriptor["outputSchema"]
+    if not read_only:
+        output_schema = {
+            "type": "object", "required": ["artifact", "audioResult"], "additionalProperties": False,
+            "properties": {"artifact": artifact, "audioResult": output_schema},
+        }
     return types.Tool(
         name=descriptor["name"],
         description=descriptor["description"],
-        _meta=metadata,
+        _meta={"io.github.yoh-nak/portable-dsp-audio": formats} if formats else None,
         inputSchema=schema,
-        outputSchema={
-            "type": "object", "required": ["artifact", "audioResult"], "additionalProperties": False,
-            "properties": {"artifact": artifact, "audioResult": descriptor["outputSchema"]},
-        },
+        outputSchema=output_schema,
         annotations=types.ToolAnnotations(
-            readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False,
+            readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,
         ),
     )
 
@@ -176,20 +185,19 @@ async def serve(library, directory):
         tool, processor, parameters, validation = tools[name]
         if not validation.is_valid(arguments):
             return error_result("invalid_request")
-        file_fields = ("source", "destination") if "source" in arguments else ("destination",)
+        file_fields = [key for key in ("source", "destination") if key in arguments]
         if not all(audio_name(arguments[key]) for key in file_fields):
             return error_result("invalid_audio_name")
-        destination = directory / arguments["destination"]
-        paths = (destination,)
+        paths = [directory / arguments[key] for key in file_fields]
+        destination = paths[-1] if "destination" in arguments else None
         try:
             if "source" in arguments:
-                source = directory / arguments["source"]
+                source = paths[0]
                 if source.is_symlink():
                     return error_result("invalid_audio_name")
                 if not source.is_file():
                     return error_result("input_open")
-                paths = (source, destination)
-            if os.path.lexists(destination):
+            if destination is not None and os.path.lexists(destination):
                 return error_result("output_open")
             options = {}
             for key, field in parameters.items():
@@ -208,6 +216,8 @@ async def serve(library, directory):
             return error_result("processing_failed")
         except OSError:
             return error_result("local_io_error")
+        if destination is None:
+            return result
         return {"artifact": {"name": destination.name, "mediaType": "audio/wav"}, "audioResult": result}
 
     async with stdio_server() as (read_stream, write_stream):

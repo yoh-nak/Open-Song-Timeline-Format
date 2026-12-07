@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2325
+[Todos los registros](PROGRESS.md) · 2301–2326
+
+<a id="ローカルmcpでwavの先読み上限を調べる"></a>
+## Consultar el límite de anticipación del WAV por MCP local
+
+El servidor MCP local de Portable DSP informa del límite de anticipación de un WAV de su directorio de audio con el presupuesto indicado. En Windows, las pruebas por stdio coincidieron con la CLI, rechazaron una ruta de salida, una ruta fuera del directorio y una entrada inexistente, y comprobaron que no se crearon archivos. La publicación formal sigue en pausa.
 
 <a id="wavを書き出す前に先読み上限を調べる"></a>
 ## Consultar el límite de anticipación antes de exportar el WAV

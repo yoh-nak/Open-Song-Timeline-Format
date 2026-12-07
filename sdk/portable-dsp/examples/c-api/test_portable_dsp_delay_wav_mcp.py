@@ -27,7 +27,10 @@ def check_wav_effect_profiles(tools):
     outputs = packed | {"waveFormatTag": 1, "encodingByInputEncoding": output_by_input}
     for tool in tools.values():
         if "source" in tool["inputSchema"]["required"]:
-            assert tool["_meta"]["io.github.yoh-nak/portable-dsp-audio"] == {"input": inputs, "output": outputs}
+            expected = {"input": inputs}
+            if "destination" in tool["inputSchema"]["required"]:
+                expected["output"] = outputs
+            assert tool["_meta"]["io.github.yoh-nak/portable-dsp-audio"] == expected
 
 
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
@@ -90,8 +93,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         if not without_lookahead:
             expected_tools.add(lookahead_name)
         planar_chain = "portable_dsp_wav_planar_chain"
+        planar_budget = "portable_dsp_inspect_planar_wav_budget"
         if not without_planar_chain:
-            expected_tools.add(planar_chain)
+            expected_tools.update((planar_chain, planar_budget))
         sine_name = "portable_dsp_wav_sine_voice"
         send_name = "portable_dsp_wav_sine_delay_send"
         if not without_sine:
@@ -139,6 +143,7 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         else:
             expected_files.update(await check_planar_chain(call, tools[planar_chain], library, directory))
+            await check_planar_budget(call, tools[planar_budget], library, source)
         if without_peaking_eq:
             reply = await call("tools/call", {"name": peaking_eq, "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
@@ -307,6 +312,33 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         server.stdin.close()
         _, errors = await asyncio.wait_for(server.communicate(), timeout=10)
         assert server.returncode == 0, errors.decode(errors="replace")
+
+
+async def check_planar_budget(call, tool, library, source):
+    original = source.read_bytes()
+    before = set(source.parent.iterdir())
+    args = {"source": source.name, "blockFrames": 3, "maxHistoryBytes": 256}
+    assert tool["annotations"]["readOnlyHint"] and tool["annotations"]["idempotentHint"]
+    assert tool["inputSchema"]["required"] == ["source"]
+    reply = await call("tools/call", {"name": tool["name"], "arguments": args})
+    assert not reply.get("isError"), reply
+    payload = reply["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(payload)
+    script = Path(__file__).with_name("portable_dsp_planar_chain_wav.py")
+    completed = subprocess.run(
+        [sys.executable, "-B", str(script), str(library), str(source), "--inspect-budget", "--block-frames", "3",
+         "--max-history-bytes", "256"], capture_output=True, text=True, check=True,
+    )
+    assert payload == json.loads(completed.stdout)
+    small = await call("tools/call", {"name": tool["name"], "arguments": args | {"maxHistoryBytes": 1.0}})
+    assert not small.get("isError"), small
+    assert small["structuredContent"]["maxLookaheadFrames"] == (None if payload["maxLookaheadFrames"] is None else 0)
+    for override, expected in (({"destination": "unexpected.wav"}, "invalid_request"),
+                               ({"source": "../source.wav"}, "invalid_audio_name"),
+                               ({"source": "absent.wav"}, "input_open")):
+        invalid = await call("tools/call", {"name": tool["name"], "arguments": args | override})
+        assert invalid.get("isError") and invalid["structuredContent"]["code"] == expected
+    assert set(source.parent.iterdir()) == before and source.read_bytes() == original
 
 
 async def check_planar_chain(call, tool, library, directory):

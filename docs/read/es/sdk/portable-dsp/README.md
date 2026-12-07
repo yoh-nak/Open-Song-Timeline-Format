@@ -848,6 +848,12 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 
 Usa el tamaño de bloque y el presupuesto de memoria que emplearás al exportar. El comando valida el WAV de entrada en bloques de tamaño acotado y devuelve en JSON el formato, el número de cuadros y `maxLookaheadFrames`. `0` indica que el presupuesto no admite ninguna anticipación positiva. `null` indica que la biblioteca cargada no ofrece la consulta nativa. El comando no recibe una ruta de salida ni crea archivos. En Python se puede usar `inspect_planar_chain_wav_budget(library_path, source, *, block_frames=4096, max_history_bytes=1024) -> dict` del módulo de ejemplo.
 
+Para la misma comprobación por MCP local, llama a `portable_dsp_inspect_planar_wav_budget` con el nombre del WAV en el directorio de audio del servidor. La respuesta estructurada contiene los mismos campos que la CLI. El catálogo anuncia esta herramienta como de solo lectura junto al procesador planar.
+
+```json
+{"name":"portable_dsp_inspect_planar_wav_budget","arguments":{"source":"input.wav","maxHistoryBytes":256,"blockFrames":1024}}
+```
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

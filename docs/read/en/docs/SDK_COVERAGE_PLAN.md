@@ -659,6 +659,8 @@ The independent comparison client can forward the selected lookahead and history
 
 The standalone planar WAV CLI and Python example can validate a source and report its lookahead limit under a selected history budget without rendering. The result distinguishes an unavailable native query from a zero-frame limit.
 
+The optional local MCP adapter lists the WAV budget preflight as a read-only tool when the planar renderer is available. It accepts a source name from the configured audio directory and returns the same structured report as the CLI.
+
 The standalone planar WAV example feeds mono or stereo PCM through the low-pass and limiter in blocks. It preserves the input sample rate, channel count and duration. Its sample ceiling is configurable from −120 to 0 dBFS and defaults to −6 dBFS.
 
 The planar WAV example reports the actual written peak for each channel as a linear fraction of integer PCM full scale. Empty inputs yield zero for every channel.

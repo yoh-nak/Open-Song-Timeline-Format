@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2325
+[All entries](PROGRESS.md) · 2301–2326
+
+<a id="ローカルmcpでwavの先読み上限を調べる"></a>
+## Check the WAV lookahead limit over local MCP
+
+The Portable DSP local MCP server reports the lookahead limit for a WAV in its audio directory and a selected history budget. Windows stdio tests matched the CLI result, rejected a destination, out-of-directory path and missing input, and verified that no files were created. The formal release remains on hold.
 
 <a id="wavを書き出す前に先読み上限を調べる"></a>
 ## Check the WAV lookahead limit before rendering

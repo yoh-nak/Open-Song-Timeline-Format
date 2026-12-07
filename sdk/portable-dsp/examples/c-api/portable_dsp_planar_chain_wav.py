@@ -55,6 +55,36 @@ def describe_planar_chain_wav():
     return descriptor
 
 
+def describe_planar_chain_wav_budget():
+    """Describe the read-only budget request and report."""
+    renderer = describe_planar_chain_wav()
+    input_fields = renderer["inputSchema"]["properties"]
+    output_fields = renderer["outputSchema"]["properties"]
+    result = {key: output_fields[key] for key in ("sampleRateHz", "channels", "sourceFrames")}
+    result.update({
+        "sampleBits": {"enum": [16, 24]},
+        "sourceContainerBits": {"enum": [16, 24, 32]},
+        "blockFrames": {"type": "integer", "minimum": 1},
+        "maxHistoryBytes": {"type": "integer", "minimum": 1},
+        "maxLookaheadFrames": {
+            "type": ["integer", "null"], "minimum": 0,
+            "description": "Zero when no positive lookahead fits. Null when the library lacks the query.",
+        },
+    })
+    return {
+        "name": "portable_dsp_inspect_planar_wav_budget",
+        "description": "Validate a mono or stereo PCM WAV and report its planar limiter lookahead limit.",
+        "audio": renderer["audio"], "readOnly": True,
+        "inputSchema": {
+            "type": "object", "required": ["source"], "additionalProperties": False,
+            "properties": {key: input_fields[key] for key in ("source", "blockFrames", "maxHistoryBytes")},
+        },
+        "outputSchema": {
+            "type": "object", "required": list(result), "additionalProperties": False, "properties": result,
+        },
+    }
+
+
 class _WavChain:
     """Bridge the WAV reader's interleaved blocks to the planar processors."""
 

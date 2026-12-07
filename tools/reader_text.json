@@ -1,4 +1,22 @@
 {
+  "ローカルMCPでWAVの先読み上限を調べる": {
+    "ja": "ローカルMCPでWAVの先読み上限を調べる",
+    "en": "Check the WAV lookahead limit over local MCP",
+    "es": "Consultar el límite de anticipación del WAV por MCP local",
+    "zh": "通过本地 MCP 查询 WAV 预读上限"
+  },
+  "Portable DSPのローカルMCPで、音声ディレクトリ内のWAVとメモリ予算を指定し、書き出しに先立って先読み上限を取得できる。Windowsのstdio検証でCLIと同じ結果になり、出力先の指定、音声ディレクトリ外のパス、存在しない入力を拒否し、ファイルが増えないことを確認した。正式リリースは保留。": {
+    "ja": "Portable DSPのローカルMCPで、音声ディレクトリ内のWAVとメモリ予算を指定し、書き出しに先立って先読み上限を取得できる。Windowsのstdio検証でCLIと同じ結果になり、出力先の指定、音声ディレクトリ外のパス、存在しない入力を拒否し、ファイルが増えないことを確認した。正式リリースは保留。",
+    "en": "The Portable DSP local MCP server reports the lookahead limit for a WAV in its audio directory and a selected history budget. Windows stdio tests matched the CLI result, rejected a destination, out-of-directory path and missing input, and verified that no files were created. The formal release remains on hold.",
+    "es": "El servidor MCP local de Portable DSP informa del límite de anticipación de un WAV de su directorio de audio con el presupuesto indicado. En Windows, las pruebas por stdio coincidieron con la CLI, rechazaron una ruta de salida, una ruta fuera del directorio y una entrada inexistente, y comprobaron que no se crearon archivos. La publicación formal sigue en pausa.",
+    "zh": "Portable DSP 本地 MCP 服务器根据指定的历史内存预算，报告音频目录中 WAV 的预读上限。Windows stdio 测试与 CLI 的结果一致，拒绝目标路径、目录外路径和不存在的输入，并确认未创建文件。正式发布仍暂缓。"
+  },
+  "The optional local MCP adapter lists the WAV budget preflight as a read-only tool when the planar renderer is available. It accepts a source name from the configured audio directory and returns the same structured report as the CLI.": {
+    "en": "The optional local MCP adapter lists the WAV budget preflight as a read-only tool when the planar renderer is available. It accepts a source name from the configured audio directory and returns the same structured report as the CLI.",
+    "ja": "任意のローカル MCP アダプターでは、プラナー処理が利用できるときに WAV の先読み上限を読み取り専用ツールで取得できる。設定済みの音声ディレクトリから入力ファイル名を指定すると、CLI と同じ項目を返す。",
+    "es": "Cuando el procesador planar está disponible, el adaptador opcional MCP local anuncia la comprobación de presupuesto para WAV como herramienta de solo lectura. Acepta el nombre de un archivo del directorio de audio configurado y devuelve el mismo informe estructurado que la CLI.",
+    "zh": "平面渲染工具可用时，可选的本地 MCP 适配器会将 WAV 预算预检作为只读工具列出。它接收配置的音频目录中的源文件名，并返回与 CLI 相同的结构化报告。"
+  },
   "WAVを書き出す前に先読み上限を調べる": {
     "ja": "WAVを書き出す前に先読み上限を調べる",
     "en": "Check the WAV lookahead limit before rendering",

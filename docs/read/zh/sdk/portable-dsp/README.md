@@ -848,6 +848,12 @@ python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_
 
 请使用计划用于导出的块大小和历史内存预算。命令分块校验输入 WAV，并以 JSON 返回音频格式、帧数和预读帧数上限 `maxLookaheadFrames`。`0` 表示预算无法容纳任何预读帧，`null` 表示加载的库不提供原生上限查询。命令无需输出路径，也不会创建文件。Python 调用方可使用示例模块中的 `inspect_planar_chain_wav_budget(library_path, source, *, block_frames=4096, max_history_bytes=1024) -> dict`。
 
+如需通过本地 MCP 执行同一预检，请将服务器音频目录中的 WAV 文件名传给 `portable_dsp_inspect_planar_wav_budget`。结构化响应与 CLI 的 JSON 字段一致。工具目录在平面渲染工具旁将其标记为只读。
+
+```json
+{"name":"portable_dsp_inspect_planar_wav_budget","arguments":{"source":"input.wav","maxHistoryBytes":256,"blockFrames":1024}}
+```
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>
