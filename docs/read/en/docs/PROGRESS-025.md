@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2472
+[All entries](PROGRESS.md) · 2401–2473
+
+<a id="サイドチェーン付きのvisit別comp指定を解除する"></a>
+## Clear a per-Visit Comp override with a saved sidechain
+
+Clearing the Comp override on the second pass preserves the route from another Audio Track to the compressor. Save and Undo retain the route, and the fixture checks the change to the second pass detector and output. The edit is refused if the required detector connection is disabled.
 
 <a id="外部の検出信号でportable-dspコンプレッサーを実行する"></a>
 ## Run a Portable DSP compressor with an external detector signal

@@ -96,7 +96,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **调用方式** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L434) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L124)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L449) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L124)
 
 ## sample_expression_source_lane
 

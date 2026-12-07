@@ -88,7 +88,7 @@ renderPortableDspSerial(project: OstfpInspection<CoreReadVersion>, graphId: stri
 
 **返回值** `Promise<{ compensationFrames: number; output: ByteSequence; sidechainIdentity?: { sha256: string; byteLength: number; portId: string; }; status: "partial" | "complete"; failure: { ...; } | null; ... 8 more ...; completedFrames: number; }>`
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L379) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L392) · [操作约定](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.mjs#L57)
 
 ## sampleExpressionSourceLane
 
@@ -144,7 +144,7 @@ SerialDspInvocation
 
 **使用的** [renderPortableDspSerial](audio.md#renderportabledspserial)
 
-[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L368)
+[声明](../../../../../../sdk/typescript/src/dsp-render.ts#L381)
 
 ## verifyDraftDspFallbackReplacement
 

@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 
 const [sdk, directory] = process.argv.slice(2);
 const sdkUrl = pathToFileURL(resolve(sdk));
-const { bindOstfpProductionWave, clearOstfpAudioVisitCompSelection, inspectEditionOstfp, readCoreSourceFramePositions,
+const { ByteSequence, bindOstfpProductionWave, clearOstfpAudioVisitCompSelection, inspectEditionOstfp, readCoreSourceFramePositions,
   renderPortableDspSerial, restoreCandidateHistorySnapshot, sampleExpressionSourceLane, stageOstfpAudioVisitCompSelection,
   stageOstfpNativeAudioRegionCrop, stageOstfpNativeAudioRegionMove } = await import(sdkUrl);
 const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkUrl));
@@ -454,14 +454,28 @@ async function checkVisitSidechainDetector(limits) {
   const main = Buffer.alloc(110 * 8);
   for (let index = 0; index < 110; index++) main.writeDoubleLE(0.25, index * 8);
   const renderOptions = { sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: 110, maxNodeSamples: 220, maxDelaySamples: 0 };
+  const readArchive = async label => ByteSequence.capture(await readFile(join(directory, `visit-sidechain-${label}.ostfp`)), limits.maxArchiveBytes);
+  const clear = async snapshot => clearOstfpAudioVisitCompSelection(snapshot.copyBytes(), await snapshot.identify(), limits,
+    "room-group", "fade-plan", "fade-repeat", 512);
   for (const [label, tap, muted, follow, enabled, comp, gate] of [
     ["pre-ignore-mute", "preFader", true, false, true, "alternate-comp", "passes"],
     ["post-gain", "postFader", false, true, true, "alternate-comp", "passes"],
     ["follow-mute", "preFader", true, true, true, "alternate-comp", "muted"],
     ["disabled", "preFader", false, false, false, "alternate-comp", "disabled"],
     ["silent-repeat", "preFader", true, false, true, null, "passes"],
+    ["cleared", "preFader", true, false, true, "room-comp", "passes"],
   ]) {
-    const view = await inspectEditionOstfp(await readFile(join(directory, `visit-sidechain-${label}.ostfp`)), limits);
+    const expectedArchive = await readArchive(label);
+    let archive = expectedArchive;
+    if (label === "cleared") {
+      const original = await readArchive("pre-ignore-mute");
+      archive = await clear(original);
+      assert.deepEqual(archive.copyBytes(), expectedArchive.copyBytes());
+      await checkRevisionGuardedEdit({ database: join(directory, "visit-sidechain-edit-js.sqlite"), limits, original,
+        expectedBytes: archive.copyBytes(), competitor: await readArchive("silent-repeat"), historyId: null, stage: clear });
+      await assert.rejects(clear(await readArchive("disconnected")), failure => failure.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
+    }
+    const view = await inspectEditionOstfp(archive.copyBytes(), limits);
     const route = view.inspectProductionSidechain("room-key");
     assert.deepEqual([route.sourceChannelId, route.targetChannelId, route.targetDeviceId, route.targetPortId],
       ["room-track", "key-target", "key-comp", "detector"]);
@@ -474,6 +488,7 @@ async function checkVisitSidechainDetector(limits) {
     const segments = [];
     for (const visitId of ["fade-cut", "fade-repeat"]) {
       const visit = view.inspectAudioVisit("fade-plan", visitId, 512);
+      if (label === "cleared") assert.deepEqual(visit.groups, [{ groupId: "room-group", compId: "room-comp", source: "saved" }]);
       for (const [index, segment] of visit.segments.entries()) {
         const point = view.inspectVisitPlayback("fade-plan", visitId, segment.visitStartTick, 512);
         const edge = point.playback.routing.edges.find(edge => edge.id === "room-key");
@@ -481,7 +496,7 @@ async function checkVisitSidechainDetector(limits) {
         assert.equal(point.playback.routing.masterPathChannelIds.includes("room-track"), !muted);
         const selected = new Set(visit.slices.filter(row => row.segmentIndex === index &&
           ["room-region", "alternate-room-output"].includes(row.regionId)).map(row => row.regionId));
-        const expected = visitId === "fade-cut" ? ["room-region"] : comp !== null ? ["alternate-room-output"] : [];
+        const expected = visitId === "fade-cut" || label === "cleared" ? ["room-region"] : comp !== null ? ["alternate-room-output"] : [];
         assert.deepEqual(selected, new Set(expected));
         segments.push([segment.sourceStartTick, segment.sourceEndTick, edge.gate === "passes" ? selected : new Set()]);
       }
@@ -550,6 +565,8 @@ async function checkVisitSidechainDetector(limits) {
   assert.deepEqual(outputs.get("follow-mute"), Array(110).fill(0.25));
   assert.deepEqual(outputs.get("disabled"), Array(110).fill(0.25));
   assert.deepEqual(outputs.get("silent-repeat"), [...outputs.get("pre-ignore-mute").slice(0, 55), ...Array(55).fill(0.25)]);
+  assert.deepEqual(outputs.get("cleared").slice(0, 55), outputs.get("pre-ignore-mute").slice(0, 55));
+  assert.notDeepEqual(outputs.get("cleared").slice(55), outputs.get("pre-ignore-mute").slice(55));
   assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }
 

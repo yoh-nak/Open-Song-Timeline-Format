@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サイドチェーン付きのVisit別Comp指定を解除する
+
+反復の2回目だけに適用していたコンプ指定を解除しても、別のAudio Trackからコンプレッサーに送る経路を保持する。保存とUndoで元の経路を保ち、2回目の検出信号と出力の変化を検証する。必須の検出ポートへの接続が無効なら編集を拒否する。
+
 ## 外部の検出信号でPortable DSPコンプレッサーを実行する
 
 直列レンダラーにポートIDと検出用PCMを渡せるようにした。Visitから組み立てた検出信号を使い、両SDKで全110フレームのコンプレッサー出力を照合した。誤ったポート、入力長の不一致、必須入力の欠落を拒否し、非有限のサンプルがあれば異常位置より前の完全なフレームを返すことを確認した。

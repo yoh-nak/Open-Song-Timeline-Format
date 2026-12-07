@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2472
+[Todos los registros](PROGRESS.md) · 2401–2473
+
+<a id="サイドチェーン付きのvisit別comp指定を解除する"></a>
+## Eliminar una selección Comp por Visit con cadena lateral guardada
+
+Quitar la selección Comp de la segunda pasada conserva el envío de otro Audio Track al compresor. El guardado y la operación Deshacer mantienen la ruta. La prueba verifica el cambio de la señal del detector y de la salida en la segunda pasada. La edición se rechaza si la conexión obligatoria del detector está desactivada.
 
 <a id="外部の検出信号でportable-dspコンプレッサーを実行する"></a>
 ## Ejecutar un compresor Portable DSP con una señal de detector externa

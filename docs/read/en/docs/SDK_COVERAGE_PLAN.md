@@ -786,7 +786,9 @@ The reviewed four-slot fixture also previews and saves clearing the override, re
 
 An authored sidechain fixture routes the repeated room track to a compressor detector port on another Audio Track. The reference hosts combine saved port binding, the Visit playback gate and bound Audio Region slices to produce the input signal. Both match all 110 detector frames. The post-fader tap halves the signal, following the muted channel or disabling the connection gives zero input, and an explicit silence override zeroes only the second Visit. An ignored source mute blocks the master output route while the detector signal remains available.
 
-The serial Portable DSP renderer accepts one explicit sidechain stream named by its graph port ID. Both SDKs use the 110-frame Visit fixture to verify the compressor output and test optional silence, a missing required stream, port and length mismatches, tail zeros, work limits and a nonfinite detector frame. The host assembles and supplies the sidechain stream. Editing Visit overrides in packages with saved sidechain routing remains open.
+The serial Portable DSP renderer accepts one explicit sidechain stream named by its graph port ID. Both SDKs use the 110-frame Visit fixture to verify the compressor output and test optional silence, a missing required stream, port and length mismatches, tail zeros, work limits and a nonfinite detector frame. The host assembles and supplies the sidechain stream.
+
+Visit Comp editing supports a saved direct Audio Track route into a single-compressor Portable DSP graph. The reference fixture clears a second-Visit override, compares the reopened PCM in both SDKs, and checks revision-guarded Save and Undo. Stereo route execution and independent DAW conformance remain to be verified.
 
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 

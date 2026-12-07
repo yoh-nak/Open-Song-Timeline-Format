@@ -179,14 +179,16 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     path = documents[production_index]["path"]
     production = project.read_member(path).copy_bytes()
     data = parse_json(production, require_number_round_trip=True)
-    fields = {"profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes"}
+    fields = {"profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes",
+              "sidechainConnections"}
     if set(data) - fields:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp selection requires Production without other editing dependencies.")
     issues = project.inspect_audio_visit_override_diagnostics(max_checks, include_saved_selection=True)
     if issues:
         raise SdkError("SDK.INVALID_STRUCTURE", "Invalid saved Audio Take Group or Visit selection.", pointer=issues[0].pointer)
     companions = _read_production_edit_companion_pins(project, documents, max_checks)
-    _check_visit_portable_effect_slots(project, data["channels"], data.get("devices", []), max_checks)
+    _check_visit_portable_effect_slots(project, data["channels"], data.get("devices", []),
+                                      len(data.get("sidechainConnections", [])), max_checks)
     visit = project.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)
     if selected is None:
@@ -222,24 +224,39 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     return reopened.original
 
 
-def _check_visit_portable_effect_slots(project, channels, devices, max_checks):
-    if not devices:
+def _check_visit_portable_effect_slots(project, channels, devices, sidechain_count, max_checks):
+    if not devices and not sidechain_count:
         return
     routing = project.production_routing
-    if routing is None or routing.cycle_status != "not-detected":
+    if routing is None or routing.cycle_status != "not-detected" or (sidechain_count and routing.issues):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires unambiguous Production routing.")
-    if len(channels) + len(devices) + len(routing.edges) > max_checks:
+    if len(channels) + len(devices) + len(routing.edges) + sidechain_count > max_checks:
         raise SdkError("SDK.RESOURCE_LIMIT", "Visit device routing check limit exceeded.")
     fields = {"id", "role", "enabled", "bypass", "portableDspGraphId", "rendererSelection"}
     audio_tracks = {channel["id"] for channel in channels if channel["kind"] == "audioTrack"}
     dependencies = {device.device_id: device for device in project.portable_device_dependencies}
+    mixed_channels = {edge.target_channel_id for edge in routing.edges if edge.kind != "sidechain" and edge.enabled}
+    effect_channels = {device.routing.channel_id for device in dependencies.values() if device.routing is not None}
+    checked_sidechains = 0
     for device in devices:
         dependency = dependencies.get(device["id"])
         slot = None if dependency is None or dependency.status != "mapped" else dependency.routing
         if (set(device) - fields or device["role"] != "effect" or device["enabled"] is not True
                 or device.get("rendererSelection") != "portable" or slot is None or slot.slot_status != "mapped"
-                or slot.channel_id not in audio_tracks or slot.sidechains):
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to Audio Tracks without sidechains.")
+                or slot.channel_id not in audio_tracks):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing supports enabled portable effects mapped to Audio Tracks.")
+        if slot.missing_required_sidechain_port_ids:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Visit Comp editing requires connected mandatory detector ports.")
+        for sidechain in slot.sidechains:
+            source = sidechain.source_channel_id
+            if (sidechain.status not in {"mapped", "disabled"} or source not in audio_tracks
+                    or source in mixed_channels or source in effect_channels):
+                raise SdkError("SDK.UNSUPPORTED_FORMAT",
+                               "Visit sidechains require a detector fed by an Audio Track without effects or incoming mix routes.")
+            project.inspect_production_sidechain(sidechain.id)
+            checked_sidechains += 1
+    if checked_sidechains != sidechain_count:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Visit Comp editing requires resolved sidechain destinations.")
 
 
 def _stage_native_audio_region_change(source, expected, limits, region_id, change, max_checks, review):

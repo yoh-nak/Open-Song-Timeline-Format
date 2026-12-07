@@ -51,7 +51,7 @@ def _fields_only(value, allowed):
 
 
 def _check_dsp_for_visit_edit(project, path, graphs, max_checks):
-    """Check the saved dependencies of fixed main-input graphs without executing them."""
+    """Check the saved dependencies of supported Visit effect graphs without executing them."""
     remaining = max_checks
     for graph in _list(graphs):
         inputs, nodes, edges = (_list(graph.get(key)) for key in ("inputs", "nodes", "connections"))
@@ -60,11 +60,26 @@ def _check_dsp_for_visit_edit(project, path, graphs, max_checks):
             raise SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.")
         _fields_only(graph, {"id", "name", "description", "role", "sampleRateHz", "channels", "arithmetic", "initialization",
                              "compensationFrames", "tailFrames", "inputs", "nodes", "connections", "parameters"})
-        if (graph.get("role") not in ("effect", "utility") or len(inputs) != 1 or inputs[0].get("binding") != "main"
-                or inputs[0].get("required") is not True or inputs[0].get("channels") != graph.get("channels")
+        main = next((port for port in inputs if port.get("binding") == "main"), None)
+        detector = next((port for port in inputs if port.get("binding") == "sidechain"), None)
+        if (graph.get("role") not in ("effect", "utility") or main is None or len(inputs) != (2 if detector else 1)
+                or main.get("required") is not True or main.get("channels") != graph.get("channels")
                 or _list(graph.get("parameters")) or not nodes):
-            _unsupported("Visit Comp edits require fixed gain, hard-clip or FIR graphs with one required main input.")
-        _fields_only(inputs[0], {"id", "binding", "channels", "required", "description"})
+            _unsupported("Visit Comp edits require fixed effects with one required main input.")
+        for port in inputs:
+            _fields_only(port, {"id", "binding", "channels", "required", "description"})
+        if detector:
+            channels = graph.get("channels")
+            if (graph.get("role") != "effect" or channels not in (1, 2) or detector.get("channels") != channels
+                    or not isinstance(detector.get("required"), bool) or detector.get("id") == main.get("id")
+                    or len(nodes) != 1 or nodes[0].get("kind") != "compressor"):
+                _unsupported("Visit Comp edits support one explicit detector port on a single compressor.")
+
+            def no_kernel(*_args):
+                _unsupported("A Visit sidechain compressor cannot use a kernel.")
+
+            _order_stages(graph, channels, _id(main.get("id")), _id(detector.get("id")), 0, no_kernel, no_kernel)
+            continue
         for node in nodes:
             if node.get("kind") == "gain":
                 _fields_only(node, {"id", "kind", "channels", "gain"})

@@ -27,7 +27,7 @@ function fieldsOnly(value: Row, fields: string[]) {
   if (Object.keys(value).some(key => !fields.includes(key))) unsupported("Unrecognized fields on an executed DSP object.");
 }
 
-/** Check the saved dependencies of fixed main-input graphs without executing them. */
+/** Check the saved dependencies of supported Visit effect graphs without executing them. */
 export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, path: string, graphs: unknown, maxChecks: number) {
   let remaining = maxChecks;
   for (const graph of list(graphs)) {
@@ -36,12 +36,25 @@ export function checkDspForVisitEdit(project: OstfpInspection<CoreReadVersion>, 
     if (remaining < 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Visit DSP dependency check limit exceeded.");
     fieldsOnly(graph, ["id", "name", "description", "role", "sampleRateHz", "channels", "arithmetic", "initialization",
       "compensationFrames", "tailFrames", "inputs", "nodes", "connections", "parameters"]);
-    if ((graph.role !== "effect" && graph.role !== "utility") || inputs.length !== 1 ||
-        inputs[0]?.binding !== "main" || inputs[0].required !== true || inputs[0].channels !== graph.channels ||
+    const main = inputs.find(input => input.binding === "main");
+    const detector = inputs.find(input => input.binding === "sidechain");
+    if ((graph.role !== "effect" && graph.role !== "utility") || !main || inputs.length !== (detector ? 2 : 1) ||
+        main.required !== true || main.channels !== graph.channels ||
         list(graph.parameters).length || !nodes.length) {
-      unsupported("Visit Comp edits require fixed gain, hard-clip or FIR graphs with one required main input.");
+      unsupported("Visit Comp edits require fixed effects with one required main input.");
     }
-    fieldsOnly(inputs[0], ["id", "binding", "channels", "required", "description"]);
+    for (const input of inputs) fieldsOnly(input, ["id", "binding", "channels", "required", "description"]);
+    if (detector) {
+      const channels = graph.channels;
+      if (graph.role !== "effect" || (channels !== 1 && channels !== 2) || detector.channels !== channels ||
+          typeof detector.required !== "boolean" || detector.id === main.id ||
+          nodes.length !== 1 || nodes[0]?.kind !== "compressor") {
+        unsupported("Visit Comp edits support one explicit detector port on a single compressor.");
+      }
+      const noKernel = () => unsupported("A Visit sidechain compressor cannot use a kernel.");
+      orderStages(graph, channels, id(main.id), id(detector.id), 0, noKernel, noKernel);
+      continue;
+    }
     for (const node of nodes) {
       if (node.kind === "gain") {
         fieldsOnly(node, ["id", "kind", "channels", "gain"]);
