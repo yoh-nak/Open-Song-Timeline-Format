@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2313
+[All entries](PROGRESS.md) · 2301–2314
+
+<a id="処理済みwavのピークを別のローカルmcpで照合する"></a>
+## Verify planar WAV peaks with a second local MCP server
+
+The example MCP client now passes the planar chain's WAV to a separate inspection server. It compares peak and RMS by window and cross-checks the maximum peak for each channel against the processing receipt. Windows tests verified two windows in a three-frame stereo PCM24 file, including a right-channel peak in the final frame. Empty mono PCM16 produced no windows and a zero peak. The formal release remains on hold.
 
 <a id="wav処理チェーンをローカルmcpから使う"></a>
 ## Expose the planar WAV chain through local MCP

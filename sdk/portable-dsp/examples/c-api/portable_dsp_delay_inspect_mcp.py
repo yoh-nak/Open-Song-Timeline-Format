@@ -126,6 +126,28 @@ async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *,
     )
 
 
+async def planar_chain_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
+                                   ceiling_db, frames_per_window):
+    result = await _process_and_compare(
+        library, inspect_adapter, wav_tool, directory, source=source, destination=destination,
+        tool="portable_dsp_wav_planar_chain", settings={"ceilingDb": ceiling_db}, frames_per_window=frames_per_window,
+    )
+    audio = result["audioResult"]
+    comparison = result["comparison"]
+    if (comparison["frames"], comparison["channels"], comparison["sampleRateHz"]) != (
+        audio["outputFrames"], audio["channels"], audio["sampleRateHz"],
+    ):
+        raise RuntimeError("The WAV inspector and planar chain report different output dimensions.")
+    windows = comparison["windows"]
+    measured_peaks = [
+        max((window["afterPeakLinear"][channel] for window in windows), default=0)
+        for channel in range(audio["channels"])
+    ]
+    if measured_peaks != audio["outputPeakLinear"]:
+        raise RuntimeError("The WAV inspector and planar chain report different output peaks.")
+    return result | {"inspectionPeakLinear": measured_peaks}
+
+
 async def synthesize_and_inspect(library, inspect_adapter, wav_tool, directory, *, program, destination,
                                  frames_per_window, sample_bits=16):
     async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
@@ -154,6 +176,7 @@ def main():
     mode.add_argument("--high-pass-hz", type=float, help="Apply a first-order high-pass before measuring.")
     mode.add_argument("--coefficients-json", type=parse_coefficient_array)
     mode.add_argument("--threshold-db", type=float, help="Enable compression with this threshold in dBFS")
+    mode.add_argument("--planar-chain-ceiling-db", type=float, help="Apply low-pass and lookahead limiting at this ceiling.")
     mode.add_argument("--hard-clip", type=float, nargs=3, metavar=("DRIVE", "CEILING", "MIX"),
                       help="Apply hard clipping before measuring changes in peak and RMS.")
     mode.add_argument("--tanh-saturation", type=float, nargs=3, metavar=("DRIVE", "CEILING", "MIX"),
@@ -198,6 +221,10 @@ def main():
             operation = compress_and_compare(
                 *backend, **files, settings=compressor_settings | {"thresholdDb": options.threshold_db},
                 frames_per_window=options.frames_per_window,
+            )
+        elif options.planar_chain_ceiling_db is not None:
+            operation = planar_chain_and_compare(
+                *backend, **files, ceiling_db=options.planar_chain_ceiling_db, frames_per_window=options.frames_per_window,
             )
         elif options.coefficients_json is not None:
             operation = fir_and_compare(*backend, **files, coefficients=options.coefficients_json,

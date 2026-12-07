@@ -647,6 +647,8 @@ El ejemplo WAV por canales informa el pico realmente escrito en cada canal como 
 
 El adaptador MCP local opcional comparte con la CLI el descriptor y el procesador WAV por canales. El descubrimiento requiere el paso bajo, la limitación anticipada y el vaciado por canales. El resultado identifica el nuevo WAV e incluye sus picos de muestras en el orden de los canales.
 
+El cliente MCP de ejemplo compara el WAV guardado con su entrada mediante un servidor de análisis separado y coteja los picos de cada canal con el informe de procesamiento.
+
 El ejemplo C++ de acordes con la biblioteca instalada da a tres voces monofónicas ID de nota y tiempos de liberación distintos. La aplicación suma sus salidas estéreo y comprueba el silencio después de la última liberación y la igualdad entre particiones. [Combinar voces independientes](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 El `SineVoicePool` de C++ asigna notas hasta una capacidad reservada. La aplicación fija los presupuestos de eventos y almacenamiento. Las posiciones de voz siguen ocupadas durante la liberación. El solicitante puede rechazar el bloque completo o descartar solo los eventos de inicio de nota no admitidos y leer su número. Windows comprobó ambas políticas, reutilización, redisparo, salida planar e igualdad exacta con voces independientes. [API de asignación de voces](../sdk/portable-dsp/README.md#sine-voice-pool)

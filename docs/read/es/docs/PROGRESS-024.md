@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2313
+[Todos los registros](PROGRESS.md) · 2301–2314
+
+<a id="処理済みwavのピークを別のローカルmcpで照合する"></a>
+## Verificar los picos del WAV con un segundo servidor MCP local
+
+El cliente de ejemplo MCP pasa el WAV de la cadena a un servidor de inspección separado. Compara pico y RMS por ventana y coteja el máximo por canal con el informe del procesador. Las pruebas de Windows verificaron dos ventanas de un PCM24 estéreo de tres cuadros, incluido el pico del canal derecho en el último cuadro. El PCM16 mono vacío no produjo ventanas y su pico fue cero. La publicación formal sigue en pausa.
 
 <a id="wav処理チェーンをローカルmcpから使う"></a>
 ## Usar la cadena WAV por canales desde MCP local

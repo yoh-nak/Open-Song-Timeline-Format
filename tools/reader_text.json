@@ -1,4 +1,22 @@
 {
+  "処理済みWAVのピークを別のローカルMCPで照合する": {
+    "en": "Verify planar WAV peaks with a second local MCP server",
+    "ja": "処理済みWAVのピークを別のローカルMCPで照合する",
+    "es": "Verificar los picos del WAV con un segundo servidor MCP local",
+    "zh": "用第二个本地 MCP 服务核对处理后 WAV 的峰值"
+  },
+  "MCPクライアントのサンプルで、書き出したWAVを別の解析サーバーへ渡せる。区間ごとにピークとRMSを比較し、チャンネル別の最大値を処理時の報告と照合する。Windowsで3フレームのステレオPCM24を2区間に分け、最終フレームの右チャンネルにあるピークも照合した。空のモノラルPCM16では比較区間が空でピークは0になった。正式リリースは保留。": {
+    "en": "The example MCP client now passes the planar chain's WAV to a separate inspection server. It compares peak and RMS by window and cross-checks the maximum peak for each channel against the processing receipt. Windows tests verified two windows in a three-frame stereo PCM24 file, including a right-channel peak in the final frame. Empty mono PCM16 produced no windows and a zero peak. The formal release remains on hold.",
+    "ja": "MCPクライアントのサンプルで、書き出したWAVを別の解析サーバーへ渡せる。区間ごとにピークとRMSを比較し、チャンネル別の最大値を処理時の報告と照合する。Windowsで3フレームのステレオPCM24を2区間に分け、最終フレームの右チャンネルにあるピークも照合した。空のモノラルPCM16では比較区間が空でピークは0になった。正式リリースは保留。",
+    "es": "El cliente de ejemplo MCP pasa el WAV de la cadena a un servidor de inspección separado. Compara pico y RMS por ventana y coteja el máximo por canal con el informe del procesador. Las pruebas de Windows verificaron dos ventanas de un PCM24 estéreo de tres cuadros, incluido el pico del canal derecho en el último cuadro. El PCM16 mono vacío no produjo ventanas y su pico fue cero. La publicación formal sigue en pausa.",
+    "zh": "MCP 示例客户端现将处理链写出的 WAV 传给独立检查服务器。客户端分窗口比较峰值与 RMS，并将各声道最大峰值与处理报告核对。Windows 测试验证了三帧立体声 PCM24 的两个窗口，包括最后一帧的右声道峰值。空的单声道 PCM16 无窗口，峰值为零。正式发行仍暂缓。"
+  },
+  "The example MCP client compares the planar chain's saved WAV with its input through a separate analysis server and checks measured channel peaks against the processing receipt.": {
+    "en": "The example MCP client compares the planar chain's saved WAV with its input through a separate analysis server and checks measured channel peaks against the processing receipt.",
+    "ja": "MCPクライアントのサンプルは、書き出したWAVと入力を別の解析サーバーで比較し、チャンネル別の実測ピークを処理時の報告と照合します。",
+    "es": "El cliente MCP de ejemplo compara el WAV guardado con su entrada mediante un servidor de análisis separado y coteja los picos de cada canal con el informe de procesamiento.",
+    "zh": "MCP 示例客户端利用独立分析服务器比较写出的 WAV 和输入，并将测得的各声道峰值与处理报告核对。"
+  },
   "WAV処理チェーンをローカルMCPから使う": {
     "en": "Expose the planar WAV chain through local MCP",
     "ja": "WAV処理チェーンをローカルMCPから使う",

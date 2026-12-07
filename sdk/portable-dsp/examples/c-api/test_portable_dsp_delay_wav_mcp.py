@@ -1066,7 +1066,7 @@ async def check_sine_pool(call, tool, library, directory):
 
 
 def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir, without_compressor,
-                without_hard_clip, without_tanh, without_high_pass):
+                without_hard_clip, without_tanh, without_high_pass, without_planar_chain):
     script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
     command = [sys.executable, script, library, inspect_adapter, wav_tool, directory]
     report = json.loads(subprocess.check_output([*command, "source.wav", "連携.wav", "--delay-frames", "2"], timeout=30))
@@ -1136,10 +1136,36 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
 
     if not without_compressor:
         check_compression_chain(command, directory)
+    if not without_planar_chain:
+        check_planar_inspection_chain(command, directory)
     if not without_hard_clip:
         check_saturation_chain(command, directory, "--hard-clip", (-24576, 24576, 16384, -1800, 2, -2))
     if not without_tanh:
         check_saturation_chain(command, directory, "--tanh-saturation", (-24571, 24570, 16089, -1791, 2, -2))
+
+
+def check_planar_inspection_chain(command, directory):
+    args = ["--planar-chain-ceiling-db", "-12", "--frames-per-window", "2"]
+    original = (directory / "planar-in.wav").read_bytes()
+    report = json.loads(subprocess.check_output(
+        [*command, "planar-in.wav", "planar-inspected.wav", *args], timeout=30,
+    ))
+    assert report["artifact"] == {"name": "planar-inspected.wav", "mediaType": "audio/wav"}
+    assert report["audioResult"]["outputFrames"] == 3 and report["audioResult"]["sampleBits"] == 24
+    assert report["comparison"]["afterSampleBits"] == 24
+    first, last = report["comparison"]["windows"]
+    assert (first["startFrame"], first["frames"], last["startFrame"], last["frames"]) == (0, 2, 2, 1)
+    assert first["afterPeakLinear"][1] == 0 < last["afterPeakLinear"][1]
+    assert first["afterRmsLinear"][1] == 0 and last["afterRmsLinear"][1] == last["afterPeakLinear"][1]
+    peaks = [first["afterPeakLinear"][0], last["afterPeakLinear"][1]]
+    assert report["inspectionPeakLinear"] == report["audioResult"]["outputPeakLinear"] == peaks
+    assert (directory / "planar-in.wav").read_bytes() == original
+    assert (directory / "planar-inspected.wav").read_bytes() == (directory / "planar-out.wav").read_bytes()
+    empty = json.loads(subprocess.check_output(
+        [*command, "empty.wav", "planar-empty-inspected.wav", *args], timeout=30,
+    ))
+    assert empty["comparison"]["windows"] == []
+    assert empty["inspectionPeakLinear"] == empty["audioResult"]["outputPeakLinear"] == [0]
 
 
 def check_high_pass_chain(command, directory):
@@ -1333,6 +1359,7 @@ if __name__ == "__main__":
         without_high_pass = options.without_high_pass or options.delay_only
         without_peaking_eq = options.without_peaking_eq or without_high_pass
         without_notch = options.without_notch or without_peaking_eq
+        without_planar_chain = options.without_planar_chain or without_lookahead
         asyncio.run(check(library, directory, delay_only=options.delay_only,
                           without_fir=options.without_fir or options.delay_only,
                           without_compressor=options.without_compressor or options.delay_only,
@@ -1347,7 +1374,7 @@ if __name__ == "__main__":
                           without_tanh=options.without_tanh or options.delay_only,
                           without_high_pass=without_high_pass, without_peaking_eq=without_peaking_eq,
                           without_notch=without_notch, without_band_pass=options.without_band_pass or without_notch,
-                          without_planar_chain=options.without_planar_chain or without_lookahead))
+                          without_planar_chain=without_planar_chain))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,
@@ -1355,7 +1382,7 @@ if __name__ == "__main__":
                         without_compressor=options.without_compressor or options.delay_only,
                         without_hard_clip=options.without_hard_clip or options.delay_only,
                         without_tanh=options.without_tanh or options.delay_only,
-                        without_high_pass=without_high_pass)
+                        without_high_pass=without_high_pass, without_planar_chain=without_planar_chain)
             if not without_sine:
                 check_sine_chain(library, options.inspect_adapter.resolve(strict=True),
                                  options.wav_tool.resolve(strict=True), directory)

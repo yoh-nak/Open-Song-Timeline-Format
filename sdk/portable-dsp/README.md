@@ -758,6 +758,12 @@ Run `python examples/c-api/portable_dsp_planar_chain_wav.py --describe` to read 
 {"name":"portable_dsp_wav_planar_chain","arguments":{"source":"input.wav","destination":"filtered.wav","ceilingDb":-12}}
 ```
 
+To compare the WAV before and after processing, use the example client to connect to a second local MCP server for inspection. The client measures the new file in windows and checks the maximum per channel against the processor receipt. `comparison` contains the before and after peak and RMS values for each window. `inspectionPeakLinear` lists the independently measured output peaks. The client reports an error if the peaks disagree.
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --frames-per-window 1024
+```
+
 <a name="python-sine-voice"></a>
 
 #### Render the instrument from standalone Python

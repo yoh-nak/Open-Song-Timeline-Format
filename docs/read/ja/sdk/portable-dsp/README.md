@@ -797,6 +797,12 @@ JSONの `outputPeakLinear` は、WAVに保存されたチャンネル順に並�
 {"name":"portable_dsp_wav_planar_chain","arguments":{"source":"input.wav","destination":"filtered.wav","ceilingDb":-12}}
 ```
 
+処理前後のWAVを比較するには、サンプルクライアントを使って解析用のローカルMCPにも接続します。書き出したWAVを区間ごとに測定し、チャンネルごとの最大値を処理時の報告と照合します。`comparison` には区間ごとの処理前後のピークとRMSが入り、`inspectionPeakLinear` には解析側で実測した出力のピークが入ります。値が一致しなければエラーを報告します。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py ./example-build/portable_dsp_wav_gain ./audio input.wav inspected.wav --planar-chain-ceiling-db -12 --frames-per-window 1024
+```
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>
