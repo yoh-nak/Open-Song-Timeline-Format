@@ -382,6 +382,8 @@ To choose among several prepared Clips, pass `--clip-map clips.json`. Use `lead`
 
 If the same Clip ID appears in two entries for one part, the examples report the part, Clip ID and both bar numbers before composing.
 
+When a bar uses automatic selection, Clips explicitly assigned to later bars of the same part are reserved. If every eligible Clip is reserved, the example reports the current bar and Track ID and produces no output.
+
 Run `python examples/sdk/compose-offline.py template.ostfp --list-clips` to print each bar's Source Tick range and eligible Clip IDs on the selected Tracks. The JavaScript example accepts the same option. `preferredClipId` is null when the default Clip is ineligible or absent. Eligibility describes the input for each bar independently. A Clip used for one bar will contain Notes and cannot be reused for a later bar. Run the listing before supplying `--clip-map` or `--output`.
 
 ```json

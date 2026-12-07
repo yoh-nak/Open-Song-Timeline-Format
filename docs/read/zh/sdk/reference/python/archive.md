@@ -977,7 +977,7 @@ materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: Artifac
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5822) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L76)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5822) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L81)
 
 ## materialize_ostfp_melody_candidate
 
@@ -1021,7 +1021,7 @@ materialize_ostfp_phrase_candidate(source: bytes | bytearray, expected: Artifact
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L105)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L110)
 
 ## open_project
 
@@ -1043,7 +1043,7 @@ open_project(source: bytes | bytearray, limits: OstfpLimits) -> CoreInspection |
 
 **返回值** `CoreInspection | OstfpInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3153) · [操作约定](../../API_REFERENCE.md#edition-companion-resources) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L70)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3153) · [操作约定](../../API_REFERENCE.md#edition-companion-resources) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L75)
 
 ## OstfpAudioCropCheck
 

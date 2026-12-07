@@ -44,17 +44,22 @@ def eligible_clip_ids(tracks, track_id, start, end):
             and clip["start"] <= start and clip["start"] + clip["duration"] >= end]
 
 
-def find_clip_id(tracks, track_id, preferred_id, start, end, requested_id=None):
+def find_clip_id(tracks, track_id, preferred_id, start, end, ids, index):
     matches = eligible_clip_ids(tracks, track_id, start, end)
+    requested_id = ids[index]
     if requested_id is not None:
         if requested_id not in matches:
             raise ValueError(f"Clip {requested_id} on {track_id} must be enabled, empty and span Source Ticks {start}–{end}.")
         return requested_id
-    if preferred_id in matches:
+    reserved = ids[index + 1:]
+    available = [clip_id for clip_id in matches if clip_id not in reserved]
+    if matches and not available:
+        raise ValueError(f"All eligible Clips on {track_id} for bar {index + 1} are reserved for later bars.")
+    if preferred_id in available:
         return preferred_id
-    if len(matches) != 1:
+    if len(available) != 1:
         raise ValueError(f"Expected exactly one enabled empty Clip spanning Source Ticks {start}–{end} on {track_id}.")
-    return matches[0]
+    return available[0]
 
 
 def compose(source, *, project_archive=False, list_clips=False, clip_map=None, key=None, mode=None, seed=None, ending=None, start_tick=0,
@@ -91,9 +96,9 @@ def compose(source, *, project_archive=False, list_clips=False, clip_map=None, k
         root_pitch = MIDI_ROOTS[step] + alter
         lead, bass, drums = f"lead-{number}", f"bass-{number}", f"drums-{number}"
         tracks = json.loads(core)["tracks"]
-        lead_clip = find_clip_id(tracks, lead_track, lead, start, end, lead_ids[index])
-        bass_clip = find_clip_id(tracks, bass_track, bass, start, end, bass_ids[index])
-        drum_clip = find_clip_id(tracks, drum_track, drums, start, end, drum_ids[index])
+        lead_clip = find_clip_id(tracks, lead_track, lead, start, end, lead_ids, index)
+        bass_clip = find_clip_id(tracks, bass_track, bass, start, end, bass_ids, index)
+        drum_clip = find_clip_id(tracks, drum_track, drums, start, end, drum_ids, index)
         phrase = PhraseGenerationRequest(
             f"phrase-{number}",
             MelodyGenerationRequest(lead, lead_track, lead_clip, start, root_pitch),

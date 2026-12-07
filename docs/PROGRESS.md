@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 後続小節で指定したクリップを自動選択から外す
+
+4小節の作曲例で、後続小節に明示指定されたクリップは先行小節の自動選択から除外する。別の空クリップがあれば既存の規則で選び、すべて指定済みなら対象の小節とトラックを報告する。正式リリースは保留。
+
 ## 生成先クリップの重複を作曲前に検出する
 
 4小節の作曲例で、同じパート内に同じクリップIDが指定された場合は、作曲せずにパート名と該当する小節番号を表示する。単体CoreとOSTFPで、2小節を覆うクリップの重複指定を拒否し、入力のバイトを保持する試験を追加した。正式リリースは保留。

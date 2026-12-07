@@ -549,6 +549,8 @@ The four-bar composer accepts explicit per-bar target Clip IDs for lead, bass an
 
 The four-bar composer reports duplicate explicit Clip IDs within a part before generation and names both affected bars.
 
+Automatic Clip selection reserves targets explicitly assigned to later bars of the same part.
+
 Both examples accept `--list-clips` for a read-only list of eligible Clip IDs on the selected Tracks and their per-bar Source Tick ranges. The list is computed from the input, before any generation is applied.
 
 The four-bar offline composer can also adopt Harmony and Phrase into an existing OSTFP. Both examples use the SDK's scoped package operations, reopen each stage and emit the final archive after the four bars succeed.

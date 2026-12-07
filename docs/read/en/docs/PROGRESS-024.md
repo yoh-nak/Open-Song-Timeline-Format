@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2344
+[All entries](PROGRESS.md) · 2301–2345
+
+<a id="後続小節で指定したクリップを自動選択から外す"></a>
+## Reserve Clips assigned to later bars
+
+In the four-bar composer, automatic selection skips Clips explicitly assigned to later bars. It chooses another empty Clip under the usual rules, or reports the affected bar and Track when all candidates are reserved. Formal release is on hold.
 
 <a id="生成先クリップの重複を作曲前に検出する"></a>
 ## Detect duplicate target Clips before composing

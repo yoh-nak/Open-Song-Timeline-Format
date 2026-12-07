@@ -359,6 +359,8 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 如果同一声部的两个小节指定了相同的片段 ID，示例会在作曲前报告声部、片段 ID 和两个小节编号。
 
+小节自动选择片段时，会保留同一声部中已显式分配给后续小节的片段。如果所有符合条件的片段均已预留，示例会报告当前小节及轨道 ID，并停止输出。
+
 运行 `python examples/sdk/compose-offline.py template.ostfp --list-clips`，可查看每小节的 Source Tick 范围和所选轨道上符合条件的片段 ID。JavaScript 示例接受相同选项。默认片段不在候选列表中时，`preferredClipId` 为 `null`。候选按输入文件的初始状态逐小节列出。片段在某个小节写入音符后，后续小节无法再次使用它。请先查看列表，再指定 `--clip-map` 或 `--output`。
 
 ```json

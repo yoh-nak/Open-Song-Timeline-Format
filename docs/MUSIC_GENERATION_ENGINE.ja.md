@@ -392,6 +392,8 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 同じパートで同一のクリップIDを2つの小節に指定すると、作曲前にパート名、クリップID、該当する小節番号を表示します。
 
+自動選択する小節では、同じパートの後続小節で明示指定したクリップを候補から外します。条件を満たすクリップがすべて後続小節で指定済みの場合は、選択できなかった小節番号とトラックIDを表示し、出力を作成しません。
+
 `python examples/sdk/compose-offline.py template.ostfp --list-clips` を実行すると、各小節のSource Tick範囲と、選んだトラック上の候補クリップIDを確認できます。JavaScript版でも同じオプションが使えます。既定のクリップが候補に含まれない場合、`preferredClipId` は `null` です。候補は入力時点の状態を小節ごとに示します。一度生成に使ったクリップにはノートが入るため、後の小節で再利用できません。`--clip-map` や `--output` を指定する前に一覧を確認してください。
 
 ```json

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2344
+[Todos los registros](PROGRESS.md) · 2301–2345
+
+<a id="後続小節で指定したクリップを自動選択から外す"></a>
+## Reservar clips asignados a compases posteriores
+
+En el ejemplo de cuatro compases, la selección automática omite los clips asignados explícitamente a compases posteriores. Aplica las reglas habituales a los clips vacíos restantes o indica el compás y la pista si todos los candidatos están reservados. La publicación formal queda en espera.
 
 <a id="生成先クリップの重複を作曲前に検出する"></a>
 ## Detectar clips de destino duplicados antes de componer

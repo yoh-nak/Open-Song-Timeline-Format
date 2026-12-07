@@ -1,4 +1,7 @@
 {
+  "Automatic Clip selection reserves targets explicitly assigned to later bars of the same part.": "La selección automática reserva los clips asignados explícitamente a compases posteriores de una misma parte.",
+  "4小節の作曲例で、後続小節に明示指定されたクリップは先行小節の自動選択から除外する。別の空クリップがあれば既存の規則で選び、すべて指定済みなら対象の小節とトラックを報告する。正式リリースは保留。": "En el ejemplo de cuatro compases, la selección automática omite los clips asignados explícitamente a compases posteriores. Aplica las reglas habituales a los clips vacíos restantes o indica el compás y la pista si todos los candidatos están reservados. La publicación formal queda en espera.",
+  "後続小節で指定したクリップを自動選択から外す": "Reservar clips asignados a compases posteriores",
   "The four-bar composer reports duplicate explicit Clip IDs within a part before generation and names both affected bars.": "El compositor de cuatro compases detecta los identificadores de clip duplicados dentro de un mismo instrumento antes de generar y señala los dos compases afectados.",
   "4小節の作曲例で、同じパート内に同じクリップIDが指定された場合は、作曲せずにパート名と該当する小節番号を表示する。単体CoreとOSTFPで、2小節を覆うクリップの重複指定を拒否し、入力のバイトを保持する試験を追加した。正式リリースは保留。": "Si una parte del ejemplo de composición de cuatro compases repite el mismo identificador de clip, el ejemplo indica la parte y los compases afectados antes de componer. La nueva prueba comprueba que Core independiente y OSTFP rechazan el duplicado de un clip de dos compases y conservan los bytes de entrada. La publicación formal queda en espera.",
   "生成先クリップの重複を作曲前に検出する": "Detectar clips de destino duplicados antes de componer",

@@ -35,19 +35,25 @@ function eligibleClipIds(tracks, trackId, start, end) {
     && clip.start <= start && clip.start + clip.duration >= end).map(clip => clip.id);
 }
 
-function findClipId(tracks, trackId, preferredId, start, end, requestedId) {
+function findClipId(tracks, trackId, preferredId, start, end, ids, index) {
   const matches = eligibleClipIds(tracks, trackId, start, end);
+  const requestedId = ids[index];
   if (requestedId !== undefined && requestedId !== null) {
     if (!matches.includes(requestedId)) {
       throw new Error(`Clip ${requestedId} on ${trackId} must be enabled, empty and span Source Ticks ${start}–${end}.`);
     }
     return requestedId;
   }
-  if (matches.includes(preferredId)) return preferredId;
-  if (matches.length !== 1) {
+  const reserved = ids.slice(index + 1);
+  const available = matches.filter(clipId => !reserved.includes(clipId));
+  if (matches.length && !available.length) {
+    throw new Error(`All eligible Clips on ${trackId} for bar ${index + 1} are reserved for later bars.`);
+  }
+  if (available.includes(preferredId)) return preferredId;
+  if (available.length !== 1) {
     throw new Error(`Expected exactly one enabled empty Clip spanning Source Ticks ${start}–${end} on ${trackId}.`);
   }
-  return matches[0];
+  return available[0];
 }
 
 function describeClips(tracks, chords, trackIds) {
@@ -137,9 +143,9 @@ async function compose() {
     const bass = `bass-${number}`;
     const drums = `drums-${number}`;
     const {tracks} = JSON.parse(Buffer.from(core).toString("utf8"));
-    const leadClip = findClipId(tracks, leadTrack, lead, startTick, endTick, clipMap.lead?.[index]);
-    const bassClip = findClipId(tracks, bassTrack, bass, startTick, endTick, clipMap.bass?.[index]);
-    const drumClip = findClipId(tracks, drumTrack, drums, startTick, endTick, clipMap.drums?.[index]);
+    const leadClip = findClipId(tracks, leadTrack, lead, startTick, endTick, clipMap.lead ?? [], index);
+    const bassClip = findClipId(tracks, bassTrack, bass, startTick, endTick, clipMap.bass ?? [], index);
+    const drumClip = findClipId(tracks, drumTrack, drums, startTick, endTick, clipMap.drums ?? [], index);
     const phrase = {
       id: `phrase-${number}`,
       melody: {id: lead, trackId: leadTrack, clipId: leadClip,

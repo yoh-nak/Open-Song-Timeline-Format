@@ -2,6 +2,7 @@
 """Check the two-bar composition example with both SDKs."""
 
 from hashlib import sha256
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -449,6 +450,54 @@ class PhraseSequenceTests(unittest.TestCase):
                     self.assertEqual(refused.stdout, b"")
             self.assertEqual(path.read_bytes(), source)
             self.assertEqual(project.read_bytes(), original_project)
+
+    def test_automatic_clip_selection_respects_later_explicit_assignment(self):
+        core = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())
+        lead = core["tracks"][0]["clips"]
+        opening_clip = lead[0] | {"id": "lead-opening"}
+        lead[0]["duration"] = 2880
+        commands = self.commands_for("compose-offline")
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            clip_map = directory / "clips.json"
+            clip_map.write_text(json.dumps({"lead": [None, "lead-1", None, None]}), encoding="utf-8")
+            path = directory / "shared.ostf"
+            project = directory / "shared.ostfp"
+            routing = self.directory / "phrase-routing-waltz.ostfp"
+            lead.append(opening_clip)
+            source = json.dumps(core).encode()
+            path.write_bytes(source)
+            prepare_composition_project(routing, project, source)
+            archive_bytes = project.read_bytes()
+            standalone, packaged = (
+                [subprocess.check_output([*command, template, "--clip-map", clip_map],
+                                         env=self.environment, timeout=30) for command in commands]
+                for template in (path, project)
+            )
+            self.assertEqual(*standalone)
+            self.assertEqual(*packaged)
+            with ZipFile(project) as original, ZipFile(BytesIO(packaged[0])) as generated:
+                self.assertEqual(generated.read("score.ostf"), standalone[0])
+                self.assertEqual(generated.read("settings.txt"), original.read("settings.txt"))
+            clips = {clip["id"]: clip["notes"] for clip in json.loads(standalone[0])["tracks"][0]["clips"]}
+            self.assertEqual(clips["lead-opening"][0]["start"], 0)
+            self.assertEqual(clips["lead-1"][0]["start"], 1440)
+            self.assertEqual(clips["lead-2"], [])
+            self.assertEqual(path.read_bytes(), source)
+            self.assertEqual(project.read_bytes(), archive_bytes)
+
+            lead.remove(opening_clip)
+            source = json.dumps(core).encode()
+            path.write_bytes(source)
+            destination = directory / "refused.ostf"
+            for command in commands:
+                refused = subprocess.run([*command, path, "--clip-map", clip_map, "--output", destination],
+                                         env=self.environment, capture_output=True, timeout=30)
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertIn(b"All eligible Clips on lead for bar 1 are reserved for later bars.", refused.stderr)
+                self.assertEqual(refused.stdout, b"")
+                self.assertFalse(destination.exists())
+            self.assertEqual(path.read_bytes(), source)
 
     def test_requested_tonic_does_not_override_the_existing_key(self):
         source = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())

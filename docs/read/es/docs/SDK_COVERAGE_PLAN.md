@@ -549,6 +549,8 @@ El compositor de cuatro compases acepta identificadores de clip por compás para
 
 El compositor de cuatro compases detecta los identificadores de clip duplicados dentro de un mismo instrumento antes de generar y señala los dos compases afectados.
 
+La selección automática reserva los clips asignados explícitamente a compases posteriores de una misma parte.
+
 Ambos ejemplos aceptan `--list-clips` para listar los identificadores de clip aptos en las pistas elegidas y los rangos de ticks de origen de cada compás. La lista se obtiene de la entrada antes de aplicar la generación.
 
 El ejemplo de composición sin conexión de cuatro compases también aplica Harmony y Phrase a un OSTFP existente. Ambas versiones usan las operaciones acotadas del SDK, vuelven a abrir cada etapa y emiten el archivo final al completar los cuatro compases.
