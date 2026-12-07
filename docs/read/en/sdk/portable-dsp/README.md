@@ -3751,6 +3751,12 @@ The instrument emits `NOTE_END` with the original address after release, on chok
 
 To replay block-boundary cases, run `ctest --test-dir clap-build -C Release -R portable_dsp_clap_sine_native_host --output-on-failure`. The host compares 640 stereo frames with five independently rendered voices. It moves the callback boundaries across release and choke, and checks all five `NOTE_END` messages. When the host temporarily refuses one of two simultaneous notifications, only the refused notification moves to the next callback.
 
+To compare the live CLAP output with the independent C ABI renderer, build the CLAP examples and install Portable DSP with `PORTABLE_DSP_BUILD_C_API=ON`. From the Portable DSP source directory, pass the built host, native-note module and installed shared library to the comparison. Add `--output comparison` to keep the two renderers' PCM16 and packed PCM24 WAVs and the C ABI note program in a new directory.
+
+```sh
+python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output comparison
+```
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Measure the eight-voice callback

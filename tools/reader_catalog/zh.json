@@ -1,4 +1,7 @@
 {
+  "The native CLAP reference host and the installed C ABI WAV renderer replay the same 640-frame performance using different block sizes. On Windows both channels matched at every sample in PCM16 and packed PCM24. The comparison runs in the Linux and Windows CLAP workflows.": "原生 CLAP 参考宿主与已安装的 C ABI WAV 渲染器使用不同块大小重放同一段 640 帧演奏。在 Windows 上，PCM16 和紧凑 PCM24 的双声道样本全部一致。Linux 和 Windows 的 CLAP 工作流都会运行此对比。",
+  "CLAPとC ABIで同じ演奏をWAVにする": "用 CLAP 和 C ABI 将同一段演奏输出为 WAV",
+  "発音中の音量・音程変更やチョークを含む640フレームの演奏を、CLAPとC ABIで異なるブロックサイズに分けて処理した。WindowsでPCM16とPCM24の両チャンネルが全サンプル一致した。正式リリースは保留。": "CLAP 与 C ABI 以不同块大小渲染同一段 640 帧演奏，包含发声中的音量和音高变化以及强制停止。在 Windows 上，PCM16 和 PCM24 的双声道样本全部一致。正式发布仍暂缓。",
   "The CLAP reference host replays a 640-frame native note stream in three block layouts, comparing both audio channels against five independent voices and matching five note-end addresses and sample positions. A fourth run refuses one of two simultaneous notifications and verifies that only the refused notification is delivered late.": "CLAP 参考宿主以三种分块方式重放 640 帧的原生音符事件，将两个声道与五个独立声部对比，并核对五条音符结束通知的地址和样本位置。第四次运行暂时拒绝同一时刻的两条通知之一，并验证仅被拒绝的通知延迟送达。",
   "CLAPのブロック分割と終了通知の再送を照合する": "比较 CLAP 分块及音符结束通知的重试",
   "同じ640フレームを3通りに分割し、両チャンネルの波形と5件の終了通知を比較する。追加の実行では同時の2件のうち1件だけを一時的に拒否し、該当の通知だけが次のブロックで返ることを確かめる。前回のGitHubのGCC・MSVCビルドで拒否された試験コードも修正した。正式リリースは保留。": "将相同的 640 帧以三种方式分块，比较两个声道的波形和五条结束通知。额外运行暂时拒绝同一时刻的两条通知之一，验证仅此通知在下一块送达。也修复了上一次 GitHub 运行中被 GCC 和 MSVC 拒绝的测试代码。正式发布仍暂缓。",

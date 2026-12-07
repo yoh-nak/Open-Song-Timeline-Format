@@ -179,18 +179,23 @@ jobs:
           ref: 29ffcc273be7c7c651f6c9953b99e69700e2387a
           path: clap-sdk
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Build and load the optional CLAP gain adapter
         run: |
           work="$RUNNER_TEMP/portable-dsp-clap"
           mkdir -p "$work"
           cp -R sdk/portable-dsp "$work/source"
-          cmake -S "$work/source" -B "$work/core" -DCMAKE_BUILD_TYPE=Release
+          cmake -S "$work/source" -B "$work/core" -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON
           cmake --build "$work/core"
           cmake --install "$work/core" --prefix "$work/install"
           cmake -S "$work/source/examples/clap" -B "$work/adapter" -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="$work/install" -DCLAP_INCLUDE_DIR="$GITHUB_WORKSPACE/clap-sdk/include"
           cmake --build "$work/adapter"
           ctest --test-dir "$work/adapter" --output-on-failure
+          python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/portable_dsp_clap_test" \
+            "$work/adapter/portable_dsp_sine_native_clap.clap" "$work/install/lib/libportable_dsp_c.so"
 
   portable-dsp-clap-validator:
     runs-on: windows-2022
@@ -230,7 +235,7 @@ jobs:
           Expand-Archive -LiteralPath $zip -DestinationPath "$work/validator"
           $validator = Join-Path $work 'validator/clap-validator.exe'
           Copy-Item -Recurse -LiteralPath sdk/portable-dsp -Destination "$work/source"
-          cmake -S "$work/source" -B "$work/core"
+          cmake -S "$work/source" -B "$work/core" -DPORTABLE_DSP_BUILD_C_API=ON
           cmake --build "$work/core" --config Release
           cmake --install "$work/core" --config Release --prefix "$work/install"
           cmake -S "$work/source/examples/clap" -B "$work/adapter" `
@@ -238,6 +243,8 @@ jobs:
             "-DCLAP_VALIDATOR_EXECUTABLE=$validator"
           cmake --build "$work/adapter" --config Release
           ctest --test-dir "$work/adapter" -C Release --verbose
+          python -B "$work/source/examples/clap/compare_native_wav.py" "$work/adapter/Release/portable_dsp_clap_test.exe" `
+            "$work/adapter/Release/portable_dsp_sine_native_clap.clap" "$work/install/bin/portable_dsp_c.dll"
       - name: Verify native VST3 and CLAP checkpoint evidence
         shell: pwsh
         run: |

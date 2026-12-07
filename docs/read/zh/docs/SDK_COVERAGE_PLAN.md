@@ -119,6 +119,8 @@ Portable DSP 对齐 WAV 比较可为全范围及各窗口报告处理前后峰�
 
 CLAP 参考宿主以三种分块方式重放 640 帧的原生音符事件，将两个声道与五个独立声部对比，并核对五条音符结束通知的地址和样本位置。第四次运行暂时拒绝同一时刻的两条通知之一，并验证仅被拒绝的通知延迟送达。
 
+原生 CLAP 参考宿主与已安装的 C ABI WAV 渲染器使用不同块大小重放同一段 640 帧演奏。在 Windows 上，PCM16 和紧凑 PCM24 的双声道样本全部一致。Linux 和 Windows 的 CLAP 工作流都会运行此对比。
+
 可选的八声部计时测试在 128 个连续立体声块中核对直接处理与 CLAP 采样一致，每块包含 128 个指定目标的音量事件。文档中的 Windows 用时包含操作系统调度。 [高密度音符音量基准测试](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 OSTF Tools 的 Node.js 参考宿主使用模拟后端验证一个插件参数的编辑与撤销。示例复用 SDK 提案格式。原生适配器及已保存项目的互操作仍待验证。 [范围和示例](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

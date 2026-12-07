@@ -1144,7 +1144,7 @@ bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
            received.count == 13 && ended(11, 7, 63) && ended(12, 9, 63);
 }
 
-bool check_native_note_stream(const clap_plugin_t* plugin) {
+bool check_native_note_stream(const clap_plugin_t* plugin, bool emit_pcm) {
     using portable_dsp::SineVoiceEvent;
     using portable_dsp::SineVoiceEventKind;
     constexpr uint32_t frames = 640;
@@ -1169,12 +1169,16 @@ bool check_native_note_stream(const clap_plugin_t* plugin) {
     auto tune_b = note_volume_event(16, 1, 0, 69);
     tune_b.expression_id = CLAP_NOTE_EXPRESSION_TUNING;
     tune_b.note_id = 11;
+    auto retune_b = tune_b;
+    retune_b.header.time = 48;
+    retune_b.value = .5;
     auto gain_e = note_volume_event(544, .5, 0, 69);
     gain_e.note_id = 13;
-    constexpr std::size_t stream_size = 13;
+    constexpr std::size_t stream_size = 14;
     const std::array<const clap_event_header_t*, stream_size> stream{
         &a.header, &tune_b.header, &b.header, &gain_a.header, &c.header, &d.header,
-        &off_a.header, &off_b.header, &choke_c.header, &choke_d.header, &e.header, &gain_e.header, &choke_e.header,
+        &retune_b.header, &off_a.header, &off_b.header, &choke_c.header, &choke_d.header,
+        &e.header, &gain_e.header, &choke_e.header,
     };
 
     const SineVoiceEvent voice_a[]{
@@ -1184,6 +1188,7 @@ bool check_native_note_stream(const clap_plugin_t* plugin) {
     };
     const SineVoiceEvent voice_b[]{
         {16, SineVoiceEventKind::note_on, 11, 440 * std::exp2(1.0 / 12), level},
+        {48, SineVoiceEventKind::note_frequency, 11, 440 * std::exp2(.5 / 12)},
         {64, SineVoiceEventKind::note_off, 11},
     };
     const SineVoiceEvent voice_c[]{
@@ -1224,7 +1229,7 @@ bool check_native_note_stream(const clap_plugin_t* plugin) {
         std::array<const clap_event_header_t*, stream_size> headers{};
         uint32_t count{};
     };
-    const auto compare = [&](std::initializer_list<uint32_t> sizes, bool backpressure) {
+    const auto compare = [&](std::initializer_list<uint32_t> sizes, bool backpressure, bool report = false) {
         Samples left{}, right{};
         Capture capture{};
         capture.reject_second_at_choke = backpressure;
@@ -1291,15 +1296,31 @@ bool check_native_note_stream(const clap_plugin_t* plugin) {
                 actual.port_index != original.port_index || actual.channel != original.channel ||
                 actual.key != original.key) return false;
         }
+        if (report) {
+            std::printf("{\"sampleRateHz\":48000,\"channels\":2,\"frames\":%u", frames);
+            for (const auto bits : {16, 24}) {
+                std::printf(",\"pcm%d\":[", bits);
+                const long scale = 1L << (bits - 1);
+                const auto pcm = [scale](float sample) {
+                    return std::clamp(std::lround(static_cast<double>(sample) * scale), -scale, scale - 1);
+                };
+                for (std::size_t i = 0; i < left.size(); ++i) {
+                    std::printf("%s%ld,%ld", i == 0 ? "" : ",", pcm(left[i]), pcm(right[i]));
+                }
+                std::printf("]");
+            }
+            std::puts("}");
+        }
         return true;
     };
     return compare({640}, false) &&
-           compare({77, 173, 240, 53, 2, 33, 62}, false) &&
            compare({16, 16, 32, 16, 16, 128, 256, 64, 64, 32}, false) &&
-           compare({16, 16, 32, 16, 16, 128, 256, 64, 64, 32}, true);
+           compare({16, 16, 32, 16, 16, 128, 256, 64, 64, 32}, true) &&
+           compare({77, 173, 240, 53, 2, 33, 62}, false, emit_pcm);
 }
 
-bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool native = false) {
+bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool native = false,
+                      bool emit_pcm = false) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -1325,7 +1346,7 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool na
     if (native) {
         if (!plugin->activate(plugin.get(), 48000, 1, 640)) return false;
         const bool passed = plugin->start_processing(plugin.get()) &&
-                            check_native_note_lifecycle(plugin.get()) && check_native_note_stream(plugin.get());
+                            check_native_note_lifecycle(plugin.get()) && check_native_note_stream(plugin.get(), emit_pcm);
         plugin->stop_processing(plugin.get());
         plugin->deactivate(plugin.get());
         return passed;
@@ -1538,10 +1559,12 @@ int main(int argc, char** argv) {
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
     const bool native_sine = argc == 3 && std::strcmp(argv[2], "--sine-native") == 0;
+    const bool native_pcm = argc == 3 && std::strcmp(argv[2], "--sine-native-pcm") == 0;
     const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
     const bool bend_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-bend-benchmark") == 0;
     const bool volume_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-volume-benchmark") == 0;
-    if (argc != 2 && !limiter && !sine && !polyphonic && !native_sine && !timing && !bend_timing && !volume_timing &&
+    if (argc != 2 && !limiter && !sine && !polyphonic && !native_sine && !native_pcm &&
+        !timing && !bend_timing && !volume_timing &&
         session == GainSession::off) return 1;
 #ifdef _WIN32
     const auto library = LoadLibraryA(argv[1]);
@@ -1560,7 +1583,7 @@ int main(int argc, char** argv) {
             passed = benchmark_sine_pool(*entry, scenario);
         }
         else if (sine || polyphonic) passed = test_sine_plugin(*entry, polyphonic);
-        else if (native_sine) passed = test_sine_plugin(*entry, true, true);
+        else if (native_sine || native_pcm) passed = test_sine_plugin(*entry, true, true, native_pcm);
         else if (limiter) passed = test_limiter_plugin(*entry);
         else passed = test_plugin(*entry, session);
         entry->deinit();

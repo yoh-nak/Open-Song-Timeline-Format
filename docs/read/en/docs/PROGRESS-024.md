@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2363
+[All entries](PROGRESS.md) · 2301–2364
+
+<a id="clapとc-abiで同じ演奏をwavにする"></a>
+## Render the same performance to WAV with CLAP and the C ABI
+
+CLAP and the C ABI rendered the same 640-frame performance with different block sizes. The events included gain and pitch changes while notes were sounding and a choke. On Windows every sample in both channels matched in PCM16 and PCM24. The formal release remains on hold.
 
 <a id="clapのブロック分割と終了通知の再送を照合する"></a>
 ## Compare CLAP block layouts and note-end retries

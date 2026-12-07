@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPとC ABIで同じ演奏をWAVにする
+
+発音中の音量・音程変更やチョークを含む640フレームの演奏を、CLAPとC ABIで異なるブロックサイズに分けて処理した。WindowsでPCM16とPCM24の両チャンネルが全サンプル一致した。正式リリースは保留。
+
 ## CLAPのブロック分割と終了通知の再送を照合する
 
 同じ640フレームを3通りに分割し、両チャンネルの波形と5件の終了通知を比較する。追加の実行では同時の2件のうち1件だけを一時的に拒否し、該当の通知だけが次のブロックで返ることを確かめる。前回のGitHubのGCC・MSVCビルドで拒否された試験コードも修正した。正式リリースは保留。

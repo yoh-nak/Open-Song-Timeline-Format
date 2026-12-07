@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2363
+[Todos los registros](PROGRESS.md) · 2301–2364
+
+<a id="clapとc-abiで同じ演奏をwavにする"></a>
+## Renderizar a WAV la misma interpretación con CLAP y la ABI de C
+
+CLAP y la ABI de C renderizaron la misma interpretación de 640 cuadros con distintos tamaños de bloque. Los eventos incluían cambios de ganancia y afinación durante la nota y un corte. En Windows, todas las muestras de ambos canales coincidieron en PCM16 y PCM24. El lanzamiento formal sigue en pausa.
 
 <a id="clapのブロック分割と終了通知の再送を照合する"></a>
 ## Comparar los bloques de CLAP y el reenvío de finales de nota

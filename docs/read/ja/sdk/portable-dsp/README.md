@@ -3899,6 +3899,12 @@ MIDIキー69を440 Hzとし、他のキーは半音刻みで対応します。�
 
 ブロック境界の試験を再現するには、`ctest --test-dir clap-build -C Release -R portable_dsp_clap_sine_native_host --output-on-failure` を実行します。参考ホストは640ステレオフレームを、個別にレンダーした5ボイスと照合します。リリース完了やチョークの前後でブロックを分け、5件の `NOTE_END` を確認します。同時に届く2件のうちホストが一時的に受け取れなかった通知だけを、次のブロックで再送します。
 
+実際のCLAP出力を独立したC ABIレンダラーと比べるには、CLAPのサンプルをビルドし、`PORTABLE_DSP_BUILD_C_API=ON` でPortable DSPをインストールします。Portable DSPのソースディレクトリから、ビルドしたホスト、ネイティブノート音源、インストールした共有ライブラリを比較スクリプトに渡します。`--output comparison` を指定すると、両経路のPCM16・3バイト格納PCM24のWAVとC ABI用のノートプログラムを新しいディレクトリに保存します。
+
+```sh
+python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output comparison
+```
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

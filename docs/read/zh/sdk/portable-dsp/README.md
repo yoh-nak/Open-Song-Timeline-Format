@@ -3899,6 +3899,12 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 
 要重放块边界场景，请运行 `ctest --test-dir clap-build -C Release -R portable_dsp_clap_sine_native_host --output-on-failure`。参考宿主将 640 个立体声帧与五个独立渲染的声部对比，改变释放结束和强制停止附近的块边界，并检查全部五条 `NOTE_END` 消息。宿主暂时拒绝同一时刻的两条通知之一时，仅在下一次回调重发被拒绝的通知。
 
+要将实际 CLAP 输出与独立 C ABI 渲染器对比，请构建 CLAP 示例，并以 `PORTABLE_DSP_BUILD_C_API=ON` 安装 Portable DSP。从 Portable DSP 源码目录将构建好的宿主、原生音符模块及已安装的共享库传给对比脚本。添加 `--output comparison` 可在新目录中保留两条路径的 PCM16、紧凑 PCM24 WAV 和 C ABI 音符程序。
+
+```sh
+python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output comparison
+```
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

@@ -3899,6 +3899,12 @@ El instrumento devuelve `NOTE_END` con la dirección original al terminar la lib
 
 Para reproducir los casos en los límites de bloque, ejecuta `ctest --test-dir clap-build -C Release -R portable_dsp_clap_sine_native_host --output-on-failure`. El host compara 640 cuadros estéreo con cinco voces renderizadas independientemente. Cambia los cortes de bloque alrededor de la liberación y el corte de voz y comprueba los cinco mensajes `NOTE_END`. Si el host rechaza temporalmente una de dos notificaciones simultáneas, solo esa notificación se reenvía en la siguiente llamada.
 
+Para comparar la salida CLAP real con el renderizador independiente de la ABI de C, compila los ejemplos CLAP e instala Portable DSP con `PORTABLE_DSP_BUILD_C_API=ON`. Desde el directorio de código fuente de Portable DSP, pasa el host compilado, el módulo de notas nativas y la biblioteca compartida instalada al script. Añade `--output comparison` para guardar los WAV PCM16 y PCM24 empaquetado de ambos renderizadores y el programa de notas de la ABI de C en un directorio nuevo.
+
+```sh
+python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output comparison
+```
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>
