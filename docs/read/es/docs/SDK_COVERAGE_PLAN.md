@@ -726,6 +726,8 @@ La revisión explícita conserva el OSTFP anterior y reemite la evidencia del pa
 
 En Windows, el ejemplo leyó un WAV externo, guardó el OSTFP enlazado en un archivo nuevo y recuperó el ZIP original en otro archivo nuevo. Rechazó una salida existente y un ID de historial desconocido. Se verificaron la exportación y la recuperación de archivos. Queda validar el guardado y deshacer del DAW con la transacción del anfitrión que comprueba la revisión.
 
+Las pruebas de los SDK instalados de TypeScript y Python también comprueban con SQLite el guardado y deshacer con control de revisión. Ambos vuelven a abrir el archivo guardado, restauran los bytes originales y conservan la revisión que se confirmó primero cuando llega tarde un guardado o un deshacer.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2438
+[All entries](PROGRESS.md) · 2401–2439
+
+<a id="wav束縛の保存とundoでホスト改訂を照合する"></a>
+## Check host revisions when saving and undoing a WAV binding
+
+On Windows, both distributed SDKs reopened an OSTFP saved in SQLite and restored the pre-edit bytes from history. Late Save or Undo kept the previously committed revision and data. Testing in an actual DAW remains open.
 
 <a id="wav束縛後のostfpを別ファイルに保存して復元する"></a>
 ## Save and restore the OSTFP after binding a WAV

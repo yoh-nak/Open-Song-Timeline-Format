@@ -4,7 +4,9 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const [sdk, directory] = process.argv.slice(2);
-const { bindOstfpProductionWave, inspectEditionOstfp, restoreCandidateHistorySnapshot } = await import(pathToFileURL(resolve(sdk)));
+const sdkUrl = pathToFileURL(resolve(sdk));
+const { ByteSequence, bindOstfpProductionWave, inspectEditionOstfp, restoreCandidateHistorySnapshot } = await import(sdkUrl);
+const { SqliteEfficientCheckpointStorage } = await import(new URL("../storage/sqlite.mjs", sdkUrl));
 const cases = JSON.parse(await readFile(join(directory, "cases.json"), "utf8"));
 for (const test of cases) {
   const archive = await readFile(join(directory, `${test.name}.ostfp`));
@@ -29,6 +31,46 @@ for (const test of cases) {
     assert.equal(evidence.assertion, "unknown");
     assert.equal(evidence.id, "bound-reproducibility");
     assert.equal(evidence.subject.bindings.at(-1).resourceId, "take");
+    const database = join(directory, "wave-binding-js.sqlite");
+    const storage = async action => {
+      const connection = new SqliteEfficientCheckpointStorage(database, test.limits.maxArchiveBytes);
+      try {
+        return await action(connection);
+      } finally {
+        connection.close();
+      }
+    };
+    const write = (project, revision, bytes) => storage(db => db.replace(project, revision, bytes));
+    const read = project => storage(db => db.read(project));
+    const original = ByteSequence.capture(archive, test.limits.maxArchiveBytes);
+    const competitor = ByteSequence.capture(await readFile(join(directory, "stale-project.ostfp")), test.limits.maxArchiveBytes);
+    for (const scenario of ["undo", "stale-save", "stale-undo"]) {
+      const seeded = await write(scenario, undefined, original);
+      assert.equal(seeded.state, "saved");
+      let current;
+      if (scenario === "stale-save") {
+        current = await write(scenario, seeded.revision, competitor);
+        assert.equal((await write(scenario, seeded.revision, edited)).state, "conflict");
+      } else {
+        const committed = await write(scenario, seeded.revision, edited);
+        assert.equal(committed.state, "saved");
+        const saved = await read(scenario);
+        assert.equal(saved.revision, committed.revision);
+        assert.deepEqual(saved.bytes.copyBytes(), edited.copyBytes());
+        const undo = await restoreCandidateHistorySnapshot(saved.bytes.copyBytes(), test.limits, test.review.historyId, test.limits);
+        assert.deepEqual(Buffer.from(undo.output.copyBytes()), archive);
+        if (scenario === "undo") {
+          current = await write(scenario, committed.revision, undo.output);
+        } else {
+          current = await write(scenario, committed.revision, competitor);
+          assert.equal((await write(scenario, committed.revision, undo.output)).state, "conflict");
+        }
+      }
+      const latest = await read(scenario);
+      assert.equal(current.state, "saved");
+      assert.equal(latest.revision, current.revision);
+      assert.deepEqual(latest.bytes.copyBytes(), (scenario === "undo" ? original : competitor).copyBytes());
+    }
   }
   await writeFile(join(directory, `${test.name}-bound-js.ostfp`), edited.copyBytes(), { flag: "wx" });
 }

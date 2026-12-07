@@ -721,6 +721,8 @@ The explicit review option stores the pre-edit OSTFP and reissues the embedded p
 
 On Windows the reference example read a separate WAV, saved the bound OSTFP to a new file and recovered the original ZIP to a second new file. Both the existing-output and unknown-history cases were refused. This verifies file export and recovery. Native DAW Save and Undo still require validation with the host's revision-checked transaction.
 
+The installed TypeScript and Python SDK checks also exercise revision-checked Save and Undo with SQLite. Both reopen the saved archive, restore the exact original bytes, and preserve a competing revision when Save or Undo arrives late.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

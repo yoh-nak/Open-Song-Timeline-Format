@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAV束縛の保存とUndoでホスト改訂を照合する
+
+Windowsで配布版の両SDKを使い、SQLiteに保存したOSTFPを再度開いて履歴から編集前のバイト列を復元した。保存やUndoが遅れた場合は、先に確定した改訂とデータを保持した。実際のDAWでの検証は引き続き必要。
+
 ## WAV束縛後のOSTFPを別ファイルに保存して復元する
 
 外部WAVを束縛して別名で保存し、明示した履歴IDから元のOSTFPをバイト単位で復元した。Windowsで既存の出力先と未知の履歴IDを拒否することも確認した。次はホストの改訂付き保存とUndoへの接続を検証する。

@@ -1,5 +1,6 @@
 """Verify the distributed WAV binding APIs on the same device-free OSTFP cases."""
 
+from contextlib import closing
 import hashlib
 from io import BytesIO
 import json
@@ -12,8 +13,8 @@ import wave
 from zipfile import ZIP_STORED, ZipFile
 
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
-from ostf_sdk import (OstfpLimits, ProductionWaveEvidenceReview, SdkError, bind_ostfp_production_wave, inspect_edition_ostfp,
-                      restore_candidate_history_snapshot)
+from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, SdkError, SqliteEfficientCheckpointStorage,
+                      bind_ostfp_production_wave, inspect_edition_ostfp, restore_candidate_history_snapshot)
 from ostf_sdk._package_evidence import build_package_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,6 +107,38 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
     return buffer.getvalue()
 
 
+def check_revision_guarded_recovery(database, archive, edited, rival, history_id):
+    def read(name):
+        with closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)) as storage:
+            return storage.read(name)
+
+    def write(name, revision, payload):
+        with closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)) as storage:
+            return storage.replace(name, revision, ByteSequence.capture(payload, LIMITS.max_archive_bytes))
+
+    for scenario in ("undo", "stale-save", "stale-undo"):
+        seeded = write(scenario, None, archive)
+        assert seeded.state == "saved"
+        if scenario == "stale-save":
+            current = write(scenario, seeded.revision, rival)
+            assert write(scenario, seeded.revision, edited).state == "conflict"
+        else:
+            committed = write(scenario, seeded.revision, edited)
+            assert committed.state == "saved"
+            saved = read(scenario)
+            assert saved.revision == committed.revision and saved.bytes.copy_bytes() == edited
+            undo = restore_candidate_history_snapshot(saved.bytes.copy_bytes(), LIMITS, history_id, LIMITS)
+            assert undo.output.copy_bytes() == archive
+            if scenario == "undo":
+                current = write(scenario, committed.revision, undo.output.copy_bytes())
+            else:
+                current = write(scenario, committed.revision, rival)
+                assert write(scenario, committed.revision, undo.output.copy_bytes()).state == "conflict"
+        latest = read(scenario)
+        assert current.state == "saved" and latest.revision == current.revision
+        assert latest.bytes.copy_bytes() == (archive if scenario == "undo" else rival)
+
+
 def main():
     take, room = pcm_wav(2, 44100), pcm_wav(1, 48000)
     source = fixture(take, room)
@@ -181,6 +214,7 @@ def main():
     }
     with TemporaryDirectory() as tmp:
         directory = Path(tmp)
+        check_revision_guarded_recovery(directory / "wave-binding-py.sqlite", active, reviewed_candidate, wrong_project, reviewed.history_id)
         cases = []
         for name, archive, expected_identity, limits, resource, asset, path, wav, error in [
                 ("correct", source, expected, LIMITS, "take", "pkg-take", TARGET_PATH, take, None),
@@ -221,7 +255,7 @@ def main():
                             if document["path"] in rewritten:
                                 del document["sha256"]  # Member digests were independently verified by each reader.
                     assert manifests[0] == manifests[1]
-    print("PASS installed Production WAV binding: companion preservation, equivalent explicit evidence reissue and twelve refusals")
+    print("PASS installed Production WAV binding: companion preservation, equivalent explicit evidence reissue, revision-checked save and Undo, and twelve refusals")
 
 
 if __name__ == "__main__":

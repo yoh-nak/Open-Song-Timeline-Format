@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2438
+[Todos los registros](PROGRESS.md) · 2401–2439
+
+<a id="wav束縛の保存とundoでホスト改訂を照合する"></a>
+## Comprobar la revisión del anfitrión al guardar y deshacer un enlace WAV
+
+En Windows, ambos SDK distribuidos volvieron a abrir un OSTFP guardado en SQLite y restauraron los bytes anteriores a la edición desde el historial. Un guardado o deshacer tardío conservó la revisión y los datos confirmados primero. Queda verificarlo en un DAW real.
 
 <a id="wav束縛後のostfpを別ファイルに保存して復元する"></a>
 ## Guardar y recuperar el OSTFP tras enlazar un WAV
