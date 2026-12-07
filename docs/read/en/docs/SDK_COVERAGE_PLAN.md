@@ -677,6 +677,8 @@ The JavaScript and Python SDKs independently reopen the same saved route and WAV
 
 The Windows reference host also checks the saved bypass policy when its plug-in inventory lacks the matching CLAP effect. It reports the missing effect and previews the dry program. An offline Score title edit preserves both WAVs and opaque device states byte for byte, as well as the sidechain route. A fresh CLAP process reproduces the original processed output from the edited OSTFP.
 
+The exercise extends the same offline edit and replay check to silence and report-only previews. It uses inventory entries with the same display name and a different ID or format. The reference host selects a renderer by exact format and ID and reports the unavailable effect under all three authored policies.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

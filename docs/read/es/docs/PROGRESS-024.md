@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2389
+[Todos los registros](PROGRESS.md) · 2301–2390
+
+<a id="clap不在時の3つの方針を照合する"></a>
+## Verificar tres políticas cuando CLAP no está disponible
+
+El host de referencia de Windows verificó la entrada sin procesar, el silencio y la vista previa suspendida según sus políticas guardadas. Se descartaron los candidatos del mismo nombre con otro ID o con el mismo ID en otro formato. La edición del título conservó el estado y la conexión en cada caso. Al cargar el efecto CLAP original se reprodujo el mismo audio procesado. Pasaron siete pruebas de regresión de estado. La publicación formal sigue en pausa.
 
 <a id="clapが利用できない環境でostfpを編集する"></a>
 ## Editar un OSTFP sin el complemento CLAP disponible

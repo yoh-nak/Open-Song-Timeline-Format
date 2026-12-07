@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAP不在時の3つの方針を照合する
+
+Windowsの参照ホストで、主入力の再生、無音、プレビュー保留をそれぞれ保存済みの方針に従って確認した。同じ表示名でIDが異なる候補と、IDが同じで形式が異なる候補は選ばれなかった。各方針でスコアタイトルの編集後も状態と接続が保持され、元のCLAPを読み込むと同じ処理音を再現した。状態の回帰試験7件が通過した。正式リリースは保留。
+
 ## CLAPが利用できない環境でOSTFPを編集する
 
 Windowsの参照ホストで、プラグインの不在を報告し、保存済みのバイパス方針に従って主入力をそのままプレビューした。スコアのタイトルを変更してOSTFPを保存しても、プラグイン状態、接続、音声素材は保持された。新しいCLAPプロセスで復元すると元の処理音とサンプル単位で一致した。状態の回帰試験7件が通過した。正式リリースは保留。

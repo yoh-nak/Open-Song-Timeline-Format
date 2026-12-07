@@ -1,4 +1,6 @@
 {
+  "CLAP不在時の3つの方針を照合する": "Verify three unavailable CLAP policies",
+  "Windowsの参照ホストで、主入力の再生、無音、プレビュー保留をそれぞれ保存済みの方針に従って確認した。同じ表示名でIDが異なる候補と、IDが同じで形式が異なる候補は選ばれなかった。各方針でスコアタイトルの編集後も状態と接続が保持され、元のCLAPを読み込むと同じ処理音を再現した。状態の回帰試験7件が通過した。正式リリースは保留。": "The Windows reference host verified dry input, silence and suspended preview under their saved policies. Same-name candidates with a different ID or with the same ID in another format were left unselected. The Score title edit retained state and routing in each case. Loading the original CLAP effect reproduced the same processed audio. Seven state regression tests passed. Formal release remains on hold.",
   "CLAPが利用できない環境でOSTFPを編集する": "Edit an OSTFP while CLAP is unavailable",
   "Windowsの参照ホストで、プラグインの不在を報告し、保存済みのバイパス方針に従って主入力をそのままプレビューした。スコアのタイトルを変更してOSTFPを保存しても、プラグイン状態、接続、音声素材は保持された。新しいCLAPプロセスで復元すると元の処理音とサンプル単位で一致した。状態の回帰試験7件が通過した。正式リリースは保留。": "The Windows reference host reported the missing plug-in and previewed the dry program under the saved bypass policy. Editing the Score title and saving OSTFP retained plug-in state, routing and audio assets. A fresh CLAP process reproduced the original processed audio sample for sample. Seven state regression tests passed. Formal release remains on hold.",
   "JavaScriptとPythonで同じCLAP入力を復元する": "Restore the same CLAP inputs with JavaScript and Python",

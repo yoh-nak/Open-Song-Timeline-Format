@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from base64 import b64decode
 from contextlib import closing, contextmanager
+from dataclasses import replace
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -235,32 +236,48 @@ def read_stereo_program(package, production, channel_id, frames):
     return [(left / 32768, right / 32768) for left, right in zip(samples, samples, strict=True)]
 
 
-def preview_unavailable_effect(package, production, binding, available_plugins, frames):
-    """Select the dry path for the reference host's unavailable effect preview."""
+def choose_effect_preview(package, production, binding, inventory, frames):
+    """Resolve a reference host effect only by its saved format and plug-in ID."""
     device = next(slot for slot in package.inspect_production_device_chain(binding.channel_id)
                   if slot.device_id == binding.device_id)
     plugin = device.plugin
     assert plugin is not None and device.role == "effect" and device.enabled and not device.bypass
-    assert (plugin["format"], plugin["pluginId"]) not in available_plugins
-    assert device.on_unavailable == "preserveAndBypass" and device.state_bytes is not None
-    return {"status": "plugin-unavailable", "preview": "bypass", "deviceId": device.device_id,
-            "pluginId": plugin["pluginId"]}, read_stereo_program(package, production, binding.channel_id, frames)
+    identity = {"deviceId": device.device_id, "pluginId": plugin["pluginId"]}
+    if any((entry["format"], entry["pluginId"]) == (plugin["format"], plugin["pluginId"]) for entry in inventory):
+        return {"status": "plugin-available", "preview": "native", **identity}, None
+    assert device.state_bytes is not None
+    match device.on_unavailable:
+        case "preserveAndBypass":
+            mode = "bypass"
+            pcm = read_stereo_program(package, production, binding.channel_id, frames)
+        case "preserveAndSilence":
+            mode = "silence"
+            pcm = [(0.0, 0.0)] * frames
+        case "reportAndPreserve":
+            mode = "unavailable"
+            pcm = None
+        case _:
+            raise ValueError("Fixture requires an explicit unavailable policy")
+    return {"status": "plugin-unavailable", "preview": mode, **identity}, pcm
 
 
 def check_unavailable_sidechain(command, directory, package, bindings, target, program, detector, wet):
-    # The host inventory has no matching native product. Saving and previewing use only the OSTFP reader.
-    available_plugins = set()
     binding = bindings[target]
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
     states = read_bound_states(package.original.copy_bytes(), bindings)
-    notice, dry = preview_unavailable_effect(package, production, binding, available_plugins, len(program))
-    assert notice == {"status": "plugin-unavailable", "preview": "bypass", "deviceId": binding.device_id,
-                      "pluginId": states[binding.device_id].plugin_id}
-    assert dry == program and dry != wet
+    plugin_id = states[target].plugin_id
+    inventory = [{"format": "clap", "pluginId": f"{plugin_id}.other", "name": binding.plugin_name},
+                 {"format": "vst3", "pluginId": plugin_id, "name": binding.plugin_name}]
+    notice, preview = choose_effect_preview(package, production, binding, inventory, len(program))
+    mode, expected = {"preserveAndBypass": ("bypass", program),
+                      "preserveAndSilence": ("silence", [(0.0, 0.0)] * len(program)),
+                      "reportAndPreserve": ("unavailable", None)}[binding.on_unavailable]
+    assert notice == {"status": "plugin-unavailable", "preview": mode, "deviceId": target, "pluginId": plugin_id}
+    assert preview == expected and preview != wet
     title = "Edited while CLAP is unavailable"
     edited = replace_candidate_score_title(package.original.copy_bytes(), LIMITS, title)["output"]
     assert edited.identify() != package.original.identify()
-    path = directory / "sidechain-offline-edit.ostfp"
+    path = directory / f"sidechain-offline-{binding.on_unavailable}.ostfp"
     path.write_bytes(edited.copy_bytes())
     saved = path.read_bytes()
     reopened = inspect_edition_ostfp(saved, LIMITS)
@@ -275,8 +292,12 @@ def check_unavailable_sidechain(command, directory, package, bindings, target, p
         assert set(before.namelist()) == set(after.namelist())
         changed = {name for name in before.namelist() if before.read(name) != after.read(name)}
         assert changed == {"manifest.json", package.score_path, PRODUCTION}
-    assert preview_unavailable_effect(reopened, saved_production, binding, available_plugins, len(program)) == (notice, dry)
+    assert choose_effect_preview(reopened, saved_production, binding, inventory, len(program)) == (notice, preview)
     with open_sidechain(command) as backend:
+        available = [*inventory, {"format": backend.format, "pluginId": backend.plugin_id, "name": binding.plugin_name}]
+        assert choose_effect_preview(reopened, saved_production, binding, available, len(program)) == (
+            {"status": "plugin-available", "preview": "native", "deviceId": target, "pluginId": plugin_id}, None,
+        )
         backend.restore_state(saved_states[target])
         restored_program = read_stereo_program(reopened, saved_production, binding.channel_id, len(program))
         restored_key = read_detector_frames(reopened, saved_production, binding, backend.detector_id, len(detector))
@@ -294,13 +315,16 @@ def check_detector_release(command, directory, project, bindings, route, initial
     pattern = ((16384, -8192), (4096, 12288), (-8192, 16384), (-12288, -4096))
     expected_program = pattern * (frames // len(pattern))
     program_samples = (-28672, 2048, 30720, -15360, *(sample for stereo in expected_program for sample in stereo), 4096, 0)
-    archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
-                            title="CLAP detector release", sidechain=route,
-                            sidechain_region={"durationTicks": 192, "sourceStartFrame": 1, "sourceFrameCount": frames},
-                            source_pcm16=struct.pack(f"<{len(wav_samples)}h", *wav_samples),
-                            program_pcm16=struct.pack(f"<{len(program_samples)}h", *program_samples),
-                            program_region={"channelId": bindings[target].channel_id, "durationTicks": 192,
-                                            "sourceStartFrame": 2, "sourceFrameCount": frames})
+    def build(selected_bindings):
+        return build_package(tuple(initial.values()), bindings=tuple(selected_bindings.values()), project_id=project,
+                             title="CLAP detector release", sidechain=route,
+                             sidechain_region={"durationTicks": 192, "sourceStartFrame": 1, "sourceFrameCount": frames},
+                             source_pcm16=struct.pack(f"<{len(wav_samples)}h", *wav_samples),
+                             program_pcm16=struct.pack(f"<{len(program_samples)}h", *program_samples),
+                             program_region={"channelId": bindings[target].channel_id, "durationTicks": 192,
+                                             "sourceStartFrame": 2, "sourceFrameCount": frames})
+
+    archive = build(bindings)
     saved = directory / "release.ostfp"
     saved.write_bytes(archive)
     data = saved.read_bytes()
@@ -333,6 +357,10 @@ def check_detector_release(command, directory, project, bindings, route, initial
     if compare_js:
         compare_javascript_replay(saved, command, bindings[target], route, production, program, detector, whole)
     check_unavailable_sidechain(command, directory, package, bindings, target, program, detector, whole)
+    for policy in ("preserveAndSilence", "reportAndPreserve"):
+        variant = {**bindings, target: replace(bindings[target], on_unavailable=policy)}
+        variant_package = inspect_edition_ostfp(build(variant), LIMITS)
+        check_unavailable_sidechain(command, directory, variant_package, variant, target, program, detector, whole)
 
 
 def check_detector_taps(command, directory, project, bindings, route, initial):
@@ -462,7 +490,7 @@ def main():
         with TemporaryDirectory() as directory:
             check_checkpoint(command, Path(directory), args.compare_js)
         print("OSTFP restored native state, Undo, six routing cases and 4500 frames of detector release.")
-        print("The unavailable CLAP effect bypassed with its saved routing and state preserved, then reopened with identical wet PCM.")
+        print("Three unavailable policies preserved routing and state, refused decoys, and restored identical wet PCM.")
         if args.compare_js:
             print("JavaScript and Python resolved both saved input slices and reproduced identical native stereo PCM.")
 

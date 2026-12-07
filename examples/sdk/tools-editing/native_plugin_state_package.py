@@ -34,6 +34,7 @@ class DeviceBinding:
     channel_id: str
     device_id: str
     plugin_name: str = "Gain"
+    on_unavailable: str = "preserveAndBypass"
 
 
 def fixture_binding(format_name):
@@ -127,7 +128,7 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         production["devices"].append(
             {"id": device_id, "role": "effect", "enabled": True, "bypass": False,
              "plugin": {"format": format_name, "pluginId": state.plugin_id, "name": binding.plugin_name},
-             "stateAssetId": resource_id, "onUnavailable": "preserveAndBypass"})
+             "stateAssetId": resource_id, "onUnavailable": binding.on_unavailable})
         production["assets"].append(
             {"id": resource_id, "purpose": "pluginState", "uri": member, "sha256": digest,
              "mediaType": "application/octet-stream", "byteLength": len(state.data)})

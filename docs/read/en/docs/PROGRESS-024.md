@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2389
+[All entries](PROGRESS.md) · 2301–2390
+
+<a id="clap不在時の3つの方針を照合する"></a>
+## Verify three unavailable CLAP policies
+
+The Windows reference host verified dry input, silence and suspended preview under their saved policies. Same-name candidates with a different ID or with the same ID in another format were left unselected. The Score title edit retained state and routing in each case. Loading the original CLAP effect reproduced the same processed audio. Seven state regression tests passed. Formal release remains on hold.
 
 <a id="clapが利用できない環境でostfpを編集する"></a>
 ## Edit an OSTFP while CLAP is unavailable

@@ -3984,7 +3984,7 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST
 
 JavaScript SDK とも比較する場合は `npm --prefix sdk/typescript run build` でビルドし、上のコマンドに `--compare-js` を加えます。両 SDK が解決したチャンネル、デバイス、ポート、WAV の切り出し範囲を照合します。別々の CLAP プロセスで処理したステレオの Float32 出力はバイト単位で一致します。
 
-この試験では、対応する CLAP プラグインを利用できない状態でもプロジェクトを開きます。保存済みの `preserveAndBypass` に従ってプラグインの不在を報告し、主入力をそのままプレビューします。参照ホストでスコアのタイトルを変更して保存し、プラグインが再び利用できると、新しい CLAP プロセスが保持された設定と検出入力を取り込み、元の処理音を再現します。
+保存した CLAP プラグインを利用できない場合、参照ホストは不在を報告します。`preserveAndBypass` は主入力をそのまま再生し、`preserveAndSilence` は無音を再生し、`reportAndPreserve` はプレビューを実行せず設定を保持します。候補は形式とプラグイン ID の両方で照合します。いずれの設定でも、スコアのタイトルを変更して保存した後、元のプラグインが利用できると元の処理音を再現できます。
 
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
