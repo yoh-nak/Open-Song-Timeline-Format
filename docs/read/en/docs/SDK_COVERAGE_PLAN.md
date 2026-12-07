@@ -117,6 +117,8 @@ The separate CLAP native note example supports eight simultaneous voices and add
 
 The native note example initializes pitch and attack level from matching expression values on the note-on frame. The reference host compares rendering the same events before and after note-on, including a block split at that frame and two note ends at the same later frame.
 
+The CLAP reference host replays a 640-frame native note stream in three block layouts, comparing both audio channels against five independent voices and matching five note-end addresses and sample positions. A fourth run refuses one of two simultaneous notifications and verifies that only the refused notification is delivered late.
+
 The optional eight-voice timing probe verifies identical direct and CLAP samples over 128 consecutive stereo blocks with 128 addressed volume events per block. The documented Windows timings include OS scheduling. [Dense note-volume benchmark](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 The Node.js OSTF Tools reference host checks one plug-in parameter edit and Undo on a simulated backend. This example reuses the SDK proposal envelope. Native adapters and saved project interoperability remain open. [Scope and example](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

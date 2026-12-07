@@ -1,4 +1,7 @@
 {
+  "The CLAP reference host replays a 640-frame native note stream in three block layouts, comparing both audio channels against five independent voices and matching five note-end addresses and sample positions. A fourth run refuses one of two simultaneous notifications and verifies that only the refused notification is delivered late.": "CLAP 参考宿主以三种分块方式重放 640 帧的原生音符事件，将两个声道与五个独立声部对比，并核对五条音符结束通知的地址和样本位置。第四次运行暂时拒绝同一时刻的两条通知之一，并验证仅被拒绝的通知延迟送达。",
+  "CLAPのブロック分割と終了通知の再送を照合する": "比较 CLAP 分块及音符结束通知的重试",
+  "同じ640フレームを3通りに分割し、両チャンネルの波形と5件の終了通知を比較する。追加の実行では同時の2件のうち1件だけを一時的に拒否し、該当の通知だけが次のブロックで返ることを確かめる。前回のGitHubのGCC・MSVCビルドで拒否された試験コードも修正した。正式リリースは保留。": "将相同的 640 帧以三种方式分块，比较两个声道的波形和五条结束通知。额外运行暂时拒绝同一时刻的两条通知之一，验证仅此通知在下一块送达。也修复了上一次 GitHub 运行中被 GCC 和 MSVC 拒绝的测试代码。正式发布仍暂缓。",
   "The native note example initializes pitch and attack level from matching expression values on the note-on frame. The reference host compares rendering the same events before and after note-on, including a block split at that frame and two note ends at the same later frame.": "原生音符示例用与音符开启同帧且匹配的表情值设置起始音高和起音电平。参考宿主比较表情事件在音符开启前后的渲染结果，并验证了在该帧分块及两个音符在稍后的同一帧结束的情况。",
   "ノートオンと同時のCLAP演奏表現を検証する": "验证音符开启帧的 CLAP 表情",
   "同じフレームの音程と音量を、到着順にかかわらず発音開始時の音程とアタックに反映する。イベントを64フレームでまとめて送る場合と、16・48フレームに分けて送る場合を照合し、同じフレームの2件の終了通知も確認した。正式リリースは保留。": "同一帧的音高和音量决定起始音高和起音，与事件顺序无关。参考宿主比较了一个 64 帧块和分成 16、48 帧的结果，并确认两个结束通知发生在同一帧。正式发布仍暂缓。",

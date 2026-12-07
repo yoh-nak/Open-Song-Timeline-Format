@@ -117,6 +117,8 @@ El instrumento de ejemplo admite ocho voces simultáneas y distingue las notas s
 
 El ejemplo de notas nativas inicializa el tono y el nivel de ataque con los valores de expresión que coinciden en el cuadro de inicio. El host de referencia compara el renderizado con los eventos antes y después del inicio, con un corte de bloque en ese cuadro y dos finales de nota en el mismo cuadro posterior.
 
+El host de referencia CLAP reproduce una secuencia nativa de 640 cuadros con tres divisiones de bloque. Compara ambos canales con cinco voces independientes y verifica las direcciones y posiciones de muestra de cinco finales de nota. Una cuarta ejecución rechaza una de dos notificaciones simultáneas y verifica que solo esa se entregue más tarde.
+
 La prueba opcional de ocho voces verifica muestras idénticas entre procesamiento directo y CLAP en 128 bloques estéreo consecutivos, con 128 eventos de volumen dirigidos por bloque. Los tiempos documentados para Windows incluyen la planificación del sistema operativo. [Medición de volumen por nota con alta densidad](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 El host de referencia de OSTF Tools para Node.js verifica la edición y el deshacer de un parámetro con un backend simulado. El ejemplo reutiliza el formato de la propuesta del SDK. Quedan pendientes los adaptadores nativos y la interoperabilidad de proyectos guardados. [Alcance y ejemplo](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

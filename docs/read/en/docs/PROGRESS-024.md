@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2362
+[All entries](PROGRESS.md) · 2301–2363
+
+<a id="clapのブロック分割と終了通知の再送を照合する"></a>
+## Compare CLAP block layouts and note-end retries
+
+The same 640 frames are partitioned in three ways to compare both audio channels and five end notifications. An additional run temporarily rejects one of two simultaneous notifications and verifies that only that notification is delivered in the next block. The test code rejected by GCC and MSVC in the preceding GitHub run was also corrected. The formal release remains on hold.
 
 <a id="ノートオンと同時のclap演奏表現を検証する"></a>
 ## Check CLAP expression on the note-on frame

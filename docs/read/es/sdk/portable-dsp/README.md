@@ -3897,6 +3897,8 @@ Compila `portable_dsp_sine_native_clap` para usar el instrumento de referencia d
 
 El instrumento devuelve `NOTE_END` con la dirección original al terminar la liberación, al cortar una voz o al superar el límite de ocho voces. Si la cola del host está llena, se reintenta en el cuadro cero de una llamada posterior. Las expresiones fuera de rango y las frecuencias iguales o superiores a Nyquist conservan el sonido actual de la voz. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L47-L83)
 
+Para reproducir los casos en los límites de bloque, ejecuta `ctest --test-dir clap-build -C Release -R portable_dsp_clap_sine_native_host --output-on-failure`. El host compara 640 cuadros estéreo con cinco voces renderizadas independientemente. Cambia los cortes de bloque alrededor de la liberación y el corte de voz y comprueba los cinco mensajes `NOTE_END`. Si el host rechaza temporalmente una de dos notificaciones simultáneas, solo esa notificación se reenvía en la siguiente llamada.
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

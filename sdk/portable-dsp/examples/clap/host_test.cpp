@@ -1025,7 +1025,7 @@ bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
         },
     };
     std::array<float, frames> left{}, right{};
-    const auto render = [&](Events events, uint32_t length = frames, uint32_t offset = 0) {
+    const auto render_block = [&](Events events, uint32_t length, uint32_t offset) {
         const clap_input_events_t input{
             &events,
             [](const clap_input_events_t* list) { return static_cast<uint32_t>(static_cast<const Events*>(list->ctx)->size()); },
@@ -1041,6 +1041,7 @@ bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
         block.out_events = &output;
         return plugin->process(plugin, &block);
     };
+    const auto render = [&](Events events) { return render_block(events, frames, 0); };
     const auto ended = [&](std::size_t index, int32_t id, uint32_t frame) {
         const auto& event = received.events[index];
         return event.note_id == id && event.header.time == frame &&
@@ -1132,15 +1133,170 @@ bool check_native_note_lifecycle(const clap_plugin_t* plugin) {
         !second_voice.process(b.data(), frames, &second_with_expression, 1) || !matches_mix()) return false;
 
     plugin->reset(plugin);
-    if (render({&first.header}, 16) != CLAP_PROCESS_CONTINUE) return false;
+    if (render_block({&first.header}, 16, 0) != CLAP_PROCESS_CONTINUE) return false;
     for (auto* header : {&start_second.header, &initial_tune.header, &shared_gain.header,
                          &initial_gain.header, &invalid_initial.header}) header->time = 0;
-    if (render({&start_second.header, &initial_tune.header, &shared_gain.header, &initial_gain.header,
-                &invalid_initial.header}, frames - 16, 16) != CLAP_PROCESS_CONTINUE ||
+    if (render_block({&start_second.header, &initial_tune.header, &shared_gain.header, &initial_gain.header,
+                      &invalid_initial.header}, frames - 16, 16) != CLAP_PROCESS_CONTINUE ||
         left != whole || right != whole || received.count != 11) return false;
     const auto stop_both = note(63, CLAP_EVENT_NOTE_CHOKE, -1, -1, -1);
     return render({&stop_both.header}) == CLAP_PROCESS_CONTINUE && left.back() == 0 && right.back() == 0 &&
            received.count == 13 && ended(11, 7, 63) && ended(12, 9, 63);
+}
+
+bool check_native_note_stream(const clap_plugin_t* plugin) {
+    using portable_dsp::SineVoiceEvent;
+    using portable_dsp::SineVoiceEventKind;
+    constexpr uint32_t frames = 640;
+    constexpr auto rate = 48000.0;
+    constexpr float level = .125f;
+    const auto gate = [](uint32_t frame, uint16_t type, int32_t id, int16_t channel = 0, int16_t key = 69) {
+        return clap_event_note_t{{sizeof(clap_event_note_t), frame, CLAP_CORE_EVENT_SPACE_ID, type, 0},
+                                id, 0, channel, key, type == CLAP_EVENT_NOTE_ON ? 1.0 : 0.0};
+    };
+    const auto a = gate(0, CLAP_EVENT_NOTE_ON, 10);
+    const auto b = gate(16, CLAP_EVENT_NOTE_ON, 11);
+    const auto c = gate(32, CLAP_EVENT_NOTE_ON, 12, 1, 76);
+    const auto d = gate(32, CLAP_EVENT_NOTE_ON, 14);
+    const auto e = gate(544, CLAP_EVENT_NOTE_ON, 13);
+    const auto off_a = gate(64, CLAP_EVENT_NOTE_OFF, 10);
+    const auto off_b = gate(64, CLAP_EVENT_NOTE_OFF, 11);
+    const auto choke_c = gate(80, CLAP_EVENT_NOTE_CHOKE, 12, 1, 76);
+    const auto choke_d = gate(80, CLAP_EVENT_NOTE_CHOKE, 14);
+    const auto choke_e = gate(608, CLAP_EVENT_NOTE_CHOKE, 13);
+    auto gain_a = note_volume_event(16, .5, 0, 69);
+    gain_a.note_id = 10;
+    auto tune_b = note_volume_event(16, 1, 0, 69);
+    tune_b.expression_id = CLAP_NOTE_EXPRESSION_TUNING;
+    tune_b.note_id = 11;
+    auto gain_e = note_volume_event(544, .5, 0, 69);
+    gain_e.note_id = 13;
+    constexpr std::size_t stream_size = 13;
+    const std::array<const clap_event_header_t*, stream_size> stream{
+        &a.header, &tune_b.header, &b.header, &gain_a.header, &c.header, &d.header,
+        &off_a.header, &off_b.header, &choke_c.header, &choke_d.header, &e.header, &gain_e.header, &choke_e.header,
+    };
+
+    const SineVoiceEvent voice_a[]{
+        {0, SineVoiceEventKind::note_on, 10, 440, level},
+        {16, SineVoiceEventKind::note_gain, 10, 0, level * .5f},
+        {64, SineVoiceEventKind::note_off, 10},
+    };
+    const SineVoiceEvent voice_b[]{
+        {16, SineVoiceEventKind::note_on, 11, 440 * std::exp2(1.0 / 12), level},
+        {64, SineVoiceEventKind::note_off, 11},
+    };
+    const SineVoiceEvent voice_c[]{
+        {32, SineVoiceEventKind::note_on, 12, 440 * std::exp2(7.0 / 12), level},
+        {80, SineVoiceEventKind::note_choke, 12},
+    };
+    const SineVoiceEvent voice_d[]{
+        {32, SineVoiceEventKind::note_on, 14, 440, level},
+        {80, SineVoiceEventKind::note_choke, 14},
+    };
+    const SineVoiceEvent voice_e[]{
+        {544, SineVoiceEventKind::note_on, 13, 440, level * .5f},
+        {608, SineVoiceEventKind::note_choke, 13},
+    };
+    using Samples = std::array<float, frames>;
+    Samples expected{}, scratch{};
+    const auto mix = [&](const auto& events) {
+        portable_dsp::SineVoice voice;
+        if (!voice.prepare({rate, frames, 1}, {48, 480}) ||
+            !voice.process(scratch.data(), frames, events, std::size(events))) return false;
+        for (std::size_t i = 0; i < frames; ++i) expected[i] += scratch[i];
+        return true;
+    };
+    if (!mix(voice_a) || !mix(voice_b) || !mix(voice_c) || !mix(voice_d) || !mix(voice_e)) return false;
+
+    struct Capture {
+        std::array<clap_event_note_t, 5> ends{};
+        std::size_t count{};
+        uint32_t start{};
+        uint32_t block_frames{};
+        bool reject_second_at_choke{};
+        bool refused{};
+    };
+    struct Input {
+        // Each CLAP event receives a timestamp relative to its current callback.
+        std::array<clap_event_note_t, stream_size> gates{};
+        std::array<clap_event_note_expression_t, stream_size> expressions{};
+        std::array<const clap_event_header_t*, stream_size> headers{};
+        uint32_t count{};
+    };
+    const auto compare = [&](std::initializer_list<uint32_t> sizes, bool backpressure) {
+        Samples left{}, right{};
+        Capture capture{};
+        capture.reject_second_at_choke = backpressure;
+        const clap_output_events_t output{
+            &capture, [](const clap_output_events_t* list, const clap_event_header_t* header) {
+                auto& sink = *static_cast<Capture*>(list->ctx);
+                if (header->type != CLAP_EVENT_NOTE_END || header->size != sizeof(clap_event_note_t) ||
+                    header->time >= sink.block_frames || sink.count == sink.ends.size()) return false;
+                if (sink.reject_second_at_choke && sink.start == 80 && sink.count == 1) {
+                    sink.refused = true;
+                    return false;
+                }
+                auto& event = sink.ends[sink.count++];
+                event = *reinterpret_cast<const clap_event_note_t*>(header);
+                event.header.time += sink.start;
+                return true;
+            },
+        };
+        plugin->reset(plugin);
+        std::size_t next = 0;
+        for (const auto length : sizes) {
+            if (length > frames - capture.start) return false;
+            Input staged;
+            while (next < stream.size() && stream[next]->time < capture.start + length) {
+                const auto* header = stream[next++];
+                const auto i = staged.count++;
+                if (header->type == CLAP_EVENT_NOTE_EXPRESSION) {
+                    auto& event = staged.expressions[i];
+                    event = *reinterpret_cast<const clap_event_note_expression_t*>(header);
+                    event.header.time -= capture.start;
+                    staged.headers[i] = &event.header;
+                } else {
+                    auto& event = staged.gates[i];
+                    event = *reinterpret_cast<const clap_event_note_t*>(header);
+                    event.header.time -= capture.start;
+                    staged.headers[i] = &event.header;
+                }
+            }
+            const clap_input_events_t input{
+                &staged,
+                [](const clap_input_events_t* list) { return static_cast<const Input*>(list->ctx)->count; },
+                [](const clap_input_events_t* list, uint32_t i) { return static_cast<const Input*>(list->ctx)->headers[i]; },
+            };
+            float* buffers[]{left.data() + capture.start, right.data() + capture.start};
+            clap_audio_buffer_t stereo{buffers, nullptr, 2, 0, 0};
+            clap_process_t block{};
+            block.frames_count = length;
+            block.audio_outputs_count = 1;
+            block.audio_outputs = &stereo;
+            block.in_events = &input;
+            block.out_events = &output;
+            capture.block_frames = length;
+            if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE) return false;
+            capture.start += length;
+        }
+        const std::array<uint32_t, 5> times{80, backpressure ? 96u : 80u, 544, 544, 608};
+        const std::array originals{c, d, a, b, e};
+        if (capture.start != frames || next != stream.size() || capture.count != originals.size() ||
+            capture.refused != backpressure || left != expected || right != expected) return false;
+        for (std::size_t i = 0; i < originals.size(); ++i) {
+            const auto& actual = capture.ends[i];
+            const auto& original = originals[i];
+            if (actual.header.time != times[i] || actual.note_id != original.note_id ||
+                actual.port_index != original.port_index || actual.channel != original.channel ||
+                actual.key != original.key) return false;
+        }
+        return true;
+    };
+    return compare({640}, false) &&
+           compare({77, 173, 240, 53, 2, 33, 62}, false) &&
+           compare({16, 16, 32, 16, 16, 128, 256, 64, 64, 32}, false) &&
+           compare({16, 16, 32, 16, 16, 128, 256, 64, 64, 32}, true);
 }
 
 bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool native = false) {
@@ -1167,8 +1323,9 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic, bool na
         input.preferred_dialect != (native ? CLAP_NOTE_DIALECT_CLAP : CLAP_NOTE_DIALECT_MIDI) ||
         input.supported_dialects != input.preferred_dialect) return false;
     if (native) {
-        if (!plugin->activate(plugin.get(), 48000, 1, 256)) return false;
-        const bool passed = plugin->start_processing(plugin.get()) && check_native_note_lifecycle(plugin.get());
+        if (!plugin->activate(plugin.get(), 48000, 1, 640)) return false;
+        const bool passed = plugin->start_processing(plugin.get()) &&
+                            check_native_note_lifecycle(plugin.get()) && check_native_note_stream(plugin.get());
         plugin->stop_processing(plugin.get());
         plugin->deactivate(plugin.get());
         return passed;

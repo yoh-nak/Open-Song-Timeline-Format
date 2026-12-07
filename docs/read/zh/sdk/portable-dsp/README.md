@@ -3897,6 +3897,8 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 
 释放结束、强制停止或因八复音上限无法接收新音符时，乐器会发送带原地址的 `NOTE_END`。宿主队列已满时，将在后续回调的第 0 帧重试。超出范围的表情值或达到奈奎斯特频率的调音请求会保留声部当前的发声。 [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L47-L83)
 
+要重放块边界场景，请运行 `ctest --test-dir clap-build -C Release -R portable_dsp_clap_sine_native_host --output-on-failure`。参考宿主将 640 个立体声帧与五个独立渲染的声部对比，改变释放结束和强制停止附近的块边界，并检查全部五条 `NOTE_END` 消息。宿主暂时拒绝同一时刻的两条通知之一时，仅在下一次回调重发被拒绝的通知。
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

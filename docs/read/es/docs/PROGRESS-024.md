@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2362
+[Todos los registros](PROGRESS.md) · 2301–2363
+
+<a id="clapのブロック分割と終了通知の再送を照合する"></a>
+## Comparar los bloques de CLAP y el reenvío de finales de nota
+
+Se dividen los mismos 640 cuadros de tres formas para comparar ambos canales y cinco notificaciones de final de nota. Una ejecución adicional rechaza temporalmente una de dos notificaciones simultáneas y comprueba que solo esa se reenvía en el bloque siguiente. También se corrigió el código de prueba rechazado por GCC y MSVC en la ejecución anterior de GitHub. El lanzamiento formal sigue en pausa.
 
 <a id="ノートオンと同時のclap演奏表現を検証する"></a>
 ## Comprobar la expresión de CLAP en el cuadro de inicio de nota

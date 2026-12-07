@@ -3749,6 +3749,8 @@ Build `portable_dsp_sine_native_clap` to use the eight-voice reference instrumen
 
 The instrument emits `NOTE_END` with the original address after release, on choke, or when an incoming note exceeds the eight-voice limit. A full host event queue defers the notification to a later callback at frame zero. Out-of-range expression values and tuning at or above Nyquist retain the voice's current sound. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L47-L83)
 
+To replay block-boundary cases, run `ctest --test-dir clap-build -C Release -R portable_dsp_clap_sine_native_host --output-on-failure`. The host compares 640 stereo frames with five independently rendered voices. It moves the callback boundaries across release and choke, and checks all five `NOTE_END` messages. When the host temporarily refuses one of two simultaneous notifications, only the refused notification moves to the next callback.
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Measure the eight-voice callback
