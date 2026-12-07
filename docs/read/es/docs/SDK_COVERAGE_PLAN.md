@@ -800,6 +800,8 @@ El mismo FIR de dos coeficientes puede leer un archivo mediante su enlace explí
 
 Ambos SDK verifican también una ventana FIR de dos cuadros de un WAV Float32 enlazado con la misma referencia en línea. La ventana empieza después del primer cuadro WAV y la edición guardada conserva todo el recurso. Las pruebas rechazan ventanas fuera de rango, frecuencias de muestreo incompatibles y números de canales incorrectos.
 
+La prueba WAV estéreo usa coeficientes distintos a izquierda y derecha con asignación parallel y verifica que el compresor aplica una misma ganancia a ambos canales de salida. La prueba equivalente con mono-shared cambia el detector derecho y conserva el izquierdo. Ambos SDK preservan el WAV y la ruta durante la edición por Visit, Guardar y Deshacer, y rechazan un WAV mono como núcleo estéreo parallel.
+
 La prueba de guardado y deshacer con revisión también incluye ese grafo FIR con referencia a Production. Ambos anfitriones reabren el cambio guardado, el archivo exacto recuperado al deshacer y la edición concurrente, y ejecutan el FIR con la misma entrada explícita. Verifican que la nueva evidencia referencia al documento DSP actualizado y que una referencia DSP obsoleta a Production impide reabrir el paquete aunque coincidan los hashes del Manifest y de la evidencia.
 
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.

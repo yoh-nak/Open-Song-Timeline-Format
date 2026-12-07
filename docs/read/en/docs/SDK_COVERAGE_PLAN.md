@@ -800,6 +800,8 @@ The same two-tap FIR can read a coefficient file through its explicit Manifest b
 
 Both SDKs also verify a FIR source window of two frames from a bound Float32 WAV against the same inline reference. The window begins after the first WAV frame, and the saved edit preserves the entire asset. Tests reject out-of-range windows, a mismatched WAV sample rate and a mismatched WAV channel count.
 
+The stereo WAV fixture uses different coefficients on the left and right with parallel mapping, then confirms that the compressor applies one gain to both output channels. An otherwise equivalent mono-shared fixture changes the right detector channel while preserving the left. Both SDKs preserve the WAV and routing through the Visit edit, Save and Undo, and reject a mono WAV used as a parallel stereo kernel.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.

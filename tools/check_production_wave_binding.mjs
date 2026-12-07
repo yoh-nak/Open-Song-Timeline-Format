@@ -483,8 +483,15 @@ async function checkVisitSidechainDetector(limits) {
     ["fir-wav-post", "postFader", false, true, true, "alternate-comp", "passes"],
     ["fir-wav-silent-repeat", "postFader", false, true, true, null, "passes"],
     ["fir-wav-cleared", "postFader", false, true, true, "room-comp", "passes"],
+    ["fir-wav-stereo-post", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["fir-wav-stereo-shared", "postFader", false, true, true, "alternate-comp", "passes"],
+    ["fir-wav-stereo-silent-repeat", "postFader", false, true, true, null, "passes"],
+    ["fir-wav-stereo-cleared", "postFader", false, true, true, "room-comp", "passes"],
   ]) {
-    const channels = label.startsWith("stereo-") ? 2 : 1;
+    const stereoWav = label.startsWith("fir-wav-stereo-");
+    const channels = stereoWav || label.startsWith("stereo-") ? 2 : 1;
+    const parallel = stereoWav && label !== "fir-wav-stereo-shared";
+    const firTaps = [[1, 0.75], parallel ? [0.5, -0.25] : [1, 0.75]];
     const clip = label.startsWith("clip-");
     const fir = label.startsWith("fir-");
     const boundFir = label.startsWith("fir-resource-");
@@ -512,6 +519,7 @@ async function checkVisitSidechainDetector(limits) {
         "fir-cleared": ["fir-post", "fir-silent-repeat"],
         "fir-resource-cleared": ["fir-resource-post", "fir-resource-silent-repeat"],
         "fir-wav-cleared": ["fir-wav-post", "fir-wav-silent-repeat"],
+        "fir-wav-stereo-cleared": ["fir-wav-stereo-post", "fir-wav-stereo-silent-repeat"],
       }[label];
       const original = await readArchive(originalLabel);
       archive = await clear(original);
@@ -521,6 +529,9 @@ async function checkVisitSidechainDetector(limits) {
       if (label === "insert-cleared") {
         await assert.rejects(clear(await readArchive("insert-unsupported")),
           failure => failure.diagnostic?.code === "SDK.UNSUPPORTED_FORMAT" && /detector source effects/.test(failure.message));
+      } else if (stereoWav) {
+        await assert.rejects(clear(await readArchive("fir-wav-stereo-width")),
+          failure => failure.diagnostic?.code === "SDK.INVALID_STRUCTURE" && /Audio-asset FIR/.test(failure.message));
       } else if (wavFir) {
         for (const mismatch of ["range", "sample-rate", "width"]) {
           await assert.rejects(clear(await readArchive(`fir-wav-${mismatch}`)),
@@ -555,7 +566,8 @@ async function checkVisitSidechainDetector(limits) {
     }
     if (wavFir) {
       const wav = Buffer.from(view.resolveResource("mix/production.json", "productionAsset", "detector-kernel").copyBytes());
-      assert.deepEqual([44, 48, 52, 56].map(offset => wav.readFloatLE(offset)), [-0.25, 1, 0.75, 0.125]);
+      const expectedFrames = parallel ? [-0.25, 0.125, 1, 0.5, 0.75, -0.25, 0.125, -0.5] : [-0.25, 1, 0.75, 0.125];
+      assert.deepEqual(expectedFrames.map((_, index) => wav.readFloatLE(44 + index * 4)), expectedFrames);
     }
     const route = view.inspectProductionSidechain("room-key");
     assert.deepEqual([route.sourceChannelId, route.targetChannelId, route.targetDeviceId, route.targetPortId],
@@ -598,10 +610,18 @@ async function checkVisitSidechainDetector(limits) {
       assert.equal(source.status, "complete");
       assert.equal(source.completedFrames, 110);
       const rendered = Buffer.from(source.output.copyBytes());
-      if (fir) for (const index of [24, 55]) assert.notEqual(rendered.readDoubleLE(index * 8), wet[index]);
+      if (fir) {
+        for (const frame of [24, 55]) {
+          for (let channel = 0; channel < channels; channel++) {
+            const index = frame * channels + channel;
+            assert.notEqual(rendered.readDoubleLE(index * 8), wet[index] * firTaps[channel][0]);
+          }
+        }
+      }
       wet = wet.map((sample, index) => {
         const actual = rendered.readDoubleLE(index * 8);
-        const expected = fir ? sample + (wet[index - 1] ?? 0) * 0.75
+        const [now, lag] = firTaps[index % channels];
+        const expected = fir ? sample * now + (wet[index - channels] ?? 0) * lag
           : slot.deviceId === "source-gain" ? sample * 4 : Math.max(-0.25, Math.min(0.25, sample));
         assert.equal(actual, expected);
         return actual;
@@ -715,6 +735,18 @@ async function checkVisitSidechainDetector(limits) {
     assert.deepEqual(results.get(`fir-wav-${state}`), results.get(`fir-${state}`));
     assert.deepEqual(outputs.get(`fir-wav-${state}`), outputs.get(`fir-${state}`));
   }
+  const parallel = results.get("fir-wav-stereo-post"), shared = results.get("fir-wav-stereo-shared");
+  assert.ok(parallel.every((sample, index) => index % 2 !== 0 || sample === shared[index]));
+  assert.ok(parallel.some((sample, index) => index % 2 === 1 && sample !== shared[index]));
+  const silentStereo = results.get("fir-wav-stereo-silent-repeat");
+  assert.deepEqual(silentStereo.slice(0, 110), parallel.slice(0, 110));
+  assert.ok(silentStereo.slice(110, 112).every(sample => sample !== 0));
+  assert.deepEqual(silentStereo.slice(112), Array(108).fill(0));
+  const output = outputs.get("fir-wav-stereo-post");
+  assert.ok(output.every((sample, index) => index % 2 === 1 || sample / 0.25 === output[index + 1] / 0.125));
+  const clearedStereo = outputs.get("fir-wav-stereo-cleared");
+  assert.deepEqual(clearedStereo.slice(0, 110), output.slice(0, 110));
+  assert.notDeepEqual(clearedStereo.slice(110), output.slice(110));
   assert.ok(outputs.get("pre-ignore-mute").some((sample, index) => sample < outputs.get("post-gain")[index] && outputs.get("post-gain")[index] < 0.25));
 }
 

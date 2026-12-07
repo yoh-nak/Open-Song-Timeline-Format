@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2479
+[Todos los registros](PROGRESS.md) · 2401–2480
+
+<a id="左右別のwav係数でサイドチェーンを処理する"></a>
+## Procesar una cadena lateral con coeficientes WAV distintos a izquierda y derecha
+
+Ambos SDK leyeron una ventana WAV estéreo como coeficientes FIR separados y compararon la convolución por canal y la ganancia común del compresor. La prueba cubrió quitar la selección por Visit, el silencio y la conservación del WAV y de la ruta al guardar y deshacer. Se rechazó editar cuando se entregó un WAV mono para coeficientes estéreo separados.
 
 <a id="wavの指定フレームを使うサイドチェーンのfir"></a>
 ## Usar una ventana de cuadros WAV para el FIR de cadena lateral

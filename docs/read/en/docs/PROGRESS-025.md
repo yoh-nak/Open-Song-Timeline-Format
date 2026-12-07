@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2479
+[All entries](PROGRESS.md) · 2401–2480
+
+<a id="左右別のwav係数でサイドチェーンを処理する"></a>
+## Process a sidechain with separate left and right WAV coefficients
+
+The two SDKs read a stereo WAV window as separate FIR coefficients and matched the convolution on each channel and the compressor gain shared by both channels. The checks covered clearing the Visit override, silence, and preserving the WAV and routing through Save and Undo. Editing was refused when a mono WAV was supplied for separate stereo coefficients.
 
 <a id="wavの指定フレームを使うサイドチェーンのfir"></a>
 ## Use a WAV frame window for a sidechain FIR

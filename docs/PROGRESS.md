@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 左右別のWAV係数でサイドチェーンを処理する
+
+ステレオWAVの指定範囲をチャンネル別のFIR係数として読み、各チャンネルの畳み込みと、コンプレッサーが左右に適用する共通ゲインを両SDKで照合した。Visitの指定解除と無音を試し、保存・UndoでWAVとルーティングを保持した。ステレオの係数が必要な設定でモノラルWAVを参照すると編集を拒否した。
+
 ## WAVの指定フレームを使うサイドチェーンのFIR
 
 OSTFPに保存したWAVの途中から2フレームを係数として読み、インライン版と同じ出力を確認した。Visitの指定解除を保存してもWAVのバイト列を保持する。フレーム範囲、サンプルレート、チャンネル数が宣言と合わない場合は編集を拒否した。

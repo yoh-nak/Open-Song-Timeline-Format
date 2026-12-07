@@ -639,8 +639,8 @@ def check_visit_sidechain_detector(detached, directory):
 
     def kernel_wave(rate=48000, channels=1):
         # Sentinels outside the selected two-frame window reveal an incorrect offset.
-        frames = (-0.25, 1.0, 0.75, 0.125)
-        samples = struct.pack(f"<{len(frames) * channels}f", *(value for value in frames for _ in range(channels)))
+        frames = ((-0.25, 0.125), (1.0, 0.5), (0.75, -0.25), (0.125, -0.5))
+        samples = struct.pack(f"<{len(frames) * channels}f", *(value for frame in frames for value in frame[:channels]))
         fmt = struct.pack("<4sIHHIIHH", b"fmt ", 16, 3, channels, rate, rate * channels * 4, channels * 4, 32)
         data = struct.pack("<4sI", b"data", len(samples)) + samples
         return struct.pack("<4sI4s", b"RIFF", 4 + len(fmt) + len(data), b"WAVE") + fmt + data
@@ -696,8 +696,16 @@ def check_visit_sidechain_detector(detached, directory):
         ("fir-wav-post", "postFader", False, True, True, "alternate-comp", "passes"),
         ("fir-wav-silent-repeat", "postFader", False, True, True, None, "passes"),
         ("fir-wav-cleared", "postFader", False, True, True, "room-comp", "passes"),
+        ("fir-wav-stereo-post", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-shared", "postFader", False, True, True, "alternate-comp", "passes"),
+        ("fir-wav-stereo-silent-repeat", "postFader", False, True, True, None, "passes"),
+        ("fir-wav-stereo-cleared", "postFader", False, True, True, "room-comp", "passes"),
     ):
-        channels = 2 if label.startswith("stereo-") else 1
+        stereo_wav = label.startswith("fir-wav-stereo-")
+        channels = 2 if stereo_wav or label.startswith("stereo-") else 1
+        parallel = stereo_wav and label != "fir-wav-stereo-shared"
+        kernel_channels = 2 if parallel else 1
+        fir_taps = ((1, 0.75), (0.5, -0.25) if parallel else (1, 0.75))
         clip = label.startswith("clip-")
         fir = label.startswith("fir-")
         bound_fir = label.startswith("fir-resource-")
@@ -742,11 +750,12 @@ def check_visit_sidechain_detector(detached, directory):
         production["audioTakeGroups"][0]["visitSelections"] = [{"performancePlanId": "fade-plan", "visitId": "fade-repeat", "compId": comp}]
         if wav_fir:
             asset = next(asset for asset in production["assets"] if asset["id"] == "room")
-            production["assets"].append({**asset, "id": wav_kernel_id, "uri": wav_kernel_path, "frameCount": 4})
+            production["assets"].append({**asset, "id": wav_kernel_id, "uri": wav_kernel_path, "frameCount": 4,
+                                         "audioChannels": kernel_channels})
             manifest["assets"].append({"id": wav_kernel_id, "path": wav_kernel_path, "purpose": "audioSource", "mediaType": asset["mediaType"]})
             manifest["bindings"].append({"documentPath": PRODUCTION, "resourceKind": "productionAsset", "resourceId": wav_kernel_id,
                                          "assetId": wav_kernel_id})
-            set_kernel_wave(members, manifest, production, kernel_wave())
+            set_kernel_wave(members, manifest, production, kernel_wave(channels=kernel_channels))
         members[PRODUCTION] = encode(production)
         for document in manifest["documents"]:
             path = document["path"]
@@ -774,7 +783,7 @@ def check_visit_sidechain_detector(detached, directory):
                             kind = {"kind": "fir", "kernel": {"kind": "resource", "resourceId": coefficients_id, "coefficientCount": 2}}
                         elif wav_fir:
                             kind = {"kind": "fir", "kernel": {"kind": "audioAsset", "assetId": wav_kernel_id, "startFrame": 1,
-                                                             "frameCount": 2, "channelMapping": "mono-shared"}}
+                                                             "frameCount": 2, "channelMapping": "parallel" if parallel else "mono-shared"}}
                         elif fir:
                             kind = {"kind": "fir", "kernel": {"kind": "inline", "coefficients": [1, 0.75]}}
                         else:
@@ -792,7 +801,9 @@ def check_visit_sidechain_detector(detached, directory):
         members["manifest.json"] = encode(manifest)
         archive = write_fixture_package(members)
         if cleared_override:
-            if wav_fir:
+            if stereo_wav:
+                original_label, rival_label = "fir-wav-stereo-post", "fir-wav-stereo-silent-repeat"
+            elif wav_fir:
                 original_label, rival_label = "fir-wav-post", "fir-wav-silent-repeat"
             elif bound_fir:
                 original_label, rival_label = "fir-resource-post", "fir-resource-silent-repeat"
@@ -816,7 +827,7 @@ def check_visit_sidechain_detector(detached, directory):
         if bound_fir:
             assert view.resolve_resource("companions/dsp.json", "dspResource", coefficients_id).copy_bytes() == coefficients
         if wav_fir:
-            assert view.resolve_resource(PRODUCTION, "productionAsset", wav_kernel_id).copy_bytes() == kernel_wave()
+            assert view.resolve_resource(PRODUCTION, "productionAsset", wav_kernel_id).copy_bytes() == kernel_wave(channels=kernel_channels)
         if cleared_override:
             before = inspect_edition_ostfp(original.copy_bytes(), LIMITS)
             expected_production = json.loads(before.read_member(PRODUCTION).copy_bytes())
@@ -874,9 +885,16 @@ def check_visit_sidechain_detector(detached, directory):
             assert source_result["status"] == "complete" and source_result["completedFrames"] == 110
             actual = struct.unpack(f"<{len(wet)}d", source_result["output"].copy_bytes())
             if slot.device_id == "source-fir":
-                previous = (0, *wet[:-1])
-                expected = tuple(sample + last * 0.75 for sample, last in zip(wet, previous))
-                assert all(expected[index] != wet[index] for index in (24, 55))
+                previous = (0,) * channels + wet[:-channels]
+                filtered = []
+                for index, (sample, last) in enumerate(zip(wet, previous)):
+                    now, lag = fir_taps[index % channels]
+                    filtered.append(sample * now + last * lag)
+                expected = tuple(filtered)
+                for frame in (24, 55):
+                    for channel in range(channels):
+                        index = frame * channels + channel
+                        assert expected[index] != wet[index] * fir_taps[channel][0]
             elif slot.device_id == "source-gain":
                 expected = tuple(sample * 4 for sample in wet)
             else:
@@ -1043,6 +1061,16 @@ def check_visit_sidechain_detector(detached, directory):
                     assert failure.diagnostic.code == "SDK.INVALID_STRUCTURE" and "Audio-asset FIR" in str(failure), (case, failure)
                 else:
                     raise AssertionError(f"Visit editing must refuse the WAV kernel {case} mismatch")
+        if label == "fir-wav-stereo-post":
+            set_kernel_wave(members, manifest, production, kernel_wave())
+            broken = write_with_production(members, manifest, production)
+            (directory / "visit-sidechain-fir-wav-stereo-width.ostfp").write_bytes(broken)
+            try:
+                clear(inspect_edition_ostfp(broken, LIMITS).original)
+            except SdkError as failure:
+                assert failure.diagnostic.code == "SDK.INVALID_STRUCTURE" and "Audio-asset FIR" in str(failure), failure
+            else:
+                raise AssertionError("Visit editing must refuse a mono WAV for a parallel stereo kernel")
     pre = results["pre-ignore-mute"]
     assert pre[0] == 1 / 64 and pre[55] < 0
     assert results["post-gain"] == tuple(sample / 2 for sample in pre)
@@ -1091,6 +1119,16 @@ def check_visit_sidechain_detector(detached, directory):
         assert rendered[f"fir-resource-{state}"] == rendered[f"fir-{state}"]
         assert results[f"fir-wav-{state}"] == results[f"fir-{state}"]
         assert rendered[f"fir-wav-{state}"] == rendered[f"fir-{state}"]
+    parallel = results["fir-wav-stereo-post"]
+    shared = results["fir-wav-stereo-shared"]
+    assert parallel[::2] == shared[::2] and parallel[1::2] != shared[1::2]
+    assert results["fir-wav-stereo-silent-repeat"][:110] == parallel[:110]
+    assert results["fir-wav-stereo-silent-repeat"][112:] == (0,) * 108
+    assert all(results["fir-wav-stereo-silent-repeat"][index] != 0 for index in (110, 111))
+    output = rendered["fir-wav-stereo-post"]
+    assert all(left / 0.25 == right / 0.125 for left, right in zip(output[::2], output[1::2]))
+    assert rendered["fir-wav-stereo-cleared"][:110] == output[:110]
+    assert rendered["fir-wav-stereo-cleared"][110:] != output[110:]
     assert any(pre < post < 0.25 for pre, post in zip(rendered["pre-ignore-mute"], rendered["post-gain"]))
 
 
