@@ -58,7 +58,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [解释演奏表情与处理音频](audio.md) | 6 |
 | [检查能力与可复现性](evidence.md) | 28 |
 | [读取 Lite 并转换格式](migrate.md) | 61 |
-| [打开工程并解析资源](archive.md) | 136 |
+| [打开工程并解析资源](archive.md) | 137 |
 | [读取乐谱、音符、时间与编辑历史](score.md) | 42 |
 | [保留原始字节并查看诊断](bytes.md) | 7 |
 
@@ -334,6 +334,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) | 从 5.4 项目创建草案格式的包。 | 取得迁移至受支持版本的 ZIP，且之后可追踪迁移来源。 |
 | [ObservationEvidenceOptions](evidence.md#observationevidenceoptions) | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 |
 | [openProject](archive.md#openproject) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | 将 fit 区段的播放位置映射到波形游标 | 以分数读取精确素材帧位置，同时查看保存的音高策略。 |
 | [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
 | [OstfpInspection](archive.md#ostfpinspection) | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 |
 | [OstfpLimits](archive.md#ostfplimits) | 限制打开大型项目时的内存用量。 | 由调用方指定归档大小、成员数和解压量等可接受上限。 |
@@ -462,6 +463,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
 | [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | 显示播放光标位置应使用的参数值。 | 将控制轨、控制目标、值的来源及求值结果对应起来。 |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | 将 fit 区段的播放位置映射到波形游标 | 以分数读取精确素材帧位置，同时查看保存的音高策略。 |
 | [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | 演奏时按手动指定或激活顺序等条件选择 take。 | 提供实时选择条件，查看生效的 comp、区域及回退选择的原因。 |
 | [OstfpLiveAudioOptions](archive.md#ostfpliveaudiooptions) | 演奏时按手动指定或激活顺序等条件选择 take。 | 提供实时选择条件，查看生效的 comp、区域及回退选择的原因。 |
 | [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | 按原始素材和精确时间放置保存的区域 | 读取所引用的音频、裁剪范围、采样率以及精确的起止位置。 |
@@ -1086,6 +1088,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
 | [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | 在反复或跳转时确定实际播放哪条 take 的哪一段。 | 将 Visit 区间对应回原谱，追踪实际选用的 comp 和素材范围。 |
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | 显示播放光标位置应使用的参数值。 | 将控制轨、控制目标、值的来源及求值结果对应起来。 |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | 将 fit 区段的播放位置映射到波形游标 | 以分数读取精确素材帧位置，同时查看保存的音高策略。 |
 | [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | 调度跨越有限 Visit 边界的 MIDI 音符和事件。 | 将 Visit 内的起音、止音和离散事件对应到原始轨道、片段与音符。 |
 | [OstfpInspection](archive.md#ostfpinspection) | 查看项目内的乐谱和资源。 | 按版本选择入口，保留原始字节，同时检查内嵌乐谱、成员及资源引用。 |
 | [OstfpLimits](archive.md#ostfplimits) | 限制打开大型项目时的内存用量。 | 由调用方指定归档大小、成员数和解压量等可接受上限。 |

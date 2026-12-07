@@ -850,6 +850,8 @@ La misma edición de Visit admite regiones ordinarias con audio enlazado en modo
 
 Las referencias de Windows también mezclan una región nativa y otra fit superpuestas en una misma pista de origen del detector antes de un FIR compartido. Silenciar la región fit corta su nueva entrada al FIR, que conserva el fotograma anterior en el estado del filtro. La región nativa sigue activa. La comparación cubre la Visit repetida, la selección borrada, el guardado y la acción de deshacer.
 
+Los lectores de paquetes de TypeScript y Python consultan el fotograma de origen de regiones fit con audio enlazado. Devuelven la posición racional exacta y la política de tono guardada para un Source Tick entero dentro del intervalo. La prueba de Windows verifica desplazamientos no nulos del recorte y de la región, el final excluido, ambas políticas de tono y los errores de búsqueda.
+
 Un envío a la ruta de origen del detector puede comenzar deshabilitado y activarse con automatización escalonada. Ambas referencias Windows verifican la ganancia escalonada y lineal del envío tras el salto y la repetición. El editor comprueba el envío que puede activarse y su fuente como dependencias, conserva las líneas al guardar y al deshacer de forma exacta, y rechaza la automatización de envíos fuera de la ruta.
 
 Un bus detector mono recibe entradas mono compatibles. Las pruebas JavaScript y Python en Windows usan dos WAV mono, cotejan la suma con cada entrada y verifican ambas tomas con recorte duro y bypass. El silencio explícito en la repetición conserva la otra pista. Guardar y deshacer de forma exacta preservan los WAV y la ruta.

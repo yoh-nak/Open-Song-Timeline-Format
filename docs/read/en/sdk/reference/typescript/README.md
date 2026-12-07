@@ -58,7 +58,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Interpret expression and process audio](audio.md) | 6 |
 | [Check capabilities and reproducibility](evidence.md) | 28 |
 | [Read Lite and convert formats](migrate.md) | 61 |
-| [Open packages and resolve resources](archive.md) | 136 |
+| [Open packages and resolve resources](archive.md) | 137 |
 | [Read scores, notes, timing and history](score.md) | 42 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 7 |
 
@@ -333,6 +333,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. |
 | [ObservationEvidenceOptions](evidence.md#observationevidenceoptions) | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. |
 | [openProject](archive.md#openproject) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Map a fit Region's playback position to the waveform cursor | Read the exact source frame as a fraction and check the stored pitch policy. |
 | [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. |
 | [OstfpInspection](archive.md#ostfpinspection) | Explore the score and resources inside a project. | Open with the version-specific entry point to inspect embedded scores, members and resource references while retaining the original bytes. |
 | [OstfpLimits](archive.md#ostfplimits) | Bound memory use when opening a large project. | Set limits appropriate to the caller on archive size, member count and decompressed data. |
@@ -461,6 +462,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. |
 | [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. |
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | Show which parameter value applies at the playback cursor. | Associate the lane and control target with the value's source and evaluated result. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Map a fit Region's playback position to the waveform cursor | Read the exact source frame as a fraction and check the stored pitch policy. |
 | [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | Select a take at playback using manual choices or activation order. | Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback. |
 | [OstfpLiveAudioOptions](archive.md#ostfpliveaudiooptions) | Select a take at playback using manual choices or activation order. | Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback. |
 | [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | Place a saved Region using its original audio and exact timing | Read the referenced audio, crop window, sample rate and exact start and end positions. |
@@ -1078,6 +1080,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. |
 | [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. |
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | Show which parameter value applies at the playback cursor. | Associate the lane and control target with the value's source and evaluated result. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Map a fit Region's playback position to the waveform cursor | Read the exact source frame as a fraction and check the stored pitch policy. |
 | [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. |
 | [OstfpInspection](archive.md#ostfpinspection) | Explore the score and resources inside a project. | Open with the version-specific entry point to inspect embedded scores, members and resource references while retaining the original bytes. |
 | [OstfpLimits](archive.md#ostfplimits) | Bound memory use when opening a large project. | Set limits appropriate to the caller on archive size, member count and decompressed data. |

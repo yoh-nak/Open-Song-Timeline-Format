@@ -59,7 +59,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
-| [Open packages and resolve resources](archive.md) | 156 |
+| [Open packages and resolve resources](archive.md) | 157 |
 | [Read scores, notes, timing and history](score.md) | 52 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -379,6 +379,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | Find invalid resource declarations in an embedded score. | Use the member and diagnostic location to find the declaration to correct. |
 | [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) | Find invalid resource declarations in an embedded score. | Use the member and diagnostic location to find the declaration to correct. |
 | [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) | Extract a specific score or sidecar exactly as stored. | Get the document bytes after checking the declared path and digest. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Map a fit Region's playback position to the waveform cursor | Read the exact source frame as a fraction and check the stored pitch policy. |
 | [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. |
 | [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. |
 | [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. |
@@ -537,6 +538,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. |
 | [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | Determine which take and passage plays during repetitions or jumps. | Map each Visit to its source-score interval and trace the selected comp and asset ranges. |
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | Show which parameter value applies at the playback cursor. | Associate the lane and control target with the value's source and evaluated result. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Map a fit Region's playback position to the waveform cursor | Read the exact source frame as a fraction and check the stored pitch policy. |
 | [OstfpFitPhase](archive.md#ostfpfitphase) | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. |
 | [OstfpFrameFraction](archive.md#ostfpframefraction) | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. |
 | [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | Select a take at playback using manual choices or activation order. | Supply live selection conditions to inspect the chosen comp, region and reasons for any fallback. |
@@ -1290,6 +1292,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | Find invalid resource declarations in an embedded score. | Use the member and diagnostic location to find the declaration to correct. |
 | [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) | Find invalid resource declarations in an embedded score. | Use the member and diagnostic location to find the declaration to correct. |
 | [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) | Extract a specific score or sidecar exactly as stored. | Get the document bytes after checking the declared path and digest. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Map a fit Region's playback position to the waveform cursor | Read the exact source frame as a fraction and check the stored pitch policy. |
 | [OstfpFitPhase](archive.md#ostfpfitphase) | Find the source offset when starting playback inside an audio region. | Read start and end phase and fractional frames to choose boundary rounding and end-of-asset handling. |
 | [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. |
 | [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) | Schedule MIDI notes and events across finite Visit boundaries. | Relate note-on, note-off and discrete events in the Visit to their source tracks, clips and notes. |

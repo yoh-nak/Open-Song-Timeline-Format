@@ -1622,6 +1622,25 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 用途 `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` 、Python では `project.inspect_native_audio_region_placements(region_ids, max_checks)` を呼び出すと、複数のネイティブリージョンの配置を取得できます。変更できない結果には重複IDも含まれ、要求順で返ります。SDKはリージョンを一度の走査で検索し、共通の処理量上限のもと、サンプルレートごとに各境界を一度だけ積分します。空の要求には空の結果を返します。解決不能または未対応のリージョンがあると、要求全体が失敗します。
 
+<a id="read-the-source-frame-of-a-fit-audio-region"></a>
+## fit Audio Regionの素材フレームを読む
+
+用途 `project.inspectFitAudioRegionFrame(regionId, sourceTick, maxChecks)` あるいは `project.inspect_fit_audio_region_frame(region_id, source_tick, max_checks)` を使うと、保存されたfitリージョンの波形カーソルやリサンプラーの位置を求められる。終端を含まないリージョン範囲内の整数Source Tickを指定する。素材フレーム5から始まる62フレームを3 Tickに割り当てた場合、開始から1 Tick後は77/3フレームになる。
+
+読み取り専用の `OstfpFitAudioRegionFrame` は、リージョンとチャンネルのID、Production文書のパス、結び付いた素材のID、問い合わせたSource Tick、既約分数の分子と分母を10進文字列で返す。保存済みの `pitchPolicy` の値は `followRate` あるいは `preserve`。サンプリングと音程処理はホストが決める。読み取りではパッケージのバイト列を変更しない。
+
+```ts
+const phase = project.inspectFitAudioRegionFrame("take-region", 2, 64);
+console.log(phase.sourceFrame.numerator, phase.sourceFrame.denominator);
+```
+
+```python
+phase = project.inspect_fit_audio_region_frame("take-region", 2, 64)
+print(phase.source_frame.numerator, phase.source_frame.denominator)
+```
+
+検査上限はリージョンの探索に適用する。引数が無効な場合やTickが範囲外の場合は `SDK.INVALID_ARGUMENT`。リージョンが見つからない場合や素材の結び付けがない場合は `SDK.UNRESOLVED_RESOURCE`。nativeリージョンでは `SDK.UNSUPPORTED_FORMAT`。無効なタイミングや音程方針、素材範囲を超えた切り出しでは `SDK.INVALID_MANIFEST`。探索の上限に達すると `SDK.RESOURCE_LIMIT`. [実行できる参考テスト](../../../../tools/check_production_wave_binding.py)
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 保存済みサイドチェーンと実際のネイティブ入力を照合する
 

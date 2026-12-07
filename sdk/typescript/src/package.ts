@@ -391,6 +391,8 @@ export interface OstfpVisitPlaybackInspection {
 }
 
 export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
+  /** Read a bound fit Region's exact source frame at an in-range Source Tick. */
+  inspectFitAudioRegionFrame(regionId: string, sourceTick: number, maxChecks: number): OstfpFitAudioRegionFrame;
   inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement;
   inspectNativeAudioRegionPlacements(regionIds: readonly string[], maxChecks: number): readonly OstfpNativeAudioRegionPlacement[];
   inspectPreparedSessionRoute(): Readonly<{ planId: string; visitId: string; anchorIndex: number;
@@ -1360,6 +1362,13 @@ export function frameFraction(n: bigint, d: bigint): FrameFraction | null {
   return numerator < fractionLimit && denominator < fractionLimit ? [numerator, denominator] : null;
 }
 
+function fitRegionPhase(region: RecordValue, offset: number): FrameFraction {
+  const duration = BigInt(region.durationTicks as number);
+  const numerator = BigInt(region.sourceStartFrame as number) * duration +
+    BigInt(region.sourceFrameCount as number) * BigInt(offset);
+  return frameFraction(numerator, duration)!;
+}
+
 export function bpmFraction(bpm: number): FrameFraction {
   const bits = new DataView(new ArrayBuffer(8));
   bits.setFloat64(0, bpm);
@@ -1419,6 +1428,17 @@ export interface CoreSourceFramePosition {
   readonly denominator: string;
   /** Nearest sample index, rounded to the even index at exact half frames. */
   readonly sampleFrame: number;
+}
+
+/** Exact source frame of a bound fit Audio Region at an authored Source Tick. */
+export interface OstfpFitAudioRegionFrame {
+  readonly regionId: string;
+  readonly channelId: string;
+  readonly documentPath: string;
+  readonly sourceAssetId: string;
+  readonly sourceTick: number;
+  readonly sourceFrame: Readonly<{ numerator: string; denominator: string }>;
+  readonly pitchPolicy: "followRate" | "preserve";
 }
 
 /** Exact positions of a saved native Audio Region and its bound source crop. */
@@ -2308,12 +2328,10 @@ function validateAudioCompMaps(
           const count = BigInt(candidate.sourceFrameCount as number);
           const frame = BigInt(candidate.sourceStartFrame as number);
           const offset = BigInt(start - (candidate.startTick as number));
-          const idealStart = frameFraction(frame * duration + count * offset, duration);
-          const idealEnd = frameFraction(frame * duration + count * (offset + BigInt(end - start)), duration);
-          if (idealStart !== null && idealEnd !== null) {
-            const serialize = ([n, d]: FrameFraction) => Object.freeze({ numerator: n.toString(), denominator: d.toString() });
-            idealFrameRange = Object.freeze({ start: serialize(idealStart), end: serialize(idealEnd) });
-          }
+          const candidateStart = candidate.startTick as number;
+          const serialize = ([n, d]: FrameFraction) => Object.freeze({ numerator: n.toString(), denominator: d.toString() });
+          idealFrameRange = Object.freeze({ start: serialize(fitRegionPhase(candidate, start - candidateStart)),
+            end: serialize(fitRegionPhase(candidate, end - candidateStart)) });
           status = (BigInt(region.sourceStartFrame as number) - frame) * duration === count * offset &&
             BigInt(region.sourceFrameCount as number) * duration === count * BigInt(end - start) ? "exact" : "differs";
         } else if (candidate.playbackMode === "native") {
@@ -3839,6 +3857,46 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
       targetPortId: requiredString(connection.targetPortId), gainDb, tapPoint, followMute, enabled });
   }
 
+  function inspectFitAudioRegionFrame(regionId: string, sourceTick: number, maxChecks: number): OstfpFitAudioRegionFrame {
+    if (typeof regionId !== "string" || !regionId ||
+        !integerIn(sourceTick, 0, Number.MAX_SAFE_INTEGER) || !integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an Audio Region ID, a nonnegative Source Tick and a check limit.");
+    }
+    if (!productionDocument || !routingIndex || path === null) {
+      throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Fit Audio Region inspection requires Production.");
+    }
+    for (const region of records(productionDocument.audioRegions ?? [])) {
+      if (maxChecks-- <= 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Fit Audio Region check limit exceeded.");
+      if (region.id !== regionId) continue;
+      if (region.playbackMode !== "fit") {
+        throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Fit Audio Region inspection requires fit playback.");
+      }
+      const { startTick, durationTicks, pitchPolicy } = region;
+      if (!integerIn(startTick, 0, Number.MAX_SAFE_INTEGER) ||
+          !integerIn(durationTicks, 1, Number.MAX_SAFE_INTEGER - startTick) ||
+          (pitchPolicy !== "followRate" && pitchPolicy !== "preserve")) {
+        invalid("Invalid fit Audio Region timing or pitch policy.");
+      }
+      const offset = sourceTick - startTick;
+      if (offset < 0 || offset >= durationTicks) {
+        throw new SdkError("SDK.INVALID_ARGUMENT", "Source Tick is outside the fit Audio Region.");
+      }
+      const channelId = requiredString(region.channelId);
+      const sourceAssetId = requiredString(region.sourceAssetId);
+      const asset = registries.get(path)!.resources.get(sourceAssetId);
+      const status = audioRegionSourceStatus(region, routingIndex.channels.get(channelId), asset,
+        bindings.has(bindingKey(path, "productionAsset", sourceAssetId)));
+      if (status === "source-frame-range") invalid("The saved Audio Region crop exceeds its source.");
+      if (status !== "bound") {
+        throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region requires an owning channel and a bound audio source.");
+      }
+      const [numerator, denominator] = fitRegionPhase(region, offset);
+      return Object.freeze({ regionId, channelId, documentPath: path, sourceAssetId, sourceTick,
+        sourceFrame: Object.freeze({ numerator: numerator.toString(), denominator: denominator.toString() }), pitchPolicy });
+    }
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The saved Audio Region could not be resolved.");
+  }
+
   function inspectNativeAudioRegionPlacements(regionIds: readonly string[], maxChecks: number): readonly OstfpNativeAudioRegionPlacement[] {
     if (!Array.isArray(regionIds) || !integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Audio Region IDs and a check limit.");
@@ -3920,6 +3978,7 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     requiredOpaqueDocumentPaths: Object.freeze(requiredOpaque),
     unresolvedExternalAssetIds: Object.freeze([...external]),
     playback, storedRenderers,
+    inspectFitAudioRegionFrame,
     inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement {
       return inspectNativeAudioRegionPlacements([regionId], maxChecks)[0]!;
     },

@@ -60,7 +60,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Interpretar la expresión y procesar audio](audio.md) | 5 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 93 |
-| [Abrir proyectos y resolver recursos](archive.md) | 156 |
+| [Abrir proyectos y resolver recursos](archive.md) | 157 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 52 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
@@ -381,6 +381,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
 | [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
 | [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Relacionar la posición de reproducción de una región fit con el cursor de la forma de onda | Leer el fotograma exacto como fracción y consultar la política de tono guardada. |
 | [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
 | [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
 | [OstfpFixedVisitMidiEvent](archive.md#ostfpfixedvisitmidievent) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
@@ -539,6 +540,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
 | [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | Muestra qué valor de parámetro se aplica en la posición del cursor. | Relaciona el carril y el destino de control con el origen del valor y el resultado evaluado. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Relacionar la posición de reproducción de una región fit con el cursor de la forma de onda | Leer el fotograma exacto como fracción y consultar la política de tono guardada. |
 | [OstfpFitPhase](archive.md#ostfpfitphase) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
 | [OstfpFrameFraction](archive.md#ostfpframefraction) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
 | [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | Elige una toma durante la ejecución según la selección manual o el orden de activación. | Indica las condiciones de selección en vivo y consulta el montaje, la región elegida y los motivos de cualquier alternativa. |
@@ -1299,6 +1301,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpCoreResourceStructureDiagnostic](archive.md#ostfpcoreresourcestructurediagnostic) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
 | [OstfpCoreResourceStructureInspection](archive.md#ostfpcoreresourcestructureinspection) | Encuentra declaraciones de recursos inválidas en una partitura incluida. | Usa el miembro y la ubicación del diagnóstico para encontrar la declaración que debes corregir. |
 | [OstfpDocumentBytes](archive.md#ostfpdocumentbytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Relacionar la posición de reproducción de una región fit con el cursor de la forma de onda | Leer el fotograma exacto como fracción y consultar la política de tono guardada. |
 | [OstfpFitPhase](archive.md#ostfpfitphase) | Localiza el punto de lectura al empezar a reproducir dentro de una región de audio. | Consulta las fases inicial y final y las fracciones de frame para decidir el redondeo y cómo tratar el final del recurso. |
 | [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
 | [OstfpFixedVisitGate](archive.md#ostfpfixedvisitgate) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |

@@ -9211,5 +9211,11 @@
   "曲の尺に合わせて再生するAudio Regionを、元の曲位置から素材の選択範囲へ割り当てた。再生速度に応じて音程が変わるfollowRateで線形ゲインを適用し、WindowsのJavaScript・Pythonで48 kHzの110フレーム、Visit上書き解除、保存とUndoを照合した。": "The reference hosts map an Audio Region fitted to the song duration from the original song position to the selected source window. They apply linear gain with followRate, where pitch follows playback speed. JavaScript and Python on Windows compared 110 frames at 48 kHz and checked clearing the Visit override, Save and Undo.",
   "検出経路のfit Audio Regionでゲインを保持する": "Preserve gain on a fit Audio Region in the detector path",
   "同じ検出元トラックでnativeとfitのリージョンを重ね、fitだけをミュートした。nativeは検出器に届き続け、共通のFIRには前のフレームのfit信号が1フレームだけ残る。WindowsのJavaScript・Pythonで110ステレオフレーム、反復、Visit上書き解除、保存とUndoを照合した。": "The test layers native and fit Regions on the same detector source track and mutes only the fit Region. The native Region continues to feed the detector, and the shared FIR retains the previous fit sample for one frame. JavaScript and Python on Windows compared 110 stereo frames and checked repeating, clearing the Visit override, Save and Undo.",
-  "重なったAudio Regionの片方だけをミュートする": "Mute one of two overlapping Audio Regions"
+  "重なったAudio Regionの片方だけをミュートする": "Mute one of two overlapping Audio Regions",
+  "fitリージョンの再生位置を波形のカーソルに対応付けたい": "Map a fit Region's playback position to the waveform cursor",
+  "fitリージョンの再生位置を波形のカーソルに対応付けたい。": "Map a fit Region's playback position to the waveform cursor.",
+  "fitリージョンの指定Source Tickから、元素材の正確なフレーム位置と音程方針を取得する。": "Read an exact source position and pitch policy for a fit Region at the requested Source Tick.",
+  "fitリージョンの素材フレーム位置を分数で取得する": "Read fit Region source positions as fractions",
+  "元素材の正確なフレーム位置を分数として取得し、保存された音程方針も確認できる。": "Read the exact source frame as a fraction and check the stored pitch policy.",
+  "指定したSource Tickに対応する素材フレームを丸めずに読むAPIを追加した。素材フレーム5から62フレームを3 Tickに割り当てた例では、開始から1 Tick後は77/3フレームになる。WindowsのJavaScript・Pythonで両方の音程方針、開始と終端の範囲、対象外の再生方式、参照先と検査予算の診断を照合した。": "The new API reads the source frame for a Source Tick without rounding. With 62 frames beginning at source frame 5 fitted to 3 Ticks, the position one Tick after the start is 77/3. JavaScript and Python on Windows verified both pitch policies, the Region boundaries, unsupported playback modes, and lookup or work-limit diagnostics."
 }

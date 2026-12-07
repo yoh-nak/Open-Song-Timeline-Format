@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2510
+[All entries](PROGRESS.md) · 2501–2511
+
+<a id="fitリージョンの素材フレーム位置を分数で取得する"></a>
+## Read fit Region source positions as fractions
+
+The new API reads the source frame for a Source Tick without rounding. With 62 frames beginning at source frame 5 fitted to 3 Ticks, the position one Tick after the start is 77/3. JavaScript and Python on Windows verified both pitch policies, the Region boundaries, unsupported playback modes, and lookup or work-limit diagnostics.
 
 <a id="重なったaudio-regionの片方だけをミュートする"></a>
 ## Mute one of two overlapping Audio Regions

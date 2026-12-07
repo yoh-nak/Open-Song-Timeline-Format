@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## fitリージョンの素材フレーム位置を分数で取得する
+
+指定したSource Tickに対応する素材フレームを丸めずに読むAPIを追加した。素材フレーム5から62フレームを3 Tickに割り当てた例では、開始から1 Tick後は77/3フレームになる。WindowsのJavaScript・Pythonで両方の音程方針、開始と終端の範囲、対象外の再生方式、参照先と検査予算の診断を照合した。
+
 ## 重なったAudio Regionの片方だけをミュートする
 
 同じ検出元トラックでnativeとfitのリージョンを重ね、fitだけをミュートした。nativeは検出器に届き続け、共通のFIRには前のフレームのfit信号が1フレームだけ残る。WindowsのJavaScript・Pythonで110ステレオフレーム、反復、Visit上書き解除、保存とUndoを照合した。

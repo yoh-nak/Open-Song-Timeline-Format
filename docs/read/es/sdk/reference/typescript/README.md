@@ -59,7 +59,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Interpretar la expresión y procesar audio](audio.md) | 6 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 28 |
 | [Leer Lite y convertir formatos](migrate.md) | 61 |
-| [Abrir proyectos y resolver recursos](archive.md) | 136 |
+| [Abrir proyectos y resolver recursos](archive.md) | 137 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 42 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 7 |
 
@@ -335,6 +335,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) | Crea un paquete de borrador a partir de un proyecto 5.4. | Obtén el ZIP migrado para una versión compatible y rastrea su origen. |
 | [ObservationEvidenceOptions](evidence.md#observationevidenceoptions) | Reproduce una observación del paquete con las pruebas indicadas. | Obtén el resultado recalculado con las referencias del paquete y las fuentes externas aportadas. |
 | [openProject](archive.md#openproject) | Abrir una partitura o proyecto conservando sus bytes originales. | Detecta el formato y la versión en los bytes. Accede a la partitura suelta o usa el identificador del paquete para consultar la partitura y los recursos internos. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Relacionar la posición de reproducción de una región fit con el cursor de la forma de onda | Leer el fotograma exacto como fracción y consultar la política de tono guardada. |
 | [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
 | [OstfpInspection](archive.md#ostfpinspection) | Explora la partitura y los recursos de un proyecto. | Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales. |
 | [OstfpLimits](archive.md#ostfplimits) | Limita el consumo de memoria al abrir un proyecto grande. | Fija límites adecuados para el tamaño del archivo, número de miembros y volumen descomprimido. |
@@ -463,6 +464,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
 | [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | Muestra qué valor de parámetro se aplica en la posición del cursor. | Relaciona el carril y el destino de control con el origen del valor y el resultado evaluado. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Relacionar la posición de reproducción de una región fit con el cursor de la forma de onda | Leer el fotograma exacto como fracción y consultar la política de tono guardada. |
 | [OstfpLiveAudioInspection](archive.md#ostfpliveaudioinspection) | Elige una toma durante la ejecución según la selección manual o el orden de activación. | Indica las condiciones de selección en vivo y consulta el montaje, la región elegida y los motivos de cualquier alternativa. |
 | [OstfpLiveAudioOptions](archive.md#ostfpliveaudiooptions) | Elige una toma durante la ejecución según la selección manual o el orden de activación. | Indica las condiciones de selección en vivo y consulta el montaje, la región elegida y los motivos de cualquier alternativa. |
 | [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | Colocar una región guardada con su audio original y tiempo exacto | Leer el audio referenciado, el intervalo de recorte, la frecuencia de muestreo y las posiciones exactas de inicio y fin. |
@@ -1087,6 +1089,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpAudioVisitSegment](archive.md#ostfpaudiovisitsegment) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
 | [OstfpAudioVisitSlice](archive.md#ostfpaudiovisitslice) | Averigua qué toma y pasaje suenan durante repeticiones o saltos. | Asocia cada Visit con su intervalo en la partitura y sigue el montaje elegido y los tramos de los recursos usados. |
 | [OstfpAutomationValue](archive.md#ostfpautomationvalue) | Muestra qué valor de parámetro se aplica en la posición del cursor. | Relaciona el carril y el destino de control con el origen del valor y el resultado evaluado. |
+| [OstfpFitAudioRegionFrame](archive.md#ostfpfitaudioregionframe) | Relacionar la posición de reproducción de una región fit con el cursor de la forma de onda | Leer el fotograma exacto como fracción y consultar la política de tono guardada. |
 | [OstfpFixedVisitEvents](archive.md#ostfpfixedvisitevents) | Programa notas y eventos MIDI que cruzan límites de Visits finitas. | Relaciona el inicio y fin de notas y los eventos discretos de la Visit con las pistas, clips y notas originales. |
 | [OstfpInspection](archive.md#ostfpinspection) | Explora la partitura y los recursos de un proyecto. | Abre el proyecto con la operación de su versión para examinar partitura, miembros y referencias conservando los bytes originales. |
 | [OstfpLimits](archive.md#ostfplimits) | Limita el consumo de memoria al abrir un proyecto grande. | Fija límites adecuados para el tamaño del archivo, número de miembros y volumen descomprimido. |

@@ -1560,6 +1560,24 @@ The budget covers the Region lookup and tempo integration. An invalid argument y
 
 Use `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` or Python's `project.inspect_native_audio_region_placements(region_ids, max_checks)` to schedule several native Regions. The immutable result follows the requested order, including repeated IDs. The SDK looks up the Regions in one pass and integrates each distinct endpoint once per sample rate with a shared check budget. Empty input returns an empty result. An unresolved or unsupported Region fails the whole request.
 
+## Read the source frame of a fit Audio Region
+
+Use `project.inspectFitAudioRegionFrame(regionId, sourceTick, maxChecks)` or `project.inspect_fit_audio_region_frame(region_id, source_tick, max_checks)` to position a waveform cursor or a resampler for a saved fit Region. Pass an integer Source Tick in the Region's half-open interval. A 62-frame crop starting at source frame 5 and spanning 3 Ticks maps one Tick after the Region start to 77/3.
+
+The immutable `OstfpFitAudioRegionFrame` gives the Region and channel IDs, Production document path and bound asset ID, the queried Source Tick, and the reduced numerator and denominator as decimal strings. It also exposes the saved `pitchPolicy` as `followRate` or `preserve`. The host chooses its sampling and pitch processing. The query leaves the package byte-for-byte intact.
+
+```ts
+const phase = project.inspectFitAudioRegionFrame("take-region", 2, 64);
+console.log(phase.sourceFrame.numerator, phase.sourceFrame.denominator);
+```
+
+```python
+phase = project.inspect_fit_audio_region_frame("take-region", 2, 64)
+print(phase.source_frame.numerator, phase.source_frame.denominator)
+```
+
+The check limit bounds the Region lookup. Invalid arguments and out-of-range Ticks yield `SDK.INVALID_ARGUMENT`. Missing regions or unbound media yield `SDK.UNRESOLVED_RESOURCE`. A native Region yields `SDK.UNSUPPORTED_FORMAT`. Invalid timing, pitch policy or a crop beyond the asset yields `SDK.INVALID_MANIFEST`. Exhausting the lookup allowance yields `SDK.RESOURCE_LIMIT`. [Runnable reference test](../../../../tools/check_production_wave_binding.py)
+
 ## Check a saved sidechain against a live native input
 
 Call `project.inspectNativeSidechainBinding(connectionId, port)` or Python's `project.inspect_native_sidechain_binding(connection_id, port)`. Pass an `OstfpNativeSidechainPort` built from one observed sidechain input on the loaded device. Supply the project device ID, native format, plug-in ID, port ID and positive integer channel count. The host supplies the saved port identifier corresponding to the observed port and rechecks it after a device or bus configuration change. Compare exact identifiers and never infer port identity from a name.

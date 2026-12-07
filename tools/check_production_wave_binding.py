@@ -1278,6 +1278,34 @@ def check_visit_sidechain_detector(detached, directory):
             else:
                 raise AssertionError("Visit editing must reject feedback between detector Buses")
         if label == "stereo-region-fir-fit":
+            phase_production = json.loads(encode(production))
+            phase_region = next(row for row in phase_production["audioRegions"] if row["id"] == "take-region")
+            phase_region.update(startTick=1, sourceFrameCount=62, pitchPolicy="preserve")
+            phase_archive = write_with_production(members.copy(), json.loads(encode(manifest)), phase_production)
+            (directory / "visit-sidechain-fit-frame-query.ostfp").write_bytes(phase_archive)
+            phase_view = inspect_edition_ostfp(phase_archive, LIMITS)
+            for tick, numerator, denominator in ((1, "5", "1"), (2, "77", "3"), (3, "139", "3")):
+                phase = phase_view.inspect_fit_audio_region_frame("take-region", tick, 64)
+                assert (phase.region_id, phase.channel_id, phase.document_path, phase.source_asset_id,
+                        phase.source_tick, phase.pitch_policy) == ("take-region", "take-track", PRODUCTION, "take", tick, "preserve")
+                assert (phase.source_frame.numerator, phase.source_frame.denominator) == (numerator, denominator)
+            follow_rate = view.inspect_fit_audio_region_frame("take-region", 1, 64)
+            assert (follow_rate.pitch_policy, follow_rate.source_frame.numerator, follow_rate.source_frame.denominator) == (
+                "followRate", "26", "1")
+            for region_id, tick, limit, code in (
+                ("take-region", 0, 64, "SDK.INVALID_ARGUMENT"),
+                ("take-region", 4, 64, "SDK.INVALID_ARGUMENT"),
+                ("take-region", 2, 0, "SDK.RESOURCE_LIMIT"),
+                ("room-region", 2, 64, "SDK.UNSUPPORTED_FORMAT"),
+                ("absent-region", 2, 64, "SDK.UNRESOLVED_RESOURCE"),
+            ):
+                try:
+                    phase_view.inspect_fit_audio_region_frame(region_id, tick, limit)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == code, failure
+                else:
+                    raise AssertionError(f"Fit frame query must refuse {code}")
+            assert phase_view.original.copy_bytes() == phase_archive
             for suffix, code in (("preserve", "SDK.UNSUPPORTED_FORMAT"), ("invalid-crop", "SDK.INVALID_STRUCTURE")):
                 unsupported = json.loads(encode(production))
                 region = next(row for row in unsupported["audioRegions"] if row["id"] == "take-region")

@@ -1634,6 +1634,25 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 用途 `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` ，Python 中使用 `project.inspect_native_audio_region_placements(region_ids, max_checks)` 可用于安排多个原生区域。不可变的结果按请求顺序返回，包括重复 ID。SDK 只遍历一次查找区域，在统一检查预算内，按采样率对每个不同的端点积分一次。空输入返回空结果。如果有区域无法解析或不受支持，则整个请求失败。
 
+<a id="read-the-source-frame-of-a-fit-audio-region"></a>
+## 读取 fit 音频区段的素材帧
+
+用途 `project.inspectFitAudioRegionFrame(regionId, sourceTick, maxChecks)` 或 `project.inspect_fit_audio_region_frame(region_id, source_tick, max_checks)` 来定位已保存 fit 区段的波形游标或重采样器。请传入不含结束点的区段范围内的整数源节拍。如果从素材第 5 帧开始裁剪 62 帧并分配到 3 个 Tick，区段开始后 1 Tick 对应 77/3 帧。
+
+不可变的 `OstfpFitAudioRegionFrame` 返回区段和通道 ID、Production 文档路径、已绑定素材 ID、查询的源节拍以及作为十进制字符串的最简分子和分母。已保存的 `pitchPolicy` 为 `followRate` 或 `preserve`。采样与音高处理由宿主决定。查询原样保留包的字节。
+
+```ts
+const phase = project.inspectFitAudioRegionFrame("take-region", 2, 64);
+console.log(phase.sourceFrame.numerator, phase.sourceFrame.denominator);
+```
+
+```python
+phase = project.inspect_fit_audio_region_frame("take-region", 2, 64)
+print(phase.source_frame.numerator, phase.source_frame.denominator)
+```
+
+检查上限限制区段查找。参数无效或源节拍超出范围时返回 `SDK.INVALID_ARGUMENT`。区段不存在或素材未绑定时返回 `SDK.UNRESOLVED_RESOURCE`。native 区段返回 `SDK.UNSUPPORTED_FORMAT`。时间或音高策略无效、裁剪超出素材时返回 `SDK.INVALID_MANIFEST`。用尽查找预算时返回 `SDK.RESOURCE_LIMIT`. [可运行的参考测试](../../../../tools/check_production_wave_binding.py)
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 将已保存侧链与实际原生输入进行核对
 

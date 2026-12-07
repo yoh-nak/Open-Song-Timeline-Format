@@ -869,6 +869,30 @@ async function checkVisitSidechainDetector(limits) {
       const updated = await clear(view.original);
       assert.deepEqual(updated.copyBytes(), (await readArchive("stereo-bus-nested-automation-cleared")).copyBytes());
     }
+    if (label === "stereo-region-fir-fit") {
+      const phaseArchive = await readArchive("fit-frame-query");
+      const phaseView = await inspectEditionOstfp(phaseArchive.copyBytes(), limits);
+      for (const [sourceTick, numerator, denominator] of [[1, "5", "1"], [2, "77", "3"], [3, "139", "3"]]) {
+        const phase = phaseView.inspectFitAudioRegionFrame("take-region", sourceTick, 64);
+        assert.deepEqual(phase, { regionId: "take-region", channelId: "take-track", documentPath: "mix/production.json",
+          sourceAssetId: "take", sourceTick, pitchPolicy: "preserve", sourceFrame: { numerator, denominator } });
+        assert.ok(Object.isFrozen(phase) && Object.isFrozen(phase.sourceFrame));
+      }
+      const followRate = view.inspectFitAudioRegionFrame("take-region", 1, 64);
+      assert.equal(followRate.pitchPolicy, "followRate");
+      assert.deepEqual(followRate.sourceFrame, { numerator: "26", denominator: "1" });
+      for (const [regionId, tick, limit, code] of [
+        ["take-region", 0, 64, "SDK.INVALID_ARGUMENT"],
+        ["take-region", 4, 64, "SDK.INVALID_ARGUMENT"],
+        ["take-region", 2, 0, "SDK.RESOURCE_LIMIT"],
+        ["room-region", 2, 64, "SDK.UNSUPPORTED_FORMAT"],
+        ["absent-region", 2, 64, "SDK.UNRESOLVED_RESOURCE"],
+      ]) {
+        assert.throws(() => phaseView.inspectFitAudioRegionFrame(regionId, tick, limit),
+          failure => failure.diagnostic?.code === code);
+      }
+      assert.deepEqual(phaseView.original.copyBytes(), phaseArchive.copyBytes());
+    }
     if (powerPan) assert.deepEqual(archive.copyBytes(), (await readArchive("stereo-bus-mixed-unity")).copyBytes());
     if (powerDownmix) assert.deepEqual(archive.copyBytes(), (await readArchive("mono-bus-downmix-average")).copyBytes());
     if (boundFir) {

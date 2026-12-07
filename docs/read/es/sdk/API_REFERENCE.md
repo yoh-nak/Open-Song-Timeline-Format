@@ -1634,6 +1634,25 @@ El presupuesto cubre la búsqueda de la región y la integración del tempo. Un 
 
 Uso `project.inspectNativeAudioRegionPlacements(regionIds, maxChecks)` o, en Python, `project.inspect_native_audio_region_placements(region_ids, max_checks)` para programar varias regiones nativas. El resultado inmutable respeta el orden solicitado, incluidos los ID repetidos. El SDK busca las regiones en una pasada e integra una vez cada extremo distinto por frecuencia de muestreo con un presupuesto compartido. Una entrada vacía devuelve un resultado vacío. Una región sin resolver o sin compatibilidad hace fallar toda la petición.
 
+<a id="read-the-source-frame-of-a-fit-audio-region"></a>
+## Leer el fotograma de origen de una región de audio fit
+
+Uso `project.inspectFitAudioRegionFrame(regionId, sourceTick, maxChecks)` o `project.inspect_fit_audio_region_frame(region_id, source_tick, max_checks)` para colocar el cursor de una forma de onda o el remuestreador de una región fit guardada. Pase un Source Tick entero del intervalo que excluye el final de la región. Para un recorte de 62 fotogramas a partir del fotograma 5 que abarca 3 Ticks, un Tick después del inicio corresponde a 77/3.
+
+El tipo inmutable `OstfpFitAudioRegionFrame` devuelve los ID de región y canal, la ruta del documento Production, el ID del recurso enlazado, el Source Tick consultado y el numerador y denominador reducidos como cadenas decimales. También muestra el `pitchPolicy` como `followRate` o `preserve`. El host elige el muestreo y el procesamiento de tono. La consulta conserva los bytes del paquete.
+
+```ts
+const phase = project.inspectFitAudioRegionFrame("take-region", 2, 64);
+console.log(phase.sourceFrame.numerator, phase.sourceFrame.denominator);
+```
+
+```python
+phase = project.inspect_fit_audio_region_frame("take-region", 2, 64)
+print(phase.source_frame.numerator, phase.source_frame.denominator)
+```
+
+El límite de comprobación acota la búsqueda de la región. Los argumentos inválidos y los Ticks fuera del intervalo devuelven `SDK.INVALID_ARGUMENT`. Las regiones ausentes o los medios sin enlace devuelven `SDK.UNRESOLVED_RESOURCE`. Una región nativa devuelve `SDK.UNSUPPORTED_FORMAT`. Una temporización o política de tono inválida, o un recorte que supera el recurso, devuelve `SDK.INVALID_MANIFEST`. Al agotar el límite de búsqueda se devuelve `SDK.RESOURCE_LIMIT`. [Prueba de referencia ejecutable](../../../../tools/check_production_wave_binding.py)
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## Comprobar una cadena lateral guardada frente a una entrada nativa activa
 

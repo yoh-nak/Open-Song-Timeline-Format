@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2510
+[Todos los registros](PROGRESS.md) · 2501–2511
+
+<a id="fitリージョンの素材フレーム位置を分数で取得する"></a>
+## Leer las posiciones de origen de regiones fit como fracciones
+
+La API lee sin redondear el fotograma de origen de un Source Tick. Con 62 fotogramas desde el fotograma 5 ajustados a 3 Ticks, la posición un Tick después del inicio es 77/3. JavaScript y Python en Windows verificaron ambas políticas de tono, los límites de la región, el modo de reproducción no compatible y los diagnósticos de búsqueda y límite de trabajo.
 
 <a id="重なったaudio-regionの片方だけをミュートする"></a>
 ## Silenciar una de dos regiones de audio superpuestas
