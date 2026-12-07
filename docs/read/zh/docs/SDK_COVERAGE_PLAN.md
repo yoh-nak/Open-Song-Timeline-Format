@@ -645,6 +645,8 @@ WAV 限幅器在 PCM16 量化后也应用上限。Windows 验证位于 PCM16 量
 
 可选独立 CLAP 限幅器通过 CLAP 延迟扩展报告配置的前瞻长度。Windows 宿主试验核对两种采样率下的 48 和 45 帧、音频对齐与重新激活。独立验证器通过该固定设置预览的所有适用检查。生产 DAW 延迟补偿尚未验证。 [CLAP 延迟与源代码](../sdk/portable-dsp/README.md#clap-lookahead-limiter)
 
+CLAP 宿主回归测试在两种激活采样率下比较规则与不规则块长的前瞻限制器立体声输出，也检查原位缓冲区处理。
+
 x86-64 适配器仅在音频处理期间将次正规值清零。Windows 宿主验证成功和被拒的块处理后线程状态均恢复。可独立使用的 Portable DSP 限幅器保留原有数值契约。
 
 独立 C++ 乐器基础组件以相对于块的音符事件渲染一个正弦波声部，输出交错或平面 Float32。Windows 验证事件顺序、跨块起音与释放、独立音符 ID，以及切换布局后输出一致。 [SineVoice API 与可运行示例](../sdk/portable-dsp/README.md#standalone-sine-voice)

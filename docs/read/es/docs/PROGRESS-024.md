@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2351
+[Todos los registros](PROGRESS.md) · 2301–2352
+
+<a id="先読みリミッターのブロック分割を照合する"></a>
+## Comparar distintas divisiones de bloques del limitador con anticipación
+
+El host CLAP de referencia divide la entrada estéreo a 48 kHz y 44,1 kHz en bloques regulares e irregulares y compara la salida muestra a muestra. También comprueba el procesamiento con el mismo búfer de entrada y salida. La publicación formal queda en espera.
 
 <a id="試聴結果と計測svgに拍子変更を示す"></a>
 ## Mostrar cambios de compás en la escucha y en el SVG de medición

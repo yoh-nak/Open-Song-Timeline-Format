@@ -645,6 +645,8 @@ El servidor MCP local descubre por separado la herramienta WAV con anticipación
 
 El limitador CLAP independiente opcional informa su anticipación configurada mediante la extensión de latencia de CLAP. La prueba con anfitrión en Windows comprobó 48 y 45 fotogramas en dos frecuencias, la alineación del audio y la reactivación. El validador independiente superó todas las comprobaciones aplicables a esta vista previa de ajustes fijos. Falta verificar la compensación de latencia en un DAW de producción. [Latencia y código fuente de CLAP](../sdk/portable-dsp/README.md#clap-lookahead-limiter)
 
+La prueba de regresión del host CLAP compara la salida estéreo exacta del limitador con anticipación en bloques regulares e irregulares, con procesamiento en el mismo búfer y con ambas frecuencias de muestreo de activación.
+
 El adaptador x86-64 restringe el vaciado a cero de valores subnormales al procesamiento de audio. El anfitrión de Windows verifica que el estado original del hilo se restaure tras bloques correctos y rechazados. El limitador Portable DSP, utilizable de forma independiente, mantiene su contrato numérico.
 
 El componente instrumental C++ autónomo renderiza una voz senoidal a partir de eventos de nota relativos al bloque en Float32 intercalado o planar. Windows verificó el orden de eventos, ataque y liberación entre bloques, ID de nota independientes y salidas coincidentes al cambiar la disposición. [API y ejemplo ejecutable de SineVoice](../sdk/portable-dsp/README.md#standalone-sine-voice)

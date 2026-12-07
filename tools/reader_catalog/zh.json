@@ -1,4 +1,7 @@
 {
+  "The CLAP host regression compares the lookahead limiter's exact stereo output across regular and irregular block lengths, including in-place buffers and both activation sample rates.": "CLAP 宿主回归测试在两种激活采样率下比较规则与不规则块长的前瞻限制器立体声输出，也检查原位缓冲区处理。",
+  "CLAPの参照ホストで、48 kHzと44.1 kHzのステレオ入力を一定長と不揃いなブロックに分け、出力をサンプル単位で比較する。入出力に同じバッファーを使った場合も照合する。正式リリースは保留。": "CLAP 参考宿主将 48 kHz 和 44.1 kHz 的立体声输入拆分成规则块和不规则块，逐样本比较输出，并验证输入输出共用缓冲区的情形。正式发布暂缓。",
+  "先読みリミッターのブロック分割を照合する": "对照前瞻限制器的不同块划分",
   "The optional audition score clock reports authored meter changes inside the excerpt with exact frame positions. Measurement SVGs label the new time signature and combine coincident tempo and meter marks.": "可选的试听乐曲时钟会报告区间内的拍号变化及其精确音频帧位置。测量 SVG 显示新拍号，并合并位置相同的速度与拍号标记。",
   "試聴範囲内の拍子変更について、Source Tickと正確な音声フレーム位置をスコアクロックへ出力する。計測SVGにも変更後の拍子を示し、テンポ変更と同じ位置ではマーカーを共有する。正式リリースは保留。": "乐曲时钟会输出试听区间内拍号变化的 Source Tick 和精确音频帧位置。测量 SVG 也显示新拍号，与同一位置的速度变化共用标记。正式发布暂缓。",
   "試聴結果と計測SVGに拍子変更を示す": "在试听结果和测量 SVG 中显示拍号变化",

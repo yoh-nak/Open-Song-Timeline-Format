@@ -645,6 +645,8 @@ The local MCP server discovers the compensated WAV lookahead tool separately. Wi
 
 The optional independent CLAP limiter reports its configured lookahead through the CLAP latency extension. The Windows host test checked 48 and 45 frames at the two sample rates, audio alignment, and reactivation. The independent validator passed all applicable checks for this fixed-settings preview. Production DAW latency compensation remains unverified. [CLAP latency and source](../sdk/portable-dsp/README.md#clap-lookahead-limiter)
 
+The CLAP host regression compares the lookahead limiter's exact stereo output across regular and irregular block lengths, including in-place buffers and both activation sample rates.
+
 The x86-64 adapter scopes subnormal flushing to audio processing. The Windows host verifies the original thread state after successful and rejected blocks. The underlying independently usable Portable DSP limiter retains its existing numerical contract.
 
 The standalone C++ instrument primitive renders one sine voice from block-relative note events into interleaved or planar Float32. Windows verified event ordering, attack and release across blocks, independent note IDs and matching outputs when switching layouts. [SineVoice API and runnable example](../sdk/portable-dsp/README.md#standalone-sine-voice)

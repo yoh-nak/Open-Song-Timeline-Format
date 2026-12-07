@@ -500,7 +500,8 @@ bool check_limiter_audio(const clap_plugin_t* plugin, uint32_t latency) {
         !ports->get(plugin, 0, true, &in_port) || !ports->get(plugin, 0, false, &out_port) ||
         in_port.channel_count != 2 || out_port.channel_count != 2 || in_port.in_place_pair != out_port.id) return false;
 
-    std::array<float, 64> left{.5f, .5f, 4}, right{.25f, -.25f, 2}, out_left{}, out_right{};
+    constexpr uint32_t frames = 192;
+    std::array<float, frames> left{.5f, .5f, 4}, right{.25f, -.25f, 2}, out_left{}, out_right{};
     auto run = [&](uint32_t offset, uint32_t frames, bool in_place = false) {
         float* input[]{left.data() + offset, right.data() + offset};
         float* output[]{out_left.data() + offset, out_right.data() + offset};
@@ -526,6 +527,29 @@ bool check_limiter_audio(const clap_plugin_t* plugin, uint32_t latency) {
         out_left[latency + 2] != 1 || out_right[latency + 2] != .5f) return false;
     plugin->reset(plugin);
     if (!run(0, 1, true) || left[0] != 0 || right[0] != 0) return false;
+
+    // The same stereo peaks cross different host block boundaries and traverse the look-ahead history.
+    left.fill(.125f);
+    right.fill(-.25f);
+    for (uint32_t frame : {2u, 20u, 63u, 64u, 104u, 127u}) left[frame] = 4;
+    for (uint32_t frame : {3u, 21u, 65u, 75u, 128u}) right[frame] = -2;
+    const auto source_left = left, source_right = right;
+    const auto run_partition = [&](std::initializer_list<uint32_t> partition, bool in_place) {
+        plugin->reset(plugin);
+        uint32_t offset = 0;
+        for (auto length : partition) {
+            if (!run(offset, length, in_place)) return false;
+            offset += length;
+        }
+        return offset == frames;
+    };
+    if (!run_partition({64, 64, 64}, false) || left != source_left || right != source_right ||
+        out_left[latency + 2] != 1 || out_right[latency + 3] >= 0) return false;
+    const auto expected_left = out_left, expected_right = out_right;
+    const auto irregular = {3u, 17u, 1u, 43u, 11u, 29u, 24u, 61u, 3u};
+    if (!run_partition(irregular, false) || out_left != expected_left || out_right != expected_right ||
+        left != source_left || right != source_right) return false;
+    if (!run_partition(irregular, true) || left != expected_left || right != expected_right) return false;
 
 #if defined(__x86_64__) || defined(_M_X64)
     plugin->reset(plugin);

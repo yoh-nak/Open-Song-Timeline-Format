@@ -3819,6 +3819,8 @@ La misma compilación crea `portable_dsp_limiter_clap.clap`, un efecto estéreo 
 
 Al activarse, el módulo prepara Portable DSP, informa el retraso mediante `clap.latency.get` y llama a `changed` en el host si cambia el valor. El host puede alinear otras pistas con el retraso. El host de prueba en Windows verificó la notificación, la posición de salida y el reinicio. clap-validator 0.4.1 aprobó 18 casos, omitió 26 y no produjo fallos ni advertencias. Quedan pendientes las pruebas en un DAW de producción y el rendimiento en tiempo real. [Código del módulo](../../../../../sdk/portable-dsp/examples/clap/limiter_plugin.cpp)
 
+El anfitrión de referencia también prueba los mismos picos estéreo a 48 kHz y 44,1 kHz en tres bloques de 64 cuadros y en nueve bloques de tamaños desiguales. Con la anticipación activa, verifica la igualdad exacta de la salida con búferes separados y con procesamiento en el mismo búfer.
+
 El adaptador CLAP para x86-64 trata los valores Float32 subnormales como cero durante el procesamiento. Restaura el estado de coma flotante del hilo del anfitrión al terminar o al rechazar el bloque. La prueba de Windows verificó el silencio tras el retardo con muestras subnormales positivas y negativas, y la restauración del estado al rechazar una entrada infinita.
 
 <a name="clap-sine-instrument"></a>

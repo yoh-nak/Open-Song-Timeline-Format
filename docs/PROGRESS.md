@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 先読みリミッターのブロック分割を照合する
+
+CLAPの参照ホストで、48 kHzと44.1 kHzのステレオ入力を一定長と不揃いなブロックに分け、出力をサンプル単位で比較する。入出力に同じバッファーを使った場合も照合する。正式リリースは保留。
+
 ## 試聴結果と計測SVGに拍子変更を示す
 
 試聴範囲内の拍子変更について、Source Tickと正確な音声フレーム位置をスコアクロックへ出力する。計測SVGにも変更後の拍子を示し、テンポ変更と同じ位置ではマーカーを共有する。正式リリースは保留。

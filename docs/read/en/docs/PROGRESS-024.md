@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2351
+[All entries](PROGRESS.md) · 2301–2352
+
+<a id="先読みリミッターのブロック分割を照合する"></a>
+## Compare lookahead limiter block partitions
+
+The CLAP reference host divides stereo input at 48 kHz and 44.1 kHz into regular and uneven blocks, then compares the output sample by sample. It also checks processing with the same input and output buffer. Formal release is on hold.
 
 <a id="試聴結果と計測svgに拍子変更を示す"></a>
 ## Show meter changes in audition results and measurement SVGs
