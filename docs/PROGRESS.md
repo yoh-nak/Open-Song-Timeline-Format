@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAP参照音源で一音の音程を変更する
+
+単音と8音のCLAP参照音源で、発音中のノートに半音単位の音程補正を追加した。チャンネルのピッチベンドとの合成、別チャンネルの同じキーへの影響がないこと、ノートオンでの補正リセット、不正な値を含むブロックの取り消しをWindowsで照合した。正式リリースは保留。
+
 ## 和音の一音に演奏表現を適用する
 
 発音中のE4だけにゲイン変更とF4への音程変更を加えるWAVサンプルを追加した。異なるブロック境界で処理した独立C++とC ABIをWindowsで照合し、PCM16・PCM24の全49,152ステレオフレームが量子化の1段階以内で一致した。正式リリースは保留。

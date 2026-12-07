@@ -3883,6 +3883,12 @@ Los dos módulos aplican el volumen CLAP a una nota MIDI activa del puerto 0 con
 
 Un bloque de 128 cuadros coincide con dos de 64 y con el DSP de referencia. El otro canal conserva su ganancia.
 
+<a id="clap-sine-note-tuning"></a>
+
+### Cambiar la afinación de una nota MIDI sostenida
+
+Envía `CLAP_NOTE_EXPRESSION_TUNING` con la misma dirección MIDI explícita. Cada evento sustituye el desplazamiento con respecto a la tecla, entre −120 y +120 semitonos. Se combina con la inflexión del canal, de modo que un A4 con +2 semitonos de inflexión y +0,5 de afinación suma +2,5 semitonos. `note_frequency` cambia la frecuencia en el cuadro del evento y conserva la fase y la envolvente. Cada inicio de nota restablece el desplazamiento de esa nota. El bloque se rechaza si la frecuencia solicitada para una nota sostenida alcanza la de Nyquist. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L180-L183)
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

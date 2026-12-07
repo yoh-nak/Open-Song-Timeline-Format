@@ -111,6 +111,8 @@ Ubuntu 24.04でも、3ea4320cの独立ソース配布からCLIとMCPのWAV試験
 
 独立Portable DSPの任意のCLAP正弦波サンプルは、明示的に指定した発音中のMIDIノートの音量表現に対応します。Windowsの参照ホストでは、ほかのノートとの分離、ブロックを一括処理した場合と分割した場合の一致、拒否されたイベントの後も出力と受信側の状態が変わらないことを確認しました。 [CLAPのノート音量](../sdk/portable-dsp/README.md#clap-sine-note-volume)
 
+CLAPのサイン波音源サンプルは、チャンネルとキーで指定した発音中のMIDIノートの相対音程に対応する。Windowsの試験で、チャンネルピッチベンドとの合成、別チャンネルの同じキーへの影響の分離、ノートオン時のリセット、不正な編集を適用せずにブロックを拒否することを確認した。 [CLAPのノート音程](../sdk/portable-dsp/README.md#clap-sine-note-tuning)
+
 任意の8ボイス試験では、各ブロックに宛先を指定した音量イベントを128件入れ、128個の連続ステレオブロックで直接処理とCLAP処理のサンプルが一致することを検証します。資料に示すWindowsの測定時間にはOSのスケジューリングが含まれます。 [高密度ノート音量の計測](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 OSTF ToolsのNode.js参照ホストは、模擬バックエンドでパラメーター1項目の編集とUndoを確認します。既存のSDK提案形式を再利用します。ネイティブ接続と保存済みプロジェクトの相互運用は今後の課題です。 [対応範囲と例](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

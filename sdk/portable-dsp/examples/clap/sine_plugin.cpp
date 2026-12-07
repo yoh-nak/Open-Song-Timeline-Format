@@ -37,7 +37,7 @@ constexpr char state_kind = 'P';
 constexpr clap_plugin_descriptor_t descriptor{
     CLAP_VERSION, "org.ostf.portable-dsp.sine-poly-preview", "Portable DSP Polyphonic Sine Preview",
     "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
-    "0.1.0-dev", "Eight-voice sine instrument with MIDI notes, pitch bend and addressed note volume", features,
+    "0.1.0-dev", "Eight-voice sine instrument with MIDI notes, pitch bend and addressed note expression", features,
 };
 #else
 using SineInstrument = portable_dsp::SineVoice;
@@ -47,13 +47,15 @@ constexpr char state_kind = 'S';
 constexpr clap_plugin_descriptor_t descriptor{
     CLAP_VERSION, "org.ostf.portable-dsp.sine-preview", "Portable DSP Sine Instrument Preview",
     "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
-    "0.1.0-dev", "Monophonic sine instrument with MIDI notes, pitch bend and addressed note volume", features,
+    "0.1.0-dev", "Monophonic sine instrument with MIDI notes, pitch bend and addressed note expression", features,
 };
 #endif
 
 struct MidiReceiverState {
     // A zero velocity means the MIDI channel/key is not held.
     std::array<std::array<uint8_t, keys_per_channel>, 16> held_velocity{};
+    // Zero means the voice uses its unmodified tuning.
+    std::array<std::array<double, keys_per_channel>, 16> tuning_ratios{};
     std::array<int, 16> bend_offsets{};
 };
 
@@ -175,6 +177,7 @@ bool stage_midi_event(SinePlugin& self, MidiReceiverState& state, const clap_eve
     }
     const auto channel = static_cast<std::uint32_t>(midi.data[0] & 0x0f);
     auto& held = state.held_velocity[channel];
+    auto& tuning = state.tuning_ratios[channel];
     auto& offset = state.bend_offsets[channel];
     if (status == 0xe0) {
         const int requested = (midi.data[1] | (midi.data[2] << 7)) - 8192;
@@ -183,7 +186,7 @@ bool stage_midi_event(SinePlugin& self, MidiReceiverState& state, const clap_eve
         const double ratio = bend_ratio(offset);
         for (uint32_t key = 0; key < self.frequencies.size(); ++key) {
             if (!held[key]) continue;
-            const double hz = self.frequencies[key] * ratio;
+            const double hz = self.frequencies[key] * ratio * (tuning[key] == 0 ? 1 : tuning[key]);
             if (hz >= self.nyquist) continue;
             const auto id = channel * static_cast<uint32_t>(keys_per_channel) + key;
             if (!push_note_event(self, count, {frame, SineVoiceEventKind::note_frequency, id, hz})) {
@@ -205,24 +208,34 @@ bool stage_midi_event(SinePlugin& self, MidiReceiverState& state, const clap_eve
     state.held_velocity = {};
 #endif
     held[key] = velocity;
+    tuning[key] = 0;
     return push_note_event(self, count, {frame, SineVoiceEventKind::note_on, note_id, hz, velocity_gain(velocity)});
 }
 
-bool stage_note_volume(SinePlugin& self, const MidiReceiverState& state, const clap_event_note_expression_t& event,
-                       uint32_t frames, uint32_t& last_frame, std::size_t& input_count, std::size_t& count) noexcept {
+bool stage_note_expression(SinePlugin& self, MidiReceiverState& state, const clap_event_note_expression_t& event,
+                           uint32_t frames, uint32_t& last_frame, std::size_t& input_count, std::size_t& count) noexcept {
+    using portable_dsp::SineVoiceEventKind;
     // This MIDI port identifies a held note by its explicit port, channel and key.
-    if (event.expression_id != CLAP_NOTE_EXPRESSION_VOLUME || event.note_id != -1 || event.port_index != 0 ||
+    const bool volume = event.expression_id == CLAP_NOTE_EXPRESSION_VOLUME;
+    if ((!volume && event.expression_id != CLAP_NOTE_EXPRESSION_TUNING) || event.note_id != -1 || event.port_index != 0 ||
         event.channel < 0 || event.channel >= 16 || event.key < 0 || event.key >= 128) return true;
-    if (!(event.value > 0 && event.value <= 4) ||
-        !accept_note_input(event.header.time, frames, last_frame, input_count)) return false;
+    const bool valid = volume ? event.value > 0 && event.value <= 4 : event.value >= -120 && event.value <= 120;
+    if (!valid || !accept_note_input(event.header.time, frames, last_frame, input_count)) return false;
 
     const auto channel = static_cast<uint32_t>(event.channel);
     const auto key = static_cast<uint32_t>(event.key);
     const auto velocity = state.held_velocity[channel][key];
     if (velocity == 0) return true;
     const auto id = channel * static_cast<uint32_t>(keys_per_channel) + key;
-    const auto gain = velocity_gain(velocity) * static_cast<float>(event.value);
-    return push_note_event(self, count, {event.header.time, portable_dsp::SineVoiceEventKind::note_gain, id, 0, gain});
+    if (volume) {
+        const auto gain = velocity_gain(velocity) * static_cast<float>(event.value);
+        return push_note_event(self, count, {event.header.time, SineVoiceEventKind::note_gain, id, 0, gain});
+    }
+    const double ratio = std::exp2(event.value / 12);
+    const double hz = self.frequencies[key] * bend_ratio(state.bend_offsets[channel]) * ratio;
+    if (hz >= self.nyquist) return false;
+    state.tuning_ratios[channel][key] = ratio;
+    return push_note_event(self, count, {event.header.time, SineVoiceEventKind::note_frequency, id, hz});
 }
 
 bool collect_events(SinePlugin& self, const clap_input_events_t* input, uint32_t frames,
@@ -258,7 +271,7 @@ bool collect_events(SinePlugin& self, const clap_input_events_t* input, uint32_t
         } else if (header->type == CLAP_EVENT_NOTE_EXPRESSION) {
             if (header->size < sizeof(clap_event_note_expression_t)) return false;
             const auto& expression = *reinterpret_cast<const clap_event_note_expression_t*>(header);
-            if (!stage_note_volume(self, midi_state, expression, frames, last_note_frame, note_input_count, count)) return false;
+            if (!stage_note_expression(self, midi_state, expression, frames, last_note_frame, note_input_count, count)) return false;
         }
     }
     return true;

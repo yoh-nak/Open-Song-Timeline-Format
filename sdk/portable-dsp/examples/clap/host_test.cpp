@@ -756,7 +756,7 @@ bool check_sine_pitch_bend(const clap_plugin_t* plugin, bool polyphonic) {
         std::all_of(left.begin(), left.begin() + split, [](float value) { return std::isfinite(value); });
 }
 
-bool check_sine_note_volume(const clap_plugin_t* plugin, bool polyphonic) {
+bool check_sine_note_expression(const clap_plugin_t* plugin, bool polyphonic) {
     using portable_dsp::SineVoiceEvent;
     using portable_dsp::SineVoiceEventKind;
     constexpr uint32_t frames = 128;
@@ -768,12 +768,22 @@ bool check_sine_note_volume(const clap_plugin_t* plugin, bool polyphonic) {
     const auto volume = [](uint32_t frame, double ratio, int16_t key = 69) {
         return note_volume_event(frame, ratio, 0, key);
     };
+    const auto tuning = [](uint32_t frame, double semitones) {
+        auto event = note_volume_event(frame, semitones, 0, 69);
+        event.expression_id = CLAP_NOTE_EXPRESSION_TUNING;
+        return event;
+    };
     const auto half = volume(56, .5);
+    const auto raise = tuning(60, .5);
     const auto double_gain = volume(64, 2);
+    const auto bend = midi_event(64, 0xe0, 127, 127);
+    const auto lower = tuning(72, -1);
     const auto half_again = volume(80, .5);
     const auto other_key = volume(81, .25, 68);
     const auto release = midi_event(88, 0x80, 69, 0);
     const auto after_release = volume(96, 4);
+    const auto released_tuning = tuning(97, 10);
+    const auto retrigger = midi_event(112, 0x90, 69, 95);
 
     std::array<float, frames> left{}, right{}, combined{}, target{}, steady{};
     using Events = std::initializer_list<const clap_event_header_t*>;
@@ -793,37 +803,55 @@ bool check_sine_note_volume(const clap_plugin_t* plugin, bool polyphonic) {
         return plugin->process(plugin, &block);
     };
     plugin->reset(plugin);
-    if (render(0, frames, {&note.header, &other.header, &half.header, &double_gain.header, &half_again.header,
-                          &other_key.header, &release.header, &after_release.header}) != CLAP_PROCESS_CONTINUE ||
+    if (render(0, frames, {&note.header, &other.header, &half.header, &raise.header, &double_gain.header,
+                          &bend.header, &lower.header, &half_again.header, &other_key.header, &release.header,
+                          &after_release.header, &released_tuning.header, &retrigger.header}) != CLAP_PROCESS_CONTINUE ||
         left != right) return false;
     combined = left;
 
     plugin->reset(plugin);
-    if (render(0, split, {&note.header, &other.header, &half.header}) != CLAP_PROCESS_CONTINUE) return false;
+    if (render(0, split, {&note.header, &other.header, &half.header, &raise.header}) != CLAP_PROCESS_CONTINUE) return false;
     const auto bad = volume(1, 5);
+    const auto discarded_tuning = tuning(0, 3);
+    const auto bad_tuning = tuning(1, -121);
+    const auto above_nyquist = tuning(1, 120);
     const auto early_release = midi_event(0, 0x80, 69, 0);
     left[split] = right[split] = 99;
     if (render(split, split, {&early_release.header, &bad.header}) != CLAP_PROCESS_ERROR ||
+        render(split, split, {&discarded_tuning.header, &bad_tuning.header}) != CLAP_PROCESS_ERROR ||
+        render(split, split, {&above_nyquist.header}) != CLAP_PROCESS_ERROR ||
         left[split] != 99 || right[split] != 99) return false;
     auto double_gain_split = double_gain;
+    auto bend_split = bend;
+    auto lower_split = lower;
     auto half_again_split = half_again;
     auto other_key_split = other_key;
     auto release_split = release;
     auto after_release_split = after_release;
-    for (auto* header : {&double_gain_split.header, &half_again_split.header, &other_key_split.header,
-                         &release_split.header, &after_release_split.header}) header->time -= split;
-    if (render(split, split, {&double_gain_split.header, &half_again_split.header, &other_key_split.header,
-                             &release_split.header, &after_release_split.header}) != CLAP_PROCESS_CONTINUE ||
+    auto released_tuning_split = released_tuning;
+    auto retrigger_split = retrigger;
+    for (auto* header : {&double_gain_split.header, &bend_split.header, &lower_split.header, &half_again_split.header,
+                         &other_key_split.header, &release_split.header, &after_release_split.header,
+                         &released_tuning_split.header, &retrigger_split.header}) header->time -= split;
+    if (render(split, split, {&double_gain_split.header, &bend_split.header, &lower_split.header,
+                             &half_again_split.header, &other_key_split.header, &release_split.header,
+                             &after_release_split.header, &released_tuning_split.header,
+                             &retrigger_split.header}) != CLAP_PROCESS_CONTINUE ||
         left != combined || right != combined) return false;
 
     portable_dsp::SineVoice addressed, unaffected;
     const portable_dsp::ProcessSpec spec{48000, frames, 1};
+    const double bent = 440 * std::exp2(2.0 / 12);
     const SineVoiceEvent expected[]{
         {0, SineVoiceEventKind::note_on, 69, 440, velocity_level},
         {56, SineVoiceEventKind::note_gain, 69, 0, velocity_level * .5f},
+        {60, SineVoiceEventKind::note_frequency, 69, 440 * std::exp2(.5 / 12)},
         {64, SineVoiceEventKind::note_gain, 69, 0, velocity_level * 2},
+        {64, SineVoiceEventKind::note_frequency, 69, bent * std::exp2(.5 / 12)},
+        {72, SineVoiceEventKind::note_frequency, 69, bent * std::exp2(-1.0 / 12)},
         {80, SineVoiceEventKind::note_gain, 69, 0, velocity_level * .5f},
         {88, SineVoiceEventKind::note_off, 69},
+        {112, SineVoiceEventKind::note_on, 69, bent, velocity_level},
     };
     const SineVoiceEvent extra{0, SineVoiceEventKind::note_on, 197, 440, level};
     if (!addressed.prepare(spec, {48, 480}) || !unaffected.prepare(spec, {48, 480}) ||
@@ -992,7 +1020,8 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic) {
                 passed = check_sine_audio(plugin.get()) && check_sine_output_gain(plugin.get());
             }
             if (rate == 48000.0 && passed) {
-                passed = check_sine_pitch_bend(plugin.get(), polyphonic) && check_sine_note_volume(plugin.get(), polyphonic);
+                passed = check_sine_pitch_bend(plugin.get(), polyphonic) &&
+                         check_sine_note_expression(plugin.get(), polyphonic);
             }
             plugin->stop_processing(plugin.get());
         }

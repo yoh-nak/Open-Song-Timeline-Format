@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2359
+[All entries](PROGRESS.md) · 2301–2360
+
+<a id="clap参照音源で一音の音程を変更する"></a>
+## Retune one note in the CLAP reference instrument
+
+The monophonic and eight-voice CLAP reference instruments now accept a semitone offset for a held note. The Windows tests verified interaction with channel pitch bend, isolation of the same key on another channel, reset at note-on and rollback when a block contains an invalid value. The formal release remains on hold.
 
 <a id="和音の一音に演奏表現を適用する"></a>
 ## Apply expression to one note in a chord

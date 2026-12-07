@@ -111,6 +111,8 @@ La comparación WAV alineada de Portable DSP puede incluir el factor de cresta a
 
 Los ejemplos opcionales de seno CLAP de Portable DSP autónomo admiten expresión de volumen para una nota MIDI sostenida identificada explícitamente. Los hosts Windows verifican aislamiento por nota, igualdad entre procesar un bloque entero o dividido y salida y estado receptor intactos tras rechazar un evento. [Volumen por nota en CLAP](../sdk/portable-dsp/README.md#clap-sine-note-volume)
 
+Los ejemplos de sintetizador senoidal CLAP admiten la afinación relativa de una nota MIDI sostenida identificada por canal y tecla. Las pruebas de Windows comprueban la combinación con la inflexión de canal, el aislamiento de la misma tecla en otro canal, el reinicio al iniciar la nota y el rechazo del bloque sin aplicar un cambio inválido. [Afinación por nota en CLAP](../sdk/portable-dsp/README.md#clap-sine-note-tuning)
+
 La prueba opcional de ocho voces verifica muestras idénticas entre procesamiento directo y CLAP en 128 bloques estéreo consecutivos, con 128 eventos de volumen dirigidos por bloque. Los tiempos documentados para Windows incluyen la planificación del sistema operativo. [Medición de volumen por nota con alta densidad](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 El host de referencia de OSTF Tools para Node.js verifica la edición y el deshacer de un parámetro con un backend simulado. El ejemplo reutiliza el formato de la propuesta del SDK. Quedan pendientes los adaptadores nativos y la interoperabilidad de proyectos guardados. [Alcance y ejemplo](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

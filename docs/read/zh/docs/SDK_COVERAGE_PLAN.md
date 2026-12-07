@@ -111,6 +111,8 @@ Portable DSP 对齐 WAV 比较可为全范围及各窗口报告处理前后峰�
 
 独立 Portable DSP 的可选 CLAP 正弦波示例支持对明确指定的持续发音 MIDI 音符应用音量表情。Windows 参考宿主验证逐音符隔离、整块与分块处理一致以及拒绝事件后输出和接收端状态不变。 [CLAP 音符音量](../sdk/portable-dsp/README.md#clap-sine-note-volume)
 
+这些 CLAP 正弦波示例支持按明确通道和按键寻址，调整持续发声的 MIDI 音符的相对音高。Windows 测试验证了与通道弯音叠加、隔离其他通道的同键音符、音符开启时重置，以及拒绝块时跳过无效修改。 [CLAP 逐音符音高](../sdk/portable-dsp/README.md#clap-sine-note-tuning)
+
 可选的八声部计时测试在 128 个连续立体声块中核对直接处理与 CLAP 采样一致，每块包含 128 个指定目标的音量事件。文档中的 Windows 用时包含操作系统调度。 [高密度音符音量基准测试](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 OSTF Tools 的 Node.js 参考宿主使用模拟后端验证一个插件参数的编辑与撤销。示例复用 SDK 提案格式。原生适配器及已保存项目的互操作仍待验证。 [范围和示例](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

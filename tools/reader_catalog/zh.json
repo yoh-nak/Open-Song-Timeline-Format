@@ -1,4 +1,8 @@
 {
+  "CLAP note tuning": "CLAP 逐音符音高",
+  "The same CLAP sine examples support relative tuning of a held MIDI note on an explicit channel and key. Windows tests check tuning alongside channel pitch bend, same-key isolation across channels, reset at note-on, and block rejection without applying an invalid edit.": "这些 CLAP 正弦波示例支持按明确通道和按键寻址，调整持续发声的 MIDI 音符的相对音高。Windows 测试验证了与通道弯音叠加、隔离其他通道的同键音符、音符开启时重置，以及拒绝块时跳过无效修改。",
+  "CLAP参照音源で一音の音程を変更する": "在 CLAP 参考乐器中调整单个音符的音高",
+  "単音と8音のCLAP参照音源で、発音中のノートに半音単位の音程補正を追加した。チャンネルのピッチベンドとの合成、別チャンネルの同じキーへの影響がないこと、ノートオンでの補正リセット、不正な値を含むブロックの取り消しをWindowsで照合した。正式リリースは保留。": "单音和八复音 CLAP 参考乐器可为持续发声的音符设置半音偏移。Windows 测试验证了与通道弯音叠加、其他通道的同键音符保持原音高、音符开启时重置偏移，以及值无效时回滚整个块。正式发布仍暂缓。",
   "The expressive chord example halves the middle note's linear gain at frame 8192 and retunes it from E4 to F4 at frame 8224. The Windows comparison checked both PCM widths across different block boundaries and tested continuous phase at the retune against an independent calculation.": "和弦示例在第 8192 帧将中间音符的线性增益减半，并在第 8224 帧从 E4 升至 F4。Windows 测试在不同的块边界下比较了两种 PCM 位深，并用独立计算验证了变调时的相位连续性。",
   "和音の一音に演奏表現を適用する": "为和弦中的单个音符应用演奏表情",
   "発音中のE4だけにゲイン変更とF4への音程変更を加えるWAVサンプルを追加した。異なるブロック境界で処理した独立C++とC ABIをWindowsで照合し、PCM16・PCM24の全49,152ステレオフレームが量子化の1段階以内で一致した。正式リリースは保留。": "WAV 示例只调整仍在发声的 E4 的增益，并将其升至 F4。在 Windows 上，用不同块边界运行独立 C++ 和 C ABI，两条路径的 PCM16 和 PCM24 输出在全部 49,152 个立体声帧中均相差至多一个量化级。正式发布仍暂缓。",

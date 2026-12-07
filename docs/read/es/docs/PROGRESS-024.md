@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2359
+[Todos los registros](PROGRESS.md) · 2301–2360
+
+<a id="clap参照音源で一音の音程を変更する"></a>
+## Cambiar la afinación de una nota en el instrumento CLAP de referencia
+
+Los instrumentos CLAP de referencia monofónico y de ocho voces aceptan un desplazamiento en semitonos para las notas sostenidas. En Windows se verificó la combinación con la inflexión del canal, el aislamiento de la misma tecla en otro canal, el reinicio al iniciar la nota y la reversión de bloques con valores inválidos. El lanzamiento formal sigue en pausa.
 
 <a id="和音の一音に演奏表現を適用する"></a>
 ## Aplicar expresión a una nota del acorde

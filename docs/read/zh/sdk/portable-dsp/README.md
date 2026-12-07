@@ -3883,6 +3883,12 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 
 一次处理 128 帧与两次处理 64 帧的输出相同，也与独立 DSP 的输出一致。其他通道的增益保持原样。
 
+<a id="clap-sine-note-tuning"></a>
+
+### 调整持续发声的单个 MIDI 音符
+
+使用相同的显式 MIDI 地址发送 `CLAP_NOTE_EXPRESSION_TUNING`。每个事件会替换相对按键的音高偏移，范围为 −120 到 +120 半音。偏移与通道弯音叠加，例如 A4 的通道弯音为 +2 半音、音符偏移为 +0.5 半音时，总偏移为 +2.5 半音。`note_frequency` 在事件所在帧改变频率，并保留相位和包络。音符开启时清零该音符的偏移。如果持续发声音符的目标频率达到奈奎斯特频率，整个块会被拒绝。 [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L180-L183)
+
 <a name="measure-polyphonic-clap"></a>
 
 <a id="measure-the-eight-voice-callback"></a>

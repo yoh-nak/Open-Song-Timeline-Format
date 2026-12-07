@@ -3735,6 +3735,12 @@ Both standalone CLAP sine modules map `CLAP_NOTE_EXPRESSION_VOLUME` to the indep
 
 The reference hosts apply multipliers of 0.5, 2 and 0.5 while another voice with the same MIDI key on a different channel keeps its original gain. Rendering 128 frames at once matches two 64-frame blocks and the independent DSP reference sample for sample. A malformed value rejects the block and leaves output and held-note state intact. [C++ host test](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
 
+<a id="clap-sine-note-tuning"></a>
+
+### Retune one held MIDI note
+
+Use `CLAP_NOTE_EXPRESSION_TUNING` with the same explicit MIDI address. Its value is a replacement offset from the key in semitones, in the range −120 to +120. The voice applies the offset alongside its channel pitch bend. For an A4 with a +2 semitone bend, a +0.5 offset gives a total of +2.5 semitones. The frequency changes at the event frame through `note_frequency`, preserving phase and envelope. A note-on starts with zero note offset. An addressed held note whose requested frequency reaches Nyquist causes the block to be rejected. [CLAP](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L180-L183)
+
 <a name="measure-polyphonic-clap"></a>
 
 ### Measure the eight-voice callback
