@@ -532,7 +532,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
 
 
 def check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
-                                  *, timing="constant", tap=None, mute_policy=None, disable_route=False):
+                                  *, timing="constant", tap=None, mute_policy=None, disable_route=False, bind_detector_source=True):
     target = route["targetDeviceId"]
     dry = (0.5, -0.25)
     frames = 3000
@@ -581,6 +581,8 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         label += f"-muted-{mute_policy}"
     if disable_route:
         label += "-disabled"
+    if not bind_detector_source:
+        label += "-unbound"
     later_end = later_start + len(later)
     source = (4096, *(8192,) * 1125, -32768, *later, -32768)
     next_region = {"id": "detector-later", "channelId": route["sourceChannelId"], "sourceAssetId": "reference-audio",
@@ -606,9 +608,10 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         expected_program = [(0.0, 0.0)] * main_start + interpolated + [(0.0, 0.0)] * (frames - main_start - len(interpolated))
         expected_program = [(left * region_gain, right * region_gain) for left, right in expected_program]
 
-    def build(later_region):
+    def build(later_region, *, reenable=False):
         return build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
-                             title="Overlapping native detector regions", sidechain=route, score_override=score_override,
+                             title="Overlapping native detector regions", sidechain={**route, "enabled": reenable or route["enabled"]},
+                             score_override=score_override, bind_detector_source=bind_detector_source,
                              sidechain_source_gain_db=channel_gain_db,
                              sidechain_source_muted=source_muted,
                              sidechain_region={"durationTicks": 64, "playbackMode": "native",
@@ -645,6 +648,7 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
     if fractional:
         # Tick 33 is frame 12375/16; first output frame 774 therefore starts 9/16 into the crop.
         later_signal = (0.5703125, 0.5546875) * 749 + (0.5703125, 0.625)
+    if fractional and bind_detector_source:
         placement = package.inspect_native_audio_region_placement("detector-later", 64)
         assert (placement.start.source_tick, placement.start.numerator, placement.start.denominator,
                 placement.start.sample_frame) == (33, "12375", "16", 773)
@@ -670,6 +674,13 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                 assert error.diagnostic.code == code, error
             else:
                 raise AssertionError(code)
+    if not bind_detector_source:
+        try:
+            package.inspect_native_audio_region_placement("detector-later", 64)
+        except SdkError as error:
+            assert error.diagnostic.code == "SDK.UNRESOLVED_RESOURCE", error
+        else:
+            raise AssertionError("An unbound detector source cannot provide an Audio Region placement")
     later_signal = tuple(sample * region_gain for sample in later_signal)
     overlap = 1125 - later_start
     expected = (0.25,) * later_start + tuple(0.25 + sample for sample in later_signal[:overlap]) + later_signal[overlap:]
@@ -729,8 +740,11 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         if gain_db:
             regions[1]["gainDb"] = gain_db
         capture = pack_stereo(wet)
-        detector_receipt = {"frames": frames, "channels": 1, "encoding": "float32le", "crops": regions,
-                            **pcm_layout(1, sample_rate), "mixed": identity(struct.pack(f"<{frames}f", *mixed_detector))}
+        detector_receipt = {"frames": frames, "channels": 1, "encoding": "float32le", **pcm_layout(1, sample_rate)}
+        if bind_detector_source:
+            detector_receipt.update(crops=regions, mixed=identity(struct.pack(f"<{frames}f", *mixed_detector)))
+        else:
+            detector_receipt["unboundSourceAssetIds"] = ["reference-audio"]
         if tap:
             detector_receipt["routeProcessing"] = {
                 "tapPoint": tap, "gainDb": gain_db, "followMute": route["followMute"], "sourceGainDb": channel_gain_db,
@@ -772,6 +786,14 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             "detector": {**detector_receipt, "sourceChannelId": route["sourceChannelId"], "routeId": route["id"],
                          "livePortId": route["targetPortId"]},
         }
+        if not bind_detector_source:
+            enabled = directory / "native-detector-enabled-unbound.ostfp"
+            enabled.write_bytes(build(next_region, reenable=True))
+            refused_observation = directory / "native-detector-enabled-unbound-observation.json"
+            refused = subprocess.run(["node", HERE / "replay-clap-sidechain.mjs", enabled, *command[:2], channel_id, target,
+                                      refused_observation, str(frames), str(sample_rate)], capture_output=True, timeout=30)
+            assert refused.returncode != 0 and not refused.stdout and not refused_observation.exists()
+            assert b"Enabled detector has an unbound source asset" in refused.stderr, refused.stderr
         if export_replay is not None:
             evidence = export_replay / label
             evidence.mkdir()
@@ -924,6 +946,8 @@ def check_checkpoint(command, directory, compare_js, export_replay):
                                       timing="region-gain", tap="postFader", mute_policy=mute_policy)
     check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
                                   timing="region-gain", tap="postFader", disable_route=True)
+    check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay,
+                                  timing="region-gain", tap="postFader", disable_route=True, bind_detector_source=False)
 
 
 def main():

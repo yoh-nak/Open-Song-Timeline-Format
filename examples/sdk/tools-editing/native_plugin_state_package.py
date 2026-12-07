@@ -64,7 +64,7 @@ def _zip(members):
     return output.getvalue()
 
 
-def _attach_pcm16(production, manifest, members, asset_id, member, data, channels, sample_rate):
+def _attach_pcm16(production, manifest, members, asset_id, member, data, channels, sample_rate, *, bind=True):
     if len(data) % (channels * 2):
         raise ValueError("WAV fixture ends in a partial frame")
     frame_count = len(data) // (channels * 2)
@@ -72,13 +72,16 @@ def _attach_pcm16(production, manifest, members, asset_id, member, data, channel
     with wave.open(samples, "wb") as pcm:
         pcm.setparams((channels, 2, sample_rate, frame_count, "NONE", "not compressed"))
         pcm.writeframes(data)
-    members[member] = samples.getvalue()
-    digest = hashlib.sha256(members[member]).hexdigest()
+    wave_bytes = samples.getvalue()
+    digest = hashlib.sha256(wave_bytes).hexdigest()
     package_id = f"package-{asset_id}"
     production["assets"].append(
         {"id": asset_id, "purpose": "audioSource", "uri": member, "sha256": digest,
-         "mediaType": "audio/wav", "byteLength": len(members[member]), "sampleRateHz": sample_rate,
+         "mediaType": "audio/wav", "byteLength": len(wave_bytes), "sampleRateHz": sample_rate,
          "frameCount": frame_count, "audioChannels": channels})
+    if not bind:
+        return
+    members[member] = wave_bytes
     manifest["assets"].append(
         {"id": package_id, "path": member, "purpose": "audioSource", "mediaType": "audio/wav",
          "sha256": digest, "sizeBytes": len(members[member])})
@@ -158,7 +161,8 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
                   project_id="native-gain-state", title="Native gain state example", sidechain=None, sidechain_peers=(),
                   sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_source_channels=1, sidechain_region=None,
                   source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00", program_pcm16=None,
-                  program_region=None, program_channels=2, additional_sidechain_regions=(), sample_rate=48_000) -> bytes:
+                  program_region=None, program_channels=2, additional_sidechain_regions=(), sample_rate=48_000,
+                  bind_detector_source=True) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
     if (program_pcm16 is None) != (program_region is None):
         raise ValueError("Program audio requires both PCM and a fixture region")
@@ -214,7 +218,8 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         members[member] = state.data
 
     production["channels"].append(_channel("master", "master", 2, []))
-    _attach_pcm16(production, manifest, members, "reference-audio", SOURCE_WAV, source_pcm16, 1, sample_rate)
+    _attach_pcm16(production, manifest, members, "reference-audio", SOURCE_WAV, source_pcm16, 1, sample_rate,
+                  bind=bind_detector_source)
     if sidechain is not None:
         key = sidechain["sourceChannelId"]
         if key in channels or key == "master":

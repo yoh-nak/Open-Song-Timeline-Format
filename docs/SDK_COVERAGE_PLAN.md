@@ -707,6 +707,8 @@ The native mute fixtures reopen the post-fader route with a muted source channel
 
 The disabled native route fixture uses an unmuted source channel. The host restores the effect and checks the saved route against the live port before supplying a silent detector. The observation preserves the original Region mix and identifies the disabled route separately. Offline verification rejects an observation that marks the route as enabled.
 
+A disabled native detector can reopen with an unbound saved source asset. Its observation identifies the unbound asset and hashes the silent routed input without claiming an audio crop was read. The original package and saved route are retained. The test enables the same route and verifies that no capture is written.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

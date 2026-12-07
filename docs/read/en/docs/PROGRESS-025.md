@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2429
+[All entries](PROGRESS.md) · 2401–2430
+
+<a id="素材がない無効なclap検出経路を再オープンする"></a>
+## Reopen a disabled CLAP detector with an unbound source
+
+The OSTFP retains the Region and asset IDs while omitting the detector WAV and its Manifest binding. With the route disabled, the program output matches the case with the WAV present. Enabling the same route refuses playback because the source asset is unbound. In the earlier run with the WAV present, the GitHub Linux and Windows outputs matched over all 3000 frames.
 
 <a id="無効にしたclap検出経路を再オープンする"></a>
 ## Reopen a disabled CLAP detector route

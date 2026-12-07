@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2429
+[Todos los registros](PROGRESS.md) · 2401–2430
+
+<a id="素材がない無効なclap検出経路を再オープンする"></a>
+## Reabrir un detector CLAP desactivado con un origen sin vincular
+
+El OSTFP conserva los identificadores de región y recurso y omite el WAV del detector y su vínculo en el manifiesto. Con la ruta desactivada, la salida principal coincide con la del caso con WAV. Al habilitarla, se rechaza la reproducción porque el recurso de origen no está vinculado. En la prueba anterior con WAV, las salidas de Linux y Windows en GitHub coincidieron en las 3000 tramas.
 
 <a id="無効にしたclap検出経路を再オープンする"></a>
 ## Reabrir una ruta de detección CLAP desactivada

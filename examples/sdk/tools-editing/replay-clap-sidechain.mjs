@@ -142,16 +142,21 @@ try {
   const regions = production.audioRegions.filter(region => region.channelId === connection.sourceChannelId);
   const native = regions.some(region => region.playbackMode === "native");
   if (!native) assert.ok(connection.enabled && connection.tapPoint === "preFader" && connection.gainDb === 0 && !connection.followMute);
-  const detector = native ? readNativeInput(connection.sourceChannelId, frames, connection.sourceChannels)
-    : readInput(connection.sourceChannelId, connection.sourceChannels);
-  assert.equal(frames, detector.receipt.frames);
   const { enabled, tapPoint, gainDb, followMute, sourceGainDb, sourceMuted } = connection;
+  const activeAssets = new Set(regions.filter(region => !region.mute).map(region => region.sourceAssetId));
+  const unboundSourceAssetIds = project.unboundResources.filter(resource => resource.documentPath === productionPath &&
+    resource.resourceKind === "productionAsset" && activeAssets.has(resource.resourceId)).map(resource => resource.resourceId).sort();
+  assert.ok(!enabled || unboundSourceAssetIds.length === 0, "Enabled detector has an unbound source asset");
+  const detector = unboundSourceAssetIds.length ? { receipt: { frames, channels: 1, ...pcmLayout(1), encoding: "float32le", unboundSourceAssetIds } }
+    : native ? readNativeInput(connection.sourceChannelId, frames, connection.sourceChannels)
+      : readInput(connection.sourceChannelId, connection.sourceChannels);
+  assert.equal(frames, detector.receipt.frames);
   const routedDb = gainDb + (tapPoint === "postFader" ? sourceGainDb : 0);
   const scale = native ? 10 ** (routedDb / 20) : 1;
   const muted = native && (!enabled || (followMute && sourceMuted));
   if (native && (!enabled || tapPoint !== "preFader" || gainDb !== 0 || followMute || sourceGainDb !== 0 || sourceMuted)) {
     const routed = Buffer.alloc(frames * 4);
-    detector.samples.forEach((sample, frame) => routed.writeFloatLE(muted ? 0 : sample * scale, frame * 4));
+    if (!muted) detector.samples.forEach((sample, frame) => routed.writeFloatLE(sample * scale, frame * 4));
     detector.receipt.routeProcessing = { tapPoint, gainDb, followMute, sourceGainDb, sourceMuted, routed: identity(routed) };
     if (!enabled) detector.receipt.routeProcessing.enabled = false;
   }

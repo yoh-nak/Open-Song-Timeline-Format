@@ -129,15 +129,19 @@ def check_native_region_capture(reference):
     frames = verify_native_detector_evidence(reference)
     original_archive = (reference / "project.ostfp").read_bytes()
     original_observation = (reference / "observation.json").read_bytes()
+    unbound = "unboundSourceAssetIds" in json.loads(original_observation)["detector"]
     original_pcm = (reference / "output.f32le").read_bytes()
     with TemporaryDirectory() as temporary:
         folder = Path(temporary)
         archive, observation, pcm = (folder / name for name in ("project.ostfp", "observation.json", "output.f32le"))
         archive.write_bytes(original_archive)
         pcm.write_bytes(original_pcm)
-        for field in ("crops", "mixed"):
+        fields = ("unboundSourceAssetIds",) if unbound else ("crops", "mixed")
+        for field in fields:
             report = json.loads(original_observation)
-            if field == "crops":
+            if unbound:
+                report["detector"][field] = []
+            elif field == "crops":
                 report["detector"]["crops"][0]["start"] += 1
             else:
                 report["detector"][field]["sha256"] = "0" * 64
@@ -217,8 +221,12 @@ def check_native_region_capture(reference):
         with ZipFile(reference / "project.ostfp") as bundle:
             members = {name: bundle.read(name) for name in bundle.namelist()}
         production = json.loads(members[PRODUCTION])
-        muted, = [row for row in production["audioRegions"] if row["id"] == "detector-muted"]
-        muted["mute"] = False
+        if unbound:
+            connection, = production["sidechainConnections"]
+            connection["enabled"] = True
+        else:
+            muted, = [row for row in production["audioRegions"] if row["id"] == "detector-muted"]
+            muted["mute"] = False
         members[PRODUCTION] = json.dumps(production).encode()
         manifest = json.loads(members["manifest.json"])
         document, = [row for row in manifest["documents"] if row["path"] == PRODUCTION]
@@ -230,7 +238,8 @@ def check_native_region_capture(reference):
         report = json.loads(original_observation)
         report["openedArchive"] = identity(archive.read_bytes())
         observation.write_text(json.dumps(report), encoding="utf-8")
-        with test.assertRaisesRegex(AssertionError, "detector crop or mixed identity differs"):
+        reason = "Enabled detector has an unbound source asset" if unbound else "detector crop or mixed identity differs"
+        with test.assertRaisesRegex(AssertionError, reason):
             verify_native_detector_evidence(folder)
     return frames
 

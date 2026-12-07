@@ -150,8 +150,18 @@ def read_verified_native_detector(directory):
         program.update(pcm_layout(2, rate))
         program.setdefault("encoding", "pcm16le")
     assert observed["program"] == program, "program crop differs"
-    detector, normalized = _native_input(package, production, link["sourceChannelId"], frames, 1, rate)
     route, = package.inspect_production_sidechains(device_id)
+    active_assets = {region["sourceAssetId"] for region in production["audioRegions"]
+                     if region["channelId"] == route.source_channel_id and not region["mute"]}
+    unbound_assets = sorted(resource.resource_id for resource in package.unbound_resources
+                            if resource.document_path == PRODUCTION and resource.resource_kind == "productionAsset"
+                            and resource.resource_id in active_assets)
+    if unbound_assets:
+        assert has_layout and not route.enabled, "Enabled detector has an unbound source asset"
+        detector = {"encoding": "float32le", "frames": frames, "channels": 1, "unboundSourceAssetIds": unbound_assets}
+        normalized = (0.0,) * frames
+    else:
+        detector, normalized = _native_input(package, production, route.source_channel_id, frames, 1, rate)
     if not route.enabled or route.tap_point != "preFader" or route.gain_db or route.follow_mute or route.source_gain_db or route.source_muted:
         assert has_layout, "route processing needs an explicit native observation"
         routed_db = route.gain_db + (route.source_gain_db if route.tap_point == "postFader" else 0)
