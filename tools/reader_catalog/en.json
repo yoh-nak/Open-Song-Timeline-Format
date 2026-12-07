@@ -1,4 +1,9 @@
 {
+  "SDKからサイドチェーンの接続ゲインを保存する": "Save a sidechain connection gain through the SDK",
+  "TypeScriptとPythonに、OSTFP内のサイドチェーン接続ゲインを変更するAPIを追加した。Windowsで両SDKの出力をメンバー単位で照合し、実CLAPで開き直した4,500フレームの出力が独立計算と一致した。次はGitHubの3 OSの参照ジョブで同じ編集を確認する。正式リリースは保留。": "TypeScript and Python gained an API for changing an OSTFP sidechain connection gain. The Windows check compared every member from both SDKs. Native CLAP reopened the edit and matched an independent calculation over 4,500 frames. The next check runs the same edit in the three GitHub reference jobs. The formal release remains on hold.",
+  "コンプレッサーなどの検出入力に送る静的なゲインを保存したい": "Save the static signal gain into a compressor or other detector",
+  "コンプレッサーなどの検出入力に送る静的なゲインを保存したい。": "Save the static signal gain into a compressor or other detector.",
+  "元のZIP、接続ID、送信先デバイスIDを照合し、接続ゲインとProduction文書のハッシュを更新したOSTFPを得られる。": "Check the base ZIP, connection ID and target device ID to obtain an OSTFP with the updated connection gain and Production document digest.",
   "Windowsの参照ホストで検出入力の接続ゲインを約6.02 dB下げて保存した。開き直すと検出信号の振幅が半分になり、CLAPの出力は独立計算と一致した。スコア、WAV、プラグイン状態はバイト単位で保持され、古い改訂と別デバイスに対する変更を拒否した。正式リリースは保留。": "The Windows reference host saved a detector connection gain reduction of about 6.02 dB. Reopening halved the detector amplitude and the CLAP output matched an independent calculation. Score, WAV and plug-in state bytes were preserved. Stale revisions and edits targeting a different device were refused. Formal release remains on hold.",
   "保存したサイドチェーンの接続ゲインを編集する": "Edit the saved sidechain connection gain",
   "CLAPサイドチェーンの再生結果をOS間で照合する": "Compare CLAP sidechain replay across operating systems",

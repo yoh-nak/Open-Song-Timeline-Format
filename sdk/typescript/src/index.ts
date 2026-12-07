@@ -149,7 +149,7 @@ export { migrateCoreWithSuppliedResources, migrateDraftCoreToCandidate, migrateD
   verifyCandidateAudioRenderMigration } from "./conversion.js";
 export { inspectEditionOstfp, inspectNativeOstfpCandidate, replaceCandidateScoreTitle, setCandidateScoreSubtitle } from "./package.js";
 export {
-  replaceOstfpPluginState, replaceOstfpDeviceAutomationPoint, insertOstfpDeviceAutomationPoint,
+  replaceOstfpPluginState, replaceOstfpSidechainGain, replaceOstfpDeviceAutomationPoint, insertOstfpDeviceAutomationPoint,
   removeOstfpDeviceAutomationPoint,
 } from "./package.js";
 export { validateCoreInterchange, validateCoreResourceStructure } from "./validation.js";

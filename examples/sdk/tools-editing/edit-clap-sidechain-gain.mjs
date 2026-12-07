@@ -1,0 +1,10 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { inspectEditionOstfp, replaceOstfpSidechainGain } from "../../../sdk/typescript/dist/index.js";
+
+const [input, output, connectionId, targetDeviceId, gainDb] = process.argv.slice(2);
+const limits = { maxArchiveBytes: 1_000_000, maxMembers: 64, maxExpandedBytes: 1_000_000 };
+const source = await readFile(input);
+const project = await inspectEditionOstfp(source, limits);
+const expected = await project.original.identify();
+const candidate = await replaceOstfpSidechainGain(source, expected, limits, connectionId, targetDeviceId, Number(gainDb));
+await writeFile(output, candidate.copyBytes(), { flag: "wx" });

@@ -113,6 +113,7 @@
 | [replaceOstfpPluginState](#replaceostfppluginstate) | 将编辑后的状态保存到现有插件插槽。 | 核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。 |
 | [replaceOstfpScoreSubtitle](#replaceostfpscoresubtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
 | [replaceOstfpScoreTitle](#replaceostfpscoretitle) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replaceOstfpSidechainGain](#replaceostfpsidechaingain) | 保存发送到压缩器等处理器检测输入的静态增益 | 核对原始 ZIP、连接 ID 和目标设备 ID，生成更新了连接增益和 Production 文档摘要的 OSTFP。 |
 | [setCandidateScoreSubtitle](#setcandidatescoresubtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [setDraftScoreSubtitleAndReissueEvidence](#setdraftscoresubtitleandreissueevidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
 | [stageDraftTrackFreeze](#stagedrafttrackfreeze) | 将已验证的渲染保存为冻结音频 | 保留原始素材，并获得包含音频、Manifest 引用和 Production 记录的 OSTFP 保存候选。 |
@@ -159,7 +160,7 @@ addCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Artif
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5862) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5916) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
 
 ## addOstfpScoreSubtitle
 
@@ -604,7 +605,7 @@ insertOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<Artifact
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5756) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5810) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
 
 ## inspectCandidateAudioCompSelection
 
@@ -692,7 +693,7 @@ inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspe
 
 **返回值** `Promise<OstfpInspection<"6.0.0">>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3093) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/tools-editing/native-parameter-sync.mjs#L14)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3093) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L21)
 
 ## inspectNativeOstfpCandidate
 
@@ -2303,7 +2304,7 @@ removeCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Ar
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5892) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5946) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
 
 ## removeOstfpDeviceAutomationPoint
 
@@ -2325,7 +2326,7 @@ removeOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<Artifact
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5764) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5818) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
 
 ## removeOstfpScoreSubtitle
 
@@ -2391,7 +2392,7 @@ replaceCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<A
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5854) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5908) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
 
 ## replaceCandidateScoreTitle
 
@@ -2501,7 +2502,7 @@ replaceOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<Artifac
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5748) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5802) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
 
 ## replaceOstfpPluginState
 
@@ -2523,7 +2524,7 @@ replaceOstfpPluginState(source: Uint8Array, expected: Readonly<ArtifactIdentity>
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5675) · [操作约定](../../API_REFERENCE.md#replace-saved-plug-in-state) · [调用示例](../../../../../../examples/sdk/tools-editing/read-native-state-package.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5675) · [操作约定](../../API_REFERENCE.md#replace-saved-plug-in-state) · [调用示例](../../../../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L31)
 
 ## replaceOstfpScoreSubtitle
 
@@ -2568,6 +2569,28 @@ replaceOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>,
 **返回值** `Promise<ByteSequence>`
 
 [声明](../../../../../../sdk/typescript/src/package.ts#L5185) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L867)
+
+## replaceOstfpSidechainGain
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#replaceostfpsidechaingain) · [JA](../../../../ja/sdk/reference/typescript/archive.md#replaceostfpsidechaingain) · [ES](../../../../es/sdk/reference/typescript/archive.md#replaceostfpsidechaingain)
+
+**使用场景**　保存发送到压缩器等处理器检测输入的静态增益。
+
+**可以获得什么**　核对原始 ZIP、连接 ID 和目标设备 ID，生成更新了连接增益和 Production 文档摘要的 OSTFP。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+暂存对 Production 中一条已保存的侧链连接的静态增益修改。
+
+~~~typescript
+replaceOstfpSidechainGain(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, connectionId: string, targetDeviceId: string, gainDb: number): Promise<ByteSequence>
+~~~
+
+**调用方式** `await replaceOstfpSidechainGain(source, expected, limits, connectionId, targetDeviceId, gainDb)`
+
+**返回值** `Promise<ByteSequence>`
+
+[声明](../../../../../../sdk/typescript/src/package.ts#L5748) · [操作约定](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [调用示例](../../../../../../examples/sdk/tools-editing/edit-clap-sidechain-gain.mjs#L9)
 
 ## setCandidateScoreSubtitle
 
@@ -2721,7 +2744,7 @@ transferReviewedProductionHostExtension(source: Uint8Array, expectedSource: Read
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5870) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5924) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
 
 ## UnboundOstfpResource
 

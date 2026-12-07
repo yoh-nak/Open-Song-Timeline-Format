@@ -133,6 +133,7 @@
 | [replace_ostfp_plugin_state](#replace_ostfp_plugin_state) | 将编辑后的状态保存到现有插件插槽。 | 核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。 |
 | [replace_ostfp_score_subtitle](#replace_ostfp_score_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
 | [replace_ostfp_score_title](#replace_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_ostfp_sidechain_gain](#replace_ostfp_sidechain_gain) | 保存发送到压缩器等处理器检测输入的静态增益 | 核对原始 ZIP、连接 ID 和目标设备 ID，生成更新了连接增益和 Production 文档摘要的 OSTFP。 |
 | [set_candidate_score_subtitle](#set_candidate_score_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [set_draft_score_subtitle_and_reissue_evidence](#set_draft_score_subtitle_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
 | [stage_draft_track_freeze](#stage_draft_track_freeze) | 将已验证的渲染保存为冻结音频 | 保留原始素材，并获得包含音频、Manifest 引用和 Production 记录的 OSTFP 保存候选。 |
@@ -647,7 +648,7 @@ insert_ostfp_device_automation_point(source: bytes | bytearray, expected: Artifa
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6323) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L207)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6370) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L207)
 
 ## inspect_candidate_audio_comp_selection
 
@@ -757,7 +758,7 @@ inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -
 
 **返回值** `OstfpInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3756) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L91)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3756) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L118)
 
 ## inspect_native_ostfp_draft
 
@@ -2886,7 +2887,7 @@ remove_ostfp_device_automation_point(source: bytes | bytearray, expected: Artifa
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6331) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L381)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6378) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L381)
 
 ## remove_ostfp_score_subtitle
 
@@ -3058,7 +3059,7 @@ replace_ostfp_device_automation_point(source: bytes | bytearray, expected: Artif
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6315) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_mixer.py#L140)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6362) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_mixer.py#L140)
 
 ## replace_ostfp_plugin_state
 
@@ -3125,6 +3126,28 @@ replace_ostfp_score_title(source: bytes | bytearray, expected: ArtifactIdentity,
 **返回值** `ByteSequence`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5706) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L810)
+
+## replace_ostfp_sidechain_gain
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_ostfp_sidechain_gain) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_ostfp_sidechain_gain) · [ES](../../../../es/sdk/reference/python/archive.md#replace_ostfp_sidechain_gain)
+
+**使用场景**　保存发送到压缩器等处理器检测输入的静态增益。
+
+**可以获得什么**　核对原始 ZIP、连接 ID 和目标设备 ID，生成更新了连接增益和 Production 文档摘要的 OSTFP。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+暂存对 Production 中一条已保存的侧链连接的静态增益修改。
+
+~~~python
+replace_ostfp_sidechain_gain(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, connection_id: str, target_device_id: str, gain_db: float) -> ByteSequence
+~~~
+
+**调用方式** `replace_ostfp_sidechain_gain(source, expected, limits, connection_id, target_device_id, gain_db)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6315) · [操作约定](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [调用示例](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L358)
 
 ## set_candidate_score_subtitle
 

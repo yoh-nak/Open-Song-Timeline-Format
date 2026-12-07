@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2399
+[All entries](PROGRESS.md) · 2301–2400
+
+<a id="sdkからサイドチェーンの接続ゲインを保存する"></a>
+## Save a sidechain connection gain through the SDK
+
+TypeScript and Python gained an API for changing an OSTFP sidechain connection gain. The Windows check compared every member from both SDKs. Native CLAP reopened the edit and matched an independent calculation over 4,500 frames. The next check runs the same edit in the three GitHub reference jobs. The formal release remains on hold.
 
 <a id="保存したサイドチェーンの接続ゲインを編集する"></a>
 ## Edit the saved sidechain connection gain

@@ -1511,6 +1511,14 @@ The writer stages an OSTFP 2.0.0 with a single Production companion. The device 
 
 A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty state yields `SDK.INVALID_ARGUMENT`. A missing device or state binding yields `SDK.UNRESOLVED_RESOURCE`. Shared state, other companion dependencies, history, external assets, or opaque Production dependencies require separate review and yield `SDK.UNSUPPORTED_FORMAT`. The host authorizes the write, captures native state, and owns commit and Undo. [Two-format replay](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+## Edit a saved sidechain connection gain
+
+`replaceOstfpSidechainGain(source, expected, limits, connectionId, targetDeviceId, gainDb)` returns a `Promise<ByteSequence>`. Python's `replace_ostfp_sidechain_gain(source, expected, limits, connection_id, target_device_id, gain_db)` returns a `ByteSequence`. Pass the exact base ZIP identity, the saved `sidechainConnections[].id` and `targetDeviceId`, and a finite gain from −120 to +24 dB inclusive.
+
+For example, lowering the saved detector feed of a compressor by about 6.02 dB halves its detector signal amplitude. The writer stages `gainDb` and the Manifest's Production digest, then reopens the candidate. The route's enabled flag, tap point and device state are preserved, along with all other member bytes. A gain that matches the saved value returns the original ZIP. The host owns persistence and Undo. [Reference replay](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor)
+
+A changed base ZIP yields `SDK.STALE_ARTIFACT`. An invalid gain or different target yields `SDK.INVALID_ARGUMENT`. An absent or ambiguous route, unresolved routing or a cycle yields `SDK.UNRESOLVED_RESOURCE`. The scoped writer accepts a single Production companion in OSTFP 2.0.0. Additional companion documents, history, external assets, Audio Model or opaque host extensions yield `SDK.UNSUPPORTED_FORMAT`.
+
 ## Read a typed plug-in parameter catalog
 
 `parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` and `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog` validate one draft catalog from the host. The typed parameter rows contain an ID, name, capabilities and a numeric, boolean or choice domain. A readable row supplies its current value. Numeric rows carry a unit and can declare a linear native interval. Semantic metadata is optional and identifies its source.

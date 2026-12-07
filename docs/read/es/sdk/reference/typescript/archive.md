@@ -113,6 +113,7 @@ Abrir proyectos y resolver recursos
 | [replaceOstfpPluginState](#replaceostfppluginstate) | Guarda el estado editado en una ranura de plug-in existente. | Devuelve un OSTFP tras comprobar el ZIP original y la identidad del dispositivo y reemplazar solo el recurso de estado exclusivo de esa ranura. |
 | [replaceOstfpScoreSubtitle](#replaceostfpscoresubtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
 | [replaceOstfpScoreTitle](#replaceostfpscoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replaceOstfpSidechainGain](#replaceostfpsidechaingain) | Guardar la ganancia estática de la señal que llega al detector de un compresor u otro procesador | Verifique el ZIP de origen, el ID de conexión y el ID del dispositivo de destino para obtener un OSTFP con la ganancia de la conexión y el hash del documento Production actualizados. |
 | [setCandidateScoreSubtitle](#setcandidatescoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
 | [setDraftScoreSubtitleAndReissueEvidence](#setdraftscoresubtitleandreissueevidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
 | [stageDraftTrackFreeze](#stagedrafttrackfreeze) | Guardar un render verificado como audio de congelación | Conserva los recursos originales y recibe un OSTFP candidato con el audio, las referencias del Manifest y el registro de Production. |
@@ -159,7 +160,7 @@ addCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Artif
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5862) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5916) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
 
 ## addOstfpScoreSubtitle
 
@@ -604,7 +605,7 @@ insertOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<Artifact
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5756) · [Contrato de la operación](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5810) · [Contrato de la operación](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
 
 ## inspectCandidateAudioCompSelection
 
@@ -692,7 +693,7 @@ inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspe
 
 **Devuelve** `Promise<OstfpInspection<"6.0.0">>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L3093) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/native-parameter-sync.mjs#L14)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L3093) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L21)
 
 ## inspectNativeOstfpCandidate
 
@@ -2303,7 +2304,7 @@ removeCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Ar
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5892) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5946) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
 
 ## removeOstfpDeviceAutomationPoint
 
@@ -2325,7 +2326,7 @@ removeOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<Artifact
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5764) · [Contrato de la operación](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5818) · [Contrato de la operación](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
 
 ## removeOstfpScoreSubtitle
 
@@ -2391,7 +2392,7 @@ replaceCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<A
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5854) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5908) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
 
 ## replaceCandidateScoreTitle
 
@@ -2501,7 +2502,7 @@ replaceOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<Artifac
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5748) · [Contrato de la operación](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5802) · [Contrato de la operación](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
 
 ## replaceOstfpPluginState
 
@@ -2523,7 +2524,7 @@ replaceOstfpPluginState(source: Uint8Array, expected: Readonly<ArtifactIdentity>
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5675) · [Contrato de la operación](../../API_REFERENCE.md#replace-saved-plug-in-state) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/read-native-state-package.mjs#L21)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5675) · [Contrato de la operación](../../API_REFERENCE.md#replace-saved-plug-in-state) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L31)
 
 ## replaceOstfpScoreSubtitle
 
@@ -2568,6 +2569,28 @@ replaceOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIdentity>,
 **Devuelve** `Promise<ByteSequence>`
 
 [Declaración](../../../../../../sdk/typescript/src/package.ts#L5185) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L867)
+
+## replaceOstfpSidechainGain
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#replaceostfpsidechaingain) · [JA](../../../../ja/sdk/reference/typescript/archive.md#replaceostfpsidechaingain) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replaceostfpsidechaingain)
+
+**Cuándo usarla**　Guardar la ganancia estática de la señal que llega al detector de un compresor u otro procesador.
+
+**Qué se obtiene**　Verifique el ZIP de origen, el ID de conexión y el ID del dispositivo de destino para obtener un OSTFP con la ganancia de la conexión y el hash del documento Production actualizados.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Prepara un cambio de ganancia estática en una conexión de cadena lateral de Production guardada.
+
+~~~typescript
+replaceOstfpSidechainGain(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, connectionId: string, targetDeviceId: string, gainDb: number): Promise<ByteSequence>
+~~~
+
+**Llamada** `await replaceOstfpSidechainGain(source, expected, limits, connectionId, targetDeviceId, gainDb)`
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5748) · [Contrato de la operación](../../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/edit-clap-sidechain-gain.mjs#L9)
 
 ## setCandidateScoreSubtitle
 
@@ -2721,7 +2744,7 @@ transferReviewedProductionHostExtension(source: Uint8Array, expectedSource: Read
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5870) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5924) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
 
 ## UnboundOstfpResource
 

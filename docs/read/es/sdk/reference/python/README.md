@@ -60,7 +60,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Interpretar la expresión y procesar audio](audio.md) | 5 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 93 |
-| [Abrir proyectos y resolver recursos](archive.md) | 145 |
+| [Abrir proyectos y resolver recursos](archive.md) | 146 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 52 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
@@ -440,6 +440,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [replace_ostfp_plugin_state](archive.md#replace_ostfp_plugin_state) | Guarda el estado editado en una ranura de plug-in existente. | Devuelve un OSTFP tras comprobar el ZIP original y la identidad del dispositivo y reemplazar solo el recurso de estado exclusivo de esa ranura. |
 | [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
 | [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_ostfp_sidechain_gain](archive.md#replace_ostfp_sidechain_gain) | Guardar la ganancia estática de la señal que llega al detector de un compresor u otro procesador | Verifique el ZIP de origen, el ID de conexión y el ID del dispositivo de destino para obtener un OSTFP con la ganancia de la conexión y el hash del documento Production actualizados. |
 | [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
 | [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
 | [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) | Recupera el proyecto en un punto anterior de edición. | Lee los bytes originales del ZIP del miembro de historial elegido. |
@@ -557,6 +558,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
 | [replace_ostfp_device_automation_point](archive.md#replace_ostfp_device_automation_point) | Edita un punto guardado de la automatización escalonada de un dispositivo. | Devuelve un OSTFP tras comprobar el ZIP original y actualizar el valor normalizado del Source Tick indicado y el hash del documento Production. |
 | [replace_ostfp_plugin_state](archive.md#replace_ostfp_plugin_state) | Guarda el estado editado en una ranura de plug-in existente. | Devuelve un OSTFP tras comprobar el ZIP original y la identidad del dispositivo y reemplazar solo el recurso de estado exclusivo de esa ranura. |
+| [replace_ostfp_sidechain_gain](archive.md#replace_ostfp_sidechain_gain) | Guardar la ganancia estática de la señal que llega al detector de un compresor u otro procesador | Verifique el ZIP de origen, el ID de conexión y el ID del dispositivo de destino para obtener un OSTFP con la ganancia de la conexión y el hash del documento Production actualizados. |
 | [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) | Guardar un render verificado como audio de congelación | Conserva los recursos originales y recibe un OSTFP candidato con el audio, las referencias del Manifest y el registro de Production. |
 | [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | Cambiar una pista congelada a un render nuevo | Recibe un OSTFP candidato con la congelación reemplazada en la pista seleccionada y conserva el WAV anterior y las demás pistas. |
 | [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | Descongelar una pista y conservar los ajustes actuales de mezcla | Recibe un OSTFP candidato con un registro de congelación retirado y conserva los renders y las demás congelaciones. |
@@ -1405,6 +1407,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [replace_ostfp_plugin_state](archive.md#replace_ostfp_plugin_state) | Guarda el estado editado en una ranura de plug-in existente. | Devuelve un OSTFP tras comprobar el ZIP original y la identidad del dispositivo y reemplazar solo el recurso de estado exclusivo de esa ranura. |
 | [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
 | [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replace_ostfp_sidechain_gain](archive.md#replace_ostfp_sidechain_gain) | Guardar la ganancia estática de la señal que llega al detector de un compresor u otro procesador | Verifique el ZIP de origen, el ID de conexión y el ID del dispositivo de destino para obtener un OSTFP con la ganancia de la conexión y el hash del documento Production actualizados. |
 | [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
 | [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
 | [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |

@@ -1588,6 +1588,15 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 元ZIPの変更は `SDK.STALE_ARTIFACT`、別のプラグインIDや空の状態は `SDK.INVALID_ARGUMENT`、デバイスや状態の紐付けがなければ `SDK.UNRESOLVED_RESOURCE` です。状態の共有、他の付随文書への依存、履歴、外部素材、不透明なProduction依存は別途確認が必要で `SDK.UNSUPPORTED_FORMAT` を返します。ホストが書き込みの許可、ネイティブ状態の取得、確定、Undoを担当します。[2形式の再現試験](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+<a id="edit-a-saved-sidechain-connection-gain"></a>
+## 保存済みのサイドチェーン接続ゲインを編集する
+
+`replaceOstfpSidechainGain(source, expected, limits, connectionId, targetDeviceId, gainDb)` は `Promise<ByteSequence>` を返します。Python の `replace_ostfp_sidechain_gain(source, expected, limits, connection_id, target_device_id, gain_db)` は `ByteSequence` を返します。元の ZIP の正確な識別情報、保存済みの `sidechainConnections[].id` そして、 `targetDeviceId`、および −120〜+24 dB の有限値を渡します。
+
+たとえばコンプレッサーの検出入力へのゲインを約 6.02 dB 下げると、検出信号の振幅は半分になります。この API は `gainDb` と Manifest にある Production のハッシュを更新した候補を作り、読み直して検証します。接続の有効状態、信号の取り出し位置、デバイス状態を保ち、ほかのメンバーもバイト単位で保持します。ゲインが保存済み値と同じ場合は元の ZIP を返します。保存と Undo はホストが担当します。 [参照試験](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor)
+
+元の ZIP が変わっている場合は `SDK.STALE_ARTIFACT` が返ります。ゲインが無効か送信先が異なる場合は `SDK.INVALID_ARGUMENT` が返ります。接続の欠落・重複、経路の未解決、循環がある場合は `SDK.UNRESOLVED_RESOURCE` が返ります。この API は、付随文書が Production だけの OSTFP 2.0.0 に対応します。ほかの付随文書、履歴、外部素材、Audio Model、解釈できないホスト拡張がある場合は `SDK.UNSUPPORTED_FORMAT`.
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 型付きプラグインパラメーターのカタログを読む
 

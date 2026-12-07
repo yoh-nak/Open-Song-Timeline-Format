@@ -187,7 +187,7 @@
 | `ToolOperation` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L6) |
 | `ToolProposalRequest` | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L17) |
 | `UnboundOstfpResource` | 根据文档资源 ID 找到包内素材。 | 按所属文档、资源类型和 ID 追踪绑定，识别未解析的资源。 | [package.ts](../../../../sdk/typescript/src/package.ts#L83) |
-| `addCandidateProductionHostExtension` | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5862) |
+| `addCandidateProductionHostExtension` | 在已有制作会话中保存新的宿主扩展设置。 | 得到已在受支持 Production 文档中添加扩展的包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5916) |
 | `addCoreSubtitle` | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 | [core.ts](../../../../sdk/typescript/src/core.ts#L269) |
 | `addOstfpScoreSubtitle` | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5199) |
 | `adoptDraftDspFallbackReplacement` | 采纳使用 DSP 替代渲染的生成候选。 | 核对备用素材及其绑定，再继续受支持的采纳操作。 | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L91) |
@@ -248,7 +248,7 @@
 | `identifyBytes` | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 | [index.ts](../../../../sdk/typescript/src/index.ts#L124) |
 | `initializeBaselineSessionHistory` | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 | [baseline-session-storage.ts](../../../../sdk/typescript/src/baseline-session-storage.ts#L56) |
 | `initializeDraftAdoption` | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 | [native-adoption.ts](../../../../sdk/typescript/src/native-adoption.ts#L54) |
-| `insertOstfpDeviceAutomationPoint` | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5756) |
+| `insertOstfpDeviceAutomationPoint` | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5810) |
 | `inspectBaselineSessionStateEvent` | 判断能否接受参与者发来的状态变更。 | 将 0.7 版事件与宿主持有的修订号比对。 | [native-session.ts](../../../../sdk/typescript/src/native-session.ts#L390) |
 | `inspectBoundInventory` | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L186) |
 | `inspectCandidateAudioCompSelection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5583) |
@@ -375,24 +375,25 @@
 | `recomputePackagedObservation` | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L816) |
 | `reconstructEfficientBlobRecipe` | 在接收端重建分片传输的素材。 | 从片段集合或重建配方取得已检查的素材字节。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L834) |
 | `recordPackagedEqualityObservation` | 验证本地素材是否一致，并记录本次观测。 | 在固定版本支持的条件下执行比较并记录结果。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L915) |
-| `removeCandidateProductionHostExtension` | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5892) |
+| `removeCandidateProductionHostExtension` | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5946) |
 | `removeCoreSubtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [core.ts](../../../../sdk/typescript/src/core.ts#L276) |
-| `removeOstfpDeviceAutomationPoint` | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5764) |
+| `removeOstfpDeviceAutomationPoint` | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5818) |
 | `removeOstfpScoreSubtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5206) |
 | `renderPortableDspSerial` | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 | [dsp-render.ts](../../../../sdk/typescript/src/dsp-render.ts#L323) |
 | `replaceCandidateCoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L193) |
 | `replaceCandidatePackageTitleAndReissueEvidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3207) |
-| `replaceCandidateProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5854) |
+| `replaceCandidateProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5908) |
 | `replaceCandidateScoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3226) |
 | `replaceCoreSubtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [core.ts](../../../../sdk/typescript/src/core.ts#L262) |
 | `replaceCoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [core.ts](../../../../sdk/typescript/src/core.ts#L186) |
 | `replaceDraftPackageTitleAndReissueEvidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3191) |
 | `replaceDraftScoreTitleAndReissueEvidence` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3198) |
 | `replaceMinimalOstfpScoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5178) |
-| `replaceOstfpDeviceAutomationPoint` | 编辑设备已保存的一个阶跃自动化点。 | 核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5748) |
+| `replaceOstfpDeviceAutomationPoint` | 编辑设备已保存的一个阶跃自动化点。 | 核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5802) |
 | `replaceOstfpPluginState` | 将编辑后的状态保存到现有插件插槽。 | 核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5675) |
 | `replaceOstfpScoreSubtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5192) |
 | `replaceOstfpScoreTitle` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5185) |
+| `replaceOstfpSidechainGain` | 保存发送到压缩器等处理器检测输入的静态增益 | 核对原始 ZIP、连接 ID 和目标设备 ID，生成更新了连接增益和 Production 文档摘要的 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5748) |
 | `resolveDraftCoreCompOutputNotes` | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L92) |
 | `resolveDraftCoreVelocityCompSpans` | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L74) |
 | `resolveDraftVelocityCompSpans` | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 | [tool-velocity-host.ts](../../../../sdk/typescript/src/tool-velocity-host.ts#L159) |
@@ -421,7 +422,7 @@
 | `stageDraftTrackRerender` | 将冻结轨道切换到新渲染 | 获取替换所选轨道冻结音频的 OSTFP 保存候选，同时保留旧 WAV 和其他轨道。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L208) |
 | `stageDraftTrackUnfreeze` | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 | [track-freeze.ts](../../../../sdk/typescript/src/track-freeze.ts#L313) |
-| `transferReviewedProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5870) |
+| `transferReviewedProductionHostExtension` | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5924) |
 | `validateBaselineActiveGenerationContext` | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 重放并核对投影到 5.4 的渲染记录。 | 重新执行投影、比对资料和引用，取得指定渲染或整体的检查结果。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L1110) |
 | `validateCandidateAudioModel` | 重现非破坏性编辑前，检查保存的 Audio Model 及其渲染引用。 | 可查看已检查的范围、诊断位置和待核对的渲染。检查本身不会生成波形。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3142) |
@@ -829,7 +830,7 @@
 | `identify_bytes` | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 | [__init__.py](../../../../sdk/python/src/ostf_sdk/__init__.py#L162) |
 | `initialize_baseline_session_history` | 记录会话状态变更，在重启后重新读取。 | 可创建初始历史，提交已接受的事件，读取记录下来的历史。 | [_baseline_session_storage.py](../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L54) |
 | `initialize_draft_adoption` | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 | [_native_adoption.py](../../../../sdk/python/src/ostf_sdk/_native_adoption.py#L59) |
-| `insert_ostfp_device_automation_point` | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6323) |
+| `insert_ostfp_device_automation_point` | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6370) |
 | `inspect_baseline_session_state_event` | 判断能否接受参与者发来的状态变更。 | 将 0.7 版事件与宿主持有的修订号比对。 | [_native_session.py](../../../../sdk/python/src/ostf_sdk/_native_session.py#L452) |
 | `inspect_bound_inventory` | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) |
 | `inspect_candidate_audio_comp_selection` | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6128) |
@@ -956,7 +957,7 @@
 | `record_packaged_equality_observation` | 验证本地素材是否一致，并记录本次观测。 | 在固定版本支持的条件下执行比较并记录结果。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L969) |
 | `remove_candidate_production_host_extension` | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6238) |
 | `remove_core_subtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L281) |
-| `remove_ostfp_device_automation_point` | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6331) |
+| `remove_ostfp_device_automation_point` | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6378) |
 | `remove_ostfp_score_subtitle` | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5729) |
 | `render_portable_dsp_serial` | 对音频应用已保存的增益、延迟、硬削波或软饱和 | 提供采样率、通道数匹配的浮点 PCM，取得处理后 PCM、补偿量和尾部长度。部分输出还需核对已完成帧数。 | [_dsp_render.py](../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L371) |
 | `replace_candidate_core_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L196) |
@@ -968,10 +969,11 @@
 | `replace_draft_package_title_and_reissue_evidence` | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3519) |
 | `replace_draft_score_title_and_reissue_evidence` | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3548) |
 | `replace_minimal_ostfp_score_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5699) |
-| `replace_ostfp_device_automation_point` | 编辑设备已保存的一个阶跃自动化点。 | 核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6315) |
+| `replace_ostfp_device_automation_point` | 编辑设备已保存的一个阶跃自动化点。 | 核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6362) |
 | `replace_ostfp_plugin_state` | 将编辑后的状态保存到现有插件插槽。 | 核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6245) |
 | `replace_ostfp_score_subtitle` | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5713) |
 | `replace_ostfp_score_title` | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5706) |
+| `replace_ostfp_sidechain_gain` | 保存发送到压缩器等处理器检测输入的静态增益 | 核对原始 ZIP、连接 ID 和目标设备 ID，生成更新了连接增益和 Production 文档摘要的 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6315) |
 | `resolve_draft_core_comp_output_notes` | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L83) |
 | `resolve_draft_core_velocity_comp_spans` | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L64) |
 | `resolve_draft_velocity_comp_spans` | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 | [_tool_velocity.py](../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L150) |

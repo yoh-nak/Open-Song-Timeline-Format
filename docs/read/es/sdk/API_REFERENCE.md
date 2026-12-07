@@ -1600,6 +1600,15 @@ El escritor prepara un OSTFP 2.0.0 con un solo documento Production. El disposit
 
 Un ZIP base cambiado devuelve `SDK.STALE_ARTIFACT`; un ID distinto o estado vacío, `SDK.INVALID_ARGUMENT`; y un dispositivo o vínculo ausente, `SDK.UNRESOLVED_RESOURCE`. Estado compartido, otras dependencias, historial, recursos externos o dependencias opacas de Production requieren revisión y devuelven `SDK.UNSUPPORTED_FORMAT`. El host autoriza la escritura, captura el estado y controla la confirmación y Undo. [Prueba con dos formatos](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+<a id="edit-a-saved-sidechain-connection-gain"></a>
+## Editar la ganancia guardada de una conexión de cadena lateral
+
+`replaceOstfpSidechainGain(source, expected, limits, connectionId, targetDeviceId, gainDb)` devuelve `Promise<ByteSequence>`. En Python, `replace_ostfp_sidechain_gain(source, expected, limits, connection_id, target_device_id, gain_db)` devuelve `ByteSequence`. Proporcione la identidad exacta del ZIP de origen, los valores guardados de `sidechainConnections[].id` y `targetDeviceId`, y una ganancia finita entre −120 y +24 dB, ambos incluidos.
+
+Por ejemplo, reducir unos 6.02 dB la señal que llega al detector de un compresor reduce su amplitud a la mitad. La función prepara una actualización de `gainDb` y del hash de Production en Manifest y vuelve a abrir el resultado. Se conservan la activación de la conexión, su punto de toma y el estado del dispositivo, así como los bytes de todos los demás miembros. Si el valor coincide con el guardado, se devuelve el ZIP original. El anfitrión se encarga de guardar y deshacer. [Reproducción de referencia](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor)
+
+Si el ZIP de origen ha cambiado, se devuelve `SDK.STALE_ARTIFACT`. Una ganancia no válida o un destino distinto producen `SDK.INVALID_ARGUMENT`. Una conexión ausente o ambigua, el enrutamiento sin resolver o un ciclo producen `SDK.UNRESOLVED_RESOURCE`. Esta función admite un único documento Production adjunto en OSTFP 2.0.0. Otros documentos adjuntos, el historial, los recursos externos, Audio Model o las extensiones opacas del anfitrión producen `SDK.UNSUPPORTED_FORMAT`.
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## Leer un catálogo tipado de parámetros de plug-ins
 

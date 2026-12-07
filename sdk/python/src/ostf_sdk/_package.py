@@ -6312,6 +6312,53 @@ def replace_ostfp_plugin_state(
     return inspect_edition_ostfp(output.copy_bytes(), limits).original
 
 
+def replace_ostfp_sidechain_gain(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+    connection_id: str, target_device_id: str, gain_db: float,
+) -> ByteSequence:
+    """Stage a static gain change on one saved Production sidechain connection."""
+    if (not isinstance(connection_id, str) or not connection_id or not isinstance(target_device_id, str)
+            or not target_device_id or type(gain_db) not in (int, float) or not -120 <= gain_db <= 24):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a connection ID, target device ID and gain between -120 and 24 dB.")
+    project = inspect_edition_ostfp(source, limits)
+    if project.original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the sidechain gain edit.")
+    manifest = project.read_member("manifest.json")
+    value = _record(parse_json(manifest.copy_bytes()))
+    documents = _records(value["documents"])
+    if (len(documents) != 1 or documents[0]["role"] != "productionSession"
+            or _manifest_needs_score_review(value) or "history" in value):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT",
+                       "Sidechain gain edits require only a Production companion and no opaque dependencies.")
+    path = _string(documents[0]["path"])
+    before = project.read_member(path).copy_bytes()
+    data = _record(parse_json(before))
+    if "audioModel" in data or _records(data.get("hostExtensions", [])):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Sidechain gain edits cannot verify Audio Model or host extension dependencies.")
+    routing = project.production_routing
+    matches = [(index, route) for index, route in enumerate(_records(data.get("sidechainConnections", [])))
+               if route["id"] == connection_id]
+    if len(matches) != 1 or routing is None or routing.issues or routing.cycle_status != "not-detected":
+        raise SdkError("SDK.UNRESOLVED_RESOURCE",
+                       "Expected a unique sidechain connection in a resolved acyclic Production routing graph.")
+    index, route = matches[0]
+    if route["targetDeviceId"] != target_device_id:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Sidechain connection addresses a different saved device.")
+    if route["gainDb"] == gain_db:
+        return project.original
+
+    limit = limits.max_expanded_bytes
+    updated = _replace_validated_array_scalars(before, "sidechainConnections", "gainDb", {index: gain_db}, limit)
+    updated_manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256",
+                                                       updated.identify().sha256, limit, index=0)
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(member, updated if member == path else project.read_member(member))
+                for member in project.member_paths if member not in reserved]
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
+                               project.score.original, trailing, limits)
+    return inspect_edition_ostfp(output.copy_bytes(), limits).original
+
+
 def replace_ostfp_device_automation_point(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
     lane_id: str, at_tick: int, value: float,

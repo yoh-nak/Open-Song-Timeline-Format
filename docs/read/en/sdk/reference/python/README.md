@@ -59,7 +59,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
-| [Open packages and resolve resources](archive.md) | 145 |
+| [Open packages and resolve resources](archive.md) | 146 |
 | [Read scores, notes, timing and history](score.md) | 52 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -438,6 +438,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [replace_ostfp_plugin_state](archive.md#replace_ostfp_plugin_state) | Save an edited state in an existing plug-in slot. | Returns an OSTFP after checking the original ZIP and device identity and replacing only the state asset bound exclusively to that slot. |
 | [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. |
 | [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [replace_ostfp_sidechain_gain](archive.md#replace_ostfp_sidechain_gain) | Save the static signal gain into a compressor or other detector | Check the base ZIP, connection ID and target device ID to obtain an OSTFP with the updated connection gain and Production document digest. |
 | [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) | Retrieve a project from an earlier edit. | Read the original ZIP bytes stored in the selected history member. |
 | [restore_candidate_migration_source](migrate.md#restore_candidate_migration_source) | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. |
 | [restore_draft_history_snapshot](migrate.md#restore_draft_history_snapshot) | Retrieve a project from an earlier edit. | Read the original ZIP bytes stored in the selected history member. |
@@ -555,6 +556,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
 | [replace_ostfp_device_automation_point](archive.md#replace_ostfp_device_automation_point) | Edit one saved step automation point for a device. | Returns an OSTFP after checking the original ZIP and updating the normalized value at the specified Source Tick and the Production document hash. |
 | [replace_ostfp_plugin_state](archive.md#replace_ostfp_plugin_state) | Save an edited state in an existing plug-in slot. | Returns an OSTFP after checking the original ZIP and device identity and replacing only the state asset bound exclusively to that slot. |
+| [replace_ostfp_sidechain_gain](archive.md#replace_ostfp_sidechain_gain) | Save the static signal gain into a compressor or other detector | Check the base ZIP, connection ID and target device ID to obtain an OSTFP with the updated connection gain and Production document digest. |
 | [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
 | [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | Switch a frozen track to a new render | Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks. |
 | [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
@@ -1396,6 +1398,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [replace_ostfp_plugin_state](archive.md#replace_ostfp_plugin_state) | Save an edited state in an existing plug-in slot. | Returns an OSTFP after checking the original ZIP and device identity and replacing only the state asset bound exclusively to that slot. |
 | [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. |
 | [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [replace_ostfp_sidechain_gain](archive.md#replace_ostfp_sidechain_gain) | Save the static signal gain into a compressor or other detector | Check the base ZIP, connection ID and target device ID to obtain an OSTFP with the updated connection gain and Production document digest. |
 | [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
 | [resolve_draft_core_velocity_comp_spans](tools.md#resolve_draft_core_velocity_comp_spans) | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. |
 | [resolve_draft_velocity_comp_spans](tools.md#resolve_draft_velocity_comp_spans) | Edit velocities across a selection that changes take partway through. | Match each comp interval to its owning take to delimit the edit. |

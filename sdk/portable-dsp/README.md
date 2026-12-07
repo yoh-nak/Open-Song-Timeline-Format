@@ -3851,6 +3851,8 @@ The release fixture restores separate stereo program and mono detector WAV regio
 
 To compare the same saved project using the JavaScript SDK, build it with `npm --prefix sdk/typescript run build` and add `--compare-js` to the command. The two SDKs resolve the same channel, device, port and WAV slices. Separate native CLAP processes produce identical Float32 stereo output.
 
+The Python replay stages a static gain edit with `replace_ostfp_sidechain_gain`. With `--compare-js`, the JavaScript replay runs `replaceOstfpSidechainGain` on the same project and compares every ZIP member. The native replay reopens the edited route and checks that a reduction of about 6.02 dB halves the detector signal. [API contract](../API_REFERENCE.md#edit-a-saved-sidechain-connection-gain)
+
 When the saved CLAP identity is unavailable, the reference host reports the missing processor. The authored policy controls the preview. `preserveAndBypass` plays the dry input, `preserveAndSilence` plays silence, and `reportAndPreserve` leaves the preview unavailable. The host matches both plug-in format and ID. In all three cases, the host edits the Score title, saves the project, and reproduces the original processed audio after the exact plug-in becomes available.
 
 Add `--export-replay NEW_DIR` to save `release.ostfp`, `reference.f32le` and `receipt.json`. The offline checker verifies the saved route, state, WAV slices and audio samples. To test another host, supply its 4,500-frame output as headerless interleaved stereo Float32 little-endian PCM via `--host-pcm`. The GitHub conformance run uploads the reference files as `portable-dsp-clap-sidechain-replay`.

@@ -695,7 +695,7 @@ Linux、macOS、WindowsのジョブはOSTFPの保存前後の再生、外部キ�
 
 オフライン比較ジョブは各OSの出力を再検査し、保存メンバーと入力の結び付けを比較し、3つの出力のステレオPCM差を計算する。GitHubのLinuxと手元のWindowsでは、各4500フレームがバイト単位で一致した。報告には各OSのネイティブ実行ファイルの識別情報を残す。
 
-参照ホストは範囲を限定したProduction Sessionで保存済み検出接続のゲインを編集する。Windowsで約6.02 dBの低下が検出振幅を半分にし、ステレオ出力が独立計算と一致することを確認する。スコア、WAV、ネイティブ状態のバイトを保持し、古いアーカイブ、別の対象、範囲外のゲインを拒否する。
+TypeScript と Python で、対応範囲内の Production Session の検出入力ゲインを編集できます。Windows の試験では両 SDK が編集したメンバーを照合しました。実 CLAP で約 6.02 dB 下げると検出信号の振幅が半分になり、ステレオ出力は独立計算と一致しました。Score、WAV、ネイティブ状態のバイトを保持し、古い ZIP、異なる送信先、範囲外のゲインは拒否します。 [API契約](../sdk/API_REFERENCE.md#edit-a-saved-sidechain-connection-gain)
 
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 

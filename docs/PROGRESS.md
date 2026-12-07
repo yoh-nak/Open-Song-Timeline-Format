@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDKからサイドチェーンの接続ゲインを保存する
+
+TypeScriptとPythonに、OSTFP内のサイドチェーン接続ゲインを変更するAPIを追加した。Windowsで両SDKの出力をメンバー単位で照合し、実CLAPで開き直した4,500フレームの出力が独立計算と一致した。次はGitHubの3 OSの参照ジョブで同じ編集を確認する。正式リリースは保留。
+
 ## 保存したサイドチェーンの接続ゲインを編集する
 
 Windowsの参照ホストで検出入力の接続ゲインを約6.02 dB下げて保存した。開き直すと検出信号の振幅が半分になり、CLAPの出力は独立計算と一致した。スコア、WAV、プラグイン状態はバイト単位で保持され、古い改訂と別デバイスに対する変更を拒否した。正式リリースは保留。

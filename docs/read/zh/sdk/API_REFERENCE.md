@@ -1600,6 +1600,15 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 基准 ZIP 已变更返回 `SDK.STALE_ARTIFACT`，插件 ID 不同或状态为空返回 `SDK.INVALID_ARGUMENT`，设备或状态绑定缺失返回 `SDK.UNRESOLVED_RESOURCE`。共享状态、其他配套文档依赖、历史、外部素材或不透明的 Production 依赖需单独复核，并返回 `SDK.UNSUPPORTED_FORMAT`。宿主授权写入、采集原生状态并负责提交与撤销。[两种格式的重放](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+<a id="edit-a-saved-sidechain-connection-gain"></a>
+## 编辑已保存的侧链连接增益
+
+`replaceOstfpSidechainGain(source, expected, limits, connectionId, targetDeviceId, gainDb)` 返回 `Promise<ByteSequence>`。在 Python 中， `replace_ostfp_sidechain_gain(source, expected, limits, connection_id, target_device_id, gain_db)` 返回 `ByteSequence`。请传入原始 ZIP 的确切标识、已保存的 `sidechainConnections[].id` 和 `targetDeviceId`，以及 −120 至 +24 dB（含上下限）的有限增益值。
+
+例如，将压缩器检测输入的增益降低约 6.02 dB，信号振幅就会减半。此函数暂存 `gainDb` 和 Manifest 中的 Production 摘要，再重新打开候选压缩包。连接的启用状态、取样位置和设备状态均保留，其他成员的字节也保持原样。如果增益等于已保存的值，则返回原始 ZIP。保存和撤销由宿主管理。 [参考回放](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor)
+
+原始 ZIP 已更改时返回 `SDK.STALE_ARTIFACT`。增益无效或目标设备不匹配时返回 `SDK.INVALID_ARGUMENT`。连接不存在或不唯一、路由无法解析或存在环路时返回 `SDK.UNRESOLVED_RESOURCE`。此函数支持仅包含一个 Production 附属文档的 OSTFP 2.0.0。存在其他附属文档、历史记录、外部素材、Audio Model 或不透明的宿主扩展时返回 `SDK.UNSUPPORTED_FORMAT`.
+
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
 ## 读取带类型的插件参数目录
 

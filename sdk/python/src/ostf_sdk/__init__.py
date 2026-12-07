@@ -312,11 +312,11 @@ from ._package import OstfpManifestStructureInspection, validate_ostfp_manifest_
 from ._package import OstfpValidationReport, validate_ostfp
 from ._package import (
     insert_ostfp_device_automation_point, remove_ostfp_device_automation_point,
-    replace_ostfp_device_automation_point, replace_ostfp_plugin_state,
+    replace_ostfp_device_automation_point, replace_ostfp_plugin_state, replace_ostfp_sidechain_gain,
 )
 __all__ += [
     "insert_ostfp_device_automation_point", "remove_ostfp_device_automation_point",
-    "replace_ostfp_device_automation_point", "replace_ostfp_plugin_state",
+    "replace_ostfp_device_automation_point", "replace_ostfp_plugin_state", "replace_ostfp_sidechain_gain",
 ]
 
 from ._validation import CoreInterchangeInspection, validate_core_interchange

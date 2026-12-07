@@ -23,13 +23,13 @@ sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
 from ostf_sdk import (
     ByteSequence, SqliteEfficientCheckpointStorage, inspect_edition_ostfp,
-    parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
+    SdkError, parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
+    replace_ostfp_sidechain_gain,
 )
 from check_clap_sidechain_evidence import SAVED_PROCESSOR, check_pcm, pack_stereo, save_replay_evidence, verify_saved_reopen
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
-from sidechain_route_edit import stage_detector_gain
 
 
 class SidechainBackend:
@@ -350,35 +350,48 @@ def save_and_reopen_release(command, directory, package, bindings, target, frame
     return saved, production, program, detector, pcm
 
 
-def check_saved_detector_gain(command, directory, package, bindings, route, program, detector, wet):
+def check_saved_detector_gain(command, directory, package, bindings, route, program, detector, wet, compare_js):
     target = route["targetDeviceId"]
     binding = bindings[target]
     source = package.original.copy_bytes()
     previous = package.original.identify()
-    assert stage_detector_gain(source, previous, route["id"], target, 0) == source
+    assert replace_ostfp_sidechain_gain(source, previous, LIMITS, route["id"], target, 0).copy_bytes() == source
     gain_db = 20 * log10(0.5)
-    candidate = stage_detector_gain(source, previous, route["id"], target, gain_db)
+    candidate = replace_ostfp_sidechain_gain(source, previous, LIMITS, route["id"], target, gain_db)
     saved = directory / "detector-gain-edit.ostfp"
-    saved.write_bytes(candidate)
+    saved.write_bytes(candidate.copy_bytes())
     data = saved.read_bytes()
     rejected = (
-        (data, target, 0, "Saved archive identity has changed"),
-        (source, "another-device", gain_db, "Detector route does not address the selected active device"),
-        (source, target, -121, "Sidechain gain must be between −120 and 24 dB"),
+        (data, route["id"], target, gain_db, "SDK.STALE_ARTIFACT"),
+        (source, route["id"], "another-device", gain_db, "SDK.INVALID_ARGUMENT"),
+        (source, "missing-connection", target, gain_db, "SDK.UNRESOLVED_RESOURCE"),
+        (source, route["id"], target, -121, "SDK.INVALID_ARGUMENT"),
+        (source, route["id"], target, float("nan"), "SDK.INVALID_ARGUMENT"),
+        (source, route["id"], target, True, "SDK.INVALID_ARGUMENT"),
     )
-    for archive, device, gain, reason in rejected:
+    for archive, connection_id, device, gain, reason in rejected:
         try:
-            stage_detector_gain(archive, previous, route["id"], device, gain)
-        except ValueError as error:
-            assert str(error) == reason
+            replace_ostfp_sidechain_gain(archive, previous, LIMITS, connection_id, device, gain)
+        except SdkError as error:
+            assert error.diagnostic.code == reason
         else:
             raise AssertionError(f"Detector gain edit should have failed: {reason}")
     with ZipFile(BytesIO(source)) as before, ZipFile(saved) as after:
         assert set(before.namelist()) == set(after.namelist())
         assert {name for name in before.namelist() if before.read(name) != after.read(name)} == {"manifest.json", PRODUCTION}
     reopened = inspect_edition_ostfp(data, LIMITS)
+    assert reopened.production_routing == package.production_routing
     production = json.loads(reopened.read_member(PRODUCTION).copy_bytes())
     assert production["sidechainConnections"] == [{**route, "gainDb": gain_db}]
+    if compare_js:
+        base = directory / "detector-gain-base.ostfp"
+        base.write_bytes(source)
+        result = directory / "detector-gain-js.ostfp"
+        subprocess.run(["node", HERE / "edit-clap-sidechain-gain.mjs", base, result,
+                        route["id"], target, str(gain_db)], check=True, timeout=30)
+        with ZipFile(result) as js, ZipFile(saved) as py:
+            assert set(js.namelist()) == set(py.namelist())
+            assert all(js.read(name) == py.read(name) for name in py.namelist())
     restored_program = read_stereo_program(reopened, production, binding.channel_id, len(program))
     assert restored_program == program
     states = read_bound_states(data, bindings)
@@ -445,7 +458,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
         assert isclose(right, dry_right * gain, rel_tol=1e-7), (frame, right, gain)
     if compare_js:
         compare_javascript_replay(saved, command, bindings[target], route, production, program, detector, whole)
-    check_saved_detector_gain(command, directory, package, bindings, route, program, detector, whole)
+    check_saved_detector_gain(command, directory, package, bindings, route, program, detector, whole, compare_js)
     check_unavailable_sidechain(command, directory, package, bindings, target, program, detector, whole)
     for policy in ("preserveAndSilence", "reportAndPreserve"):
         variant = {**bindings, target: replace(bindings[target], on_unavailable=policy)}

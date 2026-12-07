@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2399
+[Todos los registros](PROGRESS.md) · 2301–2400
+
+<a id="sdkからサイドチェーンの接続ゲインを保存する"></a>
+## Guardar la ganancia de la conexión de cadena lateral desde el SDK
+
+Se añadió a TypeScript y Python una API para cambiar la ganancia de una conexión de cadena lateral en OSTFP. En Windows se comparó la salida de ambos SDK miembro por miembro y los 4.500 fotogramas reabiertos con CLAP nativo coincidieron con un cálculo independiente. Los siguientes pasos son las pruebas de referencia de GitHub en los tres sistemas operativos. La publicación formal sigue en pausa.
 
 <a id="保存したサイドチェーンの接続ゲインを編集する"></a>
 ## Editar la ganancia guardada de la conexión de cadena lateral

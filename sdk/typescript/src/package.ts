@@ -5744,6 +5744,60 @@ export async function replaceOstfpPluginState(
   return (await inspectEditionOstfp(output.copyBytes(), limits)).original;
 }
 
+/** Stage a static gain change on one saved Production sidechain connection. */
+export async function replaceOstfpSidechainGain(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  connectionId: string, targetDeviceId: string, gainDb: number,
+): Promise<ByteSequence> {
+  if (typeof connectionId !== "string" || !connectionId || typeof targetDeviceId !== "string" ||
+      !targetDeviceId || !Number.isFinite(gainDb) || gainDb < -120 || gainDb > 24) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a connection ID, target device ID and gain between -120 and 24 dB.");
+  }
+  const pin = { ...expected };
+  const project = await inspectEditionOstfp(source, limits);
+  const original = await project.original.identify();
+  if (original.sha256 !== pin.sha256 || original.byteLength !== pin.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the sidechain gain edit.");
+  }
+  const manifest = project.readMember("manifest.json");
+  const value = record(parseJson(manifest.copyBytes()));
+  const documents = records(value.documents);
+  if (documents.length !== 1 || documents[0]!.role !== "productionSession" ||
+      manifestNeedsScoreReview(value) || value.history !== undefined) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Sidechain gain edits require only a Production companion and no opaque dependencies.");
+  }
+  const path = requiredString(documents[0]!.path);
+  const production = project.readMember(path);
+  const before = production.copyBytes();
+  const data = record(parseJson(before));
+  if (data.audioModel !== undefined || records(data.hostExtensions ?? []).length) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Sidechain gain edits cannot verify Audio Model or host extension dependencies.");
+  }
+  const routing = project.productionRouting;
+  const routes = records(data.sidechainConnections ?? []);
+  const index = routes.findIndex(route => route.id === connectionId);
+  if (index === -1 || routes.some((route, position) => position !== index && route.id === connectionId) ||
+      !routing || routing.issues.length || routing.cycleStatus !== "not-detected") {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Expected a unique sidechain connection in a resolved acyclic Production routing graph.");
+  }
+  const route = routes[index]!;
+  if (route.targetDeviceId !== targetDeviceId) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Sidechain connection addresses a different saved device.");
+  }
+  if (route.gainDb === gainDb) return project.original;
+
+  const limit = limits.maxExpandedBytes;
+  const updated = replaceValidatedArrayScalars(before, "sidechainConnections", "gainDb", new Map([[index, gainDb]]), limit);
+  const updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
+    (await updated.identify()).sha256, limit, 0);
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
+    [member, member === path ? updated : project.readMember(member)] as const);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
+    project.score.original, trailing, limits);
+  return (await inspectEditionOstfp(output.copyBytes(), limits)).original;
+}
+
 /** Stage a normalized value change at an existing Source Tick in one saved device step lane. */
 export async function replaceOstfpDeviceAutomationPoint(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
