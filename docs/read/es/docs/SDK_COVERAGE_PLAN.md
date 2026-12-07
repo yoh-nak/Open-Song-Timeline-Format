@@ -764,6 +764,8 @@ Una sustitución guardada en el grupo de tomas selecciona silencio explícito pa
 
 Otra prueba selecciona una compilación ambiente distinta solo en la segunda visita. Ambos SDK indican que su salida enlazada es audible allí y conservan la selección predeterminada guardada en el mismo Tick de origen fuera de la visita. Los anfitriones de referencia coinciden en los 110 cuadros PCM, incluida la primera visita original, y conservan ambos WAV ambiente.
 
+El caso de Windows también prepara la selección de la segunda Visit a partir del OSTFP exacto revisado y conserva ese archivo en el historial del paquete. Python comprueba la vista previa, el guardado, el rechazo de guardados y deshacer obsoletos, la restauración y la repetición del recibo con SQLite. JavaScript abre el candidato y restaura su entrada de historial, y compara cada miembro restaurado con sus propias vinculaciones WAV. El caso de prueba escribe la selección en Production. Quedan pendientes un escritor general en el SDK y la validación en un DAW independiente.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

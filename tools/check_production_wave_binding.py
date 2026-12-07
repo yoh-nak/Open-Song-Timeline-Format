@@ -118,7 +118,7 @@ def fixture(take, room, *, project_id="wave-binding-check", frame_count=8, compa
             group["comps"].append({"id": "alternate-comp", "outputMode": "regions", "outputAudioRegionIds": ["alternate-room-output"],
                 "compRegions": [{"id": "alternate-use", "kind": "source", "startTick": 0, "durationTicks": 3,
                                  "takeId": "alternate-recording", "audioRegionId": "alternate-room-take"}]})
-            group["visitSelections"][0]["compId"] = "alternate-comp"
+            del group["visitSelections"]  # The host will stage this selection from the bound archive.
     if managed_take:
         production["audioRegions"][0]["mute"] = True
         production["audioTakeGroups"] = [{"id": "take-group", "channelId": "take-track", "startTick": 0, "durationTicks": 480,
@@ -184,6 +184,44 @@ def write_fixture_package(members):
         for name, data in members.items():
             bundle.writestr(name, data)
     return buffer.getvalue()
+
+
+def stage_repeated_room_selection(reviewed, expected, comp_id):
+    """Author the fixture's Visit selection and retain its exact reviewed archive for Undo."""
+    if reviewed.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "The reviewed Visit fixture has changed.")
+    archive = reviewed.copy_bytes()
+    base = inspect_edition_ostfp(archive, LIMITS)
+    assert not base.inspect_audio_visit_override_diagnostics(512, include_saved_selection=True)
+    repeated = base.inspect_audio_visit("fade-plan", "fade-repeat", 512)
+    selected, = repeated.groups
+    assert (selected.group_id, selected.comp_id, selected.source) == ("room-group", "room-comp", "saved")
+
+    members = {path: base.read_member(path).copy_bytes() for path in base.member_paths}
+    production = json.loads(members[PRODUCTION])
+    group, = production["audioTakeGroups"]
+    assert comp_id is None or comp_id in {row["id"] for row in group["comps"]}
+    group["visitSelections"] = [{"performancePlanId": "fade-plan", "visitId": "fade-repeat", "compId": comp_id}]
+    members[PRODUCTION] = encode(production)
+    manifest = json.loads(members["manifest.json"])
+    document, = manifest["documents"]
+    assert document["path"] == PRODUCTION and "history" not in manifest
+    document["sha256"] = digest(members[PRODUCTION])
+    path = "history/before-repeat-comp.ostfp"
+    manifest["history"] = [{"id": "before-repeat-comp", "path": path, "kind": "project", "formatVersion": "2.0.0",
+                            "sha256": expected.sha256, "byteLength": expected.byte_length}]
+    members["manifest.json"] = encode(manifest)
+    members[path] = archive
+    candidate = write_fixture_package(members)
+    reopened = inspect_edition_ostfp(candidate, LIMITS)
+    assert not reopened.inspect_audio_visit_override_diagnostics(512, include_saved_selection=True)
+    edited, = reopened.inspect_audio_visit("fade-plan", "fade-repeat", 512).groups
+    assert (edited.group_id, edited.comp_id, edited.source) == ("room-group", comp_id, "visit")
+    assert reopened.inspect_audio_visit("fade-plan", "fade-cut", 512) == base.inspect_audio_visit("fade-plan", "fade-cut", 512)
+    for name in base.member_paths:
+        if name not in {"manifest.json", PRODUCTION}:
+            assert reopened.read_member(name).copy_bytes() == base.read_member(name).copy_bytes()
+    return candidate
 
 
 def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None):
@@ -508,6 +546,11 @@ def main():
                 if alternate is not None:
                     full = bind_ostfp_production_wave(full.copy_bytes(), full.identify(), LIMITS,
                                                      "alternate-room", "pkg-alternate", "recordings/alternate-room.wav", alternate)
+                    repeat_base = full
+                    repeat_identity = full.identify()
+                    repeat_candidate = stage_repeated_room_selection(full, repeat_identity, repeated_comp)
+                    repeat_rival = stage_repeated_room_selection(full, repeat_identity, None)
+                    full = ByteSequence.capture(repeat_candidate, LIMITS.max_archive_bytes)
                 project = inspect_edition_ostfp(full.copy_bytes(), LIMITS)
                 selected_segments = []
                 for visit_id, comp_id, origin, output in (("fade-cut", "room-comp", "saved", "room-region"),
@@ -714,6 +757,17 @@ def main():
         for label, (mix_room, _) in mix_outputs.items():
             (directory / f"{label}-room.wav").write_bytes(mix_room)
         (directory / "alternate-room.wav").write_bytes(alternate_room)
+        (directory / "repeat-comp-candidate.ostfp").write_bytes(repeat_candidate)
+        try:
+            stage_repeated_room_selection(ByteSequence.capture(repeat_rival, LIMITS.max_archive_bytes),
+                                          repeat_identity, "alternate-comp")
+        except SdkError as failure:
+            assert failure.diagnostic.code == "SDK.STALE_ARTIFACT"
+        else:
+            raise AssertionError("Staged a Visit selection against a stale artifact identity")
+        check_revision_guarded_recovery(directory / "repeat-comp-save-py.sqlite", repeat_base.copy_bytes(), repeat_candidate,
+                                        repeat_rival, "before-repeat-comp",
+                                        lambda snapshot: stage_repeated_room_selection(snapshot, repeat_identity, "alternate-comp"))
         (directory / "room-crop.ostfp").write_bytes(cropped)
         check_revision_guarded_recovery(directory / "wave-binding-py.sqlite", active, reviewed_candidate, wrong_project, reviewed.history_id)
         check_revision_guarded_recovery(directory / "crop-save-py.sqlite", twice, cropped, winning_crop,

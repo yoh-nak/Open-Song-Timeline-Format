@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2457
+[All entries](PROGRESS.md) · 2401–2458
+
+<a id="visit別のcomp選択をプレビュー保存undoする"></a>
+## Preview, save and undo a Visit-specific Comp selection
+
+The Python reference host staged a candidate that uses a different room take only on the second Visit, starting from an OSTFP that uses the default take on both. SQLite checks confirmed that preview kept the saved state intact, stale Save and Undo were rejected after a concurrent edit, and Undo restored the exact previous archive. JavaScript also reopened the candidate and history, preserved the first Visit playback plan and both WAVs, and matched all 110 PCM frames. The test fixture authors this edit. A general SDK writer and independent DAW verification remain open.
 
 <a id="繰り返しの二回目だけ別のルームテイクを使う"></a>
 ## Use a different room take on the second Visit only

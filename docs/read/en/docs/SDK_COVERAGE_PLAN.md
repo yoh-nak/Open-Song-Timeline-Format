@@ -764,6 +764,8 @@ A saved Audio Take Group override selects explicit silence for the room Comp onl
 
 Another fixture selects a different room Comp only on the second Visit. Both SDKs report its bound output as audible there and retain the saved default at the same Source Tick outside the Visit. The reference hosts match all 110 PCM frames, including the original first Visit, and preserve both room WAVs.
 
+The Windows fixture also stages the second Visit selection from the exact reviewed OSTFP and keeps that archive in package history. Python verifies SQLite preview, Save, stale Save, Undo, stale Undo and receipt replay. JavaScript reopens the candidate and restores its history entry, then compares every restored member with its own original WAV bindings. The fixture authors the Production selection. A general SDK writer and independent DAW acceptance remain open.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

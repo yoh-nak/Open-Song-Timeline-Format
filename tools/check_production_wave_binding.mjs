@@ -252,7 +252,8 @@ for (const test of cases) {
       full = await bindOstfpProductionWave(full.copyBytes(), await full.identify(), test.limits,
         "alternate-room", "pkg-alternate", "recordings/alternate-room.wav", alternate);
     }
-    const after = await inspectEditionOstfp(full.copyBytes(), test.limits);
+    const savedBytes = alternate ? await readFile(join(directory, "repeat-comp-candidate.ostfp")) : full.copyBytes();
+    const after = await inspectEditionOstfp(savedBytes, test.limits);
     const selectedSegments = [];
     const repeatedOutput = alternate ? "alternate-room-output" : null;
     for (const [visitId, compId, source, output] of [
@@ -268,6 +269,16 @@ for (const test of cases) {
     }
     assert.deepEqual(Buffer.from(after.readMember("recordings/room.wav").copyBytes()), roomWave);
     if (alternate) {
+      const recovered = await restoreCandidateHistorySnapshot(savedBytes, test.limits, "before-repeat-comp", test.limits);
+      const before = await inspectEditionOstfp(recovered.output.copyBytes(), test.limits);
+      const independentlyBound = await inspectEditionOstfp(full.copyBytes(), test.limits);
+      assert.deepEqual(before.memberPaths, independentlyBound.memberPaths);
+      for (const path of before.memberPaths) {
+        assert.deepEqual(before.readMember(path).copyBytes(), independentlyBound.readMember(path).copyBytes());
+      }
+      assert.deepEqual(before.inspectAudioVisit("fade-plan", "fade-repeat", 512).groups,
+        [{ groupId: "room-group", compId: "room-comp", source: "saved" }]);
+      assert.deepEqual(after.inspectAudioVisit("fade-plan", "fade-cut", 512), before.inspectAudioVisit("fade-plan", "fade-cut", 512));
       assert.deepEqual(Buffer.from(after.readMember("recordings/alternate-room.wav").copyBytes()), alternate);
       const point = after.inspectVisitPlayback("fade-plan", "fade-repeat", 1, 512);
       const selected = point.playback.regions.find(region => region.id === repeatedOutput);

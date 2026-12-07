@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Visit別のComp選択をプレビュー・保存・Undoする
+
+Pythonの参考ホストは、両方のVisitが既定のルームテイクを使うOSTFPから、二回目だけ別テイクを使う候補を作った。SQLiteでプレビュー後も保存状態が維持されること、同時編集後の古い保存とUndoを拒否すること、直前のOSTFPをバイト単位で復元できることを検証した。JavaScriptでも保存候補と履歴を開き、一回目の再生計画と両方のWAVを保持し、PCM全110フレームが一致した。この書き込みは検証用フィクスチャが担当する。汎用SDKライターと独立したDAWでの検証が残る。
+
 ## 繰り返しの二回目だけ別のルームテイクを使う
 
 保存したVisit別のComp選択によって、二回目だけ別のルームテイクを再生した。両SDKで一回目の出力、Visit外の既定のComp、両方のWAVを保持し、参考ホストのステレオPCM全110フレームが一致した。

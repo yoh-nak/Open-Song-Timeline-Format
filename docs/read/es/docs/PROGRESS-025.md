@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2457
+[Todos los registros](PROGRESS.md) · 2401–2458
+
+<a id="visit別のcomp選択をプレビュー保存undoする"></a>
+## Previsualizar, guardar y deshacer una selección de Comp por Visit
+
+El anfitrión de referencia en Python preparó un candidato que usa otra toma de ambiente solo en la segunda Visit, a partir de un OSTFP que usa la toma predeterminada en ambas. Las pruebas con SQLite comprobaron que la vista previa conservó el estado guardado, que las solicitudes de guardado y deshacer obsoletas se rechazaron tras una edición concurrente y que deshacer restauró el archivo anterior byte por byte. JavaScript abrió el candidato y su historial, conservó el plan de reproducción de la primera Visit y ambos WAV, y coincidió en los 110 cuadros PCM. El caso de prueba escribe esta edición. Quedan pendientes un escritor general en el SDK y la verificación en un DAW independiente.
 
 <a id="繰り返しの二回目だけ別のルームテイクを使う"></a>
 ## Usar una toma ambiente distinta solo en la segunda visita
