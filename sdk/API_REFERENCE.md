@@ -1511,6 +1511,12 @@ The writer stages an OSTFP 2.0.0 with a single Production companion. The device 
 
 A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty state yields `SDK.INVALID_ARGUMENT`. A missing device or state binding yields `SDK.UNRESOLVED_RESOURCE`. Shared state, other companion dependencies, history, external assets, or opaque Production dependencies require separate review and yield `SDK.UNSUPPORTED_FORMAT`. The host authorizes the write, captures native state, and owns commit and Undo. [Two-format replay](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+## Read saved sidechain controls
+
+Use `project.inspectProductionSidechain(connectionId)` or Python's `project.inspect_production_sidechain(connection_id)` to get an `OstfpProductionSidechain`. The immutable result names the source channel and its saved width, gain and mute, the target channel, device and port, and the connection gain, tap point, mute-follow and enabled flag.
+
+For example, a host can use the saved source gain when preparing a post-fader detector signal. The result describes stored values. The host evaluates playback automation and checks the live native port separately. An invalid ID yields `SDK.INVALID_ARGUMENT`. An unresolved or cyclic route yields `SDK.UNRESOLVED_RESOURCE`. Invalid saved controls yield `SDK.INVALID_STRUCTURE`.
+
 ## Check a saved sidechain against a live native input
 
 Call `project.inspectNativeSidechainBinding(connectionId, port)` or Python's `project.inspect_native_sidechain_binding(connection_id, port)`. Pass an `OstfpNativeSidechainPort` built from one observed sidechain input on the loaded device. Supply the project device ID, native format, plug-in ID, port ID and positive integer channel count. The host supplies the saved port identifier corresponding to the observed port and rechecks it after a device or bus configuration change. Compare exact identifiers and never infer port identity from a name.

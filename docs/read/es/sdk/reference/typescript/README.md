@@ -59,7 +59,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [Interpretar la expresión y procesar audio](audio.md) | 6 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 28 |
 | [Leer Lite y convertir formatos](migrate.md) | 61 |
-| [Abrir proyectos y resolver recursos](archive.md) | 128 |
+| [Abrir proyectos y resolver recursos](archive.md) | 129 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 42 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 7 |
 
@@ -343,6 +343,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | Comprobar si una cadena lateral guardada coincide con un puerto observado por el anfitrión | Compara la identidad del dispositivo y del plug-in, el ID del puerto y el número de canales para distinguir la causa de una discrepancia. |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Comprobar si una cadena lateral guardada coincide con un puerto observado por el anfitrión | Compara la identidad del dispositivo y del plug-in, el ID del puerto y el número de canales para distinguir la causa de una discrepancia. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | Consultar el origen y la ganancia guardados de una cadena lateral | Usa el ID de conexión para leer el canal de origen, dispositivo y puerto de destino, ganancia, punto de toma y silencio. |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
 | [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
@@ -470,6 +471,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) | Muestra el orden y el estado guardados de los efectos de la mesa de mezclas. | Consulta los dispositivos activos o en bypass y el complemento y estado declarados para cada ranura. |
 | [OstfpProductionRoute](archive.md#ostfpproductionroute) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
 | [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | Consultar el origen y la ganancia guardados de una cadena lateral | Usa el ID de conexión para leer el canal de origen, dispositivo y puerto de destino, ganancia, punto de toma y silencio. |
 | [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
@@ -1094,6 +1096,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) | Muestra el orden y el estado guardados de los efectos de la mesa de mezclas. | Consulta los dispositivos activos o en bypass y el complemento y estado declarados para cada ranura. |
 | [OstfpProductionRoute](archive.md#ostfpproductionroute) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
 | [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | Consultar el origen y la ganancia guardados de una cadena lateral | Usa el ID de conexión para leer el canal de origen, dispositivo y puerto de destino, ganancia, punto de toma y silencio. |
 | [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |

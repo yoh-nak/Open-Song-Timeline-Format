@@ -711,6 +711,10 @@ macOS で作成した AU の参照キャプチャを取得し、Windows で再�
 
 保存ゲインの検証ツールは、変更後と元の再読込結果をオフラインで一緒に照合します。Windows の模擬 AU 試験では、異なる TypeScript 出力と、元の再読込結果に差し替えた変更後のキャプチャを拒否しました。 [AU の保存ゲインを検証する](../examples/sdk/tools-editing/README.md#check-an-au-auxiliary-input)
 
+TypeScript と Python は、接続 ID で保存済みのサイドチェーン設定を取得できます。CLAP の参照実装では、タップ位置、ゲイン、ミュート追従に共通の結果を使います。AU の検証ツールでも、保存済みの検出信号を求める際に使用します。 [保存済みサイドチェーン設定](../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
+
+macOS で実 AU のゲインを編集し、元のファイルと変更後のファイルを開き直した結果は、Windows の単独検証を通過しました。TypeScript と Python のアーカイブはメンバーのバイトが一致し、変更箇所は指定ゲインと Production のハッシュだけでした。 [実 AU の保存ゲイン成果物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47814767167/artifacts/16057582836)
+
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 処理手順のクライアントは、圧縮後のファイルを独立したローカル検査ツールへ渡せます。処理前後の範囲を揃え、チャンネルごとのピークとRMSを返します。WindowsでデコードしたPCMから独立に算出した値と照合し、最後の範囲が短い場合や出力が空の場合も確認しました。 [実測値の比較](../sdk/portable-dsp/README.md#measure-wav-compression)

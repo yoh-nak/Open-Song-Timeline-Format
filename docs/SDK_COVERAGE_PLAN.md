@@ -706,6 +706,10 @@ The separate native AU host-run receipt also passed offline verification on Wind
 
 The saved-gain verifier checks the edit and original reopen together offline. With a simulated AU probe on Windows, it rejected a different TypeScript candidate and an edited capture substituted for the original reopen. [AU saved-gain verification](../examples/sdk/tools-editing/README.md#check-an-au-auxiliary-input)
 
+TypeScript and Python expose the saved sidechain controls by connection ID. The CLAP reference uses the shared result for tap, gain and mute-follow. The AU evidence checker uses it for the saved detector feed. [Saved sidechain controls](../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
+
+The native macOS AU gain edit and both reopen captures passed the standalone Windows verification. The TypeScript and Python candidates had the same member bytes and only the selected gain and its Production digest changed. [Native AU saved-gain artifact](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47814767167/artifacts/16057582836)
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

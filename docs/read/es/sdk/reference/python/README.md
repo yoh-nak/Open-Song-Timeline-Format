@@ -60,7 +60,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Interpretar la expresión y procesar audio](audio.md) | 5 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 93 |
-| [Abrir proyectos y resolver recursos](archive.md) | 148 |
+| [Abrir proyectos y resolver recursos](archive.md) | 149 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 52 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
@@ -401,6 +401,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Comprobar si una cadena lateral guardada coincide con un puerto observado por el anfitrión | Compara la identidad del dispositivo y del plug-in, el ID del puerto y el número de canales para distinguir la causa de una discrepancia. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Reconoce las primeras entradas de OSTFP al detectar el tipo de archivo. | Consulta el resultado para mimetype y Manifest. La verificación de todos los miembros se realiza después. |
 | [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | Entrega los datos de una extensión del anfitrión a un adaptador compatible. | Identifica los datos de la extensión y su documento. El adaptador interpreta el formato interno. |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | Consultar el origen y la ganancia guardados de una cadena lateral | Usa el ID de conexión para leer el canal de origen, dispositivo y puerto de destino, ganancia, punto de toma y silencio. |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
 | [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) | Examina las entradas de recursos de partituras y documentos DSP en conjunto. | Obtén los problemas estructurales agrupados por documento compatible. |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
@@ -551,6 +552,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpProductionRoute](archive.md#ostfpproductionroute) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
 | [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
 | [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | Consultar el origen y la ganancia guardados de una cadena lateral | Usa el ID de conexión para leer el canal de origen, dispositivo y puerto de destino, ganancia, punto de toma y silencio. |
 | [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
@@ -1322,6 +1324,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpProductionRoute](archive.md#ostfpproductionroute) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
 | [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
 | [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) | Sigue la ruta de audio de un canal hasta la salida principal. | Sigue las conexiones de entrada y salida para localizar rutas ausentes y otros problemas detectados. |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | Consultar el origen y la ganancia guardados de una cadena lateral | Usa el ID de conexión para leer el canal de origen, dispositivo y puerto de destino, ganancia, punto de toma y silencio. |
 | [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | Busca audio de respaldo cuando un complemento no esté disponible. | Identifica el dispositivo o región asociados al recurso y consulta su disponibilidad. |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Averigua por qué no se puede usar un recurso referenciado por un grafo o documento auxiliar. | Sigue el origen, el destino, el estado de resolución y los problemas de metadatos. |
 | [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) | Examina las entradas de recursos de partituras y documentos DSP en conjunto. | Obtén los problemas estructurales agrupados por documento compatible. |

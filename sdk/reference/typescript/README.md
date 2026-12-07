@@ -51,7 +51,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 6 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 28 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 61 |
-| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 128 |
+| [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 129 |
 | [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 42 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 7 |
 
@@ -334,6 +334,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい | デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。 |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。 |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | 保存済みのサイドチェーンの信号源とゲイン設定を取得したい | 接続IDから、送信元チャンネル、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。 |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | グラフや付属文書から指した素材が使えない理由を調べたい | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | グラフや付属文書から指した素材が使えない理由を調べたい | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 |
 | [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
@@ -461,6 +462,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) | ミキサーのエフェクト列を保存時の順番と状態で表示したい | 各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。 |
 | [OstfpProductionRoute](archive.md#ostfpproductionroute) | チャンネルの音がどの経路を通ってマスターへ届くか調べたい | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 |
 | [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | チャンネルの音がどの経路を通ってマスターへ届くか調べたい | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | 保存済みのサイドチェーンの信号源とゲイン設定を取得したい | 接続IDから、送信元チャンネル、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。 |
 | [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | プラグインを使えない環境で、保存された代替レンダーを探したい | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | グラフや付属文書から指した素材が使えない理由を調べたい | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | グラフや付属文書から指した素材が使えない理由を調べたい | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 |
@@ -1077,6 +1079,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpProductionDeviceSlot](archive.md#ostfpproductiondeviceslot) | ミキサーのエフェクト列を保存時の順番と状態で表示したい | 各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。 |
 | [OstfpProductionRoute](archive.md#ostfpproductionroute) | チャンネルの音がどの経路を通ってマスターへ届くか調べたい | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 |
 | [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | チャンネルの音がどの経路を通ってマスターへ届くか調べたい | 入出力チャンネルと接続状態をたどり、経路の欠落や検査対象の問題を確認できる。 |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | 保存済みのサイドチェーンの信号源とゲイン設定を取得したい | 接続IDから、送信元チャンネル、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。 |
 | [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | プラグインを使えない環境で、保存された代替レンダーを探したい | どのデバイス・リージョンに使う素材か、宣言された関係と利用状態を調べられる。 |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | グラフや付属文書から指した素材が使えない理由を調べたい | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | グラフや付属文書から指した素材が使えない理由を調べたい | 参照元と対象資源、その解決状態やメタデータ上の問題箇所をたどれる。 |

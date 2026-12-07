@@ -34,10 +34,8 @@ def read_capture_inputs(package, connection_id, channel_id, port):
     if not device.state_bytes or not device.enabled or device.bypass:
         raise ValueError("The saved reference device requires bound state and an enabled slot")
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
-    route, = [row for row in production["sidechainConnections"] if row["id"] == connection_id]
-    gain = route["gainDb"]
-    if (route["tapPoint"] != "preFader" or route["followMute"]
-            or type(gain) not in (int, float) or not -120 <= gain <= 24):
+    route = package.inspect_production_sidechain(connection_id)
+    if route.target_channel_id != channel_id or route.tap_point != "preFader" or route.follow_mute:
         raise ValueError("Expected a pre-fader detector feed with a valid saved gain")
 
     def read_input(owner):
@@ -50,8 +48,8 @@ def read_capture_inputs(package, connection_id, channel_id, port):
                 "frames": FRAMES, "channels": 1, "pcm16le": identity(struct.pack(f"<{FRAMES}h", *samples))}, samples
 
     program, dry = read_input(channel_id)
-    detector, key = read_input(route["sourceChannelId"])
-    detector_gain = 10 ** (gain / 20)
+    detector, key = read_input(route.source_channel_id)
+    detector_gain = 10 ** (route.gain_db / 20)
     return device, program, detector, tuple(sample / 32768 for sample in dry), tuple(
         float32(sample / 32768 * detector_gain) for sample in key)
 

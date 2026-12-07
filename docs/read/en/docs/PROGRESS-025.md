@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2411
+[All entries](PROGRESS.md) · 2401–2412
+
+<a id="保存済みサイドチェーンの設定をsdkから読む"></a>
+## Read saved sidechain controls from the SDK
+
+Both SDKs gained an API that reads the source, destination, saved gain, tap point and mute settings by connection ID. The Windows CLAP reference checked the tap and mute cases. Windows also rechecked the macOS AU gain edit and both reopen captures.
 
 <a id="auのゲイン変更と元の状態をオフラインで照合する"></a>
 ## Check an AU gain edit against the original offline

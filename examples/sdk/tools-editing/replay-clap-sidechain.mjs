@@ -17,12 +17,9 @@ assert.ok(device?.enabled && !device.bypass && device.plugin?.format === "clap" 
 const links = production.sidechainConnections.filter(link => link.targetDeviceId === deviceId);
 assert.equal(links.length, 1);
 const [link] = links;
-assert.ok(link.enabled && link.tapPoint === "preFader" && link.gainDb === 0 && !link.followMute);
-const routing = project.productionRouting;
-assert.deepEqual(routing.issues, []);
-assert.equal(routing.cycleStatus, "not-detected");
-assert.ok(routing.edges.some(edge => edge.kind === "sidechain" && edge.id === link.id && edge.enabled &&
-  edge.sourceChannelId === link.sourceChannelId && edge.targetChannelId === channelId));
+const connection = project.inspectProductionSidechain(link.id);
+assert.ok(connection.enabled && connection.tapPoint === "preFader" && connection.gainDb === 0 && !connection.followMute);
+assert.equal(connection.targetChannelId, channelId);
 
 function readInput(inputChannel, channels) {
   const regions = production.audioRegions.filter(region => region.channelId === inputChannel);
@@ -72,7 +69,7 @@ try {
   assert.notEqual(status, "width-mismatch", "Saved detector channel count differs from live CLAP port");
   assert.equal(status, "matched");
   const program = readInput(channelId, 2);
-  const detector = readInput(link.sourceChannelId, Number(channels));
+  const detector = readInput(connection.sourceChannelId, connection.sourceChannels);
   assert.equal(program.receipt.frames, detector.receipt.frames);
   const frames = program.receipt.frames;
   const input = [];

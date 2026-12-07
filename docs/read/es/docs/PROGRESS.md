@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2401–2411](PROGRESS-025.md) | — | Comprobar sin conexión un cambio de ganancia de AU y su original |
+| [2401–2412](PROGRESS-025.md) | — | Leer los controles de cadena lateral guardados desde el SDK |
 | [2301–2400](PROGRESS-024.md) | — | Guardar la ganancia de la conexión de cadena lateral desde el SDK |
 | [2201–2300](PROGRESS-023.md) | — | Renderizar instrumentos C de Portable DSP directamente en búferes por canal |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |

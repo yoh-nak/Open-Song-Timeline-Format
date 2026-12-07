@@ -533,6 +533,24 @@ OstfpNativeSidechainBindingStatus = Literal["device-mismatch", "port-mismatch", 
 
 
 @dataclass(frozen=True, slots=True)
+class OstfpProductionSidechain:
+    """Saved connection, destination and source controls in a resolved Production routing graph."""
+
+    id: str
+    source_channel_id: str
+    source_channels: int
+    source_gain_db: float
+    source_muted: bool
+    target_channel_id: str
+    target_device_id: str
+    target_port_id: str
+    tap_point: Literal["preFader", "postFader"]
+    follow_mute: bool
+    gain_db: float
+    enabled: bool
+
+
+@dataclass(frozen=True, slots=True)
 class OstfpProductionDeviceSlot:
     device_id: str
     role: str
@@ -570,6 +588,7 @@ class OstfpInspection:
     _inspect_audio_visit_overrides: Callable[[int, bool], tuple[OstfpAudioSelectionDiagnostic, ...]] = field(repr=False, compare=False)
     _validate_visit_audio_model: Callable[[str, str, int, int], tuple[int, int]] = field(repr=False, compare=False)
     _inspect_production_device_chain: Callable[[str], tuple[OstfpProductionDeviceSlot, ...]] = field(repr=False, compare=False)
+    _inspect_production_sidechain: Callable[[str], OstfpProductionSidechain] = field(repr=False, compare=False)
     _inspect_native_sidechain_binding: Callable[[str, OstfpNativeSidechainPort], OstfpNativeSidechainBindingStatus] = field(repr=False, compare=False)
     scope: str = field(default="manifest-member-bindings", init=False)
     history: NativeHistoryValidation | None = None
@@ -593,6 +612,10 @@ class OstfpInspection:
     def inspect_production_device_chain(self, channel_id: str) -> tuple[OstfpProductionDeviceSlot, ...]:
         """Read saved slots and opaque local state in channel order."""
         return self._inspect_production_device_chain(channel_id)
+
+    def inspect_production_sidechain(self, connection_id: str) -> OstfpProductionSidechain:
+        """Read the saved source, destination and controls for one sidechain connection."""
+        return self._inspect_production_sidechain(connection_id)
 
     def inspect_native_sidechain_binding(
         self, connection_id: str, port: OstfpNativeSidechainPort,
@@ -1227,6 +1250,7 @@ class _ProductionRoutingIndex:
     devices: dict[str, dict[str, object]]
     slots: dict[str, list[dict[str, object]]]
     sidechains: dict[str, list[tuple[int, dict[str, object]]]]
+    sidechains_by_id: dict[str, dict[str, object]]
 
 
 def _index_production_routing(production: dict[str, object]) -> _ProductionRoutingIndex:
@@ -1243,12 +1267,12 @@ def _index_production_routing(production: dict[str, object]) -> _ProductionRouti
         for value in slot_ids:
             slots.setdefault(_string(value), []).append(channel)
     sidechains: dict[str, list[tuple[int, dict[str, object]]]] = {}
-    connection_ids: set[str] = set()
+    sidechains_by_id: dict[str, dict[str, object]] = {}
     for index, connection in enumerate(_records(production.get("sidechainConnections", []))):
         identifier = _string(connection.get("id"))
-        if identifier in connection_ids:
+        if identifier in sidechains_by_id:
             raise _invalid("Duplicate Production sidechain ID.")
-        connection_ids.add(identifier)
+        sidechains_by_id[identifier] = connection
         target = _string(connection.get("targetDeviceId"))
         sidechains.setdefault(target, []).append((index, connection))
     devices: dict[str, dict[str, object]] = {}
@@ -1257,7 +1281,7 @@ def _index_production_routing(production: dict[str, object]) -> _ProductionRouti
         if identifier in devices:
             raise _invalid("Duplicate Production device ID.")
         devices[identifier] = device
-    return _ProductionRoutingIndex(channels, devices, slots, sidechains)
+    return _ProductionRoutingIndex(channels, devices, slots, sidechains, sidechains_by_id)
 
 
 def _inspect_production_routing(routing: _ProductionRoutingIndex) -> OstfpProductionRoutingInspection:
@@ -3134,7 +3158,7 @@ def _resolve_playback_at(
                     or ("rendererSelection" not in device and "portableDspGraphId" not in device))
         if device["enabled"] is True and selected:
             native_states.append(OstfpPlaybackNativeState(state.device_id, state.asset_id, state.status))
-    resolved_routing = _ProductionRoutingIndex(routing.channels, devices, routing.slots, routing.sidechains)
+    resolved_routing = replace(routing, devices=devices)
     portable = _inspect_portable_devices(resolved_routing, dsp, uses)
     return OstfpPlaybackAtInspection(_playback_routing_at(routing, declared, devices, portable, flag),
                                     source_tick, tuple(regions), tuple(device_states), portable, tuple(native_states))
@@ -4394,6 +4418,28 @@ def _inspect_ostfp_members(
                                                     device["bypass"], policy, plugin, state, state_bytes))
         return tuple(result)
 
+    def inspect_production_sidechain(connection_id: str) -> OstfpProductionSidechain:
+        if not isinstance(connection_id, str) or not connection_id:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a saved sidechain connection ID.")
+        connection = routing_index.sidechains_by_id.get(connection_id) if routing_index is not None else None
+        if connection is None or routing_index is None or production_routing is None or production_routing.cycle_status != "not-detected":
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved sidechain connection or its routing could not be resolved.")
+        source_id = _string(connection["sourceChannelId"])
+        target_id = _string(connection["targetDeviceId"])
+        target, = routing_index.slots[target_id]
+        source = routing_index.channels[source_id]
+        source_channels = _audio_width(source.get("audioChannels"))
+        source_gain, source_mute = source.get("gainDb"), source.get("mute")
+        tap, gain = connection.get("tapPoint"), connection.get("gainDb")
+        follow_mute, enabled = connection.get("followMute"), connection.get("enabled")
+        if (source_channels is None or type(source_gain) not in (int, float) or not -120 <= source_gain <= 24
+                or type(source_mute) is not bool or type(gain) not in (int, float) or not -120 <= gain <= 24
+                or tap not in ("preFader", "postFader") or type(follow_mute) is not bool or type(enabled) is not bool):
+            raise SdkError("SDK.INVALID_STRUCTURE", "The saved sidechain connection or its source controls are invalid.")
+        return OstfpProductionSidechain(connection_id, source_id, source_channels, source_gain, source_mute,
+                                      _string(target["id"]), target_id, _string(connection["targetPortId"]),
+                                      tap, follow_mute, gain, enabled)
+
     def inspect_native_sidechain_binding(connection_id, port):
         if (not isinstance(port, OstfpNativeSidechainPort)
                 or not all(isinstance(value, str) and value for value in (connection_id, port.device_id, port.plugin_id, port.port_id))
@@ -4402,9 +4448,8 @@ def _inspect_ostfp_members(
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected a connection ID and a live native sidechain port observation.")
         if routing_index is None or production_routing is None or production_routing.cycle_status != "not-detected":
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved sidechain connection or its routing could not be resolved.")
-        connection = next((row for _, row in routing_index.sidechains.get(port.device_id, ())
-                           if row["id"] == connection_id), None)
-        if connection is None:
+        connection = routing_index.sidechains_by_id.get(connection_id)
+        if connection is None or connection["targetDeviceId"] != port.device_id:
             raise SdkError("SDK.UNRESOLVED_RESOURCE", "The saved sidechain connection or its routing could not be resolved.")
         device = routing_index.devices[port.device_id]
         plugin = _record(device["plugin"]) if "plugin" in device else {}
@@ -4426,7 +4471,7 @@ def _inspect_ostfp_members(
         original, score, score_path, tuple(members), tuple(opaque), tuple(required_opaque),
         tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
         inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain,
-        inspect_native_sidechain_binding, history=history,
+        inspect_production_sidechain, inspect_native_sidechain_binding, history=history,
         _prepared_anchor=prepared_anchor,
     )
 

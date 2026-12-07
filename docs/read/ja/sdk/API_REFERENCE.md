@@ -1588,6 +1588,13 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 元ZIPの変更は `SDK.STALE_ARTIFACT`、別のプラグインIDや空の状態は `SDK.INVALID_ARGUMENT`、デバイスや状態の紐付けがなければ `SDK.UNRESOLVED_RESOURCE` です。状態の共有、他の付随文書への依存、履歴、外部素材、不透明なProduction依存は別途確認が必要で `SDK.UNSUPPORTED_FORMAT` を返します。ホストが書き込みの許可、ネイティブ状態の取得、確定、Undoを担当します。[2形式の再現試験](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+<a id="read-saved-sidechain-controls"></a>
+## 保存済みサイドチェーン設定を読む
+
+用途 `project.inspectProductionSidechain(connectionId)` 、Python では `project.inspect_production_sidechain(connection_id)` で次の型 `OstfpProductionSidechain` を取得します。変更不可の結果には、送信元チャンネルと保存済みのチャンネル数・ゲイン・ミュート、送信先のチャンネル・デバイス・ポート、接続のゲイン・タップ位置・ミュート追従・有効フラグが入ります。
+
+たとえばホストは、ポストフェーダーの検出信号を準備する際に、保存済み送信元ゲインを使えます。ここで得られるのは保存時の値です。再生時のオートメーションと実際のネイティブポートは別途評価します。無効な ID では `SDK.INVALID_ARGUMENT` が返ります。経路を解決できない場合や循環がある場合は `SDK.UNRESOLVED_RESOURCE` が返ります。保存済み設定が無効な場合は `SDK.INVALID_STRUCTURE`.
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 保存済みサイドチェーンと実際のネイティブ入力を照合する
 

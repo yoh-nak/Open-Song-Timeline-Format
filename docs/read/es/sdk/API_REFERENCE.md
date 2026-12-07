@@ -1600,6 +1600,13 @@ El escritor prepara un OSTFP 2.0.0 con un solo documento Production. El disposit
 
 Un ZIP base cambiado devuelve `SDK.STALE_ARTIFACT`; un ID distinto o estado vacío, `SDK.INVALID_ARGUMENT`; y un dispositivo o vínculo ausente, `SDK.UNRESOLVED_RESOURCE`. Estado compartido, otras dependencias, historial, recursos externos o dependencias opacas de Production requieren revisión y devuelven `SDK.UNSUPPORTED_FORMAT`. El host autoriza la escritura, captura el estado y controla la confirmación y Undo. [Prueba con dos formatos](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+<a id="read-saved-sidechain-controls"></a>
+## Leer los controles guardados de una cadena lateral
+
+Uso `project.inspectProductionSidechain(connectionId)` o, en Python, `project.inspect_production_sidechain(connection_id)` para obtener un `OstfpProductionSidechain`. El resultado inmutable indica el canal de origen y sus canales, ganancia y silencio guardados, el canal, dispositivo y puerto de destino, y la ganancia, punto de toma, seguimiento del silencio y activación de la conexión.
+
+Por ejemplo, el anfitrión puede usar la ganancia guardada del origen para preparar la señal de detector posfader. El resultado describe valores guardados. El anfitrión evalúa por separado la automatización de reproducción y el puerto nativo activo. Un ID no válido devuelve `SDK.INVALID_ARGUMENT`. Una ruta sin resolver o cíclica produce `SDK.UNRESOLVED_RESOURCE`. Si los controles guardados no son válidos, se devuelve `SDK.INVALID_STRUCTURE`.
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## Comprobar una cadena lateral guardada frente a una entrada nativa activa
 

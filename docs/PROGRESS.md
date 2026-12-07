@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みサイドチェーンの設定をSDKから読む
+
+両SDKに、接続IDから送信元と送信先、保存済みのゲイン、タップ位置、ミュート設定を読むAPIを追加した。WindowsのCLAP参照試験ではタップとミュートの各ケースを照合した。macOSで生成したAUのゲイン編集と両方の再読込結果もWindowsで再検証した。
+
 ## AUのゲイン変更と元の状態をオフラインで照合する
 
 AUを起動せずに、両SDKが作成したOSTFP、ゲイン変更後の再読込、元のOSTFPの再読込を一緒に検証するコマンドを追加した。Windowsの模擬試験では、TypeScript側の編集ファイルを差し替えた場合と、変更後の音声記録を元の再読込結果として渡した場合を拒否した。

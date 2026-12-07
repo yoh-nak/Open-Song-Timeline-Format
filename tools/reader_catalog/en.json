@@ -1,4 +1,9 @@
 {
+  "両SDKに、接続IDから送信元と送信先、保存済みのゲイン、タップ位置、ミュート設定を読むAPIを追加した。WindowsのCLAP参照試験ではタップとミュートの各ケースを照合した。macOSで生成したAUのゲイン編集と両方の再読込結果もWindowsで再検証した。": "Both SDKs gained an API that reads the source, destination, saved gain, tap point and mute settings by connection ID. The Windows CLAP reference checked the tap and mute cases. Windows also rechecked the macOS AU gain edit and both reopen captures.",
+  "保存済みのサイドチェーンの信号源とゲイン設定を取得したい": "Read the saved signal source and gain for a sidechain",
+  "保存済みのサイドチェーンの信号源とゲイン設定を取得したい。": "Read the saved signal source and gain for a sidechain.",
+  "保存済みサイドチェーンの設定をSDKから読む": "Read saved sidechain controls from the SDK",
+  "接続IDから、送信元チャンネル、送信先のデバイスとポート、ゲイン、タップ位置とミュート設定を読み取れる。": "Use the connection ID to read its source channel, target device and port, gain, tap point and mute settings.",
   "AUのゲイン変更と元の状態をオフラインで照合する": "Check an AU gain edit against the original offline",
   "AUを起動せずに、両SDKが作成したOSTFP、ゲイン変更後の再読込、元のOSTFPの再読込を一緒に検証するコマンドを追加した。Windowsの模擬試験では、TypeScript側の編集ファイルを差し替えた場合と、変更後の音声記録を元の再読込結果として渡した場合を拒否した。": "A new command checks both SDK archives, the reopen after the gain edit and the reopen of the original OSTFP without starting an AU. With a simulated probe on Windows, it refused a substituted TypeScript edit and an edited capture used as the original reopen result.",
   "macOSの別プロセス試験で保存したAUの照合結果を取得し、Windowsで再検証した。両SDKで同じAU接続ゲインを保存し、変更後と元のOSTFPを開き直す試験を追加した。Windowsの模擬プローブでは、約6.02 dB下げると検出信号が半分になり、状態素材とWAVが保持されることを確認した。変更後の実AUの音声はmacOSで確認する。": "The separate macOS AU host receipt was downloaded and rechecked on Windows. A new test uses both SDKs to save the same AU connection gain and reopens the edited and original OSTFP files. With the simulated Windows probe, a reduction of about 6.02 dB halved the detector signal while preserving state and WAV bytes. The edited native AU output will be checked on macOS.",

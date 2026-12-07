@@ -59,7 +59,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
-| [Open packages and resolve resources](archive.md) | 148 |
+| [Open packages and resolve resources](archive.md) | 149 |
 | [Read scores, notes, timing and history](score.md) | 52 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -399,6 +399,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
 | [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | Read the saved signal source and gain for a sidechain | Use the connection ID to read its source channel, target device and port, gain, tap point and mute settings. |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. |
 | [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) | Check resource entries across score and DSP documents. | Get structural issues grouped by supported document. |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. |
@@ -549,6 +550,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpProductionRoute](archive.md#ostfpproductionroute) | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. |
 | [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. |
 | [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | Read the saved signal source and gain for a sidechain | Use the connection ID to read its source channel, target device and port, gain, tap point and mute settings. |
 | [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. |
@@ -1313,6 +1315,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpProductionRoute](archive.md#ostfpproductionroute) | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. |
 | [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. |
 | [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) | Trace a channel's audio route to the master output. | Follow input and output connections to identify missing routes and other reported problems. |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | Read the saved signal source and gain for a sidechain | Use the connection ID to read its source channel, target device and port, gain, tap point and mute settings. |
 | [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | Find why an asset referenced by a graph or sidecar cannot be used. | Trace the source and target, resolution status and any metadata issue. |
 | [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) | Check resource entries across score and DSP documents. | Get structural issues grouped by supported document. |

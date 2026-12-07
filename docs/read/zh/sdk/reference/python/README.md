@@ -59,7 +59,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [解释演奏表情与处理音频](audio.md) | 5 |
 | [检查能力与可复现性](evidence.md) | 22 |
 | [读取 Lite 并转换格式](migrate.md) | 93 |
-| [打开工程并解析资源](archive.md) | 148 |
+| [打开工程并解析资源](archive.md) | 149 |
 | [读取乐谱、音符、时间与编辑历史](score.md) | 52 |
 | [保留原始字节并查看诊断](bytes.md) | 6 |
 
@@ -400,6 +400,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
 | [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | 读取侧链保存的信号源和增益 | 通过连接 ID 读取源声道、目标设备和端口、增益、取样点和静音设置。 |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
 | [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
@@ -550,6 +551,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [OstfpProductionRoute](archive.md#ostfpproductionroute) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
 | [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
 | [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | 读取侧链保存的信号源和增益 | 通过连接 ID 读取源声道、目标设备和端口、增益、取样点和静音设置。 |
 | [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
 | [OstfpResourceUseInspection](archive.md#ostfpresourceuseinspection) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
@@ -1321,6 +1323,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [OstfpProductionRoute](archive.md#ostfpproductionroute) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
 | [OstfpProductionRoutingInspection](archive.md#ostfpproductionroutinginspection) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
 | [OstfpProductionRoutingIssue](archive.md#ostfpproductionroutingissue) | 追踪某个通道到主输出的音频路径。 | 沿输入、输出连接核对路由，定位缺失的路径和发现的问题。 |
+| [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | 读取侧链保存的信号源和增益 | 通过连接 ID 读取源声道、目标设备和端口、增益、取样点和静音设置。 |
 | [OstfpRenderAlternativeInspection](archive.md#ostfprenderalternativeinspection) | 缺少插件时查找已保存的替代渲染。 | 核对素材声明对应的设备或区域及可用状态。 |
 | [OstfpResourceMetadataIssue](archive.md#ostfpresourcemetadataissue) | 查明图或附属文档引用的素材为何不可用。 | 追查引用来源、目标资源、解析状态及元数据问题。 |
 | [OstfpResourceStructureInspection](archive.md#ostfpresourcestructureinspection) | 集中检查乐谱和 DSP 文档的资源条目。 | 按受支持文档分别取得资源结构的问题位置。 |

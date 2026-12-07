@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2411
+[Todos los registros](PROGRESS.md) · 2401–2412
+
+<a id="保存済みサイドチェーンの設定をsdkから読む"></a>
+## Leer los controles de cadena lateral guardados desde el SDK
+
+Ambos SDK incorporaron una API que lee el origen, el destino, la ganancia, el punto de toma y el silencio guardados por ID de conexión. La referencia Windows de CLAP comprobó los casos de toma y silencio. Windows también volvió a comprobar el cambio de ganancia AU de macOS y ambas capturas tras reabrir.
 
 <a id="auのゲイン変更と元の状態をオフラインで照合する"></a>
 ## Comprobar sin conexión un cambio de ganancia de AU y su original

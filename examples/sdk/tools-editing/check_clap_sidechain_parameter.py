@@ -182,12 +182,9 @@ def read_detector_frames(package, production, binding, live_port, count):
     if not connections:
         return (0.0,) * count
     link, = connections
-    routing = package.production_routing
-    assert routing is not None and not routing.issues and routing.cycle_status == "not-detected"
-    source = link["sourceChannelId"]
-    assert any(edge.kind == "sidechain" and edge.id == link["id"] and edge.enabled == link["enabled"] and
-               edge.source_channel_id == source and edge.target_channel_id == binding.channel_id for edge in routing.edges)
-    status = package.inspect_native_sidechain_binding(link["id"], live_port)
+    route = package.inspect_production_sidechain(link["id"])
+    assert route.target_channel_id == binding.channel_id
+    status = package.inspect_native_sidechain_binding(route.id, live_port)
     if status == "disabled":
         return (0.0,) * count
     if status == "port-mismatch":
@@ -196,14 +193,13 @@ def read_detector_frames(package, production, binding, live_port, count):
         raise ValueError("Saved detector channel count differs from live CLAP port")
     if status != "matched":
         raise ValueError("Saved detector device differs from live CLAP device")
-    channel, = [row for row in production["channels"] if row["id"] == source]
-    if channel["mute"] and link["followMute"]:
+    if route.source_muted and route.follow_mute:
         return (0.0,) * count
-    region, = [row for row in production["audioRegions"] if row["channelId"] == source]
-    samples = read_region_pcm16(package, region, live_port.channels, count)
-    gain_db = link["gainDb"]
-    if link["tapPoint"] == "postFader":
-        gain_db += channel["gainDb"]
+    region, = [row for row in production["audioRegions"] if row["channelId"] == route.source_channel_id]
+    samples = read_region_pcm16(package, region, route.source_channels, count)
+    gain_db = route.gain_db
+    if route.tap_point == "postFader":
+        gain_db += route.source_gain_db
     scale = 10 ** (gain_db / 20) / 32768
     return tuple(sample * scale for sample in samples)
 
@@ -547,6 +543,12 @@ def check_detector_taps(command, directory, project, bindings, route, initial, c
         archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
                                 sidechain={**route, "gainDb": gain})
         package = inspect_edition_ostfp(archive, LIMITS)
+        try:
+            package.inspect_production_sidechain(route["id"])
+        except SdkError as error:
+            assert error.diagnostic.code == "SDK.INVALID_STRUCTURE"
+        else:
+            raise AssertionError(f"Read malformed saved detector gain {gain!r}")
         try:
             replace_ostfp_sidechain_gain(archive, package.original.identify(), LIMITS, route["id"], target, 0)
         except SdkError as error:

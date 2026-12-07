@@ -1600,6 +1600,13 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 基准 ZIP 已变更返回 `SDK.STALE_ARTIFACT`，插件 ID 不同或状态为空返回 `SDK.INVALID_ARGUMENT`，设备或状态绑定缺失返回 `SDK.UNRESOLVED_RESOURCE`。共享状态、其他配套文档依赖、历史、外部素材或不透明的 Production 依赖需单独复核，并返回 `SDK.UNSUPPORTED_FORMAT`。宿主授权写入、采集原生状态并负责提交与撤销。[两种格式的重放](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
+<a id="read-saved-sidechain-controls"></a>
+## 读取保存的侧链控制值
+
+用途 `project.inspectProductionSidechain(connectionId)` ，Python 中使用 `project.inspect_production_sidechain(connection_id)` 来获取 `OstfpProductionSidechain`。不可变结果包含源声道及保存的声道数、增益和静音状态，目标声道、设备及端口，以及连接增益、取样点、静音跟随和启用标志。
+
+例如，宿主可在准备推子后检测信号时使用保存的源增益。返回结果描述保存值。宿主分别评估播放自动化和实际的原生端口。ID 无效时返回 `SDK.INVALID_ARGUMENT`。路由无法解析或包含环路时返回 `SDK.UNRESOLVED_RESOURCE`。保存的控制值无效时返回 `SDK.INVALID_STRUCTURE`.
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 将已保存侧链与实际原生输入进行核对
 

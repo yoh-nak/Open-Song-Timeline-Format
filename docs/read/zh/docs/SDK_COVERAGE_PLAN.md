@@ -711,6 +711,10 @@ macOS 的 AU 参考捕获已下载并在 Windows 复核。独立宿主验证器�
 
 保存增益验证器会离线一并核对编辑和原始重开。Windows 模拟 AU 探针测试中，它拒绝了不一致的 TypeScript 结果和冒充原始重开的编辑后捕获。 [核对 AU 保存的增益](../examples/sdk/tools-editing/README.md#check-an-au-auxiliary-input)
 
+TypeScript 和 Python 按连接 ID 提供保存的侧链控制值。CLAP 参考实现使用同一结果处理取样点、增益和静音跟随。AU 证据验证器用它来获取保存的检测信号。 [保存的侧链控制值](../sdk/API_REFERENCE.md#read-saved-sidechain-controls)
+
+macOS 上原生 AU 增益编辑及两份重开捕获通过了 Windows 的独立验证。TypeScript 和 Python 输出的归档成员字节一致，只有选中的增益及 Production 摘要发生变化。 [原生 AU 保存增益成果物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47814767167/artifacts/16057582836)
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)
