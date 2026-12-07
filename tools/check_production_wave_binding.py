@@ -14,7 +14,8 @@ from zipfile import ZIP_STORED, ZipFile
 
 sys.path.insert(0, str(Path(sys.argv[3]).resolve()))
 from ostf_sdk import (ByteSequence, OstfpLimits, ProductionWaveEvidenceReview, SdkError, SqliteEfficientCheckpointStorage,
-                      bind_ostfp_production_wave, inspect_edition_ostfp, restore_candidate_history_snapshot)
+                      bind_ostfp_production_wave, inspect_edition_ostfp, read_core_source_frame_positions,
+                      restore_candidate_history_snapshot)
 from ostf_sdk._package_evidence import build_package_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +36,9 @@ def pcm_wav(channels, rate):
     buffer = BytesIO()
     with wave.open(buffer, "wb") as stream:
         stream.setparams((channels, 2, rate, 8, "NONE", "not compressed"))
-        stream.writeframes(struct.pack("<hh", 256, -128) * (4 * channels))
+        for frame in range(8):
+            samples = (256 + 128 * frame, -128 - 64 * frame)
+            stream.writeframesraw(struct.pack("<" + "h" * channels, *samples[:channels]))
     return buffer.getvalue()
 
 
@@ -143,6 +146,37 @@ def check_revision_guarded_recovery(database, archive, edited, rival, history_id
         assert latest.bytes.copy_bytes() == (archive if scenario == "undo" else rival)
 
 
+def render_reference_pcm(project, placed):
+    output_rate = 48_000
+    positions = read_core_source_frame_positions(project.score.original.copy_bytes(),
+        sorted({row.start.source_tick for row in placed}), output_rate, LIMITS.max_expanded_bytes, 64)
+    starts = {row.source_tick: row.sample_frame for row in positions}
+    rendered = bytearray(11_254 * 4)
+    for row in placed:
+        resource = project.resolve_resource(PRODUCTION, "productionAsset", row.source_asset_id).copy_bytes()
+        with wave.open(BytesIO(resource), "rb") as source:
+            assert source.getsampwidth() == 2 and source.getframerate() == row.sample_rate_hz
+            channels = source.getnchannels()
+            assert channels in (1, 2)
+            source.setpos(row.source_start_frame)
+            crop = source.readframes(row.source_frame_count)
+        assert len(crop) == row.source_frame_count * channels * 2
+        frames = (row.source_frame_count * output_rate + row.sample_rate_hz - 1) // row.sample_rate_hz
+        for frame in range(frames):
+            # Fixture policy: hold the preceding source sample, and duplicate mono to L/R.
+            index = frame * row.sample_rate_hz // output_rate
+            left = struct.unpack_from("<h", crop, index * channels * 2)[0]
+            right = struct.unpack_from("<h", crop, index * channels * 2 + 2)[0] if channels == 2 else left
+            struct.pack_into("<hh", rendered, (starts[row.start.source_tick] + frame) * 4, left, right)
+    assert list(struct.iter_unpack("<hh", rendered[:36])) == [
+        (256, -128), (256, -128), (384, -192), (512, -256), (640, -320),
+        (768, -384), (896, -448), (1024, -512), (1152, -576),
+    ]
+    assert not any(rendered[36:45_000])
+    assert list(struct.iter_unpack("<hh", rendered[45_000:])) == [(512, 512), (640, 640), (768, 768), (896, 896)]
+    return rendered
+
+
 def check_second_reviewed_binding(archive, first, take, room, original_history_id):
     first_project = inspect_edition_ostfp(first, LIMITS)
     try:
@@ -171,6 +205,7 @@ def check_second_reviewed_binding(archive, first, take, room, original_history_i
     assert [row["resourceId"] for row in evidence["subject"]["bindings"]] == ["take", "room"]
     for identifier, expected in ((review.history_id, first), (original_history_id, archive)):
         assert restore_candidate_history_snapshot(twice, LIMITS, identifier, LIMITS).output.copy_bytes() == expected
+    return render_reference_pcm(reopened, placed)
 
 
 def main():
@@ -222,7 +257,7 @@ def main():
     assert json.loads(rebound.read_member("evidence/generation.json").copy_bytes())["id"] == "bound-generation"
     assert rebound.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
     assert restore_candidate_history_snapshot(reviewed_candidate, LIMITS, reviewed.history_id, LIMITS).output.copy_bytes() == active
-    check_second_reviewed_binding(active, reviewed_candidate, take, room, reviewed.history_id)
+    rendered = check_second_reviewed_binding(active, reviewed_candidate, take, room, reviewed.history_id)
 
     wrong_project = fixture(take, room, project_id="different-project")
     wrong_metadata = fixture(take, room, frame_count=9)
@@ -276,6 +311,7 @@ def main():
                                      "maxDocumentBytes": review.max_document_bytes} if review else None})
         (directory / "cases.json").write_bytes(encode(cases))
         subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory], check=True, timeout=30)
+        assert rendered == (directory / "reopened-regions-js.pcm").read_bytes()
         for label, result in (("correct", candidate), ("companions", shared_candidate), ("history", history_candidate),
                               ("reviewed-evidence", reviewed_candidate)):
             with ZipFile(BytesIO(result)) as py, ZipFile(directory / f"{label}-bound-js.ostfp") as js:
@@ -291,7 +327,7 @@ def main():
                             if document["path"] in rewritten:
                                 del document["sha256"]  # Member digests were independently verified by each reader.
                     assert manifests[0] == manifests[1]
-    print("PASS installed Production WAV binding: companion preservation, sequential evidence review, two reopened region placements, revision-checked save and Undo, and twelve refusals")
+    print("PASS installed Production WAV binding: sequential review, identical 48 kHz PCM, revision-checked save and Undo, and twelve refusals")
 
 
 if __name__ == "__main__":

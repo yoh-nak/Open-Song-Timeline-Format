@@ -1,4 +1,6 @@
 {
+  "再読込した二つのWAVから48 kHzのPCMを照合する": "Compare 48 kHz PCM from two reopened WAVs",
+  "二つの束縛を持つOSTFPを開き直し、保存済みの切り出し範囲を出力した。参考処理では変換時に直前のサンプルを保持し、モノラルを左右に配った。両SDKで、素材間の無音を含むステレオPCMがバイト単位で一致した。": "The OSTFP was reopened with both bindings and the saved crops were rendered. The reference holds the preceding sample during rate conversion and sends mono to both channels. The two SDK runs produced byte-identical stereo PCM, including the silence between sources.",
   "束縛した二つのWAVの配置を再読込する": "Reopen both bound WAV placements",
   "配布版の両SDKでOSTFPを開き直し、44.1 kHzのステレオ素材と48 kHzのモノラル素材の出力先チャンネル、素材内の切り出し、タイムライン位置を一括で照合した。二つ目のWAVを束縛する前は、両リージョンを求める読み取りが未解決を返した。": "Both installed SDKs reopened the OSTFP and checked the channel, source crop and timeline placement of a 44.1 kHz stereo source and a 48 kHz mono source in one read. Before the second binding, the same request reported an unresolved source.",
   "二つのWAVを順に束縛して各段階を復元する": "Bind two WAVs in sequence and restore each stage",

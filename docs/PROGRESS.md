@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再読込した二つのWAVから48 kHzのPCMを照合する
+
+二つの束縛を持つOSTFPを開き直し、保存済みの切り出し範囲を出力した。参考処理では変換時に直前のサンプルを保持し、モノラルを左右に配った。両SDKで、素材間の無音を含むステレオPCMがバイト単位で一致した。
+
 ## 束縛した二つのWAVの配置を再読込する
 
 配布版の両SDKでOSTFPを開き直し、44.1 kHzのステレオ素材と48 kHzのモノラル素材の出力先チャンネル、素材内の切り出し、タイムライン位置を一括で照合した。二つ目のWAVを束縛する前は、両リージョンを求める読み取りが未解決を返した。

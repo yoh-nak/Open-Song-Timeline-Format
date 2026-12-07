@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2441
+[Todos los registros](PROGRESS.md) · 2401–2442
+
+<a id="再読込した二つのwavから48-khzのpcmを照合する"></a>
+## Comparar PCM de 48 kHz a partir de dos WAV reabiertos
+
+Se reabrió el OSTFP con los dos enlaces y se renderizaron los recortes guardados. La referencia mantiene la muestra anterior al convertir la frecuencia y envía la señal mono a ambos canales. Las dos ejecuciones produjeron PCM estéreo idéntico byte por byte, incluido el silencio entre las fuentes.
 
 <a id="束縛した二つのwavの配置を再読込する"></a>
 ## Reabrir las ubicaciones de los dos WAV enlazados

@@ -1,4 +1,7 @@
 {
+  "再読込した二つのWAVから48 kHzのPCMを照合する": "比较两个重新打开的 WAV 产生的 48 kHz PCM",
+  "二つの束縛を持つOSTFPを開き直し、保存済みの切り出し範囲を出力した。参考処理では変換時に直前のサンプルを保持し、モノラルを左右に配った。両SDKで、素材間の無音を含むステレオPCMがバイト単位で一致した。": "重新打开包含两条绑定的 OSTFP，并渲染已保存的裁剪区段。参考处理在转换采样率时保持前一个样本，并将单声道送往左右通道。两种 SDK 生成的立体声 PCM 逐字节一致，包括素材之间的静音。",
+  "The device-free fixture renders the reopened crops to signed 16-bit stereo PCM at 48 kHz. Its reference policy holds the preceding source sample during rate conversion and sends the mono crop to both channels. The two SDK runs agree byte for byte, including the silence between regions. The policy is specific to this fixture.": "无需设备的测试将重新打开的裁剪区段渲染为 48 kHz 的有符号 16 位立体声 PCM。参考做法在转换采样率时保持前一个样本，并将单声道裁剪送往两个通道。两种 SDK 的输出逐字节一致，包括区段之间的静音。该做法仅用于此测试。",
   "束縛した二つのWAVの配置を再読込する": "重新读取两个已绑定 WAV 的位置",
   "配布版の両SDKでOSTFPを開き直し、44.1 kHzのステレオ素材と48 kHzのモノラル素材の出力先チャンネル、素材内の切り出し、タイムライン位置を一括で照合した。二つ目のWAVを束縛する前は、両リージョンを求める読み取りが未解決を返した。": "两种已安装的 SDK 均重新打开 OSTFP，并在一次读取中核对了 44.1 kHz 立体声素材和 48 kHz 单声道素材的通道、源裁剪范围和时间线位置。在绑定第二个 WAV 之前，同一请求会报告未解析的素材。",
   "The reopened project exposes both native Audio Region placements in a single read. The fixture verifies the channel, source crop and timeline position at each WAV's sample rate. Before the second binding, a read requesting both regions reports an unresolved source.": "重新打开项目后，一次读取即可取得两个原生音频区段的位置。测试按各 WAV 的采样率核对通道、源裁剪范围和时间线位置。在完成第二次绑定前，同时请求两个区段会报告未解析的素材。",

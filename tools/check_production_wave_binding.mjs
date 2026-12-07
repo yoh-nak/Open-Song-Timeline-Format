@@ -5,8 +5,37 @@ import { pathToFileURL } from "node:url";
 
 const [sdk, directory] = process.argv.slice(2);
 const sdkUrl = pathToFileURL(resolve(sdk));
-const { ByteSequence, bindOstfpProductionWave, inspectEditionOstfp, restoreCandidateHistorySnapshot } = await import(sdkUrl);
+const { ByteSequence, bindOstfpProductionWave, inspectEditionOstfp, readCoreSourceFramePositions,
+  restoreCandidateHistorySnapshot } = await import(sdkUrl);
+const { inspectPcmWave } = await import(new URL("./generation_exchange.js", sdkUrl));
 const { SqliteEfficientCheckpointStorage } = await import(new URL("../storage/sqlite.mjs", sdkUrl));
+
+function renderReferencePcm(project, placed, limits) {
+  const outputRate = 48_000;
+  const ticks = [...new Set(placed.map(row => row.start.sourceTick))].sort((a, b) => a - b);
+  const positions = readCoreSourceFramePositions(project.score.original.copyBytes(), ticks, outputRate, limits.maxExpandedBytes, 64);
+  const starts = new Map(positions.map(row => [row.sourceTick, row.sampleFrame]));
+  const rendered = Buffer.alloc(11_254 * 4);
+  for (const row of placed) {
+    const resource = project.resolveResource(row.documentPath, "productionAsset", row.sourceAssetId);
+    const wave = inspectPcmWave(resource);
+    assert.ok(wave?.bits === 16 && wave.sampleRate === row.sampleRateHz && [1, 2].includes(wave.channels));
+    const data = Buffer.from(resource.copyBytes());
+    assert.ok(row.sourceStartFrame + row.sourceFrameCount <= wave.frameCount);
+    const frames = Math.ceil(row.sourceFrameCount * outputRate / row.sampleRateHz);
+    for (let frame = 0; frame < frames; frame++) {
+      // Fixture policy: hold the preceding source sample, and duplicate mono to L/R.
+      const sourceFrame = row.sourceStartFrame + Math.floor(frame * row.sampleRateHz / outputRate);
+      const offset = wave.dataOffset + sourceFrame * wave.channels * 2;
+      const left = data.readInt16LE(offset);
+      const right = wave.channels === 2 ? data.readInt16LE(offset + 2) : left;
+      const output = (starts.get(row.start.sourceTick) + frame) * 4;
+      rendered.writeInt16LE(left, output);
+      rendered.writeInt16LE(right, output + 2);
+    }
+  }
+  return rendered;
+}
 const cases = JSON.parse(await readFile(join(directory, "cases.json"), "utf8"));
 for (const test of cases) {
   const archive = await readFile(join(directory, `${test.name}.ostfp`));
@@ -53,6 +82,7 @@ for (const test of cases) {
     for (const [resource, originalWave] of [["take", wav], ["room", roomWave]]) {
       assert.deepEqual(Buffer.from(twiceReopened.resolveResource("mix/production.json", "productionAsset", resource).copyBytes()), originalWave);
     }
+    await writeFile(join(directory, "reopened-regions-js.pcm"), renderReferencePcm(twiceReopened, placed, test.limits), { flag: "wx" });
     const secondEvidence = JSON.parse(Buffer.from(twiceReopened.readMember("evidence/reproducibility.json").copyBytes()));
     assert.equal(secondEvidence.id, "room-reproducibility");
     assert.equal(secondEvidence.assertion, "unknown");

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2441
+[All entries](PROGRESS.md) · 2401–2442
+
+<a id="再読込した二つのwavから48-khzのpcmを照合する"></a>
+## Compare 48 kHz PCM from two reopened WAVs
+
+The OSTFP was reopened with both bindings and the saved crops were rendered. The reference holds the preceding sample during rate conversion and sends mono to both channels. The two SDK runs produced byte-identical stereo PCM, including the silence between sources.
 
 <a id="束縛した二つのwavの配置を再読込する"></a>
 ## Reopen both bound WAV placements
