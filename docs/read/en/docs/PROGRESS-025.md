@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2439
+[All entries](PROGRESS.md) · 2401–2440
+
+<a id="二つのwavを順に束縛して各段階を復元する"></a>
+## Bind two WAVs in sequence and restore each stage
+
+On Windows, both distributed SDKs bound two WAVs individually to the same OSTFP. The final evidence covered both bindings, and each pre-edit archive was recovered byte for byte by its history ID.
 
 <a id="wav束縛の保存とundoでホスト改訂を照合する"></a>
 ## Check host revisions when saving and undoing a WAV binding

@@ -205,7 +205,7 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L9)
+[Declaration](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [Operation contract](../../API_REFERENCE.md#bind-the-original-production-wav) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L22)
 
 ## extractOstfpInterchangeOriginal
 
@@ -325,7 +325,7 @@ await inspectEditionOstfp(source, limits)
 
 **Returns** `Promise<OstfpInspection<"6.0.0">>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L3147) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L7)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L3147) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Usage example](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L20)
 
 ## inspectNativeOstfpCandidate
 

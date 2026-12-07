@@ -139,6 +139,23 @@ def check_revision_guarded_recovery(database, archive, edited, rival, history_id
         assert latest.bytes.copy_bytes() == (archive if scenario == "undo" else rival)
 
 
+def check_second_reviewed_binding(archive, first, take, room, original_history_id):
+    first_project = inspect_edition_ostfp(first, LIMITS)
+    review = ProductionWaveEvidenceReview("before-room", "history/before-room.ostfp",
+                                          {"generation": "room-generation", "reproducibility": "room-reproducibility"}, 16_000)
+    twice = bind_ostfp_production_wave(first, first_project.original.identify(), LIMITS, "room", "pkg-room",
+                                      "recordings/room.wav", room, review=review).copy_bytes()
+    reopened = inspect_edition_ostfp(twice, LIMITS)
+    assert not reopened.unbound_resources
+    for resource, original in (("take", take), ("room", room)):
+        assert reopened.resolve_resource(PRODUCTION, "productionAsset", resource).copy_bytes() == original
+    evidence = json.loads(reopened.read_member("evidence/reproducibility.json").copy_bytes())
+    assert evidence["id"] == "room-reproducibility" and evidence["assertion"] == "unknown"
+    assert [row["resourceId"] for row in evidence["subject"]["bindings"]] == ["take", "room"]
+    for identifier, expected in ((review.history_id, first), (original_history_id, archive)):
+        assert restore_candidate_history_snapshot(twice, LIMITS, identifier, LIMITS).output.copy_bytes() == expected
+
+
 def main():
     take, room = pcm_wav(2, 44100), pcm_wav(1, 48000)
     source = fixture(take, room)
@@ -188,6 +205,7 @@ def main():
     assert json.loads(rebound.read_member("evidence/generation.json").copy_bytes())["id"] == "bound-generation"
     assert rebound.resolve_resource(PRODUCTION, "productionAsset", "take").copy_bytes() == take
     assert restore_candidate_history_snapshot(reviewed_candidate, LIMITS, reviewed.history_id, LIMITS).output.copy_bytes() == active
+    check_second_reviewed_binding(active, reviewed_candidate, take, room, reviewed.history_id)
 
     wrong_project = fixture(take, room, project_id="different-project")
     wrong_metadata = fixture(take, room, frame_count=9)
@@ -214,6 +232,7 @@ def main():
     }
     with TemporaryDirectory() as tmp:
         directory = Path(tmp)
+        (directory / "room-source.wav").write_bytes(room)
         check_revision_guarded_recovery(directory / "wave-binding-py.sqlite", active, reviewed_candidate, wrong_project, reviewed.history_id)
         cases = []
         for name, archive, expected_identity, limits, resource, asset, path, wav, error in [
@@ -255,7 +274,7 @@ def main():
                             if document["path"] in rewritten:
                                 del document["sha256"]  # Member digests were independently verified by each reader.
                     assert manifests[0] == manifests[1]
-    print("PASS installed Production WAV binding: companion preservation, equivalent explicit evidence reissue, revision-checked save and Undo, and twelve refusals")
+    print("PASS installed Production WAV binding: companion preservation, sequential evidence review, revision-checked save and Undo, and twelve refusals")
 
 
 if __name__ == "__main__":

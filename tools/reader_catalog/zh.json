@@ -1,4 +1,7 @@
 {
+  "二つのWAVを順に束縛して各段階を復元する": "依次绑定两个 WAV 并恢复各阶段",
+  "Windowsで配布版の両SDKを使い、同じOSTFPに二つのWAVを個別に束縛した。最終版の証拠文書で両方の束縛を照合し、それぞれの編集前のOSTFPを履歴IDからバイト単位で復元した。": "在 Windows 上，两种分发版 SDK 都为同一 OSTFP 分别绑定了两个 WAV。最终的证据覆盖两条绑定，并通过各自的历史 ID 逐字节恢复了每次编辑前的归档。",
+  "Both SDKs also bind two WAV sources to the same OSTFP in two reviewed edits. The final evidence refers to both WAV bindings. Each historical archive can be restored byte for byte by its own ID.": "两种 SDK 还通过两次审核后的编辑将两个 WAV 绑定到同一 OSTFP。最终证据引用两条 WAV 绑定。可按各自的历史 ID 逐字节恢复归档。",
   "Windowsで配布版の両SDKを使い、SQLiteに保存したOSTFPを再度開いて履歴から編集前のバイト列を復元した。保存やUndoが遅れた場合は、先に確定した改訂とデータを保持した。実際のDAWでの検証は引き続き必要。": "在 Windows 上，两种分发版 SDK 均重新打开了 SQLite 中保存的 OSTFP，并从历史中逐字节恢复编辑前的版本。迟到的保存和撤销保留了已先行提交的修订与数据。仍需在实际 DAW 中验证。",
   "WAV束縛の保存とUndoでホスト改訂を照合する": "保存和撤销 WAV 绑定时检查宿主修订号",
   "The installed TypeScript and Python SDK checks also exercise revision-checked Save and Undo with SQLite. Both reopen the saved archive, restore the exact original bytes, and preserve a competing revision when Save or Undo arrives late.": "已安装的 TypeScript 和 Python SDK 还使用 SQLite 测试带修订号检查的保存与撤销。两者均重新打开保存的归档、逐字节恢复原始归档，并在保存或撤销迟到时保留优先提交的修订。",

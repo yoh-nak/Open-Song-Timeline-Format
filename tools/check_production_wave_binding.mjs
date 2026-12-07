@@ -31,6 +31,27 @@ for (const test of cases) {
     assert.equal(evidence.assertion, "unknown");
     assert.equal(evidence.id, "bound-reproducibility");
     assert.equal(evidence.subject.bindings.at(-1).resourceId, "take");
+    const roomWave = await readFile(join(directory, "room-source.wav"));
+    const nextReview = {
+      historyId: "before-room", historyPath: "history/before-room.ostfp",
+      newIds: { generation: "room-generation", reproducibility: "room-reproducibility" },
+      maxDocumentBytes: test.review.maxDocumentBytes,
+    };
+    const twice = await bindOstfpProductionWave(edited.copyBytes(), await edited.identify(), test.limits,
+      "room", "pkg-room", "recordings/room.wav", roomWave, nextReview);
+    const twiceReopened = await inspectEditionOstfp(twice.copyBytes(), test.limits);
+    assert.deepEqual(twiceReopened.unboundResources, []);
+    for (const [resource, originalWave] of [["take", wav], ["room", roomWave]]) {
+      assert.deepEqual(Buffer.from(twiceReopened.resolveResource("mix/production.json", "productionAsset", resource).copyBytes()), originalWave);
+    }
+    const secondEvidence = JSON.parse(Buffer.from(twiceReopened.readMember("evidence/reproducibility.json").copyBytes()));
+    assert.equal(secondEvidence.id, "room-reproducibility");
+    assert.equal(secondEvidence.assertion, "unknown");
+    assert.deepEqual(secondEvidence.subject.bindings.map(row => row.resourceId), ["take", "room"]);
+    const first = await restoreCandidateHistorySnapshot(twice.copyBytes(), test.limits, nextReview.historyId, test.limits);
+    assert.deepEqual(first.output.copyBytes(), edited.copyBytes());
+    const beforeBoth = await restoreCandidateHistorySnapshot(twice.copyBytes(), test.limits, test.review.historyId, test.limits);
+    assert.deepEqual(Buffer.from(beforeBoth.output.copyBytes()), archive);
     const database = join(directory, "wave-binding-js.sqlite");
     const storage = async action => {
       const connection = new SqliteEfficientCheckpointStorage(database, test.limits.maxArchiveBytes);

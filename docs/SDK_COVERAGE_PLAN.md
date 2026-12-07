@@ -723,6 +723,8 @@ On Windows the reference example read a separate WAV, saved the bound OSTFP to a
 
 The installed TypeScript and Python SDK checks also exercise revision-checked Save and Undo with SQLite. Both reopen the saved archive, restore the exact original bytes, and preserve a competing revision when Save or Undo arrives late.
 
+Both SDKs also bind two WAV sources to the same OSTFP in two reviewed edits. The final evidence refers to both WAV bindings. Each historical archive can be restored byte for byte by its own ID.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

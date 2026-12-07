@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 二つのWAVを順に束縛して各段階を復元する
+
+Windowsで配布版の両SDKを使い、同じOSTFPに二つのWAVを個別に束縛した。最終版の証拠文書で両方の束縛を照合し、それぞれの編集前のOSTFPを履歴IDからバイト単位で復元した。
+
 ## WAV束縛の保存とUndoでホスト改訂を照合する
 
 Windowsで配布版の両SDKを使い、SQLiteに保存したOSTFPを再度開いて履歴から編集前のバイト列を復元した。保存やUndoが遅れた場合は、先に確定した改訂とデータを保持した。実際のDAWでの検証は引き続き必要。

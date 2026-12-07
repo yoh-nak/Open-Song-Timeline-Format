@@ -816,7 +816,7 @@ await restoreCandidateHistorySnapshot(source, limits, historyId, historyLimits)
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; historyId: string; output: ByteSequence; outputIdentity: Readonly<{ sha256: string; byteLength: number; }>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L393) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-history-snapshot)
+[Declaración](../../../../../../sdk/typescript/src/conversion.ts#L393) · [Contrato de la operación](../../API_REFERENCE.md#candidate-ostfp-history-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L12)
 
 ## restoreCandidateMigrationSource
 

@@ -206,7 +206,7 @@ await bindOstfpProductionWave(source, expected, limits, resourceId, assetId, mem
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L9)
+[宣言](../../../../../../sdk/typescript/src/production-audio.ts#L63) · [操作の契約](../../API_REFERENCE.md#bind-the-original-production-wav) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L22)
 
 ## extractOstfpInterchangeOriginal
 
@@ -326,7 +326,7 @@ await inspectEditionOstfp(source, limits)
 
 **戻り値** `Promise<OstfpInspection<"6.0.0">>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L3147) · [操作の契約](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L7)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L3147) · [操作の契約](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/bind-production-wave.mjs#L20)
 
 ## inspectNativeOstfpCandidate
 

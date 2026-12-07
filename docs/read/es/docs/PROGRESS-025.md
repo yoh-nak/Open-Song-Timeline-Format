@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2439
+[Todos los registros](PROGRESS.md) · 2401–2440
+
+<a id="二つのwavを順に束縛して各段階を復元する"></a>
+## Enlazar dos WAV en secuencia y recuperar cada etapa
+
+En Windows, ambos SDK distribuidos enlazaron dos WAV por separado al mismo OSTFP. La evidencia final incluyó ambos enlaces, y cada archivo anterior a la edición se recuperó byte por byte mediante su ID de historial.
 
 <a id="wav束縛の保存とundoでホスト改訂を照合する"></a>
 ## Comprobar la revisión del anfitrión al guardar y deshacer un enlace WAV
