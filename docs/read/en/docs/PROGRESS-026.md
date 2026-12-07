@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2519
+[All entries](PROGRESS.md) · 2501–2520
+
+<a id="ostf-toolsのプレビューを取り消しても保存状態が変わらないことを確認する"></a>
+## Verify that cancelling an OSTF Tools preview leaves the saved project unchanged
+
+Preview-only cases are optional. They compare the valid edit candidate, the project saved during preview and the export after cancellation, and check that the Undo count is unchanged. Retained trial artifacts support offline rechecking.
 
 <a id="ostf-toolsの編集要求と提案を元のスコアから照合する"></a>
 ## Check OSTF Tools requests and proposals against the original Score

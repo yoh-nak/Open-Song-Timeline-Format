@@ -1074,6 +1074,17 @@ Offline verification checks fingerprints against the report, compares the two ho
 
 Both live and offline checks derive the request from the original Score and the case selection. They compare the proposal with the expected output for that case, including the intentionally invalid proposals. The comparison preserves array order and rejects duplicate JSON keys.
 
+### Check a preview that is cancelled before Apply
+
+Add `--require-preview` to a live run to include one preview-only case per operation and file format. For `mode: "preview"`, prepare the proposal with the DAW's preview path, export the candidate as `preview.ostf` or `preview.ostfp`, and capture the persisted working project during preview as `preview-working.ostf` or `preview-working.ostfp`. Cancel the preview and return `previewed`. Report the Tool Undo depth before the preview, during it and after cancellation. The three counts must match. The final working export and the during-preview snapshot must match the original bytes. The candidate must contain the expected edit.
+
+```powershell
+python examples/sdk/tools-editing/check.py --require-preview --evidence artifacts/preview-evidence.json --artifacts artifacts/preview-artifacts
+python examples/sdk/tools-editing/check.py --require-preview --verify-evidence artifacts/preview-evidence.json --artifacts artifacts/preview-artifacts
+```
+
+The flag also works with the external adapter command above. Omit it for adapters that implement the original case matrix. Offline verification uses the recorded Undo counts and the exported snapshots. Preserve the host's own preview and persistence records when documenting a DAW run.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

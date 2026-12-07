@@ -368,6 +368,8 @@ The Editing Profile checker can retain requests, proposals, saved projects, reop
 
 The Editing Profile checker also verifies the expected request and proposal for each fixture case in both live and offline modes. It checks note order and selection, absolute Source Ticks, harmony bounds and the intentionally invalid proposal cases.
 
+The opt-in Editing Profile preview cases compare a valid candidate with the expected edit and check that the persisted project and reported Tool Undo depth stay unchanged through cancellation. They cover both Core and OSTFP.
+
 The editing evidence checker also accepts the Node.js reference host as an adapter. Windows verified the 30 native VST3 cases, their three Undo depths and the expected exports. The resulting report identifies the reference build. [Reference adapter command](read/en/examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 A separate SQLite writer wins a checkpoint race in both Windows formats. The losing typed edit restores its live state and produces no notice or active Undo. The reference host reloads the winning successor, publishes its saved values once, and accepts a fresh edit and exact ZIP Undo. When several revisions were missed, it requires reopening. [Conflicting save and reload example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

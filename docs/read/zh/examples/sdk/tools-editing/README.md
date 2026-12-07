@@ -1122,6 +1122,18 @@ python examples/sdk/tools-editing/check.py --verify-evidence artifacts/daw-tools
 
 在线和离线检查均从原始乐曲与测试选区推导请求，然后将提案与该用例的预期输出比较，包括故意构造的无效提案。比较保留数组顺序，并拒绝重复的 JSON 键。
 
+<a id="check-a-preview-that-is-cancelled-before-apply"></a>
+### 检查在应用前取消的预览
+
+添加 `--require-preview` 加入实时测试可为每种操作和文件格式添加仅预览的用例。处于 `mode: "preview"`时，使用 DAW 的预览途径准备提案，并将候选项目导出为 `preview.ostf` 或 `preview.ostfp`，并将预览期间持久化的工作项目保存为 `preview-working.ostf` 或 `preview-working.ostfp`。取消预览后返回 `previewed`。报告预览前、预览期间和取消后的 Tool 撤销深度，三者应当一致。最终导出和预览期间的快照必须与原始字节一致，候选项目必须包含预期编辑。
+
+```powershell
+python examples/sdk/tools-editing/check.py --require-preview --evidence artifacts/preview-evidence.json --artifacts artifacts/preview-artifacts
+python examples/sdk/tools-editing/check.py --require-preview --verify-evidence artifacts/preview-evidence.json --artifacts artifacts/preview-artifacts
+```
+
+该选项同样适用于上面的外部适配器命令。仅实现原始用例矩阵的适配器可省略此选项。离线核验使用报告的撤销次数和导出的快照。记录 DAW 运行证据时，也请保留宿主自己的预览和持久化记录。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

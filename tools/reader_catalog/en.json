@@ -1,4 +1,6 @@
 {
+  "OSTF Toolsのプレビューを取り消しても保存状態が変わらないことを確認する": "Verify that cancelling an OSTF Tools preview leaves the saved project unchanged",
+  "プレビュー専用の試験を任意で有効にできる。有効な編集案、プレビュー中の保存済みファイル、取り消し後の出力を照合し、Undo件数が変わらないことを確認する。保存した試験記録からも再検証できる。": "Preview-only cases are optional. They compare the valid edit candidate, the project saved during preview and the export after cancellation, and check that the Undo count is unchanged. Retained trial artifacts support offline rechecking.",
   "OSTF Toolsの編集要求と提案を元のスコアから照合する": "Check OSTF Tools requests and proposals against the original Score",
   "実行時と再検証時に、元のスコア、選択範囲、試験ケースから期待する編集要求と提案を求めて照合する。両ホストで同じ誤りがあり、レポートのハッシュも一致する場合に検出できるようにした。": "Live and offline checks compare each request and proposal with the expected values derived from the original Score, selection and fixture case. This catches matching mistakes from both hosts even when the report fingerprints agree.",
   "OSTF Toolsの編集プロファイル試験を保存後に再検証する": "Recheck OSTF Tools Editing Profile runs from retained files",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2519
+[Todos los registros](PROGRESS.md) · 2501–2520
+
+<a id="ostf-toolsのプレビューを取り消しても保存状態が変わらないことを確認する"></a>
+## Verificar que cancelar la vista previa de OSTF Tools conserva el proyecto guardado
+
+Los casos opcionales de vista previa comparan el candidato válido, el proyecto persistido durante la vista previa y la exportación tras cancelar, y comprueban que el recuento de Deshacer se mantiene. Los archivos conservados permiten repetir la verificación sin conexión.
 
 <a id="ostf-toolsの編集要求と提案を元のスコアから照合する"></a>
 ## Comprobar las solicitudes y propuestas de OSTF Tools con la partitura original

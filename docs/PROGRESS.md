@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsのプレビューを取り消しても保存状態が変わらないことを確認する
+
+プレビュー専用の試験を任意で有効にできる。有効な編集案、プレビュー中の保存済みファイル、取り消し後の出力を照合し、Undo件数が変わらないことを確認する。保存した試験記録からも再検証できる。
+
 ## OSTF Toolsの編集要求と提案を元のスコアから照合する
 
 実行時と再検証時に、元のスコア、選択範囲、試験ケースから期待する編集要求と提案を求めて照合する。両ホストで同じ誤りがあり、レポートのハッシュも一致する場合に検出できるようにした。

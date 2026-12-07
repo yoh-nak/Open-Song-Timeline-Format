@@ -64,6 +64,14 @@ async function run() {
   await writeFile(join(outputDir, "proposal.json"), reply);
   const saved = await edit(reply, notes.map(({ note }) => note.id), requestInput);
   if ((await readScore(saved)).equals(score)) return "noop";
+  if (mode === "preview") {
+    const workingDuringPreview = await readFile(workingFile);
+    undoDepth[1] = undo.length;
+    assert.deepEqual(workingDuringPreview, original);
+    await writeFile(join(outputDir, "preview" + (packaged ? ".ostfp" : ".ostf")), saved);
+    await writeFile(join(outputDir, "preview-working" + (packaged ? ".ostfp" : ".ostf")), workingDuringPreview);
+    return "previewed";
+  }
 
   // The fixture can insert a competing valid revision before the commit.
   if (selection.concurrent) await commit(await readFile(selection.concurrent));

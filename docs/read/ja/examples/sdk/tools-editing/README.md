@@ -1122,6 +1122,18 @@ python examples/sdk/tools-editing/check.py --verify-evidence artifacts/daw-tools
 
 実行時と再検証時の両方で、元のスコアと試験ケースの選択範囲から期待する要求を組み立てる。意図的に無効な提案も含め、ケースごとの期待値と提案を照合する。比較では配列順を保持し、JSONの重複キーは拒否する。
 
+<a id="check-a-preview-that-is-cancelled-before-apply"></a>
+### 適用前に取り消したプレビューを検証する
+
+追加 `--require-preview` を実行時に指定すると、操作とファイル形式の組ごとにプレビュー専用のケースが加わる。 `mode: "preview"`ではDAWのプレビュー機能で提案を用意し、候補を `preview.ostf` あるいは `preview.ostfp`に出力し、プレビュー中に実際に保存されている作業プロジェクトを `preview-working.ostf` あるいは `preview-working.ostfp`に出力する。プレビューを取り消し、状態として `previewed`を返す。プレビュー前、プレビュー中、取り消し後のTool編集のUndo件数を報告する。3件数は一致する必要がある。最終出力とプレビュー中の保存ファイルは原本とバイト単位で一致し、候補には期待する編集が入っていることを確認する。
+
+```powershell
+python examples/sdk/tools-editing/check.py --require-preview --evidence artifacts/preview-evidence.json --artifacts artifacts/preview-artifacts
+python examples/sdk/tools-editing/check.py --require-preview --verify-evidence artifacts/preview-evidence.json --artifacts artifacts/preview-artifacts
+```
+
+このオプションは上記の外部アダプター実行にも使える。従来のケースだけを実装しているアダプターでは省略する。オフラインでの照合は報告されたUndo件数と出力ファイルで行う。DAWでの試験記録をまとめる場合は、ホストのプレビューと保存処理の記録も保持する。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

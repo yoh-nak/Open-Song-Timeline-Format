@@ -153,8 +153,10 @@ def publish_sqlite(path, original, edited, selection, output):
     return "committed-and-undone"
 
 
-def run(path, selection, output):
+def run(path, selection, output, observation):
     original = path.read_bytes()
+    undo = []
+    initial_undo_depth = len(undo)
     score = open_score(path, original)
     operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
@@ -187,6 +189,13 @@ def run(path, selection, output):
     edited = stage(path, original, score, selection, ids, payload, proposal)
     if open_score(path, edited) == score:
         return "noop"
+    if mode == "preview":
+        working_during_preview = path.read_bytes()
+        assert working_during_preview == original
+        (output / ("preview" + path.suffix)).write_bytes(edited)
+        (output / ("preview-working" + path.suffix)).write_bytes(working_during_preview)
+        observation["undoDepth"] = [initial_undo_depth, len(undo), len(undo)]
+        return "previewed"
 
     if "native" in selection:
         return publish_sqlite(path, original, edited, selection, output)
@@ -196,10 +205,11 @@ def run(path, selection, output):
     if path.read_bytes() != original:
         return "stale"
     replace(path, edited)
+    undo.append(original)
     committed = path.read_bytes()
     (output / "reopened.ostf").write_bytes(open_score(path, committed))
     (output / ("saved" + path.suffix)).write_bytes(committed)
-    replace(path, original)
+    replace(path, undo.pop())
     assert open_score(path, path.read_bytes()) == score
     assert path.read_bytes() == original
     return "committed-and-undone"
@@ -207,8 +217,9 @@ def run(path, selection, output):
 
 if __name__ == "__main__":
     working_file, case_file, output_dir = map(Path, sys.argv[1:])
+    observation = {}
     try:
-        observation = {"status": run(working_file, json.loads(case_file.read_bytes()), output_dir)}
+        observation["status"] = run(working_file, json.loads(case_file.read_bytes()), output_dir, observation)
     except sdk.SdkError as error:
         observation = {"status": "rejected", "diagnostic": error.diagnostic.code}
     print(json.dumps(observation))

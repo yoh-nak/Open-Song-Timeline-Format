@@ -1122,6 +1122,18 @@ La verificación sin conexión comprueba las huellas del informe, compara por va
 
 Las verificaciones en vivo y sin conexión derivan la solicitud de la partitura original y de la selección del caso. Comparan la propuesta con el resultado esperado, incluidos los casos deliberadamente no válidos. La comparación conserva el orden de los arreglos y rechaza las claves JSON duplicadas.
 
+<a id="check-a-preview-that-is-cancelled-before-apply"></a>
+### Comprobar una vista previa cancelada antes de aplicar
+
+Añadir `--require-preview` a una ejecución en vivo para incluir un caso de vista previa por operación y formato de archivo. Para `mode: "preview"`, prepare la propuesta mediante la vista previa de la DAW y exporte el candidato como `preview.ostf` o `preview.ostfp`, y capture el proyecto de trabajo persistido durante la vista previa como `preview-working.ostf` o `preview-working.ostfp`. Cancele la vista previa y devuelva `previewed`. Indique la profundidad de Deshacer de la herramienta antes de la vista previa, durante ella y tras cancelarla. Los tres recuentos deben coincidir. La exportación final y la captura de la vista previa deben coincidir con el original byte a byte. El candidato debe contener la edición esperada.
+
+```powershell
+python examples/sdk/tools-editing/check.py --require-preview --evidence artifacts/preview-evidence.json --artifacts artifacts/preview-artifacts
+python examples/sdk/tools-editing/check.py --require-preview --verify-evidence artifacts/preview-evidence.json --artifacts artifacts/preview-artifacts
+```
+
+La opción también funciona con el comando del adaptador externo. Omítala si el adaptador solo admite la matriz original. La verificación sin conexión usa los recuentos de Deshacer y las capturas exportadas. Conserve los registros de vista previa y persistencia del anfitrión si documenta una ejecución de una DAW.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

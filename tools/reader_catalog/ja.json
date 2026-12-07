@@ -1,4 +1,12 @@
 {
+  ", and capture the persisted working project during preview as": "に出力し、プレビュー中に実際に保存されている作業プロジェクトを",
+  ", prepare the proposal with the DAW's preview path, export the candidate as": "ではDAWのプレビュー機能で提案を用意し、候補を",
+  ". Cancel the preview and return": "に出力する。プレビューを取り消し、状態として",
+  ". Report the Tool Undo depth before the preview, during it and after cancellation. The three counts must match. The final working export and the during-preview snapshot must match the original bytes. The candidate must contain the expected edit.": "を返す。プレビュー前、プレビュー中、取り消し後のTool編集のUndo件数を報告する。3件数は一致する必要がある。最終出力とプレビュー中の保存ファイルは原本とバイト単位で一致し、候補には期待する編集が入っていることを確認する。",
+  "Check a preview that is cancelled before Apply": "適用前に取り消したプレビューを検証する",
+  "The flag also works with the external adapter command above. Omit it for adapters that implement the original case matrix. Offline verification uses the recorded Undo counts and the exported snapshots. Preserve the host's own preview and persistence records when documenting a DAW run.": "このオプションは上記の外部アダプター実行にも使える。従来のケースだけを実装しているアダプターでは省略する。オフラインでの照合は報告されたUndo件数と出力ファイルで行う。DAWでの試験記録をまとめる場合は、ホストのプレビューと保存処理の記録も保持する。",
+  "The opt-in Editing Profile preview cases compare a valid candidate with the expected edit and check that the persisted project and reported Tool Undo depth stay unchanged through cancellation. They cover both Core and OSTFP.": "Editing Profileの任意のプレビュー試験では、有効な候補を期待する編集結果と照合し、取り消しまで保存済みプロジェクトと報告されたTool編集のUndo件数が維持されることを確認する。CoreとOSTFPの両方を対象とする。",
+  "to a live run to include one preview-only case per operation and file format. For": "を実行時に指定すると、操作とファイル形式の組ごとにプレビュー専用のケースが加わる。",
   "Both live and offline checks derive the request from the original Score and the case selection. They compare the proposal with the expected output for that case, including the intentionally invalid proposals. The comparison preserves array order and rejects duplicate JSON keys.": "実行時と再検証時の両方で、元のスコアと試験ケースの選択範囲から期待する要求を組み立てる。意図的に無効な提案も含め、ケースごとの期待値と提案を照合する。比較では配列順を保持し、JSONの重複キーは拒否する。",
   "The Editing Profile checker also verifies the expected request and proposal for each fixture case in both live and offline modes. It checks note order and selection, absolute Source Ticks, harmony bounds and the intentionally invalid proposal cases.": "Editing Profileの検証ツールは、実行時とオフラインで試験ケースごとの期待する要求と提案を確認する。ノートの順序と選択、絶対Source Tick、和声範囲の境界、意図的に無効な提案を照合する。",
   "External adapter evidence": "外部アダプターの検証記録",
