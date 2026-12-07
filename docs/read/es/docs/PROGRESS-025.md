@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2465
+[Todos los registros](PROGRESS.md) · 2401–2466
+
+<a id="fir素材と証跡を保持してvisit別compを保存undoする"></a>
+## Guardar y deshacer una edición de Comp por Visit conservando el recurso FIR y la evidencia
+
+Los anfitriones de referencia guardaron y deshicieron una edición revisada de Comp por Visit en un OSTFP con un FIR de WAV fijo. Ambos reabrieron el cambio guardado, el archivo restaurado y la edición concurrente, y comprobaron el Comp, el recurso FIR y la salida. Una referencia obsoleta a Production en el documento DSP impidió reabrir el paquete incluso después de actualizar la evidencia.
 
 <a id="独立したportable-dspグラフを保持してvisitを編集する"></a>
 ## Editar una Visit y conservar los grafos Portable DSP independientes

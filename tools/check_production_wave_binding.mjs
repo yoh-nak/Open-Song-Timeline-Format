@@ -156,6 +156,7 @@ async function checkRevisionGuardedEdit({ database, limits, original, expectedBy
 async function checkVisitCompEvidence(limits) {
   const input = await readFile(join(directory, "visit-comp-evidence-input.ostfp"));
   const project = await inspectEditionOstfp(input, limits);
+  const kernel = project.readMember("recordings/alternate-room.wav").copyBytes();
   const originalIdentity = await project.original.identify();
   const reviewFor = mode => ({
     historyId: `before-visit-${mode}`, historyPath: `history/before-visit-${mode}.ostfp`,
@@ -169,6 +170,9 @@ async function checkVisitCompEvidence(limits) {
   await assert.rejects(set(input, originalIdentity, "alternate-comp", { ...setReview, newIds: { generation: "incomplete" } }),
     failure => failure.diagnostic?.code === "SDK.INVALID_ARGUMENT");
   const selected = await set(input, originalIdentity, "alternate-comp", setReview);
+  const stalePin = await readFile(join(directory, "visit-comp-evidence-stale-pin.ostfp"));
+  await assert.rejects(inspectEditionOstfp(stalePin, limits),
+    failure => failure.diagnostic?.code === "SDK.INVALID_MANIFEST" && failure.message.includes("Production pin disagrees"));
   const selectedIdentity = await selected.identify();
   const clearReview = reviewFor("clear");
   const clear = (snapshot, review = clearReview) => clearOstfpAudioVisitCompSelection(snapshot.copyBytes(), selectedIdentity,
@@ -204,7 +208,10 @@ async function checkVisitCompEvidence(limits) {
       actual.subject.history = stripHistoryIdentity(actual.subject.history);
       expected.subject.history = stripHistoryIdentity(expected.subject.history);
       assert.deepEqual(actual, expected);
+      const dsp = actual.subject.documents.find(document => document.path === "companions/dsp.json");
+      assert.equal(dsp.sha256, (await view.readMember(dsp.path).identify()).sha256);
     }
+    await checkFixedKernelDsp(view, kernel);
     assert.deepEqual(view.inspectAudioVisit("fade-plan", "fade-repeat", 512).groups, [{ groupId: "room-group", compId, source }]);
     const restored = await restoreCandidateHistorySnapshot(bytes, limits, `before-visit-${mode}`, limits);
     assert.deepEqual(restored.output.copyBytes(), before.copyBytes());
@@ -213,7 +220,30 @@ async function checkVisitCompEvidence(limits) {
   assert.deepEqual(original.output.copyBytes(), project.original.copyBytes());
   const competitor = await set(selected.copyBytes(), selectedIdentity, null, reviewFor("silence"));
   await checkRevisionGuardedEdit({ database: join(directory, "visit-comp-evidence-js.sqlite"), limits, original: selected,
-    expectedBytes: cleared.copyBytes(), competitor, historyId: clearReview.historyId, stage: clear });
+    expectedBytes: cleared.copyBytes(), competitor, historyId: clearReview.historyId, stage: clear,
+    verify: async (archive, state) => {
+      const view = await inspectEditionOstfp(archive.copyBytes(), limits);
+      const [compId, source] = { edited: ["room-comp", "saved"], original: ["alternate-comp", "visit"], rival: [null, "visit"] }[state];
+      assert.deepEqual(view.inspectAudioVisit("fade-plan", "fade-repeat", 512).groups,
+        [{ groupId: "room-group", compId, source }]);
+      await checkFixedKernelDsp(view, kernel);
+    },
+  });
+}
+
+async function checkFixedKernelDsp(view, originalKernel) {
+  const dsp = JSON.parse(Buffer.from(view.readMember("companions/dsp.json").copyBytes()));
+  assert.equal(dsp.productionSha256, (await view.readMember("mix/production.json").identify()).sha256);
+  assert.deepEqual(view.resolveResource("mix/production.json", "productionAsset", "alternate-room").copyBytes(), originalKernel);
+  const signal = Buffer.alloc(16);
+  signal.writeDoubleLE(1, 0);
+  signal.writeDoubleLE(-0.5, 8);
+  const result = await renderPortableDspSerial(view, "fixed-kernel", signal, {
+    sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: 2, maxNodeSamples: 2, maxDelaySamples: 1,
+  });
+  assert.equal(result.status, "complete");
+  const samples = Buffer.from(result.output.copyBytes());
+  assert.deepEqual([samples.readDoubleLE(0), samples.readDoubleLE(8)], [-1 / 64, 1 / 128]);
 }
 
 async function checkVisitCompDetachedDsp(limits) {
@@ -224,20 +254,13 @@ async function checkVisitCompDetachedDsp(limits) {
   const selected = await set(input, project);
   const cleared = await clearOstfpAudioVisitCompSelection(selected.copyBytes(), await selected.identify(), limits,
     "room-group", "fade-plan", "fade-repeat", 512);
-  const signal = Buffer.alloc(16);
-  signal.writeDoubleLE(1, 0);
-  signal.writeDoubleLE(-0.5, 8);
+  const kernel = project.readMember("recordings/alternate-room.wav").copyBytes();
   for (const [label, archive, compId] of [["input", project.original, "room-comp"], ["set", selected, "alternate-comp"],
     ["clear", cleared, "room-comp"]]) {
     assert.deepEqual(Buffer.from(archive.copyBytes()), await readFile(join(directory, `visit-dsp-${label}.ostfp`)));
     const view = await inspectEditionOstfp(archive.copyBytes(), limits);
     assert.equal(view.inspectAudioVisit("fade-plan", "fade-repeat", 512).groups[0].compId, compId);
-    const result = await renderPortableDspSerial(view, "fixed-kernel", signal, {
-      sampleRateHz: 48_000, channels: 1, includeTail: false, maxFrames: 2, maxNodeSamples: 2, maxDelaySamples: 1,
-    });
-    assert.equal(result.status, "complete");
-    const samples = Buffer.from(result.output.copyBytes());
-    assert.deepEqual([samples.readDoubleLE(0), samples.readDoubleLE(8)], [-1 / 64, 1 / 128]);
+    await checkFixedKernelDsp(view, kernel);
   }
   for (const [label, code] of [["sidechain", "SDK.UNSUPPORTED_FORMAT"], ["missing-pin", "SDK.UNRESOLVED_RESOURCE"]]) {
     const bytes = await readFile(join(directory, `visit-dsp-${label}.ostfp`));

@@ -1,4 +1,6 @@
 {
+  "FIR素材と証跡を保持してVisit別Compを保存・Undoする": "Save and undo Visit Comp edits while preserving the FIR source and evidence",
+  "固定WAVを使うFIRグラフ付きのOSTFPで、Visit別Compの変更を証跡付きで保存・Undoした。両参考ホストが保存後の版、Undoで戻した版、競合する編集が先に保存された版を開き直し、Compの選択とFIRの素材・出力を照合した。証跡を更新していても、DSP文書のProduction参照が古ければ再読込を拒否することを確認した。": "The reference hosts saved and undid a reviewed Visit Comp edit on an OSTFP with a fixed WAV FIR graph. Both reopened the saved change, the restored archive and the competing edit, and checked the selected Comp, FIR resource and output. An obsolete Production pin in the DSP document prevented reopen even when package evidence was refreshed.",
   "Productionのデバイスに接続していない、メイン入力一つのゲイン・FIRグラフを含むOSTFPで、Visit別Compを指定・解除できるようにした。固定WAVを係数に使うFIRを両SDKで実行し、選択の前後で素材参照と出力サンプルが一致することを確認した。サイドチェーン入力や、必要なProduction参照がないグラフは編集時に拒否する。": "Visit Comp set and clear now work for OSTFP with a gain or FIR graph that has one main input and no Production device connection. Both SDKs ran a FIR with a fixed WAV kernel and confirmed the same resource reference and output samples before and after the edit. The writer refuses graphs with sidechain inputs or missing required Production pins.",
   "独立したPortable DSPグラフを保持してVisitを編集する": "Edit a Visit while preserving detached Portable DSP graphs",
   "スコアを対象とするExpressionレーンを保持してVisitを編集する": "Edit a Visit while preserving Score-scoped Expression lanes",

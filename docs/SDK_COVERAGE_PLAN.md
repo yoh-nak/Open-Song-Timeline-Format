@@ -771,6 +771,8 @@ Visit Comp edits preserve authored Expression lanes that use inline basic dimens
 
 Visit Comp edits also preserve detached gain and FIR effects or utilities with one required main input and no graph parameters. The fixture uses an immutable Production WAV as a fixed FIR kernel and changes whether that asset's related Comp output plays in the repeated Visit. Explicit graph invocations produce identical results before and after both edits. The writer checks bound kernel dependencies and leaves the graph unchanged apart from its existing Production digest pin. Sidechains, device routing and render alternatives remain outside this scope.
 
+The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

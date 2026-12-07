@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2465
+[全部记录](PROGRESS.md) · 2401–2466
+
+<a id="fir素材と証跡を保持してvisit別compを保存undoする"></a>
+## 保存和撤销指定 Visit 的 Comp 编辑并保留 FIR 素材与证据
+
+参考宿主在包含固定 WAV FIR 图的 OSTFP 中保存并撤销了已审阅的指定 Visit Comp 编辑。两个宿主重新打开保存后的变更、撤销恢复的归档和并发编辑的结果，并核对 Comp 选择、FIR 资源及输出。即使包证据已更新，DSP 文档引用了过期的 Production 摘要也会阻止重新打开。
 
 <a id="独立したportable-dspグラフを保持してvisitを編集する"></a>
 ## 编辑 Visit 时保留独立的 Portable DSP 图

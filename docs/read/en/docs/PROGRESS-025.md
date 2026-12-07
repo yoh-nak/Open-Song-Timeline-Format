@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2465
+[All entries](PROGRESS.md) · 2401–2466
+
+<a id="fir素材と証跡を保持してvisit別compを保存undoする"></a>
+## Save and undo Visit Comp edits while preserving the FIR source and evidence
+
+The reference hosts saved and undid a reviewed Visit Comp edit on an OSTFP with a fixed WAV FIR graph. Both reopened the saved change, the restored archive and the competing edit, and checked the selected Comp, FIR resource and output. An obsolete Production pin in the DSP document prevented reopen even when package evidence was refreshed.
 
 <a id="独立したportable-dspグラフを保持してvisitを編集する"></a>
 ## Edit a Visit while preserving detached Portable DSP graphs
