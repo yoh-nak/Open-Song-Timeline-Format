@@ -1,4 +1,22 @@
 {
+  "WAVの先読み上限をPCMの浮動小数点変換なしで調べる": {
+    "ja": "WAVの先読み上限をPCMの浮動小数点変換なしで調べる",
+    "en": "Check the WAV lookahead limit using raw PCM",
+    "es": "Consultar el límite de anticipación con los datos PCM originales",
+    "zh": "直接用原始 PCM 检查 WAV 预读上限"
+  },
+  "先読み上限の事前確認ではWAVのPCMをバイト列のまま検査し、音声処理用の浮動小数点サンプルへの変換を省いた。書き出しと同じフレーム長と24-in-32 PCMのパディング検査を使う。2ブロック目で切れた入力とパディング不正の拒否を確認した。正式リリースは保留。": {
+    "ja": "先読み上限の事前確認ではWAVのPCMをバイト列のまま検査し、音声処理用の浮動小数点サンプルへの変換を省いた。書き出しと同じフレーム長と24-in-32 PCMのパディング検査を使う。2ブロック目で切れた入力とパディング不正の拒否を確認した。正式リリースは保留。",
+    "en": "Lookahead preflight validates PCM bytes directly and skips conversion to floating-point samples. It shares frame-length and 24-in-32 padding checks with the renderer. Tests covered truncated input and nonzero padding in the second block. The formal release remains on hold.",
+    "es": "La comprobación del límite valida directamente los bytes PCM y omite la conversión a muestras de coma flotante. Comparte con el procesador las verificaciones de longitud y relleno de PCM de 24 en 32. Se probaron datos truncados y relleno distinto de cero en el segundo bloque. La publicación formal sigue en pausa.",
+    "zh": "预检直接校验 PCM 字节，省去转换为浮点采样的步骤。预检与渲染器共用帧长度和 32 位容器内 24 位 PCM 的填充检查。测试覆盖第二个块中的截断数据和非零填充。正式发布仍暂缓。"
+  },
+  "The WAV budget preflight validates the raw PCM payload in bounded blocks. The renderer shares frame-length and 24-in-32 zero-padding checks before converting frames to floating point.": {
+    "en": "The WAV budget preflight validates the raw PCM payload in bounded blocks. The renderer shares frame-length and 24-in-32 zero-padding checks before converting frames to floating point.",
+    "ja": "WAVの先読み予算の事前確認では、PCMのバイト列を一定量ずつ検査する。書き出し側も同じフレーム長と24-in-32のゼロパディングの検査を適用してから、浮動小数点に変換する。",
+    "es": "La comprobación del presupuesto valida los datos PCM en bloques de tamaño acotado. El procesador usa las mismas verificaciones de longitud y relleno de PCM de 24 en 32 antes de convertir a coma flotante.",
+    "zh": "WAV 预算预检分块校验原始 PCM。渲染器在转换为浮点数前共用帧长度和 32 位容器内 24 位 PCM 的零填充检查。"
+  },
   "WAV比較で書き出し前に先読み上限を照会する": {
     "ja": "WAV比較で書き出し前に先読み上限を照会する",
     "en": "Check the lookahead budget before a WAV comparison",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2327
+[Todos los registros](PROGRESS.md) · 2301–2328
+
+<a id="wavの先読み上限をpcmの浮動小数点変換なしで調べる"></a>
+## Consultar el límite de anticipación con los datos PCM originales
+
+La comprobación del límite valida directamente los bytes PCM y omite la conversión a muestras de coma flotante. Comparte con el procesador las verificaciones de longitud y relleno de PCM de 24 en 32. Se probaron datos truncados y relleno distinto de cero en el segundo bloque. La publicación formal sigue en pausa.
 
 <a id="wav比較で書き出し前に先読み上限を照会する"></a>
 ## Consultar el límite de anticipación antes de comparar WAV

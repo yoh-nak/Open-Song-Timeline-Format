@@ -663,6 +663,8 @@ The optional local MCP adapter lists the WAV budget preflight as a read-only too
 
 With explicit lookahead or history settings, the comparison client calls the MCP budget preflight before requesting a render. If the native query is unavailable, renderer preparation still checks the budget.
 
+The WAV budget preflight validates the raw PCM payload in bounded blocks. The renderer shares frame-length and 24-in-32 zero-padding checks before converting frames to floating point.
+
 The standalone planar WAV example feeds mono or stereo PCM through the low-pass and limiter in blocks. It preserves the input sample rate, channel count and duration. Its sample ceiling is configurable from −120 to 0 dBFS and defaults to −6 dBFS.
 
 The planar WAV example reports the actual written peak for each channel as a linear fraction of integer PCM full scale. Empty inputs yield zero for every channel.

@@ -99,10 +99,10 @@ def _open_pcm_wav(source, widths):
 
 
 def inspect_pcm16_or_pcm24_wav(source):
-    """Validate source PCM in bounded blocks and report its stream configuration."""
+    """Validate raw PCM in bounded blocks and report its stream configuration."""
     with _open_pcm_wav(source, (2, 3, 4)) as (original, width, channels, rate):
         source_frames = original.getnframes()
-        for _ in _read_pcm_blocks(original, source_frames, width, channels, DEFAULT_BLOCK_FRAMES):
+        for _ in _read_pcm_frame_bytes(original, source_frames, width, channels, DEFAULT_BLOCK_FRAMES):
             pass
     return {"sampleRateHz": rate, "channels": channels, "sourceFrames": source_frames,
             "sampleBits": min(width, 3) * 8, "sourceContainerBits": width * 8}
@@ -255,24 +255,28 @@ def _validate_pcm_format(payload, size, width, channels, rate):
         raise ValueError(f"Expected {expected_valid} valid bits in a {bits}-bit PCM WAV container.")
 
 
-def _read_pcm_blocks(original, source_frames, width, channels, block_frames):
+def _read_pcm_frame_bytes(original, source_frames, width, channels, block_frames):
+    # wave.readframes returns samples in native byte order.
+    low_byte = 0 if sys.byteorder == "little" else 3
     for start in range(0, source_frames, block_frames):
         frames = min(block_frames, source_frames - start)
         raw = original.readframes(frames)
         if len(raw) != frames * width * channels:
             raise ValueError("The input WAV ends before its declared frame count.")
+        if width == 4 and any(raw[low_byte::4]):
+            raise ValueError("Nonzero padding bits in a 24-in-32 PCM sample.")
+        yield raw
+
+
+def _read_pcm_blocks(original, source_frames, width, channels, block_frames):
+    for raw in _read_pcm_frame_bytes(original, source_frames, width, channels, block_frames):
         if width == 2:
             yield array("f", (value / 32768 for (value,) in struct.iter_unpack("=h", raw)))
         elif width == 3:
             yield array("f", (int.from_bytes(raw[index:index + 3], sys.byteorder, signed=True) / 8388608
                               for index in range(0, len(raw), 3)))
         else:
-            samples = array("f")
-            for (value,) in struct.iter_unpack("=i", raw):
-                if value & 0xFF:
-                    raise ValueError("Nonzero padding bits in a 24-in-32 PCM sample.")
-                samples.append(value / 2147483648)
-            yield samples
+            yield array("f", (value / 2147483648 for (value,) in struct.iter_unpack("=i", raw)))
 
 
 def _write_aligned_pcm(processor, output, blocks, source_frames, channels, block_frames, write_samples):

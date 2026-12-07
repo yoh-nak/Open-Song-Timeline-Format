@@ -12,7 +12,7 @@ import tempfile
 import unittest
 import wave
 
-from pcm16_wav import write_pcm16_samples, write_pcm24_samples
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, write_pcm16_samples, write_pcm24_samples
 from portable_dsp_low_pass import OnePoleLowPass
 from portable_dsp_planar_chain_wav import inspect_planar_chain_wav_budget, process_planar_chain_wav
 from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
@@ -95,7 +95,7 @@ class PlanarChainWavTests(unittest.TestCase):
             self.assertEqual(result["outputPeakLinear"], [int.from_bytes(expected, "little") / 32768])
 
     def test_truncated_source_does_not_publish_output(self):
-        self.write_input(48000, 2, 2, (0, 1, 2, 3))
+        self.write_input(48000, 2, 2, (0, 1) * (DEFAULT_BLOCK_FRAMES + 1))
         self.source.write_bytes(self.source.read_bytes()[:-1])
         destination = self.root / "output.wav"
         with self.assertRaises(ValueError):
@@ -189,10 +189,15 @@ class PlanarChainWavTests(unittest.TestCase):
         self.assertEqual(result["outputPeakLinear"], [int.from_bytes(expected, "little") / 8388608])
         report = inspect_planar_chain_wav_budget(library, self.source)
         self.assertEqual((report["sampleBits"], report["sourceContainerBits"]), (24, 32))
-        bad_chunks = chunks[:-4] + struct.pack("<i", 1)
+        payload = struct.pack("<i", -256) * DEFAULT_BLOCK_FRAMES + struct.pack("<i", 1)
+        bad_chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(payload)) + payload
         self.source.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(bad_chunks)) + b"WAVE" + bad_chunks)
         with self.assertRaisesRegex(ValueError, "Nonzero padding bits"):
             inspect_planar_chain_wav_budget(library, self.source)
+        corrupt_output = self.root / "corrupt-output.wav"
+        with self.assertRaisesRegex(ValueError, "Nonzero padding bits"):
+            process_planar_chain_wav(library, self.source, corrupt_output)
+        self.assertFalse(corrupt_output.exists())
 
 
 if __name__ == "__main__":

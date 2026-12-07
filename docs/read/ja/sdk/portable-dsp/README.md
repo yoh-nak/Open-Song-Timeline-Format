@@ -848,7 +848,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py ./c-abi-install/lib/libp
 python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --inspect-budget --max-history-bytes 256 --block-frames 1024
 ```
 
-書き出しに使うブロック長と履歴用メモリ上限を指定します。入力 WAV を一定量ずつ読み、音声形式、フレーム数、先読みできる最大のフレーム数 `maxLookaheadFrames` を JSON で返します。`0` は予算内で先読みを確保できない状態、`null` は読み込んだライブラリが上限の問い合わせに未対応の状態です。出力先の指定は不要で、ファイルは作成しません。Python からはサンプルの `inspect_planar_chain_wav_budget(library_path, source, *, block_frames=4096, max_history_bytes=1024) -> dict` を使えます。
+書き出しに使うブロック長と履歴用メモリ上限を指定します。入力 WAV を一定量ずつ読み、音声形式、フレーム数、先読みできる最大のフレーム数 `maxLookaheadFrames` を JSON で返します。`0` は予算内で先読みを確保できない状態、`null` は読み込んだライブラリが上限の問い合わせに未対応の状態です。出力先の指定は不要で、ファイルは作成しません。Python からはサンプルの `inspect_planar_chain_wav_budget(library_path, source, *, block_frames=4096, max_history_bytes=1024) -> dict` を使えます。 事前確認ではPCMのバイト列を一定量ずつ読み、宣言されたフレーム数の分だけデータがあることと、24-in-32 PCMのパディングビットがゼロであることを確認します。
 
 ローカル MCP で同じ事前確認を行うには、サーバーの音声ディレクトリにある WAV のファイル名を `portable_dsp_inspect_planar_wav_budget` に渡します。CLI と同じ項目を構造化された結果で返します。カタログではプラナー処理ツールと並んで読み取り専用として表示されます。
 

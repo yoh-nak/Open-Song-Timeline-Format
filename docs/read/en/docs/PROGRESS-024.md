@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2327
+[All entries](PROGRESS.md) · 2301–2328
+
+<a id="wavの先読み上限をpcmの浮動小数点変換なしで調べる"></a>
+## Check the WAV lookahead limit using raw PCM
+
+Lookahead preflight validates PCM bytes directly and skips conversion to floating-point samples. It shares frame-length and 24-in-32 padding checks with the renderer. Tests covered truncated input and nonzero padding in the second block. The formal release remains on hold.
 
 <a id="wav比較で書き出し前に先読み上限を照会する"></a>
 ## Check the lookahead budget before a WAV comparison

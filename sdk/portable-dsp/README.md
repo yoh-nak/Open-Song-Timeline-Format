@@ -809,7 +809,7 @@ When either option is supplied, the comparison client queries the WAV budget bef
 python examples/c-api/portable_dsp_planar_chain_wav.py /path/to/libportable_dsp_c.so input.wav --inspect-budget --max-history-bytes 256 --block-frames 1024
 ```
 
-Use the same block size and history budget you plan to render with. The command checks the source WAV in bounded blocks and reports its format, frame count and `maxLookaheadFrames` as JSON. A result of `0` means the budget cannot fit any positive lookahead. `null` means the loaded library does not offer the native query. The command takes no output path and creates no file. Python callers can use `inspect_planar_chain_wav_budget(library_path, source, *, block_frames=4096, max_history_bytes=1024) -> dict` from the example module.
+Use the same block size and history budget you plan to render with. The command checks the source WAV in bounded blocks and reports its format, frame count and `maxLookaheadFrames` as JSON. A result of `0` means the budget cannot fit any positive lookahead. `null` means the loaded library does not offer the native query. The command takes no output path and creates no file. Python callers can use `inspect_planar_chain_wav_budget(library_path, source, *, block_frames=4096, max_history_bytes=1024) -> dict` from the example module. Preflight checks the declared frame count against the PCM payload and checks the zero padding bits in 24-in-32 PCM. It reads raw PCM in bounded blocks.
 
 For the same preflight over local MCP, call `portable_dsp_inspect_planar_wav_budget` with the WAV name in the server’s audio directory. Its structured response contains the same JSON fields as the CLI. The catalog advertises the tool as read-only alongside the planar renderer.
 

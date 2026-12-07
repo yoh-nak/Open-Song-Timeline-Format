@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVの先読み上限をPCMの浮動小数点変換なしで調べる
+
+先読み上限の事前確認ではWAVのPCMをバイト列のまま検査し、音声処理用の浮動小数点サンプルへの変換を省いた。書き出しと同じフレーム長と24-in-32 PCMのパディング検査を使う。2ブロック目で切れた入力とパディング不正の拒否を確認した。正式リリースは保留。
+
 ## WAV比較で書き出し前に先読み上限を照会する
 
 先読みフレーム数か履歴用メモリを指定したWAV比較では、MCPで上限を確認してから書き出しを依頼する。上限を超える場合は利用できる最大フレーム数を伝える。ネイティブの照会が未対応のライブラリでは書き出し側の準備処理で予算を検証する。正式リリースは保留。
