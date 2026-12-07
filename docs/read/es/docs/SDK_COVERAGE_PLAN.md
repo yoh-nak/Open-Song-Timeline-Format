@@ -733,6 +733,8 @@ El mismo ejemplo de acordes en C++ entrega los eventos ordenados al banco de voc
 
 El ejemplo C++ de acordes también puede escribir un WAV PCM16 estéreo reproducible en una ruta sin usar. La prueba lee el archivo de forma independiente, comprueba las posiciones de las notas y sus envolventes, verifica el silencio tras la liberación y confirma que un segundo intento conserva el archivo.
 
+El mismo ejemplo de acordes acepta PCM24 empaquetado. La prueba comprueba los mismos tiempos de evento y número de fotogramas en ambas profundidades y verifica una muestra PCM24 distinta de cero que se redondea a cero en PCM16.
+
 Los trabajos del ZIP de código fuente requieren que las pruebas del WAV de acordes y de la herramienta WAV se registren en el consumidor independiente de la biblioteca instalada en Linux, macOS y Windows.
 
 El `SineVoicePool` de C++ asigna notas hasta una capacidad reservada. La aplicación fija los presupuestos de eventos y almacenamiento. Las posiciones de voz siguen ocupadas durante la liberación. El solicitante puede rechazar el bloque completo o descartar solo los eventos de inicio de nota no admitidos y leer su número. Windows comprobó ambas políticas, reutilización, redisparo, salida planar e igualdad exacta con voces independientes. [API de asignación de voces](../sdk/portable-dsp/README.md#sine-voice-pool)

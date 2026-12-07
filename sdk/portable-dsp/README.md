@@ -1666,6 +1666,8 @@ The same example also supplies the ordered events to `SineVoicePool` using one 1
 
 To hear the example, run `./example-build/portable_dsp_chord --output chord.wav` with an unused path. The C++ example renders C, E and G into a 48 kHz stereo PCM16 WAV with a short silent tail. Existing files are preserved.
 
+Add `--sample-bits 24` after the output path to write packed PCM24. Both widths use the same note events, envelope and 49,152 stereo frames. `--sample-bits 16` gives the default output.
+
 <a name="sine-voice-pool"></a>
 
 #### Allocate voices by note ID

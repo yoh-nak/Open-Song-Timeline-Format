@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2356
+[All entries](PROGRESS.md) · 2301–2357
+
+<a id="独立cの和音をpcm24でも書き出す"></a>
+## Export packed PCM24 from the standalone C++ chord example
+
+The chord example now offers packed 24-bit PCM. The same performance is read back from PCM16 and PCM24 and checked for frame count, note positions and a small sample that rounds to zero in PCM16. Formal release is on hold.
 
 <a id="配布zipから和音とwavツールの試験を実行する"></a>
 ## The Linux, macOS and Windows source ZIP jobs confirm that the chord WAV and WAV tool tests are both registered in the standalone example built against the installed library. Formal release is on hold.

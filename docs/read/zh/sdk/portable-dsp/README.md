@@ -1746,6 +1746,8 @@ flowchart LR
 
 若要试听示例，请指定一个尚未使用的路径并运行 `./example-build/portable_dsp_chord --output chord.wav`。C++ 程序会将 C、E、G 渲染为 48 kHz 立体声 PCM16 WAV，并保留一小段结尾静音。已有文件会保留。
 
+在输出路径后添加 `--sample-bits 24`，即可写入每个样本占 3 字节的 PCM24。两种位深使用相同的音符事件、包络和 49,152 个立体声帧。`--sample-bits 16` 生成与默认设置相同的输出。
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>

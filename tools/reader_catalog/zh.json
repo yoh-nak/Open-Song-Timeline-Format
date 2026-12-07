@@ -1,4 +1,7 @@
 {
+  "The same chord example accepts packed PCM24. The regression confirms the same event timing and frame count at both widths and verifies a nonzero PCM24 sample that rounds to zero in PCM16.": "同一和弦示例接受每样本占 3 字节的 PCM24。回归测试核对两种位深的事件时序和帧数，并验证一个在 PCM16 中会舍入为零的非零 PCM24 样本。",
+  "和音サンプルで3バイト格納のPCM24を選べるようにした。同じ演奏をPCM16とPCM24で読み直し、フレーム数、音の位置、PCM16ではゼロになる微小なサンプルの保持を照合する。正式リリースは保留。": "和弦示例现可选择每样本占 3 字节的 PCM24。测试回读 PCM16 和 PCM24 的同一段演奏，核对帧数、音符位置及会在 PCM16 中舍入为零的微小样本。正式发布暂缓。",
+  "独立C++の和音をPCM24でも書き出す": "独立 C++ 和弦示例支持导出 PCM24",
   "The source ZIP jobs require both the chord WAV and the WAV tool regression to be registered in the separate installed-library consumer on Linux, macOS and Windows.": "Linux、macOS 和 Windows 的源代码 ZIP 作业要求独立使用已安装库的示例同时注册和弦 WAV 与 WAV 工具的回归测试。",
   "Linux、macOS、Windowsの配布ZIP試験で、インストール済みライブラリを使う独立サンプルに和音WAVとWAVツールの両試験が登録されていることを確認する。正式リリースは保留。": "从源代码 ZIP 运行和弦与 WAV 工具测试",
   "配布ZIPから和音とWAVツールの試験を実行する": "Linux、macOS 和 Windows 的源代码 ZIP 作业确认，链接已安装库的独立示例同时注册和弦 WAV 与 WAV 工具测试。正式发布暂缓。",

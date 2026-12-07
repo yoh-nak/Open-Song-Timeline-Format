@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++の和音をPCM24でも書き出す
+
+和音サンプルで3バイト格納のPCM24を選べるようにした。同じ演奏をPCM16とPCM24で読み直し、フレーム数、音の位置、PCM16ではゼロになる微小なサンプルの保持を照合する。正式リリースは保留。
+
 ## 配布ZIPから和音とWAVツールの試験を実行する
 
 Linux、macOS、Windowsの配布ZIP試験で、インストール済みライブラリを使う独立サンプルに和音WAVとWAVツールの両試験が登録されていることを確認する。正式リリースは保留。

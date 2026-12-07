@@ -733,6 +733,8 @@ The same C++ chord example feeds ordered note events to the voice pool in one bl
 
 The installed C++ chord example can also write a playable stereo PCM16 WAV to an unused path. The test reads it independently, checks note and envelope positions, verifies silence after the release, and checks that a repeat request preserves the file.
 
+The same chord example accepts packed PCM24. The regression confirms the same event timing and frame count at both widths and verifies a nonzero PCM24 sample that rounds to zero in PCM16.
+
 The source ZIP jobs require both the chord WAV and the WAV tool regression to be registered in the separate installed-library consumer on Linux, macOS and Windows.
 
 The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)

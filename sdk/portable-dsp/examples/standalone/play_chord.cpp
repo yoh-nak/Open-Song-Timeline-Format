@@ -116,10 +116,11 @@ bool render_pool(std::size_t block_frames, float* mix, std::size_t stretch = 1) 
     return true;
 }
 
-int write_chord(const std::filesystem::path& path) {
+int write_chord(const std::filesystem::path& path, unsigned sample_bits) {
     // Keep the test fixture short, but lengthen its note gates and envelope for listening.
     constexpr std::size_t stretch = 384;
-    constexpr std::size_t sample_bytes = 2;
+    const auto sample_bytes = sample_bits / 8;
+    const auto scale = 1L << (sample_bits - 1);
     std::vector<float> mix(frames * stretch * channels);
     if (!render_pool(256, mix.data(), stretch)) {
         std::fputs("Portable DSP could not render the chord.\n", stderr);
@@ -127,7 +128,7 @@ int write_chord(const std::filesystem::path& path) {
     }
     std::vector<wave_output::Byte> pcm(mix.size() * sample_bytes);
     for (std::size_t i = 0; i < mix.size(); ++i) {
-        const auto sample = std::clamp(std::lround(mix[i] * 32768.0), -32768L, 32767L);
+        const auto sample = std::clamp(std::lround(static_cast<double>(mix[i]) * scale), -scale, scale - 1);
         wave_output::write_le(pcm.data() + i * sample_bytes, sample_bytes, static_cast<std::uint32_t>(sample));
     }
     try {
@@ -151,9 +152,16 @@ int wmain(int argc, wchar_t** argv) {
 #else
 int main(int argc, char** argv) {
 #endif
-    if (argc == 3 && std::filesystem::path(argv[1]) == "--output") return write_chord(argv[2]);
+    if ((argc == 3 || argc == 5) && std::filesystem::path(argv[1]) == "--output") {
+        if (argc == 3) return write_chord(argv[2], 16);
+        if (std::filesystem::path(argv[3]) == "--sample-bits") {
+            const std::filesystem::path bits(argv[4]);
+            if (bits == "16") return write_chord(argv[2], 16);
+            if (bits == "24") return write_chord(argv[2], 24);
+        }
+    }
     if (argc != 1) {
-        std::fputs("Usage: portable_dsp_chord [--output NEW.wav]\n", stderr);
+        std::fputs("Usage: portable_dsp_chord [--output NEW.wav [--sample-bits 16|24]]\n", stderr);
         return 1;
     }
     Mix single{};

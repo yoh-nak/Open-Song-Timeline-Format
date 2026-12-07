@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2356
+[Todos los registros](PROGRESS.md) · 2301–2357
+
+<a id="独立cの和音をpcm24でも書き出す"></a>
+## Exportar PCM24 empaquetado desde el ejemplo autónomo de acordes en C++
+
+El ejemplo de acordes ofrece PCM24 empaquetado. Se vuelve a leer la misma interpretación en PCM16 y PCM24 para comprobar el número de fotogramas, la posición de las notas y una muestra pequeña que se redondea a cero en PCM16. La publicación formal queda en espera.
 
 <a id="配布zipから和音とwavツールの試験を実行する"></a>
 ## En Linux, macOS y Windows, se comprueba que el ejemplo autónomo compilado contra la biblioteca instalada registre las dos pruebas: WAV de acordes y herramienta WAV. La publicación formal queda en espera.

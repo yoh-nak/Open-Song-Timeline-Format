@@ -1746,6 +1746,8 @@ C・E・Gそれぞれに `SineVoice` とノートIDを割り当てます。ホ�
 
 和音を聴くには、未使用の出力先を指定して `./example-build/portable_dsp_chord --output chord.wav` を実行します。C・E・Gを48 kHzステレオのPCM16 WAVに書き出し、末尾に短い無音を残します。既存ファイルは保持します。
 
+出力パスの後に `--sample-bits 24` を指定すると、1サンプルを3バイトに格納するPCM24で書き出します。両形式でノートイベント、エンベロープ、49,152ステレオフレームは共通です。`--sample-bits 16` は既定の出力と一致します。
+
 <a name="sine-voice-pool"></a>
 
 <a id="allocate-voices-by-note-id"></a>
