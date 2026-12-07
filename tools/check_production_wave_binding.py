@@ -272,10 +272,10 @@ def check_visit_comp_writer(base, with_companions):
             assert failure.diagnostic.code == code, failure
         else:
             raise AssertionError(f"Visit Comp edit should refuse {code}")
-    return alternate, silent, cleared
+    return alternate, silent, cleared, stage(silent, "alternate-comp")
 
 
-def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None):
+def check_revision_guarded_recovery(database, archive, edited, rival, history_id, stage=None, verify=None):
     def read(name):
         with closing(SqliteEfficientCheckpointStorage(database, LIMITS.max_archive_bytes)) as storage:
             return storage.read(name)
@@ -308,17 +308,22 @@ def check_revision_guarded_recovery(database, archive, edited, rival, history_id
             assert receipt(scenario, reviewed.revision, candidate) == committed
             saved = read(scenario)
             assert saved.revision == committed.revision and saved.bytes.copy_bytes() == edited
-            undo = restore_candidate_history_snapshot(saved.bytes.copy_bytes(), LIMITS, history_id, LIMITS)
-            assert undo.output.copy_bytes() == archive
+            if verify is not None:
+                verify(saved.bytes.copy_bytes(), "edited")
+            undo = (reviewed.bytes if history_id is None else
+                    restore_candidate_history_snapshot(saved.bytes.copy_bytes(), LIMITS, history_id, LIMITS).output)
+            assert undo.copy_bytes() == archive
             if scenario == "undo":
-                current = write(scenario, committed.revision, undo.output.copy_bytes())
+                current = write(scenario, committed.revision, undo.copy_bytes())
             else:
                 current = write(scenario, committed.revision, rival)
-                assert write(scenario, committed.revision, undo.output.copy_bytes()).state == "conflict"
+                assert write(scenario, committed.revision, undo.copy_bytes()).state == "conflict"
             assert write(scenario, reviewed.revision, candidate, "edit") == committed
         latest = read(scenario)
         assert current.state == "saved" and latest.revision == current.revision
         assert latest.bytes.copy_bytes() == (archive if scenario == "undo" else rival)
+        if verify is not None:
+            verify(latest.bytes.copy_bytes(), "original" if scenario == "undo" else "rival")
 
 
 def render_reference_pcm(project, placed):
@@ -809,10 +814,40 @@ def main():
             (directory / f"{label}-room.wav").write_bytes(mix_room)
         (directory / "alternate-room.wav").write_bytes(alternate_room)
         (directory / "repeat-comp-candidate.ostfp").write_bytes(repeat_candidate)
-        sdk_alternate, sdk_silent, sdk_cleared = check_visit_comp_writer(repeat_base, ByteSequence.capture(shared, LIMITS.max_archive_bytes))
+        sdk_alternate, sdk_silent, sdk_cleared, sdk_rival = check_visit_comp_writer(
+            repeat_base, ByteSequence.capture(shared, LIMITS.max_archive_bytes))
         (directory / "repeat-comp-sdk-alternate.ostfp").write_bytes(sdk_alternate.copy_bytes())
         (directory / "repeat-comp-sdk-silent.ostfp").write_bytes(sdk_silent.copy_bytes())
         (directory / "repeat-comp-sdk-cleared.ostfp").write_bytes(sdk_cleared.copy_bytes())
+
+        def verify_visit_comp_save(archive, state):
+            project = inspect_edition_ostfp(archive, LIMITS)
+            comp, source, pcm = {
+                "edited": ("room-comp", "saved", repeated_pcm),
+                "original": (None, "visit", mix_outputs["selective-repeat-render"][1]),
+                "rival": ("alternate-comp", "visit", mix_outputs["alternate-repeat-render"][1]),
+            }[state]
+            segments = []
+            for visit_id, expected_comp, expected_source in (("fade-cut", "room-comp", "visit"), ("fade-repeat", comp, source)):
+                visit = project.inspect_audio_visit("fade-plan", visit_id, 512)
+                group, = visit.groups
+                assert (group.group_id, group.comp_id, group.source) == ("room-group", expected_comp, expected_source)
+                segments.extend((row.source_start_tick, row.source_end_tick,
+                                 {part.region_id for part in visit.slices if part.segment_index == index})
+                                for index, row in enumerate(visit.segments))
+            replayed = render_faded_overlap(project, [0, 375, 875, 1375], segments)
+            assert b"".join(struct.pack("<hh", *pair) for pair in replayed) == pcm
+
+        def clear_reviewed_silence(snapshot):
+            return clear_ostfp_audio_visit_comp_selection(snapshot.copy_bytes(), sdk_silent.identify(), LIMITS,
+                                                         "room-group", "fade-plan", "fade-repeat", 512).copy_bytes()
+
+        (directory / "repeat-comp-default.pcm").write_bytes(repeated_pcm)
+        (directory / "repeat-comp-silence.pcm").write_bytes(mix_outputs["selective-repeat-render"][1])
+        (directory / "repeat-comp-alternate.pcm").write_bytes(mix_outputs["alternate-repeat-render"][1])
+        check_revision_guarded_recovery(directory / "repeat-comp-public-py.sqlite", sdk_silent.copy_bytes(),
+                                        sdk_cleared.copy_bytes(), sdk_rival.copy_bytes(), None,
+                                        clear_reviewed_silence, verify_visit_comp_save)
         try:
             stage_repeated_room_selection(ByteSequence.capture(repeat_rival, LIMITS.max_archive_bytes),
                                           repeat_identity, "alternate-comp")

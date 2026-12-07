@@ -96,7 +96,7 @@ function renderFadedOverlap(project, limits, expectedBoundaries, sourceSegments)
   return output;
 }
 
-async function checkRevisionGuardedEdit({ database, limits, original, expectedBytes, competitor, historyId, stage }) {
+async function checkRevisionGuardedEdit({ database, limits, original, expectedBytes, competitor, historyId, stage, verify }) {
   const storage = async action => {
     const connection = new SqliteEfficientCheckpointStorage(database, limits.maxArchiveBytes);
     try {
@@ -132,13 +132,15 @@ async function checkRevisionGuardedEdit({ database, limits, original, expectedBy
       const saved = await read(scenario);
       assert.equal(saved.revision, committed.revision);
       assert.deepEqual(saved.bytes.copyBytes(), expectedBytes);
-      const undo = await restoreCandidateHistorySnapshot(saved.bytes.copyBytes(), limits, historyId, limits);
-      assert.deepEqual(undo.output.copyBytes(), original.copyBytes());
+      await verify?.(saved.bytes, "edited");
+      const undo = historyId === null ? reviewed.bytes
+        : (await restoreCandidateHistorySnapshot(saved.bytes.copyBytes(), limits, historyId, limits)).output;
+      assert.deepEqual(undo.copyBytes(), original.copyBytes());
       if (scenario === "undo") {
-        current = await write(scenario, committed.revision, undo.output);
+        current = await write(scenario, committed.revision, undo);
       } else {
         current = await write(scenario, committed.revision, competitor);
-        assert.equal((await write(scenario, committed.revision, undo.output)).state, "conflict");
+        assert.equal((await write(scenario, committed.revision, undo)).state, "conflict");
       }
       assert.deepEqual(await write(scenario, reviewed.revision, candidate, "edit"), committed);
     }
@@ -146,6 +148,7 @@ async function checkRevisionGuardedEdit({ database, limits, original, expectedBy
     assert.equal(current.state, "saved");
     assert.equal(latest.revision, current.revision);
     assert.deepEqual(latest.bytes.copyBytes(), (scenario === "undo" ? original : competitor).copyBytes());
+    await verify?.(latest.bytes, scenario === "undo" ? "original" : "rival");
   }
 }
 
@@ -260,11 +263,38 @@ for (const test of cases) {
       assert.deepEqual((await stage(alternateCandidate, "alternate-comp")).copyBytes(), alternateCandidate.copyBytes());
       const pinned = await stage(alternateCandidate, "room-comp", "fade-cut");
       const silent = await stage(pinned, null);
-      const cleared = await clearOstfpAudioVisitCompSelection(silent.copyBytes(), await silent.identify(), test.limits,
+      const reviewedIdentity = await silent.identify();
+      const clear = snapshot => clearOstfpAudioVisitCompSelection(snapshot.copyBytes(), reviewedIdentity, test.limits,
         "room-group", "fade-plan", "fade-repeat", 512);
+      const cleared = await clear(silent);
       for (const [choice, output] of [["alternate", alternateCandidate], ["silent", silent], ["cleared", cleared]]) {
         assert.deepEqual(Buffer.from(output.copyBytes()), await readFile(join(directory, `repeat-comp-sdk-${choice}.ostfp`)));
       }
+      const states = {
+        edited: ["room-comp", "saved", "default"],
+        original: [null, "visit", "silence"],
+        rival: ["alternate-comp", "visit", "alternate"],
+      };
+      await checkRevisionGuardedEdit({
+        database: join(directory, "repeat-comp-public-js.sqlite"), limits: test.limits, original: silent,
+        expectedBytes: cleared.copyBytes(), competitor: await stage(silent, "alternate-comp"), historyId: null, stage: clear,
+        verify: async (snapshot, state) => {
+          const project = await inspectEditionOstfp(snapshot.copyBytes(), test.limits);
+          const [compId, source, pcm] = states[state];
+          const segments = [];
+          for (const visitId of ["fade-cut", "fade-repeat"]) {
+            const visit = project.inspectAudioVisit("fade-plan", visitId, 512);
+            const expected = visitId === "fade-repeat" ? { compId, source } : { compId: "room-comp", source: "visit" };
+            assert.deepEqual(visit.groups, [{ groupId: "room-group", ...expected }]);
+            for (const [index, segment] of visit.segments.entries()) {
+              const active = new Set(visit.slices.filter(row => row.segmentIndex === index).map(row => row.regionId));
+              segments.push([segment.sourceStartTick, segment.sourceEndTick, active]);
+            }
+          }
+          assert.deepEqual(renderFadedOverlap(project, test.limits, [0, 375, 875, 1375], segments),
+            await readFile(join(directory, `repeat-comp-${pcm}.pcm`)));
+        },
+      });
       await assert.rejects(stage(full, "missing-comp"), error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE");
       await assert.rejects(stage(full, null, "fade-repeat", 0), error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
       await assert.rejects(stage(silent, "alternate-comp", "fade-repeat", 512, await full.identify()),

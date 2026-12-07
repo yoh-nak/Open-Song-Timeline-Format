@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Visitの無音指定を保存済みプロジェクトで解除・Undoする
+
+JavaScriptとPythonの参考ホストで公開APIを使い、無音指定を解除した候補をプレビューしてSQLiteへ保存した。保存後は二回目のVisitで既定のルームテイクが鳴り、Undo後は解除前のOSTFPと無音指定が復元された。別テイクの指定が先に保存された場合、古い保存やUndoを拒否した。各状態で一回目のComp指定を保持し、全110フレームのステレオPCMを照合した。
+
 ## SDKからVisit別のCompを指定・解除する
 
 TypeScriptとPythonの公開APIで、指定したVisitに別のCompや明示的な無音を保存する候補を作り、指定を解除してTake Groupの既定の選択に戻せるようにした。両SDKで同じOSTFPを生成し、別のVisitの指定とWAVを保持することを確認した。デバイスや付随文書を含むOSTFPの編集と、独立したDAWでの検証が残る。

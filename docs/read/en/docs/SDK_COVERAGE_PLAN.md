@@ -768,6 +768,8 @@ The Windows fixture also stages the second Visit selection from the exact review
 
 The public TypeScript and Python APIs stage a Comp ID or explicit silence for one finite Visit. The clear API removes the matching override so playback follows the saved Audio Take Group selection. Clearing an absent override returns the exact original archive, and clearing one Visit preserves other Visit entries. The same device-free Production-only scope applies. The example CLI writes each result to a new file.
 
+The JavaScript and Python reference hosts preview clearing explicit silence on the second Visit, then save with a revision check in SQLite. Undo restores the exact host-held OSTFP snapshot. If a competing alternate Comp edit has already been saved, stale Save and Undo leave that edit in place. Both hosts reopen the stored project for each outcome, verify the first Visit's explicit choice, and match all 110 stereo PCM frames against the expected default, silent or alternate playback. Independent DAW verification remains open.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

@@ -1,4 +1,5 @@
 {
+  "The JavaScript and Python reference hosts preview clearing explicit silence on the second Visit, then save with a revision check in SQLite. Undo restores the exact host-held OSTFP snapshot. If a competing alternate Comp edit has already been saved, stale Save and Undo leave that edit in place. Both hosts reopen the stored project for each outcome, verify the first Visit's explicit choice, and match all 110 stereo PCM frames against the expected default, silent or alternate playback. Independent DAW verification remains open.": "JavaScriptとPythonの参考ホストは、二回目のVisitの明示的な無音を解除する候補をプレビューし、SQLiteで改訂を照合して保存します。Undoはホストが保持していたOSTFPのバイト列を復元します。別のCompを選ぶ編集がすでに保存されている場合、古い保存やUndoでもその編集を保持します。両ホストが各結果を開き直し、一回目の明示的な指定を確認し、既定の選択、無音、別のCompの各再生結果でステレオPCM全110フレームを照合します。独立したDAWでの検証が残ります。",
   ". An obsolete archive identity yields": "。確認済みのOSTFPの識別子と一致しない場合は",
   ". An unknown Comp or a group outside the Visit yields": "。Compが見つからない場合や、グループがVisitの範囲と重ならない場合は",
   ". Invalid arguments or saved structure yield": "。引数や保存済みの構造が不正な場合は",

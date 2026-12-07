@@ -1,4 +1,7 @@
 {
+  "Visitの無音指定を保存済みプロジェクトで解除・Undoする": "保存和撤销清除 Visit 的静音覆盖",
+  "JavaScriptとPythonの参考ホストで公開APIを使い、無音指定を解除した候補をプレビューしてSQLiteへ保存した。保存後は二回目のVisitで既定のルームテイクが鳴り、Undo後は解除前のOSTFPと無音指定が復元された。別テイクの指定が先に保存された場合、古い保存やUndoを拒否した。各状態で一回目のComp指定を保持し、全110フレームのステレオPCMを照合した。": "JavaScript 和 Python 参考宿主使用公开 API 预览清除显式静音，再将候选保存到 SQLite。保存后第二次 Visit 使用默认房间录音，撤销后恢复原始 OSTFP 和静音覆盖。若另一条录音已先保存，宿主会拒绝过期的保存或撤销。每种结果均保留第一次 Visit 的 Comp 选择，并核对全部 110 帧立体声 PCM。",
+  "The JavaScript and Python reference hosts preview clearing explicit silence on the second Visit, then save with a revision check in SQLite. Undo restores the exact host-held OSTFP snapshot. If a competing alternate Comp edit has already been saved, stale Save and Undo leave that edit in place. Both hosts reopen the stored project for each outcome, verify the first Visit's explicit choice, and match all 110 stereo PCM frames against the expected default, silent or alternate playback. Independent DAW verification remains open.": "JavaScript 和 Python 参考宿主会预览清除第二次 Visit 的显式静音，再通过 SQLite 核对修订并保存。撤销会恢复宿主保留的原始 OSTFP 字节。如果选择另一 Comp 的并发编辑已保存，过期的保存或撤销不会覆盖该编辑。两个宿主均会重新打开每种结果、核对第一次 Visit 的显式选择，并针对默认、静音或另一 Comp 的预期输出核对全部 110 帧立体声 PCM。独立 DAW 的验证仍待完成。",
   ". An obsolete archive identity yields": "。已审阅文件的标识过期时返回",
   ". An unknown Comp or a group outside the Visit yields": "。Comp 不存在或组与 Visit 范围不重合时返回",
   ". Invalid arguments or saved structure yield": "。参数或已保存结构无效时返回",

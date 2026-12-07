@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2460
+[All entries](PROGRESS.md) · 2401–2461
+
+<a id="visitの無音指定を保存済みプロジェクトで解除undoする"></a>
+## Save and undo clearing a Visit's silence override
+
+The JavaScript and Python reference hosts used the public API to preview clearing an explicit silence override, then saved the candidate in SQLite. The second Visit played its default room take after Save. Undo restored the original OSTFP and the silence override. If an alternate take had already been saved, the hosts rejected stale Save or Undo. Each outcome kept the first Visit's Comp selection and matched all 110 stereo PCM frames.
 
 <a id="sdkからvisit別のcompを指定解除する"></a>
 ## Set or clear a Visit-specific Comp from the SDK

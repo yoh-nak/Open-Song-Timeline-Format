@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2460
+[Todos los registros](PROGRESS.md) · 2401–2461
+
+<a id="visitの無音指定を保存済みプロジェクトで解除undoする"></a>
+## Guardar y deshacer la eliminación del silencio explícito en una Visit
+
+Los anfitriones de referencia en JavaScript y Python usaron la API pública para previsualizar la eliminación del silencio explícito y guardaron el candidato en SQLite. La segunda Visit reprodujo la toma de ambiente predeterminada tras guardar. Deshacer restauró el OSTFP original y la selección de silencio. Si ya se había guardado otra toma, los anfitriones rechazaron las solicitudes obsoletas de guardar y deshacer. Cada resultado conservó el Comp de la primera Visit y coincidió en los 110 cuadros PCM estéreo.
 
 <a id="sdkからvisit別のcompを指定解除する"></a>
 ## Asignar o quitar un Comp por Visit desde el SDK

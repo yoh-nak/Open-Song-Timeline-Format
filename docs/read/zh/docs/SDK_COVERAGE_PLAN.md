@@ -768,6 +768,8 @@ Windows 测试样例还从已核对的 OSTFP 原件生成第二次 Visit 的选�
 
 TypeScript 和 Python 的公开 API 为一个有限 Visit 生成 Comp ID 或显式静音的候选。清除 API 删除对应的覆盖，播放时采用 Audio Take Group 已保存的选择。清除未设置的覆盖会返回原始归档，其他 Visit 的设置会保留。适用范围为仅含无设备 Production Session 的 OSTFP。命令行示例将每个结果写入新文件。
 
+JavaScript 和 Python 参考宿主会预览清除第二次 Visit 的显式静音，再通过 SQLite 核对修订并保存。撤销会恢复宿主保留的原始 OSTFP 字节。如果选择另一 Comp 的并发编辑已保存，过期的保存或撤销不会覆盖该编辑。两个宿主均会重新打开每种结果、核对第一次 Visit 的显式选择，并针对默认、静音或另一 Comp 的预期输出核对全部 110 帧立体声 PCM。独立 DAW 的验证仍待完成。
+
 释放测试通过两个独立的 WAV 绑定和不同的保存偏移解析立体声主输入和单声道检测输入。Windows 宿主检查裁剪区间、逐样本比较不同块大小的输出，并验证输出准确恢复为保存的立体声主输入。
 
 JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。

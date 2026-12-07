@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2401–2460
+[全部记录](PROGRESS.md) · 2401–2461
+
+<a id="visitの無音指定を保存済みプロジェクトで解除undoする"></a>
+## 保存和撤销清除 Visit 的静音覆盖
+
+JavaScript 和 Python 参考宿主使用公开 API 预览清除显式静音，再将候选保存到 SQLite。保存后第二次 Visit 使用默认房间录音，撤销后恢复原始 OSTFP 和静音覆盖。若另一条录音已先保存，宿主会拒绝过期的保存或撤销。每种结果均保留第一次 Visit 的 Comp 选择，并核对全部 110 帧立体声 PCM。
 
 <a id="sdkからvisit別のcompを指定解除する"></a>
 ## 通过 SDK 设置或清除指定 Visit 的 Comp
