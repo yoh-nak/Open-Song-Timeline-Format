@@ -716,6 +716,8 @@ Un detector nativo desactivado puede reabrirse con un recurso de origen guardado
 
 La prueba prepara un cambio de ganancia en una ruta nativa desactivada con un WAV sin vincular. TypeScript y Python producen los mismos miembros del paquete. La confirmación cambia la ganancia y el hash de Production, y conserva la referencia sin vincular. La reapertura tras guardar y deshacer conserva la salida estéreo. Deshacer restaura el archivo original byte a byte.
 
+La prueba de referencia recibe el WAV original del detector para un OSTFP con un recurso Production sin vincular. Comprueba la identidad del paquete revisado, el hash del WAV, su longitud y su disposición de audio. El candidato añade el WAV y su vínculo del manifiesto y conserva los bytes de Production y Score. Windows verifica ambos estados de la ruta y rechaza proyectos obsoletos, archivos WAV distintos y orígenes ya vinculados.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

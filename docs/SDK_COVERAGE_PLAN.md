@@ -711,6 +711,8 @@ A disabled native detector can reopen with an unbound saved source asset. Its ob
 
 The gain edit fixture stages a change on a disabled native route with an unbound WAV source. TypeScript and Python produce the same package members. The commit changes the route gain and the Production digest, while retaining the unbound source reference. Reopening after save and Undo preserves the stereo output. Undo restores the original archive byte for byte.
 
+The reference rebind exercise supplies the original detector WAV to an OSTFP with an unbound Production asset. It checks the reviewed archive identity and the saved WAV digest, length and audio layout. The candidate adds the WAV and its Manifest binding, preserving the original Production and Score bytes. Windows verifies both saved route states and rejects stale projects, different WAV bytes and already-bound sources.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

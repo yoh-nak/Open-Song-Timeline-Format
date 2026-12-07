@@ -716,6 +716,8 @@ python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py HOST_RUN -
 
 该增益编辑测试在 WAV 源未绑定的已禁用原生路径上预览更改。TypeScript 与 Python 生成相同的包成员。提交后仅更新路径增益与 Production 哈希，并保留未绑定的素材引用。保存和撤销后重新打开时保持相同的立体声输出，撤销逐字节恢复原始档案。
 
+参考重新绑定测试为 Production 素材未绑定的 OSTFP 提供原始检测 WAV，核对已审查的档案标识和保存的 WAV 哈希、长度与音频布局。候选档案添加 WAV 和 Manifest 绑定，保留原始 Production 和 Score 字节。Windows 核对两种保存的路径状态，并拒绝过时项目、字节不同的 WAV 和已绑定的源素材。
+
 释放测试通过两个独立的 WAV 绑定和不同的保存偏移解析立体声主输入和单声道检测输入。Windows 宿主检查裁剪区间、逐样本比较不同块大小的输出，并验证输出准确恢复为保存的立体声主输入。
 
 JavaScript 和 Python SDK 分别打开同一个保存的路由和 WAV 裁剪区间。Windows 测试核对裁剪内容，并逐字节比较两个原生 CLAP 进程输出的全部 4,500 帧 Float32 立体声音频。

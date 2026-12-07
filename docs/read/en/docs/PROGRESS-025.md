@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2431
+[All entries](PROGRESS.md) · 2401–2432
+
+<a id="clapの検出用wavを明示的に再束縛する"></a>
+## Explicitly rebind the CLAP detector WAV
+
+Supply the original WAV explicitly. Check its saved hash and audio metadata before adding the Manifest binding. The disabled route stays disabled and the enabled route plays the original detector audio. In the earlier gain-edit run, Linux and Windows matched after both save and Undo.
 
 <a id="素材がない無効なclap経路のゲインを保存してundoする"></a>
 ## Save and undo gain on a disabled CLAP route with an unbound source

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2431
+[Todos los registros](PROGRESS.md) · 2401–2432
+
+<a id="clapの検出用wavを明示的に再束縛する"></a>
+## Volver a vincular explícitamente el WAV del detector CLAP
+
+Se suministra de forma explícita el WAV original. Se comprueban su hash y metadatos antes de añadir el vínculo del manifiesto. La ruta desactivada sigue desactivada y la activa reproduce el audio original de detección. En la prueba anterior de ganancia, Linux y Windows coincidieron tras guardar y deshacer.
 
 <a id="素材がない無効なclap経路のゲインを保存してundoする"></a>
 ## Guardar y deshacer la ganancia de una ruta CLAP desactivada con origen sin vincular

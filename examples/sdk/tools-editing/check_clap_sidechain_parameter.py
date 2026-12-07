@@ -31,8 +31,8 @@ from check_clap_sidechain_evidence import (
 )
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import (
-    LIMITS, PRODUCTION, TEMPLATE, DeviceBinding, NativeState, build_package, mix_native_regions,
-    read_bound_states, read_region_pcm16,
+    LIMITS, PRODUCTION, SOURCE_WAV, TEMPLATE, DeviceBinding, NativeState, build_package, mix_native_regions,
+    read_bound_states, read_region_pcm16, rebind_fixture_detector_source,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
@@ -608,10 +608,10 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         expected_program = [(0.0, 0.0)] * main_start + interpolated + [(0.0, 0.0)] * (frames - main_start - len(interpolated))
         expected_program = [(left * region_gain, right * region_gain) for left, right in expected_program]
 
-    def build(later_region, *, reenable=False):
+    def build(later_region, *, reenable=False, bind_source=bind_detector_source):
         return build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
                              title="Overlapping native detector regions", sidechain={**route, "enabled": reenable or route["enabled"]},
-                             score_override=score_override, bind_detector_source=bind_detector_source,
+                             score_override=score_override, bind_detector_source=bind_source,
                              sidechain_source_gain_db=channel_gain_db,
                              sidechain_source_muted=source_muted,
                              sidechain_region={"durationTicks": 64, "playbackMode": "native",
@@ -802,12 +802,64 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
             (evidence / "observation.json").write_bytes(observation_path.read_bytes())
             if not bind_detector_source:
                 check_unbound_detector_gain(command, directory, export_replay, saved, package, route, observation, capture)
+                with ZipFile(BytesIO(build(next_region, bind_source=True))) as original:
+                    wav_bytes = original.read(SOURCE_WAV)
+                check_detector_rebind(command, export_replay, package, enabled.read_bytes(), wav_bytes, observation)
         print("Both references matched saved input crops, detector signal and native stereo PCM.")
+
+
+def export_native_capture(command, folder, data, observation):
+    folder.mkdir()
+    archive_path = folder / "project.ostfp"
+    archive_path.write_bytes(data)
+    observation_path = folder / "observation.json"
+    device, capture = observation["device"], observation["capture"]
+    reply = subprocess.check_output(["node", HERE / "replay-clap-sidechain.mjs", archive_path, *command[:2], device["channelId"],
+                                     device["deviceId"], observation_path, str(capture["frames"]), str(capture["sampleRate"])], timeout=30)
+    pcm = b64decode(json.loads(reply)["pcm"], validate=True)
+    (folder / "output.f32le").write_bytes(pcm)
+    assert verify_native_detector_evidence(folder) == capture["frames"]
+    return json.loads(observation_path.read_bytes()), pcm
+
+
+def check_detector_rebind(command, export_replay, package, enabled_archive, wav_bytes, observation):
+    original = package.original
+    altered = wav_bytes[:-1] + bytes([wav_bytes[-1] ^ 1])
+    for archive, expected, candidate_wav, message in (
+        (enabled_archive, original.identify(), wav_bytes, "Saved project changed"),
+        (original.copy_bytes(), original.identify(), altered, "differs from the saved source identity"),
+    ):
+        try:
+            rebind_fixture_detector_source(archive, expected, candidate_wav)
+        except ValueError as error:
+            assert message in str(error), error
+        else:
+            raise AssertionError(f"Detector rebind should have refused: {message}")
+
+    enabled = inspect_edition_ostfp(enabled_archive, LIMITS)
+    for label, base in (("rebound-disabled", package), ("rebound-enabled", enabled)):
+        preview = rebind_fixture_detector_source(base.original.copy_bytes(), base.original.identify(), wav_bytes)
+        staged = inspect_edition_ostfp(preview.copy_bytes(), LIMITS)
+        assert base.production_routing == staged.production_routing
+        assert staged.unbound_resources == ()
+        assert set(staged.member_paths) == {*base.member_paths, SOURCE_WAV}
+        assert all(base.read_member(path).copy_bytes() == staged.read_member(path).copy_bytes()
+                   for path in base.member_paths if path != "manifest.json")
+        try:
+            rebind_fixture_detector_source(preview.copy_bytes(), preview.identify(), wav_bytes)
+        except ValueError as error:
+            assert "Detector source is not unbound" in str(error)
+        else:
+            raise AssertionError("Detector rebind replaced an existing binding")
+        report, pcm = export_native_capture(command, export_replay / f"native-detector-{label}", preview.copy_bytes(), observation)
+        assert "unboundSourceAssetIds" not in report["detector"]
+        assert (sha256(pcm).hexdigest() == observation["capture"]["sha256"]) == (label == "rebound-disabled")
+    print("Rebound the original detector WAV explicitly and reopened both saved route states.")
 
 
 def check_unbound_detector_gain(command, directory, export_replay, saved, package, route, observation, capture):
     """Preview, save, reopen and undo a gain change on one disabled connection."""
-    channel_id, target = observation["device"]["channelId"], route["targetDeviceId"]
+    target = route["targetDeviceId"]
     old_bytes = package.original
     new_gain = -12
     database = directory / "unbound-detector-gain.sqlite"
@@ -841,19 +893,8 @@ def check_unbound_detector_gain(command, directory, export_replay, saved, packag
     def export_reopened(label, reopened, gain):
         data = reopened.bytes.copy_bytes()
         assert inspect_edition_ostfp(data, LIMITS).unbound_resources == package.unbound_resources
-        folder = export_replay / label
-        folder.mkdir()
-        archive_path = folder / "project.ostfp"
-        archive_path.write_bytes(data)
-        observation_path = folder / "observation.json"
-        expected_capture = observation["capture"]
-        reply = subprocess.check_output(["node", HERE / "replay-clap-sidechain.mjs", archive_path, *command[:2], channel_id,
-                                         target, observation_path, str(expected_capture["frames"]), str(expected_capture["sampleRate"])], timeout=30)
-        pcm = b64decode(json.loads(reply)["pcm"], validate=True)
+        report, pcm = export_native_capture(command, export_replay / label, data, observation)
         assert capture == pcm
-        (folder / "output.f32le").write_bytes(pcm)
-        assert verify_native_detector_evidence(folder) == expected_capture["frames"]
-        report = json.loads(observation_path.read_bytes())
         assert report["detector"]["routeProcessing"]["gainDb"] == gain
 
     with storage() as store:

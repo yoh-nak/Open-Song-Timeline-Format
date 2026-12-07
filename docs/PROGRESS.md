@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPの検出用WAVを明示的に再束縛する
+
+元のWAVを明示的に渡し、保存済みのハッシュと音声属性を照合してからManifestに束縛を追加する。無効な経路は無効のまま、有効な経路は元の検出音声で再生する。先行するゲイン編集試験では、LinuxとWindowsの保存後とUndo後の出力がそれぞれ完全一致した。
+
 ## 素材がない無効なCLAP経路のゲインを保存してUndoする
 
 無効な検出経路のゲインを変更し、プレビュー、保存、再オープン、Undoを確認した。素材の未束縛状態を維持し、保存後もUndo後も同じ音声を出力する。先行する44.1 kHzの試験では、GitHubのLinux・macOS・Windowsで再オープンしたステレオ3,000フレームがバイト単位で一致した。

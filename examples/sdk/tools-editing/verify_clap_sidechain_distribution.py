@@ -96,7 +96,8 @@ def verify_distribution(probe, module, output, host_build):
     assert gain_receipt["capture"]["frames"] == gain_frames and gain_receipt["byteIdenticalToReference"]
     tap_outputs = {}
     for tap in ("preFader", "postFader", "postFader-muted-follow", "postFader-muted-independent",
-                "postFader-disabled", "postFader-disabled-unbound", "unbound-gain-edited", "unbound-gain-undone"):
+                "postFader-disabled", "postFader-disabled-unbound", "unbound-gain-edited", "unbound-gain-undone",
+                "rebound-disabled", "rebound-enabled"):
         tap_reference = replay / f"native-detector-{tap}"
         tap_run = host_run / f"native-regions-{tap}"
         tap_frames = check_native_region_capture(tap_reference)
@@ -112,6 +113,8 @@ def verify_distribution(probe, module, output, host_build):
     assert tap_outputs["postFader-disabled-unbound"] == tap_outputs["postFader-disabled"], "Missing detector source changed a disabled route"
     assert (tap_outputs["unbound-gain-edited"] == tap_outputs["unbound-gain-undone"]
             == tap_outputs["postFader-disabled-unbound"]), "Gain edits must keep the disabled route silent"
+    assert tap_outputs["rebound-disabled"] == tap_outputs["postFader-disabled"], "Rebinding must preserve disabled playback"
+    assert tap_outputs["rebound-enabled"] == tap_outputs["postFader"], "Rebinding must restore the enabled detector signal"
 
 
 def main():

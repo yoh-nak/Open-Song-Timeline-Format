@@ -1,4 +1,6 @@
 {
+  "CLAPの検出用WAVを明示的に再束縛する": "Explicitly rebind the CLAP detector WAV",
+  "元のWAVを明示的に渡し、保存済みのハッシュと音声属性を照合してからManifestに束縛を追加する。無効な経路は無効のまま、有効な経路は元の検出音声で再生する。先行するゲイン編集試験では、LinuxとWindowsの保存後とUndo後の出力がそれぞれ完全一致した。": "Supply the original WAV explicitly. Check its saved hash and audio metadata before adding the Manifest binding. The disabled route stays disabled and the enabled route plays the original detector audio. In the earlier gain-edit run, Linux and Windows matched after both save and Undo.",
   "素材がない無効なCLAP経路のゲインを保存してUndoする": "Save and undo gain on a disabled CLAP route with an unbound source",
   "無効な検出経路のゲインを変更し、プレビュー、保存、再オープン、Undoを確認した。素材の未束縛状態を維持し、保存後もUndo後も同じ音声を出力する。先行する44.1 kHzの試験では、GitHubのLinux・macOS・Windowsで再オープンしたステレオ3,000フレームがバイト単位で一致した。": "Preview, save, reopen, and undo a gain change on the disabled detector route. The source remains unbound and the audio matches after save and Undo. In the earlier 44.1 kHz run, the GitHub Linux, macOS, and Windows reopens matched all 3000 stereo frames byte for byte.",
   "素材がない無効なCLAP検出経路を再オープンする": "Reopen a disabled CLAP detector with an unbound source",
