@@ -754,6 +754,8 @@ La prueba de solapamiento coloca dos regiones ordinarias en el mismo intervalo d
 
 La prueba de solapamiento sin dispositivo renderiza ambas regiones reabiertas a 48 kHz con sus fundidos lineales en Ticks. Suma las dos contribuciones y redondea una vez a PCM de 16 bits con signo. Las referencias JavaScript y Python coinciden en los 47 cuadros estéreo, incluidas las muestras comprobadas en los límites de los fundidos. La conversión de frecuencia mantiene la muestra anterior.
 
+Una variante cambia de 128 a 96 BPM en mitad del fundido de entrada estéreo. Ambas referencias calculan el fundido en cada muestra a partir del cuadro exacto de cada límite de Tick. Los 86 cuadros de PCM estéreo coinciden byte por byte, incluidas las muestras a ambos lados del cambio.
+
 La prueba de recuperación resuelve la entrada principal estéreo y el detector mono mediante vínculos WAV separados con distintos desplazamientos guardados. El host de Windows comprueba los recortes, compara la salida muestra a muestra entre tamaños de bloque y verifica la recuperación exacta de la entrada estéreo guardada.
 
 Los SDK de JavaScript y Python reabren de forma independiente la misma conexión guardada y los recortes WAV. La prueba de Windows verifica la identidad de los recortes y compara byte a byte los 4.500 cuadros de salida estéreo Float32 de dos procesos CLAP nativos.

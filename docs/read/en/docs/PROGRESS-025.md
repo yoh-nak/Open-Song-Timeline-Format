@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2452
+[All entries](PROGRESS.md) · 2401–2453
+
+<a id="テンポ変更の途中にあるフェードをサンプル単位で照合する"></a>
+## Compare fade samples across a tempo change
+
+Reference hosts using both SDKs rendered a stereo fade-in that crosses from 128 BPM to 96 BPM. All 86 stereo PCM frames matched at 48 kHz. Samples around the tempo boundary, the turn in the fade and the final frame matched expected values.
 
 <a id="重なる音声リージョンのフェードをpcmで照合する"></a>
 ## Compare overlapping region fades in PCM

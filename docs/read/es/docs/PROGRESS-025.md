@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2452
+[Todos los registros](PROGRESS.md) · 2401–2453
+
+<a id="テンポ変更の途中にあるフェードをサンプル単位で照合する"></a>
+## Comparar muestras del fundido durante un cambio de tempo
+
+Los anfitriones de referencia de ambos SDK renderizaron un fundido de entrada estéreo que pasa de 128 a 96 BPM. Coincidieron los 86 cuadros PCM estéreo a 48 kHz. Las muestras alrededor del cambio de tempo, el cambio de pendiente del fundido y el cuadro final coincidieron con lo esperado.
 
 <a id="重なる音声リージョンのフェードをpcmで照合する"></a>
 ## Comparar en PCM los fundidos de regiones solapadas

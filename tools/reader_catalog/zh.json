@@ -1,4 +1,7 @@
 {
+  "テンポ変更の途中にあるフェードをサンプル単位で照合する": "逐样本核验跨越速度变化的淡变",
+  "ステレオのフェードインの途中で128 BPMから96 BPMに切り替わる音声を、両SDKを使う参考ホストで出力した。48 kHzのステレオPCM 86フレームが一致し、テンポ境界の前後、フェードの折り返し、終端直前のサンプルを期待値と照合した。": "两种 SDK 的参考宿主渲染了从 128 BPM 跨到 96 BPM 的立体声淡入。48 kHz 的 86 个立体声 PCM 帧全部一致，速度边界前后、淡变转折和最后一帧的采样值均符合预期。",
+  "A variable-tempo variant changes from 128 BPM to 96 BPM midway through the stereo fade-in. Both references use the exact frame position of each Tick boundary to evaluate the fade at every output sample. The resulting 86 stereo PCM frames match byte for byte, including the samples on both sides of the tempo change.": "可变速度测试在立体声淡入中途从 128 BPM 变为 96 BPM。两个参考实现均使用各 Tick 边界的精确帧位置来求取每个输出样本的淡变值。86 个立体声 PCM 帧逐字节一致，包括速度变化两侧的采样值。",
   "重なる音声リージョンのフェードをPCMで照合する": "在 PCM 中核验重叠音频区段的淡变",
   "移動後の二つのリージョンを開き直し、保存済みの線形フェードを適用して加算した。48 kHzのステレオPCM 47フレームがJavaScriptとPythonで一致し、フェード開始・折り返し・終端付近のサンプルを期待値と照合した。": "移动后重新打开两个区段，应用已保存的线性淡变后相加。JavaScript 和 Python 的 48 kHz 立体声 PCM 共 47 帧全部一致，淡变起点、转折和终点附近的采样值符合预期。",
   "The device-free overlap fixture renders both reopened regions at 48 kHz with their saved linear Tick fades. It adds the two contributions and rounds the sum once to signed 16-bit PCM. The JavaScript and Python references match all 47 stereo frames, including hand-checked samples at the fade boundaries. Its source resampling holds the preceding sample.": "无设备的重叠测试按已保存的线性 Tick 淡变，将重新打开的两个区段渲染为 48 kHz 输出。先将两路相加，再一次性舍入为有符号 16 位 PCM。JavaScript 和 Python 参考结果的 47 个立体声帧全部一致，包括手工核对的淡变边界采样值。源采样率转换保持前一个采样值。",
