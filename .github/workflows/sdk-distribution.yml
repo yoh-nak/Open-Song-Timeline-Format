@@ -12,6 +12,74 @@ permissions:
   contents: read
 
 jobs:
+  tools-editing-stdio:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the TypeScript host dependency
+        run: |
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          npm run build --prefix sdk/typescript
+      - name: Capture Editing Profile previews, Apply and Undo
+        run: |
+          evidence="$RUNNER_TEMP/editing-profile-stdio"
+          mkdir "$evidence"
+          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply \
+            --evidence "$evidence/report.json" --artifacts "$evidence/exports"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editing-profile-stdio-${{ matrix.os }}
+          path: ${{ runner.temp }}/editing-profile-stdio
+          if-no-files-found: error
+
+  tools-editing-stdio-evidence:
+    needs: tools-editing-stdio
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: editing-profile-stdio-*
+          path: ${{ runner.temp }}/editing-profile-replay
+      - name: Recheck both runner exports without launching a host
+        run: |
+          checker=examples/sdk/tools-editing/check.py
+          for target in ubuntu-24.04 macos-15; do
+            evidence="$RUNNER_TEMP/editing-profile-replay/editing-profile-stdio-$target"
+            python - "$checker" "$evidence/report.json" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+
+          checker, report = map(Path, sys.argv[1:])
+          data = json.loads(report.read_bytes())
+          if data["checkerSha256"] != hashlib.sha256(checker.read_bytes()).hexdigest() or data["transport"] != "stdio":
+              raise SystemExit("Expected portable Editing Profile evidence from this checker build.")
+          PY
+            python "$checker" --require-preview --require-preview-apply \
+              --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
+          done
+
   tools-au-reference:
     runs-on: macos-15
     timeout-minutes: 5

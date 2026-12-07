@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2501–2521
+[記録一覧](PROGRESS.md) · 2501–2522
+
+## OSTF Toolsの編集試験をLinuxとmacOSのCIに追加する
+
+標準入出力でJavaScriptとPythonの参照ホストを動かし、プレビューの取り消し、適用、保存、再読込、Undoを検証する。LinuxとmacOSで保存した証跡を、別のLinuxジョブでホストを起動せず再検証する。
 
 ## OSTF Toolsのプレビューから適用と再読込までを照合する
 

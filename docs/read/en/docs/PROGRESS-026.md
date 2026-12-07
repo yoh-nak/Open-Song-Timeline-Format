@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2521
+[All entries](PROGRESS.md) · 2501–2522
+
+<a id="ostf-toolsの編集試験をlinuxとmacosのciに追加する"></a>
+## Add Linux and macOS CI for the OSTF Tools Editing Profile
+
+The JavaScript and Python reference hosts use standard I/O to check cancelled previews, Apply, Save, reopen and Undo. A separate Linux job rechecks the evidence retained by both Linux and macOS without starting the hosts.
 
 <a id="ostf-toolsのプレビューから適用と再読込までを照合する"></a>
 ## Check OSTF Tools from preview through Apply and reopen

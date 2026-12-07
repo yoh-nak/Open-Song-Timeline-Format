@@ -1144,6 +1144,8 @@ python examples/sdk/tools-editing/check.py --require-preview --require-preview-a
 python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --verify-evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
 ```
 
+SDK 分发 CI 在 Linux 和 macOS 上运行这组可移植的编辑配置测试，各环境上传报告和导出文件。另一个 Linux 作业根据检出的验证程序核对两份下载，无需启动宿主。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

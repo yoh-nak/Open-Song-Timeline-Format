@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの編集試験をLinuxとmacOSのCIに追加する
+
+標準入出力でJavaScriptとPythonの参照ホストを動かし、プレビューの取り消し、適用、保存、再読込、Undoを検証する。LinuxとmacOSで保存した証跡を、別のLinuxジョブでホストを起動せず再検証する。
+
 ## OSTF Toolsのプレビューから適用と再読込までを照合する
 
 適用前にプレビュー候補、保存状態、Undo件数を記録し、適用後に保存したスコアと再読込結果をプレビューの内容と照合する。CoreとOSTFPで、最後に一度のUndoで元の状態に戻ることも確認する。

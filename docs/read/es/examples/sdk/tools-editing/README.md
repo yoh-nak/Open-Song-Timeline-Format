@@ -1144,6 +1144,8 @@ python examples/sdk/tools-editing/check.py --require-preview --require-preview-a
 python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --verify-evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
 ```
 
+La CI de distribución del SDK ejecuta estas pruebas portables del perfil de edición en Linux y macOS. Cada ejecutor publica su informe y sus exportaciones. Un trabajo independiente en Linux contrasta ambas descargas con el verificador del código fuente, sin iniciar los anfitriones.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

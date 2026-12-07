@@ -1,4 +1,8 @@
 {
+  "SDK distribution CI includes Linux and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks both runners' retained files offline.": "SDK 分发 CI 在 Linux 和 macOS 上通过标准输入输出运行编辑配置测试，并启用两种预览检查。独立的 Linux 作业会离线复查两个运行环境保留的文件。",
+  "SDK distribution CI runs this portable Editing Profile suite on Linux and macOS. Each runner uploads its report and exports. A separate Linux job verifies both downloads against the checked-out checker without launching either host.": "SDK 分发 CI 在 Linux 和 macOS 上运行这组可移植的编辑配置测试，各环境上传报告和导出文件。另一个 Linux 作业根据检出的验证程序核对两份下载，无需启动宿主。",
+  "OSTF Toolsの編集試験をLinuxとmacOSのCIに追加する": "在 Linux 和 macOS 的 CI 中加入 OSTF Tools 编辑测试",
+  "標準入出力でJavaScriptとPythonの参照ホストを動かし、プレビューの取り消し、適用、保存、再読込、Undoを検証する。LinuxとmacOSで保存した証跡を、別のLinuxジョブでホストを起動せず再検証する。": "JavaScript 和 Python 参考宿主通过标准输入输出检查取消预览、应用、保存、重新打开与撤销。独立的 Linux 作业无需启动宿主，即可复查 Linux 和 macOS 保留的记录。",
   ", export the same preview files as in the cancellation case. Record": "时，导出与取消用例相同的预览文件。记录",
   "Check Apply from an observed preview": "核对从已观察的预览到应用的结果",
   "The opt-in Editing Profile preview-to-Apply cases record the candidate and working project before Apply, then check the saved and reopened Score and Undo. They compare the preview-stage Undo depth with the opening depth, independently of the later Apply and Undo counts.": "编辑配置的可选用例在应用前记录候选项目与工作项目，再检查保存和重新打开的乐曲以及撤销。预览时的撤销深度与起始深度比较，并独立于之后应用和撤销的计数。",

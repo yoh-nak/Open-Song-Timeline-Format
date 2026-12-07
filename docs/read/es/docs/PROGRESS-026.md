@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2521
+[Todos los registros](PROGRESS.md) · 2501–2522
+
+<a id="ostf-toolsの編集試験をlinuxとmacosのciに追加する"></a>
+## Añadir pruebas de OSTF Tools en Linux y macOS a la CI
+
+Los anfitriones de referencia JavaScript y Python usan entrada y salida estándar para comprobar la cancelación de vistas previas, la aplicación, el guardado, la reapertura y Deshacer. Un trabajo independiente en Linux vuelve a comprobar la evidencia conservada por Linux y macOS sin iniciar los anfitriones.
 
 <a id="ostf-toolsのプレビューから適用と再読込までを照合する"></a>
 ## Comprobar OSTF Tools desde la vista previa hasta aplicar y reabrir

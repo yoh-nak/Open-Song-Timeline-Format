@@ -1094,6 +1094,8 @@ python examples/sdk/tools-editing/check.py --require-preview --require-preview-a
 python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --verify-evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
 ```
 
+SDK distribution CI runs this portable Editing Profile suite on Linux and macOS. Each runner uploads its report and exports. A separate Linux job verifies both downloads against the checked-out checker without launching either host.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

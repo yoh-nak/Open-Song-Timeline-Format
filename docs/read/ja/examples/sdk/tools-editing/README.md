@@ -1144,6 +1144,8 @@ python examples/sdk/tools-editing/check.py --require-preview --require-preview-a
 python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --verify-evidence artifacts/preview-apply-evidence.json --artifacts artifacts/preview-apply-artifacts
 ```
 
+SDK配布CIでは、この移植可能なEditing Profile試験をLinuxとmacOSで実行する。各環境でレポートと出力をアップロードする。別のLinuxジョブが、チェックアウトした検証ツールで両方を照合し、ホストを起動せず再検証する。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

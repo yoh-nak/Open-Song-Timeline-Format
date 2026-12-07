@@ -1,4 +1,6 @@
 {
+  "OSTF Toolsの編集試験をLinuxとmacOSのCIに追加する": "Add Linux and macOS CI for the OSTF Tools Editing Profile",
+  "標準入出力でJavaScriptとPythonの参照ホストを動かし、プレビューの取り消し、適用、保存、再読込、Undoを検証する。LinuxとmacOSで保存した証跡を、別のLinuxジョブでホストを起動せず再検証する。": "The JavaScript and Python reference hosts use standard I/O to check cancelled previews, Apply, Save, reopen and Undo. A separate Linux job rechecks the evidence retained by both Linux and macOS without starting the hosts.",
   "OSTF Toolsのプレビューから適用と再読込までを照合する": "Check OSTF Tools from preview through Apply and reopen",
   "適用前にプレビュー候補、保存状態、Undo件数を記録し、適用後に保存したスコアと再読込結果をプレビューの内容と照合する。CoreとOSTFPで、最後に一度のUndoで元の状態に戻ることも確認する。": "Capture the preview candidate, saved state and Undo count before Apply. Compare the previewed edit with the Score saved and reopened after Apply. The test also checks that one Undo restores the original state for Core and OSTFP.",
   "OSTF Toolsのプレビューを取り消しても保存状態が変わらないことを確認する": "Verify that cancelling an OSTF Tools preview leaves the saved project unchanged",

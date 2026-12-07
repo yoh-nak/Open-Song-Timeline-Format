@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2501–2521
+[全部记录](PROGRESS.md) · 2501–2522
+
+<a id="ostf-toolsの編集試験をlinuxとmacosのciに追加する"></a>
+## 在 Linux 和 macOS 的 CI 中加入 OSTF Tools 编辑测试
+
+JavaScript 和 Python 参考宿主通过标准输入输出检查取消预览、应用、保存、重新打开与撤销。独立的 Linux 作业无需启动宿主，即可复查 Linux 和 macOS 保留的记录。
 
 <a id="ostf-toolsのプレビューから適用と再読込までを照合する"></a>
 ## 核对 OSTF Tools 从预览到应用与重新打开

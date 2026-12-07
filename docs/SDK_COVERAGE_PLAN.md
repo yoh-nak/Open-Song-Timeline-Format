@@ -372,6 +372,8 @@ The opt-in Editing Profile preview cases compare a valid candidate with the expe
 
 The opt-in Editing Profile preview-to-Apply cases record the candidate and working project before Apply, then check the saved and reopened Score and Undo. They compare the preview-stage Undo depth with the opening depth, independently of the later Apply and Undo counts.
 
+SDK distribution CI includes Linux and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks both runners' retained files offline.
+
 The editing evidence checker also accepts the Node.js reference host as an adapter. Windows verified the 30 native VST3 cases, their three Undo depths and the expected exports. The resulting report identifies the reference build. [Reference adapter command](read/en/examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
 
 A separate SQLite writer wins a checkpoint race in both Windows formats. The losing typed edit restores its live state and produces no notice or active Undo. The reference host reloads the winning successor, publishes its saved values once, and accepts a fresh edit and exact ZIP Undo. When several revisions were missed, it requires reopening. [Conflicting save and reload example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

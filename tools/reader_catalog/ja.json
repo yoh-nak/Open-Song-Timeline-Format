@@ -1,4 +1,6 @@
 {
+  "SDK distribution CI includes Linux and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks both runners' retained files offline.": "SDK配布CIには、2種類のプレビュー検証を有効にしたLinuxとmacOSの標準入出力によるEditing Profile試験がある。別のLinuxジョブが、両環境から保持したファイルをオフラインで再検証する。",
+  "SDK distribution CI runs this portable Editing Profile suite on Linux and macOS. Each runner uploads its report and exports. A separate Linux job verifies both downloads against the checked-out checker without launching either host.": "SDK配布CIでは、この移植可能なEditing Profile試験をLinuxとmacOSで実行する。各環境でレポートと出力をアップロードする。別のLinuxジョブが、チェックアウトした検証ツールで両方を照合し、ホストを起動せず再検証する。",
   ", export the same preview files as in the cancellation case. Record": "では取り消し試験と同じプレビューファイルを出力する。この時点で",
   "Check Apply from an observed preview": "プレビューを適用した結果を検証する",
   "The opt-in Editing Profile preview-to-Apply cases record the candidate and working project before Apply, then check the saved and reopened Score and Undo. They compare the preview-stage Undo depth with the opening depth, independently of the later Apply and Undo counts.": "Editing Profileの任意試験では、プレビュー候補と保存状態を適用前に記録し、保存・再読込とUndoを検証する。適用とUndoの件数とは別に、プレビュー中のUndo件数を試験開始時と比較する。",
