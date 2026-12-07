@@ -767,6 +767,18 @@ with LookaheadSamplePeakLimiter("SHARED_LIBRARY", sample_rate_hz=48000, max_bloc
 
 Con `LookaheadSamplePeakLimiter`, consulta `supports_planar_drain` antes de usar `drain_planar(outputs)`. Devuelve los fotogramas escritos y solo modifica esa cantidad de muestras por canal. Mantén separados los búferes de salida y sigue hasta que devuelva cero. `drain` y `drain_planar` continúan la misma cola. Reinicia el limitador antes de enviar entradas nuevas tras extraer algún fotograma. Las bibliotecas ABI 1 antiguas admiten `process` y, si ofrecen anticipación, `drain`.
 
+<a id="run-a-standalone-stereo-filter-and-limiter-chain"></a>
+
+##### Ejecutar una cadena estéreo de filtro y limitador en Python
+
+El ejemplo aplica un paso bajo de un polo a 12 kHz y un limitador con dos fotogramas de anticipación a un clip estéreo de 48 kHz. Ambas etapas toman prestadas las mismas vistas de izquierda y derecha. Al terminar la entrada, recoge la cola pendiente y retira la latencia inicial. El resultado tiene el mismo número de fotogramas que la entrada, aunque sea más corta que la anticipación.
+
+```sh
+python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames 3
+```
+
+El comando devuelve siete fotogramas por canal y un pico lineal de 1.0. Los bloques de 1, 2, 3, 5 y 8 fotogramas producen la misma salida Float32 con la biblioteca probada. La prueba compara ambos canales con un único render entrelazado usando los mismos ajustes. [Ejemplo autónomo de Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [Pruebas](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

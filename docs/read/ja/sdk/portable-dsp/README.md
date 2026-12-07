@@ -767,6 +767,18 @@ with LookaheadSamplePeakLimiter("SHARED_LIBRARY", sample_rate_hz=48000, max_bloc
 
 `LookaheadSamplePeakLimiter` では `supports_planar_drain` を確認してから `drain_planar(outputs)` を呼び出します。戻り値は書き出したフレーム数で、各チャンネルの先頭からその数だけを書き換えます。出力バッファ同士を重ねず、戻り値が0になるまで呼び出します。`drain` と `drain_planar` は同じ末尾の読み出しを引き継ぎます。1フレームでも取り出した後に入力を再開する場合はリセットします。旧ABI 1では `process` と、先読み対応版なら `drain` を使えます。
 
+<a id="run-a-standalone-stereo-filter-and-limiter-chain"></a>
+
+##### 単体Pythonでステレオフィルターとリミッターをつなぐ
+
+48 kHzのステレオ音声に、12 kHzの1次ローパスと2フレームの先読みリミッターをかけます。両処理で同じ左右バッファのビューを借用します。入力終了後に先読みで保留された音声を末尾へ足し、先頭から遅延分を取り除きます。入力が先読みより短い場合も、仕上がりは入力と同じフレーム数です。
+
+```sh
+python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames 3
+```
+
+コマンドは各チャンネル7フレームと線形ピーク1.0を表示します。検証したライブラリではブロック長を1、2、3、5、8フレームに変えてもFloat32出力は同一でした。テストでは、同じ設定でインターリーブ処理した結果とも左右を照合します。 [独立Pythonの例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [テスト](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

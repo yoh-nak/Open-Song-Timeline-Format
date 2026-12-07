@@ -767,6 +767,18 @@ with LookaheadSamplePeakLimiter("SHARED_LIBRARY", sample_rate_hz=48000, max_bloc
 
 使用 `LookaheadSamplePeakLimiter` 时，先检查 `supports_planar_drain`，再调用 `drain_planar(outputs)`。返回值是写入帧数，各声道仅修改相应数量的采样。输出缓冲区须彼此不重叠；持续调用直到返回零。`drain` 与 `drain_planar` 共用同一尾音队列。读出任意帧后，重新输入前先重置。旧 ABI 1 库仍可用 `process`，支持前瞻的版本还可用 `drain`。
 
+<a id="run-a-standalone-stereo-filter-and-limiter-chain"></a>
+
+##### 在独立 Python 中运行立体声滤波与限幅链
+
+示例对 48 kHz 立体声音频应用 12 kHz 一阶低通和两帧前瞻限幅器。两个处理阶段借用同一组左右声道缓冲区视图。输入结束后收集限幅器的待输出数据，再从开头移除启动延迟。即使输入短于前瞻，输出帧数也与输入一致。
+
+```sh
+python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames 3
+```
+
+命令输出每声道七帧及 1.0 的线性峰值。使用经验证的库时，1、2、3、5 和 8 帧的分块产生相同的 Float32 输出。测试将两个声道与相同设置的单块交错处理结果进行比较。 [独立 Python 示例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [测试](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

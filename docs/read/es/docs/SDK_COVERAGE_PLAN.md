@@ -639,6 +639,8 @@ Los filtros paso bajo, biquad y FIR de la ABI C admiten canales Float32 separado
 
 Los ejemplos autónomos de Python `OnePoleLowPass`, `Biquad` y `Fir` usan búferes Float32 por canal mediante `process_planar` e indican si la biblioteca instalada lo admite. Las bibliotecas ABI 1 anteriores conservan el procesamiento entrelazado mediante `process`.
 
+La cadena autónoma de Python aplica paso bajo y anticipación a búferes izquierdo y derecho compartidos. Compensa la latencia inicial y escribe la cola pendiente para conservar el número de fotogramas, incluso si la entrada es más corta que la anticipación.
+
 El ejemplo C++ de acordes con la biblioteca instalada da a tres voces monofónicas ID de nota y tiempos de liberación distintos. La aplicación suma sus salidas estéreo y comprueba el silencio después de la última liberación y la igualdad entre particiones. [Combinar voces independientes](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 El `SineVoicePool` de C++ asigna notas hasta una capacidad reservada. La aplicación fija los presupuestos de eventos y almacenamiento. Las posiciones de voz siguen ocupadas durante la liberación. El solicitante puede rechazar el bloque completo o descartar solo los eventos de inicio de nota no admitidos y leer su número. Windows comprobó ambas políticas, reutilización, redisparo, salida planar e igualdad exacta con voces independientes. [API de asignación de voces](../sdk/portable-dsp/README.md#sine-voice-pool)

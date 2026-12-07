@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2308
+[All entries](PROGRESS.md) · 2301–2309
+
+<a id="単体pythonで左右別のローパスと先読みリミッターをつなぐ"></a>
+## Chain a low-pass and lookahead limiter on separate channels in standalone Python
+
+A standalone Python example shares left and right buffers between a low-pass and a lookahead limiter, appends pending output and removes startup latency. A seven-frame input produced the same Float32 audio as the interleaved reference across five block sizes.
 
 <a id="pythonのローパスバイクアッドfirを左右別に使う"></a>
 ## Use the Python low-pass, biquad and FIR with separate channels

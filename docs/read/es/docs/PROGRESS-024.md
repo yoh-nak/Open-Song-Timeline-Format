@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2308
+[Todos los registros](PROGRESS.md) · 2301–2309
+
+<a id="単体pythonで左右別のローパスと先読みリミッターをつなぐ"></a>
+## Encadenar un paso bajo y un limitador anticipado por canal en Python
+
+Un ejemplo autónomo de Python comparte los búferes izquierdo y derecho entre un paso bajo y un limitador anticipado, añade la salida pendiente y retira la latencia inicial. Una entrada de siete fotogramas produjo el mismo audio Float32 que la referencia entrelazada con cinco tamaños de bloque.
 
 <a id="pythonのローパスバイクアッドfirを左右別に使う"></a>
 ## Usar el paso bajo, biquad y FIR de Python con canales separados

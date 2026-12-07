@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 単体Pythonで左右別のローパスと先読みリミッターをつなぐ
+
+独立Pythonサンプルを追加した。ローパスとリミッターで同じ左右バッファを借用し、保留された出力を末尾に足して先頭の遅延分を取り除く。7フレームの入力で、ブロック長を5通りに変えても、基準となるインターリーブ処理と同じFloat32出力になった。
+
 ## Pythonのローパス・バイクアッド・FIRを左右別に使う
 
 独立Pythonサンプルの3種類のフィルターをチャンネル別処理に対応させた。左右で異なるインパルスを使い、処理形式を切り替えても履歴が続くことを照合した。左右別のC APIが追加される前のライブラリでも、3種類すべてのインターリーブ処理を確認した。

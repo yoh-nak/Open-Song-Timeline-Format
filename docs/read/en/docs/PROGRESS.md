@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2301–2308](PROGRESS-024.md) | — | Use the Python low-pass, biquad and FIR with separate channels |
+| [2301–2309](PROGRESS-024.md) | — | Chain a low-pass and lookahead limiter on separate channels in standalone Python |
 | [2201–2300](PROGRESS-023.md) | — | Render Portable DSP C instruments directly into separate channel buffers |
 | [2101–2200](PROGRESS-022.md) | — | List all 100 archive 014 entries in the four language indexes |
 | [2001–2100](PROGRESS-021.md) | — | Generate four bars using the project’s clip IDs |

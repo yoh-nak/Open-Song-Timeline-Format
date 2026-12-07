@@ -5,6 +5,24 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "単体Pythonで左右別のローパスと先読みリミッターをつなぐ": {
+    "en": "Chain a low-pass and lookahead limiter on separate channels in standalone Python",
+    "ja": "単体Pythonで左右別のローパスと先読みリミッターをつなぐ",
+    "es": "Encadenar un paso bajo y un limitador anticipado por canal en Python",
+    "zh": "在独立 Python 中串联分声道低通和前瞻限幅"
+  },
+  "独立Pythonサンプルを追加した。ローパスとリミッターで同じ左右バッファを借用し、保留された出力を末尾に足して先頭の遅延分を取り除く。7フレームの入力で、ブロック長を5通りに変えても、基準となるインターリーブ処理と同じFloat32出力になった。": {
+    "en": "A standalone Python example shares left and right buffers between a low-pass and a lookahead limiter, appends pending output and removes startup latency. A seven-frame input produced the same Float32 audio as the interleaved reference across five block sizes.",
+    "ja": "独立Pythonサンプルを追加した。ローパスとリミッターで同じ左右バッファを借用し、保留された出力を末尾に足して先頭の遅延分を取り除く。7フレームの入力で、ブロック長を5通りに変えても、基準となるインターリーブ処理と同じFloat32出力になった。",
+    "es": "Un ejemplo autónomo de Python comparte los búferes izquierdo y derecho entre un paso bajo y un limitador anticipado, añade la salida pendiente y retira la latencia inicial. Una entrada de siete fotogramas produjo el mismo audio Float32 que la referencia entrelazada con cinco tamaños de bloque.",
+    "zh": "独立 Python 示例让低通与前瞻限幅器共用左右声道缓冲区，追加待输出数据并移除启动延迟。七帧输入按五种块大小处理后，所得 Float32 音频均与交错处理参考一致。"
+  },
+  "The standalone Python planar chain runs low-pass and lookahead limiting on shared left and right buffers. It compensates startup latency and writes the pending tail to produce the input frame count, including clips shorter than the lookahead.": {
+    "en": "The standalone Python planar chain runs low-pass and lookahead limiting on shared left and right buffers. It compensates startup latency and writes the pending tail to produce the input frame count, including clips shorter than the lookahead.",
+    "ja": "独立Pythonの処理チェーンは左右のバッファを共有して、ローパスと先読みリミッターを適用します。最初の遅延を補正して末尾も書き出すため、先読みより短い音声も入力と同じフレーム数になります。",
+    "es": "La cadena autónoma de Python aplica paso bajo y anticipación a búferes izquierdo y derecho compartidos. Compensa la latencia inicial y escribe la cola pendiente para conservar el número de fotogramas, incluso si la entrada es más corta que la anticipación.",
+    "zh": "独立 Python 处理链在共享的左右声道缓冲区上执行低通与前瞻限幅。它补偿启动延迟并输出尾音，即使输入短于前瞻，输出帧数也与输入相同。"
+  },
   "Pythonのローパス・バイクアッド・FIRを左右別に使う": {
     "en": "Use the Python low-pass, biquad and FIR with separate channels",
     "ja": "Pythonのローパス・バイクアッド・FIRを左右別に使う",

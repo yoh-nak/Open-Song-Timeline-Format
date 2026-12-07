@@ -10,7 +10,7 @@ from portable_dsp_native import PreparedPlanarStream
 
 
 class OnePoleLowPass(PreparedPlanarStream):
-    """Own one prepared low-pass stream and process interleaved Float32 blocks."""
+    """Own one prepared low-pass stream for interleaved or planar Float32 blocks."""
 
     def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels, cutoff_hz):
         super().__init__(library_path, name="low-pass", symbol="low_pass", sample_rate_hz=sample_rate_hz,

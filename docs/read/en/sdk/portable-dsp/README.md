@@ -731,6 +731,16 @@ with LookaheadSamplePeakLimiter("SHARED_LIBRARY", sample_rate_hz=48000, max_bloc
 
 With `LookaheadSamplePeakLimiter`, check `supports_planar_drain` before calling `drain_planar(outputs)`. It returns frames written and changes only that many samples per channel. Keep the output buffers disjoint. Continue until it returns zero. `drain` and `drain_planar` read the same pending frames, so either can continue after the other. Reset the limiter before new input once a drain writes frames. Older ABI 1 libraries can still use `process` and, when lookahead is available, `drain`.
 
+##### Run a standalone stereo filter and limiter chain
+
+The example applies a 12 kHz one-pole low-pass and a two-frame lookahead limiter to a 48 kHz stereo clip. It borrows the same left and right buffer views for both stages. After input ends, it collects the limiter's pending frames and removes the startup latency from the front. The offline result keeps the input clip's frame count, even when it is shorter than the lookahead.
+
+```sh
+python examples/c-api/portable_dsp_planar_chain.py SHARED_LIBRARY --block-frames 3
+```
+
+The command prints seven output frames per channel and a linear peak of 1.0. Blocks of 1, 2, 3, 5 and 8 frames produce identical Float32 output with the tested library. The tests compare both channels with a single interleaved render using the same settings. [Standalone Python example](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_planar_chain.py) · [Tests](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_planar_chain.py)
+
 <a name="python-sine-voice"></a>
 
 #### Render the instrument from standalone Python
