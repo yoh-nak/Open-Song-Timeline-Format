@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2341
+[All entries](PROGRESS.md) · 2301–2342
+
+<a id="4小節の作曲で生成先クリップidを指定する"></a>
+## Select target Clip IDs for four-bar composition
+
+Both offline composition examples accept per-bar targets from a `--clip-map` JSON file and validate the selected Clips. Unspecified bars use the regular selection rules. Core and OSTFP tests checked the chosen targets and verified that an out-of-bar selection creates no output. The formal release remains on hold.
 
 <a id="作曲例が条件を満たす空クリップを選ぶようにする"></a>
 ## Select an eligible empty Clip in the composition example

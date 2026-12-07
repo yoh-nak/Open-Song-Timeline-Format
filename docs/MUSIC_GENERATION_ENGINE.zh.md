@@ -355,6 +355,12 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 示例默认使用 `lead`、`bass` 和 `drums` 轨道。若 `lead-1` 等首选片段已启用、为空且覆盖整个目标小节，则选用该片段。首选片段不可用时，只在同一轨道恰有一个合格片段时选用它。若存在多个候选，需先明确目标。如果所选轨道在目标小节内已有音符，则停止生成。若片段比小节提前 120 个 tick 开始，首个生成音符保存在片段内第 120 个 tick。
 
+如果有多个准备好的片段，可用 `--clip-map clips.json` 选择。键为 `lead`、`bass`、`drums`，每个指定声部按小节顺序提供四个片段 ID。某小节由程序自动选择时填 `null`。显式指定的片段仍须已启用、为空并覆盖整小节。
+
+```json
+{"lead":["prepared-lead",null,null,null]}
+```
+
 要在其他音轨中生成，请通过 `--lead-track`、`--bass-track` 和 `--drum-track` 指定三个不同的 Core 音轨 ID。所选鼓音轨的 `drumKitId` 决定鼓组。使用 `--kick-slot`、`--snare-slot`、`--hat-slot` 指定该鼓组中的三个 Sound Slot ID。未知的槽位或重复音轨 ID 会使程序在输出乐曲前停止。试听自定义映射时，将相同的六个 ID 选项传给 `preview-generated-phrase.py` 或 `render-phrase-excerpt-mcp.py`。指定 `--drum-cues` 或 `--part drums` 即可听到映射的鼓提示音。结果会报告实际音轨 ID，Portable DSP 只接收转换后的音符程序。
 
 <a name="audition-four-composed-bars"></a>

@@ -388,6 +388,12 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 既定では `lead`、`bass`、`drums` のトラックを使います。`lead-1` などの既定クリップが有効で空かつ対象小節全体を覆う場合は、そのクリップを選びます。既定クリップを使えない場合は、同じトラックで条件を満たす候補が1つの場合に選びます。候補が複数なら、選択先を一意にしてから実行します。対象小節の同じトラックに既存ノートがあると生成は停止します。選んだクリップが小節の120ティック前から始まる場合、最初の生成ノートはクリップ内の120ティック目に入ります。
 
+準備済みクリップが複数ある場合は `--clip-map clips.json` で選択できます。キーは `lead`、`bass`、`drums` です。指定したパートごとに4小節分のクリップIDを小節順に並べ、自動で選ぶ小節には `null` を指定します。明示したクリップにも、有効・空・小節全体を覆う条件が適用されます。
+
+```json
+{"lead":["prepared-lead",null,null,null]}
+```
+
 別のトラックに生成する場合は、`--lead-track`、`--bass-track`、`--drum-track` に異なる3つのCoreトラックIDを指定します。キットは選んだドラムトラックの `drumKitId` から取得します。そのキットのSound Slot IDを `--kick-slot`、`--snare-slot`、`--hat-slot` で指定できます。存在しないスロットや重複したトラックIDを指定すると、スコアを出力する前に停止します。独自IDの編成を試聴するには、同じ6つのIDオプションを `preview-generated-phrase.py` または `render-phrase-excerpt-mcp.py` に渡します。ドラムを鳴らすには `--drum-cues` または `--part drums` を指定します。結果には実際のトラックIDが入り、Portable DSPへは変換済みのノートプログラムだけを渡します。
 
 <a name="audition-four-composed-bars"></a>

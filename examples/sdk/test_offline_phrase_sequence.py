@@ -371,6 +371,58 @@ class PhraseSequenceTests(unittest.TestCase):
                 self.assertFalse(output.exists())
                 self.assertEqual(path.read_bytes(), original)
 
+    def test_compose_clip_map_resolves_ambiguity_and_applies_only_to_selected_clips(self):
+        fixture = self.directory / "composition-four-bars.ostf"
+        routing = self.directory / "phrase-routing-waltz.ostfp"
+        core = json.loads(fixture.read_bytes())
+        lead, bass, _ = (track["clips"] for track in core["tracks"])
+        lead[0]["id"] = "lead-alternative-a"
+        lead.append(lead[0] | {"id": "lead-alternative-b"})
+        bass.append(bass[0] | {"id": "bass-alternative"})
+        source = json.dumps(core).encode()
+        commands = self.commands_for("compose-offline")
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            path = directory / "ambiguous.ostf"
+            project = directory / "ambiguous.ostfp"
+            clip_map = directory / "clips.json"
+            path.write_bytes(source)
+            prepare_composition_project(routing, project, source)
+            original_project = project.read_bytes()
+            clip_map.write_text(json.dumps({"lead": ["lead-alternative-b", None, None, None],
+                                            "bass": ["bass-alternative", None, None, None]}), encoding="utf-8")
+            results = [subprocess.check_output([*command, path, "--clip-map", clip_map],
+                                               env=self.environment, timeout=30) for command in commands]
+            self.assertEqual(*results)
+            generated = {clip["id"]: clip["notes"] for track in json.loads(results[0])["tracks"] for clip in track["clips"]}
+            for id_ in ("lead-alternative-b", "bass-alternative", "lead-2", "drums-1"):
+                self.assertTrue(generated[id_], id_)
+            for id_ in ("lead-alternative-a", "bass-1"):
+                self.assertEqual(generated[id_], [], id_)
+            archives = [subprocess.check_output([*command, project, "--clip-map", clip_map],
+                                                env=self.environment, timeout=30) for command in commands]
+            self.assertEqual(*archives)
+            published = directory / "arranged.ostfp"
+            published.write_bytes(archives[0])
+            with ZipFile(published) as archive, ZipFile(project) as original:
+                self.assertEqual(archive.read("score.ostf"), results[0])
+                self.assertEqual(archive.read("settings.txt"), original.read("settings.txt"))
+
+            for bad_map, diagnostic in (
+                ({"lead": ["lead-2", None, None, None]}, b"must be enabled, empty and span"),
+                ({"lead": ["lead-alternative-b", None]}, b"four nonempty Clip IDs or nulls"),
+            ):
+                clip_map.write_text(json.dumps(bad_map), encoding="utf-8")
+                output = directory / "refused.ostfp"
+                for command in commands:
+                    refused = subprocess.run([*command, project, "--clip-map", clip_map, "--output", output],
+                                             env=self.environment, capture_output=True, timeout=30)
+                    self.assertNotEqual(refused.returncode, 0)
+                    self.assertIn(diagnostic, refused.stderr)
+                    self.assertFalse(output.exists())
+            self.assertEqual(path.read_bytes(), source)
+            self.assertEqual(project.read_bytes(), original_project)
+
     def test_requested_tonic_does_not_override_the_existing_key(self):
         source = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())
         source["song"]["key"] = {"state": "tonal", "tonic": {"step": "G", "alter": 0}, "mode": "major"}

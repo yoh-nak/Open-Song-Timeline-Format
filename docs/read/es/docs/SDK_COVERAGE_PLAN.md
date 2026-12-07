@@ -545,6 +545,8 @@ El ejemplo de cuatro compases pasa cada Harmony Chord a la operación Phrase de 
 
 El compositor aplica las mismas condiciones de clip activo, vacío y con el compás completo al preferido y a las alternativas. Solo usa una alternativa si es única, y el SDK rechaza un compás ocupado en la pista seleccionada.
 
+El compositor de cuatro compases acepta identificadores de clip por compás para melodía, bajo y batería mediante `--clip-map`. Los compases sin selección usan las reglas normales. Los ejemplos validan que los destinos explícitos pertenezcan a la pista y al compás autorizados.
+
 El ejemplo de composición sin conexión de cuatro compases también aplica Harmony y Phrase a un OSTFP existente. Ambas versiones usan las operaciones acotadas del SDK, vuelven a abrir cada etapa y emiten el archivo final al completar los cuatro compases.
 
 Ambos ejemplos de composición pueden guardar el Core u OSTFP final mediante `--output` en una ruta nueva. El OSTFP generado se puede usar directamente en la escucha de fragmentos.

@@ -6,10 +6,30 @@ import {
   materializeOstfpHarmonyCandidate, materializeOstfpPhraseCandidate, openProject,
 } from "ostf-sdk-development";
 
-function findClipId(tracks, trackId, preferredId, start, end) {
+async function readClipMap(path) {
+  const clipMap = JSON.parse(await readFile(path, "utf8"));
+  if (clipMap === null || typeof clipMap !== "object" || Array.isArray(clipMap)
+    || Object.keys(clipMap).some(part => !["lead", "bass", "drums"].includes(part))) {
+    throw new Error("Clip map must be a JSON object with lead, bass or drums entries.");
+  }
+  for (const [part, ids] of Object.entries(clipMap)) {
+    if (!Array.isArray(ids) || ids.length !== 4 || ids.some(id => id !== null && (typeof id !== "string" || !id))) {
+      throw new Error(`Clip map for ${part} must contain four nonempty Clip IDs or nulls.`);
+    }
+  }
+  return clipMap;
+}
+
+function findClipId(tracks, trackId, preferredId, start, end, requestedId) {
   const clips = tracks.find(track => track.id === trackId)?.clips ?? [];
   const matches = clips.filter(clip => clip.enabled !== false && clip.notes.length === 0
     && clip.start <= start && clip.start + clip.duration >= end);
+  if (requestedId !== undefined && requestedId !== null) {
+    if (!matches.some(clip => clip.id === requestedId)) {
+      throw new Error(`Clip ${requestedId} on ${trackId} must be enabled, empty and span Source Ticks ${start}–${end}.`);
+    }
+    return requestedId;
+  }
   if (matches.some(clip => clip.id === preferredId)) return preferredId;
   if (matches.length !== 1) {
     throw new Error(`Expected exactly one enabled empty Clip spanning Source Ticks ${start}–${end} on ${trackId}.`);
@@ -21,6 +41,7 @@ const {positionals, values} = parseArgs({
   allowPositionals: true,
   options: {
     output: {type: "string"},
+    "clip-map": {type: "string"},
     seed: {type: "string"}, ending: {type: "string"}, key: {type: "string"}, mode: {type: "string"},
     "start-tick": {type: "string", default: "0"},
     "lead-track": {type: "string", default: "lead"}, "bass-track": {type: "string", default: "bass"},
@@ -39,6 +60,7 @@ if (new Set([leadTrack, bassTrack, drumTrack]).size !== 3) {
 }
 const limit = 65536;
 const limits = {maxArchiveBytes: limit, maxExpandedBytes: limit, maxMembers: 32};
+const clipMap = values["clip-map"] === undefined ? {} : await readClipMap(values["clip-map"]);
 const input = positionals[0] ?? new URL("./composition-four-bars.ostf", import.meta.url);
 const projectArchive = typeof input === "string" && input.toLowerCase().endsWith(".ostfp");
 let source = await readFile(input);
@@ -74,13 +96,16 @@ for (const [index, chord] of progression.chords.entries()) {
   const bass = `bass-${number}`;
   const drums = `drums-${number}`;
   const {tracks} = JSON.parse(Buffer.from(core).toString("utf8"));
+  const leadClip = findClipId(tracks, leadTrack, lead, startTick, endTick, clipMap.lead?.[index]);
+  const bassClip = findClipId(tracks, bassTrack, bass, startTick, endTick, clipMap.bass?.[index]);
+  const drumClip = findClipId(tracks, drumTrack, drums, startTick, endTick, clipMap.drums?.[index]);
   const phrase = {
     id: `phrase-${number}`,
-    melody: {id: lead, trackId: leadTrack, clipId: findClipId(tracks, leadTrack, lead, startTick, endTick),
+    melody: {id: lead, trackId: leadTrack, clipId: leadClip,
       startTick, rootPitch},
-    bass: {id: bass, trackId: bassTrack, clipId: findClipId(tracks, bassTrack, bass, startTick, endTick),
+    bass: {id: bass, trackId: bassTrack, clipId: bassClip,
       startTick, rootPitch: rootPitch - 24},
-    rhythm: {id: drums, trackId: drumTrack, clipId: findClipId(tracks, drumTrack, drums, startTick, endTick), startTick,
+    rhythm: {id: drums, trackId: drumTrack, clipId: drumClip, startTick,
       kitId: drumKitId, kickSlotId, snareSlotId, hatSlotId},
   };
   const candidate = await generatePhrase(core, phrase, limit);

@@ -1145,7 +1145,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **Returns** `HarmonyCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L238) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L41)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L238) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L61)
 
 ## generate_melody
 
@@ -1189,7 +1189,7 @@ generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length
 
 **Returns** `PhraseCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L69)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L90)
 
 ## generate_rhythm
 
@@ -2410,7 +2410,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **Returns** `HarmonyCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L251) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L49)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L251) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L69)
 
 ## materialize_melody_candidate
 
@@ -2454,7 +2454,7 @@ materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, ca
 
 **Returns** `PhraseCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L77)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L98)
 
 ## materialize_rhythm_candidate
 

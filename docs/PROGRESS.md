@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 4小節の作曲で生成先クリップIDを指定する
+
+両SDKのオフライン作曲例が `--clip-map` のJSONで小節ごとの生成先クリップを受け取る。対象の条件を確認し、未指定の小節は従来どおりに選ぶ。CoreとOSTFPの生成先を照合し、別の小節のクリップを指定すると出力を作成せず停止することを検証した。正式リリースは保留。
+
 ## 作曲例が条件を満たす空クリップを選ぶようにする
 
 両SDKの作曲例で、既定IDのクリップにも有効・空・小節全体を覆う条件を適用した。既定が使えないときは同じトラックの代替候補が1つの場合に選ぶ。候補が複数ある場合と、対象小節に既存ノートがある場合の拒否を検証した。正式リリースは保留。

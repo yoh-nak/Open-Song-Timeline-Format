@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2341
+[Todos los registros](PROGRESS.md) · 2301–2342
+
+<a id="4小節の作曲で生成先クリップidを指定する"></a>
+## Seleccionar los clips para una composición de cuatro compases
+
+Ambos ejemplos aceptan destinos por compás desde un JSON `--clip-map` y los validan. Los compases sin selección usan las reglas habituales. Las pruebas de Core y OSTFP verificaron los destinos elegidos y que un clip de otro compás no genera salida. La publicación formal sigue en pausa.
 
 <a id="作曲例が条件を満たす空クリップを選ぶようにする"></a>
 ## Seleccionar un Clip vacío elegible en el ejemplo de composición

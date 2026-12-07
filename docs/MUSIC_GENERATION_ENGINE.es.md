@@ -355,6 +355,12 @@ Escucha los compases 2–5 con el mismo renderizador independiente que se muestr
 
 De forma predeterminada se usan las pistas `lead`, `bass` y `drums`. Se elige un clip preferido como `lead-1` si está activo, vacío y abarca todo el compás. Si no está disponible, se elige el único clip elegible de la misma pista. Con varios candidatos hay que desambiguar. Una nota ya presente en esa pista durante el compás impide generar. Si el clip empieza 120 ticks antes del compás, la primera nota generada se guarda en el tick local 120.
 
+Para elegir entre varios clips preparados, usa `--clip-map clips.json`. Las claves son `lead`, `bass` y `drums`. Cada parte incluida toma cuatro identificadores de clip en orden de compás. Usa `null` para elegir automáticamente en ese compás. Un clip explícito debe estar activo, vacío y abarcar su compás.
+
+```json
+{"lead":["prepared-lead",null,null,null]}
+```
+
 Para componer en otras pistas, indica tres ID distintos de Core con `--lead-track`, `--bass-track` y `--drum-track`. La pista de batería seleccionada indica el kit en `drumKitId`. Usa `--kick-slot`, `--snare-slot` y `--hat-slot` para los tres ID de Sound Slot de ese kit. Un slot desconocido o un ID de pista repetido detiene la composición antes de emitir una partitura. Pasa las mismas seis opciones de ID a `preview-generated-phrase.py` o a `render-phrase-excerpt-mcp.py` para escuchar una asignación personalizada. Selecciona la batería con `--drum-cues` o `--part drums` para oír las señales asignadas. El resultado indica los ID reales de pista y Portable DSP solo recibe el programa de notas.
 
 <a name="audition-four-composed-bars"></a>

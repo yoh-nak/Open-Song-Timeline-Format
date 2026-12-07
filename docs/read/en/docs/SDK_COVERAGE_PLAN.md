@@ -545,6 +545,8 @@ The four-bar application example feeds each generated Harmony Chord into the exi
 
 The offline composer applies the same enabled, empty and full-bar checks to preferred and alternative Clips. A valid alternate is used only when unique, and the SDK rejects an occupied bar on the selected Track.
 
+The four-bar composer accepts explicit per-bar target Clip IDs for lead, bass and drums through `--clip-map`. Unspecified bars use the regular selection rules. The examples validate explicit targets against the approved Track and bar scope.
+
 The four-bar offline composer can also adopt Harmony and Phrase into an existing OSTFP. Both examples use the SDK's scoped package operations, reopen each stage and emit the final archive after the four bars succeed.
 
 Both offline composition examples can write the final Core or OSTFP to a new path with `--output`. The composed package can be used directly by the Phrase audition client.
