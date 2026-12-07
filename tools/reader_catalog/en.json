@@ -1,4 +1,6 @@
 {
+  "JavaScriptの参考ホストも同じOSTFPを開き、リージョンの位置と切り出した素材を独立に解決するようにした。Pythonの試験と、各切り出しのハッシュ、合成した検出信号、実CLAPのステレオ出力を照合する。照合用にOSTFP、音声、観測JSONを書き出す。": "The JavaScript reference host reopens the same OSTFP and resolves the region placements and source crops independently. The test compares crop hashes, the mixed detector signal and native CLAP stereo output with the Python test. It exports the OSTFP, audio and observation JSON for comparison.",
+  "重なる検出リージョンを2つの参考ホストで照合する": "Compare overlapping detector regions in two reference hosts",
   "Pythonの参考ホストで、OSTFPに記録された位置と素材の切り出し範囲から、重なるリージョンを合成した。ミュートしたリージョンは合成から外し、素材範囲が先に尽きたリージョンはそこで無音にした。実CLAPでステレオ出力を照合する試験を追加した。": "The Python reference host mixed overlapping regions using the saved placements and source crops in the OSTFP. Muted regions were excluded, and each region fell silent when its source window ended. Added a test comparing stereo output from the native CLAP plug-in.",
   "重なるオーディオリージョンをCLAPの検出入力に送る": "Send overlapping audio regions to a CLAP detector",
   "デバイスに接続したサイドチェーンを一覧する": "List the sidechains connected to a device",

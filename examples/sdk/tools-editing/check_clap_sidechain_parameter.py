@@ -25,7 +25,9 @@ from ostf_sdk import (
     SdkError, parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
     replace_ostfp_sidechain_gain,
 )
-from check_clap_sidechain_evidence import SAVED_PROCESSOR, check_pcm, inspect_inputs, pack_stereo, save_replay_evidence, verify_saved_reopen
+from check_clap_sidechain_evidence import (
+    SAVED_PROCESSOR, check_pcm, identity, inspect_inputs, pack_stereo, save_replay_evidence, verify_saved_reopen,
+)
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import (
     LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, mix_native_detector_regions,
@@ -528,7 +530,7 @@ def check_detector_release(command, directory, project, bindings, route, initial
     assert verify_saved_reopen(replay_directory) == frames
 
 
-def check_native_detector_regions(command, directory, project, bindings, route, initial):
+def check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay):
     target = route["targetDeviceId"]
     dry = (0.5, -0.25)
     frames = 3000
@@ -538,23 +540,29 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
                    "startTick": 32, "durationTicks": 64, "sourceStartFrame": 1127, "sourceFrameCount": 1501,
                    "playbackMode": "native", "gainDb": 0, "mute": False}
     muted = {**next_region, "id": "detector-muted", "startTick": 0, "mute": True}
+    main_pcm = struct.pack("<hh", 16384, -8192) * frames
     archive = build_package(tuple(initial.values()), bindings=tuple(bindings.values()), project_id=project,
                             title="Overlapping native detector regions", sidechain=route,
                             sidechain_region={"durationTicks": 64, "playbackMode": "native",
                                               "sourceStartFrame": 1, "sourceFrameCount": 1125},
                             additional_sidechain_regions=(next_region, muted),
-                            source_pcm16=struct.pack(f"<{len(source)}h", *source))
+                            source_pcm16=struct.pack(f"<{len(source)}h", *source),
+                            program_pcm16=main_pcm,
+                            program_region={"channelId": bindings[target].channel_id, "durationTicks": 128,
+                                            "sourceStartFrame": 0, "sourceFrameCount": frames})
     saved = directory / "native-detector-regions.ostfp"
     saved.write_bytes(archive)
     package = inspect_edition_ostfp(saved.read_bytes(), LIMITS)
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
     assert package.original.copy_bytes() == archive
+    program = read_stereo_program(package, production, bindings[target].channel_id, frames)
+    assert program == [dry] * frames
     expected = (0.25,) * 750 + (0.75,) * 375 + (0.5,) * 1125 + (0.0,) * 750
     with open_sidechain(command) as backend:
         backend.restore_state(read_bound_states(archive, bindings)[target])
         detector = read_detector_frames(package, production, bindings[target], backend.detector_port(target), frames)
         assert detector == expected
-        inputs = [(*dry, key) for key in detector]
+        inputs = [(*main, key) for main, key in zip(program, detector, strict=True)]
         wet = backend.render_blocks([inputs[:750], inputs[750:1125], inputs[1125:2250], inputs[2250:]])
     envelope = 0.0
     release = exp(-1 / 2400)
@@ -574,6 +582,45 @@ def check_native_detector_regions(command, directory, project, bindings, route, 
         else:
             raise AssertionError(f"Accepted detector input outside the fixture scope: {reason}")
     print("Native CLAP matched 3000 frames from overlapping saved detector regions.")
+    if compare_js:
+        regions = [
+            {"regionId": "detector-region", "timelineStartFrame": 0, "timelineEndFrame": 1500,
+             "assetId": "reference-audio", "start": 1, "frames": 1125, "channels": 1,
+             "sha256": sha256(struct.pack("<h", 8192) * 1125).hexdigest()},
+            {"regionId": "detector-later", "timelineStartFrame": 750, "timelineEndFrame": 2250,
+             "assetId": "reference-audio", "start": 1127, "frames": 1500, "channels": 1,
+             "sha256": sha256(struct.pack("<h", 16384) * 1500).hexdigest()},
+        ]
+        capture = pack_stereo(wet)
+        detector_receipt = {"frames": frames, "channels": 1, "encoding": "float32le", "crops": regions,
+                            "mixed": identity(struct.pack(f"<{frames}f", *detector))}
+        channel_id = bindings[target].channel_id
+        observation_path = directory / "native-detector-observation.json"
+        reply = subprocess.run(["node", HERE / "replay-clap-sidechain.mjs", saved, *command[:2], channel_id,
+                                target, observation_path], stdout=subprocess.PIPE, check=True, timeout=30)
+        observed = json.loads(reply.stdout)
+        assert (observed["channelId"], observed["deviceId"], observed["link"], observed["detector"]) == (
+            channel_id, target, route, detector_receipt)
+        assert b64decode(observed["pcm"], validate=True) == capture
+        observation = json.loads(observation_path.read_bytes())
+        assert observation == {
+            "format": "OSTF-CLAP-Native-Detector-Observation-1",
+            "openedArchive": identity(archive),
+            "capture": identity(capture),
+            "device": {"format": "clap", "pluginId": initial[target].plugin_id, "channelId": channel_id,
+                       "deviceId": target, "state": identity(initial[target].data)},
+            "program": {"assetId": "program-audio", "start": 0, "frames": frames, "channels": 2,
+                        "crop": identity(main_pcm)},
+            "detector": {**detector_receipt, "sourceChannelId": route["sourceChannelId"], "routeId": route["id"],
+                         "livePortId": route["targetPortId"]},
+        }
+        if export_replay is not None:
+            evidence = export_replay / "native-detector-regions"
+            evidence.mkdir()
+            (evidence / "project.ostfp").write_bytes(archive)
+            (evidence / "output.f32le").write_bytes(capture)
+            (evidence / "observation.json").write_bytes(observation_path.read_bytes())
+        print("Both references matched detector crop identities, mixed signal and native stereo PCM.")
 
 
 def check_detector_taps(command, directory, project, bindings, route, initial, compare_js):
@@ -702,7 +749,7 @@ def check_checkpoint(command, directory, compare_js, export_replay):
         reopen(undone.bytes.copy_bytes(), initial, 0.75 * (18 + 20 * log10(0.5)))
     check_detector_taps(command, directory, project, bindings, route, initial, compare_js)
     check_detector_release(command, directory, project, bindings, route, initial, compare_js, export_replay)
-    check_native_detector_regions(command, directory, project, bindings, route, initial)
+    check_native_detector_regions(command, directory, project, bindings, route, initial, compare_js, export_replay)
 
 
 def main():

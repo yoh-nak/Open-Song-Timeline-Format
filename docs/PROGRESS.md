@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 重なる検出リージョンを2つの参考ホストで照合する
+
+JavaScriptの参考ホストも同じOSTFPを開き、リージョンの位置と切り出した素材を独立に解決するようにした。Pythonの試験と、各切り出しのハッシュ、合成した検出信号、実CLAPのステレオ出力を照合する。照合用にOSTFP、音声、観測JSONを書き出す。
+
 ## 重なるオーディオリージョンをCLAPの検出入力に送る
 
 Pythonの参考ホストで、OSTFPに記録された位置と素材の切り出し範囲から、重なるリージョンを合成した。ミュートしたリージョンは合成から外し、素材範囲が先に尽きたリージョンはそこで無音にした。実CLAPでステレオ出力を照合する試験を追加した。

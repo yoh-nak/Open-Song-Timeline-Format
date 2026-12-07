@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2414
+[All entries](PROGRESS.md) · 2401–2415
+
+<a id="重なる検出リージョンを2つの参考ホストで照合する"></a>
+## Compare overlapping detector regions in two reference hosts
+
+The JavaScript reference host reopens the same OSTFP and resolves the region placements and source crops independently. The test compares crop hashes, the mixed detector signal and native CLAP stereo output with the Python test. It exports the OSTFP, audio and observation JSON for comparison.
 
 <a id="重なるオーディオリージョンをclapの検出入力に送る"></a>
 ## Send overlapping audio regions to a CLAP detector

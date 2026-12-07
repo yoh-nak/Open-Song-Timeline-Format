@@ -1,4 +1,8 @@
 {
+  "JavaScript CLAP replay": "JavaScript CLAP 回放",
+  "The JavaScript reference reopens the same multi-Region OSTFP with the TypeScript SDK and sends its independently mixed detector signal to a separate CLAP process. The test compares each crop hash and timeline placement, the mixed detector hash and all 3000 stereo output frames. The export includes the OSTFP, observed Float32 audio and a separate multi-Region observation.": "JavaScript 参考宿主使用 TypeScript SDK 重新打开同一个包含多个区域的 OSTFP，并把独立混合的检测信号送入另一 CLAP 进程。测试对比各片段的哈希和时间线位置、混合后的检测信号哈希，以及全部 3000 帧立体声输出。导出内容包含 OSTFP、观测到的 Float32 音频和独立的多区域观测记录。",
+  "JavaScriptの参考ホストも同じOSTFPを開き、リージョンの位置と切り出した素材を独立に解決するようにした。Pythonの試験と、各切り出しのハッシュ、合成した検出信号、実CLAPのステレオ出力を照合する。照合用にOSTFP、音声、観測JSONを書き出す。": "JavaScript 参考宿主打开同一个 OSTFP，独立解析区域的时间线位置与源片段。测试与 Python 的结果比对各片段的哈希、混合后的检测信号和实际 CLAP 的立体声输出，并导出 OSTFP、音频和观测 JSON。",
+  "重なる検出リージョンを2つの参考ホストで照合する": "在两个参考宿主中比对重叠的检测区域",
   "Native detector Region exercise": "检测器原生播放区域测试",
   "The Python CLAP reference also mixes overlapping, unmuted mono PCM16 regions in native playback mode. It maps Source Tick boundaries through the SDK tempo integrator, stops each crop at its saved source or timeline end, and sends the sum to the live detector. The reference exercise covers exact 48 kHz frame boundaries, unity Region gain and zero fades.": "Python 的 CLAP 参考宿主在原生播放模式下混合重叠且未静音的单声道 PCM16 区域。它使用 SDK 的速度积分将源 Tick 边界换算为帧，在保存的源范围或时间线结束时停止各片段，并将总和送入实际检测器。测试覆盖精确对齐的 48 kHz 帧边界、区域增益为 0 dB、无淡入淡出。",
   "Pythonの参考ホストで、OSTFPに記録された位置と素材の切り出し範囲から、重なるリージョンを合成した。ミュートしたリージョンは合成から外し、素材範囲が先に尽きたリージョンはそこで無音にした。実CLAPでステレオ出力を照合する試験を追加した。": "Python 参考宿主根据 OSTFP 中保存的位置和源裁剪范围混合重叠区域。混合时排除静音区域，源范围耗尽的区域随即静音。新增测试比较实际 CLAP 插件的立体声输出。",

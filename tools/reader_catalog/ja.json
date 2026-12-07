@@ -1,4 +1,6 @@
 {
+  "JavaScript CLAP replay": "JavaScriptのCLAP再生試験",
+  "The JavaScript reference reopens the same multi-Region OSTFP with the TypeScript SDK and sends its independently mixed detector signal to a separate CLAP process. The test compares each crop hash and timeline placement, the mixed detector hash and all 3000 stereo output frames. The export includes the OSTFP, observed Float32 audio and a separate multi-Region observation.": "JavaScriptの参考ホストは同じ複数リージョンのOSTFPをTypeScript SDKで開き直し、独立に合成した信号を別のCLAPプロセスの検出入力に送ります。試験では各切り出しのハッシュとタイムライン上の位置、合成した検出信号のハッシュ、ステレオ出力の全3000フレームを照合します。OSTFP、観測したFloat32音声、複数リージョン用の観測記録を書き出します。",
   "Native detector Region exercise": "ネイティブ再生の検出リージョン試験",
   "The Python CLAP reference also mixes overlapping, unmuted mono PCM16 regions in native playback mode. It maps Source Tick boundaries through the SDK tempo integrator, stops each crop at its saved source or timeline end, and sends the sum to the live detector. The reference exercise covers exact 48 kHz frame boundaries, unity Region gain and zero fades.": "PythonのCLAP参考ホストは、ネイティブ再生モードで重なる非ミュートのモノラルPCM16リージョンを合成します。SDKのテンポ積分でソースTickの境界をフレームに変換し、素材またはタイムラインの終端で各切り出しを止め、合計を実際の検出入力へ送ります。参考試験は48 kHzの正確なフレーム境界、リージョンゲイン0 dB、フェードなしを対象とします。",
   ". An unknown device or unresolved Production routing yields": "。デバイスが見つからない場合や、Productionのルーティングを解決できない場合は",

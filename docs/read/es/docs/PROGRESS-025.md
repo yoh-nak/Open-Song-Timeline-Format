@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2414
+[Todos los registros](PROGRESS.md) · 2401–2415
+
+<a id="重なる検出リージョンを2つの参考ホストで照合する"></a>
+## Comparar regiones superpuestas del detector en dos anfitriones de referencia
+
+El anfitrión de referencia de JavaScript reabre el mismo OSTFP y resuelve las posiciones de las regiones y los recortes de origen de forma independiente. La prueba compara los hashes de los recortes, la señal mezclada del detector y la salida estéreo de CLAP nativo con la prueba de Python. Exporta el OSTFP, el audio y el JSON de observación para su comparación.
 
 <a id="重なるオーディオリージョンをclapの検出入力に送る"></a>
 ## Enviar regiones de audio superpuestas al detector de CLAP
