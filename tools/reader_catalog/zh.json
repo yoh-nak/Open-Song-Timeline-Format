@@ -1,4 +1,7 @@
 {
+  "In the Windows reference host, reloading the same saved curve while a block is in flight preserves the recalled settings against that block's automation. The host checks the 3 dB and 6 dB gain reductions in the two consecutive blocks and the value rescan.": "在 Windows 参考宿主中，处理期间载入相同的压缩曲线后，该块的自动化不会覆盖载入的值。宿主检查连续两块分别衰减 3 dB 和 6 dB，并检查参数值刷新通知。",
+  "CLAPサイドチェーンの処理中に設定を読み込む": "处理期间载入 CLAP 侧链设置",
+  "Windowsの参照ホストで、音声処理の途中に同じ保存設定を読み込んだ。処理中のブロックはオートメーションどおり3 dB減衰し、次のブロックは読み込んだ設定で6 dB減衰した。ホストに通知された設定値も読み込んだ値と一致し、CLAPの15試験が通過した。正式リリースは保留。": "Windows 参考宿主在处理音频期间载入同一份保存设置。正在处理的块按自动化衰减 3 dB，下一块按载入的设置衰减 6 dB。宿主收到刷新通知后读到载入的值。15 项 CLAP 测试全部通过。正式发布暂缓。",
   "The Windows reference host also loads saved sidechain controls before activating a fresh instance. Both instances match direct C++ processing sample for sample with the same stereo main input and mono key, across whole and split blocks.": "Windows 参考宿主在激活新实例前加载已保存的侧链设置。使用相同的立体声主输入和单声道检测信号时，两个实例在整块与分块处理中的输出均与 C++ 直接处理逐样本一致。",
   "CLAPサイドチェーンを別インスタンスで再現する": "在新实例中复现 CLAP 侧链",
   "Windowsの参照ホストで、保存したしきい値と圧縮比を新しいCLAPインスタンスへ読み込んだ。同じ主入力と検出信号をまとめて処理しても分割して処理しても、両インスタンスの出力はC++の直接処理とサンプル単位で一致した。CLAPの15試験が通過した。正式リリースは保留。": "Windows 参考宿主将保存的阈值和压缩比载入新的 CLAP 实例。使用相同的主输入与检测信号时，两个实例的输出均与直接调用 C++ 处理的输出逐样本一致，整块和分块处理均通过验证。15 项 CLAP 测试全部通过。正式发布暂缓。",

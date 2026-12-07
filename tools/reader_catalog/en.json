@@ -1,4 +1,6 @@
 {
+  "CLAPサイドチェーンの処理中に設定を読み込む": "Recall CLAP sidechain settings during processing",
+  "Windowsの参照ホストで、音声処理の途中に同じ保存設定を読み込んだ。処理中のブロックはオートメーションどおり3 dB減衰し、次のブロックは読み込んだ設定で6 dB減衰した。ホストに通知された設定値も読み込んだ値と一致し、CLAPの15試験が通過した。正式リリースは保留。": "The Windows reference host loaded the same saved settings while processing audio. Automation produced 3 dB of reduction in the active block, and the recalled settings produced 6 dB in the next block. The host received a rescan and read the recalled values. All 15 CLAP tests passed. Formal release remains on hold.",
   "CLAPサイドチェーンを別インスタンスで再現する": "Replay CLAP sidechain settings in a fresh instance",
   "Windowsの参照ホストで、保存したしきい値と圧縮比を新しいCLAPインスタンスへ読み込んだ。同じ主入力と検出信号をまとめて処理しても分割して処理しても、両インスタンスの出力はC++の直接処理とサンプル単位で一致した。CLAPの15試験が通過した。正式リリースは保留。": "The Windows reference host loaded saved threshold and ratio settings into a fresh CLAP instance. With the same main input and key, both instances matched direct C++ processing sample for sample across whole and split blocks. All 15 CLAP tests passed. Formal release remains on hold.",
   "CLAPサイドチェーンのしきい値と比率を調整する": "Adjust threshold and ratio in the CLAP sidechain",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2380
+[Todos los registros](PROGRESS.md) · 2301–2381
+
+<a id="clapサイドチェーンの処理中に設定を読み込む"></a>
+## Cargar los ajustes de cadena lateral CLAP durante el procesamiento
+
+El host de referencia de Windows cargó los mismos ajustes guardados durante el procesamiento. La automatización produjo 3 dB de reducción en el bloque activo y los ajustes recuperados produjeron 6 dB en el siguiente. El host recibió el aviso y leyó los valores recuperados. Pasaron las 15 pruebas CLAP. La publicación formal sigue en pausa.
 
 <a id="clapサイドチェーンを別インスタンスで再現する"></a>
 ## Reproducir la cadena lateral CLAP en una instancia nueva

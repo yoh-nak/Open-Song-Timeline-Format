@@ -659,6 +659,8 @@ La cadena lateral CLAP ofrece umbral y relación en unidades físicas. El host d
 
 El host de referencia de Windows carga los ajustes de cadena lateral guardados antes de activar una instancia nueva. Con la misma entrada principal estéreo y señal de detección mono, ambas instancias coinciden muestra a muestra con el procesamiento directo en C++, en bloques completos y divididos.
 
+En el host de referencia de Windows, volver a cargar la misma curva mientras se procesa un bloque protege los ajustes recuperados de la automatización de ese bloque. El host comprueba las reducciones de 3 y 6 dB en los bloques consecutivos y el aviso para volver a consultar los valores.
+
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)

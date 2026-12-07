@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPサイドチェーンの処理中に設定を読み込む
+
+Windowsの参照ホストで、音声処理の途中に同じ保存設定を読み込んだ。処理中のブロックはオートメーションどおり3 dB減衰し、次のブロックは読み込んだ設定で6 dB減衰した。ホストに通知された設定値も読み込んだ値と一致し、CLAPの15試験が通過した。正式リリースは保留。
+
 ## CLAPサイドチェーンを別インスタンスで再現する
 
 Windowsの参照ホストで、保存したしきい値と圧縮比を新しいCLAPインスタンスへ読み込んだ。同じ主入力と検出信号をまとめて処理しても分割して処理しても、両インスタンスの出力はC++の直接処理とサンプル単位で一致した。CLAPの15試験が通過した。正式リリースは保留。

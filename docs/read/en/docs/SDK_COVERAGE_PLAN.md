@@ -659,6 +659,8 @@ The CLAP sidechain also exposes threshold and ratio in physical units. The refer
 
 The Windows reference host also loads saved sidechain controls before activating a fresh instance. Both instances match direct C++ processing sample for sample with the same stereo main input and mono key, across whole and split blocks.
 
+In the Windows reference host, reloading the same saved curve while a block is in flight preserves the recalled settings against that block's automation. The host checks the 3 dB and 6 dB gain reductions in the two consecutive blocks and the value rescan.
+
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)

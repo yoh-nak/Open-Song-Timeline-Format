@@ -3968,6 +3968,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 参考宿主保存 −12 dBFS 的阈值和 2:1 的压缩比，并在激活新实例之前载入设置。使用相同的立体声主输入和单声道检测信号时，两个实例的输出都与直接调用 C++ 压缩器的输出逐样本一致，分块处理时也一样。
 
+处理音频时载入状态，正在处理的块可以继续使用已接收的自动化事件，下一个块则以载入的设置开始。参考宿主将检测电平固定为 0 dBFS，确认自动化块衰减 3 dB，下一个块衰减 6 dB。
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

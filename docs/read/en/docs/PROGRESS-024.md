@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2380
+[All entries](PROGRESS.md) · 2301–2381
+
+<a id="clapサイドチェーンの処理中に設定を読み込む"></a>
+## Recall CLAP sidechain settings during processing
+
+The Windows reference host loaded the same saved settings while processing audio. Automation produced 3 dB of reduction in the active block, and the recalled settings produced 6 dB in the next block. The host received a rescan and read the recalled values. All 15 CLAP tests passed. Formal release remains on hold.
 
 <a id="clapサイドチェーンを別インスタンスで再現する"></a>
 ## Replay CLAP sidechain settings in a fresh instance

@@ -3824,6 +3824,8 @@ The host sends each change at its sample offset. Changes at the same offset are 
 
 The reference host saves a threshold of −12 dBFS and a 2:1 ratio, then loads them into a fresh instance before activation. With the same stereo input and mono key, both instances match the direct C++ compressor sample for sample, including across split blocks.
 
+If state loads during audio processing, an in-flight block can finish with its own automation. The next block starts with the recalled settings. The reference host checks both blocks at a 0 dBFS detector level, with 3 dB of reduction in the automated block and 6 dB in the next block.
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

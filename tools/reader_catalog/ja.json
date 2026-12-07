@@ -1,4 +1,5 @@
 {
+  "In the Windows reference host, reloading the same saved curve while a block is in flight preserves the recalled settings against that block's automation. The host checks the 3 dB and 6 dB gain reductions in the two consecutive blocks and the value rescan.": "Windowsの参照ホストは、ブロック処理中に同じ曲線を読み込み、処理中のオートメーションで設定が上書きされないことを確認する。連続するブロックでの3 dBと6 dBの減衰および設定値の再取得通知を検証する。",
   "The Windows reference host also loads saved sidechain controls before activating a fresh instance. Both instances match direct C++ processing sample for sample with the same stereo main input and mono key, across whole and split blocks.": "Windowsの参照ホストは、新しいインスタンスの有効化前に保存したサイドチェーン設定を読み込む。同じステレオ主入力とモノ検出信号を使うと、一括・分割のどちらでも両インスタンスはC++の直接処理とサンプル単位で一致する。",
   "CLAP sidechain controls": "CLAPサイドチェーンの設定",
   "The CLAP sidechain also exposes threshold and ratio in physical units. The reference host verifies sample-offset changes, shared envelope, parameter state recall and rejection of a truncated state or failed audio block.": "CLAPサイドチェーンはしきい値と比率を物理単位で公開します。参照ホストでサンプル位置での変更、エンベロープの継続、設定の再読込、途中で切れた状態や不正な音声ブロックの拒否を検証します。",

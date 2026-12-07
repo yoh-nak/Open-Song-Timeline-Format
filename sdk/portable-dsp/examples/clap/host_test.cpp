@@ -744,6 +744,59 @@ bool check_sidechain_replay(const clap_plugin_t* plugin, const clap_plugin_state
     return passed;
 }
 
+bool check_sidechain_recall_during_automation(const clap_plugin_t* plugin, const clap_plugin_state_t& state,
+                                              const clap_plugin_params_t& params, StateStream saved) {
+    if (!plugin->activate(plugin, 48000, 1, 8)) return false;
+    std::promise<void> resume;
+    PausedAutomation automation;
+    automation.change = event(0, -6);
+    automation.resume = resume.get_future();
+    auto entered = automation.entered.get_future();
+    const clap_input_events_t changes{&automation, pause_at_events, pending_event};
+    float left = 0.5f, right = -0.25f, key = 1;
+    float out_left{}, out_right{};
+    float* program[]{&left, &right}, *detector[]{&key}, *output[]{&out_left, &out_right};
+    const clap_audio_buffer_t inputs[]{{program, nullptr, 2, 0, 0}, {detector, nullptr, 1, 0, 0}};
+    clap_audio_buffer_t stereo{output, nullptr, 2, 0, 0};
+    clap_process_t block{};
+    block.steady_time = -1;
+    block.frames_count = 1;
+    block.audio_inputs = inputs;
+    block.audio_inputs_count = 2;
+    block.audio_outputs = &stereo;
+    block.audio_outputs_count = 1;
+    block.in_events = &changes;
+    const auto matches = [&](double gain_db) {
+        const double gain = std::pow(10.0, gain_db / 20);
+        return std::abs(out_left - left * gain) < 1e-7 && std::abs(out_right - right * gain) < 1e-7;
+    };
+    std::promise<bool> started;
+    auto processing_started = started.get_future();
+    auto audio = std::async(std::launch::async, [&] {
+        const bool active = plugin->start_processing(plugin);
+        started.set_value(active);
+        if (!active) return false;
+        const bool first = plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && matches(-3);
+        block.in_events = nullptr;
+        const bool second = plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && matches(-6);
+        plugin->stop_processing(plugin);
+        return first && second;
+    });
+    bool loaded = false;
+    if (processing_started.get() && entered.wait_for(std::chrono::seconds(5)) == std::future_status::ready) {
+        // Recall the same settings already in use so the change is visible only in the generation.
+        saved.offset = 0;
+        const clap_istream_t reader{&saved, read_state};
+        loaded = state.load(plugin, &reader);
+    }
+    resume.set_value();
+    const bool rendered = audio.get();
+    plugin->deactivate(plugin);
+    double threshold{}, ratio{};
+    return loaded && rendered && params.get_value(plugin, 0, &threshold) && threshold == -12 &&
+        params.get_value(plugin, 1, &ratio) && ratio == 2;
+}
+
 bool test_sidechain_plugin(const clap_plugin_entry_t& entry) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
@@ -787,7 +840,8 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry) {
     if (!restored || !restored->init(restored.get())) return false;
     const auto* state = static_cast<const clap_plugin_state_t*>(restored->get_extension(restored.get(), CLAP_EXT_STATE));
     const auto* params = static_cast<const clap_plugin_params_t*>(restored->get_extension(restored.get(), CLAP_EXT_PARAMS));
-    return state && params && check_sidechain_replay(restored.get(), *state, *params, saved) && fresh_notices.values == 1;
+    return state && params && check_sidechain_replay(restored.get(), *state, *params, saved) && fresh_notices.values == 1 &&
+        check_sidechain_recall_during_automation(restored.get(), *state, *params, saved) && fresh_notices.values == 2;
 }
 
 clap_event_midi_t midi_event(uint32_t frame, uint8_t status, uint8_t key, uint8_t velocity) {
