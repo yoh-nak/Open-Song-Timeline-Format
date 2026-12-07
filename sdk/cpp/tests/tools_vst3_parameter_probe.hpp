@@ -185,6 +185,47 @@ inline const char* check(IComponent& component) {
     });
 }
 
+inline const char* checkSidechain(IComponent& component) {
+    const auto processor = query<IAudioProcessor>(component, INLINE_UID_OF(IAudioProcessor));
+    SpeakerArrangement arrangements[]{SpeakerArr::kMono, SpeakerArr::kMono};
+    SpeakerArrangement outputArrangement = SpeakerArr::kMono;
+    ProcessSetup setup{kRealtime, kSample32, 4, 48000};
+    if (!processor || processor->setBusArrangements(arrangements, 2, &outputArrangement, 1) != kResultOk ||
+        component.activateBus(kAudio, kInput, 1, true) != kResultOk ||
+        processor->setupProcessing(setup) != kResultOk || component.setActive(true) != kResultOk) {
+        return "could not prepare the auxiliary input";
+    }
+    if (processor->setProcessing(true) != kResultOk) {
+        component.setActive(false);
+        return "could not start sidechain processing";
+    }
+    Sample32 program[]{1.0f, -1.0f, 0.5f, -0.5f};
+    Sample32 detector[]{0.0f, 0.5f, -1.0f, 0.0f};
+    Sample32 samples[4]{};
+    Sample32* programChannels[]{program};
+    Sample32* detectorChannels[]{detector};
+    Sample32* outputChannels[]{samples};
+    AudioBusBuffers inputs[2]{}, output{};
+    inputs[0].numChannels = inputs[1].numChannels = output.numChannels = 1;
+    inputs[0].channelBuffers32 = programChannels;
+    inputs[1].channelBuffers32 = detectorChannels;
+    output.channelBuffers32 = outputChannels;
+    ProcessData data;
+    data.numSamples = 4;
+    data.numInputs = 2;
+    data.numOutputs = 1;
+    data.inputs = inputs;
+    data.outputs = &output;
+    const auto rendered = processor->process(data);
+    const auto stopped = processor->setProcessing(false);
+    const auto deactivated = component.setActive(false);
+    const Sample32 expected[]{0.35f, -0.175f, 0.0f, -0.175f};
+    if (rendered != kResultOk || !std::equal(std::begin(expected), std::end(expected), std::begin(samples))) {
+        return "unexpected auxiliary input samples";
+    }
+    return stopped == kResultOk && deactivated == kResultOk ? nullptr : "could not stop sidechain processing";
+}
+
 // The dedicated fixture stores its processor's exact normalized gain in V3AP state.
 inline std::optional<ParamValue> automationGain(const std::string& state) {
     constexpr char header[]{'V', '3', 'A', 'P', 1, 0, 0, 0};

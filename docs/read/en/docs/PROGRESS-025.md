@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2404
+[All entries](PROGRESS.md) · 2401–2405
+
+<a id="vst3の補助入力を保存済みサイドチェーンと照合する"></a>
+## Compare a VST3 auxiliary input with a saved sidechain
+
+The Windows reference reopened VST3 and used both SDKs to check its live mono auxiliary input. They matched a mono source and rejected a stereo source and a main input. Four audio samples with the VST3 auxiliary signal applied and the existing gain test also matched.
 
 <a id="保存済みサイドチェーンを実際の入力ポートと照合する"></a>
 ## Compare a saved sidechain with a live input port

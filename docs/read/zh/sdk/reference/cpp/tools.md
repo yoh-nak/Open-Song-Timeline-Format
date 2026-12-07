@@ -232,7 +232,7 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L274)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L281)
 
 ## readScaleProposal
 
@@ -250,7 +250,7 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L268)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L275)
 
 ## readToolDescription
 
@@ -306,7 +306,7 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L289)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L296)
 
 ## scale_proposal_iid
 

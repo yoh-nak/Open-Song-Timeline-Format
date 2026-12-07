@@ -231,7 +231,7 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 **Returns** `Steinberg::tresult`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [Usage example](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L274)
+[Declaration](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [Usage example](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L281)
 
 ## readScaleProposal
 
@@ -249,7 +249,7 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 
 **Returns** `Steinberg::tresult`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L268)
+[Declaration](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L275)
 
 ## readToolDescription
 
@@ -305,7 +305,7 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 **Returns** `Steinberg::tresult`
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L289)
+[Declaration](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L296)
 
 ## scale_proposal_iid
 

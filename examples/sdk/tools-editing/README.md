@@ -480,6 +480,20 @@ flowchart LR
 
 Both parsers also validate boolean and choice rows against shared fixtures. The native replay exercises immediate numeric gain edits. It advertises neither automation nor modulation grants. [Catalog contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [SDK API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
+## Check a live VST3 auxiliary input
+
+The Windows loader queries real VST3 buses after restoring the saved component state in a fresh instance. The fixture exposes a mono main input at index 0 and a mono auxiliary input at index 1. The reference adapter uses the class ID, bus role, index and live channel count. Both buses display the same name. The host mapping to `vst3-input.1` belongs to this reference adapter.
+
+Both SDKs match the saved mono detector connection, report a width mismatch for a stereo source, and reject the main input as the target. A separate native block compares four audio samples with the auxiliary signal applied. The original gain fixture also runs its existing mono parameter test.
+
+Build the Windows VST3 fixture targets with the [C++ build instructions](../../../sdk/cpp/README.md#windows-native-module-smoke-test), build the TypeScript SDK, and run the comparison with the three compiled files.
+
+```console
+cmake --build BUILD_DIR --config Release --target ostf_vst3_fixture_probe ostf_vst3_sidechain_fixture ostf_vst3_gain_fixture
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST3_SIDECHAIN_MODULE VST3_GAIN_MODULE
+```
+
 ## Check typed proposals before dispatch
 
 Build the JavaScript SDK and make the Python SDK importable, for example by installing the local SDK or pointing `PYTHONPATH` to the absolute `sdk/python/src` directory. From the repository root run `python examples/sdk/tools-editing/test_typed_parameter_gate.py`. Both references check 23 immediate proposals and 26 block automation proposals. The example covers numeric, boolean and choice values, wrong instances, revoked or missing access, old revisions, wrong units and stale current values.

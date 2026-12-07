@@ -1534,7 +1534,7 @@ Call `project.inspectNativeSidechainBinding(connectionId, port)` or Python's `pr
 
 The result is `matched`, `disabled`, `device-mismatch`, `port-mismatch` or `width-mismatch`. The comparison checks the saved native renderer and plug-in identity, then the port ID and source width, then the saved enabled flag. Malformed input yields `SDK.INVALID_ARGUMENT`. A missing connection for that device, unavailable Production routing or a cycle yields `SDK.UNRESOLVED_RESOURCE`. The SDK compares supplied metadata. The host still owns port discovery, activation, audio conversion and processing.
 
-The port description accepts CLAP, VST3 and AU identities. The reference replay uses a live CLAP input. [Reference replay](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor)
+The port description accepts CLAP, VST3 and AU identities. The reference tests use live CLAP and VST3 inputs. An AU sidechain remains unverified. [CLAP replay](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor) · [VST3 replay](../examples/sdk/tools-editing/README.md#check-a-live-vst3-auxiliary-input)
 
 ## Edit a saved sidechain connection gain
 

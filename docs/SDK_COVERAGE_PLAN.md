@@ -696,7 +696,7 @@ The gain edit fixture stores two detector connections to separate instances of t
 
 The Windows reference rejects a stereo source declaration for a live mono detector before submitting audio. The bound mono WAV and matching port ID are insufficient to satisfy the channel-count check. Python, JavaScript and the offline evidence verifier all reject the same saved fixture.
 
-TypeScript and Python compare a saved sidechain with host-supplied native input metadata. The Windows CLAP reference uses this SDK check before passing audio to the detector. Live VST3 and AU sidechain binding evidence is pending. [Native input check](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input)
+TypeScript and Python compare a saved sidechain with host-supplied native input metadata. The Windows references verified CLAP and VST3. The VST3 probe observed separate mono main and auxiliary inputs, and both SDKs rejected a stereo source for the mono auxiliary input and a binding to the main input. Live AU sidechain binding remains unverified. [Native input check](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input)
 
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 

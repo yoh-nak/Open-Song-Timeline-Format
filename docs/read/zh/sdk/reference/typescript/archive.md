@@ -695,7 +695,7 @@ inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspe
 
 **返回值** `Promise<OstfpInspection<"6.0.0">>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L3105) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/package.ts#L3105) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/tools-editing/check-vst3-sidechain-binding.mjs#L7)
 
 ## inspectNativeOstfpCandidate
 

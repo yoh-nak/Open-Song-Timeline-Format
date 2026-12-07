@@ -18,6 +18,12 @@ namespace parameter_fixture {
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
+#ifdef OSTF_VST3_SIDECHAIN_FIXTURE
+constexpr bool sidechainFixture = true;
+#else
+constexpr bool sidechainFixture = false;
+#endif
+
 #ifdef OSTF_VST3_SWITCH_FIXTURE
 constexpr bool signalSwitch = true;
 #else
@@ -70,22 +76,28 @@ public:
     tresult PLUGIN_API getControllerClassId(TUID) override { return kResultFalse; }
     tresult PLUGIN_API setIoMode(IoMode) override { return kResultOk; }
     int32 PLUGIN_API getBusCount(MediaType type, BusDirection direction) override {
-        return type == kAudio && (direction == kInput || direction == kOutput) ? 1 : 0;
+        if (type != kAudio) return 0;
+        if (direction == kInput) return sidechainFixture ? 2 : 1;
+        return direction == kOutput ? 1 : 0;
     }
     tresult PLUGIN_API getBusInfo(MediaType type, BusDirection direction, int32 index, BusInfo& bus) override {
-        if (index || !getBusCount(type, direction)) return kInvalidArgument;
+        if (index < 0 || index >= getBusCount(type, direction)) return kInvalidArgument;
         bus = {};
         bus.mediaType = type;
         bus.direction = direction;
         bus.channelCount = 1;
-        bus.busType = kMain;
+        bus.busType = index == 0 ? kMain : kAux;
         bus.flags = BusInfo::kDefaultActive;
         std::copy_n(u"Mono", 5, bus.name);
         return kResultOk;
     }
     tresult PLUGIN_API getRoutingInfo(RoutingInfo&, RoutingInfo&) override { return kNotImplemented; }
-    tresult PLUGIN_API activateBus(MediaType type, BusDirection direction, int32 index, TBool) override {
-        return !index && getBusCount(type, direction) ? kResultOk : kInvalidArgument;
+    tresult PLUGIN_API activateBus(MediaType type, BusDirection direction, int32 index, TBool active) override {
+        if (index < 0 || index >= getBusCount(type, direction)) return kInvalidArgument;
+        if constexpr (sidechainFixture) {
+            if (direction == kInput && index == 1) sidechainActive_ = active;
+        }
+        return kResultOk;
     }
     tresult PLUGIN_API setActive(TBool active) override {
         active_ = active;
@@ -182,11 +194,13 @@ public:
 
     tresult PLUGIN_API setBusArrangements(SpeakerArrangement* inputs, int32 numInputs,
                                           SpeakerArrangement* outputs, int32 numOutputs) override {
-        return inputs && outputs && numInputs == 1 && numOutputs == 1 &&
-            inputs[0] == SpeakerArr::kMono && outputs[0] == SpeakerArr::kMono ? kResultOk : kResultFalse;
+        const auto inputCount = getBusCount(kAudio, kInput);
+        return inputs && outputs && numInputs == inputCount && numOutputs == 1 &&
+            std::all_of(inputs, inputs + inputCount, [](auto arrangement) { return arrangement == SpeakerArr::kMono; }) &&
+            outputs[0] == SpeakerArr::kMono ? kResultOk : kResultFalse;
     }
     tresult PLUGIN_API getBusArrangement(BusDirection direction, int32 index, SpeakerArrangement& arrangement) override {
-        if (index || !getBusCount(kAudio, direction)) return kInvalidArgument;
+        if (index < 0 || index >= getBusCount(kAudio, direction)) return kInvalidArgument;
         arrangement = SpeakerArr::kMono;
         return kResultOk;
     }
@@ -203,8 +217,12 @@ public:
     }
     tresult PLUGIN_API process(ProcessData& data) override {
         if (!active_ || !processing_ || data.symbolicSampleSize != kSample32 ||
-            data.numSamples < 1 || data.numSamples > maxSamples_ || data.numInputs != 1 || data.numOutputs != 1 ||
+            data.numSamples < 1 || data.numSamples > maxSamples_ ||
+            data.numInputs != getBusCount(kAudio, kInput) || data.numOutputs != 1 ||
             !monoBuffer(data.inputs) || !monoBuffer(data.outputs)) return kInvalidArgument;
+        if constexpr (sidechainFixture) {
+            if (sidechainActive_ && !monoBuffer(data.inputs + 1)) return kInvalidArgument;
+        }
 
         if constexpr (automationFixture) return processAutomation(data);
 
@@ -221,6 +239,17 @@ public:
         const auto* input = data.inputs[0].channelBuffers32[0];
         auto* output = data.outputs[0].channelBuffers32[0];
         const auto signalGain = static_cast<Sample32>(levelChoice ? gain * 2 : gain);
+        if constexpr (sidechainFixture) {
+            if (sidechainActive_) {
+                const auto* key = data.inputs[1].channelBuffers32[0];
+                for (int32 index = 0; index < data.numSamples; ++index) {
+                    output[index] = input[index] * signalGain * (1.0f - std::min(std::abs(key[index]), 1.0f));
+                }
+                data.outputs[0].silenceFlags = std::all_of(output, output + data.numSamples,
+                    [](auto sample) { return sample == 0.0f; }) ? 1 : 0;
+                return kResultOk;
+            }
+        }
         for (int32 index = 0; index < data.numSamples; ++index) output[index] = input[index] * signalGain;
         data.outputs[0].silenceFlags = gain == 0 ? 1 : data.inputs[0].silenceFlags;
         return kResultOk;
@@ -302,6 +331,7 @@ private:
     bool recalledName_{};
     int32 maxSamples_ = 0;
     bool active_ = false;
+    bool sidechainActive_ = sidechainFixture;
     bool processing_ = false;
     ParamValue controllerGain_ = defaultGain;
     ParamValue processorGain_ = defaultGain;

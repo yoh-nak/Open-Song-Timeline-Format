@@ -16,7 +16,9 @@ namespace draft = ostf::tools::vst3_draft;
 namespace {
 
 constexpr TUID toolId = INLINE_UID(0x5db12f1b, 0x37c44ee1, 0xa660e331, 0x8c0d79a7);
-#if defined(OSTF_VST3_AUTOMATION_FIXTURE)
+#if defined(OSTF_VST3_SIDECHAIN_FIXTURE)
+constexpr TUID plainId = INLINE_UID(0x3f5a9d4c, 0x9fde4d8a, 0x933f64f6, 0x3eccd642);
+#elif defined(OSTF_VST3_AUTOMATION_FIXTURE)
 constexpr TUID plainId = INLINE_UID(0xe9754965, 0xf53d4244, 0x90f2fccc, 0x39c4437b);
 #elif defined(OSTF_VST3_CHOICE_FIXTURE)
 constexpr TUID plainId = INLINE_UID(0xdcd7a6ed, 0x1d3140ab, 0xb5685a62, 0xb61efc2c);

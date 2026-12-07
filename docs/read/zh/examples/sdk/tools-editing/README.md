@@ -500,6 +500,21 @@ flowchart LR
 
 两套解析器还使用共享用例验证布尔与选项条目。原生重放覆盖即时数字增益编辑，不公开自动化或调制授权。 [目录契约](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [SDK API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
+<a id="check-a-live-vst3-auxiliary-input"></a>
+## 检查实际的 VST3 辅助输入
+
+Windows 加载器在新实例中还原已保存的组件状态后查询实际的 VST3 总线。该样例提供索引 0 的单声道主输入和索引 1 的单声道辅助输入。参考适配器使用类 ID、总线角色、索引和实际声道数。两条总线显示相同的名称。到 `vst3-input.1` 的映射由此参考适配器定义。
+
+两套 SDK 验证保存的单声道检测连接，对立体声源报告声道数不匹配，并拒绝将主输入作为目标。独立的原生音频块对应用辅助信号后的四个采样值进行比较。原始增益样例也运行了现有的单声道参数测试。
+
+按 [C++ 构建指示](../../../sdk/cpp/README.md#windows-native-module-smoke-test)构建目标，再构建 TypeScript SDK，并使用三个编译产物运行比较。
+
+```console
+cmake --build BUILD_DIR --config Release --target ostf_vst3_fixture_probe ostf_vst3_sidechain_fixture ostf_vst3_gain_fixture
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST3_SIDECHAIN_MODULE VST3_GAIN_MODULE
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 向插件发送前验证有类型的提案
 

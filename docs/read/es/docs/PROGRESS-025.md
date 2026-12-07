@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2404
+[Todos los registros](PROGRESS.md) · 2401–2405
+
+<a id="vst3の補助入力を保存済みサイドチェーンと照合する"></a>
+## Comparar una entrada auxiliar VST3 con una cadena lateral guardada
+
+La referencia de Windows volvió a abrir VST3 y comprobó su entrada auxiliar mono con ambos SDK. Validaron una fuente mono y rechazaron una fuente estéreo y la entrada principal. También coincidieron cuatro muestras con la señal auxiliar aplicada y la prueba de ganancia existente.
 
 <a id="保存済みサイドチェーンを実際の入力ポートと照合する"></a>
 ## Comparar una cadena lateral guardada con un puerto de entrada activo

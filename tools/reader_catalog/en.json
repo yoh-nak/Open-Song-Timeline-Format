@@ -1,4 +1,6 @@
 {
+  "VST3の補助入力を保存済みサイドチェーンと照合する": "Compare a VST3 auxiliary input with a saved sidechain",
+  "Windowsの参照ホストでVST3を開き直し、実際のモノラル補助入力を両SDKで照合した。モノラルの送信元は一致し、ステレオの送信元とメイン入力は拒否された。VST3に補助信号を渡した4サンプルと、既存のゲイン試験も一致した。": "The Windows reference reopened VST3 and used both SDKs to check its live mono auxiliary input. They matched a mono source and rejected a stereo source and a main input. Four audio samples with the VST3 auxiliary signal applied and the existing gain test also matched.",
   "TypeScriptとPythonのSDKで、ホストが観測したプラグイン、ポートID、チャンネル数を保存済み接続と照合できるようにした。Windowsで実CLAPを使って一致・幅の不一致・無効な接続を確認した。VST3とAUのライブ接続は未検証。": "The TypeScript and Python SDKs compare host-observed plug-in identity, port ID and channel count with a saved connection. On Windows, the live CLAP reference verified matching, channel-count mismatch and disabled connections. Live VST3 and AU inputs remain unverified.",
   "デバイスとプラグインの識別情報、ポートID、チャンネル数を照合し、不一致の理由を区別できる。": "Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch.",
   "保存済みのサイドチェーンを、ホストが見つけた入力ポートに接続できるか調べたい": "Check whether a saved sidechain matches a port observed by the host",

@@ -278,7 +278,7 @@ await inspectEditionOstfp(source, limits)
 
 **戻り値 / Returns** `Promise<OstfpInspection<"6.0.0">>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L3105) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs#L21)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L3105) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check-vst3-sidechain-binding.mjs#L7)
 
 ## inspectNativeOstfpCandidate
 

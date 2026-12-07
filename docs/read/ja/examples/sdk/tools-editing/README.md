@@ -500,6 +500,21 @@ flowchart LR
 
 両パーサーは真偽値と選択肢の行も共通フィクスチャーで検証します。ネイティブ試験は即時の数値ゲイン編集を扱い、オートメーションやモジュレーションの権限は宣言しません。 [カタログの契約](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [SDK API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
+<a id="check-a-live-vst3-auxiliary-input"></a>
+## VST3 の実際の補助入力を照合する
+
+Windows のローダーは、新しいインスタンスに保存済み状態を復元してから VST3 のバスを取得します。このモジュールのメイン入力は0番のモノラル、補助入力は1番のモノラルです。両バスの表示名は同じで、参照アダプターはクラス ID、バスの役割と番号、実際のチャンネル数で照合します。 `vst3-input.1` という対応付けは、この参照アダプターの設定です。
+
+両 SDK は保存済みのモノラル検出接続を照合し、ステレオ送信元はチャンネル数の不一致として扱い、メイン入力を接続先として拒否します。別のネイティブ処理で、補助信号がかかった4サンプルを比較します。従来のゲイン用モジュールでも既存のモノラルパラメーター試験を実行します。
+
+Windows の VST3 参照ターゲットは、 [C++ 作成指示](../../../sdk/cpp/README.md#windows-native-module-smoke-test)に従ってビルドします。TypeScript SDK もビルドし、生成した3つのファイルを指定して比較を実行します。
+
+```console
+cmake --build BUILD_DIR --config Release --target ostf_vst3_fixture_probe ostf_vst3_sidechain_fixture ostf_vst3_gain_fixture
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST3_SIDECHAIN_MODULE VST3_GAIN_MODULE
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 型付き提案を適用前に照合する
 

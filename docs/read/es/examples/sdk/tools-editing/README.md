@@ -500,6 +500,21 @@ flowchart LR
 
 Ambos analizadores validan también las filas booleanas y de opciones con casos compartidos. La reproducción nativa prueba cambios numéricos inmediatos y no anuncia permisos de automatización ni modulación. [Contrato del catálogo](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [SDK API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
+<a id="check-a-live-vst3-auxiliary-input"></a>
+## Comprobar una entrada auxiliar de VST3
+
+El cargador de Windows consulta los buses de VST3 después de restaurar el estado guardado en una instancia nueva. El módulo presenta una entrada principal mono en el índice 0 y una auxiliar mono en el índice 1. El adaptador usa el ID de clase, el rol de bus, el índice y el número de canales observado. Ambos buses muestran el mismo nombre. La asignación a `vst3-input.1` pertenece a este adaptador de referencia.
+
+Ambos SDK validan la conexión guardada del detector mono, señalan una discrepancia para una fuente estéreo y rechazan la entrada principal como destino. Un bloque nativo independiente compara cuatro muestras con la señal auxiliar aplicada. El módulo original también ejecuta su prueba habitual de parámetros mono.
+
+Para compilar los módulos VST3 de Windows, siga las [C++ construye instrucciones](../../../sdk/cpp/README.md#windows-native-module-smoke-test), compile el SDK de TypeScript y ejecute la comparación con los tres archivos compilados.
+
+```console
+cmake --build BUILD_DIR --config Release --target ostf_vst3_fixture_probe ostf_vst3_sidechain_fixture ostf_vst3_gain_fixture
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST3_SIDECHAIN_MODULE VST3_GAIN_MODULE
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## Validar las propuestas tipadas antes de enviarlas al complemento
 

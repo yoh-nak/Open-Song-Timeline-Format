@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3の補助入力を保存済みサイドチェーンと照合する
+
+Windowsの参照ホストでVST3を開き直し、実際のモノラル補助入力を両SDKで照合した。モノラルの送信元は一致し、ステレオの送信元とメイン入力は拒否された。VST3に補助信号を渡した4サンプルと、既存のゲイン試験も一致した。
+
 ## 保存済みサイドチェーンを実際の入力ポートと照合する
 
 TypeScriptとPythonのSDKで、ホストが観測したプラグイン、ポートID、チャンネル数を保存済み接続と照合できるようにした。Windowsで実CLAPを使って一致・幅の不一致・無効な接続を確認した。VST3とAUのライブ接続は未検証。

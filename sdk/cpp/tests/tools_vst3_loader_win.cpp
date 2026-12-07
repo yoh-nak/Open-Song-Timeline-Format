@@ -104,6 +104,8 @@ std::string classId(const TUID& id) {
 int wmain(int argc, wchar_t** argv) {
     bool fixture = false;
     bool parameterAudio = false;
+    bool sidechainAudio = false;
+    bool audioInputs = false;
     bool parameterSession = false;
     bool metadataSession = false;
     bool automationSession = false;
@@ -118,7 +120,7 @@ int wmain(int argc, wchar_t** argv) {
     const wchar_t* statePath = nullptr;
     const wchar_t* captureStatePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --parameter-session | --switch-session | --choice-session | --metadata-session | --automation-session | --automation-seek]] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --sidechain-audio | --parameter-session | --switch-session | --choice-session | --metadata-session | --automation-session | --automation-seek]] [--audio-inputs] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -128,6 +130,10 @@ int wmain(int argc, wchar_t** argv) {
             fixture = true;
         } else if (option == L"--parameter-audio" && !parameterAudio) {
             parameterAudio = true;
+        } else if (option == L"--sidechain-audio" && !sidechainAudio) {
+            sidechainAudio = true;
+        } else if (option == L"--audio-inputs" && !audioInputs) {
+            audioInputs = true;
         } else if ((option == L"--automation-session" || option == L"--automation-seek") && !automationSession) {
             automationSession = true;
             automationSeek = option == L"--automation-seek";
@@ -160,8 +166,9 @@ int wmain(int argc, wchar_t** argv) {
             captureStatePath = argv[++index];
         } else return usage();
     }
-    if ((parameterAudio || parameterSession || automationSession) && (!fixture || !selected.empty())) return usage();
-    if (int(parameterAudio) + int(parameterSession) + int(automationSession) > 1) return usage();
+    if ((parameterAudio || sidechainAudio || parameterSession || automationSession) && (!fixture || !selected.empty())) return usage();
+    if (audioInputs && !fixture && selected.empty()) return usage();
+    if (int(parameterAudio) + int(sidechainAudio) + int(parameterSession) + int(automationSession) > 1) return usage();
     const auto readBoundedFile = [](const wchar_t* path, std::string& output) {
         std::ifstream input(std::filesystem::path(path), std::ios::binary | std::ios::ate);
         const auto size = input.tellg();
@@ -297,12 +304,39 @@ int wmain(int argc, wchar_t** argv) {
         } else if (stage == draft::DiscoveryStage::queryInterface && result == kNoInterface && description.empty()) {
             ++ordinary;
             std::cout << "Ordinary VST3 class ID: " << id << '\n';
+            if (audioInputs) {
+                const auto count = component->getBusCount(Vst::kAudio, Vst::kInput);
+                if (count < 0 || count > 64) {
+                    ++probeErrors;
+                    std::cerr << "Invalid VST3 audio input bus count\n";
+                }
+                for (int32 busIndex = 0; count <= 64 && busIndex < count; ++busIndex) {
+                    Vst::BusInfo bus{};
+                    if (component->getBusInfo(Vst::kAudio, Vst::kInput, busIndex, bus) != kResultOk ||
+                        bus.mediaType != Vst::kAudio || bus.direction != Vst::kInput || bus.channelCount < 1 ||
+                        (bus.busType != Vst::kMain && bus.busType != Vst::kAux)) {
+                        ++probeErrors;
+                        std::cerr << "Invalid VST3 audio input bus " << busIndex << '\n';
+                        continue;
+                    }
+                    std::cout << "VST3 audio input: " << busIndex << ' ' << (bus.busType == Vst::kAux ? "aux" : "main")
+                              << ' ' << bus.channelCount << '\n';
+                }
+            }
             if (parameterAudio) {
                 if (const auto error = parameter_probe::check(*component)) {
                     ++probeErrors;
                     std::cerr << "VST3 parameter audio test failed: " << error << '\n';
                 } else {
                     std::cout << "VST3 gain audio samples: 35% -> 25.5% -> 35%\n";
+                }
+            }
+            if (sidechainAudio) {
+                if (const auto error = parameter_probe::checkSidechain(*component)) {
+                    ++probeErrors;
+                    std::cerr << "VST3 auxiliary input test failed: " << error << '\n';
+                } else {
+                    std::cout << "VST3 auxiliary input matched four audio samples\n";
                 }
             }
             const auto capture = [&] {
@@ -361,5 +395,6 @@ int wmain(int argc, wchar_t** argv) {
     std::cout << "OSTF Tools components: " << discovered << "; ordinary audio components: " << ordinary << '\n';
     if (probeErrors > 0) return 4;
     if (fixture && selected.empty()) return discovered == 1 && ordinary == 1 ? 0 : 1;
+    if (audioInputs) return matched == 1 && ordinary == 1 ? 0 : 3;
     return discovered > 0 ? 0 : 3;
 }

@@ -353,9 +353,11 @@ jobs:
           $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-validator'
           cmake -S sdk/cpp -B "$work/vst3" -DOSTF_CPP_BUILD_VST3_TEST_FIXTURES=ON `
             "-DOSTF_CPP_VST3_SDK_ROOT=$env:GITHUB_WORKSPACE/vst3-headers"
-          cmake --build "$work/vst3" --config Release --target ostf_vst3_fixture_probe ostf_vst3_gain_fixture
+          cmake --build "$work/vst3" --config Release --target ostf_vst3_fixture_probe ostf_vst3_gain_fixture ostf_vst3_sidechain_fixture
           $vst3Probe = "$work/vst3/Release/ostf_vst3_fixture_probe.exe"
           $vst3Module = "$work/vst3/Release/ostf_vst3_gain_fixture.vst3"
+          python examples/sdk/tools-editing/check_vst3_sidechain_binding.py `
+            $vst3Probe "$work/vst3/Release/ostf_vst3_sidechain_fixture.vst3" $vst3Module
           $clapProbe = "$work/adapter/Release/portable_dsp_clap_test.exe"
           $clapModule = "$work/adapter/Release/portable_dsp_gain_clap.clap"
           $pipeChecker = 'examples/sdk/tools-editing/check_parameter_pipe.py'

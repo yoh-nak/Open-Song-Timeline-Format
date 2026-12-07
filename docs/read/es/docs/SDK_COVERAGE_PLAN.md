@@ -701,7 +701,7 @@ La prueba de edición guarda dos conexiones de detector hacia instancias separad
 
 La referencia de Windows rechaza una fuente declarada como estéreo para un detector mono activo antes de enviar audio. La comprobación del número de canales también se aplica cuando el WAV asociado es mono y el ID de puerto coincide. Python, JavaScript y el verificador de evidencias sin conexión rechazan el mismo archivo guardado.
 
-TypeScript y Python comparan una cadena lateral guardada con los metadatos de entrada nativa que proporciona el anfitrión. La referencia de CLAP en Windows realiza esta comprobación antes de enviar audio al detector. Queda pendiente verificar conexiones reales con VST3 y AU. [Comprobación de entrada nativa](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input)
+TypeScript y Python comparan una cadena lateral guardada con los metadatos de entrada nativa del anfitrión. En Windows se verificaron CLAP y VST3. La prueba de VST3 observó entradas mono principal y auxiliar separadas. Ambos SDK rechazaron una fuente estéreo para la entrada auxiliar mono y una conexión a la entrada principal. La cadena lateral de AU aún no se ha verificado con una unidad real. [Comprobación de entrada nativa](../sdk/API_REFERENCE.md#check-a-saved-sidechain-against-a-live-native-input)
 
 El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalado y devuelve el nombre del WAV nuevo y los metadatos de procesamiento. La comprobación por entrada y salida estándar en Windows coincidió con toda la salida de la CLI directa para distintos tamaños de bloque y verificó que las bibliotecas antiguas omiten la operación. [Compresor PCM16 local](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 

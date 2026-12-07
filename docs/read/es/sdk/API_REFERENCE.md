@@ -1607,7 +1607,7 @@ Llamada `project.inspectNativeSidechainBinding(connectionId, port)` o, en Python
 
 El resultado es `matched`, `disabled`, `device-mismatch`, `port-mismatch` o `width-mismatch`. La comparación comprueba el procesador nativo guardado y la identidad del plug-in, luego el ID del puerto y el número de canales de origen, y al final el indicador de conexión activa. Una entrada inválida produce `SDK.INVALID_ARGUMENT`. Una conexión ausente para ese dispositivo, un enrutamiento de Production no disponible o un ciclo producen `SDK.UNRESOLVED_RESOURCE`. El SDK compara los metadatos suministrados. El anfitrión sigue a cargo del descubrimiento y la activación de puertos, la conversión de audio y el procesamiento.
 
-La descripción del puerto admite identidades CLAP, VST3 y AU. La prueba de referencia usa una entrada en CLAP. [Reproducción de referencia](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor)
+La descripción del puerto acepta identidades CLAP, VST3 y AU. Los ensayos de referencia usan entradas reales CLAP y VST3. La cadena lateral de AU aún no se ha verificado. [Reproducción CLAP](portable-dsp/README.md#try-the-optional-clap-sidechain-compressor) · [Reproducción VST3](../examples/sdk/tools-editing/README.md#check-a-live-vst3-auxiliary-input)
 
 <a id="edit-a-saved-sidechain-connection-gain"></a>
 ## Editar la ganancia guardada de una conexión de cadena lateral
