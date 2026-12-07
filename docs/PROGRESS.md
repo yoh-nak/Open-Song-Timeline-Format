@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Sendで検出用Busへ送る経路をVisit編集で保持する
+
+トラックのメイン出力をマスターに残し、Sendで検出用Busへ送る構成を検証した。WindowsのJavaScript・Pythonで110ステレオフレームを照合し、Sendのゲインはどちらの取り出し位置でも適用され、トラックのフェーダーとパンはフェーダー後のSendにだけかかることを確認した。ミュートやSend無効化でその枝だけが外れ、指定解除の保存とUndoでもSendとメイン出力を保持した。
+
 ## 入れ子のBusを通る検出経路をVisit編集で保持する
 
 2本のトラックを内側のBusでまとめてクリップし、外側のBusで3本目と合流させた。内側のBusのフェーダー、パン、ミュートはその枝にだけ作用した。WindowsのJavaScript・Pythonで110ステレオフレームと保存・Undoを照合し、内側のオートメーションも保持した。循環する配線は拒否した。

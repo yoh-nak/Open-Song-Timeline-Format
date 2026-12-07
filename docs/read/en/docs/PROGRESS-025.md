@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2496
+[All entries](PROGRESS.md) · 2401–2497
+
+<a id="sendで検出用busへ送る経路をvisit編集で保持する"></a>
+## Preserve a Send to the detector Bus in Visit edits
+
+We kept the track’s main output on the master and routed its Send to the detector Bus. The Windows JavaScript and Python references compared 110 stereo frames. Send gain applied at both tap positions. Track gain and pan applied only to the post-fader Send. Muting the track or disabling the Send removed its contribution. Save and Undo for the cleared repeat override preserved the Send and separate main output.
 
 <a id="入れ子のbusを通る検出経路をvisit編集で保持する"></a>
 ## Preserve nested detector Buses in Visit edits

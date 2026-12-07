@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2496
+[Todos los registros](PROGRESS.md) · 2401–2497
+
+<a id="sendで検出用busへ送る経路をvisit編集で保持する"></a>
+## Conservar un envío al bus detector al editar una Visit
+
+La salida principal de la pista siguió conectada al máster y su envío alimentó el bus detector. Las referencias JavaScript y Python en Windows cotejaron 110 fotogramas estéreo. La ganancia del envío se aplicó en ambas tomas. El fader y paneo de la pista solo se aplicaron al envío posterior al fader. Silenciar la pista o deshabilitar el envío quitó su contribución. Guardar y deshacer preservó el envío y la salida principal separada.
 
 <a id="入れ子のbusを通る検出経路をvisit編集で保持する"></a>
 ## Conservar buses detectores anidados al editar una Visit

@@ -830,6 +830,8 @@ The Visit writers accept more than two direct stereo input tracks on a detector 
 
 The Visit writers also preserve nested stereo Bus outputs on the detector path. In the Windows fixture, an inner Bus clips the first two tracks and applies its own mute, gain and pan before the detector Bus adds the third track. Both SDKs check both taps, step automation on the inner Bus, explicit repeat silence, revision-checked Save and exact Undo. They reject a cycle and an inner Bus with only one input in this routing subset.
 
+The detector path can also receive an enabled stereo Send. Both Windows reference hosts verify the saved Send gain and pre- or post-fader position against a track with a separate master output. Disabling the Send or muting the source removes only its contribution to the detector. The repeat override edit preserves the Send and its separate output through Save and exact Undo.
+
 The reviewed Save and Undo fixture also includes that pinned FIR graph. Both reference hosts reopen the saved change, exact Undo snapshot, and competing edit, then run the FIR with the same explicit input. They check that the new evidence references the updated DSP document and that a stale DSP Production pin prevents reopen even with matching Manifest and evidence digests.
 
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
