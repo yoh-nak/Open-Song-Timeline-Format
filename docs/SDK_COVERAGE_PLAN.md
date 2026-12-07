@@ -747,6 +747,8 @@ A second move fixture spans a change from 128 BPM to 96 BPM. Both SDKs compute t
 
 The overlap fixture moves two ordinary regions to the same Tick interval and preserves both WAVs and authored fade fields. Both SDKs return the same packaged bytes. The shared Production region validator rejects a saved fade total beyond the region duration, and a move in a project with a managed Audio Take Group is refused.
 
+The device-free overlap fixture renders both reopened regions at 48 kHz with their saved linear Tick fades. It adds the two contributions and rounds the sum once to signed 16-bit PCM. The JavaScript and Python references match all 47 stereo frames, including hand-checked samples at the fade boundaries. Its source resampling holds the preceding sample.
+
 The release fixture now resolves the stereo program and mono detector through separate WAV bindings with distinct saved source offsets. The Windows host checks their crops, the output sample by sample across block sizes, and exact recovery to the saved stereo program.
 
 The JavaScript and Python SDKs independently reopen the same saved route and WAV slices. The Windows exercise verifies the crop identities and compares all 4500 frames of stereo Float32 output from two native CLAP processes byte for byte.

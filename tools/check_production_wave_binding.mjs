@@ -36,6 +36,43 @@ function renderReferencePcm(project, placed, limits) {
   }
   return rendered;
 }
+
+function renderFadedOverlap(project, limits) {
+  const document = JSON.parse(Buffer.from(project.readMember("mix/production.json").copyBytes()));
+  const placed = project.inspectNativeAudioRegionPlacements(["take-region", "room-region"], 64);
+  const [start, tick, end] = readCoreSourceFramePositions(project.score.original.copyBytes(), [0, 1, 2], 48_000, limits.maxExpandedBytes, 64);
+  assert.deepEqual([start.sampleFrame, tick.numerator, tick.denominator, end.numerator, end.denominator], [0, "375", "16", "375", "8"]);
+  const unit = Number(tick.numerator);
+  const stride = Number(tick.denominator);
+  const frames = Math.ceil(2 * unit / stride);
+  const mixed = Array.from({ length: frames }, () => [0, 0]);
+  for (const [index, row] of document.audioRegions.entries()) {
+    const position = placed[index];
+    assert.deepEqual([position.start.sourceTick, position.end.sourceTick, row.gainDb, row.mute, row.fadeOutTicks], [0, 2, 0, false, 1]);
+    const wav = project.resolveResource(position.documentPath, "productionAsset", position.sourceAssetId);
+    const wave = inspectPcmWave(wav);
+    assert.ok(wave?.bits === 16 && wave.sampleRate === position.sampleRateHz && [1, 2].includes(wave.channels));
+    const pcm = Buffer.from(wav.copyBytes());
+    for (let frame = 0; frame < frames; frame++) {
+      const sourceFrame = position.sourceStartFrame + Math.floor(frame * position.sampleRateHz / 48_000);
+      assert.ok(sourceFrame < position.sourceStartFrame + position.sourceFrameCount);
+      const offset = wave.dataOffset + sourceFrame * wave.channels * 2;
+      const at = frame * stride;
+      const fadeIn = row.fadeInTicks ? at : unit;
+      const weight = Math.min(unit, fadeIn, 2 * unit - at);
+      mixed[frame][0] += pcm.readInt16LE(offset) * weight;
+      mixed[frame][1] += pcm.readInt16LE(offset + (wave.channels - 1) * 2) * weight;
+    }
+  }
+  const output = Buffer.alloc(frames * 4);
+  for (const [frame, pair] of mixed.entries()) {
+    for (const [channel, value] of pair.entries()) {
+      output.writeInt16LE(Math.floor((2 * value + unit) / (2 * unit)), frame * 4 + channel * 2);
+    }
+  }
+  return output;
+}
+
 async function checkRevisionGuardedEdit({ database, limits, original, expectedBytes, competitor, historyId, stage }) {
   const storage = async action => {
     const connection = new SqliteEfficientCheckpointStorage(database, limits.maxArchiveBytes);
@@ -181,6 +218,14 @@ for (const test of cases) {
     const original = await readFile(join(directory, "active-evidence.ostfp"));
     const restored = await restoreCandidateHistorySnapshot(edited.copyBytes(), test.limits, test.review?.historyId ?? "reviewed", test.limits);
     assert.deepEqual(Buffer.from(restored.output.copyBytes()), original);
+  }
+  if (test.name === "overlap-render") {
+    const roomWave = await readFile(join(directory, "mix-room.wav"));
+    const full = await bindOstfpProductionWave(edited.copyBytes(), await edited.identify(), test.limits,
+      "room", "pkg-room", "recordings/room.wav", roomWave);
+    const moved = await stageOstfpNativeAudioRegionMove(full.copyBytes(), await full.identify(), test.limits, "room-region", 0, 64);
+    const after = await inspectEditionOstfp(moved.copyBytes(), test.limits);
+    await writeFile(join(directory, "overlap-render-js.pcm"), renderFadedOverlap(after, test.limits), { flag: "wx" });
   }
   if (test.name === "faded-overlap") {
     const roomWave = await readFile(join(directory, "room-source.wav"));

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 重なる音声リージョンのフェードをPCMで照合する
+
+移動後の二つのリージョンを開き直し、保存済みの線形フェードを適用して加算した。48 kHzのステレオPCM 47フレームがJavaScriptとPythonで一致し、フェード開始・折り返し・終端付近のサンプルを期待値と照合した。
+
 ## 重なる音声リージョンの移動でフェード設定を保持する
 
 通常の二つのリージョンを同じ区間に重ね、保存済みのフェードとWAVを両SDKで保持した。フェードの合計がリージョン長を超える場合は該当項目を示して拒否し、Audio Take Groupが管理するリージョンも編集対象外として確認した。

@@ -1,4 +1,7 @@
 {
+  "重なる音声リージョンのフェードをPCMで照合する": "在 PCM 中核验重叠音频区段的淡变",
+  "移動後の二つのリージョンを開き直し、保存済みの線形フェードを適用して加算した。48 kHzのステレオPCM 47フレームがJavaScriptとPythonで一致し、フェード開始・折り返し・終端付近のサンプルを期待値と照合した。": "移动后重新打开两个区段，应用已保存的线性淡变后相加。JavaScript 和 Python 的 48 kHz 立体声 PCM 共 47 帧全部一致，淡变起点、转折和终点附近的采样值符合预期。",
+  "The device-free overlap fixture renders both reopened regions at 48 kHz with their saved linear Tick fades. It adds the two contributions and rounds the sum once to signed 16-bit PCM. The JavaScript and Python references match all 47 stereo frames, including hand-checked samples at the fade boundaries. Its source resampling holds the preceding sample.": "无设备的重叠测试按已保存的线性 Tick 淡变，将重新打开的两个区段渲染为 48 kHz 输出。先将两路相加，再一次性舍入为有符号 16 位 PCM。JavaScript 和 Python 参考结果的 47 个立体声帧全部一致，包括手工核对的淡变边界采样值。源采样率转换保持前一个采样值。",
   "Ordinary Audio Regions may overlap. Their authored fade lengths and source windows are preserved. Invalid saved fades yield": "普通音频区段可以重叠。保留已保存的淡变长度和源范围。无效淡变返回",
   "The overlap fixture moves two ordinary regions to the same Tick interval and preserves both WAVs and authored fade fields. Both SDKs return the same packaged bytes. The shared Production region validator rejects a saved fade total beyond the region duration, and a move in a project with a managed Audio Take Group is refused.": "重叠测试将两个普通区段移到同一 Tick 区间，并保留两份 WAV 和已保存的淡变字段。两种 SDK 返回的包字节一致。共享 Production 验证拒绝淡变总长度超过区段长度的情况，也拒绝在有受管理音频分组的项目中移动区段。",
   "with a pointer to the relevant field. Audio Take Groups remain outside this editing scope, and the candidate does not add a crossfade.": "并附相关字段指针。音频分组超出此次编辑范围，候选包不会添加交叉淡变。",

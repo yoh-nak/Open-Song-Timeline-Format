@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2451
+[Todos los registros](PROGRESS.md) · 2401–2452
+
+<a id="重なる音声リージョンのフェードをpcmで照合する"></a>
+## Comparar en PCM los fundidos de regiones solapadas
+
+Se volvieron a abrir las dos regiones después del movimiento y se sumaron con sus fundidos lineales guardados. JavaScript y Python coincidieron en los 47 cuadros PCM estéreo a 48 kHz. Las muestras cerca del inicio, el cambio de pendiente y el final coincidieron con los valores esperados.
 
 <a id="重なる音声リージョンの移動でフェード設定を保持する"></a>
 ## Conservar los fundidos al mover regiones de audio solapadas

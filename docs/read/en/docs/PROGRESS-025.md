@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2451
+[All entries](PROGRESS.md) · 2401–2452
+
+<a id="重なる音声リージョンのフェードをpcmで照合する"></a>
+## Compare overlapping region fades in PCM
+
+The two moved regions were reopened and summed with their saved linear fades. JavaScript and Python matched all 47 stereo PCM frames at 48 kHz. Samples near the fade start, turn and end matched the expected values.
 
 <a id="重なる音声リージョンの移動でフェード設定を保持する"></a>
 ## Preserve fades when moving overlapping Audio Regions
