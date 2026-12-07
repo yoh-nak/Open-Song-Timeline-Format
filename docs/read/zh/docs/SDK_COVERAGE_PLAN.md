@@ -125,6 +125,8 @@ CLAP 参考宿主以三种分块方式重放 640 帧的原生音符事件，将�
 
 CLAP 对比使用发送给 C ABI 渲染器的同一音符程序生成时间轴。图中将音高和增益事件标在源帧轴上，并区分释放尾音与立即停止。Linux 和 Windows 的 CLAP 工作流会将重新生成的试听时间轴与手册插图对比。
 
+试听时间轴在同一帧轴上显示实测 CLAP PCM24 峰值。对比保留每个 384 帧窗口内跨双声道的最大绝对 PCM 整数值。Windows 上的 176 个窗口均与独立 WAV 检查工具一致。
+
 可选的八声部计时测试在 128 个连续立体声块中核对直接处理与 CLAP 采样一致，每块包含 128 个指定目标的音量事件。文档中的 Windows 用时包含操作系统调度。 [高密度音符音量基准测试](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 OSTF Tools 的 Node.js 参考宿主使用模拟后端验证一个插件参数的编辑与撤销。示例复用 SDK 提案格式。原生适配器及已保存项目的互操作仍待验证。 [范围和示例](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

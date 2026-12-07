@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2366
+[All entries](PROGRESS.md) · 2301–2367
+
+<a id="ノート図とwavの実測ピークを同じ軸で確認する"></a>
+## Compare the note timeline and measured WAV peaks on one axis
+
+The audition measures the maximum absolute PCM24 sample in every 384-frame window and plots it on the note timeline. An independent WAV inspector agreed with all 176 windows on Windows, including the silence after the chord and after the final choke. The formal release remains on hold.
 
 <a id="試聴版のノートイベントをフレーム軸で図示する"></a>
 ## Draw the audition note events on a frame timeline

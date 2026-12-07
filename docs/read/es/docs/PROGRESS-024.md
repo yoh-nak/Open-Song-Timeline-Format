@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2366
+[Todos los registros](PROGRESS.md) · 2301–2367
+
+<a id="ノート図とwavの実測ピークを同じ軸で確認する"></a>
+## Comparar notas y picos WAV medidos en el mismo eje
+
+La escucha mide el máximo absoluto del PCM24 en ventanas de 384 cuadros y lo dibuja en la línea temporal de notas. En Windows, un inspector WAV independiente coincidió en las 176 ventanas y confirmó el silencio tras el acorde y tras el corte final. El lanzamiento formal sigue en pausa.
 
 <a id="試聴版のノートイベントをフレーム軸で図示する"></a>
 ## Dibujar los eventos de la escucha sobre una línea de cuadros

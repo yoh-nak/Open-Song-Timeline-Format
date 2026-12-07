@@ -3772,7 +3772,9 @@ Add `--audition` to render a 1.408-second version. It stretches the note timings
 
 The output directory also contains `notes.svg`, drawn from the C ABI note program. Each row follows one note ID. Frequency and gain changes are marked at their authored frame. The pale segment continues through the release after note-off. A red mark shows an immediate choke.
 
-![Frame-by-frame timeline for the five audition notes, showing pitch and gain changes, release tails and chokes](examples/clap/audition-note-timeline.svg)
+The bottom row shows the maximum absolute sample in each window of the saved CLAP PCM24 WAV, across both channels. The audition uses 384 frames per window (8 ms). `peaks.json` keeps the exact PCM codes; the figure rounds their linear full-scale fractions for display.
+
+![Five audition note lanes and measured PCM24 peaks on the same frame axis](examples/clap/audition-note-timeline.svg)
 
 <a name="measure-polyphonic-clap"></a>
 

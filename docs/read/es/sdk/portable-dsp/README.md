@@ -3909,7 +3909,9 @@ Añade `--audition` para renderizar una versión de 1,408 segundos. Esta opción
 
 El directorio de salida también contiene `notes.svg`, generado a partir del programa de notas de la ABI de C. Cada fila sigue un ID de nota. El tono y la ganancia se marcan en el cuadro indicado. El segmento claro muestra la liberación tras el apagado y la marca roja indica un corte inmediato.
 
-![Línea temporal de las cinco notas con cambios de tono y ganancia, liberación y corte](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
+La fila inferior muestra la muestra de mayor valor absoluto de cada ventana del WAV PCM24 de CLAP, considerando ambos canales. La escucha usa ventanas de 384 cuadros (8 ms). `peaks.json` conserva los códigos PCM exactos y la figura redondea las fracciones lineales de la escala completa.
+
+![Cinco notas de la escucha y picos PCM24 medidos en el mismo eje](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
 
 <a name="measure-polyphonic-clap"></a>
 

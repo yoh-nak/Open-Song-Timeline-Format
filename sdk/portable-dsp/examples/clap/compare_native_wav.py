@@ -55,6 +55,19 @@ def read_pcm(path, width, frames):
     return [int.from_bytes(raw[i:i + width], "little", signed=True) for i in range(0, len(raw), width)]
 
 
+def measure_peaks(samples, frames):
+    window = (frames + 175) // 176
+    windows = []
+    for start in range(0, frames, window):
+        length = min(window, frames - start)
+        first = start * CHANNELS
+        last = (start + length) * CHANNELS
+        windows.append({"startFrame": start, "frames": length,
+                        "peakPcmCode": max(map(abs, samples[first:last]))})
+    return {"sampleRateHz": RATE, "channels": CHANNELS, "sampleBits": 24,
+            "framesPerWindow": window, "windows": windows}
+
+
 def compare(host, plugin, library, output, *, audition=False):
     host_mode = "--sine-native-audition" if audition else "--sine-native-pcm"
     rendered = subprocess.check_output([host, plugin, host_mode], text=True, timeout=30)
@@ -89,7 +102,10 @@ def compare(host, plugin, library, output, *, audition=False):
         if not any(from_clap[(final_on + 1) * CHANNELS:final_choke * CHANNELS]) or any(from_clap[final_choke * CHANNELS:]):
             raise ValueError(f"PCM{bits} does not contain the final note followed by silence")
         print(f"PCM{bits}: {frames} stereo frames, largest difference {worst} PCM code(s)")
-    write_note_timeline(output / "notes.svg", notes)
+        if bits == 24:
+            peaks = measure_peaks(from_clap, frames)
+    (output / "peaks.json").write_text(json.dumps(peaks, indent=2) + "\n", encoding="utf-8")
+    write_note_timeline(output / "notes.svg", notes, peaks)
 
 
 def main():
@@ -98,7 +114,7 @@ def main():
     parser.add_argument("plugin", type=Path, help="Built portable_dsp_sine_native_clap module")
     parser.add_argument("library", type=Path, help="Installed Portable DSP C ABI library")
     parser.add_argument("--audition", action="store_true", help="Stretch the note timings for listening")
-    parser.add_argument("--output", type=Path, help="Create this directory and keep the WAVs, note program and timeline")
+    parser.add_argument("--output", type=Path, help="Create this directory and keep the WAVs, note program, peaks and timeline")
     args = parser.parse_args()
     paths = [path.resolve(strict=True) for path in (args.host, args.plugin, args.library)]
     if args.output is None:

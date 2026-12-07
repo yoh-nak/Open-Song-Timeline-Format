@@ -1,4 +1,7 @@
 {
+  "The audition timeline also displays the measured CLAP PCM24 peak on that axis. The comparison keeps the exact maximum absolute PCM code across both channels per 384-frame window. The Windows audition's 176 windows matched the independent WAV inspector.": "试听时间轴在同一帧轴上显示实测 CLAP PCM24 峰值。对比保留每个 384 帧窗口内跨双声道的最大绝对 PCM 整数值。Windows 上的 176 个窗口均与独立 WAV 检查工具一致。",
+  "ノート図とWAVの実測ピークを同じ軸で確認する": "在同一时间轴对照音符与实测 WAV 峰值",
+  "試聴版のPCM24 WAVから384フレームごとの最大絶対振幅を測り、ノート図の同じフレーム軸に重ねた。Windowsで176区間を独立したWAV検査ツールと照合し、和音の後と最後のチョーク後の無音も確認した。正式リリースは保留。": "从试听 PCM24 WAV 测量每 384 帧的最大绝对振幅并绘制在音符时间轴上。Windows 下用独立 WAV 检查工具核对了 176 个窗口，并确认和弦后及最后一次立即停止后的静音。正式发布仍暂缓。",
   "The CLAP comparison writes a note timeline from the same program it sends to the C ABI renderer. The diagram places pitch and gain events on the source frame axis and distinguishes release tails from chokes. The Linux and Windows CLAP jobs compare the regenerated audition timeline with the figure in the manual.": "CLAP 对比使用发送给 C ABI 渲染器的同一音符程序生成时间轴。图中将音高和增益事件标在源帧轴上，并区分释放尾音与立即停止。Linux 和 Windows 的 CLAP 工作流会将重新生成的试听时间轴与手册插图对比。",
   "WAV比較で使うノートプログラムから、発音、音程とゲインの変更、リリース、チョークのフレーム位置を表示するSVGを生成した。マニュアルに試聴版の図を掲載し、GitHub検証で同じ図を再生成して照合する。正式リリースは保留。": "从 WAV 对比所用的音符程序生成 SVG，显示音符开启、音高和增益变化、释放及立即停止的帧位置。手册加入了试听插图，GitHub 检查会重新生成并对比。正式发布仍暂缓。",
   "試聴版のノートイベントをフレーム軸で図示する": "在帧时间轴上绘制试听音符事件",

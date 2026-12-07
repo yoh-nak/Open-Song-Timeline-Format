@@ -3909,7 +3909,9 @@ python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output
 
 出力先の `notes.svg` は、C ABI用のノートプログラムから描いたタイムラインです。各行は1つのノートIDに対応します。音程・ゲインの変更は指定フレームに示し、ノートオフ後のリリース区間は淡色、すぐに消音するチョークは赤で示します。
 
-![試聴版の5音について、音程・ゲインの変更位置とリリース、チョークを示すフレーム軸](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
+下段は、保存したCLAPのPCM24 WAVから区間ごとに求めた、両チャンネルの最大絶対振幅です。試聴版は384フレーム（8 ms）ごとに集計します。正確なPCM値は `peaks.json` に保存し、図ではフルスケールに対する線形の比率を丸めて表示します。
+
+![試聴版の5音とPCM24 WAVの実測ピークを並べたフレーム軸](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
 
 <a name="measure-polyphonic-clap"></a>
 

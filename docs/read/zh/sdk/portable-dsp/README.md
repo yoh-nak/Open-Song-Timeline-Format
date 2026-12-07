@@ -3909,7 +3909,9 @@ python examples/clap/compare_native_wav.py "$host" "$module" "$library" --output
 
 输出目录还包含根据 C ABI 音符程序生成的 `notes.svg`。每行对应一个音符 ID。音高和增益变化标在指定帧上。浅色区段表示音符关闭后的释放，红色标记表示立即停止。
 
-![五个试听音符的帧时间轴，显示音高和增益变化、释放以及立即停止](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
+底行显示已保存的 CLAP PCM24 WAV 在每个窗口内跨两个声道的最大绝对样本。试听版本每个窗口为 384 帧（8 ms）。`peaks.json` 保存精确的 PCM 整数值，图中显示四舍五入后的线性满刻度比值。
+
+![同一帧轴上的五个试听音符和实测 PCM24 峰值](../../../../../sdk/portable-dsp/examples/clap/audition-note-timeline.svg)
 
 <a name="measure-polyphonic-clap"></a>
 
