@@ -135,6 +135,8 @@ Both SDKs independently decode the bound PCM24 WAV before running the graph. The
 
 The audition comparison exports the saved-graph render as `output.wav`. JavaScript checks every PCM24 sample against its render and the standalone WAV inspector checks peaks. [Audition output](../sdk/portable-dsp/README.md#clap-audition-ostfp)
 
+The saved-project preview compares the bound source and rendered WAV on aligned 384-frame windows. Windows cross-checked per-channel peak and RMS values for both recordings over all 176 windows. [Saved-project level comparison](../sdk/portable-dsp/README.md#clap-audition-ostfp-levels)
+
 The optional eight-voice timing probe verifies identical direct and CLAP samples over 128 consecutive stereo blocks with 128 addressed volume events per block. The documented Windows timings include OS scheduling. [Dense note-volume benchmark](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 The Node.js OSTF Tools reference host checks one plug-in parameter edit and Undo on a simulated backend. This example reuses the SDK proposal envelope. Native adapters and saved project interoperability remain open. [Scope and example](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

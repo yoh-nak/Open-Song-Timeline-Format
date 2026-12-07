@@ -218,8 +218,10 @@ jobs:
             "$work/install/lib/libportable_dsp_c.so" --audition "$work/audition/clap-24.wav" \
             "$work/effects/high-pass-half-gain.wav" --output-directory "$project"
           (cd sdk/typescript && node --input-type=module - "$project" --audition < ../../examples/sdk/compare-high-pass-biquad.mjs)
+          PYTHONPATH=sdk/python/src python -B examples/sdk/preview-ostfp-audition.py \
+            "$project" "$work/wav-tool/portable_dsp_wav_gain" "$work/audition-levels"
           PYTHONPATH=sdk/python/src python -B examples/sdk/test_compare_high_pass_biquad.py \
-            "$project" "$work/wav-tool/portable_dsp_wav_gain"
+            "$project" "$work/audition-levels"
           PYTHONPATH=sdk/python/src python -B -m ostf_sdk.validate_cli --auto "$project/filter.ostfp"
           node sdk/typescript/bin/ostf-validate.mjs --auto "$project/filter.ostfp"
       - uses: actions/upload-artifact@v4
@@ -231,6 +233,9 @@ jobs:
             ${{ runner.temp }}/portable-dsp-clap/audition-project/output.f64le
             ${{ runner.temp }}/portable-dsp-clap/audition-project/output.wav
             ${{ runner.temp }}/portable-dsp-clap/audition-project/receipt.json
+            ${{ runner.temp }}/portable-dsp-clap/audition-levels/source.wav
+            ${{ runner.temp }}/portable-dsp-clap/audition-levels/levels.json
+            ${{ runner.temp }}/portable-dsp-clap/audition-levels/levels.svg
           if-no-files-found: error
 
   portable-dsp-clap-validator:

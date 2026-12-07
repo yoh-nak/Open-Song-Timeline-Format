@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2371
+[Todos los registros](PROGRESS.md) · 2301–2372
+
+<a id="ostfpの処理前後を同じ時間軸で比較する"></a>
+## Comparar el audio OSTFP antes y después del procesamiento
+
+Se añadió un ejemplo que mide el WAV vinculado en OSTFP y el WAV renderizado en ventanas alineadas de 384 cuadros. En Windows, los cálculos independientes confirmaron los picos y el RMS de ambos archivos en las 176 ventanas. El SVG usa escalas comunes de tiempo y amplitud. El JSON registra las mediciones y las huellas SHA-256. La publicación formal sigue en pausa.
 
 <a id="ostfpの再現音をwavで試聴する"></a>
 ## Escuchar como WAV la salida del OSTFP guardado

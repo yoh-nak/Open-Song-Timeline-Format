@@ -3976,6 +3976,18 @@ JavaScript also decodes the bound PCM24 WAV before rendering and compares its Fl
 
 Listen to `output.wav` in the comparison directory. It contains the saved-graph output at 48 kHz, stereo PCM24. The receipt records its SHA-256, and JavaScript compares its decoded samples with the rounded output of its own Float64 render. When the Linux workflow passes, its `portable-dsp-ostfp-audition` artifact contains the WAV, OSTFP and receipt.
 
+<a id="clap-audition-ostfp-levels"></a>
+
+### Compare the archived source and the rendered WAV
+
+Measure both WAVs with the standalone inspector. The preview resolves the dry recording from the Core binding and checks both WAV identities against the render receipt.
+
+```sh
+python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition-levels
+```
+
+The preview writes the archived source to `source.wav`. The bars in `levels.svg` show peak and the lines show RMS on the same time and amplitude scales. `levels.json` records both measurements for each channel and 384-frame window, together with the project and WAV hashes. On Windows, whole-file RMS per channel was 0.08593 before processing and 0.02150 after processing, on a normalized linear scale.
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 ## Measure 128 pitch bends per block

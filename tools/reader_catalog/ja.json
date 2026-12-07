@@ -1,4 +1,6 @@
 {
+  "Saved-project level comparison": "保存プロジェクトの音量比較",
+  "The saved-project preview compares the bound source and rendered WAV on aligned 384-frame windows. Windows cross-checked per-channel peak and RMS values for both recordings over all 176 windows.": "保存プロジェクトのプレビューは、紐付けられた元WAVと出力WAVを同じ384フレーム区間で比較します。Windowsで両音声・両チャンネルのピークとRMSを176区間すべてで照合しました。",
   ". JavaScript checks every PCM24 sample against its render and the standalone WAV inspector checks peaks.": "へ書き出します。JavaScriptは全PCM24サンプルを自分の処理結果と照合し、単体のWAV検査ツールがピークを確認します。",
   "Audition output": "試聴用の出力",
   "The audition comparison exports the saved-graph render as": "比較例は保存したグラフの処理結果を",

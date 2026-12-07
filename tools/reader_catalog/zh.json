@@ -1,4 +1,8 @@
 {
+  "Saved-project level comparison": "已保存项目的电平对照",
+  "The saved-project preview compares the bound source and rendered WAV on aligned 384-frame windows. Windows cross-checked per-channel peak and RMS values for both recordings over all 176 windows.": "预览在相同的 384 帧区间比较绑定的原始 WAV 和渲染后的 WAV。在 Windows 上核对了两个录音的各声道峰值和 RMS，覆盖全部 176 个区间。",
+  "OSTFPに紐付いた元WAVと再処理後のWAVを、同じ384フレーム区間で計測する例を追加した。Windowsで両音声のピークとRMSを176区間すべてで独立に照合した。SVGは共通の時間軸と振幅スケールで比較し、JSONには計測値とファイルのSHA-256を記録する。正式リリースは保留。": "新增示例在同一组 384 帧区间测量 OSTFP 绑定的源 WAV 和渲染后的 WAV。在 Windows 上独立核对了两个文件全部 176 个区间的峰值和 RMS。SVG 使用统一的时间轴和振幅刻度，JSON 记录测量值与文件 SHA-256。正式发布继续暂缓。",
+  "OSTFPの処理前後を同じ時間軸で比較する": "在同一时间轴对比 OSTFP 处理前后",
   ". JavaScript checks every PCM24 sample against its render and the standalone WAV inspector checks peaks.": "。JavaScript 逐个核对 PCM24 采样，独立的 WAV 检查工具核对峰值。",
   "Audition output": "试听输出",
   "The audition comparison exports the saved-graph render as": "对照示例将已保存处理图的输出导出为",

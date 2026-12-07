@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPの処理前後を同じ時間軸で比較する
+
+OSTFPに紐付いた元WAVと再処理後のWAVを、同じ384フレーム区間で計測する例を追加した。Windowsで両音声のピークとRMSを176区間すべてで独立に照合した。SVGは共通の時間軸と振幅スケールで比較し、JSONには計測値とファイルのSHA-256を記録する。正式リリースは保留。
+
 ## OSTFPの再現音をWAVで試聴する
 
 OSTFPを開き直して処理した音をPCM24の `output.wav` に出力するようにした。WindowsでJavaScriptの再処理結果と全サンプルを照合し、独立したWAV検査ツールとも384フレーム単位の176区間でピークが一致した。比較記録のハッシュも更新したWAV改変を検出した。正式リリースは保留。

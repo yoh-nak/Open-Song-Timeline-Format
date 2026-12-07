@@ -135,6 +135,8 @@ OSTFPの比較例は、試聴WAVと同じフィルター・ゲインのグラフ
 
 比較例は保存したグラフの処理結果を `output.wav`へ書き出します。JavaScriptは全PCM24サンプルを自分の処理結果と照合し、単体のWAV検査ツールがピークを確認します。 [試聴用の出力](../sdk/portable-dsp/README.md#clap-audition-ostfp)
 
+保存プロジェクトのプレビューは、紐付けられた元WAVと出力WAVを同じ384フレーム区間で比較します。Windowsで両音声・両チャンネルのピークとRMSを176区間すべてで照合しました。 [保存プロジェクトの音量比較](../sdk/portable-dsp/README.md#clap-audition-ostfp-levels)
+
 任意の8ボイス試験では、各ブロックに宛先を指定した音量イベントを128件入れ、128個の連続ステレオブロックで直接処理とCLAP処理のサンプルが一致することを検証します。資料に示すWindowsの測定時間にはOSのスケジューリングが含まれます。 [高密度ノート音量の計測](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 OSTF ToolsのNode.js参照ホストは、模擬バックエンドでパラメーター1項目の編集とUndoを確認します。既存のSDK提案形式を再利用します。ネイティブ接続と保存済みプロジェクトの相互運用は今後の課題です。 [対応範囲と例](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

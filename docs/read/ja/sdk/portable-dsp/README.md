@@ -4113,6 +4113,18 @@ JavaScriptも、Coreリソースに紐付いたPCM24 WAVをデコードしてか
 
 比較用ディレクトリの `output.wav` を試聴できます。保存したグラフを処理した48 kHzのステレオPCM24です。照合記録にWAVのSHA-256を保存し、JavaScriptは自分のFloat64出力を丸めて、WAVの全サンプルと照合します。Linuxの検証が通ると、成果物 `portable-dsp-ostfp-audition` にWAV・OSTFP・照合記録が入ります。
 
+<a id="clap-audition-ostfp-levels"></a>
+
+### 同梱した元WAVと再処理後のWAVを比較する
+
+単体のWAV検査ツールで両方を計測します。元WAVはCoreの紐付けから取得し、両WAVのSHA-256を処理時の照合記録と突き合わせます。
+
+```sh
+python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition-levels
+```
+
+元WAVは `source.wav` に保存されます。`levels.svg` は同じ時間軸と振幅スケールで、棒にピーク、線にRMSを示します。`levels.json` には384フレーム区間ごとの両チャンネルの計測値と、プロジェクト・WAVのハッシュが入ります。Windowsで計測した各チャンネルの全区間RMSは、0〜1の線形スケールで処理前が0.08593、処理後が0.02150でした。
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>

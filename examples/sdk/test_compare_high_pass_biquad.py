@@ -4,6 +4,7 @@
 from hashlib import sha256
 from io import BytesIO
 import json
+from math import isclose, sqrt
 from pathlib import Path
 import runpy
 import struct
@@ -14,7 +15,7 @@ import wave
 from zipfile import ZipFile
 
 
-def main(fixture, wav_tool):
+def main(fixture, preview):
     here = Path(__file__).resolve().parent
     helpers = runpy.run_path(str(here / "compare-high-pass-biquad.py"))
     script = (here / "compare-high-pass-biquad.mjs").read_bytes()
@@ -24,18 +25,25 @@ def main(fixture, wav_tool):
     receipt = json.loads((fixture / "receipt.json").read_bytes())
     output_path = fixture / "output.wav"
     output_wav = output_path.read_bytes()
-    codes = helpers["audition_pcm24"](output_wav)
     window_frames = 384
-    report = json.loads(subprocess.check_output(
-        [wav_tool, "--inspect", output_path, "--frames-per-window", str(window_frames)], timeout=30,
-    ))
-    assert (report["sampleRateHz"], report["channels"], report["frames"], report["sampleBits"]) == (48000, 2, 67584, 24)
-    windows = []
-    for start in range(0, report["frames"], window_frames):
-        stop = min(start + window_frames, report["frames"])
-        peaks = [max(map(abs, codes[start * 2 + channel:stop * 2:2])) / (1 << 23) for channel in range(2)]
-        windows.append({"startFrame": start, "frames": stop - start, "peakLinear": peaks})
-    assert report["windows"] == windows
+    report = json.loads((preview / "levels.json").read_bytes())
+    source_wav = (preview / "source.wav").read_bytes()
+    assert report["projectSha256"] == sha256(original).hexdigest()
+    assert report["sourceWavSha256"] == receipt["sourceWavSha256"] == sha256(source_wav).hexdigest()
+    assert report["outputWavSha256"] == receipt["outputWavSha256"] == sha256(output_wav).hexdigest()
+    assert (report["sampleRateHz"], report["channels"], report["frames"], report["framesPerWindow"]) == (48000, 2, 67584, window_frames)
+    assert (report["beforeSampleBits"], report["afterSampleBits"]) == (24, 24)
+    windows = report["windows"]
+    for prefix, wav_bytes in (("before", source_wav), ("after", output_wav)):
+        codes = helpers["audition_pcm24"](wav_bytes)
+        for start, row in zip(range(0, report["frames"], window_frames), windows, strict=True):
+            stop = min(start + window_frames, report["frames"])
+            assert (row["startFrame"], row["frames"]) == (start, stop - start)
+            for channel in range(2):
+                block = codes[start * 2 + channel:stop * 2:2]
+                assert row[f"{prefix}PeakLinear"][channel] == max(map(abs, block)) / (1 << 23)
+                rms = sqrt(sum(sample**2 for sample in block) / len(block)) / (1 << 23)
+                assert isclose(row[f"{prefix}RmsLinear"][channel], rms, abs_tol=1e-15)
 
     with TemporaryDirectory() as directory:
         case = Path(directory)
@@ -83,7 +91,7 @@ def main(fixture, wav_tool):
         run(original, expected_input, {**receipt, "outputWavSha256": sha256(changed_wav).hexdigest()},
             "The audition WAV differs from the SDK render at sample 135167.")
 
-    print(f"Native WAV inspector agreed over {len(windows)} windows. Refused all four negative cases.")
+    print(f"Source and output peaks and RMS agreed over {len(windows)} windows. Refused all four replay negative cases.")
 
 
 if __name__ == "__main__":

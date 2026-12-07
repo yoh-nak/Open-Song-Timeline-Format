@@ -1,4 +1,8 @@
 {
+  "Saved-project level comparison": "Comparación de niveles del proyecto guardado",
+  "The saved-project preview compares the bound source and rendered WAV on aligned 384-frame windows. Windows cross-checked per-channel peak and RMS values for both recordings over all 176 windows.": "La vista previa compara el WAV de origen vinculado y el WAV renderizado en ventanas alineadas de 384 cuadros. En Windows se cotejaron los picos y el RMS de cada canal de ambas grabaciones en las 176 ventanas.",
+  "OSTFPに紐付いた元WAVと再処理後のWAVを、同じ384フレーム区間で計測する例を追加した。Windowsで両音声のピークとRMSを176区間すべてで独立に照合した。SVGは共通の時間軸と振幅スケールで比較し、JSONには計測値とファイルのSHA-256を記録する。正式リリースは保留。": "Se añadió un ejemplo que mide el WAV vinculado en OSTFP y el WAV renderizado en ventanas alineadas de 384 cuadros. En Windows, los cálculos independientes confirmaron los picos y el RMS de ambos archivos en las 176 ventanas. El SVG usa escalas comunes de tiempo y amplitud. El JSON registra las mediciones y las huellas SHA-256. La publicación formal sigue en pausa.",
+  "OSTFPの処理前後を同じ時間軸で比較する": "Comparar el audio OSTFP antes y después del procesamiento",
   ". JavaScript checks every PCM24 sample against its render and the standalone WAV inspector checks peaks.": ". JavaScript contrasta cada muestra PCM24 con su propia salida y el inspector WAV independiente comprueba los picos.",
   "Audition output": "Salida de audición",
   "The audition comparison exports the saved-graph render as": "La comparación exporta la salida del grafo guardado como",

@@ -135,6 +135,8 @@ Ambos SDK decodifican de forma independiente el WAV PCM24 vinculado antes de eje
 
 La comparación exporta la salida del grafo guardado como `output.wav`. JavaScript contrasta cada muestra PCM24 con su propia salida y el inspector WAV independiente comprueba los picos. [Salida de audición](../sdk/portable-dsp/README.md#clap-audition-ostfp)
 
+La vista previa compara el WAV de origen vinculado y el WAV renderizado en ventanas alineadas de 384 cuadros. En Windows se cotejaron los picos y el RMS de cada canal de ambas grabaciones en las 176 ventanas. [Comparación de niveles del proyecto guardado](../sdk/portable-dsp/README.md#clap-audition-ostfp-levels)
+
 La prueba opcional de ocho voces verifica muestras idénticas entre procesamiento directo y CLAP en 128 bloques estéreo consecutivos, con 128 eventos de volumen dirigidos por bloque. Los tiempos documentados para Windows incluyen la planificación del sistema operativo. [Medición de volumen por nota con alta densidad](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
 
 El host de referencia de OSTF Tools para Node.js verifica la edición y el deshacer de un parámetro con un backend simulado. El ejemplo reutiliza el formato de la propuesta del SDK. Quedan pendientes los adaptadores nativos y la interoperabilidad de proyectos guardados. [Alcance y ejemplo](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

@@ -4113,6 +4113,18 @@ JavaScript 也会在渲染前解码绑定的 PCM24 WAV，并将 Float64 输入�
 
 可以试听对照目录中的 `output.wav`。这是从已保存处理图渲染出的 48 kHz 立体声 PCM24。校验记录保存它的 SHA-256，JavaScript 将 WAV 采样与自己的 Float64 输出舍入后的值逐一核对。Linux 检查通过后，`portable-dsp-ostfp-audition` 产物包含 WAV、OSTFP 和校验记录。
 
+<a id="clap-audition-ostfp-levels"></a>
+
+### 比较包内原始 WAV 和渲染后的 WAV
+
+使用独立的 WAV 检查工具测量两个文件。从 Core 绑定获取原始录音，并用渲染记录核对两个 WAV 的哈希。
+
+```sh
+python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition-levels
+```
+
+包内原始录音保存为 `source.wav`。`levels.svg` 使用统一的时间轴和振幅刻度，柱形表示峰值，线条表示 RMS。`levels.json` 记录各声道每 384 帧区间的测量值，以及项目和 WAV 的哈希。在 Windows 上，处理前后每个声道的全文件 RMS 分别为 0.08593 和 0.02150，使用归一化线性刻度。
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>

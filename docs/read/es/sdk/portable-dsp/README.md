@@ -4113,6 +4113,18 @@ JavaScript también decodifica el WAV PCM24 vinculado antes de procesarlo y cote
 
 Escucha `output.wav` en el directorio de comparación. Contiene la salida del grafo guardado en PCM24 estéreo a 48 kHz. El registro incluye su SHA-256 y JavaScript coteja las muestras del WAV con las de su propia salida Float64 redondeada. Cuando la verificación de Linux pasa, el artefacto `portable-dsp-ostfp-audition` contiene el WAV, el OSTFP y el registro.
 
+<a id="clap-audition-ostfp-levels"></a>
+
+### Comparar el WAV archivado con el WAV renderizado
+
+Mide ambos WAV con el inspector independiente. La vista previa resuelve la grabación original mediante el vínculo de Core y coteja los dos WAV con el registro de renderizado.
+
+```sh
+python examples/sdk/preview-ostfp-audition.py audition-project WAV_TOOL audition-levels
+```
+
+El WAV archivado se guarda como `source.wav`. Las barras de `levels.svg` indican picos y las líneas indican RMS, con escalas comunes de tiempo y amplitud. `levels.json` registra ambos valores por canal y ventana de 384 cuadros, junto con las huellas del proyecto y los WAV. En Windows, el RMS de cada canal para el archivo completo fue de 0,08593 antes del procesamiento y 0,02150 después, en una escala lineal normalizada.
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 <a id="measure-128-pitch-bends-per-block"></a>
