@@ -1277,7 +1277,34 @@ def check_visit_sidechain_detector(detached, directory):
                 assert failure.diagnostic.code == "SDK.UNSUPPORTED_FORMAT" and "unambiguous Production routing" in str(failure), failure
             else:
                 raise AssertionError("Visit editing must reject feedback between detector Buses")
+        if label == "stereo-track-mute-contiguous-ignore":
+            tempo = view.inspect_plan_source_ticks("fade-plan", [24], 48_000, 64)[0]
+            assert (tempo.visit_id, tempo.segment_index, tempo.source_tick.numerator, tempo.source_tick.denominator) == (
+                "fade-cut", 0, "509", "500")
         if label == "stereo-region-fir-fit":
+            plan_frames = [79, 0, 55, 24, 55, 109]
+            points = view.inspect_plan_source_ticks("fade-plan", plan_frames, 48_000, 128)
+            assert [point.output_frame for point in points] == plan_frames
+            assert [(point.visit_id, point.segment_index, point.source_tick.numerator, point.source_tick.denominator)
+                    for point in points] == [
+                ("fade-repeat", 1, "507", "250"), ("fade-cut", 0, "0", "1"),
+                ("fade-repeat", 0, "1", "75"), ("fade-cut", 1, "1009", "500"),
+                ("fade-repeat", 0, "1", "75"), ("fade-repeat", 1, "747", "250")]
+            exact = view.inspect_plan_source_ticks("fade-plan", [375, 875, 1250], 768_000, 128)
+            assert [(point.visit_id, point.segment_index, point.source_tick.numerator, point.source_tick.denominator)
+                    for point in exact] == [("fade-cut", 1, "2", "1"), ("fade-repeat", 0, "0", "1"), ("fade-repeat", 1, "2", "1")]
+            assert not view.inspect_plan_source_ticks("fade-plan", [], 48_000, 0)
+            for frames, rate, limit, code in (
+                ([110], 48_000, 128, "SDK.INVALID_ARGUMENT"), ([1750], 768_000, 128, "SDK.INVALID_ARGUMENT"),
+                ([0, -1], 48_000, 128, "SDK.INVALID_ARGUMENT"), ([0], 0, 128, "SDK.INVALID_ARGUMENT"),
+                ([0], 48_000, 1, "SDK.RESOURCE_LIMIT"),
+            ):
+                try:
+                    view.inspect_plan_source_ticks("fade-plan", frames, rate, limit)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == code, failure
+                else:
+                    raise AssertionError(f"Plan source Tick query must refuse {code}")
             phase_production = json.loads(encode(production))
             phase_region = next(row for row in phase_production["audioRegions"] if row["id"] == "take-region")
             phase_region.update(startTick=1, sourceFrameCount=62, pitchPolicy="preserve")
@@ -2692,7 +2719,13 @@ def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, cha
             wav.setpos(row["sourceStartFrame"])
             crop = wav.readframes(row["sourceFrameCount"])
             assert len(crop) == row["sourceFrameCount"] * channels * 2
-        fit_frames = None if position else project.inspect_fit_audio_region_frames(region_id, phases, len(phases) + 64)
+        fit_frames = None
+        if position is None:
+            plan = project.inspect_plan_source_ticks("fade-plan", range(len(phases)), 48_000, len(phases) + 128)
+            ticks = [(int(point.source_tick.numerator), int(point.source_tick.denominator)) for point in plan]
+            assert all(n * expected_d == expected_n * d
+                       for (n, d), (expected_n, expected_d) in zip(ticks, phases, strict=True))
+            fit_frames = project.inspect_fit_audio_region_frames(region_id, ticks, len(ticks) + 64)
         expected_fit_frames = {0: 5, 23: 25, 24: 47, 54: 67, 55: 5, 79: 47, 109: 67}
         for frame, (at, audible) in enumerate(source_positions):
             if audible is not None and region_id not in audible:

@@ -59,7 +59,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
-| [Open packages and resolve resources](archive.md) | 157 |
+| [Open packages and resolve resources](archive.md) | 158 |
 | [Read scores, notes, timing and history](score.md) | 52 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -194,6 +194,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
 | [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
 | [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | Determine the starting MIDI state after jumping into a song. | Inspect event order, bank, program, inherited values and uncertainties at the entry point. |
+| [OstfpPlanSourceTick](archive.md#ostfpplansourcetick) | Find where an output frame comes from during a repeat or jump | Identify the Visit and segment and obtain the original Source Tick before rounding. |
 | [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
@@ -401,6 +402,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | Place a saved Region using its original audio and exact timing | Read the referenced audio, crop window, sample rate and exact start and end positions. |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
+| [OstfpPlanSourceTick](archive.md#ostfpplansourcetick) | Find where an output frame comes from during a repeat or jump | Identify the Visit and segment and obtain the original Source Tick before rounding. |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | Recognize the leading entries of an OSTFP archive during file detection. | Read the recognition result for mimetype and Manifest. Full member verification is a separate operation. |
 | [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | Pass production host-extension data to a compatible adapter. | Identify the extension payload and its document. The adapter interprets its internal format. |
 | [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | Read a saved sidechain source, gain and pan | Use the connection ID to read the source channel and pan, destination device and port, gain, tap and mute controls. |
@@ -547,6 +549,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) | Find the asset needed to restore a saved plug-in state. | Match the state asset to its device and check availability before handing it to the host. |
+| [OstfpPlanSourceTick](archive.md#ostfpplansourcetick) | Find where an output frame comes from during a repeat or jump | Identify the Visit and segment and obtain the original Source Tick before rounding. |
 | [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) | Show candidate regions and mute state at a given tick. | Follow the current selection and routing to determine which regions and channels can play. |
 | [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) | Show candidate regions and mute state at a given tick. | Follow the current selection and routing to determine which regions and channels can play. |
 | [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) | Display the saved order and state of mixer inserts. | Inspect enabled and bypassed devices, including any plug-in and saved state declared for a slot. |
@@ -1319,6 +1322,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | Check whether a saved sidechain matches a port observed by the host | Compare device and plug-in identity, port ID and channel count to distinguish the causes of a mismatch. |
 | [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) | Find the asset needed to restore a saved plug-in state. | Match the state asset to its device and check availability before handing it to the host. |
+| [OstfpPlanSourceTick](archive.md#ostfpplansourcetick) | Find where an output frame comes from during a repeat or jump | Identify the Visit and segment and obtain the original Source Tick before rounding. |
 | [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) | Show candidate regions and mute state at a given tick. | Follow the current selection and routing to determine which regions and channels can play. |
 | [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) | Show candidate regions and mute state at a given tick. | Follow the current selection and routing to determine which regions and channels can play. |
 | [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) | Display the saved order and state of mixer inserts. | Inspect enabled and bypassed devices, including any plug-in and saved state declared for a slot. |

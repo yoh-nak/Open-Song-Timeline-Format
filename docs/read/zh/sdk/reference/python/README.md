@@ -59,7 +59,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [解释演奏表情与处理音频](audio.md) | 5 |
 | [检查能力与可复现性](evidence.md) | 22 |
 | [读取 Lite 并转换格式](migrate.md) | 93 |
-| [打开工程并解析资源](archive.md) | 157 |
+| [打开工程并解析资源](archive.md) | 158 |
 | [读取乐谱、音符、时间与编辑历史](score.md) | 52 |
 | [保留原始字节并查看诊断](bytes.md) | 6 |
 
@@ -195,6 +195,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [OstfpMidiEntryProgram](archive.md#ostfpmidientryprogram) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
 | [OstfpMidiEntryState](archive.md#ostfpmidientrystate) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
 | [OstfpMidiEntryWarning](archive.md#ostfpmidientrywarning) | 跳转到曲中某处时，确定 MIDI 音色和控制器的初始状态。 | 查看进入位置的事件顺序、音色库、程序号、延续值和不确定项。 |
+| [OstfpPlanSourceTick](archive.md#ostfpplansourcetick) | 查找重复或跳转时输出帧在原曲中的位置 | 确定 Visit 和区段，并取得未取整的原始源节拍。 |
 | [OstfpScoreSubtitleEditPreview](archive.md#ostfpscoresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [OstfpScoreSubtitlePresenceEditPreview](archive.md#ostfpscoresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
 | [OstfpScoreTitleEditPreview](archive.md#ostfpscoretitleeditpreview) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
@@ -402,6 +403,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [OstfpNativeAudioRegionPlacement](archive.md#ostfpnativeaudioregionplacement) | 按原始素材和精确时间放置保存的区域 | 读取所引用的音频、裁剪范围、采样率以及精确的起止位置。 |
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 |
+| [OstfpPlanSourceTick](archive.md#ostfpplansourcetick) | 查找重复或跳转时输出帧在原曲中的位置 | 确定 Visit 和区段，并取得未取整的原始源节拍。 |
 | [OstfpPrefixInspection](archive.md#ostfpprefixinspection) | 在文件类型识别阶段检查 OSTFP 的起始布局。 | 得到开头 mimetype 与 Manifest 的识别结果；全部成员的一致性需另行验证。 |
 | [OstfpProductionHostExtension](archive.md#ostfpproductionhostextension) | 将制作会话的宿主扩展交给兼容的适配器。 | 定位扩展数据及所属文档，由适配器解释其内部格式。 |
 | [OstfpProductionSidechain](archive.md#ostfpproductionsidechain) | 读取已保存的侧链来源、增益和声像 | 通过连接 ID 读取来源声道及声像、目标设备和端口、增益、取样点和静音设置。 |
@@ -548,6 +550,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 |
 | [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 |
+| [OstfpPlanSourceTick](archive.md#ostfpplansourcetick) | 查找重复或跳转时输出帧在原曲中的位置 | 确定 Visit 和区段，并取得未取整的原始源节拍。 |
 | [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 |
 | [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 |
 | [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 |
@@ -1327,6 +1330,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [OstfpNativeSidechainBindingStatus](archive.md#ostfpnativesidechainbindingstatus) | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 |
 | [OstfpNativeSidechainPort](archive.md#ostfpnativesidechainport) | 检查已保存侧链是否匹配宿主观察到的端口 | 比较设备和插件标识、端口 ID 与声道数，以区分不匹配的原因。 |
 | [OstfpNativeStateInspection](archive.md#ostfpnativestateinspection) | 找到恢复插件已保存状态所需的素材。 | 核对设备与状态素材的对应和可用性，再交给合适的宿主。 |
+| [OstfpPlanSourceTick](archive.md#ostfpplansourcetick) | 查找重复或跳转时输出帧在原曲中的位置 | 确定 Visit 和区段，并取得未取整的原始源节拍。 |
 | [OstfpPlaybackAtInspection](archive.md#ostfpplaybackatinspection) | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 |
 | [OstfpPlaybackAtRegion](archive.md#ostfpplaybackatregion) | 显示指定 tick 的候选区域及静音状态。 | 追踪该位置的选择和路由，判断区域或通道是否参与播放。 |
 | [OstfpPlaybackDeviceState](archive.md#ostfpplaybackdevicestate) | 按保存的顺序和状态显示混音器效果链。 | 查看设备启用、旁通状态及各槽位指定的插件和保存状态。 |

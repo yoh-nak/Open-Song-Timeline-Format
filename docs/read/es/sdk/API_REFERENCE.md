@@ -1668,6 +1668,23 @@ frames = project.inspect_fit_audio_region_frames("take-region", [(3, 2), 2, (3, 
 
 El resultado inmutable contiene cadenas con el numerador y denominador reducidos de cada posición. El límite común cuenta las regiones examinadas y las posiciones solicitadas. Una solicitud vacía devuelve un resultado vacío. Un par inválido o cualquier posición fuera de la región hace fallar toda la solicitud. Use la consulta de una posición cuando también necesite la política de tono guardada y los identificadores de origen.
 
+<a id="map-plan-output-frames-to-source-positions"></a>
+## Asignar fotogramas de salida del Plan a posiciones de origen
+
+Uso `project.inspectPlanSourceTicks(planId, outputFrames, sampleRateHz, maxChecks)` o `project.inspect_plan_source_ticks(plan_id, output_frames, sample_rate_hz, max_checks)`. Pase índices de fotograma enteros seguros desde cero, medidos desde el inicio de un Performance Plan finito ordenado. El SDK sigue los ordinales de Visit y el orden de los segmentos de origen e integra el mapa de tempo guardado a la frecuencia elegida. Los límites exactos pertenecen al segmento siguiente. El final del Plan queda excluido.
+
+Cada resultado inmutable `OstfpPlanSourceTick` indica el fotograma de salida, el ID de Visit, el índice de segmento desde cero y el Source Tick original como numerador y denominador reducidos en cadenas. El resultado conserva el orden y los duplicados. Las duraciones de las Visit se acumulan sin redondear entre segmentos. Use las fracciones para ubicar una región fit o evaluar la automatización en el host.
+
+```ts
+const positions = project.inspectPlanSourceTicks("fade-plan", [24, 55], 48_000, 128);
+```
+
+```python
+positions = project.inspect_plan_source_ticks("fade-plan", [24, 55], 48_000, 128)
+```
+
+En la prueba, esos fotogramas corresponden a Source Ticks 1009/500 en la primera Visit y 1/75 en su repetición. Los argumentos inválidos y los fotogramas fuera del intervalo devuelven `SDK.INVALID_ARGUMENT`. Los planes finitos y mapas de tempo ausentes o inválidos devuelven `SDK.INVALID_STRUCTURE`. Superar los límites de trabajo o precisión devuelve `SDK.RESOURCE_LIMIT`. Una lista de fotogramas vacía devuelve un resultado vacío. [Prueba de referencia ejecutable](../../../../tools/check_production_wave_binding.py)
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## Comprobar una cadena lateral guardada frente a una entrada nativa activa
 

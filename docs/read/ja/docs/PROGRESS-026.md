@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2501–2512
+[記録一覧](PROGRESS.md) · 2501–2513
+
+## 有限Planの出力フレームから元のSource Tickを取得する
+
+テンポ変更とVisitのジャンプを含む有限Planで、出力のサンプル位置を元のSource Tickへ分数で戻すAPIを追加した。48 kHzの試験では、反復直後のフレーム55がSource Tick 1/75に対応する。WindowsのJavaScript・Pythonで境界と110フレームの素材読み出しを照合した。
 
 ## 小数のSource Tickをまとめて素材フレームに変換する
 

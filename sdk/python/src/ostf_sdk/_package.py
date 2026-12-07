@@ -28,7 +28,7 @@ from ._validation import (
     CoreResourceStructureDiagnostic, _inspect_core_resource_structure, _inspect_manifest_asset_structure, _inspect_manifest_structure,
     _inspect_production_asset_rows, _inspect_resource_rows, _inspect_core_take_groups, _inspect_core_special_track_references,
     CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode,
-    _audit_clip_choice_dependencies, _audit_take_intervals, _core_take_migration_blockers, _finite_visit, _saved_visit_comp_overrides, _unique_visit_record,
+    _audit_clip_choice_dependencies, _audit_take_intervals, _core_take_migration_blockers, _finite_visit, _ordered_finite_visits, _saved_visit_comp_overrides, _unique_visit_record,
     _visit_source_ranges, _visit_tick_range, VisitOverrideCode,
     _index_takes, _inspect_core_take_group_identities, _inspect_saved_take_selection, _take_group_anchor_check,
 )
@@ -593,6 +593,7 @@ class OstfpInspection:
     _inspect_production_sidechains: Callable[[str], tuple[OstfpProductionSidechain, ...]] = field(repr=False, compare=False)
     _inspect_native_sidechain_binding: Callable[[str, OstfpNativeSidechainPort], OstfpNativeSidechainBindingStatus] = field(repr=False, compare=False)
     _inspect_fit_audio_region_frame: Callable[[str, int, int], "OstfpFitAudioRegionFrame"] = field(repr=False, compare=False)
+    _inspect_plan_source_ticks: Callable[[str, Sequence[int], int, int], tuple["OstfpPlanSourceTick", ...]] = field(repr=False, compare=False)
     _inspect_fit_audio_region_frames: Callable[[str, Sequence[int | tuple[int, int]], int], tuple[OstfpFrameFraction, ...]] = field(repr=False, compare=False)
     _inspect_native_audio_region_placements: Callable[[Sequence[str], int], tuple["OstfpNativeAudioRegionPlacement", ...]] = field(repr=False, compare=False)
     scope: str = field(default="manifest-member-bindings", init=False)
@@ -625,6 +626,12 @@ class OstfpInspection:
     def inspect_fit_audio_region_frame(self, region_id: str, source_tick: int, max_checks: int) -> "OstfpFitAudioRegionFrame":
         """Read a bound fit Region's exact source frame at an in-range Source Tick."""
         return self._inspect_fit_audio_region_frame(region_id, source_tick, max_checks)
+
+    def inspect_plan_source_ticks(
+        self, plan_id: str, output_frames: Sequence[int], sample_rate_hz: int, max_checks: int,
+    ) -> tuple["OstfpPlanSourceTick", ...]:
+        """Map output frames from the start of an ordered finite Plan to exact original Source Ticks."""
+        return self._inspect_plan_source_ticks(plan_id, output_frames, sample_rate_hz, max_checks)
 
     def inspect_fit_audio_region_frames(
         self, region_id: str, source_ticks: Sequence[int | tuple[int, int]], max_checks: int,
@@ -1700,6 +1707,16 @@ class CoreSourceFramePosition:
 
 
 @dataclass(frozen=True, slots=True)
+class OstfpPlanSourceTick:
+    """Original Source Tick of an output frame in an ordered finite Plan."""
+
+    output_frame: int
+    visit_id: str
+    segment_index: int
+    source_tick: OstfpFrameFraction
+
+
+@dataclass(frozen=True, slots=True)
 class OstfpFitAudioRegionFrame:
     """Exact source frame of a bound fit Audio Region at an authored Source Tick."""
 
@@ -1774,6 +1791,90 @@ def _source_frame_positions(source_ticks, sample_rate_hz, ppq, tempos, spend):
             raise SdkError("SDK.RESOURCE_LIMIT", "Rounded source frame exceeds the supported integer range.")
         positions.append(CoreSourceFramePosition(tick, str(position.numerator), str(position.denominator), frame))
     return tuple(positions)
+
+
+def _map_plan_source_ticks(
+    score: dict[str, object], score_bytes: ByteSequence, ppq: int, plan_id: str,
+    output_frames: Sequence[int], sample_rate_hz: int, max_checks: int,
+) -> tuple[OstfpPlanSourceTick, ...]:
+    if (not isinstance(plan_id, str) or not plan_id or not isinstance(output_frames, Sequence)
+            or isinstance(output_frames, (str, bytes, bytearray))
+            or type(sample_rate_hz) is not int or not 1 <= sample_rate_hz <= 768000
+            or type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a Plan ID, output frames, sample rate and check limit.")
+    count = len(output_frames)
+    if count == 0:
+        return ()
+
+    def spend():
+        nonlocal max_checks
+        if max_checks <= 0:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Plan source Tick check limit exceeded.")
+        max_checks -= 1
+
+    if count > max_checks:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Plan source Tick check limit exceeded.")
+    frames = []
+    for index in range(count):
+        spend()
+        frame = output_frames[index]
+        if type(frame) is not int or not 0 <= frame <= MAX_SAFE_INTEGER:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe output frame index.")
+        frames.append((frame, index))
+    frames.sort()
+    plan = _unique_visit_record(score.get("performancePlans", []), plan_id, spend)
+    if plan.get("mode") != "orderedFinite":
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected an ordered finite Performance Plan.")
+    visit_ids = set()
+    visits = []
+    for visit in _ordered_finite_visits(plan, spend):
+        visit_id = _string(visit.get("id"))
+        if visit_id in visit_ids:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Duplicate Visit ID in the ordered Performance Plan.")
+        visit_ids.add(visit_id)
+        visits.append((visit_id, _visit_source_ranges(score, visit, spend)))
+    tempos = _placement_tempos(score, score_bytes, spend)
+    factor = Fraction(60 * sample_rate_hz, ppq)
+
+    def check_precision(position: Fraction):
+        if position.numerator.bit_length() > 4096 or position.denominator.bit_length() > 4096:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Plan source Tick precision limit exceeded.")
+
+    mapped = {}
+    next_frame = 0
+    elapsed = Fraction(0)
+    for visit_id, ranges in visits:
+        for segment_index, (start, end) in enumerate(ranges):
+            low, high = 0, len(tempos)
+            while low + 1 < high:
+                spend()
+                middle = (low + high) // 2
+                if tempos[middle][0] <= start:
+                    low = middle
+                else:
+                    high = middle
+            tick = start
+            index = low
+            while tick < end:
+                spend()
+                next_tick = min(end, tempos[index + 1][0]) if index + 1 < len(tempos) else end
+                frames_per_tick = factor / tempos[index][1]
+                boundary = elapsed + (next_tick - tick) * frames_per_tick
+                check_precision(boundary)
+                while next_frame < count:
+                    frame, result_index = frames[next_frame]
+                    if frame >= boundary:
+                        break
+                    source = tick + (frame - elapsed) / frames_per_tick
+                    check_precision(source)
+                    mapped[result_index] = OstfpPlanSourceTick(frame, visit_id, segment_index, _crop_frame_fraction(source))
+                    next_frame += 1
+                if next_frame == count:
+                    return tuple(mapped[i] for i in range(count))
+                elapsed = boundary
+                tick = next_tick
+                index += 1
+    raise SdkError("SDK.INVALID_ARGUMENT", "Output frame is outside the ordered Performance Plan.")
 
 
 def _native_phase(
@@ -4690,6 +4791,9 @@ def _inspect_ostfp_members(
         }
         return tuple(resolved[region_id] for region_id in ids)
 
+    def inspect_plan_source_ticks(plan_id, output_frames, sample_rate_hz, max_checks):
+        return _map_plan_source_ticks(score_root, score.original, score.ppq, plan_id, output_frames, sample_rate_hz, max_checks)
+
     return OstfpInspection(
         stored_renderers,
         playback,
@@ -4699,7 +4803,8 @@ def _inspect_ostfp_members(
         tuple(external), unbound_resources, tuple(resource_use_inspections), tuple(dsp_graph_ids), MappingProxyType(members), MappingProxyType(bindings), inspect_visit, inspect_live, inspect_automation, inspect_playback_at, inspect_visit_playback,
         inspect_audio_visit_overrides, validate_visit_audio_model, inspect_production_device_chain,
         inspect_production_sidechain, inspect_production_sidechains, inspect_native_sidechain_binding,
-        inspect_fit_audio_region_frame, inspect_fit_audio_region_frames, inspect_native_audio_region_placements, history=history,
+        inspect_fit_audio_region_frame, inspect_plan_source_ticks, inspect_fit_audio_region_frames,
+        inspect_native_audio_region_placements, history=history,
         _prepared_anchor=prepared_anchor,
     )
 

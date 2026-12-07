@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2512
+[All entries](PROGRESS.md) · 2501–2513
+
+<a id="有限planの出力フレームから元のsource-tickを取得する"></a>
+## Read original Source Ticks from finite Plan output frames
+
+The new API maps an output sample position to the original fractional Source Tick in a finite Plan with tempo changes and Visit jumps. At 48 kHz, frame 55 just after the repeat maps to Source Tick 1/75. JavaScript and Python on Windows verified the boundaries and source reads for 110 frames.
 
 <a id="小数のsource-tickをまとめて素材フレームに変換する"></a>
 ## Convert fractional Source Ticks to source frames in one batch

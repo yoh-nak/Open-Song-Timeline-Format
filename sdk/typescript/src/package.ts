@@ -11,7 +11,7 @@ import { appendValidatedRootArrayMember, insertValidatedArrayMembers, removeVali
 
 import type { ArtifactIdentity } from "./index.js";
 import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedArrayScalars, replaceValidatedNestedArrayNumber, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
-import { finiteVisit, inspectEditionCore, savedVisitCompOverrides, uniqueVisitRecord, visitSourceRanges, visitTickRange } from "./validation.js";
+import { finiteVisit, inspectEditionCore, orderedFiniteVisits, savedVisitCompOverrides, uniqueVisitRecord, visitSourceRanges, visitTickRange } from "./validation.js";
 import { inspectCoreResourceStructure, inspectCoreSpecialTrackReferences, inspectCoreTakeGroups, inspectManifestAssetStructure, inspectManifestStructure, inspectProductionAssetRows, inspectResourceRows } from "./validation.js";
 import { auditClipChoiceDependencies, auditTakeIntervals, coreTakeMigrationBlockers, indexTakes, inspectCoreTakeGroupIdentities, inspectSavedTakeSelection, takeGroupAnchorCheck } from "./validation.js";
 import type { CoreTakeGroupDiagnostic, TakeGroupReferenceCode, TakeIntervalCode, TakeSelectionDiagnosticCode } from "./validation.js";
@@ -393,6 +393,9 @@ export interface OstfpVisitPlaybackInspection {
 export interface OstfpInspection<Version extends CoreReadVersion = "5.4.0"> {
   /** Read a bound fit Region's exact source frame at an in-range Source Tick. */
   inspectFitAudioRegionFrame(regionId: string, sourceTick: number, maxChecks: number): OstfpFitAudioRegionFrame;
+  /** Map output frames from the start of an ordered finite Plan to exact original Source Ticks. */
+  inspectPlanSourceTicks(planId: string, outputFrames: readonly number[], sampleRateHz: number, maxChecks: number):
+    readonly OstfpPlanSourceTick[];
   /** Map ordered integer or rational Source Ticks with one bound Region lookup. */
   inspectFitAudioRegionFrames(regionId: string, sourceTicks: readonly (number | readonly [number, number])[],
     maxChecks: number): readonly OstfpFitAudioRegionFrame["sourceFrame"][];
@@ -1434,6 +1437,14 @@ export interface CoreSourceFramePosition {
   readonly sampleFrame: number;
 }
 
+/** Original Source Tick of an output frame in an ordered finite Plan. */
+export interface OstfpPlanSourceTick {
+  readonly outputFrame: number;
+  readonly visitId: string;
+  readonly segmentIndex: number;
+  readonly sourceTick: Readonly<{ numerator: string; denominator: string }>;
+}
+
 /** Exact source frame of a bound fit Audio Region at an authored Source Tick. */
 export interface OstfpFitAudioRegionFrame {
   readonly regionId: string;
@@ -1509,6 +1520,79 @@ function sourceFramePositions(sourceTicks: readonly number[], sampleRateHz: numb
       sampleFrame}));
   }
   return Object.freeze(positions);
+}
+
+function mapPlanSourceTicks(score: RecordValue, scoreBytes: ByteSequence, ppq: number, planId: string,
+  outputFrames: readonly number[], sampleRateHz: number, maxChecks: number): readonly OstfpPlanSourceTick[] {
+  if (typeof planId !== "string" || !planId || !Array.isArray(outputFrames) ||
+      !integerIn(sampleRateHz, 1, 768000) || !integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a Plan ID, output frames, sample rate and check limit.");
+  }
+  if (outputFrames.length === 0) return Object.freeze([]);
+  function spend() {
+    if (maxChecks-- <= 0) throw new SdkError("SDK.RESOURCE_LIMIT", "Plan source Tick check limit exceeded.");
+  }
+  if (outputFrames.length > maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Plan source Tick check limit exceeded.");
+  const frames = Array.from(outputFrames, (frame, index) => {
+    spend();
+    if (!integerIn(frame, 0, Number.MAX_SAFE_INTEGER)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonnegative safe output frame index.");
+    }
+    return { frame, index };
+  }).sort((a, b) => a.frame - b.frame);
+  const plan = uniqueVisitRecord(score.performancePlans ?? [], planId, spend);
+  if (plan.mode !== "orderedFinite") throw new SdkError("SDK.INVALID_STRUCTURE", "Expected an ordered finite Performance Plan.");
+  const visitIds = new Set<string>();
+  const visits = orderedFiniteVisits(plan, spend).map(visit => {
+    const id = requiredString(visit.id);
+    if (visitIds.has(id)) throw new SdkError("SDK.INVALID_STRUCTURE", "Duplicate Visit ID in the ordered Performance Plan.");
+    visitIds.add(id);
+    return { id, ranges: visitSourceRanges(score, visit, spend) };
+  });
+  const tempos = placementTempos(score, scoreBytes, spend);
+  const factor = 60n * BigInt(sampleRateHz);
+  const pulses = BigInt(ppq);
+  const mapped: OstfpPlanSourceTick[] = [];
+  let nextFrame = 0;
+  let elapsed: FrameFraction = [0n, 1n];
+  for (const {id: visitId, ranges} of visits) {
+    for (const [segmentIndex, [start, end]] of ranges.entries()) {
+      let low = 0, high = tempos.length;
+      while (low + 1 < high) {
+        spend();
+        const middle = Math.floor((low + high) / 2);
+        if (tempos[middle]!.at <= start) low = middle;
+        else high = middle;
+      }
+      let tick = start;
+      for (let index = low; tick < end; index++) {
+        spend();
+        const next = Math.min(end, tempos[index + 1]?.at ?? end);
+        const [bpmNumerator, bpmDenominator] = tempos[index]!.bpm;
+        const framesNumerator = factor * bpmDenominator;
+        const framesDenominator = pulses * bpmNumerator;
+        const [elapsedNumerator, elapsedDenominator] = elapsed;
+        const boundary = frameFraction(elapsedNumerator * framesDenominator +
+          BigInt(next - tick) * framesNumerator * elapsedDenominator, elapsedDenominator * framesDenominator);
+        if (boundary === null) throw new SdkError("SDK.RESOURCE_LIMIT", "Plan source Tick precision limit exceeded.");
+        while (nextFrame < frames.length) {
+          const { frame, index: resultIndex } = frames[nextFrame]!;
+          if (BigInt(frame) * boundary[1] >= boundary[0]) break;
+          const denominator = elapsedDenominator * framesNumerator;
+          const source = frameFraction(BigInt(tick) * denominator +
+            (BigInt(frame) * elapsedDenominator - elapsedNumerator) * framesDenominator, denominator);
+          if (source === null) throw new SdkError("SDK.RESOURCE_LIMIT", "Plan source Tick precision limit exceeded.");
+          mapped[resultIndex] = Object.freeze({ outputFrame: frame, visitId, segmentIndex,
+            sourceTick: Object.freeze({ numerator: source[0].toString(), denominator: source[1].toString() }) });
+          nextFrame++;
+        }
+        if (nextFrame === frames.length) return Object.freeze(mapped);
+        elapsed = boundary;
+        tick = next;
+      }
+    }
+  }
+  throw new SdkError("SDK.INVALID_ARGUMENT", "Output frame is outside the ordered Performance Plan.");
 }
 
 function nativePhase(
@@ -4011,6 +4095,9 @@ async function inspectOstfpMembers<Version extends CoreReadVersion>(
     playback, storedRenderers,
     inspectFitAudioRegionFrame,
     inspectFitAudioRegionFrames,
+    inspectPlanSourceTicks(planId: string, outputFrames: readonly number[], sampleRateHz: number, maxChecks: number) {
+      return mapPlanSourceTicks(scoreRoot, score.original, score.ppq, planId, outputFrames, sampleRateHz, maxChecks);
+    },
     inspectNativeAudioRegionPlacement(regionId: string, maxChecks: number): OstfpNativeAudioRegionPlacement {
       return inspectNativeAudioRegionPlacements([regionId], maxChecks)[0]!;
     },

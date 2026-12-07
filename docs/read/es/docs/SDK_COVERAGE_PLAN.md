@@ -854,6 +854,8 @@ Los lectores de paquetes de TypeScript y Python consultan el fotograma de origen
 
 La consulta por lotes de fotogramas fit convierte Source Ticks enteros o racionales con una sola búsqueda de región. Los hosts de referencia en Windows la usan para 110 fotogramas del detector y comparan las posiciones PCM seleccionadas con las de la prueba. Los valores desordenados o repetidos conservan el orden de entrada. Los pares inválidos, las posiciones fuera de rango y agotar el límite de comprobación hacen fallar toda la consulta.
 
+La consulta de Source Tick del Plan ubica los fotogramas de salida según las Visit ordenadas y el mapa de tempo guardado. Las pruebas de Windows verifican límites de tempo y Visit enteros y fraccionarios, solicitudes repetidas y desordenadas y 110 fotogramas pasados a la consulta por lotes de una región fit.
+
 Un envío a la ruta de origen del detector puede comenzar deshabilitado y activarse con automatización escalonada. Ambas referencias Windows verifican la ganancia escalonada y lineal del envío tras el salto y la repetición. El editor comprueba el envío que puede activarse y su fuente como dependencias, conserva las líneas al guardar y al deshacer de forma exacta, y rechaza la automatización de envíos fuera de la ruta.
 
 Un bus detector mono recibe entradas mono compatibles. Las pruebas JavaScript y Python en Windows usan dos WAV mono, cotejan la suma con cada entrada y verifican ambas tomas con recorte duro y bypass. El silencio explícito en la repetición conserva la otra pista. Guardar y deshacer de forma exacta preservan los WAV y la ruta.

@@ -90,7 +90,17 @@ function mixFadedOverlap(project, limits, expectedBoundaries, sourceSegments, ch
     assert.ok(wave?.bits === 16 && [1, 2].includes(wave.channels));
     if (position) assert.equal(wave.sampleRate, position.sampleRateHz);
     const pcm = Buffer.from(wav.copyBytes());
-    const fitFrames = position ? null : project.inspectFitAudioRegionFrames(regionId, phases, phases.length + 64);
+    let fitFrames = null;
+    if (!position) {
+      const plan = project.inspectPlanSourceTicks("fade-plan", phases.map((_, frame) => frame), 48_000, phases.length + 128);
+      const ticks = plan.map(({ sourceTick }) => [Number(sourceTick.numerator), Number(sourceTick.denominator)]);
+      assert.equal(ticks.length, phases.length);
+      ticks.forEach(([n, d], frame) => {
+        const [expectedN, expectedD] = phases[frame];
+        assert.equal(n * expectedD, expectedN * d);
+      });
+      fitFrames = project.inspectFitAudioRegionFrames(regionId, ticks, ticks.length + 64);
+    }
     const expectedFitFrames = new Map([[0, 5], [23, 25], [24, 47], [54, 67], [55, 5], [79, 47], [109, 67]]);
     for (const [frame, [at, audible]] of sourcePositions.entries()) {
       if (audible && !audible.has(regionId)) continue;
@@ -876,7 +886,33 @@ async function checkVisitSidechainDetector(limits) {
       const updated = await clear(view.original);
       assert.deepEqual(updated.copyBytes(), (await readArchive("stereo-bus-nested-automation-cleared")).copyBytes());
     }
+    if (label === "stereo-track-mute-contiguous-ignore") {
+      const [tempo] = view.inspectPlanSourceTicks("fade-plan", [24], 48_000, 64);
+      assert.deepEqual(tempo, { outputFrame: 24, visitId: "fade-cut", segmentIndex: 0,
+        sourceTick: { numerator: "509", denominator: "500" } });
+    }
     if (label === "stereo-region-fir-fit") {
+      const frameOrder = [79, 0, 55, 24, 55, 109];
+      const points = view.inspectPlanSourceTicks("fade-plan", frameOrder, 48_000, 128);
+      assert.deepEqual(points.map(point => point.outputFrame), frameOrder);
+      const fields = point => [point.visitId, point.segmentIndex, point.sourceTick.numerator, point.sourceTick.denominator];
+      assert.deepEqual(points.map(fields), [
+        ["fade-repeat", 1, "507", "250"], ["fade-cut", 0, "0", "1"],
+        ["fade-repeat", 0, "1", "75"], ["fade-cut", 1, "1009", "500"],
+        ["fade-repeat", 0, "1", "75"], ["fade-repeat", 1, "747", "250"],
+      ]);
+      assert.ok(Object.isFrozen(points) && points.every(point => Object.isFrozen(point) && Object.isFrozen(point.sourceTick)));
+      const exact = view.inspectPlanSourceTicks("fade-plan", [375, 875, 1250], 768_000, 128);
+      assert.deepEqual(exact.map(fields), [["fade-cut", 1, "2", "1"], ["fade-repeat", 0, "0", "1"], ["fade-repeat", 1, "2", "1"]]);
+      assert.deepEqual(view.inspectPlanSourceTicks("fade-plan", [], 48_000, 0), []);
+      for (const [frames, rate, limit, code] of [
+        [[110], 48_000, 128, "SDK.INVALID_ARGUMENT"], [[1750], 768_000, 128, "SDK.INVALID_ARGUMENT"],
+        [[0, -1], 48_000, 128, "SDK.INVALID_ARGUMENT"], [[0], 0, 128, "SDK.INVALID_ARGUMENT"],
+        [[0], 48_000, 1, "SDK.RESOURCE_LIMIT"],
+      ]) {
+        assert.throws(() => view.inspectPlanSourceTicks("fade-plan", frames, rate, limit),
+          failure => failure.diagnostic?.code === code);
+      }
       const phaseArchive = await readArchive("fit-frame-query");
       const phaseView = await inspectEditionOstfp(phaseArchive.copyBytes(), limits);
       for (const [sourceTick, numerator, denominator] of [[1, "5", "1"], [2, "77", "3"], [3, "139", "3"]]) {

@@ -9220,5 +9220,11 @@
   "指定したSource Tickに対応する素材フレームを丸めずに読むAPIを追加した。素材フレーム5から62フレームを3 Tickに割り当てた例では、開始から1 Tick後は77/3フレームになる。WindowsのJavaScript・Pythonで両方の音程方針、開始と終端の範囲、対象外の再生方式、参照先と検査予算の診断を照合した。": "The new API reads the source frame for a Source Tick without rounding. With 62 frames beginning at source frame 5 fitted to 3 Ticks, the position one Tick after the start is 77/3. JavaScript and Python on Windows verified both pitch policies, the Region boundaries, unsupported playback modes, and lookup or work-limit diagnostics.",
   "fitリージョンの素材位置を、整数と分数のSource Tickを混ぜてまとめて取得できる。リージョンの探索は1回で、結果は入力順の既約分数。WindowsのJavaScript・Pythonで同値の分数、範囲外と検査上限の診断、実際の110フレームの素材読み出しを照合した。": "Read fit Region source positions in one batch with a mix of integer and fractional Source Ticks. The API resolves the Region once and returns reduced fractions in input order. JavaScript and Python on Windows verified equivalent fractions, refusal outside the range or work limit, and the source read positions for 110 output frames.",
   "小数のSource Tickをまとめて素材フレームに変換する": "Convert fractional Source Ticks to source frames in one batch",
-  "整数または分数のSource Tickをまとめて指定し、fitリージョンの素材フレーム位置を入力順に取得する。": "Request integer or fractional Source Ticks together and read fit Region source frames in input order."
+  "整数または分数のSource Tickをまとめて指定し、fitリージョンの素材フレーム位置を入力順に取得する。": "Request integer or fractional Source Ticks together and read fit Region source frames in input order.",
+  "Visitと区間を特定し、丸めていないSource Tickを得られる。": "Identify the Visit and segment and obtain the original Source Tick before rounding.",
+  "テンポ変更とVisitのジャンプを含む有限Planで、出力のサンプル位置を元のSource Tickへ分数で戻すAPIを追加した。48 kHzの試験では、反復直後のフレーム55がSource Tick 1/75に対応する。WindowsのJavaScript・Pythonで境界と110フレームの素材読み出しを照合した。": "The new API maps an output sample position to the original fractional Source Tick in a finite Plan with tempo changes and Visit jumps. At 48 kHz, frame 55 just after the repeat maps to Source Tick 1/75. JavaScript and Python on Windows verified the boundaries and source reads for 110 frames.",
+  "反復やジャンプのある再生で、出力フレームが元の曲のどこか知りたい": "Find where an output frame comes from during a repeat or jump",
+  "反復やジャンプのある再生で、出力フレームが元の曲のどこか知りたい。": "Find where an output frame comes from during a repeat or jump.",
+  "有限Planの出力フレームから元のSource Tickを取得する": "Read original Source Ticks from finite Plan output frames",
+  "有限Planの出力フレームを、Visitと元のSource Tickに対応付ける。": "Map finite Plan output frames to their Visit and original Source Tick."
 }

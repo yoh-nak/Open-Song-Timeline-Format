@@ -1592,6 +1592,22 @@ frames = project.inspect_fit_audio_region_frames("take-region", [(3, 2), 2, (3, 
 
 The immutable result contains reduced numerator and denominator strings for each position. The shared budget counts both visited Regions and requested positions. An empty request returns an empty result. A malformed pair or any position outside the Region fails the entire request. Use the single-position query when you also need the saved pitch policy and source identifiers.
 
+## Map Plan output frames to source positions
+
+Use `project.inspectPlanSourceTicks(planId, outputFrames, sampleRateHz, maxChecks)` or `project.inspect_plan_source_ticks(plan_id, output_frames, sample_rate_hz, max_checks)`. Pass zero-based safe integer frame indices measured from the start of an ordered finite Performance Plan. The SDK follows Visit ordinals and source segment order and integrates the saved tempo map at the chosen sample rate. Exact boundaries belong to the following segment. The Plan end is excluded.
+
+Each immutable `OstfpPlanSourceTick` reports the output frame, Visit ID, zero-based segment index and original Source Tick as reduced numerator and denominator strings. The result preserves request order and duplicates. Visit durations accumulate without rounding between segments. Use the fractions to map a fit Region or evaluate automation in the host.
+
+```ts
+const positions = project.inspectPlanSourceTicks("fade-plan", [24, 55], 48_000, 128);
+```
+
+```python
+positions = project.inspect_plan_source_ticks("fade-plan", [24, 55], 48_000, 128)
+```
+
+In the reference fixture those output frames map to Source Ticks 1009/500 in the first Visit and 1/75 in its repeat. Invalid arguments and out-of-range frames yield `SDK.INVALID_ARGUMENT`. Missing or invalid finite plans and tempo maps yield `SDK.INVALID_STRUCTURE`. Work and precision ceilings yield `SDK.RESOURCE_LIMIT`. An empty frame list returns an empty result. [Runnable reference test](../../../../tools/check_production_wave_binding.py)
+
 ## Check a saved sidechain against a live native input
 
 Call `project.inspectNativeSidechainBinding(connectionId, port)` or Python's `project.inspect_native_sidechain_binding(connection_id, port)`. Pass an `OstfpNativeSidechainPort` built from one observed sidechain input on the loaded device. Supply the project device ID, native format, plug-in ID, port ID and positive integer channel count. The host supplies the saved port identifier corresponding to the observed port and rechecks it after a device or bus configuration change. Compare exact identifiers and never infer port identity from a name.

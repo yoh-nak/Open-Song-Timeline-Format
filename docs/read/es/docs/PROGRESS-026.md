@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2512
+[Todos los registros](PROGRESS.md) · 2501–2513
+
+<a id="有限planの出力フレームから元のsource-tickを取得する"></a>
+## Leer los Source Ticks originales de los fotogramas de salida de un Plan finito
+
+La nueva API convierte la posición de una muestra de salida en el Source Tick original fraccionario de un Plan finito con cambios de tempo y saltos de Visit. A 48 kHz, el fotograma 55 justo después de la repetición corresponde al Source Tick 1/75. JavaScript y Python en Windows verificaron los límites y la lectura de origen de 110 fotogramas.
 
 <a id="小数のsource-tickをまとめて素材フレームに変換する"></a>
 ## Convertir Source Ticks fraccionarios en fotogramas de origen por lotes

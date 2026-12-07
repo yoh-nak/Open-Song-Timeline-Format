@@ -1668,6 +1668,23 @@ frames = project.inspect_fit_audio_region_frames("take-region", [(3, 2), 2, (3, 
 
 不可变的结果为每个位置返回最简分数的分子和分母字符串。共享预算包含查找过的区段数和请求的位置数。空请求返回空结果。分数对无效或任何位置超出区段范围都会使整个请求失败。如果还需要已保存的音高策略和素材标识，请使用单位置查询。
 
+<a id="map-plan-output-frames-to-source-positions"></a>
+## 将 Plan 输出帧映射到源位置
+
+用途 `project.inspectPlanSourceTicks(planId, outputFrames, sampleRateHz, maxChecks)` 或 `project.inspect_plan_source_ticks(plan_id, output_frames, sample_rate_hz, max_checks)`。传入从有序有限 Performance Plan 开始、从零计数的安全整数帧编号。SDK 按 Visit 序号与源区段顺序处理，并按所选采样率对已保存的速度映射积分。恰好落在边界的位置属于下一区段。Plan 结束点不计入。
+
+每个不可变的 `OstfpPlanSourceTick` 返回输出帧、Visit ID、从零开始的区段索引以及原始源节拍的最简分子与分母字符串。结果保留请求顺序和重复项。Visit 时长在区段间累加且不取整。宿主可用这些分数映射 fit 区段或计算自动化。
+
+```ts
+const positions = project.inspectPlanSourceTicks("fade-plan", [24, 55], 48_000, 128);
+```
+
+```python
+positions = project.inspect_plan_source_ticks("fade-plan", [24, 55], 48_000, 128)
+```
+
+在参考测试中，两个输出帧分别对应首次 Visit 的 1009/500 和重复 Visit 的 1/75 源节拍。参数无效或帧超出范围时返回 `SDK.INVALID_ARGUMENT`。有限 Plan 或速度映射不存在或无效时返回 `SDK.INVALID_STRUCTURE`。超出工作量或精度上限时返回 `SDK.RESOURCE_LIMIT`。空帧列表返回空结果。 [可运行的参考测试](../../../../tools/check_production_wave_binding.py)
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 将已保存侧链与实际原生输入进行核对
 

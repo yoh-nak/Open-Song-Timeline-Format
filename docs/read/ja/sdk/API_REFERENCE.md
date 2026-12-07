@@ -1656,6 +1656,23 @@ frames = project.inspect_fit_audio_region_frames("take-region", [(3, 2), 2, (3, 
 
 読み取り専用の結果は、各位置について既約分数の分子と分母を文字列で返す。共通の検査上限には、調べたリージョンの数と要求した位置の数が含まれる。空の要求には空の結果を返す。不正な組や範囲外の位置が一つでもあれば、要求全体が失敗する。保存された音程方針や素材の識別子も必要な場合は、位置を一つだけ指定するAPIを使う。
 
+<a id="map-plan-output-frames-to-source-positions"></a>
+## Planの出力フレームを元の曲位置へ対応付ける
+
+用途 `project.inspectPlanSourceTicks(planId, outputFrames, sampleRateHz, maxChecks)` あるいは `project.inspect_plan_source_ticks(plan_id, output_frames, sample_rate_hz, max_checks)`。順序付き有限Performance Planの開始を基準に、0始まりの安全な整数のフレーム番号を指定する。SDKはVisitの順序番号とソース区間の並びに従い、指定のサンプルレートで保存済みテンポマップを積分する。境界に正確に一致する位置は次の区間に属する。Planの終端は含まない。
+
+読み取り専用の `OstfpPlanSourceTick` は出力フレーム、Visit ID、0始まりの区間番号と元のSource Tickを返す。Source Tickは既約分数の分子・分母を文字列で表す。入力順と重複を維持し、Visitの長さを区間ごとに丸めずに累積する。分数はfitリージョンの素材位置の取得やホストでのオートメーション評価に使える。
+
+```ts
+const positions = project.inspectPlanSourceTicks("fade-plan", [24, 55], 48_000, 128);
+```
+
+```python
+positions = project.inspect_plan_source_ticks("fade-plan", [24, 55], 48_000, 128)
+```
+
+参照試験では、出力フレームが最初のVisitではSource Tick 1009/500、反復では1/75に対応する。引数が無効な場合やフレームが範囲外の場合は `SDK.INVALID_ARGUMENT`。有限Planやテンポマップが欠落または無効なら `SDK.INVALID_STRUCTURE`。検査や精度の上限を超えた場合は `SDK.RESOURCE_LIMIT`。空のフレームリストには空の結果を返す。 [実行できる参考テスト](../../../../tools/check_production_wave_binding.py)
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 保存済みサイドチェーンと実際のネイティブ入力を照合する
 

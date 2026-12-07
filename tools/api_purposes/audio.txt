@@ -15,6 +15,7 @@ OstfpMidiEntryOrder OstfpMidiEntryProgram OstfpMidiEntryState OstfpMidiEntryWarn
 OstfpNativeStateInspection OstfpPlaybackNativeState | production | 保存済みのプラグイン状態を復元するのに必要な素材を探したい | デバイスと状態素材との対応・利用状況を確認し、適切なホストに引き渡せる。
 OstfpPlaybackAtInspection OstfpPlaybackAtRegion | production | 特定のtickで鳴る候補のリージョンとミュート状態を画面に表示したい | その時点の選択とルーティングを追い、リージョンやチャンネルが再生対象になるか判断できる。
 OstfpPlaybackInspection OstfpPlaybackRegionInspection | production | 開いた曲が各リージョンでどの音声素材を使う予定か一覧にしたい | 保存された素材の選択と問題箇所から、再生に使えるリージョンを絞れる。
+OstfpPlanSourceTick | production core project | 反復やジャンプのある再生で、出力フレームが元の曲のどこか知りたい | Visitと区間を特定し、丸めていないSource Tickを得られる。
 OstfpFitAudioRegionFrame | production project | fitリージョンの再生位置を波形のカーソルに対応付けたい | 元素材の正確なフレーム位置を分数として取得し、保存された音程方針も確認できる。
 OstfpNativeAudioRegionPlacement | production project | 保存したリージョンを元の素材と正確な時刻に配置したい | 参照する素材と切り出し範囲、サンプルレート、開始と終端の正確な位置を取得できる。
 OstfpPlaybackDeviceState OstfpProductionDeviceSlot | production | ミキサーのエフェクト列を保存時の順番と状態で表示したい | 各デバイスの有効・バイパス状態をたどれる。スロット情報には指定されたプラグインや保存状態も含まれる。
