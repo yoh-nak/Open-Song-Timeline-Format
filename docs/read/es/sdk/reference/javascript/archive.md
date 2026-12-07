@@ -305,7 +305,7 @@ await inspectEditionOstfp(source, limits)
 
 **Devuelve** `Promise<OstfpInspection<"6.0.0">>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L3105) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check-vst3-sidechain-binding.mjs#L7)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L3105) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check-native-sidechain-binding.mjs#L7)
 
 ## inspectNativeOstfpCandidate
 

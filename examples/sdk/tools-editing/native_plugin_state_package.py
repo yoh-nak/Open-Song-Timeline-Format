@@ -83,7 +83,7 @@ def _attach_pcm16(production, manifest, members, asset_id, member, data, channel
         {"documentPath": PRODUCTION, "resourceKind": "productionAsset", "resourceId": asset_id, "assetId": package_id})
 
 
-def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None,
+def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None, channel_widths=None,
                   project_id="native-gain-state", title="Native gain state example", sidechain=None, sidechain_peers=(),
                   sidechain_source_gain_db=0, sidechain_source_muted=False, sidechain_source_channels=1, sidechain_region=None,
                   source_pcm16=b"\x00\x00\xff\x3f\x00\xc0\x00\x00", program_pcm16=None, program_region=None) -> bytes:
@@ -122,7 +122,8 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
         digest = state.receipt()["sha256"]
 
         if channel_id not in channels:
-            channels[channel_id] = _channel(channel_id, "audioTrack", 1 if format_name == "vst3" else 2, [], "master")
+            width = (channel_widths or {}).get(channel_id, 1 if format_name == "vst3" else 2)
+            channels[channel_id] = _channel(channel_id, "audioTrack", width, [], "master")
             production["channels"].append(channels[channel_id])
         channels[channel_id]["deviceIds"].append(device_id)
         production["devices"].append(

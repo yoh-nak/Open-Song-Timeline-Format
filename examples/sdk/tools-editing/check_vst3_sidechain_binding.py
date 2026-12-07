@@ -58,8 +58,8 @@ def check(probe, module, ordinary):
             assert package.inspect_native_sidechain_binding(saved_route["id"], port) == expected
             wrong_port = OstfpNativeSidechainPort(lead.device_id, "vst3", observed_id, "vst3-input.0", main_bus[2])
             assert package.inspect_native_sidechain_binding(saved_route["id"], wrong_port) == "port-mismatch"
-            command = ["node", HERE / "check-vst3-sidechain-binding.mjs", saved, saved_route["id"], lead.device_id,
-                       observed_id, port_id, str(channels), expected]
+            command = ["node", HERE / "check-native-sidechain-binding.mjs", saved, saved_route["id"], lead.device_id,
+                       "vst3", observed_id, port_id, wrong_port.port_id, str(channels), expected]
             subprocess.run(command, check=True, timeout=30)
     print("Live VST3 auxiliary input matched the mono source and rejected stereo and main-bus bindings in both SDKs.")
 

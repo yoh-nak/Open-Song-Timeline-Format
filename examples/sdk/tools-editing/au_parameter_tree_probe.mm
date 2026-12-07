@@ -17,6 +17,7 @@ namespace {
 constexpr AUParameterAddress lead_address = 0x0020000000000001ULL;
 constexpr AUParameterAddress other_address = 1;
 constexpr std::array<float, 4> signal{0.5F, -0.25F, 0.125F, -0.5F};
+constexpr std::array<float, 4> detector_signal{0.0F, 0.5F, -1.0F, 0.0F};
 constexpr AUAudioFrameCount timed_frames = 512;
 constexpr std::size_t timed_point_limit = 2;
 constexpr NSUInteger max_state_bytes = 64 * 1024;
@@ -33,6 +34,9 @@ struct GainRamp {
 };
 const AudioComponentDescription component{
     kAudioUnitType_Effect, 0x6f736770, 0x4f535446, 0, 0, // osgp, OSTF
+};
+const AudioComponentDescription sidechain_component{
+    kAudioUnitType_Effect, 0x6f737364, 0x4f535446, 0, 0, // ossd, OSTF
 };
 
 AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAddress address) {
@@ -59,13 +63,20 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
                                         error:(NSError**)error {
     self = [super initWithComponentDescription:description options:options error:error];
     if (self) {
+        const bool sidechain = description.componentSubType == sidechain_component.componentSubType;
         AVAudioFormat* format = [[AVAudioFormat alloc] initWithCommonFormat:AVAudioPCMFormatFloat32
             sampleRate:48000 channels:1 interleaved:NO];
         AUAudioUnitBus* input = [[AUAudioUnitBus alloc] initWithFormat:format error:error];
         if (!input) return nil;
         AUAudioUnitBus* output = [[AUAudioUnitBus alloc] initWithFormat:format error:error];
         if (!output) return nil;
-        _inputs = [[AUAudioUnitBusArray alloc] initWithAudioUnit:self busType:AUAudioUnitBusTypeInput busses:@[input]];
+        NSArray<AUAudioUnitBus*>* inputs = @[input];
+        if (sidechain) {
+            AUAudioUnitBus* detector = [[AUAudioUnitBus alloc] initWithFormat:format error:error];
+            if (!detector) return nil;
+            inputs = @[input, detector];
+        }
+        _inputs = [[AUAudioUnitBusArray alloc] initWithAudioUnit:self busType:AUAudioUnitBusTypeInput busses:inputs];
         _outputs = [[AUAudioUnitBusArray alloc] initWithAudioUnit:self busType:AUAudioUnitBusTypeOutput busses:@[output]];
 
         AUParameter* lead = gain_parameter(@"lead", @"Lead gain", lead_address);
@@ -98,6 +109,20 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
             if (!buffer.mData || buffer.mNumberChannels != 1 || buffer.mDataByteSize < frames * sizeof(float)) {
                 return kAudio_ParamError;
             }
+            std::array<float, timed_frames> detector_storage;
+            const float* detector_samples = nullptr;
+            if (sidechain) {
+                if (frames > timed_frames) return kAudio_ParamError;
+                const UInt32 bytes = frames * sizeof(float);
+                AudioBufferList key{1, {{1, bytes, detector_storage.data()}}};
+                auto detector_flags = *flags;
+                const auto detector_status = pull(&detector_flags, time, frames, 1, &key);
+                if (detector_status != noErr) return detector_status;
+                const auto& detector_buffer = key.mBuffers[0];
+                if (key.mNumberBuffers != 1 || !detector_buffer.mData || detector_buffer.mNumberChannels != 1 ||
+                    detector_buffer.mDataByteSize < bytes) return kAudio_ParamError;
+                detector_samples = static_cast<const float*>(detector_buffer.mData);
+            }
             AUValue gain = values->lead.load(std::memory_order_relaxed);
             if (values->cancel_ramp.exchange(false, std::memory_order_relaxed)) ramp->length = 0;
             auto* samples = static_cast<float*>(buffer.mData);
@@ -123,6 +148,7 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
                     events = events->head.next;
                 }
                 samples[index] *= gain / 100.0F;
+                if (detector_samples) samples[index] *= 1.0F - std::fmin(std::fabs(detector_samples[index]), 1.0F);
                 if (ramp->length != 0 && ramp->position++ == ramp->length) ramp->length = 0;
             }
             if (events) return kAudio_ParamError;
@@ -203,6 +229,19 @@ void capture(AUAudioUnit* unit) {
     publish(@{@"status": @"captured", @"data": [data base64EncodedStringWithOptions:0]});
 }
 
+void describe_inputs(AUAudioUnit* unit) {
+    const auto description = unit.componentDescription;
+    AUAudioUnitBusArray* inputs = unit.inputBusses;
+    NSMutableArray* buses = [NSMutableArray arrayWithCapacity:inputs.count];
+    for (NSUInteger index = 0; index < inputs.count; ++index) {
+        AUAudioUnitBus* input = [inputs objectAtIndexedSubscript:index];
+        [buses addObject:@{ @"index": @(index), @"channels": @(input.format.channelCount) }];
+    }
+    publish(@{ @"status": @"input-buses", @"type": @(description.componentType),
+        @"subtype": @(description.componentSubType), @"manufacturer": @(description.componentManufacturer),
+        @"buses": buses });
+}
+
 void restore(AUAudioUnit* unit, std::istringstream& input) {
     std::string encoded;
     std::string trailing;
@@ -232,6 +271,7 @@ struct OfflineRender {
     Float64 sample_time = 0;
     // Preserve the scheduled interval across adjacent calls on the offline owner thread.
     Float64 reserved_ramp_end = 0;
+    bool sidechain = false;
 
     void publish_samples(AUAudioFrameCount frames = signal.size()) {
         std::array<float, timed_frames> output{};
@@ -241,14 +281,17 @@ struct OfflineRender {
         time.mSampleTime = sample_time;
         time.mFlags = kAudioTimeStampSampleTimeValid;
         AudioUnitRenderActionFlags flags = 0;
+        const auto has_detector = sidechain;
         const auto status = render(&flags, &time, frames, 0, &buffers,
             ^AUAudioUnitStatus(AudioUnitRenderActionFlags*, const AudioTimeStamp*, AUAudioFrameCount frames,
                                NSInteger bus, AudioBufferList* input) {
-                if (bus != 0 || frames > timed_frames || input->mNumberBuffers != 1) return kAudio_ParamError;
+                if ((bus != 0 && (!has_detector || bus != 1)) || frames > timed_frames ||
+                    input->mNumberBuffers != 1) return kAudio_ParamError;
                 AudioBuffer& buffer = input->mBuffers[0];
                 if (!buffer.mData || buffer.mDataByteSize < frames * sizeof(float)) return kAudio_ParamError;
                 auto* samples = static_cast<float*>(buffer.mData);
-                for (AUAudioFrameCount index = 0; index < frames; ++index) samples[index] = signal[index % signal.size()];
+                const auto& source = bus == 0 ? signal : detector_signal;
+                for (AUAudioFrameCount index = 0; index < frames; ++index) samples[index] = source[index % source.size()];
                 return noErr;
             });
         if (status != noErr) throw std::runtime_error("AUv3 offline render returned " + std::to_string(status));
@@ -309,16 +352,19 @@ void render_parameters(AUAudioUnit* unit, OfflineRender& renderer, std::istrings
 
 }
 
-int main() {
+int main(int argc, const char** argv) {
     @autoreleasepool {
         try {
-            [AUAudioUnit registerSubclass:[OSTFParameterFixture class] asComponentDescription:component
+            const bool sidechain = argc == 2 && std::string(argv[1]) == "--sidechain";
+            if (argc != 1 && !sidechain) throw std::runtime_error("usage: au-parameter-tree [--sidechain]");
+            const auto description = sidechain ? sidechain_component : component;
+            [AUAudioUnit registerSubclass:[OSTFParameterFixture class] asComponentDescription:description
                 name:@"OSTF: Parameter Tree Fixture" version:1];
             NSMutableDictionary<NSString*, AUAudioUnit*>* units = [NSMutableDictionary dictionary];
             std::map<std::string, OfflineRender> renders;
             for (NSString* key in @[@"mix", @"copy"]) {
                 NSError* error = nil;
-                AUAudioUnit* unit = [[AUAudioUnit alloc] initWithComponentDescription:component
+                AUAudioUnit* unit = [[AUAudioUnit alloc] initWithComponentDescription:description
                     options:kAudioComponentInstantiation_LoadInProcess error:&error];
                 if (unit.parameterTree.allParameters.count != 2) {
                     const char* detail = error.localizedDescription.UTF8String;
@@ -328,7 +374,9 @@ int main() {
                     throw std::runtime_error(error.localizedDescription.UTF8String);
                 }
                 units[key] = unit;
-                renders.emplace(key.UTF8String, OfflineRender{unit.renderBlock, unit.parameterTree});
+                auto renderer = OfflineRender{unit.renderBlock, unit.parameterTree};
+                renderer.sidechain = sidechain;
+                renders.emplace(key.UTF8String, renderer);
             }
             if (units[@"mix"].parameterTree == units[@"copy"].parameterTree) {
                 throw std::runtime_error("fixture instances share the same parameter tree");
@@ -346,6 +394,7 @@ int main() {
                     AUParameterTree* tree = unit.parameterTree;
                     if (!tree) throw std::runtime_error("unknown AUv3 fixture instance");
                     if (operation == "list") list(tree);
+                    else if (operation == "inputs") describe_inputs(unit);
                     else if (operation == "set") set(tree, input);
                     else if (operation == "render") renders.at(key).publish_samples();
                     else if (operation == "render-block") renders.at(key).publish_samples(timed_frames);

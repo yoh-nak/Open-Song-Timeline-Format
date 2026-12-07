@@ -1,4 +1,10 @@
 {
+  "Apple's input bus array": "Apple 的输入总线数组",
+  "Check an AU auxiliary input": "检查 AU 的辅助输入",
+  "The AUv3 reference variant declares two input buses and reads the live indices and channel counts after restoring a saved state. For this fixture the host uses input 0 for program audio and maps input 1 to the saved detector port. The adapter supplies that mapping to the SDK.": "AUv3 参考变体声明两个输入总线，并在恢复保存的状态后读取实际索引和声道数。此样例的宿主使用输入 0 接收主音频，将输入 1 映射到保存的检测端口。适配器把此映射提供给 SDK。",
+  "The macOS comparison checks the mono detector binding and rejects a stereo source or the main-input ID. It then compares four output samples from the AU's render block after applying the accepted detector signal. Build the probe and TypeScript SDK before running the comparison.": "macOS 比较检查单声道检测绑定，并拒绝立体声源或主输入 ID。随后将检测信号送入 AU 的处理块，并比较四个输出采样值。运行比较前请先构建探针和 TypeScript SDK。",
+  "AUv3の参照モジュールに別IDの補助入力版を追加し、保存した状態を開き直して両SDKで照合する試験をmacOSのCIに接続した。Windowsでは模擬プローブでPythonとJavaScriptの検証経路を通過した。実AUのビルドと音声比較はmacOSで確認する。": "新增了具有独立标识的 AUv3 辅助输入变体。macOS CI 增加了恢复保存状态并使用两套 SDK 核对绑定的测试。Windows 使用模拟探针通过了 Python 和 JavaScript 检查流程。原生 AU 构建和音频比较将在 macOS 上验证。",
+  "AUの補助入力を検証する参照試験を追加する": "添加 AU 辅助输入的参考测试",
   ", build the TypeScript SDK, and run the comparison with the three compiled files.": "构建目标，再构建 TypeScript SDK，并使用三个编译产物运行比较。",
   "Both SDKs match the saved mono detector connection, report a width mismatch for a stereo source, and reject the main input as the target. A separate native block compares four audio samples with the auxiliary signal applied. The original gain fixture also runs its existing mono parameter test.": "两套 SDK 验证保存的单声道检测连接，对立体声源报告声道数不匹配，并拒绝将主输入作为目标。独立的原生音频块对应用辅助信号后的四个采样值进行比较。原始增益样例也运行了现有的单声道参数测试。",
   "Build the Windows VST3 fixture targets with the": "按",

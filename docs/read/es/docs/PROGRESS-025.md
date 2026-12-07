@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2401–2405
+[Todos los registros](PROGRESS.md) · 2401–2406
+
+<a id="auの補助入力を検証する参照試験を追加する"></a>
+## Añadir una prueba de referencia para una entrada auxiliar AU
+
+Se añadió una variante AUv3 de entrada auxiliar con un identificador propio. La CI de macOS incorpora una prueba que restaura el estado guardado y comprueba la conexión en ambos SDK. En Windows se verificó el flujo de Python y JavaScript con una sonda simulada. La compilación y la comparación de audio nativas se comprobarán en macOS.
 
 <a id="vst3の補助入力を保存済みサイドチェーンと照合する"></a>
 ## Comparar una entrada auxiliar VST3 con una cadena lateral guardada

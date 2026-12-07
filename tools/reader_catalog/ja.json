@@ -1,4 +1,8 @@
 {
+  "Apple's input bus array": "Apple の入力バス配列",
+  "Check an AU auxiliary input": "AU の補助入力を照合する",
+  "The AUv3 reference variant declares two input buses and reads the live indices and channel counts after restoring a saved state. For this fixture the host uses input 0 for program audio and maps input 1 to the saved detector port. The adapter supplies that mapping to the SDK.": "AUv3 の補助入力版は2つの入力バスを宣言します。保存済み状態を復元してから、実際のバス番号とチャンネル数を取得します。この参照ホストは入力0をメイン音声に使い、入力1を保存上の検出ポートに対応付けて SDK に渡します。",
+  "The macOS comparison checks the mono detector binding and rejects a stereo source or the main-input ID. It then compares four output samples from the AU's render block after applying the accepted detector signal. Build the probe and TypeScript SDK before running the comparison.": "macOS の比較試験では、モノラルの検出入力が一致し、ステレオの送信元やメイン入力の ID が拒否されることを確認します。検出信号を与えた AU の処理ブロックから、出力4サンプルを比較します。実行前に検証用プログラムと TypeScript SDK をビルドしてください。",
   ", build the TypeScript SDK, and run the comparison with the three compiled files.": "に従ってビルドします。TypeScript SDK もビルドし、生成した3つのファイルを指定して比較を実行します。",
   "Both SDKs match the saved mono detector connection, report a width mismatch for a stereo source, and reject the main input as the target. A separate native block compares four audio samples with the auxiliary signal applied. The original gain fixture also runs its existing mono parameter test.": "両 SDK は保存済みのモノラル検出接続を照合し、ステレオ送信元はチャンネル数の不一致として扱い、メイン入力を接続先として拒否します。別のネイティブ処理で、補助信号がかかった4サンプルを比較します。従来のゲイン用モジュールでも既存のモノラルパラメーター試験を実行します。",
   "Build the Windows VST3 fixture targets with the": "Windows の VST3 参照ターゲットは、",

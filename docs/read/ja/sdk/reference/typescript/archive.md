@@ -695,7 +695,7 @@ inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspe
 
 **戻り値** `Promise<OstfpInspection<"6.0.0">>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L3105) · [操作の契約](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check-vst3-sidechain-binding.mjs#L7)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L3105) · [操作の契約](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check-native-sidechain-binding.mjs#L7)
 
 ## inspectNativeOstfpCandidate
 

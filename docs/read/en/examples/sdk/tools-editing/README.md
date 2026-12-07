@@ -498,6 +498,18 @@ npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST3_SIDECHAIN_MODULE VST3_GAIN_MODULE
 ```
 
+## Check an AU auxiliary input
+
+The AUv3 reference variant declares two input buses and reads the live indices and channel counts after restoring a saved state. For this fixture the host uses input 0 for program audio and maps input 1 to the saved detector port. The adapter supplies that mapping to the SDK. [Apple's input bus array](https://developer.apple.com/documentation/audiotoolbox/auaudiounitbusarray?language=objc)
+
+The macOS comparison checks the mono detector binding and rejects a stereo source or the main-input ID. It then compares four output samples from the AU's render block after applying the accepted detector signal. Build the probe and TypeScript SDK before running the comparison.
+
+```console
+xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm -framework AudioToolbox -framework AVFoundation -framework Foundation -o au-probe
+npm --prefix sdk/typescript run build
+python3 examples/sdk/tools-editing/check_au_sidechain_binding.py ./au-probe
+```
+
 ## Check typed proposals before dispatch
 
 Build the JavaScript SDK and make the Python SDK importable, for example by installing the local SDK or pointing `PYTHONPATH` to the absolute `sdk/python/src` directory. From the repository root run `python examples/sdk/tools-editing/test_typed_parameter_gate.py`. Both references check 23 immediate proposals and 26 block automation proposals. The example covers numeric, boolean and choice values, wrong instances, revoked or missing access, old revisions, wrong units and stale current values.

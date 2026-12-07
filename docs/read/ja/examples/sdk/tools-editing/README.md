@@ -515,6 +515,19 @@ npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST3_SIDECHAIN_MODULE VST3_GAIN_MODULE
 ```
 
+<a id="check-an-au-auxiliary-input"></a>
+## AU の補助入力を照合する
+
+AUv3 の補助入力版は2つの入力バスを宣言します。保存済み状態を復元してから、実際のバス番号とチャンネル数を取得します。この参照ホストは入力0をメイン音声に使い、入力1を保存上の検出ポートに対応付けて SDK に渡します。 [Apple の入力バス配列](https://developer.apple.com/documentation/audiotoolbox/auaudiounitbusarray?language=objc)
+
+macOS の比較試験では、モノラルの検出入力が一致し、ステレオの送信元やメイン入力の ID が拒否されることを確認します。検出信号を与えた AU の処理ブロックから、出力4サンプルを比較します。実行前に検証用プログラムと TypeScript SDK をビルドしてください。
+
+```console
+xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm -framework AudioToolbox -framework AVFoundation -framework Foundation -o au-probe
+npm --prefix sdk/typescript run build
+python3 examples/sdk/tools-editing/check_au_sidechain_binding.py ./au-probe
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 型付き提案を適用前に照合する
 

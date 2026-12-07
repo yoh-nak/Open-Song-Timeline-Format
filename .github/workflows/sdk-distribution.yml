@@ -139,11 +139,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.1'
-      - name: Verify the CLAP sidechain Save and Reopen evidence
+      - name: Verify AU auxiliary input and CLAP sidechain Save and Reopen evidence
         run: |
           work="$RUNNER_TEMP/ostf-au-clap"
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
+          python3 -B examples/sdk/tools-editing/check_au_sidechain_binding.py "$work/ostf-au-parameter-tree"
           python3 -B examples/sdk/tools-editing/verify_clap_sidechain_distribution.py \
             "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
             "$work/sidechain-evidence" --host-build "$GITHUB_SHA"

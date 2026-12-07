@@ -515,6 +515,19 @@ npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST3_SIDECHAIN_MODULE VST3_GAIN_MODULE
 ```
 
+<a id="check-an-au-auxiliary-input"></a>
+## Comprobar una entrada auxiliar de AU
+
+La variante de referencia AUv3 declara dos buses de entrada y lee sus índices y canales activos tras restaurar el estado guardado. En este módulo de prueba, el anfitrión usa la entrada 0 para el audio principal y asigna la entrada 1 al puerto de detector guardado. El adaptador proporciona esta asignación al SDK. [Matriz de buses de entrada de Apple](https://developer.apple.com/documentation/audiotoolbox/auaudiounitbusarray?language=objc)
+
+La comparación de macOS comprueba la conexión del detector mono y rechaza una fuente estéreo o el ID de la entrada principal. Después compara cuatro muestras de salida del bloque de procesamiento de AU con la señal de detector aplicada. Compile la sonda y el SDK de TypeScript antes de ejecutar la comparación.
+
+```console
+xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm -framework AudioToolbox -framework AVFoundation -framework Foundation -o au-probe
+npm --prefix sdk/typescript run build
+python3 examples/sdk/tools-editing/check_au_sidechain_binding.py ./au-probe
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## Validar las propuestas tipadas antes de enviarlas al complemento
 

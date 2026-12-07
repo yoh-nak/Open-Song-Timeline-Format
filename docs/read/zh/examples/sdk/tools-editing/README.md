@@ -515,6 +515,19 @@ npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check_vst3_sidechain_binding.py VST3_PROBE VST3_SIDECHAIN_MODULE VST3_GAIN_MODULE
 ```
 
+<a id="check-an-au-auxiliary-input"></a>
+## 检查 AU 的辅助输入
+
+AUv3 参考变体声明两个输入总线，并在恢复保存的状态后读取实际索引和声道数。此样例的宿主使用输入 0 接收主音频，将输入 1 映射到保存的检测端口。适配器把此映射提供给 SDK。 [Apple 的输入总线数组](https://developer.apple.com/documentation/audiotoolbox/auaudiounitbusarray?language=objc)
+
+macOS 比较检查单声道检测绑定，并拒绝立体声源或主输入 ID。随后将检测信号送入 AU 的处理块，并比较四个输出采样值。运行比较前请先构建探针和 TypeScript SDK。
+
+```console
+xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm -framework AudioToolbox -framework AVFoundation -framework Foundation -o au-probe
+npm --prefix sdk/typescript run build
+python3 examples/sdk/tools-editing/check_au_sidechain_binding.py ./au-probe
+```
+
 <a id="check-typed-proposals-before-dispatch"></a>
 ## 向插件发送前验证有类型的提案
 

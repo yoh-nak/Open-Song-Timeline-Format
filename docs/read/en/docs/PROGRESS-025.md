@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2401–2405
+[All entries](PROGRESS.md) · 2401–2406
+
+<a id="auの補助入力を検証する参照試験を追加する"></a>
+## Add a reference check for an AU auxiliary input
+
+A separately identified AUv3 auxiliary-input variant was added. macOS CI now runs a test that reopens saved state and checks the binding in both SDKs. On Windows, a simulated probe exercised the Python and JavaScript comparison. The native build and audio comparison are pending on macOS.
 
 <a id="vst3の補助入力を保存済みサイドチェーンと照合する"></a>
 ## Compare a VST3 auxiliary input with a saved sidechain
