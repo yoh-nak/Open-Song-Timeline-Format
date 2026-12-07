@@ -1,4 +1,7 @@
 {
+  "Numbered audition bars follow the meter map when changes land on whole-bar boundaries. Mid-bar meter changes require explicit Source Tick selection.": "拍号在小节边界变化时，按小节编号试听会遵循拍号映射。若拍号在小节中途变化，则需显式指定 Source Tick 区间。",
+  "小節境界で拍子が変わるスコアでは、試聴範囲を通しの小節番号または表示小節番号から求める。6/8から4/4へ切り替わる例でSource Tick指定と照合する。正式リリースは保留。": "拍号在小节边界变化时，试听支持按顺序小节号或显示小节号选择范围。测试从 6/8 拍切换到 4/4 拍，并与显式 Source Tick 区间对照。正式发布暂缓。",
+  "拍子が変わるスコアを小節番号で試聴する": "按小节号试听含拍号变化的乐曲",
   "The direct and MCP phrase auditions accept a half-open Source Tick interval on Core and OSTFP. This selection uses the tempo map to place notes and supports scores with meter changes.": "Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间。此模式使用速度映射安排音符，支持拍号变化。",
   "拍子が変わるスコアをSource Tickで区間試聴する": "按 Source Tick 试听含拍号变化的乐曲片段",
   "通常の試聴とMCP経由の試聴で、Source Tickの開始と終了を指定できる。ノートが区間に収まることを確認し、音声フレーム位置はテンポマップから求める。正式リリースは保留。": "直接试听和 MCP 试听可以指定起止 Source Tick。客户端检查音符是否完整位于区间内，并依据速度映射计算音频帧。正式发布暂缓。",

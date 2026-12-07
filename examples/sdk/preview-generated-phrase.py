@@ -55,14 +55,37 @@ def bar_interval(timeline, ppq, start_bar, display_bar, bar_count):
     if type(bar_count) is not int or bar_count <= 0:
         raise ValueError("The audition bar count must be positive.")
     meters = timeline["meterChanges"]
-    if (len(meters) != 1 or meters[0].get("at") != 0
-            or (meters[0].get("numerator"), meters[0].get("denominator")) not in ((3, 4), (4, 4), (6, 8))):
-        raise ValueError("The Phrase audition expects fixed 3/4, 4/4 or 6/8 from Source Tick zero.")
-    ticks_per_bar, remainder = divmod(ppq * 4 * meters[0]["numerator"], meters[0]["denominator"])
-    if remainder:
-        raise ValueError("Each measure must end on an integer Source Tick.")
-    start_tick = (start_bar - 1) * ticks_per_bar
-    return start_bar, ticks_per_bar, start_tick, start_tick + bar_count * ticks_per_bar
+    if not meters or meters[0].get("at") != 0:
+        raise ValueError("The Phrase audition expects meter changes starting at Source Tick zero.")
+    segments = []
+    first_bar = 0
+    for meter in meters:
+        fields = [meter.get(key) for key in ("at", "numerator", "denominator")]
+        if any(type(value) not in (int, Decimal) or not 0 <= value <= MAX_SAFE_INTEGER
+               or value != int(value) for value in fields):
+            raise ValueError("Meter changes require integer Source Ticks, numerators and denominators.")
+        tick, numerator, denominator = map(int, fields)
+        if numerator < 1 or denominator < 1:
+            raise ValueError("Meter numerators and denominators must be positive.")
+        if segments:
+            _, previous_tick, previous_width = segments[-1]
+            distance = tick - previous_tick
+            if distance <= 0 or distance % previous_width:
+                raise ValueError("Meter changes must fall on increasing bar boundaries. Use --source-ticks for an explicit interval.")
+            first_bar += distance // previous_width
+        width, remainder = divmod(ppq * 4 * numerator, denominator)
+        if width <= 0 or remainder:
+            raise ValueError("Each measure must end on an integer Source Tick.")
+        segments.append((first_bar, tick, int(width)))
+
+    def boundary(bar):
+        for first, tick, width in reversed(segments):
+            if first <= bar:
+                return tick + (bar - first) * width
+
+    ticks_per_bar = segments[0][2] if len(segments) == 1 else None
+    start_index = start_bar - 1
+    return start_bar, ticks_per_bar, boundary(start_index), boundary(start_index + bar_count)
 
 
 def make_program(core, *, start_bar=None, display_bar=None, bar_count=None, source_ticks=None, drum_cues=False,

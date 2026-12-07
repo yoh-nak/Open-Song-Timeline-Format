@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2349
+[Todos los registros](PROGRESS.md) · 2301–2350
+
+<a id="拍子が変わるスコアを小節番号で試聴する"></a>
+## Escuchar compases numerados con cambios de métrica
+
+Cuando el compás cambia en sus límites, la escucha resuelve números correlativos o visibles. La prueba que pasa de 6/8 a 4/4 compara los intervalos con la selección explícita de ticks de origen. La publicación formal queda en espera.
 
 <a id="拍子が変わるスコアをsource-tickで区間試聴する"></a>
 ## Escuchar por ticks de origen un fragmento con cambios de compás

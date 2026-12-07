@@ -1,4 +1,6 @@
 {
+  "小節境界で拍子が変わるスコアでは、試聴範囲を通しの小節番号または表示小節番号から求める。6/8から4/4へ切り替わる例でSource Tick指定と照合する。正式リリースは保留。": "When meter changes fall on bar boundaries, the audition resolves ordinal or displayed bar numbers. The 6/8 to 4/4 test compares these intervals with explicit Source Tick selection. Formal release is on hold.",
+  "拍子が変わるスコアを小節番号で試聴する": "Audition numbered bars in a score with meter changes",
   "拍子が変わるスコアをSource Tickで区間試聴する": "Audition an excerpt by Source Tick in a score with meter changes",
   "通常の試聴とMCP経由の試聴で、Source Tickの開始と終了を指定できる。ノートが区間に収まることを確認し、音声フレーム位置はテンポマップから求める。正式リリースは保留。": "Direct and MCP auditions accept start and end Source Ticks. They require notes to fit inside the interval and use the tempo map to calculate audio frames. Formal release is on hold.",
   "フレーズ試聴の書き出し後にWAV本体を開き、ヘッダーの形式とフレーム数を照合する。最終PCMフレームを読み、ヘッダーに正しいフレーム数があっても末尾が欠けたファイルを検出する。正式リリースは保留。": "After rendering a phrase audition, the client opens the WAV and checks its header format and frame count. It reads the final PCM frame to detect a truncated file even when the header gives the correct frame count. Formal release is on hold.",

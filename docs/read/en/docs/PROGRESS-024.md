@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2349
+[All entries](PROGRESS.md) · 2301–2350
+
+<a id="拍子が変わるスコアを小節番号で試聴する"></a>
+## Audition numbered bars in a score with meter changes
+
+When meter changes fall on bar boundaries, the audition resolves ordinal or displayed bar numbers. The 6/8 to 4/4 test compares these intervals with explicit Source Tick selection. Formal release is on hold.
 
 <a id="拍子が変わるスコアをsource-tickで区間試聴する"></a>
 ## Audition an excerpt by Source Tick in a score with meter changes

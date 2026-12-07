@@ -375,6 +375,43 @@ class PhraseAuditionTests(unittest.TestCase):
             ])
             self.assertEqual(fractional["frames"], 72017)
 
+    def test_numbered_bars_follow_meter_changes_on_bar_boundaries(self):
+        source = json.loads(subprocess.check_output([
+            sys.executable, self.directory / "compose-offline.py", self.directory / "composition-four-bars-six-eight.ostf",
+        ], timeout=30))
+        timeline = source["timeline"]
+        timeline["barOrigin"] = 12
+        timeline["meterChanges"].append({"at": 1440, "numerator": 4, "denominator": 4})
+        for track in source["tracks"]:
+            del track["clips"][2:]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            score = root / "mixed.ostf"
+            score.write_text(json.dumps(source), encoding="utf-8")
+            for name, flags, ticks in (
+                ("crossing", ("--start-bar", "1", "--bars", "2"), (0, 3360)),
+                ("displayed", ("--display-bar", "13", "--bars", "1"), (1440, 3360)),
+            ):
+                program = root / f"{name}.json"
+                explicit = root / f"{name}-ticks.json"
+                result = json.loads(subprocess.check_output([
+                    sys.executable, self.preview, score, program, *flags, "--include-score-clock",
+                ], timeout=30))
+                clock = result["scoreClock"]
+                self.assertNotIn("ticksPerBar", clock)
+                self.assertEqual([point["sourceTick"] for point in clock["boundaries"]], list(ticks))
+                subprocess.check_call([sys.executable, self.preview, score, explicit, "--source-ticks", *map(str, ticks)],
+                                      stdout=subprocess.DEVNULL, timeout=30)
+                self.assertEqual(program.read_bytes(), explicit.read_bytes())
+            timeline["meterChanges"][1]["at"] = 1439
+            score.write_text(json.dumps(source), encoding="utf-8")
+            refused = root / "ambiguous.json"
+            result = subprocess.run([sys.executable, self.preview, score, refused, "--start-bar", "2", "--bars", "1"],
+                                    capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"meter changes must fall on increasing bar boundaries", result.stderr.lower())
+            self.assertFalse(refused.exists())
+
     def test_display_bar_resolves_against_the_saved_origin(self):
         source = json.loads(subprocess.check_output([
             sys.executable, self.directory / "compose-offline.py", self.directory / "composition-four-bars-six-eight.ostf",

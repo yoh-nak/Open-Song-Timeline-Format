@@ -459,6 +459,8 @@ To use the bar number written in an arrangement note, pass `--display-bar` inste
 
 Use `--source-ticks 1440 2880` in either audition command to select a half-open interval from the Core timeline, including on scores with meter changes. Give the tick interval on its own, without bar options. Tempo changes still determine the audio frame positions. Choose boundaries that contain each auditioned note in full.
 
+Numbered selection also follows meter changes that fall on exact bar boundaries. At 480 PPQ, if 6/8 changes to 4/4 at Tick 1440, `--start-bar 2 --bars 1` selects Ticks 1440 through 3360, excluding the endpoint. For a meter change inside a bar, select the range with `--source-ticks`.
+
 Add `--note-velocity` to either audition command to multiply the gain of each melody, bass or enabled drum cue by its saved `velocity / 127`. A note at 64 plays at about half its usual audition gain. A note without velocity uses its usual gain. Timing and pitch follow the same score positions shown above.
 
 To hear just the bass, pass `--part bass`. To hear the melody and drum cues together, pass `--part lead --part drums`. Make an explicit part selection using only `--part`. The same bar selection and optional velocity scaling apply in both audition commands.
