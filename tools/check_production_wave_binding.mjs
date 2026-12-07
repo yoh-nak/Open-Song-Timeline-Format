@@ -67,12 +67,12 @@ function mixFadedOverlap(project, limits, expectedBoundaries, sourceSegments, ch
     }
     visitStart = visitEnd;
   }
-  if (sourceTicks) {
-    for (const [at] of sourcePositions) {
-      const tick = boundaries.findIndex(boundary => boundary > at) - 1;
-      sourceTicks.push(tick + (at - boundaries[tick]) / widths[tick]);
-    }
-  }
+  const phases = sourcePositions.map(([at]) => {
+    const tick = boundaries.findIndex(boundary => boundary > at) - 1;
+    const width = widths[tick];
+    return [tick * width + at - boundaries[tick], width];
+  });
+  if (sourceTicks) sourceTicks.push(...phases.map(([numerator, denominator]) => numerator / denominator));
   const mixed = sourcePositions.map(() => [0, 0]);
   for (const regionId of regionIds) {
     const row = byId.get(regionId);
@@ -90,6 +90,7 @@ function mixFadedOverlap(project, limits, expectedBoundaries, sourceSegments, ch
     assert.ok(wave?.bits === 16 && [1, 2].includes(wave.channels));
     if (position) assert.equal(wave.sampleRate, position.sampleRateHz);
     const pcm = Buffer.from(wav.copyBytes());
+    const fitFrames = position ? null : project.inspectFitAudioRegionFrames(regionId, phases, phases.length + 64);
     const expectedFitFrames = new Map([[0, 5], [23, 25], [24, 47], [54, 67], [55, 5], [79, 47], [109, 67]]);
     for (const [frame, [at, audible]] of sourcePositions.entries()) {
       if (audible && !audible.has(regionId)) continue;
@@ -98,9 +99,15 @@ function mixFadedOverlap(project, limits, expectedBoundaries, sourceSegments, ch
       const tickNumerator = tick * width + at - boundaries[tick];
       // The reference fit renderer floors the selected frame phase.
       const phase = position ? at * wave.sampleRate / (stride * 48_000) : row.sourceFrameCount * tickNumerator / (duration * width);
-      const sourceFrame = row.sourceStartFrame + Math.floor(phase);
+      let sourceFrame = row.sourceStartFrame + Math.floor(phase);
       assert.ok(sourceFrame < row.sourceStartFrame + row.sourceFrameCount);
-      if (!position && expectedFitFrames.has(frame)) assert.equal(sourceFrame, expectedFitFrames.get(frame));
+      if (fitFrames) {
+        const exact = fitFrames[frame];
+        const sourceIndex = Number(BigInt(exact.numerator) / BigInt(exact.denominator));
+        assert.equal(sourceIndex, sourceFrame);
+        if (expectedFitFrames.has(frame)) assert.equal(sourceIndex, expectedFitFrames.get(frame));
+        sourceFrame = sourceIndex;
+      }
       const offset = wave.dataOffset + sourceFrame * wave.channels * 2;
       const fadeIn = row.fadeInTicks ? unit / row.fadeInTicks / width * tickNumerator : unit;
       const fadeOut = row.fadeOutTicks ? unit / row.fadeOutTicks / width * (duration * width - tickNumerator) : unit;
@@ -877,6 +884,24 @@ async function checkVisitSidechainDetector(limits) {
         assert.deepEqual(phase, { regionId: "take-region", channelId: "take-track", documentPath: "mix/production.json",
           sourceAssetId: "take", sourceTick, pitchPolicy: "preserve", sourceFrame: { numerator, denominator } });
         assert.ok(Object.isFrozen(phase) && Object.isFrozen(phase.sourceFrame));
+      }
+      const ticks = [[7, 2], 2, [3, 2], [2, 2], [6, 4], [9, 4]];
+      const positions = phaseView.inspectFitAudioRegionFrames("take-region", ticks, ticks.length + 1);
+      assert.deepEqual(positions.map(({ numerator, denominator }) => [numerator, denominator]),
+        [["170", "3"], ["77", "3"], ["46", "3"], ["5", "1"], ["46", "3"], ["185", "6"]]);
+      assert.ok(Object.isFrozen(positions) && positions.every(Object.isFrozen));
+      assert.deepEqual(phaseView.inspectFitAudioRegionFrames("take-region", [], 0), []);
+      for (const [batch, limit, code] of [
+        [ticks, ticks.length, "SDK.RESOURCE_LIMIT"],
+        [[[1, 2]], 64, "SDK.INVALID_ARGUMENT"],
+        [[2, [8, 2]], 64, "SDK.INVALID_ARGUMENT"],
+        [[[2, 0]], 64, "SDK.INVALID_ARGUMENT"],
+        [[[true, 2]], 64, "SDK.INVALID_ARGUMENT"],
+        [[[2, Number.MAX_SAFE_INTEGER + 1]], 64, "SDK.INVALID_ARGUMENT"],
+        [Array(1), 64, "SDK.INVALID_ARGUMENT"],
+      ]) {
+        assert.throws(() => phaseView.inspectFitAudioRegionFrames("take-region", batch, limit),
+          failure => failure.diagnostic?.code === code);
       }
       const followRate = view.inspectFitAudioRegionFrame("take-region", 1, 64);
       assert.equal(followRate.pitchPolicy, "followRate");

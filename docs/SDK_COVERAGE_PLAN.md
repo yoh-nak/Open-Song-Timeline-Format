@@ -847,6 +847,8 @@ The Windows references also mix an overlapping native Region and a fit Region on
 
 The TypeScript and Python package readers expose a fit Audio Region frame query for bound media. It returns an exact rational source position and the authored pitch policy at an in-range integer Source Tick. The Windows fixture checks a nonzero crop and Region offset, the exclusive end, both pitch policies, and lookup refusals.
 
+The fit frame batch query maps integer and rational Source Ticks using one Region lookup. Windows reference hosts use it for 110 detector frames and compare selected PCM positions to the fixture mapping. Unsorted and repeated values preserve input order. Invalid rational pairs, out-of-range positions and an exhausted check budget fail the whole query.
+
 A Send into the detector source path can start disabled and be enabled by step automation. Both Windows reference hosts verify step and linear Send gain across the source jump and repeat. The writer includes the potentially enabled Send and its source in the dependency checks, preserves the lanes through Save and exact Undo, and refuses Send automation outside the detector path.
 
 A mono detector Bus can receive matching mono inputs. The Windows JavaScript and Python fixtures use two mono WAV sources, compare the Bus sum against each input independently, and verify both taps with a Bus hard clip and its bypass. Explicit silence on the repeat retains the other track. Save and exact Undo preserve the WAVs and routing.

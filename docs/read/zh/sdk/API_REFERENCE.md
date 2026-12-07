@@ -1653,6 +1653,21 @@ print(phase.source_frame.numerator, phase.source_frame.denominator)
 
 检查上限限制区段查找。参数无效或源节拍超出范围时返回 `SDK.INVALID_ARGUMENT`。区段不存在或素材未绑定时返回 `SDK.UNRESOLVED_RESOURCE`。native 区段返回 `SDK.UNSUPPORTED_FORMAT`。时间或音高策略无效、裁剪超出素材时返回 `SDK.INVALID_MANIFEST`。用尽查找预算时返回 `SDK.RESOURCE_LIMIT`. [可运行的参考测试](../../../../tools/check_production_wave_binding.py)
 
+<a id="map-several-fit-playback-positions-in-one-lookup"></a>
+### 一次查找映射多个 fit 播放位置
+
+调用 `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` 或 `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`。每个源节拍可以是非负安全整数，也可以用一对安全整数表示分数，分子非负，分母为正。在同一裁剪示例中，查询 3/2、2 和 3/2，依次得到素材帧 46/3、77/3 和 46/3。
+
+```ts
+const frames = project.inspectFitAudioRegionFrames("take-region", [[3, 2], 2, [3, 2]], 64);
+```
+
+```python
+frames = project.inspect_fit_audio_region_frames("take-region", [(3, 2), 2, (3, 2)], 64)
+```
+
+不可变的结果为每个位置返回最简分数的分子和分母字符串。共享预算包含查找过的区段数和请求的位置数。空请求返回空结果。分数对无效或任何位置超出区段范围都会使整个请求失败。如果还需要已保存的音高策略和素材标识，请使用单位置查询。
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 将已保存侧链与实际原生输入进行核对
 

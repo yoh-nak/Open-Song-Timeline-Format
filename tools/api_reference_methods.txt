@@ -1,4 +1,5 @@
 inspectFitAudioRegionFrame | fitリージョンの指定Source Tickから、元素材の正確なフレーム位置と音程方針を取得する。
+inspectFitAudioRegionFrames | 整数または分数のSource Tickをまとめて指定し、fitリージョンの素材フレーム位置を入力順に取得する。
 snapshot | 編集画面に、ホストが現在保持している状態と改訂を表示する。
 ExternalOstfSession.read | 購読に許可された範囲のビューを、要求した改訂以上で取得する。
 ExternalOstfSession.close | 管理役を停止し、すべての購読を失効させる。

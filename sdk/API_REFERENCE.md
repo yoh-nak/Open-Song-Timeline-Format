@@ -1561,6 +1561,20 @@ print(phase.source_frame.numerator, phase.source_frame.denominator)
 
 The check limit bounds the Region lookup. Invalid arguments and out-of-range Ticks yield `SDK.INVALID_ARGUMENT`. Missing regions or unbound media yield `SDK.UNRESOLVED_RESOURCE`. A native Region yields `SDK.UNSUPPORTED_FORMAT`. Invalid timing, pitch policy or a crop beyond the asset yields `SDK.INVALID_MANIFEST`. Exhausting the lookup allowance yields `SDK.RESOURCE_LIMIT`. [Runnable reference test](../tools/check_production_wave_binding.py)
 
+### Map several fit playback positions in one lookup
+
+Call `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` or `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`. Each Source Tick is a nonnegative safe integer or a pair of safe integers giving a nonnegative numerator and positive denominator. In the same crop example, querying positions 3/2, 2 and 3/2 returns source frames 46/3, 77/3 and 46/3, in that order.
+
+```ts
+const frames = project.inspectFitAudioRegionFrames("take-region", [[3, 2], 2, [3, 2]], 64);
+```
+
+```python
+frames = project.inspect_fit_audio_region_frames("take-region", [(3, 2), 2, (3, 2)], 64)
+```
+
+The immutable result contains reduced numerator and denominator strings for each position. The shared budget counts both visited Regions and requested positions. An empty request returns an empty result. A malformed pair or any position outside the Region fails the entire request. Use the single-position query when you also need the saved pitch policy and source identifiers.
+
 ## Check a saved sidechain against a live native input
 
 Call `project.inspectNativeSidechainBinding(connectionId, port)` or Python's `project.inspect_native_sidechain_binding(connection_id, port)`. Pass an `OstfpNativeSidechainPort` built from one observed sidechain input on the loaded device. Supply the project device ID, native format, plug-in ID, port ID and positive integer channel count. The host supplies the saved port identifier corresponding to the observed port and rechecks it after a device or bus configuration change. Compare exact identifiers and never infer port identity from a name.

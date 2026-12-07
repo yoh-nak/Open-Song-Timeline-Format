@@ -1641,6 +1641,21 @@ print(phase.source_frame.numerator, phase.source_frame.denominator)
 
 検査上限はリージョンの探索に適用する。引数が無効な場合やTickが範囲外の場合は `SDK.INVALID_ARGUMENT`。リージョンが見つからない場合や素材の結び付けがない場合は `SDK.UNRESOLVED_RESOURCE`。nativeリージョンでは `SDK.UNSUPPORTED_FORMAT`。無効なタイミングや音程方針、素材範囲を超えた切り出しでは `SDK.INVALID_MANIFEST`。探索の上限に達すると `SDK.RESOURCE_LIMIT`. [実行できる参考テスト](../../../../tools/check_production_wave_binding.py)
 
+<a id="map-several-fit-playback-positions-in-one-lookup"></a>
+### 複数のfit再生位置を一度の探索で変換する
+
+呼び出し `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` あるいは `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`。各Source Tickには非負の安全な整数か、非負の分子と正の分母を持つ安全な整数の組を指定する。同じ切り出し例で3/2、2、3/2を指定すると、素材フレームは順に46/3、77/3、46/3になる。
+
+```ts
+const frames = project.inspectFitAudioRegionFrames("take-region", [[3, 2], 2, [3, 2]], 64);
+```
+
+```python
+frames = project.inspect_fit_audio_region_frames("take-region", [(3, 2), 2, (3, 2)], 64)
+```
+
+読み取り専用の結果は、各位置について既約分数の分子と分母を文字列で返す。共通の検査上限には、調べたリージョンの数と要求した位置の数が含まれる。空の要求には空の結果を返す。不正な組や範囲外の位置が一つでもあれば、要求全体が失敗する。保存された音程方針や素材の識別子も必要な場合は、位置を一つだけ指定するAPIを使う。
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## 保存済みサイドチェーンと実際のネイティブ入力を照合する
 

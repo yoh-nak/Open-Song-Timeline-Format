@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2511
+[All entries](PROGRESS.md) · 2501–2512
+
+<a id="小数のsource-tickをまとめて素材フレームに変換する"></a>
+## Convert fractional Source Ticks to source frames in one batch
+
+Read fit Region source positions in one batch with a mix of integer and fractional Source Ticks. The API resolves the Region once and returns reduced fractions in input order. JavaScript and Python on Windows verified equivalent fractions, refusal outside the range or work limit, and the source read positions for 110 output frames.
 
 <a id="fitリージョンの素材フレーム位置を分数で取得する"></a>
 ## Read fit Region source positions as fractions

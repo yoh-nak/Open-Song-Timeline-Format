@@ -1289,6 +1289,25 @@ def check_visit_sidechain_detector(detached, directory):
                 assert (phase.region_id, phase.channel_id, phase.document_path, phase.source_asset_id,
                         phase.source_tick, phase.pitch_policy) == ("take-region", "take-track", PRODUCTION, "take", tick, "preserve")
                 assert (phase.source_frame.numerator, phase.source_frame.denominator) == (numerator, denominator)
+            ticks = [(7, 2), 2, (3, 2), (2, 2), (6, 4), (9, 4)]
+            positions = phase_view.inspect_fit_audio_region_frames("take-region", ticks, len(ticks) + 1)
+            assert [(row.numerator, row.denominator) for row in positions] == [
+                ("170", "3"), ("77", "3"), ("46", "3"), ("5", "1"), ("46", "3"), ("185", "6")]
+            assert phase_view.inspect_fit_audio_region_frames("take-region", [], 0) == ()
+            for batch, limit, code in (
+                (ticks, len(ticks), "SDK.RESOURCE_LIMIT"),
+                ([(1, 2)], 64, "SDK.INVALID_ARGUMENT"),
+                ([2, (8, 2)], 64, "SDK.INVALID_ARGUMENT"),
+                ([(2, 0)], 64, "SDK.INVALID_ARGUMENT"),
+                ([(True, 2)], 64, "SDK.INVALID_ARGUMENT"),
+                ([(2, 1 << 53)], 64, "SDK.INVALID_ARGUMENT"),
+            ):
+                try:
+                    phase_view.inspect_fit_audio_region_frames("take-region", batch, limit)
+                except SdkError as failure:
+                    assert failure.diagnostic.code == code, failure
+                else:
+                    raise AssertionError(f"Fit frame batch must refuse {code}")
             follow_rate = view.inspect_fit_audio_region_frame("take-region", 1, 64)
             assert (follow_rate.pitch_policy, follow_rate.source_frame.numerator, follow_rate.source_frame.denominator) == (
                 "followRate", "26", "1")
@@ -2644,10 +2663,13 @@ def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, cha
         source_positions.extend((first + output_frame * stride - visit_start, audible) for output_frame in
                                 range((visit_start + stride - 1) // stride, (visit_end + stride - 1) // stride))
         visit_start = visit_end
+    phases = []
+    for at, _ in source_positions:
+        tick = next(index for index in range(duration) if boundaries[index + 1] > at)
+        width = widths[tick]
+        phases.append((tick * width + at - boundaries[tick], width))
     if source_ticks is not None:
-        for at, _ in source_positions:
-            tick = next(index for index in range(duration) if boundaries[index + 1] > at)
-            source_ticks.append(tick + (at - boundaries[tick]) / widths[tick])
+        source_ticks.extend(numerator / denominator for numerator, denominator in phases)
     mixed = [[0, 0] for _ in source_positions]
     for region_id in region_ids:
         row = by_id[region_id]
@@ -2670,6 +2692,7 @@ def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, cha
             wav.setpos(row["sourceStartFrame"])
             crop = wav.readframes(row["sourceFrameCount"])
             assert len(crop) == row["sourceFrameCount"] * channels * 2
+        fit_frames = None if position else project.inspect_fit_audio_region_frames(region_id, phases, len(phases) + 64)
         expected_fit_frames = {0: 5, 23: 25, 24: 47, 54: 67, 55: 5, 79: 47, 109: 67}
         for frame, (at, audible) in enumerate(source_positions):
             if audible is not None and region_id not in audible:
@@ -2681,8 +2704,13 @@ def mix_faded_overlap(project, expected_boundaries, source_segments=None, *, cha
             source_frame = (at * sample_rate // (stride * 48_000) if position else
                             row["sourceFrameCount"] * tick_numerator // (duration * width))
             assert source_frame < row["sourceFrameCount"]
-            if not position and frame in expected_fit_frames:
-                assert row["sourceStartFrame"] + source_frame == expected_fit_frames[frame]
+            if fit_frames is not None:
+                exact = fit_frames[frame]
+                source_index = int(exact.numerator) // int(exact.denominator)
+                assert source_index == row["sourceStartFrame"] + source_frame
+                if frame in expected_fit_frames:
+                    assert source_index == expected_fit_frames[frame]
+                source_frame = source_index - row["sourceStartFrame"]
             values = struct.unpack_from("<" + "h" * channels, crop, source_frame * channels * 2)
             fade_in = unit // row["fadeInTicks"] // width * tick_numerator if row["fadeInTicks"] else unit
             fade_out = unit // row["fadeOutTicks"] // width * (duration * width - tick_numerator) if row["fadeOutTicks"] else unit

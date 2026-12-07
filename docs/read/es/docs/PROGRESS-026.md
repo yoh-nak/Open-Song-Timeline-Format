@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2511
+[Todos los registros](PROGRESS.md) · 2501–2512
+
+<a id="小数のsource-tickをまとめて素材フレームに変換する"></a>
+## Convertir Source Ticks fraccionarios en fotogramas de origen por lotes
+
+Lea en un solo lote las posiciones de origen de una región fit combinando Source Ticks enteros y fraccionarios. La API resuelve la región una sola vez y devuelve fracciones reducidas en el orden de entrada. JavaScript y Python en Windows verificaron fracciones equivalentes, el rechazo por rango o presupuesto y las posiciones leídas para 110 fotogramas de salida.
 
 <a id="fitリージョンの素材フレーム位置を分数で取得する"></a>
 ## Leer las posiciones de origen de regiones fit como fracciones

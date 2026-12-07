@@ -13239,5 +13239,13 @@
   "fitリージョンの指定Source Tickから、元素材の正確なフレーム位置と音程方針を取得する。": "读取 fit 区段指定源节拍处的精确素材位置及音高策略。",
   "fitリージョンの素材フレーム位置を分数で取得する": "以分数读取 fit 区段的素材帧位置",
   "元素材の正確なフレーム位置を分数として取得し、保存された音程方針も確認できる。": "以分数读取精确素材帧位置，同时查看保存的音高策略。",
-  "指定したSource Tickに対応する素材フレームを丸めずに読むAPIを追加した。素材フレーム5から62フレームを3 Tickに割り当てた例では、開始から1 Tick後は77/3フレームになる。WindowsのJavaScript・Pythonで両方の音程方針、開始と終端の範囲、対象外の再生方式、参照先と検査予算の診断を照合した。": "新 API 不经取整读取指定源节拍的素材帧。将从素材第 5 帧开始的 62 帧分配到 3 个 Tick 后，起点之后 1 Tick 对应 77/3 帧。Windows 上的 JavaScript 和 Python 验证两种音高策略、区段边界、不支持的播放模式以及查找与工作预算诊断。"
+  "指定したSource Tickに対応する素材フレームを丸めずに読むAPIを追加した。素材フレーム5から62フレームを3 Tickに割り当てた例では、開始から1 Tick後は77/3フレームになる。WindowsのJavaScript・Pythonで両方の音程方針、開始と終端の範囲、対象外の再生方式、参照先と検査予算の診断を照合した。": "新 API 不经取整读取指定源节拍的素材帧。将从素材第 5 帧开始的 62 帧分配到 3 个 Tick 后，起点之后 1 Tick 对应 77/3 帧。Windows 上的 JavaScript 和 Python 验证两种音高策略、区段边界、不支持的播放模式以及查找与工作预算诊断。",
+  ". Each Source Tick is a nonnegative safe integer or a pair of safe integers giving a nonnegative numerator and positive denominator. In the same crop example, querying positions 3/2, 2 and 3/2 returns source frames 46/3, 77/3 and 46/3, in that order.": "。每个源节拍可以是非负安全整数，也可以用一对安全整数表示分数，分子非负，分母为正。在同一裁剪示例中，查询 3/2、2 和 3/2，依次得到素材帧 46/3、77/3 和 46/3。",
+  "Map ordered integer or rational Source Ticks with one bound Region lookup.": "一次查找已绑定区段，按输入顺序映射整数或有理数源节拍。",
+  "Map several fit playback positions in one lookup": "一次查找映射多个 fit 播放位置",
+  "The fit frame batch query maps integer and rational Source Ticks using one Region lookup. Windows reference hosts use it for 110 detector frames and compare selected PCM positions to the fixture mapping. Unsorted and repeated values preserve input order. Invalid rational pairs, out-of-range positions and an exhausted check budget fail the whole query.": "fit 帧批量查询只需查找一次区段，即可映射整数和有理数源节拍。Windows 参考宿主以此查询 110 个检测器帧并与测试中的 PCM 素材位置对比。乱序或重复的输入仍按原顺序返回。无效的分数对、超出范围或检查预算耗尽会使整个查询失败。",
+  "The immutable result contains reduced numerator and denominator strings for each position. The shared budget counts both visited Regions and requested positions. An empty request returns an empty result. A malformed pair or any position outside the Region fails the entire request. Use the single-position query when you also need the saved pitch policy and source identifiers.": "不可变的结果为每个位置返回最简分数的分子和分母字符串。共享预算包含查找过的区段数和请求的位置数。空请求返回空结果。分数对无效或任何位置超出区段范围都会使整个请求失败。如果还需要已保存的音高策略和素材标识，请使用单位置查询。",
+  "fitリージョンの素材位置を、整数と分数のSource Tickを混ぜてまとめて取得できる。リージョンの探索は1回で、結果は入力順の既約分数。WindowsのJavaScript・Pythonで同値の分数、範囲外と検査上限の診断、実際の110フレームの素材読み出しを照合した。": "可混合整数与分数源节拍，批量读取 fit 区段的素材位置。API 只查找一次区段，按输入顺序返回最简分数。Windows 上的 JavaScript 和 Python 验证等值分数、范围或检查上限的拒绝情况，以及 110 个输出帧实际读取的素材位置。",
+  "小数のSource Tickをまとめて素材フレームに変換する": "批量将分数源节拍转换为素材帧",
+  "整数または分数のSource Tickをまとめて指定し、fitリージョンの素材フレーム位置を入力順に取得する。": "同时指定整数或分数源节拍，按输入顺序获取 fit 区段的素材帧位置。"
 }

@@ -1653,6 +1653,21 @@ print(phase.source_frame.numerator, phase.source_frame.denominator)
 
 El límite de comprobación acota la búsqueda de la región. Los argumentos inválidos y los Ticks fuera del intervalo devuelven `SDK.INVALID_ARGUMENT`. Las regiones ausentes o los medios sin enlace devuelven `SDK.UNRESOLVED_RESOURCE`. Una región nativa devuelve `SDK.UNSUPPORTED_FORMAT`. Una temporización o política de tono inválida, o un recorte que supera el recurso, devuelve `SDK.INVALID_MANIFEST`. Al agotar el límite de búsqueda se devuelve `SDK.RESOURCE_LIMIT`. [Prueba de referencia ejecutable](../../../../tools/check_production_wave_binding.py)
 
+<a id="map-several-fit-playback-positions-in-one-lookup"></a>
+### Convertir varias posiciones de reproducción fit con una sola búsqueda
+
+Llamada `project.inspectFitAudioRegionFrames(regionId, sourceTicks, maxChecks)` o `project.inspect_fit_audio_region_frames(region_id, source_ticks, max_checks)`. Cada Source Tick es un entero seguro no negativo o un par de enteros seguros con numerador no negativo y denominador positivo. Con el mismo recorte, las posiciones 3/2, 2 y 3/2 devuelven los fotogramas 46/3, 77/3 y 46/3, en ese orden.
+
+```ts
+const frames = project.inspectFitAudioRegionFrames("take-region", [[3, 2], 2, [3, 2]], 64);
+```
+
+```python
+frames = project.inspect_fit_audio_region_frames("take-region", [(3, 2), 2, (3, 2)], 64)
+```
+
+El resultado inmutable contiene cadenas con el numerador y denominador reducidos de cada posición. El límite común cuenta las regiones examinadas y las posiciones solicitadas. Una solicitud vacía devuelve un resultado vacío. Un par inválido o cualquier posición fuera de la región hace fallar toda la solicitud. Use la consulta de una posición cuando también necesite la política de tono guardada y los identificadores de origen.
+
 <a id="check-a-saved-sidechain-against-a-live-native-input"></a>
 ## Comprobar una cadena lateral guardada frente a una entrada nativa activa
 

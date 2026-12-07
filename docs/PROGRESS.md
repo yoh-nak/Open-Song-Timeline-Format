@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 小数のSource Tickをまとめて素材フレームに変換する
+
+fitリージョンの素材位置を、整数と分数のSource Tickを混ぜてまとめて取得できる。リージョンの探索は1回で、結果は入力順の既約分数。WindowsのJavaScript・Pythonで同値の分数、範囲外と検査上限の診断、実際の110フレームの素材読み出しを照合した。
+
 ## fitリージョンの素材フレーム位置を分数で取得する
 
 指定したSource Tickに対応する素材フレームを丸めずに読むAPIを追加した。素材フレーム5から62フレームを3 Tickに割り当てた例では、開始から1 Tick後は77/3フレームになる。WindowsのJavaScript・Pythonで両方の音程方針、開始と終端の範囲、対象外の再生方式、参照先と検査予算の診断を照合した。
