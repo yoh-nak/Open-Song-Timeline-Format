@@ -1,0 +1,45 @@
+"""Run the CLAP sidechain distribution checks with the same steps on all hosts."""
+
+from argparse import ArgumentParser
+from pathlib import Path
+import subprocess
+import sys
+
+from check_clap_sidechain_evidence import HERE, verify_host_capture_receipt, verify_saved_reopen
+
+
+def verify_distribution(probe, module, output, host_build):
+    output.mkdir()
+    replay = output / "sidechain-replay"
+    host_run = output / "sidechain-host-run"
+
+    def run(script, *arguments):
+        subprocess.run([sys.executable, "-B", HERE / script, *arguments], check=True, timeout=150)
+
+    run("check_clap_sidechain_parameter.py", probe, module, "--checkpoint", "--compare-js", "--export-replay", replay)
+    frames = verify_saved_reopen(replay)
+    run("test_clap_host_capture.py", replay, "--native", probe, module, "--saved-reopen")
+    run("test_clap_host_capture.py", replay / "after-save", "--native", probe, module)
+    run("run_clap_sidechain_host.py", replay, host_run, "--host-name", "JavaScript CLAP reference adapter",
+        "--host-build", host_build, "--host-adapter", "node", HERE / "clap-sidechain-reference-adapter.mjs", probe, module)
+    receipt = verify_host_capture_receipt(replay, host_run / "reopened.f32le", host_run / "host-input.ostfp",
+                                         host_run / "capture.json", host_run / "routing.json",
+                                         saved_archive=host_run / "host-save.ostfp")
+    assert frames == receipt["capture"]["frames"]
+    print(f"Verified the exported replay and separate adapter Save and Reopen at {frames} frames per capture.")
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("probe", type=Path)
+    parser.add_argument("module", type=Path)
+    parser.add_argument("output", type=Path, help="new directory for replay and adapter evidence")
+    parser.add_argument("--host-build", required=True)
+    args = parser.parse_args()
+    if args.output.exists() or not args.host_build.strip():
+        parser.error("a new output directory and host build are required")
+    verify_distribution(args.probe.resolve(strict=True), args.module.resolve(strict=True), args.output, args.host_build)
+
+
+if __name__ == "__main__":
+    main()

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2396
+[All entries](PROGRESS.md) · 2301–2397
+
+<a id="clapの保存と再読込を3つのosで共通検証する"></a>
+## Share CLAP Save and Reopen checks across three operating systems
+
+The same checker for the reference replay and adapter Save and Reopen is wired into Linux, macOS and Windows CI. The shared check passed locally on Windows and exported the saved OSTFP, 4,500 PCM frames, routing observation and receipt. GitHub will run the new checks on the other operating systems. Formal release remains on hold.
 
 <a id="clapの保存と再読込をホストアダプターで自動実行する"></a>
 ## Run CLAP Save and Reopen through a host adapter

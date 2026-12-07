@@ -3864,6 +3864,8 @@ python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_D
   --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_HOST SIDECHAIN_MODULE
 ```
 
+The shared distribution check runs the same save, reopen and evidence verification on Linux, macOS and Windows. The macOS and Windows artifacts contain both the reference replay and the adapter's saved run. `macos-clap-sidechain-evidence` · `windows-clap-sidechain-evidence`
+
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

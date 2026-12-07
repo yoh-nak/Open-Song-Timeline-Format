@@ -4008,6 +4008,8 @@ python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_D
   --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_HOST SIDECHAIN_MODULE
 ```
 
+Linux、macOS 和 Windows 的 CI 使用同一个检查程序进行保存、重新打开和验证。macOS 和 Windows 的产物同时包含参考数据与适配器保存的结果。 `macos-clap-sidechain-evidence` · `windows-clap-sidechain-evidence`
+
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

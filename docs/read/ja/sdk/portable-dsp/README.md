@@ -4008,6 +4008,8 @@ python -B examples/sdk/tools-editing/run_clap_sidechain_host.py REPLAY_DIR NEW_D
   --host-adapter node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs CLAP_HOST SIDECHAIN_MODULE
 ```
 
+共通の検査手順で、Linux・macOS・Windows のCIが同じ保存、再読込、照合を実行します。macOSとWindowsの成果物には、参照データとアダプターが実際に保存した結果が入ります。 `macos-clap-sidechain-evidence` · `windows-clap-sidechain-evidence`
+
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
 <a name="clap-sine-instrument"></a>

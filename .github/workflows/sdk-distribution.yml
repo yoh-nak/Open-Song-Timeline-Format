@@ -128,7 +128,7 @@ jobs:
           cmake --install "$work/core" --prefix "$work/install"
           cmake -S sdk/portable-dsp/examples/clap -B "$work/adapter" -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="$work/install" -DCLAP_INCLUDE_DIR="$GITHUB_WORKSPACE/clap-sdk/include"
-          cmake --build "$work/adapter" --parallel 2 --target portable_dsp_clap_test portable_dsp_gain_clap
+          cmake --build "$work/adapter" --parallel 2 --target portable_dsp_clap_test portable_dsp_gain_clap portable_dsp_sidechain_clap
           probe="$work/ostf-au-parameter-tree"
           xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm \
             -framework AudioToolbox -framework AVFoundation -framework Foundation -o "$probe"
@@ -136,6 +136,22 @@ jobs:
                   --clap "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_gain_clap.clap")
           PYTHONPATH=sdk/python/src python3 "${replay[@]}"
           PYTHONPATH=sdk/python/src python3 "${replay[@]}" --pipe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - name: Verify the CLAP sidechain Save and Reopen evidence
+        run: |
+          work="$RUNNER_TEMP/ostf-au-clap"
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          npm --prefix sdk/typescript run build
+          python3 -B examples/sdk/tools-editing/verify_clap_sidechain_distribution.py \
+            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
+            "$work/sidechain-evidence" --host-build "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-clap-sidechain-evidence
+          path: ${{ runner.temp }}/ostf-au-clap/sidechain-evidence/
+          if-no-files-found: error
       - name: Verify mixed-format OSTFP save, reopen and Undo
         run: |
           work="$RUNNER_TEMP/ostf-au-clap"
@@ -214,18 +230,9 @@ jobs:
           project="$work/audition-project"
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run build
-          python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py \
+          python -B examples/sdk/tools-editing/verify_clap_sidechain_distribution.py \
             "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" \
-            --checkpoint --compare-js --export-replay "$work/sidechain-replay"
-          python -B examples/sdk/tools-editing/check_clap_sidechain_evidence.py "$work/sidechain-replay" --verify-saved-reopen
-          python -B examples/sdk/tools-editing/test_clap_host_capture.py "$work/sidechain-replay" \
-            --native "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap" --saved-reopen
-          python -B examples/sdk/tools-editing/test_clap_host_capture.py "$work/sidechain-replay/after-save" \
-            --native "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap"
-          python -B examples/sdk/tools-editing/run_clap_sidechain_host.py "$work/sidechain-replay" "$work/sidechain-host-run" \
-            --host-name 'JavaScript CLAP reference adapter' --host-build "$GITHUB_SHA" --host-adapter \
-            node examples/sdk/tools-editing/clap-sidechain-reference-adapter.mjs \
-            "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_sidechain_clap.clap"
+            "$work/sidechain-evidence" --host-build "$GITHUB_SHA"
           PYTHONPATH=sdk/python/src python -B examples/sdk/compare-high-pass-biquad.py \
             "$work/install/lib/libportable_dsp_c.so" --audition "$work/audition/clap-24.wav" \
             "$work/effects/high-pass-half-gain.wav" --output-directory "$project"
@@ -252,12 +259,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-clap-sidechain-replay
-          path: ${{ runner.temp }}/portable-dsp-clap/sidechain-replay/
+          path: ${{ runner.temp }}/portable-dsp-clap/sidechain-evidence/sidechain-replay/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-clap-sidechain-host-run
-          path: ${{ runner.temp }}/portable-dsp-clap/sidechain-host-run/
+          path: ${{ runner.temp }}/portable-dsp-clap/sidechain-evidence/sidechain-host-run/
           if-no-files-found: error
 
   portable-dsp-clap-validator:
@@ -319,6 +326,25 @@ jobs:
           cmake --build "$work/wav-tool" --config Release --target portable_dsp_wav_gain
           python -B "$work/source/examples/clap/process_audition_wav.py" "$work/install/bin/portable_dsp_c.dll" `
             "$work/wav-tool/Release/portable_dsp_wav_gain.exe" "$work/audition/clap-24.wav" "$work/effects"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - name: Verify the CLAP sidechain Save and Reopen evidence
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-validator'
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          npm --prefix sdk/typescript run build
+          python -B examples/sdk/tools-editing/verify_clap_sidechain_distribution.py `
+            "$work/adapter/Release/portable_dsp_clap_test.exe" "$work/adapter/Release/portable_dsp_sidechain_clap.clap" `
+            "$work/sidechain-evidence" --host-build $env:GITHUB_SHA
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-clap-sidechain-evidence
+          path: ${{ runner.temp }}/portable-dsp-validator/sidechain-evidence/
+          if-no-files-found: error
       - name: Verify native VST3 and CLAP checkpoint evidence
         shell: pwsh
         run: |

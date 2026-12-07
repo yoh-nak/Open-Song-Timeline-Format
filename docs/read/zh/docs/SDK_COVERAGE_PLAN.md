@@ -691,6 +691,8 @@ CLAP 回放验证材料包含保存的 OSTFP、实测 Float32 PCM 和验证记�
 
 参考运行器在独立的保存与重新打开进程中调用宿主适配器。Windows JavaScript 适配器使用实际的 CLAP 测试插件与 TypeScript SDK 写出已编辑 OSTFP，再以新的调用读取文件，并导出立体声 PCM 和路由观察记录。运行器验证这些输出，并拒绝对提供的输入文件的修改。
 
+Linux、macOS 和 Windows 任务共用一个发布检查器，核对 OSTFP 对照回放、外部采集以及适配器分别保存和重新打开的操作。macOS 和 Windows 的产物与 Linux 包含相同类别的记录。共用检查器已在 Windows 本地运行。
+
 可选的本地 PCM16 MCP 服务器公开已安装的独立压缩器，返回新 WAV 文件名与处理元数据。Windows 标准输入输出测试验证不同块长度下的完整输出与直接 CLI 一致，旧版库不公开该操作。 [本地 PCM16 压缩器](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)

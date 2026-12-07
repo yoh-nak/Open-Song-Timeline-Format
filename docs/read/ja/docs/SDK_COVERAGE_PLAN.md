@@ -691,6 +691,8 @@ CLAPの再生検証セットには、保存したOSTFP、計測したFloat32 PCM
 
 参照ランナーはアダプターを保存と再読込で別々に起動する。WindowsのJavaScriptアダプターは実際のCLAP試験用モジュールとTypeScript SDKで編集後のOSTFPを書き出し、新たな起動で読み直してステレオPCMと経路の観測を出力する。ランナーは結果を照合し、入力ファイルの変更を拒否する。
 
+Linux、macOS、WindowsのジョブはOSTFPの保存前後の再生、外部キャプチャ、別々のSaveとReopenを共通の配布検査で確認する。macOSとWindowsはLinuxと同じ種類の記録を出力する。共通検査はWindowsでローカル実行済み。
+
 任意のローカルPCM16 MCPサーバーは、インストール済みの単体コンプレッサーを公開し、新しいWAV名と処理メタデータを返します。Windowsの標準入出力試験では、異なるブロックサイズでCLIの全出力と一致し、古いライブラリではこの操作が公開されないことを確認しました。 [ローカルPCM16コンプレッサー](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
 
 処理手順のクライアントは、圧縮後のファイルを独立したローカル検査ツールへ渡せます。処理前後の範囲を揃え、チャンネルごとのピークとRMSを返します。WindowsでデコードしたPCMから独立に算出した値と照合し、最後の範囲が短い場合や出力が空の場合も確認しました。 [実測値の比較](../sdk/portable-dsp/README.md#measure-wav-compression)

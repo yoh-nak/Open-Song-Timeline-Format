@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2396
+[Todos los registros](PROGRESS.md) · 2301–2397
+
+<a id="clapの保存と再読込を3つのosで共通検証する"></a>
+## Compartir la verificación de guardado y reapertura CLAP en tres sistemas
+
+Linux, macOS y Windows usan en CI la misma verificación de reproducción de referencia, guardado y reapertura del adaptador. La verificación pasó localmente en Windows y exportó el OSTFP guardado, 4.500 cuadros PCM, la observación de ruta y el recibo. GitHub ejecutará las nuevas comprobaciones en los demás sistemas. La publicación formal sigue en pausa.
 
 <a id="clapの保存と再読込をホストアダプターで自動実行する"></a>
 ## Ejecutar el guardado y reapertura CLAP mediante un adaptador

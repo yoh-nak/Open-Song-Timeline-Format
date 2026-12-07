@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPの保存と再読込を3つのOSで共通検証する
+
+参照再生とホストアダプターの保存・再読込を検査する共通手順をLinux、macOS、WindowsのCIに接続した。Windowsの手元では共通手順が通過し、保存したOSTFP、4500フレームのPCM、接続記録と照合記録を出力した。ほかのOSの新しいジョブはGitHubで確認する。正式リリースは保留。
+
 ## CLAPの保存と再読込をホストアダプターで自動実行する
 
 WindowsでJavaScript参照アダプターを保存と再読込で別々に起動した。アダプターが保存したOSTFP、4500フレームのPCMと接続記録を照合し、入力コピーを書き換えた場合は拒否した。GitHubの自動検証に実行結果の出力を追加した。正式リリースは保留。
