@@ -899,10 +899,10 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
 }
 
 constexpr uint32_t sidechain_benchmark_frames = 256;
-bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames);
+bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames, bool automate);
 
 bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_session, double sample_rate,
-                           uint32_t benchmark_frames) {
+                           uint32_t benchmark_frames, bool automate) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -929,7 +929,7 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_sess
     bool passed = false;
     StateStream saved;
     if (plugin->start_processing(plugin.get())) {
-        passed = benchmark_frames ? benchmark_sidechain(plugin.get(), sample_rate, benchmark_frames) :
+        passed = benchmark_frames ? benchmark_sidechain(plugin.get(), sample_rate, benchmark_frames, automate) :
             parameter_session ? run_sidechain_parameter_session(plugin.get()) :
             check_sidechain_audio(plugin.get()) && check_sidechain_parameters(plugin.get(), notices, saved);
         if (passed && !parameter_session && !benchmark_frames) {
@@ -1776,7 +1776,7 @@ bool measure_blocks(Call process, double period_us, BlockTiming& result) {
     return true;
 }
 
-bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames) {
+bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t frames, bool automate) {
     portable_dsp::Compressor reference;
     const auto release_frames = static_cast<std::size_t>(std::ceil(rate / 20.0));
     if (!reference.prepare({rate, frames, 2}, {-18, 4, 0, 0, release_frames, 0})) return false;
@@ -1802,12 +1802,34 @@ bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t fram
     block.audio_outputs = &output;
     block.audio_inputs_count = 2;
     block.audio_outputs_count = 1;
+    const auto change_frame = frames / 4;
+    const std::array<portable_dsp::CompressorCurveEvent, 2> curve{{{0, -18, 4}, {change_frame, -24, 6}}};
+    using CurveParameters = std::array<clap_event_param_value_t, 4>;
+    CurveParameters parameters{event(0, -18), event(0, 4), event(change_frame, -24), event(change_frame, 6)};
+    parameters[1].param_id = parameters[3].param_id = 1;
+    const clap_input_events_t automation{
+        &parameters,
+        [](const clap_input_events_t*) -> uint32_t { return 4; },
+        [](const clap_input_events_t* list, uint32_t index) -> const clap_event_header_t* {
+            return &(*static_cast<const CurveParameters*>(list->ctx))[index].header;
+        },
+    };
+    if (automate) block.in_events = &automation;
     const auto run_direct = [&] {
-        return reference.process_sidechain_planar(ref_inputs, ref_outputs, frames, 2, ref_detector, 1);
+        return reference.process_sidechain_planar(ref_inputs, ref_outputs, frames, 2, ref_detector, 1,
+                                                 automate ? curve.data() : nullptr, automate ? curve.size() : 0);
     };
     const auto run_clap = [&] { return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE; };
     const auto matches = [&] { return direct_left == clap_left && direct_right == clap_right; };
     if (!run_direct() || !run_clap() || !matches() || std::abs(direct_left[0]) >= std::abs(left[0])) return false;
+    if (automate) {
+        const double key_db = 20 * std::log10(0.75);
+        const auto gain = [&](const portable_dsp::CompressorCurveEvent& value) {
+            return std::pow(10.0, -(1 - 1 / value.ratio) * (key_db - value.threshold_db) / 20);
+        };
+        if (std::abs(direct_left[change_frame - 1] - left[change_frame - 1] * gain(curve[0])) > 1e-7 ||
+            std::abs(direct_left[change_frame] - left[change_frame] * gain(curve[1])) > 1e-7) return false;
+    }
     for (int block_index = 0; block_index < 32; ++block_index) {
         if (!run_direct() || !run_clap() || !matches()) return false;
     }
@@ -1817,8 +1839,8 @@ bool benchmark_sidechain(const clap_plugin_t* plugin, double rate, uint32_t fram
     if (!measure_blocks(run_direct, period_us, direct) || !measure_blocks(run_clap, period_us, module) ||
         !matches() || left != original_left || right != original_right || detector != original_detector) return false;
     std::puts("case,median_us,p95_us,p99_us,max_us,over_period");
-    report_block_timing("direct-sidechain", direct);
-    report_block_timing("clap-sidechain", module);
+    report_block_timing(automate ? "direct-sidechain-automation" : "direct-sidechain", direct);
+    report_block_timing(automate ? "clap-sidechain-automation" : "clap-sidechain", module);
     return true;
 }
 
@@ -1972,7 +1994,9 @@ int main(int argc, char** argv) {
     const bool sidechain_44100 = argc == 4 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0 &&
         std::strcmp(argv[3], "44100") == 0;
     const bool sidechain_session = sidechain_44100 || (argc == 3 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0);
-    const bool sidechain_timing = argc >= 3 && std::strcmp(argv[2], "--sidechain-benchmark") == 0;
+    const bool sidechain_automation_timing = argc >= 3 && std::strcmp(argv[2], "--sidechain-automation-benchmark") == 0;
+    const bool sidechain_timing = sidechain_automation_timing ||
+        (argc >= 3 && std::strcmp(argv[2], "--sidechain-benchmark") == 0);
     uint32_t sidechain_rate = sidechain_44100 ? 44100 : 48000;
     uint32_t benchmark_frames = sidechain_timing ? sidechain_benchmark_frames : 0;
     if (sidechain_timing && argc != 3) {
@@ -1983,9 +2007,13 @@ int main(int argc, char** argv) {
         };
         if (argc != 5 || !read_positive(argv[3], 768000, sidechain_rate) ||
             !read_positive(argv[4], sidechain_session_max_frames, benchmark_frames)) {
-            std::fputs("Use --sidechain-benchmark [RATE_HZ BLOCK_FRAMES] with 1 to 768000 Hz and 1 to 8192 frames.\n", stderr);
+            std::fprintf(stderr, "Use %s [RATE_HZ BLOCK_FRAMES] with 1 to 768000 Hz and 1 to 8192 frames.\n", argv[2]);
             return 1;
         }
+    }
+    if (sidechain_automation_timing && benchmark_frames < 4) {
+        std::fputs("Sidechain automation timing requires at least 4 frames.\n", stderr);
+        return 1;
     }
     const bool sidechain = sidechain_session || sidechain_timing || (argc == 3 && std::strcmp(argv[2], "--sidechain") == 0);
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
@@ -2022,7 +2050,8 @@ int main(int argc, char** argv) {
             passed = test_sine_plugin(*entry, true, true, render);
         }
         else if (limiter) passed = test_limiter_plugin(*entry);
-        else if (sidechain) passed = test_sidechain_plugin(*entry, sidechain_session, sidechain_rate, benchmark_frames);
+        else if (sidechain) passed = test_sidechain_plugin(*entry, sidechain_session, sidechain_rate, benchmark_frames,
+                                                         sidechain_automation_timing);
         else passed = test_plugin(*entry, session);
         entry->deinit();
     }

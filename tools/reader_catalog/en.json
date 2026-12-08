@@ -1,4 +1,6 @@
 {
+  "しきい値とレシオの同時変更をフレーム単位で照合する": "Verify simultaneous threshold and ratio changes at the sample frame",
+  "CLAPの同一フレームの2イベントをC++の圧縮カーブと比較し、音声出力の一致と処理時間を確認する。": "Compare the two CLAP automation events at the same frame with the direct C++ compressor curve and measure processing time.",
   "短いブロックでもサイドチェインを比較する": "Compare sidechain processing with shorter blocks",
   "サンプルレートとブロックサイズを指定できるようにし、44.1 kHz・64フレームでCLAPとC++の出力を照合する。": "Allow the sample rate and block size to be set and compare the CLAP and C++ output at 44.1 kHz with 64-frame blocks.",
   "CLAP経由とC++直接呼び出しのサイドチェインを測る": "Measure CLAP and direct C++ sidechain processing",

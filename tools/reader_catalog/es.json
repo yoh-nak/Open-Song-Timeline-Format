@@ -1,4 +1,6 @@
 {
+  "しきい値とレシオの同時変更をフレーム単位で照合する": "Comprobar los cambios simultáneos de umbral y relación en el mismo fotograma",
+  "CLAPの同一フレームの2イベントをC++の圧縮カーブと比較し、音声出力の一致と処理時間を確認する。": "Compara los dos eventos CLAP en el mismo fotograma con la curva directa de C++ y mide el tiempo de procesamiento.",
   "短いブロックでもサイドチェインを比較する": "Comparar el procesamiento de la cadena lateral con bloques cortos",
   "サンプルレートとブロックサイズを指定できるようにし、44.1 kHz・64フレームでCLAPとC++の出力を照合する。": "Permite elegir la frecuencia y el tamaño de bloque y compara los resultados de CLAP y C++ a 44,1 kHz con bloques de 64 fotogramas.",
   "CLAP経由とC++直接呼び出しのサイドチェインを測る": "Medir el procesamiento de la cadena lateral en CLAP y C++ directo",

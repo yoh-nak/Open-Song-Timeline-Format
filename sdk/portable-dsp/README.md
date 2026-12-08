@@ -3927,6 +3927,8 @@ Use `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_bench
 
 For 44.1 kHz and 64 frames, run `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark_44100 -V`. To choose another block configuration, pass `--sidechain-benchmark RATE_HZ BLOCK_FRAMES` to the reference host after the module path. The output compares the same configured sample rate and block size on both paths.
 
+Run `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_automation_benchmark -V` to measure with automation. The 64-frame test starts at −18 dBFS and 4:1, then applies −24 dBFS and 6:1 together at frame 16. It verifies the gain immediately before and at that frame, then compares both channels with the equivalent direct C++ curve. Use `--sidechain-automation-benchmark RATE_HZ BLOCK_FRAMES` with the reference host to choose another configuration with at least four frames.
+
 <a id="clap-sidechain-controls"></a>
 
 ### Automate and save the sidechain settings

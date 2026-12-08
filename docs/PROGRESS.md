@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## しきい値とレシオの同時変更をフレーム単位で照合する
+
+CLAPの同一フレームの2イベントをC++の圧縮カーブと比較し、音声出力の一致と処理時間を確認する。
+
 ## 短いブロックでもサイドチェインを比較する
 
 サンプルレートとブロックサイズを指定できるようにし、44.1 kHz・64フレームでCLAPとC++の出力を照合する。

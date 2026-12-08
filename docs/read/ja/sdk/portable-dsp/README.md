@@ -4074,6 +4074,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 44.1 kHz・64フレームは `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark_44100 -V` で確認できます。別の条件では、参照ホストにモジュールのパスと `--sidechain-benchmark RATE_HZ BLOCK_FRAMES` を渡します。両経路で同じサンプルレートとブロックサイズを使います。
 
+`ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_automation_benchmark -V` でオートメーション込みの処理時間を確認できます。64フレームの試験は −18 dBFS・4:1 から始め、フレーム16で −24 dBFS・6:1 に同時に切り替えます。直前と切り替えフレームのゲインを調べ、等価なカーブを使うC++直接呼び出しと両チャンネルの出力を照合します。条件を変える場合は、参照ホストで `--sidechain-automation-benchmark RATE_HZ BLOCK_FRAMES` を指定します。ブロックは4フレーム以上です。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

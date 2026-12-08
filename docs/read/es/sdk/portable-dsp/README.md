@@ -4074,6 +4074,8 @@ Ejecuta `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_b
 
 Para 44,1 kHz y 64 fotogramas, ejecuta `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark_44100 -V`. Para elegir otra configuración, pasa `--sidechain-benchmark RATE_HZ BLOCK_FRAMES` al host de referencia después de la ruta del módulo. Ambas rutas usan la misma frecuencia y tamaño de bloque.
 
+Ejecuta `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_automation_benchmark -V` para medir con automatización. La prueba de 64 fotogramas empieza con −18 dBFS y 4:1, y aplica −24 dBFS y 6:1 juntos en el fotograma 16. Verifica la ganancia inmediatamente antes y en ese fotograma y compara ambos canales con la curva equivalente de C++ directo. Para otra configuración de al menos cuatro fotogramas, usa `--sidechain-automation-benchmark RATE_HZ BLOCK_FRAMES` en el host de referencia.
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

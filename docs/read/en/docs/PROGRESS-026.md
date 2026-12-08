@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2592
+[All entries](PROGRESS.md) · 2501–2593
+
+<a id="しきい値とレシオの同時変更をフレーム単位で照合する"></a>
+## Verify simultaneous threshold and ratio changes at the sample frame
+
+Compare the two CLAP automation events at the same frame with the direct C++ compressor curve and measure processing time.
 
 <a id="短いブロックでもサイドチェインを比較する"></a>
 ## Compare sidechain processing with shorter blocks

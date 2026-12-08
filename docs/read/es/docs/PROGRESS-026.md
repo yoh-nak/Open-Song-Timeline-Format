@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2592
+[Todos los registros](PROGRESS.md) · 2501–2593
+
+<a id="しきい値とレシオの同時変更をフレーム単位で照合する"></a>
+## Comprobar los cambios simultáneos de umbral y relación en el mismo fotograma
+
+Compara los dos eventos CLAP en el mismo fotograma con la curva directa de C++ y mide el tiempo de procesamiento.
 
 <a id="短いブロックでもサイドチェインを比較する"></a>
 ## Comparar el procesamiento de la cadena lateral con bloques cortos

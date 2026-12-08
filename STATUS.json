@@ -1,4 +1,14 @@
 {
+  "portableDspClapSidechainAutomationTiming": {
+    "status": "paired-threshold-and-ratio-automation-timing-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "c9d89741db3131fa377a3122fcf8306005a372a8",
+    "source": ["sdk/portable-dsp/examples/clap/host_test.cpp", "sdk/portable-dsp/examples/clap/CMakeLists.txt", "sdk/portable-dsp/README.md"],
+    "verification": "Windows Release reference host compared a two-event C++ curve with four CLAP parameter events, resetting -18 dBFS and 4:1 at frame 0 and applying -24 dBFS and 6:1 together at frame 16. Gain immediately before and at frame 16 matched the independent formula; Float32 stereo matched before, during 32 reference blocks, and after measurement. At 44.1 kHz and 64 frames, medians were 3.9 microseconds direct and 4.0 microseconds CLAP, with 4 and 6 blocks over the period among 20000 samples per path. The 48 kHz, 256-frame run also matched, with medians of 15.0 and 15.3 microseconds and no observed period overruns. Five CTest cases passed. A too-small block and malformed sample rate were rejected.",
+    "priorCI": "Run 48010694353 was in progress when checked.",
+    "pending": "Hosted checks and production DAW performance measurement remain pending. Formal release held.",
+    "next": "Check a dense paired automation schedule across block partitions and compare the resulting audio before considering a separate stress-measurement mode."
+  },
   "portableDspClapSidechainSmallBlockTiming": {
     "status": "sidechain-callback-timing-at-two-rates-and-block-sizes-verified-on-windows",
     "branch": "develop",
