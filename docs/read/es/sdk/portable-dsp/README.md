@@ -1629,6 +1629,12 @@ Para comprobar una exportación, solicita `includeInputIdentities` en MCP o `--i
 
 Las vistas previas de los planes de corte y ganancia devuelven `sampleBits: 24` tanto para PCM24 empaquetado como para 24 bits válidos en un contenedor WAV de 32 bits. Este último añade `sourceContainerBits: 32`. En ambos casos, los niveles usan la escala de muestras de 24 bits.
 
+Para verificar un extracto, ejecuta la comparación siguiente. Comprueba el PCM contra las mismas tramas de una exportación completa y vuelve a calcular los niveles de la vista previa a partir de las muestras WAV. El informe JSON incluye las medidas y los hashes de ambas exportaciones. Los WAV temporales se eliminan al terminar. Usa `--reference-library PATH` para generar el WAV completo con otra compilación de la biblioteca C ABI.
+
+```sh
+python examples/c-api/verify_low_pass_excerpt.py SHARED_LIBRARY input.wav changes.json --cutoff-hz 12000 --start-frame 2400 --frame-count 2400 --frames-per-window 1200 > comparison.json
+```
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### Medir y dibujar el efecto del plan de cortes

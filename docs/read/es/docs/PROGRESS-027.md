@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2667
+[Todos los registros](PROGRESS.md) · 2601–2668
+
+<a id="ローパス区間と全体レンダーを独立して照合する"></a>
+## Verificar un extracto de paso bajo con una exportación completa separada
+
+Un ejemplo nuevo compara un extracto de paso bajo con el mismo PCM de una exportación completa separada. Recalcula el pico y el RMS a partir de las muestras WAV y devuelve las medidas y los hashes en JSON. En Windows se detectaron PCM y RMS de ventana alterados.
 
 <a id="24ビットwavのローパス測定と書き出しを照合する"></a>
 ## Comparar las mediciones y exportaciones de paso bajo en WAV de 24 bits

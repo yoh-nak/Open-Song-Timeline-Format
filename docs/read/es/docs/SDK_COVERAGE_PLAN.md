@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+La comparación independiente de paso bajo recalcula las medidas a partir de muestras WAV y comprueba que el PCM seleccionado coincida con una exportación completa separada. Puede usar otra compilación de la biblioteca C ABI para el WAV completo.
+
 Las vistas previas de paso bajo y ganancia identifican el contenedor de 32 bits con 24 bits válidos. En Windows se compararon niveles y exportaciones PCM24 con ambas codificaciones de entrada y se rechazó el relleno no válido tras la selección.
 
 Una exportación de paso bajo puede comprobar el WAV, el plan de corte normalizado y el rango efectivo de la vista previa. En Windows, las exportaciones de la CLI y MCP local coincidieron y se descartó la salida cuando el WAV cambió durante una exportación comprobada.

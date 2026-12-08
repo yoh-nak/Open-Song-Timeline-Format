@@ -1,4 +1,7 @@
 {
+  "ローパス区間と全体レンダーを独立して照合する": "用单独渲染的完整 WAV 验证低通片段",
+  "ローパスの区間を書き出し、別に処理した全体レンダーの同じPCMと比較する実行例を追加した。プレビューのピーク・RMSをWAVから再計算し、測定値とハッシュをJSONで返す。WindowsではPCMと区間RMSの改変を検出した。": "新增示例生成低通片段，并与单独完整渲染中的相同 PCM 比对。示例从 WAV 样本重新计算峰值和均方根，并输出包含测量值与哈希的 JSON。Windows 测试发现了被修改的 PCM 和区间均方根。",
+  "The standalone low-pass excerpt comparison recomputes preview levels from WAV samples and verifies that the selected PCM matches a separate full render. An alternate C ABI build can supply the full render.": "独立的低通片段比较示例从 WAV 样本重新计算预览电平，并核对所选 PCM 是否与单独完整渲染的对应区间一致。完整渲染可使用另一份 C ABI 构建。",
   "24ビットWAVのローパス測定と書き出しを照合する": "核对两种 24 位 WAV 的低通测量与导出",
   "3バイトのPCM24と、32ビット容器に24ビットの有効データを持つWAVを同じカットオフ計画で処理した。Windowsで両形式のピーク・RMSと出力PCMが一致し、測定範囲より後にある不正なパディングは拒否した。プレビューは32ビット容器を結果に明記する。": "用相同的截止频率计划处理紧凑 PCM24 和 32 位 WAV 容器内的 24 位有效数据。Windows 上两种输入的峰值、均方根及输出 PCM 一致，且测量区间之后的无效填充也被拒绝。预览结果注明 32 位输入容器。",
   "Low-pass and gain previews report a 32-bit input container when it carries 24 valid bits. Windows verified the cutoff plan levels and packed PCM24 exports against both input encodings, and rejected invalid padding after the selection.": "低通和增益预览会注明包含 24 位有效数据的 32 位输入容器。Windows 上已核对两种输入编码的截止频率计划测量值和紧凑 PCM24 输出，并拒绝所选区间之后的无效填充。",

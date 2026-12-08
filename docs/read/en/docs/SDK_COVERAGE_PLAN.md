@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+The standalone low-pass excerpt comparison recomputes preview levels from WAV samples and verifies that the selected PCM matches a separate full render. An alternate C ABI build can supply the full render.
+
 Low-pass and gain previews report a 32-bit input container when it carries 24 valid bits. Windows verified the cutoff plan levels and packed PCM24 exports against both input encodings, and rejected invalid padding after the selection.
 
 A low-pass cutoff plan render can verify the WAV, normalized cutoff plan and effective frame range from a preview. Windows verified matching CLI and local MCP exports and cleanup when the WAV changed during a checked render.

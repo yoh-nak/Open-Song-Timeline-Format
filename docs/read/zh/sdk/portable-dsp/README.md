@@ -1629,6 +1629,12 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --pr
 
 截止频率计划和增益计划的预览对紧凑 PCM24 以及 32 位 WAV 容器内的 24 位有效数据均返回 `sampleBits: 24`。后者还返回 `sourceContainerBits: 32`。两种输入的电平均按 24 位样本量程计算。
 
+运行以下示例可验证片段。它将输出 PCM 与完整渲染中相同的帧进行比较，并从 WAV 样本重新计算预览电平。JSON 报告包含测量值和两份渲染结果的哈希。比较结束后会清理临时 WAV。可用 `--reference-library PATH` 指定独立构建的 C ABI 库来生成完整 WAV。
+
+```sh
+python examples/c-api/verify_low_pass_excerpt.py SHARED_LIBRARY input.wav changes.json --cutoff-hz 12000 --start-frame 2400 --frame-count 2400 --frames-per-window 1200 > comparison.json
+```
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### 测量并绘制截止频率计划的效果

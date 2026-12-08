@@ -1629,6 +1629,12 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --pr
 
 カットオフ計画とゲイン計画のプレビューでは、3バイトのPCM24も、32ビット容器に24ビットの有効データを持つWAVも `sampleBits: 24` になります。32ビット容器の場合は `sourceContainerBits: 32` も返します。測定値はどちらも24ビットのサンプル値を基準にします。
 
+区間の書き出しを検証するには、次の例を実行します。出力PCMを全体レンダーの同じフレームと照合し、WAVのサンプルからプレビューの測定値を再計算します。JSONには測定値と両方の書き出しのハッシュが入ります。照合用の一時WAVは処理後に削除されます。全体レンダーに別ビルドのC ABIライブラリを使う場合は `--reference-library PATH` を指定します。
+
+```sh
+python examples/c-api/verify_low_pass_excerpt.py SHARED_LIBRARY input.wav changes.json --cutoff-hz 12000 --start-frame 2400 --frame-count 2400 --frames-per-window 1200 > comparison.json
+```
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### カットオフ変更前後の音量を図にする

@@ -1,4 +1,17 @@
 {
+  "portableDspLowPassExcerptComparison": {
+    "status": "standalone-low-pass-excerpt-comparison-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a37071633822917430ea1078451440f22e939142",
+    "source": [
+      "sdk/portable-dsp/examples/c-api/verify_low_pass_excerpt.py",
+      "sdk/portable-dsp/examples/c-api/test_portable_dsp_low_pass_wav.py"
+    ],
+    "verification": "16 Windows native low-pass WAV tests passed. The new CLI and Python example matched using separate block sizes. An altered PCM byte and forged window RMS were rejected. A separate Windows Debug C ABI build with a different binary SHA-256 matched the three-frame PCM24 selection and both windows.",
+    "documentation": "Four-language Portable DSP manual documents how to produce a JSON comparison and specify a separate reference library.",
+    "pending": "Hosted platform verification remains pending. Formal release held.",
+    "next": "Retain a replayable distribution artifact for the cutoff plan and run comparison across operating systems."
+  },
   "portableDspPcm24CutoffPreview": {
     "status": "low-pass-pcm24-preview-and-bound-render-verified-on-windows",
     "branch": "develop",

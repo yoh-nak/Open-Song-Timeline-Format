@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローパス区間と全体レンダーを独立して照合する
+
+ローパスの区間を書き出し、別に処理した全体レンダーの同じPCMと比較する実行例を追加した。プレビューのピーク・RMSをWAVから再計算し、測定値とハッシュをJSONで返す。WindowsではPCMと区間RMSの改変を検出した。
+
 ## 24ビットWAVのローパス測定と書き出しを照合する
 
 3バイトのPCM24と、32ビット容器に24ビットの有効データを持つWAVを同じカットオフ計画で処理した。Windowsで両形式のピーク・RMSと出力PCMが一致し、測定範囲より後にある不正なパディングは拒否した。プレビューは32ビット容器を結果に明記する。

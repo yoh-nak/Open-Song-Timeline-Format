@@ -18,6 +18,7 @@ from portable_dsp_low_pass_wav import (
     preview_low_pass_plan_wav, process_low_pass_plan_wav, process_low_pass_retune_wav, process_low_pass_wav,
 )
 from preview_low_pass_plan import preview_low_pass_plan
+from verify_low_pass_excerpt import _verify_comparison, verify_low_pass_excerpt
 
 
 class LowPassWavTests(unittest.TestCase):
@@ -54,6 +55,40 @@ class LowPassWavTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "low-pass configuration"):
             process_low_pass_wav(library_path, self.source, self.destination, cutoff_hz=24000)
         self.assertEqual(set(self.root.iterdir()), {self.source})
+
+    def test_excerpt_verifier_checks_pcm_and_window_levels(self):
+        with wave.open(str(self.source), "wb") as audio:
+            audio.setparams((1, 3, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(b"".join(value.to_bytes(3, "little", signed=True)
+                                      for value in (170, -119, 17, -77, 89, -23, 63, -146)))
+        changes = [{"frame": 1, "cutoffHz": 6000}, {"frame": 3, "cutoffHz": 3000}]
+        plan = self.root / "plan.json"
+        plan.write_text(json.dumps(changes), encoding="utf-8")
+        options = {"cutoff_hz": 12000, "changes": changes}
+        selection = {"start_frame": 2, "frame_count": 3}
+        observed = verify_low_pass_excerpt(library_path, self.source, **options, **selection, frames_per_window=2)
+        script = Path(__file__).with_name("verify_low_pass_excerpt.py")
+        cli = subprocess.check_output([
+            sys.executable, "-B", script, library_path, self.source, plan, "--cutoff-hz", "12000",
+            "--start-frame", "2", "--frame-count", "3", "--frames-per-window", "2", "--reference-library", library_path,
+        ])
+        self.assertEqual(json.loads(cli), observed)
+        self.assertEqual(observed["verifiedWindows"], 2)
+        self.assertEqual(set(self.root.iterdir()), {self.source, plan})
+
+        full = self.root / "full.wav"
+        process_low_pass_plan_wav(library_path, self.source, full, **options)
+        process_low_pass_plan_wav(library_path, self.source, self.destination, **options, **selection)
+        preview = observed["preview"]
+        row = preview["windows"][0]
+        altered = preview | {"windows": [row | {"afterRmsLinear": [1.0]}, *preview["windows"][1:]]}
+        with self.assertRaisesRegex(ValueError, "measurements differ from PCM"):
+            _verify_comparison(self.source, full, self.destination, altered)
+        data = self.destination.read_bytes()
+        offset = data.index(b"data") + 8
+        self.destination.write_bytes(data[:offset] + bytes([data[offset] ^ 1]) + data[offset + 1:])
+        with self.assertRaisesRegex(ValueError, "excerpt PCM differs"):
+            _verify_comparison(self.source, full, self.destination, preview)
 
     def test_checked_cutoff_plan_rejects_a_source_changed_before_publication(self):
         self.write_source((32767, -16384, 0, 0, 0, 0))

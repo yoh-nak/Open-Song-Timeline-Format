@@ -1553,6 +1553,12 @@ For a checked export, request `includeInputIdentities` in MCP or `--include-inpu
 
 The cutoff-plan and gain-plan previews report `sampleBits: 24` for both packed PCM24 and 24 valid bits in a 32-bit WAV container. The latter adds `sourceContainerBits: 32`. Levels use the 24-bit sample scale in both cases.
 
+To verify an excerpt, run the comparison below. It checks the output PCM against the same frames of a full render and recomputes the preview levels from the WAV samples. The JSON report includes the measurements and hashes of both renders. The temporary WAVs are removed after the comparison. Pass `--reference-library PATH` to render the full WAV with a separate C ABI build.
+
+```sh
+python examples/c-api/verify_low_pass_excerpt.py SHARED_LIBRARY input.wav changes.json --cutoff-hz 12000 --start-frame 2400 --frame-count 2400 --frames-per-window 1200 > comparison.json
+```
+
 <a name="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### Measure a cutoff plan and plot the result

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2667
+[All entries](PROGRESS.md) · 2601–2668
+
+<a id="ローパス区間と全体レンダーを独立して照合する"></a>
+## Verify a low-pass excerpt against a separate full render
+
+A new example renders a low-pass excerpt and compares it with the same PCM from a separate full render. It recomputes the preview peak and RMS from WAV samples and returns measurements and hashes as JSON. Windows tests detected altered PCM and an altered window RMS.
 
 <a id="24ビットwavのローパス測定と書き出しを照合する"></a>
 ## Compare low-pass measurements and exports for two 24-bit WAV encodings

@@ -1,4 +1,6 @@
 {
+  "ローパス区間と全体レンダーを独立して照合する": "Verify a low-pass excerpt against a separate full render",
+  "ローパスの区間を書き出し、別に処理した全体レンダーの同じPCMと比較する実行例を追加した。プレビューのピーク・RMSをWAVから再計算し、測定値とハッシュをJSONで返す。WindowsではPCMと区間RMSの改変を検出した。": "A new example renders a low-pass excerpt and compares it with the same PCM from a separate full render. It recomputes the preview peak and RMS from WAV samples and returns measurements and hashes as JSON. Windows tests detected altered PCM and an altered window RMS.",
   "24ビットWAVのローパス測定と書き出しを照合する": "Compare low-pass measurements and exports for two 24-bit WAV encodings",
   "3バイトのPCM24と、32ビット容器に24ビットの有効データを持つWAVを同じカットオフ計画で処理した。Windowsで両形式のピーク・RMSと出力PCMが一致し、測定範囲より後にある不正なパディングは拒否した。プレビューは32ビット容器を結果に明記する。": "The same cutoff plan processed both packed PCM24 and 24 valid bits in a 32-bit WAV container. Windows measured matching peak and RMS and produced matching PCM. Invalid padding after the measured range was rejected. The preview identifies the 32-bit input container.",
   "ローパスの書き出しをプレビューの入力に結び付ける": "Bind low-pass exports to the preview inputs",
