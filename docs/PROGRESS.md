@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAWアダプター試験を保存済みファイルから再検証
+
+試験の入力、ホストの観測値、編集要求と提案、保存・再読込・Undo後のファイルを報告書と一緒に保持できるようにした。再検証はホストやToolを起動せずに行い、報告書の結果と保存ファイル、期待する編集内容を照合する。
+
 ## PythonとJavaScriptの参考ホストを外部コマンドで比較
 
 Python参考ホストを外部アダプターの呼び出し形式に接続した。両実装で、単体CoreとOSTFPを使い、起動を見送る5条件と、起動後のプレビュー・確定・再読込・Undoをそれぞれ照合した。

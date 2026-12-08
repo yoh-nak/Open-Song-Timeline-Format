@@ -31,9 +31,11 @@ DIAGNOSTICS = (
 FIXTURE = b"from pathlib import Path\nimport sys\nPath(sys.argv[1]).touch()\n"
 OPERATION = "edit-note-velocity"
 APPLY = "preview-apply"
+SCENARIOS = (*DIAGNOSTICS, APPLY)
+SIDES = {"reference": "js", "adapter": "adapter"}
 
 
-def observe_case(command, root, project_name, project_bytes, diagnostic, host):
+def observe_case(command, root, project_name, project_bytes, diagnostic, host, retained=None):
     accepted = diagnostic is None
     root.mkdir()
     manifest = install(root / "installed", "1.2.0",
@@ -64,24 +66,36 @@ def observe_case(command, root, project_name, project_bytes, diagnostic, host):
     output = root / "output"
     output.mkdir()
     result = json.loads(subprocess.check_output([*command, project, case, output], timeout=35))
-    if accepted:
+    result = {key: result[key] for key in ("status", "diagnostic", "undoDepth", "previewUndoDepth") if key in result}
+    observed = check_case(project, project_bytes, output, marker, result, diagnostic, host)
+    if retained is not None:
+        retain_case(retained, project, output, marker, result)
+    return observed
+
+
+def check_case(project, project_bytes, output, marker, result, diagnostic, host):
+    if output.resolve(strict=True) != output.absolute() or not output.is_dir():
+        raise ValueError("expected a local case output directory")
+    if diagnostic is None:
         return check_accepted_case(project, project_bytes, output, marker, result, host)
     if (result.get("status") != "connection-failed" or result.get("diagnostic") != diagnostic
             or result.get("undoDepth") != [0, 0, 0]):
-        raise ValueError(f"{project_name} / {diagnostic}: unexpected host observation {result!r}")
-    if project.read_bytes() != project_bytes or marker.exists() or any(output.iterdir()):
-        raise ValueError(f"{project_name} / {diagnostic}: startup changed the project, launched the Tool or wrote output")
+        raise ValueError(f"{project.name} / {diagnostic}: unexpected host observation {result!r}")
+    if read_artifact(project) != project_bytes or marker.exists() or any(output.iterdir()):
+        raise ValueError(f"{project.name} / {diagnostic}: startup changed the project, launched the Tool or wrote output")
     return {"diagnostic": result["diagnostic"], "status": result["status"], "undoDepth": result["undoDepth"],
             "workingSha256": sha256(project_bytes), "toolLaunchMarker": False, "outputFiles": []}
 
 
 def check_accepted_case(project, source, output, marker, result, host):
-    state = project.read_bytes()
-    if result.get("status") != "committed-and-undone" or state != source or not marker.is_file():
+    state = read_artifact(project)
+    if result.get("status") != "committed-and-undone" or state != source or read_artifact(marker) != b"":
         raise ValueError(f"{project.name} / {host}: expected Tool launch, commit and exact Undo")
     extension = project.suffix
     core = json.loads(verify_saved(source, source, extension, bounded=True))
     wire, outputs = case_files(extension, APPLY)
+    if {item.name for item in output.iterdir()} != set((*wire, *outputs)):
+        raise ValueError(f"{project.name} / {host}: unexpected edit artifacts")
     files = {name: read_artifact(output / name) for name in (*wire, *outputs)}
     check_wire(tuple(read_wire(files[name]) for name in wire), expected_wire(core, OPERATION, APPLY, False),
                host, extension, OPERATION, APPLY)
@@ -91,29 +105,86 @@ def check_accepted_case(project, source, output, marker, result, host):
             "toolLaunchMarker": True, "outputFiles": {name: sha256(content) for name, content in files.items()}}
 
 
+def retain_case(target, project, output, marker, result):
+    target.mkdir()
+    (target / project.name).write_bytes(read_artifact(project))
+    (target / "observation.json").write_bytes(json_bytes(result))
+    if marker.exists():
+        (target / marker.name).write_bytes(read_artifact(marker))
+    target_output = target / "output"
+    target_output.mkdir()
+    for item in output.iterdir():
+        (target_output / item.name).write_bytes(read_artifact(item))
+
+
+def fixture_projects():
+    core, _, ostfp = load_fixture_inputs()
+    return {"ostf": json_bytes(core), "ostfp": ostfp}
+
+
+def verify_retained(report, root, projects):
+    if report.get("reportVersion") != 1 or report.get("suite") != "draft-tools-startup":
+        raise ValueError("unsupported startup report")
+    matrix = [(extension, scenario) for extension in projects for scenario in SCENARIOS]
+    for row, (extension, scenario) in zip(report["cases"], matrix, strict=True):
+        if (row["format"], row["case"]) != (extension, scenario):
+            raise ValueError("startup report case order or identity does not match the fixture")
+        original = read_artifact(root / f"original.{extension}")
+        if original != projects[extension]:
+            raise ValueError(f"retained {extension} input differs from the fixture")
+        for side, host in SIDES.items():
+            directory = root / f"{extension}-{scenario}-{side}"
+            result = json.loads(read_artifact(directory / "observation.json"))
+            observed = check_case(directory / f"working.{extension}", original, directory / "output",
+                                  directory / "tool-started", result, None if scenario == APPLY else scenario, host)
+            if observed != row[side]:
+                raise ValueError(f"{extension} / {scenario} / {side}: retained evidence differs from the report")
+    return len(matrix)
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--host-adapter", type=Path, required=True)
+    parser.add_argument("--host-adapter", type=Path)
     parser.add_argument("--adapter-script", type=Path, help="Script passed as the first argument to the adapter")
     parser.add_argument("--adapter-arg", action="append", default=[])
-    parser.add_argument("--host-build", required=True)
-    parser.add_argument("--evidence", type=Path, required=True)
+    parser.add_argument("--host-build")
+    reports = parser.add_mutually_exclusive_group(required=True)
+    reports.add_argument("--evidence", type=Path)
+    reports.add_argument("--verify-evidence", type=Path)
+    parser.add_argument("--artifacts", type=Path)
     args = parser.parse_args()
+    projects = fixture_projects()
+    if args.verify_evidence:
+        if not args.artifacts or args.host_adapter or args.adapter_script or args.adapter_arg or args.host_build:
+            parser.error("--verify-evidence requires --artifacts and accepts no adapter options")
+        report = json.loads(read_artifact(args.verify_evidence.resolve(strict=True)))
+        count = verify_retained(report, args.artifacts.resolve(strict=True), projects)
+        print(f"Verified retained artifacts for {count} paired startup and editing cases")
+        return
+    if not args.host_adapter or not args.host_build:
+        parser.error("--evidence requires --host-adapter and --host-build")
+    if args.artifacts:
+        args.artifacts.mkdir()
+        args.artifacts = args.artifacts.resolve(strict=True)
+        for extension, data in projects.items():
+            (args.artifacts / f"original.{extension}").write_bytes(data)
     script = args.adapter_script.resolve(strict=True) if args.adapter_script else None
     adapter = [args.host_adapter.resolve(strict=True), *([script] if script else []), *args.adapter_arg]
-    core, _, ostfp = load_fixture_inputs()
     results = []
     with TemporaryDirectory() as folder:
-        root = Path(folder)
-        for extension, data in (("ostf", json_bytes(core)), ("ostfp", ostfp)):
-            for diagnostic in (*DIAGNOSTICS, None):
-                scenario = diagnostic or APPLY
+        root = Path(folder).resolve(strict=True)
+        for extension, data in projects.items():
+            for scenario in SCENARIOS:
+                diagnostic = None if scenario == APPLY else scenario
                 prefix = f"{extension}-{scenario}"
                 project = f"working.{extension}"
-                baseline = observe_case(HOSTS["js"], root / (prefix + "-reference"), project, data, diagnostic, "js")
-                observed = observe_case(adapter, root / (prefix + "-adapter"), project, data, diagnostic, "adapter")
-                results.append({"format": extension, "case": scenario,
-                                "reference": baseline, "adapter": observed})
+                row = {"format": extension, "case": scenario}
+                for side, host in SIDES.items():
+                    folder_name = f"{prefix}-{side}"
+                    command = HOSTS["js"] if side == "reference" else adapter
+                    retained = args.artifacts / folder_name if args.artifacts else None
+                    row[side] = observe_case(command, root / folder_name, project, data, diagnostic, host, retained)
+                results.append(row)
     report = {"reportVersion": 1, "suite": "draft-tools-startup", "hostBuild": args.host_build,
               "adapterSha256": sha256(adapter[0].read_bytes()), "cases": results}
     if script:

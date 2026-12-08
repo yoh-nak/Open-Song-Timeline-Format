@@ -1256,6 +1256,8 @@ La misma prueba del adaptador ejecuta un caso preview-apply exitoso por formato.
 
 Para reproducir la comparación entre lenguajes, especifique su ejecutable de Python en --host-adapter y examples/sdk/tools-editing/host-framed-adapter.py en --adapter-script. El adaptador de Python ejecuta la conexión por tramas de Python y el anfitrión existente del perfil de edición. El comprobador compara sus resultados con los del anfitrión de referencia de JavaScript.
 
+Añada --artifacts con un directorio nuevo para conservar las entradas del proyecto, las observaciones del anfitrión, los marcadores de inicio de la herramienta y los resultados junto a --evidence. Para verificarlos sin iniciar un anfitrión ni una herramienta, indique el mismo directorio con --artifacts y el informe con --verify-evidence. El comprobador vuelve a validar los diagnósticos, solicitudes, propuestas, proyectos de vista previa y guardados, partituras reabiertas y la restauración exacta al deshacer. Los recuentos de deshacer proceden de las observaciones del anfitrión.
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### Preparar y publicar una herramienta en una raíz de búsqueda
 

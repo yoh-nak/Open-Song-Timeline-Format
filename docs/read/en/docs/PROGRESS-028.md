@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2715
+[All entries](PROGRESS.md) · 2701–2716
+
+<a id="dawアダプター試験を保存済みファイルから再検証"></a>
+## Recheck the DAW adapter test from retained artifacts
+
+The report can now be retained with the inputs, host observations, edit requests and proposals, and the files after Save, reopen and Undo. Offline verification checks the report against the files and expected edits without launching the host or Tool.
 
 <a id="pythonとjavascriptの参考ホストを外部コマンドで比較"></a>
 ## Compare the Python and JavaScript reference hosts through an external command

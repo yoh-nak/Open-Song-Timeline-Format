@@ -1256,6 +1256,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 2言語の比較を再現するには、--host-adapter にPython実行ファイルを、--adapter-script に examples/sdk/tools-editing/host-framed-adapter.py を指定します。PythonアダプターはPythonのフレーム接続と既存のPython Editing Profileホストを使います。検証ツールはその結果をJavaScript参考ホストと比較します。
 
+--evidence と一緒に --artifacts に新しいフォルダを指定すると、入力プロジェクト、ホストの観測値、Toolの起動マーカー、各ケースの出力を保存します。ホストやToolを起動せずに検証するには、同じフォルダを --artifacts に、報告書を --verify-evidence に指定します。検証ツールは起動診断、要求・提案、プレビューと保存済みプロジェクト、再読込したスコア、Undo後の原本一致を再確認します。Undo件数にはホストの観測値を使います。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 検索先でToolを準備して公開する
 

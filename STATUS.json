@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftAdapterOfflineEvidence": {
+    "status": "draft-startup-and-edit-adapter-evidence-replayed-on-windows",
+    "branch": "develop",
+    "baseCommit": "7e7f2115c78945ae8b3063d2902827cb2eb11ece",
+    "source": ["examples/sdk/tools-editing/check_draft_startup_adapter.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Twelve paired cases ran with the Python adapter and JavaScript reference host on Windows and passed subsequent offline verification. An altered preview Undo observation was rejected.",
+    "pending": "Hosted results and retained evidence from an independent DAW remain pending. Formal release held.",
+    "next": "Review hosted artifacts and add contract checks for an adapter that saves through its own project model."
+  },
   "toolsDiscoveryDraftPythonCommandAdapter": {
     "status": "draft-external-command-two-language-comparison-verified-on-windows",
     "branch": "develop",

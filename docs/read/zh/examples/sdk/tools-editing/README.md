@@ -1256,6 +1256,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 要复现两种语言的对比，将 Python 可执行文件作为 --host-adapter，并将 examples/sdk/tools-editing/host-framed-adapter.py 作为 --adapter-script。Python 适配器使用 Python 帧连接和已有的 Python Editing Profile 宿主。检查器将其结果与 JavaScript 参考宿主进行比较。
 
+为 --artifacts 指定一个新目录，可以将项目输入、宿主观测、工具启动标记和用例输出与 --evidence 报告一起保留。要在不启动宿主或工具的情况下复核，请使用 --artifacts 指向同一目录，并用 --verify-evidence 指向报告。检查器重新验证启动诊断、请求与提案、预览与保存的项目、重新打开的乐曲，以及撤销后的字节一致性。撤销记录数仍来自宿主观测。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 在搜索根目录中暂存并发布工具
 

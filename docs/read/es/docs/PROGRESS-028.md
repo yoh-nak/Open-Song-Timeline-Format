@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2715
+[Todos los registros](PROGRESS.md) · 2701–2716
+
+<a id="dawアダプター試験を保存済みファイルから再検証"></a>
+## Volver a verificar la prueba del adaptador de la DAW con los archivos conservados
+
+Ahora se puede conservar el informe junto con las entradas, las observaciones del anfitrión, las solicitudes y propuestas de edición, y los archivos tras guardar, reabrir y deshacer. La verificación sin conexión contrasta el informe con los archivos y las ediciones esperadas sin iniciar el anfitrión ni la herramienta.
 
 <a id="pythonとjavascriptの参考ホストを外部コマンドで比較"></a>
 ## Comparar los anfitriones de referencia de Python y JavaScript mediante un comando externo
