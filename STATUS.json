@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftAdapterFingerprintReplay": {
+    "status": "startup-adapter-fingerprint-capture-and-offline-replay-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "9bed43c6b4858a8ea06e3052df60c89b213b1ccf",
+    "source": ["examples/sdk/tools-editing/check_draft_startup_adapter.py", ".github/workflows/sdk-distribution.yml", "examples/sdk/tools-editing/README.md"],
+    "verification": "On Windows the Python SQLite adapter and JavaScript reference host completed 26 startup and editing cases. Offline replay checked the recorded adapter executable and script against the actual supplied files. Node supplied in place of Python and a one-byte change to the adapter script were refused before evidence replay. The CI recipe now passes both local reference paths during replay.",
+    "pending": "The fingerprint check does not replace a transaction trace from a third-party DAW. Independent DAW adapter and installer evidence remain pending. Hosted run 48164307563 for the preceding milestone was queued. Formal release held.",
+    "next": "Check hosted Editing Profile evidence. Run the documented 26-case handoff with an independent DAW adapter when available."
+  },
   "portableDspCenteredFilterPreviewBinding": {
     "status": "centered-filter-preview-binding-verified-on-windows",
     "branch": "develop",

@@ -1,4 +1,6 @@
 {
+  "OSTF Toolsの起動・編集記録をアダプターの実体と照合": "Match OSTF Tools startup and editing evidence to the actual adapter files",
+  "発見、接続、編集、Undoの試験報告に、実行前後で一致を確認したアダプター実行ファイルとスクリプトのSHA-256を記録する。後から報告と保存データを検証するときは、手元のアダプターを起動せずに同じファイルか確かめられる。": "Discovery, connection, editing and Undo reports record SHA-256 fingerprints of the adapter executable and script after checking that they match before and after the run. When reviewing the report and retained files later, a verifier can check a local adapter without starting it.",
   "ノッチ・バンドパス・ピーキングEQの設定を出力前に照合": "Match notch, band-pass and peaking EQ settings before export",
   "プレビュー時のWAVとフィルター設定を記録し、書き出し時に同じ条件か確認できるようにした。中心周波数、Q、ピーキングEQのゲイン、フレーム範囲、WAVのSHA-256を照合し、公開直前にも入力WAVの変更を確認する。": "Previews can record the WAV and filter settings for comparison at export. The renderer checks the center frequency, Q, peaking EQ gain, frame range and WAV SHA-256. It also checks whether the source changed before publishing the output.",
   "3種類のフィルターのピークとRMSを、WAVを作成せずに測定できるようにした。CLI、Python、ローカルMCPで、フレーム範囲や測定窓、クリップ数の報告を指定できる。": "Measure peak and RMS for the three filters without creating a WAV. The CLI, Python and local MCP accept a frame range, measurement windows and optional clipping counts.",

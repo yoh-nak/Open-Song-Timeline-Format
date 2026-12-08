@@ -1312,11 +1312,14 @@ $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-res
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
 if ($LASTEXITCODE) { throw 'Reference adapter run failed' }
-& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports @checks
+& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports `
+  --verify-adapter-executable $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py @checks
 if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 ```
 
 別のPCで再検証する場合は、記録したコミットを変更のない状態でチェックアウトします。第三者DAWの報告書を作る場合は、そのDAWのアダプターコマンドと実際のビルド名を指定します。SQLiteの任意チェックは、アダプターが参考チェックポイントのスキーマを使う場合に指定します。アダプターのハッシュ、DAWのビルド情報、ホストのログを report.json と exports と一緒に保存します。
+
+渡す `--verify-adapter-executable` あるいは `--adapter-script` をオフライン検証に渡すと、対応するローカルファイルのSHA-256を報告と照合します。検証時はファイルを読み取るだけです。実行時の試験では、前後でアダプターの実行ファイルとスクリプトをバイト単位でハッシュ化します。別のプラットフォームでこの照合を行うには、元のファイルのコピーが必要です。フラグを省略すると、ローカルのアダプターを照合せずに保存済みの試験結果を検証できます。
 
 報告書の作成と再検証の両方で --source-commit にチェックアウトの完全なコミットIDを指定します。報告書は検証ツール、フレーム接続の参考ホスト、起動時の照合処理、試験用Toolのハッシュを記録します。これらのソースの改行はCRLFからLFにそろえてハッシュを計算します。CIではチェックアウトのコミットを使い、報告書と保存ファイルをEditing Profileの成果物に含めます。
 

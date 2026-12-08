@@ -1259,11 +1259,14 @@ $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-res
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
 if ($LASTEXITCODE) { throw 'Reference adapter run failed' }
-& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports @checks
+& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports `
+  --verify-adapter-executable $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py @checks
 if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 ```
 
 Use a clean checkout of the recorded commit to replay on another machine. For an independent DAW report, substitute the DAW adapter command and actual build name. Apply the optional SQLite check only if the adapter exposes the reference checkpoint schema. Preserve the adapter fingerprint, DAW build and host logs together with report.json and exports.
+
+Pass `--verify-adapter-executable` or `--adapter-script` during offline replay to compare the corresponding local file with the SHA-256 recorded in the report. The check reads the file without launching it. The adapter executable and script are hashed byte for byte before and after the live cases. For offline replay on a different platform, these flags require a copy of the original files. Leave the flags out to check the retained results without comparing local adapter files.
 
 Pass the full checkout commit with --source-commit when recording and verifying the report. The report includes fingerprints of the checker, framed reference host, startup resolver and Tool fixture. Fingerprints normalize CRLF to LF in these source files. CI sets the commit from the checkout and puts the report and retained artifacts in the Editing Profile artifact.
 

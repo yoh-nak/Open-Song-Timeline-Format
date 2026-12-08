@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2750
+[All entries](PROGRESS.md) · 2701–2751
+
+<a id="ostf-toolsの起動編集記録をアダプターの実体と照合"></a>
+## Match OSTF Tools startup and editing evidence to the actual adapter files
+
+Discovery, connection, editing and Undo reports record SHA-256 fingerprints of the adapter executable and script after checking that they match before and after the run. When reviewing the report and retained files later, a verifier can check a local adapter without starting it.
 
 <a id="ノッチバンドパスピーキングeqの設定を出力前に照合"></a>
 ## Match notch, band-pass and peaking EQ settings before export

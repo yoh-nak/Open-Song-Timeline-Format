@@ -57,6 +57,11 @@ def source_fingerprints():
     return {path.name: sha256(path.read_bytes().replace(b"\r\n", b"\n")) for path in files}
 
 
+def adapter_fingerprints(executable, script):
+    files = {"adapterSha256": executable, "adapterScriptSha256": script}
+    return {field: sha256(path.read_bytes()) for field, path in files.items() if path is not None}
+
+
 def observe_case(command, root, project_name, project_bytes, scenario, host, retained=None, *,
                  sqlite=False, competitor=None, restart=False, explicit_choice=False, renew_choice=False):
     if scenario in DISCOVERY_REFUSALS:
@@ -417,7 +422,8 @@ def verify_explicit_choice(directory, extension, source, *, sqlite=False, reject
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--host-adapter", type=Path)
-    parser.add_argument("--adapter-script", type=Path, help="Script passed as the first argument to the adapter")
+    parser.add_argument("--adapter-script", type=Path, help="Script passed to the adapter or checked during offline replay")
+    parser.add_argument("--verify-adapter-executable", type=Path, help="Compare a local executable with the recorded SHA-256")
     parser.add_argument("--adapter-arg", action="append", default=[])
     parser.add_argument("--host-build")
     reports = parser.add_mutually_exclusive_group(required=True)
@@ -437,9 +443,12 @@ def main():
     if args.source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
         parser.error("--source-commit requires a full lowercase Git commit ID")
     if args.verify_evidence:
-        if not args.artifacts or args.host_adapter or args.adapter_script or args.adapter_arg or args.host_build:
-            parser.error("--verify-evidence requires --artifacts and accepts no adapter options")
+        if not args.artifacts or args.host_adapter or args.adapter_arg or args.host_build:
+            parser.error("--verify-evidence requires --artifacts and accepts no adapter launch options")
         report = json.loads(read_artifact(args.verify_evidence.resolve(strict=True)))
+        fingerprints = adapter_fingerprints(args.verify_adapter_executable, args.adapter_script)
+        if any(report.get(field) != digest for field, digest in fingerprints.items()):
+            parser.error("The supplied adapter executable or script differs from the recorded SHA-256.")
         if args.source_commit is not None:
             if report.get("sourceCommit") != args.source_commit:
                 parser.error("recorded source commit differs from the expected commit")
@@ -474,6 +483,8 @@ def main():
         return
     if not args.host_adapter or not args.host_build:
         parser.error("--evidence requires --host-adapter and --host-build")
+    if args.verify_adapter_executable is not None:
+        parser.error("--verify-adapter-executable requires --verify-evidence")
     if args.require_restart and not args.require_conflicts:
         parser.error("--require-restart requires --require-conflicts when generating evidence")
     if args.require_explicit_choice and not args.require_discovery_refusals:
@@ -491,7 +502,9 @@ def main():
         for extension, data in competitors.items():
             (args.artifacts / f"competitor.{extension}").write_bytes(data)
     script = args.adapter_script.resolve(strict=True) if args.adapter_script else None
-    adapter = [args.host_adapter.resolve(strict=True), *([script] if script else []), *args.adapter_arg]
+    executable = args.host_adapter.resolve(strict=True)
+    fingerprints = adapter_fingerprints(executable, script)
+    adapter = [executable, *([script] if script else []), *args.adapter_arg]
     results = []
     with TemporaryDirectory() as folder:
         root = Path(folder).resolve(strict=True)
@@ -510,13 +523,13 @@ def main():
                                              explicit_choice=args.require_explicit_choice,
                                              renew_choice=args.require_renewed_approval)
                 results.append(row)
+    if adapter_fingerprints(executable, script) != fingerprints:
+        raise ValueError("The adapter executable or script changed during startup and editing verification.")
     report = {"reportVersion": 1, "suite": "draft-tools-startup", "hostBuild": args.host_build,
-              "adapterSha256": sha256(adapter[0].read_bytes()), "cases": results}
+              **fingerprints, "cases": results}
     if args.source_commit is not None:
         report["sourceCommit"] = args.source_commit
         report["referenceSourceSha256"] = source_fingerprints()
-    if script:
-        report["adapterScriptSha256"] = sha256(script.read_bytes())
     if args.require_sqlite_checkpoint:
         report["adapterStorage"] = "sqlite"
     if args.require_conflicts:

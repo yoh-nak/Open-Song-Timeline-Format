@@ -1312,11 +1312,14 @@ $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-res
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
 if ($LASTEXITCODE) { throw 'Reference adapter run failed' }
-& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports @checks
+& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports `
+  --verify-adapter-executable $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py @checks
 if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 ```
 
 要在另一台机器上重新验证，请检出记录的提交并保持工作区干净。生成独立 DAW 的报告时，使用该 DAW 的适配器命令和实际构建名称。仅当适配器提供参考检查点结构时才使用可选的 SQLite 检查。将适配器哈希、DAW 构建和宿主日志与 report.json、exports 一起保留。
+
+传入 `--verify-adapter-executable` 或 `--adapter-script` 在离线复核时比较对应的本地文件及报告中的 SHA-256。检查只读取文件，无需运行。实时用例执行前后都会按字节计算适配器可执行文件和脚本的哈希。若在其他平台使用这些选项，需要原始文件的副本。省略这些选项仍可验证保存的结果，无需比对本地适配器文件。
 
 生成和验证报告时，通过 --source-commit 指定当前检出的完整提交标识。报告包含检查器、参考宿主、启动检查和测试工具的源文件哈希。这些源文件中的 CRLF 会先转换为 LF 再计算哈希。CI 使用检出的提交，并把报告和保留的文件放入 Editing Profile 工件。
 

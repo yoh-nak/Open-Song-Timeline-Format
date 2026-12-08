@@ -1312,11 +1312,14 @@ $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-res
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
 if ($LASTEXITCODE) { throw 'Reference adapter run failed' }
-& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports @checks
+& $python $harness --source-commit $repoCommit --verify-evidence $report --artifacts $exports `
+  --verify-adapter-executable $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py @checks
 if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 ```
 
 Para repetir la verificación en otra máquina, use una copia limpia del commit registrado. Para el informe de una DAW independiente, indique su comando de adaptador y la versión real. Use la comprobación opcional de SQLite solo si el adaptador expone el esquema de puntos de control de referencia. Conserve la huella del adaptador, la versión de la DAW y los registros del anfitrión junto con report.json y exports.
+
+Pasar `--verify-adapter-executable` o `--adapter-script` durante la verificación sin conexión para comparar el archivo local correspondiente con el SHA-256 del informe. La comprobación lee el archivo sin ejecutarlo. El ejecutable y el script del adaptador se verifican byte por byte antes y después de los casos en vivo. En otra plataforma, estas opciones requieren una copia de los archivos originales. Si omites las opciones, se comprueban los resultados guardados sin comparar los archivos locales del adaptador.
 
 Indique el commit completo de la copia de trabajo con --source-commit al registrar y verificar el informe. El informe incluye huellas del comprobador, el anfitrión de referencia por tramas, el verificador de inicio y la herramienta de prueba. Para calcularlas se normalizan los finales CRLF a LF en estos archivos. CI toma el commit de la copia de trabajo y guarda el informe y los archivos en el artefacto del perfil de edición.
 

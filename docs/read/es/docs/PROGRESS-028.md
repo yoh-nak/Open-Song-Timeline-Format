@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2750
+[Todos los registros](PROGRESS.md) · 2701–2751
+
+<a id="ostf-toolsの起動編集記録をアダプターの実体と照合"></a>
+## Vincular las pruebas de inicio y edición de OSTF Tools con los archivos del adaptador
+
+El informe de descubrimiento, conexión, edición y deshacer registra el SHA-256 del ejecutable y del script del adaptador tras comprobar que coinciden antes y después de la ejecución. Al revisar el informe y los archivos guardados, el verificador puede comprobar un adaptador local sin iniciarlo.
 
 <a id="ノッチバンドパスピーキングeqの設定を出力前に照合"></a>
 ## Comprobar los ajustes del rechazo de banda, pasabanda y ecualizador de campana antes de exportar

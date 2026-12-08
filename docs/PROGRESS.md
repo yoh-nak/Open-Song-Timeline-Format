@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの起動・編集記録をアダプターの実体と照合
+
+発見、接続、編集、Undoの試験報告に、実行前後で一致を確認したアダプター実行ファイルとスクリプトのSHA-256を記録する。後から報告と保存データを検証するときは、手元のアダプターを起動せずに同じファイルか確かめられる。
+
 ## ノッチ・バンドパス・ピーキングEQの設定を出力前に照合
 
 プレビュー時のWAVとフィルター設定を記録し、書き出し時に同じ条件か確認できるようにした。中心周波数、Q、ピーキングEQのゲイン、フレーム範囲、WAVのSHA-256を照合し、公開直前にも入力WAVの変更を確認する。

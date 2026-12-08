@@ -1,4 +1,7 @@
 {
+  "during offline replay to compare the corresponding local file with the SHA-256 recorded in the report. The check reads the file without launching it. The adapter executable and script are hashed byte for byte before and after the live cases. For offline replay on a different platform, these flags require a copy of the original files. Leave the flags out to check the retained results without comparing local adapter files.": "在离线复核时比较对应的本地文件及报告中的 SHA-256。检查只读取文件，无需运行。实时用例执行前后都会按字节计算适配器可执行文件和脚本的哈希。若在其他平台使用这些选项，需要原始文件的副本。省略这些选项仍可验证保存的结果，无需比对本地适配器文件。",
+  "OSTF Toolsの起動・編集記録をアダプターの実体と照合": "将 OSTF Tools 启动和编辑记录与适配器文件关联",
+  "発見、接続、編集、Undoの試験報告に、実行前後で一致を確認したアダプター実行ファイルとスクリプトのSHA-256を記録する。後から報告と保存データを検証するときは、手元のアダプターを起動せずに同じファイルか確かめられる。": "发现、连接、编辑和撤销测试报告会记录适配器可执行文件和脚本的 SHA-256，并检查运行前后是否一致。之后核验报告和保存的数据时，可以直接检查本地适配器而无需启动它。",
   "The three previews can also return input identities for a checked export. The export verifies the WAV, filter, center frequency, Q, applicable gain and source-frame range before processing. It rechecks the WAV before publishing the output.": "三种预览均可返回输入标识，用于受校验的导出。导出会在处理前核对 WAV、滤波器、中心频率、Q 值、适用的增益及源帧区间，并在发布输出之前再次检查 WAV。",
   "ノッチ・バンドパス・ピーキングEQの設定を出力前に照合": "导出前核对陷波、带通和峰值均衡的设置",
   "プレビュー時のWAVとフィルター設定を記録し、書き出し時に同じ条件か確認できるようにした。中心周波数、Q、ピーキングEQのゲイン、フレーム範囲、WAVのSHA-256を照合し、公開直前にも入力WAVの変更を確認する。": "预览可记录 WAV 和滤波设置，以便导出时核对。渲染器会核对中心频率、Q 值、峰值均衡增益、帧范围以及 WAV 的 SHA-256，并在发布输出之前检查源文件是否变化。",
