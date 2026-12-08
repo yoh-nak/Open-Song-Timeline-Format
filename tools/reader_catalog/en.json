@@ -1,4 +1,6 @@
 {
+  "Global Mix Controlの経路一覧に外部入出力を追加": "Add external I/O to Global Mix Control routing",
+  "マイク入力やモニター出力を、トラックから独立した端点として表せるようにした。端点と接続先のトラックをそれぞれ閲覧できる場合に経路を表示する。外部入出力の端点には音声とMIDIを区別して記録できる。": "Microphone inputs and monitor outputs can be represented as endpoints independent of tracks. A route is visible when both its endpoint and its track are visible. External endpoints distinguish audio and MIDI.",
   "Global Mix Controlにプラグインの製品情報と状態操作の対応状況を追加": "Add plug-in product information and state capabilities to Global Mix Control",
   "メーカー、製品名、バージョンは取得できた項目だけを情報源とともに返す。状態の取得と復元は個別に対応可否を示す。状態バイト列は一覧に含めない。WindowsのVST3とCLAPの試験では、状態を取得・復元して照合した。": "Available manufacturer, product name and version are returned with their source. State capture and restore are reported independently. State bytes are omitted. Windows VST3 and CLAP fixtures captured, restored and checked their state.",
   "Global Mix Controlにトラックの役割とポートを追加": "Add declared track roles and ports to Global Mix Control",

@@ -82,6 +82,43 @@ def wire_request(method, **fields):
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_external_routes_require_independent_grants_and_preserve_old_shape(self):
+        snapshot = sample_snapshot()
+        snapshot["externalEndpoints"] = [
+            {"endpointId": "mic", "direction": "input", "media": "audio", "channelCount": 1, "devicePath": "private"},
+            {"endpointId": "mix", "direction": "output", "media": "audio", "channelCount": 2},
+        ]
+        snapshot["tracks"][1]["ports"] = [{"portId": "line", "direction": "input", "media": "audio"}]
+        source = {"connectionId": "captured", "sourceExternalEndpointId": "mic",
+                  "destinationTrackId": "vocal", "destinationPortId": "line", "kind": "input"}
+        destination = {"connectionId": "played", "sourceTrackId": "mix",
+                       "destinationExternalEndpointId": "mix", "kind": "output"}
+        snapshot["connections"].extend((source, destination))
+        no_grant = view(snapshot)["routingGraph"]
+        self.assertNotIn("externalEndpoints", no_grant)
+        self.assertNotIn("captured", json.dumps(no_grant))
+        self.assertNotIn("played", json.dumps(no_grant))
+        rights = {"visible_tracks": {"vocal", "mix"}, "visible_instances": set(), "visible_endpoints": {"mic", "mix"}}
+        visible = build_global_plugin_inventory(snapshot, **rights)["routingGraph"]
+        self.assertEqual(visible["connections"], [source, destination])
+        self.assertNotIn("private", json.dumps(visible))
+        rights["visible_tracks"] = {"mix"}
+        without_source = build_global_plugin_inventory(snapshot, **rights)["routingGraph"]
+        self.assertEqual(without_source["connections"], [destination])
+        self.assertEqual([row["endpointId"] for row in without_source["externalEndpoints"]], ["mic", "mix"])
+
+        rights["visible_tracks"] = {"vocal", "mix"}
+        snapshot["externalEndpoints"][0]["direction"] = "output"
+        with self.assertRaisesRegex(ValueError, "external routing direction"):
+            build_global_plugin_inventory(snapshot, **rights)
+        snapshot["externalEndpoints"][0].update(direction="input", media="midi")
+        del snapshot["externalEndpoints"][0]["channelCount"]
+        with self.assertRaisesRegex(ValueError, "different media"):
+            build_global_plugin_inventory(snapshot, **rights)
+        source["sourceTrackId"] = "mix"
+        with self.assertRaisesRegex(ValueError, "one track or external endpoint"):
+            build_global_plugin_inventory(snapshot, **rights)
+
     def test_plugin_metadata_preserves_partial_capabilities_without_state_payloads(self):
         snapshot = sample_snapshot()
         snapshot["instances"][0].update(

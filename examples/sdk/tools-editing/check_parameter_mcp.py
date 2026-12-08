@@ -57,10 +57,14 @@ async def serve_fixture(mode, paths):
         def visible_inventory_track(track):
             return mode != "restricted" or track not in {"bass", "room"}
 
+        def visible_inventory_endpoint(endpoint):
+            return mode != "restricted" or endpoint == "monitor"
+
         client = ReferenceParameterClient(
             session, lambda key: mode != "restricted" or key == "vocal",
             lambda key, access, _: access == "read" or writable(key), confirm,
             allows_inventory_track=visible_inventory_track if mode in INVENTORY_MODES else None,
+            allows_inventory_endpoint=visible_inventory_endpoint if mode in INVENTORY_MODES else None,
         )
         await serve_parameter_mcp(client)
         expected = [(action, key) for key in backends if writable(key) for action in ("apply", "apply", "undo")]
@@ -261,8 +265,12 @@ async def check_inventory(call, catalogs, *, restricted=False):
     assert devices["vocal"]["metadata"] == {"source": "host", "manufacturer": "Fixture Audio", "productName": "Basic Device"}
     assert all(device["stateCapabilities"] == {"capture": True, "restore": True} for device in devices.values())
     edges = {row["connectionId"]: row for row in inventory["routingGraph"]["connections"]}
-    assert edges.keys() == ({"vocal-sum", "sum-main"} if restricted else
-                     {"vocal-sum", "bass-sum", "vocal-room", "room-sum", "sum-main"})
+    assert edges.keys() == ({"vocal-sum", "sum-main", "main-monitor"} if restricted else
+                            {"vocal-sum", "bass-sum", "vocal-room", "room-sum", "sum-main",
+                             "microphone-vocal", "main-monitor"})
+    endpoints = {row["endpointId"]: row for row in inventory["routingGraph"]["externalEndpoints"]}
+    assert endpoints.keys() == ({"monitor"} if restricted else {"microphone", "monitor"})
+    assert edges["main-monitor"]["destinationExternalEndpointId"] == "monitor"
     assert edges["vocal-sum"]["sourcePortId"] == "main-out"
     if not restricted:
         assert edges["vocal-room"]["destinationPortId"] == "send-in"

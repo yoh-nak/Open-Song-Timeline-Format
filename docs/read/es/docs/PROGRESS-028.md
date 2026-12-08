@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2763
+[Todos los registros](PROGRESS.md) · 2701–2764
+
+<a id="global-mix-controlの経路一覧に外部入出力を追加"></a>
+## Añadir E/S externa a las rutas de Global Mix Control
+
+Las entradas de micrófono y las salidas de monitor se representan como extremos independientes de las pistas. La ruta es visible cuando se permite ver tanto el extremo como la pista. Los extremos externos distinguen audio y MIDI.
 
 <a id="global-mix-controlにプラグインの製品情報と状態操作の対応状況を追加"></a>
 ## Añadir datos de producto y capacidades de estado a Global Mix Control

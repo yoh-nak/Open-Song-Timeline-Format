@@ -32,7 +32,10 @@
         "tracks": {"type": "array", "items": {"$ref": "#/$defs/track"}},
         "routingGraph": {
           "type": "object",
-          "properties": {"connections": {"type": "array", "items": {"$ref": "#/$defs/connection"}}},
+          "properties": {
+            "connections": {"type": "array", "items": {"$ref": "#/$defs/connection"}},
+            "externalEndpoints": {"type": "array", "items": {"$ref": "#/$defs/externalEndpoint"}}
+          },
           "required": ["connections"],
           "additionalProperties": false
         }
@@ -110,17 +113,44 @@
       "additionalProperties": false
     },
     "catalog": {"$ref": "parameter-replies.schema.json#/catalog/oneOf/0/properties/catalog"},
+    "externalEndpoint": {
+      "type": "object",
+      "properties": {
+        "endpointId": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/id"},
+        "direction": {"$ref": "#/$defs/port/properties/direction"},
+        "media": {"$ref": "#/$defs/port/properties/media"},
+        "channelCount": {"$ref": "#/$defs/port/properties/channelCount"}
+      },
+      "required": ["endpointId", "direction", "media"],
+      "if": {"properties": {"media": {"const": "midi"}}},
+      "then": {"not": {"required": ["channelCount"]}},
+      "additionalProperties": false
+    },
     "connection": {
       "type": "object",
       "properties": {
         "connectionId": {"$ref": "#/$defs/id"},
         "sourceTrackId": {"$ref": "#/$defs/id"},
         "destinationTrackId": {"$ref": "#/$defs/id"},
+        "sourceExternalEndpointId": {"$ref": "#/$defs/id"},
+        "destinationExternalEndpointId": {"$ref": "#/$defs/id"},
         "sourcePortId": {"$ref": "#/$defs/id"},
         "destinationPortId": {"$ref": "#/$defs/id"},
         "kind": {"enum": ["input", "output", "send", "receive", "sidechain"]}
       },
-      "required": ["connectionId", "sourceTrackId", "destinationTrackId", "kind"],
+      "required": ["connectionId", "kind"],
+      "allOf": [
+        {"oneOf": [
+          {"required": ["sourceTrackId"], "not": {"required": ["sourceExternalEndpointId"]}},
+          {"required": ["sourceExternalEndpointId"], "not": {"anyOf": [{"required": ["sourceTrackId"]}, {"required": ["sourcePortId"]}]}}
+        ]},
+        {"oneOf": [
+          {"required": ["destinationTrackId"], "not": {"required": ["destinationExternalEndpointId"]}},
+          {"required": ["destinationExternalEndpointId"], "not": {"anyOf": [{"required": ["destinationTrackId"]}, {"required": ["destinationPortId"]}]}}
+        ]},
+        {"anyOf": [{"required": ["sourceTrackId"]}, {"required": ["destinationTrackId"]}]}
+      ],
       "additionalProperties": false
     }
   }

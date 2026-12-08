@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mix Controlの経路一覧に外部入出力を追加
+
+マイク入力やモニター出力を、トラックから独立した端点として表せるようにした。端点と接続先のトラックをそれぞれ閲覧できる場合に経路を表示する。外部入出力の端点には音声とMIDIを区別して記録できる。
+
 ## Global Mix Controlにプラグインの製品情報と状態操作の対応状況を追加
 
 メーカー、製品名、バージョンは取得できた項目だけを情報源とともに返す。状態の取得と復元は個別に対応可否を示す。状態バイト列は一覧に含めない。WindowsのVST3とCLAPの試験では、状態を取得・復元して照合した。

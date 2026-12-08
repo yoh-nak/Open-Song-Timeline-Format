@@ -492,7 +492,7 @@ class ReferencePluginSession:
     def supports_global_inventory(self):
         return self._capture_inventory_layout is not None
 
-    def read_global_inventory(self, allows_track, *, caller_scope):
+    def read_global_inventory(self, allows_track, *, caller_scope, allows_endpoint=None):
         """Capture layout and the connection's parameter grants under the project lock."""
         if not self.supports_global_inventory or allows_track is None:
             return {"status": "unsupported"}
@@ -510,6 +510,9 @@ class ReferencePluginSession:
             if self._client(caller_scope) is not grant:
                 return {"status": "denied"}
             visible_tracks = {track["trackId"] for track in layout["tracks"] if allows_track(track["trackId"])}
+            endpoints = layout.get("externalEndpoints", [])
+            visible_endpoints = ({row["endpointId"] for row in endpoints if allows_endpoint(row["endpointId"])}
+                                 if allows_endpoint is not None else set())
             placements = layout["instances"]
             if {row["instanceId"] for row in placements} != self._instances.keys():
                 return {"status": "inventory-unavailable"}
@@ -527,8 +530,8 @@ class ReferencePluginSession:
                 inventory = build_global_plugin_inventory({
                     "projectId": self._project_id, "projectRevision": revision,
                     "tracks": layout["tracks"], "connections": layout["connections"],
-                    "instances": instances, "catalogs": catalogs,
-                }, visible_tracks=visible_tracks, visible_instances=visible_instances)
+                    "instances": instances, "catalogs": catalogs, "externalEndpoints": endpoints,
+                }, visible_tracks=visible_tracks, visible_instances=visible_instances, visible_endpoints=visible_endpoints)
             except ValueError:
                 return {"status": "inventory-unavailable"}
             return {"status": "ok", "inventory": inventory}
@@ -655,12 +658,13 @@ class ReferenceParameterClient:
     """Bind a local caller to one host grant and a host-owned confirmation prompt."""
 
     def __init__(self, session, allows_instance, allows_parameter, confirm, *, active=None, find_timed_offer=None,
-                 allows_inventory_track=None):
+                 allows_inventory_track=None, allows_inventory_endpoint=None):
         self._session = session
         self._confirm = confirm
         self._scope = session.open_client(allows_instance, allows_parameter, active=active)
         self._find_timed_offer = find_timed_offer
         self._allows_inventory_track = allows_inventory_track
+        self._allows_inventory_endpoint = allows_inventory_endpoint
         self._timed_audio = TimedAudioResult()
 
     @property
@@ -729,7 +733,8 @@ class ReferenceParameterClient:
         return self._allows_inventory_track is not None and self._session.supports_global_inventory
 
     def read_global_inventory(self):
-        return self._session.read_global_inventory(self._allows_inventory_track, caller_scope=self._scope)
+        return self._session.read_global_inventory(self._allows_inventory_track, caller_scope=self._scope,
+                                                   allows_endpoint=self._allows_inventory_endpoint)
 
     def preview_change(self, instance_id, source):
         return self._session.propose(instance_id, source, caller_scope=self._scope)

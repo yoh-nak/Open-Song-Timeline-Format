@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixExternalEndpoints": {
+    "status": "scoped-external-routing-endpoints-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "494e3622bd25cdff5fb1ee79549e993e92a66645",
+    "source": ["examples/sdk/tools-editing/global_mix_inventory.py", "examples/sdk/tools-editing/global-mix-inventory-reply.schema.json", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/test_global_mix_inventory.py"],
+    "verification": "Nine inventory tests and the native Windows VST3/CLAP pipe and MCP replays passed. Verified the track-only reply without an endpoint grant, separate grants for attached tracks and endpoints, a restricted microphone route, visible monitor output, separate ID namespaces, media and direction checks, and ambiguous endpoint refusal.",
+    "pending": "External I/O and routing are host fixture declarations. Hardware discovery, independent DAW adapters, AU inventory and typed clients remain pending. Formal release held.",
+    "next": "Implement a typed client-side inventory validator and shared conformance fixtures so TypeScript and Python can validate IDs, catalog bindings and routing independently of the reference host."
+  },
   "toolsGlobalMixPluginFacts": {
     "status": "optional-plugin-metadata-and-state-capabilities-verified-on-windows",
     "branch": "develop",

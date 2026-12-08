@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2763
+[All entries](PROGRESS.md) · 2701–2764
+
+<a id="global-mix-controlの経路一覧に外部入出力を追加"></a>
+## Add external I/O to Global Mix Control routing
+
+Microphone inputs and monitor outputs can be represented as endpoints independent of tracks. A route is visible when both its endpoint and its track are visible. External endpoints distinguish audio and MIDI.
 
 <a id="global-mix-controlにプラグインの製品情報と状態操作の対応状況を追加"></a>
 ## Add plug-in product information and state capabilities to Global Mix Control

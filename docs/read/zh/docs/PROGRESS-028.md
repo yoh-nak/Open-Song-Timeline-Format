@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2763
+[全部记录](PROGRESS.md) · 2701–2764
+
+<a id="global-mix-controlの経路一覧に外部入出力を追加"></a>
+## 为 Global Mix Control 路由添加外部输入输出
+
+麦克风输入和监听输出可表示为独立于轨道的端点。端点与连接轨道均可见时才显示路由。外部端点区分音频和 MIDI。
 
 <a id="global-mix-controlにプラグインの製品情報と状態操作の対応状況を追加"></a>
 ## 为 Global Mix Control 添加插件产品信息和状态能力

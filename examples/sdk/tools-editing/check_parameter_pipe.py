@@ -406,11 +406,21 @@ def native_inventory_layout():
                     "destinationTrackId": destination, "kind": kind} for source, destination, kind in routes]
     connections[0]["sourcePortId"] = "main-out"
     connections[2].update(sourcePortId="main-out", destinationPortId="send-in")
+    connections.extend((
+        {"connectionId": "microphone-vocal", "sourceExternalEndpointId": "microphone",
+         "destinationTrackId": "vocal", "kind": "input"},
+        {"connectionId": "main-monitor", "sourceTrackId": "main",
+         "destinationExternalEndpointId": "monitor", "kind": "output"},
+    ))
     return {
         "tracks": tracks,
         "instances": [{"instanceId": key, "trackId": key, "kind": "effect", "bypass": False, "position": 0}
                       for key in ("vocal", "bass")],
         "connections": connections,
+        "externalEndpoints": [
+            {"endpointId": "microphone", "direction": "input", "media": "audio", "channelCount": 1},
+            {"endpointId": "monitor", "direction": "output", "media": "audio", "channelCount": 2},
+        ],
     }
 
 
@@ -443,9 +453,10 @@ def serve_native_fixture(paths, *, read_only_instance=None, global_inventory=Fal
             approvals.append((action, instance))
             return True
 
+        inventory_grant = (lambda _: True) if global_inventory else None
         client = ReferenceParameterClient(session, lambda _: True,
-                                          lambda key, access, _: key != read_only_instance or access == "read",
-                                          confirm, allows_inventory_track=(lambda _: True) if global_inventory else None)
+                                          lambda key, access, _: key != read_only_instance or access == "read", confirm,
+                                          allows_inventory_track=inventory_grant, allows_inventory_endpoint=inventory_grant)
         states = {key: backend.capture_state() for key, backend in backends.items()}
         initial = {key: session.catalog(key)["parameters"][0]["value"] for key in backends}
         serve_parameter_pipe(client, sys.stdin.buffer, sys.stdout.buffer)
