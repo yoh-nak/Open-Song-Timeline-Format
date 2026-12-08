@@ -99,9 +99,8 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
                 raise ValueError("The saved gain device must belong to the Audio Region's channel.")
             region = only([row for row in production["audioRegions"] if row["id"] == placement.region_id],
                           "selected Audio Region")
-            if (region["mute"] or region.get("fadeInTicks", 0)
-                    or region.get("fadeOutTicks", 0) or "pitchPolicy" in region):
-                raise ValueError("Expected an unmuted native Audio Region with no fades.")
+            if region["mute"] or "pitchPolicy" in region:
+                raise ValueError("Expected an unmuted native Audio Region.")
             if channel.get("mute") or channel["audioChannels"] not in (1, 2):
                 raise ValueError("Expected an unmuted mono or stereo Audio Region channel.")
     if any(other is not lane and other["target"].get("deviceId") == device_id for other in lanes):
@@ -172,10 +171,43 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
     plan = {"graphId": graph["id"], "deviceId": device_id, "parameterId": parameter["id"],
             "startTick": start_tick, "endTick": end_tick, "sampleRateHz": graph["sampleRateHz"],
             "channels": graph["channels"], "frames": frames, "initialGain": initial, "events": events}
-    return plan if placement is None else plan | {"regionGainDb": region["gainDb"]}
+    return plan if placement is None else plan | {
+        "regionGainDb": region["gainDb"], "regionFadeInTicks": region.get("fadeInTicks", 0),
+        "regionFadeOutTicks": region.get("fadeOutTicks", 0),
+    }
 
 
-def write_region_gain(asset, placement, phase, source_offset, library, destination, plan):
+def audio_region_level(score, placement, plan):
+    """Build a linear-in-Tick fade on the original clip's Score clock."""
+    static_gain = 10 ** (plan["regionGainDb"] / 20)
+    fade_in, fade_out = plan["regionFadeInTicks"], plan["regionFadeOutTicks"]
+    if not (fade_in or fade_out):
+        return lambda frame: static_gain
+    start, end = placement.start.source_tick, placement.end.source_tick
+    if fade_in + fade_out > end - start:
+        raise ValueError("The saved Audio Region fades must fit inside the original clip.")
+    ticks = sorted({start, start + fade_in, end - fade_out, end, *(
+        change["at"] for change in json.loads(score)["timeline"]["tempoChanges"] if start < change["at"] < end
+    )})
+    clock = read_core_source_frame_positions(score, ticks, plan["sampleRateHz"], LIMITS.max_expanded_bytes, 100000)
+    exact = [Fraction(int(row.numerator), int(row.denominator)) for row in clock]
+    levels = [min(Fraction(1), Fraction(tick - start, fade_in) if fade_in else Fraction(1),
+                  Fraction(end - tick, fade_out) if fade_out else Fraction(1)) for tick in ticks]
+    boundaries = [ceil(frame) for frame in exact[:-1]]
+    segments = []
+    for absolute, left, right, low, high in zip(boundaries, exact[:-1], exact[1:], levels[:-1], levels[1:], strict=True):
+        slope = (high - low) / (right - left)
+        segments.append((float(low + (absolute - left) * slope), float(slope)))
+
+    def level(frame):
+        index = bisect_right(boundaries, frame) - 1
+        base, slope = segments[index]
+        return static_gain * (base + (frame - boundaries[index]) * slope)
+
+    return level
+
+
+def write_region_gain(asset, placement, phase, source_offset, timeline_start, level, library, destination, plan):
     helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
     sys.path.insert(0, str(helpers))
     from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, new_pcm24_wav, write_pcm16_samples, write_pcm24_samples
@@ -195,13 +227,13 @@ def write_region_gain(asset, placement, phase, source_offset, library, destinati
     create_wav, write_samples = (new_pcm16_wav, write_pcm16_samples) if width == 2 else (new_pcm24_wav, write_pcm24_samples)
     prepare = prepare_gain_plan_stream(library, plan)
     scale, fraction = 1 << (width * 8 - 1), float(phase)
-    region_gain = 10 ** (plan["regionGainDb"] / 20)
     stride = width * channels
     with create_wav(destination, channels=channels, rate=rate, frames=frames) as output:
         with prepare(sample_rate_hz=rate, max_block_frames=DEFAULT_BLOCK_FRAMES, channels=channels) as processor:
             for start in range(0, frames, DEFAULT_BLOCK_FRAMES):
                 block = array("f")
                 for frame in range(start, min(start + DEFAULT_BLOCK_FRAMES, frames)):
+                    region_gain = level(timeline_start + frame)
                     left = frame * stride
                     right = min(frame + 1, count - 1) * stride
                     for offset in range(0, stride, width):
@@ -236,7 +268,8 @@ def render_audio_region_gain(archive, lane_id, region_id, library, destination, 
     asset = project.resolve_resource(placement.document_path, "productionAsset", placement.source_asset_id)
     source_offset = ceil(start) - ceil(clip_start)
     phase = ceil(clip_start) - clip_start
-    result = write_region_gain(asset, placement, phase, source_offset, library, destination, plan)
+    level = audio_region_level(project.score.original.copy_bytes(), placement, plan)
+    result = write_region_gain(asset, placement, phase, source_offset, ceil(start), level, library, destination, plan)
     return {"audioRegionId": region_id, "channelId": placement.channel_id, "sourceAssetId": placement.source_asset_id,
             "sourceStartFrame": placement.source_start_frame,
             "renderSourceStartFrame": placement.source_start_frame + source_offset, "timelineStartFrame": ceil(start),

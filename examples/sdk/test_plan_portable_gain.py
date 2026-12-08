@@ -28,7 +28,7 @@ def encode(value):
 
 
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
-                 region_ticks=14, region_width=2, region_gain_db=0):
+                 region_ticks=14, region_width=2, region_gain_db=0, fades=None):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -65,6 +65,9 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         if region_gain_db:
             manifest["projectId"] = "portable-gain-region-level"
             manifest["title"] = "Saved clip gain and a Portable DSP track gain ramp"
+        if fades is not None:
+            manifest["projectId"] = "portable-gain-region-fades"
+            manifest["title"] = "Saved clip fades and a Portable DSP track gain ramp"
         production["channels"][0]["deviceIds"] = []
         source_path, source_id = "assets/recording.wav", "recording"
         crop_start, crop_count = 3, 375 if tempo_change else 750
@@ -100,6 +103,8 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
                                                "sourceFrameCount": crop_count, "startTick": region_start,
                                                "durationTicks": region_ticks, "playbackMode": "native",
                                                "gainDb": region_gain_db, "mute": False})
+            if fades is not None:
+                production["audioRegions"][-1].update(fadeInTicks=fades[0], fadeOutTicks=fades[1])
     production["automation"] = [{"id": "lead-gain-envelope", "valueType": "number", "interpolation": interpolation,
                                  "target": {"kind": "device", "deviceId": "lead-gain", "parameterId": "level"},
                                  "points": [{"atTick": tick, "value": value} for tick, value in values]}]
@@ -464,6 +469,41 @@ def check_audio_region_gain(library, directory, lane):
     assert selected_samples == full_samples[107 * 2:332 * 2]
     assert gained.read_bytes() == gained_original
     print("The saved +6.02 dB clip gain fed the graph without interim clipping; the 225-frame selection matched the full render.")
+
+    faded = HERE / "portable-gain-region-fades.ostfp"
+    faded_original = faded.read_bytes()
+    fixture = {"region_start": 1, "region_ticks": 8, "tempo_change": True, "interpolation": "linear"}
+    assert faded_original == make_fixture(**fixture, fades=(4, 3))
+    full = directory / "clip-fades-full.wav"
+    receipt = json.loads(subprocess.check_output(command(faded, full, "recording-track-clip"), timeout=35))
+    assert (receipt["gainPlan"]["regionFadeInTicks"], receipt["gainPlan"]["regionFadeOutTicks"]) == (4, 3)
+    assert (receipt["timelineStartFrame"], receipt["timelineEndFrame"]) == (54, 429)
+    with wave.open(str(full), "rb") as wav:
+        assert wav.getparams()[:4] == (2, 2, 48000, 375)
+        full_samples = unpack("=750h", wav.readframes(375))
+    for frame in range(375):
+        position = (54 + frame) * 7
+        tick = Fraction(position, 375) if position < 1500 else 4 + Fraction(position - 1500, 300)
+        fade = min((tick - 1) / 4, 1, (9 - tick) / 3)
+        source = frame + (Fraction(3, 7) if frame < 374 else 0)
+        gain = (Fraction(1, 4) + Fraction(3, 40) * tick) * fade
+        expected = ((4096 + 7 * source) * gain, (-8192 + 14 * source) * gain)
+        assert all(abs(sample - value) <= Fraction(1001, 2000) for sample, value in
+                   zip(full_samples[2 * frame:2 * frame + 2], expected, strict=True))
+    selected = directory / "clip-fades-selected.wav"
+    subrange = [*command(faded, selected, "recording-track-clip"), "--source-ticks", "3", "8"]
+    measured = json.loads(subprocess.check_output(subrange, timeout=35))
+    assert (measured["timelineStartFrame"], measured["timelineEndFrame"]) == (161, 386)
+    with wave.open(str(selected), "rb") as wav:
+        assert wav.getparams()[:4] == (2, 2, 48000, 225)
+        selected_samples = unpack("=450h", wav.readframes(225))
+    assert selected_samples == full_samples[214:664] and selected_samples[0] != 0
+    invalid = directory / "clip-fades-overlap.ostfp"
+    invalid.write_bytes(make_fixture(**fixture, fades=(5, 4)))
+    refused = subprocess.run(command(invalid, refused_path, "recording-track-clip"), capture_output=True, timeout=35)
+    assert refused.returncode and b"fade" in refused.stderr.lower(), refused
+    assert not refused_path.exists() and faded.read_bytes() == faded_original
+    print("The original Tick fades matched all 375 frames, including the tempo change and the 225-frame subrange.")
 
 
 def check(library, inspector):

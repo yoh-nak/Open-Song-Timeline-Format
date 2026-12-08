@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAudioRegionFades": {
+    "status": "native-clip-fades-preserve-original-tick-envelope-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "0c7dbf8fa81c55edd0809a6f4a2ccea2796482ce",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-region-fades.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows compared 375 stereo PCM16 frames against an independent rational reference for a fractional clip with a four-Tick fade-in crossing the tempo change and a three-Tick fade-out. The [3,8) subrange began at a nonzero level and matched the same 225 frames of the full render. Overlapping fades were rejected before output; the input OSTFP remained exact. JavaScript CLI validation reported zero diagnostics on the example.",
+    "priorCI": "The six Portable DSP standalone, WAV and distribution jobs in run 47979439492 were in progress at the recorded checkpoint.",
+    "pending": "Hosted fade checks are pending. The amplitude envelope is linear in original Source Ticks in this reference. Formal release held.",
+    "next": "Verify hosted checks. Then support valid native clips whose saved timeline duration differs from their bound source crop, using the earlier endpoint to bound audio. Inspect the existing native detector playback reference and verify both possible endpoint orders without reading beyond the saved crop."
+  },
   "savedPortableGainAudioRegionLevel": {
     "status": "saved-audio-region-level-before-device-gain-verified-on-windows",
     "branch": "develop",

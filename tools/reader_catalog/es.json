@@ -1,4 +1,8 @@
 {
+  "Keep the original fades when exporting a selection": "Conservar los fundidos al exportar una selección",
+  "Saved clip fades use a linear amplitude envelope on the original clip's Source Tick clock. A selected export retains the same fade levels, including when the original fade crosses a tempo change.": "Los fundidos guardados usan una curva lineal de amplitud en los Source Ticks del clip original. Una exportación parcial conserva sus niveles incluso si el fundido atraviesa un cambio de tempo.",
+  "元のクリップのTickを使い、フェードインとフェードアウトをデバイス処理前に適用した。テンポ変更を含む375フレームを独立計算と照合し、両方のフェードの途中を含む225フレームの書き出しも全体の同じ範囲と一致した。": "Los fundidos guardados se aplicaron antes del dispositivo a partir de los Ticks del clip original. Un cálculo independiente cubrió los 375 fotogramas que incluyen el cambio de tempo. La exportación parcial de 225 fotogramas empezó y terminó dentro de los fundidos y coincidió con el mismo intervalo de la renderización completa.",
+  "録音クリップの区間書き出しで元のフェードを維持する": "Conservar los fundidos al exportar parte de un clip",
   "The Audio Region example applies the saved clip gain before its device gain lane. Intermediate samples remain floating point through both stages.": "En el ejemplo de Audio Region, la ganancia guardada del clip se aplica antes de la curva del dispositivo. Las muestras intermedias se conservan en coma flotante durante ambas etapas.",
   "Apply saved clip gain before the device": "Aplicar la ganancia del clip antes del dispositivo",
   "録音クリップのゲインをデバイスの前に適用する": "Aplicar la ganancia del clip antes del dispositivo de pista",

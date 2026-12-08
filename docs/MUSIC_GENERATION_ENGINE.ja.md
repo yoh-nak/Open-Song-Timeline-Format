@@ -483,7 +483,7 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
 ```
 
-この試聴例は、DSPグラフと同じサンプルレート・チャンネル数で、フェードのないネイティブPCM16・PCM24のAudio Regionに対応します。ミックス全体と他のエフェクトのレンダーはホストが担当します。OSTFPと録音素材の内容は保持します。 [サンプルOSTFPを開く](../examples/sdk/portable-gain-audio-region.ostfp)
+この試聴例は、DSPグラフと同じサンプルレート・チャンネル数で、保存済みのゲインとフェードを持つネイティブPCM16・PCM24のAudio Regionに対応します。ミックス全体と他のエフェクトのレンダーはホストが担当します。OSTFPと録音素材の内容は保持します。 [サンプルOSTFPを開く](../examples/sdk/portable-gain-audio-region.ostfp)
 
 **小数フレームの配置。** 2つ目の例では、クリップの開始位置は曲の `3000/7` フレームです。出力の最初のサンプルは曲のフレーム `429` に対応します。この位置では、録音を切り出した先頭から `3/7` フレーム進んだ値を補間します。ゲインも同じ整数フレーム上で評価し、切り出し末尾では最後のサンプル値を保持します。上のコマンドのOSTFPを次のファイルに置き換えて再現できます。 [小数フレーム配置のサンプル](../examples/sdk/portable-gain-fractional-region.ostfp)
 
@@ -514,6 +514,21 @@ flowchart LR
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-level.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-clip-level.wav
+```
+
+<a id="keep-clip-fades-when-exporting-a-selection"></a>
+
+### 区間を書き出しても元のフェードを維持する
+
+この試聴例では、`fadeInTicks` と `fadeOutTicks` から、元のクリップのSource Tickに沿って振幅が直線的に変化するフェードを計算し、デバイスのゲインより先に適用します。クリップは `[1, 9)` です。フェードインはTick 1〜5で、途中のTick 4でテンポが変わります。フェードアウトはTick 6から始まり、出力に含まれない終点のTick 9でゼロになります。`[3, 8)` の書き出しは、元の両フェードの途中から始まり、途中で終わります。 [保存済みフェードのサンプル](../examples/sdk/portable-gain-region-fades.ostfp)
+
+```mermaid
+flowchart LR
+    fadeIn["フェードイン · Tick 1〜5"] --> level["クリップの設定音量 · Tick 5〜6"] --> fadeOut["フェードアウト · Tick 6〜9"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-fades.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-fades.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

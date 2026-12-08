@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2556
+[Todos los registros](PROGRESS.md) · 2501–2557
+
+<a id="録音クリップの区間書き出しで元のフェードを維持する"></a>
+## Conservar los fundidos al exportar parte de un clip
+
+Los fundidos guardados se aplicaron antes del dispositivo a partir de los Ticks del clip original. Un cálculo independiente cubrió los 375 fotogramas que incluyen el cambio de tempo. La exportación parcial de 225 fotogramas empezó y terminó dentro de los fundidos y coincidió con el mismo intervalo de la renderización completa.
 
 <a id="録音クリップのゲインをデバイスの前に適用する"></a>
 ## Aplicar la ganancia del clip antes del dispositivo de pista

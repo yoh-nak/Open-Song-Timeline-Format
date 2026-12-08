@@ -1,4 +1,8 @@
 {
+  "Keep the original fades when exporting a selection": "导出选区时保留原始淡化",
+  "Saved clip fades use a linear amplitude envelope on the original clip's Source Tick clock. A selected export retains the same fade levels, including when the original fade crosses a tempo change.": "已保存的淡化在原片段的 Source Tick 时钟上采用线性幅度包络。即使原始淡化跨越速度变化，部分导出也保留相同的淡化电平。",
+  "元のクリップのTickを使い、フェードインとフェードアウトをデバイス処理前に適用した。テンポ変更を含む375フレームを独立計算と照合し、両方のフェードの途中を含む225フレームの書き出しも全体の同じ範囲と一致した。": "在设备处理前按原片段的 Tick 应用淡入和淡出。跨越速度变化的全部 375 帧均与独立计算核对。起止均位于原淡化期间的 225 帧导出与完整渲染的对应区间一致。",
+  "録音クリップの区間書き出しで元のフェードを維持する": "导出片段的一部分时保留原始淡化",
   "The Audio Region example applies the saved clip gain before its device gain lane. Intermediate samples remain floating point through both stages.": "Audio Region 示例先应用已保存的片段增益，再处理设备的增益曲线。两个处理阶段之间以浮点数保留采样值。",
   "Apply saved clip gain before the device": "先应用片段增益，再进行设备处理",
   "録音クリップのゲインをデバイスの前に適用する": "在轨道设备之前应用片段增益",

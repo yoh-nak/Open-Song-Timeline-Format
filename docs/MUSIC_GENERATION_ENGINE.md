@@ -473,7 +473,7 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
 ```
 
-This isolated effect preview supports native PCM16/PCM24 Regions at the saved graph rate and channel width, with zero fades. Host mixing and other effects require separate rendering. The OSTFP and its bound recording are preserved. [Download the example OSTFP](../examples/sdk/portable-gain-audio-region.ostfp)
+This isolated effect preview supports native PCM16/PCM24 Regions at the saved graph rate and channel width, with the saved clip gain and fades. Host mixing and other effects require separate rendering. The OSTFP and its bound recording are preserved. [Download the example OSTFP](../examples/sdk/portable-gain-audio-region.ostfp)
 
 **Fractional placement.** In the second example, the clip starts at `3000/7` on the Score frame grid. The first output sample belongs to frame `429` and interpolates the recording `3/7` of a frame past the saved crop start. This reference holds the crop’s last sample at the end and samples gain on the same integer output frames. Use the command above with the fractional example file. [Fractional placement example](../examples/sdk/portable-gain-fractional-region.ostfp)
 
@@ -504,6 +504,21 @@ flowchart LR
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-level.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-clip-level.wav
+```
+
+<a id="keep-clip-fades-when-exporting-a-selection"></a>
+
+### Keep the original fades when exporting a selection
+
+This reference applies `fadeInTicks` and `fadeOutTicks` as linear amplitude envelopes on the original clip’s Source Tick clock, before device gain. The example clip spans `[1, 9)`. Its fade-in runs from Tick 1 to 5 and crosses the tempo change at Tick 4. Its fade-out starts at Tick 6 and reaches zero at the exclusive end, Tick 9. Exporting `[3, 8)` starts inside the original fade-in and ends inside the original fade-out. [Clip with saved fades](../examples/sdk/portable-gain-region-fades.ostfp)
+
+```mermaid
+flowchart LR
+    fadeIn["Fade in · Ticks 1–5"] --> level["Full clip level · Ticks 5–6"] --> fadeOut["Fade out · Ticks 6–9"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-fades.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-fades.wav
 ```
 
 <a name="compare-a-filter-scheduled-in-score-time"></a>

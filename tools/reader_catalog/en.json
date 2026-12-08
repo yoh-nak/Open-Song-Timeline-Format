@@ -1,4 +1,6 @@
 {
+  "元のクリップのTickを使い、フェードインとフェードアウトをデバイス処理前に適用した。テンポ変更を含む375フレームを独立計算と照合し、両方のフェードの途中を含む225フレームの書き出しも全体の同じ範囲と一致した。": "Applied the saved fades before device processing using the original clip's Tick positions. An independent calculation covered all 375 frames across a tempo change. A 225-frame export that starts and ends inside the fades matched the same interval of the full render.",
+  "録音クリップの区間書き出しで元のフェードを維持する": "Preserve the original fades when exporting part of a clip",
   "保存されたクリップの +6.02 dB をトラックのデバイスより先に適用した。途中でPCMの上限を超える信号も浮動小数点で処理し、最後にWAVへ変換した。225フレームの区間書き出しは全体の同じ部分と一致した。": "Applied the saved +6.02 dB clip gain before the track device. Samples exceeding the PCM range stayed in floating point until export to WAV. The 225-frame selection matched the same part of the full render.",
   "録音クリップのゲインをデバイスの前に適用する": "Apply clip gain before the track device",
   "録音クリップの一部をTickで指定して書き出す": "Export part of a recording clip by Tick",

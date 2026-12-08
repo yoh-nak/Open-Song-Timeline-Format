@@ -663,6 +663,8 @@ Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间�
 
 Audio Region 示例先应用已保存的片段增益，再处理设备的增益曲线。两个处理阶段之间以浮点数保留采样值。 [先应用片段增益，再进行设备处理](../../../MUSIC_GENERATION_ENGINE.zh.md#apply-the-recorded-clip-level-before-the-device)
 
+已保存的淡化在原片段的 Source Tick 时钟上采用线性幅度包络。即使原始淡化跨越速度变化，部分导出也保留相同的淡化电平。 [导出选区时保留原始淡化](../../../MUSIC_GENERATION_ENGINE.zh.md#keep-clip-fades-when-exporting-a-selection)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

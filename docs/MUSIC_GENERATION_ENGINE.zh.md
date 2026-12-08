@@ -450,7 +450,7 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
 ```
 
-此单效果试听支持与 DSP 图采样率及声道数一致且无淡化的原生 PCM16 和 PCM24 Audio Region。完整混音和其他效果由宿主渲染。OSTFP 及绑定的录音保持原样。 [打开 OSTFP 示例](../examples/sdk/portable-gain-audio-region.ostfp)
+此单效果试听支持与 DSP 图采样率及声道数一致并应用已保存的片段增益和淡化的原生 PCM16 和 PCM24 Audio Region。完整混音和其他效果由宿主渲染。OSTFP 及绑定的录音保持原样。 [打开 OSTFP 示例](../examples/sdk/portable-gain-audio-region.ostfp)
 
 **非整数帧位置。** 第二个示例的片段从 Score 的第 `3000/7` 帧开始。首个输出样本对应第 `429` 帧，在已保存裁剪的起点之后 `3/7` 帧处对录音做插值。示例在裁剪末尾保持最后一个样本的值，并在同一整数帧网格上计算增益。将上方命令中的 OSTFP 换成此示例即可重现。 [非整数帧位置示例](../examples/sdk/portable-gain-fractional-region.ostfp)
 
@@ -481,6 +481,21 @@ flowchart LR
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-level.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-clip-level.wav
+```
+
+<a id="keep-clip-fades-when-exporting-a-selection"></a>
+
+### 导出选区时保留原始淡化
+
+此示例按原片段的 Source Tick 时钟，将 `fadeInTicks` 和 `fadeOutTicks` 作为线性幅度包络应用于设备增益之前。片段范围为 `[1, 9)`。淡入从 Tick 1 到 5，并经过 Tick 4 的速度变化。淡出从 Tick 6 开始，在不包含的结束位置 Tick 9 降为零。导出 `[3, 8)` 时，起点和终点分别位于原淡入与淡出期间。 [带已保存淡化的片段示例](../examples/sdk/portable-gain-region-fades.ostfp)
+
+```mermaid
+flowchart LR
+    fadeIn["淡入 · Tick 1–5"] --> level["片段设定电平 · Tick 5–6"] --> fadeOut["淡出 · Tick 6–9"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-fades.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-fades.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

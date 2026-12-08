@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2556
+[All entries](PROGRESS.md) · 2501–2557
+
+<a id="録音クリップの区間書き出しで元のフェードを維持する"></a>
+## Preserve the original fades when exporting part of a clip
+
+Applied the saved fades before device processing using the original clip's Tick positions. An independent calculation covered all 375 frames across a tempo change. A 225-frame export that starts and ends inside the fades matched the same interval of the full render.
 
 <a id="録音クリップのゲインをデバイスの前に適用する"></a>
 ## Apply clip gain before the track device
