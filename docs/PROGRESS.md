@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 編集を確定できないホストでToolの起動候補を返さない
+
+参考ホストは配布物を検出し、編集確定機能だけが不足している場合にその理由を返す。起動候補は返さず、接続の初期化要求も送らない。保存済み参照は保持し、必要な機能を持つホストでは同じ配布物を選択できることを確認した。
+
 ## Toolを別の検索先へ入れ直して編集を再開
 
 元のインストールを外すと保存済み参照が未解決になり、同じ配布物を別の検索先に入れ直すと、保存済み設定と元のローカル許可を使って編集を再開できた。単体CoreとOSTFPで両参考ホストの確定・再読込・Undoを照合した。

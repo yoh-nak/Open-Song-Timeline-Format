@@ -1,4 +1,6 @@
 {
+  "参考ホストは配布物を検出し、編集確定機能だけが不足している場合にその理由を返す。起動候補は返さず、接続の初期化要求も送らない。保存済み参照は保持し、必要な機能を持つホストでは同じ配布物を選択できることを確認した。": "The reference host detects the package and reports when the only missing capability is the ability to commit edits. It returns no launch candidate and sends no initialization request. Tests confirmed that the saved reference remains intact and that a host with the required capability can select the same package.",
+  "編集を確定できないホストでToolの起動候補を返さない": "Withhold the Tool launch candidate when the host cannot commit edits",
   "Toolを別の検索先へ入れ直して編集を再開": "Resume editing after reinstalling the Tool in another discovery root",
   "元のインストールを外すと保存済み参照が未解決になり、同じ配布物を別の検索先に入れ直すと、保存済み設定と元のローカル許可を使って編集を再開できた。単体CoreとOSTFPで両参考ホストの確定・再読込・Undoを照合した。": "Removing the original installation left the saved reference unresolved. Reinstalling the same package in a different root restored editing with the saved settings and original local approval. Both reference hosts compared Apply, reopen and Undo for standalone Core and OSTFP.",
   "インストールしたToolで編集・保存・Undoを照合": "Compare edit, save and Undo with an installed Tool",

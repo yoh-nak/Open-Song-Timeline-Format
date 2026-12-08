@@ -40,6 +40,23 @@ def install(root, version, *, tool_id=TOOL, offered=None, schemas=(SCHEMA,), tar
 
 
 class SelectionTests(unittest.TestCase):
+    def test_installed_tool_requires_host_edit_transaction(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            expected = install(root, "1.2.0")
+            inventory = scan_roots([root], target=TARGET)["candidates"]
+            self.assertEqual([item["descriptor"] for item in inventory], [str(expected)])
+            saved = reference()
+            original = copy.deepcopy(saved)
+            self.assertEqual(select_tool(inventory, saved, HOST, set()), {
+                "status": "host-feature-unavailable", "instanceId": saved["instanceId"],
+                "requiredHostFeature": "edit-transaction",
+            })
+            self.assertEqual(select_tool([], saved, HOST, set())["status"], "unavailable")
+            self.assertEqual(select_tool(inventory, reference({"exact": "1.3.0"}), HOST, set())["status"], "unavailable")
+            self.assertEqual(select_tool(inventory, saved, HOST, FEATURES)["candidate"]["descriptor"], str(expected))
+            self.assertEqual(saved, original)
+
     def test_prefers_first_compatible_root_then_highest_stable_version(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

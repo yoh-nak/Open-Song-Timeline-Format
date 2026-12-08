@@ -1237,6 +1237,8 @@ El ejemplo del borrador compara la ID, la restricción de versión, el esquema d
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+El selector devuelve host-feature-unavailable si añadir solo edit-transaction haría apto un paquete instalado. No devuelve ningún candidato para iniciar. Si falta el paquete o la versión es incompatible, devuelve unavailable. La comprobación de inicialización de Python también impide enviar una trama cuando se le pasa un candidato y el anfitrión carece de las capacidades necesarias.
+
 <a id="check-a-local-approval-before-starting-the-tool"></a>
 ### Comprobar la aprobación local antes de iniciar la herramienta
 

@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftHostCapabilityDiagnostics": {
+    "status": "draft-edit-transaction-capability-gate-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "ad46a6a24f7dbbd89d5f0dfc70ef160b279841d8",
+    "source": [
+      "examples/sdk/tools-editing/select_discovered_tool.py",
+      "examples/sdk/tools-editing/test_select_discovered_tool.py",
+      "examples/sdk/tools-editing/test_draft_stdio.py",
+      "examples/sdk/tools-editing/README.md"
+    ],
+    "verification": "Five selector tests, nine framed stdio tests and two persistence tests passed locally on Windows. The host without edit-transaction sees the installed descriptor but gets no launch candidate. It can distinguish missing host support from an absent or version-incompatible package. The Python guard sends no initialization bytes if handed a candidate with insufficient host capabilities.",
+    "pending": "Hosted results and independent DAW verification remain pending. Formal release held.",
+    "next": "Compare startup guards in the Python and JavaScript reference hosts for a candidate carried over from a different host capability configuration."
+  },
   "toolsDiscoveryDraftReinstalledTransactions": {
     "status": "draft-saved-reference-restoration-after-reinstall-verified-on-windows",
     "branch": "develop",

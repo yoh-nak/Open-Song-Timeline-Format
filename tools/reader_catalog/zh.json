@@ -1,4 +1,7 @@
 {
+  "The selector reports host-feature-unavailable when adding edit-transaction alone would make an installed package eligible. It returns no candidate to launch. A missing package or incompatible version still returns unavailable. The Python initialization guard also refuses to send a frame if the caller passes a candidate with insufficient host capabilities.": "如果只需添加 edit-transaction 就能使已安装的软件包符合条件，选择器会返回 host-feature-unavailable，且不返回可启动的候选项。软件包缺失或版本不兼容时仍返回 unavailable。调用者在宿主能力不足时传入候选项，Python 初始化检查也会阻止发送数据帧。",
+  "参考ホストは配布物を検出し、編集確定機能だけが不足している場合にその理由を返す。起動候補は返さず、接続の初期化要求も送らない。保存済み参照は保持し、必要な機能を持つホストでは同じ配布物を選択できることを確認した。": "参考宿主会检测软件包，并在仅缺少提交编辑的能力时报告原因。它不会返回可启动的候选项，也不会发送初始化请求。测试确认保存的引用保持原样，具备所需能力的宿主可以选择同一个软件包。",
+  "編集を確定できないホストでToolの起動候補を返さない": "宿主无法提交编辑时不返回可启动的工具候选项",
   "A reinstall test removes the original temporary installation and confirms that the saved reference is unresolved. It installs the same package in a different root and resumes the edit with the saved settings and previous local approval. Both hosts compare Apply, reopen and Undo for standalone Core and OSTFP.": "重新安装测试先移除原先的临时安装，确认保存的引用无法解析。随后将相同的软件包安装到另一个搜索根目录，并使用原有的保存设置和本地授权恢复编辑。两个宿主比对独立 Core 和 OSTFP 的应用、重新打开及撤销结果。",
   "Toolを別の検索先へ入れ直して編集を再開": "在另一个搜索根目录重新安装工具后恢复编辑",
   "元のインストールを外すと保存済み参照が未解決になり、同じ配布物を別の検索先に入れ直すと、保存済み設定と元のローカル許可を使って編集を再開できた。単体CoreとOSTFPで両参考ホストの確定・再読込・Undoを照合した。": "移除原有安装后，保存的引用无法解析。在另一个搜索根目录重新安装相同的软件包后，可以使用已保存的设置和原有的本地授权继续编辑。两个参考宿主比对了独立 Core 和 OSTFP 的应用、重新打开及撤销结果。",

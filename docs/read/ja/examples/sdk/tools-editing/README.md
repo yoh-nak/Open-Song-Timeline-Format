@@ -1237,6 +1237,8 @@ python examples/sdk/tools-editing/test_scan_discovery_layout.py -v で一時フ�
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+edit-transaction を追加するだけでインストール済み配布物が適合する場合、選択処理は host-feature-unavailable を返し、起動候補を返しません。配布物がない場合や版が非互換の場合は unavailable を返します。Pythonの初期化チェックも、必要なホスト機能なしで候補を渡された場合はフレームの送信を止めます。
+
 <a id="check-a-local-approval-before-starting-the-tool"></a>
 ### Toolを起動する前にローカル許可を照合する
 

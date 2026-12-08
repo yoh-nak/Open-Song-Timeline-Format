@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2708
+[All entries](PROGRESS.md) · 2701–2709
+
+<a id="編集を確定できないホストでtoolの起動候補を返さない"></a>
+## Withhold the Tool launch candidate when the host cannot commit edits
+
+The reference host detects the package and reports when the only missing capability is the ability to commit edits. It returns no launch candidate and sends no initialization request. Tests confirmed that the saved reference remains intact and that a host with the required capability can select the same package.
 
 <a id="toolを別の検索先へ入れ直して編集を再開"></a>
 ## Resume editing after reinstalling the Tool in another discovery root

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2708
+[Todos los registros](PROGRESS.md) · 2701–2709
+
+<a id="編集を確定できないホストでtoolの起動候補を返さない"></a>
+## Omitir el candidato de ejecución si el anfitrión no puede confirmar ediciones
+
+El anfitrión de referencia detecta el paquete e indica cuándo la única capacidad que falta es la de confirmar ediciones. No devuelve ningún candidato para iniciar ni envía la solicitud de inicialización. Las pruebas confirmaron que la referencia guardada se conserva y que un anfitrión con la capacidad necesaria puede seleccionar el mismo paquete.
 
 <a id="toolを別の検索先へ入れ直して編集を再開"></a>
 ## Reanudar la edición tras reinstalar la herramienta en otra raíz de búsqueda

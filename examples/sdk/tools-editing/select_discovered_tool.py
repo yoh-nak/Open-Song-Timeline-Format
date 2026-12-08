@@ -66,21 +66,28 @@ def select_tool(candidates, reference, host, features):
             raise ValueError("expected settings schema and value")
         schema = settings["schema"]
 
-    def supports(candidate):
-        if revision != 1 or revision not in host["revisions"] or "edit-transaction" not in features:
+    def supports(candidate, offered_features):
+        if revision != 1 or revision not in host["revisions"]:
             return False
         for operation in operations:
             agreement = negotiate_draft_tool(host | {"revisions": (revision,)}, candidate["capabilities"],
-                                             operation["target"], features)
+                                             operation["target"], offered_features)
             if agreement is None or operation["operation"] not in agreement["operations"]:
                 return False
         return True
 
-    eligible = [
+    matching = [
         candidate for candidate in candidates
         if candidate.get("entryPoint") and candidate["toolId"] == tool_id and in_version_range(candidate["version"])
-        and (schema is None or schema in candidate["settingsSchemas"]) and supports(candidate)
+        and (schema is None or schema in candidate["settingsSchemas"])
     ]
+    if "edit-transaction" not in features and any(
+        supports(candidate, set(features) | {"edit-transaction"}) for candidate in matching
+    ):
+        return {"status": "host-feature-unavailable", "instanceId": instance_id,
+                "requiredHostFeature": "edit-transaction"}
+    eligible = [candidate for candidate in matching
+                if "edit-transaction" in features and supports(candidate, features)]
     if not eligible:
         return {"status": "unavailable", "instanceId": instance_id}
 

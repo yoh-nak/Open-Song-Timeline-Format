@@ -51,6 +51,17 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
     async def test_initialization_timeout(self):
         await self.initialize_fixture("stall", timeout=0.1)
 
+    async def test_initialize_stops_before_sending_to_tool_when_host_cannot_commit(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            install(root, "1.2.0", target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
+            saved = reference()
+            candidate = self.select_fixture([root], saved)["candidate"]
+            writer = BytesIO()
+            with self.assertRaisesRegex(ValueError, "candidate does not match the reference before initialization"):
+                await initialize_tool(asyncio.StreamReader(), writer, candidate, saved, HOST, set())
+            self.assertEqual(writer.getvalue(), b"")
+
     async def test_preview_cancel_and_apply_undo_on_the_framed_connection(self):
         for extension in (".ostf", ".ostfp"):
             for mode in ("preview", "preview-apply"):

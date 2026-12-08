@@ -1237,6 +1237,8 @@ python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/dem
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+如果只需添加 edit-transaction 就能使已安装的软件包符合条件，选择器会返回 host-feature-unavailable，且不返回可启动的候选项。软件包缺失或版本不兼容时仍返回 unavailable。调用者在宿主能力不足时传入候选项，Python 初始化检查也会阻止发送数据帧。
+
 <a id="check-a-local-approval-before-starting-the-tool"></a>
 ### 启动工具之前检查本地许可
 
