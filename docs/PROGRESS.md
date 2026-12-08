@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Toolの起動許可を配布物の内容と照合
+
+選択した実行ファイルと配布物内の通常ファイルの相対パス・SHA-256を使って、ホストのローカル許可を照合する。記述子の変更は再スキャンを求め、実行ファイルや同梱ライブラリ、既定設定の変更は再許可を求める。両参考ホストの起動試験に照合を追加した。
+
 ## Tool参照の文書宣言を6.0のManifestスキーマに照合
 
 同じ試験用文書を既存のmetadataと新しいroleで宣言し、候補スキーマと公開用スキーマ配置の両方で検査した。任意のmetadataを使う案に必要な文書の検証と、曲名編集時に原本を保持する書き込み条件を整理した。

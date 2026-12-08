@@ -1187,6 +1187,12 @@ The draft example compares the saved Tool ID, version constraint, settings schem
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+### Check a local approval before starting the Tool
+
+Run python examples/sdk/tools-editing/test_discovered_tool_approval.py -v. The prototype binds local approval to the selected Tool ID, package version, entry point and a bounded inventory of relative file paths and SHA-256 digests. A changed descriptor requires a new scan. Changed executable, library or default settings bytes require renewed approval. The two-host fixture checks this identity before starting each Tool process.
+
+The project reference remains portable, and the host supplies approval separately. Publisher authentication and operating-system controls on changes during launch remain draft decisions.
+
 ### Initialize a Tool over draft framed stdio
 
 Build the TypeScript SDK before running the two-host test.

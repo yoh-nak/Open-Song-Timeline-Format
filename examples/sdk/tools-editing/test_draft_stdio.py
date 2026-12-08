@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from check import HOSTS, check_project_outputs, fixture_selection, load_fixture_inputs
+from check_discovered_tool_approval import check_local_approval, identify_selected_tool
 from draft_stdio import FRAME_LIMIT, encode_frame, initialize_tool, json_bytes, propose_edit, read_frame
 from host import open_score, run
 from scan_discovery_layout import STDIO_TRANSPORT, scan_roots
@@ -22,6 +23,7 @@ FIXTURE = Path(__file__).with_name("tool-framed-initialize.py")
 TARGET_PLATFORM = {"win32": "windows", "darwin": "macos", "linux": "linux"}[sys.platform]
 TARGET_ARCH = {"amd64": "x86_64", "aarch64": "arm64"}.get(platform.machine().lower(), platform.machine().lower())
 TARGET = TARGET_PLATFORM, TARGET_ARCH, STDIO_TRANSPORT
+APPROVAL_BOUNDS = {"max_members": 32, "max_bytes": 65536}
 
 
 class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
@@ -109,7 +111,7 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(observation["undoDepth"], [0, 0, 0])
         return source, core, observation | {"status": status}, files
 
-    async def compare_js_transaction(self, candidate, saved, executable, root, mode, edit, previous):
+    async def compare_js_transaction(self, candidate, saved, executable, approval, root, mode, edit, previous):
         extension, apply_mode = edit
         source, core, python_result, python_files = previous
         operation = "edit-note-velocity"
@@ -120,6 +122,7 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
         case = root / "js-case.json"
         local = {"candidate": candidate, "reference": saved, "command": [sys.executable, str(executable), mode]}
         case.write_bytes(json_bytes(fixture_selection(operation, apply_mode, False) | {"framedTool": local}))
+        self.assertEqual(check_local_approval(candidate, approval, **APPROVAL_BOUNDS)["status"], "matched")
         child = await asyncio.create_subprocess_exec(
             *HOSTS["js"], str(project), str(case), str(output),
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -171,11 +174,15 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
             manifest = install(root, "1.2.0", schemas=["velocity-style/1", "velocity-style/legacy"],
                                offered={"revisions": [1, 2], "operations": [VELOCITY]},
                                target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
+            executable = manifest.parent / "bin" / "tool.py"
+            executable.write_bytes(FIXTURE.read_bytes())
             saved = reference()
             selection = select_tool(scan_roots([root], target=TARGET)["candidates"], saved, HOST, FEATURES)
             candidate = selection["candidate"]
-            executable = manifest.parent / candidate["entryPoint"]
-            executable.write_bytes(FIXTURE.read_bytes())
+            self.assertEqual(manifest.parent / candidate["entryPoint"], executable.resolve())
+            # The test owns the installed fixture and supplies its approval separately from the saved reference.
+            approval = identify_selected_tool(candidate, **APPROVAL_BOUNDS)
+            self.assertEqual(check_local_approval(candidate, approval, **APPROVAL_BOUNDS)["status"], "matched")
             child = await asyncio.create_subprocess_exec(
                 sys.executable, str(executable), mode, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
             )
@@ -195,7 +202,7 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
                 child.stdin.close()
                 self.assertEqual(await asyncio.wait_for(child.wait(), timeout=2), 0)
                 if edit:
-                    await self.compare_js_transaction(candidate, saved, executable, root, mode, edit, previous)
+                    await self.compare_js_transaction(candidate, saved, executable, approval, root, mode, edit, previous)
                 return result
             finally:
                 if child.returncode is None:

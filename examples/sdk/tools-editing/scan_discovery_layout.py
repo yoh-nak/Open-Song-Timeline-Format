@@ -1,6 +1,7 @@
 """List descriptor candidates in explicit roots for the draft Tools discovery example."""
 
 from argparse import ArgumentParser
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -43,7 +44,7 @@ def read_metadata(path, tool_id, version):
         raise ValueError("expected descriptor version 1")
     if (data.get("toolId"), data.get("version")) != (tool_id, version):
         raise ValueError("descriptor identity differs from its directory")
-    return data
+    return data, source
 
 
 def executable_parts(path):
@@ -153,8 +154,11 @@ def scan_roots(roots, *, target=None):
                 if descriptor is None or not local_entry(descriptor, stat.S_ISREG):
                     continue
                 try:
-                    data = read_metadata(descriptor, tool.name, version.name)
-                    inspected = inspect_target(data, target, version, local_entry) if target is not None else {}
+                    data, source = read_metadata(descriptor, tool.name, version.name)
+                    inspected = {}
+                    if target is not None:
+                        inspected = inspect_target(data, target, version, local_entry)
+                        inspected["descriptorSha256"] = sha256(source).hexdigest()
                 except (OSError, ValueError, RecursionError, SdkError) as error:
                     report(descriptor, "invalid-descriptor", error)
                     continue

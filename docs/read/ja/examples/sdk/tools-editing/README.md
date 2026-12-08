@@ -1237,6 +1237,13 @@ python examples/sdk/tools-editing/test_scan_discovery_layout.py -v で一時フ�
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+<a id="check-a-local-approval-before-starting-the-tool"></a>
+### Toolを起動する前にローカル許可を照合する
+
+python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行する。試作では選択したTool ID、配布版、起動候補、配布物内相対パスとSHA-256の上限付き目録をローカル許可に結び付ける。記述子が変わった場合は再スキャンし、実行ファイル、同梱ライブラリ、既定設定のバイト列が変わった場合は再許可を求める。両参考ホストの試験では、それぞれのTool起動前に照合する。
+
+プロジェクト参照は持ち運べる形式とし、許可はホストが別に供給する。発行元の認証と、起動中に配布物が変更される場合のOS側の対策は草案の判断事項。
+
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### フレーム付き標準入出力でToolを初期化する
 

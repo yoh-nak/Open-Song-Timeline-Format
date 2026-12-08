@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2704
+[All entries](PROGRESS.md) · 2701–2705
+
+<a id="toolの起動許可を配布物の内容と照合"></a>
+## Check launch approval against the Tool package contents
+
+The prototype checks host-local approval using the selected entry point and the relative paths and SHA-256 digests of regular package files. A changed descriptor requires a rescan. Changing the executable, a bundled library or default settings requires approval again. Both reference-host launch fixtures now perform this check.
 
 <a id="tool参照の文書宣言を60のmanifestスキーマに照合"></a>
 ## Check the Tool reference declaration against the 6.0 Manifest schema

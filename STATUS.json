@@ -1,4 +1,20 @@
 {
+  "toolsDiscoveryDraftLocalApproval": {
+    "status": "draft-local-tool-package-approval-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "d86806ee0d136de009703c63356ba1e249f8b86b",
+    "source": [
+      "examples/sdk/tools-editing/check_discovered_tool_approval.py",
+      "examples/sdk/tools-editing/scan_discovery_layout.py",
+      "examples/sdk/tools-editing/test_discovered_tool_approval.py",
+      "examples/sdk/tools-editing/test_draft_stdio.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Four Windows local approval checks and seven framed tests passed. The checks rejected saved project settings as approval, detected descriptor changes requiring rescan, detected executable, library, default and added-file changes, and verified a byte-identical copy had the same identity. Missing files and package-budget overruns were rejected. The two-host test rechecked the known fixture before opening each process. Six layout and four saved-reference checks passed; the local symlink case remained skipped.",
+    "documentation": "Four-language reference example explains locally supplied approval and the content-only identity.",
+    "pending": "Hosted results, installer staging and native trust or launch-time protection against concurrent changes remain pending. Formal release held.",
+    "next": "Verify the hosted local-approval step and test a draft installer staging and publish procedure using a disposable local root."
+  },
   "toolsDiscoveryDraftOstfpSchemaPolicy": {
     "status": "draft-metadata-family-checked-in-candidate-and-public-layout-schemas",
     "branch": "develop",
@@ -6,7 +22,7 @@
     "source": ["tools/check_native_candidate_schemas.mjs", "examples/sdk/tools-editing/README.md"],
     "verification": "The complete Windows candidate-schema checker passed against freshly generated candidate and 6.0 public-layout bundles and both SDKs. Both schema layouts accepted optional metadata and representable required opaque metadata for the experimental family, and rejected an added toolReferences role. The four-language reader check passed for 620 pages.",
     "documentation": "The draft records required false at the Tool profile layer and a first title-edit scope that preserves the validated companion declaration and bytes.",
-    "pending": "Hosted results and adoption of the optional family and writer contract remain pending. Schema files and writer behavior are unchanged. Formal release held.",
+    "pending": "Local schema verification passed. Run 48125102894 had started Windows and Ubuntu distribution checks. Adoption of the optional family and writer contract remains pending. Formal release held.",
     "next": "Inspect hosted schema and localized documentation results, then proceed with independent installer and launch-approval evidence while the optional family proposal awaits review."
   },
   "toolsDiscoveryDraftOstfpCompanionRoleComparison": {

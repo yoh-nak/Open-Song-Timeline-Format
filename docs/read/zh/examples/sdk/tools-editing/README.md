@@ -1237,6 +1237,13 @@ python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/dem
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+<a id="check-a-local-approval-before-starting-the-tool"></a>
+### 启动工具之前检查本地许可
+
+运行 python examples/sdk/tools-editing/test_discovered_tool_approval.py -v。原型将本地许可与选定的工具 ID、包版本、入口以及包含相对路径和 SHA-256 摘要的有限清单绑定。描述文件改变后须重新扫描。可执行文件、库或默认设置的字节改变后须重新授权。双宿主测试在启动每个进程前检查其标识。
+
+项目引用仍然可移植，许可由宿主单独提供。发布者认证和启动期间防止变更的操作系统措施仍是草案决策。
+
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### 通过草案的带帧标准输入输出初始化工具
 

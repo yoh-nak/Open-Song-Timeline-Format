@@ -1237,6 +1237,13 @@ El ejemplo del borrador compara la ID, la restricción de versión, el esquema d
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+<a id="check-a-local-approval-before-starting-the-tool"></a>
+### Comprobar la aprobación local antes de iniciar la herramienta
+
+Ejecute python examples/sdk/tools-editing/test_discovered_tool_approval.py -v. El prototipo vincula la aprobación local con el ID, la versión y el punto de entrada elegidos, y con un inventario acotado de rutas relativas y resúmenes SHA-256. Si cambia el descriptor se requiere un nuevo escaneo. Si cambian los bytes del ejecutable, de una biblioteca o de los ajustes predeterminados, se requiere una nueva aprobación. La prueba de dos hosts comprueba la identidad antes de iniciar cada proceso.
+
+La referencia del proyecto es portable y el host aporta la aprobación por separado. La autenticación del proveedor y los controles del sistema operativo durante el inicio siguen en borrador.
+
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### Inicializar una herramienta con el protocolo stdio en borrador
 

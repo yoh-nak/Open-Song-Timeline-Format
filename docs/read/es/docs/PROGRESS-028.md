@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2704
+[Todos los registros](PROGRESS.md) · 2701–2705
+
+<a id="toolの起動許可を配布物の内容と照合"></a>
+## Comprobar la aprobación de inicio frente al contenido del paquete
+
+El prototipo comprueba la aprobación local mediante el punto de entrada elegido, las rutas relativas y los resúmenes SHA-256 de los archivos regulares. Si cambia el descriptor se vuelve a escanear. Si cambian el ejecutable, una biblioteca incluida o los ajustes predeterminados, se requiere aprobación de nuevo. Ambas pruebas de inicio del host incluyen este control.
 
 <a id="tool参照の文書宣言を60のmanifestスキーマに照合"></a>
 ## Verificar la declaración de referencias con el esquema Manifest 6.0

@@ -1,4 +1,6 @@
 {
+  "Toolの起動許可を配布物の内容と照合": "Check launch approval against the Tool package contents",
+  "選択した実行ファイルと配布物内の通常ファイルの相対パス・SHA-256を使って、ホストのローカル許可を照合する。記述子の変更は再スキャンを求め、実行ファイルや同梱ライブラリ、既定設定の変更は再許可を求める。両参考ホストの起動試験に照合を追加した。": "The prototype checks host-local approval using the selected entry point and the relative paths and SHA-256 digests of regular package files. A changed descriptor requires a rescan. Changing the executable, a bundled library or default settings requires approval again. Both reference-host launch fixtures now perform this check.",
   "Tool参照の文書宣言を6.0のManifestスキーマに照合": "Check the Tool reference declaration against the 6.0 Manifest schema",
   "同じ試験用文書を既存のmetadataと新しいroleで宣言し、候補スキーマと公開用スキーマ配置の両方で検査した。任意のmetadataを使う案に必要な文書の検証と、曲名編集時に原本を保持する書き込み条件を整理した。": "The same test document was declared as existing metadata and with a new role. Both the candidate schema and the public schema layout were checked. The comparison records validation and byte preservation conditions for title edits using the optional metadata approach.",
   "OSTFPのTool参照を格納する文書種別の互換性を比較": "Compare OSTFP companion descriptors for Tool references",
