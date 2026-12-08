@@ -49,6 +49,8 @@ jobs:
         run: python examples/sdk/tools-editing/test_reference_binding.py -v
       - name: Check paired Tool reference saves in host-local SQLite
         run: python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v
+      - name: Resume draft Tool reference export into a new folder
+        run: python examples/sdk/tools-editing/test_draft_reference_export.py -v
       - name: Verify prelaunch refusals, live capability changes and compatible narrowing
         run: python examples/sdk/tools-editing/test_advertised_host_gate.py
       - name: Capture Editing Profile previews, Apply and Undo

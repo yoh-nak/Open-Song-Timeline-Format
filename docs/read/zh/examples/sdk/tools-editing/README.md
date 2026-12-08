@@ -1266,6 +1266,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 运行 python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v，验证宿主内部的 SQLite 方案。宿主在同一个检查点修订中保存 Score 及其附属文档。测试覆盖重新打开数据库、按操作 ID 重试已提交的保存、并发保存、拒绝过期撤销以及从当前修订撤销并精确恢复上一对文件。如何从该检查点发布两个可移植文件仍是单独的草案决策。
 
+运行 python examples/sdk/tools-editing/test_draft_reference_export.py -v，验证向宿主拥有的新目录发布。草案写入器保留目标修订及两个摘要，重试时补写缺失文件，核对两份数据后生成完成标记。草案读取器检查标记和两个文件后返回这一对。测试覆盖任一文件写入后的中断、复制已完成目录、内容冲突以及检查点变化。断电耐久性和覆盖现有目标需另行设计与验证。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

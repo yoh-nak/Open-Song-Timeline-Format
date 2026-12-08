@@ -1,4 +1,6 @@
 {
+  "一つのチェックポイントから2ファイルを書き出し、両方が予定したバイト列と一致した場合だけ完了印を付ける。片方を書いた状態から再開し、想定外のファイルがある場合は上書きせず競合を報告する。": "Export both files from one checkpoint and mark completion only when both match the intended bytes. The example resumes after one file has been written and reports a conflict while retaining any unexpected file.",
+  "新規フォルダへのCoreとTool参照の書き出しを再開": "Resume exporting Core and its Tool reference into a new folder",
   "CoreとTool参照をホスト内で同じ改訂として保存": "Save Core and its Tool reference in the same host revision",
   "既存のSQLiteチェックポイントにCoreと付随JSONのバイト列を一組で保存する試作を追加した。保存の競合、古い改訂からのUndo、同じ保存要求の再送、再読込で両方の内容がそろうことを確認した。": "The prototype stores Core bytes and their companion JSON together in the existing SQLite checkpoint. The test covers competing saves, Undo from an outdated revision, retrying the same request and reopening both members of the saved pair.",
   "CoreとTool参照の保存が途中で止まった場合を検証": "Compare the current files with the previous and intended pairs. If only one file was changed and the other still matches the previous pair, report the pending replacement. Bytes outside both versions produce a conflict. This check classifies the candidates and preserves the input files.",

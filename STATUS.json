@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftReferenceExport": {
+    "status": "draft-new-folder-pair-publication-and-retry-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "4e3988abe22e4a4216354c1a5929c9e3065fe4d8",
+    "source": [
+      "examples/sdk/tools-editing/draft_reference_export.py",
+      "examples/sdk/tools-editing/test_draft_reference_export.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Three Windows export tests and three checkpoint tests passed. The prototype resumed after either one-file interruption, left conflicts intact, rejected a different checkpoint and an existing destination, and reopened the exact pair after a completed directory was copied. Readers withheld incomplete publications and refused tampered completed files.",
+    "documentation": "Four-language reference example explains the draft export intent and completion marker, their limits and the test command.",
+    "pending": "Hosted results, power-loss durability, updates to an existing export, integration with other DAWs and an adopted OSTFP companion role remain pending. Formal release held.",
+    "next": "Verify hosted export tests and evaluate how the draft's portable save decisions interact with a dedicated OSTFP companion role."
+  },
   "toolsDiscoveryDraftReferenceCheckpoint": {
     "status": "host-local-atomic-reference-pair-checkpoint-verified-on-windows",
     "branch": "develop",
@@ -10,7 +24,7 @@
     ],
     "verification": "Three Windows SQLite checks and six companion checks passed. The prototype reused the SDK checkpoint revision and operation receipt, reopened the exact pair, returned the original receipt on retry without undoing a newer commit, rejected a stale Undo and a mismatched pair, and restored the previous pair via current Undo. Two concurrent contenders produced one saved pair and one conflict.",
     "documentation": "Four-language example documents a host-local checkpoint and the remaining portable export decision.",
-    "pending": "Hosted results, exporting two separate files with recoverable publication, and adoption of an OSTFP companion role remain pending. Formal release held.",
+    "pending": "Run 48122058109 passed paired SQLite saves on Windows and Ubuntu. macOS was queued. A specified export and an adopted OSTFP companion role remain pending. Formal release held.",
     "next": "Inspect hosted paired-checkpoint tests and compare the host-local commit with the declared portable export recovery scenarios."
   },
   "toolsDiscoveryDraftReferenceRecovery": {

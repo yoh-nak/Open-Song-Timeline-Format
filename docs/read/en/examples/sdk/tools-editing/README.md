@@ -1213,6 +1213,8 @@ For a read-only recovery check, add --previous OLD_SCORE OLD_REFERENCE and --int
 
 Run python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v to compare a host-local SQLite approach. The host stores the Score and its companion in one checkpoint revision. The test reopens the database, retries a completed save by operation ID, checks competing saves and stale Undo, and restores the exact previous pair with a current Undo. Publishing the two portable files from that checkpoint remains a separate draft decision.
 
+Run python examples/sdk/tools-editing/test_draft_reference_export.py -v to exercise publication into a fresh, host-owned directory. The draft writer retains the intended revision and both digests, fills in missing files on retry and creates a completion marker after checking both bytes. The draft reader checks the marker and both files before returning the pair. The test covers interruption after either file, copying a completed directory, conflicting contents and a changed checkpoint. Power-loss durability and publication over an existing destination need separate design and tests.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

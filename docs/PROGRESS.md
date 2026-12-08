@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 新規フォルダへのCoreとTool参照の書き出しを再開
+
+一つのチェックポイントから2ファイルを書き出し、両方が予定したバイト列と一致した場合だけ完了印を付ける。片方を書いた状態から再開し、想定外のファイルがある場合は上書きせず競合を報告する。
+
 ## CoreとTool参照をホスト内で同じ改訂として保存
 
 既存のSQLiteチェックポイントにCoreと付随JSONのバイト列を一組で保存する試作を追加した。保存の競合、古い改訂からのUndo、同じ保存要求の再送、再読込で両方の内容がそろうことを確認した。

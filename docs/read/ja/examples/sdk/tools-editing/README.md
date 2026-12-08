@@ -1266,6 +1266,8 @@ python examples/sdk/tools-editing/check_reference_binding.py SCORE REFERENCE に
 
 python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v で、ホスト内のSQLiteに保存する方式を試せる。ホストはScoreと参照文書を一つのチェックポイント改訂に格納する。再接続、操作IDによる保存の再送、競合する保存、古い改訂からのUndo、現在の改訂からのUndoによる原本の復元を検証する。このチェックポイントから持ち運び用の2ファイルを書き出す方法は草案の別の判断事項。
 
+python examples/sdk/tools-editing/test_draft_reference_export.py -v で、ホストが管理する新規フォルダへの書き出しを検証できる。試作ライターは書き出す改訂と両方のハッシュを保持し、再試行で不足ファイルを補い、両方の確認後に完了印を作る。試作リーダーは完了印と両ファイルを照合してから組を返す。どちらかのファイルの書き出し後の中断、完了フォルダのコピー、内容の競合、チェックポイントの変更を試験する。停電時の耐久性と既存の出力先への書き出しは別の設計と検証が必要。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

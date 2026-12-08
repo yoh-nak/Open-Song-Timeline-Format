@@ -1266,6 +1266,8 @@ Para comprobar la recuperación en modo de solo lectura, añada --previous OLD_S
 
 Ejecute python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v para probar el enfoque de SQLite local al host. El host guarda el Score y su documento complementario en una sola revisión. La prueba vuelve a abrir la base de datos, reintenta por ID de operación un guardado completado, comprueba guardados concurrentes y deshacer desde una revisión obsoleta, y restaura exactamente el par anterior con un deshacer vigente. La publicación de los dos archivos portables desde ese punto de control sigue siendo una decisión del borrador.
 
+Ejecute python examples/sdk/tools-editing/test_draft_reference_export.py -v para probar la publicación en un directorio nuevo del host. El escritor conserva la revisión prevista y ambos resúmenes, completa los archivos que faltan al reintentar y crea una marca de finalización tras verificar los bytes. El lector comprueba la marca y ambos archivos antes de entregar el par. La prueba cubre interrupciones después de cada archivo, la copia de un directorio completo, contenidos en conflicto y cambios del punto de control. La durabilidad ante cortes eléctricos y la publicación en destinos existentes requieren un diseño y pruebas separados.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 
