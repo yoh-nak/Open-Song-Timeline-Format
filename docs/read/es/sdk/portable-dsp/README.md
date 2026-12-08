@@ -782,6 +782,12 @@ Usa búferes contiguos con formato Float32 nativo. Los búferes de detector escr
 python examples/c-api/portable_dsp_compressor.py SHARED_LIBRARY --sidechain
 ```
 
+Configura `max_events` al crear `Compressor` para reservar memoria de eventos. Pasa `CompressorCurveEvent(frame_offset, threshold_db, ratio)` a `process_sidechain_planar(..., events=...)`. Cada posición es relativa al bloque actual. `supports_sidechain_curve` indica si el objeto se preparó para recibir eventos. Si omites `max_events`, puedes usar el procesamiento planar de cadena lateral de una biblioteca anterior.
+
+```sh
+python examples/c-api/portable_dsp_compressor.py SHARED_LIBRARY --curve
+```
+
 <a name="python-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-from-standalone-python"></a>

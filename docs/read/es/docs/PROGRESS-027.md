@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2605
+[Todos los registros](PROGRESS.md) · 2601–2606
+
+<a id="pythonでサイドチェインの設定を変更する"></a>
+## Cambiar la curva de cadena lateral desde Python
+
+Cambiar el umbral y la relación mediante eventos con posición de muestreo. El ejemplo también incluye el procesamiento sin eventos con una DLL anterior.
 
 <a id="c-apiからサイドチェインの設定を変更する"></a>
 ## Cambiar la curva de cadena lateral desde la API de C

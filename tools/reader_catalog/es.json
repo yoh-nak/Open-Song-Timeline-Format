@@ -1,4 +1,6 @@
 {
+  "Pythonでサイドチェインの設定を変更する": "Cambiar la curva de cadena lateral desde Python",
+  "サンプル位置付きのイベントでしきい値とレシオを変更する。従来のDLLでイベントなしのサイドチェイン処理も試せる。": "Cambiar el umbral y la relación mediante eventos con posición de muestreo. El ejemplo también incluye el procesamiento sin eventos con una DLL anterior.",
   "C APIからサイドチェインの設定を変更する": "Cambiar la curva de cadena lateral desde la API de C",
   "作成時にイベント用のメモリを確保し、サンプル位置を指定してしきい値とレシオを変更する。処理が失敗した場合は、直前の設定と出力を保持する。": "Reservar la memoria de eventos al crear el procesador y cambiar el umbral y la relación en una muestra concreta. Si el procesamiento falla, se conservan los ajustes y la salida anteriores.",
   "同じGitHub Actions実行で、3つのOS間の全6方向を44.1 kHzと48 kHzで照合した。12通りすべてで保存済み変更点8件とステレオPCMが一致した。": "Una sola ejecución de GitHub Actions verificó las seis direcciones entre los tres sistemas a 44,1 y 48 kHz. Las 12 reproducciones coincidieron en los ocho cambios guardados y el PCM estéreo.",

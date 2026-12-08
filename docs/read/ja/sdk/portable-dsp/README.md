@@ -782,6 +782,12 @@ with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
 python examples/c-api/portable_dsp_compressor.py SHARED_LIBRARY --sidechain
 ```
 
+`Compressor` を作成するときに `max_events` を指定して、オートメーションイベント用の領域を確保します。`process_sidechain_planar(..., events=...)` に `CompressorCurveEvent(frame_offset, threshold_db, ratio)` を渡します。位置は処理中のブロックの先頭を基準にします。`supports_sidechain_curve` でイベントを受け取れるように準備したかを確認できます。`max_events` を省略すると、旧ライブラリのチャンネル別サイドチェイン処理も使えます。
+
+```sh
+python examples/c-api/portable_dsp_compressor.py SHARED_LIBRARY --curve
+```
+
 <a name="python-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-from-standalone-python"></a>

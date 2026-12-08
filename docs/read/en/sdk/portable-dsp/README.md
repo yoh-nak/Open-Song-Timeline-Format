@@ -748,6 +748,12 @@ All buffers use contiguous native Float32. Writable detector buffers are borrowe
 python examples/c-api/portable_dsp_compressor.py SHARED_LIBRARY --sidechain
 ```
 
+Pass `max_events` when creating `Compressor` to reserve space for curve events. Use `CompressorCurveEvent(frame_offset, threshold_db, ratio)` in `process_sidechain_planar(..., events=...)`. Each offset is relative to the current block. `supports_sidechain_curve` reports whether this handle was prepared for events. A handle created without `max_events` can use the older planar sidechain entry point.
+
+```sh
+python examples/c-api/portable_dsp_compressor.py SHARED_LIBRARY --curve
+```
+
 <a name="python-sample-peak-limiter"></a>
 
 #### Limit sample peaks from standalone Python

@@ -2,11 +2,12 @@
 import argparse
 from array import array
 from copy import copy
+from itertools import repeat
 import math
 import sys
 import unittest
 
-from portable_dsp_compressor import Compressor
+from portable_dsp_compressor import Compressor, CompressorCurveEvent
 from portable_dsp_native import load_library
 
 
@@ -143,6 +144,55 @@ class CompressorTests(unittest.TestCase):
             reference.process_sidechain(block, array("f", [0, 0]))
             self.assertEqual([planes[0][0], planes[1][0], planes[0][1], planes[1][1]], list(block))
 
+    def test_sidechain_curve_is_sample_accurate_and_persists(self):
+        settings = dict(sample_rate_hz=48000, max_block_frames=2, channels=2, ratio=2,
+                        threshold_db=20 * math.log10(0.25), max_events=2)
+        with Compressor(library_path, **settings) as compressor:
+            self.assertTrue(compressor.supports_sidechain_curve)
+            inputs = array("f", [0.5, 0.5]), array("f", [-0.25, -0.25])
+            outputs = array("f", [0, 0]), array("f", [0, 0])
+            detector = (array("f", [1, 1]),)
+            change = CompressorCurveEvent(1, 20 * math.log10(0.0625), 4)
+            compressor.process_sidechain_planar(inputs, detector, outputs, events=iter((change,)))
+            self.assertEqual(tuple(map(list, outputs)), ([0.25, 0.0625], [-0.125, -0.03125]))
+            before = tuple(plane.tobytes() for plane in outputs)
+            with self.assertRaises(ArithmeticError):
+                compressor.process_sidechain_planar(inputs, (array("f", [1, math.nan]),), outputs,
+                                                    events=(CompressorCurveEvent(0, 0, 1),))
+            self.assertEqual(tuple(plane.tobytes() for plane in outputs), before)
+            compressor.process_sidechain_planar(inputs, detector, outputs)
+            self.assertEqual(tuple(map(list, outputs)), ([0.0625, 0.0625], [-0.03125, -0.03125]))
+
+    def test_sidechain_curve_rejects_invalid_events_before_writing(self):
+        settings = dict(sample_rate_hz=48000, max_block_frames=2, channels=1, max_events=2)
+        with Compressor(library_path, **settings) as compressor:
+            plane = array("f", [0.5, 0.5])
+            detector = (array("f", [1, 1]),)
+            valid = CompressorCurveEvent(0, -18, 4)
+            for events in (repeat(valid), (valid, valid), (CompressorCurveEvent(-1, -18, 4),),
+                           (CompressorCurveEvent(2, -18, 4),), (CompressorCurveEvent(0, math.nan, 4),)):
+                with self.subTest(events=events), self.assertRaises(ValueError):
+                    compressor.process_sidechain_planar((plane,), detector, events=events)
+            with self.assertRaises(TypeError):
+                compressor.process_sidechain_planar((plane,), detector, events=((0, -18, 4),))
+            self.assertEqual(list(plane), [0.5, 0.5])
+
+    def test_legacy_compressor_still_accepts_planar_sidechain_without_curve(self):
+        if library_without_curve is None:
+            self.skipTest("Pass an ABI 1 library with planar sidechain processing that predates curve events.")
+        settings = dict(sample_rate_hz=48000, max_block_frames=1, channels=1, ratio=2)
+        with Compressor(library_without_curve, **settings) as compressor:
+            self.assertTrue(compressor.supports_sidechain_planar)
+            self.assertFalse(compressor.supports_sidechain_curve)
+            block, detector = (array("f", [0.5]),), (array("f", [4]),)
+            with self.assertRaisesRegex(RuntimeError, "max_events"):
+                compressor.process_sidechain_planar(block, detector, events=(CompressorCurveEvent(0, -18, 4),))
+            self.assertEqual(block[0][0], 0.5)
+            compressor.process_sidechain_planar(block, detector)
+            self.assertEqual(block[0][0], 0.25)
+        with self.assertRaisesRegex(RuntimeError, "does not expose the compressor sidechain curve API"):
+            Compressor(library_without_curve, **settings, max_events=1)
+
     def test_legacy_compressor_still_accepts_existing_calls_without_sidechain(self):
         if library_without_sidechain is None:
             self.skipTest("Pass an ABI 1 compressor library predating external sidechains.")
@@ -166,7 +216,7 @@ class CompressorTests(unittest.TestCase):
     def test_rejects_invalid_settings_before_native_size_wrap(self):
         options = dict(sample_rate_hz=48000, max_block_frames=2, channels=2)
         for invalid in (dict(ratio=0), dict(threshold_db=math.nan), dict(attack_frames=-1),
-                        dict(release_frames=1 << 128)):
+                        dict(release_frames=1 << 128), dict(max_events=-1), dict(max_events=3)):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 Compressor(library_path, **options, **invalid)
         with self.assertRaises(TypeError):
@@ -199,9 +249,11 @@ if __name__ == "__main__":
     parser.add_argument("legacy_library_path", nargs="?", help="ABI 1 library without the compressor")
     parser.add_argument("--without-planar", help="ABI 1 compressor library without planar processing")
     parser.add_argument("--without-sidechain", help="ABI 1 compressor library without external sidechains")
+    parser.add_argument("--without-curve", help="ABI 1 compressor library with planar sidechain but without curve events")
     args = parser.parse_args()
     library_path = args.library_path
     legacy_library_path = args.legacy_library_path
     library_without_planar = args.without_planar
     library_without_sidechain = args.without_sidechain
+    library_without_curve = args.without_curve
     unittest.main(argv=[sys.argv[0]])

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2605
+[All entries](PROGRESS.md) · 2601–2606
+
+<a id="pythonでサイドチェインの設定を変更する"></a>
+## Change a sidechain curve from Python
+
+Change the threshold and ratio using sample-aligned events. The example also covers sidechain processing without events on an older DLL.
 
 <a id="c-apiからサイドチェインの設定を変更する"></a>
 ## Change a sidechain curve through the C API

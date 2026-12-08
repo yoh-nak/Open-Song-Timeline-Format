@@ -1,12 +1,21 @@
 {
+  "portableDspPythonCompressorCurve": {
+    "status": "python-compressor-sidechain-curve-verified-with-current-and-legacy-windows-libraries",
+    "branch": "develop",
+    "baseCommit": "4d47a4de00876b6acaf2a33d2ecf9f93f9f8769d",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
+    "verification": "On Windows the compressor Python suite passed all 14 tests with the current DLL and four real older ABI 1 libraries. The WAV suite passed all 11 tests with the current library and an older library without sidechain support. The curve CLI printed the expected frame change and carry into the next block. Tests also checked failed-block atomicity, bounded event consumption, and use of older planar sidechain calls without events.",
+    "pending": "Hosted package checks for the updated Python bindings remain pending. Formal release held.",
+    "next": "Verify the installed Python example in hosted CI, then inspect sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py for passing timed sidechain changes through an existing WAV render with bounded blocks."
+  },
   "portableDspCompressorCurveCAbi": {
     "status": "additive-compressor-sidechain-curve-c-abi-verified-on-windows",
     "branch": "develop",
     "baseCommit": "81a21015609f5960c40ef38ba0ead04e2b84885b",
     "source": ["sdk/portable-dsp/include/portable_dsp/c_api.h", "sdk/portable-dsp/src/c_api.cpp", "sdk/portable-dsp/src/compressor_curve.hpp", "sdk/portable-dsp/examples/c-api/main.c", "sdk/portable-dsp/README.md"],
     "verification": "Visual Studio Release passed 15 core CTest entries and the separately installed C consumer. The C example checked frame-accurate changes, capacity and argument errors, unchanged buffers and curve after a numeric failure, and curve persistence across reset and the existing no-event entry point. The installed DLL exposed 64 symbols and 35 capabilities. The current-library compressor Python suite passed eight cases and skipped three that require older feature-specific libraries. A prebuilt ABI 1 C example ran with the new DLL under the basename it imported.",
-    "pending": "Hosted cross-platform C ABI build and export verification and independent DAW testing remain pending. Formal release held.",
-    "next": "Check the isolated distribution build and exports on Linux and macOS, then extend sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py to use the opt-in curve capability."
+    "hostedVerification": "In GitHub run 48025673950 the Linux standalone job 147337586890 and Windows isolated package job 147337587586 both passed the installed C consumer and enumerated 64 symbols and 35 capability IDs.",
+    "pending": "The macOS isolated package job 147337587362 is queued. Independent DAW testing remains pending. Formal release held."
   },
   "portableDspStandaloneSidechainCurve": {
     "status": "standalone-cpp-sidechain-curve-example-verified-on-windows-and-hosted-linux",
