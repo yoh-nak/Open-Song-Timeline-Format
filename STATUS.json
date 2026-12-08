@@ -1,4 +1,13 @@
 {
+  "portableDspFixedCutoffPreview": {
+    "status": "fixed-filter-wav-previews-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "0707c96f071f6341344fe633c75b8d643802f2d6",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_low_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "The Windows stdio MCP WAV suite passed. Both fixed filters matched CLI and MCP preview receipts for packed PCM24 and 24-in-32, with two sample windows and no output file. Peak and RMS matched independent calculations from rendered PCM. The four high-pass tests and fifteen low-pass tests passed, with one existing runtime-specific skip.",
+    "pending": "The preceding hosted run 48155269271 was queued when inspected. This milestone has not been verified on Linux or macOS. Formal release held.",
+    "next": "Check hosted WAV jobs and evaluate whether a preview receipt should pin the source and cutoff for a subsequent fixed-filter export."
+  },
   "portableDspFixedCutoffPcm24Excerpts": {
     "status": "fixed-cutoff-wav-excerpts-verified-on-windows-for-both-pcm24-encodings",
     "branch": "develop",

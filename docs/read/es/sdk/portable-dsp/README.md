@@ -1719,7 +1719,7 @@ python examples/c-api/preview_gain_plan.py SHARED_LIBRARY WAV_INSPECTOR gain-bef
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### Aplicar un paso bajo a un WAV PCM16 o PCM24
 
-Los filtros paso bajo y paso alto admiten PCM16 y PCM24 empaquetado mono o estéreo. Conservan profundidad, frecuencia de muestreo, canales y fotogramas.
+Los filtros pasabajos y pasaaltos aceptan PCM16 y PCM24 empaquetado, en mono o estéreo. Por defecto se exportan todos los fotogramas.
 
 ```python
 import struct
@@ -1742,6 +1742,19 @@ Right output           0           0          0
 ```
 
 Los valores se redondean al entero más próximo en la profundidad original y los empates se alejan de cero. El resultado PCM24 incluye `sampleBits: 24`. Elige un destino sin usar.
+
+Para exportar un intervalo con una frecuencia de corte fija, usa `--start-frame` y `--frame-count` con cualquiera de los dos filtros. En Python, usa `start_frame` y `frame_count`. En MCP local, usa `startFrame` y `frameCount`. El filtro procesa el audio anterior al intervalo para que coincida con el recorte del renderizado completo. Un intervalo fuera de los límites no genera un archivo. Las pruebas en Windows cubren PCM24 empaquetado y PCM24 en un contenedor de 32 bits.
+
+<a id="measure-a-fixed-filter-before-export"></a>
+##### Medir un filtro fijo antes de exportar
+
+Usa la fuente, el corte y el intervalo previstos. En lugar de indicar un archivo de salida, añade `--preview`. Las ventanas de medición usan posiciones de la fuente. `--include-clipping` informa de cuántas muestras por canal se recortarían al escribir el PCM.
+
+```sh
+python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libportable_dsp_c.so vocals.wav --cutoff-hz 80 --preview --start-frame 48000 --frame-count 48000 --frames-per-window 12000 --include-clipping
+```
+
+`--describe-fixed-preview` muestra el contrato JSON. En Python, usa `preview_low_pass_wav` o `preview_high_pass_wav`. En MCP local, usa `portable_dsp_wav_preview_low_pass` o `portable_dsp_wav_preview_high_pass`. Devuelven el pico y RMS por canal del PCM de entrada y de la salida cuantizada. Si el corte cambia durante el filtrado pasabajos, usa `--cutoff-plan` con `--preview` y consulta el contrato con `--describe-preview`.
 
 Los ejemplos WAV de Python que usan la ABI de C rechazan entradas cuya longitud de audio declarada termina dentro de una trama. PCM16 estéreo requiere cuatro bytes por trama, por lo que se rechaza un bloque de datos que declara seis bytes antes de procesarlo. Se conserva la entrada y no se publica ninguna salida. La cabecera también debe declarar la tasa de bytes y el tamaño de trama correctos. En PCM16 extensible y PCM24 empaquetado todos los bits del contenedor deben ser válidos. La entrada 24-in-32 admite 24 bits válidos en un contenedor de 32 bits.
 

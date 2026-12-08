@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPの固定フィルターで処理前後の音量を測定
+
+固定ローパスとハイパスをファイルに書き出す前に、入力と処理後のピーク、RMS、クリップ数を確認できるようにした。CLIとローカルMCPで区間や測定窓を指定でき、フィルターは区間より前の音声も処理する。
+
 ## Portable DSPの固定ローパスで範囲出力を追加し、2種類のPCM24を照合
 
 固定カットオフのローパスでも、Python、CLI、ローカルMCPから指定フレームを書き出せるようにした。Windowsでローパスとハイパスの両方を、3バイト格納のPCM24と32ビット容器のPCM24で試し、CLIとMCPの出力が全体処理の同じ3フレームと一致することを確認した。

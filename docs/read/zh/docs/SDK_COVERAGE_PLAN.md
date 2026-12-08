@@ -731,6 +731,8 @@ Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间�
 
 固定截止频率的低通滤波现在也支持相同的帧范围。Windows 测试使用不同块大小，比较了打包 PCM24 和 32 位 WAV 容器中具有 24 个有效位的两种输入。两个滤波器都输出打包 PCM24，并与完整渲染中的对应帧一致。 [WAV 滤波器](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
 
+固定低通和高通的预览可测量处理前后的峰值与 RMS，并可选用帧窗口和削波计数。Python、CLI 和本地 MCP 均可在不指定输出路径时请求预览。 [导出前测量固定滤波器](../sdk/portable-dsp/README.md#measure-a-fixed-filter-before-export)
+
 增益计划预览测量处理前后的峰值和 RMS，并标出阶跃以及已完成斜坡的精确帧位置。Windows 验证了不同渲染块长度下实测 SVG 一致。 [增益计划的音频和实测图](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 乐句试听示例将已保存的 Portable DSP 增益曲线应用于一个选定轨道。它会核对设备所属的 Production Session 通道，也支持输出干声。 [试听应用已保存增益曲线的轨道](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-a-track-with-its-saved-gain-lane)

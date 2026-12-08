@@ -10,6 +10,7 @@ import wave
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
 from portable_dsp_biquad import Biquad
 from portable_dsp_native import ABI_VERSION
+from portable_dsp_pcm_preview import describe_pcm_plan_preview
 
 
 def describe_cutoff_wav(name, description, native_feature):
@@ -44,15 +45,25 @@ def _describe_filter_wav(name, description, native_feature, settings):
     )
 
 
-def process_designed_biquad_wav(library_path, source, destination, *, design, settings, block_frames,
-                                start_frame=None, frame_count=None):
+def prepare_designed_biquad(library_path, *, design, settings):
     def prepare(*, sample_rate_hz, max_block_frames, channels):
         coefficients = design(library_path, sample_rate_hz=sample_rate_hz, **settings)
         return Biquad(library_path, sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames,
                       channels=channels, coefficients=coefficients)
 
+    return prepare
+
+
+def process_designed_biquad_wav(library_path, source, destination, *, design, settings, block_frames,
+                                start_frame=None, frame_count=None):
+    prepare = prepare_designed_biquad(library_path, design=design, settings=settings)
     return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
                                      start_frame=start_frame, frame_count=frame_count)
+
+
+def describe_fixed_cutoff_preview(renderer, *, name, filter_name):
+    return describe_pcm_plan_preview(renderer, name=name, plan_fields=("cutoffHz",),
+                                     description=f"Measure WAV peak and RMS before and after a fixed {filter_name} filter.")
 
 
 def run_centered_wav_cli(description, describe, process, argv=None):
@@ -80,13 +91,14 @@ def run_centered_wav_cli(description, describe, process, argv=None):
     print(json.dumps(result))
 
 
-def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None, plan=None, preview=None):
+def run_cutoff_wav_cli(description, describe, process, argv=None, *, fixed_preview, retune=None, plan=None,
+                       preview=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor without loading a library.")
     parser.add_argument("library")
     parser.add_argument("source")
-    parser.add_argument("destination", nargs="?" if preview is not None else None)
+    parser.add_argument("destination", nargs="?")
     parser.add_argument("--cutoff-hz", type=float, required=True)
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     if retune is not None:
@@ -107,13 +119,17 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
     if argv == ["--describe"]:
         print(json.dumps(describe()))
         return
+    if argv == ["--describe-fixed-preview"]:
+        print(json.dumps(fixed_preview[0]()))
+        return
+    parser.add_argument("--describe-fixed-preview", action="store_true", help="Print the fixed cutoff preview descriptor.")
+    parser.add_argument("--preview", action="store_true", help="Measure the filter without writing a WAV.")
+    parser.add_argument("--frames-per-window", type=int)
+    parser.add_argument("--include-clipping", action="store_true")
     if preview is not None:
         if argv == ["--describe-preview"]:
             print(json.dumps(preview[0]()))
             return
-        parser.add_argument("--preview", action="store_true", help="Measure a cutoff plan without writing a WAV.")
-        parser.add_argument("--frames-per-window", type=int)
-        parser.add_argument("--include-clipping", action="store_true")
         parser.add_argument("--include-input-identities", action="store_true",
                             help="Return the identities of the WAV, cutoff plan and selection.")
         parser.add_argument("--expected-input-identities", type=Path,
@@ -125,15 +141,19 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         parser.error("--describe-retune must be used on its own")
     if plan is not None and options.describe_plan:
         parser.error("--describe-plan must be used on its own")
-    measure = preview is not None and options.preview
-    if measure and (options.destination is not None or options.cutoff_plan is None):
-        parser.error("--preview requires --cutoff-plan and takes no destination")
+    if options.describe_fixed_preview:
+        parser.error("--describe-fixed-preview must be used on its own")
+    measure = options.preview
+    if measure and options.destination is not None:
+        parser.error("--preview takes no destination")
     if not measure and options.destination is None:
         parser.error("a destination is required for rendering")
+    if not measure and (options.frames_per_window is not None or options.include_clipping):
+        parser.error("measurement options require --preview")
+    use_plan = plan is not None and options.cutoff_plan is not None
     if preview is not None:
-        if not measure and (options.frames_per_window is not None or options.include_clipping
-                            or options.include_input_identities):
-            parser.error("measurement options require --preview")
+        if options.include_input_identities and (not measure or not use_plan):
+            parser.error("--include-input-identities requires --preview and --cutoff-plan")
         if options.expected_input_identities and (measure or options.cutoff_plan is None):
             parser.error("--expected-input-identities requires rendering with --cutoff-plan")
     settings = {}
@@ -141,12 +161,14 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
     if retune is not None and (options.change_frame is not None or options.target_cutoff_hz is not None):
         if options.change_frame is None or options.target_cutoff_hz is None:
             parser.error("--change-frame and --target-cutoff-hz must be supplied together")
+        if measure:
+            parser.error("Use --cutoff-plan to preview a cutoff change.")
         process = retune[1]
         settings = {"change_frame": options.change_frame, "target_cutoff_hz": options.target_cutoff_hz}
         if any(value is not None for value in selection.values()):
             parser.error("Use --cutoff-plan to combine a cutoff change with frame selection.")
     try:
-        if plan is not None and options.cutoff_plan is not None:
+        if use_plan:
             if settings:
                 parser.error("--cutoff-plan cannot be combined with a single cutoff change")
             process = plan[1]
@@ -154,10 +176,13 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         elif not settings:
             settings = selection
         if measure:
-            result = preview[1](options.library, options.source, cutoff_hz=options.cutoff_hz,
-                                block_frames=options.block_frames, frames_per_window=options.frames_per_window,
-                                include_clipping=options.include_clipping,
-                                include_input_identities=options.include_input_identities, **settings)
+            measure_filter = fixed_preview[1]
+            if use_plan:
+                measure_filter = preview[1]
+                settings["include_input_identities"] = options.include_input_identities
+            result = measure_filter(options.library, options.source, cutoff_hz=options.cutoff_hz,
+                                    block_frames=options.block_frames, frames_per_window=options.frames_per_window,
+                                    include_clipping=options.include_clipping, **settings)
         else:
             if preview is not None and options.expected_input_identities:
                 expected = json.loads(options.expected_input_identities.read_text(encoding="utf-8"))

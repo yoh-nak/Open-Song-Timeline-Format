@@ -1,4 +1,6 @@
 {
+  "Portable DSPの固定フィルターで処理前後の音量を測定": "Measure levels before and after a fixed Portable DSP filter",
+  "固定ローパスとハイパスをファイルに書き出す前に、入力と処理後のピーク、RMS、クリップ数を確認できるようにした。CLIとローカルMCPで区間や測定窓を指定でき、フィルターは区間より前の音声も処理する。": "Fixed low-pass and high-pass previews report the input and processed peak and RMS, plus clipping counts, before writing audio. The CLI and local MCP take a frame range and measurement windows, and the filter also processes the audio before the selected range.",
   "Portable DSPの固定ローパスで範囲出力を追加し、2種類のPCM24を照合": "Add fixed low-pass range output and compare both PCM24 encodings",
   "固定カットオフのローパスでも、Python、CLI、ローカルMCPから指定フレームを書き出せるようにした。Windowsでローパスとハイパスの両方を、3バイト格納のPCM24と32ビット容器のPCM24で試し、CLIとMCPの出力が全体処理の同じ3フレームと一致することを確認した。": "Fixed-cutoff low-pass can now export selected frames through Python, the CLI and local MCP. Windows tests ran low-pass and high-pass on packed PCM24 and PCM24 in a 32-bit container. The CLI and MCP outputs matched the same three frames of a full render.",
   "Portable DSPのハイパスでWAVの指定範囲を書き出し": "Export a WAV frame range with Portable DSP high-pass",

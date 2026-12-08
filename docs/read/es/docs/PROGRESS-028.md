@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2741
+[Todos los registros](PROGRESS.md) · 2701–2742
+
+<a id="portable-dspの固定フィルターで処理前後の音量を測定"></a>
+## Medir los niveles antes y después de un filtro fijo de Portable DSP
+
+Las vistas previas de los filtros pasabajos y pasaaltos fijos presentan el pico y RMS de la entrada y la salida procesada, además del recuento de recortes, antes de escribir audio. La CLI y MCP local aceptan un intervalo y ventanas de medición, y el filtro también procesa el audio anterior al intervalo seleccionado.
 
 <a id="portable-dspの固定ローパスで範囲出力を追加し2種類のpcm24を照合"></a>
 ## Añadir la salida por intervalo del filtro pasabajos fijo y comparar las dos codificaciones PCM24

@@ -1719,7 +1719,7 @@ python examples/c-api/preview_gain_plan.py SHARED_LIBRARY WAV_INSPECTOR gain-bef
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### 为 PCM16 或 PCM24 WAV 应用低通
 
-低通和高通示例接受单声道或立体声 PCM16 和每个采样占 3 字节的 PCM24，并保留位深、采样率、声道数和帧数。
+低通和高通支持单声道或立体声 PCM16 与打包 PCM24。默认导出全部源帧。
 
 ```python
 import struct
@@ -1742,6 +1742,19 @@ Right output           0           0          0
 ```
 
 输出按源位深舍入到最近的整数，中点向远离零的方向舍入。PCM24 的结果包含 `sampleBits: 24`。请选择尚未使用的目标路径。
+
+使用固定截止频率导出选区时，可为低通或高通命令添加 `--start-frame` 和 `--frame-count`。Python 使用 `start_frame` 和 `frame_count`，本地 MCP 使用 `startFrame` 和 `frameCount`。滤波器会处理选区之前的音频，使结果与完整渲染中的同一区间一致。超出范围时不会创建输出。Windows 测试覆盖了打包 PCM24 和 32 位容器中的 PCM24。
+
+<a id="measure-a-fixed-filter-before-export"></a>
+##### 导出前测量固定滤波器
+
+使用计划导出的源文件、截止频率和帧范围，以 `--preview` 代替输出路径。测量窗口使用源帧位置。`--include-clipping` 报告各声道写入 PCM 时会被削波的采样数。
+
+```sh
+python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libportable_dsp_c.so vocals.wav --cutoff-hz 80 --preview --start-frame 48000 --frame-count 48000 --frames-per-window 12000 --include-clipping
+```
+
+`--describe-fixed-preview` 显示 JSON 契约。Python 使用 `preview_low_pass_wav` 或 `preview_high_pass_wav`，本地 MCP 使用 `portable_dsp_wav_preview_low_pass` 或 `portable_dsp_wav_preview_high_pass`。两种接口都返回输入 PCM 和滤波后量化 PCM 的逐声道峰值与 RMS。低通截止频率有变化时，将 `--cutoff-plan` 与 `--preview` 一起使用，并通过 `--describe-preview` 查看契约。
 
 通过 Python 使用 C ABI 的 WAV 示例会拒绝声明的音频数据长度在帧中间结束的输入。例如，立体声 PCM16 每帧需要四字节，因此在渲染前会拒绝声明为六字节的数据块。输入文件会保留，且不会生成输出文件。格式头中声明的字节率和帧大小也必须正确。扩展格式的 PCM16 和紧凑 PCM24 要求容器中的所有位均有效。24-in-32 输入允许在 32 位容器中使用 24 个有效位。
 

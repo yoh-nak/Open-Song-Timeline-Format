@@ -726,6 +726,8 @@ The standalone high-pass WAV example accepts a source-frame range through Python
 
 Fixed-cutoff low-pass now accepts the same range. Windows checks compare both filters across block sizes and across packed PCM24 and 24 valid bits in a 32-bit WAV container. The output is packed PCM24 and matches the selected frames of a full render. [WAV filters](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
 
+Fixed low-pass and high-pass previews measure before and after peak and RMS with optional frame windows and clipping counts. Python, CLI and local MCP can request a preview without specifying a destination. [Measure a fixed filter before export](../sdk/portable-dsp/README.md#measure-a-fixed-filter-before-export)
+
 The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes. [Gain plan audio and measurements](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 The phrase audition example can render one selected track with its saved Portable DSP gain lane. It checks Production Session channel ownership and leaves dry audition available. [Audition a track with its saved gain lane](MUSIC_GENERATION_ENGINE.md#audition-a-track-with-its-saved-gain-lane)

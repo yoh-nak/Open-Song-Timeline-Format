@@ -1658,10 +1658,6 @@ with open("filter-input.wav", "xb") as file, wave.open(file, "wb") as audio:
 python examples/c-api/portable_dsp_low_pass_wav.py ./c-abi-install/lib/libportable_dsp_c.so filter-input.wav filtered.wav --cutoff-hz 12000 --block-frames 2
 ```
 
-To export only the second source frame with a fixed cutoff, add `--start-frame 1 --frame-count 1` to either the low-pass or high-pass command. Python callers use `start_frame` and `frame_count`. Local MCP callers use `startFrame` and `frameCount` with `portable_dsp_wav_low_pass` or `portable_dsp_wav_high_pass`. The filter processes the preceding audio so the selection matches the same frames cut from a full render. The report returns both resolved values when a range is supplied. An out-of-bounds selection leaves the destination unpublished. To change the low-pass cutoff during a ranged render, use `--cutoff-plan`.
-
-Windows reference tests verified that both fixed-cutoff filters emit the same selected PCM as a full render for packed PCM24 and extensible PCM with 24 valid bits in a 32-bit WAV container. Both encodings produce packed PCM24 output.
-
 ```text
 Frame              0           1          2
 Left input         32767           0     -32768
@@ -1670,6 +1666,20 @@ Right output           0           0          0
 ```
 
 The WAV writer rounds to the nearest integer at the source bit depth, with ties away from zero. The JSON report includes the cutoff and frame counts, with `sampleBits: 24` for packed PCM24. Choose an unused destination.
+
+To export only the second source frame with a fixed cutoff, add `--start-frame 1 --frame-count 1` to either the low-pass or high-pass command. Python callers use `start_frame` and `frame_count`. Local MCP callers use `startFrame` and `frameCount` with `portable_dsp_wav_low_pass` or `portable_dsp_wav_high_pass`. The filter processes the preceding audio so the selection matches the same frames cut from a full render. The report returns both resolved values when a range is supplied. An out-of-bounds selection leaves the destination unpublished. To change the low-pass cutoff during a ranged render, use `--cutoff-plan`.
+
+Windows reference tests verified that both fixed-cutoff filters emit the same selected PCM as a full render for packed PCM24 and extensible PCM with 24 valid bits in a 32-bit WAV container. Both encodings produce packed PCM24 output.
+
+##### Measure a fixed filter before export
+
+Use the same source, cutoff and frame range you plan to export. Replace the output path with `--preview`. Optional per-window measurements use source-frame positions. `--include-clipping` reports how many samples the PCM writer would clamp on each channel.
+
+```sh
+python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libportable_dsp_c.so vocals.wav --cutoff-hz 80 --preview --start-frame 48000 --frame-count 48000 --frames-per-window 12000 --include-clipping
+```
+
+`--describe-fixed-preview` prints the JSON contract for either filter. Python callers can use `preview_low_pass_wav` or `preview_high_pass_wav`. The local MCP tools are `portable_dsp_wav_preview_low_pass` and `portable_dsp_wav_preview_high_pass`. They return peak and RMS per channel for the input PCM and for the quantized PCM that the filter would write. For a varying low-pass cutoff, pass `--cutoff-plan` with `--preview` and use `--describe-preview` for the plan-specific contract.
 
 The Python C ABI WAV examples reject inputs whose declared audio data length ends inside a frame. For example, stereo PCM16 requires four bytes per frame, so a data chunk declaring six bytes is rejected before rendering. The input is kept and no output is published. The format header must also declare the correct byte rate and frame size. Extensible PCM16 and packed PCM24 require all container bits to be valid. The 24-in-32 input profile permits 24 valid bits in a 32-bit container.
 

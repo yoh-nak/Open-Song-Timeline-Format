@@ -30,11 +30,14 @@ from portable_dsp_gain_plan_wav import (
 )
 from portable_dsp_gain_smoother import supports_gain_smoother
 from portable_dsp_hard_clip_wav import describe_hard_clip_wav, process_hard_clip_wav
-from portable_dsp_high_pass_wav import describe_high_pass_wav, process_high_pass_wav
+from portable_dsp_high_pass_wav import (
+    describe_high_pass_preview, describe_high_pass_wav, preview_high_pass_wav, process_high_pass_wav,
+)
 from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
 from portable_dsp_low_pass_wav import (
     describe_low_pass_plan_preview, describe_low_pass_plan_wav, describe_low_pass_retune_wav, describe_low_pass_wav,
-    preview_low_pass_plan_wav, process_low_pass_plan_wav, process_low_pass_retune_wav, process_low_pass_wav,
+    describe_low_pass_preview, preview_low_pass_plan_wav, preview_low_pass_wav, process_low_pass_plan_wav,
+    process_low_pass_retune_wav, process_low_pass_wav,
 )
 from portable_dsp_notch_wav import describe_notch_wav, process_notch_wav
 from portable_dsp_peaking_eq_wav import describe_peaking_eq_wav, process_peaking_eq_wav
@@ -85,11 +88,16 @@ def available_operations(library):
             }))
     cutoff_fields = {"cutoff_hz": "cutoffHz"}
     range_fields = {"start_frame": "startFrame", "frame_count": "frameCount"}
+    fixed_cutoff_fields = cutoff_fields | range_fields
+    preview_fields = fixed_cutoff_fields | {"frames_per_window": "framesPerWindow", "include_clipping": "includeClipping"}
     center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"}
     for processor, extra_symbols, describe, process, fields in (
-        ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, cutoff_fields | range_fields),
+        ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, fixed_cutoff_fields),
+        ("low_pass", (), describe_low_pass_preview, preview_low_pass_wav, preview_fields),
         ("biquad", ("portable_dsp_c_design_first_order_high_pass",), describe_high_pass_wav, process_high_pass_wav,
-         cutoff_fields | range_fields),
+         fixed_cutoff_fields),
+        ("biquad", ("portable_dsp_c_design_first_order_high_pass",), describe_high_pass_preview, preview_high_pass_wav,
+         preview_fields),
         ("biquad", ("portable_dsp_c_design_peaking_eq",), describe_peaking_eq_wav, process_peaking_eq_wav,
          center_fields | {"gain_db": "gainDb"}),
         ("biquad", ("portable_dsp_c_design_notch",), describe_notch_wav, process_notch_wav, center_fields),

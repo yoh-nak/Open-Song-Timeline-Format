@@ -1,4 +1,8 @@
 {
+  "Fixed low-pass and high-pass previews measure before and after peak and RMS with optional frame windows and clipping counts. Python, CLI and local MCP can request a preview without specifying a destination.": "固定低通和高通的预览可测量处理前后的峰值与 RMS，并可选用帧窗口和削波计数。Python、CLI 和本地 MCP 均可在不指定输出路径时请求预览。",
+  "Measure a fixed filter before export": "导出前测量固定滤波器",
+  "Portable DSPの固定フィルターで処理前後の音量を測定": "测量 Portable DSP 固定滤波前后的电平",
+  "固定ローパスとハイパスをファイルに書き出す前に、入力と処理後のピーク、RMS、クリップ数を確認できるようにした。CLIとローカルMCPで区間や測定窓を指定でき、フィルターは区間より前の音声も処理する。": "固定低通和高通预览可在写入音频之前显示输入及处理后的峰值、RMS 和削波计数。CLI 和本地 MCP 支持指定区间与测量窗口，滤波器也会处理选区之前的音频。",
   "Fixed-cutoff low-pass now accepts the same range. Windows checks compare both filters across block sizes and across packed PCM24 and 24 valid bits in a 32-bit WAV container. The output is packed PCM24 and matches the selected frames of a full render.": "固定截止频率的低通滤波现在也支持相同的帧范围。Windows 测试使用不同块大小，比较了打包 PCM24 和 32 位 WAV 容器中具有 24 个有效位的两种输入。两个滤波器都输出打包 PCM24，并与完整渲染中的对应帧一致。",
   "Portable DSPの固定ローパスで範囲出力を追加し、2種類のPCM24を照合": "为固定低通滤波添加范围输出并比较两种 PCM24 编码",
   "固定カットオフのローパスでも、Python、CLI、ローカルMCPから指定フレームを書き出せるようにした。Windowsでローパスとハイパスの両方を、3バイト格納のPCM24と32ビット容器のPCM24で試し、CLIとMCPの出力が全体処理の同じ3フレームと一致することを確認した。": "固定截止频率的低通滤波现在可以通过 Python、CLI 和本地 MCP 导出指定帧。Windows 测试用打包 PCM24 和 32 位容器中的 PCM24 运行了低通及高通滤波。CLI 和 MCP 的输出均与完整渲染中的对应三帧一致。",

@@ -1719,7 +1719,7 @@ python examples/c-api/preview_gain_plan.py SHARED_LIBRARY WAV_INSPECTOR gain-bef
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### PCM16やPCM24のWAVにローパスをかける
 
-ローパスとハイパスはモノラル・ステレオのPCM16と3バイト格納PCM24に対応します。ビット深度、サンプルレート、チャンネル数、フレーム数を保持します。
+ローパスとハイパスはモノラルとステレオのPCM16、および3バイト格納のPCM24に対応します。指定がなければ全フレームを書き出します。
 
 ```python
 import struct
@@ -1742,6 +1742,19 @@ Right output           0           0          0
 ```
 
 出力値は入力と同じビット深度で最も近い整数に丸め、中間値は0から遠い側へ丸めます。PCM24の結果には `sampleBits: 24` が入ります。未使用の出力先を指定してください。
+
+固定カットオフで指定範囲を出力するには、ローパスまたはハイパスに `--start-frame` と `--frame-count` を指定します。Pythonでは `start_frame` と `frame_count`、ローカルMCPでは `startFrame` と `frameCount` を使います。指定範囲より前の音声も処理するため、全体処理から切り出した結果と一致します。範囲外の指定では出力を作成しません。Windowsでは3バイト格納と32ビット容器の両方のPCM24を確認しました。
+
+<a id="measure-a-fixed-filter-before-export"></a>
+##### 固定フィルターを出力前に測定
+
+出力する予定の入力、カットオフ、フレーム範囲を指定し、出力先の代わりに `--preview` を使います。測定窓は入力のフレーム位置を示します。`--include-clipping` は出力時にクリップするサンプル数をチャンネルごとに報告します。
+
+```sh
+python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libportable_dsp_c.so vocals.wav --cutoff-hz 80 --preview --start-frame 48000 --frame-count 48000 --frames-per-window 12000 --include-clipping
+```
+
+`--describe-fixed-preview` でJSON契約を確認できます。Pythonでは `preview_low_pass_wav` と `preview_high_pass_wav`、ローカルMCPでは `portable_dsp_wav_preview_low_pass` と `portable_dsp_wav_preview_high_pass` を使います。入力PCMと、フィルター処理後に量子化したPCMのピークとRMSをチャンネルごとに返します。ローパスのカットオフが途中で変わる場合は `--cutoff-plan` と `--preview` を併用し、`--describe-preview` で契約を確認します。
 
 PythonからC ABIを使うWAV処理例では、宣言された音声データ長がフレーム途中で終わる入力を拒否します。たとえばステレオPCM16では1フレームに4バイト必要なため、6バイトを宣言するデータチャンクは処理前に拒否されます。入力ファイルを保持し、出力ファイルは作成しません。ヘッダーの毎秒バイト数と1フレームのバイト数も照合します。拡張形式のPCM16と3バイト格納PCM24は格納幅と有効ビット数が一致する必要があります。24-in-32は32ビットの格納幅に24有効ビットを認めます。
 

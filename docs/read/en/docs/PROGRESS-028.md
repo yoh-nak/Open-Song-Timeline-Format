@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2741
+[All entries](PROGRESS.md) · 2701–2742
+
+<a id="portable-dspの固定フィルターで処理前後の音量を測定"></a>
+## Measure levels before and after a fixed Portable DSP filter
+
+Fixed low-pass and high-pass previews report the input and processed peak and RMS, plus clipping counts, before writing audio. The CLI and local MCP take a frame range and measurement windows, and the filter also processes the audio before the selected range.
 
 <a id="portable-dspの固定ローパスで範囲出力を追加し2種類のpcm24を照合"></a>
 ## Add fixed low-pass range output and compare both PCM24 encodings

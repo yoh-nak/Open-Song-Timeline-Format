@@ -93,7 +93,7 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         tools = {item["name"]: item for item in (await call("tools/list", {}))["tools"]}
         expected_tools = {"portable_dsp_wav_delay"}
         if not delay_only:
-            expected_tools.add("portable_dsp_wav_low_pass")
+            expected_tools.update(("portable_dsp_wav_low_pass", "portable_dsp_wav_preview_low_pass"))
         low_pass_retune = "portable_dsp_wav_low_pass_retune"
         low_pass_plan = "portable_dsp_wav_low_pass_plan"
         low_pass_preview = "portable_dsp_wav_preview_low_pass_plan"
@@ -101,7 +101,7 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             expected_tools.update((low_pass_retune, low_pass_plan, low_pass_preview))
         high_pass = "portable_dsp_wav_high_pass"
         if not without_high_pass:
-            expected_tools.add(high_pass)
+            expected_tools.update((high_pass, "portable_dsp_wav_preview_high_pass"))
         peaking_eq = "portable_dsp_wav_peaking_eq"
         if not without_peaking_eq:
             expected_tools.add(peaking_eq)
@@ -1582,9 +1582,34 @@ async def check_pcm24_fixed_filter_excerpts(call, tools, library, directory, fun
             with wave.open(str(full), "rb") as complete, wave.open(str(excerpt), "rb") as selected:
                 complete.setpos(2)
                 assert selected.getparams()[:4] == (1, 3, 48000, 3)
-                assert selected.readframes(3) == complete.readframes(3)
+                pcm = selected.readframes(3)
+                assert pcm == complete.readframes(3)
+            preview = tools[f"portable_dsp_wav_preview_{effect}"]
+            assert preview["annotations"]["readOnlyHint"] and "destination" not in preview["inputSchema"]["properties"]
+            measure = {"source": source.name, "cutoffHz": 12000, "startFrame": 2, "frameCount": 3,
+                       "blockFrames": 4, "framesPerWindow": 2, "includeClipping": True}
+            Draft202012Validator(preview["inputSchema"]).validate(measure)
+            directory_before = set(directory.iterdir())
+            reply = await call("tools/call", {"name": preview["name"], "arguments": measure})
+            assert not reply.get("isError"), reply
+            levels = reply["structuredContent"]
+            Draft202012Validator(preview["outputSchema"]).validate(levels)
+            command = Path(__file__).with_name(filename)
+            cli = subprocess.check_output([sys.executable, "-B", command, library, source, "--preview",
+                                           "--cutoff-hz", "12000", "--start-frame", "2", "--frame-count", "3",
+                                           "--block-frames", "2", "--frames-per-window", "2", "--include-clipping"])
+            assert levels == json.loads(cli) and directory_before == set(directory.iterdir())
+            output_samples = [int.from_bytes(pcm[i:i + 3], "little", signed=True) for i in range(0, len(pcm), 3)]
+            assert (levels["startFrame"], levels["frameCount"], levels["clippedSamples"]) == (2, 3, [0])
+            assert levels["sampleBits"] == 24 and levels.get("sourceContainerBits") == receipt.get("sourceContainerBits")
+            assert [(row["startFrame"], row["frames"]) for row in levels["windows"]] == [(2, 2), (4, 1)]
+            for row, values in ((levels, output_samples), (levels["windows"][0], output_samples[:2]),
+                                (levels["windows"][1], output_samples[2:])):
+                assert row["afterPeakLinear"] == [max(map(abs, values)) / 8388608]
+                rms = math.sqrt(sum(value * value for value in values) / len(values)) / 8388608
+                assert math.isclose(row["afterRmsLinear"][0], rms, rel_tol=1e-15)
             files.update((full.name, direct.name, excerpt.name))
-    print("Fixed PCM24 cutoff excerpts: CLI and MCP matched the selected frames of full renders.")
+    print("Fixed PCM24 cutoff excerpts: CLI and MCP audio and preview levels matched full renders.")
     return files
 
 
