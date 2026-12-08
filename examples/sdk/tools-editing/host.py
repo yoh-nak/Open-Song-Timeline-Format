@@ -10,6 +10,7 @@ from tempfile import NamedTemporaryFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
 import ostf_sdk as sdk
+from preflight_editing_profile import check_description_subset
 
 
 LIMIT = 1_000_000
@@ -173,6 +174,7 @@ def run(path, selection, output, observation, database=None):
     expected = database.prepare(original) if database is not None else None
     operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
+    advertised = None
     if selection.get("advertisedDescription"):
         advertised = Path(selection["advertisedDescription"]).read_bytes()
         with (output / "advertised-description.json").open("xb") as evidence:
@@ -182,6 +184,14 @@ def run(path, selection, output, observation, database=None):
         with (output / "description.json").open("xb") as evidence:
             evidence.write(description)
     descriptor = sdk.parse_draft_tool_description(description)
+    if advertised is not None:
+        declared = sdk.parse_draft_tool_description(advertised)
+        try:
+            subset = check_description_subset(declared, descriptor)
+        except ValueError:
+            return "capability-mismatch"
+        if not subset["compatible"]:
+            return "capability-mismatch"
     features = set() if mode == "unavailable" else {FEATURE}
     agreement = sdk.negotiate_draft_tool(HOST, descriptor, kind, features)
     if not agreement or operation not in agreement["operations"]:

@@ -49,16 +49,38 @@ async function commit(bytes) {
   }
 }
 
-async function run() {
-  if (selection.advertisedDescription) {
-    await writeFile(join(outputDir, "advertised-description.json"), await readFile(selection.advertisedDescription),
-      { flag: "wx" });
+function indexCapabilities(description) {
+  const operations = new Map();
+  for (const row of description.operations) {
+    const key = JSON.stringify([row.operation, row.target]);
+    if (operations.has(key)) return null;
+    operations.set(key, new Set(row.requiredHostFeatures));
   }
+  return operations;
+}
+
+function allowsRuntimeDescription(advertised, runtime) {
+  const offered = indexCapabilities(advertised);
+  const active = indexCapabilities(runtime);
+  if (!offered || !active || runtime.revisions.some(revision => !advertised.revisions.includes(revision))) return false;
+  for (const [key, features] of active) {
+    const required = offered.get(key);
+    if (!required || [...required].some(feature => !features.has(feature))) return false;
+  }
+  return true;
+}
+
+async function run() {
+  const advertised = selection.advertisedDescription ? await readFile(selection.advertisedDescription) : null;
+  if (advertised) await writeFile(join(outputDir, "advertised-description.json"), advertised, { flag: "wx" });
   const description = call("describe");
   if (selection.recordDescription) {
     await writeFile(join(outputDir, "description.json"), description, { flag: "wx" });
   }
   const descriptor = sdk.parseDraftToolDescription(description);
+  if (advertised && !allowsRuntimeDescription(sdk.parseDraftToolDescription(advertised), descriptor)) {
+    return "capability-mismatch";
+  }
   const agreement = sdk.negotiateDraftTool(host, descriptor, targetKind, features);
   if (!agreement?.operations.includes(operation)) return "unavailable";
   const input = JSON.parse(score);

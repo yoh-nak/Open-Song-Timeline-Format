@@ -1,4 +1,22 @@
 {
+  "toolsEditingAdvertisedExpansion": {
+    "status": "proposed-editing-profile-runtime-expansion-gate-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "4091b4c99d02a21b5b72e292a5092d0f03993992",
+    "source": [
+      "examples/sdk/tools-editing/host.mjs",
+      "examples/sdk/tools-editing/host.py",
+      "examples/sdk/tools-editing/preflight_editing_profile.py",
+      "examples/sdk/tools-editing/check.py",
+      "examples/sdk/tools-editing/tool-with-unadvertised-operation.mjs",
+      "examples/sdk/tools-editing/test_advertised_host_gate.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Windows live and retained-evidence replay passed 66 pairs (132 host outcomes). Both reference hosts rejected a live description with an undeclared operation before sending a proposal request for either standalone Core or OSTFP. All four outcomes preserved project bytes and Undo depth. Replay rejected rewritten runtime evidence. Both reference hosts applied, reloaded and undid a velocity edit with a narrowed but compatible revision offer.",
+    "documentation": "Four-language Editing Profile guide, SDK coverage and progress record describe the proposed gate and reference tests.",
+    "pending": "Hosted checks for this milestone and independent third-party DAW conformance remain pending. Installation decisions are in draft. Formal release held.",
+    "next": "Inspect the hosted standard-I/O workflow logs and retained expansion evidence on Windows, Ubuntu and macOS."
+  },
   "toolsEditingRuntimeSubsetPreflight": {
     "status": "proposed-editing-profile-runtime-subset-check-verified-on-windows",
     "branch": "develop",

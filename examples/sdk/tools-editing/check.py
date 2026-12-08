@@ -37,13 +37,17 @@ CAPABILITY_TOOLS = {
     "wrong-target": HERE / "tool-without-matching-target.mjs",
 }
 INVALID_DESCRIPTOR = "invalid-descriptor"
-DISCOVERY_TOOLS = CAPABILITY_TOOLS | {INVALID_DESCRIPTOR: HERE / "tool-with-invalid-descriptor.mjs"}
+ADVERTISED_EXPANSION = "advertised-expansion"
+DISCOVERY_TOOLS = CAPABILITY_TOOLS | {
+    INVALID_DESCRIPTOR: HERE / "tool-with-invalid-descriptor.mjs",
+    ADVERTISED_EXPANSION: HERE / "tool-with-unadvertised-operation.mjs",
+}
 NO_REQUEST_CASES = {"unavailable", *DISCOVERY_TOOLS}
 INVALID_DESCRIPTOR_CODE = "SDK.INVALID_STRUCTURE"
 DESCRIPTION_FILE = "description.json"
 ADVERTISED_FILE = "advertised-description.json"
 ADVERTISED_FIXTURE = HERE / "preflight-tool.json"
-ADVERTISED_CASE = "unsupported-revision"
+ADVERTISED_CASES = {"unsupported-revision", ADVERTISED_EXPANSION}
 ARTIFACT_LIMIT = 4 * 1024 * 1024
 COMMIT_CASES = {"commit", "undo-conflict", "preview-apply"}
 PREVIEW_CASES = {"preview", "preview-apply"}
@@ -123,7 +127,7 @@ def verify_undo_depth(observation, mode):
 
 
 def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False, capability_refusal=False,
-                descriptor_rejection=False):
+                descriptor_rejection=False, advertised_expansion=False):
     for extension in FORMATS:
         for operation in OPERATIONS:
             cases = list(CASES)
@@ -142,6 +146,8 @@ def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False,
                 cases.extend((mode, "unavailable") for mode in CAPABILITY_TOOLS)
             if descriptor_rejection and operation == "edit-note-velocity":
                 cases.append((INVALID_DESCRIPTOR, "rejected"))
+            if advertised_expansion and operation == "edit-note-velocity":
+                cases.append((ADVERTISED_EXPANSION, "capability-mismatch"))
             for mode, status in cases:
                 yield extension, operation, mode, status
 
@@ -251,13 +257,27 @@ def check_description(content, operation, mode):
         and set(row["requiredHostFeatures"]) <= features
         for row in operations
     )
-    assert offered == (mode not in NO_REQUEST_CASES), "Tool description disagrees with the expected eligibility"
+    assert offered == (mode not in NO_REQUEST_CASES or mode == ADVERTISED_EXPANSION), (
+        "Tool description disagrees with the expected eligibility"
+    )
 
 
-def check_advertised_description(directory, operation):
+def check_advertised_description(directory, operation, mode):
     advertised = read_artifact(directory / ADVERTISED_FILE)
     assert advertised == ADVERTISED_FIXTURE.read_bytes(), "Recorded prelaunch description differs from the fixture"
     check_description(advertised, operation, "commit")
+    if mode == ADVERTISED_EXPANSION:
+        from preflight_editing_profile import preflight
+
+        report = preflight(
+            HERE / "preflight-host.json", directory / ADVERTISED_FILE,
+            operation=operation, target="note-selection", features={"edit-transaction"},
+            runtime_description=directory / DESCRIPTION_FILE, check_runtime_subset=True,
+        )
+        assert report["runtime"]["status"] == "eligible" and not report["requestEligible"]
+        assert report["runtimeSubset"]["addedOperations"] == [
+            {"operation": "edit-scale", "target": "harmony-range"},
+        ], "Expected the Tool to advertise an additional runtime operation"
     return advertised
 
 
@@ -346,7 +366,7 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         configuration = fixture_selection(operation, mode, native)
         if description_evidence:
             configuration["recordDescription"] = True
-        if advertised_recheck and mode == ADVERTISED_CASE:
+        if advertised_recheck and mode in ADVERTISED_CASES:
             configuration["advertisedDescription"] = str(ADVERTISED_FIXTURE)
         if native:
             configuration["native"] = [str(path) for path in native]
@@ -395,8 +415,8 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         if description_evidence:
             files[DESCRIPTION_FILE] = read_artifact(directory / DESCRIPTION_FILE)
             check_description(files[DESCRIPTION_FILE], operation, mode)
-        if advertised_recheck and mode == ADVERTISED_CASE:
-            files[ADVERTISED_FILE] = check_advertised_description(directory, operation)
+        if advertised_recheck and mode in ADVERTISED_CASES:
+            files[ADVERTISED_FILE] = check_advertised_description(directory, operation, mode)
         if sqlite_checkpoint and host == "adapter":
             files[CHECKPOINT_FILE] = read_artifact(directory / CHECKPOINT_FILE)
             check_sqlite_checkpoint(files[CHECKPOINT_FILE], mode, source, competitor, state)
@@ -454,7 +474,8 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
                     require_undo_conflict=False, require_sqlite_checkpoint=False, *, source_commit=None,
                     adapter_script=None, require_capability_refusal=False, stdio_tool=None,
                     tool_script=None, tool_interpreter=None, require_descriptor_rejection=False,
-                    require_description_evidence=False, require_advertised_recheck=False):
+                    require_description_evidence=False, require_advertised_recheck=False,
+                    require_advertised_expansion=False):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
@@ -489,6 +510,15 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
         "The report needs prelaunch and runtime description evidence"
     )
     assert not advertised_recheck or (description_evidence and capability_refusal), "Incomplete prelaunch evidence"
+    advertised_expansion = report.get("advertisedExpansionEvidence", False)
+    assert type(advertised_expansion) is bool and (advertised_expansion or not require_advertised_expansion), (
+        "The report needs runtime expansion evidence"
+    )
+    if advertised_expansion:
+        assert advertised_recheck, "Runtime expansion evidence requires the prelaunch declaration"
+        assert report.get("advertisedExpansionToolSha256") == advertised_expansion_tool_hash(), (
+            "Runtime expansion Tool digest mismatch"
+        )
     descriptor_rejection = report.get("descriptorRejectionEvidence", False)
     assert type(descriptor_rejection) is bool and (descriptor_rejection or not require_descriptor_rejection), (
         "The report needs invalid descriptor evidence"
@@ -531,7 +561,8 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
         assert json.loads(verify_saved(source, demo, extension, bounded=True)) == core
         assert json.loads(verify_saved(competitor, demo, extension, bounded=True)) == edited
         inputs[extension] = (source, competitor)
-    matrix = case_matrix(native, preview, preview_apply, undo_conflict, capability_refusal, descriptor_rejection)
+    matrix = case_matrix(native, preview, preview_apply, undo_conflict, capability_refusal, descriptor_rejection,
+                         advertised_expansion)
     for row, (extension, operation, mode, status) in zip(report["cases"], matrix, strict=True):
         assert (row["format"], row["operation"], row["case"]) == (extension, operation, mode)
         wire, outputs = case_files(extension, mode)
@@ -545,8 +576,8 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
             if description_evidence:
                 files[DESCRIPTION_FILE] = read_artifact(directory / DESCRIPTION_FILE)
                 check_description(files[DESCRIPTION_FILE], operation, mode)
-            if advertised_recheck and mode == ADVERTISED_CASE:
-                files[ADVERTISED_FILE] = check_advertised_description(directory, operation)
+            if advertised_recheck and mode in ADVERTISED_CASES:
+                files[ADVERTISED_FILE] = check_advertised_description(directory, operation, mode)
             if sqlite_checkpoint and host == "adapter":
                 files[CHECKPOINT_FILE] = read_artifact(directory / CHECKPOINT_FILE)
             if mode in DISCOVERY_TOOLS:
@@ -581,6 +612,10 @@ def capability_tool_hashes():
 
 def invalid_descriptor_tool_hash():
     return sha256(DISCOVERY_TOOLS[INVALID_DESCRIPTOR].read_bytes())
+
+
+def advertised_expansion_tool_hash():
+    return sha256(DISCOVERY_TOOLS[ADVERTISED_EXPANSION].read_bytes())
 
 
 def load_fixture_inputs():
@@ -621,8 +656,12 @@ def main():
                         help="Capture Tool descriptions or recheck the retained descriptions offline")
     parser.add_argument("--require-advertised-recheck", action="store_true",
                         help="Record an eligible prelaunch description and a refused runtime description")
+    parser.add_argument("--require-advertised-expansion", action="store_true",
+                        help="Require refusal of an operation that was not advertised before launch")
     parser.add_argument("--source-commit", help="Record a full Git SHA, or require the recorded commit and checker on replay")
     args = parser.parse_args()
+    if args.require_advertised_expansion:
+        args.require_advertised_recheck = True
     if args.require_advertised_recheck:
         args.require_capability_refusal = True
         args.require_description_evidence = True
@@ -673,7 +712,8 @@ def main():
                                 tool_script=tool_script, tool_interpreter=tool_interpreter,
                                 require_descriptor_rejection=args.require_descriptor_rejection,
                                 require_description_evidence=args.require_description_evidence,
-                                require_advertised_recheck=args.require_advertised_recheck)
+                                require_advertised_recheck=args.require_advertised_recheck,
+                                require_advertised_expansion=args.require_advertised_expansion)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -701,7 +741,8 @@ def main():
             input_identities[extension] = {"originalSha256": sha256(base), "competitorSha256": sha256(concurrent)}
             inputs[extension] = (base, concurrent)
         matrix = case_matrix(native, args.require_preview, args.require_preview_apply, args.require_undo_conflict,
-                             args.require_capability_refusal, args.require_descriptor_rejection)
+                             args.require_capability_refusal, args.require_descriptor_rejection,
+                             args.require_advertised_expansion)
         for extension, operation, mode, status in matrix:
             base, concurrent = inputs[extension]
             rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
@@ -732,6 +773,8 @@ def main():
                    if args.require_descriptor_rejection else {}),
                 **({"descriptionEvidence": True} if args.require_description_evidence else {}),
                 **({"advertisedRecheckEvidence": True} if args.require_advertised_recheck else {}),
+                **({"advertisedExpansionEvidence": True, "advertisedExpansionToolSha256": advertised_expansion_tool_hash()}
+                   if args.require_advertised_expansion else {}),
                 "transport": "vst3" if native else "stdio",
                 "toolSha256": tool_sha256,
                 **({"stdioToolKind": stdio_tool} if args.stdio_tool is not None or tool_script is not None else {}),

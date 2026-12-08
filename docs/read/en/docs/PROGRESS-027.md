@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2683
+[All entries](PROGRESS.md) · 2601–2684
+
+<a id="未宣言の実行時操作が加わった場合は提案を要求しない"></a>
+## Stop before requesting an edit when runtime adds an unadvertised operation
+
+The reference hosts compare the prelaunch and live capability descriptions. A Tool adding an operation cannot receive an edit request. A control verifies that a narrower offer can still apply an edit and undo it.
 
 <a id="事前の能力宣言を実行時に広げていないか照合する"></a>
 ## Check that runtime capabilities stay within the prelaunch offer

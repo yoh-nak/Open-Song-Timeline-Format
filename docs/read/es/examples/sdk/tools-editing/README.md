@@ -1200,6 +1200,8 @@ Usa --require-advertised-recheck para conservar una oferta previa compatible y l
 
 Usa --check-runtime-subset con --runtime-description para comprobar la regla propuesta de restricción. El informe muestra revisiones añadidas, pares de operación y destino nuevos y requisitos retirados. Se rechazan los pares duplicados. requestEligible requiere que el subconjunto sea compatible y que haya un acuerdo vigente para la operación. Retirar la revisión 1 es una restricción válida, pero impide una solicitud del perfil de edición.
 
+Añade --require-advertised-expansion para probar la regla propuesta con ambos anfitriones. La herramienta mantiene la edición de velocidad declarada y añade una edición de escala no anunciada. Los anfitriones devuelven capability-mismatch antes de pedir una propuesta y conservan el proyecto y Deshacer. Un control retira una revisión, conserva la revisión 1 y verifica que la edición de velocidad pueda aplicarse y deshacerse.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

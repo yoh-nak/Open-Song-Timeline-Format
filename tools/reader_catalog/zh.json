@@ -1,4 +1,8 @@
 {
+  "未宣言の実行時操作が加わった場合は提案を要求しない": "运行时增加未声明操作时停止发送编辑请求",
+  "参考ホストで事前の能力宣言と実行時記述子を照合する。Toolが操作を追加した場合に要求を止め、対応リビジョンを狭めても合意できる場合は通常どおり適用・Undoできることを検証する。": "参考宿主比较启动前和运行时能力。运行时增加操作时停止请求。对照用例验证合法收窄后仍可应用和撤销编辑。",
+  "In the optional advertised-offer reference test, both hosts reject a runtime description that adds an unadvertised operation before requesting a proposal. A separate control verifies that legitimate narrowing still permits Apply and Undo.": "在可选的启动前声明测试中，两个参考宿主会在请求提案前拒绝新增未声明操作的运行时描述符。对照测试验证合规的能力收窄仍允许应用和撤销。",
+  "Add --require-advertised-expansion to test the proposed rule against both reference hosts. The live fixture still offers the declared velocity edit but adds an undeclared scale edit. The hosts return capability-mismatch before requesting a proposal and preserve the project and Undo. A control run removes a revision while retaining revision 1 and confirms that a velocity edit can still be applied and undone.": "使用 --require-advertised-expansion 可在两个参考宿主上测试拟议规则。运行时工具保留已声明的力度编辑，却增加未声明的音阶编辑。宿主在请求提案前返回 capability-mismatch，同时保留项目和撤销状态。对照测试撤回一个修订版本但保留修订版本 1，用于确认仍可应用和撤销力度编辑。",
   "事前の能力宣言を実行時に広げていないか照合する": "核对运行时能力是否超出启动前声明",
   "Editing Profileの事前照合例に、実行時の能力が事前の宣言を絞る範囲に収まるかを検査するオプションを追加した。リビジョンの追加、操作と対象の追加、ホスト要件の緩和をそれぞれ報告する。": "Editing Profile 预检新增选项，以检查运行时描述是否仅收窄启动前声明，并报告新增修订版本、新增操作和目标组合以及放宽的宿主要求。",
   "The optional Editing Profile preflight subset check evaluates a proposed narrowing rule. It detects added revisions, added operation-target pairs, relaxed host requirements and duplicate pairs without starting the Tool.": "Editing Profile 的可选预检用于评估拟议的收窄规则，无需启动工具即可检测新增修订版本、新增操作和目标组合、放宽的宿主要求及重复组合。",

@@ -1,4 +1,6 @@
 {
+  "未宣言の実行時操作が加わった場合は提案を要求しない": "Stop before requesting an edit when runtime adds an unadvertised operation",
+  "参考ホストで事前の能力宣言と実行時記述子を照合する。Toolが操作を追加した場合に要求を止め、対応リビジョンを狭めても合意できる場合は通常どおり適用・Undoできることを検証する。": "The reference hosts compare the prelaunch and live capability descriptions. A Tool adding an operation cannot receive an edit request. A control verifies that a narrower offer can still apply an edit and undo it.",
   "事前の能力宣言を実行時に広げていないか照合する": "Check that runtime capabilities stay within the prelaunch offer",
   "Editing Profileの事前照合例に、実行時の能力が事前の宣言を絞る範囲に収まるかを検査するオプションを追加した。リビジョンの追加、操作と対象の追加、ホスト要件の緩和をそれぞれ報告する。": "The Editing Profile preflight example can now check whether the runtime description only narrows the prelaunch offer. It reports added revisions, new operation-target pairs and relaxed host requirements.",
   "事前に対応していた操作を実行時に拒否するケースを検証する": "Verify when the live Tool withdraws a prelaunch offer",

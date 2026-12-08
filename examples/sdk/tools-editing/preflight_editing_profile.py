@@ -38,7 +38,7 @@ def _index_operations(description, stage):
     return index
 
 
-def _check_runtime_subset(advertised, runtime):
+def check_description_subset(advertised, runtime):
     before = _index_operations(advertised, "prelaunch")
     live = _index_operations(runtime, "runtime")
     added_revisions = sorted(set(runtime["revisions"]) - set(advertised["revisions"]))
@@ -66,7 +66,7 @@ def preflight(host_description, tool_description, *, operation, target, features
         live = _evaluate(host, runtime, operation, target, features)
         result.update(runtime=live, descriptionChanged=advertised != runtime, agreementChanged=declared != live)
         if check_runtime_subset:
-            subset = _check_runtime_subset(advertised, runtime)
+            subset = check_description_subset(advertised, runtime)
             result.update(runtimeSubset=subset, requestEligible=subset["compatible"] and live["status"] == "eligible")
     return result
 

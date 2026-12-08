@@ -1200,6 +1200,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 同时使用 --check-runtime-subset 与 --runtime-description 可评估拟议的能力收窄规则。报告列出新增的修订版本、操作和目标组合，以及被移除的宿主要求。重复组合会被拒绝。只有能力子集兼容且所选操作达成运行时协商时，requestEligible 才为真。撤回修订版本 1 符合收窄规则，但会阻止 Editing Profile 请求。
 
+使用 --require-advertised-expansion 可在两个参考宿主上测试拟议规则。运行时工具保留已声明的力度编辑，却增加未声明的音阶编辑。宿主在请求提案前返回 capability-mismatch，同时保留项目和撤销状态。对照测试撤回一个修订版本但保留修订版本 1，用于确认仍可应用和撤销力度编辑。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

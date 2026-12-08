@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2683
+[Todos los registros](PROGRESS.md) · 2601–2684
+
+<a id="未宣言の実行時操作が加わった場合は提案を要求しない"></a>
+## Detener la solicitud ante una operación no anunciada
+
+Los anfitriones comparan las capacidades previas con las de ejecución. Si la herramienta añade una operación, se omite la solicitud. Un caso de control verifica que una oferta restringida permite aplicar y deshacer el cambio.
 
 <a id="事前の能力宣言を実行時に広げていないか照合する"></a>
 ## Comprobar que las capacidades en ejecución respeten la oferta previa

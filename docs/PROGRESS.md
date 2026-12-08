@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 未宣言の実行時操作が加わった場合は提案を要求しない
+
+参考ホストで事前の能力宣言と実行時記述子を照合する。Toolが操作を追加した場合に要求を止め、対応リビジョンを狭めても合意できる場合は通常どおり適用・Undoできることを検証する。
+
 ## 事前の能力宣言を実行時に広げていないか照合する
 
 Editing Profileの事前照合例に、実行時の能力が事前の宣言を絞る範囲に収まるかを検査するオプションを追加した。リビジョンの追加、操作と対象の追加、ホスト要件の緩和をそれぞれ報告する。

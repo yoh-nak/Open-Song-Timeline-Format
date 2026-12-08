@@ -1149,6 +1149,8 @@ Use --require-advertised-recheck to retain an eligible prelaunch offer and the l
 
 Use --check-runtime-subset with --runtime-description to evaluate the proposed narrowing rule. The report lists added revisions, added operation-target pairs and removed host requirements. Duplicate pairs are rejected. The requestEligible value requires a compatible subset and a live agreement for the selected operation. A Tool can legitimately withdraw revision 1, which leaves a compatible subset but prevents an Editing Profile request.
 
+Add --require-advertised-expansion to test the proposed rule against both reference hosts. The live fixture still offers the declared velocity edit but adds an undeclared scale edit. The hosts return capability-mismatch before requesting a proposal and preserve the project and Undo. A control run removes a revision while retaining revision 1 and confirms that a velocity edit can still be applied and undone.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

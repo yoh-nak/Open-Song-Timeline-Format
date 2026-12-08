@@ -435,6 +435,8 @@ The opt-in Editing Profile preview-to-Apply cases record the candidate and worki
 
 SDK distribution CI includes Linux, Windows and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks all three reports and exports offline.
 
+In the optional advertised-offer reference test, both hosts reject a runtime description that adds an unadvertised operation before requesting a proposal. A separate control verifies that legitimate narrowing still permits Apply and Undo.
+
 The optional Editing Profile preflight subset check evaluates a proposed narrowing rule. It detects added revisions, added operation-target pairs, relaxed host requirements and duplicate pairs without starting the Tool.
 
 The Editing Profile standard-I/O harness records a prelaunch offer that supports revision 1 and a live description that withdraws it. Both reference hosts withhold the request and preserve Core and OSTFP projects and Undo.
