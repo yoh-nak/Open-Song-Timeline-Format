@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 from array import array
+from argparse import ArgumentParser
 import math
 import sys
 import unittest
@@ -50,9 +51,48 @@ class LowPassTests(unittest.TestCase):
             with self.subTest(cutoff=cutoff), self.assertRaises(ValueError):
                 self.open_filter(cutoff_hz=cutoff)
 
+    def test_retune_preserves_history_across_layouts(self):
+        with self.open_filter() as low_pass:
+            self.assertTrue(low_pass.supports_retune)
+            low_pass.process(array("f", [1, -0.5]))
+            low_pass.set_cutoff(6000)
+            for cutoff in (0, 24000, float("nan"), float("inf")):
+                with self.subTest(cutoff=cutoff), self.assertRaises(ValueError):
+                    low_pass.set_cutoff(cutoff)
+            left, right = array("f", [0, 0]), array("f", [0, 0])
+            low_pass.process_planar((left, right))
+            alpha = math.sqrt(3) - 1
+            cosine = math.sqrt(0.5)
+            pole = 1 + (1 - cosine) - math.sqrt((1 - cosine) * (3 - cosine))
+            for index, (first, second) in enumerate(zip(left, right, strict=True), start=1):
+                self.assertAlmostEqual(first, alpha * pole ** index, places=7)
+                self.assertAlmostEqual(second, -0.5 * alpha * pole ** index, places=7)
+            low_pass.reset()
+            impulse = array("f", [1, 0])
+            low_pass.process(impulse)
+            self.assertAlmostEqual(impulse[0], 1 - pole, places=7)
+        with self.assertRaisesRegex(RuntimeError, "closed"):
+            low_pass.set_cutoff(6000)
+
+    def test_older_library_keeps_fixed_cutoff(self):
+        if older_library is None:
+            self.skipTest("Pass an older library to exercise missing retune.")
+        with OnePoleLowPass(older_library, sample_rate_hz=48000, max_block_frames=2, channels=1,
+                            cutoff_hz=12000) as low_pass:
+            self.assertFalse(low_pass.supports_retune)
+            impulse = array("f", [1, 0])
+            low_pass.process(impulse)
+            with self.assertRaisesRegex(RuntimeError, "does not expose low-pass retuning"):
+                low_pass.set_cutoff(6000)
+            next_sample = array("f", [0])
+            low_pass.process(next_sample)
+            self.assertAlmostEqual(next_sample[0], (math.sqrt(3) - 1) * (2 - math.sqrt(3)) ** 2, places=7)
+
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY")
-    library_path = sys.argv.pop()
-    unittest.main()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("library")
+    parser.add_argument("--without-retune")
+    options = parser.parse_args()
+    library_path, older_library = options.library, options.without_retune
+    unittest.main(argv=[sys.argv[0]])

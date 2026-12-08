@@ -1,4 +1,6 @@
 {
+  "C ABI 1のオプション機能として追加した。変更位置の前後で同じフィルターの履歴が続き、旧ライブラリでも固定カットオフの処理が利用できる。": "The optional C ABI 1 function preserves filter history across the cutoff change. Older libraries still support filtering at a fixed cutoff.",
+  "CとPythonの単体アプリからローパスのカットオフを変更する": "Change low-pass cutoff from standalone C and Python apps",
   "リージョンのゲイン変換を含むサイドチェーン試験を照合する": "Compare sidechain samples with interpolated Region gain",
   "配布CIと同じNode.jsとPythonで、ストレッチ付きリージョンのゲインをFIR前に適用するケースの差を再現した。dBから振幅へ変換する比較には既存の数値許容差を適用し、各ホストの入力ダイジェストと保存・Undoのバイト照合を維持する。": "The Node.js and Python versions used by distribution CI reproduce the difference when gain is applied before the FIR to a fitted Region. The test uses the existing numeric tolerance for the dB-to-amplitude step and keeps exact input digests, saved bytes and Undo comparisons.",
   "C++のローパスで履歴を保ったままカットオフを変更する": "Change a C++ low-pass cutoff while preserving history",

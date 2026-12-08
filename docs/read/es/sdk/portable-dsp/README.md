@@ -1434,6 +1434,24 @@ portable_dsp_planar_effect_chain --retune
 
 El ejemplo procesa un impulso a 48 kHz. Usa un corte de 12 kHz en la primera trama y de 6 kHz desde la segunda, con decaimiento continuo. [Ejemplo C++](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
 
+<a id="change-the-cutoff-through-c-and-python"></a>
+
+#### Cambiar el corte desde C y Python
+
+La capacidad opcional `low-pass-retune` amplía la ABI 1 de C. Un host dinámico puede consultar la capacidad y resolver `portable_dsp_c_low_pass_set_cutoff`. Llama a la función entre bloques. El nuevo corte se aplica en la siguiente trama y el filtro conserva el historial en ambos formatos. Un corte no válido o un manejador nulo devuelve `PORTABLE_DSP_C_INVALID_ARGUMENT`.
+
+```c
+int32_t portable_dsp_c_low_pass_set_cutoff(portable_dsp_c_low_pass* filter, double cutoff_hz);
+```
+
+En Python, comprueba `low_pass.supports_retune` antes de llamar a `low_pass.set_cutoff(6000)` entre bloques. Con una biblioteca anterior se usa el corte fijo de preparación. El ejemplo cambia de 12 kHz a 6 kHz tras la primera muestra y la siguiente muestra izquierda vale aproximadamente 0,346551.
+
+```sh
+python examples/c-api/portable_dsp_low_pass.py SHARED_LIBRARY --retune
+```
+
+[`portable_dsp_low_pass.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_low_pass.py)
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### Aplicar un paso bajo a un WAV PCM16 o PCM24
@@ -4400,6 +4418,7 @@ Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los 
 | `portable_dsp_c_low_pass_reset` | Borra el historial del filtro paso bajo. |
 | `portable_dsp_c_biquad_reset` | Borra el historial del filtro bicuadrático. |
 | `portable_dsp_c_low_pass_process_planar` | Procesa el filtro paso bajo con canales separados. |
+| [`portable_dsp_c_low_pass_set_cutoff`](#change-the-cutoff-through-c-and-python) | Cambia el corte de un filtro paso bajo en curso. |
 | `portable_dsp_c_biquad_process_planar` | Procesa el biquad con canales separados. |
 | `portable_dsp_c_fir_process_planar` | Aplica el FIR con canales separados. |
 | `portable_dsp_c_fir_reset` | Borra el historial del filtro FIR. |

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2533
+[All entries](PROGRESS.md) · 2501–2534
+
+<a id="cとpythonの単体アプリからローパスのカットオフを変更する"></a>
+## Change low-pass cutoff from standalone C and Python apps
+
+The optional C ABI 1 function preserves filter history across the cutoff change. Older libraries still support filtering at a fixed cutoff.
 
 <a id="リージョンのゲイン変換を含むサイドチェーン試験を照合する"></a>
 ## Compare sidechain samples with interpolated Region gain

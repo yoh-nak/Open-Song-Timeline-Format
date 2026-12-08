@@ -110,6 +110,7 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "sample-peak-limiter-lookahead-budget",
         "compressor-sidechain",
         "compressor-sidechain-planar",
+        "low-pass-retune",
     };
     return index < sizeof ids / sizeof ids[0] ? ids[index] : nullptr;
 }
@@ -304,6 +305,11 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_process_planar(
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_reset(portable_dsp_c_low_pass* filter) {
     return reset_stream(filter);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_set_cutoff(portable_dsp_c_low_pass* filter, double cutoff_hz) {
+    return filter != nullptr && filter->stream.set_cutoff(cutoff_hz)
+        ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 
 void PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_destroy(portable_dsp_c_low_pass* filter) {

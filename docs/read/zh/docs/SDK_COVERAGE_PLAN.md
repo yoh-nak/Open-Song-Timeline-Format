@@ -1022,6 +1022,8 @@ Portable DSP C ABI 的低通、双二阶与 FIR 滤波器支持分离的 Float32
 
 独立 C++ 低通滤波器可在两次处理调用之间改变截止频率，无需重新分配内存，并保留各声道历史。测试比较不同分块的交错与分平面处理，检查无效截止频率被拒绝，并确认重置后仍保留新的截止频率。 [截止频率变更示例](../sdk/portable-dsp/README.md#change-the-low-pass-cutoff-while-processing-a-stream)
 
+当 C ABI 1 提供可选能力时，C 和 Python 应用可改变同一个已准备的低通滤波流的截止频率。Python 测试还检查旧库保留的固定截止频率处理。 [从 C 和 Python 改变截止频率](../sdk/portable-dsp/README.md#change-the-cutoff-through-c-and-python)
+
 已安装库的 C++ 示例也能串联分声道低通和前瞻限幅。它使用宿主缓冲区并排出剩余输出，多种块长度下的结果均与帧对齐的交错参考匹配。
 
 独立 C++ API 提供低通截止频率及采样峰值限幅上限、释放与前瞻的类型化描述。准备代码采用这些数值边界，并检查音频流配置和内存限额。

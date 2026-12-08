@@ -1434,6 +1434,24 @@ portable_dsp_planar_effect_chain --retune
 
 示例以 48 kHz 处理一个脉冲，首帧的截止频率为 12 kHz，之后使用 6 kHz，脉冲响应继续衰减。 [C++ 示例](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
 
+<a id="change-the-cutoff-through-c-and-python"></a>
+
+#### 从 C 和 Python 改变截止频率
+
+可选能力 `low-pass-retune` 扩展了 C ABI 1。动态宿主可以查询能力 ID，解析 `portable_dsp_c_low_pass_set_cutoff`，并在两次分块处理调用之间调用。新的截止频率从下一帧生效，两种缓冲区布局都保留各声道历史。截止频率无效或句柄为空时返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`。
+
+```c
+int32_t portable_dsp_c_low_pass_set_cutoff(portable_dsp_c_low_pass* filter, double cutoff_hz);
+```
+
+在 Python 中，先检查 `low_pass.supports_retune`，再在块之间调用 `low_pass.set_cutoff(6000)`。旧版库仍可使用准备时的固定截止频率。示例在首个样本之后从 12 kHz 切换到 6 kHz，下一个左声道样本约为 0.346551。
+
+```sh
+python examples/c-api/portable_dsp_low_pass.py SHARED_LIBRARY --retune
+```
+
+[`portable_dsp_low_pass.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_low_pass.py)
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### 为 PCM16 或 PCM24 WAV 应用低通
@@ -4400,6 +4418,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_low_pass_reset` | 清除低通滤波器历史。 |
 | `portable_dsp_c_biquad_reset` | 清除双二阶滤波器历史。 |
 | `portable_dsp_c_low_pass_process_planar` | 对分离的声道应用一阶低通。 |
+| [`portable_dsp_c_low_pass_set_cutoff`](#change-the-cutoff-through-c-and-python) | 改变正在处理的低通滤波器的截止频率。 |
 | `portable_dsp_c_biquad_process_planar` | 对分离的声道应用双二阶滤波。 |
 | `portable_dsp_c_fir_process_planar` | 对分离的声道应用 FIR。 |
 | `portable_dsp_c_fir_reset` | 清除 FIR 滤波器历史。 |

@@ -731,7 +731,7 @@ DraftGenerationInput
 
 **関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
 
-固定3/4・4/4・6/8の空のBass Clip一つに、ルートと5度のパターンを提案する。
+3/4・4/4・6/8の空のBass Clip一つに、ルートと5度のパターンを提案する。
 
 ~~~typescript
 generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number, provider?: BassProvider): Promise<BassCandidate>
@@ -763,7 +763,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **戻り値** `Promise<HarmonyCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L247) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L114)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L114)
 
 ## generateMelody
 
@@ -775,7 +775,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
 
-固定3/4・4/4・6/8の既存の空メロディーClip一つに、各拍のNoteを一つずつ提案する。
+3/4・4/4・6/8の既存の空メロディーClip一つに、各拍のNoteを一つずつ提案する。
 
 ~~~typescript
 generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
@@ -785,7 +785,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **戻り値** `Promise<MelodyCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L256) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L20)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L250) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L20)
 
 ## generatePhrase
 
@@ -972,7 +972,7 @@ HarmonyCandidate
 
 **この型を使う操作** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L55)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L56)
 
 ## HarmonyGeneratedChord
 
@@ -999,7 +999,7 @@ HarmonyGeneratedChord
 | `root: Pitch` | — |
 | `intervals: readonly number[]` | — |
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L46)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L47)
 
 ## HarmonyGenerationContext
 
@@ -1024,12 +1024,12 @@ HarmonyGenerationContext
 | `ppq: number` | — |
 | `startTick: number` | — |
 | `ticksPerBar: number` | — |
-| `meter?: "3/4" \| "4/4" \| "6/8"` | 入力の固定拍子。旧形式の候補では省略される場合がある。 |
+| `meter?: "3/4" \| "4/4" \| "6/8"` | 選択した4小節の拍子。旧版の候補では省略される場合がある。 |
 | `mode?: HarmonyGenerationRequest["mode"]` | — |
 | `ending?: HarmonyGenerationRequest["ending"]` | — |
 | `seed?: number` | — |
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L24)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L25)
 
 ## HarmonyGenerationRequest
 
@@ -1059,7 +1059,7 @@ HarmonyGenerationRequest
 
 **この型を使う操作** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L10)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L11)
 
 ## HarmonyProvider
 
@@ -1077,7 +1077,7 @@ type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderRes
 
 **この型を使う操作** [generateHarmony](generation.md#generateharmony)
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L44) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L45) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -1101,7 +1101,7 @@ HarmonyProviderResult
 | `engineVersion: string` | — |
 | `degrees: readonly number[]` | 小節順の4つのダイアトニック三和音の度数。 |
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L37)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L38)
 
 ## initializeDraftAdoption
 
@@ -1473,7 +1473,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L260) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L132)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L132)
 
 ## materializeMelodyCandidate
 
@@ -1495,7 +1495,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L279) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L35)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L273) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L35)
 
 ## materializePhraseCandidate
 
@@ -1566,7 +1566,7 @@ MelodyCandidate
 
 **この型を使う操作** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L55)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L56)
 
 ## MelodyGeneratedNote
 
@@ -1592,7 +1592,7 @@ MelodyGeneratedNote
 | `pitch: number` | — |
 | `velocity?: number` | — |
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L46)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L47)
 
 ## MelodyGenerationContext
 
@@ -1623,7 +1623,7 @@ MelodyGenerationContext
 | `meter?: "6/8"` | 固定の複合拍子の場合に入る。 |
 | `beatTicks?: number` | 6/8では付点四分音符の長さをSource Tickで表す。それ以外はppqを使う。 |
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L21)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L22)
 
 ## MelodyGenerationRequest
 
@@ -1653,7 +1653,7 @@ MelodyGenerationRequest
 
 **この型を使う操作** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L9)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L10)
 
 ## MelodyProvider
 
@@ -1671,7 +1671,7 @@ type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult
 
 **この型を使う操作** [generateMelody](generation.md#generatemelody)
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L44)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L45)
 
 ## MelodyProviderResult
 
@@ -1695,7 +1695,7 @@ MelodyProviderResult
 | `engineVersion: string` | — |
 | `pitchIndices: readonly number[]` | 各拍に対する chordPitches のインデックスです。 |
 
-[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L37)
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L38)
 
 ## PhraseCandidate
 

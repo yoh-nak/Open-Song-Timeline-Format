@@ -1,4 +1,9 @@
 {
+  "C and Python consumers can retune the same prepared low-pass stream when ABI 1 advertises the optional capability. The Python test also exercises an older library that retains fixed-cutoff filtering.": "C ABI 1がオプション機能を公開している場合、CとPythonのアプリから準備済みの同じローパスのカットオフを変更できる。Python試験では旧ライブラリの固定カットオフ処理も確認する。",
+  "C and Python cutoff change": "CとPythonでのカットオフ変更",
+  "Map Source Ticks to the native crop, with None for positions without a source frame.": "Source Tickをネイティブ素材のクロップ範囲に対応付ける。素材フレームがない位置にはNoneを返す。",
+  "Map Source Ticks to the native crop, with null for positions without a source frame.": "Source Tickをネイティブ素材のクロップ範囲に対応付ける。素材フレームがない位置にはnullを返す。",
+  "Meter of the four selected bars. Older candidates may omit this field.": "選択した4小節の拍子。旧版の候補では省略される場合がある。",
   "The cross-language detector check compares samples within an absolute tolerance of 1e-14 when the two hosts independently convert interpolated Region gain from dB to amplitude. Each host verifies its own exact sidechain input digest. The other detector fixtures retain their existing comparison rules, and the saved project, bound WAVs and Undo bytes are still compared exactly.": "2つのホストが補間したリージョンゲインを独立にdBから振幅へ変換する部分は、言語間で絶対誤差1e-14以内のサンプルを照合する。各ホストは自身のサイドチェーン入力のダイジェストを厳密に確認する。ほかのディテクター試験は従来の照合方法を使い、保存プロジェクト、結び付けたWAV、Undoのバイト列も完全一致で確認する。",
   "Cutoff change example": "カットオフの変更例",
   "The standalone C++ low-pass can change cutoff between processing calls without reallocating or losing channel history. Its test matches interleaved and planar processing with different block partitions, checks rejection of invalid cutoffs, and confirms that reset keeps the new cutoff.": "単体C++のローパスは、処理呼び出しの間に、メモリーの再確保やチャンネルごとの履歴の消去をせずにカットオフを変更できる。異なるブロック分割でのインターリーブとチャンネル別処理を照合し、範囲外のカットオフを拒否し、リセット後も新しいカットオフを使うことを確認する。",

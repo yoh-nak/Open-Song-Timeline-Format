@@ -1,4 +1,11 @@
 {
+  "C and Python consumers can retune the same prepared low-pass stream when ABI 1 advertises the optional capability. The Python test also exercises an older library that retains fixed-cutoff filtering.": "当 C ABI 1 提供可选能力时，C 和 Python 应用可改变同一个已准备的低通滤波流的截止频率。Python 测试还检查旧库保留的固定截止频率处理。",
+  "C and Python cutoff change": "从 C 和 Python 改变截止频率",
+  "C ABI 1のオプション機能として追加した。変更位置の前後で同じフィルターの履歴が続き、旧ライブラリでも固定カットオフの処理が利用できる。": "C ABI 1 的可选函数在截止频率改变时保留滤波历史。旧库仍然支持固定截止频率的滤波。",
+  "CとPythonの単体アプリからローパスのカットオフを変更する": "从独立的 C 和 Python 应用改变低通截止频率",
+  "Map Source Ticks to the native crop, with None for positions without a source frame.": "将 Source Tick 映射到原生音频裁剪区间，没有源帧的位置返回 None。",
+  "Map Source Ticks to the native crop, with null for positions without a source frame.": "将 Source Tick 映射到原生音频裁剪区间，没有源帧的位置返回 null。",
+  "Meter of the four selected bars. Older candidates may omit this field.": "所选四个小节的拍号。较早版本的候选可以省略此字段。",
   "The cross-language detector check compares samples within an absolute tolerance of 1e-14 when the two hosts independently convert interpolated Region gain from dB to amplitude. Each host verifies its own exact sidechain input digest. The other detector fixtures retain their existing comparison rules, and the saved project, bound WAVs and Undo bytes are still compared exactly.": "当两个宿主分别将插值后的区域增益从 dB 转换为振幅时，跨语言检测器测试按绝对误差 1e-14 比较样本。每个宿主严格核对自身侧链输入的摘要。其他检测器用例沿用现有比较规则，并继续逐字节比较保存的工程、绑定的 WAV 和撤销结果。",
   "リージョンのゲイン変換を含むサイドチェーン試験を照合する": "比较含插值区域增益的侧链样本",
   "配布CIと同じNode.jsとPythonで、ストレッチ付きリージョンのゲインをFIR前に適用するケースの差を再現した。dBから振幅へ変換する比較には既存の数値許容差を適用し、各ホストの入力ダイジェストと保存・Undoのバイト照合を維持する。": "使用分发 CI 的 Node.js 和 Python 版本复现了适配区域在 FIR 之前应用增益时的差异。测试对 dB 到振幅的转换沿用数值容差，输入摘要、保存字节和撤销结果仍精确比较。",

@@ -475,7 +475,7 @@ DraftCandidateReportReissueError
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-为一个固定 3/4、4/4 或 6/8 拍的空 Bass Clip 提议由根音和五度音组成的型。
+为一个3/4、4/4 或 6/8 拍的空 Bass Clip 提议由根音和五度音组成的型。
 
 ~~~js
 await generateBass(source, request, maxByteLength, provider)
@@ -503,7 +503,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **返回值** `Promise<HarmonyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L247) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L114)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L114)
 
 ## generateMelody
 
@@ -515,7 +515,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-为一个现有的固定 3/4、4/4 或 6/8 拍的空旋律 Clip 的每拍提议一个 Note。
+为一个现有的3/4、4/4 或 6/8 拍的空旋律 Clip 的每拍提议一个 Note。
 
 ~~~js
 await generateMelody(source, request, maxByteLength, provider)
@@ -523,7 +523,7 @@ await generateMelody(source, request, maxByteLength, provider)
 
 **返回值** `Promise<MelodyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L256) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L20)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L250) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L20)
 
 ## generatePhrase
 
@@ -935,7 +935,7 @@ await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L260) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L132)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L132)
 
 ## materializeMelodyCandidate
 
@@ -955,7 +955,7 @@ await materializeMelodyCandidate(source, request, candidate, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L279) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L35)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L273) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L35)
 
 ## materializePhraseCandidate
 

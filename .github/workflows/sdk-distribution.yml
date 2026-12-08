@@ -984,6 +984,8 @@ jobs:
             python -B $limiterTest $library --without-planar (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY)
             $planarFilterTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_planar_filters.py'
             python -B $planarFilterTest $library (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY)
+            $lowPassTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_low_pass.py'
+            python -B $lowPassTest $library --without-retune (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY)
             $planarChainTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_planar_chain.py'
             python -B $planarChainTest $library (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY)
             $planarChainWavTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_planar_chain_wav.py'

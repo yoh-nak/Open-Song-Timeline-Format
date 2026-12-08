@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2533
+[Todos los registros](PROGRESS.md) · 2501–2534
+
+<a id="cとpythonの単体アプリからローパスのカットオフを変更する"></a>
+## Cambiar el corte del filtro paso bajo desde aplicaciones C y Python
+
+La función opcional de la ABI 1 de C conserva el historial del filtro al cambiar el corte. Las bibliotecas anteriores siguen admitiendo el filtrado con corte fijo.
 
 <a id="リージョンのゲイン変換を含むサイドチェーン試験を照合する"></a>
 ## Comparar muestras de sidechain con ganancia interpolada de región

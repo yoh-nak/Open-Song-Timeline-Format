@@ -42,7 +42,7 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
 
    Processor and layout IDs for the entry points below:
    gain, gain-ramp (interleaved), gain-ramp-planar, hard-clip,
-   tanh-saturation, delay, delay-planar, low-pass, low-pass-planar, biquad,
+   tanh-saturation, delay, delay-planar, low-pass, low-pass-planar, low-pass-retune, biquad,
    biquad-planar, fir, fir-planar, compressor, compressor-planar,
    compressor-sidechain, compressor-sidechain-planar,
    sample-peak-limiter, sample-peak-limiter-planar,
@@ -178,6 +178,12 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_process(
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_process_planar(
     portable_dsp_c_low_pass* filter, const float* const* inputs, float* const* outputs,
     size_t frames, size_t channel_count);
+
+/* Additive ABI 1 entry point. Between processing calls, change the cutoff
+   at the next frame without allocating or clearing channel history.
+   A null handle or cutoff outside (0, sample rate / 2) is INVALID_ARGUMENT. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_set_cutoff(
+    portable_dsp_c_low_pass* filter, double cutoff_hz);
 
 /* Clear or release the history outside the audio callback. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_reset(portable_dsp_c_low_pass* filter);

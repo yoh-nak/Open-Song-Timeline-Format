@@ -731,7 +731,7 @@ DraftGenerationInput
 
 **Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
 
-Propone un patrón de tónica y quinta para un Bass Clip vacío en compás fijo de 3/4, 4/4 o 6/8.
+Propone un patrón de tónica y quinta para un Bass Clip vacío en compás de 3/4, 4/4 o 6/8.
 
 ~~~typescript
 generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number, provider?: BassProvider): Promise<BassCandidate>
@@ -763,7 +763,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **Devuelve** `Promise<HarmonyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L247) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L114)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L114)
 
 ## generateMelody
 
@@ -775,7 +775,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
 
-Propone un Note por pulso en un Clip melódico existente y vacío, en compás fijo de 3/4, 4/4 o 6/8.
+Propone un Note por pulso en un Clip melódico existente y vacío, en compás de 3/4, 4/4 o 6/8.
 
 ~~~typescript
 generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
@@ -785,7 +785,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **Devuelve** `Promise<MelodyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L256) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L20)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L250) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L20)
 
 ## generatePhrase
 
@@ -972,7 +972,7 @@ HarmonyCandidate
 
 **Usado por** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L55)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L56)
 
 ## HarmonyGeneratedChord
 
@@ -999,7 +999,7 @@ HarmonyGeneratedChord
 | `root: Pitch` | — |
 | `intervals: readonly number[]` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L46)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L47)
 
 ## HarmonyGenerationContext
 
@@ -1024,12 +1024,12 @@ HarmonyGenerationContext
 | `ppq: number` | — |
 | `startTick: number` | — |
 | `ticksPerBar: number` | — |
-| `meter?: "3/4" \| "4/4" \| "6/8"` | Compás fijo de la fuente. Las propuestas anteriores pueden omitir este campo. |
+| `meter?: "3/4" \| "4/4" \| "6/8"` | Compás de los cuatro compases seleccionados. Los candidatos anteriores pueden omitir este campo. |
 | `mode?: HarmonyGenerationRequest["mode"]` | — |
 | `ending?: HarmonyGenerationRequest["ending"]` | — |
 | `seed?: number` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L24)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L25)
 
 ## HarmonyGenerationRequest
 
@@ -1059,7 +1059,7 @@ HarmonyGenerationRequest
 
 **Usado por** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L10)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L11)
 
 ## HarmonyProvider
 
@@ -1077,7 +1077,7 @@ type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderRes
 
 **Usado por** [generateHarmony](generation.md#generateharmony)
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L44) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L45) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -1101,7 +1101,7 @@ HarmonyProviderResult
 | `engineVersion: string` | — |
 | `degrees: readonly number[]` | Cuatro grados de tríadas diatónicas en orden de compás. |
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L37)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L38)
 
 ## initializeDraftAdoption
 
@@ -1473,7 +1473,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L260) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L132)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L132)
 
 ## materializeMelodyCandidate
 
@@ -1495,7 +1495,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L279) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L35)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L273) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L35)
 
 ## materializePhraseCandidate
 
@@ -1566,7 +1566,7 @@ MelodyCandidate
 
 **Usado por** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L55)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L56)
 
 ## MelodyGeneratedNote
 
@@ -1592,7 +1592,7 @@ MelodyGeneratedNote
 | `pitch: number` | — |
 | `velocity?: number` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L46)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L47)
 
 ## MelodyGenerationContext
 
@@ -1623,7 +1623,7 @@ MelodyGenerationContext
 | `meter?: "6/8"` | Se incluye cuando el compás compuesto es fijo. |
 | `beatTicks?: number` | En 6/8, duración de una negra con puntillo en Source Ticks. En los demás casos se usa ppq. |
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L21)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L22)
 
 ## MelodyGenerationRequest
 
@@ -1653,7 +1653,7 @@ MelodyGenerationRequest
 
 **Usado por** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L9)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L10)
 
 ## MelodyProvider
 
@@ -1671,7 +1671,7 @@ type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult
 
 **Usado por** [generateMelody](generation.md#generatemelody)
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L44)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L45)
 
 ## MelodyProviderResult
 
@@ -1695,7 +1695,7 @@ MelodyProviderResult
 | `engineVersion: string` | — |
 | `pitchIndices: readonly number[]` | Un índice de chordPitches por pulso. |
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L37)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L38)
 
 ## PhraseCandidate
 

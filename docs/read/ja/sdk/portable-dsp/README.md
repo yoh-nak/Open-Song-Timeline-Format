@@ -1434,6 +1434,24 @@ portable_dsp_planar_effect_chain --retune
 
 48 kHzのインパルスで、最初のフレームを12 kHz、残りを6 kHzで処理し、減衰が連続することを確認できます。 [C++サンプル](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
 
+<a id="change-the-cutoff-through-c-and-python"></a>
+
+#### CとPythonからローパスのカットオフを変更する
+
+C ABI 1のオプション機能 `low-pass-retune` を使います。動的に読み込むホストは機能IDを調べ、`portable_dsp_c_low_pass_set_cutoff` を取得します。処理ブロックの間に呼ぶと、次のフレームから新しいカットオフを使用します。どちらのバッファー形式でもチャンネルの履歴を保持します。無効な値やヌルハンドルは `PORTABLE_DSP_C_INVALID_ARGUMENT` を返します。
+
+```c
+int32_t portable_dsp_c_low_pass_set_cutoff(portable_dsp_c_low_pass* filter, double cutoff_hz);
+```
+
+Pythonでは `low_pass.supports_retune` を確認してから、ブロックの間で `low_pass.set_cutoff(6000)` を呼びます。旧ライブラリでは準備時の固定カットオフで処理できます。例では最初のサンプルの後で12 kHzから6 kHzに変更し、次の左チャンネルのサンプルは約0.346551になります。
+
+```sh
+python examples/c-api/portable_dsp_low_pass.py SHARED_LIBRARY --retune
+```
+
+[`portable_dsp_low_pass.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_low_pass.py)
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### PCM16やPCM24のWAVにローパスをかける
@@ -4400,6 +4418,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_low_pass_reset` | ローパスフィルターの履歴を消去する。 |
 | `portable_dsp_c_biquad_reset` | バイクワッドフィルターの履歴を消去する。 |
 | `portable_dsp_c_low_pass_process_planar` | 1次ローパスをチャンネル別に処理する。 |
+| [`portable_dsp_c_low_pass_set_cutoff`](#change-the-cutoff-through-c-and-python) | 処理中のローパスのカットオフを変更する。 |
 | `portable_dsp_c_biquad_process_planar` | バイクアッドをチャンネル別に処理する。 |
 | `portable_dsp_c_fir_process_planar` | FIRをチャンネル別に処理する。 |
 | `portable_dsp_c_fir_reset` | FIRフィルターの履歴を消去する。 |

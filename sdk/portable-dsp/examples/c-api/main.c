@@ -95,6 +95,8 @@ static int check_low_pass(void) {
     float first[] = {1, 0};
     float next[] = {0, 0, 0, 0};
     float quiet[] = {0, 0};
+    float retuned_input[] = {1, 0};
+    float retuned_tail[] = {0, 0};
     const int valid = portable_dsp_c_low_pass_process(filter, first, 1, 2) == PORTABLE_DSP_C_OK &&
                       portable_dsp_c_low_pass_process(filter, next, 2, 3) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
                       next[0] == 0 && next[1] == 0 && next[2] == 0 && next[3] == 0 &&
@@ -104,7 +106,13 @@ static int check_low_pass(void) {
                       near(next[2], 0.0525589f) && next[3] == 0 &&
                       portable_dsp_c_low_pass_reset(filter) == PORTABLE_DSP_C_OK &&
                       portable_dsp_c_low_pass_process(filter, quiet, 1, 2) == PORTABLE_DSP_C_OK &&
-                      quiet[0] == 0 && quiet[1] == 0;
+                      quiet[0] == 0 && quiet[1] == 0 &&
+                      portable_dsp_c_low_pass_process(filter, retuned_input, 1, 2) == PORTABLE_DSP_C_OK &&
+                      portable_dsp_c_low_pass_set_cutoff(NULL, 6000) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+                      portable_dsp_c_low_pass_set_cutoff(filter, 6000) == PORTABLE_DSP_C_OK &&
+                      portable_dsp_c_low_pass_set_cutoff(filter, 24000) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+                      portable_dsp_c_low_pass_process(filter, retuned_tail, 1, 2) == PORTABLE_DSP_C_OK &&
+                      near(retuned_tail[0], 0.346551f) && retuned_tail[1] == 0;
     portable_dsp_c_low_pass_destroy(filter);
     return valid;
 }

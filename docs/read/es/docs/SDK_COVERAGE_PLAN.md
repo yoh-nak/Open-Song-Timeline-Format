@@ -1022,6 +1022,8 @@ La cadena autónoma de Python aplica paso bajo y anticipación a búferes izquie
 
 El filtro paso bajo de C++ cambia el corte entre llamadas de procesamiento sin reasignar memoria ni perder el historial de cada canal. La prueba coteja los formatos entrelazado y planar con distintos bloques, comprueba el rechazo de valores no válidos y confirma que el reinicio conserva el nuevo corte. [Ejemplo de cambio de corte](../sdk/portable-dsp/README.md#change-the-low-pass-cutoff-while-processing-a-stream)
 
+Las aplicaciones en C y Python pueden cambiar el corte del mismo filtro preparado cuando la ABI 1 anuncia la capacidad opcional. La prueba de Python también usa una biblioteca anterior que conserva el filtrado con corte fijo. [Cambio de corte en C y Python](../sdk/portable-dsp/README.md#change-the-cutoff-through-c-and-python)
+
 El ejemplo con la biblioteca C++ instalada también encadena un paso bajo por canales y un limitador anticipado. Usa los búferes del anfitrión, vacía la salida pendiente y coincide con la referencia intercalada alineada en varios tamaños de bloque.
 
 La API C++ independiente ofrece descriptores tipados para el corte del paso bajo y el techo, la recuperación y la anticipación del limitador. La preparación usa esos límites numéricos y comprueba la configuración del flujo y los límites de memoria.

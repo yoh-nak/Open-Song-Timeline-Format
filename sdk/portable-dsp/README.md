@@ -1365,6 +1365,22 @@ portable_dsp_planar_effect_chain --retune
 
 The example feeds one impulse at 48 kHz. The first sample uses a 12 kHz cutoff. The following frames use 6 kHz and continue the impulse decay. The test compares the result to the expected response in both channels, including a switch from one-frame blocks to larger blocks. [C++ consumer](examples/standalone/filter_and_limit_stereo.cpp)
 
+#### Change the cutoff through C and Python
+
+The optional `low-pass-retune` capability extends C ABI 1. A dynamic host can query the capability ID and resolve `portable_dsp_c_low_pass_set_cutoff`. Call it between processing blocks. The next frame uses the new cutoff and the filter retains its channel history in either layout. An invalid cutoff or null handle returns `PORTABLE_DSP_C_INVALID_ARGUMENT`.
+
+```c
+int32_t portable_dsp_c_low_pass_set_cutoff(portable_dsp_c_low_pass* filter, double cutoff_hz);
+```
+
+In Python, check `low_pass.supports_retune`, then call `low_pass.set_cutoff(6000)` between blocks. With an older library, use the prepared fixed cutoff. The example changes from 12 kHz to 6 kHz after the first sample, and the next left-channel sample is approximately 0.346551.
+
+```sh
+python examples/c-api/portable_dsp_low_pass.py SHARED_LIBRARY --retune
+```
+
+[`portable_dsp_low_pass.py`](examples/c-api/portable_dsp_low_pass.py)
+
 <a name="apply-a-low-pass-to-a-pcm16-wav"></a>
 
 #### Apply a low-pass to a PCM16 or PCM24 WAV
@@ -4253,6 +4269,7 @@ Both examples use the SDK source-frame reader, which integrates the original dec
 | `portable_dsp_c_low_pass_reset` | Clear the low-pass filter history. |
 | `portable_dsp_c_biquad_reset` | Clear the biquad filter history. |
 | `portable_dsp_c_low_pass_process_planar` | Process the one-pole low-pass with separate channels. |
+| [`portable_dsp_c_low_pass_set_cutoff`](#change-the-cutoff-through-c-and-python) | Change the cutoff of a running low-pass stream. |
 | `portable_dsp_c_biquad_process_planar` | Process the biquad with separate channels. |
 | `portable_dsp_c_fir_process_planar` | Apply FIR with separate channels. |
 | `portable_dsp_c_fir_reset` | Clear the FIR filter history. |
