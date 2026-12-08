@@ -1,4 +1,14 @@
 {
+  "savedClapSidechainAutomationEvidence": {
+    "status": "saved-sidechain-curve-export-and-independent-native-replay-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "5e5b1c6b8d946eacbaa929e7ef1b1fd4aaffff4b",
+    "source": ["examples/sdk/tools-editing/check_clap_sidechain_parameter.py", "examples/sdk/tools-editing/verify_clap_sidechain_distribution.py", "sdk/portable-dsp/examples/clap/host_test.cpp", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
+    "verification": "The Windows distribution reference exported saved OSTFP files, ordered device events and stereo Float32 PCM at 48000 and 44100 Hz. TypeScript reopened both archives through fresh CLAP processes and matched all eight events and output frames at each rate. The distribution runner refused an edited saved ratio and also passed the existing native detector, routing, Save and Undo checks.",
+    "priorCI": "The Windows validator job 147301590330 failed to compile the dense automation fixture under MSVC. Moving the event-buffer type outside the capturing lambda restored the local Visual Studio 2022 Release build. All five CLAP sidechain CTest cases passed, including the independent validator.",
+    "pending": "Hosted checks and independent DAW replay are pending. Formal release held.",
+    "next": "Extend examples/sdk/tools-editing/compare_clap_sidechain_platforms.py to compare the exported automation events and PCM from independent platform artifacts at both rates."
+  },
   "savedClapSidechainAutomationNativePlacement": {
     "status": "saved-sidechain-device-automation-and-fractional-native-placement-matched-at-44100",
     "branch": "develop",

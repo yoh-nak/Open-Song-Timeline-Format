@@ -4084,6 +4084,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 同一命令还检查 44.1 kHz 的原生放置。单声道检测信号从精确的 2.5 帧开始，在第 3 帧使用首个插值样本。两套 SDK 解析已保存的 WAV 裁剪范围和设备曲线，并逐字节核对检测信号与输出 PCM。
 
+用 `--export-automation DIRECTORY` 保存回放证据。两个采样率目录各包含 `source.ostfp`、`curve.json` 和 `output.f32le`。使用同一脚本，传入 CLAP 参考宿主和模块并指定 `--verify-automation DIRECTORY`，即可在新进程中重新打开每个 OSTFP 并核对事件与 PCM。验证使用已构建的 TypeScript SDK。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

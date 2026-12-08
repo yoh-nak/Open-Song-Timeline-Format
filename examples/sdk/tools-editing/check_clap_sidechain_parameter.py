@@ -282,7 +282,16 @@ def read_saved_sidechain_curve(package, production, binding, backend, sample_rat
     return curve
 
 
-def check_saved_sidechain_curve(command, directory, compare_js, *, sample_rate=48_000):
+def replay_saved_sidechain_curve_js(saved, command, channel_id, device_id, frames, sample_rate):
+    with TemporaryDirectory() as scratch:
+        options = [Path(scratch) / "observation.json", str(frames), str(sample_rate)] if sample_rate != 48_000 else []
+        result = subprocess.run(["node", str(HERE / "replay-clap-sidechain.mjs"), saved, *command[:2],
+                                 channel_id, device_id, *options, "--saved-automation"], stdout=subprocess.PIPE,
+                                check=True, timeout=30)
+    return json.loads(result.stdout)
+
+
+def check_saved_sidechain_curve(command, directory, compare_js, *, sample_rate=48_000, evidence=None):
     native = sample_rate != 48_000
     if native:
         command = [*command, str(sample_rate)]
@@ -328,7 +337,7 @@ def check_saved_sidechain_curve(command, directory, compare_js, *, sample_rate=4
         sidechain_region=sidechain_region, source_pcm16=struct.pack(f"<{len(source_samples)}h", *source_samples),
         program_pcm16=struct.pack(f"<{len(program_samples)}h", *program_samples), program_region=program_region,
     )
-    saved = directory / f"sidechain-automation-{sample_rate}.ostfp"
+    saved = directory / f"sidechain-automation-{sample_rate}.ostfp" if evidence is None else evidence / "source.ostfp"
     saved.write_bytes(data)
     reopened_data = saved.read_bytes()
     package = inspect_edition_ostfp(reopened_data, LIMITS)
@@ -365,12 +374,7 @@ def check_saved_sidechain_curve(command, directory, compare_js, *, sample_rate=4
         assert whole == split and whole != program
         assert {row["id"]: row["value"] for row in player.snapshot()["parameters"]} == {"threshold": -15, "ratio": 3}
     if compare_js:
-        observation_path = saved.with_suffix(".json")
-        options = [observation_path, str(frames), str(sample_rate)] if native else []
-        result = subprocess.run(["node", str(HERE / "replay-clap-sidechain.mjs"), saved, *command[:2],
-                                 binding.channel_id, binding.device_id, *options, "--saved-automation"],
-                                stdout=subprocess.PIPE, check=True, timeout=30)
-        observed = json.loads(result.stdout)
+        observed = replay_saved_sidechain_curve_js(saved, command, binding.channel_id, binding.device_id, frames, sample_rate)
         assert (observed["channelId"], observed["deviceId"], observed["link"]) == (
             binding.channel_id, binding.device_id, route,
         )
@@ -382,6 +386,48 @@ def check_saved_sidechain_curve(command, directory, compare_js, *, sample_rate=4
             assert observed["detector"]["mixed"] == identity(struct.pack("<8f", *detector))
             assert observed["program"]["mixed"] == identity(pack_stereo(program))
     assert saved.read_bytes() == data
+    if evidence is not None:
+        pcm = pack_stereo(whole)
+        (evidence / "output.f32le").write_bytes(pcm)
+        (evidence / "curve.json").write_text(json.dumps({
+            "format": "OSTF-CLAP-Saved-Sidechain-Curve-1",
+            "archive": identity(data), "sampleRate": sample_rate, "frames": frames,
+            "channelId": binding.channel_id, "deviceId": binding.device_id,
+            "events": [{"frameOffset": offset, "thresholdDbFs": threshold, "ratio": ratio}
+                       for offset, threshold, ratio in curve],
+            "capture": {"encoding": "float32le-interleaved", "channels": 2, **identity(pcm)},
+        }, indent=2) + "\n", encoding="utf-8")
+
+
+def verify_saved_sidechain_automation(command, directory):
+    for sample_rate in (48_000, 44_100):
+        evidence = directory / str(sample_rate)
+        saved = evidence / "source.ostfp"
+        output = evidence / "output.f32le"
+        receipt = json.loads((evidence / "curve.json").read_bytes())
+        frames = receipt["frames"]
+        if (receipt["format"] != "OSTF-CLAP-Saved-Sidechain-Curve-1" or receipt["sampleRate"] != sample_rate
+                or type(frames) is not int or not 1 <= frames <= 8192):
+            raise ValueError("Invalid saved sidechain evidence header")
+        if saved.stat().st_size > LIMITS.max_archive_bytes or receipt["archive"] != identity(saved.read_bytes()):
+            raise ValueError("Saved sidechain OSTFP identity differs from the evidence")
+        if output.stat().st_size != frames * 8:
+            raise ValueError("Saved sidechain PCM length differs from the evidence")
+        pcm = output.read_bytes()
+        if receipt["capture"] != {
+            "encoding": "float32le-interleaved", "channels": 2, **identity(pcm),
+        }:
+            raise ValueError("Saved sidechain PCM identity or layout differs from the evidence")
+        replayed = replay_saved_sidechain_curve_js(
+            saved, command, receipt["channelId"], receipt["deviceId"], frames, sample_rate,
+        )
+        events = [{"frameOffset": offset, "thresholdDbFs": threshold, "ratio": ratio}
+                  for offset, threshold, ratio in replayed["curve"]]
+        if events != receipt["events"]:
+            raise ValueError("Reopened saved sidechain curve differs from the evidence")
+        if b64decode(replayed["pcm"], validate=True) != pcm:
+            raise ValueError("Replay PCM differs from the saved sidechain evidence")
+        print(f"Fresh CLAP process verified {len(events)} saved curve points and {frames} stereo frames at {sample_rate} Hz.")
 
 
 def choose_effect_preview(package, production, binding, inventory, frames):
@@ -1218,21 +1264,34 @@ def main():
     parser.add_argument("module", type=Path)
     parser.add_argument("--checkpoint", action="store_true", help="also save, reopen and undo an OSTFP checkpoint")
     parser.add_argument("--saved-automation", action="store_true", help="reopen and render paired OSTFP automation lanes")
+    parser.add_argument("--export-automation", type=Path, help="save automation replay evidence to a new directory")
+    parser.add_argument("--verify-automation", type=Path, help="reopen exported automation evidence in a fresh CLAP host")
     parser.add_argument("--compare-js", action="store_true", help="compare the checkpoint replay with the built JavaScript SDK")
     parser.add_argument("--export-replay", type=Path, help="write the verified replay to a new directory")
     args = parser.parse_args()
-    if args.compare_js and not (args.checkpoint or args.saved_automation):
-        parser.error("--compare-js requires --checkpoint or --saved-automation")
+    if args.compare_js and not (args.checkpoint or args.saved_automation or args.export_automation is not None):
+        parser.error("--compare-js requires --checkpoint, --saved-automation or --export-automation")
     if args.export_replay is not None and (not args.checkpoint or args.export_replay.exists()):
         parser.error("--export-replay requires --checkpoint and a new directory")
     command = [args.probe.resolve(strict=True), args.module.resolve(strict=True), "--sidechain-parameter-session"]
+    if args.verify_automation is not None:
+        if args.checkpoint or args.saved_automation or args.export_automation is not None:
+            parser.error("--verify-automation reopens existing evidence on its own")
+        verify_saved_sidechain_automation(command, args.verify_automation)
+        return
     with open_sidechain(command) as backend:
         check_catalog(backend)
     print("CLAP threshold and ratio matched the OSTF Tools catalog, Apply, Undo and both detector PCM cases.")
-    if args.saved_automation:
+    if args.saved_automation or args.export_automation is not None:
+        if args.export_automation is not None:
+            args.export_automation.mkdir()
         with TemporaryDirectory() as directory:
-            check_saved_sidechain_curve(command, Path(directory), args.compare_js)
-            check_saved_sidechain_curve(command, Path(directory), args.compare_js, sample_rate=44_100)
+            for sample_rate in (48_000, 44_100):
+                evidence = None if args.export_automation is None else args.export_automation / str(sample_rate)
+                if evidence is not None:
+                    evidence.mkdir()
+                check_saved_sidechain_curve(command, Path(directory), args.compare_js,
+                                            sample_rate=sample_rate, evidence=evidence)
         print("Saved paired sidechain automation matched direct C++ in an eight-frame block and a 3/1/4 split.")
         if args.compare_js:
             print("The TypeScript SDK resolved the same saved automation and reproduced the same CLAP PCM.")

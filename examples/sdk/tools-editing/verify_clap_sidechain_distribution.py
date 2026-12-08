@@ -18,12 +18,14 @@ def verify_distribution(probe, module, output, host_build):
     output.mkdir()
     replay = output / "sidechain-replay"
     host_run = output / "sidechain-host-run"
+    automation = output / "sidechain-automation"
 
     def run(script, *arguments):
         subprocess.run([sys.executable, "-B", HERE / script, *arguments], check=True, timeout=150)
 
-    run("check_clap_sidechain_parameter.py", probe, module, "--checkpoint", "--compare-js", "--saved-automation",
-        "--export-replay", replay)
+    run("check_clap_sidechain_parameter.py", probe, module, "--checkpoint", "--compare-js",
+        "--export-automation", automation, "--export-replay", replay)
+    run("check_clap_sidechain_parameter.py", probe, module, "--verify-automation", automation)
     native_frames = check_native_region_capture(replay / "native-detector-regions")
     print(f"Offline verification matched {native_frames} multi-Region frames and refused altered evidence.")
     tempo_frames = check_native_region_capture(replay / "native-detector-tempo-change")
@@ -53,6 +55,15 @@ def verify_distribution(probe, module, output, host_build):
     assert native_receipt["capture"]["frames"] == fractional_frames and native_receipt["byteIdenticalToReference"]
     with TemporaryDirectory() as temporary:
         folder = Path(temporary)
+        edited_curve = copytree(automation, folder / "edited-automation")
+        curve_path = edited_curve / "48000" / "curve.json"
+        curve = json.loads(curve_path.read_bytes())
+        curve["events"][0]["ratio"] += 1
+        curve_path.write_text(json.dumps(curve), encoding="utf-8")
+        replay_test = [sys.executable, "-B", HERE / "check_clap_sidechain_parameter.py", probe, module,
+                       "--verify-automation", edited_curve]
+        mismatch = subprocess.run(replay_test, capture_output=True, timeout=30)
+        assert mismatch.returncode and b"Reopened saved sidechain curve differs" in mismatch.stderr
         request = folder / "bad-request.json"
         pcm = folder / "unexpected.f32le"
         observation = folder / "unexpected.json"

@@ -681,11 +681,12 @@ bool check_dense_sidechain_automation(const clap_plugin_t* plugin) {
         !reference.process_sidechain_planar(ref_inputs, ref_outputs, frames, 2, ref_key, 1, curve.data(), curve.size()))
         return false;
 
+    struct Parameters {
+        std::array<clap_event_param_value_t, 2 * frames> events{};
+        uint32_t count{};
+    };
     const auto render = [&](uint32_t offset, uint32_t length) {
-        struct Parameters {
-            std::array<clap_event_param_value_t, 2 * frames> events{};
-            uint32_t count{};
-        } values;
+        Parameters values;
         for (uint32_t frame = 0; frame < length; ++frame) {
             const auto& point = curve[offset + frame];
             values.events[values.count++] = event(frame, point.threshold_db);

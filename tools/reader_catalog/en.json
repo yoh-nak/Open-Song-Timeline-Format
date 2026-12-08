@@ -1,4 +1,6 @@
 {
+  "保存済みサイドチェインの再生証跡を持ち運ぶ": "Make saved sidechain replay evidence portable",
+  "OSTFP、フレームごとの変更と出力PCMを記録し、別のCLAPプロセスで開き直して照合する。": "Record the OSTFP, frame-aligned changes and output PCM, and verify them in a fresh CLAP process.",
   "44.1 kHzの素材配置とサイドチェイン曲線を同時に照合する": "Verify native placement with saved sidechain curves at 44.1 kHz",
   "半端なフレーム位置から始まる検出信号を補間し、保存済みのしきい値・レシオと合わせて両SDKから再生する。": "Interpolate a detector that starts between frames and replay it with the saved threshold and ratio through both SDKs.",
   "PythonとTypeScriptで保存済みのサイドチェイン曲線を照合する": "Verify saved sidechain curves with Python and TypeScript",

@@ -4084,6 +4084,8 @@ Compila el SDK de TypeScript con `npm --prefix sdk/typescript run build` y añad
 
 El mismo comando comprueba la colocación nativa a 44,1 kHz. El detector mono empieza en la posición exacta 2,5 y usa su primera muestra interpolada en el fotograma 3. Ambos SDK resuelven el recorte WAV y la curva del dispositivo guardados y comparan byte por byte el detector y el PCM de salida.
 
+Usa `--export-automation DIRECTORY` para guardar las pruebas de reproducción. Las dos carpetas por frecuencia contienen `source.ostfp`, `curve.json` y `output.f32le`. Con `--verify-automation DIRECTORY`, el mismo script usa un host y módulo CLAP para reabrir cada paquete en un proceso nuevo y comparar sus eventos y su PCM. La verificación utiliza el SDK de TypeScript compilado.
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

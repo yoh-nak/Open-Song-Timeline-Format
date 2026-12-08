@@ -3937,6 +3937,8 @@ Build the TypeScript SDK with `npm --prefix sdk/typescript run build`, then add 
 
 The same command also checks native placement at 44.1 kHz. The mono detector starts at exact frame 2.5 and uses its first interpolated sample at frame 3. Both SDKs resolve the saved WAV crop and device curve and compare the detector signal and output PCM byte for byte.
 
+Use `--export-automation DIRECTORY` to save replay evidence. The two rate directories contain `source.ostfp`, `curve.json` and `output.f32le`. Run the same script with `--verify-automation DIRECTORY` and a CLAP reference host and module to reopen each archive in a fresh process and compare the event plan and PCM. The TypeScript SDK must be built for verification.
+
 <a id="clap-sidechain-controls"></a>
 
 ### Automate and save the sidechain settings

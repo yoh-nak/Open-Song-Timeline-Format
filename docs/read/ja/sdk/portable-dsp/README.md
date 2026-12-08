@@ -4084,6 +4084,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 同じコマンドで44.1 kHzのネイティブ配置も確認します。モノの検出信号は厳密には2.5フレームから始まり、最初の補間サンプルはフレーム3で使います。両SDKで保存済みのWAV切り出しとデバイスのカーブを解決し、検出信号と出力PCMをバイト単位で比較します。
 
+`--export-automation DIRECTORY` で再生証跡を保存できます。サンプルレートごとのフォルダーに `source.ostfp`、`curve.json`、`output.f32le` が入ります。同じスクリプトにCLAP参照ホストとモジュールを渡し、`--verify-automation DIRECTORY` を指定すると、別プロセスでOSTFPを開き直し、イベントの配置とPCMを照合します。検証にはビルド済みのTypeScript SDKを使います。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

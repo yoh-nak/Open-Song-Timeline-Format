@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2597
+[All entries](PROGRESS.md) · 2501–2598
+
+<a id="保存済みサイドチェインの再生証跡を持ち運ぶ"></a>
+## Make saved sidechain replay evidence portable
+
+Record the OSTFP, frame-aligned changes and output PCM, and verify them in a fresh CLAP process.
 
 <a id="441-khzの素材配置とサイドチェイン曲線を同時に照合する"></a>
 ## Verify native placement with saved sidechain curves at 44.1 kHz
