@@ -1,4 +1,6 @@
 {
+  "サイドチェイン検証に使用したコミットとバイナリを記録する": "Record the Git commit and binaries used for sidechain verification",
+  "CIのサイドチェイン成果物にGitコミット、OS、CPUアーキテクチャ、使用した2つのバイナリのSHA-256を記録するようにした。Windowsで実ファイルから求めたハッシュと一致し、異なるコミット、OSの重複、不正な識別情報を照合時に拒否した。正式リリースは保留。": "CI sidechain artifacts now record the Git commit, platform, CPU architecture and SHA-256 of both native binaries. The hashes matched the Windows files independently. Comparison rejected a different commit, duplicate platform and invalid identity. Formal release held.",
   "長いPCM24サイドチェイン測定も環境間で照合する": "Compare long PCM24 sidechain measurements across platforms",
   "8,201フレームのPCM24測定について、入力・検出・出力WAV、6件の変化計画、257・4,096フレームの再レンダー結果をCIで保存し、環境間の照合対象にした。Windowsで独立した2組は出力が一致し、再レンダー記録の改変や測定データの欠落は検出された。正式リリースは保留。": "CI now retains the input, detector and output WAVs for the 8,201-frame PCM24 measurement, the six-event curve and the replays with 257- and 4,096-frame blocks for platform comparison. Two independent Windows runs matched. Verification rejected a changed replay summary and a missing capture. Formal release held.",
   "ブロック長を変えてサイドチェインの再レンダーを照合する": "Compare sidechain replays at different processing block lengths",

@@ -5,6 +5,7 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import struct
 import wave
 
@@ -50,6 +51,26 @@ def _read_pcm24_automation(directory):
     return {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **replay}
 
 
+def _read_producer(path):
+    producer = read_measurement_json(path)
+    if (not isinstance(producer, dict) or type(producer.get("version")) is not int or producer["version"] != 1
+            or not isinstance(producer.get("sourceCommit"), str)
+            or not re.fullmatch("[0-9a-f]{40}", producer["sourceCommit"])
+            or any(not isinstance(producer.get(field), str) or not producer[field]
+                   for field in ("platform", "architecture"))):
+        raise ValueError("Invalid sidechain producer metadata.")
+    binaries = producer.get("binaries")
+    if not isinstance(binaries, dict) or binaries.keys() != {"library", "inspector"}:
+        raise ValueError("Expected a producer identity for the library and WAV inspector.")
+    for record in binaries.values():
+        if (not isinstance(record, dict) or not isinstance(record.get("name"), str) or not record["name"]
+                or any(character in record["name"] for character in "/\\:")
+                or type(record.get("byteLength")) is not int or record["byteLength"] < 1
+                or not isinstance(record.get("sha256"), str) or not re.fullmatch("[0-9a-f]{64}", record["sha256"])):
+            raise ValueError("Invalid native binary identity in sidechain producer metadata.")
+    return producer
+
+
 def read_capture(directory, *, require_pcm24_automation=False):
     plan_path = directory / "curve.json"
     plan = read_measurement_json(plan_path)
@@ -84,6 +105,9 @@ def read_capture(directory, *, require_pcm24_automation=False):
     pcm24 = directory / "pcm24-automation"
     if require_pcm24_automation or pcm24.exists():
         summary["pcm24Automation"] = _read_pcm24_automation(pcm24)
+    producer = directory / "producer.json"
+    if producer.exists():
+        summary["producer"] = _read_producer(producer)
     return summary
 
 
@@ -91,14 +115,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captures", type=Path, nargs="+", help="Directories containing retained CI measurements")
     parser.add_argument("--require-pcm24-automation", action="store_true", help="Require the block-boundary capture")
+    parser.add_argument("--require-source-commit", help="Require this Git commit in every producer record")
+    parser.add_argument("--require-platform", action="append", default=[],
+                        help="Require one capture for this platform; repeat to check a complete platform set")
     options = parser.parse_args()
+    if options.require_source_commit is not None and not re.fullmatch("[0-9a-f]{40}", options.require_source_commit):
+        parser.error("--require-source-commit requires a full Git commit SHA.")
     captures = {}
     expected = expected_pcm24 = None
+    observed_platforms = []
+    source_commit = options.require_source_commit
     for directory in options.captures:
         try:
             if directory.name in captures:
                 raise ValueError("Use distinct capture directory names.")
             observed = read_capture(directory, require_pcm24_automation=options.require_pcm24_automation)
+            producer = observed.get("producer")
+            if producer is None and (options.require_source_commit or options.require_platform):
+                raise ValueError("Missing required sidechain producer metadata.")
+            if producer is not None:
+                if source_commit is None:
+                    source_commit = producer["sourceCommit"]
+                if producer["sourceCommit"] != source_commit:
+                    raise ValueError("The sidechain producer reports a different source commit.")
+                observed_platforms.append(producer["platform"])
             measurement = (observed["curveSha256"], *(
                 (observed[kind]["fileIdentities"]["program"], observed[kind]["fileIdentities"]["detector"],
                  observed[kind]["pcm16"]) for kind in ("fixed", "automated")
@@ -115,6 +155,8 @@ def main():
         except (KeyError, TypeError, ValueError, OSError, RuntimeError, wave.Error, EOFError, struct.error) as error:
             parser.exit(1, f"{directory.name}: {error}\n")
         captures[directory.name] = observed
+    if options.require_platform and sorted(observed_platforms) != sorted(options.require_platform):
+        parser.exit(1, "Sidechain captures do not match the required platform set.\n")
     print(json.dumps({"captures": captures}, indent=2))
 
 

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2622
+[Todos los registros](PROGRESS.md) · 2601–2623
+
+<a id="サイドチェイン検証に使用したコミットとバイナリを記録する"></a>
+## Registrar el commit y los binarios usados en la verificación de cadena lateral
+
+Los artefactos de cadena lateral de CI registran el commit de Git, la plataforma, la arquitectura y el SHA-256 de los dos binarios nativos. Los hashes coincidieron con los archivos de Windows y la comparación rechazó otro commit, una plataforma duplicada y una identidad inválida. La publicación formal sigue en pausa.
 
 <a id="長いpcm24サイドチェイン測定も環境間で照合する"></a>
 ## Comparar mediciones largas de cadena lateral PCM24 entre plataformas

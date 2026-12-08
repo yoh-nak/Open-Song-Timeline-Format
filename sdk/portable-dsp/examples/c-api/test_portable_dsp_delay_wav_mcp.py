@@ -9,6 +9,8 @@ import json
 import math
 import os
 from pathlib import Path
+import platform
+import re
 from shutil import copyfile
 import struct
 import subprocess
@@ -23,6 +25,21 @@ from jsonschema import Draft202012Validator
 import portable_dsp_delay_inspect_mcp as comparison_client
 from portable_dsp_native import load_library
 from portable_dsp_sidechain_fixture import write_sidechain_fixture
+
+
+def record_sidechain_producer(directory, source_commit, library, inspector):
+    binaries = {}
+    for role, path in (("library", library), ("inspector", inspector)):
+        digest = sha256()
+        with path.open("rb") as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                digest.update(chunk)
+            binaries[role] = {"name": path.name, "byteLength": source.tell(), "sha256": digest.hexdigest()}
+    producer = {
+        "version": 1, "sourceCommit": source_commit, "platform": platform.system(),
+        "architecture": platform.machine(), "binaries": binaries,
+    }
+    (directory / "producer.json").write_text(json.dumps(producer, indent=2) + "\n", encoding="utf-8")
 
 
 def check_wav_effect_profiles(tools):
@@ -1887,9 +1904,14 @@ if __name__ == "__main__":
     parser.add_argument("--without-band-pass", action="store_true")
     parser.add_argument("--without-planar-chain", action="store_true")
     parser.add_argument("--sidechain-evidence", type=Path, help="Retain the verified sidechain reports and WAVs in a new directory")
+    parser.add_argument("--sidechain-source-commit", help="Record the build's Git commit and the native binary identities")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
+    if options.sidechain_source_commit is not None and (
+        options.sidechain_evidence is None or not re.fullmatch("[0-9a-f]{40}", options.sidechain_source_commit)
+    ):
+        parser.error("--sidechain-source-commit requires --sidechain-evidence and a full Git commit SHA.")
     if options.sidechain_evidence is not None:
         if options.inspect_adapter is None or options.delay_only or options.without_compressor:
             parser.error("--sidechain-evidence requires the inspector and current compressor.")
@@ -1938,3 +1960,6 @@ if __name__ == "__main__":
             if not without_sine:
                 check_sine_chain(library, options.inspect_adapter.resolve(strict=True),
                                  options.wav_tool.resolve(strict=True), directory)
+            if options.sidechain_source_commit is not None:
+                record_sidechain_producer(options.sidechain_evidence, options.sidechain_source_commit,
+                                          library, options.wav_tool.resolve(strict=True))

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2622
+[All entries](PROGRESS.md) · 2601–2623
+
+<a id="サイドチェイン検証に使用したコミットとバイナリを記録する"></a>
+## Record the Git commit and binaries used for sidechain verification
+
+CI sidechain artifacts now record the Git commit, platform, CPU architecture and SHA-256 of both native binaries. The hashes matched the Windows files independently. Comparison rejected a different commit, duplicate platform and invalid identity. Formal release held.
 
 <a id="長いpcm24サイドチェイン測定も環境間で照合する"></a>
 ## Compare long PCM24 sidechain measurements across platforms

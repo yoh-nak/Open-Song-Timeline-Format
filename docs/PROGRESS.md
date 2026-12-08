@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サイドチェイン検証に使用したコミットとバイナリを記録する
+
+CIのサイドチェイン成果物にGitコミット、OS、CPUアーキテクチャ、使用した2つのバイナリのSHA-256を記録するようにした。Windowsで実ファイルから求めたハッシュと一致し、異なるコミット、OSの重複、不正な識別情報を照合時に拒否した。正式リリースは保留。
+
 ## 長いPCM24サイドチェイン測定も環境間で照合する
 
 8,201フレームのPCM24測定について、入力・検出・出力WAV、6件の変化計画、257・4,096フレームの再レンダー結果をCIで保存し、環境間の照合対象にした。Windowsで独立した2組は出力が一致し、再レンダー記録の改変や測定データの欠落は検出された。正式リリースは保留。

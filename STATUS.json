@@ -1,12 +1,22 @@
 {
+  "portableDspSidechainProducerProvenance": {
+    "status": "producer-metadata-recording-and-negative-checks-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "103cf9e9ac4f4ee49cd55a54419c63ad27ba4eba",
+    "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
+    "verification": "Local Windows records for a native replay fixture matched independent hashes and byte lengths of the installed MSVC library and WAV inspector. The comparison rejected a mixed source commit, a duplicate Windows capture in a required Linux/Windows set, an invalid binary hash and a missing required producer. Older captures still pass without requiring producer metadata.",
+    "pending": "Hosted producer artifacts, macOS scheduling and independent DAW testing remain pending. Formal release held.",
+    "next": "Inspect the hosted WAV artifacts for their producer metadata and independently compare the new PCM24 captures from successful platform jobs."
+  },
   "portableDspPcm24SidechainPlatformEvidence": {
     "status": "pcm24-automation-artifact-comparison-verified-on-windows",
     "branch": "develop",
     "baseCommit": "2e123f6d93b38711ac0966727c02ae4be19a93f8",
     "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
     "verification": "Two independent Windows renders retained the full six-file PCM24 automation capture. The comparator checked the saved frame levels, curve, both replay block lengths and all three file identities. Both output WAVs had SHA-256 03a65a60536c17026c9f266d0906c004393224eb1ec1be7ea3f4b0c3e980d3ec. Strict comparison rejected a changed replay length and a missing PCM24 capture. Existing PCM16-only artifacts still replay without the new requirement.",
-    "pending": "Hosted PCM24 artifact uploads and comparison, macOS scheduling, and independent DAW testing remain pending. Formal release held.",
-    "next": "Download the new Linux and Windows PCM24 captures to compare them independently. Check macOS availability and the automatic comparison job."
+    "hostedVerification": "Downloaded Linux artifact 16161820688 and Windows artifact 16161467245 from run 48045675828. Independent Python -S replay verified both archived PCM24 captures and matched their complete output WAV identities, 8201 frames and replay block lengths 257 and 4096. Windows MSVC also recreated the retained Linux WAV exactly at both block lengths.",
+    "pending": "macOS scheduling, the full hosted comparison and independent DAW testing remain pending. Formal release held.",
+    "next": "Check macOS availability and the automatic comparison job. Retain the three-platform verification summary when available."
   },
   "portableDspSidechainReplayBlockLengths": {
     "status": "different-render-block-lengths-matched-on-windows",
