@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftExternalAdapterRootSelection": {
+    "status": "draft-adapter-discovers-and-selects-compatible-local-tool-on-windows",
+    "branch": "develop",
+    "baseCommit": "d729ad8c3e003ba53b6f71c914ac50901cdbdc3e",
+    "source": ["examples/sdk/tools-editing/check_draft_startup_adapter.py", "examples/sdk/tools-editing/host-framed-adapter.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Eighteen paired cases passed locally on Windows, with offline verification. In standalone Core and OSTFP, the Python adapter received ordered roots and a saved reference without a preselected candidate, inventoried four descriptors and selected 1.2.0 in the first compatible root before launch, edit, reopen and Undo.",
+    "pending": "Hosted runs and discovery by an independent DAW remain pending. Formal release held.",
+    "next": "Verify adapter discovery when the saved Tool is absent and when equal-precedence versions conflict."
+  },
   "toolsDiscoveryDraftAdapterSourceEvidence": {
     "status": "draft-framed-adapter-source-pinning-verified-on-windows",
     "branch": "develop",

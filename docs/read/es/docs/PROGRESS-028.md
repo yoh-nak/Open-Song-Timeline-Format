@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2721
+[Todos los registros](PROGRESS.md) · 2701–2722
+
+<a id="dawアダプター側でtoolを発見して編集を確定"></a>
+## Buscar una herramienta desde el adaptador de la DAW y aplicar una edición
+
+La prueba del adaptador externo ahora proporciona raíces de búsqueda y una referencia guardada para que el adaptador seleccione el candidato. Para Core independiente y OSTFP, se elige una versión compatible en la raíz prioritaria y se comprueban el inicio, la edición, la reapertura y deshacer.
 
 <a id="dawアダプターの検証記録をソースの版に結び付ける"></a>
 ## Vincular la evidencia del adaptador de la DAW a su revisión de código

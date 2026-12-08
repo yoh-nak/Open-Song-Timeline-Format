@@ -1269,7 +1269,9 @@ Añada --require-restart junto con --require-conflicts para iniciar un nuevo pro
 
 Indique el commit completo de la copia de trabajo con --source-commit al registrar y verificar el informe. El informe incluye huellas del comprobador, el anfitrión de referencia por tramas, el verificador de inicio y la herramienta de prueba. Para calcularlas se normalizan los finales CRLF a LF en estos archivos. CI toma el commit de la copia de trabajo y guarda el informe y los archivos en el artefacto del perfil de edición.
 
-Para una prueba en una DAW independiente, ejecute su búsqueda real de descriptores, la autorización y el inicio del proceso. Compruebe el acuerdo de capacidades en ejecución y use las funciones de vista previa, guardado, reapertura y deshacer de la DAW. Conserve la versión exacta y el registro de transacciones de la DAW con el informe. El comando de prueba proporciona un descriptor ya seleccionado y comprueba los resultados exportados. Los instaladores nativos y la identidad del editor requieren pruebas propias.
+Añada --require-discovery para pasar al adaptador raíces de búsqueda ordenadas y una referencia guardada, sin candidato preseleccionado. Informe en discoverySelection del ID, la versión, la prioridad de la raíz y el número de candidatos. El comprobador espera la versión compatible más alta de la primera raíz apta y valida el inicio, la edición, el guardado, la reapertura y deshacer.
+
+Para una prueba en una DAW independiente, ejecute su búsqueda real de descriptores, la autorización y el inicio del proceso. Compruebe el acuerdo de capacidades en ejecución y use las funciones de vista previa, guardado, reapertura y deshacer de la DAW. Conserve la versión exacta y el registro de transacciones de la DAW con el informe. El comando de prueba comprueba la selección declarada y los resultados exportados. Los instaladores del sistema y la identidad del editor requieren pruebas propias.
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### Preparar y publicar una herramienta en una raíz de búsqueda

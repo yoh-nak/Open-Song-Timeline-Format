@@ -33,6 +33,7 @@ DIAGNOSTICS = (
 FIXTURE = b"from pathlib import Path\nimport sys\nPath(sys.argv[1]).touch()\n"
 OPERATION = "edit-note-velocity"
 APPLY = "preview-apply"
+DISCOVER = "discover-and-apply"
 SCENARIOS = (*DIAGNOSTICS, APPLY)
 CONFLICTS = {"stale": "stale", "undo-conflict": "undo-stale"}
 CONFLICT_REVISIONS = {"stale": 2, "undo-conflict": 3}
@@ -42,7 +43,8 @@ SIDES = {"reference": "js", "adapter": "adapter"}
 def source_fingerprints():
     directory = Path(__file__).resolve().parent
     files = (Path(__file__).resolve(), directory / "check.py", directory / "host.mjs",
-             directory / "draft-stdio.mjs", directory / "resolve_approved_tool_startup.py", FRAMED_FIXTURE)
+             directory / "draft-stdio.mjs", directory / "resolve_approved_tool_startup.py",
+             directory / "scan_discovery_layout.py", directory / "select_discovered_tool.py", FRAMED_FIXTURE)
     return {path.name: sha256(path.read_bytes().replace(b"\r\n", b"\n")) for path in files}
 
 
@@ -68,11 +70,16 @@ def observe_case(command, root, project_name, project_bytes, scenario, host, ret
     elif diagnostic == "package-unavailable":
         executable.unlink()
     has_transaction = diagnostic != "host-feature-unavailable"
-    mode = scenario if accepted else APPLY if has_transaction else "unavailable"
+    mode = (APPLY if scenario == DISCOVER else scenario) if accepted else APPLY if has_transaction else "unavailable"
     marker = root / "tool-started"
     framed = {"candidate": candidate, "reference": saved, "approval": approval,
               "interpreter": sys.executable, "fixtureArgs": ["propose", str(marker)] if accepted else [str(marker)]}
     selection = fixture_selection(OPERATION, mode, False) | {"framedTool": framed}
+    if scenario == DISCOVER and host == "adapter":
+        for location, version in (("installed", "1.1.0"), ("installed", "2.0.0"), ("shared", "1.3.0")):
+            install(root / location, version, target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
+        selection["toolDiscovery"] = {"roots": [str(root / "installed"), str(root / "shared")], "target": TARGET}
+        del framed["candidate"]
     if scenario in CONFLICTS:
         concurrent = root / "competitor"
         concurrent.write_bytes(competitor)
@@ -98,7 +105,8 @@ def observe_case(command, root, project_name, project_bytes, scenario, host, ret
 
 def run_host(command, project, case, output):
     result = json.loads(subprocess.check_output([*command, project, case, output], timeout=35))
-    return {key: result[key] for key in ("status", "diagnostic", "undoDepth", "previewUndoDepth") if key in result}
+    fields = ("status", "diagnostic", "undoDepth", "previewUndoDepth", "discoverySelection")
+    return {key: result[key] for key in fields if key in result}
 
 
 def observe_restart(command, root, project, prior_case, host, conflict, *, sqlite=False, retained=None):
@@ -130,6 +138,15 @@ def check_case(project, project_bytes, output, marker, result, scenario, host, *
                sqlite=False, competitor=None, prior_revision=None):
     if output.resolve(strict=True) != output.absolute() or not output.is_dir():
         raise ValueError("expected a local case output directory")
+    if scenario == DISCOVER:
+        observed = check_accepted_case(project, project_bytes, output, marker, result, APPLY, host, sqlite=sqlite)
+        if host == "adapter":
+            selection = result.get("discoverySelection")
+            expected = {"toolId": reference()["toolId"], "version": "1.2.0", "rootRank": 0, "candidateCount": 4}
+            if selection != expected:
+                raise ValueError(f"{project.name}: unexpected Tool discovery selection {selection!r}")
+            observed["discoverySelection"] = selection
+        return observed
     if scenario not in DIAGNOSTICS:
         return check_accepted_case(project, project_bytes, output, marker, result, scenario, host,
                                    sqlite=sqlite, competitor=competitor, prior_revision=prior_revision)
@@ -195,11 +212,15 @@ def fixture_projects(conflicts):
     return {"ostf": json_bytes(core), "ostfp": ostfp}, competitors
 
 
+def case_scenarios(*, conflicts, discovery):
+    return SCENARIOS + (tuple(CONFLICTS) if conflicts else ()) + ((DISCOVER,) if discovery else ())
+
+
 def verify_retained(report, root, *, sqlite=False, restart=False):
     if report.get("reportVersion") != 1 or report.get("suite") != "draft-tools-startup":
         raise ValueError("unsupported startup report")
     projects, competitors = fixture_projects(report.get("conflictCases") is True)
-    scenarios = (*SCENARIOS, *CONFLICTS) if competitors else SCENARIOS
+    scenarios = case_scenarios(conflicts=bool(competitors), discovery=report.get("discoveryCases") is True)
     matrix = [(extension, scenario) for extension in projects for scenario in scenarios]
     for row, (extension, scenario) in zip(report["cases"], matrix, strict=True):
         if (row["format"], row["case"]) != (extension, scenario):
@@ -248,6 +269,7 @@ def main():
     parser.add_argument("--require-sqlite-checkpoint", action="store_true")
     parser.add_argument("--require-conflicts", action="store_true")
     parser.add_argument("--require-restart", action="store_true")
+    parser.add_argument("--require-discovery", action="store_true")
     parser.add_argument("--source-commit", help="Record or require the full source commit for the reference test")
     args = parser.parse_args()
     if args.source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
@@ -267,6 +289,8 @@ def main():
             parser.error("the report does not cover conflicting saves")
         if args.require_restart and report.get("restartAfterConflict") is not True:
             parser.error("the report does not cover restarting after conflicting saves")
+        if args.require_discovery and report.get("discoveryCases") is not True:
+            parser.error("the report does not cover discovery by the adapter")
         restart = report.get("restartAfterConflict") is True
         if restart and report.get("conflictCases") is not True:
             parser.error("restart evidence requires conflict cases in the report")
@@ -279,7 +303,7 @@ def main():
     if args.require_restart and not args.require_conflicts:
         parser.error("--require-restart requires --require-conflicts when generating evidence")
     projects, competitors = fixture_projects(args.require_conflicts)
-    scenarios = (*SCENARIOS, *CONFLICTS) if competitors else SCENARIOS
+    scenarios = case_scenarios(conflicts=bool(competitors), discovery=args.require_discovery)
     if args.artifacts:
         args.artifacts.mkdir()
         args.artifacts = args.artifacts.resolve(strict=True)
@@ -316,6 +340,8 @@ def main():
         report["adapterStorage"] = "sqlite"
     if args.require_conflicts:
         report["conflictCases"] = True
+    if args.require_discovery:
+        report["discoveryCases"] = True
     if args.require_restart:
         report["restartAfterConflict"] = True
         if args.require_sqlite_checkpoint:

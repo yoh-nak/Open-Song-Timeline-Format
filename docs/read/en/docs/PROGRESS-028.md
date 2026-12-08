@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2721
+[All entries](PROGRESS.md) · 2701–2722
+
+<a id="dawアダプター側でtoolを発見して編集を確定"></a>
+## Discover a Tool in the DAW adapter and apply an edit
+
+The external adapter test now supplies search roots and a saved reference so the adapter selects the candidate. For standalone Core and OSTFP, it selects a compatible version in the preferred root, then checks launch, edit, reopen and Undo.
 
 <a id="dawアダプターの検証記録をソースの版に結び付ける"></a>
 ## Link DAW adapter evidence to its source revision

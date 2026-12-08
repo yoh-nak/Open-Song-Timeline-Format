@@ -1213,7 +1213,9 @@ Add --require-restart with --require-conflicts to start a new host process after
 
 Pass the full checkout commit with --source-commit when recording and verifying the report. The report includes fingerprints of the checker, framed reference host, startup resolver and Tool fixture. Fingerprints normalize CRLF to LF in these source files. CI sets the commit from the checkout and puts the report and retained artifacts in the Editing Profile artifact.
 
-For an independent DAW run, exercise the DAW's actual descriptor scan, approval and process launch, verify its live capability agreement, then use the DAW's own preview, Save, reopen and Undo. Retain the DAW's build identity and transaction log with the report. The command fixture supplies a preselected descriptor and checks the exported results. Platform installers and publisher identity require separate evidence.
+Add --require-discovery to pass ordered search roots and a saved Tool reference without a preselected candidate to the adapter. Report the selected Tool ID, version, root rank and candidate count in discoverySelection. The checker expects the highest compatible version in the first eligible root and checks the subsequent launch, edit, Save, reopen and Undo.
+
+For an independent DAW run, exercise the DAW's actual descriptor scan, approval and process launch, verify its live capability agreement, then use the DAW's own preview, Save, reopen and Undo. Retain the DAW's build identity and transaction log with the report. The command fixture checks the reported selection and exported results. Platform installers and publisher identity require separate evidence.
 
 ### Stage and publish a Tool in a discovery root
 

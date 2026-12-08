@@ -9,12 +9,28 @@ from shutil import copyfile
 from draft_stdio import initialize_tool, json_bytes, propose_edit
 from host import FEATURE, HOST, SqliteProject, replace, run, sdk
 from resolve_approved_tool_startup import ToolStartupError, resolve_approved_entry_point
+from scan_discovery_layout import scan_roots
+from select_discovered_tool import select_tool
 
 
 async def run_adapter(project, selection, output, observation, *, sqlite=False):
     framed = selection["framedTool"]
-    candidate, reference = framed["candidate"], framed["reference"]
+    reference = framed["reference"]
     features = set() if selection["mode"] == "unavailable" else {FEATURE}
+    discovery = selection.get("toolDiscovery")
+    if discovery is not None:
+        roots = [Path(root) for root in discovery["roots"]]
+        inventory = scan_roots(roots, target=tuple(discovery["target"]))
+        selected = select_tool(inventory["candidates"], reference, HOST, features)
+        if selected["status"] != "selected":
+            raise ToolStartupError(selected["status"], "saved Tool reference could not be resolved")
+        candidate = selected["candidate"]
+        observation["discoverySelection"] = {
+            **{key: candidate[key] for key in ("toolId", "version", "rootRank")},
+            "candidateCount": len(inventory["candidates"]),
+        }
+    else:
+        candidate = framed["candidate"]
     entry = resolve_approved_entry_point(candidate, reference, HOST, features, framed.get("approval"))
     child = await asyncio.create_subprocess_exec(
         framed["interpreter"], str(entry), *framed.get("fixtureArgs", []),

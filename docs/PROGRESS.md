@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAWアダプター側でToolを発見して編集を確定
+
+外部アダプター試験に、検索先と保存済み参照を渡してアダプター側で候補を選ぶケースを追加した。単体CoreとOSTFPで、優先する検索先の互換版を選んでから、起動・編集・再読込・Undoを照合する。
+
 ## DAWアダプターの検証記録をソースの版に結び付ける
 
 外部アダプターの試験報告書にソースのコミットと参考実装・検証ツールのファイルハッシュを記録できるようにした。再検証時にコミットや照合対象のソースが違えば拒否する。DAW側で実行して記録する範囲も資料に追記した。
