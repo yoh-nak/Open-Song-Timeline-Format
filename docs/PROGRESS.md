@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## macOSで他のOSのサイドチェインを再生する
+
+LinuxとWindowsが保存したOSTFPを、配布検証のmacOS版CLAPホストで開き直す。3つのOSをそれぞれ再生先にして両サンプルレートを照合する。
+
 ## Windowsで他のOSのサイドチェインを再生する
 
 LinuxとmacOSが保存したOSTFPを、配布検証のWindows版CLAPホストで開き直す。両サンプルレートの照合結果を保存する。

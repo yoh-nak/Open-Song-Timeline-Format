@@ -1,4 +1,6 @@
 {
+  "macOSで他のOSのサイドチェインを再生する": "Reproducir en macOS proyectos de cadena lateral de otros sistemas",
+  "LinuxとWindowsが保存したOSTFPを、配布検証のmacOS版CLAPホストで開き直す。3つのOSをそれぞれ再生先にして両サンプルレートを照合する。": "Volver a abrir en el anfitrión CLAP de macOS los OSTFP guardados en Linux y Windows. Verificar ambas frecuencias con cada uno de los tres sistemas como destino de reproducción.",
   "Windowsで他のOSのサイドチェインを再生する": "Reproducir en Windows proyectos de cadena lateral de otros sistemas",
   "LinuxとmacOSが保存したOSTFPを、配布検証のWindows版CLAPホストで開き直す。両サンプルレートの照合結果を保存する。": "Volver a abrir en el anfitrión CLAP de Windows los OSTFP guardados en Linux y macOS. Guardar el registro de verificación de ambas frecuencias.",
   "GitHub Actions上で、macOSとWindowsのOSTFPを44.1 kHzと48 kHzで再生し、各8件の変更点とPCMの一致を確認した。": "GitHub Actions reprodujo los OSTFP de macOS y Windows a 44,1 y 48 kHz. Los ocho cambios y el PCM coincidieron en cada reproducción.",

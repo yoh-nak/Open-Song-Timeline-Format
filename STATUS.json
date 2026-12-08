@@ -1,4 +1,13 @@
 {
+  "savedClapSidechainAutomationMacosForeignReplay": {
+    "status": "macos-native-replay-of-foreign-ostfp-artifacts-wired-in-ci",
+    "branch": "develop",
+    "baseCommit": "7727d28e6422e9a9ea7fe1e94a273145f2faceaf",
+    "source": [".github/workflows/sdk-distribution.yml", "examples/sdk/tools-editing/check_clap_sidechain_parameter.py", "docs/PROGRESS.md"],
+    "verification": "The macOS replay shell syntax passed locally. A stubbed run checked Linux and Windows source paths and confirmed a failed first replay stops the job. The workflow adds macOS as the remaining destination for the same saved automation verifier.",
+    "pending": "Hosted native macOS replay of the Linux and Windows exports and independent DAW testing remain pending. Formal release held.",
+    "next": "Inspect all three destination jobs from the same GitHub run and verify each replay artifact contains its two foreign sources at both rates."
+  },
   "savedClapSidechainAutomationWindowsForeignReplay": {
     "status": "windows-native-replay-of-foreign-ostfp-artifacts-wired-in-ci",
     "branch": "develop",
@@ -9,13 +18,13 @@
     "next": "Confirm portable-dsp-clap-windows-foreign-replay verifies both sources at both rates, then decide whether to add native macOS replay to cover the remaining directions."
   },
   "savedClapSidechainAutomationReceiptValidation": {
-    "status": "invalid-saved-sidechain-events-rejected-on-windows",
+    "status": "invalid-saved-sidechain-events-rejected-on-all-three-reference-platforms",
     "branch": "develop",
     "baseCommit": "6e8f1afbbe6a1a7e266657556df08f76267d7809",
     "source": ["examples/sdk/tools-editing/check_clap_sidechain_evidence.py", "examples/sdk/tools-editing/verify_clap_sidechain_distribution.py", "docs/PROGRESS.md"],
     "verification": "The complete local Windows MSVC sidechain distribution run passed at both sample rates, including the new negative case replacing frame offset 1 with Boolean true. A focused evidence reader check rejected duplicate and out-of-range offsets, Boolean ratios and non-finite ratios, and accepted both original sample rates.",
-    "pending": "Hosted checks of the new negative case and independent DAW replay remain pending. Formal release held.",
-    "next": "Inspect distribution CI for the strict evidence validator, then automate the already verified Linux and macOS to Windows replay by uploading the Windows reference binaries and adding a Windows job that consumes both foreign exports."
+    "hostedVerification": "The complete distribution runs for Linux, macOS and Windows all passed in run 48021485398 on fd37d9502671fdd20e8c497e3c8a20e8aed15192, including the Boolean event offset rejection.",
+    "pending": "Independent DAW replay remains pending. Formal release held."
   },
   "savedClapSidechainAutomationForeignReplay": {
     "status": "linux-native-replay-of-macos-and-windows-ostfp-artifacts-verified-in-ci",

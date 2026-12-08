@@ -257,6 +257,13 @@ jobs:
           name: macos-clap-sidechain-evidence
           path: ${{ runner.temp }}/ostf-au-clap/sidechain-evidence/
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-clap-sidechain-macos-host
+          path: |
+            ${{ runner.temp }}/ostf-au-clap/adapter/portable_dsp_clap_test
+            ${{ runner.temp }}/ostf-au-clap/adapter/portable_dsp_sidechain_clap.clap
+          if-no-files-found: error
       - name: Verify mixed-format OSTFP save, reopen and Undo
         run: |
           work="$RUNNER_TEMP/ostf-au-clap"
@@ -746,6 +753,53 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: clap-sidechain-windows-foreign-replay
+          path: ${{ runner.temp }}/sidechain-foreign-replay/foreign-replay.txt
+          if-no-files-found: error
+
+  portable-dsp-clap-macos-foreign-replay:
+    needs: [portable-dsp-clap, tools-au-clap-reference, portable-dsp-clap-validator]
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-dsp-clap-sidechain-automation
+          path: ${{ runner.temp }}/sidechain-foreign-replay/linux/sidechain-automation
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-clap-sidechain-evidence
+          path: ${{ runner.temp }}/sidechain-foreign-replay/windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-dsp-clap-sidechain-macos-host
+          path: ${{ runner.temp }}/sidechain-foreign-replay/macos-host
+      - name: Replay Linux and Windows saved OSTFPs through native CLAP on macOS
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/sidechain-foreign-replay"
+          host="$work/macos-host/portable_dsp_clap_test"
+          module="$work/macos-host/portable_dsp_sidechain_clap.clap"
+          chmod u+x "$host"
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          npm --prefix sdk/typescript run build
+          shasum -a 256 "$host" "$module" | tee "$work/foreign-replay.txt"
+          for platform in linux windows; do
+            echo "Reopening ${platform} automation on macOS" | tee -a "$work/foreign-replay.txt"
+            python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py "$host" "$module" \
+              --verify-automation "$work/$platform/sidechain-automation" | tee -a "$work/foreign-replay.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clap-sidechain-macos-foreign-replay
           path: ${{ runner.temp }}/sidechain-foreign-replay/foreign-replay.txt
           if-no-files-found: error
 
