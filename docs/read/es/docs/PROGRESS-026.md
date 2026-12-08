@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2589
+[Todos los registros](PROGRESS.md) · 2501–2590
+
+<a id="python-apiのサンプルリンクを再生成する"></a>
+## Regenerar el enlace al ejemplo de la API de Python
+
+Actualiza el enlace a la conversión de Source Tick del ejemplo de mezcla y corrige la comparación de la referencia que falló en la CI de distribución.
 
 <a id="単体zipからportable-dspを組み込む手順を検証する"></a>
 ## Verificar la integración de Portable DSP desde el ZIP de código independiente

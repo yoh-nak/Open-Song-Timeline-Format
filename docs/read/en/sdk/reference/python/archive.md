@@ -3081,7 +3081,7 @@ read_core_source_frame_positions(source: bytes | bytearray, source_ticks: Sequen
 
 **Returns** `tuple[CoreSourceFramePosition, ...]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L1776) · [Operation contract](../../API_REFERENCE.md#map-saved-source-ticks-to-sample-frames) · [Usage example](../../../../../../examples/sdk/plan-portable-gain.py#L154)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L1776) · [Operation contract](../../API_REFERENCE.md#map-saved-source-ticks-to-sample-frames) · [Usage example](../../../../../../examples/sdk/plan-portable-gain.py#L169)
 
 ## read_ostfp_document_bytes
 

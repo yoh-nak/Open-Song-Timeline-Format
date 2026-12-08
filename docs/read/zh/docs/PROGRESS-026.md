@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2501–2589
+[全部记录](PROGRESS.md) · 2501–2590
+
+<a id="python-apiのサンプルリンクを再生成する"></a>
+## 重新生成 Python API 示例链接
+
+更新混音示例中已移动的 Source Tick 转换调用链接，修正 SDK 分发 CI 中失败的 API 参考比对。
 
 <a id="単体zipからportable-dspを組み込む手順を検証する"></a>
 ## 从独立源码 ZIP 验证 Portable DSP 集成

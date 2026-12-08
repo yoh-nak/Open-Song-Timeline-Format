@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2589
+[All entries](PROGRESS.md) · 2501–2590
+
+<a id="python-apiのサンプルリンクを再生成する"></a>
+## Regenerate the Python API example link
+
+Relink the saved Source Tick conversion call in the mixer example and fix the API reference comparison that failed in SDK distribution CI.
 
 <a id="単体zipからportable-dspを組み込む手順を検証する"></a>
 ## Verify Portable DSP integration from the standalone source ZIP

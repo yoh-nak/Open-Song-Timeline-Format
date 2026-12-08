@@ -1,4 +1,14 @@
 {
+  "pythonApiMixerExampleLinkRegenerated": {
+    "status": "distribution-api-reference-check-passed-locally-after-regeneration",
+    "branch": "develop",
+    "baseCommit": "ccc87b6c9551232f5dcdc8de3243a66793bab4a8",
+    "source": ["sdk/reference/python/archive.md", "examples/sdk/plan-portable-gain.py", "tools/check_public_api_index.mjs"],
+    "verification": "The hosted distribution checker flagged a stale Python archive reference; the example link to read_core_source_frame_positions had moved from line 154 to line 169. Windows reproduced it and passed the same API-index check after regeneration with Python 3.13.9. The four reader editions now point to the same call.",
+    "priorCI": "Run 48005568487 passed the Portable DSP standalone and CLAP jobs. Distribution jobs failed at the isolated package and candidate schema step; Ubuntu and Windows logs identified the stale Python reference.",
+    "pending": "The regenerated reference still needs a hosted full-distribution run. Formal release held.",
+    "next": "Confirm the hosted distribution jobs advance past the regenerated reference. Continue the planned standalone-versus-CLAP effect callback timing in sdk/portable-dsp/examples/clap/host_test.cpp."
+  },
   "portableDspPreparedProcessingSourcePackage": {
     "status": "standalone-source-zip-built-and-checked-on-windows",
     "branch": "develop",
