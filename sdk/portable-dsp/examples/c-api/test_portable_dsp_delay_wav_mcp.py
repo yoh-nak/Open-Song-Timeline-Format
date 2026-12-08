@@ -1451,7 +1451,7 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
                 for suffix in ("create_with_curve", "process_sidechain_curve_planar")
             )
             check_sidechain_compression_chain(command, directory, curve=curve, evidence=sidechain_evidence)
-            check_sidechain_pcm24_levels(command, directory, curve=curve, library=library)
+            check_sidechain_pcm24_levels(command, directory, curve=curve, library=library, evidence=sidechain_evidence)
     if not without_planar_chain:
         check_planar_inspection_chain(command, directory)
     if not without_hard_clip:
@@ -1663,7 +1663,7 @@ def check_sidechain_compression_chain(command, directory, *, curve, evidence=Non
     print("Measured fixed and available automated sidechain renders through separate MCP processes.")
 
 
-def check_sidechain_pcm24_levels(command, directory, *, curve, library):
+def check_sidechain_pcm24_levels(command, directory, *, curve, library, evidence=None):
     directory = directory / "sidechain-pcm24-measurement"
     directory.mkdir()
     command = [*command[:-1], directory]
@@ -1712,13 +1712,20 @@ def check_sidechain_pcm24_levels(command, directory, *, curve, library):
             "--attack-frames", "3", "--release-frames", "5", "--curve-plan", plan,
         ], timeout=60))
         verifier = Path(__file__).with_name("portable_dsp_wav_identity.py")
-        verified = json.loads(subprocess.check_output([
+        replay = subprocess.check_output([
             sys.executable, "-S", verifier, receipt, directory, "--replay-library", library,
             "--replay-block-frames", "257", "--replay-block-frames", "4096",
-        ], timeout=45))
+        ], timeout=45)
+        verified = json.loads(replay)
         assert verified["replayBlockFrames"] == [257, 4096]
         assert verified["verifiedLevels"] == expected_levels
         assert verified["replayedOutput"] == json.loads(receipt.read_bytes())["fileIdentities"]["output"]
+        if evidence is not None:
+            capture = evidence / "pcm24-automation"
+            capture.mkdir()
+            for name in ("program-3.wav", detector.name, "block-boundary-render.wav", plan.name, receipt.name):
+                copyfile(directory / name, capture / name)
+            (capture / "block-replay.json").write_bytes(replay)
         print("Recreated PCM24 sidechain automation across 257- and 4096-frame render blocks.")
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Replay saved three-frame sidechain measurements and compare their PCM output."""
+"""Compare retained PCM16 and PCM24 sidechain measurements across runs."""
 
 import argparse
 from hashlib import sha256
@@ -21,7 +21,36 @@ def _read_pcm16(path, channels):
         return tuple(struct.iter_unpack("<" + "h" * channels, payload))
 
 
-def read_capture(directory):
+def _read_pcm24_automation(directory):
+    report = read_measurement_json(directory / "block-boundary-report.json")
+    identities = verify_sidechain_wavs(report, directory)
+    if [identities[role]["name"] for role in ("program", "detector", "output")] != [
+        "program-3.wav", "detector.wav", "block-boundary-render.wav",
+    ]:
+        raise ValueError("Unexpected WAV roles in the PCM24 automation report.")
+    levels = verify_sidechain_levels(report, directory, identities)
+    if (levels != {"sampleRateHz": 44100, "channels": 1, "startFrame": 0, "frames": 8201, "windows": 3}
+            or report["comparison"]["framesPerWindow"] != 4100):
+        raise ValueError("Expected two 4100-frame PCM24 windows and the final frame at 44.1 kHz.")
+    audio = report["audioResult"]
+    if ("sourceContainerBits" in audio or "detectorContainerBits" in audio
+            or (audio.get("sampleBits"), audio.get("detectorSampleBits")) != (24, 16)
+            or (audio.get("attackFrames"), audio.get("releaseFrames")) != (3, 5)):
+        raise ValueError("Unexpected PCM24 automation settings.")
+    plan_path = directory / "block-boundary-curve.json"
+    plan = read_measurement_json(plan_path)
+    if report["sidechain"].get("curvePlan") != plan or [point["frame"] for point in plan["events"]] != [
+        0, 256, 257, 4095, 4096, 8200,
+    ]:
+        raise ValueError("Expected the saved PCM24 curve with the six boundary events.")
+    replay = read_measurement_json(directory / "block-replay.json")
+    if replay != {"verifiedFileIdentities": identities, "verifiedLevels": levels,
+                  "replayBlockFrames": [257, 4096], "replayedOutput": identities["output"]}:
+        raise ValueError("The PCM24 block-replay summary does not match the measured WAVs.")
+    return {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **replay}
+
+
+def read_capture(directory, *, require_pcm24_automation=False):
     plan_path = directory / "curve.json"
     plan = read_measurement_json(plan_path)
     source = _read_pcm16(directory / "program.wav", 2)
@@ -51,20 +80,25 @@ def read_capture(directory):
         if (levels["startFrame"], levels["frames"], levels["windows"]) != (0, 3, 3):
             raise ValueError("Expected three one-frame comparison windows.")
         observations[kind] = {"fileIdentities": identities, "pcm16": pcm}
-    return {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **observations}
+    summary = {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **observations}
+    pcm24 = directory / "pcm24-automation"
+    if require_pcm24_automation or pcm24.exists():
+        summary["pcm24Automation"] = _read_pcm24_automation(pcm24)
+    return summary
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captures", type=Path, nargs="+", help="Directories containing retained CI measurements")
+    parser.add_argument("--require-pcm24-automation", action="store_true", help="Require the block-boundary capture")
     options = parser.parse_args()
     captures = {}
-    expected = None
+    expected = expected_pcm24 = None
     for directory in options.captures:
         try:
             if directory.name in captures:
                 raise ValueError("Use distinct capture directory names.")
-            observed = read_capture(directory)
+            observed = read_capture(directory, require_pcm24_automation=options.require_pcm24_automation)
             measurement = (observed["curveSha256"], *(
                 (observed[kind]["fileIdentities"]["program"], observed[kind]["fileIdentities"]["detector"],
                  observed[kind]["pcm16"]) for kind in ("fixed", "automated")
@@ -73,6 +107,11 @@ def main():
                 expected = measurement
             if expected != measurement:
                 raise ValueError("Inputs, plan or rendered PCM16 differ from the first capture.")
+            if "pcm24Automation" in observed:
+                if expected_pcm24 is None:
+                    expected_pcm24 = observed["pcm24Automation"]
+                if expected_pcm24 != observed["pcm24Automation"]:
+                    raise ValueError("PCM24 automation evidence differs between captures.")
         except (KeyError, TypeError, ValueError, OSError, RuntimeError, wave.Error, EOFError, struct.error) as error:
             parser.exit(1, f"{directory.name}: {error}\n")
         captures[directory.name] = observed

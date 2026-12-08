@@ -1,4 +1,6 @@
 {
+  "長いPCM24サイドチェイン測定も環境間で照合する": "Comparar mediciones largas de cadena lateral PCM24 entre plataformas",
+  "8,201フレームのPCM24測定について、入力・検出・出力WAV、6件の変化計画、257・4,096フレームの再レンダー結果をCIで保存し、環境間の照合対象にした。Windowsで独立した2組は出力が一致し、再レンダー記録の改変や測定データの欠落は検出された。正式リリースは保留。": "CI conserva los WAV de entrada, detección y salida de la medición PCM24 de 8.201 tramas, la curva de seis eventos y las repeticiones con bloques de 257 y 4.096 tramas para la comparación. Coincidieron dos ejecuciones independientes en Windows. La verificación rechazó un resumen de repetición modificado y una captura ausente. La publicación formal sigue en pausa.",
   "ブロック長を変えてサイドチェインの再レンダーを照合する": "Comparar la reproducción de cadena lateral con distintas longitudes de bloque",
   "保存済みレポートから異なる処理ブロック長で再レンダーするオプションを追加した。WindowsでPCM24の8,201フレームを257・4,096フレームのブロック長で処理し、両方の境界と最終フレームに設定変更を置いても出力は完全に一致した。正式リリースは保留。": "Se añadió una opción para repetir una medición guardada con distintos tamaños de bloque. En Windows, la salida PCM24 de 8.201 tramas coincidió exactamente con bloques de 257 y 4.096 tramas y cambios en ambos límites y en la última trama. La publicación formal sigue en pausa.",
   "保存した設定からサイドチェインWAVを再生成して照合する": "Recrear y verificar WAV de cadena lateral con los ajustes guardados",

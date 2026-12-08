@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2621
+[Todos los registros](PROGRESS.md) · 2601–2622
+
+<a id="長いpcm24サイドチェイン測定も環境間で照合する"></a>
+## Comparar mediciones largas de cadena lateral PCM24 entre plataformas
+
+CI conserva los WAV de entrada, detección y salida de la medición PCM24 de 8.201 tramas, la curva de seis eventos y las repeticiones con bloques de 257 y 4.096 tramas para la comparación. Coincidieron dos ejecuciones independientes en Windows. La verificación rechazó un resumen de repetición modificado y una captura ausente. La publicación formal sigue en pausa.
 
 <a id="ブロック長を変えてサイドチェインの再レンダーを照合する"></a>
 ## Comparar la reproducción de cadena lateral con distintas longitudes de bloque

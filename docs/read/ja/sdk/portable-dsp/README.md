@@ -1234,6 +1234,8 @@ SDK配布CIは保存したWAVを再照合し、`curve.json`、`fixed.json`、`au
 python -S examples/c-api/portable_dsp_compare_sidechain_measurements.py ./linux ./windows ./macos
 ```
 
+現在のCI成果物の `pcm24-automation/` には、8,201フレームの入出力と検出用WAV、6件の変更を含む計画、257・4,096フレームのブロックでの再レンダー結果が入ります。`--require-pcm24-automation` を付けると、この記録も必須として照合します。
+
 サイドチェインを測る場合は `--sidechain key.wav` を追加します。フレーム位置を指定した設定変更も測るには `--curve-plan plan.json` を加えます。`--frames-per-window 1` を指定すると、しきい値とレシオが変わるサンプルを確認できます。レポートには検出用WAV名、渡した設定変更、処理対象の前後のピークとRMSが入ります。
 
 元と出力の同じフレーム範囲を比較します。出力WAVは測定の前に完成します。測定に失敗した場合も、指定した名前で出力WAVを開けます。

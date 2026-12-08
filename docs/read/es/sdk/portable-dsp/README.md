@@ -1234,6 +1234,8 @@ El trabajo `portable-dsp-sidechain-comparison` lee los artefactos de las tres pl
 python -S examples/c-api/portable_dsp_compare_sidechain_measurements.py ./linux ./windows ./macos
 ```
 
+Los artefactos actuales de CI también contienen `pcm24-automation/`. Usa `--require-pcm24-automation` para comparar los WAV de entrada, detección y salida de 8.201 tramas, la curva de seis eventos y las repeticiones con bloques de 257 y 4.096 tramas.
+
 Para medir la cadena lateral, añade `--sidechain key.wav`. Añade `--curve-plan plan.json` para medir una curva definida por fotogramas. Usa `--frames-per-window 1` para ver la muestra exacta donde cambian el umbral y la relación. El informe incluye el nombre del detector, el plan enviado y los picos y el RMS antes y después del procesamiento.
 
 La comparación cubre el mismo intervalo de fotogramas en ambos archivos. La exportación termina antes de la medición. Si falla la medición, el WAV exportado sigue disponible con el nombre indicado.

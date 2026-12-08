@@ -1234,6 +1234,8 @@ SDK 分发 CI 会重新核对保存的 WAV，并将它们与 `curve.json`、`fix
 python -S examples/c-api/portable_dsp_compare_sidechain_measurements.py ./linux ./windows ./macos
 ```
 
+当前 CI 构件还包含 `pcm24-automation/`。使用 `--require-pcm24-automation` 核对 8,201 帧的输入、检测与输出 WAV，包含六个事件的曲线，以及块长为 257 与 4,096 帧的重放记录。
+
 测量侧链处理时添加 `--sidechain key.wav`。如需测量按帧指定的曲线，再添加 `--curve-plan plan.json`。使用 `--frames-per-window 1` 可以查看阈值和压缩比改变的确切样本。报告包含检测文件名、提交的曲线以及处理前后的峰值和 RMS。
 
 比较两个文件中的同一帧范围。WAV 在测量前已写出。如果测量失败，仍可按指定的输出文件名打开 WAV。

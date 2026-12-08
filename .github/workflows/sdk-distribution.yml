@@ -1012,6 +1012,8 @@ jobs:
               --replay-block-frames 1 --replay-block-frames 2 \
               "$work/sidechain-evidence/$report.json" "$work/sidechain-evidence"
           done
+          python -S "$work/c-consumer/portable_dsp_compare_sidechain_measurements.py" \
+            --require-pcm24-automation "$work/sidechain-evidence"
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-sidechain-measurement-linux
@@ -1223,6 +1225,7 @@ jobs:
             python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py --replay-library $library `
               --replay-block-frames 1 --replay-block-frames 2 (Join-Path $directory "$report.json") $directory
           }
+          python -S sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py --require-pcm24-automation $directory
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-sidechain-measurement-${{ matrix.os }}
@@ -1249,6 +1252,7 @@ jobs:
         run: |
           work="$RUNNER_TEMP/sidechain-measurements"
           python -S sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py \
+            --require-pcm24-automation \
             "$work/portable-dsp-sidechain-measurement-linux" \
             "$work/portable-dsp-sidechain-measurement-windows-2022" \
             "$work/portable-dsp-sidechain-measurement-macos-15" \

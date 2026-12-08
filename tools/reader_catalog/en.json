@@ -1,4 +1,6 @@
 {
+  "長いPCM24サイドチェイン測定も環境間で照合する": "Compare long PCM24 sidechain measurements across platforms",
+  "8,201フレームのPCM24測定について、入力・検出・出力WAV、6件の変化計画、257・4,096フレームの再レンダー結果をCIで保存し、環境間の照合対象にした。Windowsで独立した2組は出力が一致し、再レンダー記録の改変や測定データの欠落は検出された。正式リリースは保留。": "CI now retains the input, detector and output WAVs for the 8,201-frame PCM24 measurement, the six-event curve and the replays with 257- and 4,096-frame blocks for platform comparison. Two independent Windows runs matched. Verification rejected a changed replay summary and a missing capture. Formal release held.",
   "ブロック長を変えてサイドチェインの再レンダーを照合する": "Compare sidechain replays at different processing block lengths",
   "保存済みレポートから異なる処理ブロック長で再レンダーするオプションを追加した。WindowsでPCM24の8,201フレームを257・4,096フレームのブロック長で処理し、両方の境界と最終フレームに設定変更を置いても出力は完全に一致した。正式リリースは保留。": "Added an option to replay a saved report at different processing block lengths. On Windows, the 8,201-frame PCM24 run matched exactly at 257 and 4,096 frames per block with changes at both block boundaries and the final frame. Formal release held.",
   "保存した設定からサイドチェインWAVを再生成して照合する": "Recreate and verify sidechain WAVs from saved settings",

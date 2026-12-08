@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2621
+[All entries](PROGRESS.md) · 2601–2622
+
+<a id="長いpcm24サイドチェイン測定も環境間で照合する"></a>
+## Compare long PCM24 sidechain measurements across platforms
+
+CI now retains the input, detector and output WAVs for the 8,201-frame PCM24 measurement, the six-event curve and the replays with 257- and 4,096-frame blocks for platform comparison. Two independent Windows runs matched. Verification rejected a changed replay summary and a missing capture. Formal release held.
 
 <a id="ブロック長を変えてサイドチェインの再レンダーを照合する"></a>
 ## Compare sidechain replays at different processing block lengths
