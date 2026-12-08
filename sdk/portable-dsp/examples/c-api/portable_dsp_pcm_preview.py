@@ -3,9 +3,27 @@
 
 import math
 
-from pcm16_wav import _open_pcm_wav, _read_pcm_blocks, quantize_pcm_samples, resolve_pcm_frame_range
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks, quantize_pcm_samples, resolve_pcm_frame_range
 
 MAX_PREVIEW_WINDOWS = 256
+
+
+def verify_pcm_levels(reader, width, channels, start, count, prefix, expected):
+    """Recompute peak and RMS from the already quantized samples of a WAV."""
+    scale = 1 << (min(width, 3) * 8 - 1)
+    peaks = [0] * channels
+    squares = [0] * channels
+    reader.setpos(start)
+    for block in _read_pcm_blocks(reader, count, width, channels, DEFAULT_BLOCK_FRAMES):
+        for index, value in enumerate(block):
+            channel = index % channels
+            sample = int(value * scale)
+            peaks[channel] = max(peaks[channel], abs(sample))
+            squares[channel] += sample * sample
+    peak = [value / scale for value in peaks]
+    rms = [math.sqrt(value / max(1, count)) / scale for value in squares]
+    if expected.get(f"{prefix}PeakLinear") != peak or expected.get(f"{prefix}RmsLinear") != rms:
+        raise ValueError(f"The {prefix} measurements differ from PCM at frame {start}.")
 
 
 def describe_pcm_plan_preview(renderer, *, name, description, plan_fields):

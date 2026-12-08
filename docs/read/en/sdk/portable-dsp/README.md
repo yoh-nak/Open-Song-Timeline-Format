@@ -1682,6 +1682,12 @@ python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libporta
 
 Add `--include-input-identities` to the preview to receive the WAV name and SHA-256, filter, cutoff and resolved frame range. Save the returned `inputIdentities` object to a JSON file and pass it as `--expected-input-identities` when rendering. Python uses `include_input_identities` and `expected_input_identities`, and local MCP uses `includeInputIdentities` and `expectedInputIdentities`. A mismatch or a source change during rendering leaves the destination unpublished. The identity covers the source and filter settings. It does not identify the native library build.
 
+Save the complete preview JSON, including `inputIdentities`, to check the result in another process. `verify_fixed_filter_preview.py` recalculates peak and RMS from both WAVs for the measured range and each window. `--replay-library` also rerenders with the specified Portable DSP C library and checks the exact output WAV bytes. Use replay when verification needs to distinguish audio with the same peak and RMS, such as a polarity reversal.
+
+```sh
+python examples/c-api/verify_fixed_filter_preview.py vocals.wav filtered.wav preview.json
+```
+
 The Python C ABI WAV examples reject inputs whose declared audio data length ends inside a frame. For example, stereo PCM16 requires four bytes per frame, so a data chunk declaring six bytes is rejected before rendering. The input is kept and no output is published. The format header must also declare the correct byte rate and frame size. Extensible PCM16 and packed PCM24 require all container bits to be valid. The 24-in-32 input profile permits 24 valid bits in a 32-bit container.
 
 #### Discover and apply the WAV low-pass over MCP

@@ -1622,6 +1622,16 @@ async def check_pcm24_fixed_filter_excerpts(call, tools, library, directory, fun
                 }})
                 assert reply.get("isError") and not rejected.exists(), reply
             files.update((receipt_json.name, bound.name, verified.name))
+            if encoding == "24-in-32":
+                preview_json = directory / f"{effect}-preview.json"
+                preview_json.write_text(json.dumps(levels), encoding="utf-8")
+                verifier = Path(__file__).with_name("verify_fixed_filter_preview.py")
+                checked = json.loads(subprocess.check_output([
+                    sys.executable, "-B", verifier, source, verified, preview_json, "--replay-library", library,
+                ]))
+                assert checked["replayed"] is True and checked["verifiedWindows"] == 2
+                assert checked["output"]["sha256"] == sha256(verified.read_bytes()).hexdigest()
+                files.add(preview_json.name)
             output_samples = [int.from_bytes(pcm[i:i + 3], "little", signed=True) for i in range(0, len(pcm), 3)]
             assert (levels["startFrame"], levels["frameCount"], levels["clippedSamples"]) == (2, 3, [0])
             assert levels["sampleBits"] == 24 and levels.get("sourceContainerBits") == receipt.get("sourceContainerBits")

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2743
+[Todos los registros](PROGRESS.md) · 2701–2744
+
+<a id="保存した固定フィルターのプレビューを別プロセスで検証"></a>
+## Verificar una vista previa guardada en otro proceso
+
+El JSON guardado y los WAV de entrada y salida permiten recalcular el pico y RMS del intervalo y de cada ventana. Una biblioteca instalada de Portable DSP puede repetir el renderizado con los mismos ajustes y comprobar todos los bytes del WAV de salida.
 
 <a id="固定フィルターのプレビューとwav書き出しを照合"></a>
 ## Vincular la vista previa de un filtro fijo con la exportación WAV

@@ -1,4 +1,13 @@
 {
+  "portableDspFixedCutoffOfflineVerification": {
+    "status": "saved-fixed-filter-preview-and-wav-replay-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "0ef439efce5dd7941227cafbcf3a25d1c8e915d8",
+    "source": ["sdk/portable-dsp/examples/c-api/verify_fixed_filter_preview.py", "sdk/portable-dsp/examples/c-api/portable_dsp_pcm_preview.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_high_pass_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows passed six high-pass tests, fifteen low-pass tests with one runtime-specific skip, and the stdio MCP WAV suite. The standalone command replayed output WAVs from both fixed-filter MCP calls using 24-in-32 source audio. Tests reject missing windows or wrong levels, and native replay rejects polarity reversal even when peak and RMS match.",
+    "pending": "Offline measurement verification covers dimensions, source identity, peak and RMS. Replay checks exact WAV bytes. Hosted run 48157616940 for the preceding milestone was queued. Linux and macOS remain unverified. Formal release held.",
+    "next": "Check the hosted WAV and SDK distribution jobs and evaluate which fixed-filter replay receipts should be retained as cross-platform artifacts."
+  },
   "portableDspFixedCutoffPreviewBinding": {
     "status": "fixed-filter-preview-binding-verified-on-windows",
     "branch": "develop",

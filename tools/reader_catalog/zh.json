@@ -1,4 +1,7 @@
 {
+  "A separate command checks saved fixed-filter preview levels against the source and output PCM. An optional replay renders with an installed C library and compares the complete WAV bytes, including changes that leave peak and RMS intact.": "独立命令可将保存的固定滤波预览电平与输入输出 PCM 进行核对。可选的重放会用已安装的 C 库重新渲染并比较 WAV 的全部字节，涵盖峰值和 RMS 不变时的差异。",
+  "保存した固定フィルターのプレビューを別プロセスで検証": "在另一进程中验证保存的固定滤波预览",
+  "保存済みのプレビューJSONと入力・出力WAVから、指定区間と各窓のピークとRMSを再計算できるようにした。Portable DSPのライブラリを指定すると同条件で再レンダーし、出力WAVの全バイトを照合できる。": "保存的预览 JSON 以及输入输出 WAV 可用于重新计算所选区间及各窗口的峰值和 RMS。已安装的 Portable DSP 库可使用相同设置重新渲染并核对输出 WAV 的每个字节。",
   "An export can require the source WAV identity, filter, cutoff and frame range from a fixed-filter preview. The CLI, Python and local MCP apply the same checks. The writer also checks the source again before publishing the output.": "导出可以要求使用固定滤波预览所记录的源 WAV 标识、滤波器、截止频率和帧范围。CLI、Python 和本地 MCP 执行相同的检查，写入器也会在发布输出前再次检查源文件。",
   "プレビューから入力WAVのSHA-256、フィルター種別、カットオフ、フレーム範囲を取得し、書き出し時に照合できるようにした。設定や素材が違う場合は出力せず、処理後の公開直前にも素材が変わっていないことを確認する。": "预览可以返回输入 WAV 的 SHA-256、滤波器、截止频率和帧范围，以便导出时核对。如果源文件或设置不一致，将不发布输出。写入器还会在发布前立即检查源文件是否发生变化。",
   "固定フィルターのプレビューとWAV書き出しを照合": "将固定滤波预览与 WAV 导出关联",

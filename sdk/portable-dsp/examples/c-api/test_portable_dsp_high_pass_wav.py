@@ -11,6 +11,7 @@ import wave
 
 from portable_dsp_filter_wav import process_pcm16_or_pcm24_wav
 from portable_dsp_high_pass_wav import preview_high_pass_wav, process_high_pass_wav
+from verify_fixed_filter_preview import verify_fixed_filter_preview
 
 
 class HighPassWavTests(unittest.TestCase):
@@ -105,6 +106,34 @@ class HighPassWavTests(unittest.TestCase):
                 process_high_pass_wav(library_path, self.source, destination, cutoff_hz=12000,
                                       expected_input_identities=identities)
         self.assertFalse(destination.exists())
+
+    def test_saved_preview_recomputes_levels_and_replays_exact_wav(self):
+        preview = preview_high_pass_wav(library_path, self.source, cutoff_hz=12000, frames_per_window=2,
+                                        include_input_identities=True, block_frames=2)
+        output = self.root / "verified.wav"
+        process_high_pass_wav(library_path, self.source, output, cutoff_hz=12000,
+                              expected_input_identities=preview["inputIdentities"], block_frames=1)
+        saved = self.root / "preview.json"
+        saved.write_text(json.dumps(preview), encoding="utf-8")
+        checker = Path(__file__).with_name("verify_fixed_filter_preview.py")
+        report = json.loads(subprocess.check_output([sys.executable, checker, self.source, output, saved]))
+        self.assertFalse(report["replayed"])
+        self.assertEqual(report["verifiedWindows"], 2)
+        replayed = verify_fixed_filter_preview(self.source, output, preview, replay_library=library_path)
+        self.assertEqual(replayed, report | {"replayed": True})
+        with self.assertRaisesRegex(ValueError, "number of preview windows"):
+            verify_fixed_filter_preview(self.source, output, preview | {"windows": preview["windows"][:1]})
+        with self.assertRaisesRegex(ValueError, "after measurements differ"):
+            verify_fixed_filter_preview(self.source, output, preview | {"afterPeakLinear": [0, 0]})
+        # Polarity reversal preserves peak and RMS, but produces different PCM.
+        with wave.open(str(output), "rb") as rendered:
+            samples = struct.unpack("<6h", rendered.readframes(3))
+        with wave.open(str(output), "wb") as rendered:
+            rendered.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            rendered.writeframes(struct.pack("<6h", *(-value for value in samples)))
+        verify_fixed_filter_preview(self.source, output, preview)
+        with self.assertRaisesRegex(ValueError, "did not reproduce the exact output WAV"):
+            verify_fixed_filter_preview(self.source, output, preview, replay_library=library_path)
 
 
 if __name__ == "__main__":

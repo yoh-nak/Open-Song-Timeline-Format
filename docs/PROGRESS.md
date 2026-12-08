@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存した固定フィルターのプレビューを別プロセスで検証
+
+保存済みのプレビューJSONと入力・出力WAVから、指定区間と各窓のピークとRMSを再計算できるようにした。Portable DSPのライブラリを指定すると同条件で再レンダーし、出力WAVの全バイトを照合できる。
+
 ## 固定フィルターのプレビューとWAV書き出しを照合
 
 プレビューから入力WAVのSHA-256、フィルター種別、カットオフ、フレーム範囲を取得し、書き出し時に照合できるようにした。設定や素材が違う場合は出力せず、処理後の公開直前にも素材が変わっていないことを確認する。

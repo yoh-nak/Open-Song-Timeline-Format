@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2743
+[All entries](PROGRESS.md) · 2701–2744
+
+<a id="保存した固定フィルターのプレビューを別プロセスで検証"></a>
+## Verify a saved fixed-filter preview in another process
+
+A saved preview JSON file and the input and output WAVs can be used to recalculate peak and RMS for the selected range and each window. An installed Portable DSP library can replay the same settings and verify every byte of the output WAV.
 
 <a id="固定フィルターのプレビューとwav書き出しを照合"></a>
 ## Match a fixed-filter preview to the WAV export

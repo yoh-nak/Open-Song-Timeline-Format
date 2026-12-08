@@ -3,31 +3,14 @@
 
 from argparse import ArgumentParser
 import json
-import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, _open_pcm_wav
 from portable_dsp_low_pass_wav import preview_low_pass_plan_wav, process_low_pass_plan_wav
+from portable_dsp_pcm_preview import verify_pcm_levels
 from portable_dsp_wav_identity import check_measurement_stamp, read_measurement_json, wav_snapshot
-
-
-def _verify_levels(reader, width, channels, start, count, prefix, expected):
-    scale = 1 << (min(width, 3) * 8 - 1)
-    peaks = [0] * channels
-    squares = [0] * channels
-    reader.setpos(start)
-    for block in _read_pcm_blocks(reader, count, width, channels, DEFAULT_BLOCK_FRAMES):
-        for index, value in enumerate(block):
-            channel = index % channels
-            sample = int(value * scale)
-            peaks[channel] = max(peaks[channel], abs(sample))
-            squares[channel] += sample * sample
-    peak = [value / scale for value in peaks]
-    rms = [math.sqrt(value / max(1, count)) / scale for value in squares]
-    if expected[f"{prefix}PeakLinear"] != peak or expected[f"{prefix}RmsLinear"] != rms:
-        raise ValueError(f"The {prefix} measurements differ from PCM at frame {start}.")
 
 
 def _verify_comparison(source, full, excerpt, preview):
@@ -52,8 +35,8 @@ def _verify_comparison(source, full, excerpt, preview):
         for row, frame, duration in [(preview, start, count)] + [
             (window, window["startFrame"], window["frames"]) for window in preview.get("windows", [])
         ]:
-            _verify_levels(dry, dry_width, channels, frame, duration, "before", row)
-            _verify_levels(clip, clip_width, channels, frame - start, duration, "after", row)
+            verify_pcm_levels(dry, dry_width, channels, frame, duration, "before", row)
+            verify_pcm_levels(clip, clip_width, channels, frame - start, duration, "after", row)
 
 
 def verify_low_pass_excerpt(library, source, *, cutoff_hz, changes, start_frame, frame_count,

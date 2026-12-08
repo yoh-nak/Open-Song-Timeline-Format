@@ -1758,6 +1758,12 @@ python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libporta
 
 Añade `--include-input-identities` a la vista previa para recibir el nombre y SHA-256 del WAV, el filtro, la frecuencia de corte y el intervalo resuelto. Guarda el objeto `inputIdentities` en un archivo JSON y pásalo con `--expected-input-identities` al exportar. En Python se usan `include_input_identities` y `expected_input_identities`. En MCP local se usan `includeInputIdentities` y `expectedInputIdentities`. Si los valores difieren o cambia el WAV durante el procesamiento, la salida no se publica. La identidad comprende el archivo de entrada y los ajustes del filtro. La compilación de la biblioteca nativa queda fuera de la comprobación.
 
+Guarda el JSON completo de la vista previa, incluido `inputIdentities`, para comprobar el resultado en otro proceso. `verify_fixed_filter_preview.py` vuelve a calcular el pico y RMS de ambos WAV para el intervalo medido y cada ventana. `--replay-library` vuelve a renderizar con la biblioteca C de Portable DSP indicada y comprueba los bytes exactos del WAV. La repetición distingue audios con el mismo pico y RMS, como una inversión de polaridad.
+
+```sh
+python examples/c-api/verify_fixed_filter_preview.py vocals.wav filtered.wav preview.json
+```
+
 Los ejemplos WAV de Python que usan la ABI de C rechazan entradas cuya longitud de audio declarada termina dentro de una trama. PCM16 estéreo requiere cuatro bytes por trama, por lo que se rechaza un bloque de datos que declara seis bytes antes de procesarlo. Se conserva la entrada y no se publica ninguna salida. La cabecera también debe declarar la tasa de bytes y el tamaño de trama correctos. En PCM16 extensible y PCM24 empaquetado todos los bits del contenedor deben ser válidos. La entrada 24-in-32 admite 24 bits válidos en un contenedor de 32 bits.
 
 <a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>
