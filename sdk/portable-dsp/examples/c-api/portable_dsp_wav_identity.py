@@ -13,7 +13,9 @@ from tempfile import TemporaryDirectory
 import wave
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks, _read_pcm_frame_bytes
-from portable_dsp_compressor_wav import _read_curve_events, describe_compressor_wav, process_compressor_wav
+from portable_dsp_compressor_wav import (
+    _read_curve_events, describe_compressor_wav, detector_gain_linear, process_compressor_wav,
+)
 
 
 def audio_name(name):
@@ -219,6 +221,8 @@ def verify_sidechain_levels(report, directory, identities):
                 value is not None and (type(actual) is not int or actual != value)
             ):
                 raise ValueError(f"audioResult {field} does not match the saved WAVs.")
+        if "detectorGainDb" in audio:
+            detector_gain_linear(audio["detectorGainDb"])
         _verify_curve_plan(report["sidechain"], audio, frames)
         for _ in _read_pcm_frame_bytes(detector, frames, key_width, key_channels, DEFAULT_BLOCK_FRAMES):
             pass
@@ -271,6 +275,7 @@ def replay_sidechain_output(report, directory, identities, library, *, block_fra
         destination = Path(folder) / expected["name"]
         replayed = process_compressor_wav(library, source, destination, sidechain=detector,
                                           curve_plan=report["sidechain"].get("curvePlan"),
+                                          detector_gain_db=audio.get("detectorGainDb"),
                                           block_frames=min(block_frames, max(1, audio["sourceFrames"])), **settings)
         _, output = wav_snapshot(destination)
         if output != expected:

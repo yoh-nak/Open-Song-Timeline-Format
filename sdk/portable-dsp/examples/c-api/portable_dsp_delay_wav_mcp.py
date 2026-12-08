@@ -93,6 +93,7 @@ def available_operations(library):
         }
         operations.append((describe_compressor_wav(), process_compressor_wav, compressor_fields))
         if hasattr(backend, "portable_dsp_c_compressor_process_sidechain"):
+            compressor_fields = compressor_fields | {"detector_gain_db": "detectorGainDb"}
             operations.append((describe_compressor_wav(sidechain=True), process_compressor_wav, compressor_fields))
             curve_symbols = ("create_with_curve", "process_sidechain_curve_planar")
             if all(hasattr(backend, f"portable_dsp_c_compressor_{name}") for name in curve_symbols):

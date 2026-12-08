@@ -327,6 +327,7 @@ def main():
     parser.add_argument("--release-frames", type=int)
     parser.add_argument("--makeup-db", type=float)
     parser.add_argument("--sidechain", help="Detector WAV file name in the audio directory.")
+    parser.add_argument("--detector-gain-db", type=float, help="Gain applied to the external detector before compression.")
     parser.add_argument("--curve-plan", type=Path, help="Local JSON plan of frame-addressed sidechain changes.")
     parser.add_argument("--frames-per-window", type=int, default=4096, help="Window size for peak and RMS comparison")
     parser.add_argument("--summary-only", action="store_true", help="Report whole-file peaks and RMS for the planar chain.")
@@ -337,7 +338,7 @@ def main():
     files = {"source": options.source, "destination": options.destination}
     compressor_settings = {
         "ratio": options.ratio, "kneeDb": options.knee_db, "attackFrames": options.attack_frames,
-        "releaseFrames": options.release_frames, "makeupDb": options.makeup_db,
+        "releaseFrames": options.release_frames, "makeupDb": options.makeup_db, "detectorGainDb": options.detector_gain_db,
     }
     compressor_settings = {name: value for name, value in compressor_settings.items() if value is not None}
     if options.threshold_db is None and (
@@ -346,6 +347,8 @@ def main():
         parser.error("Use compressor settings with --threshold-db.")
     if options.curve_plan is not None and options.sidechain is None:
         parser.error("Use --curve-plan with --sidechain.")
+    if options.detector_gain_db is not None and options.sidechain is None:
+        parser.error("Use --detector-gain-db with --sidechain.")
     if options.sample_bits is not None and not options.sine_program:
         parser.error("Use --sample-bits with --sine-program.")
     if options.summary_only and options.planar_chain_ceiling_db is None:

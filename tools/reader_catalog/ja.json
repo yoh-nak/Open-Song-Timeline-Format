@@ -1,4 +1,5 @@
 {
+  "The standalone Portable DSP sidechain WAV tools accept detector gain before linked peak detection. CLI, MCP and saved-measurement replay share the setting. Windows tests cover attenuation, unclipped packed PCM24 detector boost, and replay with threshold and ratio automation.": "Portable DSPの単体WAVツールは、左右を連動させたピーク検出の前に検出ゲインを掛けられる。CLI、MCP、保存済み測定の再レンダーで同じ設定を使う。Windowsで、減衰、パックPCM24の検出信号をクリップせず増幅する処理、しきい値と圧縮比の自動化を含む再レンダーを確認した。",
   "Standalone build and tests": "単体ビルドと試験",
   "The standalone C++ heap test observes allocation and deallocation during Delay preparation, then checks prepared gain, Delay, biquad, FIR, compressor, lookahead limiter and sine voice pool calls on the processing thread.": "単体C++のヒープ試験は、Delay準備中の割り当てと解放を確認し、処理スレッドで準備済みのゲイン、Delay、biquad、FIR、コンプレッサー、先読みリミッター、正弦波ボイスプールを検査します。",
   "The MCP verifier includes a machine-readable reason with verification failures, distinguishing invalid reports, file or WAV metadata mismatches, and separate PCM and source-range measurement mismatches.": "MCPの照合失敗には機械可読な理由が付きます。不正なレポート、ファイルやWAVの形式の不一致、PCM集計や区間内外の集計の不一致を判別できます。",

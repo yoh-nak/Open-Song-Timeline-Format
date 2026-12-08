@@ -52,9 +52,13 @@ def describe_compressor_wav(*, sidechain=False, curve=False):
         inputs["properties"]["sidechain"] = inputs["properties"]["source"] | {
             "description": "Mono or stereo detector WAV with the same sample rate and frame count as the program.",
         }
+        inputs["properties"]["detectorGainDb"] = _DB | {
+            "default": 0, "description": "Gain in dB applied to the external detector before compression.",
+        }
         result = descriptor["outputSchema"]
         result["required"].extend(("detectorChannels", "detectorSampleBits"))
         result["properties"].update({"detectorChannels": {"enum": [1, 2]}, "detectorSampleBits": {"enum": [16, 24]}})
+        result["properties"]["detectorGainDb"] = _DB
         if sys.version_info >= (3, 12):
             result["properties"]["detectorContainerBits"] = {"const": 32}
         if curve:
@@ -97,6 +101,12 @@ def _read_curve_events(plan):
     return events
 
 
+def detector_gain_linear(gain_db):
+    if type(gain_db) not in (int, float) or not _DB["minimum"] <= gain_db <= _DB["maximum"]:
+        raise ValueError("Detector gain must be a number between -120 and 24 dB.")
+    return 10 ** (gain_db / 20)
+
+
 class _SidechainCurveStream:
     supports_sidechain = True
 
@@ -129,13 +139,20 @@ class _SidechainCurveStream:
 
 def process_compressor_wav(library_path, source, destination, *, threshold_db, ratio,
                            knee_db=0, attack_frames=0, release_frames=0, makeup_db=0,
-                           block_frames=DEFAULT_BLOCK_FRAMES, sidechain=None, curve_plan=None):
+                           block_frames=DEFAULT_BLOCK_FRAMES, sidechain=None, curve_plan=None, detector_gain_db=None):
     """Process a WAV in blocks, retaining its initial sample rate and frame count."""
     threshold_db, ratio, knee_db, makeup_db = map(float, (threshold_db, ratio, knee_db, makeup_db))
     attack_frames, release_frames = operator.index(attack_frames), operator.index(release_frames)
     prepare = partial(Compressor, library_path, threshold_db=threshold_db, ratio=ratio,
                       knee_db=knee_db, attack_frames=attack_frames, release_frames=release_frames, makeup_db=makeup_db)
     fields = {}
+    detector_gain = 1
+    if detector_gain_db is not None:
+        if sidechain is None:
+            raise ValueError("Detector gain requires a separate sidechain detector.")
+        detector_gain = detector_gain_linear(detector_gain_db)
+        if detector_gain_db != 0:
+            fields["detectorGainDb"] = detector_gain_db
     if curve_plan is not None:
         if sidechain is None:
             raise ValueError("A WAV curve requires a separate sidechain detector.")
@@ -151,14 +168,14 @@ def process_compressor_wav(library_path, source, destination, *, threshold_db, r
                     raise ValueError("Every sidechain curve event must be inside the input WAV.")
 
         result = process_pcm16_or_pcm24_wav_with_sidechain(
-            source, sidechain, destination, prepare=prepare_curve, block_frames=block_frames,
+            source, sidechain, destination, prepare=prepare_curve, block_frames=block_frames, detector_gain=detector_gain,
         )
         fields["eventCount"] = len(events)
     elif sidechain is None:
         result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
     else:
         result = process_pcm16_or_pcm24_wav_with_sidechain(
-            source, sidechain, destination, prepare=prepare, block_frames=block_frames,
+            source, sidechain, destination, prepare=prepare, block_frames=block_frames, detector_gain=detector_gain,
         )
     return result | fields | {
         "thresholdDb": threshold_db, "ratio": ratio, "kneeDb": knee_db,
@@ -192,6 +209,7 @@ def main(argv=None):
     parser.add_argument("--makeup-db", type=float, default=0)
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     parser.add_argument("--sidechain", help="Detector WAV aligned with the input WAV")
+    parser.add_argument("--detector-gain-db", type=float, help="Gain applied to the external detector before compression")
     parser.add_argument("--curve-plan", type=Path, help="JSON sidechain changes at absolute input sample frames")
     options = parser.parse_args(argv)
     if options.describe:
@@ -208,7 +226,7 @@ def main(argv=None):
             options.library, options.source, options.destination, threshold_db=options.threshold_db,
             ratio=options.ratio, knee_db=options.knee_db, attack_frames=options.attack_frames,
             release_frames=options.release_frames, makeup_db=options.makeup_db, block_frames=options.block_frames,
-            sidechain=options.sidechain, curve_plan=curve_plan,
+            sidechain=options.sidechain, curve_plan=curve_plan, detector_gain_db=options.detector_gain_db,
         )
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")

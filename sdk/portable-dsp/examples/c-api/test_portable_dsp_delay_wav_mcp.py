@@ -690,6 +690,25 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
     assert (directory / fixed["destination"]).read_bytes() == raw.read_bytes()
     filenames = {key.name, raw.name, fixed["destination"]}
 
+    gain_db = 20 * math.log10(0.5)
+    attenuated = fixed | {"destination": "sidechain-attenuated.wav", "detectorGainDb": gain_db}
+    reply = await call("tools/call", {"name": tool["name"], "arguments": attenuated})
+    assert not reply.get("isError"), reply
+    Draft202012Validator(tool["outputSchema"]).validate(reply["structuredContent"])
+    output = directory / attenuated["destination"]
+    cli_output = directory / "sidechain-attenuated-cli.wav"
+    expected = await render_cli(command, library, source, cli_output, *flags, f"--detector-gain-db={gain_db}",
+                                "--block-frames", "3")
+    assert reply["structuredContent"]["audioResult"] == expected and expected["detectorGainDb"] == gain_db
+    assert output.read_bytes() == cli_output.read_bytes()
+    with wave.open(str(output), "rb") as audio:
+        assert struct.unpack("<6h", audio.readframes(3))[2] == 11585
+    invalid = attenuated | {"detectorGainDb": True, "destination": "sidechain-invalid-gain.wav"}
+    refused = await call("tools/call", {"name": tool["name"], "arguments": invalid})
+    assert refused.get("isError") and refused["structuredContent"]["code"] == "invalid_request", refused
+    assert not (directory / invalid["destination"]).exists()
+    filenames.update((output.name, cli_output.name))
+
     if curve_tool is not None:
         plan = {"events": [{"frame": 1, "thresholdDb": 20 * math.log10(0.0625), "ratio": 4}]}
         path = directory / "sidechain-curve.json"
@@ -1462,7 +1481,7 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
                 hasattr(backend, f"portable_dsp_c_compressor_{suffix}")
                 for suffix in ("create_with_curve", "process_sidechain_curve_planar")
             )
-            check_sidechain_compression_chain(command, directory, curve=curve, evidence=sidechain_evidence)
+            check_sidechain_compression_chain(command, directory, library, curve=curve, evidence=sidechain_evidence)
             check_linked_stereo_detector(command, directory, library, curve=curve, evidence=sidechain_evidence)
             check_sidechain_pcm24_levels(command, directory, curve=curve, library=library, evidence=sidechain_evidence)
     if not without_planar_chain:
@@ -1620,7 +1639,7 @@ def check_saturation_chain(command, directory, option, expected_pcm):
     assert source.read_bytes() == original
 
 
-def check_sidechain_compression_chain(command, directory, *, curve, evidence=None):
+def check_sidechain_compression_chain(command, directory, library, *, curve, evidence=None):
     directory = directory / "sidechain-measurement"
     write_sidechain_fixture(directory)
     command = [*command[:-1], directory]
@@ -1655,6 +1674,24 @@ def check_sidechain_compression_chain(command, directory, *, curve, evidence=Non
         ], capture_output=True, check=False, timeout=30)
         assert refused.returncode != 0 and b"Use --curve-plan with --sidechain." in refused.stderr
         assert not (directory / "curve-without-key.wav").exists()
+    gain_db = 20 * math.log10(0.5)
+    gain_report = directory / "detector-gain.json"
+    curve_flags = ["--curve-plan", path] if curve else []
+    gain_report.write_bytes(subprocess.check_output([
+        *command, source.name, "detector-gain.wav", *settings, "--sidechain", key.name,
+        f"--detector-gain-db={gain_db}", *curve_flags,
+    ], timeout=60))
+    attenuated = json.loads(gain_report.read_bytes())
+    assert attenuated["audioResult"]["detectorGainDb"] == gain_db
+    verifier = Path(__file__).with_name("portable_dsp_wav_identity.py")
+    replay = json.loads(subprocess.check_output([
+        sys.executable, "-S", verifier, gain_report, directory, "--replay-library", library,
+        "--replay-block-frames", "1", "--replay-block-frames", "3",
+    ], timeout=30))
+    assert replay["replayedOutput"] == attenuated["fileIdentities"]["output"]
+    with wave.open(str(directory / "detector-gain.wav"), "rb") as audio:
+        expected_gain = (0.0625 / 0.5) ** 0.75 if curve else (0.25 / 0.5) ** 0.5
+        assert struct.unpack("<6h", audio.readframes(3))[2] == round(16384 * expected_gain)
     for report in reports:
         for role, name in (("program", source.name), ("detector", key.name), ("output", report["artifact"]["name"])):
             data = (directory / name).read_bytes()

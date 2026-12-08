@@ -1,4 +1,7 @@
 {
+  "WAVを保ったままサイドチェイン検出ゲインを指定する": "保留 WAV 并调节侧链检测增益",
+  "Portable DSPのスタンドアロンCLIとMCPで、外部検出信号のゲインを指定できるようにした。Windowsで振幅を半分にすると、固定設定の出力の対象サンプルが8192から11585になり、CLIとMCPで一致した。PCM24検出の増幅ではクリップせず、しきい値と圧縮比の自動化を含む測定レポートでも再レンダーが一致した。両入力WAVを保持した。": "独立的 Portable DSP CLI 和 MCP 支持设置外部检测信号的增益。Windows 上将检测振幅减半后，固定设置下对应输出样本由 8192 变为 11585，CLI 和 MCP 的 WAV 一致。紧凑 PCM24 检测增益提升未发生削波，含阈值与压缩比自动化的测量报告也重放一致。两个输入 WAV 均保持原样。",
+  "The standalone Portable DSP sidechain WAV tools accept detector gain before linked peak detection. CLI, MCP and saved-measurement replay share the setting. Windows tests cover attenuation, unclipped packed PCM24 detector boost, and replay with threshold and ratio automation.": "独立 Portable DSP 侧链 WAV 工具支持在联动峰值检测前调节检测增益。CLI、MCP 和保存测量的重放采用同一设置。Windows 测试覆盖衰减、紧凑 PCM24 检测信号无削波放大，以及含阈值与压缩比自动化的重放。",
   "保存済みサイドチェイン試験を全種類再レンダーする": "重新渲染全部已保存的侧链测试",
   "別にビルドしたPortable DSPライブラリで、検出チャンネルの切り替えに加え、固定設定と自動化のPCM16、8,201フレームのPCM24も再レンダーする。GitHubのLinux・Windows成果物で計36回が保存済みWAVと一致し、古いLinux成果物の6回も一致した。WAVを保持してレポートのメイクアップゲインだけを変えた場合、PCM16とPCM24の両方で再レンダーが差を検出した。": "另行构建的 Portable DSP 库重新渲染检测声道切换、固定和自动化 PCM16，以及 8,201 帧的 PCM24。36 次渲染均与在 GitHub 保存的 Linux 和 Windows WAV 一致，较早的 Linux 产物也通过了 6 次重放。WAV 保持原样时，只修改报告中的补偿增益也能在 PCM16 和 PCM24 中被检测出来。",
   "GitHubのLinuxとWindowsの成果物を別ライブラリで再レンダーする": "用另一套库重放 GitHub 上的 Linux 和 Windows 产物",

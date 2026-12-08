@@ -249,6 +249,23 @@ class CompressorWavTests(unittest.TestCase):
             self.process(sidechain=key)
         self.assertEqual(self.destination.read_bytes(), b"existing output")
 
+    def test_detector_gain_keeps_pcm24_input_and_does_not_clip_before_detection(self):
+        key = self.root / "key.wav"
+        self.write_source((16384, -8192) * 2)
+        self.write_source(pcm24_bytes((-8388608, -8388608)), 1, 3, path=key)
+        originals = self.source.read_bytes(), key.read_bytes()
+        for bad in (True, float("nan"), 25, -121):
+            with self.subTest(gain=bad), self.assertRaisesRegex(ValueError, "Detector gain must be"):
+                self.process(sidechain=key, detector_gain_db=bad)
+        with self.assertRaisesRegex(ValueError, "requires a separate sidechain"):
+            self.process(detector_gain_db=0)
+        self.assertEqual(set(self.root.iterdir()), {self.source, key})
+        result = self.process(sidechain=key, detector_gain_db=6.020599913279624, block_frames=1)
+        self.assertEqual(result["detectorSampleBits"], 24)
+        self.assertEqual(result["detectorGainDb"], 6.020599913279624)
+        self.read_output(self.destination, (5793, -2896) * 2)
+        self.assertEqual((self.source.read_bytes(), key.read_bytes()), originals)
+
     @unittest.skipUnless(sys.version_info >= (3, 12), "Python wave needs WAVE_FORMAT_EXTENSIBLE support.")
     def test_extensible_detector_and_atomic_rejection_of_bad_padding(self):
         key = self.root / "key.wav"

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVを保ったままサイドチェイン検出ゲインを指定する
+
+Portable DSPのスタンドアロンCLIとMCPで、外部検出信号のゲインを指定できるようにした。Windowsで振幅を半分にすると、固定設定の出力の対象サンプルが8192から11585になり、CLIとMCPで一致した。PCM24検出の増幅ではクリップせず、しきい値と圧縮比の自動化を含む測定レポートでも再レンダーが一致した。両入力WAVを保持した。
+
 ## 保存済みサイドチェイン試験を全種類再レンダーする
 
 別にビルドしたPortable DSPライブラリで、検出チャンネルの切り替えに加え、固定設定と自動化のPCM16、8,201フレームのPCM24も再レンダーする。GitHubのLinux・Windows成果物で計36回が保存済みWAVと一致し、古いLinux成果物の6回も一致した。WAVを保持してレポートのメイクアップゲインだけを変えた場合、PCM16とPCM24の両方で再レンダーが差を検出した。

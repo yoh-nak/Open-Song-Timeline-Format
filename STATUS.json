@@ -1,4 +1,14 @@
 {
+  "portableDspWavDetectorGain": {
+    "status": "standalone-detector-gain-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a618b6e2b068a950ea5a97ae946699c3052727f8",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py"],
+    "verification": "Windows standalone WAV tests cover gain on a packed PCM24 detector, no clipping before detection, rejection of out-of-range and nonnumeric values, and unchanged inputs. A focused real MCP stdio check matched the CLI WAV with a half-amplitude detector and verified sample 11585. A separate MCP inspector recorded detectorGainDb on a render with threshold and ratio events, and the saved WAV replay matched at block sizes 1 and 3. The C ABI is reused unchanged.",
+    "regression": "The complete Windows test_portable_dsp_delay_wav_mcp.py suite and the localized reader checks passed. Compressor WAV tests passed, with the optional legacy-library case skipped in this run.",
+    "pending": "Mac and Linux distribution coverage, real DAW integration and formal release remain pending.",
+    "next": "Check the hosted WAV CLI and MCP results, then retain and compare signed detector-gain cases with independent replay. Prior full replay run 48054756745 passed Linux and Windows capture jobs and was waiting for macOS."
+  },
   "portableDspFullSidechainReplay": {
     "status": "all-retained-sidechain-reports-replayed-from-linux-and-windows",
     "branch": "develop",

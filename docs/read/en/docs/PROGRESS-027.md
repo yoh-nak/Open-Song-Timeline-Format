@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2632
+[All entries](PROGRESS.md) · 2601–2633
+
+<a id="wavを保ったままサイドチェイン検出ゲインを指定する"></a>
+## Set sidechain detector gain while preserving the WAVs
+
+The standalone Portable DSP CLI and MCP now accept gain for the external detector. Halving the detector amplitude on Windows changed the selected fixed-setting output sample from 8192 to 11585, with matching CLI and MCP WAVs. Packed PCM24 detector boost did not clip, and replay matched a measurement that also used threshold and ratio automation. Both input WAVs were preserved.
 
 <a id="保存済みサイドチェイン試験を全種類再レンダーする"></a>
 ## Re-render every retained sidechain case

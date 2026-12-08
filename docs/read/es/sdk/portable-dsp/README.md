@@ -1110,6 +1110,8 @@ En un detector estéreo, cada trama usa la muestra de mayor valor absoluto entre
 
 La prueba automatizada cambia el umbral y la relación en la misma trama en que cambia el canal del pico. Ambos detectores producen las mismas cuatro tramas y coinciden al repetir con bloques de una, dos y tres tramas.
 
+Usa `--detector-gain-db=-6.020599913279624` con `--sidechain` para reducir a la mitad la amplitud antes de detectar el pico. En MCP se usa `detectorGainDb` en ambas herramientas de cadena lateral. El intervalo es de −120 a +24 dB, con 0 dB por defecto. La ganancia se aplica a muestras Float32 sin recorte PCM y conserva ambos WAV de entrada. El valor distinto de cero se guarda en `audioResult.detectorGainDb` para volver a renderizar. Omitirlo o elegir 0 dB aplica ganancia unitaria.
+
 La captura de distribución conserva los WAV de ambos detectores, los informes con ajustes fijos y automatizados, y los registros de repetición nativa. Usa `portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURA` para verificar las cuatro tramas y los archivos guardados.
 
 Añade `--replay-handoff-library BIBLIOTECA` para volver a renderizar las cuatro combinaciones con los ajustes guardados en bloques de 1, 2 y 3 tramas. El resumen identifica por separado la biblioteca usada para repetir la prueba y la que generó cada captura.

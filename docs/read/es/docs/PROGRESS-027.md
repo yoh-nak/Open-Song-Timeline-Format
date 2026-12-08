@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2632
+[Todos los registros](PROGRESS.md) · 2601–2633
+
+<a id="wavを保ったままサイドチェイン検出ゲインを指定する"></a>
+## Ajustar la ganancia del detector de cadena lateral y conservar los WAV
+
+La CLI y MCP independientes de Portable DSP permiten ajustar la ganancia del detector externo. Reducir la amplitud a la mitad en Windows cambió la muestra de salida de 8192 a 11585 con ajustes fijos y coincidieron los WAV de CLI y MCP. La amplificación del detector PCM24 empaquetado no recortó la señal y la repetición también coincidió en una medición con automatización de umbral y relación. Los dos WAV de entrada se conservaron.
 
 <a id="保存済みサイドチェイン試験を全種類再レンダーする"></a>
 ## Volver a renderizar todos los casos guardados de cadena lateral
