@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2732
+[Todos los registros](PROGRESS.md) · 2701–2733
+
+<a id="ostfpのtool参照を保持した曲名編集の条件を比較"></a>
+## Comparar las condiciones para conservar una referencia OSTFP al editar el título
+
+La tabla compara los lectores y editores actuales. Una comprobación de solo lectura evalúa las condiciones del borrador para conservar el documento complementario al editar el título. Los documentos fuera del alcance, las referencias duplicadas, otro ID de proyecto o un resumen no válido impiden que el paquete cumpla las condiciones.
 
 <a id="保存済みtool参照を単体coreとostfpで同じ規則で検査"></a>
 ## Validar las referencias guardadas de OSTF Tools de la misma forma en Core independiente y OSTFP

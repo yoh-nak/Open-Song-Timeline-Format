@@ -1393,6 +1393,14 @@ python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v を実行�
 
 曲名編集の最初の契約では、宣言したfamily・versionに合う既知の付随文書が一件だけあり、任意のmetadataで、プロジェクトIDとメンバーのハッシュが一致することをライターの条件とする。文書のバイト列と宣言を保持し、編集したScoreのハッシュを更新する。範囲外の不透明文書には現行の書き込み方針を適用する。今回の試験は公開済みスキーマとライターの挙動を維持する。
 
+| Manifestの宣言 | 現在の規格リーダー | 現在の候補版の曲名ライター |
+| --- | --- | --- |
+| `metadata`, `required: false` | 未解釈メンバーのバイトを保持 | パッケージを拒否 |
+| `metadata`, `required: true` | バイトを保持し、未解決の必須メタデータとして報告 | パッケージを拒否 |
+| `toolReferences` ロール | Manifestを拒否 | パッケージを拒否 |
+
+python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-write で草案の保持条件を確認できます。draft-companion-eligible の場合は保持するメンバーのパスとダイジェストを報告します。このコマンドはスコアとZIPを読み取るだけです。別の未解釈文書、参照の重複、必須メタデータ、プロジェクトIDの不一致、ダイジェストの不一致がある場合は条件を満たしません。現在のライターはこれらの試験用パッケージを引き続き拒否します。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

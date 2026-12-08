@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftOstfpTitleWritePlan": {
+    "status": "draft-ostfp-companion-title-write-preconditions-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "d6bb7a4cf78ac720ff5267a4fa889f87c5a7b6f2",
+    "source": ["examples/sdk/tools-editing/check_ostfp_reference.py", "examples/sdk/tools-editing/test_ostfp_reference_binding.py", "examples/sdk/tools-editing/README.md"],
+    "verification": "Eight OSTFP binding tests and two saved-reference persistence tests passed on Windows. The read-only plan identifies a single eligible optional metadata member and digest. It rejects duplicate or required metadata and a bad digest, and reports a different project ID and unrelated opaque documents. Current Python and JavaScript title writers still refuse the tested metadata packages.",
+    "pending": "The proposed family and actual title writer change remain unadopted. Formal release held.",
+    "next": "Check whether the draft needs separate fixture rules for authoring and preserving the optional member before any normative writer proposal."
+  },
   "toolsDiscoveryDraftSharedSavedReferenceValidation": {
     "status": "draft-reference-validation-shared-between-selector-and-companions",
     "branch": "develop",

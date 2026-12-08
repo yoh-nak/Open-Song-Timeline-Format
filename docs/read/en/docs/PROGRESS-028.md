@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2732
+[All entries](PROGRESS.md) · 2701–2733
+
+<a id="ostfpのtool参照を保持した曲名編集の条件を比較"></a>
+## Compare title-edit conditions for preserving an OSTFP Tool reference
+
+The table compares readers and writers. A read-only check tests the proposed preservation conditions for a title edit. An unsupported companion, duplicate references, a different project ID or a bad digest fail the check.
 
 <a id="保存済みtool参照を単体coreとostfpで同じ規則で検査"></a>
 ## Validate saved Tool references consistently in standalone Core and OSTFP

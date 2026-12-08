@@ -1393,6 +1393,14 @@ JavaScript 参考宿主在启动已选中的工具候选项之前重新检查 ed
 
 初步的标题编辑契约要求只有一份已知的伴随文档，其声明的 family 和版本相符，角色为可选 metadata，项目 ID 匹配且成员摘要通过验证。写入器应保留文档字节及其声明，并更新编辑后的 Score 摘要。范围外的不透明文档继续遵循现有写入规则。这项实验保持已发布架构和写入行为。
 
+| Manifest 声明 | 当前版本读取器 | 当前候选版曲名写入器 |
+| --- | --- | --- |
+| `metadata`, `required: false` | 保留不透明成员的字节 | 拒绝该软件包 |
+| `metadata`, `required: true` | 保留字节并标记未解析的必需元数据 | 拒绝该软件包 |
+| `toolReferences` 角色 | 拒绝 Manifest | 拒绝该软件包 |
+
+运行 python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-write 检查草案中的配套文档条件。draft-companion-eligible 会报告应保留的成员路径和摘要。命令只读取乐曲与 ZIP。额外的不透明文档、重复引用、必需元数据、项目 ID 不匹配或摘要不一致都会使检查不通过。当前写入器仍会拒绝这些测试用包。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

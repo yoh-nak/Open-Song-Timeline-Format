@@ -1331,6 +1331,14 @@ The candidate and public-layout Manifest schema checks accept the experimental f
 
 For an initial title-edit contract, a writer would require a single known companion with the declared family and version, optional metadata role, matching project ID and verified member digest. It would leave both the companion bytes and its declaration intact and update the edited Score digest. Opaque documents outside that scope keep the existing writer policy. The experiment leaves the published schema and writer behavior intact.
 
+| Manifest declaration | Current edition readers | Current candidate title writers |
+| --- | --- | --- |
+| `metadata`, `required: false` | Preserve opaque member bytes | Refuse the package |
+| `metadata`, `required: true` | Preserve bytes and flag unresolved required metadata | Refuse the package |
+| `toolReferences` role | Reject the Manifest | Refuse the package |
+
+Run python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-write to check the proposed companion boundary. A draft-companion-eligible result identifies the member path and digest to preserve. This command reads only and leaves the Score and ZIP untouched. Extra opaque documents, duplicate references, required metadata, a wrong project ID or a bad digest prevent eligibility. The existing writer continues to reject these fixture packages.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

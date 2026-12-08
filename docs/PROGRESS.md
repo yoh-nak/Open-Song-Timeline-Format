@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPのTool参照を保持した曲名編集の条件を比較
+
+現在のリーダーとライターの挙動を表で整理し、草案の付随文書が曲名編集時の保持条件を満たすかを読み取り専用で判定する手順を追加した。対象外の付随文書、参照の重複、プロジェクトIDやダイジェストの不一致は条件を満たさない。
+
 ## 保存済みTool参照を単体CoreとOSTFPで同じ規則で検査
 
 候補選択と付随文書の読み取りで参照の検査処理を共有した。単体CoreとOSTFPで、逆順の版範囲、必要な操作の欠落、値のない設定を同じ理由で拒否し、有効な未知の設定は保持する。

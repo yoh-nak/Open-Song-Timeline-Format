@@ -10,7 +10,7 @@ import unittest
 from zipfile import ZipFile
 
 from check import load_fixture_inputs, verify_saved
-from check_ostfp_reference import SdkError, inspect_package_reference
+from check_ostfp_reference import PROPOSED_FAMILY, SdkError, inspect_package_reference, plan_reference_title_write
 from check_reference_binding import inspect_reference_binding
 from test_reference_binding import companion_bytes
 from test_saved_reference_persistence import (
@@ -27,6 +27,49 @@ def fixture_payload(package):
 
 
 class PackageReferenceTests(unittest.TestCase):
+    def test_write_plan_compares_proposed_companion_with_current_writer(self):
+        _, _, package = load_fixture_inputs()
+        payload, _ = fixture_payload(package)
+        family = {"family": PROPOSED_FAMILY}
+        proposed = package_with_fixture_document(package, payload, descriptor_updates=family)
+        self.assertEqual(inspect_package_reference(proposed), {"status": "reference-absent"})
+        self.assertEqual(plan_reference_title_write(package), {"status": "reference-absent"})
+        plan = plan_reference_title_write(proposed)
+        self.assertEqual(plan["status"], "draft-companion-eligible")
+        self.assertEqual(plan["instanceIds"], ["vocal.velocity"])
+        with ZipFile(BytesIO(proposed)) as archive:
+            declaration, = [row for row in json.loads(archive.read("manifest.json"))["documents"]
+                            if row["path"] == ATTACHMENT]
+            self.assertEqual(plan["preserve"], {"path": ATTACHMENT, "sha256": declaration["sha256"]})
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "project.ostfp"
+            path.write_bytes(proposed)
+            report = subprocess.check_output(
+                [sys.executable, Path(__file__).with_name("check_ostfp_reference.py"), path, "--plan-title-write"],
+                timeout=20,
+            )
+            self.assertEqual(json.loads(report), plan)
+            with self.assertRaises(SdkError):
+                python_title_bytes(path)
+            self.assertEqual(path.read_bytes(), proposed)
+        copied = package_with_fixture_document(package, payload, project_id="unrelated", descriptor_updates=family)
+        self.assertEqual(plan_reference_title_write(copied)["status"], "project-mismatch")
+        mandatory = package_with_fixture_document(package, payload, descriptor_updates=family | {"required": True})
+        with self.assertRaisesRegex(ValueError, "optional opaque"):
+            plan_reference_title_write(mandatory)
+        corrupt = package_with_fixture_document(package, payload + b"\n", declared_payload=payload, descriptor_updates=family)
+        with self.assertRaises(SdkError):
+            plan_reference_title_write(corrupt)
+        other = package_with_fixture_document(proposed, b"{}", descriptor_updates={
+            "id": "unrelated-metadata", "path": "fixtures/unrelated.json", "family": "org.example.other",
+        })
+        self.assertEqual(plan_reference_title_write(other), {"status": "additional-opaque-document"})
+        duplicate = package_with_fixture_document(proposed, payload, descriptor_updates=family | {
+            "id": "duplicate-reference", "path": "fixtures/duplicate.json",
+        })
+        with self.assertRaisesRegex(ValueError, "single fixture reference document"):
+            plan_reference_title_write(duplicate)
+
     def test_binding_checkers_share_saved_reference_validation(self):
         core, _, package = load_fixture_inputs()
         score = json.dumps(core).encode("utf-8")

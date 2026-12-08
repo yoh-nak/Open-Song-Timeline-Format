@@ -42,11 +42,12 @@ def package_with_fixture_document(package, payload, *, project_id=None, declared
             "id": "test-tool-reference", "role": "metadata", "family": "org.example.tool-reference",
             "version": "1", "path": ATTACHMENT, "sha256": digest, "required": False,
         }
-        manifest["documents"].append(descriptor | (descriptor_updates or {}))
+        declaration = descriptor | (descriptor_updates or {})
+        manifest["documents"].append(declaration)
         for member in original.infolist():
             body = json.dumps(manifest).encode("utf-8") if member.filename == "manifest.json" else original.read(member)
             edited.writestr(member, body)
-        edited.writestr(ATTACHMENT, payload)
+        edited.writestr(declaration["path"], payload)
     return output.getvalue()
 
 

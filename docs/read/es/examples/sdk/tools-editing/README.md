@@ -1393,6 +1393,14 @@ Los esquemas Manifest de la versión candidata y la disposición pública acepta
 
 Para una primera regla de edición de títulos, el escritor exigiría un único documento reconocido con la familia y versión declaradas, el rol opcional metadata, el ID de proyecto correspondiente y el resumen del miembro verificado. Conservaría tanto los bytes como la declaración del documento y actualizaría el resumen del Score editado. Los documentos opacos fuera de ese alcance mantienen la política de escritura existente. El experimento conserva el esquema publicado y el comportamiento del escritor.
 
+| Declaración en Manifest | Lectores actuales de la edición | Editores actuales de título de la versión candidata |
+| --- | --- | --- |
+| `metadata`, `required: false` | Conservan los bytes del miembro opaco | Rechazan el paquete |
+| `metadata`, `required: true` | Conservan los bytes e indican metadatos obligatorios sin resolver | Rechazan el paquete |
+| `toolReferences` rol | Rechazan Manifest | Rechazan el paquete |
+
+Ejecute python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-write para comprobar las condiciones propuestas. draft-companion-eligible indica la ruta y el resumen del miembro que debe conservarse. El comando solo lee el Score y el ZIP. La presencia de documentos opacos adicionales, referencias duplicadas, metadatos obligatorios, un ID de proyecto distinto o un resumen no válido impide que el paquete sea apto. El editor actual sigue rechazando estos paquetes de prueba.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

@@ -1,4 +1,13 @@
 {
+  "Current candidate title writers": "現在の候補版の曲名ライター",
+  "Current edition readers": "現在の規格リーダー",
+  "Manifest declaration": "Manifestの宣言",
+  "Preserve bytes and flag unresolved required metadata": "バイトを保持し、未解決の必須メタデータとして報告",
+  "Preserve opaque member bytes": "未解釈メンバーのバイトを保持",
+  "Refuse the package": "パッケージを拒否",
+  "Reject the Manifest": "Manifestを拒否",
+  "Run python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-write to check the proposed companion boundary. A draft-companion-eligible result identifies the member path and digest to preserve. This command reads only and leaves the Score and ZIP untouched. Extra opaque documents, duplicate references, required metadata, a wrong project ID or a bad digest prevent eligibility. The existing writer continues to reject these fixture packages.": "python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-write で草案の保持条件を確認できます。draft-companion-eligible の場合は保持するメンバーのパスとダイジェストを報告します。このコマンドはスコアとZIPを読み取るだけです。別の未解釈文書、参照の重複、必須メタデータ、プロジェクトIDの不一致、ダイジェストの不一致がある場合は条件を満たしません。現在のライターはこれらの試験用パッケージを引き続き拒否します。",
+  "role": "ロール",
   "The binding checkers accept one binding field for the selected form. They share the selector's saved reference checks, including an ordered version range, required operations and a settings value when settings are present. An invalid instance reports its array position. Valid unknown fields and settings values pass through unchanged.": "付随文書の検査では、形式に対応する結び付けのフィールドを1つ受け付けます。保存済み参照の版範囲の順序、必要な操作、設定を指定した場合の値は、候補選択と同じ処理で検査します。無効なインスタンスは配列内の位置を報告します。有効な未知のフィールドと設定値はそのまま保持します。",
   "Both draft companions use the same instances array. A standalone companion binds to the exact Score SHA-256. An OSTFP companion binds to the enclosing Manifest project ID and is read through an optional metadata declaration with its own member digest. Hosts check unique instance IDs and verify the binding before using the settings. The examples match the distributed A path into the chorus demo. The OSTFP example is a JSON member to use in the reference fixture.": "どちらの付随文書案も同じ instances 配列を使います。単体Coreの付随文書はスコアそのもののSHA-256で結び付けます。OSTFPの付随文書は、格納先のManifestのプロジェクトIDで結び付け、独自のダイジェストを持つ任意のmetadata宣言を通して読み込みます。ホストは設定を使う前にインスタンスIDの一意性と結び付けを検査します。例は配布済みデモ A path into the chorus に対応します。OSTFPの例は参考試験のパッケージに入れるJSONメンバーです。",
   "Companion schema": "付随文書の草案スキーマ",
