@@ -1,4 +1,6 @@
 {
+  "サイドチェイン処理の前後を別のMCP接続で測る": "Measure sidechain processing over a second MCP connection",
+  "検出用WAVと変更計画を指定して書き出し、処理対象のピークとRMSを同じフレーム範囲で比較する。": "Render with a detector WAV and curve plan, then compare the program's peak and RMS over matching frame windows.",
   "ローカルMCPでWAVのサイドチェインを使う": "Use WAV sidechain compression over local MCP",
   "対応ライブラリで固定設定とオートメーションを公開する。入力WAVと検出用WAVのファイル名を検証し、CLIと同じ音声を書き出す。": "Expose fixed settings and automation with compatible libraries. Validate the program and detector WAV names and render the same audio as the CLI.",
   "サイドチェインの設定変更をWAVに適用する": "Apply a sidechain curve to a WAV file",

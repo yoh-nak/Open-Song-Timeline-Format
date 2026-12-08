@@ -191,11 +191,26 @@ async def _summarize_rendered(inspection, source, rendered):
 
 
 async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *, source, destination,
-                               settings, frames_per_window):
-    return await _process_and_compare(
+                               settings, frames_per_window, sidechain=None, curve_plan=None):
+    if curve_plan is not None and sidechain is None:
+        raise ValueError("A compressor curve requires a detector WAV.")
+    tool = "portable_dsp_wav_compressor"
+    sidechain_settings = {}
+    if sidechain is not None:
+        tool = "portable_dsp_wav_sidechain_compressor"
+        sidechain_settings["sidechain"] = sidechain
+        if curve_plan is not None:
+            tool = "portable_dsp_wav_sidechain_curve"
+            sidechain_settings["curvePlan"] = curve_plan
+    rendered = await _process_and_compare(
         library, inspect_adapter, wav_tool, directory, source=source, destination=destination,
-        tool="portable_dsp_wav_compressor", settings=settings, frames_per_window=frames_per_window,
+        tool=tool, settings=settings | sidechain_settings, frames_per_window=frames_per_window,
     )
+    if sidechain is not None:
+        rendered["sidechain"] = {"detector": sidechain}
+        if curve_plan is not None:
+            rendered["sidechain"]["curvePlan"] = curve_plan
+    return rendered
 
 
 def _source_stamp(path):
@@ -306,6 +321,8 @@ def main():
     parser.add_argument("--attack-frames", type=int)
     parser.add_argument("--release-frames", type=int)
     parser.add_argument("--makeup-db", type=float)
+    parser.add_argument("--sidechain", help="Detector WAV file name in the audio directory.")
+    parser.add_argument("--curve-plan", type=Path, help="Local JSON plan of frame-addressed sidechain changes.")
     parser.add_argument("--frames-per-window", type=int, default=4096, help="Window size for peak and RMS comparison")
     parser.add_argument("--summary-only", action="store_true", help="Report whole-file peaks and RMS for the planar chain.")
     parser.add_argument("--lookahead-frames", type=int, help="Positive lookahead for the planar chain.")
@@ -318,8 +335,12 @@ def main():
         "releaseFrames": options.release_frames, "makeupDb": options.makeup_db,
     }
     compressor_settings = {name: value for name, value in compressor_settings.items() if value is not None}
-    if options.threshold_db is None and compressor_settings:
+    if options.threshold_db is None and (
+        compressor_settings or options.sidechain is not None or options.curve_plan is not None
+    ):
         parser.error("Use compressor settings with --threshold-db.")
+    if options.curve_plan is not None and options.sidechain is None:
+        parser.error("Use --curve-plan with --sidechain.")
     if options.sample_bits is not None and not options.sine_program:
         parser.error("Use --sample-bits with --sine-program.")
     if options.summary_only and options.planar_chain_ceiling_db is None:
@@ -345,9 +366,17 @@ def main():
         elif options.threshold_db is not None:
             if options.ratio is None:
                 parser.error("Compression requires --ratio.")
+            curve_plan = None
+            if options.curve_plan is not None:
+                try:
+                    curve_plan = json.loads(options.curve_plan.read_text(encoding="utf-8"))
+                    if not isinstance(curve_plan, dict):
+                        raise ValueError("The curve plan must be a JSON object.")
+                except (OSError, ValueError) as error:
+                    parser.error(str(error))
             operation = compress_and_compare(
                 *backend, **files, settings=compressor_settings | {"thresholdDb": options.threshold_db},
-                frames_per_window=options.frames_per_window,
+                frames_per_window=options.frames_per_window, sidechain=options.sidechain, curve_plan=curve_plan,
             )
         elif options.planar_chain_ceiling_db is not None:
             operation = planar_chain_and_compare(

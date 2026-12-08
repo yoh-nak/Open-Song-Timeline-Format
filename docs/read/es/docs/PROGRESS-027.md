@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2608
+[Todos los registros](PROGRESS.md) · 2601–2609
+
+<a id="サイドチェイン処理の前後を別のmcp接続で測る"></a>
+## Medir el procesamiento de cadena lateral en una segunda conexión MCP
+
+Procesar con un WAV detector y un plan de curva, y comparar los picos y el RMS en intervalos de fotogramas alineados.
 
 <a id="ローカルmcpでwavのサイドチェインを使う"></a>
 ## Usar compresión WAV de cadena lateral mediante MCP local

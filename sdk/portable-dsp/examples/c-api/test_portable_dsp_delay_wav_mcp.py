@@ -1393,6 +1393,12 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
 
     if not without_compressor:
         check_compression_chain(command, directory)
+        backend = load_library(library)
+        if hasattr(backend, "portable_dsp_c_compressor_process_sidechain"):
+            check_sidechain_compression_chain(command, directory, curve=all(
+                hasattr(backend, f"portable_dsp_c_compressor_{suffix}")
+                for suffix in ("create_with_curve", "process_sidechain_curve_planar")
+            ))
     if not without_planar_chain:
         check_planar_inspection_chain(command, directory)
     if not without_hard_clip:
@@ -1546,6 +1552,44 @@ def check_saturation_chain(command, directory, option, expected_pcm):
     assert math.isclose(first["afterRmsLinear"][0], expected_after, rel_tol=1e-15)
     assert math.isclose(first["rmsDeltaLinear"][0], expected_after - expected_before, rel_tol=1e-15)
     assert source.read_bytes() == original
+
+
+def check_sidechain_compression_chain(command, directory, *, curve):
+    source = directory / "source.wav"
+    key = directory / "comparison-detector.wav"
+    with wave.open(str(key), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<3h", *([-32768] * 3)))
+    original = source.read_bytes(), key.read_bytes()
+    settings = ["--threshold-db=-12.041199826559248", "--ratio", "2", "--frames-per-window", "1"]
+    fixed = json.loads(subprocess.check_output([
+        *command, source.name, "sidechain-measured.wav", *settings, "--sidechain", key.name,
+    ], timeout=60))
+    assert fixed["sidechain"] == {"detector": key.name}
+    assert fixed["comparison"]["windows"][1]["afterPeakLinear"][0] == 0.25
+    if curve:
+        path = directory / "sidechain-measurement-plan.json"
+        plan = {"events": [{"frame": 1, "thresholdDb": 20 * math.log10(0.0625), "ratio": 4}]}
+        path.write_text(json.dumps(plan), encoding="utf-8")
+        result = json.loads(subprocess.check_output([
+            *command, source.name, "sidechain-curve-measured.wav", *settings,
+            "--sidechain", key.name, "--curve-plan", path,
+        ], timeout=60))
+        assert result["sidechain"] == {"detector": key.name, "curvePlan": plan}
+        assert result["audioResult"]["eventCount"] == 1
+        first, changed, last = result["comparison"]["windows"]
+        assert [(row["startFrame"], row["frames"]) for row in (first, changed, last)] == [(0, 1), (1, 1), (2, 1)]
+        assert first["afterPeakLinear"][0] == first["afterRmsLinear"][0] == 0.5
+        assert changed["beforePeakLinear"][0] == changed["beforeRmsLinear"][0] == 0.5
+        assert changed["afterPeakLinear"][0] == changed["afterRmsLinear"][0] == 0.0625
+        assert changed["peakDeltaLinear"][0] == changed["rmsDeltaLinear"][0] == -0.4375
+        refused = subprocess.run([
+            *command, source.name, "curve-without-key.wav", *settings, "--curve-plan", path,
+        ], capture_output=True, check=False, timeout=30)
+        assert refused.returncode != 0 and b"Use --curve-plan with --sidechain." in refused.stderr
+        assert not (directory / "curve-without-key.wav").exists()
+    assert (source.read_bytes(), key.read_bytes()) == original
+    print("Measured fixed and available automated sidechain renders through separate MCP processes.")
 
 
 def check_compression_chain(command, directory):

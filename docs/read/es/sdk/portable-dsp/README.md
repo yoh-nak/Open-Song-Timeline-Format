@@ -1187,6 +1187,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
   --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3 --frames-per-window 2
 ```
 
+Para medir la cadena lateral, añade `--sidechain key.wav`. Añade `--curve-plan plan.json` para medir una curva definida por fotogramas. Usa `--frames-per-window 1` para ver la muestra exacta donde cambian el umbral y la relación. El informe incluye el nombre del detector, el plan enviado y los picos y el RMS antes y después del procesamiento.
+
 La comparación cubre el mismo intervalo de fotogramas en ambos archivos. La exportación termina antes de la medición. Si falla la medición, el WAV exportado sigue disponible con el nombre indicado.
 
 En el WAV de prueba, el pico de los dos primeros fotogramas del canal izquierdo baja de 1 a 0,5.

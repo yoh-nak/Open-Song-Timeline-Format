@@ -1,4 +1,6 @@
 {
+  "サイドチェイン処理の前後を別のMCP接続で測る": "Medir el procesamiento de cadena lateral en una segunda conexión MCP",
+  "検出用WAVと変更計画を指定して書き出し、処理対象のピークとRMSを同じフレーム範囲で比較する。": "Procesar con un WAV detector y un plan de curva, y comparar los picos y el RMS en intervalos de fotogramas alineados.",
   "ローカルMCPでWAVのサイドチェインを使う": "Usar compresión WAV de cadena lateral mediante MCP local",
   "対応ライブラリで固定設定とオートメーションを公開する。入力WAVと検出用WAVのファイル名を検証し、CLIと同じ音声を書き出す。": "Publicar los ajustes fijos y la automatización con bibliotecas compatibles. Validar los nombres de los WAV de entrada y detección y producir el mismo audio que la CLI.",
   "サイドチェインの設定変更をWAVに適用する": "Aplicar una curva de cadena lateral a un archivo WAV",

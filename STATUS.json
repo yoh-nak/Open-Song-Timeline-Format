@@ -1,12 +1,21 @@
 {
+  "portableDspMcpSidechainMeasurement": {
+    "status": "sidechain-curve-render-and-independent-mcp-measurement-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "bda24da728c9383f64d6010527cbb0af030ea303",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
+    "verification": "The focused Windows CLI check passed fixed compression, automated compression and refusal of a curve without a detector. It used separate local MCP render and WAV inspector processes, with a freshly built MSVC WAV inspector. At the event frame, the left peak and RMS were 0.0625 from a source value of 0.5. The report recorded the detector basename and the submitted curve plan.",
+    "pending": "The full local MCP suite hit its 10-second initialization timeout. Hosted distribution verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the hosted two-connection comparison suite. Review whether the saved report should retain fingerprints of the program, detector and rendered WAV to permit later independent verification."
+  },
   "portableDspMcpSidechainCurve": {
     "status": "local-mcp-sidechain-and-frame-curve-verified-with-current-and-legacy-windows-libraries",
     "branch": "develop",
     "baseCommit": "31f19cb0aca8d76ee9b7544fa722156a8342bb68",
     "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
     "verification": "The full JSON-RPC stdio probe passed on Windows with both the current C ABI library and an older library with fixed sidechain support. Tool discovery correctly hid the curve on the older library. Fixed and automated renders matched the existing CLI with different block sizes, accepted an integral JSON number for a frame, preserved both input WAVs, and rejected out-of-directory names, missing detector files and an event past the last frame.",
-    "pending": "Hosted package checks of the new MCP operations and independent DAW testing remain pending. Formal release held.",
-    "next": "Check the isolated MCP package jobs, then inspect examples/sdk/test_render_phrase_excerpt_mcp.py and the local comparison client for representing a detector WAV and curve in an independently repeatable audio measurement workflow."
+    "hostedVerification": "Run 48029022995 recorded successful CLI/MCP sidechain comparison in Linux standalone job 147348934405, Windows package job 147348934397 and macOS package job 147348934621.",
+    "pending": "Independent DAW testing remains pending. Formal release held."
   },
   "portableDspWavSidechainCurve": {
     "status": "frame-addressed-sidechain-wav-curve-verified-on-windows",

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2608
+[All entries](PROGRESS.md) · 2601–2609
+
+<a id="サイドチェイン処理の前後を別のmcp接続で測る"></a>
+## Measure sidechain processing over a second MCP connection
+
+Render with a detector WAV and curve plan, then compare the program's peak and RMS over matching frame windows.
 
 <a id="ローカルmcpでwavのサイドチェインを使う"></a>
 ## Use WAV sidechain compression over local MCP
