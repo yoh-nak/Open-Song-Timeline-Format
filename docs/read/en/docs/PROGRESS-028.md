@@ -1,0 +1,18 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-028.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-028.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-028.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-028.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 2701–2702
+
+<a id="ostfpのtool参照をプロジェクトidと文書ハッシュで照合"></a>
+## Match OSTFP Tool references with the project ID and document digest
+
+The OSTFP fixture stores the project ID in its test metadata. A package with an edited Score title and the same project ID still resolves the reference. The test detects both a reference carried to another project and a document digest mismatch. The dedicated role and write contract remain in draft.
+
+<a id="新規フォルダへのcoreとtool参照の書き出しを再開"></a>
+## Resume exporting Core and its Tool reference into a new folder
+
+Export both files from one checkpoint and mark completion only when both match the intended bytes. The example resumes after one file has been written and reports a conflict while retaining any unexpected file.

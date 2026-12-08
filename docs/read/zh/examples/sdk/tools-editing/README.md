@@ -1268,6 +1268,13 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 运行 python examples/sdk/tools-editing/test_draft_reference_export.py -v，验证向宿主拥有的新目录发布。草案写入器保留目标修订及两个摘要，重试时补写缺失文件，核对两份数据后生成完成标记。草案读取器检查标记和两个文件后返回这一对。测试覆盖任一文件写入后的中断、复制已完成目录、内容冲突以及检查点变化。断电耐久性和覆盖现有目标需另行设计与验证。
 
+<a id="bind-the-ostfp-companion-to-the-package"></a>
+### 将 OSTFP 伴随文档与包关联
+
+运行 python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v。现有版本读取器根据声明的摘要验证测试成员，草案读取器再将伴随文档的 projectId 与 Manifest 核对。与引用无关的 Score 编辑可保留伴随文档的原始字节，复制到另一项目 ID 的包中时，引用保持未解析。
+
+测试分别使用原始和编辑后的 Score 组装包，以验证拟议的关联关系。未来采用专用可选文档角色后，经过验证的写入器可在 Score 编辑时保留该成员。主动分叉到新项目 ID 时需要明确决定是否继承设置。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

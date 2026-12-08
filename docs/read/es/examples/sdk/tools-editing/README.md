@@ -1268,6 +1268,13 @@ Ejecute python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v 
 
 Ejecute python examples/sdk/tools-editing/test_draft_reference_export.py -v para probar la publicación en un directorio nuevo del host. El escritor conserva la revisión prevista y ambos resúmenes, completa los archivos que faltan al reintentar y crea una marca de finalización tras verificar los bytes. El lector comprueba la marca y ambos archivos antes de entregar el par. La prueba cubre interrupciones después de cada archivo, la copia de un directorio completo, contenidos en conflicto y cambios del punto de control. La durabilidad ante cortes eléctricos y la publicación en destinos existentes requieren un diseño y pruebas separados.
 
+<a id="bind-the-ostfp-companion-to-the-package"></a>
+### Vincular el documento complementario de OSTFP con el paquete
+
+Ejecute python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v. El lector existente verifica el miembro de prueba según el resumen declarado. El lector del borrador compara el projectId del documento con el del Manifest. Así, las ediciones del Score sin relación con la referencia mantienen sus bytes, mientras que un documento copiado a un paquete con otro ID de proyecto queda sin resolver.
+
+La prueba crea paquetes con los Scores original y editado para comprobar la asociación propuesta. Un rol opcional específico permitiría que un escritor validado conservara ese miembro al editar el Score. Una bifurcación deliberada con un nuevo ID de proyecto requeriría decidir expresamente si conserva los ajustes.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

@@ -1,4 +1,6 @@
 {
+  "OSTFPのTool参照をプロジェクトIDと文書ハッシュで照合": "Match OSTFP Tool references with the project ID and document digest",
+  "OSTFPの試験用メタデータにプロジェクトIDを持たせる。曲名を更新したスコアを含む試験パッケージでも、同じプロジェクトIDなら参照を読み取れる。別プロジェクトへの取り違えと文書のハッシュ不一致を検出した。専用の文書種別と書き込み契約は草案段階。": "The OSTFP fixture stores the project ID in its test metadata. A package with an edited Score title and the same project ID still resolves the reference. The test detects both a reference carried to another project and a document digest mismatch. The dedicated role and write contract remain in draft.",
   "一つのチェックポイントから2ファイルを書き出し、両方が予定したバイト列と一致した場合だけ完了印を付ける。片方を書いた状態から再開し、想定外のファイルがある場合は上書きせず競合を報告する。": "Export both files from one checkpoint and mark completion only when both match the intended bytes. The example resumes after one file has been written and reports a conflict while retaining any unexpected file.",
   "新規フォルダへのCoreとTool参照の書き出しを再開": "Resume exporting Core and its Tool reference into a new folder",
   "CoreとTool参照をホスト内で同じ改訂として保存": "Save Core and its Tool reference in the same host revision",

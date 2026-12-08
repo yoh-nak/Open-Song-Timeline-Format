@@ -1,0 +1,72 @@
+"""Compare draft package-relative bindings before an OSTFP role is adopted."""
+
+from io import BytesIO
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+from check import load_fixture_inputs, verify_saved
+from check_ostfp_reference import SdkError, inspect_package_reference
+from test_saved_reference_persistence import ATTACHMENT, fixture_reference, package_with_fixture_document, python_title_bytes
+
+
+def fixture_payload(package):
+    with ZipFile(BytesIO(package)) as archive:
+        project_id = json.loads(archive.read("manifest.json"))["projectId"]
+    instances = [json.loads(fixture_reference())]
+    document = {"companionVersion": 1, "projectId": project_id, "instances": instances}
+    return (json.dumps(document, ensure_ascii=False, indent=3) + "\n").encode("utf-8"), instances
+
+
+class PackageReferenceTests(unittest.TestCase):
+    def test_title_change_with_same_project_id_preserves_the_reference_binding(self):
+        _, _, package = load_fixture_inputs()
+        payload, instances = fixture_payload(package)
+        self.assertEqual(inspect_package_reference(package), {"status": "reference-absent"})
+        original = package_with_fixture_document(package, payload)
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "metadata-free.ostfp"
+            path.write_bytes(package)
+            edited_score_package = python_title_bytes(path)
+            self.assertNotEqual(verify_saved(package, package, ".ostfp"),
+                                verify_saved(edited_score_package, package, ".ostfp"))
+            # Compose two test packages; existing SDK writers still decline the opaque package.
+            revised = package_with_fixture_document(edited_score_package, payload)
+            desired = {"status": "matched", "path": ATTACHMENT, "instances": instances}
+            for source in (original, revised):
+                self.assertEqual(inspect_package_reference(source), desired)
+                with ZipFile(BytesIO(source)) as archive:
+                    self.assertEqual(archive.read(ATTACHMENT), payload)
+
+            copied = path.with_name("renamed.ostfp")
+            copied.write_bytes(revised)
+            report = subprocess.check_output([
+                sys.executable, Path(__file__).with_name("check_ostfp_reference.py"), copied,
+            ], timeout=20)
+            self.assertEqual(json.loads(report),
+                             {"status": "matched", "path": ATTACHMENT, "instanceIds": ["vocal.velocity"]})
+            self.assertEqual(copied.read_bytes(), revised)
+
+    def test_document_copied_into_a_different_project_is_not_associated(self):
+        _, _, package = load_fixture_inputs()
+        payload, _ = fixture_payload(package)
+        copied = package_with_fixture_document(package, payload, project_id="unrelated-project")
+        self.assertEqual(inspect_package_reference(copied), {"status": "project-mismatch", "path": ATTACHMENT})
+        with ZipFile(BytesIO(copied)) as archive:
+            self.assertEqual(archive.read(ATTACHMENT), payload)
+
+    def test_changed_reference_bytes_fail_the_manifest_digest(self):
+        _, _, package = load_fixture_inputs()
+        payload, _ = fixture_payload(package)
+        corrupt = package_with_fixture_document(package, payload + b"\n", declared_payload=payload)
+        with self.assertRaises(SdkError) as refused:
+            inspect_package_reference(corrupt)
+        self.assertEqual(refused.exception.diagnostic.code, "SDK.INVALID_MANIFEST")
+
+
+if __name__ == "__main__":
+    unittest.main()

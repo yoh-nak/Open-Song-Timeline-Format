@@ -21,7 +21,10 @@ def inspect_reference_binding(score, companion):
     if expected != actual:
         return {"status": "score-mismatch", "expected": expected, "actual": actual}
 
-    references = document.get("instances")
+    return {"status": "matched", "instances": validated_instances(document.get("instances"))}
+
+
+def validated_instances(references):
     if not isinstance(references, list):
         raise ValueError("expected an array of Tool instances")
     seen = set()
@@ -30,7 +33,7 @@ def inspect_reference_binding(score, companion):
         if not isinstance(identifier, str) or not identifier or identifier in seen:
             raise ValueError("expected a unique nonempty instanceId")
         seen.add(identifier)
-    return {"status": "matched", "instances": references}
+    return references
 
 
 def plan_reference_recovery(current, previous, intended):

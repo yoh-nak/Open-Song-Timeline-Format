@@ -1211,6 +1211,12 @@ Run python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v to c
 
 Run python examples/sdk/tools-editing/test_draft_reference_export.py -v to exercise publication into a fresh, host-owned directory. The draft writer retains the intended revision and both digests, fills in missing files on retry and creates a completion marker after checking both bytes. The draft reader checks the marker and both files before returning the pair. The test covers interruption after either file, copying a completed directory, conflicting contents and a changed checkpoint. Power-loss durability and publication over an existing destination need separate design and tests.
 
+### Bind the OSTFP companion to the package
+
+Run python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v. The existing edition reader verifies the test member against its declared digest. The draft reader then compares the companion's projectId with the Manifest. This lets unrelated Score edits retain the same companion bytes, while a companion copied into a package with a different project ID stays unresolved.
+
+The test assembles packages around the original and edited Scores to check that proposed association. The future dedicated optional document role would permit a verified writer to preserve that member through a Score edit. A deliberate project fork with a new project ID would need an explicit decision about carrying its settings forward.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

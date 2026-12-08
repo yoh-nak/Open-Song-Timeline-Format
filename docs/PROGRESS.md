@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPのTool参照をプロジェクトIDと文書ハッシュで照合
+
+OSTFPの試験用メタデータにプロジェクトIDを持たせる。曲名を更新したスコアを含む試験パッケージでも、同じプロジェクトIDなら参照を読み取れる。別プロジェクトへの取り違えと文書のハッシュ不一致を検出した。専用の文書種別と書き込み契約は草案段階。
+
 ## 新規フォルダへのCoreとTool参照の書き出しを再開
 
 一つのチェックポイントから2ファイルを書き出し、両方が予定したバイト列と一致した場合だけ完了印を付ける。片方を書いた状態から再開し、想定外のファイルがある場合は上書きせず競合を報告する。

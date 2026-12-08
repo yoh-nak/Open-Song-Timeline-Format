@@ -1,4 +1,20 @@
 {
+  "toolsDiscoveryDraftOstfpReferenceBinding": {
+    "status": "draft-package-relative-reference-binding-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "58c6c2c2434ca46aca15a3bbdbd6a207842e801e",
+    "source": [
+      "examples/sdk/tools-editing/check_ostfp_reference.py",
+      "examples/sdk/tools-editing/check_reference_binding.py",
+      "examples/sdk/tools-editing/test_ostfp_reference_binding.py",
+      "examples/sdk/tools-editing/test_saved_reference_persistence.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Three new Windows binding tests and both persistence tests passed. Two fixtures assembled from original and SDK-edited Scores retained the same companion bytes and project ID. Copying it to a different project ID left the reference unresolved. Altering the document bytes failed the edition reader's Manifest digest check. The CLI reported matching instance IDs without changing the package.",
+    "documentation": "Four-language guide explains the proposed package-relative association, the known opaque title-writer refusal and the explicit fork decision. The new progress archive is included in every reader edition.",
+    "pending": "Hosted results, adoption of a dedicated optional OSTFP document role and any writer changes remain pending. Formal release held.",
+    "next": "Check hosted package binding and localized documentation results, then compare a dedicated draft role with existing optional document preservation rules before proposing writer changes."
+  },
   "toolsDiscoveryDraftReferenceExport": {
     "status": "draft-new-folder-pair-publication-and-retry-verified-on-windows",
     "branch": "develop",
@@ -10,7 +26,7 @@
     ],
     "verification": "Three Windows export tests and three checkpoint tests passed. The prototype resumed after either one-file interruption, left conflicts intact, rejected a different checkpoint and an existing destination, and reopened the exact pair after a completed directory was copied. Readers withheld incomplete publications and refused tampered completed files.",
     "documentation": "Four-language reference example explains the draft export intent and completion marker, their limits and the test command.",
-    "pending": "Hosted results, power-loss durability, updates to an existing export, integration with other DAWs and an adopted OSTFP companion role remain pending. Formal release held.",
+    "pending": "Run 48122703450 passed the export test step on Windows and Ubuntu. macOS was queued. Power-loss durability, updates to an existing export, third-party DAW integration and an adopted OSTFP role remain pending. Formal release held.",
     "next": "Verify hosted export tests and evaluate how the draft's portable save decisions interact with a dedicated OSTFP companion role."
   },
   "toolsDiscoveryDraftReferenceCheckpoint": {

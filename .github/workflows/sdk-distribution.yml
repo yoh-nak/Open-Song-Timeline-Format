@@ -45,6 +45,8 @@ jobs:
         run: python examples/sdk/tools-editing/test_draft_stdio.py -v
       - name: Check preservation of unresolved draft Tool references during project save
         run: python examples/sdk/tools-editing/test_saved_reference_persistence.py -v
+      - name: Check project-relative binding of the draft OSTFP Tool reference
+        run: python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v
       - name: Check draft companion binding and interrupted-save decisions
         run: python examples/sdk/tools-editing/test_reference_binding.py -v
       - name: Check paired Tool reference saves in host-local SQLite

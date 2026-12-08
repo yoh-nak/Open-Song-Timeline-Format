@@ -1268,6 +1268,13 @@ python examples/sdk/tools-editing/test_draft_reference_checkpoint.py -v で、�
 
 python examples/sdk/tools-editing/test_draft_reference_export.py -v で、ホストが管理する新規フォルダへの書き出しを検証できる。試作ライターは書き出す改訂と両方のハッシュを保持し、再試行で不足ファイルを補い、両方の確認後に完了印を作る。試作リーダーは完了印と両ファイルを照合してから組を返す。どちらかのファイルの書き出し後の中断、完了フォルダのコピー、内容の競合、チェックポイントの変更を試験する。停電時の耐久性と既存の出力先への書き出しは別の設計と検証が必要。
 
+<a id="bind-the-ostfp-companion-to-the-package"></a>
+### OSTFPの付随文書をパッケージに結び付ける
+
+python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v を実行する。既存の刊行版リーダーが、試験用メンバーを宣言済みハッシュと照合する。草案リーダーは参照文書の projectId をManifestと照合する。無関係なScore編集で同じ参照を保持でき、別IDのパッケージへコピーされた文書は未解決のままになる。
+
+この対応付けを確認するため、元のScoreと曲名変更後のScoreからそれぞれ試験パッケージを組み立てる。将来の専用の任意文書種別では、対応するライターがScore編集時にこの文書を保持できる。新しいプロジェクトIDで意図的に複製する場合は、設定を引き継ぐかを明示的に決める。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 
