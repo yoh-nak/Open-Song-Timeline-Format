@@ -1,4 +1,6 @@
 {
+  "The Audio Region example applies the saved clip gain before its device gain lane. Intermediate samples remain floating point through both stages.": "Audio Regionの例では、保存されたクリップゲインをデバイスのゲインレーンより先に適用する。2段の処理の途中もサンプル値を浮動小数点で保持する。",
+  "Apply saved clip gain before the device": "デバイス処理の前にクリップのゲインを適用する",
   "A selected Audio Region can be exported over an explicit Source Tick subrange. It retains the whole clip's source interpolation phase and returns the actual read offset.": "選択したAudio Regionの一部をSource Tickで指定して書き出せる。元のクリップの補間位相を保持し、素材内で実際に読み始めた位置を返す。",
   "Export part of the clip": "クリップの一部を書き出す",
   "The tempo-change fixture verifies that one linear gain lane has different slopes per sample when the tempo changes inside a fractional native clip. An independent rational calculation matched all 375 stereo PCM16 frames within half a PCM unit.": "テンポ変更を含むテストでは、小数フレームに配置したネイティブクリップ内でテンポが変わると、同じ線形ゲインレーンでもサンプルごとの傾きが変わることを検証した。ステレオPCM16の全375フレームが、独立した有理数計算と0.5 PCM単位以内で一致した。",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 録音クリップのゲインをデバイスの前に適用する
+
+保存されたクリップの +6.02 dB をトラックのデバイスより先に適用した。途中でPCMの上限を超える信号も浮動小数点で処理し、最後にWAVへ変換した。225フレームの区間書き出しは全体の同じ部分と一致した。
+
 ## 録音クリップの一部をTickで指定して書き出す
 
 録音クリップ内の区間を指定できるようにした。テンポ変更をまたぐ225フレームとクリップ末尾までの86フレームを別々に書き出し、全体を処理したWAVの同じ範囲と照合した。

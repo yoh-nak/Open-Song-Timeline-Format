@@ -661,6 +661,8 @@ La prueba verifica que una curva de ganancia lineal presenta pendientes distinta
 
 Se puede exportar un intervalo de Source Ticks dentro de una Audio Region. Se conserva la fase de interpolación del clip completo y se devuelve la posición real de lectura en la fuente. [Exportar una parte del clip](../../../MUSIC_GENERATION_ENGINE.es.md#export-part-of-a-native-audio-region)
 
+En el ejemplo de Audio Region, la ganancia guardada del clip se aplica antes de la curva del dispositivo. Las muestras intermedias se conservan en coma flotante durante ambas etapas. [Aplicar la ganancia del clip antes del dispositivo](../../../MUSIC_GENERATION_ENGINE.es.md#apply-the-recorded-clip-level-before-the-device)
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

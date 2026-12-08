@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAudioRegionLevel": {
+    "status": "saved-audio-region-level-before-device-gain-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "8da59d43d9e9f6323aa09098dbcf1b423e79c0ba",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-region-level.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "The Windows gain-plan regression passed. An independent rational calculation checked all 375 stereo PCM16 frames of a fractional crop with saved gain +6.020599913279624 dB and a device ramp through a tempo change. The first left sample was 13677, preserving the above-full-scale input until device processing. The last pair clipped at the PCM output limits. The [3,8) selection matched the corresponding 225 frames of the full render, and the OSTFP bytes stayed exact. JavaScript validated the package with zero diagnostics.",
+    "priorCI": "Run 47978684631 passed macOS WAV at the observed checkpoint. Windows WAV, standalone and platform distribution jobs were in progress.",
+    "pending": "Hosted checks of clip gain are pending. The clip renderer still uses the native PCM crop subset and excludes nonzero fades. Formal release held.",
+    "next": "Verify hosted results. Inspect the native Audio Region fade definitions and document the interpolation policy for this reference before adding saved fade-in and fade-out ahead of the device. Verify both clip endpoints and a Source Tick selection inside a fade against an independent clock calculation."
+  },
   "savedPortableGainAudioRegionSubrange": {
     "status": "source-tick-native-audio-region-subrange-matches-whole-render-on-windows",
     "branch": "develop",

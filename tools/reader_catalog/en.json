@@ -1,4 +1,6 @@
 {
+  "保存されたクリップの +6.02 dB をトラックのデバイスより先に適用した。途中でPCMの上限を超える信号も浮動小数点で処理し、最後にWAVへ変換した。225フレームの区間書き出しは全体の同じ部分と一致した。": "Applied the saved +6.02 dB clip gain before the track device. Samples exceeding the PCM range stayed in floating point until export to WAV. The 225-frame selection matched the same part of the full render.",
+  "録音クリップのゲインをデバイスの前に適用する": "Apply clip gain before the track device",
   "録音クリップの一部をTickで指定して書き出す": "Export part of a recording clip by Tick",
   "録音クリップ内の区間を指定できるようにした。テンポ変更をまたぐ225フレームとクリップ末尾までの86フレームを別々に書き出し、全体を処理したWAVの同じ範囲と照合した。": "Exported 225 frames spanning a tempo change and 86 frames ending at the clip boundary. The two exports matched the corresponding sections of the whole processed WAV.",
   "112 BPMから140 BPMに変わる録音クリップを用意した。ゲインを曲のTickから独立に計算し、出力375フレームの左右両チャンネルを比較した。差は最大0.5 PCM単位だった。": "Checked both channels of the 375-frame output for a recording clip that moves from 112 BPM to 140 BPM. The independent gain calculation used Score Ticks, with a maximum difference of 0.5 PCM units.",

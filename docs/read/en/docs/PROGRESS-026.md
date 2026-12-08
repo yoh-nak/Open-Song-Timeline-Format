@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2555
+[All entries](PROGRESS.md) · 2501–2556
+
+<a id="録音クリップのゲインをデバイスの前に適用する"></a>
+## Apply clip gain before the track device
+
+Applied the saved +6.02 dB clip gain before the track device. Samples exceeding the PCM range stayed in floating point until export to WAV. The 225-frame selection matched the same part of the full render.
 
 <a id="録音クリップの一部をtickで指定して書き出す"></a>
 ## Export part of a recording clip by Tick

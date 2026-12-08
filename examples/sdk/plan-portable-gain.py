@@ -99,9 +99,9 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
                 raise ValueError("The saved gain device must belong to the Audio Region's channel.")
             region = only([row for row in production["audioRegions"] if row["id"] == placement.region_id],
                           "selected Audio Region")
-            if (region["mute"] or region["gainDb"] != 0 or region.get("fadeInTicks", 0)
+            if (region["mute"] or region.get("fadeInTicks", 0)
                     or region.get("fadeOutTicks", 0) or "pitchPolicy" in region):
-                raise ValueError("Expected an unmuted native Audio Region with unity gain and no fades.")
+                raise ValueError("Expected an unmuted native Audio Region with no fades.")
             if channel.get("mute") or channel["audioChannels"] not in (1, 2):
                 raise ValueError("Expected an unmuted mono or stereo Audio Region channel.")
     if any(other is not lane and other["target"].get("deviceId") == device_id for other in lanes):
@@ -169,9 +169,10 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
             if frame >= frames or (events and events[-1]["frame"] == frame):
                 raise ValueError("Saved gain changes must map to distinct frames before the exclusive WAV end.")
             events.append({"frame": frame, "linearGain": mapped(point["value"]), "rampFrames": 0})
-    return {"graphId": graph["id"], "deviceId": device_id, "parameterId": parameter["id"],
+    plan = {"graphId": graph["id"], "deviceId": device_id, "parameterId": parameter["id"],
             "startTick": start_tick, "endTick": end_tick, "sampleRateHz": graph["sampleRateHz"],
             "channels": graph["channels"], "frames": frames, "initialGain": initial, "events": events}
+    return plan if placement is None else plan | {"regionGainDb": region["gainDb"]}
 
 
 def write_region_gain(asset, placement, phase, source_offset, library, destination, plan):
@@ -194,6 +195,7 @@ def write_region_gain(asset, placement, phase, source_offset, library, destinati
     create_wav, write_samples = (new_pcm16_wav, write_pcm16_samples) if width == 2 else (new_pcm24_wav, write_pcm24_samples)
     prepare = prepare_gain_plan_stream(library, plan)
     scale, fraction = 1 << (width * 8 - 1), float(phase)
+    region_gain = 10 ** (plan["regionGainDb"] / 20)
     stride = width * channels
     with create_wav(destination, channels=channels, rate=rate, frames=frames) as output:
         with prepare(sample_rate_hz=rate, max_block_frames=DEFAULT_BLOCK_FRAMES, channels=channels) as processor:
@@ -205,7 +207,7 @@ def write_region_gain(asset, placement, phase, source_offset, library, destinati
                     for offset in range(0, stride, width):
                         first = int.from_bytes(samples[left + offset:left + offset + width], sys.byteorder, signed=True)
                         second = int.from_bytes(samples[right + offset:right + offset + width], sys.byteorder, signed=True)
-                        block.append((first + (second - first) * fraction) / scale)
+                        block.append((first + (second - first) * fraction) * region_gain / scale)
                 processor.process(block)
                 write_samples(output, block)
     result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": frames, "outputFrames": frames,

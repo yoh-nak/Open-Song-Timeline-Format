@@ -450,7 +450,7 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
 ```
 
-此单效果试听支持与 DSP 图采样率及声道数一致、增益为 0 dB 且无淡化的原生 PCM16 和 PCM24 Audio Region。完整混音和其他效果由宿主渲染。OSTFP 及绑定的录音保持原样。 [打开 OSTFP 示例](../examples/sdk/portable-gain-audio-region.ostfp)
+此单效果试听支持与 DSP 图采样率及声道数一致且无淡化的原生 PCM16 和 PCM24 Audio Region。完整混音和其他效果由宿主渲染。OSTFP 及绑定的录音保持原样。 [打开 OSTFP 示例](../examples/sdk/portable-gain-audio-region.ostfp)
 
 **非整数帧位置。** 第二个示例的片段从 Score 的第 `3000/7` 帧开始。首个输出样本对应第 `429` 帧，在已保存裁剪的起点之后 `3/7` 帧处对录音做插值。示例在裁剪末尾保持最后一个样本的值，并在同一整数帧网格上计算增益。将上方命令中的 OSTFP 换成此示例即可重现。 [非整数帧位置示例](../examples/sdk/portable-gain-fractional-region.ostfp)
 
@@ -464,6 +464,23 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-regio
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-tempo-change.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-ticks-3-8.wav
+```
+
+<a id="apply-the-recorded-clip-level-before-the-device"></a>
+
+### 先应用片段增益，再进行设备处理
+
+示例将 `gainDb` 保存在 Audio Region 中，并将另一条增益曲线保存在轨道设备中。处理时先对录音插值，应用片段的 +6.02 dB，再运行设备增益。两个增益阶段之间以浮点数保留超过满量程的信号，写入 WAV 时才应用 PCM 限幅。 [下载片段增益示例](../examples/sdk/portable-gain-region-level.ostfp)
+
+```mermaid
+flowchart LR
+    crop["读取并插值裁剪范围"] --> trim["Audio Region 的 gainDb"]
+    trim --> device["轨道设备的增益曲线"]
+    device --> wav["写入 PCM WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-level.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-clip-level.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

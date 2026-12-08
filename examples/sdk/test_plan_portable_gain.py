@@ -28,7 +28,7 @@ def encode(value):
 
 
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
-                 region_ticks=14, region_width=2):
+                 region_ticks=14, region_width=2, region_gain_db=0):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -62,6 +62,9 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
             values = ((0, 0), (10, 1))
             manifest["projectId"] = "portable-gain-region-tempo-change"
             manifest["title"] = "A fractional recording crop with a gain ramp across a tempo change"
+        if region_gain_db:
+            manifest["projectId"] = "portable-gain-region-level"
+            manifest["title"] = "Saved clip gain and a Portable DSP track gain ramp"
         production["channels"][0]["deviceIds"] = []
         source_path, source_id = "assets/recording.wav", "recording"
         crop_start, crop_count = 3, 375 if tempo_change else 750
@@ -71,9 +74,10 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
             return b"".join((sample * scale).to_bytes(region_width, "little", signed=True) for sample in (left, right))
 
         wav = BytesIO()
+        left, right = (21000, -23000) if region_gain_db else (4096, -8192)
         with wave.open(wav, "wb") as audio:
             audio.setparams((2, region_width, 48000, 0, "NONE", "not compressed"))
-            crop = (b"".join(stereo(4096 + 7 * frame, -8192 + 14 * frame) for frame in range(crop_count))
+            crop = (b"".join(stereo(left + 7 * frame, right + 14 * frame) for frame in range(crop_count))
                     if region_start == 8 or tempo_change else stereo(4096, -8192) * crop_count)
             audio.writeframes(stereo(30000, -30000) * crop_start + crop + stereo(-20000, 20000))
         content = members[source_path] = wav.getvalue()
@@ -94,7 +98,8 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
             production["audioRegions"].append({"id": channel_id + "-clip", "channelId": channel_id,
                                                "sourceAssetId": source_id, "sourceStartFrame": crop_start,
                                                "sourceFrameCount": crop_count, "startTick": region_start,
-                                               "durationTicks": region_ticks, "playbackMode": "native", "gainDb": 0, "mute": False})
+                                               "durationTicks": region_ticks, "playbackMode": "native",
+                                               "gainDb": region_gain_db, "mute": False})
     production["automation"] = [{"id": "lead-gain-envelope", "valueType": "number", "interpolation": interpolation,
                                  "target": {"kind": "device", "deviceId": "lead-gain", "parameterId": "level"},
                                  "points": [{"atTick": tick, "value": value} for tick, value in values]}]
@@ -424,6 +429,41 @@ def check_audio_region_gain(library, directory, lane):
         assert not refused_path.exists()
     assert changing_tempo.read_bytes() == tempo_original
     print("Selected clip ranges matched 225 and 86 frames of the whole clip exactly and rejected ranges outside the clip.")
+
+    region_gain_db = 6.020599913279624
+    gained = HERE / "portable-gain-region-level.ostfp"
+    gained_original = gained.read_bytes()
+    assert gained_original == make_fixture(region_start=1, region_ticks=8, tempo_change=True, interpolation="linear",
+                                           region_gain_db=region_gain_db)
+    full = directory / "clip-level-full.wav"
+    receipt = json.loads(subprocess.check_output(command(gained, full, "recording-track-clip"), timeout=35))
+    assert receipt["gainPlan"]["regionGainDb"] == region_gain_db
+    assert receipt["sourceInterpolationPhase"] == "3/7"
+    with wave.open(str(full), "rb") as wav:
+        assert wav.getparams()[:4] == (2, 2, 48000, 375)
+        full_samples = unpack("=750h", wav.readframes(375))
+    for frame in range(375):
+        position = (54 + frame) * 7
+        tick = Fraction(position, 375) if position < 1500 else 4 + Fraction(position - 1500, 300)
+        multiplier = 2 * (Fraction(1, 4) + Fraction(3, 40) * tick)
+        source = frame + (Fraction(3, 7) if frame < 374 else 0)
+        raw = ((21000 + 7 * source) * multiplier, (-23000 + 14 * source) * multiplier)
+        expected = [max(-32768, min(32767, sample)) for sample in raw]
+        assert all(abs(result - value) <= Fraction(1001, 2000) for result, value in
+                   zip(full_samples[2 * frame:2 * frame + 2], expected, strict=True))
+    # The clip is above full scale before the graph. The attenuating graph must receive the full input.
+    assert full_samples[0] == 13677 and full_samples[-2] == 32767 and full_samples[-1] == -32768
+    selected = directory / "clip-level-selected.wav"
+    selected_receipt = json.loads(subprocess.check_output([
+        *command(gained, selected, "recording-track-clip"), "--source-ticks", "3", "8",
+    ], timeout=35))
+    assert selected_receipt["gainPlan"]["regionGainDb"] == region_gain_db
+    with wave.open(str(selected), "rb") as wav:
+        assert wav.getparams()[:4] == (2, 2, 48000, 225)
+        selected_samples = unpack("=450h", wav.readframes(225))
+    assert selected_samples == full_samples[107 * 2:332 * 2]
+    assert gained.read_bytes() == gained_original
+    print("The saved +6.02 dB clip gain fed the graph without interim clipping; the 225-frame selection matched the full render.")
 
 
 def check(library, inspector):

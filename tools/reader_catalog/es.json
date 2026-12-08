@@ -1,4 +1,8 @@
 {
+  "The Audio Region example applies the saved clip gain before its device gain lane. Intermediate samples remain floating point through both stages.": "En el ejemplo de Audio Region, la ganancia guardada del clip se aplica antes de la curva del dispositivo. Las muestras intermedias se conservan en coma flotante durante ambas etapas.",
+  "Apply saved clip gain before the device": "Aplicar la ganancia del clip antes del dispositivo",
+  "録音クリップのゲインをデバイスの前に適用する": "Aplicar la ganancia del clip antes del dispositivo de pista",
+  "保存されたクリップの +6.02 dB をトラックのデバイスより先に適用した。途中でPCMの上限を超える信号も浮動小数点で処理し、最後にWAVへ変換した。225フレームの区間書き出しは全体の同じ部分と一致した。": "Se aplicaron los +6,02 dB guardados del clip antes del dispositivo de pista. Las muestras fuera del rango PCM se mantuvieron en coma flotante hasta la conversión a WAV. La selección de 225 fotogramas coincidió con la sección correspondiente de la renderización completa.",
   "A selected Audio Region can be exported over an explicit Source Tick subrange. It retains the whole clip's source interpolation phase and returns the actual read offset.": "Se puede exportar un intervalo de Source Ticks dentro de una Audio Region. Se conserva la fase de interpolación del clip completo y se devuelve la posición real de lectura en la fuente.",
   "Export part of the clip": "Exportar una parte del clip",
   "録音クリップの一部をTickで指定して書き出す": "Exportar una parte de un clip grabado por Tick",

@@ -450,7 +450,7 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
 ```
 
-La escucha aislada admite Audio Regions PCM16 o PCM24 nativas con la frecuencia y el número de canales del grafo, con ganancia unitaria y sin fundidos. La mezcla completa y otros efectos se renderizan en el anfitrión. El OSTFP y la grabación vinculada se conservan. [Descargar el OSTFP de ejemplo](../examples/sdk/portable-gain-audio-region.ostfp)
+La escucha aislada admite Audio Regions PCM16 o PCM24 nativas con la frecuencia y el número de canales del grafo, sin fundidos. La mezcla completa y otros efectos se renderizan en el anfitrión. El OSTFP y la grabación vinculada se conservan. [Descargar el OSTFP de ejemplo](../examples/sdk/portable-gain-audio-region.ostfp)
 
 **Colocación fraccionaria.** En el segundo ejemplo, el clip empieza en el fotograma `3000/7` del Score. La primera muestra de salida corresponde al fotograma `429` e interpola la grabación a `3/7` de fotograma después del inicio del recorte. La referencia conserva el valor de la última muestra del recorte al llegar a su final y evalúa la ganancia en los mismos fotogramas enteros. Usa el comando anterior con este archivo de ejemplo. [Ejemplo de colocación fraccionaria](../examples/sdk/portable-gain-fractional-region.ostfp)
 
@@ -464,6 +464,23 @@ Añade `--source-ticks START END` para exportar un intervalo semiabierto dentro 
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-tempo-change.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-ticks-3-8.wav
+```
+
+<a id="apply-the-recorded-clip-level-before-the-device"></a>
+
+### Aplicar la ganancia del clip antes del dispositivo
+
+Este ejemplo guarda `gainDb` en la Audio Region y una rampa de ganancia aparte en el dispositivo de su pista. Primero se interpola la grabación y se aplican los +6,02 dB del clip, después se procesa la ganancia del dispositivo. La señal de coma flotante conserva los valores que superan la escala completa entre ambas etapas. Los límites PCM se aplican al escribir el WAV. [Descargar el ejemplo de ganancia del clip](../examples/sdk/portable-gain-region-level.ostfp)
+
+```mermaid
+flowchart LR
+    crop["Leer e interpolar el recorte"] --> trim["gainDb de la Audio Region"]
+    trim --> device["Curva de ganancia del dispositivo"]
+    device --> wav["Escribir el WAV PCM"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-level.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-clip-level.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

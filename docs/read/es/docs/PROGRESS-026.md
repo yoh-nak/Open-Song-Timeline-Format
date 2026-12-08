@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2555
+[Todos los registros](PROGRESS.md) · 2501–2556
+
+<a id="録音クリップのゲインをデバイスの前に適用する"></a>
+## Aplicar la ganancia del clip antes del dispositivo de pista
+
+Se aplicaron los +6,02 dB guardados del clip antes del dispositivo de pista. Las muestras fuera del rango PCM se mantuvieron en coma flotante hasta la conversión a WAV. La selección de 225 fotogramas coincidió con la sección correspondiente de la renderización completa.
 
 <a id="録音クリップの一部をtickで指定して書き出す"></a>
 ## Exportar una parte de un clip grabado por Tick

@@ -1,4 +1,8 @@
 {
+  "The Audio Region example applies the saved clip gain before its device gain lane. Intermediate samples remain floating point through both stages.": "Audio Region 示例先应用已保存的片段增益，再处理设备的增益曲线。两个处理阶段之间以浮点数保留采样值。",
+  "Apply saved clip gain before the device": "先应用片段增益，再进行设备处理",
+  "録音クリップのゲインをデバイスの前に適用する": "在轨道设备之前应用片段增益",
+  "保存されたクリップの +6.02 dB をトラックのデバイスより先に適用した。途中でPCMの上限を超える信号も浮動小数点で処理し、最後にWAVへ変換した。225フレームの区間書き出しは全体の同じ部分と一致した。": "在轨道设备之前应用片段保存的 +6.02 dB。在写入 WAV 前，以浮点数处理超过 PCM 范围的采样。导出的 225 帧区间与完整输出的对应部分一致。",
   "A selected Audio Region can be exported over an explicit Source Tick subrange. It retains the whole clip's source interpolation phase and returns the actual read offset.": "可以按显式 Source Tick 区间导出选定 Audio Region 的一部分。操作保留原片段的源素材插值相位，并返回实际开始读取的位置。",
   "Export part of the clip": "导出片段的一部分",
   "録音クリップの一部をTickで指定して書き出す": "按 Tick 导出录音片段的一部分",
