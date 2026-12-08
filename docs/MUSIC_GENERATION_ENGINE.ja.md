@@ -638,8 +638,9 @@ flowchart LR
     a --> direct["保存済み直接出力 · フェーダー後"] --> mix
     mix --> device["保存済みのバスゲインデバイス"] --> fader["バスの音量 · 左右バランス · ミュート"] --> output["フェーダー後のPCM24 WAV"]
     mix -.-> fader
-    fader --> master["マスターの音量 · 左右バランス · ミュート"] --> masterWav["マスター出力のWAV"]
-    second["2つ目のバスの出力"] --> master
+    fader --> masterSum["選んだバス出力の合算"]
+    masterSum --> masterDevice["任意の保存済みマスターゲインデバイス"] --> master["マスターの音量 · 左右バランス · ミュート"] --> masterWav["マスター出力のWAV"]
+    second["2つ目のバスの出力"] --> masterSum
     second -.->|親バスへの保存済み経路| mix
 ```
 
@@ -653,7 +654,7 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-sourc
 
 保存済みの直接出力を加えるには、直接出力のサンプルに替えて `--bus-direct-source recording-track lead-gain-envelope` を追加します。トラックのフェーダー、左右バランス、ミュートを通った信号を使い、保存された出力先が選択したバスかを確認します。同じトラックを両方のオプションで選ぶと、トラックのゲイン処理を一回行い、直接出力とセンドを合算します。 [直接出力とセンドのサンプル](../examples/sdk/portable-gain-bus-direct.ostfp)
 
-選んだバスの音をマスター出力で聴くには、マスターのサンプルに替え、上のセンド・直接出力・バスゲインの指定と、`--post-fader` の代わりに `--master-output` を使います。バスに保存された直接出力先をたどり、マスターの音量・左右バランス・ミュートを同じスコアの時間軸で適用します。WAVに入るのは、選択したバスを通る信号です。マスターはチャンネル数をそろえ、デバイスチェーンを空にします。 [バスからマスターへのサンプル](../examples/sdk/portable-gain-bus-master.ostfp)
+選んだバスの音をマスター出力で聴くには、マスターのサンプルに替え、上のセンド・直接出力・バスゲインの指定と、`--post-fader` の代わりに `--master-output` を使います。バスに保存された直接出力先をたどり、マスターの音量・左右バランス・ミュートを同じスコアの時間軸で適用します。WAVに入るのは、選択したバスを通る信号です。このコマンドでは、同じチャンネル数でデバイスチェーンが空のマスターを使います。 [バスからマスターへのサンプル](../examples/sdk/portable-gain-bus-master.ostfp)
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --bus-direct-source recording-track lead-gain-envelope --bus-gain-lane cue-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav selected-bus-master.wav
@@ -669,6 +670,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-two-
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-nested-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav nested-buses-master.wav
+```
+
+マスターデバイスのサンプルでは `--master-gain-lane master-envelope` を指定します。選んだバス出力を浮動小数点で合算し、マスターのゲインデバイスを一つ通してから、マスターのフェーダー、左右バランス、ミュートを適用します。デバイスのフレーム位置とチャンネル数はミックスとそろえます。 [マスターデバイスのサンプル](../examples/sdk/portable-gain-master-device.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-device.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-source parallel-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-device.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

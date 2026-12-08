@@ -1,4 +1,8 @@
 {
+  "Master device example": "Ejemplo con dispositivo máster",
+  "to apply a single saved Portable DSP gain device after summing selected Bus outputs and before applying the master mixer controls. The gain lane must belong to the master and share the mix frame grid and channel width.": "para aplicar un dispositivo de ganancia Portable DSP guardado después de sumar las salidas de bus y antes de los controles máster. La automatización pertenece al máster y comparte la cuadrícula y el número de canales de la mezcla.",
+  "マスターへ届く信号を合算してから、保存済みのPortable DSPゲインデバイスを適用する。その後にマスターのフェーダー、左右バランス、ミュートを反映する。": "Suma las señales que llegan al máster, aplica el dispositivo de ganancia Portable DSP guardado y después el fader, balance y silencio.",
+  "合算したバス出力にマスターの保存済みデバイスを適用する": "Aplicar un dispositivo máster a las salidas de bus sumadas",
   "Nested Bus example": "Ejemplo con buses anidados",
   "The grouped master preview can follow saved Bus-to-Bus outputs. The parent sums the child output with any selected local routes, then processes the sum through its own device and mixer. Only explicitly selected Audio Track routes contribute.": "La escucha agrupada del máster puede seguir las salidas guardadas entre buses. El bus padre suma la salida del hijo con las entradas locales seleccionadas y procesa la suma con su dispositivo y mezclador. Solo contribuyen las rutas de pista seleccionadas explícitamente.",
   "保存済みの出力経路をたどり、子バスの出力と親バスに直接入る信号を合算する。親バスのデバイスとフェーダーを合算信号に適用してからマスターへ送る。": "La escucha sigue las salidas guardadas y suma la salida del bus hijo con la entrada local del padre. El dispositivo y fader del padre procesan la suma antes del máster.",

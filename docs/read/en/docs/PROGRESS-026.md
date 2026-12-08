@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2570
+[All entries](PROGRESS.md) · 2501–2571
+
+<a id="合算したバス出力にマスターの保存済みデバイスを適用する"></a>
+## Apply a saved master device to the summed Bus outputs
+
+Sum the signals reaching the master, apply the saved Portable DSP gain device, then apply master fader, stereo balance and mute. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="子バスの出力を親バスで受けて試聴する"></a>
 ## Preview a child Bus through its parent

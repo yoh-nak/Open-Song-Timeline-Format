@@ -1,4 +1,6 @@
 {
+  "マスターへ届く信号を合算してから、保存済みのPortable DSPゲインデバイスを適用する。その後にマスターのフェーダー、左右バランス、ミュートを反映する。": "Sum the signals reaching the master, apply the saved Portable DSP gain device, then apply master fader, stereo balance and mute.",
+  "合算したバス出力にマスターの保存済みデバイスを適用する": "Apply a saved master device to the summed Bus outputs",
   "保存済みの出力経路をたどり、子バスの出力と親バスに直接入る信号を合算する。親バスのデバイスとフェーダーを合算信号に適用してからマスターへ送る。": "The preview follows saved output routes and sums the child Bus output with the parent’s local signal. The parent device and fader process the sum before it reaches the master.",
   "子バスの出力を親バスで受けて試聴する": "Preview a child Bus through its parent",
   "各バスの保存済みデバイスとフェーダーを個別に処理し、フレーム位置をそろえて合算してからマスター設定を適用する。": "Each Bus runs its saved device and fader, then the aligned signals are summed before applying the master controls.",

@@ -691,6 +691,8 @@ La escucha puede combinar varios buses seleccionados que desembocan directamente
 
 La escucha agrupada del máster puede seguir las salidas guardadas entre buses. El bus padre suma la salida del hijo con las entradas locales seleccionadas y procesa la suma con su dispositivo y mezclador. Solo contribuyen las rutas de pista seleccionadas explícitamente. [Ejemplo con buses anidados](../../../../examples/sdk/portable-gain-nested-buses.ostfp)
 
+Uso `--master-gain-lane` para aplicar un dispositivo de ganancia Portable DSP guardado después de sumar las salidas de bus y antes de los controles máster. La automatización pertenece al máster y comparte la cuadrícula y el número de canales de la mezcla. [Ejemplo con dispositivo máster](../../../../examples/sdk/portable-gain-master-device.ostfp)
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

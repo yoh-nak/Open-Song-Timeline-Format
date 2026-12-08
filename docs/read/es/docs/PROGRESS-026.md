@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2570
+[Todos los registros](PROGRESS.md) · 2501–2571
+
+<a id="合算したバス出力にマスターの保存済みデバイスを適用する"></a>
+## Aplicar un dispositivo máster a las salidas de bus sumadas
+
+Suma las señales que llegan al máster, aplica el dispositivo de ganancia Portable DSP guardado y después el fader, balance y silencio. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="子バスの出力を親バスで受けて試聴する"></a>
 ## Escuchar un bus hijo a través del padre

@@ -605,8 +605,9 @@ flowchart LR
     a --> direct["Salida directa guardada · posfader"] --> mix
     mix --> device["Dispositivo de ganancia guardado"] --> fader["Nivel · balance · silencio del bus"] --> output["WAV PCM24 posfader"]
     mix -.-> fader
-    fader --> master["Nivel · balance · silencio del máster"] --> masterWav["WAV de la contribución al máster"]
-    second["Salida del segundo bus"] --> master
+    fader --> masterSum["Suma de salidas de bus"]
+    masterSum --> masterDevice["Dispositivo de ganancia máster opcional"] --> master["Nivel · balance · silencio del máster"] --> masterWav["WAV de la contribución al máster"]
+    second["Salida del segundo bus"] --> masterSum
     second -.->|Ruta guardada al bus padre| mix
 ```
 
@@ -620,7 +621,7 @@ Usa el ejemplo con dispositivo de bus y añade `--bus-gain-lane cue-envelope` al
 
 Para incluir una salida directa guardada, usa el ejemplo de ruta directa y añade `--bus-direct-source recording-track lead-gain-envelope`. La señal sale después del fader, balance y silencio de la pista. El ejemplo comprueba que la salida guardada apunta a este bus. Selecciona ambas opciones para oír las dos rutas de la misma pista con un solo procesador de ganancia. [Ejemplo con salida directa y envíos](../examples/sdk/portable-gain-bus-direct.ostfp)
 
-Para oír la contribución seleccionada en el máster, usa el ejemplo de máster con las opciones de envíos, salida directa y ganancia del bus indicadas arriba, y sustituye `--post-fader` por `--master-output`. El comando sigue la salida directa guardada del bus y aplica el nivel, balance y silencio del máster en el mismo reloj de la partitura. El WAV solo contiene la contribución del bus seleccionado. El máster debe tener el mismo número de canales y una cadena de dispositivos vacía. [Ejemplo del bus al máster](../examples/sdk/portable-gain-bus-master.ostfp)
+Para oír la contribución seleccionada en el máster, usa el ejemplo de máster con las opciones de envíos, salida directa y ganancia del bus indicadas arriba, y sustituye `--post-fader` por `--master-output`. El comando sigue la salida directa guardada del bus y aplica el nivel, balance y silencio del máster en el mismo reloj de la partitura. El WAV solo contiene la contribución del bus seleccionado. Este comando usa el mismo número de canales y una cadena de dispositivos máster vacía. [Ejemplo del bus al máster](../examples/sdk/portable-gain-bus-master.ostfp)
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --bus-direct-source recording-track lead-gain-envelope --bus-gain-lane cue-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav selected-bus-master.wav
@@ -636,6 +637,12 @@ En el ejemplo anidado, la salida guardada del bus return alimenta el bus cue. La
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-nested-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav nested-buses-master.wav
+```
+
+Usa `--master-gain-lane master-envelope` con el ejemplo de dispositivo máster. Las salidas seleccionadas se suman en coma flotante y pasan por un dispositivo de ganancia guardado antes del fader, balance y silencio del máster. El dispositivo usa la misma cuadrícula y número de canales que la mezcla. [Ejemplo con dispositivo máster](../examples/sdk/portable-gain-master-device.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-device.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-source parallel-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-device.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

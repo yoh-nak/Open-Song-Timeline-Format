@@ -605,8 +605,9 @@ flowchart LR
     a --> direct["已保存的直接输出 · 推子后"] --> mix
     mix --> device["已保存的总线增益设备"] --> fader["总线电平 · 平衡 · 静音"] --> output["推子后的 PCM24 WAV"]
     mix -.-> fader
-    fader --> master["主控增益 · 平衡 · 静音"] --> masterWav["主控贡献 WAV"]
-    second["第二条总线的输出"] --> master
+    fader --> masterSum["所选总线输出合计"]
+    masterSum --> masterDevice["可选的已保存主控增益设备"] --> master["主控增益 · 平衡 · 静音"] --> masterWav["主控贡献 WAV"]
+    second["第二条总线的输出"] --> masterSum
     second -.->|已保存的父总线路由| mix
 ```
 
@@ -620,7 +621,7 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-sourc
 
 要纳入已保存的直接输出，可改用直接路由示例并加入 `--bus-direct-source recording-track lead-gain-envelope`。它在音频轨推子、平衡和静音之后取出信号，并检查已保存的输出是否指向选定总线。为同一轨道指定两种选项时，轨道增益设备只处理一次，然后合计直接输出与发送信号。 [直接输出与发送示例](../examples/sdk/portable-gain-bus-direct.ostfp)
 
-如需在主控输出试听所选总线的贡献，请使用主控示例和上面的发送、直接输出及总线增益选项，并以 `--master-output` 替换 `--post-fader`。命令沿已保存的总线直接输出连接到主控，并在同一乐曲时间轴上应用主控的增益、立体声平衡和静音。WAV 仅包含所选总线的信号。主控声道数须与总线匹配，且设备链须为空。 [总线至主控示例](../examples/sdk/portable-gain-bus-master.ostfp)
+如需在主控输出试听所选总线的贡献，请使用主控示例和上面的发送、直接输出及总线增益选项，并以 `--master-output` 替换 `--post-fader`。命令沿已保存的总线直接输出连接到主控，并在同一乐曲时间轴上应用主控的增益、立体声平衡和静音。WAV 仅包含所选总线的信号。此命令要求主控声道数与总线匹配，并使用空的设备链。 [总线至主控示例](../examples/sdk/portable-gain-bus-master.ostfp)
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --bus-direct-source recording-track lead-gain-envelope --bus-gain-lane cue-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav selected-bus-master.wav
@@ -636,6 +637,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-two-
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-nested-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav nested-buses-master.wav
+```
+
+在主控设备示例中指定 `--master-gain-lane master-envelope`。选中的总线输出先以浮点数合计，再通过一个已保存的主控增益设备，最后应用主控推子、立体声平衡和静音。设备与混音使用同一帧网格和声道数。 [主控设备示例](../examples/sdk/portable-gain-master-device.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-device.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-source parallel-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-device.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

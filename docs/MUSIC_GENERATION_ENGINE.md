@@ -628,8 +628,9 @@ flowchart LR
     a --> direct["Saved direct output · post-fader"] --> mix
     mix --> device["Saved Bus gain device"] --> fader["Bus gain · balance · mute"] --> output["Post-fader PCM24 WAV"]
     mix -.-> fader
-    fader --> master["Master gain · balance · mute"] --> masterWav["Master contribution WAV"]
-    second["Second Bus output"] --> master
+    fader --> masterSum["Sum of selected Bus outputs"]
+    masterSum --> masterDevice["Optional saved master gain device"] --> master["Master gain · balance · mute"] --> masterWav["Master contribution WAV"]
+    second["Second Bus output"] --> masterSum
     second -.->|Saved route to parent| mix
 ```
 
@@ -643,7 +644,7 @@ Use the Bus device example and add `--bus-gain-lane cue-envelope` to the same co
 
 To include a saved direct output, use the direct-route example and add `--bus-direct-source recording-track lead-gain-envelope`. It takes the Audio Track signal after the fader, balance and mute and checks that the saved output points to this Bus. Select both source options to hear both saved routes from the same track with one gain processor. [Direct and Send routing example](../examples/sdk/portable-gain-bus-direct.ostfp)
 
-To hear the selected contribution at the master, use the master example with the Send, direct-source and Bus gain options above and add `--master-output` in place of `--post-fader`. The command follows the Bus’s saved direct output to the master and applies the master’s saved gain, stereo balance and mute on the same Score clock. The WAV contains only the selected Bus contribution. The master must have matching channel width and an empty device chain. [Bus-to-master example](../examples/sdk/portable-gain-bus-master.ostfp)
+To hear the selected contribution at the master, use the master example with the Send, direct-source and Bus gain options above and add `--master-output` in place of `--post-fader`. The command follows the Bus’s saved direct output to the master and applies the master’s saved gain, stereo balance and mute on the same Score clock. The WAV contains only the selected Bus contribution. This command uses a matching channel width and an empty master device chain. [Bus-to-master example](../examples/sdk/portable-gain-bus-master.ostfp)
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --bus-direct-source recording-track lead-gain-envelope --bus-gain-lane cue-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav selected-bus-master.wav
@@ -659,6 +660,12 @@ In the nested example, the return Bus feeds the cue Bus through its saved output
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-nested-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav nested-buses-master.wav
+```
+
+Use `--master-gain-lane master-envelope` with the master device sample. The selected Bus outputs are summed in floating point, passed through the single saved master gain device, then through the master fader, stereo balance and mute. The master device uses the same frame grid and channel width as the mix. [Master device sample](../examples/sdk/portable-gain-master-device.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-device.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-source parallel-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-device.wav
 ```
 
 <a name="compare-a-filter-scheduled-in-score-time"></a>

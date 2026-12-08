@@ -31,7 +31,7 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
                  automate_track=False, send_preview=False, multi_source=False, automate_bus=False, bus_device=False,
                  direct_bus=False, automate_master=False, nested_bus=False, second_master_bus=False,
-                 return_to_cue=False):
+                 return_to_cue=False, master_device=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -233,6 +233,17 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         production["automation"].append({"id": "return-envelope", "valueType": "number", "interpolation": "step",
                                          "target": {"kind": "device", "deviceId": "return-gain", "parameterId": "level"},
                                          "points": [{"atTick": 2, "value": 1}, {"atTick": 96, "value": 0}]})
+    if master_device:
+        manifest.update(projectId="portable-gain-master-device", title="Process aligned Bus outputs through a master device")
+        master["deviceIds"] = ["master-gain"]
+        production["devices"].append(production["devices"][0] | {"id": "master-gain", "portableDspGraphId": "master-stage"})
+        production["automation"].append({"id": "master-envelope", "valueType": "number", "interpolation": "step",
+                                         "target": {"kind": "device", "deviceId": "master-gain", "parameterId": "level"},
+                                         "points": [{"atTick": 3, "value": 0}, {"atTick": 99, "value": 0.5}]})
+        production["channels"].append(bus | {"id": "parallel-bus", "deviceIds": [], "outputChannelId": "master",
+                                             "gainDb": -12.041199826559248, "pan": 0, "mute": False})
+        secondary["sends"].append({"id": "parallel-send", "targetChannelId": "parallel-bus", "gainDb": 0,
+                                   "preFader": True, "enabled": True})
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
@@ -259,6 +270,8 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         dsp["graphs"].append(dsp["graphs"][0] | {"id": "cue-stage", "name": "Bus gain"})
     if second_master_bus:
         dsp["graphs"].append(dsp["graphs"][0] | {"id": "return-stage", "name": "Return Bus gain"})
+    if master_device:
+        dsp["graphs"].append(dsp["graphs"][0] | {"id": "master-stage", "name": "Master gain"})
     members["dsp.json"] = encode(dsp)
     manifest["documents"].append({"id": "portable", "role": "dsp", "path": "dsp.json", "family": dsp["profile"],
                                   "version": dsp["profileVersion"], "sha256": sha256(members["dsp.json"]).hexdigest()})
@@ -1102,6 +1115,8 @@ def check_multi_source_bus(library, directory, lane):
         assert (child["targetChannelId"], child["outputChannelId"]) == ("return-bus", "cue-bus")
         assert parent["upstreamBusIds"] == ["return-bus"] and bool(parent["sources"]) == include_local
         mixed = pcm(nested_mix, 4275)
+        if include_local:
+            nested_reference = mixed
         for frame in range(54, 4329):
             tick = Fraction(frame * 7, 375) if frame < 215 else 4 + Fraction(frame * 7 - 1500, 300)
             progress = float(min(1, max(0, (tick - 2) / 4)))
@@ -1115,6 +1130,41 @@ def check_multi_source_bus(library, directory, lane):
                 assert abs(mixed[j] - parent_sample * master_gain * balance) <= 2, frame
     assert nested_buses.read_bytes() == original
     print("The child Bus reached the master through its parent with and without explicitly selected parent inputs.")
+
+    master_device = HERE / "portable-gain-master-device.ostfp"
+    original = master_device.read_bytes()
+    assert original == make_fixture(**fixture_settings, second_master_bus=True, return_to_cue=True, master_device=True)
+    base = [master_device if argument == nested_buses else argument for argument in base]
+    parallel_wav = directory / "master-parallel-bus.wav"
+    subprocess.check_output([*base, "--bus-mix-id", "parallel-bus", "--bus-source", "other-track", "secondary-envelope",
+                             "--post-fader", "--output-wav", parallel_wav], timeout=40)
+    parallel = pcm(parallel_wav, 4275)
+    options = [*local_routes, *return_routes, *parent_options, "--master-bus-source", "parallel-bus", "other-track",
+               "secondary-envelope", "--master-output"]
+    output = directory / "master-device.wav"
+    result = json.loads(subprocess.check_output([*base, *options, "--master-gain-lane", "master-envelope",
+                                                 "--output-wav", output], timeout=40))
+    assert result["masterGainPlan"]["deviceId"] == "master-gain" and result["tapPoint"] == "masterOutput"
+    rendered = pcm(output, 4275)
+    for frame in range(54, 4329):
+        tick = Fraction(frame * 7, 375) if frame < 215 else 4 + Fraction(frame * 7 - 1500, 300)
+        progress = float(min(1, max(0, (tick - 2) / 4)))
+        mixer_gain = 0 if 5 <= tick < 99 else 2 ** (progress - 1)
+        device_gain = 0.75 if tick < 3 else 0.25 if tick < 99 else 0.625
+        pan = 0.5 - progress
+        i = 2 * (frame - 54)
+        for j, balance in enumerate((1 - max(0, pan), 1 + min(0, pan)), i):
+            expected = (nested_reference[j] + parallel[j] * mixer_gain * balance) * device_gain
+            assert abs(rendered[j] - expected) <= 1.5, frame
+    direct = [*base, "--bus-mix-id", "parallel-bus", "--bus-source", "other-track", "secondary-envelope", "--master-output"]
+    report = json.loads(subprocess.check_output([*direct, "--master-gain-lane", "master-envelope", "--output-wav", output.with_suffix(".single.wav")], timeout=40))
+    assert report["targetChannelId"] == "parallel-bus" and report["masterGainPlan"] == result["masterGainPlan"]
+    for lane_args, message in (([], b"--master-gain-lane"), (["--master-gain-lane", "cue-envelope"], b"selected Master")):
+        rejected = directory / "master-invalid.wav"
+        failure = subprocess.run([*base, *options, *lane_args, "--output-wav", rejected], capture_output=True, timeout=40)
+        assert failure.returncode and message in failure.stderr and not rejected.exists(), failure
+    assert master_device.read_bytes() == original
+    print("The saved master device matched 4275 frames after summing direct and nested Bus outputs.")
 
 
 def check(library, inspector):
