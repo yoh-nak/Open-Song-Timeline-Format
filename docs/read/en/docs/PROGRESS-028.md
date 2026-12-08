@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2726
+[All entries](PROGRESS.md) · 2701–2727
+
+<a id="内容が同じtoolの複製を自動選択で一つとして扱う"></a>
+## Treat identical Tool copies as one for automatic selection
+
+When multiple search roots contain the same Tool ID and complete version string, the selector uses the preferred root if package fingerprints match. It reports a conflict when contents differ, when the inventory exceeds its bounds, or when the descriptor changed after scanning.
 
 <a id="第三者daw向けにtool連携の検証手順をまとめる"></a>
 ## Gather Tool integration verification steps for independent DAW developers

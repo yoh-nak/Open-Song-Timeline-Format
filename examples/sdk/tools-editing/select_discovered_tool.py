@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 import json
 from pathlib import Path
 
+from check_discovered_tool_approval import APPROVAL_BOUNDS, identify_selected_tool
 from preflight_editing_profile import SdkError, negotiate_draft_tool, read_description
 from scan_discovery_layout import (
     ARCHITECTURES, PLATFORMS, STDIO_TRANSPORT, TOOL_ID, VERSION, reject_constant, scan_roots, unique_object,
@@ -39,6 +40,17 @@ def matches_version(version_range):
                 return key[1] and lower <= key < upper
             return in_range
     raise ValueError("expected an exact version or a nonempty minInclusive/maxExclusive range")
+
+
+def identical_copies(winner, tied):
+    if any(candidate["version"] != winner["version"] for candidate in tied):
+        return False
+    try:
+        identity = identify_selected_tool(winner, **APPROVAL_BOUNDS)
+        return all(identify_selected_tool(candidate, **APPROVAL_BOUNDS) == identity
+                   for candidate in tied if candidate is not winner)
+    except (OSError, ValueError):
+        return False
 
 
 def select_tool(candidates, reference, host, features, *, preferred_descriptor=None):
@@ -100,7 +112,7 @@ def select_tool(candidates, reference, host, features, *, preferred_descriptor=N
     winner = max((candidate for candidate in eligible if candidate["rootRank"] == best_root),
                  key=lambda candidate: version_key(candidate["version"]))
     tied = [candidate for candidate in eligible if version_key(candidate["version"]) == version_key(winner["version"])]
-    if len(tied) > 1:
+    if len(tied) > 1 and not identical_copies(winner, tied):
         return {"status": "conflict", "instanceId": instance_id,
                 "descriptors": [candidate["descriptor"] for candidate in tied]}
     return {"status": "selected", "instanceId": instance_id, "candidate": winner}

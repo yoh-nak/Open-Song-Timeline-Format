@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2726
+[Todos los registros](PROGRESS.md) · 2701–2727
+
+<a id="内容が同じtoolの複製を自動選択で一つとして扱う"></a>
+## Tratar las copias idénticas de una herramienta como una sola al seleccionar automáticamente
+
+Si varias raíces contienen el mismo ID de herramienta y la misma cadena de versión completa, el selector usa la raíz prioritaria cuando coinciden las huellas de los paquetes. Informa de un conflicto si el contenido difiere, si el inventario supera sus límites o si el descriptor cambió después de la búsqueda.
 
 <a id="第三者daw向けにtool連携の検証手順をまとめる"></a>
 ## Reunir los pasos de verificación de herramientas para desarrolladores de DAW independientes

@@ -8,6 +8,9 @@ import stat
 from scan_discovery_layout import MANIFEST, executable_parts, is_link
 
 
+APPROVAL_BOUNDS = {"max_members": 32, "max_bytes": 65536}
+
+
 class StaleToolDescriptor(ValueError):
     """The selected descriptor no longer matches the scan."""
 

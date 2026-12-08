@@ -1239,6 +1239,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 如果只需添加 edit-transaction 就能使已安装的软件包符合条件，选择器会返回 host-feature-unavailable，且不返回可启动的候选项。软件包缺失或版本不兼容时仍返回 unavailable。调用者在宿主能力不足时传入候选项，Python 初始化检查也会阻止发送数据帧。
 
+如果优先选择的兼容版本出现在多个搜索根目录中，完整版本字符串与有界软件包指纹一致时，自动选择优先根目录。内容不一致、优先级相等但构建字符串不同，或无法验证软件包字节时，保留冲突供宿主处理。选择后仍会检查本地启动授权。
+
 <a id="check-a-local-approval-before-starting-the-tool"></a>
 ### 启动工具之前检查本地许可
 

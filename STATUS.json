@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftDuplicateCopies": {
+    "status": "draft-identical-tool-copies-collapse-during-selection-on-windows",
+    "branch": "develop",
+    "baseCommit": "26babf487048d8d558a1a62827e6f348b6d97eeb",
+    "source": ["examples/sdk/tools-editing/select_discovered_tool.py", "examples/sdk/tools-editing/check_discovered_tool_approval.py", "examples/sdk/tools-editing/test_select_discovered_tool.py"],
+    "verification": "Seven selector tests, four startup approval tests, ten framed connection tests and four staged publication tests passed on Windows. Matching full versions and package fingerprints select the first compatible root. Changed settings bytes, a package over the inventory limit, a stale descriptor and differing build strings of equal precedence preserve a conflict.",
+    "pending": "Hosted results and independent DAW validation remain pending. Formal release held.",
+    "next": "Exercise copy deduplication through the external host command with two byte-identical installations and a changed lower-ranked copy."
+  },
   "toolsDiscoveryDraftIndependentHostHandoff": {
     "status": "draft-host-integration-evidence-handoff-documented",
     "branch": "develop",

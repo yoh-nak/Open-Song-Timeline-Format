@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 内容が同じToolの複製を自動選択で一つとして扱う
+
+複数の検索先に同じTool IDと完全な版文字列がある場合、配布物の指紋が一致すれば優先する検索先を選ぶ。内容が違う場合や検査上限を超える場合、スキャン後に記述子が変わった場合は、競合として扱う。
+
 ## 第三者DAW向けにTool連携の検証手順をまとめる
 
 発見・起動許可・Editing Profileでの編集をつなぐ図を掲載した。参考実装の報告書を生成して再検証するコマンドと、第三者DAWの実際の保存・Undoを確認するために残す記録を追加した。

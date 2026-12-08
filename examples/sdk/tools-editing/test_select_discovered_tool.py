@@ -40,11 +40,30 @@ def install(root, version, *, tool_id=TOOL, offered=None, schemas=(SCHEMA,), tar
 
 
 class SelectionTests(unittest.TestCase):
+    def test_identical_full_versions_use_the_preferred_root_until_bytes_differ(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            user = install(root / "user", "1.2.0")
+            shared = install(root / "shared", "1.2.0")
+            inventory = scan_roots([root / "user", root / "shared"], target=TARGET)["candidates"]
+            selected = select_tool(inventory, reference(), HOST, FEATURES)
+            self.assertEqual(selected["candidate"]["descriptor"], str(user))
+            for content in (b"different reviewed package", b"x" * 65537):
+                extra = shared.parent / "settings.bin"
+                (user.parent / extra.name).write_bytes(b"original")
+                extra.write_bytes(content)
+                self.assertEqual(select_tool(inventory, reference(), HOST, FEATURES)["status"], "conflict")
+            extra.unlink()
+            (user.parent / extra.name).unlink()
+            shared.write_bytes(shared.read_bytes() + b"\n")
+            self.assertEqual(select_tool(inventory, reference(), HOST, FEATURES)["status"], "conflict")
+
     def test_explicit_selection_requires_a_current_compatible_descriptor(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             user = install(root / "user", "1.2.0")
             shared = install(root / "shared", "1.2.0")
+            (shared.parent / "bin" / "tool.py").write_bytes(b"different reviewed package")
             incompatible = install(root / "user", "2.0.0")
             inventory = scan_roots([root / "user", root / "shared"], target=TARGET)["candidates"]
             saved = reference()

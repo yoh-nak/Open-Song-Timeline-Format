@@ -1239,6 +1239,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 edit-transaction を追加するだけでインストール済み配布物が適合する場合、選択処理は host-feature-unavailable を返し、起動候補を返しません。配布物がない場合や版が非互換の場合は unavailable を返します。Pythonの初期化チェックも、必要なホスト機能なしで候補を渡された場合はフレームの送信を止めます。
 
+最も優先される互換版が複数の検索先にある場合、完全な版文字列と、上限付きで計算した配布物の指紋が一致すれば、優先する検索先を自動選択します。配布物の内容が違う場合、同じ優先度でビルド文字列が異なる場合、または内容を検証できない場合は競合として扱います。選択後にはローカルの起動許可を照合します。
+
 <a id="check-a-local-approval-before-starting-the-tool"></a>
 ### Toolを起動する前にローカル許可を照合する
 

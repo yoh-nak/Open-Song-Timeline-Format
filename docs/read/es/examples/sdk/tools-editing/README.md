@@ -1239,6 +1239,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 El selector devuelve host-feature-unavailable si añadir solo edit-transaction haría apto un paquete instalado. No devuelve ningún candidato para iniciar. Si falta el paquete o la versión es incompatible, devuelve unavailable. La comprobación de inicialización de Python también impide enviar una trama cuando se le pasa un candidato y el anfitrión carece de las capacidades necesarias.
 
+Si la mejor versión compatible aparece en varias raíces, la selección automática usa la raíz prioritaria cuando coinciden la cadena de versión completa y la huella acotada del paquete. Las diferencias de contenido, las cadenas de compilación distintas con igual prioridad o los archivos sin verificar dejan un conflicto pendiente. Tras seleccionar se comprueba la autorización local de inicio.
+
 <a id="check-a-local-approval-before-starting-the-tool"></a>
 ### Comprobar la aprobación local antes de iniciar la herramienta
 

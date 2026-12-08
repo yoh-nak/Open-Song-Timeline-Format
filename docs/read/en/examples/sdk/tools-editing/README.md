@@ -1189,6 +1189,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 The selector reports host-feature-unavailable when adding edit-transaction alone would make an installed package eligible. It returns no candidate to launch. A missing package or incompatible version still returns unavailable. The Python initialization guard also refuses to send a frame if the caller passes a candidate with insufficient host capabilities.
 
+If the best compatible version appears in multiple roots, automatic selection uses the preferred root when the complete version string and bounded package fingerprint match. Different contents, different build strings of equal precedence or unverified bytes leave a conflict for the host to resolve. Local launch approval is still checked after selection.
+
 ### Check a local approval before starting the Tool
 
 Run python examples/sdk/tools-editing/test_discovered_tool_approval.py -v. The prototype binds local approval to the selected Tool ID, package version, entry point and a bounded inventory of relative file paths and SHA-256 digests. A changed descriptor requires a new scan. Changed executable, library or default settings bytes require renewed approval. The two-host fixture checks this identity before starting each Tool process.

@@ -4,11 +4,8 @@ import json
 from pathlib import Path
 import sys
 
-from check_discovered_tool_approval import StaleToolDescriptor, check_local_approval
+from check_discovered_tool_approval import APPROVAL_BOUNDS, StaleToolDescriptor, check_local_approval
 from select_discovered_tool import select_tool
-
-
-APPROVAL_BOUNDS = {"max_members": 32, "max_bytes": 65536}
 
 
 class ToolStartupError(ValueError):
