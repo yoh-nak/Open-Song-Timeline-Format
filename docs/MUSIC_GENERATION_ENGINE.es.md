@@ -599,9 +599,10 @@ Selecciona el bus con `--bus-mix-id` y especifica cada pista de audio y su curva
 
 ```mermaid
 flowchart LR
-    a["Pista de grabación · primer dispositivo"] --> mix["Envíos guardados · fotogramas del Score"]
-    b["Otra pista · segundo dispositivo"] --> mix
+    a["Pista de grabación · primer dispositivo"] -->|Envíos| mix["Entrada del bus alineada"]
+    b["Otra pista · segundo dispositivo"] -->|Envíos| mix
     mix --> wav["Un WAV PCM24"]
+    a --> direct["Salida directa guardada · posfader"] --> mix
     mix --> device["Dispositivo de ganancia guardado"] --> fader["Nivel · balance · silencio del bus"] --> output["WAV PCM24 posfader"]
     mix -.-> fader
 ```
@@ -613,6 +614,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-sourc
 Añade `--post-fader` y usa `portable-gain-bus-output.ostfp` para escuchar los mismos envíos con la automatización de nivel, balance estéreo y silencio del bus. Los controles actúan sobre la suma en coma flotante antes de convertirla a WAV. El resultado termina en la salida del bus. Usa un bus con la cadena de dispositivos vacía. En el ejemplo anterior, la entrada se oye y la salida queda en silencio porque el bus está silenciado. [Ejemplo de salida de bus automatizada](../examples/sdk/portable-gain-bus-output.ostfp)
 
 Usa el ejemplo con dispositivo de bus y añade `--bus-gain-lane cue-envelope` al mismo comando. Los envíos se suman antes de pasar por un dispositivo de ganancia Portable DSP. El WAV se toma a la salida del dispositivo. Añade `--post-fader` para incluir el fader, balance y silencio del bus. El bus debe tener un solo dispositivo, con la misma frecuencia de muestreo y el mismo número de canales que los envíos. [Ejemplo con dispositivo de bus](../examples/sdk/portable-gain-bus-device.ostfp)
+
+Para incluir una salida directa guardada, usa el ejemplo de ruta directa y añade `--bus-direct-source recording-track lead-gain-envelope`. La señal sale después del fader, balance y silencio de la pista. El ejemplo comprueba que la salida guardada apunta a este bus. Selecciona ambas opciones para oír las dos rutas de la misma pista con un solo procesador de ganancia. [Ejemplo con salida directa y envíos](../examples/sdk/portable-gain-bus-direct.ostfp)
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

@@ -678,6 +678,8 @@ The same example can export the selected Sends after the Bus gain, stereo balanc
 
 Use `--bus-gain-lane` to process the sum with a single saved Portable DSP gain device before the Bus fader. The project must bind the selected lane to the only device on that Bus, with the same frame grid and channel width as the selected Sends. [Bus device fixture](../examples/sdk/portable-gain-bus-device.ostfp)
 
+Use `--bus-direct-source` to include a saved post-fader Audio Track output routed to the selected Bus. When one track is selected for both output and Sends, both paths share its gain processor. [Direct route example](../examples/sdk/portable-gain-bus-direct.ostfp)
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../examples/sdk/render-phrase-excerpt-mcp.py)

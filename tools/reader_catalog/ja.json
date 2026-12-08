@@ -1,4 +1,6 @@
 {
+  "Direct route example": "直接出力のサンプル",
+  "to include a saved post-fader Audio Track output routed to the selected Bus. When one track is selected for both output and Sends, both paths share its gain processor.": "を使うと、選択したバスへ直接出力されるオーディオトラックのフェーダー後の信号が加わる。同じトラックを直接出力とセンドの両方で選ぶと、両経路は一回のゲイン処理を共有する。",
   ". It applies saved Bus automation to the sum on the common Source Tick clock. The preview stops before the destination channel.": "。共通のSource Tickに沿って、合算信号にバスのオートメーションを適用する。送り先のチャンネルに入る前の信号を書き出す。",
   "Bus device fixture": "バスデバイスのサンプル",
   "to process the sum with a single saved Portable DSP gain device before the Bus fader. The project must bind the selected lane to the only device on that Bus, with the same frame grid and channel width as the selected Sends.": "を使うと、合算信号を一つの保存済みPortable DSPゲインデバイスでバスのフェーダー前に処理できる。選択したレーンはそのバスにある唯一のデバイスに結び付き、フレーム位置とチャンネル数はセンドと一致する。",

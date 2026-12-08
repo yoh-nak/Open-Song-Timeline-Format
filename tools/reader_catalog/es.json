@@ -1,4 +1,8 @@
 {
+  "Direct route example": "Ejemplo de ruta directa",
+  "to include a saved post-fader Audio Track output routed to the selected Bus. When one track is selected for both output and Sends, both paths share its gain processor.": "para incluir la salida posfader guardada de una pista de audio hacia el bus seleccionado. Si la pista se selecciona por salida y por envíos, ambas rutas comparten un procesador de ganancia.",
+  "バスで直接出力とセンドを合算する": "Sumar las salidas directas y los envíos en el bus",
+  "保存された直接出力先を照合し、トラックのフェーダー後の信号をセンドと同じバス入力で試聴できる。同じトラックが両経路を使う場合は、一回のゲイン処理から両方の信号を取り出す。": "La escucha comprueba el destino de salida directa guardado y combina la señal posfader con los envíos en la misma entrada de bus. Las dos rutas de una pista usan un solo procesador de ganancia.",
   ". It applies saved Bus automation to the sum on the common Source Tick clock. The preview stops before the destination channel.": ". Aplica la automatización guardada del bus a la suma en el reloj común de Source Ticks. La escucha termina antes del canal de destino.",
   "Bus device fixture": "Ejemplo con dispositivo de bus",
   "to process the sum with a single saved Portable DSP gain device before the Bus fader. The project must bind the selected lane to the only device on that Bus, with the same frame grid and channel width as the selected Sends.": "para procesar la suma con un dispositivo de ganancia Portable DSP guardado antes del fader. La pista de automatización debe estar vinculada al único dispositivo del bus, con la misma cuadrícula de fotogramas y número de canales que los envíos seleccionados.",

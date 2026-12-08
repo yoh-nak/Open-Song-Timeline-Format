@@ -683,6 +683,8 @@ Audio Region 示例先应用已保存的片段增益，再处理设备的增益�
 
 用途 `--bus-gain-lane` 在总线推子之前用一个已保存的 Portable DSP 增益设备处理合计信号。所选自动化轨道必须绑定到该总线唯一的设备，帧网格和声道数与选定发送一致。 [总线设备示例](../../../../examples/sdk/portable-gain-bus-device.ostfp)
 
+用途 `--bus-direct-source` 以纳入已保存的、直接路由到所选总线的音频轨推子后信号。同一轨道同时选择直接输出和发送时，两条路径共用一个增益处理器。 [直接路由示例](../../../../examples/sdk/portable-gain-bus-direct.ostfp)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

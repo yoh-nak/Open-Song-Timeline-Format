@@ -450,23 +450,36 @@ def prepare_send_levels(production, channel_id, send_id, score, plan, source_tic
                           "sendEnabled": send["enabled"], "sendAutomationLaneIds": [lane["id"] for lane in lanes.values()]}
 
 
-def prepare_send_bus_levels(production, channel_id, bus_id, score, plan, source_ticks):
+def prepare_bus_input_levels(production, channel_id, bus_id, score, plan, source_ticks, *, sends=True, direct=False):
     channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
-    send_ids = [row["id"] for row in channel.get("sends", []) if row["targetChannelId"] == bus_id]
-    if not send_ids:
-        raise ValueError("The selected Audio Track has no saved Sends to the target Bus.")
-    paths = [prepare_send_levels(production, channel_id, send_id, score, plan, source_ticks) for send_id in send_ids]
+    paths = []
+    report = {"tapPoint": "busInput", "targetChannelId": bus_id, "directOutputChannelId": channel.get("outputChannelId")}
+    if sends:
+        paths = [prepare_send_levels(production, channel_id, row["id"], score, plan, source_ticks)
+                 for row in channel.get("sends", []) if row["targetChannelId"] == bus_id]
+        if not paths:
+            raise ValueError("The selected Audio Track has no saved Sends to the target Bus.")
+        report["sends"] = [tap for _, tap in paths]
+    if direct:
+        if channel.get("outputChannelId") != bus_id:
+            raise ValueError("The selected Audio Track has no saved direct output to the target Bus.")
+        bus = only([row for row in production["channels"] if row["id"] == bus_id and row["kind"] == "bus"],
+                   "target Bus for the saved direct output")
+        if bus["audioChannels"] != plan["channels"]:
+            raise ValueError("Direct output preview requires matching Audio Track and Bus widths.")
+        evaluate, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks)
+        paths.append((evaluate, tap))
+        report["directOutput"] = tap
 
     def levels(frame):
         gains = [evaluate(frame) for evaluate, _ in paths]
         return tuple(fsum(values) for values in zip(*gains, strict=True))
 
-    return levels, {"tapPoint": "busInput", "targetChannelId": bus_id,
-                    "directOutputChannelId": channel.get("outputChannelId"), "sends": [tap for _, tap in paths]}
+    return levels, report
 
 
 def prepare_audio_track_gain(project, lane_id, channel_id, source_ticks, *, post_fader=False, send_id=None,
-                             send_bus_id=None, max_input_bytes=LIMITS.max_expanded_bytes):
+                             send_bus_id=None, direct_bus_id=None, max_input_bytes=LIMITS.max_expanded_bytes):
     first, last = source_ticks
     plan = compile_gain_plan(project, lane_id, first, last, audio_channel_id=channel_id)
     rate, channels = plan["sampleRateHz"], plan["channels"]
@@ -476,8 +489,10 @@ def prepare_audio_track_gain(project, lane_id, channel_id, source_ticks, *, post
     score = project.score.original.copy_bytes()
     channel_levels = None
     tap = {"tapPoint": "preFader"}
-    if send_bus_id is not None:
-        channel_levels, tap = prepare_send_bus_levels(production, channel_id, send_bus_id, score, plan, source_ticks)
+    if send_bus_id is not None or direct_bus_id is not None:
+        channel_levels, tap = prepare_bus_input_levels(
+            production, channel_id, send_bus_id if send_bus_id is not None else direct_bus_id, score, plan, source_ticks,
+            sends=send_bus_id is not None, direct=direct_bus_id is not None)
     elif send_id is not None:
         channel_levels, tap = prepare_send_levels(production, channel_id, send_id, score, plan, source_ticks)
     elif post_fader:
@@ -532,22 +547,27 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
 
 
 def render_multi_source_bus(archive, bus_id, sources, library, destination, source_ticks, *, post_fader=False,
-                            bus_gain_lane=None):
-    if not sources or len({channel_id for channel_id, _ in sources}) != len(sources):
-        raise ValueError("Select each Audio Track once with its saved gain lane.")
+                            bus_gain_lane=None, direct_sources=()):
+    sends = dict(sources)
+    direct = dict(direct_sources)
+    if not (sends or direct) or len(sends) != len(sources) or len(direct) != len(direct_sources):
+        raise ValueError("Select each Audio Track once per route with its saved gain lane.")
+    if any(sends[channel_id] != direct[channel_id] for channel_id in sends.keys() & direct.keys()):
+        raise ValueError("Select the same saved gain lane for both routes from one Audio Track.")
     project = open_gain_project(archive)
     remaining_bytes = LIMITS.max_expanded_bytes
     tracks = []
-    for channel_id, lane_id in sources:
+    for channel_id, lane_id in (sends | direct).items():
         report, contributions, levels, remaining_bytes = prepare_audio_track_gain(
-            project, lane_id, channel_id, source_ticks, send_bus_id=bus_id, max_input_bytes=remaining_bytes)
+            project, lane_id, channel_id, source_ticks, send_bus_id=bus_id if channel_id in sends else None,
+            direct_bus_id=bus_id if channel_id in direct else None, max_input_bytes=remaining_bytes)
         tracks.append((report, contributions, levels))
     first = tracks[0][0]
     plan, start = first["gainPlan"], first["timelineStartFrame"]
     grid = (plan["sampleRateHz"], plan["channels"], start, first["timelineEndFrame"])
     if any((report["gainPlan"]["sampleRateHz"], report["gainPlan"]["channels"], report["timelineStartFrame"],
             report["timelineEndFrame"]) != grid for report, _, _ in tracks[1:]):
-        raise ValueError("All Audio Track Sends must share the same Score frame grid and channel width.")
+        raise ValueError("All Audio Track routes must share the same Score frame grid and channel width.")
     helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
     sys.path.insert(0, str(helpers))
     from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm24_wav, write_pcm24_samples
@@ -566,7 +586,7 @@ def render_multi_source_bus(archive, bus_id, sources, library, destination, sour
             if bus["deviceIds"] != [bus_plan["deviceId"]]:
                 raise ValueError("Bus preview requires exactly the selected gain device in its device chain.")
             if (bus_plan["sampleRateHz"], bus_plan["channels"], bus_plan["frames"]) != (rate, channels, end - start):
-                raise ValueError("The saved Bus gain graph must share the Score frame grid of its Sends.")
+                raise ValueError("The saved Bus gain graph must share the Score frame grid of its input routes.")
             tap |= {"tapPoint": "busPreFader", "busGainPlan": bus_plan}
         elif bus["deviceIds"]:
             raise ValueError("Select the saved Bus device gain lane with --bus-gain-lane.")
@@ -606,9 +626,11 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--audio-region-id", help="Render the bound native Audio Region's saved crop through the gain lane.")
     mode.add_argument("--audio-track-id", help="Render native clips on this Production Audio Track channel ID.")
-    mode.add_argument("--bus-mix-id", help="Sum Sends into this Bus from the explicitly selected source tracks.")
+    mode.add_argument("--bus-mix-id", help="Sum selected Sends and direct outputs into this Bus.")
     parser.add_argument("--bus-source", action="append", nargs=2, metavar=("CHANNEL_ID", "LANE_ID"),
                         help="Select a source track and its saved device gain lane. Repeat for a Bus mix.")
+    parser.add_argument("--bus-direct-source", action="append", nargs=2, metavar=("CHANNEL_ID", "LANE_ID"),
+                        help="Select a track's saved direct output to the Bus and its device gain lane.")
     parser.add_argument("--bus-gain-lane", help="Apply this saved Bus gain device to the aligned Sends before the fader.")
     tap = parser.add_mutually_exclusive_group()
     tap.add_argument("--post-fader", action="store_true", help="Apply saved gain, pan and mute after the Audio Track device or Bus sum.")
@@ -618,11 +640,11 @@ def main():
     parser.add_argument("--output-wav", type=Path, help="New WAV for the processed audio.")
     args = parser.parse_args()
     if args.bus_mix_id is not None:
-        if (not args.bus_source or args.lane_id is not None or args.track_id is not None or args.library is None
+        if (not (args.bus_source or args.bus_direct_source) or args.lane_id is not None or args.track_id is not None or args.library is None
                 or args.output_wav is None or args.source_ticks is None):
-            parser.error("--bus-mix-id requires --bus-source, --library, --output-wav and --source-ticks, without a positional lane or --track-id")
-    elif args.bus_source or args.bus_gain_lane is not None or args.lane_id is None:
-        parser.error("provide a saved gain lane, or select a Bus with --bus-mix-id and --bus-source")
+            parser.error("--bus-mix-id requires a Send or direct source, --library, --output-wav and --source-ticks, without a positional lane or --track-id")
+    elif args.bus_source or args.bus_direct_source or args.bus_gain_lane is not None or args.lane_id is None:
+        parser.error("provide a saved gain lane, or select a Bus and its sources with --bus-mix-id")
     if args.post_fader and args.audio_track_id is None and args.bus_mix_id is None:
         parser.error("--post-fader requires --audio-track-id or --bus-mix-id")
     if args.send_id is not None and args.audio_track_id is None:
@@ -650,8 +672,9 @@ def main():
                                              args.source_ticks, post_fader=args.post_fader, send_id=args.send_id,
                                              send_bus_id=args.send_bus_id)
         elif args.bus_mix_id is not None:
-            result = render_multi_source_bus(archive, args.bus_mix_id, args.bus_source, args.library, args.output_wav,
-                                             args.source_ticks, post_fader=args.post_fader, bus_gain_lane=args.bus_gain_lane)
+            result = render_multi_source_bus(archive, args.bus_mix_id, args.bus_source or (), args.library,
+                                             args.output_wav, args.source_ticks, post_fader=args.post_fader,
+                                             bus_gain_lane=args.bus_gain_lane, direct_sources=args.bus_direct_source or ())
         else:
             result = prepare_gain_plan(archive, args.lane_id, *args.source_ticks, track_id=args.track_id)
     except (OSError, ValueError, SdkError, RuntimeError, MemoryError, EOFError, wave.Error) as error:

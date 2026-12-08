@@ -1,4 +1,8 @@
 {
+  "Direct route example": "直接路由示例",
+  "to include a saved post-fader Audio Track output routed to the selected Bus. When one track is selected for both output and Sends, both paths share its gain processor.": "以纳入已保存的、直接路由到所选总线的音频轨推子后信号。同一轨道同时选择直接输出和发送时，两条路径共用一个增益处理器。",
+  "バスで直接出力とセンドを合算する": "在总线合计直接输出与发送",
+  "保存された直接出力先を照合し、トラックのフェーダー後の信号をセンドと同じバス入力で試聴できる。同じトラックが両経路を使う場合は、一回のゲイン処理から両方の信号を取り出す。": "试听程序核对已保存的直接输出目标，并在同一总线输入合计轨道推子后的信号和发送信号。同一轨道的两条路径共用一个增益处理器。",
   ". It applies saved Bus automation to the sum on the common Source Tick clock. The preview stops before the destination channel.": "。总线自动化在共同的 Source Tick 时钟上作用于合计信号。试听止于目标通道之前。",
   "Bus device fixture": "总线设备示例",
   "to process the sum with a single saved Portable DSP gain device before the Bus fader. The project must bind the selected lane to the only device on that Bus, with the same frame grid and channel width as the selected Sends.": "在总线推子之前用一个已保存的 Portable DSP 增益设备处理合计信号。所选自动化轨道必须绑定到该总线唯一的设备，帧网格和声道数与选定发送一致。",

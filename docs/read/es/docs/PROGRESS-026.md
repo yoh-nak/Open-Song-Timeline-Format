@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2566
+[Todos los registros](PROGRESS.md) · 2501–2567
+
+<a id="バスで直接出力とセンドを合算する"></a>
+## Sumar las salidas directas y los envíos en el bus
+
+La escucha comprueba el destino de salida directa guardado y combina la señal posfader con los envíos en la misma entrada de bus. Las dos rutas de una pista usan un solo procesador de ganancia. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="センドの合算に保存済みバスデバイスを適用する"></a>
 ## Aplicar el dispositivo de bus guardado a la suma de envíos

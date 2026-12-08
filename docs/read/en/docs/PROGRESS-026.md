@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2566
+[All entries](PROGRESS.md) · 2501–2567
+
+<a id="バスで直接出力とセンドを合算する"></a>
+## Sum direct outputs and Sends at the Bus
+
+The preview checks the saved direct output destination and combines the post-fader track signal with Sends at the same Bus input. Both routes from one track use one gain processor. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="センドの合算に保存済みバスデバイスを適用する"></a>
 ## Apply the saved Bus device to the summed Sends

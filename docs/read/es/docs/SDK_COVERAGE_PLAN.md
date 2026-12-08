@@ -683,6 +683,8 @@ El mismo ejemplo puede exportar los envíos seleccionados después del nivel, ba
 
 Uso `--bus-gain-lane` para procesar la suma con un dispositivo de ganancia Portable DSP guardado antes del fader. La pista de automatización debe estar vinculada al único dispositivo del bus, con la misma cuadrícula de fotogramas y número de canales que los envíos seleccionados. [Ejemplo con dispositivo de bus](../../../../examples/sdk/portable-gain-bus-device.ostfp)
 
+Uso `--bus-direct-source` para incluir la salida posfader guardada de una pista de audio hacia el bus seleccionado. Si la pista se selecciona por salida y por envíos, ambas rutas comparten un procesador de ganancia. [Ejemplo de ruta directa](../../../../examples/sdk/portable-gain-bus-direct.ostfp)
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

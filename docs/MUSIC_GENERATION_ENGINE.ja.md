@@ -632,9 +632,10 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track
 
 ```mermaid
 flowchart LR
-    a["録音トラック · 1つ目のゲインデバイス"] --> mix["保存済みセンド · 曲のフレームで同期"]
-    b["別のトラック · 2つ目のゲインデバイス"] --> mix
+    a["録音トラック · 1つ目のゲインデバイス"] -->|センド| mix["曲のフレームで同期したバス入力"]
+    b["別のトラック · 2つ目のゲインデバイス"] -->|センド| mix
     mix --> wav["1つのPCM24 WAV"]
+    a --> direct["保存済み直接出力 · フェーダー後"] --> mix
     mix --> device["保存済みのバスゲインデバイス"] --> fader["バスの音量 · 左右バランス · ミュート"] --> output["フェーダー後のPCM24 WAV"]
     mix -.-> fader
 ```
@@ -646,6 +647,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-sourc
 同じセンドをバスのフェーダー、左右バランス、ミュートのオートメーションを通して聴くには、`portable-gain-bus-output.ostfp` に替えて `--post-fader` を追加します。WAVへ変換する前の合算信号にバス設定を適用し、バス出力で書き出します。デバイスチェーンが空のバスが対象です。上のサンプルはバスがミュートされているため、入力は鳴り、出力は無音になります。 [バス出力のサンプル](../examples/sdk/portable-gain-bus-output.ostfp)
 
 バスのデバイスも試すには、バスデバイスのサンプルに替えて `--bus-gain-lane cue-envelope` を指定します。センドを合算してから、一つのPortable DSPゲインデバイスで処理した音をWAVに書き出します。`--post-fader` を追加するとバスのフェーダー、左右バランス、ミュートも反映されます。バスに保存されたデバイスはこの一つとし、センドとサンプルレート・チャンネル数をそろえます。 [バスデバイスのサンプル](../examples/sdk/portable-gain-bus-device.ostfp)
+
+保存済みの直接出力を加えるには、直接出力のサンプルに替えて `--bus-direct-source recording-track lead-gain-envelope` を追加します。トラックのフェーダー、左右バランス、ミュートを通った信号を使い、保存された出力先が選択したバスかを確認します。同じトラックを両方のオプションで選ぶと、トラックのゲイン処理を一回行い、直接出力とセンドを合算します。 [直接出力とセンドのサンプル](../examples/sdk/portable-gain-bus-direct.ostfp)
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

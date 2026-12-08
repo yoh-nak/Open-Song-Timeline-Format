@@ -1,4 +1,14 @@
 {
+  "savedPortableGainBusDirectOutput": {
+    "status": "direct-audio-track-output-and-send-sum-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "8a2d4ee0c073df63eeb5f97db7e79db9301917aa",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-bus-direct.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The full Windows gain-plan regression including MCP audition passed. The direct-only PCM24 WAV was byte-identical to the source post-fader preview. Its mix with the two saved Send contributors matched all 4275 frames within one PCM unit. Incorrect output destinations and inconsistent gain lanes created no WAV. The candidate OSTFP validator reported zero diagnostics and the fixture bytes stayed intact.",
+    "priorCI": "Run 47988664684 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. Preview covers explicitly selected inputs into one Bus. Formal release held.",
+    "next": "Add a supported Bus-to-master reference path with explicit output validation and compare the exported master tap to independently applied gain, balance and mute."
+  },
   "savedPortableGainBusDevice": {
     "status": "saved-bus-device-on-aligned-sends-verified-on-windows",
     "branch": "develop",

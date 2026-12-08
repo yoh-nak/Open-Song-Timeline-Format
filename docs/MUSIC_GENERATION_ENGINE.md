@@ -622,9 +622,10 @@ Select the Bus with `--bus-mix-id` and supply each incoming Audio Track and its 
 
 ```mermaid
 flowchart LR
-    a["Recording track · first gain device"] --> mix["Saved Sends · shared Score frame grid"]
-    b["Other track · second gain device"] --> mix
+    a["Recording track · first gain device"] -->|Sends| mix["Aligned Bus input"]
+    b["Other track · second gain device"] -->|Sends| mix
     mix --> wav["One PCM24 WAV"]
+    a --> direct["Saved direct output · post-fader"] --> mix
     mix --> device["Saved Bus gain device"] --> fader["Bus gain · balance · mute"] --> output["Post-fader PCM24 WAV"]
     mix -.-> fader
 ```
@@ -636,6 +637,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-sourc
 Add `--post-fader` and use `portable-gain-bus-output.ostfp` to hear the same selected Sends through the Bus fader, stereo balance and mute automation. The Bus controls act on the floating-point sum before WAV conversion. The result stops at the Bus output. Use a Bus with an empty device chain. In the original fixture the Bus input is audible and the Bus output is silent because the Bus is muted. [Automated Bus output example](../examples/sdk/portable-gain-bus-output.ostfp)
 
 Use the Bus device example and add `--bus-gain-lane cue-envelope` to the same command. The selected Sends are summed before one Portable DSP gain device processes them. The WAV captures the signal after that device. Add `--post-fader` to include the saved Bus fader, balance and mute. The saved device must be the only device on the selected Bus and use the same sample rate and channel width as the Sends. [Bus device example](../examples/sdk/portable-gain-bus-device.ostfp)
+
+To include a saved direct output, use the direct-route example and add `--bus-direct-source recording-track lead-gain-envelope`. It takes the Audio Track signal after the fader, balance and mute and checks that the saved output points to this Bus. Select both source options to hear both saved routes from the same track with one gain processor. [Direct and Send routing example](../examples/sdk/portable-gain-bus-direct.ostfp)
 
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 

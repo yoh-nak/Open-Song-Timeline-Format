@@ -29,7 +29,8 @@ def encode(value):
 
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
-                 automate_track=False, send_preview=False, multi_source=False, automate_bus=False, bus_device=False):
+                 automate_track=False, send_preview=False, multi_source=False, automate_bus=False, bus_device=False,
+                 direct_bus=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -198,6 +199,10 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         production["automation"].append({"id": "cue-envelope", "valueType": "number", "interpolation": "step",
                                          "target": {"kind": "device", "deviceId": "cue-gain", "parameterId": "level"},
                                          "points": [{"atTick": 4, "value": 0}, {"atTick": 96, "value": 1}]})
+    if direct_bus:
+        manifest.update(projectId="portable-gain-bus-direct", title="Mix saved direct output and Sends into a Bus")
+        channel = next(row for row in production["channels"] if row["id"] == "recording-track")
+        channel["outputChannelId"] = "cue-bus"
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
@@ -894,6 +899,36 @@ def check_multi_source_bus(library, directory, lane):
     assert denied.returncode and b"must belong to the selected Audio Track" in denied.stderr, denied
     assert not rejected.exists() and project.read_bytes() == original
     print("Two independent gain processors matched 4275 Bus input frames, including a gap, an active block boundary and a 225-frame slice.")
+
+    direct_project = HERE / "portable-gain-bus-direct.ostfp"
+    direct_original = direct_project.read_bytes()
+    assert direct_original == make_fixture(region_start=1, region_ticks=8, tempo_change=True, interpolation="linear",
+                                           automate_track=True, send_preview=True, multi_source=True, direct_bus=True)
+    direct_command = [sys.executable, HERE / "plan-portable-gain.py", direct_project, "--library", library,
+                      "--source-ticks", "1", "100"]
+    direct_options = ["--bus-mix-id", "cue-bus", "--bus-direct-source", "recording-track", lane]
+    reference_wav, direct_wav, mixed_wav = (directory / name for name in ("track-post.wav", "bus-direct.wav", "bus-both.wav"))
+    subprocess.check_output([*direct_command, lane, "--audio-track-id", "recording-track", "--post-fader",
+                             "--output-wav", reference_wav], timeout=40)
+    subprocess.check_output([*direct_command, *direct_options, "--output-wav", direct_wav], timeout=40)
+    assert direct_wav.read_bytes() == reference_wav.read_bytes()
+    send_options = ["--bus-source", "recording-track", lane, "--bus-source", "other-track", "secondary-envelope"]
+    report = json.loads(subprocess.check_output([*direct_command, *direct_options, *send_options,
+                                                 "--output-wav", mixed_wav], timeout=40))
+    recording, other = report["sources"]
+    assert len(recording["sends"]) == 3 and recording["directOutput"]["tapPoint"] == "postFader"
+    assert "directOutput" not in other and other["channelId"] == "other-track"
+    assert all(abs(mixed - sent - routed) <= 1 for mixed, sent, routed in
+               zip(pcm(mixed_wav, 4275), actual, pcm(direct_wav, 4275), strict=True))
+    for selections, message in (
+        (["--bus-direct-source", "other-track", "secondary-envelope"], b"no saved direct output"),
+        ([*send_options, "--bus-direct-source", "recording-track", "secondary-envelope"], b"same saved gain lane"),
+    ):
+        result = subprocess.run([*direct_command, "--bus-mix-id", "cue-bus", *selections,
+                                 "--output-wav", rejected], capture_output=True, timeout=40)
+        assert result.returncode and message in result.stderr and not rejected.exists(), result
+    assert direct_project.read_bytes() == direct_original
+    print("The direct Bus route matched the post-fader track exactly. Its sum with Sends matched all 4275 frames.")
 
     muted = directory / "muted-bus-output.wav"
     subprocess.check_output([*command, "--post-fader", "--source-ticks", "1", "100", "--output-wav", muted], timeout=40)

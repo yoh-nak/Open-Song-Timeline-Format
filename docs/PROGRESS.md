@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## バスで直接出力とセンドを合算する
+
+保存された直接出力先を照合し、トラックのフェーダー後の信号をセンドと同じバス入力で試聴できる。同じトラックが両経路を使う場合は、一回のゲイン処理から両方の信号を取り出す。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## センドの合算に保存済みバスデバイスを適用する
 
 同じバスへ入るセンドを浮動小数点で合算し、保存済みのPortable DSPゲインを適用する。バスのフェーダー前と後を選んでWAVに書き出せる。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
