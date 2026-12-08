@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2772
+[All entries](PROGRESS.md) · 2701–2773
+
+<a id="global-mixの一括変更を1つのostfp改訂に保存"></a>
+## Save a Global Mix batch to one OSTFP revision
+
+Both native VST3 and CLAP states from one batch Apply were saved together and loaded into fresh instances. In both SQLite DELETE and WAL modes, Undo from a separate process restored the original OSTFP byte for byte and a retry did not advance its revision. The reference test runs the save after Apply. The next step connects persistence to the host's batch Apply.
 
 <a id="パラメーターパイプとmcpでglobal-mixを一括操作"></a>
 ## Apply a Global Mix batch over the parameter pipe and MCP

@@ -1508,3 +1508,5 @@ When the reference host enables batch transactions and grants inventory access, 
 | Apply | apply-global-mix-batch | ostf_apply_global_mix_batch |
 | Undo | undo-global-mix-batch | ostf_undo_global_mix_batch |
 | Receipt | read-global-mix-batch-receipt | ostf_read_global_mix_batch_receipt |
+
+Run python examples/sdk/tools-editing/check_global_mix_batch_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE to save both confirmed native states in one OSTFP checkpoint. In SQLite DELETE and WAL modes, fresh devices reopen at 25 and 75 while the Score and WAV member bytes are preserved. A separate process restores the original archive with one Undo. This example saves after the in-process batch to verify the storage boundary. Apply over the pipe or MCP still ends at the in-memory host commit.

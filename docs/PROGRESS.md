@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mixの一括変更を1つのOSTFP改訂に保存
+
+一括Applyで得たVST3とCLAPの状態を1回で保存し、新規インスタンスに再読込できた。SQLiteのDELETEとWALの両方で、別プロセスのUndoが元のOSTFPをバイト単位で復元し、再送で改訂が進まないことを確認した。参考試験ではApply後に保存を実行している。次はホストの一括Applyと保存を接続する。
+
 ## パラメーターパイプとMCPでGlobal Mixを一括操作
 
 書き込みを有効にした参考ホストで、別プロセスからVST3とCLAPをまとめて変更し、同じ要求の再送と確定結果の照会で追加の書き込みが発生しないことを確認した。1回のUndoで両機器の状態が元のバイト列に戻った。次はOSTFPの保存と再読込を検証する。 [参考ホストの再現手順](../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)

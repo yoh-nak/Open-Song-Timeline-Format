@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2772
+[Todos los registros](PROGRESS.md) · 2701–2773
+
+<a id="global-mixの一括変更を1つのostfp改訂に保存"></a>
+## Guardar un lote de Global Mix en una revisión de OSTFP
+
+Los estados de VST3 y CLAP obtenidos con un solo Apply se guardaron juntos y se cargaron en instancias nuevas. Con SQLite en modo DELETE o WAL, Undo desde otro proceso restauró el OSTFP original byte por byte y un reintento no adelantó la revisión. La prueba guarda después de Apply. El próximo paso es conectar el guardado con el Apply por lotes del host.
 
 <a id="パラメーターパイプとmcpでglobal-mixを一括操作"></a>
 ## Aplicar un lote de Global Mix mediante el canal de parámetros y MCP

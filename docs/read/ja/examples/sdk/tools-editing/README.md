@@ -1574,3 +1574,5 @@ python examples/sdk/tools-editing/test_global_mix_transaction.py -v を実行し
 | Apply | apply-global-mix-batch | ostf_apply_global_mix_batch |
 | Undo | undo-global-mix-batch | ostf_undo_global_mix_batch |
 | Receipt | read-global-mix-batch-receipt | ostf_read_global_mix_batch_receipt |
+
+確認済みの2台分のネイティブ状態を1つのOSTFP改訂に保存するには、python examples/sdk/tools-editing/check_global_mix_batch_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。SQLiteのDELETEとWALの両方で、新規インスタンスに25と75が復元され、スコアとWAVのバイト列が維持されます。別プロセスから1回のUndoで元のアーカイブに戻せます。この例では保存処理の検証のため、ホスト内で一括Applyを済ませてから保存します。パイプとMCPのApplyは現時点でメモリ内の確定までです。

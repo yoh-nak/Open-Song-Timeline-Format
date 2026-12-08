@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2772
+[全部记录](PROGRESS.md) · 2701–2773
+
+<a id="global-mixの一括変更を1つのostfp改訂に保存"></a>
+## 将 Global Mix 批量修改保存为一个 OSTFP 修订版
+
+一次批量 Apply 得到的 VST3 与 CLAP 状态已一起保存并读入新实例。在 SQLite 的 DELETE 和 WAL 模式下，独立进程的 Undo 逐字节恢复了原始 OSTFP，重试也没有推进修订号。参考测试在 Apply 之后保存。接下来将保存接入主机的批量 Apply。
 
 <a id="パラメーターパイプとmcpでglobal-mixを一括操作"></a>
 ## 通过参数管道和 MCP 批量操作 Global Mix

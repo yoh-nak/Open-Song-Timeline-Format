@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchCheckpoint": {
+    "status": "one-ostfp-checkpoint-and-exact-archive-undo-replayed-on-windows",
+    "branch": "develop",
+    "baseCommit": "c775d0f49bccb117293aa0c802d8ad186745f6f8",
+    "source": ["examples/sdk/tools-editing/check_global_mix_batch_saved.py", "examples/sdk/tools-editing/native_state_checkpoint.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "A confirmed reference batch produced native VST3 and CLAP states at 25 and 75. SQLite DELETE and WAL each retained the seed OSTFP until one conditional save published both states. Fresh native instances restored the two saved values and exact state bytes. The Score and WAV member bytes were preserved. A fresh process restored the original ZIP by Undo; its retry left the revision at 3.",
+    "pending": "This replay explicitly stages and commits after the in-process batch. The wire and in-memory transaction do not yet coordinate with OSTFP storage. Independent DAW, AU batch replay, realtime scheduling and formal release remain open.",
+    "next": "Introduce an opt-in host save boundary before in-memory revision publication. Verify lost and rejected saves with restoration of both native devices and no batch receipt for uncommitted writes."
+  },
   "toolsGlobalMixBatchTransport": {
     "status": "batch-apply-undo-and-receipt-verified-over-pipe-and-mcp-on-windows",
     "branch": "develop",

@@ -1574,3 +1574,5 @@ Cuando el host de referencia habilita las transacciones por lotes y concede acce
 | Apply | apply-global-mix-batch | ostf_apply_global_mix_batch |
 | Undo | undo-global-mix-batch | ostf_undo_global_mix_batch |
 | Receipt | read-global-mix-batch-receipt | ostf_read_global_mix_batch_receipt |
+
+Ejecuta python examples/sdk/tools-editing/check_global_mix_batch_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE para guardar ambos estados nativos confirmados en una revisión de OSTFP. Con SQLite en modo DELETE o WAL, las instancias nuevas recuperan los valores 25 y 75 y se conservan los bytes del score y del WAV. Un proceso independiente restaura el archivo original con un Undo. Este ejemplo guarda después de aplicar el lote para verificar la persistencia. Apply por el canal o MCP sigue terminando en la confirmación en memoria.
