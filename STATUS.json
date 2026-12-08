@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAudioRegionSubrange": {
+    "status": "source-tick-native-audio-region-subrange-matches-whole-render-on-windows",
+    "branch": "develop",
+    "baseCommit": "0c5537494f0f9efddc5567f44300736f9433e9fc",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-region-tempo-change.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "The Windows gain-plan regression passed. Source Tick range [3,8) produced 225 stereo PCM16 frames identical to frames [107,332) of the complete render. The [7,9) render also matched the final 86 frames exactly. Selections starting before or ending after the region, and an empty interval, wrote no output. The report preserves the crop origin and identifies the actual source read frame and original 3/7 phase. The package content remained exact.",
+    "priorCI": "The six Portable DSP standalone, WAV and distribution jobs in run 47978079353 were in progress at the observed checkpoint.",
+    "pending": "Other platforms will verify the subrange regression through distribution CI. Formal release held.",
+    "next": "Verify hosted results. Then support a saved Audio Region gainDb value before the device gain lane, and verify whole and selected clip exports with a nonzero gainDb. Begin with the existing native region gain in examples/sdk/tools-editing/native_plugin_state_package.py and compare the processing order against the Production specification."
+  },
   "savedPortableGainRegionTempoChange": {
     "status": "fractional-native-audio-gain-across-tempo-change-verified-on-windows",
     "branch": "develop",

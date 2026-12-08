@@ -1,4 +1,6 @@
 {
+  "録音クリップの一部をTickで指定して書き出す": "Export part of a recording clip by Tick",
+  "録音クリップ内の区間を指定できるようにした。テンポ変更をまたぐ225フレームとクリップ末尾までの86フレームを別々に書き出し、全体を処理したWAVの同じ範囲と照合した。": "Exported 225 frames spanning a tempo change and 86 frames ending at the clip boundary. The two exports matched the corresponding sections of the whole processed WAV.",
   "112 BPMから140 BPMに変わる録音クリップを用意した。ゲインを曲のTickから独立に計算し、出力375フレームの左右両チャンネルを比較した。差は最大0.5 PCM単位だった。": "Checked both channels of the 375-frame output for a recording clip that moves from 112 BPM to 140 BPM. The independent gain calculation used Score Ticks, with a maximum difference of 0.5 PCM units.",
   "録音クリップのゲインをテンポ変更の前後で照合する": "Verify recording clip gain across a tempo change",
   "小数フレームに置いた録音クリップを試聴する": "Audition a recording placed at a fractional frame",

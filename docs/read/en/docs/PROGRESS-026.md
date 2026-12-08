@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2554
+[All entries](PROGRESS.md) · 2501–2555
+
+<a id="録音クリップの一部をtickで指定して書き出す"></a>
+## Export part of a recording clip by Tick
+
+Exported 225 frames spanning a tempo change and 86 frames ending at the clip boundary. The two exports matched the corresponding sections of the whole processed WAV.
 
 <a id="録音クリップのゲインをテンポ変更の前後で照合する"></a>
 ## Verify recording clip gain across a tempo change

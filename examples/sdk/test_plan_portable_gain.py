@@ -398,6 +398,33 @@ def check_audio_region_gain(library, directory, lane):
     assert changing_tempo.read_bytes() == tempo_original
     print(f"Fractional clip through a tempo change matched 375 PCM16 frames; error at most {float(worst_error):.6f} PCM units.")
 
+    for first, end, expected_start, expected_end, exact_start, exact_end in (
+        (3, 8, 161, 386, "1125/7", "2700/7"),
+        (7, 9, 343, 429, "2400/7", "3000/7"),
+    ):
+        cropped = directory / f"gain-ticks-{first}-{end}.wav"
+        selection = [*command(changing_tempo, cropped, "recording-track-clip"), "--source-ticks", str(first), str(end)]
+        exported = json.loads(subprocess.check_output(selection, timeout=35))
+        assert (exported["timelineStartFrame"], exported["timelineEndFrame"]) == (expected_start, expected_end)
+        assert (exported["exactTimelineStartFrame"], exported["exactTimelineEndFrame"]) == (exact_start, exact_end)
+        assert exported["sourceStartFrame"] == 3
+        assert exported["renderSourceStartFrame"] == 3 + expected_start - 54
+        assert exported["sourceInterpolationPhase"] == "3/7"
+        frames = expected_end - expected_start
+        with wave.open(str(cropped), "rb") as wav:
+            assert wav.getparams()[:4] == (2, 2, 48000, frames)
+            cropped_samples = unpack(f"={frames * 2}h", wav.readframes(frames))
+        assert cropped_samples == actual[(expected_start - 54) * 2:(expected_end - 54) * 2]
+
+    for start_tick, end_tick in ((0, 8), (3, 10), (4, 4)):
+        selection = [*command(changing_tempo, refused_path, "recording-track-clip"),
+                     "--source-ticks", str(start_tick), str(end_tick)]
+        refused = subprocess.run(selection, capture_output=True, timeout=35)
+        assert refused.returncode and b"must lie inside the selected Audio Region" in refused.stderr, refused
+        assert not refused_path.exists()
+    assert changing_tempo.read_bytes() == tempo_original
+    print("Selected clip ranges matched 225 and 86 frames of the whole clip exactly and rejected ranges outside the clip.")
+
 
 def check(library, inspector):
     script = HERE / "plan-portable-gain.py"

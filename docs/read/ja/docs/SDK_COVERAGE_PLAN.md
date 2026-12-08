@@ -659,6 +659,8 @@ Source Tick 3からランプの途中を抜粋しても、分数の開始位置�
 
 テンポ変更を含むテストでは、小数フレームに配置したネイティブクリップ内でテンポが変わると、同じ線形ゲインレーンでもサンプルごとの傾きが変わることを検証した。ステレオPCM16の全375フレームが、独立した有理数計算と0.5 PCM単位以内で一致した。
 
+選択したAudio Regionの一部をSource Tickで指定して書き出せる。元のクリップの補間位相を保持し、素材内で実際に読み始めた位置を返す。 [クリップの一部を書き出す](../../../MUSIC_GENERATION_ENGINE.ja.md#export-part-of-a-native-audio-region)
+
 Phraseの試聴では、Coreの先頭を1小節目とするSource Barを指定できます。アプリは有理数のテンポ計算をその小節の先頭からやり直してからサンプルフレームに丸め、指定区間をまたぐノートを拒否します。Windowsでは、テンポ変更を含む6/8の小節を、1ブロック257フレームと4096フレームで処理し、同じ90000フレームのステレオWAVが得られました。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
 アプリは同じ小節のノートイベントを、ローカルPortable DSP MCPの正弦波ボイスプールへ送れます。WindowsではMCPと直接レンダラーのWAVが完全に一致し、元のScoreと既存WAVを保持しました。選択区間が空の場合は出力を作りませんでした。 [MCPで試聴する例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

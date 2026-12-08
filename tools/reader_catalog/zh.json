@@ -1,4 +1,8 @@
 {
+  "A selected Audio Region can be exported over an explicit Source Tick subrange. It retains the whole clip's source interpolation phase and returns the actual read offset.": "可以按显式 Source Tick 区间导出选定 Audio Region 的一部分。操作保留原片段的源素材插值相位，并返回实际开始读取的位置。",
+  "Export part of the clip": "导出片段的一部分",
+  "録音クリップの一部をTickで指定して書き出す": "按 Tick 导出录音片段的一部分",
+  "録音クリップ内の区間を指定できるようにした。テンポ変更をまたぐ225フレームとクリップ末尾までの86フレームを別々に書き出し、全体を処理したWAVの同じ範囲と照合した。": "分别导出跨过速度变化的 225 帧以及到片段末尾的 86 帧，并与完整处理的 WAV 中相同区间进行比对。",
   "The tempo-change fixture verifies that one linear gain lane has different slopes per sample when the tempo changes inside a fractional native clip. An independent rational calculation matched all 375 stereo PCM16 frames within half a PCM unit.": "测试确认在非整数帧位置的原生片段内改变速度时，同一条线性增益曲线的每样本斜率也会变化。对全部 375 帧立体声 PCM16 进行独立的有理数计算，误差不超过半个 PCM 单位。",
   "112 BPMから140 BPMに変わる録音クリップを用意した。ゲインを曲のTickから独立に計算し、出力375フレームの左右両チャンネルを比較した。差は最大0.5 PCM単位だった。": "验证了速度从 112 BPM 变到 140 BPM 的录音片段，对照独立计算检查输出 375 帧的左右声道。增益以 Score Tick 计算，最大误差为 0.5 个 PCM 单位。",
   "録音クリップのゲインをテンポ変更の前後で照合する": "验证速度变化前后录音片段的增益",

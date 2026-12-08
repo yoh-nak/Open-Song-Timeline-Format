@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2554
+[Todos los registros](PROGRESS.md) · 2501–2555
+
+<a id="録音クリップの一部をtickで指定して書き出す"></a>
+## Exportar una parte de un clip grabado por Tick
+
+Se exportaron 225 fotogramas que abarcan un cambio de tempo y 86 fotogramas que terminan en el límite del clip. Ambos resultados coincidieron con las secciones correspondientes del WAV procesado completo.
 
 <a id="録音クリップのゲインをテンポ変更の前後で照合する"></a>
 ## Verificar la ganancia de un clip grabado al cambiar el tempo

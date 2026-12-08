@@ -456,6 +456,16 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-regio
 
 **片段内部的速度变化** 第三个示例在 Source Tick 上使用同一条线性增益曲线。速度在 Tick 4 从 112 BPM 提高到 140 BPM，因此变化后每个 Tick 的相同增益变化占用更少的采样。WAV 共 375 帧，新速度生效的首帧对应 Score 第 215 帧和输出第 161 帧。 [含速度变化的示例](../examples/sdk/portable-gain-region-tempo-change.ostfp)
 
+<a id="export-part-of-a-native-audio-region"></a>
+
+### 导出片段的一部分
+
+添加 `--source-ticks START END` 可导出所选 Audio Region 内左闭右开的区间。含速度变化的示例中，`[3, 8)` 输出 225 帧。从录音素材第 110 帧加上原片段 `3/7` 帧的插值相位开始读取，结果与完整片段 WAV 的第 107 到 331 帧一致。
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-tempo-change.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-ticks-3-8.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

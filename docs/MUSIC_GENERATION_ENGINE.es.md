@@ -456,6 +456,16 @@ La escucha aislada admite Audio Regions PCM16 o PCM24 nativas con la frecuencia 
 
 **Cambio de tempo dentro del clip** En el tercer ejemplo, la ganancia sigue una sola rampa recta en Source Ticks. En el Tick 4, el tempo pasa de 112 a 140 BPM. Tras el cambio, la misma variación por Tick ocupa menos muestras. El WAV contiene 375 fotogramas. El primer fotograma al nuevo tempo es el 215 del Score y el 161 de la salida. [Ejemplo con cambio de tempo](../examples/sdk/portable-gain-region-tempo-change.ostfp)
 
+<a id="export-part-of-a-native-audio-region"></a>
+
+### Exportar una parte del clip
+
+Añade `--source-ticks START END` para exportar un intervalo semiabierto dentro de la Audio Region seleccionada. En el ejemplo con cambio de tempo, `[3, 8)` produce 225 fotogramas. La lectura comienza en el fotograma 110 de la fuente más la fase de interpolación original de `3/7` de fotograma. Las muestras coinciden con los fotogramas 107 a 331 del WAV completo.
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-tempo-change.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-ticks-3-8.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

@@ -489,6 +489,16 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-regio
 
 **クリップの途中でテンポが変わる場合** 3つ目の例では、曲のTick上ではゲインが一定の傾きで変わります。Tick 4で112 BPMから140 BPMに上がるため、テンポ変更後は同じゲインの変化に必要なサンプル数が減ります。出力WAVは375フレームで、新しいテンポが最初に適用される位置は曲のフレーム215、出力のフレーム161です。 [テンポ変更を含むサンプル](../examples/sdk/portable-gain-region-tempo-change.ostfp)
 
+<a id="export-part-of-a-native-audio-region"></a>
+
+### クリップの一部を書き出す
+
+`--source-ticks START END` を追加すると、指定したクリップの中から開始を含み、終了を含まない区間を書き出せます。テンポ変更を含む例で `[3, 8)` を指定すると225フレームになり、録音素材のフレーム110に元のクリップの補間位相 `3/7` を加えた位置から読み始めます。出力は、クリップ全体を書き出したWAVのフレーム107〜331に一致します。
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-tempo-change.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-ticks-3-8.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

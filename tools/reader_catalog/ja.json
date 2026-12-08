@@ -1,4 +1,6 @@
 {
+  "A selected Audio Region can be exported over an explicit Source Tick subrange. It retains the whole clip's source interpolation phase and returns the actual read offset.": "選択したAudio Regionの一部をSource Tickで指定して書き出せる。元のクリップの補間位相を保持し、素材内で実際に読み始めた位置を返す。",
+  "Export part of the clip": "クリップの一部を書き出す",
   "The tempo-change fixture verifies that one linear gain lane has different slopes per sample when the tempo changes inside a fractional native clip. An independent rational calculation matched all 375 stereo PCM16 frames within half a PCM unit.": "テンポ変更を含むテストでは、小数フレームに配置したネイティブクリップ内でテンポが変わると、同じ線形ゲインレーンでもサンプルごとの傾きが変わることを検証した。ステレオPCM16の全375フレームが、独立した有理数計算と0.5 PCM単位以内で一致した。",
   "Fractional native clip placement uses the first integer frame inside the clip, interpolates within the saved crop, and samples gain on that same grid. The receipt includes the exact boundaries and the interpolation phase.": "ネイティブクリップの小数フレーム配置では、クリップ内の最初の整数フレームから、保存済みの範囲内で素材を補間し、同じ位置でゲインを評価する。処理結果には正確な境界と補間位置を含める。",
   "Apply saved gain to a recorded audio clip": "録音クリップに保存済みゲインを適用する",

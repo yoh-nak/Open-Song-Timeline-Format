@@ -479,6 +479,16 @@ This isolated effect preview supports native PCM16/PCM24 Regions at the saved gr
 
 **Tempo change inside the clip** The third example keeps one straight gain ramp in Source Ticks. At Tick 4 the tempo moves from 112 to 140 BPM, so the same gain change per Tick takes fewer samples after the change. The WAV contains 375 frames. The first frame at the new tempo is Score frame 215, or output frame 161. [Tempo-change example](../examples/sdk/portable-gain-region-tempo-change.ostfp)
 
+<a id="export-part-of-a-native-audio-region"></a>
+
+### Export part of the clip
+
+Add `--source-ticks START END` to export a half-open interval within the chosen Audio Region. In the tempo-change example, `[3, 8)` produces 225 frames. It starts at source frame 110 plus the original clip’s `3/7`-frame interpolation phase. The exported samples match frames 107 through 331 of the whole-clip WAV.
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-tempo-change.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-ticks-3-8.wav
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time
