@@ -1,4 +1,8 @@
 {
+  "GitHub Actions上で、macOSとWindowsのOSTFPを44.1 kHzと48 kHzで再生し、各8件の変更点とPCMの一致を確認した。": "GitHub Actions replayed the macOS and Windows OSTFP files at 44.1 and 48 kHz. All eight changes and the PCM matched in each replay.",
+  "Linuxの再生ログ": "Linux replay log",
+  "サイドチェインの再生証跡で変更位置を厳密に確認する": "Validate event positions in sidechain replay evidence",
+  "変更フレームの型・順序・範囲を確認し、真偽値が数値として扱われる証跡を拒否する。": "Check the type, order and bounds of event frames and reject evidence that uses a Boolean in a numeric field.",
   "Linuxで他のOSのサイドチェインを再生する": "Replay sidechain projects from other operating systems on Linux",
   "macOSとWindowsが保存したOSTFPを、配布検証のLinux版CLAPホストで開き直す。両サンプルレートの照合結果をレポートに添付する。": "Reopen the OSTFP files saved by macOS and Windows in the distribution check's Linux CLAP host. Attach the verification log for both sample rates to the report.",
   "Linux・macOS・Windowsで両レートの出力PCMがバイト単位で一致した。LinuxとmacOSが保存したOSTFPをWindowsで開き直し、変更点とPCMの一致も確認した。": "PCM matched byte for byte at both rates on Linux, macOS and Windows. Reopening the Linux and macOS OSTFP files on Windows also reproduced the parameter changes and PCM.",

@@ -12,6 +12,8 @@
 
 在发行验证的 Linux CLAP 宿主中重新打开 macOS 和 Windows 保存的 OSTFP，并将两种采样率的验证日志附在报告中。
 
+GitHub Actions 以 44.1 kHz 和 48 kHz 重放 macOS 和 Windows 保存的 OSTFP。每次重放的 8 个变更与输出 PCM 均一致。 [Linux 重放日志](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48020390160/job/147321845126)
+
 <a id="サイドチェイン曲線を3つのosで照合する"></a>
 ## 在三个操作系统之间比对侧链曲线
 

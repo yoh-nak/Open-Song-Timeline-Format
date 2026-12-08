@@ -1,0 +1,13 @@
+<a id="開発引き継ぎ記録"></a>
+# 开发与验证记录
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-027.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-027.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-027.md) [![简体中文](../../../images/nav/lang-zh.svg)](PROGRESS-027.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
+
+[全部记录](PROGRESS.md) · 2601–2601
+
+<a id="サイドチェインの再生証跡で変更位置を厳密に確認する"></a>
+## 严格检查侧链重放证据中的事件位置
+
+检查事件帧的类型、顺序和范围，并拒绝在数值字段中使用布尔值的证据。

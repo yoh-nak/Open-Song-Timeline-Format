@@ -4,7 +4,7 @@ from argparse import ArgumentParser
 from hashlib import sha256
 from io import BytesIO
 import json
-from math import exp, isclose, log10
+from math import exp, isclose, isfinite, log10
 from pathlib import Path
 import struct
 import sys
@@ -39,9 +39,24 @@ def read_saved_sidechain_automation_evidence(directory, sample_rate):
     output = evidence / "output.f32le"
     receipt = json.loads((evidence / "curve.json").read_bytes())
     frames = receipt["frames"]
-    if (receipt["format"] != "OSTF-CLAP-Saved-Sidechain-Curve-1" or receipt["sampleRate"] != sample_rate
+    if (receipt["format"] != "OSTF-CLAP-Saved-Sidechain-Curve-1" or type(receipt["sampleRate"]) is not int
+            or receipt["sampleRate"] != sample_rate
             or type(frames) is not int or not 1 <= frames <= 8192):
         raise ValueError("Invalid saved sidechain evidence header")
+    events = receipt["events"]
+    if not isinstance(events, list) or not 1 <= len(events) <= frames:
+        raise ValueError("Invalid saved sidechain event list")
+    prior = -1
+    for event in events:
+        if not isinstance(event, dict) or event.keys() != {"frameOffset", "thresholdDbFs", "ratio"}:
+            raise ValueError("Invalid saved sidechain event fields")
+        offset = event["frameOffset"]
+        if type(offset) is not int or not prior < offset < frames or (prior == -1 and offset != 0):
+            raise ValueError("Invalid saved sidechain event frame offset")
+        for value in (event["thresholdDbFs"], event["ratio"]):
+            if type(value) is not int and not (type(value) is float and isfinite(value)):
+                raise ValueError("Invalid saved sidechain event value")
+        prior = offset
     if saved.stat().st_size > LIMITS.max_archive_bytes:
         raise ValueError("Saved sidechain OSTFP exceeds the archive limit")
     archive = saved.read_bytes()

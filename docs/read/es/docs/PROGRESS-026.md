@@ -12,6 +12,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Volver a abrir en el anfitrión CLAP de Linux los OSTFP guardados en macOS y Windows. Adjuntar al informe el registro de verificación de ambas frecuencias.
 
+GitHub Actions reprodujo los OSTFP de macOS y Windows a 44,1 y 48 kHz. Los ocho cambios y el PCM coincidieron en cada reproducción. [Registro de reproducción en Linux](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48020390160/job/147321845126)
+
 <a id="サイドチェイン曲線を3つのosで照合する"></a>
 ## Comparar curvas de cadena lateral en tres sistemas operativos
 

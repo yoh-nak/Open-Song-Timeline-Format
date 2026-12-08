@@ -64,6 +64,10 @@ def verify_distribution(probe, module, output, host_build):
                        "--verify-automation", edited_curve]
         mismatch = subprocess.run(replay_test, capture_output=True, timeout=30)
         assert mismatch.returncode and b"Reopened saved sidechain curve differs" in mismatch.stderr
+        curve["events"][1]["frameOffset"] = True
+        curve_path.write_text(json.dumps(curve), encoding="utf-8")
+        malformed = subprocess.run(replay_test, capture_output=True, timeout=30)
+        assert malformed.returncode and b"Invalid saved sidechain event frame offset" in malformed.stderr
         request = folder / "bad-request.json"
         pcm = folder / "unexpected.f32le"
         observation = folder / "unexpected.json"

@@ -1,12 +1,21 @@
 {
+  "savedClapSidechainAutomationReceiptValidation": {
+    "status": "invalid-saved-sidechain-events-rejected-on-windows",
+    "branch": "develop",
+    "baseCommit": "6e8f1afbbe6a1a7e266657556df08f76267d7809",
+    "source": ["examples/sdk/tools-editing/check_clap_sidechain_evidence.py", "examples/sdk/tools-editing/verify_clap_sidechain_distribution.py", "docs/PROGRESS.md"],
+    "verification": "The complete local Windows MSVC sidechain distribution run passed at both sample rates, including the new negative case replacing frame offset 1 with Boolean true. A focused evidence reader check rejected duplicate and out-of-range offsets, Boolean ratios and non-finite ratios, and accepted both original sample rates.",
+    "pending": "Hosted checks of the new negative case and independent DAW replay remain pending. Formal release held.",
+    "next": "Inspect distribution CI for the strict evidence validator, then automate the already verified Linux and macOS to Windows replay by uploading the Windows reference binaries and adding a Windows job that consumes both foreign exports."
+  },
   "savedClapSidechainAutomationForeignReplay": {
-    "status": "linux-native-replay-of-foreign-ostfp-artifacts-wired-in-ci",
+    "status": "linux-native-replay-of-macos-and-windows-ostfp-artifacts-verified-in-ci",
     "branch": "develop",
     "baseCommit": "70f2bd5aa627758704ad7b2dcf316127ac32dce6",
     "source": [".github/workflows/sdk-distribution.yml", "examples/sdk/tools-editing/check_clap_sidechain_parameter.py", "docs/PROGRESS.md"],
     "verification": "The new replay step's shell syntax passed locally. A stubbed shell run verified both input paths and confirmed a failed macOS replay stops the step even when its output is logged through tee. The workflow reuses the verifier that reproduced the Linux and macOS automation exports on the local Windows host, and records the native Linux binary identities and replay log with the comparison JSON.",
-    "pending": "Run the new GitHub Actions step to verify that Linux loads the actual macOS and Windows OSTFP archives at 44100 and 48000 Hz. Independent DAW replay remains pending. Formal release held.",
-    "next": "Inspect the portable-dsp-clap-cross-platform replay step, then download the comparison artifact and verify foreign-replay.txt reports both sample rates for both foreign exports."
+    "hostedVerification": "Run 48020390160 on 6e8f1afbbe6a1a7e266657556df08f76267d7809 passed cross-platform job 147321845126. Downloaded artifact 16150385336 matched the published ZIP digest. foreign-replay.txt records both Linux binary hashes and native replays of the macOS and Windows OSTFP archives at 44100 and 48000 Hz. Each replay matched eight saved changes and eight stereo frames byte for byte.",
+    "pending": "Automated Windows replay of foreign artifacts and independent DAW replay remain pending. Formal release held."
   },
   "savedClapSidechainAutomationPlatformComparison": {
     "status": "saved-sidechain-automation-matched-on-three-platforms-and-replayed-across-platforms",

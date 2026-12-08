@@ -1,4 +1,8 @@
 {
+  "GitHub Actions上で、macOSとWindowsのOSTFPを44.1 kHzと48 kHzで再生し、各8件の変更点とPCMの一致を確認した。": "GitHub Actions reprodujo los OSTFP de macOS y Windows a 44,1 y 48 kHz. Los ocho cambios y el PCM coincidieron en cada reproducción.",
+  "Linuxの再生ログ": "Registro de reproducción en Linux",
+  "サイドチェインの再生証跡で変更位置を厳密に確認する": "Validar las posiciones en la evidencia de cadena lateral",
+  "変更フレームの型・順序・範囲を確認し、真偽値が数値として扱われる証跡を拒否する。": "Verificar el tipo, el orden y el rango de los fotogramas y rechazar valores booleanos en campos numéricos.",
   "Linuxで他のOSのサイドチェインを再生する": "Reproducir en Linux proyectos de cadena lateral de otros sistemas",
   "macOSとWindowsが保存したOSTFPを、配布検証のLinux版CLAPホストで開き直す。両サンプルレートの照合結果をレポートに添付する。": "Volver a abrir en el anfitrión CLAP de Linux los OSTFP guardados en macOS y Windows. Adjuntar al informe el registro de verificación de ambas frecuencias.",
   "Linux・macOS・Windowsで両レートの出力PCMがバイト単位で一致した。LinuxとmacOSが保存したOSTFPをWindowsで開き直し、変更点とPCMの一致も確認した。": "El PCM coincidió byte por byte a ambas frecuencias en Linux, macOS y Windows. Al volver a abrir en Windows los OSTFP guardados en Linux y macOS, también coincidieron los cambios de parámetros y el PCM.",

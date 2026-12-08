@@ -12,6 +12,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 Reopen the OSTFP files saved by macOS and Windows in the distribution check's Linux CLAP host. Attach the verification log for both sample rates to the report.
 
+GitHub Actions replayed the macOS and Windows OSTFP files at 44.1 and 48 kHz. All eight changes and the PCM matched in each replay. [Linux replay log](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48020390160/job/147321845126)
+
 <a id="サイドチェイン曲線を3つのosで照合する"></a>
 ## Compare sidechain curves across three operating systems
 
