@@ -1,6 +1,6 @@
 """Draft installer publication and retirement for a chosen local Tool root."""
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -80,6 +80,40 @@ def _publication_lock(package):
         yield
     finally:
         lock.unlink()
+
+
+def inspect_publication(root, tool_id, version, stage, target, reviewed, *, max_members, max_bytes):
+    """Classify an interrupted publication without moving or replacing either copy."""
+    if not VERSION.fullmatch(version):
+        raise ValueError("expected a SemVer package version")
+    package = package_root(root, tool_id)
+    stage = Path(stage)
+    if stage.parent != package or not stage.name.startswith(".stage-"):
+        raise ValueError("expected a local stage directly under the Tool directory")
+    _require_local_package(package, tool_id)
+    destination = package / version
+    with ExitStack() as lock:
+        try:
+            lock.enter_context(_publication_lock(package))
+        except FileExistsError:
+            return "publication-busy"
+
+        staged = os.path.lexists(stage)
+        published = os.path.lexists(destination)
+        if staged and published:
+            return "conflict"
+        if not staged and not published:
+            return "missing"
+        if staged:
+            folder = checked_stage(root, tool_id, stage)
+        else:
+            if not regular_entry(destination, stat.S_ISDIR) or destination.resolve(strict=True).name != version:
+                raise ValueError("expected an installed local Tool directory")
+            folder = destination
+        observed = _review_package(folder, tool_id, version, target, max_members=max_members, max_bytes=max_bytes)
+        if observed != reviewed:
+            return "conflict"
+        return "ready-to-publish" if staged else "published"
 
 
 def publish_stage(root, tool_id, version, stage, target, reviewed, *, max_members, max_bytes):

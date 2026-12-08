@@ -7,7 +7,9 @@ import unittest
 from unittest.mock import patch
 
 from check_discovered_tool_approval import check_local_approval, identify_selected_tool
-from publish_staged_tool import begin_stage, publish_stage, restore_retired_version, retire_version, review_stage
+from publish_staged_tool import (
+    begin_stage, inspect_publication, publish_stage, restore_retired_version, retire_version, review_stage,
+)
 from scan_discovery_layout import MANIFEST, scan_roots
 from test_discovered_tool_approval import BOUNDS
 from test_scan_discovery_layout import TARGET, TOOL, VELOCITY, entry
@@ -28,6 +30,42 @@ def populate_stage(root, version):
 
 
 class PublishStagedToolTests(unittest.TestCase):
+    def test_inspection_distinguishes_staging_and_completed_publication(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            stage, approved = populate_stage(root, "1.2.0")
+            args = (root, TOOL, "1.2.0", stage, TARGET, approved)
+            self.assertEqual(inspect_publication(*args, **BOUNDS), "ready-to-publish")
+            self.assertEqual(scan_roots([root], target=TARGET)["candidates"], [])
+            lock = stage.parent / ".publish-lock"
+            lock.write_bytes(b"existing lock")
+            self.assertEqual(inspect_publication(*args, **BOUNDS), "publication-busy")
+            self.assertEqual(lock.read_bytes(), b"existing lock")
+            lock.unlink()
+            installed = publish_stage(*args, **BOUNDS)
+            self.assertEqual(inspect_publication(*args, **BOUNDS), "published")
+            self.assertFalse(stage.exists())
+            self.assertFalse(lock.exists())
+            self.assertEqual(scan_roots([root], target=TARGET)["candidates"][0]["version"], "1.2.0")
+            (installed / "bin/velocity-editor").write_bytes(b"changed")
+            self.assertEqual(inspect_publication(*args, **BOUNDS), "conflict")
+            self.assertEqual((installed / "bin/velocity-editor").read_bytes(), b"changed")
+
+    def test_inspection_preserves_overlapping_paths_and_reports_missing_copies(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            stage, approved = populate_stage(root, "1.2.0")
+            args = (root, TOOL, "1.2.0", stage, TARGET, approved)
+            installed_descriptor = install(root, "1.2.0")
+            self.assertEqual(inspect_publication(*args, **BOUNDS), "conflict")
+            self.assertTrue(stage.is_dir())
+            self.assertTrue(installed_descriptor.is_file())
+            self.assertEqual(inspect_publication(root, TOOL, "2.0.0", stage.parent / ".stage-absent",
+                                                 TARGET, approved, **BOUNDS), "missing")
+            with self.assertRaisesRegex(ValueError, "directly under the Tool directory"):
+                inspect_publication(root, TOOL, "1.2.0", root / ".stage-foreign", TARGET, approved, **BOUNDS)
+            self.assertFalse((stage.parent / ".publish-lock").exists())
+
     def test_retirement_and_restore_keep_the_exact_saved_reference(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2754
+[Todos los registros](PROGRESS.md) · 2701–2755
+
+<a id="ostf-toolのインストール中断後に配置状態を照合"></a>
+## Comprobar la instalación de una OSTF Tool tras una interrupción
+
+El ejemplo compara la identidad con la del paquete revisado y distingue la preparación, la instalación, los conflictos, la ausencia y la presencia de un bloqueo. La comprobación conserva los archivos y los bloqueos existentes. Las nueve pruebas del instalador de referencia pasaron en Windows.
 
 <a id="検出対象から外したostf-toolの版を復元"></a>
 ## Restaurar una versión de Tool retirada de la búsqueda

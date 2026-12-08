@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftPublicationInspection": {
+    "status": "publication-inspection-verified-in-windows-fixtures",
+    "branch": "develop",
+    "baseCommit": "af728cb8495ec4ee4553385a0427f3eb62bc999c",
+    "source": ["examples/sdk/tools-editing/publish_staged_tool.py", "examples/sdk/tools-editing/test_publish_staged_tool.py"],
+    "verification": "Nine installer tests passed on Windows. Inspection distinguished matching staged and installed packages, overlapping paths, changed contents, absent copies and a held lock. Foreign stages were refused. Discovery remained unchanged by inspection.",
+    "pending": "A process that terminates while holding the marker leaves it in place. Native installer integration, power-loss durability and independent DAW evidence remain unverified. Formal release held.",
+    "next": "Compare the proposed lock lifetime with interrupted-process behavior on each supported OS before selecting a recovery mechanism."
+  },
   "toolsDiscoveryDraftInstalledVersionRestore": {
     "status": "reviewed-tool-restoration-and-editing-verified-on-windows",
     "branch": "develop",

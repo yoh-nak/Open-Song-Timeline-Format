@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolのインストール中断後に配置状態を照合
+
+確認済みの内容と照合し、準備済み、配置済み、競合、配置なし、ロックありを区別できるようにした。確認中はパッケージを移動せず、既存のロックを保持する。Windowsでインストーラーの参考試験9件が通った。
+
 ## 検出対象から外したOSTF Toolの版を復元
 
 保持していたパッケージの内容が元の確認記録と一致する場合、同じ検索ルートに復元できるようにした。固定版のプロジェクト参照とローカル承認はそのまま使える。別ルートからの復元、内容が変わったパッケージ、同じ版の配置がある場合の上書きは拒否する。

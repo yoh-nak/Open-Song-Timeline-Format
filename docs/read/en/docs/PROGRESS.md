@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2701–2754](PROGRESS-028.md) | — | A retained package can be restored to the same discovery root when it matches the original review. Exact project references and local approvals work again. Restoration refuses packages from another root, changes to the reviewed content and attempts to overwrite an installed version. |
+| [2701–2755](PROGRESS-028.md) | — | Inspect OSTF Tool installation after an interruption |
 | [2601–2700](PROGRESS-027.md) | — | Save Core and its Tool reference in the same host revision |
 | [2501–2600](PROGRESS-026.md) | — | Replay sidechain projects from other operating systems on Linux |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |
