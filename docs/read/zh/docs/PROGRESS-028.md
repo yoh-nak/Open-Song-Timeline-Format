@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2773
+[全部记录](PROGRESS.md) · 2701–2774
+
+<a id="global-mixの一括applyとundoをostfp保存に接続"></a>
+## 将 Global Mix 批量 Apply 和 Undo 接入 OSTFP 保存
+
+参考主机在公布实时修订前保存两个设备的状态。Windows 上的 VST3 和 CLAP 测试确认，保存前中断会恢复两个设备，保存后响应丢失时可从 SQLite 回执恢复结果。无法确认保存结果时会关闭会话。接下来验证启用保存的管道与 MCP。
 
 <a id="global-mixの一括変更を1つのostfp改訂に保存"></a>
 ## 将 Global Mix 批量修改保存为一个 OSTFP 修订版

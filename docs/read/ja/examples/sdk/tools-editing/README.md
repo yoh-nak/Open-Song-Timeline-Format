@@ -1575,4 +1575,4 @@ python examples/sdk/tools-editing/test_global_mix_transaction.py -v を実行し
 | Undo | undo-global-mix-batch | ostf_undo_global_mix_batch |
 | Receipt | read-global-mix-batch-receipt | ostf_read_global_mix_batch_receipt |
 
-確認済みの2台分のネイティブ状態を1つのOSTFP改訂に保存するには、python examples/sdk/tools-editing/check_global_mix_batch_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。SQLiteのDELETEとWALの両方で、新規インスタンスに25と75が復元され、スコアとWAVのバイト列が維持されます。別プロセスから1回のUndoで元のアーカイブに戻せます。この例では保存処理の検証のため、ホスト内で一括Applyを済ませてから保存します。パイプとMCPのApplyは現時点でメモリ内の確定までです。
+SQLiteのDELETEとWALでOSTFP保存を検証するには、python examples/sdk/tools-editing/check_global_mix_batch_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。最初の試験は2台の再読込と、別プロセスによる元のアーカイブへの復元を確認します。次の試験は保存を有効にしたプロセス内の一括操作ホストを使います。ライブの改訂と確定結果を公開する前に、両機器の状態を保存します。ApplyとUndoでは、保存応答の消失時に対応するSQLiteの確定記録から結果を回収します。確定前の失敗では両機器の状態を復元します。保存結果を確認できない場合はセッションを閉じ、ホストが保存済みアーカイブを開き直せるようにします。この一括操作専用の構成では機器単位の書き込みは未対応です。外部接続の試験には引き続きメモリ内のホストを使います。

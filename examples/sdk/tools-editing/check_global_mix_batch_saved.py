@@ -14,6 +14,7 @@ from native_plugin_state_package import LIMITS, NativeState, build_package, fixt
 from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _store, _undo
 from ostf_sdk import ByteSequence, replace_ostfp_plugin_state
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
+from saved_global_mix import SavedGlobalMix
 
 
 def capture_states(backends):
@@ -86,11 +87,108 @@ def check_save(directory, journal, paths, base_package, changes):
     print(f"{journal}: both native states reopened from one saved OSTFP revision; Undo restored the exact original ZIP")
 
 
+class SaveFaults:
+    def __init__(self, store):
+        self.store = store
+        self.fault = None
+
+    def read(self, project):
+        return self.store.read(project)
+
+    def read_save_receipt(self, *arguments):
+        if self.fault == "unresolved":
+            raise OSError("receipt unavailable")
+        return self.store.read_save_receipt(*arguments)
+
+    def replace(self, *arguments):
+        if self.fault == "before":
+            raise OSError("save interrupted before commit")
+        saved = self.store.replace(*arguments)
+        if self.fault in {"after", "unresolved"}:
+            raise OSError("save reply unavailable")
+        return saved
+
+
+def check_host_save(directory, journal, paths):
+    database = directory / f"global-mix-host-{journal}.sqlite"
+    with closing(sqlite3.connect(database)) as connection:
+        assert connection.execute(f"PRAGMA journal_mode={journal}").fetchone() == (journal,)
+    with (open_native(paths[:2], clap=False) as vocal, open_native(paths[2:], clap=True) as bass,
+          closing(_store(database)) as store):
+        devices = {"vocal": vocal, "bass": bass}
+        original = capture_states(devices)
+        original_zip = build_package(original)
+        assert store.replace(PROJECT, None, ByteSequence.capture(original_zip, LIMITS.max_archive_bytes),
+                             "seed").revision == "1"
+        faults = SaveFaults(store)
+        commit = SavedGlobalMix(faults, PROJECT, devices,
+                                {key: fixture_binding(device.format) for key, device in devices.items()})
+        session = ReferencePluginSession(
+            PROJECT, devices, lambda _: True, lambda *_: True,
+            capture_inventory_layout=prepare_native_inventory_capture(devices),
+            enable_global_mix_transactions=True, commit_global_mix=commit,
+        )
+        client = ReferenceParameterClient(
+            session, lambda _: True, lambda *_: True, lambda *_: True,
+            allows_inventory_track=lambda _: True, allows_inventory_endpoint=lambda _: True,
+        )
+        try:
+            inventory = client.read_global_inventory()["inventory"]
+            proposal = make_proposal(inventory).encode("utf-8")
+            rejected = {"status": "rolled-back", "cause": "save-rejected"}
+            faults.fault = "before"
+            assert client.apply_global_mix_batch(proposal, request_id="apply") == rejected
+            assert client.read_global_mix_batch_receipt("apply") == {"status": "not-found"}
+            assert client.read_global_inventory()["inventory"] == inventory
+            assert capture_states(devices) == original
+            assert store.read(PROJECT).bytes.copy_bytes() == original_zip
+
+            faults.fault = "after"
+            assert client.apply_global_mix_batch(proposal, request_id="apply") == {
+                "status": "applied", "revision": 2, "changed": 2,
+            }
+            applied = store.read(PROJECT)
+            assert client.apply_global_mix_batch(proposal, request_id="apply") == {
+                "status": "applied", "revision": 2, "changed": 2,
+            }
+            changed = capture_states(devices)
+            assert applied.revision == store.read(PROJECT).revision == "2"
+            assert read_states(applied.bytes.copy_bytes()) == changed
+            assert preserved_members(applied.bytes.copy_bytes()) == preserved_members(original_zip)
+
+            faults.fault = "before"
+            assert client.undo_global_mix_batch(2, request_id="undo") == rejected
+            assert client.read_global_mix_batch_receipt("undo") == {"status": "not-found"}
+            assert capture_states(devices) == changed and store.read(PROJECT).revision == "2"
+
+            faults.fault = "after"
+            undone = {"status": "applied", "revision": 3, "changed": 2}
+            assert client.undo_global_mix_batch(2, request_id="undo") == undone
+            assert client.undo_global_mix_batch(2, request_id="undo") == undone
+            assert client.read_global_mix_batch_receipt("undo") == undone
+            assert capture_states(devices) == original
+            current = store.read(PROJECT)
+            assert current.revision == "3" and current.bytes.copy_bytes() == original_zip
+
+            faults.fault = "unresolved"
+            next_proposal = make_proposal(client.read_global_inventory()["inventory"]).encode("utf-8")
+            assert client.apply_global_mix_batch(next_proposal, request_id="uncertain") == {
+                "status": "rolled-back", "cause": "save-unresolved",
+            }
+            assert client.read_global_mix_batch_receipt("uncertain") == {"status": "denied"}
+            assert client.list_instances() == [] and capture_states(devices) == original
+            assert store.read(PROJECT).revision == "4"
+        finally:
+            client.close()
+    print(f"{journal}: the batch host restored native state on failed saves and reconciled lost Apply and Undo replies")
+
+
 def check(paths):
     base_package, changes = confirmed_batch(paths)
     with TemporaryDirectory() as temporary:
         for journal in ("delete", "wal"):
             check_save(Path(temporary), journal, paths, base_package, changes)
+            check_host_save(Path(temporary), journal, paths)
 
 
 if __name__ == "__main__":

@@ -16,6 +16,10 @@ class _BatchFailure(Exception):
         self.instance_id = instance_id
 
 
+class MixBatchSaveFailure(_BatchFailure):
+    """The host rejected the save or could not verify its durable outcome."""
+
+
 def _capture(backends, instances):
     states = {}
     for instance_id in instances:
@@ -42,7 +46,7 @@ def _rollback(backends, original, attempted):
     return failed
 
 
-def _transact(backends, original, steps, guard, verify):
+def _transact(backends, original, steps, guard, verify, commit):
     attempted = {}
     instance_id = None
     try:
@@ -56,6 +60,8 @@ def _transact(backends, original, steps, guard, verify):
         result = verify()
         if not guard():
             raise _BatchFailure("denied")
+        if commit is not None:
+            commit(result, guard)
         return result
     except BaseException as error:
         unrecovered = _rollback(backends, original, attempted)
@@ -91,7 +97,7 @@ def _verify_values(backends, changes):
             raise _BatchFailure("readback-mismatch", instance_id)
 
 
-def apply_mix_batch(backends, changes, guard, *, expected_changes):
+def apply_mix_batch(backends, changes, guard, *, expected_changes, commit=None):
     instances = dict.fromkeys(change["instanceId"] for change in changes)
     try:
         before = _capture(backends, instances)
@@ -104,10 +110,10 @@ def apply_mix_batch(backends, changes, guard, *, expected_changes):
         _verify_values(backends, expected_changes)
         return MixBatchState(before=before, after=_capture(backends, instances))
 
-    return _transact(backends, before, steps, guard, verify)
+    return _transact(backends, before, steps, guard, verify, commit)
 
 
-def undo_mix_batch(backends, state, inverse_changes, guard):
+def undo_mix_batch(backends, state, inverse_changes, guard, *, commit=None):
     try:
         current = _capture(backends, state.after)
     except (OSError, RuntimeError, ValueError):
@@ -118,6 +124,6 @@ def undo_mix_batch(backends, state, inverse_changes, guard):
 
     def verify():
         _verify_values(backends, inverse_changes)
-        return {"status": "undone"}
+        return MixBatchState(before=current, after=state.before)
 
-    return _transact(backends, current, steps, guard, verify)
+    return _transact(backends, current, steps, guard, verify, commit)

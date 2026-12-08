@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2773
+[Todos los registros](PROGRESS.md) · 2701–2774
+
+<a id="global-mixの一括applyとundoをostfp保存に接続"></a>
+## Conectar Apply y Undo por lotes de Global Mix con el guardado de OSTFP
+
+El host de referencia guarda el estado de los dos dispositivos antes de publicar la revisión activa. En Windows, una interrupción antes del guardado restauró ambos dispositivos VST3 y CLAP. Si la respuesta se pierde después del guardado, el resultado se recupera mediante SQLite. El host cierra la sesión si no puede verificar el guardado. El próximo paso verifica el host persistente por el canal y MCP.
 
 <a id="global-mixの一括変更を1つのostfp改訂に保存"></a>
 ## Guardar un lote de Global Mix en una revisión de OSTFP

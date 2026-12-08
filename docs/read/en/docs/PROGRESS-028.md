@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2773
+[All entries](PROGRESS.md) · 2701–2774
+
+<a id="global-mixの一括applyとundoをostfp保存に接続"></a>
+## Connect Global Mix batch Apply and Undo to OSTFP saving
+
+The reference host saves both device states before publishing the live revision. On Windows, VST3 and CLAP recovered their original state after a pre-commit interruption. SQLite receipts recovered lost responses after a save. The host closes the session when it cannot verify the save outcome. The next check covers the saved host over the pipe and MCP.
 
 <a id="global-mixの一括変更を1つのostfp改訂に保存"></a>
 ## Save a Global Mix batch to one OSTFP revision

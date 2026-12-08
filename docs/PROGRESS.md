@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mixの一括ApplyとUndoをOSTFP保存に接続
+
+参考ホストは2台分の状態を保存してからライブの改訂を確定する。WindowsのVST3とCLAPで、保存前に中断すると両機器を復元し、保存後に応答を失うとSQLiteの確定記録から結果を回収できることを確認した。保存結果を照合できない場合はセッションを閉じる。次は保存付きのパイプとMCPを検証する。
+
 ## Global Mixの一括変更を1つのOSTFP改訂に保存
 
 一括Applyで得たVST3とCLAPの状態を1回で保存し、新規インスタンスに再読込できた。SQLiteのDELETEとWALの両方で、別プロセスのUndoが元のOSTFPをバイト単位で復元し、再送で改訂が進まないことを確認した。参考試験ではApply後に保存を実行している。次はホストの一括Applyと保存を接続する。

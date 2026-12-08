@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchHostSave": {
+    "status": "native-batch-host-durable-apply-undo-and-reply-recovery-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "08cff119368aec665ffdb6b41ffa601fea6e9f25",
+    "source": ["examples/sdk/tools-editing/saved_global_mix.py", "examples/sdk/tools-editing/global_mix_transaction.py", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/check_global_mix_batch_saved.py"],
+    "verification": "In-process Windows VST3 and CLAP batch host passed SQLite DELETE and WAL. A pre-commit Apply or Undo interruption restored both native states and left the saved archive, revision and client receipts unchanged. Atomic storage receipts recovered lost replies after Apply and Undo, and retries did not advance storage. An unreadable receipt closed the live session even though SQLite had committed. The original archive was restored exactly by successful Undo. The separate no-storage pipe and MCP replays and 25 existing unit tests passed.",
+    "pending": "Saved mode is opt-in and uses a batch-only reference host. Stored revision and live connection receipts have separate lifetimes. Saved pipe and MCP replay, competing-writer and restart coverage for this integration, AU, independent DAWs and formal release remain open.",
+    "next": "Enable SavedGlobalMix in the external pipe and MCP test host and assert stored revisions and receipt recovery after interrupted calls. Add a competing SQLite writer before CAS and verify the winner's archive is preserved."
+  },
   "toolsGlobalMixBatchCheckpoint": {
     "status": "one-ostfp-checkpoint-and-exact-archive-undo-replayed-on-windows",
     "branch": "develop",

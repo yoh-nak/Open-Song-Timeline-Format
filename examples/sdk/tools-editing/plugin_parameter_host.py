@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from dataclasses import dataclass
+from functools import partial
 from hashlib import sha256
 from math import isfinite
 from threading import RLock
@@ -356,13 +357,14 @@ class ReferencePluginSession:
     """Route authorized clients across the loaded instances of an open project."""
 
     def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None,
-                 capture_inventory_layout=None, enable_global_mix_transactions=False):
+                 capture_inventory_layout=None, enable_global_mix_transactions=False, commit_global_mix=None):
         self._project_id = project_id
         self._state = _ProjectState()
         self._allows_instance = allows_instance
         self._reconcile_checkpoint = reconcile_checkpoint
         self._capture_inventory_layout = capture_inventory_layout
         self._global_mix_transactions = enable_global_mix_transactions
+        self._commit_global_mix = commit_global_mix
         self._mix_batch_undo = None
         self._mix_batch_receipts = {}
         self._closed = False
@@ -606,12 +608,17 @@ class ReferencePluginSession:
         return self._pending_edit()
 
     def _mix_failed(self, result):
-        if result["status"] == "rollback-incomplete":
+        if result["status"] == "rollback-incomplete" or result.get("cause") == "save-unresolved":
             self._state.reopen_required = True
             self._invalidate_session()
             if self._sync is not None:
                 self._sync.close()
         return result
+
+    def _mix_commit(self, action):
+        if self._commit_global_mix is not None:
+            return partial(self._commit_global_mix, action, self._state.revision)
+        return None
 
     def read_global_mix_batch_receipt(self, request_id, allows_track, *, caller_scope, request=None):
         if not self.supports_global_mix_transactions or allows_track is None:
@@ -673,7 +680,8 @@ class ReferencePluginSession:
             if backends is None:
                 return {"status": "unsupported"}
             guard = self._mix_write_guard(expected_changes, allows_track, caller_scope, before_write)
-            result = apply_mix_batch(backends, changes, guard, expected_changes=expected_changes)
+            result = apply_mix_batch(backends, changes, guard, expected_changes=expected_changes,
+                                     commit=self._mix_commit("apply"))
             if not isinstance(result, MixBatchState):
                 return self._mix_failed(result)
             self._state.revision += 1
@@ -712,8 +720,8 @@ class ReferencePluginSession:
             if backends is None:
                 return {"status": "unsupported"}
             guard = self._mix_write_guard(changes, allows_track, caller_scope, before_write)
-            result = undo_mix_batch(backends, state, changes, guard)
-            if result["status"] != "undone":
+            result = undo_mix_batch(backends, state, changes, guard, commit=self._mix_commit("undo"))
+            if not isinstance(result, MixBatchState):
                 return self._mix_failed(result)
             self._mix_batch_undo = None
             self._state.revision += 1
@@ -802,6 +810,8 @@ class ReferencePluginSession:
             host, scope = self._route(instance_id, caller_scope)
             if host is None:
                 return {"status": "denied"}
+            if self._commit_global_mix is not None:
+                return {"status": "unsupported"}
             return self._dispatch(lambda: host.typed_proposal(
                 source, confirmed, request_id=request_id, caller_scope=scope, before_apply=self._pending_edit,
                 before_write=before_write,
@@ -820,6 +830,8 @@ class ReferencePluginSession:
             host, scope = self._route(instance_id, caller_scope)
             if host is None:
                 return {"status": "denied"}
+            if self._commit_global_mix is not None:
+                return {"status": "unsupported"}
             receipt_key = None
             if request_id is not None and confirmed is True:
                 source = _undo_source(expected_revision)

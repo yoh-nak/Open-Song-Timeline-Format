@@ -1575,4 +1575,4 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 | Undo | undo-global-mix-batch | ostf_undo_global_mix_batch |
 | Receipt | read-global-mix-batch-receipt | ostf_read_global_mix_batch_receipt |
 
-运行 python examples/sdk/tools-editing/check_global_mix_batch_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，将两台设备已确认的原生状态保存到同一个 OSTFP 修订版。在 SQLite 的 DELETE 和 WAL 模式下，新实例恢复为 25 和 75，同时保留 Score 与 WAV 成员的原始字节。独立进程通过一次 Undo 恢复原始包。此示例在进程内批量 Apply 后执行保存，以验证存储边界。通过管道和 MCP 发起的 Apply 目前提交到主机内存。
+运行 python examples/sdk/tools-editing/check_global_mix_batch_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，在 SQLite DELETE 和 WAL 模式下验证 OSTFP 保存。第一项测试检查重新打开两个设备，以及通过独立进程恢复原始包。第二项测试启用进程内批量主机的保存功能，在公布实时修订和回执前保存两个设备的状态。Apply 和 Undo 可通过匹配的 SQLite 回执恢复丢失的保存响应。提交前失败会恢复两个设备的原生状态。保存结果无法确认时，主机会关闭会话，以便重新打开已持久保存的包。此批量配置不支持单设备写入。外部传输测试仍使用内存主机。
