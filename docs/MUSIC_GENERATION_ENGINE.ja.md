@@ -487,6 +487,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-regio
 
 **小数フレームの配置。** 2つ目の例では、クリップの開始位置は曲の `3000/7` フレームです。出力の最初のサンプルは曲のフレーム `429` に対応します。この位置では、録音を切り出した先頭から `3/7` フレーム進んだ値を補間します。ゲインも同じ整数フレーム上で評価し、切り出し末尾では最後のサンプル値を保持します。上のコマンドのOSTFPを次のファイルに置き換えて再現できます。 [小数フレーム配置のサンプル](../examples/sdk/portable-gain-fractional-region.ostfp)
 
+**クリップの途中でテンポが変わる場合** 3つ目の例では、曲のTick上ではゲインが一定の傾きで変わります。Tick 4で112 BPMから140 BPMに上がるため、テンポ変更後は同じゲインの変化に必要なサンプル数が減ります。出力WAVは375フレームで、新しいテンポが最初に適用される位置は曲のフレーム215、出力のフレーム161です。 [テンポ変更を含むサンプル](../examples/sdk/portable-gain-region-tempo-change.ostfp)
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

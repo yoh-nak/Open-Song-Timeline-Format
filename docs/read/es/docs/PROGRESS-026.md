@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2553
+[Todos los registros](PROGRESS.md) · 2501–2554
+
+<a id="録音クリップのゲインをテンポ変更の前後で照合する"></a>
+## Verificar la ganancia de un clip grabado al cambiar el tempo
+
+Se verificaron los dos canales de 375 fotogramas de un clip grabado que pasa de 112 BPM a 140 BPM. Se calculó la ganancia de forma independiente a partir de los Ticks del Score. La diferencia máxima fue de 0,5 unidades PCM.
 
 <a id="小数フレームに置いた録音クリップを試聴する"></a>
 ## Escuchar una grabación colocada en un fotograma fraccionario

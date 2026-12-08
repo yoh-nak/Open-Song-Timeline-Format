@@ -477,6 +477,8 @@ This isolated effect preview supports native PCM16/PCM24 Regions at the saved gr
 
 **Fractional placement.** In the second example, the clip starts at `3000/7` on the Score frame grid. The first output sample belongs to frame `429` and interpolates the recording `3/7` of a frame past the saved crop start. This reference holds the crop’s last sample at the end and samples gain on the same integer output frames. Use the command above with the fractional example file. [Fractional placement example](../examples/sdk/portable-gain-fractional-region.ostfp)
 
+**Tempo change inside the clip** The third example keeps one straight gain ramp in Source Ticks. At Tick 4 the tempo moves from 112 to 140 BPM, so the same gain change per Tick takes fewer samples after the change. The WAV contains 375 frames. The first frame at the new tempo is Score frame 215, or output frame 161. [Tempo-change example](../examples/sdk/portable-gain-region-tempo-change.ostfp)
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

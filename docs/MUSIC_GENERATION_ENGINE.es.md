@@ -454,6 +454,8 @@ La escucha aislada admite Audio Regions PCM16 o PCM24 nativas con la frecuencia 
 
 **Colocación fraccionaria.** En el segundo ejemplo, el clip empieza en el fotograma `3000/7` del Score. La primera muestra de salida corresponde al fotograma `429` e interpola la grabación a `3/7` de fotograma después del inicio del recorte. La referencia conserva el valor de la última muestra del recorte al llegar a su final y evalúa la ganancia en los mismos fotogramas enteros. Usa el comando anterior con este archivo de ejemplo. [Ejemplo de colocación fraccionaria](../examples/sdk/portable-gain-fractional-region.ostfp)
 
+**Cambio de tempo dentro del clip** En el tercer ejemplo, la ganancia sigue una sola rampa recta en Source Ticks. En el Tick 4, el tempo pasa de 112 a 140 BPM. Tras el cambio, la misma variación por Tick ocupa menos muestras. El WAV contiene 375 fotogramas. El primer fotograma al nuevo tempo es el 215 del Score y el 161 de la salida. [Ejemplo con cambio de tempo](../examples/sdk/portable-gain-region-tempo-change.ostfp)
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

@@ -1,4 +1,14 @@
 {
+  "savedPortableGainRegionTempoChange": {
+    "status": "fractional-native-audio-gain-across-tempo-change-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "0140ea91cb935510e23e42ce7874ee26880b9908",
+    "source": ["examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-region-tempo-change.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "The Windows Audio Region check rendered and independently verified all 375 stereo PCM16 frames at fractional phase 3/7, including the 112 to 140 BPM transition at Score Tick 4. The first frame at the new tempo was Score frame 215 and output frame 161. It observed both ramp spans and at most 0.5 PCM units of quantization error. The integer and constant-tempo fractional cases also passed in the same run. JavaScript validation accepted the new OSTFP with zero diagnostics.",
+    "priorCI": "Run 47977338398 passed the standalone and macOS WAV jobs at the recorded checkpoint. Windows WAV and platform distribution jobs were in progress.",
+    "pending": "Hosted conformance of the new tempo-change fixture is pending. Formal release held.",
+    "next": "Add a bounded Source Tick subrange to the selected Audio Region example. Keep automation on the Score clock while rebasing sample reads against the original recording onset. Verify against a slice of the full-region render and use [3,8) of the existing tempo-change fixture as the first case."
+  },
   "savedPortableGainFractionalAudioRegion": {
     "status": "fractional-native-audio-region-gain-verified-on-windows",
     "branch": "develop",

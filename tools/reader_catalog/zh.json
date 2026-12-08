@@ -1,4 +1,7 @@
 {
+  "The tempo-change fixture verifies that one linear gain lane has different slopes per sample when the tempo changes inside a fractional native clip. An independent rational calculation matched all 375 stereo PCM16 frames within half a PCM unit.": "测试确认在非整数帧位置的原生片段内改变速度时，同一条线性增益曲线的每样本斜率也会变化。对全部 375 帧立体声 PCM16 进行独立的有理数计算，误差不超过半个 PCM 单位。",
+  "112 BPMから140 BPMに変わる録音クリップを用意した。ゲインを曲のTickから独立に計算し、出力375フレームの左右両チャンネルを比較した。差は最大0.5 PCM単位だった。": "验证了速度从 112 BPM 变到 140 BPM 的录音片段，对照独立计算检查输出 375 帧的左右声道。增益以 Score Tick 计算，最大误差为 0.5 个 PCM 单位。",
+  "録音クリップのゲインをテンポ変更の前後で照合する": "验证速度变化前后录音片段的增益",
   "Fractional native clip placement uses the first integer frame inside the clip, interpolates within the saved crop, and samples gain on that same grid. The receipt includes the exact boundaries and the interpolation phase.": "原生片段放在非整数帧时，从片段内的首个整数帧渲染，在已保存的裁剪范围内插值，并在同一帧网格上计算增益。处理结果包含精确边界与插值相位。",
   "小数フレームに置いた録音クリップを試聴する": "试听放在非整数帧位置的录音片段",
   "曲のフレーム429で始まる出力に対し、録音の切り出し先頭から3/7フレーム進んだ位置を補間した。末尾は切り出し範囲の最後のサンプルを保持し、ゲインも同じタイムラインで評価した。": "输出从歌曲的第 429 帧开始，在录音裁剪起点后 3/7 帧处插值。到达末尾时保持裁剪范围内的最后一个样本，增益也在同一时间线上计算。",

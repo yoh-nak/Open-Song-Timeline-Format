@@ -454,6 +454,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-regio
 
 **非整数帧位置。** 第二个示例的片段从 Score 的第 `3000/7` 帧开始。首个输出样本对应第 `429` 帧，在已保存裁剪的起点之后 `3/7` 帧处对录音做插值。示例在裁剪末尾保持最后一个样本的值，并在同一整数帧网格上计算增益。将上方命令中的 OSTFP 换成此示例即可重现。 [非整数帧位置示例](../examples/sdk/portable-gain-fractional-region.ostfp)
 
+**片段内部的速度变化** 第三个示例在 Source Tick 上使用同一条线性增益曲线。速度在 Tick 4 从 112 BPM 提高到 140 BPM，因此变化后每个 Tick 的相同增益变化占用更少的采样。WAV 共 375 帧，新速度生效的首帧对应 Score 第 215 帧和输出第 161 帧。 [含速度变化的示例](../examples/sdk/portable-gain-region-tempo-change.ostfp)
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

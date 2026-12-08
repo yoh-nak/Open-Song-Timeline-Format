@@ -657,6 +657,8 @@ El ejemplo también procesa una Audio Region nativa vinculada desde su recorte g
 
 La colocación fraccionaria de un clip nativo comienza en el primer fotograma entero dentro del clip, interpola dentro del recorte guardado y evalúa la ganancia en la misma cuadrícula. El recibo incluye los límites exactos y la fase de interpolación.
 
+La prueba verifica que una curva de ganancia lineal presenta pendientes distintas por muestra cuando cambia el tempo dentro de un clip nativo con colocación fraccionaria. Un cálculo racional independiente coincidió con los 375 fotogramas PCM16 estéreo con un error máximo de media unidad PCM.
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 録音クリップのゲインをテンポ変更の前後で照合する
+
+112 BPMから140 BPMに変わる録音クリップを用意した。ゲインを曲のTickから独立に計算し、出力375フレームの左右両チャンネルを比較した。差は最大0.5 PCM単位だった。
+
 ## 小数フレームに置いた録音クリップを試聴する
 
 曲のフレーム429で始まる出力に対し、録音の切り出し先頭から3/7フレーム進んだ位置を補間した。末尾は切り出し範囲の最後のサンプルを保持し、ゲインも同じタイムラインで評価した。

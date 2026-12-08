@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2553
+[All entries](PROGRESS.md) · 2501–2554
+
+<a id="録音クリップのゲインをテンポ変更の前後で照合する"></a>
+## Verify recording clip gain across a tempo change
+
+Checked both channels of the 375-frame output for a recording clip that moves from 112 BPM to 140 BPM. The independent gain calculation used Score Ticks, with a maximum difference of 0.5 PCM units.
 
 <a id="小数フレームに置いた録音クリップを試聴する"></a>
 ## Audition a recording placed at a fractional frame

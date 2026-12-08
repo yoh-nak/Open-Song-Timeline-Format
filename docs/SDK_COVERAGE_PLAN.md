@@ -652,6 +652,8 @@ The gain example also processes one bound native Audio Region from its saved sou
 
 Fractional native clip placement uses the first integer frame inside the clip, interpolates within the saved crop, and samples gain on that same grid. The receipt includes the exact boundaries and the interpolation phase.
 
+The tempo-change fixture verifies that one linear gain lane has different slopes per sample when the tempo changes inside a fractional native clip. An independent rational calculation matched all 375 stereo PCM16 frames within half a PCM unit.
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../examples/sdk/render-phrase-excerpt-mcp.py)

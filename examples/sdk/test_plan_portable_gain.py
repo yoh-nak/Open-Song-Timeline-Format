@@ -58,9 +58,13 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         values = ((0, 0), (14, 1), (21, 0.5))
         manifest["projectId"] = "portable-gain-audio-region"
         manifest["title"] = "A source crop with a saved Audio Track gain lane"
+        if tempo_change:
+            values = ((0, 0), (10, 1))
+            manifest["projectId"] = "portable-gain-region-tempo-change"
+            manifest["title"] = "A fractional recording crop with a gain ramp across a tempo change"
         production["channels"][0]["deviceIds"] = []
         source_path, source_id = "assets/recording.wav", "recording"
-        crop_start, crop_count = 3, 750
+        crop_start, crop_count = 3, 375 if tempo_change else 750
         scale = 256 if region_width == 3 else 1
 
         def stereo(left, right):
@@ -70,7 +74,7 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         with wave.open(wav, "wb") as audio:
             audio.setparams((2, region_width, 48000, 0, "NONE", "not compressed"))
             crop = (b"".join(stereo(4096 + 7 * frame, -8192 + 14 * frame) for frame in range(crop_count))
-                    if region_start == 8 else stereo(4096, -8192) * crop_count)
+                    if region_start == 8 or tempo_change else stereo(4096, -8192) * crop_count)
             audio.writeframes(stereo(30000, -30000) * crop_start + crop + stereo(-20000, 20000))
         content = members[source_path] = wav.getvalue()
         digest = sha256(content).hexdigest()
@@ -365,6 +369,34 @@ def check_audio_region_gain(library, directory, lane):
     assert project.read_bytes() == original and fractional.read_bytes() == fractional_original
     print("The native Audio Region rendered 750 PCM16 frames from source frame 3 and switched gain at timeline frame 750.")
     print("Fractional placement used phase 3/7 at frame 429 and held the crop's final sample. PCM16 steps and ramps and PCM24 steps matched an independent calculation.")
+
+    changing_tempo = HERE / "portable-gain-region-tempo-change.ostfp"
+    tempo_original = changing_tempo.read_bytes()
+    assert tempo_original == make_fixture(region_start=1, region_ticks=8, tempo_change=True, interpolation="linear")
+    across_tempo = directory / "gain-across-tempo-change.wav"
+    receipt = json.loads(subprocess.check_output(command(changing_tempo, across_tempo, "recording-track-clip"), timeout=35))
+    assert (receipt["timelineStartFrame"], receipt["timelineEndFrame"]) == (54, 429)
+    assert (receipt["exactTimelineStartFrame"], receipt["exactTimelineEndFrame"],
+            receipt["sourceInterpolationPhase"]) == ("375/7", "3000/7", "3/7")
+    # Two ramps can share the same tick-domain slope but have different slopes per sample.
+    ramps = [(row["frame"], row["rampFrames"]) for row in receipt["gainPlan"]["events"] if row["rampFrames"]]
+    assert ramps == [(1, 160), (162, 213)]
+    with wave.open(str(across_tempo), "rb") as wav:
+        assert wav.getparams()[:4] == (2, 2, 48000, 375)
+        actual = unpack("=750h", wav.readframes(375))
+    worst_error = 0
+    for frame in range(375):
+        absolute = 54 + frame
+        position = absolute * 7
+        tick = Fraction(position, 375) if position < 1500 else 4 + Fraction(position - 1500, 300)
+        gain = Fraction(1, 4) + Fraction(3, 40) * tick
+        source = frame + (Fraction(3, 7) if frame < 374 else 0)
+        expected = ((4096 + 7 * source) * gain, (-8192 + 14 * source) * gain)
+        error = max(abs(sample - want) for sample, want in zip(actual[2 * frame:2 * frame + 2], expected, strict=True))
+        worst_error = max(worst_error, error)
+    assert worst_error <= Fraction(1001, 2000)
+    assert changing_tempo.read_bytes() == tempo_original
+    print(f"Fractional clip through a tempo change matched 375 PCM16 frames; error at most {float(worst_error):.6f} PCM units.")
 
 
 def check(library, inspector):
