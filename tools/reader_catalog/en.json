@@ -1,4 +1,6 @@
 {
+  "2種類のPCM24で複数区間の測定を配布試験に加える": "Test multiple measurement windows in both PCM24 layouts",
+  "パックされたPCM24と24-in-32 PCMで同じ8,201フレームを処理し、4,100フレームの2区間と最後の1フレームをオフラインで照合する試験を追加した。Windowsの実測で出力WAVはバイト単位で一致し、RMSの改変と最後のフレームの欠落は拒否された。正式リリースは保留。": "Added a distribution test that renders the same 8,201 frames from packed PCM24 and 24-in-32 PCM and rechecks two 4,100-frame windows and a final frame offline. On Windows both WAV outputs matched byte for byte, and the verifier rejected a modified RMS and a missing final frame. Formal release held.",
   "保存済みレポートのピークとRMSをオフラインで照合する": "Verify peaks and RMS offline in a saved report",
   "サイドチェイン測定の照合例に、出力WAVの区間ごとのピーク・RMSと処理前後の差を再計算するオプションを追加した。Windowsの実測でPCM16、PCM24、24-in-32 PCMを確認し、レポートのRMS差分を変更すると照合に失敗した。正式リリースは保留。": "The sidechain verification example can now recompute each WAV window's peak, RMS and the before-and-after differences. A Windows native run verified PCM16, packed PCM24 and 24-in-32 PCM, and rejected a changed RMS delta in a report. Formal release held.",
   "LinuxとWindowsのサイドチェイン測定結果を照合する": "Compare the Linux and Windows sidechain measurements",

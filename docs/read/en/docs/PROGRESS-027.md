@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2617
+[All entries](PROGRESS.md) · 2601–2618
+
+<a id="2種類のpcm24で複数区間の測定を配布試験に加える"></a>
+## Test multiple measurement windows in both PCM24 layouts
+
+Added a distribution test that renders the same 8,201 frames from packed PCM24 and 24-in-32 PCM and rechecks two 4,100-frame windows and a final frame offline. On Windows both WAV outputs matched byte for byte, and the verifier rejected a modified RMS and a missing final frame. Formal release held.
 
 <a id="保存済みレポートのピークとrmsをオフラインで照合する"></a>
 ## Verify peaks and RMS offline in a saved report

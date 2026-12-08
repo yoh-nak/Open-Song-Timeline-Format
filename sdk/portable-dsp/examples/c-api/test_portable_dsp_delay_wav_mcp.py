@@ -1001,21 +1001,22 @@ async def check_pcm24_filters(call, band_pass, peaking_eq, notch, library, direc
     return files | {source.name, output.name, direct.name, identity.name, stopped.name, truncated.name}
 
 
-async def check_pcm24_in_32_filter(call, tool, library, directory, samples, packed_output):
-    def make_wave(values, *, width=4, valid_bits=24, encoding=0xFFFE):
+def make_mono_pcm_wave(values, *, width=4, valid_bits=24, encoding=0xFFFE, rate=48000):
+    fmt = struct.pack("<HHIIHH", encoding, 1, rate, rate * width, width, 8 * width)
+    if encoding == 0xFFFE:
         subformat = bytes.fromhex("0100000000001000800000aa00389b71")
-        fmt = struct.pack("<HHIIHH", encoding, 1, 48000, 48000 * width, width, 8 * width)
-        if encoding == 0xFFFE:
-            fmt += struct.pack("<HHI", 22, valid_bits, 4) + subformat
-        samples_data = b"".join(value.to_bytes(width, "little", signed=True) for value in values)
-        chunks = (b"JUNK\x01\x00\x00\x00Z\x00" + b"fmt " + struct.pack("<I", len(fmt)) + fmt
-                  + b"data" + struct.pack("<I", len(samples_data)) + samples_data
-                  + b"\x00" * (len(samples_data) % 2))
-        return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
+        fmt += struct.pack("<HHI", 22, valid_bits, 4) + subformat
+    samples_data = b"".join(value.to_bytes(width, "little", signed=True) for value in values)
+    chunks = (b"JUNK\x01\x00\x00\x00Z\x00" + b"fmt " + struct.pack("<I", len(fmt)) + fmt
+              + b"data" + struct.pack("<I", len(samples_data)) + samples_data
+              + b"\x00" * (len(samples_data) % 2))
+    return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
 
+
+async def check_pcm24_in_32_filter(call, tool, library, directory, samples, packed_output):
     values = [sample << 8 for sample in samples]
     source = directory / "24-in-32.wav"
-    source.write_bytes(make_wave(values))
+    source.write_bytes(make_mono_pcm_wave(values))
     output = directory / "filtered-24-in-32.wav"
     direct = directory / "direct-24-in-32.wav"
     assert "24-in-32 PCM" in tool["description"]
@@ -1039,7 +1040,7 @@ async def check_pcm24_in_32_filter(call, tool, library, directory, samples, pack
         assert formats["input"]["extensibleValidBitsByContainerBits"][str(8 * width)] == [bits]
         ext_source = directory / f"extensible-{bits}.wav"
         ext_output = directory / f"filtered-extensible-{bits}.wav"
-        original = make_wave(input_samples, width=width, valid_bits=bits)
+        original = make_mono_pcm_wave(input_samples, width=width, valid_bits=bits)
         ext_source.write_bytes(original)
         reply = await call("tools/call", {"name": tool["name"], "arguments": arguments | {
             "source": ext_source.name, "destination": ext_output.name,
@@ -1068,10 +1069,10 @@ async def check_pcm24_in_32_filter(call, tool, library, directory, samples, pack
     files.add(delayed.name)
     invalid = directory / "invalid-24-in-32-output.wav"
     for name, malformed in (
-        ("pcm32-classic", make_wave(values, encoding=1)),
-        ("pcm32-extensible", make_wave(values, valid_bits=32)),
-        ("dirty-padding", make_wave([*values[:-1], values[-1] | 1])),
-        ("truncated-24-in-32", make_wave(values)[:-1]),
+        ("pcm32-classic", make_mono_pcm_wave(values, encoding=1)),
+        ("pcm32-extensible", make_mono_pcm_wave(values, valid_bits=32)),
+        ("dirty-padding", make_mono_pcm_wave([*values[:-1], values[-1] | 1])),
+        ("truncated-24-in-32", make_mono_pcm_wave(values)[:-1]),
     ):
         bad = directory / f"{name}.wav"
         bad.write_bytes(malformed)
@@ -1449,6 +1450,7 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
                 hasattr(backend, f"portable_dsp_c_compressor_{suffix}")
                 for suffix in ("create_with_curve", "process_sidechain_curve_planar")
             ), evidence=sidechain_evidence)
+            check_sidechain_pcm24_levels(command, directory)
     if not without_planar_chain:
         check_planar_inspection_chain(command, directory)
     if not without_hard_clip:
@@ -1660,15 +1662,53 @@ def check_sidechain_compression_chain(command, directory, *, curve, evidence=Non
     print("Measured fixed and available automated sidechain renders through separate MCP processes.")
 
 
-def check_saved_sidechain_report(report, directory):
+def check_sidechain_pcm24_levels(command, directory):
+    directory = directory / "sidechain-pcm24-measurement"
+    directory.mkdir()
+    command = [*command[:-1], directory]
+    rate, frames, window_size = 44100, 8201, 4100
+    waveform = (-4194304, 1048576, 393217, -65536, 1)
+    samples = (waveform * ((frames + len(waveform) - 1) // len(waveform)))[:frames]
+    detector = directory / "detector.wav"
+    detector.write_bytes(make_mono_pcm_wave([-32768] * frames, width=2, encoding=1, rate=rate))
+    settings = ["--threshold-db=-12.041199826559248", "--ratio", "2", "--frames-per-window", str(window_size)]
+    expected_levels = {"sampleRateHz": rate, "channels": 1, "startFrame": 0, "frames": frames, "windows": 3}
+    packed_output = None
+    for width in ((3, 4) if sys.version_info >= (3, 12) else (3,)):
+        source = directory / f"program-{width}.wav"
+        destination = directory / f"rendered-{width}.wav"
+        values = samples if width == 3 else [sample << 8 for sample in samples]
+        original = make_mono_pcm_wave(values, width=width, encoding=1 if width == 3 else 0xFFFE, rate=rate)
+        source.write_bytes(original)
+        report = json.loads(subprocess.check_output([
+            *command, source.name, destination.name, *settings, "--sidechain", detector.name,
+        ], timeout=60))
+        comparison = report["comparison"]
+        assert (comparison["beforeSampleBits"], comparison["afterSampleBits"]) == (24, 24)
+        assert comparison.get("beforeSourceContainerBits") == (32 if width == 4 else None)
+        assert "afterSourceContainerBits" not in comparison
+        assert [(row["startFrame"], row["frames"]) for row in comparison["windows"]] == [
+            (0, window_size), (window_size, window_size), (2 * window_size, 1),
+        ]
+        assert source.read_bytes() == original
+        check_saved_sidechain_report(report, directory, expected_levels=expected_levels)
+        if packed_output is None:
+            packed_output = destination.read_bytes()
+        else:
+            assert destination.read_bytes() == packed_output
+    print("Replayed PCM24 sidechain levels over two full windows and a one-frame tail.")
+
+
+def check_saved_sidechain_report(report, directory, *, expected_levels=None):
     saved = directory / "saved-sidechain-report.json"
     verifier = Path(__file__).with_name("portable_dsp_wav_identity.py")
     command = [sys.executable, "-S", verifier, "--verify-levels"]
     saved.write_text(json.dumps(report), encoding="utf-8")
     checked = json.loads(subprocess.check_output([*command, saved, directory], timeout=15))
     assert checked["verifiedFileIdentities"] == report["fileIdentities"]
-    assert checked["verifiedLevels"] == {"sampleRateHz": 48000, "channels": 2, "startFrame": 0,
-                                         "frames": 3, "windows": 3}
+    assert checked["verifiedLevels"] == (expected_levels or {
+        "sampleRateHz": 48000, "channels": 2, "startFrame": 0, "frames": 3, "windows": 3,
+    })
     detector = report["fileIdentities"]["detector"]
     invalid = report | {"fileIdentities": report["fileIdentities"] | {"detector": detector | {"sha256": "0" * 64}}}
     mismatched = directory / "mismatched-sidechain-report.json"
@@ -1677,11 +1717,11 @@ def check_saved_sidechain_report(report, directory):
     assert rejected.returncode == 1 and not rejected.stdout and b"does not match for detector" in rejected.stderr
     comparison = report["comparison"]
     window, *tail = comparison["windows"]
-    altered = [window | {"afterRmsLinear": [0, 0]}, *tail]
+    altered = [window | {"afterRmsLinear": [0] * checked["verifiedLevels"]["channels"]}, *tail]
     mismatched.write_text(json.dumps(report | {"comparison": comparison | {"windows": altered}}), encoding="utf-8")
     rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
     assert rejected.returncode == 1 and not rejected.stdout and b"afterRmsLinear does not match" in rejected.stderr
-    partial = comparison | {"frames": comparison["frames"] - 1, "windows": comparison["windows"][:-1]}
+    partial = comparison | {"frames": comparison["windows"][-1]["startFrame"], "windows": comparison["windows"][:-1]}
     mismatched.write_text(json.dumps(report | {"comparison": partial}), encoding="utf-8")
     rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
     assert rejected.returncode == 1 and not rejected.stdout and b"cover both saved WAVs in full" in rejected.stderr

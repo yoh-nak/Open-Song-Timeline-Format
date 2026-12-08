@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2種類のPCM24で複数区間の測定を配布試験に加える
+
+パックされたPCM24と24-in-32 PCMで同じ8,201フレームを処理し、4,100フレームの2区間と最後の1フレームをオフラインで照合する試験を追加した。Windowsの実測で出力WAVはバイト単位で一致し、RMSの改変と最後のフレームの欠落は拒否された。正式リリースは保留。
+
 ## 保存済みレポートのピークとRMSをオフラインで照合する
 
 サイドチェイン測定の照合例に、出力WAVの区間ごとのピーク・RMSと処理前後の差を再計算するオプションを追加した。Windowsの実測でPCM16、PCM24、24-in-32 PCMを確認し、レポートのRMS差分を変更すると照合に失敗した。正式リリースは保留。

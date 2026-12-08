@@ -1197,6 +1197,8 @@ python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 
 Añade `--verify-levels` para recalcular el pico, RMS y sus diferencias por ventana a partir de los WAV de entrada y salida. Admite PCM16, PCM24 empaquetado y PCM de 24 bits en 32 si el lector WAV de Python lo admite.
 
+La prueba de distribución WAV reproduce 8.201 tramas mono en ambos contenedores PCM24, en dos ventanas de 4.100 tramas y una trama final. El PCM24 empaquetado de salida debe coincidir byte por byte. El verificador debe rechazar un RMS modificado o la omisión de la última trama.
+
 Para reproducir la medición, crea un directorio con una entrada estéreo de tres tramas y un detector mono. En la segunda trama, de índice 1, el pico y el RMS del canal izquierdo bajan de 0.5 a 0.0625.
 
 ```sh

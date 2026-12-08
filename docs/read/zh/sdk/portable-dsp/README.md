@@ -1197,6 +1197,8 @@ python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 
 添加 `--verify-levels` 可从处理用和输出 WAV 重新计算各个窗口的峰值、RMS 及差值，并与报告核对。支持 PCM16、紧凑存储的 PCM24，以及 Python WAV 读取器能够处理的 24-in-32 PCM。
 
+WAV 分发测试用两种 PCM24 容器处理相同的 8,201 帧单声道音频，核对两个各 4,100 帧的窗口及最后一帧。输出的紧凑 PCM24 必须逐字节一致，验证器必须拒绝改动 RMS 或省略最后一帧的报告。
+
 要复现测量，请在新目录中创建三帧立体声输入与单声道检测音频。在第二帧（编号 1），左声道峰值与 RMS 均从 0.5 降至 0.0625。
 
 ```sh

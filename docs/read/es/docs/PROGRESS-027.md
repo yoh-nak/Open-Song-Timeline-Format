@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2617
+[Todos los registros](PROGRESS.md) · 2601–2618
+
+<a id="2種類のpcm24で複数区間の測定を配布試験に加える"></a>
+## Probar varias ventanas de medición en los dos formatos PCM24
+
+Se añadió una prueba de distribución que procesa las mismas 8.201 tramas de PCM24 empaquetado y PCM de 24 bits en 32, y verifica sin conexión dos ventanas de 4.100 tramas y la trama final. En Windows coincidieron todos los bytes de los WAV de salida. Se rechazaron el RMS modificado y la ausencia de la última trama. La publicación formal sigue en pausa.
 
 <a id="保存済みレポートのピークとrmsをオフラインで照合する"></a>
 ## Verificar sin conexión el pico y RMS de un informe guardado

@@ -1,4 +1,13 @@
 {
+  "portableDspPcm24SidechainReplayConformance": {
+    "status": "multi-window-packed-and-extensible-pcm24-replay-tested-on-windows",
+    "branch": "develop",
+    "baseCommit": "913e9f8f1a58819de6902fe20c23ce3c0718c9f1",
+    "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
+    "verification": "The current MSVC library and independent native inspector rendered and measured 8201 mono frames from packed PCM24 and 24-in-32 inputs at 44.1 kHz. Both outputs were byte-identical packed PCM24. The standalone verifier validated two 4100-frame windows and the final frame and refused a modified RMS, a mismatched detector digest and a report omitting the final frame. The retained PCM16 reports also passed.",
+    "pending": "The new distribution test has not yet run in hosted CI. macOS WAV jobs remained queued in runs 48038623847 and 48041390185. Independent DAW testing remains pending. Formal release held.",
+    "next": "Check hosted WAV replay results and macOS artifacts. Review verification of the detector stream settings and render frame accounting against the report."
+  },
   "portableDspOfflineSidechainLevels": {
     "status": "offline-level-replay-verified-with-three-windows-pcm-formats",
     "branch": "develop",
