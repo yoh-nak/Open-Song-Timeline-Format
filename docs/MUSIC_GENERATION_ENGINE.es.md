@@ -688,6 +688,8 @@ Para verificar una copia sin abrir el proyecto de origen, ejecuta `python exampl
 
 Las aplicaciones externas pueden ejecutar `python examples/sdk/mixer_output_measurement.py --describe` para obtener el orden de los argumentos y los esquemas JSON de entrada y de éxito. La consulta se responde antes de abrir los archivos. La verificación lee ambos archivos y devuelve el JSON por la salida estándar. Si falla, devuelve un código distinto de cero y un diagnóstico por la salida de error.
 
+Un adaptador MCP stdio opcional expone la comprobación como `ostf_verify_mixer_wav_measurement`. En un entorno con las dependencias MCP fijadas de Portable DSP, configura el cliente para iniciar `python examples/sdk/mixer_output_measurement_mcp.py measurement.json production-only-master.wav`. El operador local selecciona ambos archivos al inicio. La herramienta recibe `{}` y devuelve el mismo resultado estructurado que la CLI. Si los datos no coinciden, devuelve `verification_failed`. [Dependencias opcionales](../sdk/portable-dsp/examples/standalone/requirements-mcp.txt)
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

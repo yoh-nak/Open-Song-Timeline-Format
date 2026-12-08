@@ -688,6 +688,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 外部应用可运行 `python examples/sdk/mixer_output_measurement.py --describe` 获取参数顺序及输入和成功结果的 JSON Schema。查询时无需打开文件。验证会读取两个输入文件，并将 JSON 写到标准输出。验证失败时返回非零退出码，并将诊断写到标准错误。
 
+可选的 MCP stdio 适配器将校验功能公开为 `ostf_verify_mixer_wav_measurement`。安装 Portable DSP 锁定的 MCP 依赖后，可在客户端设置启动命令 `python examples/sdk/mixer_output_measurement_mcp.py measurement.json production-only-master.wav`。两个文件均由本地操作者在启动时选择。工具以 `{}` 为输入，并返回与命令行相同的结构化结果。校验不一致时返回 `verification_failed`。 [可选依赖](../sdk/portable-dsp/examples/standalone/requirements-mcp.txt)
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

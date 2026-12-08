@@ -1,4 +1,6 @@
 {
+  "MCPから指定済みのWAVと計測レポートを照合する": "Verify a selected WAV and measurement report over MCP",
+  "起動時に利用者が選んだファイルを対象に、読み取り専用のMCPツールでWAVと計測結果を照合する。": "Use a read-only MCP tool to check the file pair selected by the operator at startup.",
   "外部アプリからWAV照合の入出力を照会する": "Describe WAV verification inputs and results for external applications",
   "ファイルを開く前に、WAV照合ツールの引数順と入出力のJSON Schemaを取得できるようにする。": "Expose the WAV verifier's argument order and input and output JSON Schemas before opening files.",
   "WAVと計測レポートのコピーを照合する": "Verify a copied WAV against its measurement report",

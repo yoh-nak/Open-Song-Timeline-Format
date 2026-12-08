@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2584
+[All entries](PROGRESS.md) · 2501–2585
+
+<a id="mcpから指定済みのwavと計測レポートを照合する"></a>
+## Verify a selected WAV and measurement report over MCP
+
+Use a read-only MCP tool to check the file pair selected by the operator at startup. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="外部アプリからwav照合の入出力を照会する"></a>
 ## Describe WAV verification inputs and results for external applications

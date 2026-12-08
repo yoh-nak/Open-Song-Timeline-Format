@@ -711,6 +711,8 @@ To verify a copy without opening the source project, run `python examples/sdk/mi
 
 External applications can run `python examples/sdk/mixer_output_measurement.py --describe` to get the positional argument order and the JSON schemas for input and successful output. Discovery opens neither file. Verification reads both inputs and writes its JSON to standard output. A failed check returns a nonzero exit status and a diagnostic on standard error.
 
+An optional MCP stdio adapter exposes the verifier as `ostf_verify_mixer_wav_measurement`. In an environment with the pinned Portable DSP MCP dependencies, configure the client to launch `python examples/sdk/mixer_output_measurement_mcp.py measurement.json production-only-master.wav`. The local operator selects the two files at startup. The tool takes `{}` and returns the same structured result as the CLI. A mismatch returns `verification_failed`. [Optional dependencies](../sdk/portable-dsp/examples/standalone/requirements-mcp.txt)
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

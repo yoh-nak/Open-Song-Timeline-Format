@@ -1,4 +1,5 @@
 {
+  "The optional local MCP adapter reuses the verifier's success schema and reads the report and WAV selected at startup. It accepts an empty tool argument object.": "任意で利用できるローカルMCPアダプターは、照合ツールと同じ成功結果のスキーマを使い、起動時に選択したレポートとWAVを読み取ります。ツールの引数は空のオブジェクトです。",
   "The verifier's read-only CLI description lists both file inputs, their argument order and the success-result schema without opening either file.": "読み取り専用の照合CLIは、両方のファイル入力、引数の順序、成功結果のスキーマをファイルを開く前に返します。",
   "The standalone checker can verify WAV identity, metadata and PCM measurements against an exported mixer report using only the WAV and JSON.": "独立した照合スクリプトは、WAVとJSONだけで、ファイルの同一性、WAVの形式、PCMの計測値をミキサーの書き出しレポートと照合できます。",
   "Measured exports record the SHA-256 and byte count of the finalized WAV, including the header and padding, so a copied file can be compared with its report.": "計測時はヘッダーとパディングを含む完成済みWAVのSHA-256とバイト数を記録するので、コピーしたファイルを計測結果と照合できます。",

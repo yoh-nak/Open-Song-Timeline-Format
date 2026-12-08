@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2584
+[Todos los registros](PROGRESS.md) · 2501–2585
+
+<a id="mcpから指定済みのwavと計測レポートを照合する"></a>
+## Cotejar un WAV y su informe de medición a través de MCP
+
+Usa una herramienta MCP de solo lectura para verificar los dos archivos que el operador elige al inicio. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="外部アプリからwav照合の入出力を照会する"></a>
 ## Consultar entradas y resultados de la verificación WAV desde una aplicación externa

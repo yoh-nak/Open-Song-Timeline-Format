@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewVerificationMcp": {
+    "status": "local-mixer-wav-verifier-mcp-checked-on-windows",
+    "branch": "develop",
+    "baseCommit": "a76eecca67e78df21bb5d28c83c8ebe8f611b218",
+    "source": ["examples/sdk/mixer_output_measurement.py", "examples/sdk/mixer_output_measurement_mcp.py", "examples/sdk/test_mixer_output_measurement_mcp.py", ".github/workflows/sdk-distribution.yml", "docs/MUSIC_GENERATION_ENGINE.md"],
+    "verification": "Windows MCP 1.30.0 stdio discovery reused the CLI output schema. An independent client verified the same configured pair twice, rejected caller-provided replacement paths, preserved both files, and rejected a modified WAV through a structured error. The guide sample matched the CLI result and returned 247 nonzero frames inside the reported ranges. Linux and Windows workflow steps now include the independent test.",
+    "priorCI": "Run 48002418796 was in progress when checked.",
+    "pending": "Hosted checks of the added workflow steps and testing in independent DAWs remain pending. Formal release held.",
+    "next": "Check how to select among multiple operator-approved render pairs without exposing file paths to the MCP client, and reuse the verifier's result schema unchanged."
+  },
   "savedMixerPreviewVerificationDiscovery": {
     "status": "read-only-verifier-cli-discovery-verified-on-windows",
     "branch": "develop",

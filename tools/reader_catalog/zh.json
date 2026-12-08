@@ -1,4 +1,7 @@
 {
+  "The optional local MCP adapter reuses the verifier's success schema and reads the report and WAV selected at startup. It accepts an empty tool argument object.": "可选的本地 MCP 适配器复用校验工具的成功结果架构，并读取启动时选定的报告与 WAV。工具参数为空对象。",
+  "MCPから指定済みのWAVと計測レポートを照合する": "通过 MCP 校验已选的 WAV 与测量报告",
+  "起動時に利用者が選んだファイルを対象に、読み取り専用のMCPツールでWAVと計測結果を照合する。": "通过只读 MCP 工具校验操作者在启动时选定的两个文件。",
   "The verifier's read-only CLI description lists both file inputs, their argument order and the success-result schema without opening either file.": "只读校验命令可在打开文件之前返回两个文件输入、参数顺序及成功结果的架构。",
   "外部アプリからWAV照合の入出力を照会する": "为外部应用提供 WAV 校验的输入和结果说明",
   "ファイルを開く前に、WAV照合ツールの引数順と入出力のJSON Schemaを取得できるようにする。": "在打开文件之前提供 WAV 校验工具的参数顺序以及输入、输出的 JSON Schema。",

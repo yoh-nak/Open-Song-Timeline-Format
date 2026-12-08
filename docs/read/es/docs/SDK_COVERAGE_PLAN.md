@@ -719,6 +719,8 @@ La herramienta independiente coteja la identidad, los metadatos y la medición P
 
 La descripción de la CLI de solo lectura enumera los dos archivos de entrada, el orden de los argumentos y el esquema del resultado antes de abrir los archivos.
 
+El adaptador MCP local opcional reutiliza el esquema de éxito y lee el informe y el WAV seleccionados al inicio. Acepta un objeto de argumentos vacío.
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

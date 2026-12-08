@@ -131,7 +131,7 @@ def check_ranges(ranges, start, end):
         previous_end = span[1]
 
 
-def verify_measurement(report, wav_path):
+def verify_measurement(report, source):
     audio = report["audioResult"]
     start, end = report["timelineStartFrame"], report["timelineEndFrame"]
     if type(start) is not int or type(end) is not int or not 0 <= start <= end:
@@ -139,43 +139,51 @@ def verify_measurement(report, wav_path):
     ranges = audio["sourceRangeComparison"]["possibleTimelineFrameRanges"]
     check_ranges(ranges, start, end)
 
-    with wav_path.open("rb") as source:
-        before = fstat(source.fileno())
-        identity = wav_identity(source)
-        if identity != audio["wavIdentity"]:
-            raise ValueError("WAV identity does not match the measurement report.")
-        source.seek(0)
-        with wave.open(source, "rb") as wav:
-            channels = wav.getnchannels()
-            width = wav.getsampwidth()
-            frames = wav.getnframes()
-            if width not in (2, 3) or channels < 1 or wav.getcomptype() != "NONE":
-                raise ValueError("Expected an uncompressed PCM16 or PCM24 WAV.")
-            metadata = {"channels": channels, "sampleBits": 8 * width, "sampleRateHz": wav.getframerate(),
-                        "outputFrames": frames}
-            if frames != end - start or any(type(audio[key]) is not int or audio[key] != value
-                                           for key, value in metadata.items()):
-                raise ValueError("WAV metadata does not match the measurement report.")
-            measurement = PcmOutputMeasurement(channels, start, ranges)
-            frame_bytes = channels * width
-            block_frames = max(1, READ_BYTES // frame_bytes)
-            for first_frame in range(0, frames, block_frames):
-                count = min(block_frames, frames - first_frame)
-                raw = wav.readframes(count)
-                if len(raw) != count * frame_bytes:
-                    raise ValueError("WAV audio ended before the reported frame count.")
-                samples = (int.from_bytes(raw[index:index + width], "little", signed=True)
-                           for index in range(0, len(raw), width))
-                deque(measurement.observe(samples), maxlen=0)
-        after = fstat(source.fileno())
-        if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
-            raise ValueError("WAV changed during verification.")
+    source.seek(0)
+    before = fstat(source.fileno())
+    identity = wav_identity(source)
+    if identity != audio["wavIdentity"]:
+        raise ValueError("WAV identity does not match the measurement report.")
+    source.seek(0)
+    with wave.open(source, "rb") as wav:
+        channels = wav.getnchannels()
+        width = wav.getsampwidth()
+        frames = wav.getnframes()
+        if width not in (2, 3) or channels < 1 or wav.getcomptype() != "NONE":
+            raise ValueError("Expected an uncompressed PCM16 or PCM24 WAV.")
+        metadata = {"channels": channels, "sampleBits": 8 * width, "sampleRateHz": wav.getframerate(),
+                    "outputFrames": frames}
+        if frames != end - start or any(type(audio[key]) is not int or audio[key] != value
+                                       for key, value in metadata.items()):
+            raise ValueError("WAV metadata does not match the measurement report.")
+        measurement = PcmOutputMeasurement(channels, start, ranges)
+        frame_bytes = channels * width
+        block_frames = max(1, READ_BYTES // frame_bytes)
+        for first_frame in range(0, frames, block_frames):
+            count = min(block_frames, frames - first_frame)
+            raw = wav.readframes(count)
+            if len(raw) != count * frame_bytes:
+                raise ValueError("WAV audio ended before the reported frame count.")
+            samples = (int.from_bytes(raw[index:index + width], "little", signed=True)
+                       for index in range(0, len(raw), width))
+            deque(measurement.observe(samples), maxlen=0)
+    after = fstat(source.fileno())
+    if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+        raise ValueError("WAV changed during verification.")
 
     observed = measurement.output_report()
     for key, result in observed.items():
         if json.dumps(audio[key], sort_keys=True) != json.dumps(result, sort_keys=True):
             raise ValueError(f"WAV samples do not match {key} in the measurement report.")
     return {"wavIdentity": identity, **observed}
+
+
+def verify_inputs(report_source, wav_source):
+    report_source.seek(0)
+    content = report_source.read(MAX_REPORT_BYTES + 1)
+    if len(content) > MAX_REPORT_BYTES:
+        raise ValueError("Measurement report exceeds 16 MiB.")
+    return verify_measurement(json.loads(content), wav_source)
 
 
 def main(argv=None):
@@ -192,11 +200,8 @@ def main(argv=None):
     if arguments.describe:
         parser.error("--describe must be used on its own")
     try:
-        with arguments.report.open("rb") as source:
-            content = source.read(MAX_REPORT_BYTES + 1)
-        if len(content) > MAX_REPORT_BYTES:
-            raise ValueError("Measurement report exceeds 16 MiB.")
-        verified = verify_measurement(json.loads(content), arguments.wav)
+        with arguments.report.open("rb") as report, arguments.wav.open("rb") as wav:
+            verified = verify_inputs(report, wav)
     except (KeyError, TypeError, ValueError, OSError, EOFError, wave.Error) as error:
         parser.exit(1, f"Measurement verification failed: {error}\n")
     print(json.dumps(verified))

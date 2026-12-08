@@ -721,6 +721,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 外部アプリは `python examples/sdk/mixer_output_measurement.py --describe` を実行すると、引数の順序と入力・成功結果のJSON Schemaを取得できます。この照会ではファイルを開きません。検証はファイルを読み取り、結果のJSONを標準出力に返します。失敗時は終了コードと標準エラー出力で確認できます。
 
+任意で利用できるMCP stdioアダプターは、照合を `ostf_verify_mixer_wav_measurement` として公開します。Portable DSPのMCP依存関係が入った環境で、クライアントの起動コマンドに `python examples/sdk/mixer_output_measurement_mcp.py measurement.json production-only-master.wav` を指定します。利用者が起動時に2ファイルを選び、ツールには `{}` を渡します。成功時はCLIと同じ構造化結果を返します。照合が一致しなければ `verification_failed` を返します。 [任意の依存関係](../sdk/portable-dsp/examples/standalone/requirements-mcp.txt)
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

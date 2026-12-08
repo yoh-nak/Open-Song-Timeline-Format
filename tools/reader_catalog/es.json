@@ -1,4 +1,7 @@
 {
+  "The optional local MCP adapter reuses the verifier's success schema and reads the report and WAV selected at startup. It accepts an empty tool argument object.": "El adaptador MCP local opcional reutiliza el esquema de éxito y lee el informe y el WAV seleccionados al inicio. Acepta un objeto de argumentos vacío.",
+  "MCPから指定済みのWAVと計測レポートを照合する": "Cotejar un WAV y su informe de medición a través de MCP",
+  "起動時に利用者が選んだファイルを対象に、読み取り専用のMCPツールでWAVと計測結果を照合する。": "Usa una herramienta MCP de solo lectura para verificar los dos archivos que el operador elige al inicio.",
   "The verifier's read-only CLI description lists both file inputs, their argument order and the success-result schema without opening either file.": "La descripción de la CLI de solo lectura enumera los dos archivos de entrada, el orden de los argumentos y el esquema del resultado antes de abrir los archivos.",
   "外部アプリからWAV照合の入出力を照会する": "Consultar entradas y resultados de la verificación WAV desde una aplicación externa",
   "ファイルを開く前に、WAV照合ツールの引数順と入出力のJSON Schemaを取得できるようにする。": "Publica el orden de los argumentos y los esquemas JSON de entrada y salida antes de abrir los archivos.",
