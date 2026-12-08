@@ -1,4 +1,14 @@
 {
+  "savedPortableGainFractionalAudioRegion": {
+    "status": "fractional-native-audio-region-gain-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a23c7fe53181a4413791fe950c695cad4aeb6438",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-fractional-region.ostfp", "sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows aligned 750 output stereo frames to the half-open integer range [429,1179) of the exact [3000/7,8250/7) placement. Source phase 3/7, PCM16 steps and ramps and PCM24 steps matched an independent rational witness. The end sample held within the declared crop. The integer crop and isolated-track audition still matched their prior measurements. The standalone gain-plan WAV suite passed five tests. JavaScript validation reported zero diagnostics for the fractional fixture.",
+    "priorCI": "Run 47976058377 passed standalone, Windows/macOS WAV, and Ubuntu/Windows distribution. macOS distribution was in progress when observed.",
+    "pending": "Hosted verification of fractional clip rendering is pending. The example uses linear source interpolation and requires native placement duration to equal the saved crop length. Formal release held.",
+    "next": "Verify hosted results. Then add a fractional clip reference with a tempo change inside the clip so the linear automation slope on either side is checked independently. At 48 kHz, PPQ 480 and 112 then 140 BPM at Tick 4, use Ticks [1,9) for exactly 375 crop frames."
+  },
   "savedPortableGainAudioRegion": {
     "status": "whole-frame-native-audio-region-gain-verified-on-windows",
     "branch": "develop",

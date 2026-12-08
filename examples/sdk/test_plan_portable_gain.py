@@ -8,7 +8,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import runpy
-from struct import pack, unpack
+from struct import unpack
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -27,7 +27,8 @@ def encode(value):
     return json.dumps(value, separators=(",", ":")).encode("utf-8")
 
 
-def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None):
+def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
+                 region_ticks=14, region_width=2):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -60,11 +61,17 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         production["channels"][0]["deviceIds"] = []
         source_path, source_id = "assets/recording.wav", "recording"
         crop_start, crop_count = 3, 750
+        scale = 256 if region_width == 3 else 1
+
+        def stereo(left, right):
+            return b"".join((sample * scale).to_bytes(region_width, "little", signed=True) for sample in (left, right))
+
         wav = BytesIO()
         with wave.open(wav, "wb") as audio:
-            audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
-            audio.writeframes(pack("<hh", 30000, -30000) * crop_start
-                              + pack("<hh", 4096, -8192) * crop_count + pack("<hh", -20000, 20000))
+            audio.setparams((2, region_width, 48000, 0, "NONE", "not compressed"))
+            crop = (b"".join(stereo(4096 + 7 * frame, -8192 + 14 * frame) for frame in range(crop_count))
+                    if region_start == 8 else stereo(4096, -8192) * crop_count)
+            audio.writeframes(stereo(30000, -30000) * crop_start + crop + stereo(-20000, 20000))
         content = members[source_path] = wav.getvalue()
         digest = sha256(content).hexdigest()
         production["assets"].append({"id": source_id, "purpose": "audioSource", "uri": source_path,
@@ -83,7 +90,7 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
             production["audioRegions"].append({"id": channel_id + "-clip", "channelId": channel_id,
                                                "sourceAssetId": source_id, "sourceStartFrame": crop_start,
                                                "sourceFrameCount": crop_count, "startTick": region_start,
-                                               "durationTicks": 14, "playbackMode": "native", "gainDb": 0, "mute": False})
+                                               "durationTicks": region_ticks, "playbackMode": "native", "gainDb": 0, "mute": False})
     production["automation"] = [{"id": "lead-gain-envelope", "valueType": "number", "interpolation": interpolation,
                                  "target": {"kind": "device", "deviceId": "lead-gain", "parameterId": "level"},
                                  "points": [{"atTick": tick, "value": value} for tick, value in values]}]
@@ -300,6 +307,7 @@ def check_audio_region_gain(library, directory, lane):
     assert (result["sourceStartFrame"], result["timelineStartFrame"], result["timelineEndFrame"]) == (3, 375, 1125)
     assert result["gainPlan"]["initialGain"] == 0.25
     assert result["gainPlan"]["events"] == [{"frame": 375, "linearGain": 1.0, "rampFrames": 0}]
+    assert result["sourceInterpolationPhase"] == "0"
     with wave.open(str(output), "rb") as wav:
         assert wav.getparams()[:4] == (2, 2, 48000, 750)
         samples = unpack("<1500h", wav.readframes(750))
@@ -308,16 +316,55 @@ def check_audio_region_gain(library, directory, lane):
     duplicate = subprocess.run(command(project, output, "recording-track-clip"), capture_output=True, timeout=35)
     assert duplicate.returncode and output.read_bytes() == before
 
+    fractional = HERE / "portable-gain-fractional-region.ostfp"
+    fractional_original = fractional.read_bytes()
+    assert fractional_original == make_fixture(region_start=8)
+    linear = directory / "linear-region.ostfp"
+    linear.write_bytes(make_fixture(region_start=8, interpolation="linear"))
+    pcm24 = directory / "fractional-pcm24.ostfp"
+    pcm24.write_bytes(make_fixture(region_start=8, region_width=3))
+    for source, mode, width in ((fractional, "step", 2), (linear, "linear", 2), (pcm24, "step", 3)):
+        out = directory / f"fractional-{mode}-{width}.wav"
+        observed = json.loads(subprocess.check_output(command(source, out, "recording-track-clip"), timeout=35))
+        assert (observed["timelineStartFrame"], observed["timelineEndFrame"]) == (429, 1179)
+        assert (observed["exactTimelineStartFrame"], observed["exactTimelineEndFrame"],
+                observed["sourceInterpolationPhase"]) == ("3000/7", "8250/7", "3/7")
+        if mode == "step":
+            assert observed["gainPlan"]["events"] == [
+                {"frame": 321, "linearGain": 1.0, "rampFrames": 0},
+                {"frame": 696, "linearGain": 0.625, "rampFrames": 0},
+            ]
+        with wave.open(str(out), "rb") as wav:
+            assert wav.getparams()[:4] == (2, width, 48000, 750)
+            raw_data = wav.readframes(750)
+        pcm = [int.from_bytes(raw_data[i:i + width], sys.byteorder, signed=True)
+               for i in range(0, len(raw_data), width)]
+        scale = 1 if width == 2 else 256
+        for frame, (left, right) in enumerate(zip(pcm[::2], pcm[1::2], strict=True)):
+            absolute = 429 + frame
+            tick = Fraction(absolute * 7, 375)
+            phase = Fraction(3, 7) if frame < 749 else 0
+            if mode == "step":
+                gain = Fraction(1, 4) if absolute < 750 else 1 if absolute < 1125 else Fraction(5, 8)
+            else:
+                normalized = (tick / 14 if tick <= 14 else
+                              1 - (tick - 14) / 14 if tick <= 21 else Fraction(1, 2))
+                gain = Fraction(1, 4) + Fraction(3, 4) * normalized
+            signal = (4096 + 7 * (frame + phase), -8192 + 14 * (frame + phase))
+            assert all(abs(sample - raw * gain * scale) <= Fraction(1001, 2000)
+                       for sample, raw in zip((left, right), signal, strict=True))
+
     refused_path = directory / "wrong-recording.wav"
-    fractional = directory / "fractional-region.ostfp"
-    fractional.write_bytes(make_fixture(region_start=8))
+    wrong_duration = directory / "wrong-duration.ostfp"
+    wrong_duration.write_bytes(make_fixture(region_start=8, region_ticks=13))
     for source, region, error in ((project, "other-track-clip", b"must belong to the Audio Region's channel"),
-                                  (fractional, "recording-track-clip", b"whole-frame placement")):
+                                  (wrong_duration, "recording-track-clip", b"matching the saved crop length")):
         refused = subprocess.run(command(source, refused_path, region), capture_output=True, timeout=35)
         assert refused.returncode and error in refused.stderr, refused
         assert not refused_path.exists()
-    assert project.read_bytes() == original
+    assert project.read_bytes() == original and fractional.read_bytes() == fractional_original
     print("The native Audio Region rendered 750 PCM16 frames from source frame 3 and switched gain at timeline frame 750.")
+    print("Fractional placement used phase 3/7 at frame 429 and held the crop's final sample. PCM16 steps and ramps and PCM24 steps matched an independent calculation.")
 
 
 def check(library, inspector):

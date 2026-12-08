@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2552
+[Todos los registros](PROGRESS.md) · 2501–2553
+
+<a id="小数フレームに置いた録音クリップを試聴する"></a>
+## Escuchar una grabación colocada en un fotograma fraccionario
+
+La salida comienza en el fotograma 429 de la canción e interpola la grabación 3/7 de fotograma después del inicio del recorte. Al final mantiene la última muestra del recorte y evalúa la ganancia en la misma línea de tiempo.
 
 <a id="録音クリップに保存済みゲインを適用する"></a>
 ## Aplicar la ganancia guardada a un clip grabado

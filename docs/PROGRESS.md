@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 小数フレームに置いた録音クリップを試聴する
+
+曲のフレーム429で始まる出力に対し、録音の切り出し先頭から3/7フレーム進んだ位置を補間した。末尾は切り出し範囲の最後のサンプルを保持し、ゲインも同じタイムラインで評価した。
+
 ## 録音クリップに保存済みゲインを適用する
 
 OSTFPの録音素材から750フレームを切り出し、クリップの所属トラックに保存されたゲインを適用した。曲で鳴る位置からゲインの切り替えを計算し、元のWAVの切り出し位置と区別して書き出した。

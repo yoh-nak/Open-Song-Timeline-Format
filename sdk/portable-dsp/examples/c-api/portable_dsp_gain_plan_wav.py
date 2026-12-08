@@ -63,8 +63,8 @@ class _GainPlanStream:
         self.position = end
 
 
-def process_gain_plan_wav(library_path, source, destination, *, plan, block_frames=DEFAULT_BLOCK_FRAMES):
-    """Apply gain steps and ramps without interpreting the plan's project metadata."""
+def prepare_gain_plan_stream(library_path, plan):
+    """Prepare a frame-addressed processor shared by the example WAV writers."""
     initial, events = _parse_plan(plan)
     expected_frames = _frame_count(plan["frames"]) if "frames" in plan else None
     for field in ("sampleRateHz", "channels"):
@@ -84,8 +84,14 @@ def process_gain_plan_wav(library_path, source, destination, *, plan, block_fram
             if events and events[-1].frame_offset + max(1, events[-1].ramp_frames) > stream.position:
                 raise ValueError("The final gain event and its ramp must finish inside the input WAV.")
 
+    return prepare
+
+
+def process_gain_plan_wav(library_path, source, destination, *, plan, block_frames=DEFAULT_BLOCK_FRAMES):
+    """Apply gain steps and ramps without interpreting the plan's project metadata."""
+    prepare = prepare_gain_plan_stream(library_path, plan)
     result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
-    return result | {"initialGain": initial, "eventCount": len(events)}
+    return result | {"initialGain": float(plan["initialGain"]), "eventCount": len(plan["events"])}
 
 
 def main():

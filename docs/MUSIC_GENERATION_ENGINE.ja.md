@@ -483,7 +483,9 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
 ```
 
-この試聴例は、DSPグラフと同じサンプルレート・チャンネル数で、配置が整数フレームに揃い、ゲインが0 dBでフェードのないネイティブPCM16・PCM24のAudio Regionに対応します。ミックス全体と他のエフェクトのレンダーはホストが担当します。OSTFPと録音素材の内容は保持します。 [サンプルOSTFPを開く](../examples/sdk/portable-gain-audio-region.ostfp)
+この試聴例は、DSPグラフと同じサンプルレート・チャンネル数で、ゲインが0 dBでフェードのないネイティブPCM16・PCM24のAudio Regionに対応します。ミックス全体と他のエフェクトのレンダーはホストが担当します。OSTFPと録音素材の内容は保持します。 [サンプルOSTFPを開く](../examples/sdk/portable-gain-audio-region.ostfp)
+
+**小数フレームの配置。** 2つ目の例では、クリップの開始位置は曲の `3000/7` フレームです。出力の最初のサンプルは曲のフレーム `429` に対応します。この位置では、録音を切り出した先頭から `3/7` フレーム進んだ値を補間します。ゲインも同じ整数フレーム上で評価し、切り出し末尾では最後のサンプル値を保持します。上のコマンドのOSTFPを次のファイルに置き換えて再現できます。 [小数フレーム配置のサンプル](../examples/sdk/portable-gain-fractional-region.ostfp)
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

@@ -1,4 +1,7 @@
 {
+  "Fractional native clip placement uses the first integer frame inside the clip, interpolates within the saved crop, and samples gain on that same grid. The receipt includes the exact boundaries and the interpolation phase.": "原生片段放在非整数帧时，从片段内的首个整数帧渲染，在已保存的裁剪范围内插值，并在同一帧网格上计算增益。处理结果包含精确边界与插值相位。",
+  "小数フレームに置いた録音クリップを試聴する": "试听放在非整数帧位置的录音片段",
+  "曲のフレーム429で始まる出力に対し、録音の切り出し先頭から3/7フレーム進んだ位置を補間した。末尾は切り出し範囲の最後のサンプルを保持し、ゲインも同じタイムラインで評価した。": "输出从歌曲的第 429 帧开始，在录音裁剪起点后 3/7 帧处插值。到达末尾时保持裁剪范围内的最后一个样本，增益也在同一时间线上计算。",
   "Apply saved gain to a recorded audio clip": "对录音片段应用已保存的增益",
   "The gain example also processes one bound native Audio Region from its saved source crop. It checks the Audio Track owner, matches the graph clock and channel width to the clip, and returns both the WAV crop and its Score timeline bounds.": "此示例也能处理一个已绑定的原生 Audio Region 的保存裁剪范围。它核对所属音频轨道、图的采样率和声道数，并返回裁剪后的 WAV 和对应的 Score 时间线范围。",
   "OSTFPの録音素材から750フレームを切り出し、クリップの所属トラックに保存されたゲインを適用した。曲で鳴る位置からゲインの切り替えを計算し、元のWAVの切り出し位置と区別して書き出した。": "示例从 OSTFP 的录音素材中裁剪 750 帧，并应用片段所属轨道中保存的增益。增益切换按片段在歌曲中的位置计算，原始 WAV 的裁剪偏移则独立使用。",

@@ -2,6 +2,7 @@
 """Compile saved gain automation or apply it to a bound native Audio Region."""
 
 from argparse import ArgumentParser
+from array import array
 from bisect import bisect_right
 from fractions import Fraction
 from io import BytesIO
@@ -9,7 +10,6 @@ import json
 from math import ceil
 from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 import wave
 
 from ostf_sdk import OstfpInspection, OstfpLimits, SdkError, open_project, read_core_source_frame_positions
@@ -146,16 +146,26 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
     clock = read_core_source_frame_positions(score, ticks,
                                               graph["sampleRateHz"], LIMITS.max_expanded_bytes, 100000)
     exact = [Fraction(int(row.numerator), int(row.denominator)) for row in clock]
-    frames = round(exact[-1] - exact[0])
+    origin = exact[0] if placement is None else ceil(exact[0])
+    frames = round(exact[-1] - origin) if placement is None else ceil(exact[-1]) - origin
     if not frames:
         raise ValueError("The selected interval is shorter than one rounded audio frame.")
     events = []
     if linear:
-        events = linear_events(ticks, [position - exact[0] for position in exact], lane["points"],
+        events = linear_events(ticks, [position - origin for position in exact], lane["points"],
                                frames, initial, static, mapped)
     else:
         for position, point in zip(exact[1:-1], points, strict=True):
-            frame = round(position - exact[0])
+            relative = position - origin
+            if placement is not None:
+                frame = ceil(relative)
+                if frame >= frames:
+                    break
+                # No output sample separates these steps. Only the last value is audible.
+                if events and events[-1]["frame"] == frame:
+                    events.pop()
+            else:
+                frame = round(relative)
             if frame >= frames or (events and events[-1]["frame"] == frame):
                 raise ValueError("Saved gain changes must map to distinct frames before the exclusive WAV end.")
             events.append({"frame": frame, "linearGain": mapped(point["value"]), "rampFrames": 0})
@@ -164,37 +174,60 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
             "channels": graph["channels"], "frames": frames, "initialGain": initial, "events": events}
 
 
+def write_region_gain(asset, placement, phase, library, destination, plan):
+    helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
+    sys.path.insert(0, str(helpers))
+    from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, new_pcm24_wav, write_pcm16_samples, write_pcm24_samples
+    from portable_dsp_gain_plan_wav import prepare_gain_plan_stream
+
+    frames, rate, channels = (plan[key] for key in ("frames", "sampleRateHz", "channels"))
+    count = placement.source_frame_count
+    with wave.open(BytesIO(asset.copy_bytes()), "rb") as source:
+        width = source.getsampwidth()
+        if (source.getframerate() != rate or source.getnchannels() != channels or width not in (2, 3)
+                or placement.source_start_frame + count > source.getnframes()):
+            raise ValueError("The bound WAV must contain the PCM16 or PCM24 crop at the saved rate and width.")
+        source.setpos(placement.source_start_frame)
+        samples = source.readframes(count)
+        if len(samples) != count * channels * width:
+            raise ValueError("The bound WAV ended before the saved Audio Region crop.")
+    create_wav, write_samples = (new_pcm16_wav, write_pcm16_samples) if width == 2 else (new_pcm24_wav, write_pcm24_samples)
+    prepare = prepare_gain_plan_stream(library, plan)
+    scale, fraction = 1 << (width * 8 - 1), float(phase)
+    stride = width * channels
+    with create_wav(destination, channels=channels, rate=rate, frames=frames) as output:
+        with prepare(sample_rate_hz=rate, max_block_frames=DEFAULT_BLOCK_FRAMES, channels=channels) as processor:
+            for start in range(0, frames, DEFAULT_BLOCK_FRAMES):
+                block = array("f")
+                for frame in range(start, min(start + DEFAULT_BLOCK_FRAMES, frames)):
+                    left = frame * stride
+                    right = min(frame + 1, count - 1) * stride
+                    for offset in range(0, stride, width):
+                        first = int.from_bytes(samples[left + offset:left + offset + width], sys.byteorder, signed=True)
+                        second = int.from_bytes(samples[right + offset:right + offset + width], sys.byteorder, signed=True)
+                        block.append((first + (second - first) * fraction) / scale)
+                processor.process(block)
+                write_samples(output, block)
+    result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": frames, "outputFrames": frames,
+              "tailFrames": 0, "initialGain": plan["initialGain"], "eventCount": len(plan["events"])}
+    return result if width == 2 else result | {"sampleBits": 24}
+
+
 def render_audio_region_gain(archive, lane_id, region_id, library, destination):
     project = open_gain_project(archive)
     placement = project.inspect_native_audio_region_placement(region_id, 100000)
     start, end = (Fraction(int(point.numerator), int(point.denominator)) for point in (placement.start, placement.end))
-    if start.denominator != 1 or end.denominator != 1 or end - start != placement.source_frame_count:
-        raise ValueError("Expected whole-frame placement matching the saved native Audio Region crop length.")
+    if end - start != placement.source_frame_count:
+        raise ValueError("Expected native Audio Region placement matching the saved crop length.")
     plan = compile_gain_plan(project, lane_id, placement.start.source_tick, placement.end.source_tick,
                              placement=placement)
     asset = project.resolve_resource(placement.document_path, "productionAsset", placement.source_asset_id)
-    helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
-    sys.path.insert(0, str(helpers))
-    from portable_dsp_gain_plan_wav import process_gain_plan_wav
-
-    with TemporaryDirectory(prefix="ostf-audio-region-gain-") as directory:
-        crop_path = Path(directory) / "crop.wav"
-        with wave.open(BytesIO(asset.copy_bytes()), "rb") as source:
-            width = source.getsampwidth()
-            if (source.getframerate() != plan["sampleRateHz"] or source.getnchannels() != plan["channels"]
-                    or width not in (2, 3) or placement.source_start_frame + plan["frames"] > source.getnframes()):
-                raise ValueError("The bound WAV must contain the PCM16 or PCM24 crop at the saved rate and width.")
-            source.setpos(placement.source_start_frame)
-            samples = source.readframes(plan["frames"])
-            if len(samples) != plan["frames"] * plan["channels"] * width:
-                raise ValueError("The bound WAV ended before the saved Audio Region crop.")
-            with wave.open(str(crop_path), "wb") as crop:
-                crop.setparams(source.getparams())
-                crop.writeframes(samples)
-        result = process_gain_plan_wav(library, crop_path, destination, plan=plan)
+    phase = ceil(start) - start
+    result = write_region_gain(asset, placement, phase, library, destination, plan)
     return {"audioRegionId": region_id, "channelId": placement.channel_id, "sourceAssetId": placement.source_asset_id,
-            "sourceStartFrame": placement.source_start_frame, "timelineStartFrame": int(start),
-            "timelineEndFrame": int(end), "gainPlan": plan, "audioResult": result}
+            "sourceStartFrame": placement.source_start_frame, "timelineStartFrame": ceil(start),
+            "timelineEndFrame": ceil(end), "exactTimelineStartFrame": str(start), "exactTimelineEndFrame": str(end),
+            "sourceInterpolationPhase": str(phase), "gainPlan": plan, "audioResult": result}
 
 
 def main():

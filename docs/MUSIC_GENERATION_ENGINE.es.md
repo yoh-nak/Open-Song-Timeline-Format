@@ -450,7 +450,9 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
 ```
 
-La escucha aislada admite Audio Regions PCM16 o PCM24 nativas con la frecuencia y el número de canales del grafo, ubicadas en fotogramas enteros, con ganancia unitaria y sin fundidos. La mezcla completa y otros efectos se renderizan en el anfitrión. El OSTFP y la grabación vinculada se conservan. [Descargar el OSTFP de ejemplo](../examples/sdk/portable-gain-audio-region.ostfp)
+La escucha aislada admite Audio Regions PCM16 o PCM24 nativas con la frecuencia y el número de canales del grafo, con ganancia unitaria y sin fundidos. La mezcla completa y otros efectos se renderizan en el anfitrión. El OSTFP y la grabación vinculada se conservan. [Descargar el OSTFP de ejemplo](../examples/sdk/portable-gain-audio-region.ostfp)
+
+**Colocación fraccionaria.** En el segundo ejemplo, el clip empieza en el fotograma `3000/7` del Score. La primera muestra de salida corresponde al fotograma `429` e interpola la grabación a `3/7` de fotograma después del inicio del recorte. La referencia conserva el valor de la última muestra del recorte al llegar a su final y evalúa la ganancia en los mismos fotogramas enteros. Usa el comando anterior con este archivo de ejemplo. [Ejemplo de colocación fraccionaria](../examples/sdk/portable-gain-fractional-region.ostfp)
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

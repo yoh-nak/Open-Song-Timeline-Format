@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2552
+[All entries](PROGRESS.md) · 2501–2553
+
+<a id="小数フレームに置いた録音クリップを試聴する"></a>
+## Audition a recording placed at a fractional frame
+
+The output begins at song frame 429 and interpolates the recording 3/7 of a frame after the start of its crop. It holds the last sample of the crop at the end and evaluates gain on the same timeline.
 
 <a id="録音クリップに保存済みゲインを適用する"></a>
 ## Apply saved gain to a recorded clip

@@ -473,7 +473,9 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
 ```
 
-This isolated effect preview supports native PCM16/PCM24 Regions at the saved graph rate and channel width, with whole-frame placement, unity Region gain and zero fades. Host mixing and other effects require separate rendering. The OSTFP and its bound recording are preserved. [Download the example OSTFP](../examples/sdk/portable-gain-audio-region.ostfp)
+This isolated effect preview supports native PCM16/PCM24 Regions at the saved graph rate and channel width, with unity Region gain and zero fades. Host mixing and other effects require separate rendering. The OSTFP and its bound recording are preserved. [Download the example OSTFP](../examples/sdk/portable-gain-audio-region.ostfp)
+
+**Fractional placement.** In the second example, the clip starts at `3000/7` on the Score frame grid. The first output sample belongs to frame `429` and interpolates the recording `3/7` of a frame past the saved crop start. This reference holds the crop’s last sample at the end and samples gain on the same integer output frames. Use the command above with the fractional example file. [Fractional placement example](../examples/sdk/portable-gain-fractional-region.ostfp)
 
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
