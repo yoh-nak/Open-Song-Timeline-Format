@@ -1089,6 +1089,8 @@ Use CLI `--include-input-identities` or MCP `includeInputIdentities: true` to re
 
 To render the checked inputs, save the returned `inputIdentities` object to a JSON file and pass it with `--expected-input-identities`. For MCP, pass that object as `expectedInputIdentities` to `portable_dsp_wav_sidechain_curve`. A different curve or WAV is rejected before rendering. The writer checks again before publishing the output. If you substitute `mergedCurvePlan`, check that plan to obtain its own identity first.
 
+For fixed sidechain compression, pass only `program` and `detector` from a prior check or measurement report. Use the same CLI flag or the `expectedInputIdentities` field of `portable_dsp_wav_sidechain_compressor`.
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

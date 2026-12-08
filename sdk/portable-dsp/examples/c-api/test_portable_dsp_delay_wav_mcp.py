@@ -682,15 +682,26 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
     common = {"source": source.name, "sidechain": key.name, "thresholdDb": threshold, "ratio": 2}
     command = "portable_dsp_compressor_wav.py"
     flags = (f"--threshold-db={threshold}", "--ratio", "2", "--sidechain", key)
-    fixed = common | {"destination": "sidechain.wav", "blockFrames": 1}
+    identities = {role: {"name": path.name, "byteLength": len(data), "sha256": sha256(data).hexdigest()}
+                  for role, path, data in zip(("program", "detector"), (source, key), before, strict=True)}
+    fixed = common | {"destination": "sidechain.wav", "blockFrames": 1, "expectedInputIdentities": identities}
     result = await call("tools/call", {"name": tool["name"], "arguments": fixed})
     assert not result.get("isError"), result
     Draft202012Validator(tool["outputSchema"]).validate(result["structuredContent"])
     raw = directory / "sidechain-cli.wav"
-    expected = await render_cli(command, library, source, raw, *flags, "--block-frames", "3")
+    identity_path = directory / "sidechain-identities.json"
+    identity_path.write_text(json.dumps(identities), encoding="utf-8")
+    expected = await render_cli(command, library, source, raw, *flags, "--block-frames", "3",
+                                "--expected-input-identities", identity_path)
     assert result["structuredContent"]["audioResult"] == expected
     assert (directory / fixed["destination"]).read_bytes() == raw.read_bytes()
-    filenames = {key.name, raw.name, fixed["destination"]}
+    filenames = {key.name, raw.name, fixed["destination"], identity_path.name}
+    stale = fixed | {"destination": "sidechain-stale.wav", "expectedInputIdentities": identities | {
+        "detector": identities["detector"] | {"sha256": "0" * 64},
+    }}
+    refused = await call("tools/call", {"name": tool["name"], "arguments": stale})
+    assert refused.get("isError"), refused
+    assert not (directory / stale["destination"]).exists()
 
     gain_db = 20 * math.log10(0.5)
     attenuated = fixed | {"destination": "sidechain-attenuated.wav", "detectorGainDb": gain_db}

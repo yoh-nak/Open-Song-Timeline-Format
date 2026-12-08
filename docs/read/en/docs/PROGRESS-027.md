@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2645
+[All entries](PROGRESS.md) · 2601–2646
+
+<a id="固定設定のサイドチェインでも入力wavを照合する"></a>
+## Check input WAVs for fixed sidechain compression
+
+Fixed sidechain compression now accepts checked WAV identities through CLI and MCP. On Windows the two outputs matched, and a request with a mismatched detector identity was rejected. Fixed and automated replay both preserved saved output and reproduced all 58 Linux and Windows captures.
 
 <a id="保存済みの検出wavを再レンダー時にも照合する"></a>
 ## Recheck the saved detector WAV during replay

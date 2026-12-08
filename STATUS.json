@@ -1,4 +1,14 @@
 {
+  "portableDspGuardedFixedSidechain": {
+    "status": "guarded-fixed-and-automated-replay-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "25a0ff6e4b2170cf7a21a73d43cfbbdb2c218e92",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py"],
+    "verification": "The Windows compressor suite passed 21 tests with one optional legacy case skipped. Fixed CLI and MCP outputs matched and MCP rejected a mismatched detector identity. Fixed and automated evidence replay rejected a detector replaced after verification. All 58 re-renders of the retained Linux and Windows captures matched.",
+    "regression": "Four-language reader checks passed. The earlier checked-input commit passed the hosted Linux standalone and Windows WAV jobs in run 48069285350.",
+    "pending": "Hosted verification, the macOS capture and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the new commit's standalone and WAV workflow jobs. Compare the macOS capture with Linux and Windows when available."
+  },
   "portableDspGuardedEvidenceReplay": {
     "status": "guarded-curve-replay-verified-on-windows",
     "branch": "develop",

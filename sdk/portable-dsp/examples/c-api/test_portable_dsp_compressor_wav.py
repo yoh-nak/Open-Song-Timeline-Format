@@ -426,15 +426,14 @@ class CompressorWavTests(unittest.TestCase):
                 self.process(sidechain=key, curve_plan=curve, expected_input_identities=checked)
         self.assertEqual(set(self.root.iterdir()), {self.source, key})
 
-    def test_saved_curve_replay_rejects_detector_changed_after_verification(self):
+    def assert_saved_replay_rejects_detector_changed_after_verification(self, curve):
         key = self.root / "key.wav"
         self.write_source(INPUT)
         self.write_source((-32768,) * 4, 1, path=key)
-        curve = {"events": [{"frame": 1, "ratio": 4}]}
         audio = self.process(sidechain=key, curve_plan=curve)
         report = {
             "audioResult": audio,
-            "sidechain": {"detector": key.name, "curvePlan": curve},
+            "sidechain": {"detector": key.name} | ({"curvePlan": curve} if curve is not None else {}),
             "artifact": {"name": self.destination.name},
             "fileIdentities": {role: wav_snapshot(path)[1] for role, path in
                                (("program", self.source), ("detector", key), ("output", self.destination))},
@@ -446,6 +445,12 @@ class CompressorWavTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "detector WAV does not match the expected input identity"):
             replay_sidechain_output(report, self.root, identities, library_path)
         self.assertEqual(self.destination.read_bytes(), original_output)
+
+    def test_saved_fixed_replay_rejects_detector_changed_after_verification(self):
+        self.assert_saved_replay_rejects_detector_changed_after_verification(None)
+
+    def test_saved_curve_replay_rejects_detector_changed_after_verification(self):
+        self.assert_saved_replay_rejects_detector_changed_after_verification({"events": [{"frame": 1, "ratio": 4}]})
 
     def test_detector_gain_keeps_pcm24_input_and_does_not_clip_before_detection(self):
         key = self.root / "key.wav"

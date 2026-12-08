@@ -95,12 +95,14 @@ def available_operations(library):
         }
         operations.append((describe_compressor_wav(), process_compressor_wav, compressor_fields))
         if hasattr(backend, "portable_dsp_c_compressor_process_sidechain"):
-            compressor_fields = compressor_fields | {"detector_gain_db": "detectorGainDb"}
+            compressor_fields = compressor_fields | {
+                "detector_gain_db": "detectorGainDb", "expected_input_identities": "expectedInputIdentities",
+            }
             operations.append((describe_compressor_wav(sidechain=True), process_compressor_wav, compressor_fields))
             curve_symbols = ("create_with_curve", "process_sidechain_curve_planar")
             if all(hasattr(backend, f"portable_dsp_c_compressor_{name}") for name in curve_symbols):
                 operations.append((describe_compressor_wav(sidechain=True, curve=True), process_compressor_wav,
-                                   compressor_fields | {"curve_plan": "curvePlan", "expected_input_identities": "expectedInputIdentities"}))
+                                   compressor_fields | {"curve_plan": "curvePlan"}))
                 operations.append((describe_sidechain_curve_check(),
                                    lambda _library, source, **options: check_sidechain_curve_wav(source, **options),
                                    {"curve_plan": "curvePlan", "include_merged_events": "includeMergedEvents",

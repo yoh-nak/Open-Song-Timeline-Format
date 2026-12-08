@@ -276,17 +276,15 @@ def replay_sidechain_output(report, directory, identities, library, *, block_fra
     detector = directory / identities["detector"]["name"]
     expected = identities["output"]
     curve_plan = report["sidechain"].get("curvePlan")
+    expected_inputs = {role: identities[role] for role in ("program", "detector")}
     if curve_plan is not None:
-        settings["expected_input_identities"] = {
-            "program": identities["program"],
-            "detector": identities["detector"],
-            "curvePlanSha256": _curve_plan_sha256(curve_plan),
-        }
+        expected_inputs["curvePlanSha256"] = _curve_plan_sha256(curve_plan)
     with TemporaryDirectory(prefix="portable-dsp-sidechain-replay-") as folder:
         destination = Path(folder) / expected["name"]
         replayed = process_compressor_wav(library, source, destination, sidechain=detector,
                                           curve_plan=curve_plan,
                                           detector_gain_db=audio.get("detectorGainDb"),
+                                          expected_input_identities=expected_inputs,
                                           block_frames=min(block_frames, max(1, audio["sourceFrames"])), **settings)
         _, output = wav_snapshot(destination)
         if output != expected:

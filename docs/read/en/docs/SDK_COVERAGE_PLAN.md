@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+Fixed and automated sidechain renders can both check recorded input WAV identities. Fixed rendering accepts the program and detector records. Curves additionally require the plan digest. Windows CLI and MCP agreed, and all 58 retained Linux and Windows renders replayed successfully.
+
 The sidechain curve replay passes the recorded program and detector WAV identities to the renderer and derives the curve identity from the saved report. It rejects an input changed after verification. All 58 re-renders of the retained Linux and Windows captures matched on Windows using an independent build.
 
 The native Windows same-product VST3 reference uses two instances on one saved Production channel. It passed live and offline verification of eight OSTFP exports. The offline checker rejected exchanged saved bindings even when the report used that exchanged mapping consistently across restarts.

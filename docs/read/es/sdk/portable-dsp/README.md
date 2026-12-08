@@ -1142,6 +1142,8 @@ Usa `--include-input-identities` en la CLI o `includeInputIdentities: true` en M
 
 Para renderizar las entradas comprobadas, guarda el objeto `inputIdentities` como JSON y pásalo con `--expected-input-identities`. En MCP, pásalo como `expectedInputIdentities` a `portable_dsp_wav_sidechain_curve`. Se rechaza una curva o un WAV diferente antes de renderizar. El escritor comprueba de nuevo las entradas antes de publicar el resultado. Si usas `mergedCurvePlan`, compruébalo primero para obtener su propia identidad.
 
+Para la compresión de cadena lateral con ajustes fijos, extrae solo `program` y `detector` de una comprobación previa o de un informe de medición. Pásalos con la misma opción de la CLI o mediante `expectedInputIdentities` en `portable_dsp_wav_sidechain_compressor`.
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

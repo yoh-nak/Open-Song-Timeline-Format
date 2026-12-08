@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定設定のサイドチェインでも入力WAVを照合する
+
+固定設定のサイドチェイン圧縮でも、検査済みの入力WAVをCLIとMCPに指定できるようにした。WindowsでCLIとMCPの出力が一致し、検出WAVの識別情報が違う要求を拒否した。固定設定と曲線付きの両方で保存済み出力を保護し、LinuxとWindowsで採取済みの58件を再現した。
+
 ## 保存済みの検出WAVを再レンダー時にも照合する
 
 サイドチェイン曲線の再現検証でも、保存された入力WAVのチェックサムをレンダーに渡す。Windowsでは、照合後に検出WAVを差し替えると処理を拒否し、保存済み出力が維持された。LinuxとWindowsで採取済みの記録を独立ビルドのWindowsライブラリで再レンダーし、58件すべての出力が一致した。

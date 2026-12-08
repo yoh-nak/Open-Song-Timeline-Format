@@ -1142,6 +1142,8 @@ CLIで `--include-input-identities`、MCPで `includeInputIdentities: true` を�
 
 検査した入力でレンダーするには、結果の `inputIdentities` オブジェクトをJSONに保存して `--expected-input-identities` で渡します。MCPでは `portable_dsp_wav_sidechain_curve` の `expectedInputIdentities` に同じオブジェクトを指定します。曲線やWAVが違えばレンダー前に拒否し、出力の確定前にも入力を照合します。`mergedCurvePlan` を使う場合は、統合後の曲線で検査し直してそのチェックサムを使います。
 
+固定設定のサイドチェイン圧縮では、検査結果または測定レポートから `program` と `detector` だけを取り出します。同じCLIオプション、または `portable_dsp_wav_sidechain_compressor` の `expectedInputIdentities` に渡します。
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

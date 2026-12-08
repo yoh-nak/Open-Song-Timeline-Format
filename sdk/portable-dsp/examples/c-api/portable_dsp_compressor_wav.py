@@ -26,13 +26,15 @@ _TIME = {"type": "integer", "minimum": 0, "maximum": 16777216}
 _CURVE_CONTROLS = {"thresholdDb": _DB, "ratio": _RATIO, "detectorGainDb": _DB}
 
 
-def _input_identity_schema():
+def _input_identity_schema(*, curve):
     digest = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
     wav = {"type": "object", "additionalProperties": False, "required": ["name", "byteLength", "sha256"],
            "properties": {"name": {"type": "string", "minLength": 1},
                           "byteLength": {"type": "integer", "minimum": 1}, "sha256": digest}}
-    return {"type": "object", "additionalProperties": False, "required": ["program", "detector", "curvePlanSha256"],
-            "properties": {"program": wav, "detector": wav, "curvePlanSha256": digest}}
+    properties = {"program": wav, "detector": wav}
+    if curve:
+        properties["curvePlanSha256"] = digest
+    return {"type": "object", "additionalProperties": False, "required": list(properties), "properties": properties}
 
 
 def _curve_plan_sha256(plan):
@@ -73,6 +75,10 @@ def describe_compressor_wav(*, sidechain=False, curve=False):
         inputs["properties"]["detectorGainDb"] = _DB | {
             "default": 0, "description": "Gain in dB applied to the external detector before compression.",
         }
+        inputs["properties"]["expectedInputIdentities"] = _input_identity_schema(curve=curve) | {
+            "description": ("The inputIdentities returned by the check tool for this exact curve plan and WAV pair."
+                            if curve else "The program and detector WAV identities from a prior check or report."),
+        }
         result = descriptor["outputSchema"]
         result["required"].extend(("detectorChannels", "detectorSampleBits"))
         result["properties"].update({"detectorChannels": {"enum": [1, 2]}, "detectorSampleBits": {"enum": [16, 24]}})
@@ -84,9 +90,6 @@ def describe_compressor_wav(*, sidechain=False, curve=False):
             descriptor["description"] = "Compress against a synchronized detector WAV with frame-addressed threshold, ratio or detector gain changes."
             descriptor["backend"]["requires"] = "compressor-sidechain-curve-planar"
             inputs["required"].append("curvePlan")
-            inputs["properties"]["expectedInputIdentities"] = _input_identity_schema() | {
-                "description": "The inputIdentities returned by the check tool for this exact curve plan and WAV pair.",
-            }
             inputs["properties"]["curvePlan"] = {
                 "type": "object", "required": ["events"], "additionalProperties": False,
                 "properties": {"events": {"type": "array", "minItems": 1,
@@ -175,7 +178,7 @@ def describe_sidechain_curve_check():
                             }},
             "outputSchema": {"type": "object", "additionalProperties": False, "required": list(result),
                              "properties": result | {"mergedCurvePlan": inputs["curvePlan"],
-                                                     "inputIdentities": _input_identity_schema()}}}
+                                                     "inputIdentities": _input_identity_schema(curve=True)}}}
 
 
 def check_sidechain_curve_wav(source, *, sidechain, curve_plan, include_merged_events=False, include_input_identities=False):
@@ -255,9 +258,12 @@ class _SidechainCurveStream:
 
 
 def _match_expected_inputs(source, sidechain, curve_plan, expected):
-    if not isinstance(expected, dict) or expected.keys() != {"program", "detector", "curvePlanSha256"}:
-        raise ValueError("Expected program, detector and curvePlanSha256 from the sidechain curve check.")
-    if expected["curvePlanSha256"] != _curve_plan_sha256(curve_plan):
+    required = {"program", "detector"}
+    if curve_plan is not None:
+        required.add("curvePlanSha256")
+    if not isinstance(expected, dict) or expected.keys() != required:
+        raise ValueError(f"Expected exactly these input identity fields: {', '.join(sorted(required))}.")
+    if curve_plan is not None and expected["curvePlanSha256"] != _curve_plan_sha256(curve_plan):
         raise ValueError("The sidechain curve does not match the expected SHA-256.")
     stamps = {}
     for role, path in (("program", Path(source)), ("detector", Path(sidechain))):
@@ -284,20 +290,22 @@ def process_compressor_wav(library_path, source, destination, *, threshold_db, r
                       knee_db=knee_db, attack_frames=attack_frames, release_frames=release_frames, makeup_db=makeup_db)
     fields = {}
     detector_gain = 1
-    if expected_input_identities is not None and (curve_plan is None or sidechain is None):
-        raise ValueError("Expected input identities require a sidechain WAV and curve plan.")
+    if expected_input_identities is not None and sidechain is None:
+        raise ValueError("Expected input identities require a sidechain WAV.")
     if detector_gain_db is not None:
         if sidechain is None:
             raise ValueError("Detector gain requires a separate sidechain detector.")
         detector_gain = detector_gain_linear(detector_gain_db)
         if detector_gain_db != 0:
             fields["detectorGainDb"] = detector_gain_db
+    events = None
     if curve_plan is not None:
         if sidechain is None:
             raise ValueError("A WAV curve requires a separate sidechain detector.")
         events = _read_curve_events(curve_plan)
-        inspect_staged = (_match_expected_inputs(source, sidechain, curve_plan, expected_input_identities)
-                          if expected_input_identities is not None else None)
+    inspect_staged = (_match_expected_inputs(source, sidechain, curve_plan, expected_input_identities)
+                      if expected_input_identities is not None else None)
+    if events is not None:
 
         @contextmanager
         def prepare_curve(*, sample_rate_hz, max_block_frames, channels):
@@ -315,6 +323,7 @@ def process_compressor_wav(library_path, source, destination, *, threshold_db, r
     else:
         result = process_pcm16_or_pcm24_wav_with_sidechain(
             source, sidechain, destination, prepare=prepare, block_frames=block_frames, detector_gain=detector_gain,
+            inspect_staged=inspect_staged,
         )
     return result | fields | {
         "thresholdDb": threshold_db, "ratio": ratio, "kneeDb": knee_db,
@@ -369,7 +378,7 @@ def main(argv=None):
     parser.add_argument("--sidechain", help="Detector WAV aligned with the input WAV")
     parser.add_argument("--detector-gain-db", type=float, help="Gain applied to the external detector before compression")
     parser.add_argument("--curve-plan", type=Path, help="JSON sidechain changes at absolute input sample frames")
-    parser.add_argument("--expected-input-identities", type=Path, help="JSON inputIdentities from the sidechain curve check")
+    parser.add_argument("--expected-input-identities", type=Path, help="JSON expected identities for sidechain WAVs and optional curve")
     options = parser.parse_args(argv)
     if options.describe:
         parser.error("--describe must be used on its own")

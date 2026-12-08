@@ -1,4 +1,6 @@
 {
+  "固定設定のサイドチェインでも入力WAVを照合する": "Check input WAVs for fixed sidechain compression",
+  "固定設定のサイドチェイン圧縮でも、検査済みの入力WAVをCLIとMCPに指定できるようにした。WindowsでCLIとMCPの出力が一致し、検出WAVの識別情報が違う要求を拒否した。固定設定と曲線付きの両方で保存済み出力を保護し、LinuxとWindowsで採取済みの58件を再現した。": "Fixed sidechain compression now accepts checked WAV identities through CLI and MCP. On Windows the two outputs matched, and a request with a mismatched detector identity was rejected. Fixed and automated replay both preserved saved output and reproduced all 58 Linux and Windows captures.",
   "保存済みの検出WAVを再レンダー時にも照合する": "Recheck the saved detector WAV during replay",
   "サイドチェイン曲線の再現検証でも、保存された入力WAVのチェックサムをレンダーに渡す。Windowsでは、照合後に検出WAVを差し替えると処理を拒否し、保存済み出力が維持された。LinuxとWindowsで採取済みの記録を独立ビルドのWindowsライブラリで再レンダーし、58件すべての出力が一致した。": "Sidechain curve replay now passes the saved input WAV checksums to the renderer. On Windows, replacing the detector WAV after verification prevented replay and preserved the retained output. The independent Windows library reproduced all 58 outputs from the retained Linux and Windows captures.",
   "事前検査のチェックサムをレンダー時に照合する": "Verify preflight checksums at render time",

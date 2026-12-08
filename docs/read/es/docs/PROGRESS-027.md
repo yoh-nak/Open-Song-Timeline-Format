@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2645
+[Todos los registros](PROGRESS.md) · 2601–2646
+
+<a id="固定設定のサイドチェインでも入力wavを照合する"></a>
+## Comprobar los WAV de entrada en la compresión de cadena lateral fija
+
+La compresión de cadena lateral fija admite identidades WAV comprobadas a través de CLI y MCP. En Windows coincidieron ambas salidas y se rechazó una solicitud con una identidad de detección distinta. Las repeticiones fija y automatizada conservaron la salida guardada y reprodujeron las 58 capturas de Linux y Windows.
 
 <a id="保存済みの検出wavを再レンダー時にも照合する"></a>
 ## Volver a comprobar el WAV de detección guardado al repetir el renderizado
