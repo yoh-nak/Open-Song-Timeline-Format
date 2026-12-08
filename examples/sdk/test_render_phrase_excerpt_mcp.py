@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from hashlib import sha256
 from fractions import Fraction
 import json
+import math
 from pathlib import Path
 import runpy
 import struct
@@ -52,13 +53,14 @@ def check_shared_render_connection(directory):
                            inputSchema={"properties": {"sampleBits": {"enum": [16, 24]}}})
     events = []
     bad_receipt = {}
+    extra_tools = []
 
     async def initialize():
         events.append("initialize")
 
     async def list_tools():
         events.append("list")
-        return SimpleNamespace(tools=[pool])
+        return SimpleNamespace(tools=[pool, *extra_tools])
 
     async def call_tool(name, arguments):
         assert name == pool.name and arguments.get("sampleBits", 16) in (16, 24)
@@ -100,13 +102,26 @@ def check_shared_render_connection(directory):
             events.clear()
             try:
                 asyncio.run(render("unused.dll", auditions, **options, sample_bits=24,
-                                   describe_output=describe, require_cutoff_plan=True))
+                                   describe_output=describe, low_pass_plan={"cutoffHz": 12000, "changes": []}))
             except RuntimeError as error:
                 assert "does not support low-pass cutoff plans" in str(error)
             else:
                 raise AssertionError("A cutoff plan was accepted without runtime support")
             assert events == ["connect", "initialize", "list"]
             assert all(not path.exists() for path, _ in auditions)
+        unchecked = SimpleNamespace(name="portable_dsp_wav_low_pass_plan", inputSchema={"properties": {}})
+        extra_tools.append(unchecked)
+        events.clear()
+        try:
+            asyncio.run(render("unused.dll", auditions, **options, sample_bits=24,
+                               low_pass_plan={"cutoffHz": 12000, "changes": []}))
+        except RuntimeError as error:
+            assert "does not advertise checked low-pass previews" in str(error)
+        else:
+            raise AssertionError("The adapter accepted a cutoff renderer with no preview identities")
+        assert events == ["connect", "initialize", "list"]
+        assert all(not path.exists() for path, _ in auditions)
+        extra_tools.clear()
         events.clear()
         results = asyncio.run(render("unused.dll", auditions, **options, sample_bits=24))
         assert events == ["connect", "initialize", "list", ("before.wav", 3), ("after.wav", 4)]
@@ -470,9 +485,14 @@ def check_cutoffs_across_tempo_change(library, inspector, score, original_wav, d
     assert description["outputAudio"]["encoding"] == "pcm-s16le"
     assert description["lowPassPlan"] == measured["lowPassPlan"]
     saved = json.loads(subprocess.check_output(save, timeout=40))
-    assert saved == {key: measured[key] for key in ("excerpt", "audioResult", "lowPassPlan")} | {
+    assert saved == {key: measured[key] for key in ("excerpt", "audioResult", "lowPassPlan", "lowPassPreview")} | {
         "artifact": {"name": output.name, "mediaType": "audio/wav"},
     }
+    assert "lowPassPreview" not in description
+    preview = saved["lowPassPreview"]
+    identity = preview["inputIdentities"]
+    assert identity["source"]["sha256"] == sha256(original_wav.read_bytes()).hexdigest()
+    assert (identity["startFrame"], identity["frameCount"]) == (0, saved["audioResult"]["outputFrames"])
     final_bytes = output.read_bytes()
     assert final_bytes == (directory / "tempo-cutoffs-by-frame.wav").read_bytes()
     assert plan.read_bytes() == plan_bytes  # The plan shares the destination's basename.
@@ -627,6 +647,15 @@ def check_cutoff_frame_rounding(library, directory):
 
     filtered_bytes = filtered.read_bytes()
     assert filtered_bytes == render_frame_reference(dry, "reference", frame_changes) != dry.read_bytes()
+    preview = result["lowPassPreview"]
+    for label, path in (("before", dry), ("after", filtered)):
+        with wave.open(str(path), "rb") as audio:
+            frames = audio.getnframes()
+            values = struct.unpack(f"<{frames * 2}h", audio.readframes(frames))
+        for channel in range(2):
+            channel_samples = values[channel::2]
+            assert preview[label + "PeakLinear"][channel] == max(map(abs, channel_samples)) / 32768
+            assert preview[label + "RmsLinear"][channel] == math.sqrt(sum(v * v for v in channel_samples) / frames) / 32768
 
     rejected = directory / "rejected.wav"
     for ticks, reason in (

@@ -766,7 +766,7 @@ Use the same `cutoffs.json` and give the command a new WAV path. It saves the fi
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf mixed-meter-filtered.wav --source-ticks 0 7680 --drum-cues --sample-bits 24 --low-pass-plan cutoffs.json
 ```
 
-Both rendering and `--describe-output` check that the installed Portable DSP library advertises cutoff-plan support. An older library can still save the unfiltered audition.
+The client discovers cutoff rendering and preview together. It measures the dry audition over the local MCP connection, then passes the WAV, cutoff plan and frame-range identities to the writer. The lowPassPreview field includes before and after peak and RMS. The output description checks capabilities without rendering audio. Older libraries can still save the unfiltered audition.
 
 If another process creates the destination during rendering, the export reports a conflict and preserves that process's WAV.
 

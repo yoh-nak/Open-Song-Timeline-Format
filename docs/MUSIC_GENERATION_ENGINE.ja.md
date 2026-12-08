@@ -776,7 +776,7 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf mixed-meter-filtered.wav --source-ticks 0 7680 --drum-cues --sample-bits 24 --low-pass-plan cutoffs.json
 ```
 
-保存時と `--describe-output` の実行時には、インストール済みのPortable DSPがカットオフ変更に対応しているかを確認します。変更に対応していない旧版でも、ローパス処理を指定せずに試聴WAVを保存できます。
+クライアントはカットオフ計画の書き出しとプレビューの対応を確認します。ローカルMCPで試聴WAVを測定し、WAV・カットオフ計画・フレーム範囲の識別情報をレンダーに渡します。lowPassPreview に処理前後のピークとRMSが入ります。出力形式だけを確認する場合は音を生成せずに対応機能を調べます。旧ライブラリでもフィルターなしの試聴WAVは保存できます。
 
 レンダー中に別の処理が同じパスにWAVを保存した場合は、保存先の競合を報告し、そのWAVを保持します。
 

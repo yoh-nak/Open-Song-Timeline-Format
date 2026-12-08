@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2669
+[All entries](PROGRESS.md) · 2601–2670
+
+<a id="生成フレーズのローパス書き出しに測定結果を引き継ぐ"></a>
+## Bind a generated Phrase audition export to its low-pass preview
+
+The audition client previews the low-pass effect over local MCP and checks the WAV, cutoff plan and frame range when exporting. The audition report adds peak and RMS before and after filtering.
 
 <a id="ローパスの測定を配布ジョブで保存再現する"></a>
 ## Capture and replay low-pass measurements in distribution jobs

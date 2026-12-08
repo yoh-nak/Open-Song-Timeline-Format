@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2669
+[Todos los registros](PROGRESS.md) · 2601–2670
+
+<a id="生成フレーズのローパス書き出しに測定結果を引き継ぐ"></a>
+## Vincular la exportación de una frase a su vista previa de paso bajo
+
+El cliente mide el efecto por MCP local y comprueba el WAV, el plan de corte y el rango al exportar. El informe añade el pico y el RMS antes y después del filtrado.
 
 <a id="ローパスの測定を配布ジョブで保存再現する"></a>
 ## Guardar y reproducir las mediciones de paso bajo en la distribución

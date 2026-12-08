@@ -743,7 +743,7 @@ Usa el mismo `cutoffs.json` e indica una ruta nueva para el WAV. El comando guar
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf mixed-meter-filtered.wav --source-ticks 0 7680 --drum-cues --sample-bits 24 --low-pass-plan cutoffs.json
 ```
 
-Tanto el renderizado como `--describe-output` comprueban que la biblioteca Portable DSP instalada anuncie soporte para planes de cortes. Con una biblioteca anterior se puede guardar la audición sin filtrar.
+El cliente descubre tanto la exportación como la vista previa del filtro. Mide la audición seca mediante MCP local y pasa a la exportación las identidades del WAV, el plan de corte y el rango de fotogramas. lowPassPreview incluye el pico y el RMS antes y después del filtro. Consultar el formato de salida comprueba las capacidades sin generar audio. Las bibliotecas anteriores aún pueden exportar la audición sin filtrar.
 
 Si otro proceso crea el destino durante el renderizado, la exportación informa del conflicto y conserva el WAV del otro proceso.
 

@@ -1,4 +1,6 @@
 {
+  "生成フレーズのローパス書き出しに測定結果を引き継ぐ": "Bind a generated Phrase audition export to its low-pass preview",
+  "試聴クライアントはローカルMCPでローパスを測定し、同じWAV・カットオフ計画・フレーム範囲を照合して書き出す。試聴レポートに処理前後のピークとRMSを加えた。": "The audition client previews the low-pass effect over local MCP and checks the WAV, cutoff plan and frame range when exporting. The audition report adds peak and RMS before and after filtering.",
   "ローパスの測定を配布ジョブで保存・再現する": "Capture and replay low-pass measurements in distribution jobs",
   "配布検証はローパスの入力WAV、計画、照合結果を3環境で保存し、別ビルドのLinuxライブラリで再検証する。Windowsでは別ビルドで4区間の測定値と書き出しハッシュが一致し、RMSを書き換えた記録は拒否した。": "Distribution jobs save the cutoff plan, input WAV and comparison report on three platforms, then verify them with an independent Linux build. Windows replay with a separate build matched four measurement windows and both render hashes and rejected a modified RMS value.",
   "ローパス区間と全体レンダーを独立して照合する": "Verify a low-pass excerpt against a separate full render",

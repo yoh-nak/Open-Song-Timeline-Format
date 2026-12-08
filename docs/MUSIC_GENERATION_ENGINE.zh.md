@@ -743,7 +743,7 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf mixed-meter-filtered.wav --source-ticks 0 7680 --drum-cues --sample-bits 24 --low-pass-plan cutoffs.json
 ```
 
-渲染和 `--describe-output` 都会检查已安装的 Portable DSP 库是否声明支持截止频率计划。旧库仍可保存未经滤波的试听 WAV。
+客户端同时发现截止频率计划的渲染和预览能力。它通过本地 MCP 测量试听音频，再将 WAV、截止频率计划和帧区间的标识传给写入程序。lowPassPreview 包含滤波前后的峰值和均方根。仅查询输出格式时会检查功能而不生成音频。旧版库仍可保存未滤波的试听文件。
 
 若其他进程在渲染期间创建了目标文件，导出会报告冲突并保留该进程写入的 WAV。
 

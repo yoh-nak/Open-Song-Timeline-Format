@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 生成フレーズのローパス書き出しに測定結果を引き継ぐ
+
+試聴クライアントはローカルMCPでローパスを測定し、同じWAV・カットオフ計画・フレーム範囲を照合して書き出す。試聴レポートに処理前後のピークとRMSを加えた。
+
 ## ローパスの測定を配布ジョブで保存・再現する
 
 配布検証はローパスの入力WAV、計画、照合結果を3環境で保存し、別ビルドのLinuxライブラリで再検証する。Windowsでは別ビルドで4区間の測定値と書き出しハッシュが一致し、RMSを書き換えた記録は拒否した。

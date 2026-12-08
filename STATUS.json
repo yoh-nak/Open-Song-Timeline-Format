@@ -1,4 +1,17 @@
 {
+  "generatedPhraseLowPassPreview": {
+    "status": "generated-phrase-low-pass-preview-and-checked-export-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "d15cd26243e5242a0803f77080941ad2f922dab0",
+    "source": [
+      "examples/sdk/render-phrase-excerpt-mcp.py",
+      "examples/sdk/test_render_phrase_excerpt_mcp.py"
+    ],
+    "verification": "The Windows generated Phrase MCP suite passed. The tempo-change excerpt matched 90 reference windows, dry input SHA-256, and fixed-frame reference PCM. PCM16 preview peak/RMS matched decoded WAV. Capability tests rejected adapters that omit cutoff or preview identity support. Existing competing-writer behavior passed.",
+    "documentation": "Four-language Music Generation Engine guide describes the preview and checked export.",
+    "pending": "Hosted cross-platform validation of the updated Phrase client and retained cutoff evidence remains pending. Formal release held.",
+    "next": "Inspect the packaged Phrase client tests and cutoff replay evidence on the hosted platforms."
+  },
   "portableDspLowPassExcerptEvidence": {
     "status": "low-pass-cutoff-evidence-capture-and-replay-verified-on-windows",
     "branch": "develop",

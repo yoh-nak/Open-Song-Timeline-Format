@@ -1,4 +1,8 @@
 {
+  "生成フレーズのローパス書き出しに測定結果を引き継ぐ": "将生成乐句的低通导出与预览绑定",
+  "試聴クライアントはローカルMCPでローパスを測定し、同じWAV・カットオフ計画・フレーム範囲を照合して書き出す。試聴レポートに処理前後のピークとRMSを加えた。": "试听客户端通过本地 MCP 测量低通效果，并在导出时核对 WAV、截止频率计划和帧区间。试听报告包含滤波前后的峰值和均方根。",
+  "The generated Phrase audition client discovers low-pass preview support and binds the filtered WAV export to the audition, mapped cutoff plan and effective frame range.": "生成乐句试听客户端会发现低通预览能力，并将滤波后的 WAV 导出绑定到试听 WAV、映射后的截止频率计划及实际帧区间。",
+  "The client discovers cutoff rendering and preview together. It measures the dry audition over the local MCP connection, then passes the WAV, cutoff plan and frame-range identities to the writer. The lowPassPreview field includes before and after peak and RMS. The output description checks capabilities without rendering audio. Older libraries can still save the unfiltered audition.": "客户端同时发现截止频率计划的渲染和预览能力。它通过本地 MCP 测量试听音频，再将 WAV、截止频率计划和帧区间的标识传给写入程序。lowPassPreview 包含滤波前后的峰值和均方根。仅查询输出格式时会检查功能而不生成音频。旧版库仍可保存未滤波的试听文件。",
   "ローパスの測定を配布ジョブで保存・再現する": "在分发任务中保存和重放低通测量",
   "配布検証はローパスの入力WAV、計画、照合結果を3環境で保存し、別ビルドのLinuxライブラリで再検証する。Windowsでは別ビルドで4区間の測定値と書き出しハッシュが一致し、RMSを書き換えた記録は拒否した。": "分发任务在三个操作系统上保存低通输入 WAV、计划及比对报告，并用独立构建的 Linux 库进行验证。Windows 本地使用另一份构建复现了四个窗口及两份渲染哈希，并拒绝被修改的均方根值。",
   "SDK distribution jobs retain the low-pass cutoff input WAV, plan and comparison report for replay. The independent Linux build checks all three platform reports against re-rendered PCM and recomputed levels.": "SDK 分发任务保留低通截止频率计划的输入 WAV、计划和比对报告。独立构建的 Linux 库重新渲染 PCM 并计算电平，验证三个平台的报告。",
