@@ -1195,6 +1195,8 @@ Verifica un informe guardado y los tres WAV con la biblioteca estándar de Pytho
 python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 ```
 
+Añade `--verify-levels` para recalcular el pico, RMS y sus diferencias por ventana a partir de los WAV de entrada y salida. Admite PCM16, PCM24 empaquetado y PCM de 24 bits en 32 si el lector WAV de Python lo admite.
+
 Para reproducir la medición, crea un directorio con una entrada estéreo de tres tramas y un detector mono. En la segunda trama, de índice 1, el pico y el RMS del canal izquierdo bajan de 0.5 a 0.0625.
 
 ```sh

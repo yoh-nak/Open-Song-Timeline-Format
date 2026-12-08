@@ -1008,7 +1008,7 @@ jobs:
         run: |
           work="$RUNNER_TEMP/portable-dsp"
           for report in fixed automated; do
-            python -S "$work/c-consumer/portable_dsp_wav_identity.py" \
+            python -S "$work/c-consumer/portable_dsp_wav_identity.py" --verify-levels \
               "$work/sidechain-evidence/$report.json" "$work/sidechain-evidence"
           done
       - uses: actions/upload-artifact@v4
@@ -1216,7 +1216,7 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           $directory = Join-Path $env:RUNNER_TEMP 'portable-dsp-wav/sidechain-evidence'
           foreach ($report in @('fixed', 'automated')) {
-            python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py (Join-Path $directory "$report.json") $directory
+            python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py --verify-levels (Join-Path $directory "$report.json") $directory
           }
       - uses: actions/upload-artifact@v4
         with:

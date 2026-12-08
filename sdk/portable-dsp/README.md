@@ -1140,6 +1140,8 @@ Verify a saved report and the three WAVs using only Python's standard library. P
 python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 ```
 
+Add `--verify-levels` to recompute the saved peak and RMS windows and their differences directly from the program and output WAVs. This works with PCM16, packed PCM24, and 24-in-32 PCM where the Python WAV reader supports it.
+
 To reproduce the one-frame change with a known input, create a new fixture directory and measure its three-frame program against the mono detector. Frame 1 is the second frame. At that frame the left peak and RMS fall from 0.5 to 0.0625.
 
 ```sh

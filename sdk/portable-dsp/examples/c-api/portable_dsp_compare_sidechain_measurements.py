@@ -8,7 +8,7 @@ from pathlib import Path
 import struct
 import wave
 
-from portable_dsp_wav_identity import read_measurement_json, verify_sidechain_wavs
+from portable_dsp_wav_identity import read_measurement_json, verify_sidechain_levels, verify_sidechain_wavs
 
 
 def _read_pcm16(path, channels):
@@ -19,28 +19,6 @@ def _read_pcm16(path, channels):
         if len(payload) != channels * 2 * 3:
             raise ValueError(f"{path.name}: truncated PCM16 payload.")
         return tuple(struct.iter_unpack("<" + "h" * channels, payload))
-
-
-def _check_comparison(comparison, source, output):
-    context = {"operation": "comparePeaks", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2,
-               "framesPerWindow": 1, "startFrame": 0, "frames": 3}
-    windows = comparison.get("windows") if isinstance(comparison, dict) else None
-    if (not isinstance(windows, list) or len(windows) != 3
-            or any(comparison.get(key) != value for key, value in context.items())):
-        raise ValueError("Expected three one-frame comparison windows.")
-    for frame, (row, dry, wet) in enumerate(zip(windows, source, output, strict=True)):
-        if not isinstance(row, dict) or (row.get("startFrame"), row.get("frames")) != (frame, 1):
-            raise ValueError(f"Comparison window {frame} does not cover the expected frame.")
-        before = [abs(sample) / 32768 for sample in dry]
-        after = [abs(sample) / 32768 for sample in wet]
-        delta = [right - left for left, right in zip(before, after, strict=True)]
-        for measure in ("Peak", "Rms"):
-            for name, expected in ((f"before{measure}Linear", before), (f"after{measure}Linear", after),
-                                   (f"{measure.lower()}DeltaLinear", delta)):
-                actual = row.get(name)
-                if (not isinstance(actual, list) or any(type(value) not in (int, float) for value in actual)
-                        or actual != expected):
-                    raise ValueError(f"Frame {frame}: {name} does not match the saved PCM16 samples.")
 
 
 def read_capture(directory):
@@ -69,7 +47,9 @@ def read_capture(directory):
         pcm = _read_pcm16(directory / output_name, 2)
         if pcm[1][0] != left_at_change:
             raise ValueError(f"The {kind} render has an unexpected left sample at frame 1.")
-        _check_comparison(report["comparison"], source, pcm)
+        levels = verify_sidechain_levels(report, directory, identities)
+        if (levels["startFrame"], levels["frames"], levels["windows"]) != (0, 3, 3):
+            raise ValueError("Expected three one-frame comparison windows.")
         observations[kind] = {"fileIdentities": identities, "pcm16": pcm}
     return {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **observations}
 

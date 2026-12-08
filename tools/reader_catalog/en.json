@@ -1,4 +1,6 @@
 {
+  "保存済みレポートのピークとRMSをオフラインで照合する": "Verify peaks and RMS offline in a saved report",
+  "サイドチェイン測定の照合例に、出力WAVの区間ごとのピーク・RMSと処理前後の差を再計算するオプションを追加した。Windowsの実測でPCM16、PCM24、24-in-32 PCMを確認し、レポートのRMS差分を変更すると照合に失敗した。正式リリースは保留。": "The sidechain verification example can now recompute each WAV window's peak, RMS and the before-and-after differences. A Windows native run verified PCM16, packed PCM24 and 24-in-32 PCM, and rejected a changed RMS delta in a report. Formal release held.",
   "LinuxとWindowsのサイドチェイン測定結果を照合する": "Compare the Linux and Windows sidechain measurements",
   "GitHub ActionsからLinuxとWindowsの測定ファイルを取得し、保存済みレポートのピークとRMSをPCM16から再計算した。固定設定とオートメーションの両方で、全サンプルと出力WAVのバイト列が一致した。macOSの結果は確認待ち。正式リリースは保留。": "Downloaded the Linux and Windows measurement files from GitHub Actions and recomputed the saved peak and RMS values from PCM16. Every sample and the complete output WAV bytes matched for fixed and automated processing. macOS results are pending. Formal release held.",
   "環境別のサイドチェイン測定をPCMから再計算する": "Recompute sidechain measurements directly from PCM across platforms",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みレポートのピークとRMSをオフラインで照合する
+
+サイドチェイン測定の照合例に、出力WAVの区間ごとのピーク・RMSと処理前後の差を再計算するオプションを追加した。Windowsの実測でPCM16、PCM24、24-in-32 PCMを確認し、レポートのRMS差分を変更すると照合に失敗した。正式リリースは保留。
+
 ## LinuxとWindowsのサイドチェイン測定結果を照合する
 
 GitHub ActionsからLinuxとWindowsの測定ファイルを取得し、保存済みレポートのピークとRMSをPCM16から再計算した。固定設定とオートメーションの両方で、全サンプルと出力WAVのバイト列が一致した。macOSの結果は確認待ち。正式リリースは保留。

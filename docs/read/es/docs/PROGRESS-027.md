@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2616
+[Todos los registros](PROGRESS.md) · 2601–2617
+
+<a id="保存済みレポートのピークとrmsをオフラインで照合する"></a>
+## Verificar sin conexión el pico y RMS de un informe guardado
+
+El ejemplo de verificación de cadena lateral ahora recalcula el pico, RMS y diferencias antes y después de cada ventana WAV. Una ejecución nativa en Windows verificó PCM16, PCM24 empaquetado y PCM de 24 bits en 32, y rechazó una diferencia RMS modificada. La publicación formal sigue en pausa.
 
 <a id="linuxとwindowsのサイドチェイン測定結果を照合する"></a>
 ## Comparar las mediciones de cadena lateral de Linux y Windows

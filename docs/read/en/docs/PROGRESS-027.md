@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2616
+[All entries](PROGRESS.md) · 2601–2617
+
+<a id="保存済みレポートのピークとrmsをオフラインで照合する"></a>
+## Verify peaks and RMS offline in a saved report
+
+The sidechain verification example can now recompute each WAV window's peak, RMS and the before-and-after differences. A Windows native run verified PCM16, packed PCM24 and 24-in-32 PCM, and rejected a changed RMS delta in a report. Formal release held.
 
 <a id="linuxとwindowsのサイドチェイン測定結果を照合する"></a>
 ## Compare the Linux and Windows sidechain measurements

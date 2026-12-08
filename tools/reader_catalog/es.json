@@ -1,4 +1,6 @@
 {
+  "保存済みレポートのピークとRMSをオフラインで照合する": "Verificar sin conexión el pico y RMS de un informe guardado",
+  "サイドチェイン測定の照合例に、出力WAVの区間ごとのピーク・RMSと処理前後の差を再計算するオプションを追加した。Windowsの実測でPCM16、PCM24、24-in-32 PCMを確認し、レポートのRMS差分を変更すると照合に失敗した。正式リリースは保留。": "El ejemplo de verificación de cadena lateral ahora recalcula el pico, RMS y diferencias antes y después de cada ventana WAV. Una ejecución nativa en Windows verificó PCM16, PCM24 empaquetado y PCM de 24 bits en 32, y rechazó una diferencia RMS modificada. La publicación formal sigue en pausa.",
   "LinuxとWindowsのサイドチェイン測定結果を照合する": "Comparar las mediciones de cadena lateral de Linux y Windows",
   "GitHub ActionsからLinuxとWindowsの測定ファイルを取得し、保存済みレポートのピークとRMSをPCM16から再計算した。固定設定とオートメーションの両方で、全サンプルと出力WAVのバイト列が一致した。macOSの結果は確認待ち。正式リリースは保留。": "Se descargaron de GitHub Actions los archivos de medición de Linux y Windows y se recalcularon los picos y RMS guardados desde PCM16. Coincidieron todas las muestras y los bytes completos de los WAV de salida del procesamiento fijo y automatizado. Quedan por comprobar los resultados de macOS. La publicación formal sigue en pausa.",
   "環境別のサイドチェイン測定をPCMから再計算する": "Recalcular desde PCM las mediciones de cadena lateral de cada plataforma",

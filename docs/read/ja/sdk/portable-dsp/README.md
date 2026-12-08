@@ -1195,6 +1195,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 ```
 
+`--verify-levels` を付けると、処理対象と出力のWAVから、区間ごとのピーク・RMSとその差を再計算してレポートと照合します。PCM16、パックされたPCM24、およびPythonのWAVリーダーで扱える24-in-32 PCMに対応します。
+
 同じ測定を再現するには、新しいフォルダに3フレームのステレオ音声とモノラル検出音声を作ります。2番目のフレーム（番号は1）で、左チャンネルのピークとRMSが0.5から0.0625になります。
 
 ```sh

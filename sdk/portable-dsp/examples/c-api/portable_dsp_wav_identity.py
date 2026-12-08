@@ -4,10 +4,14 @@
 import argparse
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path, PureWindowsPath
 import re
 import stat
+import wave
+
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks
 
 
 def audio_name(name):
@@ -97,16 +101,102 @@ def verify_sidechain_wavs(report, directory):
     return identities
 
 
+def _comparison_integer(record, field, minimum=0):
+    value = record.get(field)
+    if type(value) is not int or not minimum <= value <= 2**32 - 1:
+        raise ValueError(f"Invalid comparison {field}.")
+    return value
+
+
+def _levels(reader, frames, width, channels):
+    scale = 1 << (8 * min(width, 3) - 1)
+    peaks = [0] * channels
+    squares = [0] * channels
+    for block in _read_pcm_blocks(reader, frames, width, channels, DEFAULT_BLOCK_FRAMES):
+        for channel in range(channels):
+            for normalized in block[channel::channels]:
+                magnitude = abs(int(normalized * scale))
+                peaks[channel] = max(peaks[channel], magnitude)
+                squares[channel] += magnitude * magnitude
+    return [peak / scale for peak in peaks], [math.sqrt(square / frames) / scale for square in squares]
+
+
+def _check_level_field(row, field, expected, *, tolerance=0.0):
+    actual = row.get(field)
+    if (not isinstance(actual, list) or len(actual) != len(expected)
+            or any(type(observed) not in (int, float)
+                   or not -1 <= observed <= 1
+                   or not math.isclose(observed, calculated, rel_tol=0.0, abs_tol=tolerance)
+                   for observed, calculated in zip(actual, expected))):
+        raise ValueError(f"Frame {row['startFrame']}: {field} does not match the saved PCM samples.")
+
+
+def verify_sidechain_levels(report, directory, identities):
+    """Recompute the saved peak and RMS windows for the program and rendered WAV."""
+    comparison = report.get("comparison")
+    if not isinstance(comparison, dict) or comparison.get("operation") != "comparePeaks" or (
+        _comparison_integer(comparison, "resultVersion", 1) != 1
+    ):
+        raise ValueError("Expected a revision 1 peak comparison.")
+    channels = _comparison_integer(comparison, "channels", 1)
+    rate = _comparison_integer(comparison, "sampleRateHz", 1)
+    start = _comparison_integer(comparison, "startFrame")
+    frames = _comparison_integer(comparison, "frames")
+    window_size = _comparison_integer(comparison, "framesPerWindow", 1)
+    windows = comparison.get("windows")
+    if not isinstance(windows, list) or len(windows) != (frames + window_size - 1) // window_size:
+        raise ValueError("The comparison windows do not cover the reported frame range.")
+    before = directory / identities["program"]["name"]
+    after = directory / identities["output"]["name"]
+    with (_open_pcm_wav(before, (2, 3, 4)) as (dry, dry_width, dry_channels, dry_rate),
+          _open_pcm_wav(after, (2, 3, 4)) as (wet, wet_width, wet_channels, wet_rate)):
+        if (channels, rate) != (dry_channels, dry_rate) or (channels, rate) != (wet_channels, wet_rate):
+            raise ValueError("WAV channel count or rate does not match the comparison.")
+        if start != 0 or frames != dry.getnframes() or frames != wet.getnframes():
+            raise ValueError("The comparison must cover both saved WAVs in full.")
+        for prefix, width in (("before", dry_width), ("after", wet_width)):
+            # The inspector omits bit-depth metadata for a pair of PCM16 files.
+            sample_bits = min(width, 3) * 8 if max(dry_width, wet_width) >= 3 else None
+            container_bits = 32 if width == 4 else None
+            if (comparison.get(f"{prefix}SampleBits"), comparison.get(f"{prefix}SourceContainerBits")) != (
+                sample_bits, container_bits,
+            ):
+                raise ValueError(f"The comparison reports a different {prefix} PCM format.")
+        for index, row in enumerate(windows):
+            offset = index * window_size
+            count = min(window_size, frames - offset)
+            if (not isinstance(row, dict) or _comparison_integer(row, "startFrame") != start + offset
+                    or _comparison_integer(row, "frames", 1) != count):
+                raise ValueError("A comparison window does not match the measured frame range.")
+            before_levels = _levels(dry, count, dry_width, channels)
+            after_levels = _levels(wet, count, wet_width, channels)
+            for measure, original, rendered in zip(("Peak", "Rms"), before_levels, after_levels, strict=True):
+                tolerance = 0.0
+                if measure == "Rms":
+                    # The native inspector can use double precision to accumulate PCM24 energy.
+                    tolerance = max(2e-15, count * math.ulp(1.0)) if max(dry_width, wet_width) >= 3 else 2e-15
+                _check_level_field(row, f"before{measure}Linear", original, tolerance=tolerance)
+                _check_level_field(row, f"after{measure}Linear", rendered, tolerance=tolerance)
+                delta = [current - prior for prior, current in zip(original, rendered, strict=True)]
+                _check_level_field(row, f"{measure.lower()}DeltaLinear", delta, tolerance=tolerance)
+    return {"sampleRateHz": rate, "channels": channels, "startFrame": start, "frames": frames, "windows": len(windows)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("audio_directory", type=Path)
+    parser.add_argument("--verify-levels", action="store_true", help="Also recompute the reported peak and RMS windows")
     args = parser.parse_args()
     try:
-        identities = verify_sidechain_wavs(read_measurement_json(args.report), args.audio_directory)
-    except (OSError, ValueError, RuntimeError) as error:
+        report = read_measurement_json(args.report)
+        identities = verify_sidechain_wavs(report, args.audio_directory)
+        result = {"verifiedFileIdentities": identities}
+        if args.verify_levels:
+            result["verifiedLevels"] = verify_sidechain_levels(report, args.audio_directory, identities)
+    except (OSError, ValueError, RuntimeError, wave.Error, EOFError) as error:
         parser.exit(1, f"{error}\n")
-    print(json.dumps({"verifiedFileIdentities": identities}, ensure_ascii=True))
+    print(json.dumps(result, ensure_ascii=True))
 
 
 if __name__ == "__main__":

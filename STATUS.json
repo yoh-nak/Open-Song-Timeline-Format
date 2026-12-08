@@ -1,4 +1,13 @@
 {
+  "portableDspOfflineSidechainLevels": {
+    "status": "offline-level-replay-verified-with-three-windows-pcm-formats",
+    "branch": "develop",
+    "baseCommit": "64e4de5f93850aa0b027375ee3d2d720944a24f8",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
+    "verification": "The Windows native processor and inspector produced 44.1 kHz PCM16, packed PCM24 and 24-in-32 source comparisons over two full windows and a partial final window. The packed PCM24 case read 8201 frames, crossing the verifier's block size. Offline Python -S verified all windows and rejected an altered RMS delta for each format. The retained GitHub Linux and Windows captures still replay and agree. The saved-report test also rejected a shortened comparison that omitted the last frame.",
+    "pending": "The macOS measurement in run 48038623847 was queued at this observation. Hosted coverage for the generalized replay and independent DAW testing remain pending. Formal release held.",
+    "next": "Inspect the distribution workflow and run the level verifier against the macOS capture when available. Compare the hosted summaries across all three systems."
+  },
   "portableDspSidechainMeasurementPlatformComparison": {
     "status": "offline-pcm16-replay-and-local-windows-comparison-verified",
     "branch": "develop",

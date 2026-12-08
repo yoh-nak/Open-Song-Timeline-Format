@@ -1663,16 +1663,28 @@ def check_sidechain_compression_chain(command, directory, *, curve, evidence=Non
 def check_saved_sidechain_report(report, directory):
     saved = directory / "saved-sidechain-report.json"
     verifier = Path(__file__).with_name("portable_dsp_wav_identity.py")
-    command = [sys.executable, "-S", verifier]
+    command = [sys.executable, "-S", verifier, "--verify-levels"]
     saved.write_text(json.dumps(report), encoding="utf-8")
     checked = json.loads(subprocess.check_output([*command, saved, directory], timeout=15))
     assert checked["verifiedFileIdentities"] == report["fileIdentities"]
+    assert checked["verifiedLevels"] == {"sampleRateHz": 48000, "channels": 2, "startFrame": 0,
+                                         "frames": 3, "windows": 3}
     detector = report["fileIdentities"]["detector"]
     invalid = report | {"fileIdentities": report["fileIdentities"] | {"detector": detector | {"sha256": "0" * 64}}}
     mismatched = directory / "mismatched-sidechain-report.json"
     mismatched.write_text(json.dumps(invalid), encoding="utf-8")
     rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
     assert rejected.returncode == 1 and not rejected.stdout and b"does not match for detector" in rejected.stderr
+    comparison = report["comparison"]
+    window, *tail = comparison["windows"]
+    altered = [window | {"afterRmsLinear": [0, 0]}, *tail]
+    mismatched.write_text(json.dumps(report | {"comparison": comparison | {"windows": altered}}), encoding="utf-8")
+    rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
+    assert rejected.returncode == 1 and not rejected.stdout and b"afterRmsLinear does not match" in rejected.stderr
+    partial = comparison | {"frames": comparison["frames"] - 1, "windows": comparison["windows"][:-1]}
+    mismatched.write_text(json.dumps(report | {"comparison": partial}), encoding="utf-8")
+    rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
+    assert rejected.returncode == 1 and not rejected.stdout and b"cover both saved WAVs in full" in rejected.stderr
 
 
 def check_compression_chain(command, directory):
