@@ -1,4 +1,7 @@
 {
+  "Portable DSP WAV low-pass and high-pass exports can refuse clipping through CLI, Python and local MCP. The check covers only the frames written to the destination, while the filter still processes the earlier samples to maintain its history.": "Portable DSP 的低通和高通 WAV 导出可通过 CLI、Python 或本地 MCP 拒绝削波。检查只覆盖将写入目标的帧。滤波器仍会处理选区之前的采样以保留状态。",
+  "クリップするWAVの書き出しを停止するオプションを追加": "添加选项停止会削波的 WAV 导出",
+  "ローパスとハイパスのWAV書き出しに、出力区間でPCMの範囲を超えるサンプルがあれば保存を止めるオプションを追加した。既定ではこれまで通りPCMの範囲に収める。プレビューではクリップするサンプル数を確認できる。": "低通和高通 WAV 导出可在输出区间内的采样超出 PCM 范围时停止。默认仍将采样限制在 PCM 范围内。预览可以报告将被削波的采样数。",
   "The distribution workflow captures a source WAV, both fixed-filter previews and both rendered excerpts on Linux, Windows and macOS. The replay job uses an independently built library to verify and compare the captures. Windows local replay matched two installed libraries. Hosted results are pending.": "分发工作流在 Linux、Windows 和 macOS 上保存同一个源 WAV、两种固定滤波的预览和两段渲染输出。重放任务使用单独构建的库验证并比较产物。本地 Windows 测试中的两个已安装库结果一致。托管任务结果待确认。",
   "3 OSの固定フィルター出力を配布検証で照合": "比较三个操作系统的固定滤波 WAV 输出",
   "配布検証に、Linux・Windows・macOSで同じステレオ素材と固定フィルターのプレビュー・出力WAVを保存する工程を追加した。別にビルドしたLinuxライブラリで各出力を再レンダーし、WAVの全バイトを比較する。手元のWindowsでは2つのライブラリ間で相互に再現できた。": "分发工作流在 Linux、Windows 和 macOS 上记录相同的立体声源、固定滤波预览和输出 WAV。单独构建的 Linux 库会重新渲染每项输出并核对 WAV 的全部字节。本地 Windows 上的两个已安装库能够互相重现输出。",

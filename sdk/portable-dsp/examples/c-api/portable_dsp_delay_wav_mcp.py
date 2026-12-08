@@ -89,7 +89,8 @@ def available_operations(library):
     cutoff_fields = {"cutoff_hz": "cutoffHz"}
     range_fields = {"start_frame": "startFrame", "frame_count": "frameCount"}
     fixed_cutoff_fields = cutoff_fields | range_fields
-    fixed_render_fields = fixed_cutoff_fields | {"expected_input_identities": "expectedInputIdentities"}
+    fixed_render_fields = fixed_cutoff_fields | {"expected_input_identities": "expectedInputIdentities",
+                                                "reject_clipping": "rejectClipping"}
     preview_fields = fixed_cutoff_fields | {"frames_per_window": "framesPerWindow", "include_clipping": "includeClipping",
                                           "include_input_identities": "includeInputIdentities"}
     center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"}
@@ -112,12 +113,13 @@ def available_operations(library):
            ("create", "process", "reset", "destroy", "set_cutoff")):
         operations.append((describe_low_pass_retune_wav(), process_low_pass_retune_wav, cutoff_fields | {
             "change_frame": "changeFrame", "target_cutoff_hz": "targetCutoffHz", "block_frames": "blockFrames",
+            "reject_clipping": "rejectClipping",
         }))
         plan_fields = cutoff_fields | {
             "changes": "changes", "block_frames": "blockFrames", "start_frame": "startFrame", "frame_count": "frameCount",
         }
         operations.append((describe_low_pass_plan_wav(), process_low_pass_plan_wav, plan_fields | {
-            "expected_input_identities": "expectedInputIdentities",
+            "expected_input_identities": "expectedInputIdentities", "reject_clipping": "rejectClipping",
         }))
         operations.append((describe_low_pass_plan_preview(), preview_low_pass_plan_wav, plan_fields | {
             "frames_per_window": "framesPerWindow", "include_clipping": "includeClipping",

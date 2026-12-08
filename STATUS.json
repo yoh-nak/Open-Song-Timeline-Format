@@ -1,4 +1,13 @@
 {
+  "portableDspCutoffRejectClipping": {
+    "status": "cutoff-wav-export-clipping-guard-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "3b867c5733b2619f6f9e90e5af1edc7acdb39623",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_low_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows passed seven high-pass tests, fifteen low-pass tests with one runtime-specific skip, and the stdio MCP WAV suite. A PCM16 high-pass fixture demonstrated default saturation, refusal through Python and CLI, and success when the clipping frames were outside the selected range. The PCM24 MCP fixture returned clipping_detected and left no destination.",
+    "pending": "GitHub distribution run 48159490471 for the previous milestone was queued. This milestone has no verified Linux or macOS result yet. Formal release held.",
+    "next": "Check the hosted capture and replay results, then continue reviewing standalone WAV processing boundaries in the coverage plan."
+  },
   "portableDspFixedCutoffDistributionReplay": {
     "status": "fixed-filter-distribution-capture-and-cross-build-replay-verified-on-windows",
     "branch": "develop",

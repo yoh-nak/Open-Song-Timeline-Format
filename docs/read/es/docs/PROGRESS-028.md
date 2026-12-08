@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2745
+[Todos los registros](PROGRESS.md) · 2701–2746
+
+<a id="クリップするwavの書き出しを停止するオプションを追加"></a>
+## Añadir una opción para detener exportaciones WAV con recorte
+
+Las exportaciones WAV con filtros pasabajos y pasaaltos pueden detenerse si una muestra del intervalo de salida supera el rango PCM. Por defecto las muestras siguen limitándose a ese rango. La vista previa puede indicar cuántas muestras se recortarían.
 
 <a id="3-osの固定フィルター出力を配布検証で照合"></a>
 ## Comparar las salidas WAV de filtros fijos en tres sistemas operativos

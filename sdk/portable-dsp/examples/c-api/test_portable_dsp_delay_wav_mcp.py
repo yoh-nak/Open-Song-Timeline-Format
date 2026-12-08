@@ -1543,8 +1543,32 @@ async def check_pcm24_cutoff_filters(call, tools, library, directory, *, without
     if "portable_dsp_wav_preview_low_pass_plan" in tools:
         files.update(await check_pcm24_cutoff_plan_preview(call, tools, library, directory))
     files.update(await check_pcm24_fixed_filter_excerpts(call, tools, library, directory, functions))
+    if not without_high_pass:
+        files.update(await check_high_pass_clipping_guard(call, tools, directory))
     print("Packed PCM24 cutoff filters: CLI and MCP matched, with low-pass DC retained and high-pass DC removed when available.")
     return files
+
+
+async def check_high_pass_clipping_guard(call, tools, directory):
+    source = directory / "high-pass-clipping-pcm24.wav"
+    source.write_bytes(make_mono_pcm_wave([-8388608] * 64 + [8388607] * 2, width=3, encoding=1))
+    preview = tools["portable_dsp_wav_preview_high_pass"]
+    settings = {"source": source.name, "cutoffHz": 100, "startFrame": 64, "frameCount": 2}
+    reply = await call("tools/call", {"name": preview["name"], "arguments": settings | {
+        "includeClipping": True, "includeInputIdentities": True,
+    }})
+    assert not reply.get("isError"), reply
+    result = reply["structuredContent"]
+    assert result["clippedSamples"] == [2]
+    tool = tools["portable_dsp_wav_high_pass"]
+    blocked = directory / "high-pass-clipping-rejected.wav"
+    arguments = settings | {"destination": blocked.name, "rejectClipping": True,
+                            "expectedInputIdentities": result["inputIdentities"]}
+    Draft202012Validator(tool["inputSchema"]).validate(arguments)
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert reply.get("isError") and reply["structuredContent"]["code"] == "clipping_detected", reply
+    assert not blocked.exists()
+    return {source.name}
 
 
 async def check_pcm24_fixed_filter_excerpts(call, tools, library, directory, functions):

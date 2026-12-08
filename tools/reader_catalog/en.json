@@ -1,4 +1,6 @@
 {
+  "クリップするWAVの書き出しを停止するオプションを追加": "Add an option to stop WAV exports that would clip",
+  "ローパスとハイパスのWAV書き出しに、出力区間でPCMの範囲を超えるサンプルがあれば保存を止めるオプションを追加した。既定ではこれまで通りPCMの範囲に収める。プレビューではクリップするサンプル数を確認できる。": "Low-pass and high-pass WAV exports can stop if a sample in the output range would exceed the PCM range. The default still clamps samples to the PCM range. The preview can report how many samples would clip.",
   "3 OSの固定フィルター出力を配布検証で照合": "Compare fixed-filter WAV outputs from three operating systems",
   "配布検証に、Linux・Windows・macOSで同じステレオ素材と固定フィルターのプレビュー・出力WAVを保存する工程を追加した。別にビルドしたLinuxライブラリで各出力を再レンダーし、WAVの全バイトを比較する。手元のWindowsでは2つのライブラリ間で相互に再現できた。": "The distribution workflow records the same stereo source, fixed-filter previews and output WAVs on Linux, Windows and macOS. A separately built Linux library replays each output and compares the complete WAV bytes. On the local Windows machine, both installed libraries reproduced each other's output.",
   "保存した固定フィルターのプレビューを別プロセスで検証": "Verify a saved fixed-filter preview in another process",

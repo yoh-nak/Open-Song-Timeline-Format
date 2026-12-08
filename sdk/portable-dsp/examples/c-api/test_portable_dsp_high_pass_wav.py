@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 import wave
 
+from pcm16_wav import PcmClippingError
 from portable_dsp_filter_wav import process_pcm16_or_pcm24_wav
 from portable_dsp_high_pass_wav import preview_high_pass_wav, process_high_pass_wav
 from verify_fixed_filter_preview import verify_fixed_filter_preview
@@ -106,6 +107,35 @@ class HighPassWavTests(unittest.TestCase):
                 process_high_pass_wav(library_path, self.source, destination, cutoff_hz=12000,
                                       expected_input_identities=identities)
         self.assertFalse(destination.exists())
+
+    def test_clipping_guard_checks_output_range_and_keeps_default_saturation(self):
+        with wave.open(str(self.source), "wb") as audio:
+            audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(struct.pack("<132h", *([-32768, 0] * 64 + [32767, 0] * 2)))
+        original = self.source.read_bytes()
+        preview = preview_high_pass_wav(library_path, self.source, cutoff_hz=100, include_clipping=True,
+                                         include_input_identities=True, start_frame=64, frame_count=2)
+        self.assertEqual(preview["clippedSamples"], [2, 0])
+        options = {"cutoff_hz": 100, "start_frame": 64, "frame_count": 2,
+                   "expected_input_identities": preview["inputIdentities"]}
+        refused = self.root / "refused.wav"
+        with self.assertRaisesRegex(PcmClippingError, "exceed the PCM sample range"):
+            process_high_pass_wav(library_path, self.source, refused, reject_clipping=True, **options)
+        self.assertFalse(refused.exists())
+        failure = subprocess.run([*self.cli, library_path, self.source, refused, "--cutoff-hz", "100",
+                                  "--reject-clipping"], capture_output=True, timeout=20)
+        self.assertEqual(failure.returncode, 1)
+        self.assertIn(b"exceed the PCM sample range", failure.stderr)
+        self.assertFalse(refused.exists())
+        default = self.root / "default.wav"
+        process_high_pass_wav(library_path, self.source, default, **options)
+        with wave.open(str(default), "rb") as audio:
+            self.assertEqual(struct.unpack("<4h", audio.readframes(2)), (32767, 0, 32767, 0))
+        safe = self.root / "safe.wav"
+        report = process_high_pass_wav(library_path, self.source, safe, cutoff_hz=100, start_frame=1,
+                                       frame_count=63, reject_clipping=True)
+        self.assertEqual(report["outputFrames"], 63)
+        self.assertEqual(self.source.read_bytes(), original)
 
     def test_saved_preview_recomputes_levels_and_replays_exact_wav(self):
         preview = preview_high_pass_wav(library_path, self.source, cutoff_hz=12000, frames_per_window=2,

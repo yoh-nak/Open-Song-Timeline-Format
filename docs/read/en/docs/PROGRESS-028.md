@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2745
+[All entries](PROGRESS.md) · 2701–2746
+
+<a id="クリップするwavの書き出しを停止するオプションを追加"></a>
+## Add an option to stop WAV exports that would clip
+
+Low-pass and high-pass WAV exports can stop if a sample in the output range would exceed the PCM range. The default still clamps samples to the PCM range. The preview can report how many samples would clip.
 
 <a id="3-osの固定フィルター出力を配布検証で照合"></a>
 ## Compare fixed-filter WAV outputs from three operating systems

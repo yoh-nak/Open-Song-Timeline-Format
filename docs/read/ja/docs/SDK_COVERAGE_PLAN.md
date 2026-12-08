@@ -739,6 +739,8 @@ Source Tick 3からランプの途中を抜粋しても、分数の開始位置�
 
 配布ワークフローではLinux、Windows、macOSで入力WAV、2つの固定フィルターのプレビューと区間出力を保存します。再検証では別にビルドしたライブラリで各出力を検査・比較します。手元のWindowsでは2つのライブラリ間で一致し、GitHub Actionsの結果は未確認です。
 
+Portable DSPのローパス・ハイパスWAV書き出しでは、CLI、Python、ローカルMCPからクリップ時の拒否を指定できます。検査の対象は書き出すフレームだけです。フィルターは区間前のサンプルも処理し、状態を保持します。
+
 ゲイン計画のプレビューは処理前後のピークとRMSを測定し、ステップと完了したランプの正確なフレーム位置を示す。Windowsでは処理ブロック長が異なっても計測SVGが一致することを確認した。 [ゲイン計画の音声と実測図](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 フレーズの試聴例では、選んだ1トラックに保存済みのPortable DSPゲインレーンを適用できる。Production Sessionで対象チャンネルを確認し、ドライ音声も書き出せる。 [保存済みのゲインレーンでトラックを試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-a-track-with-its-saved-gain-lane)

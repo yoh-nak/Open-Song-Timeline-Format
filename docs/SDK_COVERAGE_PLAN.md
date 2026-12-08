@@ -734,6 +734,8 @@ A separate command checks saved fixed-filter preview levels against the source a
 
 The distribution workflow captures a source WAV, both fixed-filter previews and both rendered excerpts on Linux, Windows and macOS. The replay job uses an independently built library to verify and compare the captures. Windows local replay matched two installed libraries. Hosted results are pending.
 
+Portable DSP WAV low-pass and high-pass exports can refuse clipping through CLI, Python and local MCP. The check covers only the frames written to the destination, while the filter still processes the earlier samples to maintain its history.
+
 The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes. [Gain plan audio and measurements](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 The phrase audition example can render one selected track with its saved Portable DSP gain lane. It checks Production Session channel ownership and leaves dry audition available. [Audition a track with its saved gain lane](MUSIC_GENERATION_ENGINE.md#audition-a-track-with-its-saved-gain-lane)
