@@ -1053,6 +1053,8 @@ Standalone WAV sidechain events may share a frame when they change different con
 
 The standalone sidechain curve check validates synchronized WAV inputs and the automation schedule without rendering. The CLI needs no native library. The read-only MCP operation returns the same frame range and original versus distinct event counts.
 
+The read-only CLI and MCP curve checker can return a merged curve plan with one entry per changed frame. It preserves the declared dB values and omitted parameters. The Windows reference passed the returned plan back to the renderer and verified byte-identical output.
+
 The standalone WAV sidechain curve can change detector gain at an absolute frame alongside threshold and ratio. Old events keep the previous detector gain. Windows checks cover a packed PCM24 stereo detector, gain replacement and hold, and exact CLI, MCP and saved-measurement replay.
 
 Standalone WAV sidechain automation accepts events that update only the controls that change. Each absolute frame requires at least one of threshold, ratio or detector gain. Existing explicit events and sparse events produce identical WAVs when the effective values are the same.

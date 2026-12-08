@@ -1136,6 +1136,8 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 レンダー前に `python portable_dsp_compressor_wav.py --check-sidechain-curve program.wav key.wav plan.json` で入力と曲線を検査できます。DSPライブラリや出力先は不要です。MCPの `portable_dsp_wav_check_sidechain_curve` は `source`、`sidechain`、`curvePlan` を受け取り、同じJSONを返します。どちらもPCM、サンプルレートと長さの一致、イベントの範囲を確認します。結果には元の件数 `eventCount`、統合後の変更フレーム数 `changeFrameCount`、最初と最後の変更フレームが入ります。
 
+CLIで `--include-merged-events`、MCPで `includeMergedEvents: true` を指定すると、変更フレームごとに1件にまとめた `mergedCurvePlan` が返ります。元のdB値を保ち、省略した項目は埋めません。そのまま `curvePlan` に渡すか、`--curve-plan` で読むJSONとして保存できます。
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

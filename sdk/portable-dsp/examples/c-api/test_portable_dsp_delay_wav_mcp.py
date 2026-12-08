@@ -717,6 +717,7 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
         path.write_text(json.dumps(plan), encoding="utf-8")
         # JSON Schema accepts 1.0 for integer positions, while the CLI plan uses integers.
         supplied_plan = {"events": [event | {"frame": 1.0} for event in plan["events"]]}
+        merged_plan = None
         if curve_check is not None:
             check_args = {"source": source.name, "sidechain": key.name, "curvePlan": supplied_plan}
             contents = set(directory.iterdir())
@@ -726,6 +727,12 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
             Draft202012Validator(curve_check["outputSchema"]).validate(measurement)
             assert measurement == {"sampleRateHz": 48000, "sourceFrames": 3, "eventCount": 2,
                                    "changeFrameCount": 1, "firstChangeFrame": 1, "lastChangeFrame": 1}
+            preview = await call("tools/call", {"name": curve_check["name"], "arguments":
+                                 check_args | {"includeMergedEvents": True}})
+            assert not preview.get("isError"), preview
+            Draft202012Validator(curve_check["outputSchema"]).validate(preview["structuredContent"])
+            merged_plan = {"events": [plan["events"][0] | plan["events"][1]]}
+            assert preview["structuredContent"] == measurement | {"mergedCurvePlan": merged_plan}
             for changes, code in (
                 ({"sidechain": "../detector.wav"}, "invalid_audio_name"),
                 ({"curvePlan": {"events": [{"frame": 3, "ratio": 2}]}}, "invalid_input"),
@@ -745,6 +752,14 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
         rendered = directory / arguments["destination"]
         encoded = rendered.read_bytes()
         assert encoded == direct.read_bytes()
+        if merged_plan is not None:
+            merged_output = "sidechain-merged.wav"
+            merged_reply = await call("tools/call", {"name": curve_tool["name"], "arguments":
+                                      arguments | {"destination": merged_output, "curvePlan": merged_plan}})
+            assert not merged_reply.get("isError"), merged_reply
+            assert merged_reply["structuredContent"]["audioResult"]["eventCount"] == 1
+            assert (directory / merged_output).read_bytes() == encoded
+            filenames.add(merged_output)
         with wave.open(str(rendered), "rb") as audio:
             assert struct.unpack("<6h", audio.readframes(3))[:4] == (-16384, 16384, 5793, -424)
         for overrides, code in (

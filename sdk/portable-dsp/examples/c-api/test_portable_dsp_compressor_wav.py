@@ -318,6 +318,8 @@ class CompressorWavTests(unittest.TestCase):
         report = json.loads(subprocess.check_output(command))
         self.assertEqual(report, {"sampleRateHz": 48000, "sourceFrames": 4, "eventCount": 2,
                                   "changeFrameCount": 1, "firstChangeFrame": 3, "lastChangeFrame": 3})
+        preview = json.loads(subprocess.check_output([*command, "--include-merged-events"]))
+        self.assertEqual(preview, report | {"mergedCurvePlan": {"events": [{"frame": 3, "ratio": 4, "detectorGainDb": -6}]}})
         plan.write_text(json.dumps({"events": [{"frame": 4, "ratio": 4}]}), encoding="utf-8")
         rejected = subprocess.run(command, capture_output=True, check=False)
         self.assertEqual(rejected.returncode, 1)

@@ -1,4 +1,6 @@
 {
+  "レンダー前に統合後のサイドチェイン曲線を取得する": "Read the merged sidechain curve before rendering",
+  "サイドチェイン曲線の読み取り専用検査に、同じフレームの変更をまとめたJSONを返すオプションを追加した。入力のdB値と省略項目を保ったまま、変更フレームごとに1件を返す。WindowsでCLIとMCPの結果を確認し、MCPから返された曲線をレンダーに渡して元の曲線と同じWAVになった。": "The read-only sidechain checker now optionally returns the merged changes. It retains declared dB values and omitted controls and produces one entry per changed frame. On Windows, the CLI and MCP checks passed and the plan returned by MCP rendered a WAV identical to the source plan.",
   "レンダー前にWAVとサイドチェイン曲線を検査する": "Check the WAV inputs and sidechain curve before rendering",
   "CLIとMCPから、WAVを作らずに入力PCM、サンプルレートと長さの一致、イベントの範囲と競合を検査できる。結果には入力イベント件数と統合後の変更フレーム数が入る。Windowsで同一フレームの2イベントを1変更として確認し、範囲外のイベントと異なるサンプルレートのWAVを拒否した。": "The CLI and MCP can validate PCM, matching sample rates and frame counts, and event bounds and conflicts without creating a WAV. The result contains both input event count and the merged change-frame count. On Windows two events at one frame counted as one change, and out-of-range events and mismatched sample rates were rejected.",
   "同じフレームの分割イベントをそのまま配布試験に残す": "Retain same-frame input entries in distribution tests",

@@ -1,4 +1,14 @@
 {
+  "portableDspMergedSidechainCurvePreview": {
+    "status": "read-only-merged-curve-round-trip-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "337202093deefd4027ea3de350c5791eb7f70a5e",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows CLI and real MCP stdio returned an optional mergedCurvePlan with the original dB values, omitted controls and one row for two same-frame changes. The MCP renderer re-used the returned plan and produced byte-identical WAVs. The default summary remained compatible. Standalone WAV tests passed with the optional old-library case skipped.",
+    "regression": "The existing Linux and Windows hosted captures from run 48064056252 still matched across all 58 fresh replays. Four-language reader checks passed.",
+    "pending": "Hosted CLI/MCP preview checks and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the hosted curve preview and round-trip report. Preflight distribution for the previous baseline is run 48065372277."
+  },
   "portableDspSidechainCurvePreflight": {
     "status": "read-only-curve-check-verified-on-windows",
     "branch": "develop",

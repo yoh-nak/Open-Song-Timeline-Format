@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2641
+[Todos los registros](PROGRESS.md) · 2601–2642
+
+<a id="レンダー前に統合後のサイドチェイン曲線を取得する"></a>
+## Obtener la curva de cadena lateral agrupada antes de renderizar
+
+La comprobación de solo lectura puede devolver los cambios agrupados. Conserva los valores declarados en dB y los controles omitidos, con una entrada por trama modificada. En Windows se verificaron la CLI y MCP, y el plan devuelto por MCP generó el mismo WAV que el original.
 
 <a id="レンダー前にwavとサイドチェイン曲線を検査する"></a>
 ## Comprobar WAV y curva de cadena lateral antes de renderizar

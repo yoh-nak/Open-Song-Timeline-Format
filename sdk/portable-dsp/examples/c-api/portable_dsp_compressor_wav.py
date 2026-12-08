@@ -87,7 +87,12 @@ class _WavCurveEvent:
     frame_offset: int
     threshold_db: float | None
     ratio: float | None
-    detector_gain: float | None
+    detector_gain_db: float | None
+
+    def as_json(self):
+        fields = {"frame": self.frame_offset, "thresholdDb": self.threshold_db,
+                  "ratio": self.ratio, "detectorGainDb": self.detector_gain_db}
+        return {name: value for name, value in fields.items() if value is not None}
 
 
 def _read_curve_events(plan):
@@ -108,24 +113,28 @@ def _read_curve_events(plan):
             raise ValueError("Sidechain curve thresholdDb must be a number between -120 and 24.")
         if "ratio" in point and (type(ratio) not in (int, float) or not 1 <= ratio <= 1000):
             raise ValueError("Sidechain curve ratio must be a number between 1 and 1000.")
-        gain = detector_gain_linear(point["detectorGainDb"]) if "detectorGainDb" in point else None
+        gain_db = _validate_detector_gain_db(point["detectorGainDb"]) if "detectorGainDb" in point else None
         if events and frame == events[-1].frame_offset:
             previous = events.pop()
             if ((threshold is not None and previous.threshold_db is not None)
                     or (ratio is not None and previous.ratio is not None)
-                    or (gain is not None and previous.detector_gain is not None)):
+                    or (gain_db is not None and previous.detector_gain_db is not None)):
                 raise ValueError("A sidechain curve control may only be set once per frame.")
             threshold = previous.threshold_db if threshold is None else threshold
             ratio = previous.ratio if ratio is None else ratio
-            gain = previous.detector_gain if gain is None else gain
-        events.append(_WavCurveEvent(frame, threshold, ratio, gain))
+            gain_db = previous.detector_gain_db if gain_db is None else gain_db
+        events.append(_WavCurveEvent(frame, threshold, ratio, gain_db))
     return events
 
 
-def detector_gain_linear(gain_db):
+def _validate_detector_gain_db(gain_db):
     if type(gain_db) not in (int, float) or not _DB["minimum"] <= gain_db <= _DB["maximum"]:
         raise ValueError("Detector gain must be a number between -120 and 24 dB.")
-    return 10 ** (gain_db / 20)
+    return gain_db
+
+
+def detector_gain_linear(gain_db):
+    return 10 ** (_validate_detector_gain_db(gain_db) / 20)
 
 
 def describe_sidechain_curve_check():
@@ -141,12 +150,14 @@ def describe_sidechain_curve_check():
     return {"name": "portable_dsp_wav_check_sidechain_curve", "readOnly": True, "audio": compressor["audio"],
             "description": "Validate synchronized WAV inputs and a sidechain curve without rendering audio.",
             "inputSchema": {"type": "object", "additionalProperties": False, "required": list(fields),
-                            "properties": {field: inputs[field] for field in fields}},
+                            "properties": {field: inputs[field] for field in fields} | {
+                                "includeMergedEvents": {"type": "boolean", "default": False},
+                            }},
             "outputSchema": {"type": "object", "additionalProperties": False, "required": list(result),
-                             "properties": result}}
+                             "properties": result | {"mergedCurvePlan": inputs["curvePlan"]}}}
 
 
-def check_sidechain_curve_wav(source, *, sidechain, curve_plan):
+def check_sidechain_curve_wav(source, *, sidechain, curve_plan, include_merged_events=False):
     """Check the schedule and both PCM streams without opening a DSP library."""
     events = _read_curve_events(curve_plan)
     program = inspect_pcm16_or_pcm24_wav(source)
@@ -156,9 +167,12 @@ def check_sidechain_curve_wav(source, *, sidechain, curve_plan):
         raise ValueError("The program and sidechain WAVs must have the same sample rate and frame count.")
     if events[-1].frame_offset >= frames:
         raise ValueError("Every sidechain curve event must be inside the input WAV.")
-    return {"sampleRateHz": rate, "sourceFrames": frames, "eventCount": len(curve_plan["events"]),
-            "changeFrameCount": len(events), "firstChangeFrame": events[0].frame_offset,
-            "lastChangeFrame": events[-1].frame_offset}
+    result = {"sampleRateHz": rate, "sourceFrames": frames, "eventCount": len(curve_plan["events"]),
+              "changeFrameCount": len(events), "firstChangeFrame": events[0].frame_offset,
+              "lastChangeFrame": events[-1].frame_offset}
+    if include_merged_events:
+        result["mergedCurvePlan"] = {"events": [event.as_json() for event in events]}
+    return result
 
 
 class _SidechainCurveStream:
@@ -190,11 +204,11 @@ class _SidechainCurveStream:
                 if event.ratio is not None:
                     ratio = event.ratio
                 changes.append(CompressorCurveEvent(offset, threshold_db, ratio))
-            if event.detector_gain is not None:
+            if event.detector_gain_db is not None:
                 detector_end = offset * detector_channels
                 scale_pcm_range(detector, detector_gain, detector_start, detector_end)
                 detector_start = detector_end
-                detector_gain = event.detector_gain
+                detector_gain = detector_gain_linear(event.detector_gain_db)
             next_event += 1
         scale_pcm_range(detector, detector_gain, detector_start, len(detector))
         if changes:
@@ -272,10 +286,13 @@ def main(argv=None):
         checker.add_argument("source", type=Path)
         checker.add_argument("sidechain", type=Path)
         checker.add_argument("curve_plan", type=Path)
+        checker.add_argument("--include-merged-events", action="store_true", help="Return the merged curve JSON.")
         options = checker.parse_args(argv[1:])
         try:
             plan = json.loads(options.curve_plan.read_text(encoding="utf-8"))
-            print(json.dumps(check_sidechain_curve_wav(options.source, sidechain=options.sidechain, curve_plan=plan)))
+            result = check_sidechain_curve_wav(options.source, sidechain=options.sidechain, curve_plan=plan,
+                                               include_merged_events=options.include_merged_events)
+            print(json.dumps(result))
         except (OSError, ArithmeticError, ValueError, MemoryError, EOFError, wave.Error) as error:
             checker.exit(1, f"{error}\n")
         return

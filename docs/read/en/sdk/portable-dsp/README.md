@@ -1082,6 +1082,8 @@ Pass `--curve-plan` with absolute input frame numbers in ascending order. Separa
 
 Check the inputs and plan before rendering with `python portable_dsp_compressor_wav.py --check-sidechain-curve program.wav key.wav plan.json`. The command needs no DSP library or output path. The MCP tool `portable_dsp_wav_check_sidechain_curve` accepts `source`, `sidechain` and `curvePlan` and returns the same JSON. Both check PCM input, synchronized sample rates and lengths, and the curve bounds. The result includes the original `eventCount`, the distinct `changeFrameCount`, and the first and last change frames.
 
+Use CLI `--include-merged-events` or MCP `includeMergedEvents: true` to return `mergedCurvePlan`. It contains one event per changed frame and preserves the supplied dB values and omitted controls. Pass it directly to `curvePlan` or save it as the JSON for `--curve-plan`.
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

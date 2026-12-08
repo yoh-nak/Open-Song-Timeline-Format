@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## レンダー前に統合後のサイドチェイン曲線を取得する
+
+サイドチェイン曲線の読み取り専用検査に、同じフレームの変更をまとめたJSONを返すオプションを追加した。入力のdB値と省略項目を保ったまま、変更フレームごとに1件を返す。WindowsでCLIとMCPの結果を確認し、MCPから返された曲線をレンダーに渡して元の曲線と同じWAVになった。
+
 ## レンダー前にWAVとサイドチェイン曲線を検査する
 
 CLIとMCPから、WAVを作らずに入力PCM、サンプルレートと長さの一致、イベントの範囲と競合を検査できる。結果には入力イベント件数と統合後の変更フレーム数が入る。Windowsで同一フレームの2イベントを1変更として確認し、範囲外のイベントと異なるサンプルレートのWAVを拒否した。

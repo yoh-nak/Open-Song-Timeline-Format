@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2641
+[All entries](PROGRESS.md) · 2601–2642
+
+<a id="レンダー前に統合後のサイドチェイン曲線を取得する"></a>
+## Read the merged sidechain curve before rendering
+
+The read-only sidechain checker now optionally returns the merged changes. It retains declared dB values and omitted controls and produces one entry per changed frame. On Windows, the CLI and MCP checks passed and the plan returned by MCP rendered a WAV identical to the source plan.
 
 <a id="レンダー前にwavとサイドチェイン曲線を検査する"></a>
 ## Check the WAV inputs and sidechain curve before rendering

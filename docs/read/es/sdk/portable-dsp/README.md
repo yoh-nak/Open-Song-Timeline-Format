@@ -1136,6 +1136,8 @@ Pasa `--curve-plan` con números de trama absolutos en orden ascendente. Distint
 
 Antes de renderizar, comprueba las entradas y la curva con `python portable_dsp_compressor_wav.py --check-sidechain-curve program.wav key.wav plan.json`. El comando funciona sin biblioteca DSP ni ruta de salida. La herramienta MCP `portable_dsp_wav_check_sidechain_curve` recibe `source`, `sidechain` y `curvePlan` y devuelve el mismo JSON. Ambas comprueban el PCM, la frecuencia y longitud sincronizadas, y los límites de la curva. El resultado incluye `eventCount`, `changeFrameCount` y las tramas del primer y último cambio.
 
+Usa `--include-merged-events` en la CLI o `includeMergedEvents: true` en MCP para obtener `mergedCurvePlan`. Contiene un evento por trama modificada, conserva los valores en dB y deja sin rellenar los controles omitidos. Pásalo a `curvePlan` o guárdalo como JSON para `--curve-plan`.
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```
