@@ -1420,6 +1420,20 @@ Right output       0           0           0
 
 準備とリセットは音声コールバックの外で行います。処理中にメモリーを確保せず、無効なブロック引数を受けた場合はサンプルや履歴を更新する前に false を返します。有限のサンプル値を渡し、同じインスタンスへの呼び出しは直列化します。
 
+<a id="change-the-low-pass-cutoff-while-processing-a-stream"></a>
+
+### ストリーム処理中にローパスのカットオフを変更する
+
+C++の音源やエフェクトでカットオフを変更する位置でブロックを分け、準備済みインスタンスの `OnePoleLowPass::set_cutoff(double cutoff_hz) noexcept` を処理呼び出しの間に呼びます。戻り値は真偽値です。次のフレームから新しいカットオフを使い、チャンネルごとの履歴を保持します。更新でメモリーを確保しません。サンプル位置と呼び出し順はホストが管理します。
+
+カットオフは0より大きく、準備時のサンプルレートの半分未満にします。準備前や無効な値では `false` を返し、状態を保持します。`reset()` は現在のカットオフを保ったまま履歴を消去します。ストリームの構成を変えるときは `prepare()` を使います。このメソッドはC++ APIにあります。
+
+```sh
+portable_dsp_planar_effect_chain --retune
+```
+
+48 kHzのインパルスで、最初のフレームを12 kHz、残りを6 kHzで処理し、減衰が連続することを確認できます。 [C++サンプル](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### PCM16やPCM24のWAVにローパスをかける

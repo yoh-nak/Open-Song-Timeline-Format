@@ -1420,6 +1420,20 @@ Right output       0           0           0
 
 在音频回调之外进行准备和重置。处理不会分配内存，块参数无效时会在更新采样和历史前返回 false。请传入有限值采样，并串行调用同一实例。
 
+<a id="change-the-low-pass-cutoff-while-processing-a-stream"></a>
+
+### 在流处理期间改变低通滤波器的截止频率
+
+在 C++ 乐器或效果器中，在参数变更位置分割音频块。两次处理调用之间，在准备好的实例上调用 `OnePoleLowPass::set_cutoff(double cutoff_hz) noexcept`。它返回布尔值。新截止频率从下一帧生效，并保留各声道的滤波历史。更新不分配内存。宿主选择采样偏移并按顺序调用。
+
+截止频率须大于零且低于准备时采样率的一半。未准备的实例或无效截止频率返回 `false` 并保留状态。`reset()` 清除历史并保留当前截止频率。流配置发生变化时请调用 `prepare()`。该方法属于 C++ API。
+
+```sh
+portable_dsp_planar_effect_chain --retune
+```
+
+示例以 48 kHz 处理一个脉冲，首帧的截止频率为 12 kHz，之后使用 6 kHz，脉冲响应继续衰减。 [C++ 示例](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### 为 PCM16 或 PCM24 WAV 应用低通

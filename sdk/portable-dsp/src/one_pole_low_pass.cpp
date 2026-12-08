@@ -9,18 +9,27 @@
 
 namespace portable_dsp {
 
+namespace {
+
+double filter_alpha(double sample_rate_hz, double cutoff_hz) noexcept {
+    const auto cutoff = OnePoleLowPass::cutoff_parameter(sample_rate_hz);
+    if (!cutoff || !cutoff->contains(cutoff_hz)) {
+        return 0;
+    }
+    constexpr double pi = 3.14159265358979323846;
+    const double sine = std::sin(pi * (cutoff_hz / sample_rate_hz));
+    // Rationalized form of sqrt((1-cos(w)) * (3-cos(w))) - (1-cos(w)).
+    return 2 * sine / (std::sqrt(1 + sine * sine) + sine);
+}
+
+}  // namespace
+
 bool OnePoleLowPass::prepare(ProcessSpec spec, double cutoff_hz) {
-    const auto cutoff = cutoff_parameter(spec.sample_rate_hz);
-    if (!cutoff || !cutoff->contains(cutoff_hz) ||
-        spec.channels == 0 || spec.channels > history_.max_size() || spec.max_block_frames == 0 ||
+    if (spec.channels == 0 || spec.channels > history_.max_size() || spec.max_block_frames == 0 ||
         spec.max_block_frames > std::numeric_limits<std::size_t>::max() / spec.channels) {
         return false;
     }
-
-    constexpr double pi = 3.14159265358979323846;
-    const double sine = std::sin(pi * (cutoff_hz / spec.sample_rate_hz));
-    // Rationalized form of sqrt((1-cos(w)) * (3-cos(w))) - (1-cos(w)).
-    const double alpha = 2 * sine / (std::sqrt(1 + sine * sine) + sine);
+    const auto alpha = filter_alpha(spec.sample_rate_hz, cutoff_hz);
     if (alpha == 0) {
         return false;
     }
@@ -28,6 +37,16 @@ bool OnePoleLowPass::prepare(ProcessSpec spec, double cutoff_hz) {
     std::vector<double> history(spec.channels, 0.0);
     history_.swap(history);
     max_block_frames_ = spec.max_block_frames;
+    alpha_ = alpha;
+    sample_rate_hz_ = spec.sample_rate_hz;
+    return true;
+}
+
+bool OnePoleLowPass::set_cutoff(double cutoff_hz) noexcept {
+    const auto alpha = filter_alpha(sample_rate_hz_, cutoff_hz);
+    if (alpha == 0) {
+        return false;
+    }
     alpha_ = alpha;
     return true;
 }

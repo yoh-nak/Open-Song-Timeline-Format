@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2531
+[Todos los registros](PROGRESS.md) · 2501–2532
+
+<a id="cのローパスで履歴を保ったままカットオフを変更する"></a>
+## Cambiar el corte de un filtro paso bajo en C++ conservando el historial
+
+La misma instancia cambió de 12 kHz a 6 kHz en un límite de muestra. La respuesta anterior continuó tras el cambio y la salida entrelazada coincidió con la planar.
 
 <a id="拍子変更後の試聴を波形svgで表示する"></a>
 ## Dibujar la forma de onda SVG tras un cambio de compás

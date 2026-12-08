@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2531
+[All entries](PROGRESS.md) · 2501–2532
+
+<a id="cのローパスで履歴を保ったままカットオフを変更する"></a>
+## Change a C++ low-pass cutoff while preserving history
+
+The same filter instance switched from 12 kHz to 6 kHz at a sample boundary. The previous sample's response continued after the change, with matching interleaved and planar output.
 
 <a id="拍子変更後の試聴を波形svgで表示する"></a>
 ## Plot the mixed-meter audition as an SVG waveform

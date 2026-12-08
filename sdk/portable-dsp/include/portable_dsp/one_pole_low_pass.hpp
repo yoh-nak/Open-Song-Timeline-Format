@@ -11,7 +11,7 @@
 
 namespace portable_dsp {
 
-// A fixed one-pole low-pass for finite Float32 samples. Each channel
+// A one-pole low-pass for finite Float32 samples. Each channel
 // owns its history. The host serializes all calls to an instance.
 class OnePoleLowPass final {
 public:
@@ -34,6 +34,11 @@ public:
     // Invalid configuration or allocation failure preserves the previous stream.
     // Allocation failure propagates. Call prepare outside the audio callback.
     bool prepare(ProcessSpec spec, double cutoff_hz);
+
+    // Change the cutoff of a prepared stream at a host-chosen block boundary.
+    // The new cutoff applies to the next frame. History is retained and no
+    // memory is allocated. An invalid cutoff or unprepared instance returns false.
+    bool set_cutoff(double cutoff_hz) noexcept;
 
     // Clear history without changing the cutoff or block configuration.
     // Call reset outside the audio callback.
@@ -62,6 +67,7 @@ private:
     std::vector<double> history_;
     std::size_t max_block_frames_{};
     double alpha_{};
+    double sample_rate_hz_{};
 };
 
 }  // namespace portable_dsp

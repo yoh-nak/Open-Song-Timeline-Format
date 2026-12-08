@@ -1018,6 +1018,8 @@ Los ejemplos autónomos de Python `OnePoleLowPass`, `Biquad` y `Fir` usan búfer
 
 La cadena autónoma de Python aplica paso bajo y anticipación a búferes izquierdo y derecho compartidos. Compensa la latencia inicial y escribe la cola pendiente para conservar el número de fotogramas, incluso si la entrada es más corta que la anticipación.
 
+El filtro paso bajo de C++ cambia el corte entre llamadas de procesamiento sin reasignar memoria ni perder el historial de cada canal. La prueba coteja los formatos entrelazado y planar con distintos bloques, comprueba el rechazo de valores no válidos y confirma que el reinicio conserva el nuevo corte. [Ejemplo de cambio de corte](../sdk/portable-dsp/README.md#change-the-low-pass-cutoff-while-processing-a-stream)
+
 El ejemplo con la biblioteca C++ instalada también encadena un paso bajo por canales y un limitador anticipado. Usa los búferes del anfitrión, vacía la salida pendiente y coincide con la referencia intercalada alineada en varios tamaños de bloque.
 
 La API C++ independiente ofrece descriptores tipados para el corte del paso bajo y el techo, la recuperación y la anticipación del limitador. La preparación usa esos límites numéricos y comprueba la configuración del flujo y los límites de memoria.

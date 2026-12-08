@@ -66,6 +66,48 @@ bool check_planar() {
            left[0] == left_output[0] && left[1] == left_output[1] && right == right_output;
 }
 
+bool check_cutoff_change() {
+    portable_dsp::OnePoleLowPass filter;
+    portable_dsp::OnePoleLowPass divided;
+    const portable_dsp::ProcessSpec spec{48000, 4, 2};
+    if (filter.set_cutoff(6000) || !filter.prepare(spec, 12000) || !divided.prepare(spec, 12000)) {
+        return false;
+    }
+    std::array<float, 8> interleaved{1, -0.5F, 0, 0, 0, 0, 0.25F, 0};
+    std::array<float, 4> left{1, 0, 0, 0.25F};
+    std::array<float, 4> right{-0.5F, 0, 0, 0};
+    float* first_planes[]{left.data(), right.data()};
+    float* second_planes[]{left.data() + 1, right.data() + 1};
+    float* last_planes[]{left.data() + 3, right.data() + 3};
+    if (!filter.process(interleaved.data(), 1) || !divided.process_planar(first_planes, 1, 2) ||
+        !filter.set_cutoff(6000) || !divided.set_cutoff(6000) ||
+        filter.set_cutoff(0) || filter.set_cutoff(24000) ||
+        filter.set_cutoff(std::numeric_limits<double>::quiet_NaN()) ||
+        filter.set_cutoff(std::numeric_limits<double>::infinity()) ||
+        !filter.process(interleaved.data() + 2, 3) || !divided.process_planar(second_planes, 2, 2) ||
+        !divided.process_planar(last_planes, 1, 2)) {
+        return false;
+    }
+    const double alpha = std::sqrt(3.0) - 1;
+    const double cosine = std::sqrt(0.5);
+    const double next_alpha = std::sqrt((1 - cosine) * (3 - cosine)) - (1 - cosine);
+    const double second = alpha * (1 - next_alpha);
+    const double third = second * (1 - next_alpha);
+    if (!close(left[1], second) || !close(left[2], third) ||
+        !close(left[3], third + next_alpha * (0.25 - third)) ||
+        !close(right[3], -0.5 * third * (1 - next_alpha))) {
+        return false;
+    }
+    for (std::size_t index = 0; index < left.size(); ++index) {
+        if (left[index] != interleaved[2 * index] || right[index] != interleaved[2 * index + 1]) {
+            return false;
+        }
+    }
+    filter.reset();
+    std::array<float, 2> after_reset{1, 0};
+    return filter.process(after_reset.data(), 1) && close(after_reset[0], next_alpha) && after_reset[1] == 0;
+}
+
 double measure_response(double sample_rate, double frequency) {
     portable_dsp::OnePoleLowPass filter;
     std::array<float, 4096> samples{};
@@ -102,7 +144,7 @@ bool check_frequency_response() {
 }  // namespace
 
 int main() {
-    if (!check_stream() || !check_planar() || !check_frequency_response()) {
+    if (!check_stream() || !check_planar() || !check_cutoff_change() || !check_frequency_response()) {
         std::fputs("One-pole low-pass verification failed.\n", stderr);
         return 1;
     }

@@ -63,6 +63,25 @@ int print_parameters(const char* rate_text) {
     return std::cout ? 0 : 1;
 }
 
+int retune_impulse() {
+    portable_dsp::OnePoleLowPass filter;
+    std::array<float, 4> samples{1, 0, 0, 0};
+    constexpr std::size_t change_frame = 1;
+    // End the first block at the event. Keep the same running instance.
+    if (!filter.prepare({sample_rate, samples.size(), 1}, cutoff) ||
+        !filter.process(samples.data(), change_frame) ||
+        !filter.set_cutoff(6000) ||
+        !filter.process(samples.data() + change_frame, samples.size() - change_frame)) {
+        std::fputs("The low-pass could not process the cutoff change.\n", stderr);
+        return 1;
+    }
+    std::cout.imbue(std::locale::classic());
+    for (std::size_t frame = 0; frame < samples.size(); ++frame) {
+        std::cout << frame << ' ' << samples[frame] << '\n';
+    }
+    return std::cout ? 0 : 1;
+}
+
 bool check_preparation_parameters() {
     using portable_dsp::OnePoleLowPass;
     using portable_dsp::ParameterUnit;
@@ -175,11 +194,14 @@ bool check_partitioned_render(const Stereo<Frames>& source, Stereo<Frames>& outp
 }  // namespace
 
 int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--retune") {
+        return retune_impulse();
+    }
     if (argc == 3 && std::string_view(argv[1]) == "--parameters") {
         return print_parameters(argv[2]);
     }
     if (argc != 1) {
-        std::fputs("Usage: portable_dsp_planar_effect_chain [--parameters SAMPLE_RATE_HZ]\n", stderr);
+        std::fputs("Usage: portable_dsp_planar_effect_chain [--parameters SAMPLE_RATE_HZ | --retune]\n", stderr);
         return 2;
     }
     if (!check_preparation_parameters()) {

@@ -1353,6 +1353,18 @@ Keep the instance for consecutive Float32 blocks. Use process for interleaved sa
 
 Prepare and reset outside the audio callback. Processing allocates no memory and returns false on invalid block arguments before updating samples or history. Pass finite samples and serialize calls on the same instance.
 
+### Change the low-pass cutoff while processing a stream
+
+In a C++ instrument or effect, split the block at the parameter change and call `OnePoleLowPass::set_cutoff(double cutoff_hz) noexcept` on the prepared instance between processing calls. It returns a Boolean. The new cutoff applies to the next frame and each channel retains its previous filter history. The update allocates no memory. The host chooses the sample offset and serializes the calls.
+
+The cutoff must be strictly between zero and half the prepared sample rate. An unprepared instance or an invalid cutoff returns false and preserves the filter state. Use `reset()` to clear history while retaining the current cutoff. Use `prepare()` when the stream configuration changes. This endpoint is part of the C++ API.
+
+```sh
+portable_dsp_planar_effect_chain --retune
+```
+
+The example feeds one impulse at 48 kHz. The first sample uses a 12 kHz cutoff. The following frames use 6 kHz and continue the impulse decay. The test compares the result to the expected response in both channels, including a switch from one-frame blocks to larger blocks. [C++ consumer](examples/standalone/filter_and_limit_stereo.cpp)
+
 <a name="apply-a-low-pass-to-a-pcm16-wav"></a>
 
 #### Apply a low-pass to a PCM16 or PCM24 WAV

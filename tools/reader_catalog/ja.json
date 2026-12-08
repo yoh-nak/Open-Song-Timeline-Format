@@ -1,4 +1,6 @@
 {
+  "Cutoff change example": "カットオフの変更例",
+  "The standalone C++ low-pass can change cutoff between processing calls without reallocating or losing channel history. Its test matches interleaved and planar processing with different block partitions, checks rejection of invalid cutoffs, and confirms that reset keeps the new cutoff.": "単体C++のローパスは、処理呼び出しの間に、メモリーの再確保やチャンネルごとの履歴の消去をせずにカットオフを変更できる。異なるブロック分割でのインターリーブとチャンネル別処理を照合し、範囲外のカットオフを拒否し、リセット後も新しいカットオフを使うことを確認する。",
   "The native WAV inspector and SVG renderer verified the same mixed-meter excerpt in 13 measurement windows. The resulting plot shows 6/8 at frame 0 and the excerpt boundary at frame 308571 on two channel panels.": "同じ拍子変更の試聴例を、現行のWAV検査ツールで13区間に分けて計測し、SVGを検証した。図には2つのチャンネルがあり、フレーム0に6/8、フレーム308,571に試聴範囲の終端を表示する。",
   "For the mixed-meter composition, Source Bars 2–5 of the standalone Core and Source Ticks 1920–7680 of the OSTFP yield the same 96 events. Windows compared direct and MCP output at block sizes 4096 and 257, with identical 308571-frame stereo PCM24 WAV bytes. The plot marker input places 6/8 at frame 0 and omits the meter at the exclusive end.": "拍子が変わる曲の作曲例では、単体Coreの第2〜5小節とOSTFPのSource Tick 1920〜7680から同じ96イベントが得られる。Windowsでは、ブロック長4096の直接レンダーと257のMCP経由で、ステレオ308,571フレームのPCM24 WAVがバイト単位で一致した。波形用マーカーデータではフレーム0に6/8を置き、範囲の終端から始まる拍子は含めない。",
   "Mixed-meter example": "拍子変更の例",

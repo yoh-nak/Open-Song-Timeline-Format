@@ -1013,6 +1013,8 @@ The standalone Python `OnePoleLowPass`, `Biquad` and `Fir` wrappers borrow separ
 
 The standalone Python planar chain runs low-pass and lookahead limiting on shared left and right buffers. It compensates startup latency and writes the pending tail to produce the input frame count, including clips shorter than the lookahead.
 
+The standalone C++ low-pass can change cutoff between processing calls without reallocating or losing channel history. Its test matches interleaved and planar processing with different block partitions, checks rejection of invalid cutoffs, and confirms that reset keeps the new cutoff. [Cutoff change example](../sdk/portable-dsp/README.md#change-the-low-pass-cutoff-while-processing-a-stream)
+
 The installed C++ example also composes planar low-pass and lookahead limiting. It uses host-owned buffers, drains the limiter’s pending output, and matches the frame-aligned interleaved reference across block sizes.
 
 The standalone C++ API exposes typed preparation descriptors for low-pass cutoff and sample-peak limiter ceiling, release and lookahead. The preparation code uses those numeric bounds and also checks the stream configuration and memory limits.

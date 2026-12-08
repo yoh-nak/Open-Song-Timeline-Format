@@ -1,4 +1,6 @@
 {
+  "C++のローパスで履歴を保ったままカットオフを変更する": "Change a C++ low-pass cutoff while preserving history",
+  "フィルターの同じインスタンスを使い、サンプル境界で12 kHzから6 kHzに変更した。変更後も前のサンプルの応答が続き、インターリーブとチャンネル別バッファーで出力が一致した。": "The same filter instance switched from 12 kHz to 6 kHz at a sample boundary. The previous sample's response continued after the change, with matching interleaved and planar output.",
   "拍子変更後の試聴を波形SVGで表示する": "Plot the mixed-meter audition as an SVG waveform",
   "現行のWAV検査ツールでステレオ音声を13区間に分けて計測した。SVGの2つのチャンネルに対して、6/8がフレーム0、試聴の終端がフレーム308,571に描かれることを確認した。": "The current WAV inspector measured stereo audio in 13 windows. The SVG has two channel panels, and its markers place 6/8 at frame 0 and the excerpt end at frame 308,571.",
   "単体Coreを直接処理したWAVと、OSTFPをローカルMCP経由で処理したWAVが、48 kHz・24-bit PCMのステレオ308,571フレームで一致した。選んだ6/8の小節頭はフレーム0のマーカーに対応する。": "Audition four composed bars after a meter change with Portable DSP",

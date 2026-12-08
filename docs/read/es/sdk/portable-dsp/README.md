@@ -1420,6 +1420,20 @@ Conserva la instancia para bloques Float32 consecutivos. Usa process para muestr
 
 Prepara y reinicia fuera de la devolución de llamada de audio. El procesamiento no asigna memoria y devuelve false si los argumentos del bloque no son válidos, antes de actualizar las muestras o el historial. Pasa muestras finitas y serializa las llamadas a una misma instancia.
 
+<a id="change-the-low-pass-cutoff-while-processing-a-stream"></a>
+
+### Cambiar el corte del filtro paso bajo durante el procesamiento
+
+En un instrumento o efecto C++, divide el bloque en el punto del cambio. Entre llamadas de procesamiento, usa `OnePoleLowPass::set_cutoff(double cutoff_hz) noexcept` en la instancia preparada. Devuelve un booleano. El corte cambia en la siguiente trama y cada canal conserva su historial. La llamada no asigna memoria. El host elige el desplazamiento y serializa las llamadas.
+
+El corte debe ser mayor que cero y menor que la mitad de la frecuencia de muestreo preparada. Una instancia sin preparar o un valor no válido devuelve `false` y conserva el estado. `reset()` borra el historial y conserva el corte. Usa `prepare()` para cambiar la configuración del flujo. El método pertenece a la API C++.
+
+```sh
+portable_dsp_planar_effect_chain --retune
+```
+
+El ejemplo procesa un impulso a 48 kHz. Usa un corte de 12 kHz en la primera trama y de 6 kHz desde la segunda, con decaimiento continuo. [Ejemplo C++](../../../../../sdk/portable-dsp/examples/standalone/filter_and_limit_stereo.cpp)
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### Aplicar un paso bajo a un WAV PCM16 o PCM24

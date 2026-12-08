@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C++のローパスで履歴を保ったままカットオフを変更する
+
+フィルターの同じインスタンスを使い、サンプル境界で12 kHzから6 kHzに変更した。変更後も前のサンプルの応答が続き、インターリーブとチャンネル別バッファーで出力が一致した。
+
 ## 拍子変更後の試聴を波形SVGで表示する
 
 現行のWAV検査ツールでステレオ音声を13区間に分けて計測した。SVGの2つのチャンネルに対して、6/8がフレーム0、試聴の終端がフレーム308,571に描かれることを確認した。
