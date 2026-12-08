@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2744
+[All entries](PROGRESS.md) · 2701–2745
+
+<a id="3-osの固定フィルター出力を配布検証で照合"></a>
+## Compare fixed-filter WAV outputs from three operating systems
+
+The distribution workflow records the same stereo source, fixed-filter previews and output WAVs on Linux, Windows and macOS. A separately built Linux library replays each output and compares the complete WAV bytes. On the local Windows machine, both installed libraries reproduced each other's output.
 
 <a id="保存した固定フィルターのプレビューを別プロセスで検証"></a>
 ## Verify a saved fixed-filter preview in another process

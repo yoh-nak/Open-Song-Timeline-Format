@@ -1,4 +1,7 @@
 {
+  "The distribution workflow captures a source WAV, both fixed-filter previews and both rendered excerpts on Linux, Windows and macOS. The replay job uses an independently built library to verify and compare the captures. Windows local replay matched two installed libraries. Hosted results are pending.": "分发工作流在 Linux、Windows 和 macOS 上保存同一个源 WAV、两种固定滤波的预览和两段渲染输出。重放任务使用单独构建的库验证并比较产物。本地 Windows 测试中的两个已安装库结果一致。托管任务结果待确认。",
+  "3 OSの固定フィルター出力を配布検証で照合": "比较三个操作系统的固定滤波 WAV 输出",
+  "配布検証に、Linux・Windows・macOSで同じステレオ素材と固定フィルターのプレビュー・出力WAVを保存する工程を追加した。別にビルドしたLinuxライブラリで各出力を再レンダーし、WAVの全バイトを比較する。手元のWindowsでは2つのライブラリ間で相互に再現できた。": "分发工作流在 Linux、Windows 和 macOS 上记录相同的立体声源、固定滤波预览和输出 WAV。单独构建的 Linux 库会重新渲染每项输出并核对 WAV 的全部字节。本地 Windows 上的两个已安装库能够互相重现输出。",
   "A separate command checks saved fixed-filter preview levels against the source and output PCM. An optional replay renders with an installed C library and compares the complete WAV bytes, including changes that leave peak and RMS intact.": "独立命令可将保存的固定滤波预览电平与输入输出 PCM 进行核对。可选的重放会用已安装的 C 库重新渲染并比较 WAV 的全部字节，涵盖峰值和 RMS 不变时的差异。",
   "保存した固定フィルターのプレビューを別プロセスで検証": "在另一进程中验证保存的固定滤波预览",
   "保存済みのプレビューJSONと入力・出力WAVから、指定区間と各窓のピークとRMSを再計算できるようにした。Portable DSPのライブラリを指定すると同条件で再レンダーし、出力WAVの全バイトを照合できる。": "保存的预览 JSON 以及输入输出 WAV 可用于重新计算所选区间及各窗口的峰值和 RMS。已安装的 Portable DSP 库可使用相同设置重新渲染并核对输出 WAV 的每个字节。",

@@ -1,4 +1,13 @@
 {
+  "portableDspFixedCutoffDistributionReplay": {
+    "status": "fixed-filter-distribution-capture-and-cross-build-replay-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "49bfad72e2dc3347c423376a4a1bbde7f0709059",
+    "source": ["sdk/portable-dsp/examples/c-api/fixed_filter_evidence.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Windows captured both filters from two installed C ABI builds and replayed each capture with the other build. Both captures reproduced four measurement windows and identical entire WAV hashes for each 771-frame stereo PCM24 excerpt. Replay rejected a modified fixture cutoff.",
+    "pending": "GitHub run 48158651011 for the previous milestone was queued. The new Windows, Linux and macOS capture jobs and independent Linux replay job are not yet verified. Formal release held.",
+    "next": "Check the hosted distribution capture and replay artifacts, then continue the next SDK capability in the coverage plan."
+  },
   "portableDspFixedCutoffOfflineVerification": {
     "status": "saved-fixed-filter-preview-and-wav-replay-verified-on-windows",
     "branch": "develop",

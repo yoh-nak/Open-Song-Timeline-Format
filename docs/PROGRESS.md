@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 3 OSの固定フィルター出力を配布検証で照合
+
+配布検証に、Linux・Windows・macOSで同じステレオ素材と固定フィルターのプレビュー・出力WAVを保存する工程を追加した。別にビルドしたLinuxライブラリで各出力を再レンダーし、WAVの全バイトを比較する。手元のWindowsでは2つのライブラリ間で相互に再現できた。
+
 ## 保存した固定フィルターのプレビューを別プロセスで検証
 
 保存済みのプレビューJSONと入力・出力WAVから、指定区間と各窓のピークとRMSを再計算できるようにした。Portable DSPのライブラリを指定すると同条件で再レンダーし、出力WAVの全バイトを照合できる。

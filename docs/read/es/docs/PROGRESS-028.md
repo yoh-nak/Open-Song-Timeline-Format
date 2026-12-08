@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2744
+[Todos los registros](PROGRESS.md) · 2701–2745
+
+<a id="3-osの固定フィルター出力を配布検証で照合"></a>
+## Comparar las salidas WAV de filtros fijos en tres sistemas operativos
+
+El flujo de distribución guarda la misma fuente estéreo, las vistas previas de los filtros fijos y los WAV de salida en Linux, Windows y macOS. Una biblioteca Linux compilada por separado vuelve a renderizar cada caso y compara el WAV completo. En el equipo Windows local, las dos bibliotecas instaladas reprodujeron la salida de la otra.
 
 <a id="保存した固定フィルターのプレビューを別プロセスで検証"></a>
 ## Verificar una vista previa guardada en otro proceso

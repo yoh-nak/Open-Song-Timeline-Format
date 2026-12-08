@@ -737,6 +737,8 @@ Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间�
 
 独立命令可将保存的固定滤波预览电平与输入输出 PCM 进行核对。可选的重放会用已安装的 C 库重新渲染并比较 WAV 的全部字节，涵盖峰值和 RMS 不变时的差异。
 
+分发工作流在 Linux、Windows 和 macOS 上保存同一个源 WAV、两种固定滤波的预览和两段渲染输出。重放任务使用单独构建的库验证并比较产物。本地 Windows 测试中的两个已安装库结果一致。托管任务结果待确认。
+
 增益计划预览测量处理前后的峰值和 RMS，并标出阶跃以及已完成斜坡的精确帧位置。Windows 验证了不同渲染块长度下实测 SVG 一致。 [增益计划的音频和实测图](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 乐句试听示例将已保存的 Portable DSP 增益曲线应用于一个选定轨道。它会核对设备所属的 Production Session 通道，也支持输出干声。 [试听应用已保存增益曲线的轨道](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-a-track-with-its-saved-gain-lane)

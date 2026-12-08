@@ -1119,11 +1119,18 @@ jobs:
           name: portable-dsp-gain-excerpt-linux
           path: ${{ runner.temp }}/portable-dsp/gain-excerpt-evidence
           if-no-files-found: error
-      - name: Capture the low-pass excerpt comparison
+      - name: Capture the cutoff-plan and fixed-filter excerpts
         run: |
           work="$RUNNER_TEMP/portable-dsp"
           python -S "$work/c-consumer/low_pass_excerpt_evidence.py" capture \
             "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/low-pass-excerpt-evidence"
+          python -S "$work/c-consumer/fixed_filter_evidence.py" capture \
+            "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/fixed-filter-evidence"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-fixed-filter-capture-linux
+          path: ${{ runner.temp }}/portable-dsp/fixed-filter-evidence
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-low-pass-excerpt-linux
@@ -1376,7 +1383,7 @@ jobs:
           name: portable-dsp-gain-excerpt-${{ matrix.os }}
           path: ${{ runner.temp }}/portable-dsp-wav/gain-excerpt-evidence
           if-no-files-found: error
-      - name: Capture the low-pass excerpt comparison
+      - name: Capture the cutoff-plan and fixed-filter excerpts
         shell: pwsh
         env:
           PORTABLE_DSP_LIBRARY: ${{ matrix.library }}
@@ -1388,6 +1395,14 @@ jobs:
           python -S (Join-Path $source.FullName 'examples/c-api/low_pass_excerpt_evidence.py') capture `
             (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) `
             (Join-Path $work 'low-pass-excerpt-evidence')
+          python -S (Join-Path $source.FullName 'examples/c-api/fixed_filter_evidence.py') capture `
+            (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) `
+            (Join-Path $work 'fixed-filter-evidence')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-fixed-filter-capture-${{ matrix.os }}
+          path: ${{ runner.temp }}/portable-dsp-wav/fixed-filter-evidence
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-low-pass-excerpt-${{ matrix.os }}
@@ -1471,6 +1486,10 @@ jobs:
         with:
           pattern: portable-dsp-low-pass-excerpt-*
           path: ${{ runner.temp }}/low-pass-excerpts
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: portable-dsp-fixed-filter-capture-*
+          path: ${{ runner.temp }}/fixed-filter-excerpts
       - name: Build an independent C ABI library for replay
         shell: bash
         run: |
@@ -1511,6 +1530,24 @@ jobs:
         with:
           name: portable-dsp-low-pass-excerpt-verification
           path: ${{ runner.temp }}/low-pass-excerpt-verification
+          if-no-files-found: error
+          overwrite: true
+      - name: Replay the fixed-filter excerpts from three platforms
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/fixed-filter-excerpts"
+          reports="$RUNNER_TEMP/fixed-filter-verification"
+          library="$RUNNER_TEMP/sidechain-replay-build/libportable_dsp_c.so"
+          mkdir "$reports"
+          for platform in linux windows-2022 macos-15; do
+            python -S sdk/portable-dsp/examples/c-api/fixed_filter_evidence.py replay \
+              "$library" "$work/portable-dsp-fixed-filter-capture-$platform" > "$reports/$platform.json"
+            cmp "$reports/linux.json" "$reports/$platform.json"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-fixed-filter-replays
+          path: ${{ runner.temp }}/fixed-filter-verification
           if-no-files-found: error
           overwrite: true
       - name: Compare and re-render all retained sidechain measurements

@@ -1,4 +1,6 @@
 {
+  "3 OSの固定フィルター出力を配布検証で照合": "Compare fixed-filter WAV outputs from three operating systems",
+  "配布検証に、Linux・Windows・macOSで同じステレオ素材と固定フィルターのプレビュー・出力WAVを保存する工程を追加した。別にビルドしたLinuxライブラリで各出力を再レンダーし、WAVの全バイトを比較する。手元のWindowsでは2つのライブラリ間で相互に再現できた。": "The distribution workflow records the same stereo source, fixed-filter previews and output WAVs on Linux, Windows and macOS. A separately built Linux library replays each output and compares the complete WAV bytes. On the local Windows machine, both installed libraries reproduced each other's output.",
   "保存した固定フィルターのプレビューを別プロセスで検証": "Verify a saved fixed-filter preview in another process",
   "保存済みのプレビューJSONと入力・出力WAVから、指定区間と各窓のピークとRMSを再計算できるようにした。Portable DSPのライブラリを指定すると同条件で再レンダーし、出力WAVの全バイトを照合できる。": "A saved preview JSON file and the input and output WAVs can be used to recalculate peak and RMS for the selected range and each window. An installed Portable DSP library can replay the same settings and verify every byte of the output WAV.",
   "プレビューから入力WAVのSHA-256、フィルター種別、カットオフ、フレーム範囲を取得し、書き出し時に照合できるようにした。設定や素材が違う場合は出力せず、処理後の公開直前にも素材が変わっていないことを確認する。": "A preview can return the input WAV SHA-256, filter, cutoff and frame range for comparison at export. The destination is left unpublished if the source or settings differ, and the writer checks again for source changes immediately before publishing.",
