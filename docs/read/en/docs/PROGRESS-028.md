@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2703
+[All entries](PROGRESS.md) · 2701–2704
+
+<a id="tool参照の文書宣言を60のmanifestスキーマに照合"></a>
+## Check the Tool reference declaration against the 6.0 Manifest schema
+
+The same test document was declared as existing metadata and with a new role. Both the candidate schema and the public schema layout were checked. The comparison records validation and byte preservation conditions for title edits using the optional metadata approach.
 
 <a id="ostfpのtool参照を格納する文書種別の互換性を比較"></a>
 ## Compare OSTFP companion descriptors for Tool references

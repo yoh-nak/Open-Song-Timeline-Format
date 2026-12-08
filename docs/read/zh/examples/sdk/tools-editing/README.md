@@ -1279,6 +1279,10 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 草案建议在可选 metadata 下定义专用 family。未来写入器可核验 family、项目 ID 和成员摘要，并在无关的 Score 编辑中保留成员原始字节。现有标题写入器拒绝保存所测包并保留原件。family 和写入契约仍属草案。
 
+候选版及公开布局中的 Manifest 架构接受 metadata 角色下的实验 family，并拒绝新的 toolReferences 角色。语法允许设置 required。提议的工具配置要求 required false，以便包能够携带当前不可用工具的设置。
+
+初步的标题编辑契约要求只有一份已知的伴随文档，其声明的 family 和版本相符，角色为可选 metadata，项目 ID 匹配且成员摘要通过验证。写入器应保留文档字节及其声明，并更新编辑后的 Score 摘要。范围外的不透明文档继续遵循现有写入规则。这项实验保持已发布架构和写入行为。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

@@ -1,4 +1,6 @@
 {
+  "Tool参照の文書宣言を6.0のManifestスキーマに照合": "Check the Tool reference declaration against the 6.0 Manifest schema",
+  "同じ試験用文書を既存のmetadataと新しいroleで宣言し、候補スキーマと公開用スキーマ配置の両方で検査した。任意のmetadataを使う案に必要な文書の検証と、曲名編集時に原本を保持する書き込み条件を整理した。": "The same test document was declared as existing metadata and with a new role. Both the candidate schema and the public schema layout were checked. The comparison records validation and byte preservation conditions for title edits using the optional metadata approach.",
   "OSTFPのTool参照を格納する文書種別の互換性を比較": "Compare OSTFP companion descriptors for Tool references",
   "現行の両SDKは、Tool参照をmetadataの未知のfamilyとして格納した試験パッケージを開ける。新しいroleを直接指定した試験パッケージは開けない。既存リーダーとの互換性を保つ案として、任意のmetadataに専用familyを定義する方針を草案に記録した。": "Both current SDKs can open a test package carrying Tool references as an unknown metadata family. They reject a test package with a new role. The draft records an optional metadata document with a dedicated family as the compatibility proposal.",
   "OSTFPのTool参照をプロジェクトIDと文書ハッシュで照合": "Match OSTFP Tool references with the project ID and document digest",

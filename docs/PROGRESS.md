@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Tool参照の文書宣言を6.0のManifestスキーマに照合
+
+同じ試験用文書を既存のmetadataと新しいroleで宣言し、候補スキーマと公開用スキーマ配置の両方で検査した。任意のmetadataを使う案に必要な文書の検証と、曲名編集時に原本を保持する書き込み条件を整理した。
+
 ## OSTFPのTool参照を格納する文書種別の互換性を比較
 
 現行の両SDKは、Tool参照をmetadataの未知のfamilyとして格納した試験パッケージを開ける。新しいroleを直接指定した試験パッケージは開けない。既存リーダーとの互換性を保つ案として、任意のmetadataに専用familyを定義する方針を草案に記録した。

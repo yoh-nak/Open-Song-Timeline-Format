@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2703
+[Todos los registros](PROGRESS.md) · 2701–2704
+
+<a id="tool参照の文書宣言を60のmanifestスキーマに照合"></a>
+## Verificar la declaración de referencias con el esquema Manifest 6.0
+
+El mismo documento de prueba se declaró con metadata y con un rol nuevo. Se comprobaron tanto el esquema candidato como la disposición pública. La comparación recoge las condiciones de validación y conservación de bytes al editar el título mediante metadata opcional.
 
 <a id="ostfpのtool参照を格納する文書種別の互換性を比較"></a>
 ## Comparar descriptores de documentos OSTFP para referencias de herramientas

@@ -1279,6 +1279,10 @@ python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v を実行�
 
 草案では、任意のmetadataに専用familyを持たせることを提案する。将来のライターではfamily、プロジェクトID、メンバーのハッシュを確認し、無関係なScore編集で参照の原本を保持できる。現行のタイトルライターは試験したパッケージの保存を拒否し、原本を保持する。familyと書き込み契約は草案段階。
 
+候補版と公開用配置のManifestスキーマは、metadataの試験用familyを受け入れ、新しい toolReferences roleを拒否する。required の指定は構文上許可されている。提案するToolプロファイルでは、未導入Toolの設定もパッケージで運べるよう、required false を条件にする。
+
+曲名編集の最初の契約では、宣言したfamily・versionに合う既知の付随文書が一件だけあり、任意のmetadataで、プロジェクトIDとメンバーのハッシュが一致することをライターの条件とする。文書のバイト列と宣言を保持し、編集したScoreのハッシュを更新する。範囲外の不透明文書には現行の書き込み方針を適用する。今回の試験は公開済みスキーマとライターの挙動を維持する。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

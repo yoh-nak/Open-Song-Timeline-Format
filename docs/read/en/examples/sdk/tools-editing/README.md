@@ -1225,6 +1225,10 @@ The compatibility test compares an experimental OSTF-Tool-References family unde
 
 The draft recommendation is optional metadata with a dedicated family. A future writer could validate the family, project ID and member digest and preserve the original member during unrelated Score edits. The current title writers refuse all of the tested packages and leave the originals intact. The family and write contract remain proposals.
 
+The candidate and public-layout Manifest schema checks accept the experimental family with role metadata and reject the new toolReferences role. They also accept a required flag syntactically. The proposed Tool profile would require required false so the package can carry settings for unavailable Tools.
+
+For an initial title-edit contract, a writer would require a single known companion with the declared family and version, optional metadata role, matching project ID and verified member digest. It would leave both the companion bytes and its declaration intact and update the edited Score digest. Opaque documents outside that scope keep the existing writer policy. The experiment leaves the published schema and writer behavior intact.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

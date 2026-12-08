@@ -2308,6 +2308,20 @@ const editedFormatting = ByteSequence.capture(
   Buffer.concat([Buffer.from(supplementBytes.copyBytes()), Buffer.from("\n")]), migrationLimits.maxExpandedBytes,
 );
 const supplementReserved = new Set(["mimetype", "manifest.json", supplementView.scorePath]);
+// Compare existing Manifest descriptor rules with the draft Tools companion proposal.
+const toolReferences = { ...supplement, role: "metadata", family: "OSTF-Tool-References", version: "1", required: false };
+for (const [descriptor, accepted, label] of [
+  [toolReferences, true, "Optional Tool references under the existing metadata role"],
+  [{ ...toolReferences, required: true }, true, "Required opaque metadata is representable"],
+  [{ ...toolReferences, role: "toolReferences" }, false, "A new Tool references role needs a Manifest change"],
+]) {
+  const declaration = { ...originalDspManifest, documents: originalDspManifest.documents.map(
+    row => row.path === supplement.path ? descriptor : row,
+  ) };
+  check("ostfp-manifest", declaration, accepted, label);
+}
+console.log("Compared draft Tool reference descriptors in the candidate and public-layout Manifest schemas.");
+
 for (const [descriptor, data, schemaAccepts, label, expectedCode] of [
   [{ ...supplement, family: "Example-Unknown-Supplement" }, supplementBytes, true, "Unknown supplement requires preservation"],
   [{ ...supplement, required: true }, supplementBytes, false, "Required supplement"],

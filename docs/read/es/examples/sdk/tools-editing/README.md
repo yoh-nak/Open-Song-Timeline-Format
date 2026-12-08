@@ -1279,6 +1279,10 @@ La prueba compara la familia experimental OSTF-Tool-References bajo metadata con
 
 El borrador recomienda metadata opcional con una familia propia. Un futuro escritor podría validar la familia, el ID de proyecto y el resumen del miembro, y conservar el miembro original al editar otras partes del Score. Los escritores de títulos actuales rechazan los paquetes probados y conservan los originales. La familia y el contrato de escritura siguen siendo propuestas.
 
+Los esquemas Manifest de la versión candidata y la disposición pública aceptan la familia experimental con el rol metadata y rechazan el rol nuevo toolReferences. La sintaxis también admite required. El perfil propuesto exigiría required false para conservar los ajustes de herramientas no disponibles.
+
+Para una primera regla de edición de títulos, el escritor exigiría un único documento reconocido con la familia y versión declaradas, el rol opcional metadata, el ID de proyecto correspondiente y el resumen del miembro verificado. Conservaría tanto los bytes como la declaración del documento y actualizaría el resumen del Score editado. Los documentos opacos fuera de ese alcance mantienen la política de escritura existente. El experimento conserva el esquema publicado y el comportamiento del escritor.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 
