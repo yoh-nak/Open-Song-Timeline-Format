@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2601–2631
+[全部记录](PROGRESS.md) · 2601–2632
+
+<a id="保存済みサイドチェイン試験を全種類再レンダーする"></a>
+## 重新渲染全部已保存的侧链测试
+
+另行构建的 Portable DSP 库重新渲染检测声道切换、固定和自动化 PCM16，以及 8,201 帧的 PCM24。36 次渲染均与在 GitHub 保存的 Linux 和 Windows WAV 一致，较早的 Linux 产物也通过了 6 次重放。WAV 保持原样时，只修改报告中的补偿增益也能在 PCM16 和 PCM24 中被检测出来。
 
 <a id="githubのlinuxとwindowsの成果物を別ライブラリで再レンダーする"></a>
 ## 用另一套库重放 GitHub 上的 Linux 和 Windows 产物

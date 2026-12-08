@@ -1,4 +1,13 @@
 {
+  "portableDspFullSidechainReplay": {
+    "status": "all-retained-sidechain-reports-replayed-from-linux-and-windows",
+    "branch": "develop",
+    "baseCommit": "7b43d3b7cc88a259af729c4fcda976a8a2eeb8d0",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
+    "verification": "The separate Windows DLL reproduced all 36 renders from the Linux and Windows artifacts of run 48052845790, including short fixed and automated PCM16 at block lengths 1 and 2 and 8201-frame PCM24 at 257 and 4096. An earlier Linux capture without handoff cases also passed six renders. Changing makeup gain in either a fixed PCM16 or the long PCM24 report with the WAV left intact was rejected by fresh replay.",
+    "pending": "Hosted full replay of all three platforms, independent DAW testing and formal release remain pending.",
+    "next": "Check portable-dsp-sidechain-comparison for fullReplay.renderCount = 54 and validate the reports and block lists for each producing platform."
+  },
   "portableDspIndependentDetectorHandoffReplay": {
     "status": "separate-library-replay-verified-on-windows",
     "branch": "develop",

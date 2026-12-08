@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2631
+[Todos los registros](PROGRESS.md) · 2601–2632
+
+<a id="保存済みサイドチェイン試験を全種類再レンダーする"></a>
+## Volver a renderizar todos los casos guardados de cadena lateral
+
+Una biblioteca de Portable DSP compilada por separado vuelve a renderizar el cambio de detector, PCM16 fijo y automatizado, y PCM24 de 8.201 tramas. Las 36 renderizaciones coincidieron con los WAV de Linux y Windows guardados en GitHub. Otras seis coincidieron con una captura anterior de Linux. Cambiar solo la ganancia de compensación del informe se detectó tanto en PCM16 como en PCM24.
 
 <a id="githubのlinuxとwindowsの成果物を別ライブラリで再レンダーする"></a>
 ## Volver a renderizar los artefactos de GitHub de Linux y Windows con otra biblioteca

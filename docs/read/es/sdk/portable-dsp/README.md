@@ -1114,6 +1114,8 @@ La captura de distribución conserva los WAV de ambos detectores, los informes c
 
 Añade `--replay-handoff-library BIBLIOTECA` para volver a renderizar las cuatro combinaciones con los ajustes guardados en bloques de 1, 2 y 3 tramas. El resumen identifica por separado la biblioteca usada para repetir la prueba y la que generó cada captura.
 
+Usa `--replay-library BIBLIOTECA` para renderizar también las capturas PCM16 cortas con bloques de 1 y 2 tramas y la captura PCM24 de 8.201 tramas con bloques de 257 y 4.096. Una captura completa se vuelve a renderizar 18 veces. `freshReplayBlocks` enumera los tamaños de bloque por informe.
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

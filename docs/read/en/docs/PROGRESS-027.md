@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2631
+[All entries](PROGRESS.md) · 2601–2632
+
+<a id="保存済みサイドチェイン試験を全種類再レンダーする"></a>
+## Re-render every retained sidechain case
+
+A separately built Portable DSP library now re-renders the detector handoff, fixed and automated PCM16, and 8,201-frame PCM24. All 36 renders matched the saved Linux and Windows GitHub WAVs. Six renders also matched an earlier Linux capture. Changing only the report’s makeup gain while retaining the WAV was detected in both PCM16 and PCM24.
 
 <a id="githubのlinuxとwindowsの成果物を別ライブラリで再レンダーする"></a>
 ## Re-render the Linux and Windows GitHub artifacts with a separate library

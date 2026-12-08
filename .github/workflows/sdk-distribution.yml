@@ -1285,7 +1285,7 @@ jobs:
           cmake -S sdk/portable-dsp -B "$RUNNER_TEMP/sidechain-replay-build" \
             -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON
           cmake --build "$RUNNER_TEMP/sidechain-replay-build" --target portable_dsp_c --parallel 2
-      - name: Compare all three captures and re-render the detector handoff
+      - name: Compare and re-render all retained sidechain measurements
         shell: bash
         run: |
           work="$RUNNER_TEMP/sidechain-measurements"
@@ -1293,7 +1293,7 @@ jobs:
             --require-pcm24-automation \
             --require-detector-handoff \
             --require-library-replays \
-            --replay-handoff-library "$RUNNER_TEMP/sidechain-replay-build/libportable_dsp_c.so" \
+            --replay-library "$RUNNER_TEMP/sidechain-replay-build/libportable_dsp_c.so" \
             --require-source-commit "$GITHUB_SHA" \
             --require-platform Linux --require-platform Windows --require-platform Darwin \
             "$work/portable-dsp-sidechain-measurement-linux" \

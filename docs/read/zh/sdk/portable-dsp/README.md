@@ -1114,6 +1114,8 @@ CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE
 
 加入 `--replay-handoff-library LIBRARY`，从保存的设置按 1、2、3 帧分块重新渲染四种组合。摘要分别记录用于此次重放的库和最初生成各份产物的库。
 
+使用 `--replay-library LIBRARY` 还会重放短 PCM16 测试和 8,201 帧的 PCM24 测试，分块分别为 1、2 帧和 257、4,096 帧。完整产物会重新渲染 18 次，`freshReplayBlocks` 记录各报告采用的分块长度。
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
