@@ -1,4 +1,13 @@
 {
+  "portableDspExportedGainExcerptEvidence": {
+    "status": "saved-gain-excerpt-archive-replayed-on-windows",
+    "branch": "develop",
+    "baseCommit": "6bd896935af09afb86a6c070ca6bd4b0c1ccf6b1",
+    "source": [".github/workflows/sdk-distribution.yml", "examples/sdk/test_plan_portable_gain.py", "docs/MUSIC_GENERATION_ENGINE.md"],
+    "verification": "The full Windows saved-gain suite retained the checked MCP preview and render, three WAVs, the plan and their SHA-256 manifest. An independent Windows C ABI library matched the archived preview and 12-frame excerpt WAV byte for byte at a different block length. The manifest matched all files and the original project fixture. Four-language reader checks passed.",
+    "pending": "Hosted artifact uploads and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the distribution artifacts on Linux, macOS and Windows and compare their saved gain excerpts."
+  },
   "portableDspCheckedGainPreviewRender": {
     "status": "gain-preview-input-identities-verified-on-windows",
     "branch": "develop",

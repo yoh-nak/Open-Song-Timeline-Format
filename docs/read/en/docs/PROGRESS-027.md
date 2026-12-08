@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2661
+[All entries](PROGRESS.md) · 2601–2662
+
+<a id="ostfpゲイン抜粋の再現用ファイルを配布試験に残す"></a>
+## Retain the saved gain excerpt as distribution replay evidence
+
+The distribution tests now retain the WAVs, plan, preview, render result and checked input identities from the external MCP gain excerpt. The archive records the SHA-256 of each file.
 
 <a id="確認済みのゲインプレビューから書き出す"></a>
 ## Render from a checked gain preview

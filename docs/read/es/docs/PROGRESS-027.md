@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2661
+[Todos los registros](PROGRESS.md) · 2601–2662
+
+<a id="ostfpゲイン抜粋の再現用ファイルを配布試験に残す"></a>
+## Conservar el extracto de ganancia como evidencia de distribución
+
+Las pruebas de distribución guardan los WAV, el plan, la vista previa, el resultado del renderizado y las identidades verificadas del extracto por MCP externo. El archivo registra el SHA-256 de cada fichero.
 
 <a id="確認済みのゲインプレビューから書き出す"></a>
 ## Renderizar desde una vista previa de ganancia comprobada

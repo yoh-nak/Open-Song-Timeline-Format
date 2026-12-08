@@ -1,4 +1,7 @@
 {
+  "OSTFPゲイン抜粋の再現用ファイルを配布試験に残す": "在发行测试中保留增益片段的重放文件",
+  "外部MCPで検証したゲイン抜粋について、WAV、計画、プレビューと書き出しの結果、照合に使った入力情報を配布試験のアーカイブに含めるようにした。アーカイブの各ファイルにはSHA-256を記録する。": "发行测试会保留外部 MCP 验证的增益片段，包括 WAV、计划、预览、渲染结果和经检查的输入标识。归档记录每个文件的 SHA-256。",
+  "Distribution jobs retain the saved OSTFP gain excerpt as a standalone replay archive with the exported plan, WAVs, measured preview, render result and per-file SHA-256 identities.": "发行测试将保存的 OSTFP 增益片段保留为独立重放归档，其中包含导出的计划、WAV、测量预览、渲染结果及各文件的 SHA-256。",
   "確認済みのゲインプレビューから書き出す": "根据已检查的增益预览进行渲染",
   "ゲインプレビューの結果に、WAVと計画のSHA-256および選択フレーム範囲を返せるようにした。レンダーで同じ情報を渡すと入力を照合する。Windowsでファイル、計画、範囲の違いを拒否し、確定直前にWAVを変更した試験でも一時出力を破棄した。": "增益预览可返回 WAV 与计划的 SHA-256 及选中帧范围。渲染可要求相同的输入。Windows 测试拒绝了变化的文件、计划和范围，并在发布前 WAV 发生变化时清除了暂存输出。",
   "Gain preview can bind a subsequent render to the same WAV, gain plan and effective frame range. The renderer checks the identities and checks the file again before publishing. Windows verified stale-input rejection and staged-output cleanup.": "增益预览可将后续渲染绑定到相同的 WAV、增益计划及实际帧范围。渲染前会核对标识，发布前再检查文件。Windows 验证了变更的拒绝和暂存输出的清除。",

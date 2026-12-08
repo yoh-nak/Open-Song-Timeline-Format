@@ -442,6 +442,12 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBR
 
 For MCP, pass the exported JSON as `gainPlan` to `portable_dsp_wav_preview_gain_plan` or `portable_dsp_wav_gain_plan`, with `startFrame: 48` and `frameCount: 12`. The reference test opens only the WAV in the separate adapter directory and checks the three preview windows and the saved PCM24 excerpt against the full render.
 
+The distribution jobs retain this example as `portable-dsp-gain-excerpt-*`. The archive includes `gain-plan.json`, the source, full render and excerpt WAVs, the MCP reports and `input-identities.json`. The `capture.json` manifest records each file's SHA-256. Run the following command to reproduce the saved excerpt from an extracted `capture` directory.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY capture/source.wav replay.wav --gain-plan capture/gain-plan.json --start-frame 48 --frame-count 12 --expected-input-identities capture/input-identities.json --reject-clipping
+```
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### Audition a track with its saved gain lane

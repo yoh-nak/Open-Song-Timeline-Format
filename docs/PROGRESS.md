@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPゲイン抜粋の再現用ファイルを配布試験に残す
+
+外部MCPで検証したゲイン抜粋について、WAV、計画、プレビューと書き出しの結果、照合に使った入力情報を配布試験のアーカイブに含めるようにした。アーカイブの各ファイルにはSHA-256を記録する。
+
 ## 確認済みのゲインプレビューから書き出す
 
 ゲインプレビューの結果に、WAVと計画のSHA-256および選択フレーム範囲を返せるようにした。レンダーで同じ情報を渡すと入力を照合する。Windowsでファイル、計画、範囲の違いを拒否し、確定直前にWAVを変更した試験でも一時出力を破棄した。

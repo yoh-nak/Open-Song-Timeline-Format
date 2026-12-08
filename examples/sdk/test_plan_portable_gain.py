@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Exercise an OSTFP gain plan against an installed, OSTF-independent DSP library."""
 
+from argparse import ArgumentParser
 from array import array
 import asyncio
 from contextlib import AsyncExitStack
@@ -11,6 +12,7 @@ import json
 import math
 from pathlib import Path
 import runpy
+from shutil import copyfile
 from struct import unpack
 import subprocess
 import sys
@@ -25,6 +27,7 @@ GAIN = HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api"
 sys.path.insert(0, str(GAIN))
 from portable_dsp_delay_inspect_mcp import call, connect_processor
 from portable_dsp_gain_smoother import GainEvent, GainSmoother
+from portable_dsp_wav_identity import native_binary_identity
 
 
 def encode(value):
@@ -348,11 +351,12 @@ async def check_exported_gain_excerpt(library, source, plan, rendered_pcm):
         client = await connect_processor(stack, library, directory)
         files = set(directory.iterdir())
         observed = await call(client, "portable_dsp_wav_preview_gain_plan", request | {
-            "blockFrames": 3, "framesPerWindow": 5,
+            "blockFrames": 3, "framesPerWindow": 5, "includeInputIdentities": True,
         })
         assert set(directory.iterdir()) == files
         receipt = await call(client, "portable_dsp_wav_gain_plan", request | {
             "destination": "gain-excerpt.wav", "blockFrames": 7, "rejectClipping": True,
+            "expectedInputIdentities": observed["inputIdentities"],
         })
     assert (observed["sourceFrames"], observed["startFrame"], observed["frameCount"]) == (268, start, count)
     assert [(row["startFrame"], row["frames"]) for row in observed["windows"]] == [(48, 5), (53, 5), (58, 2)]
@@ -373,9 +377,10 @@ async def check_exported_gain_excerpt(library, source, plan, rendered_pcm):
             assert row["afterRmsLinear"][channel] == math.sqrt(sum(value**2 for value in window) / length) / 2**23
     assert source.read_bytes() == source_bytes
     print("Exported OSTFP gain plan: external MCP preview and WAV excerpt matched across the tempo change.")
+    return observed, receipt
 
 
-def check_linear(library, lane, directory):
+def check_linear(library, lane, directory, *, excerpt_evidence=None):
     original = (HERE / "portable-gain-linear.ostfp").read_bytes()
     assert original == make_fixture(interpolation="linear", tempo_change=True)
     project = directory / "portable-gain-linear.ostfp"
@@ -437,7 +442,25 @@ def check_linear(library, lane, directory):
     for offset, sample in enumerate(clipped_samples):
         integer = int.from_bytes(pcm[offset * 3:offset * 3 + 3], "little", signed=True)
         assert abs(integer - sample * scale) <= 0.5
-    asyncio.run(check_exported_gain_excerpt(library, source_wav, clipped, pcm))
+    preview, excerpt = asyncio.run(check_exported_gain_excerpt(library, source_wav, clipped, pcm))
+    assert project.read_bytes() == original
+    if excerpt_evidence is not None:
+        excerpt_evidence.mkdir()
+        for name, path in (("gain-plan.json", gain_path), ("source.wav", source_wav), ("full-render.wav", filtered_wav),
+                           ("gain-excerpt.wav", wav_directory / "gain-excerpt.wav")):
+            copyfile(path, excerpt_evidence / name)
+        for name, report in (("preview.json", preview), ("render.json", excerpt),
+                             ("input-identities.json", preview["inputIdentities"])):
+            (excerpt_evidence / name).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        files = {}
+        for path in sorted(excerpt_evidence.iterdir()):
+            data = path.read_bytes()
+            files[path.name] = {"byteLength": len(data), "sha256": sha256(data).hexdigest()}
+        capture = {
+            "version": 1, "sourceProject": {"name": project.name, "sha256": sha256(original).hexdigest()},
+            "library": native_binary_identity(library), "files": files,
+        }
+        (excerpt_evidence / "capture.json").write_text(json.dumps(capture, indent=2) + "\n", encoding="utf-8")
     print(f"Clipped linear gain matched 268 frames from exact origin 1125/7 with Float32 error {error:.3g}.")
     print("The standalone WAV tool applied the emitted plan to PCM24 without reading the OSTFP.")
 
@@ -1537,7 +1560,7 @@ def check_multi_source_bus(library, directory, lane):
     print("Mixer preflight matched possible source ranges through direct, Send and nested Bus paths without writing audio.")
 
 
-def check(library, inspector):
+def check(library, inspector, *, excerpt_evidence=None):
     script = HERE / "plan-portable-gain.py"
     prepare = runpy.run_path(str(script))["prepare_gain_plan"]
     lane = "lead-gain-envelope"
@@ -1549,7 +1572,7 @@ def check(library, inspector):
         plan = json.loads(subprocess.check_output([sys.executable, script, project, lane, "--source-ticks", "1", "10"],
                                                   timeout=30))
         assert project.read_bytes() == original
-        check_linear(library, lane, Path(directory))
+        check_linear(library, lane, Path(directory), excerpt_evidence=excerpt_evidence)
         check_audio_region_gain(library, Path(directory), lane)
         check_audio_track_gain(library, Path(directory), lane)
         check_multi_source_bus(library, Path(directory), lane)
@@ -1575,6 +1598,13 @@ def check(library, inspector):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or not __debug__:
-        raise SystemExit("usage: python test_plan_portable_gain.py SHARED_LIBRARY WAV_INSPECTOR")
-    check(*(Path(argument).resolve(strict=True) for argument in sys.argv[1:]))
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("library", type=Path)
+    parser.add_argument("inspector", type=Path)
+    parser.add_argument("--excerpt-evidence", type=Path, help="Retain the verified excerpt and its inputs in a new directory.")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("Run the reference tests with assertions enabled.")
+    if args.excerpt_evidence is not None and args.excerpt_evidence.exists():
+        parser.error("The evidence directory must be new.")
+    check(args.library.resolve(strict=True), args.inspector.resolve(strict=True), excerpt_evidence=args.excerpt_evidence)

@@ -1,4 +1,6 @@
 {
+  "OSTFPゲイン抜粋の再現用ファイルを配布試験に残す": "Retain the saved gain excerpt as distribution replay evidence",
+  "外部MCPで検証したゲイン抜粋について、WAV、計画、プレビューと書き出しの結果、照合に使った入力情報を配布試験のアーカイブに含めるようにした。アーカイブの各ファイルにはSHA-256を記録する。": "The distribution tests now retain the WAVs, plan, preview, render result and checked input identities from the external MCP gain excerpt. The archive records the SHA-256 of each file.",
   "確認済みのゲインプレビューから書き出す": "Render from a checked gain preview",
   "ゲインプレビューの結果に、WAVと計画のSHA-256および選択フレーム範囲を返せるようにした。レンダーで同じ情報を渡すと入力を照合する。Windowsでファイル、計画、範囲の違いを拒否し、確定直前にWAVを変更した試験でも一時出力を破棄した。": "Gain preview can return SHA-256 for the WAV and plan together with the selected frame range. Rendering can require the same inputs. Windows rejected changed files, plans and ranges and discarded a staged output when the WAV changed just before publication.",
   "保存したOSTFPのゲイン計画を外部ツールで区間再現する": "Replay an excerpt from saved OSTFP gain automation in an external tool",

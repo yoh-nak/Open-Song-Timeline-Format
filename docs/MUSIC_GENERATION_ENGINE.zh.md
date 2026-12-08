@@ -419,6 +419,12 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBR
 
 在 MCP 中，将导出的 JSON 作为 `gainPlan` 传给 `portable_dsp_wav_preview_gain_plan` 或 `portable_dsp_wav_gain_plan`，并指定 `startFrame: 48` 和 `frameCount: 12`。参考测试在单独的适配器目录中打开 WAV，并将三个预览区间及写出的 PCM24 片段与完整渲染结果比较。
 
+发行测试将这个示例保存为 `portable-dsp-gain-excerpt-*`。归档包含计划、输入 WAV、完整渲染及片段 WAV、MCP 报告和 `input-identities.json`。`capture.json` 记录每个文件的 SHA-256。解压到 `capture` 后，可运行以下命令复现片段。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY capture/source.wav replay.wav --gain-plan capture/gain-plan.json --start-frame 48 --frame-count 12 --expected-input-identities capture/input-identities.json --reject-clipping
+```
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### 试听应用已保存增益曲线的轨道

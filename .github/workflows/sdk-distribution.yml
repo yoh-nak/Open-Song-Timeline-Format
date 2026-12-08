@@ -993,7 +993,8 @@ jobs:
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/test_render_phrase_excerpt_mcp.py \
             "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/consumer-build/portable_dsp_wav_gain"
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/test_plan_portable_gain.py \
-            "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/consumer-build/portable_dsp_wav_gain"
+            "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/consumer-build/portable_dsp_wav_gain" \
+            --excerpt-evidence "$work/gain-excerpt-evidence"
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/tools-editing/check_timed_audio_mcp.py \
             --portable-dsp "$work/c-abi-install/lib/libportable_dsp_c.so"
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/tools-editing/check_timed_audio_mcp.py \
@@ -1004,6 +1005,11 @@ jobs:
             --portable-ramp-cabi "$work/c-abi-install/lib/libportable_dsp_c.so" --dsp-block-frames 511 --dsp-vary-input
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/tools-editing/check_timed_audio_mcp.py \
             --portable-ramp-cabi "$work/c-abi-install/lib/libportable_dsp_c.so" --dsp-block-frames 512 --dsp-planar --dsp-vary-input
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-gain-excerpt-linux
+          path: ${{ runner.temp }}/portable-dsp/gain-excerpt-evidence
+          if-no-files-found: error
       - name: Verify retained sidechain measurement files
         run: |
           work="$RUNNER_TEMP/portable-dsp"
@@ -1244,7 +1250,13 @@ jobs:
           & $mcpPython -B examples/sdk/test_mixer_output_measurement_mcp.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $mcpPython -B examples/sdk/test_plan_portable_gain.py `
-            (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) $wavTool.FullName
+            (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) $wavTool.FullName `
+            --excerpt-evidence (Join-Path $work 'gain-excerpt-evidence')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-gain-excerpt-${{ matrix.os }}
+          path: ${{ runner.temp }}/portable-dsp-wav/gain-excerpt-evidence
+          if-no-files-found: error
       - name: Verify retained sidechain measurement files
         shell: pwsh
         env:

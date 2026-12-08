@@ -452,6 +452,12 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBR
 
 MCPでは、出力したJSONを `gainPlan` として `portable_dsp_wav_preview_gain_plan` または `portable_dsp_wav_gain_plan` に渡し、`startFrame: 48` と `frameCount: 12` を指定します。参照試験は別のフォルダのWAVをアダプターで開き、3区間の測定値と書き出したPCM24を全体のレンダーと照合します。
 
+配布試験では、この例を `portable-dsp-gain-excerpt-*` として保管します。計画、入力・全体・抜粋のWAV、MCPのレポート、`input-identities.json` が入っています。各ファイルのSHA-256は `capture.json` に記録されます。展開先を `capture` としたときは、次のコマンドで抜粋を再現できます。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY capture/source.wav replay.wav --gain-plan capture/gain-plan.json --start-frame 48 --frame-count 12 --expected-input-identities capture/input-identities.json --reject-clipping
+```
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### 保存済みのゲインレーンでトラックを試聴する

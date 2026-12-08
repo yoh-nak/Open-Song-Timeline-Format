@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+Distribution jobs retain the saved OSTFP gain excerpt as a standalone replay archive with the exported plan, WAVs, measured preview, render result and per-file SHA-256 identities.
+
 Gain preview can bind a subsequent render to the same WAV, gain plan and effective frame range. The renderer checks the identities and checks the file again before publishing. Windows verified stale-input rejection and staged-output cleanup.
 
 The saved OSTFP gain-lane exercise passes its exported 268-frame plan to a standalone WAV MCP adapter. Windows verified the excerpt and three peak/RMS windows across the tempo change against a full PCM24 render.

@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+Las pruebas de distribución conservan el extracto de ganancia del OSTFP como archivo reproducible con el plan exportado, los WAV, la vista previa medida, el resultado y el SHA-256 de cada archivo.
+
 La vista previa de ganancia puede vincular un renderizado a un WAV, plan e intervalo concretos. El renderizado comprueba las identidades y vuelve a comprobar el archivo antes de publicar. Windows verificó el rechazo de cambios y la limpieza del archivo temporal.
 
 La prueba exporta el plan de ganancia de 268 fotogramas del OSTFP y lo envía a un adaptador MCP de WAV independiente. En Windows, el extracto y tres ventanas de pico y RMS alrededor del cambio de tempo coincidieron con el renderizado PCM24 completo.

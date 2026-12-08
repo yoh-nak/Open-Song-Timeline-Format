@@ -419,6 +419,12 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBR
 
 En MCP, pasa el JSON exportado como `gainPlan` a `portable_dsp_wav_preview_gain_plan` o `portable_dsp_wav_gain_plan`, con `startFrame: 48` y `frameCount: 12`. La prueba de referencia abre el WAV en un directorio separado y compara las tres ventanas de medición y el extracto PCM24 con el renderizado completo.
 
+Las pruebas de distribución guardan el ejemplo como `portable-dsp-gain-excerpt-*`. El archivo contiene el plan, los WAV de entrada, completo y del extracto, los informes MCP e `input-identities.json`. Los SHA-256 de los archivos figuran en `capture.json`. Tras extraerlo en `capture`, usa este comando para reproducir el extracto.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY capture/source.wav replay.wav --gain-plan capture/gain-plan.json --start-frame 48 --frame-count 12 --expected-input-identities capture/input-identities.json --reject-clipping
+```
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### Escuchar una pista con su curva de ganancia guardada
