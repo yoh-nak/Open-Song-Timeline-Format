@@ -1196,6 +1196,8 @@ python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND
 python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tools-editing/preflight-host.json examples/sdk/tools-editing/preflight-tool.json --operation edit-note-velocity --target note-selection --host-feature edit-transaction
 ```
 
+--require-advertised-recheck を指定すると、共通リビジョンがないケースで、編集可能と表示された事前の宣言と接続後のdescribe応答を保存できます。試験では事前の宣言はリビジョン1のベロシティ編集に対応しますが、実行時のToolはリビジョン2だけを提供します。両ホストが編集要求を送らず、ファイルとUndoを保持することを照合します。記録には advertised-description.json と description.json が入ります。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

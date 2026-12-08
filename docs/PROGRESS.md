@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 事前に対応していた操作を実行時に拒否するケースを検証する
+
+事前の能力JSONが編集に対応していても、実行時のToolが共通リビジョンを提供しない場合を試す。両方の記述子を保持し、編集要求が送られずプロジェクトが保たれることを照合する。
+
 ## Toolを起動する前に既存のEditing Profile能力を照合する
 
 ホストとToolの能力JSONを読み、指定した操作と対象をリビジョン1で合意できるか表示する例を追加した。記録済みのdescribe応答があれば、事前の判定と実行時の判定を比較できる。

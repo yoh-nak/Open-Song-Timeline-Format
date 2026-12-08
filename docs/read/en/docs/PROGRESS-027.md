@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2681
+[All entries](PROGRESS.md) · 2601–2682
+
+<a id="事前に対応していた操作を実行時に拒否するケースを検証する"></a>
+## Verify when the live Tool withdraws a prelaunch offer
+
+The test starts with an eligible prelaunch capability declaration and a live Tool without a common revision. It retains both descriptions and checks that the host sends no edit request and preserves the project.
 
 <a id="toolを起動する前に既存のediting-profile能力を照合する"></a>
 ## Check existing Editing Profile capabilities before launching a Tool

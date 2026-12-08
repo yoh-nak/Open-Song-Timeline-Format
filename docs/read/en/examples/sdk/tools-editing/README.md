@@ -1149,6 +1149,8 @@ The offline preflight example reads existing host and Tool capability JSON. It e
 python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tools-editing/preflight-host.json examples/sdk/tools-editing/preflight-tool.json --operation edit-note-velocity --target note-selection --host-feature edit-transaction
 ```
 
+Use --require-advertised-recheck to retain an eligible prelaunch offer and the live describe reply in the unsupported-revision cases. The fixture initially offers the note velocity edit at revision 1. Its live Tool exposes revision 2 only. Both hosts must withhold the edit request and preserve the file and Undo. The evidence keeps advertised-description.json and description.json side by side.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

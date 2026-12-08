@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2681
+[Todos los registros](PROGRESS.md) · 2601–2682
+
+<a id="事前に対応していた操作を実行時に拒否するケースを検証する"></a>
+## Verificar cuando una herramienta retira una capacidad al conectarse
+
+La prueba parte de una declaración previa compatible y una herramienta en ejecución sin revisión común. Conserva ambas descripciones y comprueba que el anfitrión no envíe ninguna edición y preserve el proyecto.
 
 <a id="toolを起動する前に既存のediting-profile能力を照合する"></a>
 ## Comprobar las capacidades del perfil de edición antes de iniciar la herramienta

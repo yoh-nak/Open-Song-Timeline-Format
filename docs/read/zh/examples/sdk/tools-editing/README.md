@@ -1196,6 +1196,8 @@ python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND
 python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tools-editing/preflight-host.json examples/sdk/tools-editing/preflight-tool.json --operation edit-note-velocity --target note-selection --host-feature edit-transaction
 ```
 
+使用 --require-advertised-recheck 可保留无共同修订版本用例的启动前声明与运行时 describe 响应。启动前声明支持在修订版本 1 中编辑力度，运行时工具仅提供修订版本 2。两个宿主均须停止发送编辑请求并保留文件和撤销状态。证据中保存 advertised-description.json 与 description.json。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

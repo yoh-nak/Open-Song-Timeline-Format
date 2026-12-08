@@ -173,6 +173,10 @@ def run(path, selection, output, observation, database=None):
     expected = database.prepare(original) if database is not None else None
     operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
+    if selection.get("advertisedDescription"):
+        advertised = Path(selection["advertisedDescription"]).read_bytes()
+        with (output / "advertised-description.json").open("xb") as evidence:
+            evidence.write(advertised)
     description = tool("describe", selection, output)
     if selection.get("recordDescription"):
         with (output / "description.json").open("xb") as evidence:

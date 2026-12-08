@@ -1196,6 +1196,8 @@ La comprobación previa lee el JSON de capacidades del anfitrión y la herramien
 python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tools-editing/preflight-host.json examples/sdk/tools-editing/preflight-tool.json --operation edit-note-velocity --target note-selection --host-feature edit-transaction
 ```
 
+Usa --require-advertised-recheck para conservar una oferta previa compatible y la respuesta describe en los casos sin revisión común. La oferta anuncia la edición de velocidad en la revisión 1 y la herramienta en ejecución solo admite la revisión 2. Ambos anfitriones deben abstenerse de pedir una edición y preservar el archivo y Deshacer. La evidencia guarda advertised-description.json y description.json.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

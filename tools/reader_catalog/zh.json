@@ -1,4 +1,8 @@
 {
+  "事前に対応していた操作を実行時に拒否するケースを検証する": "验证运行时撤回启动前支持的操作",
+  "事前の能力JSONが編集に対応していても、実行時のToolが共通リビジョンを提供しない場合を試す。両方の記述子を保持し、編集要求が送られずプロジェクトが保たれることを照合する。": "用例从符合条件的启动前能力声明开始，运行时工具不提供共同修订版本。验证保留两份描述符，并检查宿主不发送编辑请求且保留项目。",
+  "The Editing Profile standard-I/O harness records a prelaunch offer that supports revision 1 and a live description that withdraws it. Both reference hosts withhold the request and preserve Core and OSTFP projects and Undo.": "Editing Profile 标准输入输出测试保留支持修订版本 1 的启动前声明，以及撤回该版本的运行时描述。两个参考宿主都必须停止发送请求并保留 Core、OSTFP 和撤销状态。",
+  "Use --require-advertised-recheck to retain an eligible prelaunch offer and the live describe reply in the unsupported-revision cases. The fixture initially offers the note velocity edit at revision 1. Its live Tool exposes revision 2 only. Both hosts must withhold the edit request and preserve the file and Undo. The evidence keeps advertised-description.json and description.json side by side.": "使用 --require-advertised-recheck 可保留无共同修订版本用例的启动前声明与运行时 describe 响应。启动前声明支持在修订版本 1 中编辑力度，运行时工具仅提供修订版本 2。两个宿主均须停止发送编辑请求并保留文件和撤销状态。证据中保存 advertised-description.json 与 description.json。",
   "Toolを起動する前に既存のEditing Profile能力を照合する": "启动工具前核对现有 Editing Profile 能力",
   "ホストとToolの能力JSONを読み、指定した操作と対象をリビジョン1で合意できるか表示する例を追加した。記録済みのdescribe応答があれば、事前の判定と実行時の判定を比較できる。": "新增离线示例，读取宿主和工具的能力 JSON，并判断所选操作和目标能否在修订版本 1 下达成一致。可将保存的 describe 响应与启动前结果比较。",
   "The optional Editing Profile preflight example reads saved host and Tool capability JSON without launching either process. It evaluates the selected operation at revision 1 and can compare the result with a captured runtime description.": "Editing Profile 的预检示例读取保存的宿主和工具能力 JSON，无需启动进程。它按修订版本 1 评估所选操作，并可与运行时描述符比较。",

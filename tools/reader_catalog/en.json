@@ -1,4 +1,6 @@
 {
+  "事前に対応していた操作を実行時に拒否するケースを検証する": "Verify when the live Tool withdraws a prelaunch offer",
+  "事前の能力JSONが編集に対応していても、実行時のToolが共通リビジョンを提供しない場合を試す。両方の記述子を保持し、編集要求が送られずプロジェクトが保たれることを照合する。": "The test starts with an eligible prelaunch capability declaration and a live Tool without a common revision. It retains both descriptions and checks that the host sends no edit request and preserves the project.",
   "Toolを起動する前に既存のEditing Profile能力を照合する": "Check existing Editing Profile capabilities before launching a Tool",
   "ホストとToolの能力JSONを読み、指定した操作と対象をリビジョン1で合意できるか表示する例を追加した。記録済みのdescribe応答があれば、事前の判定と実行時の判定を比較できる。": "An offline example reads host and Tool capability JSON and reports whether the selected operation and target agree at revision 1. A saved describe reply can be compared with the prelaunch result.",
   "Toolが実際に返した能力記述子を保存する": "Retain the capability descriptors actually returned by Tools",

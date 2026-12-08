@@ -41,6 +41,9 @@ DISCOVERY_TOOLS = CAPABILITY_TOOLS | {INVALID_DESCRIPTOR: HERE / "tool-with-inva
 NO_REQUEST_CASES = {"unavailable", *DISCOVERY_TOOLS}
 INVALID_DESCRIPTOR_CODE = "SDK.INVALID_STRUCTURE"
 DESCRIPTION_FILE = "description.json"
+ADVERTISED_FILE = "advertised-description.json"
+ADVERTISED_FIXTURE = HERE / "preflight-tool.json"
+ADVERTISED_CASE = "unsupported-revision"
 ARTIFACT_LIMIT = 4 * 1024 * 1024
 COMMIT_CASES = {"commit", "undo-conflict", "preview-apply"}
 PREVIEW_CASES = {"preview", "preview-apply"}
@@ -251,6 +254,13 @@ def check_description(content, operation, mode):
     assert offered == (mode not in NO_REQUEST_CASES), "Tool description disagrees with the expected eligibility"
 
 
+def check_advertised_description(directory, operation):
+    advertised = read_artifact(directory / ADVERTISED_FILE)
+    assert advertised == ADVERTISED_FIXTURE.read_bytes(), "Recorded prelaunch description differs from the fixture"
+    check_description(advertised, operation, "commit")
+    return advertised
+
+
 def same_wire_value(observed, expected):
     if isinstance(expected, dict):
         return isinstance(observed, dict) and observed.keys() == expected.keys() and all(
@@ -324,7 +334,7 @@ def check_sqlite_checkpoint(content, mode, source, competitor, exported):
 
 
 def run_pair(root, source, competitor, core, extension, operation, mode, expected_status, native=None, adapter=None,
-             sqlite_checkpoint=False, stdio_command=None, description_evidence=False):
+             sqlite_checkpoint=False, stdio_command=None, description_evidence=False, advertised_recheck=False):
     expected_messages = expected_wire(core, operation, mode, native)
     evidence = []
     hosts = {"js": HOSTS["js"], "adapter": adapter} if adapter else HOSTS
@@ -336,6 +346,8 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         configuration = fixture_selection(operation, mode, native)
         if description_evidence:
             configuration["recordDescription"] = True
+        if advertised_recheck and mode == ADVERTISED_CASE:
+            configuration["advertisedDescription"] = str(ADVERTISED_FIXTURE)
         if native:
             configuration["native"] = [str(path) for path in native]
         elif stdio_command is not None and mode not in DISCOVERY_TOOLS:
@@ -383,6 +395,8 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         if description_evidence:
             files[DESCRIPTION_FILE] = read_artifact(directory / DESCRIPTION_FILE)
             check_description(files[DESCRIPTION_FILE], operation, mode)
+        if advertised_recheck and mode == ADVERTISED_CASE:
+            files[ADVERTISED_FILE] = check_advertised_description(directory, operation)
         if sqlite_checkpoint and host == "adapter":
             files[CHECKPOINT_FILE] = read_artifact(directory / CHECKPOINT_FILE)
             check_sqlite_checkpoint(files[CHECKPOINT_FILE], mode, source, competitor, state)
@@ -440,7 +454,7 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
                     require_undo_conflict=False, require_sqlite_checkpoint=False, *, source_commit=None,
                     adapter_script=None, require_capability_refusal=False, stdio_tool=None,
                     tool_script=None, tool_interpreter=None, require_descriptor_rejection=False,
-                    require_description_evidence=False):
+                    require_description_evidence=False, require_advertised_recheck=False):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
@@ -470,6 +484,11 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     if capability_refusal:
         assert not native, "Capability refusal fixtures use standard I/O"
         assert report.get("capabilityToolSha256") == capability_tool_hashes(), "Capability fixture digest mismatch"
+    advertised_recheck = report.get("advertisedRecheckEvidence", False)
+    assert type(advertised_recheck) is bool and (advertised_recheck or not require_advertised_recheck), (
+        "The report needs prelaunch and runtime description evidence"
+    )
+    assert not advertised_recheck or (description_evidence and capability_refusal), "Incomplete prelaunch evidence"
     descriptor_rejection = report.get("descriptorRejectionEvidence", False)
     assert type(descriptor_rejection) is bool and (descriptor_rejection or not require_descriptor_rejection), (
         "The report needs invalid descriptor evidence"
@@ -526,6 +545,8 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
             if description_evidence:
                 files[DESCRIPTION_FILE] = read_artifact(directory / DESCRIPTION_FILE)
                 check_description(files[DESCRIPTION_FILE], operation, mode)
+            if advertised_recheck and mode == ADVERTISED_CASE:
+                files[ADVERTISED_FILE] = check_advertised_description(directory, operation)
             if sqlite_checkpoint and host == "adapter":
                 files[CHECKPOINT_FILE] = read_artifact(directory / CHECKPOINT_FILE)
             if mode in DISCOVERY_TOOLS:
@@ -598,8 +619,13 @@ def main():
                         help="Require rejection of an invalid Tool capability descriptor over standard I/O")
     parser.add_argument("--require-description-evidence", action="store_true",
                         help="Capture Tool descriptions or recheck the retained descriptions offline")
+    parser.add_argument("--require-advertised-recheck", action="store_true",
+                        help="Record an eligible prelaunch description and a refused runtime description")
     parser.add_argument("--source-commit", help="Record a full Git SHA, or require the recorded commit and checker on replay")
     args = parser.parse_args()
+    if args.require_advertised_recheck:
+        args.require_capability_refusal = True
+        args.require_description_evidence = True
     if not __debug__:
         parser.error("Run the conformance checker without Python optimization.")
     if args.source_commit is not None:
@@ -646,7 +672,8 @@ def main():
                                 require_capability_refusal=args.require_capability_refusal, stdio_tool=args.stdio_tool,
                                 tool_script=tool_script, tool_interpreter=tool_interpreter,
                                 require_descriptor_rejection=args.require_descriptor_rejection,
-                                require_description_evidence=args.require_description_evidence)
+                                require_description_evidence=args.require_description_evidence,
+                                require_advertised_recheck=args.require_advertised_recheck)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -678,7 +705,8 @@ def main():
         for extension, operation, mode, status in matrix:
             base, concurrent = inputs[extension]
             rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
-                                 args.require_sqlite_checkpoint, stdio_command, args.require_description_evidence))
+                                 args.require_sqlite_checkpoint, stdio_command, args.require_description_evidence,
+                                 args.require_advertised_recheck))
         if sha256(tool_path.read_bytes()) != tool_sha256:
             raise ValueError("The Tool changed during the run.")
         if tool_interpreter is not None and sha256(tool_interpreter.read_bytes()) != tool_interpreter_digest:
@@ -703,6 +731,7 @@ def main():
                 **({"descriptorRejectionEvidence": True, "invalidDescriptorToolSha256": invalid_descriptor_tool_hash()}
                    if args.require_descriptor_rejection else {}),
                 **({"descriptionEvidence": True} if args.require_description_evidence else {}),
+                **({"advertisedRecheckEvidence": True} if args.require_advertised_recheck else {}),
                 "transport": "vst3" if native else "stdio",
                 "toolSha256": tool_sha256,
                 **({"stdioToolKind": stdio_tool} if args.stdio_tool is not None or tool_script is not None else {}),

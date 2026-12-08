@@ -1,4 +1,19 @@
 {
+  "toolsEditingAdvertisedRecheck": {
+    "status": "editing-profile-live-withdrawal-after-prelaunch-offer-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "9b32a870c74bcbcb4d1a19e5c001f03b3937bee3",
+    "source": [
+      "examples/sdk/tools-editing/check.py",
+      "examples/sdk/tools-editing/host.mjs",
+      "examples/sdk/tools-editing/host.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Windows live and offline checks passed 64 paired cases (128 host outcomes). Four outcomes retained an eligible prelaunch capability record and a live reply without revision 1. Both formats and hosts withheld edits and preserved Undo. Altered prelaunch bytes with an updated SHA-256 failed verification.",
+    "documentation": "Four-language Editing Profile guide documents both saved descriptions and the optional prelaunch recheck cases.",
+    "pending": "The earlier hosted Windows preflight passed. Hosted prelaunch-to-runtime evidence and macOS remain pending. The exercise uses existing capability payloads; installation and publication remain in draft. Formal release held.",
+    "next": "Check hosted withdrawal cases and exercise an independently built Tool using the same prelaunch and runtime fixtures."
+  },
   "toolsEditingOfflineCapabilityPreflight": {
     "status": "offline-editing-profile-preflight-verified-on-windows",
     "branch": "develop",

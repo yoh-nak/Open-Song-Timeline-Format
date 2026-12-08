@@ -50,6 +50,10 @@ async function commit(bytes) {
 }
 
 async function run() {
+  if (selection.advertisedDescription) {
+    await writeFile(join(outputDir, "advertised-description.json"), await readFile(selection.advertisedDescription),
+      { flag: "wx" });
+  }
   const description = call("describe");
   if (selection.recordDescription) {
     await writeFile(join(outputDir, "description.json"), description, { flag: "wx" });
