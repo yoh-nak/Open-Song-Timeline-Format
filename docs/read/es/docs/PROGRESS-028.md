@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2769
+[Todos los registros](PROGRESS.md) · 2701–2770
+
+<a id="参考ホストでglobal-mixの一括applyとundoを検証"></a>
+## Verificar Global Mix Apply y Deshacer en el anfitrión de referencia
+
+Tras la confirmación, el anfitrión revalida los permisos y la revisión, y aplica todos los cambios de una vez. Si algo falla, restaura los bytes de estado anteriores y señala los dispositivos que no pudo restaurar. Las pruebas VST3 y CLAP de Windows completaron la aplicación y un único Deshacer.
 
 <a id="typescriptでもglobal-mixの一括編集案をプレビュー"></a>
 ## Previsualizar lotes de Global Mix en TypeScript

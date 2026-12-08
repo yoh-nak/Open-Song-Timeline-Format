@@ -1557,3 +1557,10 @@ El grafo puede enumerar externalEndpoints autorizados, como entradas de micrófo
 ### Previsualizar un lote de Global Mix
 
 Envía una propuesta como texto a preview-global-mix-batch por el canal de parámetros o a ostf_preview_global_mix_batch por MCP. El permiso de inventario habilita el método de solo lectura y el descriptor publica el esquema de respuesta. El ejemplo revisa dos EQ en pistas distintas y verifica que la revisión y el historial de Deshacer se mantienen. En la prueba MCP nativa, el destino VST3 con escritura supera la comprobación y el CLAP de solo lectura hace que se rechace el lote. Ambos dispositivos conservan sus valores.
+
+<a id="apply-and-undo-a-global-mix-batch-in-the-reference-host"></a>
+### Aplicar y deshacer un lote de Global Mix en el anfitrión de referencia
+
+Ejecuta python examples/sdk/tools-editing/test_global_mix_transaction.py -v. El anfitrión de referencia habilita los lotes con adaptadores síncronos capaces de capturar y restaurar el estado exacto. Tras la confirmación vuelve a validar la propuesta, aplica las modificaciones, verifica la lectura y publica una sola revisión. El cliente que inició la operación puede confirmar un único Deshacer mientras la revisión y el estado posterior coincidan.
+
+Si falla una escritura o su lectura de verificación, el anfitrión restaura los dispositivos que intentó modificar. Si la restauración es incompleta, identifica las instancias afectadas y cierra la sesión. La prueba nativa de Windows valida VST3 y CLAP al aplicar y deshacer una vez, cotejando los bytes originales. En este ejemplo las escrituras se hacen mediante llamadas locales al anfitrión. El canal y MCP ofrecen la vista previa de solo lectura. La persistencia en archivos y la programación de audio en tiempo real quedan fuera de esta prueba.

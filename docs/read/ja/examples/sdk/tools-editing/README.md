@@ -1557,3 +1557,10 @@ python examples/sdk/tools-editing/test_global_mix_inventory.py -v を実行す�
 ### Global Mixの一括案をプレビューする
 
 パラメーターパイプではpreview-global-mix-batch、MCPではostf_preview_global_mix_batchに提案文字列を渡します。一覧の閲覧を許可された接続で使える読み取り専用メソッドで、記述子は応答スキーマを公開します。参考例では別トラックの2台のEQをプレビューし、改訂とUndo履歴が変わらないことを検証します。ネイティブMCP試験ではVST3の対象は検証を通過しますが、閲覧専用CLAPの対象を含む一括案は拒否され、両機器の値が維持されます。
+
+<a id="apply-and-undo-a-global-mix-batch-in-the-reference-host"></a>
+### 参考ホストでGlobal Mixを一括適用・Undoする
+
+python examples/sdk/tools-editing/test_global_mix_transaction.py -v を実行します。参考ホストは、状態を正確に取得・復元できる同期型の機器アダプターで一括操作を有効にします。確認後に提案を再検証して適用し、読み戻しを照合して一つのプロジェクト改訂を公開します。その改訂と編集後の状態が一致している間は、操作した接続から1回のUndoを承認できます。
+
+書き込みまたは読み戻しが失敗した場合は、書き込みを試みた機器の状態を復元します。復元できない機器はIDを示し、セッションを閉じます。Windowsのネイティブ試験でVST3とCLAPのApplyと1回のUndoを行い、元の状態バイト列と照合します。この例で一括変更を行うのはプロセス内のホスト操作です。パイプとMCPは読み取り専用プレビューを提供します。ファイル保存とリアルタイム音声のスケジューリングは、この参考試験の対象外です。

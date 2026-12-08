@@ -9,6 +9,7 @@ from ostf_sdk import (
     preview_draft_global_mix_batch,
 )
 from global_mix_inventory import build_global_plugin_inventory
+from global_mix_transaction import MixBatchState, apply_mix_batch, undo_mix_batch
 from timed_audio_result import AUDIO_RESULT_BYTES, TimedAudioResult
 
 OPERATION = "set-plugin-parameter"
@@ -345,12 +346,14 @@ class ReferencePluginSession:
     """Route authorized clients across the loaded instances of an open project."""
 
     def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None,
-                 capture_inventory_layout=None):
+                 capture_inventory_layout=None, enable_global_mix_transactions=False):
         self._project_id = project_id
         self._state = _ProjectState()
         self._allows_instance = allows_instance
         self._reconcile_checkpoint = reconcile_checkpoint
         self._capture_inventory_layout = capture_inventory_layout
+        self._global_mix_transactions = enable_global_mix_transactions
+        self._mix_batch_undo = None
         self._closed = False
         self._sync = None
         self._published_revision = 1
@@ -378,12 +381,14 @@ class ReferencePluginSession:
                 self._invalidate_session()
             elif result["status"] == "reconciled":
                 self._state.revision = result["revision"]
+                self._mix_batch_undo = None
                 for _, host in self._instances.values():
                     host._undo = None
             return result
 
     def _invalidate_session(self):
         self._closed = True
+        self._mix_batch_undo = None
         self._clients.clear()
         for _, host in self._instances.values():
             host._typed_scopes.clear()
@@ -460,6 +465,8 @@ class ReferencePluginSession:
                 if entry is not None:
                     for instance_id, scope in entry[1].items():
                         self._instances[instance_id][1].revoke_typed_scope(scope)
+                    if self._mix_batch_undo is not None and self._mix_batch_undo[0] is client:
+                        self._mix_batch_undo = None
 
     def _client(self, caller_scope):
         if caller_scope is not None and type(caller_scope) is not object:
@@ -539,11 +546,121 @@ class ReferencePluginSession:
 
     def preview_global_mix_batch(self, source, allows_track, *, caller_scope, allows_endpoint=None):
         request = parse_draft_tool_proposal_request(source)
+        return self._preview_global_mix_request(request, allows_track, caller_scope=caller_scope, allows_endpoint=allows_endpoint)
+
+    def _preview_global_mix_request(self, request, allows_track, *, caller_scope, allows_endpoint):
         with self._state.lock:
             captured = self.read_global_inventory(allows_track, caller_scope=caller_scope, allows_endpoint=allows_endpoint)
             if captured["status"] != "ok":
                 return captured
             return preview_draft_global_mix_batch(captured["inventory"], request)
+
+    @property
+    def supports_global_mix_transactions(self):
+        return self._global_mix_transactions and self.supports_global_inventory
+
+    def _mix_backends(self, changes, *, expected_changes=None):
+        backends = {row["instanceId"]: self._instances[row["instanceId"]][1]._backend
+                    for row in (changes if expected_changes is None else expected_changes)}
+        if any(not callable(getattr(backends[instance_id], method, None))
+               for instance_id in {row["instanceId"] for row in changes}
+               for method in ("capture_state", "restore_state", "compare_and_set")):
+            return None
+        return backends
+
+    def _mix_write_guard(self, changes, allows_track, caller_scope, before_write):
+        revision = self._state.revision
+
+        def guard():
+            if before_write is not None:
+                before_write()
+            if self._state.reopen_required or self._state.revision != revision:
+                return False
+            for change in changes:
+                host, scope = self._route(change["instanceId"], caller_scope)
+                grant = host._typed_scope(scope) if host else None
+                parameter = change["parameterId"]
+                if (not allows_track(change["trackId"]) or grant is None
+                        or not grant[0]("read", parameter) or not grant[0]("write", parameter)):
+                    return False
+            return self._client(caller_scope) is not None
+
+        return guard
+
+    def _mix_transaction_blocked(self):
+        if self._state.revision == MAX_SAFE_INTEGER:
+            return {"status": "revision-exhausted"}
+        return self._pending_edit()
+
+    def _mix_failed(self, result):
+        if result["status"] == "rollback-incomplete":
+            self._state.reopen_required = True
+            self._invalidate_session()
+            if self._sync is not None:
+                self._sync.close()
+        return result
+
+    def apply_global_mix_batch(self, source, allows_track, *, caller_scope, allows_endpoint=None,
+                               confirmed=False, before_write=None):
+        if not self.supports_global_mix_transactions or allows_track is None:
+            return {"status": "unsupported"}
+        request = parse_draft_tool_proposal_request(source)
+        with self._state.lock:
+            preview = self._preview_global_mix_request(request, allows_track, caller_scope=caller_scope,
+                                                       allows_endpoint=allows_endpoint)
+            if preview["status"] != "checked" or not confirmed:
+                return preview
+            if (blocked := self._mix_transaction_blocked()) is not None:
+                return blocked
+            expected_changes = request["input"]["changes"]
+            changes = [change for change, row in zip(expected_changes, preview["targets"], strict=True)
+                       if row["status"] == "checked"]
+            backends = self._mix_backends(changes, expected_changes=expected_changes)
+            if backends is None:
+                return {"status": "unsupported"}
+            guard = self._mix_write_guard(expected_changes, allows_track, caller_scope, before_write)
+            result = apply_mix_batch(backends, changes, guard, expected_changes=expected_changes)
+            if not isinstance(result, MixBatchState):
+                return self._mix_failed(result)
+            self._state.revision += 1
+            inverse = {**request, "input": {**request["input"], "projectRevision": self._state.revision, "changes": [
+                {**row, "before": row["after"], "after": row["before"]} for row in changes
+            ]}}
+            self._mix_batch_undo = (caller_scope, self._state.revision, result, inverse)
+            self.flush_project_sync()
+            return self._with_sync_status({"status": "applied", "revision": self._state.revision, "changed": len(changes)})
+
+    def undo_global_mix_batch(self, expected_revision, allows_track, *, caller_scope, allows_endpoint=None,
+                              confirmed=False, before_write=None):
+        if not self.supports_global_mix_transactions or allows_track is None:
+            return {"status": "unsupported"}
+        with self._state.lock:
+            if caller_scope is None or self._client(caller_scope) is None:
+                return {"status": "denied"}
+            entry = self._mix_batch_undo
+            if entry is None or entry[0] is not caller_scope:
+                return {"status": "no-undo"}
+            _, revision, state, inverse = entry
+            if expected_revision != self._state.revision or revision != self._state.revision:
+                return {"status": "stale"}
+            preview = self._preview_global_mix_request(inverse, allows_track, caller_scope=caller_scope,
+                                                       allows_endpoint=allows_endpoint)
+            if preview["status"] != "checked" or not confirmed:
+                return preview
+            if (blocked := self._mix_transaction_blocked()) is not None:
+                return blocked
+            changes = inverse["input"]["changes"]
+            backends = self._mix_backends(changes)
+            if backends is None:
+                return {"status": "unsupported"}
+            guard = self._mix_write_guard(changes, allows_track, caller_scope, before_write)
+            result = undo_mix_batch(backends, state, changes, guard)
+            if result["status"] != "undone":
+                return self._mix_failed(result)
+            self._mix_batch_undo = None
+            self._state.revision += 1
+            self.flush_project_sync()
+            return self._with_sync_status({"status": "applied", "revision": self._state.revision, "changed": len(changes)})
 
     def describe_timed_offer(self, instance_id, find_offer, *, caller_scope):
         with self._state.lock:
@@ -748,6 +865,34 @@ class ReferenceParameterClient:
     def preview_global_mix_batch(self, source):
         return self._session.preview_global_mix_batch(source, self._allows_inventory_track, caller_scope=self._scope,
                                                        allows_endpoint=self._allows_inventory_endpoint)
+
+    def apply_global_mix_batch(self, source, *, before_write=None):
+        if not self._session.supports_global_mix_transactions or not self.supports_global_inventory:
+            return {"status": "unsupported"}
+        if not isinstance(source, (bytes, bytearray)):
+            return {"status": "invalid-proposal"}
+        source = bytes(source)
+        preview = self.preview_global_mix_batch(source)
+        if preview["status"] != "checked":
+            return preview
+        if self._confirm("apply-global-mix-batch", "global-mix", source) is not True:
+            return {"status": "confirmation-declined"}
+        return self._session.apply_global_mix_batch(
+            source, self._allows_inventory_track, caller_scope=self._scope,
+            allows_endpoint=self._allows_inventory_endpoint, confirmed=True, before_write=before_write,
+        )
+
+    def undo_global_mix_batch(self, project_revision, *, before_write=None):
+        if type(project_revision) is not int or not _revision(project_revision):
+            return {"status": "invalid-revision"}
+        options = {"caller_scope": self._scope, "allows_endpoint": self._allows_inventory_endpoint}
+        preview = self._session.undo_global_mix_batch(project_revision, self._allows_inventory_track, **options)
+        if preview["status"] != "checked":
+            return preview
+        if self._confirm("undo-global-mix-batch", "global-mix", preview) is not True:
+            return {"status": "confirmation-declined"}
+        return self._session.undo_global_mix_batch(project_revision, self._allows_inventory_track,
+                                                    confirmed=True, before_write=before_write, **options)
 
     def preview_change(self, instance_id, source):
         return self._session.propose(instance_id, source, caller_scope=self._scope)

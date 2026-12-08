@@ -43,6 +43,8 @@ jobs:
         run: python examples/sdk/tools-editing/test_publish_staged_tool.py -v
       - name: Verify project-wide inventory projection and authorization
         run: python examples/sdk/tools-editing/test_global_mix_inventory.py -v
+      - name: Verify reference Global Mix transactions and recovery
+        run: python examples/sdk/tools-editing/test_global_mix_transaction.py -v
       - name: Build the TypeScript host dependency
         run: |
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
@@ -663,6 +665,7 @@ jobs:
             --read-only-instance bass --host-adapter $mcpPython examples/sdk/tools-editing/check_parameter_pipe.py `
             --serve-native-inventory @fixtures
           & $mcpPython examples/sdk/tools-editing/check_parameter_mcp.py @fixtures
+          & $mcpPython examples/sdk/tools-editing/test_global_mix_transaction.py --native @fixtures
           & $mcpPython examples/sdk/tools-editing/check_parameter_mcp_saved.py @fixtures
       - uses: actions/setup-node@v4
         with:

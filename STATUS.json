@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchReferenceTransaction": {
+    "status": "confirmed-reference-apply-rollback-and-undo-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "9042312483e9eb6508a88ae8e262a87257dedcc2",
+    "source": ["examples/sdk/tools-editing/global_mix_transaction.py", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/test_global_mix_transaction.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Windows passed eight transaction tests, ten inventory tests and four existing parameter tests. VST3 and CLAP native fixtures applied two values under one revision and one Undo restored exact device bytes. Simulated failures covered the second write, post-write readback, cancellation, revocation, failed Undo recovery, raw-state drift and incomplete rollback. Project Sync published exactly once on Apply and once on Undo in the reference fixture.",
+    "pending": "The batch transaction is an opt-in in-process reference operation for state-capable adapters. Wire Apply and Undo with request receipts, OSTFP persistence, realtime audio scheduling and independent DAW integration remain pending. Formal release held.",
+    "next": "Add request-bound batch Apply and Undo receipts with scoped retry handling before exposing write endpoints on the reference pipe and MCP."
+  },
   "toolsGlobalMixBatchTypeScript": {
     "status": "typescript-and-python-batch-preview-parity-verified",
     "branch": "develop",

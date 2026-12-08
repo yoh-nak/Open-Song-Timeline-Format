@@ -1557,3 +1557,10 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 ### 预览一个 Global Mix 批次
 
 通过参数管道的 preview-global-mix-batch 或 MCP 的 ostf_preview_global_mix_batch 传入提案字符串。获得清单读取许可的连接可调用此只读方法，描述符公布响应模式。示例预览不同轨道上的两个均衡器，并验证修订和撤销记录保持不变。原生 MCP 测试中，可写的 VST3 目标通过检查，只读 CLAP 目标导致批次被拒绝。两个设备的值均保持不变。
+
+<a id="apply-and-undo-a-global-mix-batch-in-the-reference-host"></a>
+### 在参考宿主中应用和撤销 Global Mix 批次
+
+运行 python examples/sdk/tools-editing/test_global_mix_transaction.py -v。参考宿主通过能精确捕获与恢复状态的同步设备适配器启用批量事务。确认后，宿主重新检查提案、应用变更、验证回读，并发布一个项目修订。只要项目修订和编辑后的状态一致，发起操作的客户端即可确认一次撤销。
+
+写入或回读失败时，宿主恢复尝试修改过的设备。恢复不完整时会列出相关实例并关闭会话。Windows 原生测试验证 VST3 和 CLAP 的批量应用和一次撤销，并核对原始状态字节。本示例通过进程内宿主调用执行批量写入。参数管道和 MCP 提供只读预览。参考测试不涵盖文件持久化与实时音频调度。

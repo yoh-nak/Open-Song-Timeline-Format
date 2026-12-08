@@ -1488,3 +1488,9 @@ The routing graph can list authorized externalEndpoints such as a microphone inp
 ### Preview a Global Mix batch
 
 Use preview-global-mix-batch on the parameter pipe or ostf_preview_global_mix_batch over MCP with a proposal string. The inventory grant enables this read-only method and the descriptor advertises its reply schema. The example previews two EQ changes in distinct tracks, then rereads the same revision and verifies there is no Undo entry. In the native MCP replay a writable VST3 target checks successfully and a read-only CLAP target causes the batch to be rejected. Both devices retain their values.
+
+### Apply and undo a Global Mix batch in the reference host
+
+Run python examples/sdk/tools-editing/test_global_mix_transaction.py -v. The opt-in reference host uses synchronous device adapters that can capture and restore exact state. After confirmation it rechecks the proposal, applies the changes, verifies readback and publishes one project revision. The originating client can confirm a single Undo while that revision and the captured post-edit state still match.
+
+A failed write or failed readback triggers restoration of the attempted devices. Incomplete restoration identifies the affected instances and closes the session. The Windows native fixture verifies the VST3 and CLAP Apply and one Undo against exact original state bytes. Batch mutations in this example are in-process host calls. The pipe and MCP expose the read-only preview. File persistence and realtime audio scheduling are outside this reference test.

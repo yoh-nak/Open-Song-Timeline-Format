@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2769
+[全部记录](PROGRESS.md) · 2701–2770
+
+<a id="参考ホストでglobal-mixの一括applyとundoを検証"></a>
+## 在参考宿主中验证 Global Mix 批量应用与撤销
+
+确认后重新校验权限与修订，并一次提交多台设备的变更。操作失败时恢复变更前的状态字节，同时报告无法恢复的设备。Windows 上的 VST3 和 CLAP 测试通过批量应用与一次撤销。
 
 <a id="typescriptでもglobal-mixの一括編集案をプレビュー"></a>
 ## 在 TypeScript 中预览 Global Mix 批量提案

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2769
+[All entries](PROGRESS.md) · 2701–2770
+
+<a id="参考ホストでglobal-mixの一括applyとundoを検証"></a>
+## Verify Global Mix Apply and Undo in the reference host
+
+After confirmation the reference host rechecks grants and revision and commits the changes together. If the operation fails, it restores the original state bytes and reports devices that could not be restored. Windows VST3 and CLAP fixtures passed a batch Apply and a single Undo.
 
 <a id="typescriptでもglobal-mixの一括編集案をプレビュー"></a>
 ## Preview Global Mix batches with TypeScript

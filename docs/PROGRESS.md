@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 参考ホストでGlobal Mixの一括ApplyとUndoを検証
+
+承認後に権限と改訂を再検証し、複数機器の変更を一度に確定する。途中で失敗した場合は変更前の状態バイト列へ戻し、戻せなかった機器を報告する。WindowsのVST3とCLAPで一括Applyと1回のUndoを確認した。
+
 ## TypeScriptでもGlobal Mixの一括編集案をプレビュー
 
 TypeScriptとPythonで共通の試験データを使い、対象別と一括案全体の判定が一致することを確認した。変更先、単位、改訂、権限が合わない案についても比較できる。
