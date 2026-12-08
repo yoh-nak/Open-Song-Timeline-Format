@@ -53,6 +53,25 @@ class HighPassWavTests(unittest.TestCase):
             process_high_pass_wav(library_path, self.source, destination, cutoff_hz=20)
         self.assertEqual(destination.read_bytes(), b"existing output")
 
+    def test_selected_frames_keep_filter_history_and_match_full_render(self):
+        full = self.root / "full.wav"
+        process_high_pass_wav(library_path, self.source, full, cutoff_hz=12000, block_frames=3)
+        excerpt = self.root / "excerpt.wav"
+        report = json.loads(subprocess.check_output([
+            *self.cli, library_path, self.source, excerpt, "--cutoff-hz", "12000",
+            "--start-frame", "1", "--frame-count", "1", "--block-frames", "2",
+        ]))
+        self.assertEqual((report["startFrame"], report["frameCount"], report["outputFrames"]), (1, 1, 1))
+        with wave.open(str(full), "rb") as complete, wave.open(str(excerpt), "rb") as selected:
+            complete.setpos(1)
+            self.assertEqual(selected.readframes(1), complete.readframes(1))
+            self.assertEqual(selected.getnframes(), 1)
+            self.assertEqual(selected.tell(), 1)
+        invalid = self.root / "invalid.wav"
+        with self.assertRaises(ValueError):
+            process_high_pass_wav(library_path, self.source, invalid, cutoff_hz=12000, start_frame=4)
+        self.assertFalse(invalid.exists())
+
     def test_descriptor_requires_no_shared_library(self):
         descriptor = json.loads(subprocess.check_output([*self.cli, "--describe"], cwd=self.root))
         self.assertEqual(descriptor["name"], "portable_dsp_wav_high_pass")

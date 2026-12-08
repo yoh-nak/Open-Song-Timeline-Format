@@ -36,13 +36,15 @@ def _describe_filter_wav(name, description, native_feature, settings):
     )
 
 
-def process_designed_biquad_wav(library_path, source, destination, *, design, settings, block_frames):
+def process_designed_biquad_wav(library_path, source, destination, *, design, settings, block_frames,
+                                start_frame=None, frame_count=None):
     def prepare(*, sample_rate_hz, max_block_frames, channels):
         coefficients = design(library_path, sample_rate_hz=sample_rate_hz, **settings)
         return Biquad(library_path, sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames,
                       channels=channels, coefficients=coefficients)
 
-    return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
+    return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
+                                     start_frame=start_frame, frame_count=frame_count)
 
 
 def run_centered_wav_cli(description, describe, process, argv=None):
@@ -70,7 +72,8 @@ def run_centered_wav_cli(description, describe, process, argv=None):
     print(json.dumps(result))
 
 
-def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None, plan=None, preview=None):
+def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None, plan=None, preview=None,
+                       fixed_range=False):
     argv = sys.argv[1:] if argv is None else list(argv)
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor without loading a library.")
@@ -89,11 +92,12 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
     if plan is not None:
         parser.add_argument("--describe-plan", action="store_true", help="Print the cutoff plan descriptor.")
         parser.add_argument("--cutoff-plan", type=Path, help="JSON array of cutoff changes by source frame.")
-        parser.add_argument("--start-frame", type=int, help="First source frame to write with --cutoff-plan.")
-        parser.add_argument("--frame-count", type=int, help="Number of source frames to write with --cutoff-plan.")
         if argv == ["--describe-plan"]:
             print(json.dumps(plan[0]()))
             return
+    if plan is not None or fixed_range:
+        parser.add_argument("--start-frame", type=int, help="First source frame to write.")
+        parser.add_argument("--frame-count", type=int, help="Number of source frames to write.")
     if argv == ["--describe"]:
         print(json.dumps(describe()))
         return
@@ -126,7 +130,7 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
             parser.error("measurement options require --preview")
         if options.expected_input_identities and (measure or options.cutoff_plan is None):
             parser.error("--expected-input-identities requires rendering with --cutoff-plan")
-    if (plan is not None and options.cutoff_plan is None
+    if (plan is not None and not fixed_range and options.cutoff_plan is None
             and (options.start_frame is not None or options.frame_count is not None)):
         parser.error("--start-frame and --frame-count require --cutoff-plan")
     settings = {}
@@ -136,6 +140,8 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         process = retune[1]
         settings = {"change_frame": options.change_frame, "target_cutoff_hz": options.target_cutoff_hz}
     try:
+        if fixed_range:
+            settings.update(start_frame=options.start_frame, frame_count=options.frame_count)
         if plan is not None and options.cutoff_plan is not None:
             if settings:
                 parser.error("--cutoff-plan cannot be combined with a single cutoff change")

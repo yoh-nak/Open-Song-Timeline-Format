@@ -727,6 +727,8 @@ Al comenzar dentro de la rampa en el Source Tick 3, se conserva la ganancia y la
 
 La herramienta WAV independiente aplica pasos y rampas por trama con la biblioteca Portable DSP en C instalada. Windows verificó PCM16 y PCM24 con varios tamaños de bloque y renderizó a PCM24 el plan de 268 tramas de la partitura guardada. [Aplicar un plan de ganancia por tramas](../sdk/portable-dsp/README.md#apply-a-frame-gain-plan-to-a-wav)
 
+El ejemplo de filtro pasaaltos para WAV permite seleccionar un intervalo de fotogramas de origen desde Python, la CLI y MCP local. El filtro procesa las muestras anteriores para conservar su estado. En Windows, el PCM seleccionado coincidió con el mismo fotograma de un renderizado completo. [Filtros WAV](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
 La vista previa del plan de ganancia mide el pico y el RMS antes y después del procesamiento y marca las tramas exactas de los pasos y de las rampas completadas. En Windows se verificó el SVG medido con distintos tamaños de bloque. [Audio y mediciones del plan de ganancia](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 El ejemplo de escucha aplica la curva de ganancia de Portable DSP guardada a una sola pista seleccionada. Comprueba a qué canal de Production Session pertenece el dispositivo y permite renderizar el audio seco. [Escuchar una pista con su curva de ganancia guardada](../../../MUSIC_GENERATION_ENGINE.es.md#audition-a-track-with-its-saved-gain-lane)

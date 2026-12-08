@@ -1,4 +1,8 @@
 {
+  "The standalone high-pass WAV example accepts a source-frame range through Python, CLI and local MCP. The filter runs through the preceding samples to preserve history. Windows matched the selected PCM with the same frame from a full render.": "独立的高通 WAV 示例允许通过 Python、CLI 和本地 MCP 指定源帧范围。滤波器会处理选区之前的采样以保留状态。Windows 验证了选区的 PCM 与完整渲染中的同一帧一致。",
+  "WAV filters": "WAV 滤波器",
+  "Portable DSPのハイパスでWAVの指定範囲を書き出し": "使用 Portable DSP 高通滤波导出 WAV 帧范围",
+  "単体のCLI、Python、ローカルMCPから、ハイパス処理したWAVの指定フレームだけを書き出せるようにした。指定位置までの音声も処理するため、全体を処理してから同じ区間を切り出した結果と一致する。": "独立 CLI、Python 和本地 MCP 可以只导出高通处理后的指定 WAV 帧。处理选区之前的音频后，输出与从完整渲染中截取的同一范围一致。",
   "The checker stops reading an OSTFP as soon as it exceeds the archive size limit. It compares members only after the SDK has validated the package within the expanded size limit. A valid replacement asset with updated digests still fails if its bytes differ from the fixture.": "OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在解包大小限制内验证包之后，检查器才比较成员。即使替换素材的摘要已更新，只要字节与测试文件不一致，检查就会失败。",
   "Project SyncのOSTFP出力を上限内で読み取って照合": "在大小限制内读取并比较 Project Sync 的 OSTFP 导出",
   "外部アダプターのOSTFPは読み込む時点でアーカイブサイズを制限し、SDKで展開上限を検証した後に、読み取り済みのメンバーを比較する。Windowsでサイズ超過、展開上限超過、ハッシュを更新した音声差し替えの拒否を確認した。VST3参照実行とオフライン再検証も通過した。": "检查器限制从外部适配器导出的 OSTFP 中读取的数据量。SDK 在比较成员之前验证解包大小限制。Windows 测试确认超限的归档、解包后超限的归档以及更新摘要后替换音频的情况都会被拒绝。VST3 参考运行和离线复核均通过。",

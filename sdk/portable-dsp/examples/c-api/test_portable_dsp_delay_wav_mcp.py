@@ -394,6 +394,19 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
                                      "--cutoff-hz", "12000", "--block-frames", "1"])
             assert direct.read_bytes() == filtered.read_bytes()
             expected_files.update((filtered.name, direct.name))
+            excerpt = directory / "high-pass-excerpt.wav"
+            excerpt_args = params | {"destination": excerpt.name, "startFrame": 1, "frameCount": 1}
+            Draft202012Validator(tools[high_pass]["inputSchema"]).validate(excerpt_args)
+            reply = await call("tools/call", {"name": high_pass, "arguments": excerpt_args})
+            assert not reply.get("isError"), reply
+            result = reply["structuredContent"]
+            Draft202012Validator(tools[high_pass]["outputSchema"]).validate(result)
+            measured = result["audioResult"]
+            assert (measured["startFrame"], measured["frameCount"], measured["outputFrames"]) == (1, 1, 1)
+            with wave.open(str(filtered), "rb") as full, wave.open(str(excerpt), "rb") as selected:
+                full.setpos(1)
+                assert selected.readframes(1) == full.readframes(1)
+            expected_files.add(excerpt.name)
             for fields, code in (({"cutoffHz": 24000}, "invalid_input"), ({"cutoffHz": False}, "invalid_request"),
                                  ({"destination": "../bad.wav"}, "invalid_audio_name")):
                 reply = await call("tools/call", {

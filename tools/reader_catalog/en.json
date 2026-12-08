@@ -1,4 +1,6 @@
 {
+  "Portable DSPのハイパスでWAVの指定範囲を書き出し": "Export a WAV frame range with Portable DSP high-pass",
+  "単体のCLI、Python、ローカルMCPから、ハイパス処理したWAVの指定フレームだけを書き出せるようにした。指定位置までの音声も処理するため、全体を処理してから同じ区間を切り出した結果と一致する。": "The standalone CLI, Python and local MCP can export selected frames from a high-pass filtered WAV. Processing the preceding frames makes the output match the same selection taken from a full render.",
   "Project SyncのOSTFP出力を上限内で読み取って照合": "Read and compare Project Sync OSTFP exports within the limits",
   "外部アダプターのOSTFPは読み込む時点でアーカイブサイズを制限し、SDKで展開上限を検証した後に、読み取り済みのメンバーを比較する。Windowsでサイズ超過、展開上限超過、ハッシュを更新した音声差し替えの拒否を確認した。VST3参照実行とオフライン再検証も通過した。": "The checker limits how much it reads from external adapters' OSTFP exports. The SDK enforces the expanded size limit before the checker compares the inspected members. Windows tests verified rejection of oversized archives, excessive expansion and changes to audio bytes even after updating the digests. The VST3 reference run and offline replay both passed.",
   "Project Syncの保存結果をOSTFPリーダーでも検証": "Validate Project Sync exports with the OSTFP reader",

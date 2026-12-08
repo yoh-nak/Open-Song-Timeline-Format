@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2739
+[全部记录](PROGRESS.md) · 2701–2740
+
+<a id="portable-dspのハイパスでwavの指定範囲を書き出し"></a>
+## 使用 Portable DSP 高通滤波导出 WAV 帧范围
+
+独立 CLI、Python 和本地 MCP 可以只导出高通处理后的指定 WAV 帧。处理选区之前的音频后，输出与从完整渲染中截取的同一范围一致。
 
 <a id="project-syncのostfp出力を上限内で読み取って照合"></a>
 ## 在大小限制内读取并比较 Project Sync 的 OSTFP 导出

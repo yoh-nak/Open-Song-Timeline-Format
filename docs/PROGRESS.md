@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのハイパスでWAVの指定範囲を書き出し
+
+単体のCLI、Python、ローカルMCPから、ハイパス処理したWAVの指定フレームだけを書き出せるようにした。指定位置までの音声も処理するため、全体を処理してから同じ区間を切り出した結果と一致する。
+
 ## Project SyncのOSTFP出力を上限内で読み取って照合
 
 外部アダプターのOSTFPは読み込む時点でアーカイブサイズを制限し、SDKで展開上限を検証した後に、読み取り済みのメンバーを比較する。Windowsでサイズ超過、展開上限超過、ハッシュを更新した音声差し替えの拒否を確認した。VST3参照実行とオフライン再検証も通過した。

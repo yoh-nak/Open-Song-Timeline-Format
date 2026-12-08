@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2739
+[Todos los registros](PROGRESS.md) · 2701–2740
+
+<a id="portable-dspのハイパスでwavの指定範囲を書き出し"></a>
+## Exportar un intervalo de WAV con el filtro pasaaltos de Portable DSP
+
+La CLI independiente, Python y MCP local pueden exportar los fotogramas seleccionados de un WAV filtrado. El filtro procesa los fotogramas anteriores para que la salida coincida con el mismo intervalo recortado de un renderizado completo.
 
 <a id="project-syncのostfp出力を上限内で読み取って照合"></a>
 ## Leer y comparar las exportaciones OSTFP de Project Sync dentro de los límites

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2739
+[All entries](PROGRESS.md) · 2701–2740
+
+<a id="portable-dspのハイパスでwavの指定範囲を書き出し"></a>
+## Export a WAV frame range with Portable DSP high-pass
+
+The standalone CLI, Python and local MCP can export selected frames from a high-pass filtered WAV. Processing the preceding frames makes the output match the same selection taken from a full render.
 
 <a id="project-syncのostfp出力を上限内で読み取って照合"></a>
 ## Read and compare Project Sync OSTFP exports within the limits

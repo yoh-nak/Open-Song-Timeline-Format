@@ -1,4 +1,13 @@
 {
+  "portableDspHighPassExcerpt": {
+    "status": "standalone-high-pass-range-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "470fcd7f914d16abda97938ea027a52aa632c854",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py"],
+    "verification": "Four high-pass tests passed with an installed Windows DLL. The CLI and local MCP range outputs matched the PCM for the same frame of the full render, including filter history. Invalid CLI-side range selection left no output. Fifteen low-pass tests passed and one runtime-specific test skipped. The stdio MCP WAV suite passed, including schema validation of the high-pass range request and result.",
+    "pending": "Linux and macOS hosted results remain unverified. Formal release held.",
+    "next": "Check the hosted Portable DSP WAV adapter jobs and compare ranged high-pass output for both PCM24 encodings."
+  },
   "toolsProjectSyncBoundedEditionExportValidation": {
     "status": "bounded-ostfp-export-check-verified-on-windows",
     "branch": "develop",

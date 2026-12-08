@@ -727,6 +727,8 @@ Starting inside that ramp at Source Tick 3 preserves its gain and sample phase a
 
 The standalone WAV gain-plan tool applies frame steps and ramps with the installed Portable DSP C library. Windows verified PCM16 and PCM24 across block sizes and rendered the 268-frame plan from the saved Score to PCM24. [Apply a frame gain plan](../sdk/portable-dsp/README.md#apply-a-frame-gain-plan-to-a-wav)
 
+The standalone high-pass WAV example accepts a source-frame range through Python, CLI and local MCP. The filter runs through the preceding samples to preserve history. Windows matched the selected PCM with the same frame from a full render. [WAV filters](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
 The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes. [Gain plan audio and measurements](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 The phrase audition example can render one selected track with its saved Portable DSP gain lane. It checks Production Session channel ownership and leaves dry audition available. [Audition a track with its saved gain lane](../../../MUSIC_GENERATION_ENGINE.md#audition-a-track-with-its-saved-gain-lane)

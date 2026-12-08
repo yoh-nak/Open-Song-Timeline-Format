@@ -727,6 +727,8 @@ Source Tick 3からランプの途中を抜粋しても、分数の開始位置�
 
 単体WAVツールはインストール済みのPortable DSP Cライブラリでフレーム単位のステップとランプを適用する。Windowsでは異なるブロック長でPCM16とPCM24を照合し、保存済みのスコアから生成した268フレームの計画をPCM24に書き出した。 [フレーム単位のゲイン計画を適用する](../sdk/portable-dsp/README.md#apply-a-frame-gain-plan-to-a-wav)
 
+単体のハイパスWAVサンプルでは、Python、CLI、ローカルMCPから入力のフレーム範囲を指定できます。フィルターは区間より前のサンプルも処理して状態を保持します。Windowsで、選択したPCMが全体処理後の同じフレームと一致しました。 [WAVフィルター](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
 ゲイン計画のプレビューは処理前後のピークとRMSを測定し、ステップと完了したランプの正確なフレーム位置を示す。Windowsでは処理ブロック長が異なっても計測SVGが一致することを確認した。 [ゲイン計画の音声と実測図](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 フレーズの試聴例では、選んだ1トラックに保存済みのPortable DSPゲインレーンを適用できる。Production Sessionで対象チャンネルを確認し、ドライ音声も書き出せる。 [保存済みのゲインレーンでトラックを試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-a-track-with-its-saved-gain-lane)

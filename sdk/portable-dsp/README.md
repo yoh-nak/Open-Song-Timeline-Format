@@ -1643,7 +1643,7 @@ python examples/c-api/preview_gain_plan.py SHARED_LIBRARY WAV_INSPECTOR gain-bef
 
 #### Apply a low-pass to a PCM16 or PCM24 WAV
 
-The offline low-pass and high-pass examples accept mono or stereo PCM16 and packed PCM24. Each keeps a single filter instance for the file and writes a new WAV at the original bit depth, sample rate, channel count and frame count. The cutoff is in hertz, and the block length is in frames.
+The offline low-pass and high-pass examples accept mono or stereo PCM16 and packed PCM24. Each keeps a single filter instance for the file and writes a new WAV at the original bit depth, sample rate and channel count. By default it writes every source frame. The cutoff is in hertz, and the block length is in frames.
 
 ```python
 import struct
@@ -1657,6 +1657,8 @@ with open("filter-input.wav", "xb") as file, wave.open(file, "wb") as audio:
 ```sh
 python examples/c-api/portable_dsp_low_pass_wav.py ./c-abi-install/lib/libportable_dsp_c.so filter-input.wav filtered.wav --cutoff-hz 12000 --block-frames 2
 ```
+
+To export only the second source frame after high-pass filtering, use `--start-frame 1 --frame-count 1` with `portable_dsp_high_pass_wav.py`. Python callers use `start_frame` and `frame_count`, and local MCP callers use `startFrame` and `frameCount` with `portable_dsp_wav_high_pass`. The filter processes the preceding audio so the selection matches the same frames cut from a full render. The report returns both resolved values when a range is supplied. An out-of-bounds selection leaves the destination unpublished.
 
 ```text
 Frame              0           1          2
