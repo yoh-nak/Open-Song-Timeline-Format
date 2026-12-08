@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK配布検証の実例リンクとWAV引数試験を修正
+
+APIリファレンスの参考ホストへのリンクを再生成し、4言語の閲覧版でも同じ呼び出しを指すようにした。Portable DSPのWAV試聴試験は、計測窓に0を指定したときにCLIが引数チェックで拒否することを確認する。
+
 ## 未宣言の実行時操作が加わった場合は提案を要求しない
 
 参考ホストで事前の能力宣言と実行時記述子を照合する。Toolが操作を追加した場合に要求を止め、対応リビジョンを狭めても合意できる場合は通常どおり適用・Undoできることを検証する。

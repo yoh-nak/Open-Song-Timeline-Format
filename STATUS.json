@@ -1,4 +1,16 @@
 {
+  "sdkDistributionReferenceRepair": {
+    "status": "api-index-regenerated-wav-cli-negative-check-corrected",
+    "branch": "develop",
+    "baseCommit": "05d778afccc91e3446e262a247a3b6d1f8026c53",
+    "source": [
+      "sdk/reference/typescript", "sdk/reference/javascript", "sdk/reference/python",
+      "docs/read", "examples/sdk/test_render_phrase_excerpt_mcp.py"
+    ],
+    "verification": "TypeScript 5.9.3 API index generation and check passed. Six source pages and twenty-four reader pages received updated example links. The reader check passed for 616 pages, 6080 localized API entries, 86155 links and 195 illustrations, excluding the local unpublished draft. The WAV CLI rejected a zero-frame window during argument validation, matching the corrected negative test.",
+    "pending": "Hosted distribution and WAV checks for this repair are pending. Formal release held.",
+    "next": "Inspect SDK distribution conformance and the portable-dsp-standalone and portable-dsp-wav jobs on the pushed repair."
+  },
   "toolsEditingAdvertisedExpansion": {
     "status": "proposed-editing-profile-runtime-expansion-gate-verified-on-windows",
     "branch": "develop",
@@ -14,7 +26,7 @@
     ],
     "verification": "Windows live and retained-evidence replay passed 66 pairs (132 host outcomes). Both reference hosts rejected a live description with an undeclared operation before sending a proposal request for either standalone Core or OSTFP. All four outcomes preserved project bytes and Undo depth. Replay rejected rewritten runtime evidence. Both reference hosts applied, reloaded and undid a velocity edit with a narrowed but compatible revision offer.",
     "documentation": "Four-language Editing Profile guide, SDK coverage and progress record describe the proposed gate and reference tests.",
-    "pending": "Hosted checks for this milestone and independent third-party DAW conformance remain pending. Installation decisions are in draft. Formal release held.",
+    "pending": "Run 48108574585 passed the hosted capture, replay and positive narrowing check on Windows and Ubuntu. macOS was queued. Third-party DAW conformance and installation decisions remain open. Formal release held.",
     "next": "Inspect the hosted standard-I/O workflow logs and retained expansion evidence on Windows, Ubuntu and macOS."
   },
   "toolsEditingRuntimeSubsetPreflight": {

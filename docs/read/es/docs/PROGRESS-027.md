@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2684
+[Todos los registros](PROGRESS.md) · 2601–2685
+
+<a id="sdk配布検証の実例リンクとwav引数試験を修正"></a>
+## Corregir los enlaces de ejemplos y la prueba de argumentos WAV de la distribución del SDK
+
+Se regeneraron los enlaces de la referencia de la API para que las cuatro ediciones apunten a las mismas llamadas de los hosts de referencia. La prueba de escucha WAV de Portable DSP comprueba que la CLI rechaza una ventana de medición de cero muestras durante la validación de argumentos.
 
 <a id="未宣言の実行時操作が加わった場合は提案を要求しない"></a>
 ## Detener la solicitud ante una operación no anunciada

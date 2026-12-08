@@ -427,7 +427,7 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 
 **返回值** `bytes`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L181)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L203)
 
 ## encode_draft_tool_proposal_request
 
@@ -515,7 +515,7 @@ parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 **返回值** `tuple[dict, ...]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L84)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L89)
 
 ## parse_draft_scale_additions
 
@@ -625,7 +625,7 @@ parse_draft_velocity_changes(source: bytes) -> tuple[DraftVelocityChange, ...]
 
 **返回值** `tuple[DraftVelocityChange, ...]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L74)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L317) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L79)
 
 ## plan_draft_velocity_clip_edits
 
@@ -754,7 +754,7 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 
 **返回值** `DraftScaleContext`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L180)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L202)
 
 ## resolve_draft_core_comp_output_notes
 
@@ -1101,7 +1101,7 @@ write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte
 
 **返回值** `DraftCoreNoteSplitOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L90)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L95)
 
 ## write_draft_core_note_velocities
 
@@ -1127,7 +1127,7 @@ write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int
 
 **返回值** `DraftCoreVelocityOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L79)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L84)
 
 ## write_draft_core_scale_additions
 
@@ -1149,7 +1149,7 @@ write_draft_core_scale_additions(source: bytes, expected_identity: ArtifactIdent
 
 **返回值** `DraftCoreScaleOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L69)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L74)
 
 ## write_draft_core_velocity_batch
 

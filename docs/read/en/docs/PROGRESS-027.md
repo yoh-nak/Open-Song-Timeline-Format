@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2684
+[All entries](PROGRESS.md) · 2601–2685
+
+<a id="sdk配布検証の実例リンクとwav引数試験を修正"></a>
+## Fix example links and the WAV argument check in SDK distribution verification
+
+Regenerated API reference links point to the same reference-host calls in all four reading editions. The Portable DSP WAV audition test checks that the CLI rejects a zero-frame measurement window during argument validation.
 
 <a id="未宣言の実行時操作が加わった場合は提案を要求しない"></a>
 ## Stop before requesting an edit when runtime adds an unadvertised operation

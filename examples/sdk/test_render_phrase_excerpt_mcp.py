@@ -888,12 +888,14 @@ def check(library, directory, inspector=None):
         for denied_command, message in (
             (measurement_command, b"File exists"),
             (mcp_command(None, "--measure-with", inspector, "--measure-window-frames", "1"), b"measurement windows"),
-            (mcp_command(None, "--measure-with", inspector, "--measure-window-frames", "0"), b"must be between 1 and"),
+            (mcp_command(None, "--measure-with", inspector, "--measure-window-frames", "0"), b"must be positive"),
             (mcp_command(output, "--measure-window-frames", "24000"), b"requires --measure-with"),
             (mcp_command(None, "--measure-with", inspector, "--measurement-svg", plot), b"requires --measure-window-frames"),
         ):
             denied = subprocess.run(denied_command, capture_output=True, timeout=40)
-            assert denied.returncode != 0 and not denied.stdout and message in denied.stderr
+            assert denied.returncode != 0 and not denied.stdout and message in denied.stderr, (
+                message, denied.returncode, denied.stdout, denied.stderr
+            )
         measured16 = json.loads(subprocess.check_output(
             mcp_command(output, "--drum-cues", "--measure-with", inspector), timeout=40,
         ))

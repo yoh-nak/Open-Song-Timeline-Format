@@ -1,4 +1,6 @@
 {
+  "SDK配布検証の実例リンクとWAV引数試験を修正": "修正 SDK 分发验证中的示例链接和 WAV 参数测试",
+  "APIリファレンスの参考ホストへのリンクを再生成し、4言語の閲覧版でも同じ呼び出しを指すようにした。Portable DSPのWAV試聴試験は、計測窓に0を指定したときにCLIが引数チェックで拒否することを確認する。": "重新生成了 API 参考链接，使四种语言的阅读版均指向参考宿主中的同一调用。Portable DSP 的 WAV 试听测试确认命令行在校验参数时会拒绝零帧测量窗口。",
   "未宣言の実行時操作が加わった場合は提案を要求しない": "运行时增加未声明操作时停止发送编辑请求",
   "参考ホストで事前の能力宣言と実行時記述子を照合する。Toolが操作を追加した場合に要求を止め、対応リビジョンを狭めても合意できる場合は通常どおり適用・Undoできることを検証する。": "参考宿主比较启动前和运行时能力。运行时增加操作时停止请求。对照用例验证合法收窄后仍可应用和撤销编辑。",
   "In the optional advertised-offer reference test, both hosts reject a runtime description that adds an unadvertised operation before requesting a proposal. A separate control verifies that legitimate narrowing still permits Apply and Undo.": "在可选的启动前声明测试中，两个参考宿主会在请求提案前拒绝新增未声明操作的运行时描述符。对照测试验证合规的能力收窄仍允许应用和撤销。",
