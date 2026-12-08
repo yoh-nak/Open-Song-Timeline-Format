@@ -1,4 +1,6 @@
 {
+  "保存済みのサイドチェイン曲線をCLAPで再生する": "Replay saved sidechain curves through CLAP",
+  "OSTFPのしきい値とレシオをSource Tickからサンプル位置へ換算し、CLAPで再生した音をC++直接呼び出しと照合する。": "Map OSTFP threshold and ratio Source Ticks to sample frames and compare the CLAP audio against direct C++.",
   "全フレームのサイドチェイン変更を分割して照合する": "Verify full-block sidechain automation across partitions",
   "しきい値とレシオを毎フレーム変え、8フレーム一括処理と3・1・4フレームの分割処理の出力をC++のカーブと照合する。": "Change threshold and ratio on every frame and compare the output of the whole eight-frame block and its 3-, 1- and 4-frame partition against the direct C++ curve.",
   "しきい値とレシオの同時変更をフレーム単位で照合する": "Verify simultaneous threshold and ratio changes at the sample frame",

@@ -22,7 +22,8 @@ def verify_distribution(probe, module, output, host_build):
     def run(script, *arguments):
         subprocess.run([sys.executable, "-B", HERE / script, *arguments], check=True, timeout=150)
 
-    run("check_clap_sidechain_parameter.py", probe, module, "--checkpoint", "--compare-js", "--export-replay", replay)
+    run("check_clap_sidechain_parameter.py", probe, module, "--checkpoint", "--compare-js", "--saved-automation",
+        "--export-replay", replay)
     native_frames = check_native_region_capture(replay / "native-detector-regions")
     print(f"Offline verification matched {native_frames} multi-Region frames and refused altered evidence.")
     tempo_frames = check_native_region_capture(replay / "native-detector-tempo-change")

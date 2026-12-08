@@ -873,7 +873,7 @@ const clap_event_header_t* CLAP_ABI single_parameter(const clap_input_events_t* 
 
 constexpr uint32_t sidechain_session_max_frames = 8192;
 
-bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
+bool run_sidechain_parameter_session(const clap_plugin_t* plugin, double sample_rate) {
     const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
     const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
     const auto* ports = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin, CLAP_EXT_AUDIO_PORTS));
@@ -889,6 +889,8 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
     std::cout << "detector " << detector.id << ' ' << detector.channel_count << '\n'
               << std::setprecision(std::numeric_limits<double>::max_digits10) << std::flush;
 
+    portable_dsp::Compressor reference;
+    bool reference_ready = false;
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream input(line);
         std::string command;
@@ -929,15 +931,55 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
             std::cout << (state->load(plugin, &reader) ? "restored" : "invalid") << std::endl;
         } else if (command == "reset") {
             plugin->reset(plugin);
+            reference_ready = false;
             std::cout << "reset" << std::endl;
-        } else if (command == "render" || command == "render-block") {
+        } else if (command == "render" || command == "render-block" || command == "render-curve") {
+            const bool mono_probe = command == "render";
+            const bool compare_curve = command == "render-curve";
             uint32_t frames = 1;
-            if (command == "render-block" && (!(input >> frames) || !frames || frames > sidechain_session_max_frames)) return false;
+            if (!mono_probe && (!(input >> frames) || !frames || frames > sidechain_session_max_frames)) return false;
             std::vector<float> key(frames), left(frames, 0.5f), right(frames, -0.25f), out_left(frames), out_right(frames);
             for (uint32_t frame = 0; frame < frames; ++frame) {
-                if (command == "render-block" && (!(input >> left[frame] >> right[frame]) ||
+                if (!mono_probe && (!(input >> left[frame] >> right[frame]) ||
                     !std::isfinite(left[frame]) || !std::isfinite(right[frame]))) return false;
                 if (!(input >> key[frame]) || !std::isfinite(key[frame]) || std::abs(key[frame]) > 1) return false;
+            }
+            std::vector<portable_dsp::CompressorCurveEvent> curve;
+            std::vector<clap_event_param_value_t> values;
+            const clap_input_events_t automation{
+                &values,
+                [](const clap_input_events_t* list) {
+                    return static_cast<uint32_t>(static_cast<decltype(values)*>(list->ctx)->size());
+                },
+                [](const clap_input_events_t* list, uint32_t index) -> const clap_event_header_t* {
+                    return &(*static_cast<decltype(values)*>(list->ctx))[index].header;
+                },
+            };
+            if (compare_curve) {
+                uint32_t count{};
+                if (!(input >> count) || count > frames) return false;
+                curve.reserve(count);
+                values.reserve(2 * count);
+                for (uint32_t index = 0; index < count; ++index) {
+                    uint32_t offset{};
+                    double threshold{}, ratio{};
+                    if (!(input >> offset >> threshold >> ratio) || offset >= frames ||
+                        (index != 0 && offset <= curve.back().frame_offset)) return false;
+                    curve.push_back({offset, threshold, ratio});
+                    values.push_back(event(offset, threshold));
+                    auto ratio_event = event(offset, ratio);
+                    ratio_event.param_id = 1;
+                    values.push_back(ratio_event);
+                }
+                std::string extra;
+                if (input >> extra) return false;
+                if (!reference_ready) {
+                    if (curve.empty() || curve.front().frame_offset != 0 ||
+                        !reference.prepare({sample_rate, sidechain_session_max_frames, 2},
+                            {curve.front().threshold_db, curve.front().ratio, 0, 0,
+                             static_cast<std::size_t>(std::ceil(sample_rate / 20.0)), 0})) return false;
+                    reference_ready = true;
+                }
             }
             float* program[]{left.data(), right.data()}, *detector[]{key.data()}, *output[]{out_left.data(), out_right.data()};
             const clap_audio_buffer_t inputs[]{{program, nullptr, 2, 0, 0}, {detector, nullptr, 1, 0, 0}};
@@ -949,8 +991,20 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
             block.audio_inputs_count = 2;
             block.audio_outputs = &stereo;
             block.audio_outputs_count = 1;
-            if (command == "render") plugin->reset(plugin);
-            if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE) return false;
+            if (mono_probe) plugin->reset(plugin);
+            if (compare_curve) {
+                block.in_events = &automation;
+                std::vector<float> ref_left(frames), ref_right(frames);
+                const float* ref_program[]{left.data(), right.data()}, *ref_detector[]{key.data()};
+                float* ref_output[]{ref_left.data(), ref_right.data()};
+                if (!reference.process_sidechain_planar(ref_program, ref_output, frames, 2, ref_detector, 1,
+                                                        curve.data(), curve.size()) ||
+                    plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE ||
+                    ref_left != out_left || ref_right != out_right) return false;
+            } else {
+                reference_ready = false;
+                if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE) return false;
+            }
             std::cout << "pcm";
             for (uint32_t frame = 0; frame < frames; ++frame) std::cout << ' ' << out_left[frame] << ' ' << out_right[frame];
             std::cout << std::endl;
@@ -993,7 +1047,7 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_sess
     StateStream saved;
     if (plugin->start_processing(plugin.get())) {
         passed = benchmark_frames ? benchmark_sidechain(plugin.get(), sample_rate, benchmark_frames, automate) :
-            parameter_session ? run_sidechain_parameter_session(plugin.get()) :
+            parameter_session ? run_sidechain_parameter_session(plugin.get(), sample_rate) :
             check_sidechain_audio(plugin.get()) && check_dense_sidechain_automation(plugin.get()) &&
             check_sidechain_parameters(plugin.get(), notices, saved);
         if (passed && !parameter_session && !benchmark_frames) {

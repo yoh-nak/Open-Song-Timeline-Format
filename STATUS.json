@@ -1,4 +1,14 @@
 {
+  "savedClapSidechainAutomationReplay": {
+    "status": "saved-production-step-lanes-replayed-by-python-and-verified-over-clap-on-windows",
+    "branch": "develop",
+    "baseCommit": "4076b71d57de3eb6ce95a9b9cfd805cf888c9523",
+    "source": ["sdk/portable-dsp/examples/clap/host_test.cpp", "examples/sdk/tools-editing/check_clap_sidechain_parameter.py", "examples/sdk/tools-editing/verify_clap_sidechain_distribution.py", "sdk/portable-dsp/README.md"],
+    "verification": "Windows reopened normalized threshold and ratio step lanes from OSTFP. Python mapped Source Tick 5 through the tempo change to exact frame 3.5 and produced the expected frame 4 curve point. The reference host compared all stereo Float32 samples with direct C++ for an eight-frame block and 3/1/4 split. Held ratio values and final native settings matched, and the saved ZIP bytes were unchanged. The existing checkpoint, Undo and JavaScript detector replay suite passed in the same command.",
+    "priorCI": "Run 48012068131 had passed the CLAP and macOS/Ubuntu distribution jobs; Windows distribution was still running.",
+    "pending": "Hosted verification of this fixture, JavaScript planning of the new paired automation lanes, and external DAW testing remain pending. Formal release held.",
+    "next": "Extend examples/sdk/tools-editing/replay-clap-sidechain.mjs to resolve the saved paired automation through the TypeScript SDK and compare its plan and PCM with the Python replay."
+  },
   "portableDspClapDenseSidechainAutomation": {
     "status": "full-frame-paired-sidechain-automation-partition-parity-verified-on-windows",
     "branch": "develop",

@@ -4078,6 +4078,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 参照ホストの通常試験では、準備済みの8フレームの各フレームに両パラメーターを送ります。同じ変更を3・1・4フレームに分けた場合も、全Float32出力サンプルをC++の圧縮カーブと照合します。メイン入力と検出信号のバッファーも検査します。
 
+保存したしきい値とレシオのステップを再生するには、`python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --saved-automation` を実行します。48 kHzの試験では両方のWAV素材を開き直し、テンポ変化を反映してSource Tickをサンプル位置に換算します。Tick 5は厳密には3.5フレームにあたり、フレーム4に丸めます。8フレームの一括処理と3・1・4フレームの分割処理で、どちらもC++のFloat32出力に一致します。再生後にOSTFPのバイト列も照合します。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

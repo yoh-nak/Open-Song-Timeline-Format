@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2594
+[All entries](PROGRESS.md) · 2501–2595
+
+<a id="保存済みのサイドチェイン曲線をclapで再生する"></a>
+## Replay saved sidechain curves through CLAP
+
+Map OSTFP threshold and ratio Source Ticks to sample frames and compare the CLAP audio against direct C++.
 
 <a id="全フレームのサイドチェイン変更を分割して照合する"></a>
 ## Verify full-block sidechain automation across partitions

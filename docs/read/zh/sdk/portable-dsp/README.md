@@ -4078,6 +4078,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 参考宿主的功能测试在已准备的 8 帧块内每帧发送两个参数。测试也将同一自动化拆成 3、1、4 帧三块，并逐个核对 Float32 输出样本是否与直接 C++ 曲线匹配。同时检查主输入与检测信号缓冲区是否被改动。
 
+运行 `python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --saved-automation` 可回放保存的阈值与压缩比阶跃曲线。48 kHz 样例重新打开两个 WAV，并根据变速后的时间轴换算 Source Tick。Tick 5 的精确位置为 3.5 帧，舍入到第 4 帧。完整 8 帧块以及 3、1、4 帧的分块输出均匹配直接 C++ 的 Float32 输出。回放后也核对 OSTFP 字节。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

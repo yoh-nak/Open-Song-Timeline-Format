@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みのサイドチェイン曲線をCLAPで再生する
+
+OSTFPのしきい値とレシオをSource Tickからサンプル位置へ換算し、CLAPで再生した音をC++直接呼び出しと照合する。
+
 ## 全フレームのサイドチェイン変更を分割して照合する
 
 しきい値とレシオを毎フレーム変え、8フレーム一括処理と3・1・4フレームの分割処理の出力をC++のカーブと照合する。

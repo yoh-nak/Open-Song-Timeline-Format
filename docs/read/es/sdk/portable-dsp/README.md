@@ -4078,6 +4078,8 @@ Ejecuta `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_a
 
 La prueba funcional del host envía ambos parámetros en cada uno de los ocho fotogramas de un bloque preparado. Vuelve a ejecutar los cambios en bloques de 3, 1 y 4 fotogramas y comprueba cada muestra Float32 contra la curva directa de C++. También comprueba si cambian los búferes de entrada principal y de control.
 
+Ejecuta `python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --saved-automation` para reproducir las curvas de umbral y relación guardadas. La prueba a 48 kHz vuelve a abrir los dos WAV y convierte los Source Ticks teniendo en cuenta un cambio de tempo. El tick 5 corresponde al fotograma exacto 3,5 y se redondea al 4. El bloque de ocho fotogramas y la división en 3, 1 y 4 coinciden con el Float32 de C++ directo. Tras la reproducción se cotejan los bytes del OSTFP.
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 from ostf_sdk import (
     ByteSequence, OstfpNativeSidechainPort, SqliteEfficientCheckpointStorage, bind_ostfp_production_wave, inspect_edition_ostfp,
     SdkError, parse_draft_tool_parameter_catalog, replace_candidate_score_title, replace_ostfp_plugin_state,
-    replace_ostfp_sidechain_gain,
+    replace_ostfp_sidechain_gain, read_core_source_frame_positions,
 )
 from check_clap_sidechain_evidence import (
     NATIVE_OBSERVATION_LAYOUT, SAVED_PROCESSOR, check_pcm, identity, inspect_inputs, pack_stereo, pcm_layout,
@@ -112,12 +112,18 @@ class SidechainBackend:
         assert status == "pcm" and isclose(float(left), 0.5 * gain, rel_tol=1e-7)
         assert isclose(float(right), -0.25 * gain, rel_tol=1e-7)
 
-    def render_blocks(self, blocks):
+    def render_blocks(self, blocks, *, curves=None):
         assert self._send("reset") == ["reset"]
         pcm = []
-        for frames in blocks:
+        sequence = ((block, None) for block in blocks) if curves is None else zip(blocks, curves, strict=True)
+        for frames, curve in sequence:
             values = " ".join(f"{sample:.17g}" for frame in frames for sample in frame)
-            status, *output = self._send(f"render-block {len(frames)} {values}")
+            if curve is None:
+                request = f"render-block {len(frames)} {values}"
+            else:
+                events = " ".join(f"{offset} {threshold:.17g} {ratio:.17g}" for offset, threshold, ratio in curve)
+                request = f"render-curve {len(frames)} {values} {len(curve)} {events}"
+            status, *output = self._send(request)
             assert status == "pcm" and len(output) == len(frames) * 2
             samples = iter(map(float, output))
             pcm.extend(zip(samples, samples, strict=True))
@@ -241,6 +247,99 @@ def read_stereo_program(package, production, channel_id, frames):
     region, = [row for row in production["audioRegions"] if row["channelId"] == channel_id]
     samples = iter(read_region_pcm16(package, region, 2, frames))
     return [(left / 32768, right / 32768) for left, right in zip(samples, samples, strict=True)]
+
+
+def read_saved_sidechain_curve(package, production, binding, backend):
+    """Translate paired saved step lanes for the selected native sidechain device."""
+    lanes = {}
+    for name, (native_id, _, _) in backend.controls.items():
+        lane, = [entry for entry in production["automation"] if entry["target"] == {
+            "kind": "device", "deviceId": binding.device_id, "parameterId": str(native_id),
+        }]
+        if lane["interpolation"] != "step":
+            raise ValueError("Expected a saved sidechain step lane")
+        lanes[name] = lane
+    ticks = sorted({point["atTick"] for lane in lanes.values() for point in lane["points"]})
+    score = package.read_member(package.score_path).copy_bytes()
+    positions = read_core_source_frame_positions(score, ticks, 48_000, LIMITS.max_expanded_bytes, 100)
+    curve = []
+    for position in positions:
+        if curve and position.sample_frame <= curve[-1][0]:
+            raise ValueError("Sidechain automation ticks overlap after sample-frame rounding")
+        samples = {row.lane_id: row.value for row in package.inspect_production_automation(position.source_tick)}
+        values = []
+        for name, lane in lanes.items():
+            spec = backend.metadata[name]
+            value = spec["minimum"] + samples[lane["id"]] * (spec["maximum"] - spec["minimum"])
+            native_steps = backend.controls[name][2]
+            quantized = round(value * native_steps) / native_steps
+            if not isclose(value, quantized, rel_tol=0, abs_tol=1e-9):
+                raise ValueError("Saved curve value is not representable by the reference CLAP parameter")
+            values.append(quantized)
+        curve.append((position.sample_frame, *values))
+    if not curve or curve[0][0] != 0:
+        raise ValueError("Saved sidechain automation requires an initial curve at frame zero")
+    return curve
+
+
+def check_saved_sidechain_curve(command, directory):
+    binding = DeviceBinding("mix", "vocal-ducking", "Sidechain compressor")
+    with ZipFile(TEMPLATE) as source:
+        manifest = json.loads(source.read("manifest.json"))
+        score = json.loads(source.read(manifest["score"]["path"]))
+    score["ppq"] = 24_000
+    score["timeline"]["tempoChanges"] = [{"at": 0, "bpm": 120}, {"at": 2, "bpm": 240}]
+    ticks = (0, 1, 2, 4, 5, 8, 10, 12)
+    thresholds = (-18, -24, -12, -30, -9, -21, -6, -15)
+    ratios = (4, 6, 6, 5, 5, 6, 2, 3)
+    frames = len(ticks)
+    with open_sidechain(command) as author:
+        state = author.capture_state()
+        lanes = []
+        for name, values in (("threshold", thresholds), ("ratio", ratios)):
+            spec = author.metadata[name]
+            native_id = author.controls[name][0]
+            lanes.append({
+                "id": f"saved-{name}", "target": {"kind": "device", "deviceId": binding.device_id,
+                                                   "parameterId": str(native_id)},
+                "points": [{"atTick": tick, "value": (value - spec["minimum"]) / (spec["maximum"] - spec["minimum"])}
+                           for index, (tick, value) in enumerate(zip(ticks, values, strict=True))
+                           if index == 0 or value != values[index - 1]],
+                "valueType": "number", "interpolation": "step",
+            })
+        route = {"id": "automation-detector", "sourceChannelId": "detector", "targetDeviceId": binding.device_id,
+                 "targetPortId": author.detector_id, "tapPoint": "preFader", "followMute": False,
+                 "gainDb": 0, "enabled": True}
+    data = build_package(
+        (state,), bindings=(binding,), automation=lanes, score_override=json.dumps(score).encode(),
+        project_id="sidechain-automation", title="Saved sidechain automation", sidechain=route,
+        sidechain_region={"durationTicks": 14, "sourceStartFrame": 0, "sourceFrameCount": frames},
+        source_pcm16=struct.pack("<8h", 24576, 32767, 8192, 24576, 0, 16384, 0, 24576),
+        program_pcm16=struct.pack("<16h", *((16384, -8192, -8192, 16384) * 4)),
+        program_region={"channelId": binding.channel_id, "durationTicks": 14,
+                        "sourceStartFrame": 0, "sourceFrameCount": frames},
+    )
+    saved = directory / "sidechain-automation.ostfp"
+    saved.write_bytes(data)
+    reopened_data = saved.read_bytes()
+    package = inspect_edition_ostfp(reopened_data, LIMITS)
+    production = json.loads(package.read_member(PRODUCTION).copy_bytes())
+    with open_sidechain(command) as player:
+        player.restore_state(read_bound_states(reopened_data, {binding.device_id: binding})[binding.device_id])
+        program = read_stereo_program(package, production, binding.channel_id, frames)
+        detector = read_detector_frames(package, production, binding, player.detector_port(binding.device_id), frames)
+        inputs = [(left, right, key) for (left, right), key in zip(program, detector, strict=True)]
+        curve = read_saved_sidechain_curve(package, production, binding, player)
+        assert curve == list(zip(range(frames), thresholds, ratios, strict=True))
+        whole = player.render_blocks([inputs], curves=[curve])
+        cuts = ((0, 3), (3, 4), (4, frames))
+        split = player.render_blocks([inputs[start:end] for start, end in cuts], curves=[
+            [(offset - start, threshold, ratio) for offset, threshold, ratio in curve if start <= offset < end]
+            for start, end in cuts
+        ])
+        assert whole == split and whole != program
+        assert {row["id"]: row["value"] for row in player.snapshot()["parameters"]} == {"threshold": -15, "ratio": 3}
+    assert saved.read_bytes() == data
 
 
 def choose_effect_preview(package, production, binding, inventory, frames):
@@ -1076,6 +1175,7 @@ def main():
     parser.add_argument("probe", type=Path)
     parser.add_argument("module", type=Path)
     parser.add_argument("--checkpoint", action="store_true", help="also save, reopen and undo an OSTFP checkpoint")
+    parser.add_argument("--saved-automation", action="store_true", help="reopen and render paired OSTFP automation lanes")
     parser.add_argument("--compare-js", action="store_true", help="compare the checkpoint replay with the built JavaScript SDK")
     parser.add_argument("--export-replay", type=Path, help="write the verified replay to a new directory")
     args = parser.parse_args()
@@ -1087,6 +1187,10 @@ def main():
     with open_sidechain(command) as backend:
         check_catalog(backend)
     print("CLAP threshold and ratio matched the OSTF Tools catalog, Apply, Undo and both detector PCM cases.")
+    if args.saved_automation:
+        with TemporaryDirectory() as directory:
+            check_saved_sidechain_curve(command, Path(directory))
+        print("Saved paired sidechain automation matched direct C++ in an eight-frame block and a 3/1/4 split.")
     if args.checkpoint:
         with TemporaryDirectory() as directory:
             check_checkpoint(command, Path(directory), args.compare_js, args.export_replay)

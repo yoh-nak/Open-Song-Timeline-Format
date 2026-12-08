@@ -3931,6 +3931,8 @@ Run `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_autom
 
 The functional host test also sends both parameters on all eight frames of a prepared eight-frame block. It packs the same schedule into blocks of 3, 1 and 4 frames and checks that every Float32 output sample matches the direct C++ curve. The main input and detector buffers are checked for changes.
 
+Run `python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --saved-automation` to replay saved Threshold and Ratio step lanes. The 48 kHz fixture reopens both WAV inputs and converts Source Ticks through a tempo change. Tick 5 falls at exact frame 3.5 and rounds to frame 4. Both the eight-frame block and the 3/1/4 split match direct C++ Float32 output. The saved OSTFP bytes are verified after replay.
+
 <a id="clap-sidechain-controls"></a>
 
 ### Automate and save the sidechain settings

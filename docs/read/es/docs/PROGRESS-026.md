@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2594
+[Todos los registros](PROGRESS.md) · 2501–2595
+
+<a id="保存済みのサイドチェイン曲線をclapで再生する"></a>
+## Reproducir curvas de cadena lateral guardadas mediante CLAP
+
+Convierte los Source Ticks de umbral y relación del OSTFP en fotogramas y compara el audio CLAP con C++ directo.
 
 <a id="全フレームのサイドチェイン変更を分割して照合する"></a>
 ## Verificar la automatización de todos los fotogramas al dividir el bloque
