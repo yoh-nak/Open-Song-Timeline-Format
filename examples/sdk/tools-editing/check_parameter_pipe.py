@@ -414,11 +414,29 @@ def native_inventory_layout():
     }
 
 
+def prepare_native_inventory_capture(backends):
+    layout = native_inventory_layout()
+    metadata_by_instance = {
+        "vocal": {"source": "host", "manufacturer": "Fixture Audio", "productName": "Basic Device"},
+        "bass": {"source": "host", "manufacturer": "OSTF contributors", "productName": "Portable DSP Gain Preview",
+                 "version": "0.1.0-dev"},
+    }
+    for row in layout["instances"]:
+        key = row["instanceId"]
+        backend = backends[key]
+        saved = backend.capture_state()
+        require(backend.restore_state(saved) and backend.capture_state() == saved,
+                "native fixture did not restore its captured state")
+        row.update(metadata=metadata_by_instance[key], stateCapabilities={"capture": True, "restore": True})
+    return lambda: layout
+
+
 def serve_native_fixture(paths, *, read_only_instance=None, global_inventory=False):
     with open_native(paths[:2], clap=False) as vst, open_native(paths[2:], clap=True) as clap:
         backends = {"vocal": vst, "bass": clap}
         session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True,
-                                         capture_inventory_layout=native_inventory_layout if global_inventory else None)
+                                         capture_inventory_layout=prepare_native_inventory_capture(backends)
+                                         if global_inventory else None)
         approvals = []
 
         def confirm(action, instance, _request):

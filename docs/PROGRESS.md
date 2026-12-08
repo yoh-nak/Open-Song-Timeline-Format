@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mix Controlにプラグインの製品情報と状態操作の対応状況を追加
+
+メーカー、製品名、バージョンは取得できた項目だけを情報源とともに返す。状態の取得と復元は個別に対応可否を示す。状態バイト列は一覧に含めない。WindowsのVST3とCLAPの試験では、状態を取得・復元して照合した。
+
 ## Global Mix Controlにトラックの役割とポートを追加
 
 宣言済みの役割と情報源、トラックの入出力ポート、経路が使うポートを一覧に追加した。楽器やトラック名から役割を推定せず、ポートは同じトラック内のIDと入出力方向で照合する。

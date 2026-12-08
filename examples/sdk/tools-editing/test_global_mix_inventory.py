@@ -82,6 +82,42 @@ def wire_request(method, **fields):
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_plugin_metadata_preserves_partial_capabilities_without_state_payloads(self):
+        snapshot = sample_snapshot()
+        snapshot["instances"][0].update(
+            metadata={"source": "native-descriptor", "productName": "Fixture EQ", "manufacturer": "Fixture Audio",
+                      "privatePath": "private-binary"},
+            stateCapabilities={"capture": True, "privatePayload": "opaque-state"},
+        )
+        snapshot["instances"][3]["stateCapabilities"] = {"restore": False}
+        snapshot["instances"][-1]["metadata"] = {"source": "host", "productName": "secret-product"}
+        inventory = view(snapshot)
+        tracks = {track["trackId"]: track for track in inventory["tracks"]}
+        piano, eq = tracks["keys"]["plugins"]
+        bus_eq, = tracks["band"]["plugins"]
+        self.assertEqual(eq["metadata"], {"source": "native-descriptor", "productName": "Fixture EQ",
+                                          "manufacturer": "Fixture Audio"})
+        self.assertEqual(eq["stateCapabilities"], {"capture": True})
+        self.assertEqual(bus_eq["stateCapabilities"], {"restore": False})
+        self.assertNotIn("metadata", piano)
+        self.assertNotIn("stateCapabilities", piano)
+        for private in ("private-binary", "opaque-state", "secret-product"):
+            self.assertNotIn(private, json.dumps(inventory))
+
+    def test_inventory_rejects_invalid_plugin_facts(self):
+        for field, invalid in (
+            ("metadata", {"source": "host", "version": ""}),
+            ("metadata", {"source": "unknown", "productName": "Fixture EQ"}),
+            ("metadata", {"source": "host"}),
+            ("stateCapabilities", {"capture": 1}),
+            ("stateCapabilities", {"opaqueState": "bytes"}),
+        ):
+            with self.subTest(field=field, invalid=invalid):
+                snapshot = sample_snapshot()
+                snapshot["instances"][0][field] = invalid
+                with self.assertRaisesRegex(ValueError, "Invalid plug-in"):
+                    view(snapshot)
+
     def test_routes_preserve_port_endpoints_and_declared_role_sources(self):
         snapshot = sample_snapshot()
         keys = snapshot["tracks"][0]

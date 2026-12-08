@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2762
+[全部记录](PROGRESS.md) · 2701–2763
+
+<a id="global-mix-controlにプラグインの製品情報と状態操作の対応状況を追加"></a>
+## 为 Global Mix Control 添加插件产品信息和状态能力
+
+制造商、产品名称和版本仅在可用时返回，并附上来源。状态捕获与恢复能力分别报告，清单省略状态字节。Windows 上的 VST3 和 CLAP 测试捕获、恢复并核对了状态。
 
 <a id="global-mix-controlにトラックの役割とポートを追加"></a>
 ## 为 Global Mix Control 添加轨道角色和端口

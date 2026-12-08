@@ -8,7 +8,7 @@ import sys
 from jsonschema import Draft202012Validator
 
 from check_native_parameter import make_typed_request, open_native
-from check_parameter_pipe import check_descriptor, native_inventory_layout
+from check_parameter_pipe import check_descriptor, prepare_native_inventory_capture
 from immediate_parameter_replay import check_catalog_binding
 from parameter_mcp import serve_parameter_mcp
 from parameter_pipe import GLOBAL_INVENTORY_METHOD
@@ -23,7 +23,8 @@ async def serve_fixture(mode, paths):
     with open_native(paths[:2], clap=False) as vst, open_native(paths[2:], clap=True) as clap:
         backends = {"vocal": vst, "bass": clap}
         session = ReferencePluginSession(
-            "mix", backends, lambda _: True, lambda *_: True, capture_inventory_layout=native_inventory_layout,
+            "mix", backends, lambda _: True, lambda *_: True,
+            capture_inventory_layout=prepare_native_inventory_capture(backends) if mode in INVENTORY_MODES else None,
         )
         original = {key: backend.capture_state() for key, backend in backends.items()}
         start = {key: session.catalog(key)["parameters"][0]["value"] for key in backends}
@@ -255,8 +256,10 @@ async def check_inventory(call, catalogs, *, restricted=False):
     assert tracks.keys() == ({"vocal", "sum", "main"} if restricted else {"vocal", "bass", "room", "sum", "main"})
     assert tracks["vocal"]["trackRole"] == {"id": "vocal", "source": "user"}
     assert tracks["vocal"]["ports"] == [{"portId": "main-out", "direction": "output", "media": "audio", "channelCount": 1}]
-    devices = {plugin["instanceId"]: plugin["catalog"] for track in tracks.values() for plugin in track["plugins"]}
-    assert devices == catalogs
+    devices = {plugin["instanceId"]: plugin for track in tracks.values() for plugin in track["plugins"]}
+    assert {key: device["catalog"] for key, device in devices.items()} == catalogs
+    assert devices["vocal"]["metadata"] == {"source": "host", "manufacturer": "Fixture Audio", "productName": "Basic Device"}
+    assert all(device["stateCapabilities"] == {"capture": True, "restore": True} for device in devices.values())
     edges = {row["connectionId"]: row for row in inventory["routingGraph"]["connections"]}
     assert edges.keys() == ({"vocal-sum", "sum-main"} if restricted else
                      {"vocal-sum", "bass-sum", "vocal-room", "room-sum", "sum-main"})
@@ -264,6 +267,8 @@ async def check_inventory(call, catalogs, *, restricted=False):
     if not restricted:
         assert edges["vocal-room"]["destinationPortId"] == "send-in"
         assert tracks["bass"]["trackRole"] == {"id": "bass", "source": "score"}
+        assert devices["bass"]["metadata"]["version"] == "0.1.0-dev"
+        assert not devices["bass"]["catalog"]["parameters"][0]["access"]["write"]
 
 
 async def check_revoked_writes(call):

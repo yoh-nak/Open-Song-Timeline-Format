@@ -1,4 +1,6 @@
 {
+  "Global Mix Controlにプラグインの製品情報と状態操作の対応状況を追加": "Add plug-in product information and state capabilities to Global Mix Control",
+  "メーカー、製品名、バージョンは取得できた項目だけを情報源とともに返す。状態の取得と復元は個別に対応可否を示す。状態バイト列は一覧に含めない。WindowsのVST3とCLAPの試験では、状態を取得・復元して照合した。": "Available manufacturer, product name and version are returned with their source. State capture and restore are reported independently. State bytes are omitted. Windows VST3 and CLAP fixtures captured, restored and checked their state.",
   "Global Mix Controlにトラックの役割とポートを追加": "Add declared track roles and ports to Global Mix Control",
   "宣言済みの役割と情報源、トラックの入出力ポート、経路が使うポートを一覧に追加した。楽器やトラック名から役割を推定せず、ポートは同じトラック内のIDと入出力方向で照合する。": "The inventory includes declared roles and their sources, track input and output ports and the ports used by each connection. Roles are supplied by the host. Port references are checked against the track and direction.",
   "Global Mix Controlの一覧をMCPから読み取る": "Read Global Mix Control inventory through MCP",

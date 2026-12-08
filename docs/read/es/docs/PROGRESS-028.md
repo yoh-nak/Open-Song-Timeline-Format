@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2762
+[Todos los registros](PROGRESS.md) · 2701–2763
+
+<a id="global-mix-controlにプラグインの製品情報と状態操作の対応状況を追加"></a>
+## Añadir datos de producto y capacidades de estado a Global Mix Control
+
+Los datos disponibles de fabricante, producto y versión incluyen su fuente. La captura y la restauración se indican por separado y se omiten los bytes. Las pruebas VST3 y CLAP en Windows capturaron, restauraron y comprobaron el estado.
 
 <a id="global-mix-controlにトラックの役割とポートを追加"></a>
 ## Añadir roles de pista y puertos a Global Mix Control

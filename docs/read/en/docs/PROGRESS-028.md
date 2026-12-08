@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2762
+[All entries](PROGRESS.md) · 2701–2763
+
+<a id="global-mix-controlにプラグインの製品情報と状態操作の対応状況を追加"></a>
+## Add plug-in product information and state capabilities to Global Mix Control
+
+Available manufacturer, product name and version are returned with their source. State capture and restore are reported independently. State bytes are omitted. Windows VST3 and CLAP fixtures captured, restored and checked their state.
 
 <a id="global-mix-controlにトラックの役割とポートを追加"></a>
 ## Add declared track roles and ports to Global Mix Control

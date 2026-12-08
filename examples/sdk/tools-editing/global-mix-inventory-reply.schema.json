@@ -86,6 +86,24 @@
         "kind": {"enum": ["instrument", "effect", "unknown"]},
         "bypass": {"type": "boolean"},
         "position": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "source": {"enum": ["host", "native-descriptor"]},
+            "manufacturer": {"$ref": "#/$defs/id"},
+            "productName": {"$ref": "#/$defs/id"},
+            "version": {"$ref": "#/$defs/id"}
+          },
+          "required": ["source"],
+          "anyOf": [{"required": ["manufacturer"]}, {"required": ["productName"]}, {"required": ["version"]}],
+          "additionalProperties": false
+        },
+        "stateCapabilities": {
+          "type": "object",
+          "properties": {"capture": {"type": "boolean"}, "restore": {"type": "boolean"}},
+          "minProperties": 1,
+          "additionalProperties": false
+        },
         "catalog": {"$ref": "#/$defs/catalog"}
       },
       "required": ["instanceId", "format", "pluginId", "kind", "bypass", "position", "catalog"],

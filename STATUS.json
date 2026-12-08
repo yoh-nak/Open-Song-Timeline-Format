@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixPluginFacts": {
+    "status": "optional-plugin-metadata-and-state-capabilities-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "6728a2fa6969dd81548591028423fbab029f2a33",
+    "source": ["examples/sdk/tools-editing/global_mix_inventory.py", "examples/sdk/tools-editing/global-mix-inventory-reply.schema.json", "examples/sdk/tools-editing/test_global_mix_inventory.py", "examples/sdk/tools-editing/check_parameter_pipe.py", "examples/sdk/tools-editing/check_parameter_mcp.py"],
+    "verification": "Eight Python inventory tests and native Windows VST3/CLAP pipe and MCP replays passed. Reference adapters verified state capture and restore with exact byte readback before advertising support. The MCP replay checked host-supplied product labels, partial version data and the distinction between state capabilities and a read-only parameter grant. Unknown facts, hidden metadata and opaque bytes were omitted.",
+    "pending": "Native manufacturer, product and version discovery currently uses host-supplied fixture labels. Independent DAW layout capture, external endpoints and AU inventory remain pending. Formal release held.",
+    "next": "Add explicit external I/O routing endpoints with independently scoped endpoint visibility, then validate the resulting graph across the reference hosts."
+  },
   "toolsGlobalMixTrackRolesAndPorts": {
     "status": "declared-track-roles-and-routing-ports-verified-on-windows",
     "branch": "develop",

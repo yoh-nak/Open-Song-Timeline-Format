@@ -10,6 +10,8 @@ TRACK_TYPES = {
 }
 CONNECTION_TYPES = {"input", "output", "send", "receive", "sidechain"}
 ROLE_SOURCES = ("user", "host", "score")
+DESCRIPTOR_FIELDS = ("manufacturer", "productName", "version")
+STATE_CAPABILITIES = ("capture", "restore")
 
 
 def _index(rows, key):
@@ -68,6 +70,24 @@ def _route_ports(edge, source_ports, destination_ports):
     return projected
 
 
+def _plugin_metadata(metadata):
+    if not isinstance(metadata, dict) or metadata.get("source") not in ("host", "native-descriptor"):
+        raise ValueError("Invalid plug-in metadata source")
+    facts = {key: metadata[key] for key in DESCRIPTOR_FIELDS if key in metadata}
+    if not facts or not all(map(_nonempty, facts.values())):
+        raise ValueError("Invalid plug-in metadata")
+    return {"source": metadata["source"], **facts}
+
+
+def _state_capabilities(capabilities):
+    if not isinstance(capabilities, dict):
+        raise ValueError("Invalid plug-in state capabilities")
+    result = {key: capabilities[key] for key in STATE_CAPABILITIES if key in capabilities}
+    if not result or any(type(value) is not bool for value in result.values()):
+        raise ValueError("Invalid plug-in state capabilities")
+    return result
+
+
 def build_global_plugin_inventory(snapshot, *, visible_tracks, visible_instances):
     """Combine authorized catalogs with host facts from the same serialized capture."""
     project_id = snapshot["projectId"]
@@ -113,6 +133,10 @@ def build_global_plugin_inventory(snapshot, *, visible_tracks, visible_instances
                 or type(plugin["position"]) is not int or not 0 <= plugin["position"] <= MAX_SAFE_INTEGER
                 or any(not isinstance(plugin[key], str) or not plugin[key] for key in ("format", "pluginId"))):
             raise ValueError("Invalid plug-in placement")
+        if "metadata" in instance:
+            plugin["metadata"] = _plugin_metadata(instance["metadata"])
+        if "stateCapabilities" in instance:
+            plugin["stateCapabilities"] = _state_capabilities(instance["stateCapabilities"])
         catalog = catalogs.get(instance_id)
         if catalog is not None:
             catalog = parse_draft_tool_parameter_catalog(json.dumps(catalog, allow_nan=False).encode())
