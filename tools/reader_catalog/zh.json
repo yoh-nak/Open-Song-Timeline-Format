@@ -1,4 +1,8 @@
 {
+  "Initialize a Tool over draft framed stdio": "通过草案的带帧标准输入输出初始化工具",
+  "Run python examples/sdk/tools-editing/test_draft_stdio.py -v. The host test resolves a saved reference, then explicitly starts an independent Python Tool fixture from a temporary package. It sends only the initialization request and checks the response ID, transport version, selected identity, runtime capabilities and settings schemas. The fixture sends its header and body in multiple writes. The test also covers invalid frames and a time limit. Project editing and Undo remain part of the separate Editing Profile reference test.": "运行 python examples/sdk/tools-editing/test_draft_stdio.py -v。测试宿主解析已保存的引用后，从临时包显式启动独立 Python 工具。宿主只发送初始化请求，并核对响应 ID、传输版本、所选工具的标识、运行时能力和设置模式。测试工具分多次写入帧头和正文。测试也覆盖无效帧和超时。项目编辑和撤销在单独的 Editing Profile 参考测试中验证。",
+  "参考ホストは選んだ記述子とToolが返すID・版・能力・設定形式を照合する。分割された応答を読み取り、不一致、不正なフレーム、応答待ちの期限切れを検証した。": "参考宿主核对所选描述文件与工具返回的 ID、版本、运行时能力及设置模式。测试验证了分段响应、信息不匹配、无效帧和初始化超时。",
+  "独立したToolと標準入出力で初期化": "通过标准输入输出初始化独立工具",
   "Resolve a saved Tool reference": "解析已保存的工具引用",
   "The draft example compares the saved Tool ID, version constraint, settings schema and required operations with the static inventory. Among eligible packages it prefers the first search root, then the highest eligible version there. It reports a conflict when packages have the selected version precedence and their identity has not been established. The check leaves the reference and settings file untouched even when a package is unavailable.": "草案示例将保存的工具 ID、版本约束、设置模式和所需操作与静态清单进行匹配。在符合条件的安装包中优先选择最靠前的搜索目录，再取其中符合条件的最高版本。若多个包与所选版本优先级相同且尚未确认内容相同，则报告冲突。即使找不到安装包，引用及设置文件仍保持原样。",
   "保存済みTool参照から互換候補を選ぶ": "根据已保存的工具引用选择兼容候选项",

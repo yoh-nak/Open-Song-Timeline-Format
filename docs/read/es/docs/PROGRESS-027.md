@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2693
+[Todos los registros](PROGRESS.md) · 2601–2694
+
+<a id="独立したtoolと標準入出力で初期化"></a>
+## Inicializar una herramienta independiente por entrada y salida estándar
+
+El host de referencia coteja el descriptor seleccionado con el ID, la versión, las capacidades en ejecución y los esquemas de ajustes devueltos por la herramienta. Se probaron una respuesta dividida, discrepancias, tramas no válidas y el tiempo límite.
 
 <a id="保存済みtool参照から互換候補を選ぶ"></a>
 ## Seleccionar un paquete compatible desde una referencia de herramienta guardada

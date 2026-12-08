@@ -1237,6 +1237,11 @@ El ejemplo del borrador compara la ID, la restricción de versión, el esquema d
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+<a id="initialize-a-tool-over-draft-framed-stdio"></a>
+### Inicializar una herramienta con el protocolo stdio en borrador
+
+Ejecute python examples/sdk/tools-editing/test_draft_stdio.py -v. El host de prueba resuelve una referencia guardada y luego inicia explícitamente una herramienta Python independiente desde un paquete temporal. Envía solo la solicitud de inicialización y comprueba el ID de respuesta, la versión del transporte, la identidad seleccionada, las capacidades en ejecución y los esquemas de ajustes. La herramienta escribe la cabecera y el cuerpo en varios fragmentos. La prueba también cubre las tramas inválidas y el tiempo límite. La edición del proyecto y deshacer se comprueban en la prueba de referencia de Editing Profile por separado.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

@@ -1,4 +1,19 @@
 {
+  "toolsDiscoveryDraftStdioInitialization": {
+    "status": "draft-stdio-initialization-with-independent-tool-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "fc45af71a81af657581061ab7ec456426370ea59",
+    "source": [
+      "examples/sdk/tools-editing/draft_stdio.py",
+      "examples/sdk/tools-editing/tool-framed-initialize.py",
+      "examples/sdk/tools-editing/test_draft_stdio.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Four Windows test methods passed. A separately framed child selected through a temporary package initialized after sending its header and body in multiple writes. Nine refusal scenarios covered response ID, Tool ID, exact package version, transport version, expanded or withdrawn capabilities, changed settings schemas and explicit rejection. Frame validation and timeout cases passed. The child observed no edit request or project payload.",
+    "documentation": "Four-language reference example describes how to run the independent initialization test.",
+    "pending": "Hosted results, a second independent framed host, proposal transactions and project persistence remain pending. Draft only. Formal release held.",
+    "next": "Carry an existing Editing Profile note velocity proposal over the initialized framed connection and compare it with the established reference-host transaction."
+  },
   "toolsDiscoveryDraftSavedReferenceSelection": {
     "status": "draft-saved-tool-reference-resolution-verified-on-windows",
     "branch": "develop",
@@ -11,7 +26,7 @@
     ],
     "verification": "Four Windows selector tests and a CLI smoke test passed. The cases covered ID, revision, operation, target, settings schema and host-feature compatibility, fallback to the next root, numeric SemVer precedence, stable intervals, exact prerelease and build matching, and unresolved same-precedence package conflicts. A saved reference and its settings stayed byte-identical when a previously missing package appeared. Six existing layout tests passed; the local link test remained skipped for Windows link permissions.",
     "documentation": "Four-language reference example documents the read-only reference selection command and conflict behavior.",
-    "pending": "Hosted verification, package identity and local selection, real framed transport and writing the reference through project save remain pending. Draft only. Formal release held.",
+    "pending": "Run 48116307567 passed the saved-reference selection step on Windows and Ubuntu. macOS was queued. Package identity, local approval and writing the reference through project save remain pending. Draft only. Formal release held.",
     "next": "Exercise framed initialization against an independent Tool fixture using the selected descriptor and confirm identity and runtime capabilities before any proposal."
   },
   "toolsDiscoveryDraftTargetInspection": {

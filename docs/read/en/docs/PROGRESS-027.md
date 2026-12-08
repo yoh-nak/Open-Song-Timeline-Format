@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2693
+[All entries](PROGRESS.md) · 2601–2694
+
+<a id="独立したtoolと標準入出力で初期化"></a>
+## Initialize an independent Tool over standard input and output
+
+The reference host checks the chosen descriptor against the Tool ID, package version, runtime capabilities and settings schemas in its reply. The tests covered a split response, mismatches, invalid frames and an initialization timeout.
 
 <a id="保存済みtool参照から互換候補を選ぶ"></a>
 ## Select a compatible package from a saved Tool reference

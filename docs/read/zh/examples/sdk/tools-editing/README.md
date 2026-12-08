@@ -1237,6 +1237,11 @@ python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/dem
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+<a id="initialize-a-tool-over-draft-framed-stdio"></a>
+### 通过草案的带帧标准输入输出初始化工具
+
+运行 python examples/sdk/tools-editing/test_draft_stdio.py -v。测试宿主解析已保存的引用后，从临时包显式启动独立 Python 工具。宿主只发送初始化请求，并核对响应 ID、传输版本、所选工具的标识、运行时能力和设置模式。测试工具分多次写入帧头和正文。测试也覆盖无效帧和超时。项目编辑和撤销在单独的 Editing Profile 参考测试中验证。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

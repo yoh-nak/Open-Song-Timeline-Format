@@ -1183,6 +1183,10 @@ The draft example compares the saved Tool ID, version constraint, settings schem
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+### Initialize a Tool over draft framed stdio
+
+Run python examples/sdk/tools-editing/test_draft_stdio.py -v. The host test resolves a saved reference, then explicitly starts an independent Python Tool fixture from a temporary package. It sends only the initialization request and checks the response ID, transport version, selected identity, runtime capabilities and settings schemas. The fixture sends its header and body in multiple writes. The test also covers invalid frames and a time limit. Project editing and Undo remain part of the separate Editing Profile reference test.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

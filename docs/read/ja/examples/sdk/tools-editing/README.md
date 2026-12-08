@@ -1237,6 +1237,11 @@ python examples/sdk/tools-editing/test_scan_discovery_layout.py -v で一時フ�
 python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
 ```
 
+<a id="initialize-a-tool-over-draft-framed-stdio"></a>
+### フレーム付き標準入出力でToolを初期化する
+
+python examples/sdk/tools-editing/test_draft_stdio.py -v を実行する。試験ホストは保存参照を解決したあと、一時パッケージの独立したPython Toolを明示的に起動する。初期化要求だけを送り、応答ID、接続版、選択したToolの識別情報、実行時の能力、設定スキーマを照合する。試験用Toolはヘッダーと本体を複数回に分けて送る。不正フレームと応答期限も検証し、プロジェクトの編集とUndoはEditing Profileの参考試験で確認する。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 
