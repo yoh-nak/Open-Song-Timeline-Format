@@ -249,7 +249,7 @@ def read_stereo_program(package, production, channel_id, frames):
     return [(left / 32768, right / 32768) for left, right in zip(samples, samples, strict=True)]
 
 
-def read_saved_sidechain_curve(package, production, binding, backend):
+def read_saved_sidechain_curve(package, production, binding, backend, sample_rate):
     """Translate paired saved step lanes for the selected native sidechain device."""
     lanes = {}
     for name, (native_id, _, _) in backend.controls.items():
@@ -261,7 +261,7 @@ def read_saved_sidechain_curve(package, production, binding, backend):
         lanes[name] = lane
     ticks = sorted({point["atTick"] for lane in lanes.values() for point in lane["points"]})
     score = package.read_member(package.score_path).copy_bytes()
-    positions = read_core_source_frame_positions(score, ticks, 48_000, LIMITS.max_expanded_bytes, 100)
+    positions = read_core_source_frame_positions(score, ticks, sample_rate, LIMITS.max_expanded_bytes, 100)
     curve = []
     for position in positions:
         if curve and position.sample_frame <= curve[-1][0]:
@@ -282,12 +282,15 @@ def read_saved_sidechain_curve(package, production, binding, backend):
     return curve
 
 
-def check_saved_sidechain_curve(command, directory, compare_js):
+def check_saved_sidechain_curve(command, directory, compare_js, *, sample_rate=48_000):
+    native = sample_rate != 48_000
+    if native:
+        command = [*command, str(sample_rate)]
     binding = DeviceBinding("mix", "vocal-ducking", "Sidechain compressor")
     with ZipFile(TEMPLATE) as source:
         manifest = json.loads(source.read("manifest.json"))
         score = json.loads(source.read(manifest["score"]["path"]))
-    score["ppq"] = 24_000
+    score["ppq"] = sample_rate // 2
     score["timeline"]["tempoChanges"] = [{"at": 0, "bpm": 120}, {"at": 2, "bpm": 240}]
     ticks = (0, 1, 2, 4, 5, 8, 10, 12)
     thresholds = (-18, -24, -12, -30, -9, -21, -6, -15)
@@ -310,26 +313,48 @@ def check_saved_sidechain_curve(command, directory, compare_js):
         route = {"id": "automation-detector", "sourceChannelId": "detector", "targetDeviceId": binding.device_id,
                  "targetPortId": author.detector_id, "tapPoint": "preFader", "followMute": False,
                  "gainDb": 0, "enabled": True}
+    source_samples = (24576, 32767, 8192, 24576, 0, 16384, 0, 24576)
+    program_samples = (16384, -8192, -8192, 16384) * 4
+    sidechain_region = {"durationTicks": 14, "sourceStartFrame": 0, "sourceFrameCount": frames}
+    program_region = {**sidechain_region, "channelId": binding.channel_id}
+    if native:
+        sidechain_region.update(playbackMode="native", startTick=3, sourceStartFrame=1)
+        program_region.update(playbackMode="native", sourceStartFrame=1)
+        source_samples = (-32768, *source_samples)
+        program_samples = (0, 0, *program_samples)
     data = build_package(
         (state,), bindings=(binding,), automation=lanes, score_override=json.dumps(score).encode(),
-        project_id="sidechain-automation", title="Saved sidechain automation", sidechain=route,
-        sidechain_region={"durationTicks": 14, "sourceStartFrame": 0, "sourceFrameCount": frames},
-        source_pcm16=struct.pack("<8h", 24576, 32767, 8192, 24576, 0, 16384, 0, 24576),
-        program_pcm16=struct.pack("<16h", *((16384, -8192, -8192, 16384) * 4)),
-        program_region={"channelId": binding.channel_id, "durationTicks": 14,
-                        "sourceStartFrame": 0, "sourceFrameCount": frames},
+        project_id="sidechain-automation", title="Saved sidechain automation", sidechain=route, sample_rate=sample_rate,
+        sidechain_region=sidechain_region, source_pcm16=struct.pack(f"<{len(source_samples)}h", *source_samples),
+        program_pcm16=struct.pack(f"<{len(program_samples)}h", *program_samples), program_region=program_region,
     )
-    saved = directory / "sidechain-automation.ostfp"
+    saved = directory / f"sidechain-automation-{sample_rate}.ostfp"
     saved.write_bytes(data)
     reopened_data = saved.read_bytes()
     package = inspect_edition_ostfp(reopened_data, LIMITS)
     production = json.loads(package.read_member(PRODUCTION).copy_bytes())
     with open_sidechain(command) as player:
         player.restore_state(read_bound_states(reopened_data, {binding.device_id: binding})[binding.device_id])
-        program = read_stereo_program(package, production, binding.channel_id, frames)
-        detector = read_detector_frames(package, production, binding, player.detector_port(binding.device_id), frames)
+        curve = read_saved_sidechain_curve(package, production, binding, player, sample_rate)
+        audio_production = production
+        if native:
+            expected_targets = {("device", binding.device_id, str(parameter[0])) for parameter in player.controls.values()}
+            assert all((target["kind"], target.get("deviceId"), target.get("parameterId")) in expected_targets
+                       for target in (lane["target"] for lane in production["automation"]))
+            # The curve is applied by the compressor. Input mixing uses the saved region placements.
+            audio_production = {**production, "automation": []}
+            samples, crops = mix_native_regions(package, audio_production, binding.channel_id, frames, 2,
+                                                 sample_rate=sample_rate)
+            assert crops[0]["start"] == 1
+            values = iter(sample / 32768 for sample in samples)
+            program = list(zip(values, values, strict=True))
+        else:
+            program = read_stereo_program(package, production, binding.channel_id, frames)
+        detector = read_detector_frames(package, audio_production, binding, player.detector_port(binding.device_id),
+                                        frames, sample_rate=sample_rate)
+        if native:
+            assert detector[:4] == (0, 0, 0, (24576 + 32767) / 65536)
         inputs = [(left, right, key) for (left, right), key in zip(program, detector, strict=True)]
-        curve = read_saved_sidechain_curve(package, production, binding, player)
         assert curve == list(zip(range(frames), thresholds, ratios, strict=True))
         whole = player.render_blocks([inputs], curves=[curve])
         cuts = ((0, 3), (3, 4), (4, frames))
@@ -340,8 +365,10 @@ def check_saved_sidechain_curve(command, directory, compare_js):
         assert whole == split and whole != program
         assert {row["id"]: row["value"] for row in player.snapshot()["parameters"]} == {"threshold": -15, "ratio": 3}
     if compare_js:
+        observation_path = saved.with_suffix(".json")
+        options = [observation_path, str(frames), str(sample_rate)] if native else []
         result = subprocess.run(["node", str(HERE / "replay-clap-sidechain.mjs"), saved, *command[:2],
-                                 binding.channel_id, binding.device_id, "--saved-automation"],
+                                 binding.channel_id, binding.device_id, *options, "--saved-automation"],
                                 stdout=subprocess.PIPE, check=True, timeout=30)
         observed = json.loads(result.stdout)
         assert (observed["channelId"], observed["deviceId"], observed["link"]) == (
@@ -349,6 +376,11 @@ def check_saved_sidechain_curve(command, directory, compare_js):
         )
         assert observed["curve"] == [list(point) for point in curve]
         assert b64decode(observed["pcm"], validate=True) == pack_stereo(whole)
+        if native:
+            crop, = observed["detector"]["crops"]
+            assert (crop["start"], crop["timelineStartFrame"], crop["exactStartFrame"]) == (1, 3, "5/2")
+            assert observed["detector"]["mixed"] == identity(struct.pack("<8f", *detector))
+            assert observed["program"]["mixed"] == identity(pack_stereo(program))
     assert saved.read_bytes() == data
 
 
@@ -1200,6 +1232,7 @@ def main():
     if args.saved_automation:
         with TemporaryDirectory() as directory:
             check_saved_sidechain_curve(command, Path(directory), args.compare_js)
+            check_saved_sidechain_curve(command, Path(directory), args.compare_js, sample_rate=44_100)
         print("Saved paired sidechain automation matched direct C++ in an eight-frame block and a 3/1/4 split.")
         if args.compare_js:
             print("The TypeScript SDK resolved the same saved automation and reproduced the same CLAP PCM.")

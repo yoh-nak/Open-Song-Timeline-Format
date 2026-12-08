@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 44.1 kHzの素材配置とサイドチェイン曲線を同時に照合する
+
+半端なフレーム位置から始まる検出信号を補間し、保存済みのしきい値・レシオと合わせて両SDKから再生する。
+
 ## PythonとTypeScriptで保存済みのサイドチェイン曲線を照合する
 
 同じOSTFPを両SDKで読み直し、ネイティブのパラメーター値、サンプル位置、別プロセスでのCLAP出力を比較する。

@@ -3935,6 +3935,8 @@ Run `python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP
 
 Build the TypeScript SDK with `npm --prefix sdk/typescript run build`, then add `--compare-js` to the saved automation command. Python and TypeScript resolve the same sample-frame offsets and native parameter values. Each opens a separate CLAP process, and the check compares the Float32 stereo PCM byte for byte.
 
+The same command also checks native placement at 44.1 kHz. The mono detector starts at exact frame 2.5 and uses its first interpolated sample at frame 3. Both SDKs resolve the saved WAV crop and device curve and compare the detector signal and output PCM byte for byte.
+
 <a id="clap-sidechain-controls"></a>
 
 ### Automate and save the sidechain settings

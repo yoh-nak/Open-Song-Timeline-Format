@@ -4082,6 +4082,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 用 `npm --prefix sdk/typescript run build` 构建 TypeScript SDK，再向已保存自动化的测试命令添加 `--compare-js`。Python 和 TypeScript 会核对采样帧位置及原生参数值。两者分别打开 CLAP 进程，并逐字节对照立体声 Float32 PCM。
 
+同一命令还检查 44.1 kHz 的原生放置。单声道检测信号从精确的 2.5 帧开始，在第 3 帧使用首个插值样本。两套 SDK 解析已保存的 WAV 裁剪范围和设备曲线，并逐字节核对检测信号与输出 PCM。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

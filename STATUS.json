@@ -1,4 +1,14 @@
 {
+  "savedClapSidechainAutomationNativePlacement": {
+    "status": "saved-sidechain-device-automation-and-fractional-native-placement-matched-at-44100",
+    "branch": "develop",
+    "baseCommit": "4eec48520c017a7e8bab306ff369310085f0cbf0",
+    "source": ["examples/sdk/tools-editing/check_clap_sidechain_parameter.py", "examples/sdk/tools-editing/replay-clap-sidechain.mjs", "sdk/portable-dsp/README.md"],
+    "verification": "The Windows reference reopened a 44.1 kHz OSTFP with a tempo change, both saved device step lanes, and native program and detector WAV regions. The detector crop began at source frame 1 and exact timeline frame 5/2. Both SDKs matched the detector and program Float32 bytes, the event plan, and the CLAP output. The direct C++ curve matched whole-block and 3/1/4 partitions, and the prior 48 kHz and checkpoint/Undo/JavaScript fixtures passed.",
+    "priorCI": "On run 48014133701 the Portable DSP CLAP job passed and the SDK distribution jobs were in progress when checked.",
+    "pending": "The fixture handles the selected device lanes while input mixing uses saved region placement. Hosted checks of the new fixture and independent DAW testing remain pending. Formal release held.",
+    "next": "Add the saved sidechain curve and its PCM to the portable replay evidence and verify it can be reopened and interpreted by another reference host without using the originating process."
+  },
   "savedClapSidechainAutomationTypeScriptReplay": {
     "status": "saved-sidechain-automation-plan-and-pcm-matched-across-python-and-typescript-on-windows",
     "branch": "develop",

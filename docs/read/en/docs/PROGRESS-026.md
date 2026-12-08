@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2596
+[All entries](PROGRESS.md) · 2501–2597
+
+<a id="441-khzの素材配置とサイドチェイン曲線を同時に照合する"></a>
+## Verify native placement with saved sidechain curves at 44.1 kHz
+
+Interpolate a detector that starts between frames and replay it with the saved threshold and ratio through both SDKs.
 
 <a id="pythonとtypescriptで保存済みのサイドチェイン曲線を照合する"></a>
 ## Verify saved sidechain curves with Python and TypeScript

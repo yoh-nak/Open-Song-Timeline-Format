@@ -1,4 +1,6 @@
 {
+  "44.1 kHzの素材配置とサイドチェイン曲線を同時に照合する": "Verify native placement with saved sidechain curves at 44.1 kHz",
+  "半端なフレーム位置から始まる検出信号を補間し、保存済みのしきい値・レシオと合わせて両SDKから再生する。": "Interpolate a detector that starts between frames and replay it with the saved threshold and ratio through both SDKs.",
   "PythonとTypeScriptで保存済みのサイドチェイン曲線を照合する": "Verify saved sidechain curves with Python and TypeScript",
   "同じOSTFPを両SDKで読み直し、ネイティブのパラメーター値、サンプル位置、別プロセスでのCLAP出力を比較する。": "Reopen the same OSTFP with both SDKs and compare native parameter values, sample-frame positions, and output from separate CLAP processes.",
   "保存済みのサイドチェイン曲線をCLAPで再生する": "Replay saved sidechain curves through CLAP",

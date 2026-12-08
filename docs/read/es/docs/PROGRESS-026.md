@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2596
+[Todos los registros](PROGRESS.md) · 2501–2597
+
+<a id="441-khzの素材配置とサイドチェイン曲線を同時に照合する"></a>
+## Verificar la colocación nativa y las curvas guardadas a 44,1 kHz
+
+Interpola un detector que empieza entre fotogramas y reprodúcelo con el umbral y la relación guardados en ambos SDK.
 
 <a id="pythonとtypescriptで保存済みのサイドチェイン曲線を照合する"></a>
 ## Cotejar curvas de cadena lateral guardadas con Python y TypeScript

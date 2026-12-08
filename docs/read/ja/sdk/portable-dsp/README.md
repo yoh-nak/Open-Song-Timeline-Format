@@ -4082,6 +4082,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 `npm --prefix sdk/typescript run build` でTypeScript SDKをビルドし、保存済みオートメーションの試験コマンドに `--compare-js` を加えると、PythonとTypeScriptでサンプル位置とネイティブのパラメーター値を照合できます。別々のCLAPプロセスで再生し、ステレオFloat32のPCMをバイト単位で比較します。
 
+同じコマンドで44.1 kHzのネイティブ配置も確認します。モノの検出信号は厳密には2.5フレームから始まり、最初の補間サンプルはフレーム3で使います。両SDKで保存済みのWAV切り出しとデバイスのカーブを解決し、検出信号と出力PCMをバイト単位で比較します。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

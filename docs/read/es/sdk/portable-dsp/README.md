@@ -4082,6 +4082,8 @@ Ejecuta `python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py 
 
 Compila el SDK de TypeScript con `npm --prefix sdk/typescript run build` y añade `--compare-js` al comando de automatización guardada. Python y TypeScript resuelven los mismos desplazamientos de fotograma y valores nativos. Cada uno abre un proceso CLAP distinto y la prueba coteja byte por byte el PCM Float32 estéreo.
 
+El mismo comando comprueba la colocación nativa a 44,1 kHz. El detector mono empieza en la posición exacta 2,5 y usa su primera muestra interpolada en el fotograma 3. Ambos SDK resuelven el recorte WAV y la curva del dispositivo guardados y comparan byte por byte el detector y el PCM de salida.
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

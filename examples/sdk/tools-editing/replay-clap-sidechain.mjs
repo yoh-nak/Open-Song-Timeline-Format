@@ -68,7 +68,10 @@ function fixturePosition({ numerator, denominator }) {
 }
 
 function readNativeInput(channel, frames, channels) {
-  assert.ok(!production.audioTakeGroups?.length && !production.audioModel && !production.automation?.length);
+  assert.ok(!production.audioTakeGroups?.length && !production.audioModel);
+  assert.ok((production.automation ?? []).every(({ target }) =>
+    savedAutomation && target.kind === "device" && target.deviceId === deviceId &&
+    ["0", "1"].includes(target.parameterId)), "Native inputs require unautomated channel controls");
   const owner = production.channels.find(row => row.id === channel);
   assert.equal(owner?.audioChannels, channels);
   const active = production.audioRegions.filter(region => region.channelId === channel && !region.mute);
