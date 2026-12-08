@@ -1244,6 +1244,11 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 项目引用仍然可移植，许可由宿主单独提供。发布者认证和启动期间防止变更的操作系统措施仍是草案决策。
 
+<a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
+### 在搜索根目录中暂存并发布工具
+
+运行 python examples/sdk/tools-editing/test_publish_staged_tool.py -v。草案安装程序先在暂存目录验证软件包，再次核对已审查的内容后，在同一个工具目录内将其移动到版本目录。扫描会跳过暂存的软件包。遵循同一流程的安装程序共用发布锁。测试涵盖内容变更、版本路径已占用、锁已占用以及来自其他搜索根目录的暂存目录。原生安装程序集成、中断恢复和断电后的持久性仍待验证。
+
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### 通过草案的带帧标准输入输出初始化工具
 

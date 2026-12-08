@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じ検索先でToolの新版を準備して公開
+
+参考インストーラーは選択した検索先の一時フォルダで配布物を検証し、版フォルダに一括で移す。準備中の版は検索に出ず、検査後に内容が変わった配布物の公開を拒否し、公開済みの同じ版を上書きしないことを確認した。
+
 ## Toolの起動許可を配布物の内容と照合
 
 選択した実行ファイルと配布物内の通常ファイルの相対パス・SHA-256を使って、ホストのローカル許可を照合する。記述子の変更は再スキャンを求め、実行ファイルや同梱ライブラリ、既定設定の変更は再許可を求める。両参考ホストの起動試験に照合を追加した。

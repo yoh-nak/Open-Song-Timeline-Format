@@ -1244,6 +1244,11 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 プロジェクト参照は持ち運べる形式とし、許可はホストが別に供給する。発行元の認証と、起動中に配布物が変更される場合のOS側の対策は草案の判断事項。
 
+<a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
+### 検索先でToolを準備して公開する
+
+python examples/sdk/tools-editing/test_publish_staged_tool.py -v を実行します。参考インストーラーは一時フォルダで配布物を検証し、同じToolフォルダ内で版フォルダに移す直前に検査時と同じ内容かを確認します。検索は準備中の配布物を除外します。同じ手順を使うインストーラーは公開時にロックを共有します。テストでは内容の変更、既存の版、使用中のロック、別の検索先の一時フォルダを確認します。OS標準のインストーラーとの統合、中断後の復旧、電源断後の永続性は検討中です。
+
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### フレーム付き標準入出力でToolを初期化する
 

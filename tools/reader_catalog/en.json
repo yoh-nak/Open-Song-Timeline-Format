@@ -1,4 +1,6 @@
 {
+  "参考インストーラーは選択した検索先の一時フォルダで配布物を検証し、版フォルダに一括で移す。準備中の版は検索に出ず、検査後に内容が変わった配布物の公開を拒否し、公開済みの同じ版を上書きしないことを確認した。": "The reference installer validates the package in a temporary folder within the selected search root and moves it to the version directory in a single step. Tests confirmed that scans skip staged versions, publication rejects packages changed after review, and an existing version is preserved.",
+  "同じ検索先でToolの新版を準備して公開": "Stage and publish a new Tool version in the same discovery root",
   "Toolの起動許可を配布物の内容と照合": "Check launch approval against the Tool package contents",
   "選択した実行ファイルと配布物内の通常ファイルの相対パス・SHA-256を使って、ホストのローカル許可を照合する。記述子の変更は再スキャンを求め、実行ファイルや同梱ライブラリ、既定設定の変更は再許可を求める。両参考ホストの起動試験に照合を追加した。": "The prototype checks host-local approval using the selected entry point and the relative paths and SHA-256 digests of regular package files. A changed descriptor requires a rescan. Changing the executable, a bundled library or default settings requires approval again. Both reference-host launch fixtures now perform this check.",
   "Tool参照の文書宣言を6.0のManifestスキーマに照合": "Check the Tool reference declaration against the 6.0 Manifest schema",

@@ -1244,6 +1244,11 @@ Ejecute python examples/sdk/tools-editing/test_discovered_tool_approval.py -v. E
 
 La referencia del proyecto es portable y el host aporta la aprobación por separado. La autenticación del proveedor y los controles del sistema operativo durante el inicio siguen en borrador.
 
+<a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
+### Preparar y publicar una herramienta en una raíz de búsqueda
+
+Ejecute python examples/sdk/tools-editing/test_publish_staged_tool.py -v. El instalador experimental valida el paquete en un directorio temporal y vuelve a comprobar su identidad antes de moverlo al directorio de versión de la misma carpeta de la herramienta. La búsqueda omite los paquetes en preparación. Los instaladores cooperantes usan un bloqueo de publicación. Las pruebas cubren cambios de contenido, una ruta de versión ocupada, un bloqueo activo y directorios temporales de otra raíz. Quedan pendientes la integración con instaladores nativos, la recuperación tras una interrupción y la persistencia tras un corte de energía.
+
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### Inicializar una herramienta con el protocolo stdio en borrador
 

@@ -1,4 +1,17 @@
 {
+  "toolsDiscoveryDraftInstallerPublication": {
+    "status": "draft-staged-installer-publication-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "1e4d8ade2722540dce214aaf3eebf56be2c7858c",
+    "source": [
+      "examples/sdk/tools-editing/publish_staged_tool.py",
+      "examples/sdk/tools-editing/test_publish_staged_tool.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Four staged publication tests and four package-approval regression tests passed locally on Windows. Staging stayed invisible to discovery. Publication retained the reviewed identity and older version. Changed content, an occupied version, a busy lock and a foreign staging root were rejected.",
+    "pending": "Hosted checks, native installer integration, interrupted lock recovery, concurrent changes by other processes and power-loss durability remain open. Formal release held.",
+    "next": "Check the hosted staged publication step, then connect the staged installer to the existing two-host load and edit fixture."
+  },
   "toolsDiscoveryDraftLocalApproval": {
     "status": "draft-local-tool-package-approval-verified-on-windows",
     "branch": "develop",
@@ -12,8 +25,8 @@
     ],
     "verification": "Four Windows local approval checks and seven framed tests passed. The checks rejected saved project settings as approval, detected descriptor changes requiring rescan, detected executable, library, default and added-file changes, and verified a byte-identical copy had the same identity. Missing files and package-budget overruns were rejected. The two-host test rechecked the known fixture before opening each process. Six layout and four saved-reference checks passed; the local symlink case remained skipped.",
     "documentation": "Four-language reference example explains locally supplied approval and the content-only identity.",
-    "pending": "Hosted results, installer staging and native trust or launch-time protection against concurrent changes remain pending. Formal release held.",
-    "next": "Verify the hosted local-approval step and test a draft installer staging and publish procedure using a disposable local root."
+    "pending": "Run 48125951798 passed local approval and the full Editing Profile job on Windows and Ubuntu. macOS and native trust or launch-time protection against concurrent changes remain pending. Formal release held.",
+    "next": "Use the verified local approval during the staged install and two-host load fixture."
   },
   "toolsDiscoveryDraftOstfpSchemaPolicy": {
     "status": "draft-metadata-family-checked-in-candidate-and-public-layout-schemas",

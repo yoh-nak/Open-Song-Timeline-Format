@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2705
+[All entries](PROGRESS.md) · 2701–2706
+
+<a id="同じ検索先でtoolの新版を準備して公開"></a>
+## Stage and publish a new Tool version in the same discovery root
+
+The reference installer validates the package in a temporary folder within the selected search root and moves it to the version directory in a single step. Tests confirmed that scans skip staged versions, publication rejects packages changed after review, and an existing version is preserved.
 
 <a id="toolの起動許可を配布物の内容と照合"></a>
 ## Check launch approval against the Tool package contents

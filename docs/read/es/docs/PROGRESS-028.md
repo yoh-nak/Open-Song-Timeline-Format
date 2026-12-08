@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2705
+[Todos los registros](PROGRESS.md) · 2701–2706
+
+<a id="同じ検索先でtoolの新版を準備して公開"></a>
+## Preparar y publicar una nueva versión en la misma raíz de búsqueda
+
+El instalador de referencia valida el paquete en una carpeta temporal de la raíz de búsqueda seleccionada y lo mueve al directorio de versión en un solo paso. Las pruebas confirmaron que la búsqueda omite las versiones en preparación, que la publicación rechaza los paquetes modificados tras la revisión y que una versión existente se conserva.
 
 <a id="toolの起動許可を配布物の内容と照合"></a>
 ## Comprobar la aprobación de inicio frente al contenido del paquete
