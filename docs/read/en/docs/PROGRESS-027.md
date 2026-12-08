@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2687
+[All entries](PROGRESS.md) · 2601–2688
+
+<a id="選択した編集に対応するtoolだけを起動"></a>
+## Launch only a Tool that supports the selected edit
+
+The reference hosts check the shared revision, operation, target and required host features before launch. They use the same conditions to check live capabilities before requesting an edit.
 
 <a id="不正な事前の能力宣言をtool起動前に拒否"></a>
 ## Reject invalid capability declarations before starting the Tool

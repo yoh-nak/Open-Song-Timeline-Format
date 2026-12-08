@@ -166,6 +166,13 @@ def publish_sqlite(path, original, edited, selection, output, undo_stack, observ
     return "committed-and-undone"
 
 
+def supports_edit(description, kind, features, operation):
+    if FEATURE not in features:
+        return False
+    agreement = sdk.negotiate_draft_tool(HOST, description, kind, features)
+    return agreement is not None and operation in agreement["operations"]
+
+
 def run(path, selection, output, observation, database=None):
     original = path.read_bytes()
     undo = []
@@ -174,6 +181,7 @@ def run(path, selection, output, observation, database=None):
     expected = database.prepare(original) if database is not None else None
     operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
+    features = set() if mode == "unavailable" else {FEATURE}
     declared = None
     if selection.get("advertisedDescription"):
         with Path(selection["advertisedDescription"]).open("rb") as offer:
@@ -185,6 +193,8 @@ def run(path, selection, output, observation, database=None):
             return "capability-mismatch"
         with (output / "advertised-description.json").open("xb") as evidence:
             evidence.write(advertised)
+        if not supports_edit(declared, kind, features, operation):
+            return "prelaunch-unavailable"
     description = tool("describe", selection, output)
     if selection.get("recordDescription"):
         with (output / "description.json").open("xb") as evidence:
@@ -197,9 +207,7 @@ def run(path, selection, output, observation, database=None):
             return "capability-mismatch"
         if not subset["compatible"]:
             return "capability-mismatch"
-    features = set() if mode == "unavailable" else {FEATURE}
-    agreement = sdk.negotiate_draft_tool(HOST, descriptor, kind, features)
-    if not agreement or operation not in agreement["operations"]:
+    if not supports_edit(descriptor, kind, features, operation):
         return "unavailable"
 
     ids = []

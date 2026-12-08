@@ -1153,6 +1153,8 @@ Add --require-advertised-expansion to test the proposed rule against both refere
 
 The reference hosts read at most 65,537 bytes from an advertised capability file. They reject a missing required field, a declaration larger than 64 KiB or a duplicate operation and target before starting the Tool. Run test_advertised_host_gate.py after building the TypeScript SDK to verify this with both hosts and both project formats. An instrumented Tool records any invocation, even a capability query.
 
+A valid prelaunch offer must still match the selected operation and target at revision 1 and require only available host features. An incompatible offer returns prelaunch-unavailable and retains the advertised bytes without starting the Tool. The host checks runtime compatibility again before requesting a proposal.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

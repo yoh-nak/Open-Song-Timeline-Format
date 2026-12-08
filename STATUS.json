@@ -1,4 +1,17 @@
 {
+  "toolsEditingPrelaunchSelection": {
+    "status": "valid-but-incompatible-editing-offers-filtered-before-launch-on-windows",
+    "branch": "develop",
+    "baseCommit": "65467f90eddabc05b20d1fd01c7ba2d71cf562a5",
+    "source": [
+      "examples/sdk/tools-editing/host.mjs", "examples/sdk/tools-editing/host.py",
+      "examples/sdk/tools-editing/test_advertised_host_gate.py", ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Both Windows reference hosts withheld launch for 16 valid but incompatible offers across standalone Core and OSTFP. The cases covered a missing shared revision, operation, target or host feature. Each retained the exact advertised bytes and kept project bytes and Undo unchanged. Twelve invalid-offer cases, the compatible narrowing edit and Undo, seven offline preflight tests, and 66 paired cases with evidence replay passed. The API index and 616 reader pages passed.",
+    "documentation": "Four-language Editing Profile guide and generated API references explain or link the updated reference behavior.",
+    "pending": "Hosted verification of this milestone and independent DAW integration remain pending. Formal release held.",
+    "next": "Check the standard-I/O matrix step that rejects invalid or incompatible prelaunch offers and verifies compatible narrowing."
+  },
   "toolsEditingPrelaunchValidation": {
     "status": "invalid-advertised-capabilities-refused-before-launch-on-windows",
     "branch": "develop",
@@ -11,7 +24,7 @@
     ],
     "verification": "Twelve Windows outcomes covered a missing required field, a 65537-byte offer and a repeated operation-target pair, using both reference hosts and standalone Core and OSTFP. The launch probe was never called and project bytes and Undo depth stayed intact. The compatible narrowing case, seven offline preflight checks and 66 paired cases with saved evidence replay passed. The API index and 616 reader pages passed.",
     "documentation": "Four-language Editing Profile guide and progress record cover the prelaunch checks. The generated API references link to the moved example calls.",
-    "pending": "Hosted checks and independently implemented DAW integration remain pending. Installation decisions are in draft. Formal release held.",
+    "pending": "Run 48112024998 passed the invalid-offer and retained-evidence checks on Windows and Ubuntu. macOS was queued. Installation decisions and independent DAW integration remain open. Formal release held.",
     "next": "Inspect the standard-I/O matrix step that rejects invalid prelaunch offers and verifies compatible narrowing."
   },
   "apiReferenceCheckDiagnostics": {

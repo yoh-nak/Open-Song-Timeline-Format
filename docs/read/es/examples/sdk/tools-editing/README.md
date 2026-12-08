@@ -1204,6 +1204,8 @@ Añade --require-advertised-expansion para probar la regla propuesta con ambos a
 
 Los hosts de referencia leen como máximo 65 537 bytes del archivo de capacidades anunciado. Antes de iniciar la herramienta, rechazan la falta de un campo obligatorio, las declaraciones de más de 64 KiB y los pares de operación y objetivo duplicados. Tras compilar el SDK de TypeScript, se puede ejecutar test_advertised_host_gate.py para comprobar ambos hosts y formatos de proyecto. Una herramienta instrumentada registra toda invocación, incluida la consulta de capacidades.
 
+Una oferta válida debe admitir la operación y el objetivo seleccionados en la revisión 1 y requerir únicamente funciones disponibles en el host. Una oferta incompatible devuelve prelaunch-unavailable y conserva los bytes anunciados sin iniciar la herramienta. El host vuelve a comprobar la compatibilidad en ejecución antes de solicitar una propuesta.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

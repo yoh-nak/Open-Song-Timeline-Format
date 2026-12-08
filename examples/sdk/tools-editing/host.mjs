@@ -71,6 +71,11 @@ function allowsRuntimeDescription(advertised, runtime) {
   return true;
 }
 
+function supportsEdit(description) {
+  return features.has("edit-transaction") &&
+    sdk.negotiateDraftTool(host, description, targetKind, features)?.operations.includes(operation);
+}
+
 async function run() {
   let declared;
   if (selection.advertisedDescription) {
@@ -82,6 +87,7 @@ async function run() {
     declared = sdk.parseDraftToolDescription(advertised);
     if (!indexCapabilities(declared)) return "capability-mismatch";
     await writeFile(join(outputDir, "advertised-description.json"), advertised, { flag: "wx" });
+    if (!supportsEdit(declared)) return "prelaunch-unavailable";
   }
   const description = call("describe");
   if (selection.recordDescription) {
@@ -91,8 +97,7 @@ async function run() {
   if (declared && !allowsRuntimeDescription(declared, descriptor)) {
     return "capability-mismatch";
   }
-  const agreement = sdk.negotiateDraftTool(host, descriptor, targetKind, features);
-  if (!agreement?.operations.includes(operation)) return "unavailable";
+  if (!supportsEdit(descriptor)) return "unavailable";
   const input = JSON.parse(score);
   const notes = operation === "edit-scale" ? [] : selectNotes(input);
   const requestInput = operation === "edit-scale"

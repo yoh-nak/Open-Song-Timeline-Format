@@ -12,11 +12,22 @@ from check import HERE, HOSTS, check_committed_score, fixture_selection, load_fi
 def check_rejected_before_launch(root, observed, projects):
     marker = root / "tool-started"
     valid = json.dumps(observed).encode("utf-8")
-    duplicated = observed | {"operations": [*observed["operations"], observed["operations"][0]]}
+    velocity = next(row for row in observed["operations"] if row["operation"] == "edit-note-velocity")
+    duplicated = observed | {"operations": [*observed["operations"], velocity]}
+    ineligible = {
+        "no-shared-revision": observed | {"revisions": [2]},
+        "no-selected-operation": observed | {"operations": [row for row in observed["operations"] if row != velocity]},
+        "wrong-target": observed | {"operations": [velocity | {"target": "harmony-range"}]},
+        "missing-host-feature": observed | {
+            "operations": [velocity | {"requiredHostFeatures": ["edit-transaction", "automation"]}],
+        },
+    }
     cases = (
         ("invalid", b'{"revisions":[]}', "rejected", "SDK.INVALID_STRUCTURE"),
         ("oversized", valid.ljust(65537), "rejected", "SDK.RESOURCE_LIMIT"),
         ("duplicate", json.dumps(duplicated).encode("utf-8"), "capability-mismatch", None),
+        *((label, json.dumps(offer).encode("utf-8"), "prelaunch-unavailable", None)
+          for label, offer in ineligible.items()),
     )
     probe = "from pathlib import Path; import sys; Path(sys.argv[1]).touch(); print('{}')"
     for label, offer, status, diagnostic in cases:
@@ -37,7 +48,12 @@ def check_rejected_before_launch(root, observed, projects):
                 result = json.loads(subprocess.check_output([*command, working, case, directory], timeout=35))
                 assert result["status"] == status and result.get("diagnostic") == diagnostic, result
                 assert result["undoDepth"] == [0, 0, 0] and working.read_bytes() == source
-                assert not marker.exists() and set(directory.iterdir()) == {working, advertised, case}
+                expected = {working, advertised, case}
+                if status == "prelaunch-unavailable":
+                    recorded_offer = directory / "advertised-description.json"
+                    assert recorded_offer.read_bytes() == offer
+                    expected.add(recorded_offer)
+                assert not marker.exists() and set(directory.iterdir()) == expected
 
 
 def main():
@@ -68,7 +84,7 @@ def main():
                                   core, source, ".ostf", "edit-note-velocity", host)
         check_rejected_before_launch(root, observed, {".ostf": source, ".ostfp": package})
     print("Both reference hosts committed and undid a velocity edit after legitimate capability narrowing.")
-    print("Twelve invalid prelaunch offers left the Tool unstarted and the project and Undo unchanged.")
+    print("Twelve invalid and sixteen incompatible prelaunch offers left the Tool unstarted and the project and Undo unchanged.")
 
 
 if __name__ == "__main__":

@@ -35,7 +35,7 @@ jobs:
         run: |
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm run build --prefix sdk/typescript
-      - name: Reject invalid prelaunch offers and verify narrowing still permits editing
+      - name: Reject invalid or incompatible prelaunch offers and verify compatible narrowing
         run: python examples/sdk/tools-editing/test_advertised_host_gate.py
       - name: Capture Editing Profile previews, Apply and Undo
         shell: pwsh

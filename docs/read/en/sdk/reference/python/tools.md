@@ -426,7 +426,7 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 
 **Returns** `bytes`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L208)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L216)
 
 ## encode_draft_tool_proposal_request
 
@@ -753,7 +753,7 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 
 **Returns** `DraftScaleContext`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L207)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L215)
 
 ## resolve_draft_core_comp_output_notes
 

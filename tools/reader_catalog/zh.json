@@ -1,4 +1,7 @@
 {
+  "A valid prelaunch offer must still match the selected operation and target at revision 1 and require only available host features. An incompatible offer returns prelaunch-unavailable and retains the advertised bytes without starting the Tool. The host checks runtime compatibility again before requesting a proposal.": "有效的预启动声明还须在修订版 1 中匹配选定的操作与目标，且只要求宿主已有的功能。如果不兼容，宿主返回 prelaunch-unavailable，保留声明的原始字节并保持工具未启动。请求编辑提案之前，宿主会再次检查运行时兼容性。",
+  "参考ホストは起動前に共通リビジョン、操作、対象、必要なホスト機能を照合する。起動後は同じ条件で実行時の能力を確認してから編集を要求する。": "参考宿主在启动前检查共同修订版、操作、目标和所需宿主功能，并在请求编辑前按相同条件核对实际运行能力。",
+  "選択した編集に対応するToolだけを起動": "只启动支持所选编辑的工具",
   "The reference hosts read at most 65,537 bytes from an advertised capability file. They reject a missing required field, a declaration larger than 64 KiB or a duplicate operation and target before starting the Tool. Run test_advertised_host_gate.py after building the TypeScript SDK to verify this with both hosts and both project formats. An instrumented Tool records any invocation, even a capability query.": "参考宿主最多从事先声明的能力文件中读取 65,537 字节。若缺少必填字段、声明超过 64 KiB，或操作与目标的组合重复，宿主会在启动工具前拒绝。构建 TypeScript SDK 后，可运行 test_advertised_host_gate.py 来验证两种宿主和两种项目格式。测试工具会记录每次调用，包括能力查询。",
   "不正な事前の能力宣言をTool起動前に拒否": "启动工具前拒绝无效的能力声明",
   "両方の参考ホストで、必須項目が欠けた宣言、64 KiBを超える宣言、操作と対象の組が重複する宣言をToolの起動前に拒否する。単体CoreとOSTFPの両方で、プロジェクトとUndo履歴の保持を確認した。": "两种参考宿主都会在启动工具之前拒绝缺少必填字段、超过 64 KiB 或操作与目标组合重复的能力声明。独立 Core 与 OSTFP 的项目及撤销历史均得以保留。",

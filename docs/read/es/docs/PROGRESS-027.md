@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2687
+[Todos los registros](PROGRESS.md) · 2601–2688
+
+<a id="選択した編集に対応するtoolだけを起動"></a>
+## Iniciar solo las herramientas compatibles con la edición seleccionada
+
+Antes del arranque, los hosts de referencia comprueban la revisión compartida, la operación, el objetivo y las funciones necesarias del host. Con las mismas condiciones verifican las capacidades en ejecución antes de solicitar una edición.
 
 <a id="不正な事前の能力宣言をtool起動前に拒否"></a>
 ## Rechazar declaraciones de capacidades inválidas antes de iniciar la herramienta

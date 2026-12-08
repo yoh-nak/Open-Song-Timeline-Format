@@ -427,7 +427,7 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 
 **返回值** `bytes`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L208)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L216)
 
 ## encode_draft_tool_proposal_request
 
@@ -754,7 +754,7 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 
 **返回值** `DraftScaleContext`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L207)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L215)
 
 ## resolve_draft_core_comp_output_notes
 

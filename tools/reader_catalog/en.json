@@ -1,4 +1,6 @@
 {
+  "参考ホストは起動前に共通リビジョン、操作、対象、必要なホスト機能を照合する。起動後は同じ条件で実行時の能力を確認してから編集を要求する。": "The reference hosts check the shared revision, operation, target and required host features before launch. They use the same conditions to check live capabilities before requesting an edit.",
+  "選択した編集に対応するToolだけを起動": "Launch only a Tool that supports the selected edit",
   "不正な事前の能力宣言をTool起動前に拒否": "Reject invalid capability declarations before starting the Tool",
   "両方の参考ホストで、必須項目が欠けた宣言、64 KiBを超える宣言、操作と対象の組が重複する宣言をToolの起動前に拒否する。単体CoreとOSTFPの両方で、プロジェクトとUndo履歴の保持を確認した。": "Both reference hosts reject offers with missing fields, declarations larger than 64 KiB and duplicate operation-target pairs before starting the Tool. Both standalone Core and OSTFP retain the project and Undo history.",
   "APIリファレンスの生成差分を一度に報告": "Report generated API reference differences together",

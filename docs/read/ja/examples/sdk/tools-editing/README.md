@@ -1204,6 +1204,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 参考ホストは、事前の能力ファイルを最大65,537バイトまで読み取る。必須項目の欠落、64 KiBを超える宣言、操作と対象の組の重複をToolの起動前に拒否する。TypeScript SDKのビルド後に test_advertised_host_gate.py を実行すると、両方のホストと両方のプロジェクト形式を検証できる。試験用のToolは能力照会を含むすべての呼び出しを記録する。
 
+正常な事前宣言でも、リビジョン1で選択中の操作と対象が一致し、必要なホスト機能が利用できることが条件となる。対応しない場合は prelaunch-unavailable を返し、Toolを起動せずに宣言の元のバイト列を保持する。提案を要求する前に実行時の能力も照合する。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

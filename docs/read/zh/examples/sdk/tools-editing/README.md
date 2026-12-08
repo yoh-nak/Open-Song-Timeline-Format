@@ -1204,6 +1204,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 参考宿主最多从事先声明的能力文件中读取 65,537 字节。若缺少必填字段、声明超过 64 KiB，或操作与目标的组合重复，宿主会在启动工具前拒绝。构建 TypeScript SDK 后，可运行 test_advertised_host_gate.py 来验证两种宿主和两种项目格式。测试工具会记录每次调用，包括能力查询。
 
+有效的预启动声明还须在修订版 1 中匹配选定的操作与目标，且只要求宿主已有的功能。如果不兼容，宿主返回 prelaunch-unavailable，保留声明的原始字节并保持工具未启动。请求编辑提案之前，宿主会再次检查运行时兼容性。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 
