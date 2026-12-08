@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2612
+[All entries](PROGRESS.md) · 2601–2613
+
+<a id="同じ3フレームでサイドチェイン測定を再現する"></a>
+## Reproduce a sidechain measurement with the same three frames
+
+Added an example that creates a three-frame stereo WAV, a mono detector WAV and a JSON plan that changes the settings at frame 1. On Windows, separate MCP connections measured the fixed and automated renders. Offline verification checked the three saved WAVs. Regenerated inputs and plan matched byte for byte. Formal release held.
 
 <a id="windowsのファイル変更試験を再現可能にする"></a>
 ## Make the WAV mutation test repeatable on Windows

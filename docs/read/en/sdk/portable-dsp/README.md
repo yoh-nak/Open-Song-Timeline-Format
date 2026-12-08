@@ -1139,6 +1139,18 @@ Verify a saved report and the three WAVs using only Python's standard library. P
 python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 ```
 
+To reproduce the one-frame change with a known input, create a new fixture directory and measure its three-frame program against the mono detector. Frame 1 is the second frame. At that frame the left peak and RMS fall from 0.5 to 0.0625.
+
+```sh
+python -S examples/c-api/portable_dsp_sidechain_fixture.py ./sidechain-fixture
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./sidechain-fixture program.wav ducked.wav \
+  --threshold-db=-12.041199826559248 --ratio 2 --frames-per-window 1 \
+  --sidechain detector.wav --curve-plan ./sidechain-fixture/curve.json > ./sidechain-fixture/report.json
+python -S examples/c-api/portable_dsp_wav_identity.py ./sidechain-fixture/report.json ./sidechain-fixture
+```
+
 For a sidechain measurement, add `--sidechain key.wav`. Add `--curve-plan plan.json` to measure a frame-addressed curve. Use `--frames-per-window 1` to see the exact sample where the threshold and ratio change. The report records the detector name and the submitted curve plan alongside the program's before-and-after peaks and RMS.
 
 The comparison uses the same source frame range on the two files. Export completes before measurement. If measurement fails, the exported WAV is available by its requested output name.

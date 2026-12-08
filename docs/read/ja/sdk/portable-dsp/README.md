@@ -1195,6 +1195,18 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 ```
 
+同じ測定を再現するには、新しいフォルダに3フレームのステレオ音声とモノラル検出音声を作ります。2番目のフレーム（番号は1）で、左チャンネルのピークとRMSが0.5から0.0625になります。
+
+```sh
+python -S examples/c-api/portable_dsp_sidechain_fixture.py ./sidechain-fixture
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./sidechain-fixture program.wav ducked.wav \
+  --threshold-db=-12.041199826559248 --ratio 2 --frames-per-window 1 \
+  --sidechain detector.wav --curve-plan ./sidechain-fixture/curve.json > ./sidechain-fixture/report.json
+python -S examples/c-api/portable_dsp_wav_identity.py ./sidechain-fixture/report.json ./sidechain-fixture
+```
+
 サイドチェインを測る場合は `--sidechain key.wav` を追加します。フレーム位置を指定した設定変更も測るには `--curve-plan plan.json` を加えます。`--frames-per-window 1` を指定すると、しきい値とレシオが変わるサンプルを確認できます。レポートには検出用WAV名、渡した設定変更、処理対象の前後のピークとRMSが入ります。
 
 元と出力の同じフレーム範囲を比較します。出力WAVは測定の前に完成します。測定に失敗した場合も、指定した名前で出力WAVを開けます。

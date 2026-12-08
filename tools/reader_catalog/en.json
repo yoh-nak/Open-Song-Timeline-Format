@@ -1,4 +1,6 @@
 {
+  "同じ3フレームでサイドチェイン測定を再現する": "Reproduce a sidechain measurement with the same three frames",
+  "3フレームのステレオWAV、モノラル検出用WAV、フレーム1で設定を変えるJSONを作るサンプルを追加した。Windowsで固定設定とフレーム指定の処理を別々のMCP接続で測定し、保存後に3つのWAVをオフラインで照合した。作り直した入力と計画はバイト単位で一致した。正式リリースは保留。": "Added an example that creates a three-frame stereo WAV, a mono detector WAV and a JSON plan that changes the settings at frame 1. On Windows, separate MCP connections measured the fixed and automated renders. Offline verification checked the three saved WAVs. Regenerated inputs and plan matched byte for byte. Formal release held.",
   "Windowsのファイル変更試験を再現可能にする": "Make the WAV mutation test repeatable on Windows",
   "GitHub ActionsのWindowsでは短時間の同サイズ上書きで記録時刻が同じになり、即時検出を期待した試験が失敗した。書き出し中の変更にはサイズの差を使い、測定中の同サイズ変更はハッシュで検出する試験として残した。Windowsで3件を10回繰り返して通過した。": "A rapid same-size overwrite kept the file timestamps on the GitHub Actions Windows runner, so the test expecting immediate detection failed. The render-stage case now changes the size. The measurement-stage cases still check detection of same-size edits by hash. All three cases passed ten repetitions on Windows.",
   "Windows CIの記録": "Windows CI",

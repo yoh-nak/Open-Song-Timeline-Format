@@ -1195,6 +1195,18 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 ```
 
+要复现测量，请在新目录中创建三帧立体声输入与单声道检测音频。在第二帧（编号 1），左声道峰值与 RMS 均从 0.5 降至 0.0625。
+
+```sh
+python -S examples/c-api/portable_dsp_sidechain_fixture.py ./sidechain-fixture
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./sidechain-fixture program.wav ducked.wav \
+  --threshold-db=-12.041199826559248 --ratio 2 --frames-per-window 1 \
+  --sidechain detector.wav --curve-plan ./sidechain-fixture/curve.json > ./sidechain-fixture/report.json
+python -S examples/c-api/portable_dsp_wav_identity.py ./sidechain-fixture/report.json ./sidechain-fixture
+```
+
 测量侧链处理时添加 `--sidechain key.wav`。如需测量按帧指定的曲线，再添加 `--curve-plan plan.json`。使用 `--frames-per-window 1` 可以查看阈值和压缩比改变的确切样本。报告包含检测文件名、提交的曲线以及处理前后的峰值和 RMS。
 
 比较两个文件中的同一帧范围。WAV 在测量前已写出。如果测量失败，仍可按指定的输出文件名打开 WAV。

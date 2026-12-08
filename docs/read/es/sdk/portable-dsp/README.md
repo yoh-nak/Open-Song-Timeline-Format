@@ -1195,6 +1195,18 @@ Verifica un informe guardado y los tres WAV con la biblioteca estándar de Pytho
 python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 ```
 
+Para reproducir la medición, crea un directorio con una entrada estéreo de tres tramas y un detector mono. En la segunda trama, de índice 1, el pico y el RMS del canal izquierdo bajan de 0.5 a 0.0625.
+
+```sh
+python -S examples/c-api/portable_dsp_sidechain_fixture.py ./sidechain-fixture
+python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  c-abi-install/lib/libportable_dsp_c.so examples/standalone/wav_gain_mcp.py \
+  example-build/portable_dsp_wav_gain ./sidechain-fixture program.wav ducked.wav \
+  --threshold-db=-12.041199826559248 --ratio 2 --frames-per-window 1 \
+  --sidechain detector.wav --curve-plan ./sidechain-fixture/curve.json > ./sidechain-fixture/report.json
+python -S examples/c-api/portable_dsp_wav_identity.py ./sidechain-fixture/report.json ./sidechain-fixture
+```
+
 Para medir la cadena lateral, añade `--sidechain key.wav`. Añade `--curve-plan plan.json` para medir una curva definida por fotogramas. Usa `--frames-per-window 1` para ver la muestra exacta donde cambian el umbral y la relación. El informe incluye el nombre del detector, el plan enviado y los picos y el RMS antes y después del procesamiento.
 
 La comparación cubre el mismo intervalo de fotogramas en ambos archivos. La exportación termina antes de la medición. Si falla la medición, el WAV exportado sigue disponible con el nombre indicado.

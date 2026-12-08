@@ -1,4 +1,13 @@
 {
+  "portableDspSidechainMeasurementFixture": {
+    "status": "regenerable-sidechain-measurement-fixture-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "26c08020cd22fe7ddc6d9a08c2af0fa98c140912",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_sidechain_fixture.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md"],
+    "verification": "A Windows MSVC-backed MCP run used the generated stereo PCM16 program and mono detector for both fixed and automated processing. At frame 1 the measured left peak and RMS dropped from 0.5 to 0.0625 in the automated render. Offline verification matched the saved WAV identities and rejected a mismatched detector digest. A second fixture had identical input and plan bytes. The CLI refused an existing destination without modifying the fixture.",
+    "pending": "The Windows and Linux WAV jobs in SDK distribution run 48037161268 were in progress and the macOS WAV job was queued at observation. Hosted verification of this fixture and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the source distribution jobs for the shared fixture and whether CI should retain the measured sidechain report as evidence alongside reproducible input and output WAVs."
+  },
   "portableDspOfflineSidechainVerification": {
     "status": "offline-sidechain-wav-byte-verification-tested-on-windows",
     "branch": "develop",

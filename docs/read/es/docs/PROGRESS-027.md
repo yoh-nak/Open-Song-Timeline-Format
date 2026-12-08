@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2612
+[Todos los registros](PROGRESS.md) · 2601–2613
+
+<a id="同じ3フレームでサイドチェイン測定を再現する"></a>
+## Reproducir una medición de cadena lateral con las mismas tres tramas
+
+Se añadió un ejemplo que crea un WAV estéreo de tres tramas, un WAV detector mono y un plan JSON que cambia los ajustes en la trama 1. En Windows, conexiones MCP separadas midieron el procesamiento fijo y automatizado. La comprobación sin conexión verificó los tres WAV guardados. Las entradas y el plan regenerados coincidieron byte por byte. La publicación formal sigue en pausa.
 
 <a id="windowsのファイル変更試験を再現可能にする"></a>
 ## Hacer reproducible la prueba de cambios de WAV en Windows

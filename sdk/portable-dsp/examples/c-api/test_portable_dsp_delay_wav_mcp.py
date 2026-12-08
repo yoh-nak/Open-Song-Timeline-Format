@@ -21,6 +21,7 @@ from jsonschema import Draft202012Validator
 
 import portable_dsp_delay_inspect_mcp as comparison_client
 from portable_dsp_native import load_library
+from portable_dsp_sidechain_fixture import write_sidechain_fixture
 
 
 def check_wav_effect_profiles(tools):
@@ -1603,11 +1604,11 @@ def check_saturation_chain(command, directory, option, expected_pcm):
 
 
 def check_sidechain_compression_chain(command, directory, *, curve):
-    source = directory / "source.wav"
-    key = directory / "comparison-detector.wav"
-    with wave.open(str(key), "wb") as audio:
-        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
-        audio.writeframes(struct.pack("<3h", *([-32768] * 3)))
+    directory = directory / "sidechain-measurement"
+    write_sidechain_fixture(directory)
+    command = [*command[:-1], directory]
+    source = directory / "program.wav"
+    key = directory / "detector.wav"
     original = source.read_bytes(), key.read_bytes()
     settings = ["--threshold-db=-12.041199826559248", "--ratio", "2", "--frames-per-window", "1"]
     fixed = json.loads(subprocess.check_output([
@@ -1617,9 +1618,8 @@ def check_sidechain_compression_chain(command, directory, *, curve):
     assert fixed["comparison"]["windows"][1]["afterPeakLinear"][0] == 0.25
     reports = [fixed]
     if curve:
-        path = directory / "sidechain-measurement-plan.json"
-        plan = {"events": [{"frame": 1, "thresholdDb": 20 * math.log10(0.0625), "ratio": 4}]}
-        path.write_text(json.dumps(plan), encoding="utf-8")
+        path = directory / "curve.json"
+        plan = json.loads(path.read_bytes())
         result = json.loads(subprocess.check_output([
             *command, source.name, "sidechain-curve-measured.wav", *settings,
             "--sidechain", key.name, "--curve-plan", path,

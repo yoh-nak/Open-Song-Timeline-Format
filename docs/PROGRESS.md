@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じ3フレームでサイドチェイン測定を再現する
+
+3フレームのステレオWAV、モノラル検出用WAV、フレーム1で設定を変えるJSONを作るサンプルを追加した。Windowsで固定設定とフレーム指定の処理を別々のMCP接続で測定し、保存後に3つのWAVをオフラインで照合した。作り直した入力と計画はバイト単位で一致した。正式リリースは保留。
+
 ## Windowsのファイル変更試験を再現可能にする
 
 GitHub ActionsのWindowsでは短時間の同サイズ上書きで記録時刻が同じになり、即時検出を期待した試験が失敗した。書き出し中の変更にはサイズの差を使い、測定中の同サイズ変更はハッシュで検出する試験として残した。Windowsで3件を10回繰り返して通過した。 [Windows CIの記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48035589095/job/147371405548)
