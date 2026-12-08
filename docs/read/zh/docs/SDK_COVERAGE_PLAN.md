@@ -6,6 +6,8 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 
+增益预览支持可选的绝对源帧范围，并沿用范围开始之前的渐变状态。Windows 将从渐变中途开始的 PCM24 预览与渲染 WAV 比较，并拒绝越界的选择。
+
 GitHub Actions 运行 48075718493 的严格侧链比较在 Linux、macOS 和 Windows 上均通过。使用独立构建的 Windows C ABI 库对下载的记录进行重放，87 个渲染结果全部与托管比较一致。 [GitHub Actions 比较结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)
 
 增益计划渲染可拒绝 PCM 量化时会削波的样本。启用该选项后，渲染会在发布 WAV 前终止。Windows 验证了中途削波和范围内满量程 PCM16、PCM24 的正常写出。

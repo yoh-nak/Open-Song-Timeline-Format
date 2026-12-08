@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2657
+[All entries](PROGRESS.md) · 2601–2658
+
+<a id="ゲインプレビューでwavの任意区間を測る"></a>
+## Measure a selected WAV range in gain preview
+
+Gain preview can now measure a range defined by a starting input frame and frame count. It follows the original timeline, including ramps that started before the range. Windows verified a PCM24 preview starting inside a ramp against the rendered WAV and rejected a range extending beyond the input.
 
 <a id="linuxmacoswindowsのサイドチェイン記録を再現する"></a>
 ## Replay retained sidechain captures from Linux, macOS and Windows

@@ -714,6 +714,22 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
         assert clipped["clippedSamples"] == [1, 1]
         assert [row["clippedSamples"] for row in clipped["windows"]] == [[1, 1], [0, 0]]
         assert "clippedSamples" not in levels
+        selected = await call("tools/call", {"name": preview["name"], "arguments": preview_args | {
+            "startFrame": 2, "frameCount": 1, "framesPerWindow": 1,
+        }})
+        assert not selected.get("isError"), selected
+        selection = selected["structuredContent"]
+        Draft202012Validator(preview["outputSchema"]).validate(selection)
+        assert (selection["startFrame"], selection["frameCount"]) == (2, 1)
+        assert [(row["startFrame"], row["frames"]) for row in selection["windows"]] == [(2, 1)]
+        with wave.open(str(output), "rb") as audio:
+            audio.setpos(2)
+            final_samples = struct.unpack("<2h", audio.readframes(1))
+        assert selection["afterPeakLinear"] == [abs(value) / 32768 for value in final_samples]
+        assert selection == json.loads(subprocess.check_output([
+            sys.executable, "-S", script, "--preview", library, source, "--gain-plan", cli_plan,
+            "--frames-per-window", "1", "--start-frame", "2", "--frame-count", "1",
+        ], timeout=30))
         cli_plan.write_text(json.dumps(plan | {"initialGain": 2}), encoding="utf-8")
         assert clipped == json.loads(subprocess.check_output([
             sys.executable, "-S", script, "--preview", library, source, "--gain-plan", cli_plan,

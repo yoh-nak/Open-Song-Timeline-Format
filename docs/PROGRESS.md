@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ゲインプレビューでWAVの任意区間を測る
+
+ゲインプレビューに、入力フレームの開始位置と長さを指定できる範囲測定を追加した。選択より前に始まったランプも元の時間軸で処理する。Windowsでランプの途中からのPCM24測定を実際の出力WAVと照合し、入力範囲外の指定を拒否した。
+
 ## Linux・macOS・Windowsのサイドチェイン記録を再現する
 
 曲線のチェックサムを必須にしたGitHub Actionsの配布試験がLinux・macOS・Windowsで通過した。3環境のアーカイブを取得し、独立ビルドのWindowsライブラリで87件を再レンダーした。各プラットフォームの報告値と音声の識別情報はGitHub Actionsの横断比較と一致した。 [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)

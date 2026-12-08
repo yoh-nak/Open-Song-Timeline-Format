@@ -1582,7 +1582,9 @@ To measure the effect before saving, call `portable_dsp_wav_preview_gain_plan` w
 python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json
 ```
 
-For a time breakdown, add `--frames-per-window 2400` or set `framesPerWindow` to `2400` in MCP. At 48 kHz this gives 50 ms windows. `windows` contains up to 256 consecutive ranges from frame zero, including a shorter final range when needed. The whole-file levels remain available in the same result.
+For a time breakdown, add `--frames-per-window 2400` or set `framesPerWindow` to `2400` in MCP. At 48 kHz this gives 50 ms windows. `windows` contains up to 256 consecutive ranges from the first measured frame, including a shorter final range when needed. The whole-file levels remain available in the same result.
+
+For just part of the WAV, pass `--start-frame 48000 --frame-count 24000` or MCP `startFrame: 48000` and `frameCount: 24000`. The report covers that source range while processing the original timeline, so a ramp started earlier continues inside the range. Window positions are absolute source frames. Omit the count to measure to the end.
 
 Add `--include-clipping` or set MCP `includeClipping` to `true` to get `clippedSamples` per output channel, both for the whole file and each requested window. A sample counts only if the rounded value must be clamped to the signed PCM range. A sample already at an endpoint of that range does not count.
 

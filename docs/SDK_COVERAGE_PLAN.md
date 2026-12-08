@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+Gain-plan preview supports an optional absolute source-frame range. It preserves ramp state from before the range. Windows compared a PCM24 preview beginning inside a ramp against the rendered WAV and rejected an out-of-range selection.
+
 The hosted strict sidechain comparison passed for Linux, macOS and Windows in run 48075718493. The downloaded captures reproduced all 87 renders using an independent Windows C ABI build and matched the hosted comparison results. [Hosted comparison](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)
 
 Gain-plan rendering can reject samples that would clip during PCM quantization. The optional check aborts before WAV publication. Windows verified late clipping and successful rendering of in-range full-scale PCM16 and PCM24.

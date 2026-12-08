@@ -1659,7 +1659,9 @@ python examples/c-api/portable_dsp_gain_plan_wav.py --check input.wav --gain-pla
 python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json
 ```
 
-時間ごとの変化を見るには、`--frames-per-window 2400` を追加するか、MCPで `framesPerWindow` に `2400` を指定します。48 kHzでは50 msごとの測定になります。`windows` にはフレーム0から連続する区間が最大256件入り、端数があれば最後の区間だけ短くなります。ファイル全体の値も同じ結果に入ります。
+時間ごとの変化を見るには、`--frames-per-window 2400` を追加するか、MCPで `framesPerWindow` に `2400` を指定します。48 kHzでは50 msごとの測定になります。`windows` には測定開始フレームから連続する区間が最大256件入り、端数があれば最後の区間だけ短くなります。ファイル全体の値も同じ結果に入ります。
+
+WAVの一部だけを測るには、`--start-frame 48000 --frame-count 24000` を渡すか、MCPに `startFrame: 48000` と `frameCount: 24000` を指定します。元の時間軸で処理するので、開始位置より前のランプも続きから反映されます。各区間の位置は入力WAVの絶対フレームです。フレーム数を省略すると末尾まで測定します。
 
 `--include-clipping` を追加するか、MCPで `includeClipping` を `true` にすると、出力のクリップ数 `clippedSamples` をチャンネル別に返します。ファイル全体と指定した各区間で確認できます。丸めた値が符号付きPCMの範囲外にあり、書き出し時に上下限へ収められたサンプルだけを数えます。
 

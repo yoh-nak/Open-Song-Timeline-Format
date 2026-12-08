@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2657
+[Todos los registros](PROGRESS.md) · 2601–2658
+
+<a id="ゲインプレビューでwavの任意区間を測る"></a>
+## Medir un intervalo del WAV en la vista previa de ganancia
+
+La vista previa permite seleccionar el fotograma de inicio y la cantidad de fotogramas a medir. Sigue la línea de tiempo original, incluidas las rampas iniciadas antes del intervalo. En Windows se comparó con el WAV renderizado una vista previa PCM24 que empezaba dentro de una rampa y se rechazó un intervalo fuera de la entrada.
 
 <a id="linuxmacoswindowsのサイドチェイン記録を再現する"></a>
 ## Reproducir capturas de cadena lateral de Linux, macOS y Windows

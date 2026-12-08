@@ -1659,7 +1659,9 @@ python examples/c-api/portable_dsp_gain_plan_wav.py --check input.wav --gain-pla
 python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json
 ```
 
-要查看随时间的变化，可添加 `--frames-per-window 2400`，或在 MCP 中将 `framesPerWindow` 设为 `2400`。在 48 kHz 下，每段为 50 ms。`windows` 从第 0 帧起返回最多 256 个连续区间，余下不足一段时最后一个区间较短。结果也包含整个文件的电平数据。
+要查看随时间的变化，可添加 `--frames-per-window 2400`，或在 MCP 中将 `framesPerWindow` 设为 `2400`。在 48 kHz 下，每段为 50 ms。`windows` 从首个测量帧起返回最多 256 个连续区间，余下不足一段时最后一个区间较短。结果也包含整个文件的电平数据。
+
+若只测量 WAV 的一部分，请传入 `--start-frame 48000 --frame-count 24000`，或在 MCP 中使用 `startFrame: 48000` 和 `frameCount: 24000`。报告覆盖选中的源文件区间，并按原时间轴处理，因此之前开始的渐变会在区间内继续。窗口位置是输入 WAV 的绝对帧。省略帧数即可测量到末尾。
 
 添加 `--include-clipping`，或在 MCP 中设置 `includeClipping: true`，即可获取每个输出声道的 `clippedSamples`，包括整个文件和各个请求区间。仅当舍入后的样本超出有符号 PCM 范围并被限制到上下限时计数。原本就在边界上的样本无需计数。
 

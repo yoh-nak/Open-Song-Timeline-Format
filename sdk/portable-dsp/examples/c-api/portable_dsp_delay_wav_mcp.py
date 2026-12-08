@@ -69,7 +69,7 @@ def available_operations(library):
                            {"plan": "gainPlan"}))
         operations.append((describe_gain_plan_preview(), preview_gain_plan_wav,
                            {"plan": "gainPlan", "block_frames": "blockFrames", "frames_per_window": "framesPerWindow",
-                            "include_clipping": "includeClipping"}))
+                            "include_clipping": "includeClipping", "start_frame": "startFrame", "frame_count": "frameCount"}))
     for symbol, describe, processor in (
         ("portable_dsp_c_process_hard_clip", describe_hard_clip_wav, process_hard_clip_wav),
         ("portable_dsp_c_process_tanh_saturation", describe_tanh_wav, process_tanh_wav),

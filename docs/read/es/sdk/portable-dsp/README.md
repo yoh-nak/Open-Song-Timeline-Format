@@ -1659,7 +1659,9 @@ Para medir el efecto antes de guardar, llama a `portable_dsp_wav_preview_gain_pl
 python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json
 ```
 
-Para un desglose temporal, añade `--frames-per-window 2400` o configura `framesPerWindow` en `2400` en MCP. A 48 kHz son ventanas de 50 ms. `windows` devuelve hasta 256 intervalos consecutivos desde el fotograma cero y el último puede ser más corto. El resultado también incluye los niveles de todo el archivo.
+Para un desglose temporal, añade `--frames-per-window 2400` o configura `framesPerWindow` en `2400` en MCP. A 48 kHz son ventanas de 50 ms. `windows` devuelve hasta 256 intervalos consecutivos desde el primer fotograma medido y el último puede ser más corto. El resultado también incluye los niveles de todo el archivo.
+
+Para medir parte del WAV, pasa `--start-frame 48000 --frame-count 24000` o usa `startFrame: 48000` y `frameCount: 24000` en MCP. El informe abarca este intervalo y conserva la línea de tiempo original, de modo que una rampa anterior continúa dentro del intervalo. Las posiciones son fotogramas absolutos del WAV. Omite el recuento para medir hasta el final.
 
 Añade `--include-clipping` o establece `includeClipping` en `true` en MCP para obtener `clippedSamples` por canal de salida, tanto para el archivo entero como para cada ventana. Se cuenta cada muestra cuyo valor redondeado se limita al intervalo PCM con signo. Una muestra cuyo valor ya está en uno de los extremos queda fuera del recuento.
 

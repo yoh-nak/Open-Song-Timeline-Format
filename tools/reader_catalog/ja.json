@@ -1,4 +1,5 @@
 {
+  "Gain-plan preview supports an optional absolute source-frame range. It preserves ramp state from before the range. Windows compared a PCM24 preview beginning inside a ramp against the rendered WAV and rejected an out-of-range selection.": "ゲインプレビューでは入力WAV上のフレーム範囲を指定でき、範囲の手前から続くランプの状態を反映する。Windowsでランプ途中からのPCM24プレビューが出力WAVと一致し、範囲外の指定は拒否された。",
   "GitHub Actions": "GitHub Actions",
   "Hosted comparison": "GitHub Actionsの比較結果",
   "The hosted strict sidechain comparison passed for Linux, macOS and Windows in run 48075718493. The downloaded captures reproduced all 87 renders using an independent Windows C ABI build and matched the hosted comparison results.": "曲線のチェックサムを必須にしたサイドチェイン横断比較が、GitHub Actionsの実行48075718493でLinux・macOS・Windowsすべてに対して通過した。取得した記録を独立ビルドのWindows C ABIで再処理し、87件すべてがホスト側の比較結果と一致した。",

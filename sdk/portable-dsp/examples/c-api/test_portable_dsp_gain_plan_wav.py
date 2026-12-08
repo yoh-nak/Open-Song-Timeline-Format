@@ -148,6 +148,28 @@ class GainPlanWavTests(unittest.TestCase):
         self.assertIn(b"Destination already exists", refused.stderr)
         self.assertEqual(self.output.read_bytes(), self.source.read_bytes())
 
+    def test_preview_range_preserves_ramps_started_before_it(self):
+        self.write_wav(3)
+        process_gain_plan_wav(library_path, self.source, self.output, plan=self.plan, block_frames=7)
+        with wave.open(str(self.output), "rb") as wav:
+            wav.setpos(4)
+            raw = wav.readframes(3)
+        actual = [int.from_bytes(raw[offset:offset + 3], "little", signed=True)
+                  for offset in range(0, len(raw), 3)]
+        for block_frames in (1, 3, 10):
+            with self.subTest(block_frames=block_frames):
+                measured = preview_gain_plan_wav(library_path, self.source, plan=self.plan, block_frames=block_frames,
+                                                 start_frame=4, frame_count=3, frames_per_window=2)
+                self.assertEqual((measured["sourceFrames"], measured["startFrame"], measured["frameCount"]), (10, 4, 3))
+                self.assertEqual([(row["startFrame"], row["frames"]) for row in measured["windows"]], [(4, 2), (6, 1)])
+                for channel in range(2):
+                    samples = actual[channel::2]
+                    self.assertEqual(measured["afterPeakLinear"][channel], max(map(abs, samples)) / 2**23)
+                    self.assertEqual(measured["afterRmsLinear"][channel],
+                                     math.sqrt(sum(value ** 2 for value in samples) / 3) / 2**23)
+        with self.assertRaisesRegex(ValueError, "range must be inside"):
+            preview_gain_plan_wav(library_path, self.source, plan=self.plan, start_frame=9, frame_count=2)
+
     def test_measured_preview_matches_the_gain_steps_and_ramp(self):
         if inspector_path is None:
             self.skipTest("The optional native WAV inspector is required.")
