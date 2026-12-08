@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchReloadRace": {
+    "status": "superseded-native-reload-rolled-back-without-project-sync-publication",
+    "branch": "develop",
+    "baseCommit": "413bf79e9947b3e4df29e07b7ea3bcbda737ff91",
+    "source": ["examples/sdk/tools-editing/check_global_mix_batch_saved.py", "examples/sdk/tools-editing/saved_global_mix.py"],
+    "verification": "With live Windows VST3 and CLAP, a second SQLite connection committed revision 4 while the host was restoring revision 3. Identity revalidation rolled both live devices back to revision 2, neither scoped Project Sync subscriber observed a notice, and the exact revision 4 archive survived. Attempting to skip the missing live revision closed the session for reopen. The complete saved native batch replay also passed.",
+    "pending": "AU and independent DAW integration remain open. Formal release held.",
+    "next": "Define the Phase 3 host capability model for querying an effect chain and advertised insert/reorder/remove support separately from single-device parameter writes. Use the live inventory as the read-side source and verify disabled capability offers."
+  },
   "toolsGlobalMixBatchReopen": {
     "status": "saved-native-mix-reopened-in-fresh-mcp-host-verified-on-windows",
     "branch": "develop",

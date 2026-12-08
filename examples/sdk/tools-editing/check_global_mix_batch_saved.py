@@ -184,8 +184,9 @@ def check_host_save(directory, journal, paths):
     print(f"{journal}: the batch host restored native state on failed saves and reconciled lost Apply and Undo replies")
 
 
-def check_host_reload(directory, paths):
-    database = directory / "global-mix-reload.sqlite"
+def check_host_reload(directory, paths, *, superseded=False):
+    name = "global-mix-reload-race" if superseded else "global-mix-reload"
+    database = directory / f"{name}.sqlite"
     with (open_native(paths[:2], clap=False) as vocal, open_native(paths[2:], clap=True) as bass,
           closing(_store(database)) as store, closing(_store(database)) as peer):
         devices = {"vocal": vocal, "bass": bass}
@@ -229,8 +230,27 @@ def check_host_reload(directory, paths):
             assert client.apply_global_mix_batch(proposal, request_id="apply")["revision"] == 2
             changed = capture_states(devices)
             refresh(2, changed)
+            edited = store.read(PROJECT).bytes
             assert peer.replace(PROJECT, "2", source, "other-host").revision == "3"
             restore_bass = bass.restore_state
+            if superseded:
+                def publish_newer_during_restore(data):
+                    if data == initial[1].data:
+                        assert peer.replace(PROJECT, "3", edited, "newer-during-reload").revision == "4"
+                    return restore_bass(data)
+
+                with patch.object(bass, "restore_state", side_effect=publish_newer_during_restore):
+                    assert session.reconcile_saved_checkpoint() == {"status": "rolled-back", "cause": "stale"}
+                assert capture_states(devices) == changed and sync.project_revision == 2
+                for watcher in watchers.values():
+                    snapshot = watcher.snapshot
+                    assert sync.notice(snapshot.subscription_id, snapshot.project_revision) is None
+                latest = store.read(PROJECT)
+                assert latest.revision == "4" and latest.bytes.copy_bytes() == edited.copy_bytes()
+                assert session.reconcile_saved_checkpoint() == {"status": "reopen-required", "sessionClosed": True}
+                assert client.list_instances() == []
+                print("Reload race: a newer save won during native restore; stale views were never published")
+                return
             with patch.object(bass, "restore_state", side_effect=lambda data: (
                 False if data == initial[1].data else restore_bass(data)
             )):
@@ -272,6 +292,7 @@ def check(paths):
             check_save(Path(temporary), journal, paths, base_package, changes)
             check_host_save(Path(temporary), journal, paths)
         check_host_reload(Path(temporary), paths)
+        check_host_reload(Path(temporary), paths, superseded=True)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2778
+[All entries](PROGRESS.md) · 2701–2779
+
+<a id="再読込の途中で新しいostfpが保存された場合を検証"></a>
+## Verify a newer OSTFP save during reload
+
+During VST3 and CLAP restoration, another connection saved a newer revision. The reference host rolled back the restore on both devices, skipped the intermediate Project Sync notice and preserved the newer saved OSTFP.
 
 <a id="再起動したmcpホストで保存済みの一括変更を復元"></a>
 ## Restore saved batch changes in a restarted MCP host

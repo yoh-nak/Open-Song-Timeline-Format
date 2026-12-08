@@ -1,4 +1,6 @@
 {
+  "VST3とCLAPの復元中に別の接続が新しい改訂を保存すると、参考ホストは処理中の復元を両機器で取り消した。途中の改訂はProject Syncに通知せず、新しい保存済みOSTFPを維持した。": "During VST3 and CLAP restoration, another connection saved a newer revision. The reference host rolled back the restore on both devices, skipped the intermediate Project Sync notice and preserved the newer saved OSTFP.",
+  "再読込の途中で新しいOSTFPが保存された場合を検証": "Verify a newer OSTFP save during reload",
   "再起動したMCPホストで保存済みの一括変更を復元": "Restore saved batch changes in a restarted MCP host",
   "別プロセスのMCPホストがOSTFPからVST3とCLAPを復元してから、新しいProject Sync接続を開始した。以前のセッションの編集案、確定結果、Undoは引き継がず、再起動後の一括編集とUndoが保存先に正しく反映されることを確認した。": "A separate MCP host process restored VST3 and CLAP from OSTFP before starting new Project Sync subscriptions. It rejected the previous session's proposal and retained no prior receipt or Undo. A fresh batch and its Undo were reflected in the saved archive.",
   "保存前のキャンセルではVST3とCLAPを直前の状態に戻し、OSTFPと改訂を維持した。保存後のキャンセルでは、元の接続から確定結果を照会できた。ApplyもUndoも再送による二重書き込みは発生しなかった。": "Cancellation before commit restored VST3 and CLAP to their prior states and preserved the OSTFP and revision. After commit, the originating connection could look up the receipt. Neither Apply nor Undo repeated a write on retry.",

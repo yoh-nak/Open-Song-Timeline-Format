@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再読込の途中で新しいOSTFPが保存された場合を検証
+
+VST3とCLAPの復元中に別の接続が新しい改訂を保存すると、参考ホストは処理中の復元を両機器で取り消した。途中の改訂はProject Syncに通知せず、新しい保存済みOSTFPを維持した。
+
 ## 再起動したMCPホストで保存済みの一括変更を復元
 
 別プロセスのMCPホストがOSTFPからVST3とCLAPを復元してから、新しいProject Sync接続を開始した。以前のセッションの編集案、確定結果、Undoは引き継がず、再起動後の一括編集とUndoが保存先に正しく反映されることを確認した。

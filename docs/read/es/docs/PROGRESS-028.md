@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2778
+[Todos los registros](PROGRESS.md) · 2701–2779
+
+<a id="再読込の途中で新しいostfpが保存された場合を検証"></a>
+## Verificar un guardado OSTFP más reciente durante la recarga
+
+Durante la restauración de VST3 y CLAP, otra conexión guardó una revisión más reciente. El host de referencia revirtió la restauración de ambos dispositivos, no publicó la revisión intermedia en Project Sync y conservó el OSTFP más reciente.
 
 <a id="再起動したmcpホストで保存済みの一括変更を復元"></a>
 ## Restaurar cambios por lotes en un host MCP reiniciado
