@@ -1,4 +1,6 @@
 {
+  "APIリファレンスの生成差分を一度に報告": "Mostrar juntos los cambios en la referencia de la API",
+  "生成済みAPIリファレンスの変更、欠落、不要になったファイルを一度の検査にまとめる。修正対象のファイル名と再生成コマンドを表示する。": "Una sola comprobación muestra los archivos generados de la referencia de la API que cambiaron, faltan o quedaron obsoletos. Indica sus nombres y el comando para regenerarlos.",
   "SDK配布検証の実例リンクとWAV引数試験を修正": "Corregir los enlaces de ejemplos y la prueba de argumentos WAV de la distribución del SDK",
   "APIリファレンスの参考ホストへのリンクを再生成し、4言語の閲覧版でも同じ呼び出しを指すようにした。Portable DSPのWAV試聴試験は、計測窓に0を指定したときにCLIが引数チェックで拒否することを確認する。": "Se regeneraron los enlaces de la referencia de la API para que las cuatro ediciones apunten a las mismas llamadas de los hosts de referencia. La prueba de escucha WAV de Portable DSP comprueba que la CLI rechaza una ventana de medición de cero muestras durante la validación de argumentos.",
   "未宣言の実行時操作が加わった場合は提案を要求しない": "Detener la solicitud ante una operación no anunciada",

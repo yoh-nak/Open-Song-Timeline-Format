@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## APIリファレンスの生成差分を一度に報告
+
+生成済みAPIリファレンスの変更、欠落、不要になったファイルを一度の検査にまとめる。修正対象のファイル名と再生成コマンドを表示する。
+
 ## SDK配布検証の実例リンクとWAV引数試験を修正
 
 APIリファレンスの参考ホストへのリンクを再生成し、4言語の閲覧版でも同じ呼び出しを指すようにした。Portable DSPのWAV試聴試験は、計測窓に0を指定したときにCLIが引数チェックで拒否することを確認する。

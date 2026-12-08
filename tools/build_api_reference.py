@@ -34,6 +34,7 @@ NARRATIVE = (ROOT / "sdk/API_REFERENCE.md").read_text("utf8")
 SECTIONS = re.split(r"(?m)(?=^#{2,3} )", NARRATIVE)
 BACK = "../../.."
 written = set()
+stale = set()
 
 
 def emit(path, body):
@@ -50,7 +51,8 @@ def emit_text(path, body):
     if path.exists() and path.read_text("utf8") == body:
         return
     if "--write" not in sys.argv:
-        raise ValueError(f"API reference is stale: {path.relative_to(ROOT)}")
+        stale.add(path.relative_to(ROOT).as_posix())
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(body.encode("utf8"))
 
@@ -306,12 +308,28 @@ def main():
         emit(f"music/{name}.svg", svg)
     for language, rows in groups.items():
         language_reference(language, rows)
+    check_generated_files()
     counts = ", ".join(f"{LANG[k]} {len(v)}" for k, v in groups.items())
-    for folder in [*LANG, "music", "figures"]:
-        for path in (OUT / folder).rglob("*"):
-            if path.is_file() and path not in written:
-                raise ValueError(f"Obsolete generated API file: {path.relative_to(ROOT)}")
     print(counts.replace(" · preview", " preview"))
+
+
+def check_generated_files():
+    obsolete = sorted(
+        path.relative_to(ROOT).as_posix()
+        for folder in [*LANG, "music", "figures"]
+        for path in (OUT / folder).rglob("*")
+        if path.is_file() and path not in written
+    )
+    messages = []
+    if stale:
+        messages.append("Stale or missing API reference files:")
+        messages.extend(f"  {path}" for path in sorted(stale))
+        messages.append("Regenerate with node tools/check_public_api_index.mjs TYPESCRIPT_JS PYTHON --write.")
+    if obsolete:
+        messages.append("Obsolete generated API reference files:")
+        messages.extend(f"  {path}" for path in obsolete)
+    if messages:
+        raise SystemExit("\n".join(messages))
 
 
 if __name__ == "__main__":

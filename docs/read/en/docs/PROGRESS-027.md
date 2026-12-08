@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2685
+[All entries](PROGRESS.md) · 2601–2686
+
+<a id="apiリファレンスの生成差分を一度に報告"></a>
+## Report generated API reference differences together
+
+One check reports changed, missing and obsolete generated API reference files. It displays the affected filenames and the regeneration command.
 
 <a id="sdk配布検証の実例リンクとwav引数試験を修正"></a>
 ## Fix example links and the WAV argument check in SDK distribution verification

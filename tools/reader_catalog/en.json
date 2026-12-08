@@ -1,4 +1,6 @@
 {
+  "APIリファレンスの生成差分を一度に報告": "Report generated API reference differences together",
+  "生成済みAPIリファレンスの変更、欠落、不要になったファイルを一度の検査にまとめる。修正対象のファイル名と再生成コマンドを表示する。": "One check reports changed, missing and obsolete generated API reference files. It displays the affected filenames and the regeneration command.",
   "SDK配布検証の実例リンクとWAV引数試験を修正": "Fix example links and the WAV argument check in SDK distribution verification",
   "APIリファレンスの参考ホストへのリンクを再生成し、4言語の閲覧版でも同じ呼び出しを指すようにした。Portable DSPのWAV試聴試験は、計測窓に0を指定したときにCLIが引数チェックで拒否することを確認する。": "Regenerated API reference links point to the same reference-host calls in all four reading editions. The Portable DSP WAV audition test checks that the CLI rejects a zero-frame measurement window during argument validation.",
   "未宣言の実行時操作が加わった場合は提案を要求しない": "Stop before requesting an edit when runtime adds an unadvertised operation",

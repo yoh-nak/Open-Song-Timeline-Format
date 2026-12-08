@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2685
+[Todos los registros](PROGRESS.md) · 2601–2686
+
+<a id="apiリファレンスの生成差分を一度に報告"></a>
+## Mostrar juntos los cambios en la referencia de la API
+
+Una sola comprobación muestra los archivos generados de la referencia de la API que cambiaron, faltan o quedaron obsoletos. Indica sus nombres y el comando para regenerarlos.
 
 <a id="sdk配布検証の実例リンクとwav引数試験を修正"></a>
 ## Corregir los enlaces de ejemplos y la prueba de argumentos WAV de la distribución del SDK
