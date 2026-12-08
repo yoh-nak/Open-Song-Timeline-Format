@@ -1173,6 +1173,13 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 添加 --stdio-tool python 可使用 Python 工具运行相同的标准输入输出用例。在本参考测试中，stdioToolCommand 由验证器指定本地解释器和脚本。宿主追加 describe 或用例模式，然后按相同的合同交换请求与提案。原有 JavaScript 用例仍使用 stdioTool。离线验证可要求工具类型为 Python 并核对其哈希。
 
+若要用参考宿主测试本地工具脚本，请显式指定解释器和脚本。工具脚本的第一个参数是 describe 或用例名，须实现测试用操作并通过标准输出返回所请求的音乐编辑提案。报告记录脚本和解释器的哈希。复核时可在不启动宿主与工具的情况下核对脚本。
+
+```sh
+python examples/sdk/tools-editing/check.py --tool-interpreter INTERPRETER --tool-script TOOL --source-commit SOURCE_COMMIT --evidence artifacts/external-tool.json --artifacts artifacts/external-tool
+python examples/sdk/tools-editing/check.py --tool-script TOOL --source-commit SOURCE_COMMIT --verify-evidence artifacts/external-tool.json --artifacts artifacts/external-tool
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

@@ -1173,6 +1173,13 @@ Añade --require-capability-refusal a los comandos de ejecución y verificación
 
 Añade --stdio-tool python para ejecutar los mismos casos con la herramienta Python. En esta prueba, stdioToolCommand contiene el intérprete y el script configurados localmente por el verificador. Los anfitriones añaden describe o el modo del caso y usan el mismo contrato de solicitudes y propuestas. Los casos JavaScript anteriores siguen usando stdioTool. La verificación sin conexión puede exigir el tipo Python y cotejar su hash.
 
+Para probar un script de herramienta local con los anfitriones de referencia, indica su intérprete y el script. La herramienta recibe describe o el nombre del escenario como primer argumento. Debe implementar las operaciones de la prueba y devolver la edición solicitada por la salida estándar. El informe contiene los hashes del script y del intérprete. Al volver a verificar puedes cotejar el script sin iniciar el anfitrión ni la herramienta.
+
+```sh
+python examples/sdk/tools-editing/check.py --tool-interpreter INTERPRETER --tool-script TOOL --source-commit SOURCE_COMMIT --evidence artifacts/external-tool.json --artifacts artifacts/external-tool
+python examples/sdk/tools-editing/check.py --tool-script TOOL --source-commit SOURCE_COMMIT --verify-evidence artifacts/external-tool.json --artifacts artifacts/external-tool
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

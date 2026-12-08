@@ -1,4 +1,8 @@
 {
+  "外部Toolを同じEditing Profileの試験に接続する": "将第三方工具接入同一 Editing Profile 测试",
+  "標準入出力の検証に、呼び出すインタープリターと外部Toolのスクリプトを指定できるようにした。両方のハッシュを記録し、同じ編集契約で確認した結果をオフラインで照合できる。": "标准输入输出验证器支持指定外部工具脚本和解释器，并记录两者的哈希。可离线核对相同编辑合同的验证结果。",
+  "The Editing Profile checker can run a caller-provided local Tool script against both reference hosts. Evidence identifies the script and interpreter independently of the reference hosts and supports offline replay.": "Editing Profile 验证器可在两个参考宿主上运行调用方提供的本地工具脚本。证据独立记录脚本和解释器的标识，并支持离线核对。",
+  "To check a local Tool script with the reference hosts, supply its interpreter and the script explicitly. The Tool receives describe or the scenario name as its first script argument. It must implement the fixture operations and return the requested musical edit on standard output. The report records the script and interpreter hashes. On replay the script can be verified without launching either host or Tool.": "若要用参考宿主测试本地工具脚本，请显式指定解释器和脚本。工具脚本的第一个参数是 describe 或用例名，须实现测试用操作并通过标准输出返回所请求的音乐编辑提案。报告记录脚本和解释器的哈希。复核时可在不启动宿主与工具的情况下核对脚本。",
   "Python製の参照Toolを2つのホストで動かす": "用两个参考宿主运行 Python 工具",
   "標準入出力で動くPython製の参照Toolを追加した。JavaScriptとPythonの参照ホストは同じ編集契約で、ノートの強さ、分割、スケール追加を処理する。": "新增通过标准输入输出运行的 Python 参考工具。JavaScript 和 Python 宿主使用同一编辑合同处理力度、音符拆分和添加音阶。",
   "The Editing Profile checker can run a Python Tool as well as the JavaScript Tool. The same JavaScript and Python reference hosts verify negotiation, preview, Apply, save and Undo for both Tool implementations.": "Editing Profile 验证器可运行 JavaScript 和 Python 两种工具。同一组 JavaScript 和 Python 参考宿主会验证两种工具的协商、预览、应用、保存及撤销。",

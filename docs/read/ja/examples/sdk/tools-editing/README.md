@@ -1173,6 +1173,13 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 標準入出力の検証に --stdio-tool python を追加すると、Python製Toolで同じケースを実行できます。この参照試験では、stdioToolCommand に検証側がローカルのインタープリターとスクリプトを指定します。ホストは describe またはケース名を末尾に付け、同じ契約で要求と編集案をやり取りします。JavaScriptの既存ケースは引き続き stdioTool を使います。オフライン検証ではToolがPython版かどうかとハッシュを照合できます。
 
+ローカルのToolスクリプトを参照ホストで試すには、インタープリターとスクリプトを指定します。Toolは最初のスクリプト引数として describe またはシナリオ名を受け取ります。参照試験の操作に対応し、指定された編集案を標準出力に返す必要があります。証跡にはスクリプトとインタープリターのハッシュが入ります。再検証では、ホストもToolも起動せずにスクリプトを照合できます。
+
+```sh
+python examples/sdk/tools-editing/check.py --tool-interpreter INTERPRETER --tool-script TOOL --source-commit SOURCE_COMMIT --evidence artifacts/external-tool.json --artifacts artifacts/external-tool
+python examples/sdk/tools-editing/check.py --tool-script TOOL --source-commit SOURCE_COMMIT --verify-evidence artifacts/external-tool.json --artifacts artifacts/external-tool
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

@@ -1,4 +1,18 @@
 {
+  "toolsEditingExternalToolEvidence": {
+    "status": "external-stdio-tool-script-and-interpreter-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "62c35ada73d77b86ab4847ec21c81f2cfd069f44",
+    "source": [
+      "examples/sdk/tools-editing/check.py",
+      ".github/workflows/sdk-distribution.yml",
+      "examples/sdk/tools-editing/README.md"
+    ],
+    "verification": "Windows launched a local JavaScript Tool script from a path containing spaces. All 62 paired cases (124 host outcomes) and offline replay passed. Missing script on source-bound replay, an altered script and an alternate interpreter were rejected. Explicit Python invocation also passed scale preview, Apply and Undo on both formats.",
+    "documentation": "Four-language Editing Profile guide includes commands for a caller-provided script and offline replay.",
+    "pending": "The previous bundled Python Tool ran successfully on hosted Ubuntu. Hosted external Tool capture/replay and macOS evidence remain pending. Formal release held.",
+    "next": "Verify the hosted explicit Tool capture and use the command to exercise a separately maintained Tool implementation when available."
+  },
   "toolsEditingPythonReferenceTool": {
     "status": "python-editing-profile-reference-tool-verified-with-two-hosts-on-windows",
     "branch": "develop",

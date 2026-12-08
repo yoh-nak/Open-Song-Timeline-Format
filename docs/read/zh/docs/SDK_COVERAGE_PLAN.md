@@ -435,6 +435,8 @@ AUv3 参考适配器公开相同的直接文件和恢复操作。macOS CI 通过
 
 SDK 分发 CI 在 Linux、Windows 和 macOS 上运行 Editing Profile 的标准输入输出测试，并启用两项预览检查。独立的 Linux 作业离线复查三个系统的报告和导出结果。
 
+Editing Profile 验证器可在两个参考宿主上运行调用方提供的本地工具脚本。证据独立记录脚本和解释器的标识，并支持离线核对。
+
 Editing Profile 验证器可运行 JavaScript 和 Python 两种工具。同一组 JavaScript 和 Python 参考宿主会验证两种工具的协商、预览、应用、保存及撤销。
 
 Editing Profile 标准输入输出验证涵盖无共同修订版本和操作目标不匹配的工具。两个参考宿主都必须在 Core 与 OSTFP 中保留项目字节和撤销状态，并且不发送提案请求。

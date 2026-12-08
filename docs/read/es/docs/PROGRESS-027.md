@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2676
+[Todos los registros](PROGRESS.md) · 2601–2677
+
+<a id="外部toolを同じediting-profileの試験に接続する"></a>
+## Conectar una herramienta externa a la misma prueba del perfil de edición
+
+El verificador de entrada y salida estándar acepta un intérprete y un script de herramienta proporcionados por el usuario. Guarda ambos hashes y permite verificar el mismo contrato de edición sin conexión.
 
 <a id="python製の参照toolを2つのホストで動かす"></a>
 ## Ejecutar la herramienta de Python con ambos anfitriones de referencia

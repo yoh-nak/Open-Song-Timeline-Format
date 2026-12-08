@@ -1,4 +1,6 @@
 {
+  "外部Toolを同じEditing Profileの試験に接続する": "Connect an external Tool to the same Editing Profile test",
+  "標準入出力の検証に、呼び出すインタープリターと外部Toolのスクリプトを指定できるようにした。両方のハッシュを記録し、同じ編集契約で確認した結果をオフラインで照合できる。": "The standard-I/O checker now accepts a caller-provided Tool interpreter and script. It records both hashes and supports offline verification of the same editing contract.",
   "Python製の参照Toolを2つのホストで動かす": "Run the Python Tool against both reference hosts",
   "標準入出力で動くPython製の参照Toolを追加した。JavaScriptとPythonの参照ホストは同じ編集契約で、ノートの強さ、分割、スケール追加を処理する。": "A Python reference Tool now runs over standard I/O. JavaScript and Python hosts use the same editing contract for note velocity, note splits and scale additions.",
   "接続先の対応リビジョンや対象が合わないときに編集を止める": "Refuse a Tool without a shared revision or matching target",

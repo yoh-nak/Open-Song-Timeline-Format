@@ -1122,6 +1122,13 @@ Add --require-capability-refusal to the live and offline standard-I/O commands t
 
 Run the same standard-I/O cases with the Python Tool by adding --stdio-tool python. In this fixture, stdioToolCommand is the locally configured interpreter and script supplied by the checker. Hosts append describe or the case mode and use the same JSON request and proposal contracts. Existing JavaScript cases continue to use stdioTool. Offline replay can require the Python Tool kind and check its digest.
 
+To check a local Tool script with the reference hosts, supply its interpreter and the script explicitly. The Tool receives describe or the scenario name as its first script argument. It must implement the fixture operations and return the requested musical edit on standard output. The report records the script and interpreter hashes. On replay the script can be verified without launching either host or Tool.
+
+```sh
+python examples/sdk/tools-editing/check.py --tool-interpreter INTERPRETER --tool-script TOOL --source-commit SOURCE_COMMIT --evidence artifacts/external-tool.json --artifacts artifacts/external-tool
+python examples/sdk/tools-editing/check.py --tool-script TOOL --source-commit SOURCE_COMMIT --verify-evidence artifacts/external-tool.json --artifacts artifacts/external-tool
+```
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

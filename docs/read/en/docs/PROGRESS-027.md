@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2676
+[All entries](PROGRESS.md) · 2601–2677
+
+<a id="外部toolを同じediting-profileの試験に接続する"></a>
+## Connect an external Tool to the same Editing Profile test
+
+The standard-I/O checker now accepts a caller-provided Tool interpreter and script. It records both hashes and supports offline verification of the same editing contract.
 
 <a id="python製の参照toolを2つのホストで動かす"></a>
 ## Run the Python Tool against both reference hosts
