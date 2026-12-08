@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ブロック長を変えてサイドチェインの再レンダーを照合する
+
+保存済みレポートから異なる処理ブロック長で再レンダーするオプションを追加した。WindowsでPCM24の8,201フレームを257・4,096フレームのブロック長で処理し、両方の境界と最終フレームに設定変更を置いても出力は完全に一致した。正式リリースは保留。
+
 ## 保存した設定からサイドチェインWAVを再生成して照合する
 
 同じ設定と変化計画を使って一時フォルダへ再レンダーし、保存済みの出力とバイト単位で照合するオプションを追加した。WindowsでLinuxとWindowsのCIレポートから4つの出力を正確に再生成でき、自動化イベントを1フレームずらしたレポートは拒否された。正式リリースは保留。

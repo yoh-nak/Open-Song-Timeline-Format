@@ -1205,6 +1205,13 @@ python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 python -S examples/c-api/portable_dsp_wav_identity.py report.json ./audio --replay-library LIBRARY
 ```
 
+重复传入 `--replay-block-frames` 可用不同处理块长度核对同一份保存的输出。位于块边界的变更也必须在同一个采样位置生效。
+
+```sh
+python -S examples/c-api/portable_dsp_wav_identity.py report.json ./audio --replay-library LIBRARY \
+  --replay-block-frames 257 --replay-block-frames 4096
+```
+
 WAV 分发测试用两种 PCM24 容器处理相同的 8,201 帧单声道音频，核对两个各 4,100 帧的窗口及最后一帧。输出的紧凑 PCM24 必须逐字节一致，验证器必须拒绝改动 RMS 或省略最后一帧的报告。
 
 要复现测量，请在新目录中创建三帧立体声输入与单声道检测音频。在第二帧（编号 1），左声道峰值与 RMS 均从 0.5 降至 0.0625。

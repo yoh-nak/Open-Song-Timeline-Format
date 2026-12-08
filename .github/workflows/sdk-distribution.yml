@@ -1009,6 +1009,7 @@ jobs:
           work="$RUNNER_TEMP/portable-dsp"
           for report in fixed automated; do
             python -S "$work/c-consumer/portable_dsp_wav_identity.py" --replay-library "$work/c-abi-install/lib/libportable_dsp_c.so" \
+              --replay-block-frames 1 --replay-block-frames 2 \
               "$work/sidechain-evidence/$report.json" "$work/sidechain-evidence"
           done
       - uses: actions/upload-artifact@v4
@@ -1219,7 +1220,8 @@ jobs:
           $directory = Join-Path $env:RUNNER_TEMP 'portable-dsp-wav/sidechain-evidence'
           $library = Join-Path $env:RUNNER_TEMP "portable-dsp-wav/installed Portable DSP/$env:PORTABLE_DSP_LIBRARY"
           foreach ($report in @('fixed', 'automated')) {
-            python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py --replay-library $library (Join-Path $directory "$report.json") $directory
+            python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py --replay-library $library `
+              --replay-block-frames 1 --replay-block-frames 2 (Join-Path $directory "$report.json") $directory
           }
       - uses: actions/upload-artifact@v4
         with:

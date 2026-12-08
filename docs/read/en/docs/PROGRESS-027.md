@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2620
+[All entries](PROGRESS.md) · 2601–2621
+
+<a id="ブロック長を変えてサイドチェインの再レンダーを照合する"></a>
+## Compare sidechain replays at different processing block lengths
+
+Added an option to replay a saved report at different processing block lengths. On Windows, the 8,201-frame PCM24 run matched exactly at 257 and 4,096 frames per block with changes at both block boundaries and the final frame. Formal release held.
 
 <a id="保存した設定からサイドチェインwavを再生成して照合する"></a>
 ## Recreate and verify sidechain WAVs from saved settings

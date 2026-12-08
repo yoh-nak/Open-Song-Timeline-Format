@@ -1,4 +1,6 @@
 {
+  "ブロック長を変えてサイドチェインの再レンダーを照合する": "Compare sidechain replays at different processing block lengths",
+  "保存済みレポートから異なる処理ブロック長で再レンダーするオプションを追加した。WindowsでPCM24の8,201フレームを257・4,096フレームのブロック長で処理し、両方の境界と最終フレームに設定変更を置いても出力は完全に一致した。正式リリースは保留。": "Added an option to replay a saved report at different processing block lengths. On Windows, the 8,201-frame PCM24 run matched exactly at 257 and 4,096 frames per block with changes at both block boundaries and the final frame. Formal release held.",
   "保存した設定からサイドチェインWAVを再生成して照合する": "Recreate and verify sidechain WAVs from saved settings",
   "同じ設定と変化計画を使って一時フォルダへ再レンダーし、保存済みの出力とバイト単位で照合するオプションを追加した。WindowsでLinuxとWindowsのCIレポートから4つの出力を正確に再生成でき、自動化イベントを1フレームずらしたレポートは拒否された。正式リリースは保留。": "Added an option to replay the saved settings and curve in a temporary directory and compare the audio byte for byte with the saved output. A Windows run recreated four outputs from Linux and Windows CI reports exactly, and rejected a report whose automation event moved by one frame. Formal release held.",
   "検出用WAVと書き出し情報もオフラインで照合する": "Verify the detector WAV and render metadata offline",

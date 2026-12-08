@@ -1205,6 +1205,13 @@ python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 python -S examples/c-api/portable_dsp_wav_identity.py report.json ./audio --replay-library LIBRARY
 ```
 
+`--replay-block-frames` を複数指定すると、同じ保存済みの出力を異なる処理ブロック長で照合できます。ブロックの境界でも、設定変更は指定されたサンプル位置で適用されます。
+
+```sh
+python -S examples/c-api/portable_dsp_wav_identity.py report.json ./audio --replay-library LIBRARY \
+  --replay-block-frames 257 --replay-block-frames 4096
+```
+
 WAV配布試験では、2種類のPCM24コンテナで同じ8,201フレームのモノラル音声を処理し、4,100フレームの区間を2つと最後の1フレームを照合します。出力のパックされたPCM24がバイト単位で一致し、RMSを書き換えた場合と最後のフレームを省いた場合は検証に失敗することを確認します。
 
 同じ測定を再現するには、新しいフォルダに3フレームのステレオ音声とモノラル検出音声を作ります。2番目のフレーム（番号は1）で、左チャンネルのピークとRMSが0.5から0.0625になります。

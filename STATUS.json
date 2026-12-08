@@ -1,4 +1,13 @@
 {
+  "portableDspSidechainReplayBlockLengths": {
+    "status": "different-render-block-lengths-matched-on-windows",
+    "branch": "develop",
+    "baseCommit": "210d92b690c921bce964c20285ff82b5c6341562",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
+    "verification": "A Windows installed MSVC library recreated the full 8201-frame PCM24 capture for 257- and 4096-frame blocks with changes at frames 0, 256, 257, 4095, 4096 and 8200 and nonzero attack and release. All four retained Linux and Windows fixed and automated PCM16 outputs matched at one and two frames per block. Inputs and reports remained unchanged, and the CLI rejected a zero block length.",
+    "pending": "The new hosted replay and macOS captures remain pending. Independent DAW testing remains pending. Formal release held.",
+    "next": "Check the distribution logs for multi-block PCM24 replay and check artifacts when the queued macOS job completes."
+  },
   "portableDspNativeSidechainReportReplay": {
     "status": "saved-sidechain-renders-recreated-byte-for-byte-on-windows",
     "branch": "develop",

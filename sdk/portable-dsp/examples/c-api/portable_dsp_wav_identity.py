@@ -221,7 +221,7 @@ def verify_sidechain_levels(report, directory, identities):
     return {"sampleRateHz": rate, "channels": channels, "startFrame": start, "frames": frames, "windows": len(windows)}
 
 
-def replay_sidechain_output(report, directory, identities, library):
+def replay_sidechain_output(report, directory, identities, library, *, block_frames=DEFAULT_BLOCK_FRAMES):
     """Render from the saved settings and compare the output file bytes."""
     audio = report["audioResult"]
     controls = describe_compressor_wav()["outputSchema"]["properties"]
@@ -241,10 +241,11 @@ def replay_sidechain_output(report, directory, identities, library):
     with TemporaryDirectory(prefix="portable-dsp-sidechain-replay-") as folder:
         destination = Path(folder) / expected["name"]
         replayed = process_compressor_wav(library, source, destination, sidechain=detector,
-                                          curve_plan=report["sidechain"].get("curvePlan"), **settings)
+                                          curve_plan=report["sidechain"].get("curvePlan"),
+                                          block_frames=min(block_frames, max(1, audio["sourceFrames"])), **settings)
         _, output = wav_snapshot(destination)
         if output != expected:
-            raise ValueError("The replayed WAV bytes differ from the saved output.")
+            raise ValueError(f"The replayed WAV bytes differ from the saved output at block length {block_frames}.")
         if any(audio.get(field) != value for field, value in replayed.items()):
             raise ValueError("The replayed compressor metadata differs from the saved report.")
     return output
@@ -257,7 +258,11 @@ def main():
     parser.add_argument("--verify-levels", action="store_true", help="Also recompute the reported peak and RMS windows")
     parser.add_argument("--replay-library", type=Path,
                         help="Recreate the output with this installed Portable DSP C library and check its bytes")
+    parser.add_argument("--replay-block-frames", type=int, action="append",
+                        help="Replay with this block length; repeat to test multiple lengths")
     args = parser.parse_args()
+    if args.replay_block_frames and (args.replay_library is None or min(args.replay_block_frames) < 1):
+        parser.error("--replay-block-frames requires --replay-library and a positive frame count.")
     try:
         report = read_measurement_json(args.report)
         identities = verify_sidechain_wavs(report, args.audio_directory)
@@ -265,7 +270,12 @@ def main():
         if args.verify_levels or args.replay_library is not None:
             result["verifiedLevels"] = verify_sidechain_levels(report, args.audio_directory, identities)
         if args.replay_library is not None:
-            result["replayedOutput"] = replay_sidechain_output(report, args.audio_directory, identities, args.replay_library)
+            for block_frames in args.replay_block_frames or (DEFAULT_BLOCK_FRAMES,):
+                result["replayedOutput"] = replay_sidechain_output(
+                    report, args.audio_directory, identities, args.replay_library, block_frames=block_frames,
+                )
+            if args.replay_block_frames:
+                result["replayBlockFrames"] = args.replay_block_frames
     except (OSError, ValueError, RuntimeError, AttributeError, wave.Error, EOFError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, ensure_ascii=True))

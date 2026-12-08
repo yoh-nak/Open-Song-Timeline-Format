@@ -1,4 +1,6 @@
 {
+  "ブロック長を変えてサイドチェインの再レンダーを照合する": "Comparar la reproducción de cadena lateral con distintas longitudes de bloque",
+  "保存済みレポートから異なる処理ブロック長で再レンダーするオプションを追加した。WindowsでPCM24の8,201フレームを257・4,096フレームのブロック長で処理し、両方の境界と最終フレームに設定変更を置いても出力は完全に一致した。正式リリースは保留。": "Se añadió una opción para repetir una medición guardada con distintos tamaños de bloque. En Windows, la salida PCM24 de 8.201 tramas coincidió exactamente con bloques de 257 y 4.096 tramas y cambios en ambos límites y en la última trama. La publicación formal sigue en pausa.",
   "保存した設定からサイドチェインWAVを再生成して照合する": "Recrear y verificar WAV de cadena lateral con los ajustes guardados",
   "同じ設定と変化計画を使って一時フォルダへ再レンダーし、保存済みの出力とバイト単位で照合するオプションを追加した。WindowsでLinuxとWindowsのCIレポートから4つの出力を正確に再生成でき、自動化イベントを1フレームずらしたレポートは拒否された。正式リリースは保留。": "Se añadió una opción para repetir los ajustes y la curva guardados en un directorio temporal y comparar cada byte con la salida guardada. Una ejecución en Windows reconstruyó exactamente cuatro salidas de informes CI de Linux y Windows y rechazó un informe que desplazaba un evento de automatización una trama. La publicación formal sigue en pausa.",
   "検出用WAVと書き出し情報もオフラインで照合する": "Verificar sin conexión el WAV detector y los metadatos de salida",

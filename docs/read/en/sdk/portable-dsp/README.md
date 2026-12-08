@@ -1149,6 +1149,13 @@ Use `--replay-library` to render again from the saved compressor settings and cu
 python -S examples/c-api/portable_dsp_wav_identity.py report.json ./audio --replay-library LIBRARY
 ```
 
+Repeat `--replay-block-frames` to check the same saved render at several processing block lengths. A change at a block boundary must land on the same sample.
+
+```sh
+python -S examples/c-api/portable_dsp_wav_identity.py report.json ./audio --replay-library LIBRARY \
+  --replay-block-frames 257 --replay-block-frames 4096
+```
+
 The WAV distribution test replays 8,201 mono frames from both PCM24 source containers in two 4,100-frame windows and a one-frame tail. The rendered packed PCM24 must match byte for byte, and the verifier must reject a modified RMS or an omitted final frame.
 
 To reproduce the one-frame change with a known input, create a new fixture directory and measure its three-frame program against the mono detector. Frame 1 is the second frame. At that frame the left peak and RMS fall from 0.5 to 0.0625.

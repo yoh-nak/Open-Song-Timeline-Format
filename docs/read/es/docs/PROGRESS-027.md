@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2620
+[Todos los registros](PROGRESS.md) · 2601–2621
+
+<a id="ブロック長を変えてサイドチェインの再レンダーを照合する"></a>
+## Comparar la reproducción de cadena lateral con distintas longitudes de bloque
+
+Se añadió una opción para repetir una medición guardada con distintos tamaños de bloque. En Windows, la salida PCM24 de 8.201 tramas coincidió exactamente con bloques de 257 y 4.096 tramas y cambios en ambos límites y en la última trama. La publicación formal sigue en pausa.
 
 <a id="保存した設定からサイドチェインwavを再生成して照合する"></a>
 ## Recrear y verificar WAV de cadena lateral con los ajustes guardados
