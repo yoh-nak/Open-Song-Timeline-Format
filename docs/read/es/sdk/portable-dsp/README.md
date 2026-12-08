@@ -1140,6 +1140,8 @@ Usa `--include-merged-events` en la CLI o `includeMergedEvents: true` en MCP par
 
 Usa `--include-input-identities` en la CLI o `includeInputIdentities: true` en MCP para obtener el nombre, tamaño en bytes y SHA-256 de cada WAV. `curvePlanSha256` se calcula sobre los eventos originales en JSON UTF-8 compacto con claves ordenadas. El formato visual conserva el hash. Cambiar un WAV o el valor de un evento cambia el hash correspondiente.
 
+Para renderizar las entradas comprobadas, guarda el objeto `inputIdentities` como JSON y pásalo con `--expected-input-identities`. En MCP, pásalo como `expectedInputIdentities` a `portable_dsp_wav_sidechain_curve`. Se rechaza una curva o un WAV diferente antes de renderizar. El escritor comprueba de nuevo las entradas antes de publicar el resultado. Si usas `mergedCurvePlan`, compruébalo primero para obtener su propia identidad.
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

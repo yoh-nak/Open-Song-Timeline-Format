@@ -1062,6 +1062,8 @@ La comprobación de solo lectura de la CLI y MCP puede devolver un plan agrupado
 
 La comprobación de solo lectura puede informar del SHA-256 de ambos WAV y de la curva original serializada como JSON UTF-8 compacto con claves ordenadas. Las pruebas de Windows comprueban las huellas con cálculos independientes y rechazan un WAV que cambia durante la inspección.
 
+El renderizado de la curva puede exigir las identidades obtenidas en la comprobación de solo lectura. La CLI y MCP verifican los WAV y la curva antes de renderizar, y comprueban los metadatos de los archivos WAV antes de publicar. Las pruebas de Windows cubren entradas antiguas y un detector modificado antes de la publicación.
+
 La curva de cadena lateral WAV puede cambiar la ganancia del detector en una trama absoluta junto con el umbral y la relación. Los eventos anteriores mantienen la ganancia previa. Las pruebas de Windows cubren un detector PCM24 estéreo empaquetado, el cambio y mantenimiento de ganancia, y la reproducción exacta con CLI, MCP y mediciones guardadas.
 
 La automatización de cadena lateral WAV acepta eventos que actualizan solo los controles que cambian. Cada trama absoluta requiere al menos el umbral, la relación o la ganancia del detector. Los eventos explícitos y parciales producen WAV idénticos cuando sus valores efectivos son iguales.

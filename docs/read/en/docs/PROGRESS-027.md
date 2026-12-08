@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2643
+[All entries](PROGRESS.md) · 2601–2644
+
+<a id="事前検査のチェックサムをレンダー時に照合する"></a>
+## Verify preflight checksums at render time
+
+CLI and MCP sidechain rendering can now accept the input identities returned by preflight. On Windows, checked inputs rendered successfully, and changing the PCM or curve was rejected without publishing an output. A test that modified the detector during rendering also left no published WAV.
 
 <a id="事前検査で入力wavと曲線のsha-256を取得する"></a>
 ## Report input WAV and curve SHA-256 during preflight

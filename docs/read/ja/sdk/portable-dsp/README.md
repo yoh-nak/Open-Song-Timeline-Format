@@ -1140,6 +1140,8 @@ CLIで `--include-merged-events`、MCPで `includeMergedEvents: true` を指定�
 
 CLIで `--include-input-identities`、MCPで `includeInputIdentities: true` を指定すると、入力WAVごとの名前・バイト数・SHA-256が返ります。`curvePlanSha256` は元のイベント列を、キー順をそろえた空白なしのUTF-8 JSONとして計算します。整形だけなら同じ値になり、WAVやイベントの値が変わると対応するハッシュが変わります。
 
+検査した入力でレンダーするには、結果の `inputIdentities` オブジェクトをJSONに保存して `--expected-input-identities` で渡します。MCPでは `portable_dsp_wav_sidechain_curve` の `expectedInputIdentities` に同じオブジェクトを指定します。曲線やWAVが違えばレンダー前に拒否し、出力の確定前にも入力を照合します。`mergedCurvePlan` を使う場合は、統合後の曲線で検査し直してそのチェックサムを使います。
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

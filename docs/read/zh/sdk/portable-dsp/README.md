@@ -1140,6 +1140,8 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 在 CLI 中加上 `--include-input-identities`，或在 MCP 中设置 `includeInputIdentities: true`，将返回各输入 WAV 的名称、字节数及 SHA-256。`curvePlanSha256` 根据原始事件列表计算，编码为对象键排序的紧凑 UTF-8 JSON。仅修改格式时哈希不变，修改 WAV 或事件值会改变相应的哈希。
 
+要渲染已检查的输入，请将返回的 `inputIdentities` 对象保存为 JSON，并用 `--expected-input-identities` 传入。MCP 中则将该对象作为 `expectedInputIdentities` 传给 `portable_dsp_wav_sidechain_curve`。曲线或 WAV 不同时，会在渲染前拒绝。输出写入完成后、发布前还会再次检查。若改用 `mergedCurvePlan`，须先检查该计划以取得其校验值。
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 事前検査のチェックサムをレンダー時に照合する
+
+CLIとMCPのサイドチェイン曲線レンダーに、事前検査で得た入力のチェックサムを渡せるようにした。Windowsで、検査済み入力は通常どおりレンダーでき、PCMや曲線を変えると出力を作らずに拒否した。レンダー中に検出WAVを変更した試験でも出力は確定されなかった。
+
 ## 事前検査で入力WAVと曲線のSHA-256を取得する
 
 CLIとMCPの曲線検査で、入力WAVの名前・バイト数・SHA-256と、元のイベント列のSHA-256を取得できるようにした。WindowsでCLIとMCPの値を独立に計算して照合し、JSONの整形だけではハッシュが変わらず、イベントやWAVが変わると対応するハッシュが変わることを確認した。検査中にWAVが変わった場合は結果を返さない。

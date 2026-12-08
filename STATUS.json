@@ -1,4 +1,14 @@
 {
+  "portableDspCheckedInputRender": {
+    "status": "render-from-checked-inputs-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "89284377a3874361848cef28bfe5b05159bba1af",
+    "source": ["sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "The Windows CLI and real MCP stdio rendered using identities returned by preflight. The CLI accepted JSON reformatting and rejected changed curve values and changed detector PCM without output. The MCP round trip rejected an original-plan identity with the merged plan. A mutation after processing and before publication discarded the staged WAV. Standalone tests passed with one optional legacy case skipped.",
+    "regression": "The complete Windows WAV/MCP suite and four-language reader checks passed.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the hosted tests for preflight-to-render identity reuse. Monitor the earlier digest workflow in run 48067680614."
+  },
   "portableDspCurveInputIdentities": {
     "status": "wav-and-curve-identities-verified-on-windows",
     "branch": "develop",

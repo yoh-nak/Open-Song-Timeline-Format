@@ -1057,6 +1057,8 @@ The read-only CLI and MCP curve checker can return a merged curve plan with one 
 
 The read-only sidechain curve checker can report SHA-256 for both source WAVs and for the original curve plan serialized as compact UTF-8 JSON with sorted object keys. The Windows tests check independent digest calculation, changes to either input and rejection of a WAV modified during inspection.
 
+Standalone sidechain curve rendering can require the inputIdentities from the read-only check. CLI and MCP verify the checked WAVs and original curve before rendering and check the WAV file stamps before publishing a new output. Windows tests cover stale inputs and a detector modified before publication.
+
 The standalone WAV sidechain curve can change detector gain at an absolute frame alongside threshold and ratio. Old events keep the previous detector gain. Windows checks cover a packed PCM24 stereo detector, gain replacement and hold, and exact CLI, MCP and saved-measurement replay.
 
 Standalone WAV sidechain automation accepts events that update only the controls that change. Each absolute frame requires at least one of threshold, ratio or detector gain. Existing explicit events and sparse events produce identical WAVs when the effective values are the same.

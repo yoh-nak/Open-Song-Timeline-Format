@@ -718,6 +718,7 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
         # JSON Schema accepts 1.0 for integer positions, while the CLI plan uses integers.
         supplied_plan = {"events": [event | {"frame": 1.0} for event in plan["events"]]}
         merged_plan = None
+        file_identities = None
         if curve_check is not None:
             check_args = {"source": source.name, "sidechain": key.name, "curvePlan": supplied_plan}
             contents = set(directory.iterdir())
@@ -753,6 +754,8 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
                 assert rejected.get("isError") and rejected["structuredContent"]["code"] == code, rejected
             assert set(directory.iterdir()) == contents
         arguments = common | {"destination": "sidechain-curve.wav", "blockFrames": 1, "curvePlan": supplied_plan}
+        if file_identities is not None:
+            arguments["expectedInputIdentities"] = file_identities
         Draft202012Validator(curve_tool["inputSchema"]).validate(arguments)
         result = await call("tools/call", {"name": curve_tool["name"], "arguments": arguments})
         assert not result.get("isError"), result
@@ -765,8 +768,13 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
         assert encoded == direct.read_bytes()
         if merged_plan is not None:
             merged_output = "sidechain-merged.wav"
+            merged_arguments = arguments | {"destination": merged_output, "curvePlan": merged_plan}
+            stale = await call("tools/call", {"name": curve_tool["name"], "arguments": merged_arguments})
+            assert stale.get("isError") and stale["structuredContent"]["code"] == "invalid_input", stale
+            assert not (directory / merged_output).exists()
+            del merged_arguments["expectedInputIdentities"]
             merged_reply = await call("tools/call", {"name": curve_tool["name"], "arguments":
-                                      arguments | {"destination": merged_output, "curvePlan": merged_plan}})
+                                      merged_arguments})
             assert not merged_reply.get("isError"), merged_reply
             assert merged_reply["structuredContent"]["audioResult"]["eventCount"] == 1
             assert (directory / merged_output).read_bytes() == encoded

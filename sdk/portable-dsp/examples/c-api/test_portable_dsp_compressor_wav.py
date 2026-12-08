@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 import argparse
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ import unittest
 from unittest.mock import patch
 import wave
 
+from pcm16_wav import _new_pcm_wav
 from portable_dsp_compressor_wav import check_sidechain_curve_wav, inspect_pcm16_or_pcm24_wav, process_compressor_wav
 
 
@@ -372,6 +374,56 @@ class CompressorWavTests(unittest.TestCase):
                 check_sidechain_curve_wav(self.source, sidechain=key,
                                           curve_plan={"events": [{"frame": 1, "ratio": 2}]},
                                           include_input_identities=True)
+
+    def test_curve_cli_renders_only_the_checked_inputs(self):
+        key = self.root / "key.wav"
+        self.write_source(INPUT)
+        self.write_source((-32768,) * 4, 1, path=key)
+        curve = {"events": [{"frame": 1, "ratio": 4}]}
+        plan = self.root / "curve.json"
+        plan.write_text(json.dumps(curve), encoding="utf-8")
+        checker = [sys.executable, "-B", self.script, "--check-sidechain-curve", self.source, key, plan,
+                   "--include-input-identities"]
+        identities = json.loads(subprocess.check_output(checker))["inputIdentities"]
+        identity_path = self.root / "identities.json"
+        identity_path.write_text(json.dumps(identities), encoding="utf-8")
+        render = [sys.executable, "-B", self.script, library_path, self.source, self.destination,
+                  f"--threshold-db={THRESHOLD}", "--ratio", "2", "--sidechain", key, "--curve-plan", plan,
+                  "--expected-input-identities", identity_path]
+        plan.write_text(json.dumps(curve, sort_keys=True, indent=2), encoding="utf-8")
+        subprocess.check_output(render)
+        self.assertTrue(self.destination.is_file())
+        self.destination.unlink()
+        plan.write_text(json.dumps({"events": [{"frame": 1, "ratio": 3}]}), encoding="utf-8")
+        stale = subprocess.run(render, capture_output=True)
+        self.assertEqual(stale.returncode, 1)
+        self.assertIn(b"curve does not match", stale.stderr)
+        plan.write_text(json.dumps(curve), encoding="utf-8")
+        self.write_source((-16384,) * 4, 1, path=key)
+        stale = subprocess.run(render, capture_output=True)
+        self.assertEqual(stale.returncode, 1)
+        self.assertIn(b"detector WAV does not match", stale.stderr)
+        self.assertFalse(self.destination.exists())
+
+    def test_guarded_curve_discards_output_if_detector_changes_before_publication(self):
+        key = self.root / "key.wav"
+        self.write_source(INPUT)
+        self.write_source((-32768,) * 4, 1, path=key)
+        curve = {"events": [{"frame": 1, "ratio": 4}]}
+        checked = check_sidechain_curve_wav(self.source, sidechain=key, curve_plan=curve,
+                                           include_input_identities=True)["inputIdentities"]
+
+        @contextmanager
+        def change_detector_after_processing(*args, **kwargs):
+            with _new_pcm_wav(*args, **kwargs) as staged:
+                yield staged
+                with key.open("ab") as stream:
+                    stream.write(b"changed")
+
+        with patch("pcm16_wav._new_pcm_wav", change_detector_after_processing):
+            with self.assertRaisesRegex(RuntimeError, "changed during the sidechain measurement"):
+                self.process(sidechain=key, curve_plan=curve, expected_input_identities=checked)
+        self.assertEqual(set(self.root.iterdir()), {self.source, key})
 
     def test_detector_gain_keeps_pcm24_input_and_does_not_clip_before_detection(self):
         key = self.root / "key.wav"

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2643
+[Todos los registros](PROGRESS.md) · 2601–2644
+
+<a id="事前検査のチェックサムをレンダー時に照合する"></a>
+## Verificar las huellas de la comprobación previa al renderizar
+
+La CLI y MCP pueden aceptar las identidades devueltas por la comprobación previa. En Windows los archivos comprobados se renderizaron correctamente, y cambiar el PCM o la curva se rechazó sin publicar una salida. Modificar el detector durante el renderizado tampoco dejó un WAV publicado.
 
 <a id="事前検査で入力wavと曲線のsha-256を取得する"></a>
 ## Obtener el SHA-256 de los WAV y la curva en la comprobación previa

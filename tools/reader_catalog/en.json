@@ -1,4 +1,6 @@
 {
+  "事前検査のチェックサムをレンダー時に照合する": "Verify preflight checksums at render time",
+  "CLIとMCPのサイドチェイン曲線レンダーに、事前検査で得た入力のチェックサムを渡せるようにした。Windowsで、検査済み入力は通常どおりレンダーでき、PCMや曲線を変えると出力を作らずに拒否した。レンダー中に検出WAVを変更した試験でも出力は確定されなかった。": "CLI and MCP sidechain rendering can now accept the input identities returned by preflight. On Windows, checked inputs rendered successfully, and changing the PCM or curve was rejected without publishing an output. A test that modified the detector during rendering also left no published WAV.",
   "事前検査で入力WAVと曲線のSHA-256を取得する": "Report input WAV and curve SHA-256 during preflight",
   "CLIとMCPの曲線検査で、入力WAVの名前・バイト数・SHA-256と、元のイベント列のSHA-256を取得できるようにした。WindowsでCLIとMCPの値を独立に計算して照合し、JSONの整形だけではハッシュが変わらず、イベントやWAVが変わると対応するハッシュが変わることを確認した。検査中にWAVが変わった場合は結果を返さない。": "CLI and MCP curve checks can return WAV names, byte counts and SHA-256 digests, plus a digest of the original events. On Windows the digests matched independent calculation in CLI and MCP. JSON formatting kept the digest unchanged and event or WAV changes affected the corresponding digest. Inspection rejects a WAV changed during the check.",
   "レンダー前に統合後のサイドチェイン曲線を取得する": "Read the merged sidechain curve before rendering",

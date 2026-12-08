@@ -100,7 +100,7 @@ def available_operations(library):
             curve_symbols = ("create_with_curve", "process_sidechain_curve_planar")
             if all(hasattr(backend, f"portable_dsp_c_compressor_{name}") for name in curve_symbols):
                 operations.append((describe_compressor_wav(sidechain=True, curve=True), process_compressor_wav,
-                                   compressor_fields | {"curve_plan": "curvePlan"}))
+                                   compressor_fields | {"curve_plan": "curvePlan", "expected_input_identities": "expectedInputIdentities"}))
                 operations.append((describe_sidechain_curve_check(),
                                    lambda _library, source, **options: check_sidechain_curve_wav(source, **options),
                                    {"curve_plan": "curvePlan", "include_merged_events": "includeMergedEvents",
@@ -222,6 +222,8 @@ async def serve(library, directory):
             options = {"sidechain": paths["sidechain"]} if "sidechain" in paths else {}
             for key, field in parameters.items():
                 schema = tool.inputSchema["properties"][field]
+                if field not in arguments and "default" not in schema:
+                    continue
                 value = arguments[field] if field in arguments else schema["default"]
                 # JSON Schema counts 1.0 as an integer. Native frame parameters require an int.
                 if schema["type"] == "integer":

@@ -26,6 +26,20 @@ _TIME = {"type": "integer", "minimum": 0, "maximum": 16777216}
 _CURVE_CONTROLS = {"thresholdDb": _DB, "ratio": _RATIO, "detectorGainDb": _DB}
 
 
+def _input_identity_schema():
+    digest = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    wav = {"type": "object", "additionalProperties": False, "required": ["name", "byteLength", "sha256"],
+           "properties": {"name": {"type": "string", "minLength": 1},
+                          "byteLength": {"type": "integer", "minimum": 1}, "sha256": digest}}
+    return {"type": "object", "additionalProperties": False, "required": ["program", "detector", "curvePlanSha256"],
+            "properties": {"program": wav, "detector": wav, "curvePlanSha256": digest}}
+
+
+def _curve_plan_sha256(plan):
+    encoded = json.dumps(plan, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return sha256(encoded).hexdigest()
+
+
 def describe_compressor_wav(*, sidechain=False, curve=False):
     """Describe the file operation without opening a WAV or loading the native library."""
     if curve and not sidechain:
@@ -70,6 +84,9 @@ def describe_compressor_wav(*, sidechain=False, curve=False):
             descriptor["description"] = "Compress against a synchronized detector WAV with frame-addressed threshold, ratio or detector gain changes."
             descriptor["backend"]["requires"] = "compressor-sidechain-curve-planar"
             inputs["required"].append("curvePlan")
+            inputs["properties"]["expectedInputIdentities"] = _input_identity_schema() | {
+                "description": "The inputIdentities returned by the check tool for this exact curve plan and WAV pair.",
+            }
             inputs["properties"]["curvePlan"] = {
                 "type": "object", "required": ["events"], "additionalProperties": False,
                 "properties": {"events": {"type": "array", "minItems": 1,
@@ -149,13 +166,6 @@ def describe_sidechain_curve_check():
         "eventCount": integer | {"minimum": 1}, "changeFrameCount": integer | {"minimum": 1},
         "firstChangeFrame": integer | {"minimum": 0}, "lastChangeFrame": integer | {"minimum": 0},
     }
-    digest = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
-    identity = {"type": "object", "additionalProperties": False, "required": ["name", "byteLength", "sha256"],
-                "properties": {"name": {"type": "string", "minLength": 1},
-                               "byteLength": integer | {"minimum": 1}, "sha256": digest}}
-    input_identities = {"type": "object", "additionalProperties": False,
-                        "required": ["program", "detector", "curvePlanSha256"],
-                        "properties": {"program": identity, "detector": identity, "curvePlanSha256": digest}}
     return {"name": "portable_dsp_wav_check_sidechain_curve", "readOnly": True, "audio": compressor["audio"],
             "description": "Validate synchronized WAV inputs and a sidechain curve without rendering audio.",
             "inputSchema": {"type": "object", "additionalProperties": False, "required": list(fields),
@@ -164,7 +174,8 @@ def describe_sidechain_curve_check():
                                 "includeInputIdentities": {"type": "boolean", "default": False},
                             }},
             "outputSchema": {"type": "object", "additionalProperties": False, "required": list(result),
-                             "properties": result | {"mergedCurvePlan": inputs["curvePlan"], "inputIdentities": input_identities}}}
+                             "properties": result | {"mergedCurvePlan": inputs["curvePlan"],
+                                                     "inputIdentities": _input_identity_schema()}}}
 
 
 def check_sidechain_curve_wav(source, *, sidechain, curve_plan, include_merged_events=False, include_input_identities=False):
@@ -187,9 +198,8 @@ def check_sidechain_curve_wav(source, *, sidechain, curve_plan, include_merged_e
     if snapshots:
         for role, (stamp, _) in snapshots.items():
             check_measurement_stamp(paths[role], stamp)
-        encoded = json.dumps(curve_plan, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
         result["inputIdentities"] = {role: identity for role, (_, identity) in snapshots.items()} | {
-            "curvePlanSha256": sha256(encoded).hexdigest(),
+            "curvePlanSha256": _curve_plan_sha256(curve_plan),
         }
     return result
 
@@ -244,9 +254,29 @@ class _SidechainCurveStream:
         self.detector_gain = detector_gain
 
 
+def _match_expected_inputs(source, sidechain, curve_plan, expected):
+    if not isinstance(expected, dict) or expected.keys() != {"program", "detector", "curvePlanSha256"}:
+        raise ValueError("Expected program, detector and curvePlanSha256 from the sidechain curve check.")
+    if expected["curvePlanSha256"] != _curve_plan_sha256(curve_plan):
+        raise ValueError("The sidechain curve does not match the expected SHA-256.")
+    stamps = {}
+    for role, path in (("program", Path(source)), ("detector", Path(sidechain))):
+        stamp, identity = wav_snapshot(path)
+        if expected[role] != identity:
+            raise ValueError(f"The {role} WAV does not match the expected input identity.")
+        stamps[path] = stamp
+
+    def check_before_publish(_output):
+        for path, stamp in stamps.items():
+            check_measurement_stamp(path, stamp)
+
+    return check_before_publish
+
+
 def process_compressor_wav(library_path, source, destination, *, threshold_db, ratio,
                            knee_db=0, attack_frames=0, release_frames=0, makeup_db=0,
-                           block_frames=DEFAULT_BLOCK_FRAMES, sidechain=None, curve_plan=None, detector_gain_db=None):
+                           block_frames=DEFAULT_BLOCK_FRAMES, sidechain=None, curve_plan=None, detector_gain_db=None,
+                           expected_input_identities=None):
     """Process a WAV in blocks, retaining its initial sample rate and frame count."""
     threshold_db, ratio, knee_db, makeup_db = map(float, (threshold_db, ratio, knee_db, makeup_db))
     attack_frames, release_frames = operator.index(attack_frames), operator.index(release_frames)
@@ -254,6 +284,8 @@ def process_compressor_wav(library_path, source, destination, *, threshold_db, r
                       knee_db=knee_db, attack_frames=attack_frames, release_frames=release_frames, makeup_db=makeup_db)
     fields = {}
     detector_gain = 1
+    if expected_input_identities is not None and (curve_plan is None or sidechain is None):
+        raise ValueError("Expected input identities require a sidechain WAV and curve plan.")
     if detector_gain_db is not None:
         if sidechain is None:
             raise ValueError("Detector gain requires a separate sidechain detector.")
@@ -264,6 +296,8 @@ def process_compressor_wav(library_path, source, destination, *, threshold_db, r
         if sidechain is None:
             raise ValueError("A WAV curve requires a separate sidechain detector.")
         events = _read_curve_events(curve_plan)
+        inspect_staged = (_match_expected_inputs(source, sidechain, curve_plan, expected_input_identities)
+                          if expected_input_identities is not None else None)
 
         @contextmanager
         def prepare_curve(*, sample_rate_hz, max_block_frames, channels):
@@ -273,7 +307,7 @@ def process_compressor_wav(library_path, source, destination, *, threshold_db, r
 
         result = process_pcm16_or_pcm24_wav_with_sidechain(
             source, sidechain, destination, prepare=prepare_curve, block_frames=block_frames,
-            last_event_frame=events[-1].frame_offset,
+            last_event_frame=events[-1].frame_offset, inspect_staged=inspect_staged,
         )
         fields["eventCount"] = len(curve_plan["events"])
     elif sidechain is None:
@@ -335,6 +369,7 @@ def main(argv=None):
     parser.add_argument("--sidechain", help="Detector WAV aligned with the input WAV")
     parser.add_argument("--detector-gain-db", type=float, help="Gain applied to the external detector before compression")
     parser.add_argument("--curve-plan", type=Path, help="JSON sidechain changes at absolute input sample frames")
+    parser.add_argument("--expected-input-identities", type=Path, help="JSON inputIdentities from the sidechain curve check")
     options = parser.parse_args(argv)
     if options.describe:
         parser.error("--describe must be used on its own")
@@ -348,11 +383,16 @@ def main(argv=None):
         curve_plan = json.loads(options.curve_plan.read_text(encoding="utf-8")) if options.curve_plan else None
         if options.curve_plan and curve_plan is None:
             raise ValueError("Expected a sidechain curve plan with a nonempty events array.")
+        expected = (json.loads(options.expected_input_identities.read_text(encoding="utf-8"))
+                    if options.expected_input_identities else None)
+        if options.expected_input_identities and expected is None:
+            raise ValueError("Expected a sidechain input identity object.")
         result = process_compressor_wav(
             options.library, options.source, options.destination, threshold_db=options.threshold_db,
             ratio=options.ratio, knee_db=options.knee_db, attack_frames=options.attack_frames,
             release_frames=options.release_frames, makeup_db=options.makeup_db, block_frames=options.block_frames,
             sidechain=options.sidechain, curve_plan=curve_plan, detector_gain_db=options.detector_gain_db,
+            expected_input_identities=expected,
         )
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
