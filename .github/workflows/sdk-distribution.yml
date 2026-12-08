@@ -834,6 +834,8 @@ jobs:
             "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/consumer/wav_gain_mcp.py" "$work/consumer-build/portable_dsp_wav_gain"
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/test_render_phrase_excerpt_mcp.py \
             "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/consumer-build/portable_dsp_wav_gain"
+          PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/test_plan_portable_gain.py \
+            "$work/c-abi-install/lib/libportable_dsp_c.so"
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/tools-editing/check_timed_audio_mcp.py \
             --portable-dsp "$work/c-abi-install/lib/libportable_dsp_c.so"
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/tools-editing/check_timed_audio_mcp.py \
@@ -1030,6 +1032,8 @@ jobs:
             (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) $wavTool.FullName
           & $mcpPython -B examples/sdk/test_render_phrase_excerpt_mcp.py `
             (Join-Path "$work/before-choke/install" $env:PORTABLE_DSP_LIBRARY) --legacy-cutoff-only
+          & $mcpPython -B examples/sdk/test_plan_portable_gain.py `
+            (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY)
 
   distribution:
     strategy:

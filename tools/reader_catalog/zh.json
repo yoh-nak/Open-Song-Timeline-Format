@@ -1,4 +1,8 @@
 {
+  "Saved gain plan": "已保存的增益计划",
+  "The saved Portable DSP gain example resolves one Production step lane, maps normalized values through the bound graph and emits excerpt-relative frame events. Windows matched all 482 stereo frames in the standalone C gain smoother at three block sizes.": "示例解析一条 Production 阶跃轨，经绑定的处理图映射归一化值，并输出片段内的帧事件。Windows 上，独立 C 增益平滑器在三种处理块长度下生成的 482 个立体声帧完全一致。",
+  "OSTFPのProductionとDSPグラフから、開始ゲイン0.25とフレーム54・375のステップ変更を取り出した。WindowsではOSTFを読み込まないCのゲイン処理で、3種類のブロック長にわたりステレオ482フレームが一致した。": "用 Portable DSP 应用已保存的增益轨",
+  "保存済みのゲインレーンをPortable DSPの処理に渡す": "从 OSTFP 的 Production 文档和 DSP 图得到初始增益 0.25，以及第 54 帧和第 375 帧的阶跃事件。Windows 上，独立 C 增益处理器在三种块大小下生成的 482 个立体声帧完全一致。",
   "For an excerpt starting at an exact position of 5/8 frame, the reference test matches explicit local frames 0, 2 and 8 byte for byte. Rounding the absolute positions before subtracting the start produces different PCM.": "对于精确起点为 5/8 帧的片段，参考测试与直接指定片段内第 0、2 和 8 帧的结果逐字节一致。先对绝对帧位置舍入再减去起点会得到不同的 PCM。",
   "フレーム途中から始まる抜粋のカットオフ位置を照合する": "比较起点位于两个帧之间的片段中的截止频率切换",
   "抜粋の開始位置が5/8フレームにあるとき、開始位置を引いてから丸めるとカットオフはフレーム0、2、8で変わる。これらの位置を直接指定したWAVと一致し、曲全体での位置を先に丸めたWAVとは異なることを確認した。": "在舍入前减去 5/8 帧的片段起点，可将切换定位到第 0、2 和 8 帧。结果与直接在这些位置处理的 WAV 一致，与先舍入绝对位置得到的 WAV 不同。",

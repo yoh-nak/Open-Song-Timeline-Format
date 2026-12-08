@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みのゲインレーンをPortable DSPの処理に渡す
+
+OSTFPのProductionとDSPグラフから、開始ゲイン0.25とフレーム54・375のステップ変更を取り出した。WindowsではOSTFを読み込まないCのゲイン処理で、3種類のブロック長にわたりステレオ482フレームが一致した。
+
 ## フレーム途中から始まる抜粋のカットオフ位置を照合する
 
 抜粋の開始位置が5/8フレームにあるとき、開始位置を引いてから丸めるとカットオフはフレーム0、2、8で変わる。これらの位置を直接指定したWAVと一致し、曲全体での位置を先に丸めたWAVとは異なることを確認した。

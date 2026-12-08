@@ -401,6 +401,28 @@ To draw a waveform from the same selection, pass the current native WAV inspecto
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --start-bar 2 --bars 4 --drum-cues --sample-bits 24 --include-score-clock --measure-with WAV_INSPECTOR --measure-window-frames 24000 --measurement-svg mixed-meter.svg
 ```
 
+<a name="prepare-portable-gain-events"></a>
+
+### Prepare Portable DSP gain events from a saved project
+
+The Production lane targets device `lead-gain` and graph parameter `level`. The graph maps that normalized parameter to linear gain from 0.25 to 1. The example reads the bound documents, carries the value at the excerpt start and converts later points from Source Ticks to local audio frames.
+
+```mermaid
+flowchart LR
+    L["Production · deviceId / parameterId"] --> G["Portable DSP · parameters[]"]
+    T["Core · tempo / Source Tick"] --> F["initialGain / frame / linearGain"]
+    G --> F
+    F --> D["Portable DSP C · GainEvent"]
+```
+
+[Download the example OSTFP](../examples/sdk/portable-gain-step.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-step.ostfp lead-gain-envelope --source-ticks 1 10
+```
+
+For `[1, 10)`, the plan starts at gain 0.25, changes to 0.625 at frame 54 and reaches 1 at frame 375. The point at Tick 10 is outside the excerpt. The reference test sends the plan to the installed C gain smoother as zero-ramp changes and compares the Float32 samples. This example handles one gain node with a numeric step lane and a continuous linear mapping.
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

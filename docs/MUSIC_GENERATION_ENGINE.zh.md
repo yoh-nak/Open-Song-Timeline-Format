@@ -378,6 +378,28 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --start-bar 2 --bars 4 --drum-cues --sample-bits 24 --include-score-clock --measure-with WAV_INSPECTOR --measure-window-frames 24000 --measurement-svg mixed-meter.svg
 ```
 
+<a id="prepare-portable-gain-events"></a>
+
+### 从已保存的工程准备 Portable DSP 增益事件
+
+Production 自动化轨指向设备 `lead-gain` 和处理图参数 `level`。处理图将归一化值映射到 0.25 至 1 的线性增益。示例读取已绑定的文档，沿用片段起点的值，并把后续 Source Tick 换算为片段内音频帧。
+
+```mermaid
+flowchart LR
+    L["Production · deviceId / parameterId"] --> G["Portable DSP · parameters[]"]
+    T["Core · tempo / Source Tick"] --> F["initialGain / frame / linearGain"]
+    G --> F
+    F --> D["Portable DSP C · GainEvent"]
+```
+
+[下载示例 OSTFP](../examples/sdk/portable-gain-step.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-step.ostfp lead-gain-envelope --source-ticks 1 10
+```
+
+在区间 `[1, 10)` 中，初始增益为 0.25，到第 54 帧切换为 0.625，第 375 帧切换为 1。第 10 Tick 的点位于片段之外。参考测试将计划作为零斜坡的阶跃事件交给已安装的 C 增益平滑器，并比较 Float32 样本。示例覆盖单个增益节点、数值阶跃自动化和连续线性映射。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

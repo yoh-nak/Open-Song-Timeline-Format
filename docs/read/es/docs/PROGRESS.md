@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2501–2544](PROGRESS-026.md) | — | Comparar los cortes cuando un fragmento empieza entre tramas |
+| [2501–2545](PROGRESS-026.md) | — | El documento Production y el grafo DSP de OSTFP dan una ganancia inicial de 0,25 y cambios en las tramas 54 y 375. En Windows, el procesador de ganancia independiente en C produjo las mismas 482 tramas estéreo con tres tamaños de bloque. |
 | [2401–2500](PROGRESS-025.md) | — | Conservar una pista mono conectada a un bus estéreo al editar una Visit |
 | [2301–2400](PROGRESS-024.md) | — | Guardar la ganancia de la conexión de cadena lateral desde el SDK |
 | [2201–2300](PROGRESS-023.md) | — | Renderizar instrumentos C de Portable DSP directamente en búferes por canal |

@@ -1,4 +1,14 @@
 {
+  "savedPortableGainExcerptPlan": {
+    "status": "saved-step-gain-plan-and-native-float32-reference-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "16568b112e017a57cd4b8e2c585f8bfa7bb874a5",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-step.ostfp", ".github/workflows/sdk-distribution.yml", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "The JavaScript validator accepted the published-format OSTFP fixture with zero diagnostics. The Python reference reads the bound Production lane and DSP parameter and maps Source Ticks to exact local frames. For [1, 10), the plan starts at 0.25 and changes to 0.625 at frame 54 and 1 at frame 375. Windows matched 482 stereo Float32 frames to independently calculated samples with 17-, 54- and 482-frame blocks. The test includes the authored baseline before the first point, a carried value, the exclusive end, and rejection of linear lanes and bypassed devices. Previous hosted run 47966680615 passed standalone and the Windows/macOS WAV jobs and Ubuntu/Windows distribution.",
+    "readerVerification": "The reader link audit and scoped four-language coverage and progress checks passed, excluding the untracked discovery review draft.",
+    "pending": "Hosted runs of the new gain plan and the previous macOS distribution are pending. The reference covers one gain effect and step interpolation. Formal release held.",
+    "next": "Check the new hosted gain tests. Then verify explicit linear interpolation across a tempo change against the graph parameter mapping, keeping interpolation and score time in the host and testing a separately supplied sample-frame schedule."
+  },
   "scoreCutoffPlanFractionalOrigin": {
     "status": "fractional-excerpt-origin-and-rounding-order-verified-on-windows",
     "branch": "develop",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2544
+[Todos los registros](PROGRESS.md) · 2501–2545
+
+<a id="保存済みのゲインレーンをportable-dspの処理に渡す"></a>
+## El documento Production y el grafo DSP de OSTFP dan una ganancia inicial de 0,25 y cambios en las tramas 54 y 375. En Windows, el procesador de ganancia independiente en C produjo las mismas 482 tramas estéreo con tres tamaños de bloque.
+
+Aplicar una pista de ganancia guardada con Portable DSP
 
 <a id="フレーム途中から始まる抜粋のカットオフ位置を照合する"></a>
 ## Comparar los cortes cuando un fragmento empieza entre tramas

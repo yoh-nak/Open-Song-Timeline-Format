@@ -634,6 +634,8 @@ An exact half-sample in the audition clock rounds to the nearest even frame. The
 
 For an excerpt starting at an exact position of 5/8 frame, the reference test matches explicit local frames 0, 2 and 8 byte for byte. Rounding the absolute positions before subtracting the start produces different PCM.
 
+The saved Portable DSP gain example resolves one Production step lane, maps normalized values through the bound graph and emits excerpt-relative frame events. Windows matched all 482 stereo frames in the standalone C gain smoother at three block sizes. [Saved gain plan](MUSIC_GENERATION_ENGINE.md#prepare-portable-gain-events)
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../examples/sdk/render-phrase-excerpt-mcp.py)

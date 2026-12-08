@@ -378,6 +378,28 @@ Para dibujar la forma de onda del mismo tramo, pasa el inspector WAV nativo actu
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --start-bar 2 --bars 4 --drum-cues --sample-bits 24 --include-score-clock --measure-with WAV_INSPECTOR --measure-window-frames 24000 --measurement-svg mixed-meter.svg
 ```
 
+<a id="prepare-portable-gain-events"></a>
+
+### Preparar eventos de ganancia de Portable DSP desde un proyecto guardado
+
+La pista de Production apunta al dispositivo `lead-gain` y al parámetro de grafo `level`. El grafo convierte el valor normalizado en una ganancia lineal de 0,25 a 1. El ejemplo lee los documentos vinculados, conserva el valor al principio del fragmento y convierte los puntos posteriores de Source Tick a tramas locales.
+
+```mermaid
+flowchart LR
+    L["Production · deviceId / parameterId"] --> G["Portable DSP · parameters[]"]
+    T["Core · tempo / Source Tick"] --> F["initialGain / frame / linearGain"]
+    G --> F
+    F --> D["Portable DSP C · GainEvent"]
+```
+
+[Descargar el OSTFP de ejemplo](../examples/sdk/portable-gain-step.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-step.ostfp lead-gain-envelope --source-ticks 1 10
+```
+
+En el intervalo `[1, 10)`, la ganancia comienza en 0,25, cambia a 0,625 en la trama 54 y llega a 1 en la trama 375. El punto del Tick 10 queda fuera del fragmento. La prueba de referencia envía cambios sin rampa al suavizador de ganancia en C instalado y compara las muestras Float32. El ejemplo cubre un solo nodo de ganancia con automatización numérica por pasos y mapeo lineal continuo.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

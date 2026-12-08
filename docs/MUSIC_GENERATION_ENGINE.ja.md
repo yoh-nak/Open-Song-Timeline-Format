@@ -411,6 +411,28 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --start-bar 2 --bars 4 --drum-cues --sample-bits 24 --include-score-clock --measure-with WAV_INSPECTOR --measure-window-frames 24000 --measurement-svg mixed-meter.svg
 ```
 
+<a id="prepare-portable-gain-events"></a>
+
+### 保存済みプロジェクトからPortable DSPのゲイン変更を準備する
+
+Productionのレーンはデバイス `lead-gain` のグラフパラメーター `level` を指定します。グラフは正規化値を0.25〜1の線形ゲインに変換します。サンプルは紐付いた文書から抜粋開始時の値を引き継ぎ、以後のSource Tickを抜粋内の音声フレームに換算します。
+
+```mermaid
+flowchart LR
+    L["Production · deviceId / parameterId"] --> G["Portable DSP · parameters[]"]
+    T["Core · tempo / Source Tick"] --> F["initialGain / frame / linearGain"]
+    G --> F
+    F --> D["Portable DSP C · GainEvent"]
+```
+
+[サンプルOSTFPをダウンロード](../examples/sdk/portable-gain-step.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-step.ostfp lead-gain-envelope --source-ticks 1 10
+```
+
+区間 `[1, 10)` では初期ゲインが0.25、フレーム54で0.625、フレーム375で1になります。Tick 10のポイントは範囲外です。参照試験はランプ長0の変更をインストール済みのCゲインスムーサーに渡し、Float32のサンプルを比較します。対象は数値のステップレーンと連続的な線形マッピングを持つ単一のゲインノードです。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する
