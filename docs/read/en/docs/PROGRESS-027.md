@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2630
+[All entries](PROGRESS.md) · 2601–2631
+
+<a id="githubのlinuxとwindowsの成果物を別ライブラリで再レンダーする"></a>
+## Re-render the Linux and Windows GitHub artifacts with a separate library
+
+The Linux and Windows artifacts from GitHub Actions run 48052845790 were downloaded and checked against their ZIP SHA-256 digests and producing commit. Four outputs and five saved replay receipts were verified per OS. A separately built Windows library re-rendered 24 cases in total, matching the saved WAV bytes at block lengths of one, two and three frames. The macOS result and three-platform CI comparison are pending.
 
 <a id="別にビルドしたライブラリで検出チャンネル切り替えを再レンダーする"></a>
 ## Re-render detector handoffs with a separately built library

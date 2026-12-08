@@ -5,8 +5,9 @@
     "baseCommit": "b4f85911168ad6d75ad9a0030ba1860eba50dc52",
     "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
     "verification": "A separately built Windows MSVC Debug library with a different SHA-256 re-rendered the four retained reports at block lengths 1, 2 and 3, for twelve exact WAV comparisons. An altered threshold in the automated mono report passed the file-only comparison but was rejected by the fresh render. An older library lacking the curve entry points was rejected.",
-    "pending": "New Linux, Windows and macOS CI artifacts and fresh replay by the separate Linux build remain pending. Independent DAW testing remains pending. Formal release held.",
-    "next": "Inspect the portable-dsp-sidechain-comparison job and verify the handoffReplay library identity and all 36 renders for the three platform captures."
+    "hostedVerification": "Downloaded SHA-256-checked GitHub Actions artifacts 16165245801 (Linux) and 16164164082 (Windows) from run 48052845790 at b4f85911168ad6d75ad9a0030ba1860eba50dc52. Four handoff outputs and five producer-library receipts passed per platform. A separate Windows build (SHA-256 91b20e4b8572aa3256236624eb4fbf7084b91979b340248850c9eb00e5608b86) re-rendered all 24 combinations of capture, setup, and block length byte-for-byte.",
+    "pending": "macOS and fresh replay by the separate Linux build remain pending in run 48053634837 at 045b4b742171db6454c3cc9f5aba1648e6dcb98c. Independent DAW testing remains pending. Formal release held.",
+    "next": "Inspect run 48053634837 for portable-dsp-sidechain-comparison and verify the handoffReplay library identity and all 36 renders for the three platform captures."
   },
   "portableDspDetectorHandoffArtifacts": {
     "status": "detector-handoff-artifacts-and-native-replays-verified-on-windows",

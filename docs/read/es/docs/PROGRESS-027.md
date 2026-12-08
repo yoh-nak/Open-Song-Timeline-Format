@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2630
+[Todos los registros](PROGRESS.md) · 2601–2631
+
+<a id="githubのlinuxとwindowsの成果物を別ライブラリで再レンダーする"></a>
+## Volver a renderizar los artefactos de GitHub de Linux y Windows con otra biblioteca
+
+Se descargaron los artefactos de Linux y Windows de la ejecución 48052845790 de GitHub Actions y se verificaron el SHA-256 de los ZIP y el commit de origen. Se comprobaron cuatro salidas y cinco registros de repetición guardados por sistema. Una compilación independiente para Windows volvió a renderizar 24 casos y coincidió con los bytes de los WAV guardados en bloques de una, dos y tres tramas. Siguen pendientes macOS y la comparación de las tres plataformas en CI.
 
 <a id="別にビルドしたライブラリで検出チャンネル切り替えを再レンダーする"></a>
 ## Volver a renderizar el cambio de detector con una compilación independiente

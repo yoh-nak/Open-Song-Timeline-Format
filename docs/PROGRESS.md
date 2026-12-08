@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## GitHubのLinuxとWindowsの成果物を別ライブラリで再レンダーする
+
+GitHub Actionsの実行48052845790からLinuxとWindowsの成果物を取得し、ZIPのSHA-256と作成元コミットを照合した。各OSの4通りの出力と5件の保存済み再レンダー記録を検査し、別にビルドしたWindowsライブラリで計24件を再レンダーした。1・2・3フレームのブロック長すべてで、出力WAVが保存済みのバイト列と一致した。macOSと3 OSのCI比較は確認待ち。
+
 ## 別にビルドしたライブラリで検出チャンネル切り替えを再レンダーする
 
 保存した4通りの検出試験を、成果物を生成したものと別のPortable DSPライブラリで再レンダーできるようにした。Windowsで独立ビルドしたライブラリを使い、1・2・3フレームのブロックで計12件が保存済みWAVと一致した。WAVを変えずにレポートのしきい値を書き換えたケースは再レンダーで拒否された。GitHubで3 OSの成果物を別ビルドで検証する結果は確認待ち。
