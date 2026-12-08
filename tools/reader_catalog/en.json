@@ -1,4 +1,6 @@
 {
+  "インストーラー終了時にOSTF Toolの配置ロックを解放": "Release the OSTF Tool installation lock when the installer exits",
+  "参考インストーラーはOSのファイルロックを使う。別プロセスでの同時操作を拒否し、所有プロセス終了後は準備済みと配置済みを再照合できる。旧方式のマーカーが残っている場合は処理を保留する。": "The reference installer uses an operating-system file lock. An independent process cannot operate while the lock is held. When the owning process exits, the next installer can check staged and installed copies. A legacy marker still blocks the operation.",
   "OSTF Toolの配置直前と直後のプロセス終了を検証": "Verify installer process exit immediately before and after an OSTF Tool is installed",
   "別プロセスを版ディレクトリへの移動直前と直後に終了させた。Windowsでは旧版をどちらの場合も検出でき、新版は移動後だけ検出できた。どちらの場合もロックが残った。書き込み元が停止した試験専用ルートでロックを外し、パッケージの内容を照合した。": "A separate process exited immediately before and immediately after moving the package to its version directory. On Windows both cases retained discovery of the older version, and only the second exposed the new version. The lock remained in both cases. The test removed the lock in its isolated root after the writer had exited, then checked the package contents.",
   "OSTF Toolのインストール中断後に配置状態を照合": "Inspect OSTF Tool installation after an interruption",

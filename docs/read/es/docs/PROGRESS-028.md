@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2756
+[Todos los registros](PROGRESS.md) · 2701–2757
+
+<a id="インストーラー終了時にostf-toolの配置ロックを解放"></a>
+## Liberar el bloqueo de instalación de una OSTF Tool al salir el instalador
+
+El instalador de referencia usa un bloqueo del sistema operativo. Impide operaciones simultáneas y permite comprobar las copias preparadas e instaladas tras la salida del proceso titular. Un marcador del protocolo anterior sigue bloqueando la operación.
 
 <a id="ostf-toolの配置直前と直後のプロセス終了を検証"></a>
 ## Verificar la salida del proceso antes y después de instalar una OSTF Tool

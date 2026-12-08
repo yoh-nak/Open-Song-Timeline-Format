@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2756
+[All entries](PROGRESS.md) · 2701–2757
+
+<a id="インストーラー終了時にostf-toolの配置ロックを解放"></a>
+## Release the OSTF Tool installation lock when the installer exits
+
+The reference installer uses an operating-system file lock. An independent process cannot operate while the lock is held. When the owning process exits, the next installer can check staged and installed copies. A legacy marker still blocks the operation.
 
 <a id="ostf-toolの配置直前と直後のプロセス終了を検証"></a>
 ## Verify installer process exit immediately before and after an OSTF Tool is installed

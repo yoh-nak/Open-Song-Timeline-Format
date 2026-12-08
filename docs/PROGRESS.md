@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストーラー終了時にOSTF Toolの配置ロックを解放
+
+参考インストーラーはOSのファイルロックを使う。別プロセスでの同時操作を拒否し、所有プロセス終了後は準備済みと配置済みを再照合できる。旧方式のマーカーが残っている場合は処理を保留する。
+
 ## OSTF Toolの配置直前と直後のプロセス終了を検証
 
 別プロセスを版ディレクトリへの移動直前と直後に終了させた。Windowsでは旧版をどちらの場合も検出でき、新版は移動後だけ検出できた。どちらの場合もロックが残った。書き込み元が停止した試験専用ルートでロックを外し、パッケージの内容を照合した。

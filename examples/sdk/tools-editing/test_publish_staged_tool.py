@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from check_discovered_tool_approval import check_local_approval, identify_selected_tool
 from publish_staged_tool import (
-    begin_stage, inspect_publication, publish_stage, restore_retired_version, retire_version, review_stage,
+    _publication_lock, begin_stage, inspect_publication, publish_stage, restore_retired_version, retire_version, review_stage,
 )
 from scan_discovery_layout import MANIFEST, scan_roots
 from test_discovered_tool_approval import BOUNDS
@@ -62,19 +62,50 @@ publish_stage(root, tool, version, stage, tuple(target), reviewed, **bounds)
                 process = subprocess.run([sys.executable, "-c", child, encoded], cwd=Path(__file__).resolve().parent,
                                          capture_output=True, timeout=15)
                 self.assertEqual(process.returncode, 41, process.stderr.decode(errors="replace"))
-                self.assertEqual(inspect_publication(*args, **BOUNDS), "publication-busy")
                 candidates = scan_roots([root], target=TARGET)["candidates"]
                 versions = [candidate["version"] for candidate in candidates]
                 self.assertEqual(versions, ["1.0.0"] if phase == "before" else ["1.0.0", "1.2.0"])
                 self.assertEqual(older.read_bytes(), previous_bytes)
 
-                # In this temporary root the sole process has exited and there are no other writers.
-                (stage.parent / ".publish-lock").unlink()
+                self.assertTrue((stage.parent / ".publish-guard").is_file())
                 expected = "ready-to-publish" if phase == "before" else "published"
                 self.assertEqual(inspect_publication(*args, **BOUNDS), expected)
                 if phase == "before":
                     publish_stage(*args, **BOUNDS)
                     self.assertEqual(inspect_publication(*args, **BOUNDS), "published")
+
+    def test_live_owner_refuses_another_process_and_releases_on_close(self):
+        child = """
+from pathlib import Path
+import sys
+from publish_staged_tool import _publication_lock
+
+try:
+    with _publication_lock(Path(sys.argv[1])):
+        print('acquired')
+except FileExistsError:
+    print('busy')
+"""
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            stage, _ = populate_stage(root, "1.2.0")
+            command = [sys.executable, "-c", child, str(stage.parent)]
+            with _publication_lock(stage.parent):
+                result = subprocess.check_output(command, cwd=Path(__file__).resolve().parent, timeout=15, text=True)
+                self.assertEqual(result.strip(), "busy")
+            result = subprocess.check_output(command, cwd=Path(__file__).resolve().parent, timeout=15, text=True)
+            self.assertEqual(result.strip(), "acquired")
+
+    def test_inspection_rejects_a_directory_in_place_of_the_publication_guard(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            stage, approved = populate_stage(root, "1.2.0")
+            guard = stage.parent / ".publish-guard"
+            guard.mkdir()
+            with self.assertRaisesRegex(ValueError, "regular publication guard"):
+                inspect_publication(root, TOOL, "1.2.0", stage, TARGET, approved, **BOUNDS)
+            self.assertTrue(stage.is_dir())
+            self.assertTrue(guard.is_dir())
 
     def test_inspection_distinguishes_staging_and_completed_publication(self):
         with TemporaryDirectory() as temporary:

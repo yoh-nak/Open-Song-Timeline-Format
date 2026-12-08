@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftPublicationGuard": {
+    "status": "reference-publication-lock-releases-on-process-exit-on-windows",
+    "branch": "develop",
+    "baseCommit": "38c7dd6ea6c1967855327282b618aa0844b17c32",
+    "source": ["examples/sdk/tools-editing/publish_staged_tool.py", "examples/sdk/tools-editing/test_publish_staged_tool.py"],
+    "verification": "Twelve installer tests and eleven framed stdio tests passed on Windows. An independent process refused the live lock and acquired it after close. Abrupt exit before and after rename allowed inspection without lock-file removal. A legacy marker and an invalid guard path were preserved and refused. Both reference hosts retained discovery-to-edit coverage, including Apply, reopen and Undo after restoration.",
+    "pending": "The updated protocol requires all cooperating installers for a writable root to be upgraded. Linux and macOS checks, native installer integration and power-loss durability are unverified for this change. Formal release held.",
+    "next": "Check the release-on-exit cases in the hosted macOS and Linux installer job and validate first-use races for a fresh Tool directory."
+  },
   "toolsDiscoveryDraftPublicationProcessExit": {
     "status": "publication-process-exit-verified-on-windows",
     "branch": "develop",

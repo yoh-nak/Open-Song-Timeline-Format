@@ -1,6 +1,7 @@
 """Draft installer publication and retirement for a chosen local Tool root."""
 
 from contextlib import ExitStack, contextmanager
+import errno
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -73,13 +74,38 @@ def _review_package(folder, tool_id, version, target, *, max_members, max_bytes)
 
 @contextmanager
 def _publication_lock(package):
-    lock = package / ".publish-lock"
-    with lock.open("xb"):
-        pass
+    # Keep the guard at a stable path so simultaneous open calls lock the same file.
+    guard = package / ".publish-guard"
     try:
+        if not regular_entry(guard, stat.S_ISREG):
+            raise ValueError("expected a regular publication guard")
+    except FileNotFoundError:
+        pass
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(guard, flags, 0o600), "r+b") as handle:
+        opened = os.fstat(handle.fileno())
+        entry = guard.lstat()
+        if (is_link(entry) or not stat.S_ISREG(opened.st_mode)
+                or opened.st_nlink != 1 or not os.path.samestat(opened, entry)):
+            raise ValueError("expected a regular publication guard")
+        _lock_guard(handle.fileno())
+        if os.path.lexists(package / ".publish-lock"):
+            raise FileExistsError("legacy publication marker exists")
         yield
-    finally:
-        lock.unlink()
+
+
+def _lock_guard(descriptor):
+    try:
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as error:
+        if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK):
+            raise
+        raise FileExistsError("Tool publication is busy") from error
 
 
 def inspect_publication(root, tool_id, version, stage, target, reviewed, *, max_members, max_bytes):
