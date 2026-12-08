@@ -1401,6 +1401,8 @@ python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v を実行�
 
 python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-write で草案の保持条件を確認できます。draft-companion-eligible の場合は保持するメンバーのパスとダイジェストを報告します。このコマンドはスコアとZIPを読み取るだけです。別の未解釈文書、参照の重複、必須メタデータ、プロジェクトIDの不一致、ダイジェストの不一致がある場合は条件を満たしません。現在のライターはこれらの試験用パッケージを引き続き拒否します。
 
+python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-companion INSTANCES_JSON を実行すると、保存済みTool参照の配列からメンバーと任意のmetadata宣言を準備できます。出力はメンバーの文字列 memberUtf8、その宣言、入力パッケージの sourceSha256 です。ダイジェストはメンバー文字列をUTF-8として検証し、提案はその入力パッケージに結び付けます。既存の参照文書、使用中のパス、重複するインスタンスIDは拒否します。OSTFPの内容はそのままです。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

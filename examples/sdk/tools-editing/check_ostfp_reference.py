@@ -1,6 +1,7 @@
 """Read-only package-relative association experiment for draft Tool references."""
 
 from argparse import ArgumentParser
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
@@ -14,6 +15,8 @@ from scan_discovery_layout import reject_constant, unique_object
 
 FIXTURE_FAMILY = "org.example.tool-reference"
 PROPOSED_FAMILY = "OSTF-Tool-References"
+PROPOSED_PATH = "metadata/ostf-tool-references.json"
+PROPOSED_ID = "ostf-tool-references"
 LIMITS = OstfpLimits(1_000_000, 64, 1_000_000)
 
 
@@ -74,14 +77,51 @@ def plan_reference_title_write(source):
     }
 
 
+def prepare_reference_member(source, instances):
+    """Prepare a companion member and declaration for one exact input package."""
+    project, manifest = open_reference_package(source)
+    documents = manifest["documents"]
+    if any(row["family"] in {FIXTURE_FAMILY, PROPOSED_FAMILY} for row in documents):
+        raise ValueError("package already declares a Tool reference document")
+    if any(row["id"] == PROPOSED_ID for row in documents):
+        raise ValueError("draft Tool reference document ID is already in use")
+    path_key = PROPOSED_PATH.casefold()
+    for path in project.member_paths:
+        member_key = path.casefold()
+        if member_key == path_key or member_key.startswith(path_key + "/") or path_key.startswith(member_key + "/"):
+            raise ValueError("draft Tool reference member path is already in use")
+    payload = {
+        "companionVersion": 1, "projectId": manifest["projectId"], "instances": validated_instances(instances),
+    }
+    member = json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
+    return {
+        "status": "draft-companion-prepared",
+        "sourceSha256": sha256(source).hexdigest(),
+        "declaration": {
+            "id": PROPOSED_ID, "role": "metadata", "family": PROPOSED_FAMILY, "version": "1",
+            "required": False, "path": PROPOSED_PATH, "sha256": sha256(member.encode("utf-8")).hexdigest(),
+        },
+        "memberUtf8": member,
+    }
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
-    parser.add_argument("--plan-title-write", action="store_true", help="Check the proposed companion preconditions only")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--plan-title-write", action="store_true", help="Check the proposed companion preconditions only")
+    mode.add_argument("--prepare-companion", type=Path, metavar="INSTANCES_JSON",
+                      help="Prepare one draft member from a JSON array of saved Tool references")
     args = parser.parse_args()
     try:
-        inspect = plan_reference_title_write if args.plan_title_write else inspect_package_reference
-        result = inspect(args.project.read_bytes())
+        source = args.project.read_bytes()
+        if args.prepare_companion:
+            instances = json.loads(args.prepare_companion.read_text(encoding="utf-8"),
+                                   object_pairs_hook=unique_object, parse_constant=reject_constant)
+            result = prepare_reference_member(source, instances)
+        else:
+            inspect = plan_reference_title_write if args.plan_title_write else inspect_package_reference
+            result = inspect(source)
     except (OSError, ValueError, RecursionError, SdkError) as error:
         parser.exit(1, f"{error}\n")
     if result["status"] == "matched":

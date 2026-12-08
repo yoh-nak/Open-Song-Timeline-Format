@@ -1,6 +1,7 @@
 """Compare draft package-relative bindings before an OSTFP role is adopted."""
 
 from io import BytesIO
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -10,7 +11,10 @@ import unittest
 from zipfile import ZipFile
 
 from check import load_fixture_inputs, verify_saved
-from check_ostfp_reference import PROPOSED_FAMILY, SdkError, inspect_package_reference, plan_reference_title_write
+from check_ostfp_reference import (
+    PROPOSED_FAMILY, PROPOSED_PATH, SdkError, inspect_package_reference, plan_reference_title_write,
+    prepare_reference_member,
+)
 from check_reference_binding import inspect_reference_binding
 from test_reference_binding import companion_bytes
 from test_saved_reference_persistence import (
@@ -27,6 +31,41 @@ def fixture_payload(package):
 
 
 class PackageReferenceTests(unittest.TestCase):
+    def test_prepare_companion_pins_the_project_and_exact_member_bytes(self):
+        _, _, package = load_fixture_inputs()
+        _, instances = fixture_payload(package)
+        prepared = prepare_reference_member(package, instances)
+        declaration = prepared["declaration"]
+        payload = prepared["memberUtf8"].encode("utf-8")
+        self.assertEqual(prepared["sourceSha256"], sha256(package).hexdigest())
+        self.assertEqual(declaration["sha256"], sha256(payload).hexdigest())
+        self.assertEqual(json.loads(payload)["instances"], instances)
+        self.assertFalse(declaration["required"])
+        staged = package_with_fixture_document(package, payload, descriptor_updates=declaration)
+        self.assertEqual(plan_reference_title_write(staged)["status"], "draft-companion-eligible")
+        with self.assertRaisesRegex(ValueError, "already declares"):
+            prepare_reference_member(staged, instances)
+        occupied = package_with_fixture_document(package, b"{}", descriptor_updates={
+            "family": "org.example.other", "path": PROPOSED_PATH.upper(),
+        })
+        with self.assertRaisesRegex(ValueError, "member path is already in use"):
+            prepare_reference_member(occupied, instances)
+        with self.assertRaisesRegex(ValueError, "unique nonempty instanceId"):
+            prepare_reference_member(package, instances * 2)
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            project = root / "source.ostfp"
+            source = root / "instances.json"
+            project.write_bytes(package)
+            source.write_text(json.dumps(instances), encoding="utf-8")
+            result = subprocess.check_output(
+                [sys.executable, Path(__file__).with_name("check_ostfp_reference.py"),
+                 project, "--prepare-companion", source],
+                timeout=20,
+            )
+            self.assertEqual(json.loads(result), prepared)
+            self.assertEqual(project.read_bytes(), package)
+
     def test_write_plan_compares_proposed_companion_with_current_writer(self):
         _, _, package = load_fixture_inputs()
         payload, _ = fixture_payload(package)

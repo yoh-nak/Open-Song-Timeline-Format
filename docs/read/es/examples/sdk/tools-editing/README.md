@@ -1401,6 +1401,8 @@ Para una primera regla de edición de títulos, el escritor exigiría un único 
 
 Ejecute python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-write para comprobar las condiciones propuestas. draft-companion-eligible indica la ruta y el resumen del miembro que debe conservarse. El comando solo lee el Score y el ZIP. La presencia de documentos opacos adicionales, referencias duplicadas, metadatos obligatorios, un ID de proyecto distinto o un resumen no válido impide que el paquete sea apto. El editor actual sigue rechazando estos paquetes de prueba.
 
+Ejecute python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-companion INSTANCES_JSON para preparar un miembro y su declaración de metadatos opcional a partir de una matriz de referencias guardadas. El comando devuelve la cadena exacta memberUtf8, su declaración y sourceSha256 del paquete de entrada. Codifique la cadena del miembro en UTF-8 para comprobar el resumen y mantenga la propuesta vinculada a ese paquete de entrada. Se rechazan documentos de referencia ya declarados, rutas ocupadas e IDs de instancia duplicados. El comando deja intacto el OSTFP.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

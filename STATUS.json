@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftCompanionPreparation": {
+    "status": "draft-ostfp-companion-creation-preview-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "47b18177b1aab9e1bac745402dd20380ded6a110",
+    "source": ["examples/sdk/tools-editing/check_ostfp_reference.py", "examples/sdk/tools-editing/test_ostfp_reference_binding.py"],
+    "verification": "Nine packaged binding tests and two persistence tests passed on Windows. The command returned a source digest and a matching optional metadata declaration and JSON body, preserving unknown settings. The composed test package passed the draft title precondition check. Existing declarations, path collisions and duplicate instance IDs were refused. The command left the original package bytes intact.",
+    "pending": "This is a reference preparation command. The proposed OSTFP family, package writer and independent DAW handling remain unadopted. Formal release held.",
+    "next": "Verify an offline composition witness that compares a prepared draft member with a resulting OSTFP and detects changes to unrelated members."
+  },
   "toolsDiscoveryDraftOstfpTitleWritePlan": {
     "status": "draft-ostfp-companion-title-write-preconditions-verified-on-windows",
     "branch": "develop",

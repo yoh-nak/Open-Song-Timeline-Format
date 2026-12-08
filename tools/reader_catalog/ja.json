@@ -1,4 +1,5 @@
 {
+  "Run python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-companion INSTANCES_JSON to prepare a member and its optional metadata declaration from an array of saved Tool references. The command returns the exact memberUtf8 string, its declaration and the input package's sourceSha256. Use the member string as UTF-8 when checking the digest. Keep the proposal bound to that input package. Existing reference documents, occupied paths and duplicate instance IDs are rejected. The command leaves the OSTFP untouched.": "python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-companion INSTANCES_JSON を実行すると、保存済みTool参照の配列からメンバーと任意のmetadata宣言を準備できます。出力はメンバーの文字列 memberUtf8、その宣言、入力パッケージの sourceSha256 です。ダイジェストはメンバー文字列をUTF-8として検証し、提案はその入力パッケージに結び付けます。既存の参照文書、使用中のパス、重複するインスタンスIDは拒否します。OSTFPの内容はそのままです。",
   "Current candidate title writers": "現在の候補版の曲名ライター",
   "Current edition readers": "現在の規格リーダー",
   "Manifest declaration": "Manifestの宣言",

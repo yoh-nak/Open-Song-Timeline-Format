@@ -1401,6 +1401,8 @@ JavaScript 参考宿主在启动已选中的工具候选项之前重新检查 ed
 
 运行 python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-write 检查草案中的配套文档条件。draft-companion-eligible 会报告应保留的成员路径和摘要。命令只读取乐曲与 ZIP。额外的不透明文档、重复引用、必需元数据、项目 ID 不匹配或摘要不一致都会使检查不通过。当前写入器仍会拒绝这些测试用包。
 
+运行 python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-companion INSTANCES_JSON，可从已保存工具引用数组准备包成员及其可选 metadata 声明。命令返回精确的 memberUtf8 字符串、声明和输入包的 sourceSha256。校验摘要时将成员字符串按 UTF-8 编码，并将提案绑定到该输入包。已存在的引用文档、被占用的路径和重复实例 ID 都会被拒绝。命令保留原 OSTFP。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2733
+[Todos los registros](PROGRESS.md) · 2701–2734
+
+<a id="ostfpの草案tool付随文書とmanifest宣言を生成"></a>
+## Preparar el documento complementario provisional de Tool y la declaración de Manifest para OSTFP
+
+Un paquete existente y una lista de referencias guardadas permiten generar un documento complementario con el ID de proyecto y una declaración de metadatos opcional. El resumen de la declaración coincide con los bytes UTF-8 del JSON producido, y la vista previa incluye el SHA-256 del paquete de origen.
 
 <a id="ostfpのtool参照を保持した曲名編集の条件を比較"></a>
 ## Comparar las condiciones para conservar una referencia OSTFP al editar el título

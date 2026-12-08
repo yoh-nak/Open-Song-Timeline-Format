@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2733
+[All entries](PROGRESS.md) · 2701–2734
+
+<a id="ostfpの草案tool付随文書とmanifest宣言を生成"></a>
+## Prepare a draft OSTFP Tool companion and Manifest declaration
+
+An existing package and a list of saved references can now produce a companion with the project ID and an optional metadata declaration. The declaration digest matches the generated UTF-8 JSON bytes, and the preview records the source package SHA-256.
 
 <a id="ostfpのtool参照を保持した曲名編集の条件を比較"></a>
 ## Compare title-edit conditions for preserving an OSTFP Tool reference

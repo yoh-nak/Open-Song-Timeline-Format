@@ -1343,6 +1343,8 @@ For an initial title-edit contract, a writer would require a single known compan
 
 Run python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-write to check the proposed companion boundary. A draft-companion-eligible result identifies the member path and digest to preserve. This command reads only and leaves the Score and ZIP untouched. Extra opaque documents, duplicate references, required metadata, a wrong project ID or a bad digest prevent eligibility. The existing writer continues to reject these fixture packages.
 
+Run python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-companion INSTANCES_JSON to prepare a member and its optional metadata declaration from an array of saved Tool references. The command returns the exact memberUtf8 string, its declaration and the input package's sourceSha256. Use the member string as UTF-8 when checking the digest. Keep the proposal bound to that input package. Existing reference documents, occupied paths and duplicate instance IDs are rejected. The command leaves the OSTFP untouched.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

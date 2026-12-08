@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPの草案Tool付随文書とManifest宣言を生成
+
+既存パッケージと保存済み参照の一覧から、プロジェクトIDを付けた付随文書と任意のmetadata宣言を生成できるようにした。宣言のダイジェストは生成したJSONのUTF-8バイトと一致し、元のパッケージのSHA-256も記録する。
+
 ## OSTFPのTool参照を保持した曲名編集の条件を比較
 
 現在のリーダーとライターの挙動を表で整理し、草案の付随文書が曲名編集時の保持条件を満たすかを読み取り専用で判定する手順を追加した。対象外の付随文書、参照の重複、プロジェクトIDやダイジェストの不一致は条件を満たさない。
