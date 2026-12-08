@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2690
+[All entries](PROGRESS.md) · 2601–2691
+
+<a id="一時フォルダからostf-toolsの記述子を探索"></a>
+## Discover OSTF Tools descriptors in temporary folders
+
+The example scans the specified roots in priority order and checks the descriptor at the expected depth and the ID and version against its placement. It reports bad descriptors individually and continues to the other candidates. Executables are left unopened.
 
 <a id="ostf-toolsの検索先案を3つのosの入力で確認"></a>
 ## Check proposed OSTF Tools search roots with inputs for three platforms

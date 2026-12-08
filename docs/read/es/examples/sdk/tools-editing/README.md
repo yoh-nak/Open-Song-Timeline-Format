@@ -1219,6 +1219,13 @@ python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/dem
 
 En Windows, indique LocalAppData y ProgramData tal como las resuelve el host. En macOS, indique el directorio de inicio del usuario. La prueba test_plan_discovery_roots.py usa datos simulados de los tres sistemas.
 
+<a id="scan-temporary-roots-for-draft-tool-descriptors"></a>
+### Buscar descriptores de herramientas en directorios temporales
+
+Ejecute python examples/sdk/tools-editing/scan_discovery_layout.py ROOT con una o más rutas absolutas en orden de prioridad. El ejemplo enumera los descriptores en toolId/version/ostf-tool.json y comprueba la versión del manifiesto, el ID y la versión del paquete. Informa de las rutas ilegibles y de los descriptores incorrectos sin interrumpir el escaneo. El inventario queda disponible para revisión. La compatibilidad, la elección de versión y el arranque se comprueban en pasos separados.
+
+Ejecute python examples/sdk/tools-editing/test_scan_discovery_layout.py -v para probar la detección con directorios temporales. El caso de enlaces simbólicos requiere que el sistema permita crearlos.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

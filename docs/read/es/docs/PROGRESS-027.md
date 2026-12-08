@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2690
+[Todos los registros](PROGRESS.md) · 2601–2691
+
+<a id="一時フォルダからostf-toolsの記述子を探索"></a>
+## Detectar descriptores de OSTF Tools en directorios temporales
+
+El ejemplo recorre las rutas indicadas en orden de prioridad y comprueba que el descriptor esté en el nivel esperado y que el ID y la versión coincidan con su ubicación. Informa de cada descriptor incorrecto y continúa con los demás candidatos. Los archivos ejecutables quedan sin abrir.
 
 <a id="ostf-toolsの検索先案を3つのosの入力で確認"></a>
 ## Comprobar las rutas de búsqueda de OSTF Tools con datos de tres sistemas

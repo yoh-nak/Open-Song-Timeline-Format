@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftLayoutScan": {
+    "status": "draft-descriptor-layout-scan-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "30a245c66558b38690668274aaf28b1389b119a5",
+    "source": [
+      "examples/sdk/tools-editing/scan_discovery_layout.py",
+      "examples/sdk/tools-editing/test_scan_discovery_layout.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Four Windows layout tests and a separate CLI smoke test passed. They covered exact descriptor depth and file name, root order, identity and version mismatch, duplicate JSON keys, invalid UTF-8, the 64 KiB boundary, continuation past invalid inputs, and relative root rejection. The symbolic-link test was skipped because the local Windows account could not create test links.",
+    "documentation": "Four-language reference example documents the inventory command and test.",
+    "pending": "Hosted link and layout checks, full manifest validation, compatibility filtering, candidate selection and connection remain pending. This is a draft example. Formal release held.",
+    "next": "Check hosted layout tests and extend the inventory to validate static capabilities and select a compatible entry point without starting the Tool."
+  },
   "toolsDiscoveryDraftSearchRoots": {
     "status": "draft-reference-root-order-verified-with-three-platform-inputs",
     "branch": "develop",
@@ -10,7 +24,7 @@
     ],
     "verification": "Five Windows-run tests used synthetic Windows Known Folder, macOS home and Linux XDG values. They covered root priority, registration and XDG ordering, unset defaults, duplicate path names and exclusion of relative roots. The Linux CLI example printed the expected four paths without consulting the filesystem.",
     "documentation": "Four-language Editing Profile example and progress record explain how to run the draft root planner.",
-    "pending": "Host-native folder resolution, physical directory alias deduplication, installed manifest scanning and connection still need separate evidence. Draft only. Formal release held.",
+    "pending": "Run 48114101437 passed the root-order step on Windows and Ubuntu. macOS was queued. Host-native folder resolution and connection still need separate evidence. Draft only. Formal release held.",
     "next": "Exercise entry enumeration at the proposed toolId/version/ostf-tool.json depth with temporary roots, without creating or starting installed tools."
   },
   "toolsEditingLiveRequirementEvidence": {

@@ -1167,6 +1167,12 @@ python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/dem
 
 For Windows, supply LocalAppData and ProgramData resolved by the host. For macOS, supply the user home directory. The test test_plan_discovery_roots.py uses synthetic inputs for all three systems.
 
+### Scan temporary roots for draft Tool descriptors
+
+Run python examples/sdk/tools-editing/scan_discovery_layout.py ROOT with one or more absolute roots in priority order. The example lists descriptors at toolId/version/ostf-tool.json and checks the manifest version, tool ID and package version. It reports unreadable roots and malformed descriptors while continuing the scan. The result is an inventory for review. Capability matching, selection between versions and launch stay in separate steps.
+
+Run python examples/sdk/tools-editing/test_scan_discovery_layout.py -v to exercise discovery with temporary folders. The symbolic-link case requires the OS to permit creating test links.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.
