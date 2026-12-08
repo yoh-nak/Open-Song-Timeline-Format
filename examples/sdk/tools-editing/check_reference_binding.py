@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from scan_discovery_layout import reject_constant, unique_object
+from select_discovered_tool import validate_saved_reference
 
 
 def inspect_reference_binding(score, companion):
@@ -14,6 +15,8 @@ def inspect_reference_binding(score, companion):
     document = json.loads(companion.decode("utf-8"), object_pairs_hook=unique_object, parse_constant=reject_constant)
     if not isinstance(document, dict) or type(document.get("companionVersion")) is not int or document["companionVersion"] != 1:
         raise ValueError("expected companion version 1")
+    if "projectId" in document:
+        raise ValueError("expected only the standalone Score binding")
     expected = document.get("scoreSha256")
     if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
         raise ValueError("expected a lowercase hexadecimal Score SHA-256")
@@ -28,10 +31,14 @@ def validated_instances(references):
     if not isinstance(references, list):
         raise ValueError("expected an array of Tool instances")
     seen = set()
-    for reference in references:
+    for index, reference in enumerate(references):
         identifier = reference.get("instanceId") if isinstance(reference, dict) else None
         if not isinstance(identifier, str) or not identifier or identifier in seen:
             raise ValueError("expected a unique nonempty instanceId")
+        try:
+            validate_saved_reference(reference)
+        except ValueError as error:
+            raise ValueError(f"invalid Tool reference at instances[{index}]: {error}") from error
         seen.add(identifier)
     return references
 

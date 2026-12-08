@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftSharedSavedReferenceValidation": {
+    "status": "draft-reference-validation-shared-between-selector-and-companions",
+    "branch": "develop",
+    "baseCommit": "61f430435e28f9b93e5fc4712419fafd9df4fadd",
+    "source": ["examples/sdk/tools-editing/select_discovered_tool.py", "examples/sdk/tools-editing/check_reference_binding.py", "examples/sdk/tools-editing/check_ostfp_reference.py"],
+    "verification": "Thirty Windows tests passed across candidate selection, standalone and packaged binding, persistence, SQLite checkpoints and companion export. Paired tests verify the same indexed errors for reversed ranges, absent required operations and missing settings values, reject mixed binding fields and preserve valid unknown content.",
+    "pending": "The OSTFP writer and normative family remain draft decisions. Formal release held.",
+    "next": "Verify a written conformance matrix for existing companion schema and writer behavior and capture the remaining OSTFP writer decisions."
+  },
   "toolsDiscoveryDraftCompanionSchemas": {
     "status": "draft-standalone-and-ostfp-companion-examples-verified-on-windows",
     "branch": "develop",

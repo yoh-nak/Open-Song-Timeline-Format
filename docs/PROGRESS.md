@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みTool参照を単体CoreとOSTFPで同じ規則で検査
+
+候補選択と付随文書の読み取りで参照の検査処理を共有した。単体CoreとOSTFPで、逆順の版範囲、必要な操作の欠落、値のない設定を同じ理由で拒否し、有効な未知の設定は保持する。
+
 ## 単体CoreとOSTFPのTool付随文書を同じ草案で比較
 
 公開済みデモに合わせた2つの付随文書の例を追加した。単体CoreではスコアのSHA-256、OSTFPではManifestが検証する文書バイトとプロジェクトIDが結び付けに使われる。両方式で別のスコアやプロジェクトに参照が結び付かないことを確認した。

@@ -1,4 +1,6 @@
 {
+  "保存済みTool参照を単体CoreとOSTFPで同じ規則で検査": "Validate saved Tool references consistently in standalone Core and OSTFP",
+  "候補選択と付随文書の読み取りで参照の検査処理を共有した。単体CoreとOSTFPで、逆順の版範囲、必要な操作の欠落、値のない設定を同じ理由で拒否し、有効な未知の設定は保持する。": "Candidate selection and companion readers now share validation. Standalone Core and OSTFP reject reversed version ranges, absent required operations and missing settings values for the same reasons, while retaining valid unknown settings.",
   "公開済みデモに合わせた2つの付随文書の例を追加した。単体CoreではスコアのSHA-256、OSTFPではManifestが検証する文書バイトとプロジェクトIDが結び付けに使われる。両方式で別のスコアやプロジェクトに参照が結び付かないことを確認した。": "Two companion examples match the published demo. Standalone Core uses the Score SHA-256, while OSTFP uses the document bytes verified by the Manifest and the package project ID. Tests confirmed that neither binding associates the reference with a different Score or project.",
   "単体CoreとOSTFPのTool付随文書を同じ草案で比較": "Compare standalone Core and OSTFP Tool companions in one draft",
   "プロジェクトと一緒に持ち運ぶTool ID、版条件、操作と対象、設定のJSON構造を示した。記入例で互換版を選べることと、Toolが未導入でも単体CoreとOSTFPの保存・再読込で未知の設定と参照が保持されることを照合した。": "The JSON structure covers portable Tool IDs, version constraints, operations and targets, and settings. The example selects a compatible version. Save and reopen tests for standalone Core and OSTFP preserve unknown settings and the reference when the Tool is missing.",

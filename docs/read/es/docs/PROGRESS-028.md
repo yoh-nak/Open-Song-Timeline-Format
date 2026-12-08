@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2731
+[Todos los registros](PROGRESS.md) · 2701–2732
+
+<a id="保存済みtool参照を単体coreとostfpで同じ規則で検査"></a>
+## Validar las referencias guardadas de OSTF Tools de la misma forma en Core independiente y OSTFP
+
+La selección y la lectura de documentos complementarios comparten la validación. Core independiente y OSTFP rechazan intervalos de versiones invertidos, operaciones requeridas ausentes y ajustes sin valor por los mismos motivos, y conservan los ajustes desconocidos válidos.
 
 <a id="単体coreとostfpのtool付随文書を同じ草案で比較"></a>
 ## Comparar los documentos complementarios de Core independiente y OSTFP en un borrador

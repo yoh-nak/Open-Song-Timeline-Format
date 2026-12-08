@@ -1,4 +1,7 @@
 {
+  "The binding checkers accept one binding field for the selected form. They share the selector's saved reference checks, including an ordered version range, required operations and a settings value when settings are present. An invalid instance reports its array position. Valid unknown fields and settings values pass through unchanged.": "关联检查器对所选形式只接受一个关联字段。它与选择器共用已保存引用的检查规则，包括版本范围的顺序、必需操作，以及存在设置时所需的设置值。无效实例会报告其在数组中的位置。有效的未知字段和设置值保持原样。",
+  "保存済みTool参照を単体CoreとOSTFPで同じ規則で検査": "独立 Core 和 OSTFP 使用相同规则验证保存的工具引用",
+  "候補選択と付随文書の読み取りで参照の検査処理を共有した。単体CoreとOSTFPで、逆順の版範囲、必要な操作の欠落、値のない設定を同じ理由で拒否し、有効な未知の設定は保持する。": "候选选择与配套文档读取共用验证逻辑。独立 Core 和 OSTFP 会以相同的原因拒绝顺序颠倒的版本范围、缺失的必需操作和没有值的设置，并保留有效的未知设置。",
   "Both draft companions use the same instances array. A standalone companion binds to the exact Score SHA-256. An OSTFP companion binds to the enclosing Manifest project ID and is read through an optional metadata declaration with its own member digest. Hosts check unique instance IDs and verify the binding before using the settings. The examples match the distributed A path into the chorus demo. The OSTFP example is a JSON member to use in the reference fixture.": "两种配套文档草案共用 instances 数组。独立 Core 通过乐曲的精确 SHA-256 关联。OSTFP 通过包含该成员的 Manifest 项目 ID 关联，并通过带有成员摘要的可选 metadata 声明读取。宿主使用设置前验证实例 ID 唯一性和关联。示例与已发布的 A path into the chorus 演示匹配。OSTFP 示例是参考测试包中的 JSON 成员。",
   "Companion schema": "配套文档草案架构",
   "Standalone example": "独立 Core 示例",

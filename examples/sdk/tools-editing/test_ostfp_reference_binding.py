@@ -11,6 +11,8 @@ from zipfile import ZipFile
 
 from check import load_fixture_inputs, verify_saved
 from check_ostfp_reference import SdkError, inspect_package_reference
+from check_reference_binding import inspect_reference_binding
+from test_reference_binding import companion_bytes
 from test_saved_reference_persistence import (
     ATTACHMENT, EDITED_TITLE, JS_WRITER, LIMITS, fixture_reference, package_with_fixture_document, python_title_bytes, sdk,
 )
@@ -25,6 +27,39 @@ def fixture_payload(package):
 
 
 class PackageReferenceTests(unittest.TestCase):
+    def test_binding_checkers_share_saved_reference_validation(self):
+        core, _, package = load_fixture_inputs()
+        score = json.dumps(core).encode("utf-8")
+        payload, instances = fixture_payload(package)
+        original = json.loads(payload)
+        for changes, reason in (
+            ({"versionRange": {"minInclusive": "2.0.0", "maxExclusive": "1.0.0"}}, "nonempty minInclusive"),
+            ({"requiredOperations": []}, "requiredOperations"),
+            ({"settings": {"schema": "velocity-style/1"}}, "settings schema and value"),
+        ):
+            with self.subTest(changes=changes):
+                malformed = [instances[0] | changes]
+                packaged = package_with_fixture_document(package, json.dumps(original | {"instances": malformed}).encode())
+                for inspect, inputs in (
+                    (inspect_reference_binding, (score, companion_bytes(score, malformed))),
+                    (inspect_package_reference, (packaged,)),
+                ):
+                    with self.assertRaisesRegex(ValueError, rf"instances\[0\].*{reason}"):
+                        inspect(*inputs)
+        self.assertEqual(inspect_reference_binding(score, companion_bytes(score, instances))["instances"], instances)
+        self.assertEqual(inspect_package_reference(package_with_fixture_document(package, payload))["instances"], instances)
+
+    def test_mixed_binding_is_rejected_in_both_forms(self):
+        core, _, package = load_fixture_inputs()
+        score = json.dumps(core).encode("utf-8")
+        payload, instances = fixture_payload(package)
+        mixed = json.loads(payload) | json.loads(companion_bytes(score, instances))
+        raw = json.dumps(mixed).encode()
+        with self.assertRaisesRegex(ValueError, "only the standalone Score binding"):
+            inspect_reference_binding(score, raw)
+        with self.assertRaisesRegex(ValueError, "only the OSTFP project binding"):
+            inspect_package_reference(package_with_fixture_document(package, raw))
+
     def test_documented_companion_matches_the_demonstration_package_id(self):
         _, _, package = load_fixture_inputs()
         companion = Path(__file__).with_name("ostf-tool-companion-ostfp.example.json").read_bytes()

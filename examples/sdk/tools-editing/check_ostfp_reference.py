@@ -37,6 +37,8 @@ def inspect_package_reference(source):
     document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object, parse_constant=reject_constant)
     if not isinstance(document, dict) or type(document.get("companionVersion")) is not int or document["companionVersion"] != 1:
         raise ValueError("expected fixture companion version 1")
+    if "scoreSha256" in document:
+        raise ValueError("expected only the OSTFP project binding")
     project_id = document.get("projectId")
     if not isinstance(project_id, str) or not project_id:
         raise ValueError("expected a package projectId")

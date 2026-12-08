@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2731
+[All entries](PROGRESS.md) · 2701–2732
+
+<a id="保存済みtool参照を単体coreとostfpで同じ規則で検査"></a>
+## Validate saved Tool references consistently in standalone Core and OSTFP
+
+Candidate selection and companion readers now share validation. Standalone Core and OSTFP reject reversed version ranges, absent required operations and missing settings values for the same reasons, while retaining valid unknown settings.
 
 <a id="単体coreとostfpのtool付随文書を同じ草案で比較"></a>
 ## Compare standalone Core and OSTFP Tool companions in one draft

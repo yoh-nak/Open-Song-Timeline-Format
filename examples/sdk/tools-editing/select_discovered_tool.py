@@ -53,7 +53,8 @@ def identical_copies(winner, tied):
         return False
 
 
-def select_tool(candidates, reference, host, features, *, preferred_descriptor=None):
+def validate_saved_reference(reference):
+    """Check the portable fields and return the matcher for its version constraint."""
     if not isinstance(reference, dict):
         raise ValueError("expected a saved Tool reference object")
     tool_id = reference.get("toolId")
@@ -71,12 +72,20 @@ def select_tool(candidates, reference, host, features, *, preferred_descriptor=N
         for operation in operations
     ):
         raise ValueError("expected requiredOperations with operation and target")
-    schema = None
     if "settings" in reference:
         settings = reference["settings"]
         if not isinstance(settings, dict) or not isinstance(settings.get("schema"), str) or not settings["schema"] or "value" not in settings:
             raise ValueError("expected settings schema and value")
-        schema = settings["schema"]
+    return in_version_range
+
+
+def select_tool(candidates, reference, host, features, *, preferred_descriptor=None):
+    in_version_range = validate_saved_reference(reference)
+    tool_id = reference["toolId"]
+    instance_id = reference["instanceId"]
+    revision = reference["profileRevision"]
+    operations = reference["requiredOperations"]
+    schema = reference["settings"]["schema"] if "settings" in reference else None
 
     def supports(candidate, offered_features):
         if revision != 1 or revision not in host["revisions"]:
