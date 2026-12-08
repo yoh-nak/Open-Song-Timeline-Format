@@ -675,6 +675,8 @@ Saved track automation uses the original Score clock for gain in dB, pan and ste
 
 A saved Send can be previewed at the target Bus input, using its pre- or post-fader tap, saved gain and enable automation, and source channel mute. The selected Send remains separate from the direct track output. [Preview a saved Send at the Bus input](../../../MUSIC_GENERATION_ENGINE.md#preview-a-saved-send-at-the-bus-input)
 
+Several Sends from one Audio Track into the same Bus can be previewed together. The preview sums their enabled contributions before converting to PCM24. [Combine the track's Sends at one Bus input](../../../MUSIC_GENERATION_ENGINE.md#combine-sends-at-one-bus-input)
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

@@ -596,6 +596,24 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-id cue-pre --library SHARED_LIBRARY --output-wav cue-bus-input.wav
 ```
 
+<a id="combine-sends-at-one-bus-input"></a>
+
+### Combine the track’s Sends at one Bus input
+
+Use `--send-bus-id` to add this Audio Track’s saved Sends to the selected Bus. In the example, `cue-pre` and `cue-post` contribute at their own tap points and times. The disabled `cue-off` contributes zero. The command adds the gains for the shared device signal in floating point and converts the sum to PCM24 once. The WAV is this track’s contribution at the Bus input. The direct track output and the Bus’s own processing belong to separate stages.
+
+```mermaid
+flowchart LR
+    pre["cue-pre · pre-fader"] --> bus["Sum · cue-bus input"]
+    post["cue-post · post-fader"] --> bus
+    off["cue-off · disabled"] --> bus
+    bus --> wav["One PCM24 export"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-bus-id cue-bus --library SHARED_LIBRARY --output-wav combined-cue-bus-input.wav
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

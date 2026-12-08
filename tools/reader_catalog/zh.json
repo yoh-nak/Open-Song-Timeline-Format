@@ -1,4 +1,8 @@
 {
+  "Combine the track's Sends at one Bus input": "在同一个总线输入处合并轨道发送",
+  "Several Sends from one Audio Track into the same Bus can be previewed together. The preview sums their enabled contributions before converting to PCM24.": "可同时试听一条音频轨道发往同一总线的多个发送。试听在转换为 PCM24 前合并已启用的各路贡献。",
+  "同じバスに入るトラックのセンドを合算する": "合并音频轨道发往同一总线的发送",
+  "プリ／ポストフェーダーの両センドを同じバス入力で合算し、無効なセンドの寄与はゼロにした。テンポ変更を含む375フレームを独立計算と照合し、225フレームの区間出力も全体の対応部分とPCM24の1単位以内で一致した。": "在同一总线输入合并推子前和推子后发送，禁用的发送贡献为零。使用独立计算核对包含速度变化的 375 帧。225 帧选区与完整输出的相应部分在一个 PCM24 单位内一致。",
   "Preview a saved Send at the Bus input": "在总线输入处试听已保存的发送",
   "A saved Send can be previewed at the target Bus input, using its pre- or post-fader tap, saved gain and enable automation, and source channel mute. The selected Send remains separate from the direct track output.": "可以在目标总线的输入处试听已保存的发送。试听会应用其推子前或推子后取样点、增益与启用自动化，以及源声道的静音。所选发送与轨道直接输出保持为不同路径。",
   "保存済みセンドをバスの入力で試聴する": "在总线输入处试听已保存的发送",

@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAudioTrackSendBus": {
+    "status": "same-track-send-sum-at-bus-input-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "8ac066f7df06c5bbe8811f9edbf3c3cea4e487c8",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-audio-track-sends.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "The Windows Send test compared 375 stereo PCM24 frames with an independent calculation of two saved Sends from the same channel. It verified the pre-/post-fader selections, mute, gain and enable automation, zero contribution from the disabled Send, and a single PCM conversion. The 225-frame subrange matched within one PCM unit and the request with no Send to its named destination wrote no WAV. The input OSTFP remained exact.",
+    "priorCI": "The six Portable DSP standalone, WAV and distribution jobs in run 47985208476 were in progress at the checkpoint.",
+    "pending": "Hosted Send-sum verification is pending. This preview sums Sends from one selected Audio Track and ends at the Bus input. Formal release held.",
+    "next": "Verify hosted checks. Then support independently selected source tracks with different saved gain devices feeding a common Bus. Preserve each native processor state and sum the resulting contributions on a shared Score frame grid before PCM export. Review the built-in graph and host routing test for multi-source requirements."
+  },
   "savedPortableGainAudioTrackSend": {
     "status": "saved-send-preview-at-target-bus-input-verified-on-windows",
     "branch": "develop",

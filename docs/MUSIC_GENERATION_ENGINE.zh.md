@@ -573,6 +573,24 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-id cue-pre --library SHARED_LIBRARY --output-wav cue-bus-input.wav
 ```
 
+<a id="combine-sends-at-one-bus-input"></a>
+
+### 在同一个总线输入处合并轨道发送
+
+使用 `--send-bus-id` 可合并此音频轨道发往所选总线的已保存发送。示例中，`cue-pre` 和 `cue-post` 在各自的取样点和有效区间贡献信号。禁用的 `cue-off` 贡献为零。命令以浮点数合并共用设备信号的各路增益，只在写入时将总和转换为 PCM24。WAV 包含此轨道对总线输入的贡献。轨道直接输出和总线内部处理属于独立阶段。
+
+```mermaid
+flowchart LR
+    pre["cue-pre · 推子前"] --> bus["合并 · cue-bus 输入"]
+    post["cue-post · 推子后"] --> bus
+    off["cue-off · 已禁用"] --> bus
+    bus --> wav["一次 PCM24 转换"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-bus-id cue-bus --library SHARED_LIBRARY --output-wav combined-cue-bus-input.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

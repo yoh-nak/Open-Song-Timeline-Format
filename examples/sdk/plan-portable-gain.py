@@ -7,7 +7,7 @@ from bisect import bisect_right
 from fractions import Fraction
 from io import BytesIO
 import json
-from math import ceil
+from math import ceil, fsum
 from pathlib import Path
 import sys
 import wave
@@ -431,8 +431,23 @@ def prepare_send_levels(production, channel_id, send_id, score, plan, source_tic
                           "sendEnabled": send["enabled"], "sendAutomationLaneIds": [lane["id"] for lane in lanes.values()]}
 
 
+def prepare_send_bus_levels(production, channel_id, bus_id, score, plan, source_ticks):
+    channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
+    send_ids = [row["id"] for row in channel.get("sends", []) if row["targetChannelId"] == bus_id]
+    if not send_ids:
+        raise ValueError("The selected Audio Track has no saved Sends to the target Bus.")
+    paths = [prepare_send_levels(production, channel_id, send_id, score, plan, source_ticks) for send_id in send_ids]
+
+    def levels(frame):
+        gains = [evaluate(frame) for evaluate, _ in paths]
+        return tuple(fsum(values) for values in zip(*gains, strict=True))
+
+    return levels, {"tapPoint": "busInput", "targetChannelId": bus_id,
+                    "directOutputChannelId": channel.get("outputChannelId"), "sends": [tap for _, tap in paths]}
+
+
 def render_audio_track_gain(archive, lane_id, channel_id, library, destination, source_ticks, *, post_fader=False,
-                            send_id=None):
+                            send_id=None, send_bus_id=None):
     project = open_gain_project(archive)
     first, last = source_ticks
     plan = compile_gain_plan(project, lane_id, first, last, audio_channel_id=channel_id)
@@ -443,7 +458,9 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
     score = project.score.original.copy_bytes()
     channel_levels = None
     tap = {"tapPoint": "preFader"}
-    if send_id is not None:
+    if send_bus_id is not None:
+        channel_levels, tap = prepare_send_bus_levels(production, channel_id, send_bus_id, score, plan, source_ticks)
+    elif send_id is not None:
         channel_levels, tap = prepare_send_levels(production, channel_id, send_id, score, plan, source_ticks)
     elif post_fader:
         channel_levels, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks)
@@ -499,6 +516,7 @@ def main():
     tap = parser.add_mutually_exclusive_group()
     tap.add_argument("--post-fader", action="store_true", help="Apply saved Audio Track gain, pan and mute after its gain device.")
     tap.add_argument("--send-id", help="Preview one saved Audio Track Send at the input to its target Bus.")
+    tap.add_argument("--send-bus-id", help="Sum the selected Audio Track's saved Sends to this Bus input.")
     parser.add_argument("--library", type=Path, help="Installed Portable DSP C shared library for audio rendering.")
     parser.add_argument("--output-wav", type=Path, help="New WAV for the processed audio.")
     args = parser.parse_args()
@@ -506,6 +524,8 @@ def main():
         parser.error("--post-fader requires --audio-track-id")
     if args.send_id is not None and args.audio_track_id is None:
         parser.error("--send-id requires --audio-track-id")
+    if args.send_bus_id is not None and args.audio_track_id is None:
+        parser.error("--send-bus-id requires --audio-track-id")
     if args.audio_region_id is not None:
         if args.library is None or args.output_wav is None or args.track_id is not None:
             parser.error("--audio-region-id requires --library and --output-wav and excludes --track-id")
@@ -524,7 +544,8 @@ def main():
                                               args.output_wav, source_ticks=args.source_ticks)
         elif args.audio_track_id is not None:
             result = render_audio_track_gain(archive, args.lane_id, args.audio_track_id, args.library, args.output_wav,
-                                             args.source_ticks, post_fader=args.post_fader, send_id=args.send_id)
+                                             args.source_ticks, post_fader=args.post_fader, send_id=args.send_id,
+                                             send_bus_id=args.send_bus_id)
         else:
             result = prepare_gain_plan(archive, args.lane_id, *args.source_ticks, track_id=args.track_id)
     except (OSError, ValueError, SdkError, RuntimeError, MemoryError, EOFError, wave.Error) as error:

@@ -1,4 +1,6 @@
 {
+  "同じバスに入るトラックのセンドを合算する": "Sum an Audio Track's Sends into the same Bus",
+  "プリ／ポストフェーダーの両センドを同じバス入力で合算し、無効なセンドの寄与はゼロにした。テンポ変更を含む375フレームを独立計算と照合し、225フレームの区間出力も全体の対応部分とPCM24の1単位以内で一致した。": "Combined the pre- and post-fader Sends at the same Bus input, with zero contribution from the disabled Send. An independent calculation covered 375 frames through the tempo change. The 225-frame selection matched the same part of the full export within one PCM24 unit.",
   "保存済みセンドをバスの入力で試聴する": "Preview a saved Send at the Bus input",
   "保存されたプリ／ポストフェーダーの位置とセンド音量を使い、バスへ入る信号を書き出した。送信元ミュート、センドの有効状態、テンポ変更をまたぐセンド音量を確認した。トラックの直接出力はセンドのない場合と一致した。": "Exported the signal entering the Bus using the saved pre- or post-fader tap and Send gain. Checked source mute, Send enable and the Send gain through a tempo change. The direct track output matched the project without the Sends.",
   "トラックの音量・パン・ミュートのオートメーションを試聴する": "Audition track gain, pan and mute automation",

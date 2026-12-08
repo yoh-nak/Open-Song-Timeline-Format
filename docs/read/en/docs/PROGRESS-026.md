@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2562
+[All entries](PROGRESS.md) · 2501–2563
+
+<a id="同じバスに入るトラックのセンドを合算する"></a>
+## Sum an Audio Track's Sends into the same Bus
+
+Combined the pre- and post-fader Sends at the same Bus input, with zero contribution from the disabled Send. An independent calculation covered 375 frames through the tempo change. The 225-frame selection matched the same part of the full export within one PCM24 unit.
 
 <a id="保存済みセンドをバスの入力で試聴する"></a>
 ## Preview a saved Send at the Bus input

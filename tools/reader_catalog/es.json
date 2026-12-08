@@ -1,4 +1,8 @@
 {
+  "Combine the track's Sends at one Bus input": "Combinar los envíos de la pista en una entrada de bus",
+  "Several Sends from one Audio Track into the same Bus can be previewed together. The preview sums their enabled contributions before converting to PCM24.": "Se pueden escuchar juntos varios envíos de una misma pista de audio al mismo bus. La escucha suma las contribuciones habilitadas antes de convertir a PCM24.",
+  "同じバスに入るトラックのセンドを合算する": "Sumar los envíos de una pista hacia el mismo bus",
+  "プリ／ポストフェーダーの両センドを同じバス入力で合算し、無効なセンドの寄与はゼロにした。テンポ変更を含む375フレームを独立計算と照合し、225フレームの区間出力も全体の対応部分とPCM24の1単位以内で一致した。": "Se sumaron los envíos prefader y posfader en la misma entrada de bus, con contribución cero del envío desactivado. Un cálculo independiente cubrió 375 fotogramas durante el cambio de tempo. La selección de 225 fotogramas coincidió con la exportación completa dentro de una unidad PCM24.",
   "Preview a saved Send at the Bus input": "Escuchar un envío guardado en la entrada del bus",
   "A saved Send can be previewed at the target Bus input, using its pre- or post-fader tap, saved gain and enable automation, and source channel mute. The selected Send remains separate from the direct track output.": "Se puede escuchar un envío guardado en la entrada de su bus de destino aplicando la toma prefader o posfader, la automatización guardada de ganancia y activación, y el silencio del canal de origen. El envío seleccionado sigue una ruta separada de la salida directa de la pista.",
   "保存済みセンドをバスの入力で試聴する": "Escuchar un envío guardado en la entrada del bus",

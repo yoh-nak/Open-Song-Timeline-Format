@@ -675,6 +675,8 @@ Audio Trackの試聴では、通常のネイティブクリップをそれぞれ
 
 保存済みのセンドは、送信先バスの入力で試聴できる。プリ／ポストフェーダーの位置、センドの音量と有効状態のオートメーション、送信元チャンネルのミュートを反映する。選択したセンドとトラックの直接出力は別経路になる。 [保存済みセンドをバスの入力で試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#preview-a-saved-send-at-the-bus-input)
 
+1つのAudio Trackから同じバスへ向かう複数のセンドをまとめて試聴できる。有効な各センドを合算してからPCM24へ変換する。 [同じバスへ送るセンドを合算して試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#combine-sends-at-one-bus-input)
+
 Phraseの試聴では、Coreの先頭を1小節目とするSource Barを指定できます。アプリは有理数のテンポ計算をその小節の先頭からやり直してからサンプルフレームに丸め、指定区間をまたぐノートを拒否します。Windowsでは、テンポ変更を含む6/8の小節を、1ブロック257フレームと4096フレームで処理し、同じ90000フレームのステレオWAVが得られました。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
 アプリは同じ小節のノートイベントを、ローカルPortable DSP MCPの正弦波ボイスプールへ送れます。WindowsではMCPと直接レンダラーのWAVが完全に一致し、元のScoreと既存WAVを保持しました。選択区間が空の場合は出力を作りませんでした。 [MCPで試聴する例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

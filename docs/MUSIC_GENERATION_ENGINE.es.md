@@ -573,6 +573,24 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-id cue-pre --library SHARED_LIBRARY --output-wav cue-bus-input.wav
 ```
 
+<a id="combine-sends-at-one-bus-input"></a>
+
+### Combinar los envíos de la pista en una entrada de bus
+
+Usa `--send-bus-id` para sumar los envíos guardados de esta pista al bus seleccionado. En el ejemplo, `cue-pre` y `cue-post` contribuyen desde sus propias tomas y en sus intervalos activos. El envío `cue-off` está desactivado y aporta cero. El comando suma en coma flotante las ganancias de la señal compartida del dispositivo y convierte el resultado a PCM24 una sola vez. El WAV contiene la contribución de esta pista a la entrada del bus. La salida directa y el procesamiento interno del bus son etapas separadas.
+
+```mermaid
+flowchart LR
+    pre["cue-pre · prefader"] --> bus["Suma · entrada de cue-bus"]
+    post["cue-post · posfader"] --> bus
+    off["cue-off · desactivado"] --> bus
+    bus --> wav["Una exportación PCM24"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-bus-id cue-bus --library SHARED_LIBRARY --output-wav combined-cue-bus-input.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

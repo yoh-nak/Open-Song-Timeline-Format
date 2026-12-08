@@ -606,6 +606,24 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-id cue-pre --library SHARED_LIBRARY --output-wav cue-bus-input.wav
 ```
 
+<a id="combine-sends-at-one-bus-input"></a>
+
+### 同じバスへ送るセンドを合算して試聴する
+
+`--send-bus-id` を指定すると、このAudio Trackから選んだバスへ向かう保存済みセンドを合算できます。例では `cue-pre` と `cue-post` を、それぞれの取り出し位置と有効な区間で合算します。無効な `cue-off` の寄与はゼロです。共通のデバイス出力に対する各経路のゲインを浮動小数点で合算し、出力時に一度だけPCM24に変換します。WAVに入るのは、このトラックからバスの入力へ送る信号です。トラックの直接出力とバス内部の処理は別の段階です。
+
+```mermaid
+flowchart LR
+    pre["cue-pre · フェーダー前"] --> bus["合算 · cue-busの入力"]
+    post["cue-post · フェーダー後"] --> bus
+    off["cue-off · 無効"] --> bus
+    bus --> wav["PCM24へ一度だけ変換"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-bus-id cue-bus --library SHARED_LIBRARY --output-wav combined-cue-bus-input.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

@@ -759,6 +759,44 @@ def check_audio_track_gain(library, directory, lane):
     assert not no_match.exists() and send_project.read_bytes() == send_original
     print("Saved Sends retained the pre/post tap, automated enable and gain, and separate direct output across 375 frames.")
 
+    combined = directory / "cue-bus-input.wav"
+    report = json.loads(subprocess.check_output([
+        *command("recording-track", 1, 9, combined, send_project), "--send-bus-id", "cue-bus",
+    ], timeout=40))
+    assert (report["tapPoint"], report["targetChannelId"], report["directOutputChannelId"]) == (
+        "busInput", "cue-bus", "master",
+    )
+    assert [(row["sendId"], row["tapPoint"]) for row in report["sends"]] == [
+        ("cue-pre", "preFader"), ("cue-post", "postFader"), ("cue-off", "preFader"),
+    ]
+    combined_samples = samples(combined, 375)
+    for i in range(375):
+        position = (i + 54) * 7
+        tick = Fraction(position, 375) if position < 1500 else 4 + Fraction(position - 1500, 300)
+        phase = Fraction(3, 7) if i < 374 else 0
+        raw_gain = Fraction(1, 4) + Fraction(3, 40) * tick
+        raw = (256 * (4096 + 7 * (i + phase)) * raw_gain, 256 * (-8192 + 14 * (i + phase)) * raw_gain)
+        if tick < 2 or 7 <= tick < 8:
+            expected = (0, 0)
+        else:
+            pre_gain = 2 ** float((tick - 8) / 5) if 3 <= tick < 5 or 6 <= tick < 7 else int(tick >= 8)
+            fader = 2 ** float((tick - 6) / 4) if tick < 6 else 1
+            balance = float(max(Fraction(-1, 2), min(Fraction(1, 2), (tick - 3) / 5 - Fraction(1, 2))))
+            expected = (raw[0] * (pre_gain + fader * (1 - max(0, balance)) / 2),
+                        raw[1] * (pre_gain + fader * (1 + min(0, balance)) / 2))
+        assert all(abs(value - target) <= 1 for value, target in
+                   zip(combined_samples[2 * i:2 * i + 2], expected, strict=True)), i
+    selected_mix = directory / "cue-bus-input-selection.wav"
+    subprocess.check_output([
+        *command("recording-track", 3, 8, selected_mix, send_project), "--send-bus-id", "cue-bus",
+    ], timeout=40)
+    assert all(abs(a - b) <= 1 for a, b in zip(samples(selected_mix, 225), combined_samples[214:664], strict=True))
+    denied = subprocess.run([*command("recording-track", 1, 9, no_match, send_project), "--send-bus-id", "master"],
+                            capture_output=True, timeout=35)
+    assert denied.returncode and b"no saved Sends to the target Bus" in denied.stderr, denied
+    assert not no_match.exists() and send_project.read_bytes() == send_original
+    print("Combined Sends matched 375 frames before PCM conversion, including mute, a disabled Send, and the 225-frame slice.")
+
 
 def check(library, inspector):
     script = HERE / "plan-portable-gain.py"

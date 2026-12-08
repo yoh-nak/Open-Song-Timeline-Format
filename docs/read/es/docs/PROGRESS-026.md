@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2562
+[Todos los registros](PROGRESS.md) · 2501–2563
+
+<a id="同じバスに入るトラックのセンドを合算する"></a>
+## Sumar los envíos de una pista hacia el mismo bus
+
+Se sumaron los envíos prefader y posfader en la misma entrada de bus, con contribución cero del envío desactivado. Un cálculo independiente cubrió 375 fotogramas durante el cambio de tempo. La selección de 225 fotogramas coincidió con la exportación completa dentro de una unidad PCM24.
 
 <a id="保存済みセンドをバスの入力で試聴する"></a>
 ## Escuchar un envío guardado en la entrada del bus
