@@ -1,4 +1,8 @@
 {
+  "The master preview can also combine multiple selected Buses that route directly to the same master. Each Bus keeps its own device and fader processing. The aligned Bus outputs are summed before the shared master controls and PCM conversion.": "试听可合计直接连接到同一主控的多条选定总线。各总线分别应用自己的设备及推子，再将对齐的总线输出相加，最后应用主控设置并转换为 PCM。",
+  "Two-Bus example": "双总线示例",
+  "各バスの保存済みデバイスとフェーダーを個別に処理し、フレーム位置をそろえて合算してからマスター設定を適用する。": "各总线先应用已保存的设备和推子，再对齐帧位置并相加，最后应用主控设置。",
+  "複数のバスを一つのマスターで試聴する": "在同一主控试听多条总线",
   "Master output example": "主控输出示例",
   "to follow the selected Bus's direct route to a device-free master of matching width. The preview applies both sets of saved channel controls and exports the selected Bus contribution at the master output.": "可沿所选总线的直接路由连接到声道数相同且无设备的主控。试听应用两级通道控制，并从主控输出导出所选总线的信号。",
   "バスの保存済み直接出力先をたどり、マスターの音量、左右バランス、ミュートを適用した信号をWAVへ書き出せる。": "试听沿总线保存的直接输出路由，应用主控的增益、立体声平衡和静音后导出 WAV。",

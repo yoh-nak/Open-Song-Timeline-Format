@@ -639,6 +639,7 @@ flowchart LR
     mix --> device["保存済みのバスゲインデバイス"] --> fader["バスの音量 · 左右バランス · ミュート"] --> output["フェーダー後のPCM24 WAV"]
     mix -.-> fader
     fader --> master["マスターの音量 · 左右バランス · ミュート"] --> masterWav["マスター出力のWAV"]
+    second["2つ目のバスの出力"] --> master
 ```
 
 ```sh
@@ -655,6 +656,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-sourc
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --bus-direct-source recording-track lead-gain-envelope --bus-gain-lane cue-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav selected-bus-master.wav
+```
+
+2つのバスを合わせるときは、経路ごとに `--master-bus-source` または `--master-bus-direct-source` でバスとオーディオトラックを選びます。バスのゲインデバイスは `--master-bus-gain-lane` で指定します。処理済みのバス出力を同じフレーム位置で合算し、マスター設定を適用してPCM24に書き出します。 [2つのバスのサンプル](../examples/sdk/portable-gain-master-two-buses.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-two-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav two-buses-master.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

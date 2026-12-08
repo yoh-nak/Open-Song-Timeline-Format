@@ -606,6 +606,7 @@ flowchart LR
     mix --> device["Dispositivo de ganancia guardado"] --> fader["Nivel · balance · silencio del bus"] --> output["WAV PCM24 posfader"]
     mix -.-> fader
     fader --> master["Nivel · balance · silencio del máster"] --> masterWav["WAV de la contribución al máster"]
+    second["Salida del segundo bus"] --> master
 ```
 
 ```sh
@@ -622,6 +623,12 @@ Para oír la contribución seleccionada en el máster, usa el ejemplo de máster
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --bus-direct-source recording-track lead-gain-envelope --bus-gain-lane cue-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav selected-bus-master.wav
+```
+
+Para sumar dos buses, usa `--master-bus-source` o `--master-bus-direct-source` para seleccionar el bus y la pista de cada ruta. Usa `--master-bus-gain-lane` para cada dispositivo guardado. La escucha alinea y suma los buses procesados antes de aplicar el máster y exportar PCM24. [Ejemplo con dos buses](../examples/sdk/portable-gain-master-two-buses.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-two-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav two-buses-master.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

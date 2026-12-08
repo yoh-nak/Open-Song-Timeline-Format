@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2568
+[All entries](PROGRESS.md) · 2501–2569
+
+<a id="複数のバスを一つのマスターで試聴する"></a>
+## Preview multiple Buses at one master
+
+Each Bus runs its saved device and fader, then the aligned signals are summed before applying the master controls. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="選んだバスをマスター出力で試聴する"></a>
 ## Preview the selected Bus at the master output

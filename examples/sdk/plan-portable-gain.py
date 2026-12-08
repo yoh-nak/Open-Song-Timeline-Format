@@ -546,16 +546,14 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
     return report | {"audioResult": result}
 
 
-def render_multi_source_bus(archive, bus_id, sources, library, destination, source_ticks, *, post_fader=False,
-                            bus_gain_lane=None, direct_sources=(), master_output=False):
+def prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, remaining_bytes, *,
+                    post_fader=False, bus_gain_lane=None):
     sends = dict(sources)
     direct = dict(direct_sources)
     if not (sends or direct) or len(sends) != len(sources) or len(direct) != len(direct_sources):
         raise ValueError("Select each Audio Track once per route with its saved gain lane.")
     if any(sends[channel_id] != direct[channel_id] for channel_id in sends.keys() & direct.keys()):
         raise ValueError("Select the same saved gain lane for both routes from one Audio Track.")
-    project = open_gain_project(archive)
-    remaining_bytes = LIMITS.max_expanded_bytes
     tracks = []
     for channel_id, lane_id in (sends | direct).items():
         report, contributions, levels, remaining_bytes = prepare_audio_track_gain(
@@ -568,17 +566,11 @@ def render_multi_source_bus(archive, bus_id, sources, library, destination, sour
     if any((report["gainPlan"]["sampleRateHz"], report["gainPlan"]["channels"], report["timelineStartFrame"],
             report["timelineEndFrame"]) != grid for report, _, _ in tracks[1:]):
         raise ValueError("All Audio Track routes must share the same Score frame grid and channel width.")
-    helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
-    sys.path.insert(0, str(helpers))
-    from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm24_wav, write_pcm24_samples
-    from portable_dsp_gain_plan_wav import prepare_gain_plan_stream
-
     rate, channels, _, end = grid
     tap = {"tapPoint": "busInput", "targetChannelId": bus_id}
     bus_levels = None
-    master_levels = None
     bus_plan = None
-    if post_fader or master_output or bus_gain_lane is not None:
+    if post_fader or bus_gain_lane is not None:
         production = read_gain_document(project, "productionSession")
         bus = only([row for row in production["channels"] if row["id"] == bus_id and row["kind"] == "bus"],
                    "selected Bus")
@@ -590,42 +582,98 @@ def render_multi_source_bus(archive, bus_id, sources, library, destination, sour
                 raise ValueError("The saved Bus gain graph must share the Score frame grid of its input routes.")
             tap |= {"tapPoint": "busPreFader", "busGainPlan": bus_plan}
         elif bus["deviceIds"]:
-            raise ValueError("Select the saved Bus device gain lane with --bus-gain-lane.")
-    if post_fader or master_output:
+            raise ValueError("Select the saved Bus device gain lane with --bus-gain-lane or --master-bus-gain-lane.")
+    if post_fader:
         score = project.score.original.copy_bytes()
         bus_levels, mixer = prepare_channel_levels(production, bus_id, score, plan, source_ticks)
         tap |= mixer | {"tapPoint": "busOutput", "outputChannelId": bus.get("outputChannelId")}
-    if master_output:
-        master = only([row for row in production["channels"] if row["kind"] == "master"], "saved master channel")
-        if bus.get("outputChannelId") != master["id"]:
-            raise ValueError("The selected Bus must route directly to the master channel.")
-        if master["audioChannels"] != channels or master["deviceIds"]:
-            raise ValueError("Master preview requires a matching channel width and an empty master device chain.")
-        master_levels, mixer = prepare_channel_levels(production, master["id"], score, plan, source_ticks)
-        tap |= {"tapPoint": "masterOutput", "masterChannelId": master["id"], "masterMixer": mixer}
+    tap["sources"] = [report for report, _, _ in tracks]
+    return (tap, grid, bus_levels, tracks), remaining_bytes
+
+
+def bus_audio_blocks(library, prepared, block_frames):
+    from portable_dsp_gain_plan_wav import prepare_gain_plan_stream
+
+    tap, (rate, channels, start, _), bus_levels, tracks = prepared
+    with ExitStack() as stack:
+        processor = None
+        if "busGainPlan" in tap:
+            prepare = prepare_gain_plan_stream(library, tap["busGainPlan"])
+            processor = stack.enter_context(prepare(sample_rate_hz=rate, max_block_frames=block_frames,
+                                                    channels=channels))
+        streams = [stack.enter_context(closing(gain_audio_blocks(
+            library, report["gainPlan"], start, contributions, levels))) for report, contributions, levels in tracks]
+        for index, aligned in enumerate(zip(*streams, strict=True)):
+            mixed = [fsum(values) for values in zip(*aligned, strict=True)]
+            if processor is not None:
+                mixed = array("f", mixed)
+                processor.process(mixed)
+            if bus_levels is not None:
+                mixed = apply_channel_levels(mixed, channels, start + index * block_frames, bus_levels)
+            yield mixed
+
+
+def prepare_master_levels(project, buses, source_ticks):
+    rate, channels, _, _ = buses[0][1]
+    production = read_gain_document(project, "productionSession")
+    master = only([row for row in production["channels"] if row["kind"] == "master"], "saved master channel")
+    if any(bus[0].get("outputChannelId") != master["id"] for bus in buses):
+        raise ValueError("The selected Bus must route directly to the master channel.")
+    if master["audioChannels"] != channels or master["deviceIds"]:
+        raise ValueError("Master preview requires a matching channel width and an empty master device chain.")
+    levels, mixer = prepare_channel_levels(production, master["id"], project.score.original.copy_bytes(),
+                                           {"sampleRateHz": rate, "channels": channels}, source_ticks)
+    return levels, {"tapPoint": "masterOutput", "masterChannelId": master["id"], "masterMixer": mixer}
+
+
+def write_bus_outputs(library, destination, buses, master_levels=None):
+    helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
+    sys.path.insert(0, str(helpers))
+    from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm24_wav, write_pcm24_samples
+
+    rate, channels, start, end = buses[0][1]
     with new_pcm24_wav(destination, channels=channels, rate=rate, frames=end - start) as output:
         with ExitStack() as stack:
-            processor = None
-            if bus_plan is not None:
-                prepare = prepare_gain_plan_stream(library, bus_plan)
-                processor = stack.enter_context(prepare(sample_rate_hz=rate, max_block_frames=DEFAULT_BLOCK_FRAMES,
-                                                        channels=channels))
-            streams = [stack.enter_context(closing(gain_audio_blocks(
-                library, report["gainPlan"], start, contributions, levels))) for report, contributions, levels in tracks]
+            streams = [stack.enter_context(closing(bus_audio_blocks(library, bus, DEFAULT_BLOCK_FRAMES))) for bus in buses]
             for index, aligned in enumerate(zip(*streams, strict=True)):
-                block_start = start + index * DEFAULT_BLOCK_FRAMES
-                mixed = [fsum(values) for values in zip(*aligned, strict=True)]
-                if processor is not None:
-                    mixed = array("f", mixed)
-                    processor.process(mixed)
-                if bus_levels is not None:
-                    mixed = apply_channel_levels(mixed, channels, block_start, bus_levels)
+                mixed = aligned[0] if len(aligned) == 1 else [fsum(values) for values in zip(*aligned, strict=True)]
                 if master_levels is not None:
-                    mixed = apply_channel_levels(mixed, channels, block_start, master_levels)
+                    mixed = apply_channel_levels(mixed, channels, start + index * DEFAULT_BLOCK_FRAMES, master_levels)
                 write_pcm24_samples(output, mixed)
-    return tap | {"sources": [report for report, _, _ in tracks],
-            "timelineStartFrame": start, "timelineEndFrame": end,
+    return {"timelineStartFrame": start, "timelineEndFrame": end,
             "audioResult": {"sampleRateHz": rate, "channels": channels, "sampleBits": 24, "outputFrames": end - start}}
+
+
+def render_multi_source_bus(archive, bus_id, sources, library, destination, source_ticks, *, post_fader=False,
+                            bus_gain_lane=None, direct_sources=(), master_output=False):
+    project = open_gain_project(archive)
+    bus, _ = prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, LIMITS.max_expanded_bytes,
+                             post_fader=post_fader or master_output, bus_gain_lane=bus_gain_lane)
+    master_levels, master_report = prepare_master_levels(project, [bus], source_ticks) if master_output else (None, {})
+    return bus[0] | master_report | write_bus_outputs(library, destination, [bus], master_levels)
+
+
+def render_master_mix(archive, sources, direct_sources, gain_lanes, library, destination, source_ticks):
+    source_buses = {}
+    for selections, route in ((sources, "sources"), (direct_sources, "direct_sources")):
+        for bus_id, channel_id, lane_id in selections:
+            group = source_buses.setdefault(bus_id, {"sources": [], "direct_sources": []})
+            group[route].append((channel_id, lane_id))
+    bus_gains = dict(gain_lanes)
+    if len(bus_gains) != len(gain_lanes) or bus_gains.keys() - source_buses.keys():
+        raise ValueError("Select at most one gain lane for each included Bus.")
+    project = open_gain_project(archive)
+    remaining_bytes = LIMITS.max_expanded_bytes
+    buses = []
+    for bus_id, group in source_buses.items():
+        bus, remaining_bytes = prepare_bus_mix(project, bus_id, **group, source_ticks=source_ticks,
+                                               remaining_bytes=remaining_bytes, post_fader=True,
+                                               bus_gain_lane=bus_gains.get(bus_id))
+        if buses and bus[1] != buses[0][1]:
+            raise ValueError("All Buses must share the same Score frame grid and channel width.")
+        buses.append(bus)
+    master_levels, master_report = prepare_master_levels(project, buses, source_ticks)
+    return master_report | {"buses": [bus[0] for bus in buses]} | write_bus_outputs(library, destination, buses, master_levels)
 
 
 def main():
@@ -644,6 +692,12 @@ def main():
     parser.add_argument("--bus-direct-source", action="append", nargs=2, metavar=("CHANNEL_ID", "LANE_ID"),
                         help="Select a track's saved direct output to the Bus and its device gain lane.")
     parser.add_argument("--bus-gain-lane", help="Apply this saved Bus gain device to the aligned Sends before the fader.")
+    parser.add_argument("--master-bus-source", action="append", nargs=3, metavar=("BUS_ID", "CHANNEL_ID", "LANE_ID"),
+                        help="Include a track's saved Sends to this Bus in the master preview.")
+    parser.add_argument("--master-bus-direct-source", action="append", nargs=3, metavar=("BUS_ID", "CHANNEL_ID", "LANE_ID"),
+                        help="Include a track's saved direct output to this Bus in the master preview.")
+    parser.add_argument("--master-bus-gain-lane", action="append", nargs=2, metavar=("BUS_ID", "LANE_ID"),
+                        help="Apply the saved gain device on this Bus before it feeds the master.")
     tap = parser.add_mutually_exclusive_group()
     tap.add_argument("--post-fader", action="store_true", help="Apply saved gain, pan and mute after the Audio Track device or Bus sum.")
     tap.add_argument("--master-output", action="store_true", help="Follow the selected Bus to the master and apply both sets of saved mixer controls.")
@@ -652,7 +706,16 @@ def main():
     parser.add_argument("--library", type=Path, help="Installed Portable DSP C shared library for audio rendering.")
     parser.add_argument("--output-wav", type=Path, help="New WAV for the processed audio.")
     args = parser.parse_args()
-    if args.bus_mix_id is not None:
+    master_mix = args.master_bus_source or args.master_bus_direct_source
+    if master_mix:
+        if (not args.master_output or args.bus_mix_id is not None or args.audio_track_id is not None
+                or args.audio_region_id is not None or args.bus_source or args.bus_direct_source
+                or args.bus_gain_lane is not None or args.lane_id is not None or args.track_id is not None
+                or args.library is None or args.output_wav is None or args.source_ticks is None):
+            parser.error("Master Bus sources require --master-output, --library, --output-wav and --source-ticks in their own mix.")
+    elif args.master_bus_gain_lane:
+        parser.error("--master-bus-gain-lane requires a master Bus source.")
+    elif args.bus_mix_id is not None:
         if (not (args.bus_source or args.bus_direct_source) or args.lane_id is not None or args.track_id is not None or args.library is None
                 or args.output_wav is None or args.source_ticks is None):
             parser.error("--bus-mix-id requires a Send or direct source, --library, --output-wav and --source-ticks, without a positional lane or --track-id")
@@ -660,8 +723,8 @@ def main():
         parser.error("provide a saved gain lane, or select a Bus and its sources with --bus-mix-id")
     if args.post_fader and args.audio_track_id is None and args.bus_mix_id is None:
         parser.error("--post-fader requires --audio-track-id or --bus-mix-id")
-    if args.master_output and args.bus_mix_id is None:
-        parser.error("--master-output requires --bus-mix-id")
+    if args.master_output and args.bus_mix_id is None and not master_mix:
+        parser.error("--master-output requires --bus-mix-id or master Bus sources")
     if args.send_id is not None and args.audio_track_id is None:
         parser.error("--send-id requires --audio-track-id")
     if args.send_bus_id is not None and args.audio_track_id is None:
@@ -672,14 +735,17 @@ def main():
     elif args.audio_track_id is not None:
         if args.library is None or args.output_wav is None or args.source_ticks is None or args.track_id is not None:
             parser.error("--audio-track-id requires --library, --output-wav and --source-ticks and excludes --track-id")
-    elif args.bus_mix_id is None and (args.library is not None or args.output_wav is not None):
+    elif args.bus_mix_id is None and not master_mix and (args.library is not None or args.output_wav is not None):
         parser.error("--library and --output-wav require an audio or Bus rendering mode")
     elif args.source_ticks is None:
         parser.error("supply --source-ticks or --audio-region-id")
     try:
         with args.project.open("rb") as source:
             archive = source.read(LIMITS.max_archive_bytes + 1)
-        if args.audio_region_id is not None:
+        if master_mix:
+            result = render_master_mix(archive, args.master_bus_source or (), args.master_bus_direct_source or (),
+                                       args.master_bus_gain_lane or (), args.library, args.output_wav, args.source_ticks)
+        elif args.audio_region_id is not None:
             result = render_audio_region_gain(archive, args.lane_id, args.audio_region_id, args.library,
                                               args.output_wav, source_ticks=args.source_ticks)
         elif args.audio_track_id is not None:

@@ -1,4 +1,6 @@
 {
+  "各バスの保存済みデバイスとフェーダーを個別に処理し、フレーム位置をそろえて合算してからマスター設定を適用する。": "Each Bus runs its saved device and fader, then the aligned signals are summed before applying the master controls.",
+  "複数のバスを一つのマスターで試聴する": "Preview multiple Buses at one master",
   "バスの保存済み直接出力先をたどり、マスターの音量、左右バランス、ミュートを適用した信号をWAVへ書き出せる。": "The preview follows the Bus’s saved direct output and writes a WAV with the master gain, stereo balance and mute applied.",
   "選んだバスをマスター出力で試聴する": "Preview the selected Bus at the master output",
   "バスで直接出力とセンドを合算する": "Sum direct outputs and Sends at the Bus",

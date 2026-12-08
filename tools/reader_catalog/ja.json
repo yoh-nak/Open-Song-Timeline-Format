@@ -1,4 +1,6 @@
 {
+  "The master preview can also combine multiple selected Buses that route directly to the same master. Each Bus keeps its own device and fader processing. The aligned Bus outputs are summed before the shared master controls and PCM conversion.": "同じマスターに直接接続する複数のバスを選んで試聴できる。バスごとにデバイスとフェーダーを適用し、出力のフレーム位置をそろえて合算してからマスター設定とPCM変換を適用する。",
+  "Two-Bus example": "2つのバスのサンプル",
   "Master output example": "マスター出力のサンプル",
   "to follow the selected Bus's direct route to a device-free master of matching width. The preview applies both sets of saved channel controls and exports the selected Bus contribution at the master output.": "で選んだバスの直接出力先をたどる。マスターは同じチャンネル数で、デバイスチェーンが空のものを使う。両方のチャンネルの設定を適用し、選んだバスからマスターに届いた信号を書き出す。",
   "Direct route example": "直接出力のサンプル",

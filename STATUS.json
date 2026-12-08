@@ -1,4 +1,14 @@
 {
+  "savedPortableGainMasterTwoBuses": {
+    "status": "independent-buses-summed-before-master-controls-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "d8c0d1976c0841db19a9b222e6e2dbac616e2cd0",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-master-two-buses.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The full Windows gain-plan regression including MCP audition passed. It compared 4275 stereo PCM24 frames against separately rendered Bus outputs with independently evaluated master controls. Both Buses used distinct saved gain devices. Reversing selection order produced identical WAV bytes. A lane for an unselected Bus was rejected without a WAV. The JavaScript package validator reported zero diagnostics, the fixture bytes stayed intact, and the guide command rendered successfully.",
+    "priorCI": "Run 47989801751 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. Selected Buses must route directly to the same master and use a common frame grid and channel width. Formal release held.",
+    "next": "Exercise a child Bus that feeds a parent Bus, and verify the parent processes the sum of the child output and its own explicitly selected input before the master."
+  },
   "savedPortableGainBusMaster": {
     "status": "selected-bus-through-saved-master-mixer-verified-on-windows",
     "branch": "develop",

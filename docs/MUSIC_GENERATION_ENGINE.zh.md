@@ -606,6 +606,7 @@ flowchart LR
     mix --> device["已保存的总线增益设备"] --> fader["总线电平 · 平衡 · 静音"] --> output["推子后的 PCM24 WAV"]
     mix -.-> fader
     fader --> master["主控增益 · 平衡 · 静音"] --> masterWav["主控贡献 WAV"]
+    second["第二条总线的输出"] --> master
 ```
 
 ```sh
@@ -622,6 +623,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-sourc
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --bus-direct-source recording-track lead-gain-envelope --bus-gain-lane cue-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav selected-bus-master.wav
+```
+
+混合两条总线时，使用 `--master-bus-source` 或 `--master-bus-direct-source` 为每条路由选择总线和音频轨。使用 `--master-bus-gain-lane` 为各总线指定已保存的增益设备。同一帧网格上的总线处理结果先合计，再应用主控设置并导出 PCM24。 [双总线示例](../examples/sdk/portable-gain-master-two-buses.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-two-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav two-buses-master.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

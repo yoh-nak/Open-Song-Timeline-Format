@@ -1,4 +1,8 @@
 {
+  "The master preview can also combine multiple selected Buses that route directly to the same master. Each Bus keeps its own device and fader processing. The aligned Bus outputs are summed before the shared master controls and PCM conversion.": "La escucha puede combinar varios buses seleccionados que desembocan directamente en el mismo máster. Cada bus conserva su dispositivo y fader. Sus salidas se alinean y suman antes de aplicar los controles de máster y convertir a PCM.",
+  "Two-Bus example": "Ejemplo con dos buses",
+  "各バスの保存済みデバイスとフェーダーを個別に処理し、フレーム位置をそろえて合算してからマスター設定を適用する。": "Cada bus aplica su dispositivo y fader guardados. Las señales se alinean y suman antes de aplicar los controles de máster.",
+  "複数のバスを一つのマスターで試聴する": "Escuchar varios buses en un máster",
   "Master output example": "Ejemplo de salida máster",
   "to follow the selected Bus's direct route to a device-free master of matching width. The preview applies both sets of saved channel controls and exports the selected Bus contribution at the master output.": "para seguir la ruta directa del bus seleccionado a un máster sin dispositivos y con el mismo número de canales. La escucha aplica los controles de ambos canales y exporta la contribución del bus en la salida máster.",
   "バスの保存済み直接出力先をたどり、マスターの音量、左右バランス、ミュートを適用した信号をWAVへ書き出せる。": "La escucha sigue la salida directa del bus y exporta un WAV aplicando el nivel, balance estéreo y silencio del máster.",

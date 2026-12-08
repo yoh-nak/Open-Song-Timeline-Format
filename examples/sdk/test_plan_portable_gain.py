@@ -30,7 +30,7 @@ def encode(value):
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
                  automate_track=False, send_preview=False, multi_source=False, automate_bus=False, bus_device=False,
-                 direct_bus=False, automate_master=False, nested_bus=False):
+                 direct_bus=False, automate_master=False, nested_bus=False, second_master_bus=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -219,6 +219,16 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
     if nested_bus:
         production["channels"].append(bus | {"id": "outer-bus", "deviceIds": [], "outputChannelId": "master"})
         bus["outputChannelId"] = "outer-bus"
+    if second_master_bus:
+        manifest.update(projectId="portable-gain-master-two-buses", title="Sum two processed Buses at a shared master")
+        production["channels"].append(bus | {"id": "return-bus", "deviceIds": ["return-gain"],
+                                             "gainDb": -6.020599913279624, "pan": -0.25, "mute": False})
+        secondary["sends"].append({"id": "secondary-return", "targetChannelId": "return-bus", "gainDb": 0,
+                                   "preFader": True, "enabled": True})
+        production["devices"].append(production["devices"][0] | {"id": "return-gain", "portableDspGraphId": "return-stage"})
+        production["automation"].append({"id": "return-envelope", "valueType": "number", "interpolation": "step",
+                                         "target": {"kind": "device", "deviceId": "return-gain", "parameterId": "level"},
+                                         "points": [{"atTick": 2, "value": 1}, {"atTick": 96, "value": 0}]})
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
@@ -243,6 +253,8 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         dsp["graphs"].append(dsp["graphs"][0] | {"id": "secondary-stage", "name": "Secondary track gain"})
     if bus_device:
         dsp["graphs"].append(dsp["graphs"][0] | {"id": "cue-stage", "name": "Bus gain"})
+    if second_master_bus:
+        dsp["graphs"].append(dsp["graphs"][0] | {"id": "return-stage", "name": "Return Bus gain"})
     members["dsp.json"] = encode(dsp)
     manifest["documents"].append({"id": "portable", "role": "dsp", "path": "dsp.json", "family": dsp["profile"],
                                   "version": dsp["profileVersion"], "sha256": sha256(members["dsp.json"]).hexdigest()})
@@ -1029,6 +1041,42 @@ def check_multi_source_bus(library, directory, lane):
     result = subprocess.run([*nested_command, *options], capture_output=True, timeout=40)
     assert result.returncode and b"must route directly to the master channel" in result.stderr and not master_wav.exists(), result
     print("The selected Bus matched 4275 master frames with independently evaluated master controls and rejected an intervening Bus.")
+
+    two_buses = HERE / "portable-gain-master-two-buses.ostfp"
+    original = two_buses.read_bytes()
+    assert original == make_fixture(**fixture_settings, second_master_bus=True)
+    base = [sys.executable, HERE / "plan-portable-gain.py", two_buses, "--library", library, "--source-ticks", "1", "100"]
+    return_wav = directory / "return-before-master.wav"
+    subprocess.check_output([*base, "--bus-mix-id", "return-bus", "--bus-source", "other-track", "secondary-envelope",
+                             "--bus-gain-lane", "return-envelope", "--post-fader", "--output-wav", return_wav], timeout=40)
+    cue_routes = ["--master-bus-source", "cue-bus", "recording-track", lane, "--master-bus-source", "cue-bus",
+                  "other-track", "secondary-envelope", "--master-bus-direct-source", "cue-bus", "recording-track", lane,
+                  "--master-bus-gain-lane", "cue-bus", "cue-envelope"]
+    return_routes = ["--master-bus-source", "return-bus", "other-track", "secondary-envelope",
+                     "--master-bus-gain-lane", "return-bus", "return-envelope"]
+    multi = directory / "two-buses-master.wav"
+    report = json.loads(subprocess.check_output([*base, *cue_routes, *return_routes, "--master-output",
+                                                 "--output-wav", multi], timeout=40))
+    assert report["tapPoint"] == "masterOutput" and report["masterChannelId"] == "master"
+    assert [(bus["targetChannelId"], bus["busGainPlan"]["deviceId"]) for bus in report["buses"]] == [
+        ("cue-bus", "cue-gain"), ("return-bus", "return-gain"),
+    ]
+    return_samples, mix_samples = pcm(return_wav, 4275), pcm(multi, 4275)
+    for frame in range(54, 4329):
+        tick = Fraction(frame * 7, 375) if frame < 215 else 4 + Fraction(frame * 7 - 1500, 300)
+        progress = float(min(1, max(0, (tick - 2) / 4)))
+        gain = 0 if 5 <= tick < 99 else 2 ** (progress - 1)
+        pan = 0.5 - progress
+        i = 2 * (frame - 54)
+        assert abs(mix_samples[i] - (bus_samples[i] + return_samples[i]) * gain * (1 - max(0, pan))) <= 1.5, frame
+        assert abs(mix_samples[i + 1] - (bus_samples[i + 1] + return_samples[i + 1]) * gain * (1 + min(0, pan))) <= 1.5, frame
+    reversed_mix = directory / "reversed-buses-master.wav"
+    subprocess.check_output([*base, *return_routes, *cue_routes, "--master-output", "--output-wav", reversed_mix], timeout=40)
+    assert reversed_mix.read_bytes() == multi.read_bytes() and two_buses.read_bytes() == original
+    result = subprocess.run([*base, *cue_routes, "--master-bus-gain-lane", "return-bus", "return-envelope", "--master-output",
+                             "--output-wav", rejected], capture_output=True, timeout=40)
+    assert result.returncode and b"one gain lane for each included Bus" in result.stderr and not rejected.exists(), result
+    print("Two processed Buses matched 4275 master frames and produced identical WAVs in either selection order.")
 
 
 def check(library, inspector):

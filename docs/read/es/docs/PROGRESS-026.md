@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2568
+[Todos los registros](PROGRESS.md) · 2501–2569
+
+<a id="複数のバスを一つのマスターで試聴する"></a>
+## Escuchar varios buses en un máster
+
+Cada bus aplica su dispositivo y fader guardados. Las señales se alinean y suman antes de aplicar los controles de máster. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="選んだバスをマスター出力で試聴する"></a>
 ## Escuchar el bus seleccionado en la salida máster
