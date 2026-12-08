@@ -1,4 +1,6 @@
 {
+  "全フレームのサイドチェイン変更を分割して照合する": "Verificar la automatización de todos los fotogramas al dividir el bloque",
+  "しきい値とレシオを毎フレーム変え、8フレーム一括処理と3・1・4フレームの分割処理の出力をC++のカーブと照合する。": "Cambia el umbral y la relación en cada fotograma y coteja el bloque de ocho fotogramas y la división en 3, 1 y 4 con la curva directa de C++.",
   "しきい値とレシオの同時変更をフレーム単位で照合する": "Comprobar los cambios simultáneos de umbral y relación en el mismo fotograma",
   "CLAPの同一フレームの2イベントをC++の圧縮カーブと比較し、音声出力の一致と処理時間を確認する。": "Compara los dos eventos CLAP en el mismo fotograma con la curva directa de C++ y mide el tiempo de procesamiento.",
   "短いブロックでもサイドチェインを比較する": "Comparar el procesamiento de la cadena lateral con bloques cortos",

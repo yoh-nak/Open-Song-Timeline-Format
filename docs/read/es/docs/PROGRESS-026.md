@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2593
+[Todos los registros](PROGRESS.md) · 2501–2594
+
+<a id="全フレームのサイドチェイン変更を分割して照合する"></a>
+## Verificar la automatización de todos los fotogramas al dividir el bloque
+
+Cambia el umbral y la relación en cada fotograma y coteja el bloque de ocho fotogramas y la división en 3, 1 y 4 con la curva directa de C++.
 
 <a id="しきい値とレシオの同時変更をフレーム単位で照合する"></a>
 ## Comprobar los cambios simultáneos de umbral y relación en el mismo fotograma

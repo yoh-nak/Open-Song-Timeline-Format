@@ -1,4 +1,14 @@
 {
+  "portableDspClapDenseSidechainAutomation": {
+    "status": "full-frame-paired-sidechain-automation-partition-parity-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "6298620d478bf22d8b61f2155daf5e28a416cd01",
+    "source": ["sdk/portable-dsp/examples/clap/host_test.cpp", "sdk/portable-dsp/README.md"],
+    "verification": "The Windows Release functional host sent 16 CLAP events at eight distinct frame offsets into a prepared eight-frame processor. Both channels matched the direct C++ curve exactly in an eight-frame call and in 3, 1 and 4-frame calls. The stereo program and mono detector arrays were unchanged. Four focused CTest cases passed.",
+    "priorCI": "Run 48010694353 completed successfully across the hosted SDK and CLAP jobs. Run 48011460729 was in progress when checked.",
+    "pending": "Hosted verification of the new dense fixture and actual DAW testing remain pending. Formal release held.",
+    "next": "Inspect examples/sdk/tools-editing/check_clap_sidechain_parameter.py and the saved automation replay to map paired threshold and ratio events from a Production Session timeline into this CLAP reference path."
+  },
   "portableDspClapSidechainAutomationTiming": {
     "status": "paired-threshold-and-ratio-automation-timing-verified-on-windows",
     "branch": "develop",

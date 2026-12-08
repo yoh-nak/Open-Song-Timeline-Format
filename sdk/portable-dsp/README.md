@@ -3929,6 +3929,8 @@ For 44.1 kHz and 64 frames, run `ctest --test-dir CLAP_BUILD -C Release -R porta
 
 Run `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_automation_benchmark -V` to measure with automation. The 64-frame test starts at −18 dBFS and 4:1, then applies −24 dBFS and 6:1 together at frame 16. It verifies the gain immediately before and at that frame, then compares both channels with the equivalent direct C++ curve. Use `--sidechain-automation-benchmark RATE_HZ BLOCK_FRAMES` with the reference host to choose another configuration with at least four frames.
 
+The functional host test also sends both parameters on all eight frames of a prepared eight-frame block. It packs the same schedule into blocks of 3, 1 and 4 frames and checks that every Float32 output sample matches the direct C++ curve. The main input and detector buffers are checked for changes.
+
 <a id="clap-sidechain-controls"></a>
 
 ### Automate and save the sidechain settings

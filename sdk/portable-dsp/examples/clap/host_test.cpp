@@ -663,6 +663,69 @@ bool check_sidechain_audio(const clap_plugin_t* plugin, double threshold = -18, 
         out_left == expected_left && right == expected_right && left == dry_left && key == original_key;
 }
 
+bool check_dense_sidechain_automation(const clap_plugin_t* plugin) {
+    constexpr uint32_t frames = 8;
+    constexpr std::array<portable_dsp::CompressorCurveEvent, frames> curve{{
+        {0, -18, 4}, {1, -24, 6}, {2, -12, 2}, {3, -30, 5},
+        {4, -9, 3}, {5, -21, 6}, {6, -6, 2}, {7, -18, 4},
+    }};
+    const std::array<float, frames> dry_left{0.5f, -0.25f, 0.25f, -0.5f, 0.5f, -0.25f, 0.25f, -0.5f};
+    const std::array<float, frames> dry_right{-0.25f, 0.5f, -0.5f, 0.25f, -0.25f, 0.5f, -0.5f, 0.25f};
+    const std::array<float, frames> dry_key{0.75f, 1, 0.25f, 0.75f, 0, 0.5f, 0, 0.75f};
+    auto left = dry_left, right = dry_right, key = dry_key;
+    std::array<float, frames> expected_left{}, expected_right{}, actual_left{}, actual_right{};
+    const float* ref_inputs[]{left.data(), right.data()}, *ref_key[]{key.data()};
+    float* ref_outputs[]{expected_left.data(), expected_right.data()};
+    portable_dsp::Compressor reference;
+    if (!reference.prepare({48000, frames, 2}, {-18, 4, 0, 0, 2400, 0}) ||
+        !reference.process_sidechain_planar(ref_inputs, ref_outputs, frames, 2, ref_key, 1, curve.data(), curve.size()))
+        return false;
+
+    const auto render = [&](uint32_t offset, uint32_t length) {
+        struct Parameters {
+            std::array<clap_event_param_value_t, 2 * frames> events{};
+            uint32_t count{};
+        } values;
+        for (uint32_t frame = 0; frame < length; ++frame) {
+            const auto& point = curve[offset + frame];
+            values.events[values.count++] = event(frame, point.threshold_db);
+            auto ratio = event(frame, point.ratio);
+            ratio.param_id = 1;
+            values.events[values.count++] = ratio;
+        }
+        const clap_input_events_t automation{
+            &values,
+            [](const clap_input_events_t* list) { return static_cast<const Parameters*>(list->ctx)->count; },
+            [](const clap_input_events_t* list, uint32_t index) -> const clap_event_header_t* {
+                return &static_cast<const Parameters*>(list->ctx)->events[index].header;
+            },
+        };
+        float* program[]{left.data() + offset, right.data() + offset}, *detector[]{key.data() + offset};
+        float* destination[]{actual_left.data() + offset, actual_right.data() + offset};
+        const clap_audio_buffer_t inputs[]{{program, nullptr, 2, 0, 0}, {detector, nullptr, 1, 0, 0}};
+        clap_audio_buffer_t output{destination, nullptr, 2, 0, 0};
+        clap_process_t block{};
+        block.steady_time = -1;
+        block.frames_count = length;
+        block.audio_inputs = inputs;
+        block.audio_outputs = &output;
+        block.audio_inputs_count = 2;
+        block.audio_outputs_count = 1;
+        block.in_events = &automation;
+        return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE;
+    };
+    const auto matches = [&] {
+        return actual_left == expected_left && actual_right == expected_right &&
+               left == dry_left && right == dry_right && key == dry_key;
+    };
+    plugin->reset(plugin);
+    if (!render(0, frames) || !matches()) return false;
+    plugin->reset(plugin);
+    actual_left.fill(0);
+    actual_right.fill(0);
+    return render(0, 3) && render(3, 1) && render(4, 4) && matches();
+}
+
 bool check_sidechain_parameters(const clap_plugin_t* plugin, const ParameterNotices& notices, StateStream& saved) {
     const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
     const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
@@ -931,7 +994,8 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_sess
     if (plugin->start_processing(plugin.get())) {
         passed = benchmark_frames ? benchmark_sidechain(plugin.get(), sample_rate, benchmark_frames, automate) :
             parameter_session ? run_sidechain_parameter_session(plugin.get()) :
-            check_sidechain_audio(plugin.get()) && check_sidechain_parameters(plugin.get(), notices, saved);
+            check_sidechain_audio(plugin.get()) && check_dense_sidechain_automation(plugin.get()) &&
+            check_sidechain_parameters(plugin.get(), notices, saved);
         if (passed && !parameter_session && !benchmark_frames) {
             plugin->reset(plugin.get());
             passed = check_sidechain_audio(plugin.get(), -12, 2);

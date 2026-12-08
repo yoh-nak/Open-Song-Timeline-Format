@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2593
+[All entries](PROGRESS.md) · 2501–2594
+
+<a id="全フレームのサイドチェイン変更を分割して照合する"></a>
+## Verify full-block sidechain automation across partitions
+
+Change threshold and ratio on every frame and compare the output of the whole eight-frame block and its 3-, 1- and 4-frame partition against the direct C++ curve.
 
 <a id="しきい値とレシオの同時変更をフレーム単位で照合する"></a>
 ## Verify simultaneous threshold and ratio changes at the sample frame

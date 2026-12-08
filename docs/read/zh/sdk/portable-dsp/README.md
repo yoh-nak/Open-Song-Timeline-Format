@@ -4076,6 +4076,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 运行 `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_automation_benchmark -V` 可测量带自动化的处理时间。64 帧测试以 −18 dBFS 和 4:1 开始，在第 16 帧同时切换为 −24 dBFS 和 6:1。测试检查切换前一帧和切换帧的增益，再与使用等效曲线的 C++ 直接调用对照两个声道。若要指定其他配置，可在参考宿主中使用 `--sidechain-automation-benchmark RATE_HZ BLOCK_FRAMES`，每块至少四帧。
 
+参考宿主的功能测试在已准备的 8 帧块内每帧发送两个参数。测试也将同一自动化拆成 3、1、4 帧三块，并逐个核对 Float32 输出样本是否与直接 C++ 曲线匹配。同时检查主输入与检测信号缓冲区是否被改动。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>
