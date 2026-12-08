@@ -12,7 +12,7 @@ from immediate_parameter_replay import (
     IMMEDIATE_GAIN_CAPABILITIES, check_catalog_binding, make_typed_request, replay_immediate_gain,
 )
 from ostf_sdk import negotiate_draft_tool, parse_draft_tool_description, parse_draft_tool_parameter_catalog
-from parameter_pipe import MAX_FRAME_BYTES, decode_parameter_json, serve_parameter_pipe
+from parameter_pipe import GLOBAL_INVENTORY_METHOD, MAX_FRAME_BYTES, decode_parameter_json, serve_parameter_pipe
 from plugin_parameter_host import TARGET, TYPED_OPERATION, ReferenceParameterClient, ReferencePluginSession
 
 
@@ -298,7 +298,8 @@ def check(vst_paths, clap_paths):
     print("Native changes made during Apply approval survived with no receipt or Undo for the stale proposals.")
 
 
-def run_external(command, gain_ids, timeout, *, read_only_instance=None, require_reply_schemas=False):
+def run_external(command, gain_ids, timeout, *, read_only_instance=None, require_reply_schemas=False,
+                 require_global_inventory=False):
     require(__debug__, "run the checker without Python optimization so replay assertions are enabled")
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         validators = {}
@@ -317,13 +318,15 @@ def run_external(command, gain_ids, timeout, *, read_only_instance=None, require
         try:
             descriptor = call("describe")
             check_descriptor(descriptor)
-            if require_reply_schemas:
+            if require_reply_schemas or require_global_inventory:
                 from jsonschema import Draft202012Validator
 
-                from parameter_reply_schema import parameter_output_schemas
+                from parameter_reply_schema import global_inventory_output_schema, parameter_output_schemas
 
                 advertised = {method["name"]: method.get("outputSchema") for method in descriptor["methods"]}
-                expected = parameter_output_schemas()
+                expected = parameter_output_schemas() if require_reply_schemas else {}
+                if require_global_inventory:
+                    expected[GLOBAL_INVENTORY_METHOD] = global_inventory_output_schema()
                 for method, schema in expected.items():
                     if method == "list-instances" and advertised.get(method) is None:
                         continue  # Earlier hosts did not advertise an instance-list reply schema.
@@ -338,7 +341,22 @@ def run_external(command, gain_ids, timeout, *, read_only_instance=None, require
                         "catalog lookup returned data for an unlisted instance")
                 require(call("read-catalog") == {"status": "invalid-request"},
                         "catalog lookup accepted a request without an instance ID")
-            replay_devices(PipeReplayClient(call), gain_ids, require_gain_identity=True,
+            def call_with_inventory(method, **arguments):
+                reply = call(method, **arguments)
+                if method in {"apply-change", "undo-change"} and reply["status"] == "applied":
+                    check_global_inventory(call, reply["revision"])
+                return reply
+
+            if require_global_inventory:
+                inventory = check_global_inventory(call)
+                validator = validators[GLOBAL_INVENTORY_METHOD]
+                require(not validator.is_valid({"status": "ok"}), "inventory schema accepts success without a snapshot")
+                require(not validator.is_valid({"status": "denied", "inventory": inventory}),
+                        "inventory schema accepts project data on denial")
+                require(not validator.is_valid({"status": "ok", "inventory": {**inventory, "projectRevision": 0}}),
+                        "inventory schema accepts an invalid project revision")
+            replay_devices(PipeReplayClient(call_with_inventory if require_global_inventory else call),
+                           gain_ids, require_gain_identity=True,
                            read_only_instance=read_only_instance)
             process.stdin.close()
             require(process.wait(timeout=5) == 0, "the external host did not close cleanly")
@@ -349,14 +367,49 @@ def run_external(command, gain_ids, timeout, *, read_only_instance=None, require
     print("External host: immediate gain, receipt retries, peer isolation and Undo passed at the JSON pipe boundary.")
     if require_reply_schemas:
         print("External host advertised matching schemas and all catalog and edit replies validated.")
+    if require_global_inventory:
+        print("Validated global inventory replies and matched live catalogs before editing and after Apply and Undo.")
     if read_only_instance is not None:
         print(f"Read-only instance {read_only_instance}: both edit requests refused without a receipt or revision change.")
 
 
-def serve_native_fixture(paths, *, read_only_instance=None):
+def check_global_inventory(call, revision=None):
+    inventory = call(GLOBAL_INVENTORY_METHOD)["inventory"]
+    if revision is not None:
+        require(inventory["projectRevision"] == revision, "inventory is at a different commit revision")
+    discovered = {row["instanceId"]: row["plugin"] for row in call("list-instances")["instances"]}
+    plugins = [plugin for track in inventory["tracks"] for plugin in track["plugins"]]
+    require(len(plugins) == len(discovered) and {row["instanceId"] for row in plugins} == discovered.keys(),
+            "global inventory and discovery differ for the fixture grant")
+    for plugin in plugins:
+        instance = plugin["instanceId"]
+        direct = call("read-catalog", instanceId=instance)["catalog"]
+        require(plugin["catalog"] == direct and direct["projectRevision"] == inventory["projectRevision"]
+                and direct["projectId"] == inventory["projectId"]
+                and direct["plugin"] == discovered[instance] == {key: plugin[key] for key in ("format", "pluginId")},
+                "global inventory catalog differs from the directly read device catalog")
+    return inventory
+
+
+def native_inventory_layout():
+    kinds = {"vocal": "audio", "bass": "instrument", "room": "return", "sum": "bus", "main": "master"}
+    routes = (("vocal", "sum", "output"), ("bass", "sum", "output"), ("vocal", "room", "send"),
+              ("room", "sum", "output"), ("sum", "main", "output"))
+    return {
+        "tracks": [{"trackId": key, "trackType": kind, "name": key, "enabled": True, "mute": False, "solo": False}
+                   for key, kind in kinds.items()],
+        "instances": [{"instanceId": key, "trackId": key, "kind": "effect", "bypass": False, "position": 0}
+                      for key in ("vocal", "bass")],
+        "connections": [{"connectionId": f"{source}-{destination}", "sourceTrackId": source,
+                         "destinationTrackId": destination, "kind": kind} for source, destination, kind in routes],
+    }
+
+
+def serve_native_fixture(paths, *, read_only_instance=None, global_inventory=False):
     with open_native(paths[:2], clap=False) as vst, open_native(paths[2:], clap=True) as clap:
         backends = {"vocal": vst, "bass": clap}
-        session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True)
+        session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True,
+                                         capture_inventory_layout=native_inventory_layout if global_inventory else None)
         approvals = []
 
         def confirm(action, instance, _request):
@@ -365,7 +418,7 @@ def serve_native_fixture(paths, *, read_only_instance=None):
 
         client = ReferenceParameterClient(session, lambda _: True,
                                           lambda key, access, _: key != read_only_instance or access == "read",
-                                          confirm)
+                                          confirm, allows_inventory_track=(lambda _: True) if global_inventory else None)
         states = {key: backend.capture_state() for key, backend in backends.items()}
         initial = {key: session.catalog(key)["parameters"][0]["value"] for key in backends}
         serve_parameter_pipe(client, sys.stdin.buffer, sys.stdout.buffer)
@@ -383,6 +436,8 @@ def external_args(arguments):
     parser.add_argument("--read-only-instance", metavar="INSTANCE", help="Expect a visible peer with a read-only gain.")
     parser.add_argument("--require-reply-schemas", action="store_true",
                         help="Validate the reference output schemas and replies (requires jsonschema).")
+    parser.add_argument("--require-global-inventory", action="store_true",
+                        help="Validate the mix snapshot and live catalogs across edits (requires jsonschema).")
     parser.add_argument("--timeout", type=int, default=60, help="Total time in seconds, including host confirmation")
     parser.add_argument("--host-adapter", nargs=REMAINDER, required=True, metavar="ARG",
                         help="Host executable and all of its arguments. Put this option last.")
@@ -391,7 +446,7 @@ def external_args(arguments):
     if not options.host_adapter or options.timeout <= 0 or len(gain_ids) != len(options.gain_id):
         parser.error("supply a host command, a positive timeout and at most one gain ID per instance")
     run_external(options.host_adapter, gain_ids, options.timeout, read_only_instance=options.read_only_instance,
-                 require_reply_schemas=options.require_reply_schemas)
+                 require_reply_schemas=options.require_reply_schemas, require_global_inventory=options.require_global_inventory)
 
 
 if __name__ == "__main__":
@@ -404,6 +459,8 @@ if __name__ == "__main__":
     elif len(arguments) == 5 and arguments[0] in {"--serve-native-fixture", "--serve-native-read-only-fixture"}:
         read_only_instance = "bass" if arguments[0] == "--serve-native-read-only-fixture" else None
         serve_native_fixture(arguments[1:], read_only_instance=read_only_instance)
+    elif len(arguments) == 5 and arguments[0] == "--serve-native-inventory":
+        serve_native_fixture(arguments[1:], read_only_instance="bass", global_inventory=True)
     elif "--host-adapter" in arguments or arguments == ["--help"]:
         external_args(arguments)
     elif len(arguments) == 4:

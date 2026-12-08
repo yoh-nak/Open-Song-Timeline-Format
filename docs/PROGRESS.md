@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mix Controlの応答スキーマを実機器で検証
+
+一覧の応答スキーマに既存のParameter Catalogを組み込んだ。WindowsのVST3とCLAPの試験機器で、編集とUndoの前後に一覧を読み、個別カタログの値、権限、改訂と照合した。トラック配置と信号経路は参考ホストのフィクスチャを使った。
+
 ## Global Mix Controlの一覧を動作中の参考ホストから取得
 
 任意の読み取りメソッドを参考ホストに接続した。別プロセスのクライアントで一覧を読み、既存のパラメーター操作とUndoの前後で改訂と値が一致することを確認した。プラグインとトラックの権限を両方適用する。

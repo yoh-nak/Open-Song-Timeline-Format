@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2759
+[Todos los registros](PROGRESS.md) · 2701–2760
+
+<a id="global-mix-controlの応答スキーマを実機器で検証"></a>
+## Verificar el esquema de respuesta de Global Mix Control con dispositivos activos
+
+El esquema de inventario incorpora Parameter Catalog. En Windows se compararon los valores, permisos y revisiones del inventario con los catálogos VST3 y CLAP directos antes y después de aplicar y deshacer. La prueba del anfitrión de referencia aportó la disposición de pistas y las rutas.
 
 <a id="global-mix-controlの一覧を動作中の参考ホストから取得"></a>
 ## Leer el inventario de Global Mix Control de un anfitrión en ejecución

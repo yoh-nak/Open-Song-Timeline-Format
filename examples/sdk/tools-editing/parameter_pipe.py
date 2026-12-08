@@ -4,7 +4,7 @@ import json
 
 from ostf_sdk import MAX_SAFE_INTEGER, SdkError
 
-from parameter_reply_schema import parameter_output_schemas
+from parameter_reply_schema import global_inventory_output_schema, parameter_output_schemas
 from plugin_parameter_host import TARGET, TYPED_OPERATION
 from timed_audio_result import AUDIO_CHUNK_BYTES
 from timed_parameter_schema import timed_output_schemas
@@ -38,6 +38,8 @@ def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False):
     if global_inventory:
         fields_by_method = {**fields_by_method, GLOBAL_INVENTORY_METHOD: set()}
     output_schemas = parameter_output_schemas()
+    if global_inventory:
+        output_schemas[GLOBAL_INVENTORY_METHOD] = global_inventory_output_schema()
     if timed_discovery:
         output_schemas.update(timed_output_schemas())
     for method, fields in fields_by_method.items():

@@ -6,6 +6,16 @@ from pathlib import Path
 
 
 _REPLY_SCHEMAS = json.loads(Path(__file__).with_name("parameter-replies.schema.json").read_text(encoding="utf-8"))
+_INVENTORY_SCHEMA = json.loads(
+    Path(__file__).with_name("global-mix-inventory-reply.schema.json").read_text(encoding="utf-8")
+)
+
+
+def global_inventory_output_schema():
+    """Inline the existing catalog shape so clients need only the advertised schema."""
+    schema = deepcopy(_INVENTORY_SCHEMA)
+    schema["$defs"]["catalog"] = deepcopy(_REPLY_SCHEMAS["catalog"]["oneOf"][0]["properties"]["catalog"])
+    return schema
 
 
 def parameter_output_schemas():

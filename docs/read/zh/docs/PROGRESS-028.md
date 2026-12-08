@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2759
+[全部记录](PROGRESS.md) · 2701–2760
+
+<a id="global-mix-controlの応答スキーマを実機器で検証"></a>
+## 用实时设备验证 Global Mix Control 响应模式
+
+清单响应模式包含现有 Parameter Catalog。Windows 测试在应用和撤销前后将清单与直接读取的 VST3 和 CLAP 目录对照，检查了值、权限和修订。轨道布局与路由来自参考宿主的测试配置。
 
 <a id="global-mix-controlの一覧を動作中の参考ホストから取得"></a>
 ## 从运行中的参考宿主获取 Global Mix Control 清单

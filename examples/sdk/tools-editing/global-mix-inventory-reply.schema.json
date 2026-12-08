@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Draft global plug-in inventory reply",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {"status": {"const": "ok"}, "inventory": {"$ref": "#/$defs/inventory"}},
+      "required": ["status", "inventory"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {"status": {"enum": ["denied", "inventory-unavailable", "response-too-large"]}},
+      "required": ["status"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {"status": {"const": "sdk-error"}, "code": {"$ref": "#/$defs/id"}},
+      "required": ["status", "code"],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "revision": {"const": 1},
+        "projectId": {"$ref": "#/$defs/id"},
+        "projectRevision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "tracks": {"type": "array", "items": {"$ref": "#/$defs/track"}},
+        "routingGraph": {
+          "type": "object",
+          "properties": {"connections": {"type": "array", "items": {"$ref": "#/$defs/connection"}}},
+          "required": ["connections"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["revision", "projectId", "projectRevision", "tracks", "routingGraph"],
+      "additionalProperties": false
+    },
+    "track": {
+      "type": "object",
+      "properties": {
+        "trackId": {"$ref": "#/$defs/id"},
+        "trackType": {"enum": ["instrument", "midi", "audio", "return", "bus", "submix", "master", "auxiliary", "host-defined"]},
+        "name": {"type": "string"},
+        "enabled": {"type": "boolean"},
+        "mute": {"type": "boolean"},
+        "solo": {"type": "boolean"},
+        "plugins": {"type": "array", "items": {"$ref": "#/$defs/plugin"}}
+      },
+      "required": ["trackId", "trackType", "name", "enabled", "mute", "solo", "plugins"],
+      "additionalProperties": false
+    },
+    "plugin": {
+      "type": "object",
+      "properties": {
+        "instanceId": {"$ref": "#/$defs/id"},
+        "format": {"$ref": "#/$defs/id"},
+        "pluginId": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["instrument", "effect", "unknown"]},
+        "bypass": {"type": "boolean"},
+        "position": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "catalog": {"$ref": "#/$defs/catalog"}
+      },
+      "required": ["instanceId", "format", "pluginId", "kind", "bypass", "position", "catalog"],
+      "additionalProperties": false
+    },
+    "catalog": {"$ref": "parameter-replies.schema.json#/catalog/oneOf/0/properties/catalog"},
+    "connection": {
+      "type": "object",
+      "properties": {
+        "connectionId": {"$ref": "#/$defs/id"},
+        "sourceTrackId": {"$ref": "#/$defs/id"},
+        "destinationTrackId": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["input", "output", "send", "receive", "sidechain"]}
+      },
+      "required": ["connectionId", "sourceTrackId", "destinationTrackId", "kind"],
+      "additionalProperties": false
+    }
+  }
+}

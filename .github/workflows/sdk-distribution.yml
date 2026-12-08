@@ -659,9 +659,9 @@ jobs:
             "$work/vst3/Release/ostf_vst3_fixture_probe.exe", "$work/vst3/Release/ostf_vst3_gain_fixture.vst3",
             "$work/adapter/Release/portable_dsp_clap_test.exe", "$work/adapter/Release/portable_dsp_gain_clap.clap"
           )
-          & $mcpPython examples/sdk/tools-editing/check_parameter_pipe.py --require-reply-schemas `
+          & $mcpPython examples/sdk/tools-editing/check_parameter_pipe.py --require-reply-schemas --require-global-inventory `
             --read-only-instance bass --host-adapter $mcpPython examples/sdk/tools-editing/check_parameter_pipe.py `
-            --serve-native-read-only-fixture @fixtures
+            --serve-native-inventory @fixtures
           & $mcpPython examples/sdk/tools-editing/check_parameter_mcp.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_parameter_mcp_saved.py @fixtures
       - uses: actions/setup-node@v4

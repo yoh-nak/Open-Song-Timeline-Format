@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2759
+[All entries](PROGRESS.md) · 2701–2760
+
+<a id="global-mix-controlの応答スキーマを実機器で検証"></a>
+## Verify the Global Mix Control reply schema with live devices
+
+The inventory reply schema incorporates the existing Parameter Catalog. On Windows, the inventory was compared with the direct VST3 and CLAP catalogs before and after Apply and Undo, including values, grants and revisions. Track placement and routing came from the reference host fixture.
 
 <a id="global-mix-controlの一覧を動作中の参考ホストから取得"></a>
 ## Read Global Mix Control inventory from a running reference host

@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixInventoryWireSchema": {
+    "status": "advertised-inventory-schema-and-live-native-parameters-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a80fe674756692950b03285f6ef6d8856ba7fea0",
+    "source": ["examples/sdk/tools-editing/global-mix-inventory-reply.schema.json", "examples/sdk/tools-editing/parameter_reply_schema.py", "examples/sdk/tools-editing/check_parameter_pipe.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Five Windows inventory tests passed. The external pipe checker validated self-contained JSON Schema 2020-12 with jsonschema 4.26.0 using existing native VST3 and CLAP gain fixtures. Initial, applied and undone inventory replies matched direct catalogs, and the read-only CLAP edit attempts preserved its state and revision. A missing success payload, a denied reply carrying inventory and revision zero were rejected.",
+    "pending": "The layout is supplied by the reference fixture. AU live inventory, independent DAW layout capture, MCP and typed client integration are pending. Hosted verification of the new workflow step is pending. Formal release held.",
+    "next": "Expose the same schema and authorized read-only inventory through the optional MCP Tools adapter and test parity with the pipe."
+  },
   "toolsGlobalMixInventoryPipe": {
     "status": "scoped-reference-inventory-rpc-verified-on-windows",
     "branch": "develop",
