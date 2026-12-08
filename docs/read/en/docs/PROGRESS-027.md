@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2670
+[All entries](PROGRESS.md) · 2601–2671
+
+<a id="保存済みゲインレーンの試聴でも入力を照合する"></a>
+## Check the preview inputs for saved gain-lane auditions
+
+The saved gain-lane audition measures peak and RMS over local MCP, then checks the same WAV, gain plan and frame range at export. The measurements are included in the audition report.
 
 <a id="生成フレーズのローパス書き出しに測定結果を引き継ぐ"></a>
 ## Bind a generated Phrase audition export to its low-pass preview

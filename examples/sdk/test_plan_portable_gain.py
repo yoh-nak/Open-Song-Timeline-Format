@@ -479,10 +479,15 @@ def check_saved_gain_audition(library, directory, lane, inspector):
     apply = [*command, wet, *selection, "--part", "lead", "--saved-gain-lane", lane]
     description = json.loads(subprocess.check_output([*apply, "--describe-output"], timeout=60))
     assert not wet.exists()
+    assert "savedGainPreview" not in description
     saved = json.loads(subprocess.check_output(apply, timeout=60))
     assert saved["artifact"] == {"name": wet.name, "mediaType": "audio/wav"}
     assert description["savedGainPlan"] == saved["savedGainPlan"]
     assert list(saved["excerpt"]["tracks"]) == ["lead"]
+    preview = saved["savedGainPreview"]
+    identity = preview["inputIdentities"]
+    assert identity["source"]["sha256"] == sha256(dry.read_bytes()).hexdigest()
+    assert (identity["startFrame"], identity["frameCount"]) == (0, 90000)
 
     reference = directory / "lead-reference.wav"
     explicit = directory / "frame-plan.json"
@@ -497,6 +502,7 @@ def check_saved_gain_audition(library, directory, lane, inspector):
         "--measure-window-frames", "6000", "--measurement-svg", plot, "--include-score-clock",
     ], timeout=60))
     assert measured["savedGainPlan"] == saved["savedGainPlan"]
+    assert measured["savedGainPreview"] == preview
     assert measured["audioResult"]["outputFrames"] == 90000
     windows = measured["comparison"]["windows"]
     for prefix, wav in (("before", dry), ("after", wet)):
@@ -504,6 +510,10 @@ def check_saved_gain_audition(library, directory, lane, inspector):
             inspector, "--inspect", wav, "--frames-per-window", "6000",
             "--include-window-rms", "--include-window-peak-frames",
         ], timeout=30))
+        for metric, key in (("PeakLinear", "peakLinear"), ("RmsLinear", "rmsLinear")):
+            assert all(math.isclose(expected, observed, rel_tol=1e-12, abs_tol=0)
+                       for expected, observed in zip(
+                           preview[prefix + metric], (level[key] for level in inspected["levels"]), strict=True))
         for row, expected in zip(windows, inspected["windows"], strict=True):
             assert row[prefix + "RmsLinear"] == expected["rmsLinear"]
             assert row[prefix + "PeakFrames"] == expected["peakFrames"]
@@ -525,6 +535,32 @@ def check_saved_gain_audition(library, directory, lane, inspector):
                                  capture_output=True, timeout=45)
         assert refused.returncode != 0 and reason in refused.stderr, refused
         assert not rejected.exists()
+    mutate_before_export = """
+import runpy
+import sys
+
+sys.argv.pop(0)
+main = runpy.run_path(sys.argv[0])["main"]
+prepare = main.__globals__["prepare_saved_gain"]
+
+def prepare_with_changed_wav(*args):
+    plan, render = prepare(*args)
+
+    def change_source(library, source, destination, **settings):
+        with source.open("ab") as stream:
+            stream.write(b"changed after preview")
+        return render(library, source, destination, **settings)
+
+    return plan, change_source
+
+main.__globals__["prepare_saved_gain"] = prepare_with_changed_wav
+main()
+"""
+    stale = subprocess.run([sys.executable, "-B", "-c", mutate_before_export, *command[1:],
+                            rejected, *selection, "--part", "lead", "--saved-gain-lane", lane],
+                           capture_output=True, timeout=60)
+    assert stale.returncode == 1 and not stale.stdout, stale
+    assert b"does not match the preview input identities" in stale.stderr and not rejected.exists(), stale
     assert source.read_bytes() == original and bass.read_bytes() == bass_bytes
     print("The lead audition matched standalone gain-plan PCM24; bass stayed dry and an unowned gain request was rejected.")
 

@@ -442,6 +442,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-wet.wav --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope
 ```
 
+应用已保存的增益曲线时，试听客户端会在渲染前通过本地 MCP 发现增益测量功能。客户端向写入程序传递预览中的原始 WAV、增益计划和帧区间标识。savedGainPreview 包含处理前后的峰值和均方根以及用于核对的输入标识。
+
 <a id="compare-a-tracks-saved-gain-levels"></a>
 
 ### 比较应用已保存增益前后的电平

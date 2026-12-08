@@ -465,6 +465,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-wet.wav --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope
 ```
 
+For a saved gain lane, the audition client discovers gain measurement over local MCP before rendering. It passes the dry WAV, gain plan and frame-range identities from the preview to the writer. The savedGainPreview field contains before and after peak and RMS and the checked input identities.
+
 <a id="compare-a-tracks-saved-gain-levels"></a>
 
 ### Compare levels before and after saved gain

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2670
+[Todos los registros](PROGRESS.md) · 2601–2671
+
+<a id="保存済みゲインレーンの試聴でも入力を照合する"></a>
+## Verificar las entradas de la vista previa al aplicar una curva de ganancia guardada
+
+La audición mide pico y RMS por MCP local y comprueba el mismo WAV, plan de ganancia y rango al exportar. El informe de audición incluye las medidas.
 
 <a id="生成フレーズのローパス書き出しに測定結果を引き継ぐ"></a>
 ## Vincular la exportación de una frase a su vista previa de paso bajo

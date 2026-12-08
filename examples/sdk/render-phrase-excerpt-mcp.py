@@ -29,6 +29,8 @@ PROJECT_BYTES = 16 * 1024 * 1024
 POOL_TOOL = "portable_dsp_wav_sine_voice_pool"
 CUTOFF_PLAN_TOOL = "portable_dsp_wav_low_pass_plan"
 CUTOFF_PREVIEW_TOOL = "portable_dsp_wav_preview_low_pass_plan"
+GAIN_PLAN_TOOL = "portable_dsp_wav_gain_plan"
+GAIN_PREVIEW_TOOL = "portable_dsp_wav_preview_gain_plan"
 WAV_METADATA = "io.github.yoh-nak/portable-dsp-audio"
 PCM_ENCODINGS = {16: "pcm-s16le", 24: "pcm-s24le"}
 ROUTING_OPTIONS = ("lead-track", "bass-track", "drum-track", "kick-slot", "snare-slot", "hat-slot")
@@ -113,10 +115,18 @@ def check_rendered_wav(destination, program, output):
 
 
 async def render_auditions(library, auditions, *, block_frames, max_voices, max_storage_bytes, sample_bits,
-                           describe_output=False, low_pass_plan=None):
+                           describe_output=False, low_pass_plan=None, gain_plan=None):
     directory = auditions[0][0].parent
     if any(destination.parent != directory for destination, _ in auditions):
         raise ValueError("Audition WAVs must share a local audio directory.")
+    if low_pass_plan is not None and gain_plan is not None:
+        raise ValueError("Choose one effect for the audition.")
+    effect = None
+    if low_pass_plan is not None:
+        effect = ("low-pass", "low-pass cutoff plans", CUTOFF_PLAN_TOOL, CUTOFF_PREVIEW_TOOL,
+                  "lowPassPreview", cutoff_arguments(low_pass_plan))
+    elif gain_plan is not None:
+        effect = ("gain", "gain plans", GAIN_PLAN_TOOL, GAIN_PREVIEW_TOOL, "savedGainPreview", {"gainPlan": gain_plan})
     server = StdioServerParameters(command=sys.executable, args=[str(ADAPTER), str(library), str(directory)])
     results = []
     async with AsyncExitStack() as stack:
@@ -127,15 +137,16 @@ async def render_auditions(library, auditions, *, block_frames, max_voices, max_
         voice_pool = next((tool for tool in tools.tools if tool.name == POOL_TOOL), None)
         if voice_pool is None:
             raise RuntimeError("The local adapter did not advertise the Portable DSP sine voice pool.")
-        if low_pass_plan is not None:
+        if effect is not None:
+            label, capability, render_name, preview_name, result_key, effect_args = effect
             by_name = {tool.name: tool for tool in tools.tools}
-            if CUTOFF_PLAN_TOOL not in by_name:
-                raise RuntimeError("The installed Portable DSP library does not support low-pass cutoff plans.")
-            preview_tool = by_name.get(CUTOFF_PREVIEW_TOOL)
-            render_fields = by_name[CUTOFF_PLAN_TOOL].inputSchema.get("properties", {})
+            if render_name not in by_name:
+                raise RuntimeError(f"The installed Portable DSP library does not support {capability}.")
+            preview_tool = by_name.get(preview_name)
+            render_fields = by_name[render_name].inputSchema.get("properties", {})
             preview_fields = {} if preview_tool is None else preview_tool.inputSchema.get("properties", {})
             if "expectedInputIdentities" not in render_fields or "includeInputIdentities" not in preview_fields:
-                raise RuntimeError("The local DSP adapter does not advertise checked low-pass previews.")
+                raise RuntimeError(f"The local DSP adapter does not advertise checked {label} previews.")
         supports_sample_bits = "sampleBits" in voice_pool.inputSchema.get("properties", {})
         for destination, program in auditions:
             output = select_wav_output(voice_pool, program, sample_bits)
@@ -155,24 +166,24 @@ async def render_auditions(library, auditions, *, block_frames, max_voices, max_
                 raise RuntimeError(f"Portable DSP rendering failed: {code or 'no structured result'}")
             check_render_receipt(result, destination, program, output)
             check_rendered_wav(destination, program, output)
-            if low_pass_plan is not None:
-                preview_args = cutoff_arguments(low_pass_plan) | {
+            if effect is not None:
+                preview_args = effect_args | {
                     "source": destination.name, "blockFrames": block_frames, "includeInputIdentities": True,
                 }
-                response = await session.call_tool(CUTOFF_PREVIEW_TOOL, preview_args)
+                response = await session.call_tool(preview_name, preview_args)
                 preview = response.structuredContent
                 if response.isError or not isinstance(preview, dict):
                     code = preview.get("code") if isinstance(preview, dict) else None
-                    raise RuntimeError(f"Portable DSP low-pass preview failed: {code or 'no structured result'}")
+                    raise RuntimeError(f"Portable DSP {label} preview failed: {code or 'no structured result'}")
                 dimensions = {"sourceFrames": program["frames"], "channels": output["channels"],
                               "sampleBits": sample_bits, "sampleRateHz": output["sampleRateHz"]}
                 if any(type(preview.get(key)) is not int or preview[key] != value for key, value in dimensions.items()):
-                    raise RuntimeError("Portable DSP low-pass preview did not match the audition WAV format.")
+                    raise RuntimeError(f"Portable DSP {label} preview did not match the audition WAV format.")
                 identities = preview.get("inputIdentities")
                 if (not isinstance(identities, dict) or identities.get("startFrame") != 0
                         or identities.get("frameCount") != program["frames"]):
-                    raise RuntimeError("Portable DSP low-pass preview did not provide the requested input identities.")
-                result["lowPassPreview"] = preview
+                    raise RuntimeError(f"Portable DSP {label} preview did not provide the requested input identities.")
+                result[result_key] = preview
             results.append(result)
     return results
 
@@ -321,9 +332,8 @@ def apply_low_pass(library, source, destination, plan, identities, block_frames)
         raise RuntimeError((completed.stderr or "").strip() or "Portable DSP could not render the cutoff plan.")
 
 
-def prepare_saved_gain(library, project, lane, program, excerpt):
+def prepare_saved_gain(project, lane, program, excerpt):
     from portable_dsp_gain_plan_wav import process_gain_plan_wav
-    from portable_dsp_gain_smoother import supports_gain_smoother
 
     track_id, = excerpt["tracks"]
     bounds = excerpt["scoreClock"]["boundaries"]
@@ -335,8 +345,6 @@ def prepare_saved_gain(library, project, lane, program, excerpt):
     plan = json.loads(completed.stdout)
     if any(plan[field] != program[field] for field in ("sampleRateHz", "channels", "frames")):
         raise ValueError("The saved gain plan must match the audition clock, frame count and channels.")
-    if not supports_gain_smoother(library):
-        raise RuntimeError("The installed Portable DSP library does not support gain plans.")
     return plan, process_gain_plan_wav
 
 
@@ -497,7 +505,7 @@ def main():
                 options.low_pass_plan, excerpt["scoreClock"], program["frames"])
             gain_plan = None
             if options.saved_gain_lane is not None:
-                gain_plan, render_gain = prepare_saved_gain(library, source, options.saved_gain_lane, program, excerpt)
+                gain_plan, render_gain = prepare_saved_gain(source, options.saved_gain_lane, program, excerpt)
             compared_program = None
             if options.compare_score is not None:
                 compared_program, compared_excerpt = prepare(options.compare_score, directory / "compared.json",
@@ -510,13 +518,14 @@ def main():
             voices, storage = options.voice_pool
             render_options = {"block_frames": options.block_frames, "max_voices": voices, "max_storage_bytes": storage,
                               "sample_bits": options.sample_bits, "describe_output": options.describe_output,
-                              "low_pass_plan": cutoff_plan}
+                              "low_pass_plan": cutoff_plan, "gain_plan": gain_plan}
             auditions = [(destination, program)]
             compared_wav = directory / "compared.wav"
             if compared_program is not None:
                 auditions.append((compared_wav, compared_program))
             result, *compared_results = asyncio.run(render_auditions(library, auditions, **render_options))
             cutoff_preview = result.get("lowPassPreview")
+            gain_preview = result.get("savedGainPreview")
             if inspector is not None and not options.compare_summary_only:
                 result = inspect_render(inspector, destination, result["audioResult"], window_args)
                 if options.include_score_clock and window_args:
@@ -534,7 +543,9 @@ def main():
                                    cutoff_preview["inputIdentities"], options.block_frames)
                     result["lowPassPreview"] = cutoff_preview
                 else:
-                    render_gain(library, destination, filtered, plan=gain_plan, block_frames=options.block_frames)
+                    render_gain(library, destination, filtered, plan=gain_plan, block_frames=options.block_frames,
+                                expected_input_identities=gain_preview["inputIdentities"])
+                    result["savedGainPreview"] = gain_preview
                 if inspector is None:
                     result["artifact"] = {"name": output_path.name, "mediaType": "audio/wav"}
                 else:

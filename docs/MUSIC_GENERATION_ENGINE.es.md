@@ -442,6 +442,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-wet.wav --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope
 ```
 
+Para una curva de ganancia guardada, el cliente descubre la medición mediante MCP local antes de renderizar. Pasa al exportador las identidades del WAV seco, el plan y el rango de la vista previa. savedGainPreview contiene el pico y el RMS antes y después del efecto y las identidades usadas para verificar la entrada.
+
 <a id="compare-a-tracks-saved-gain-levels"></a>
 
 ### Comparar los niveles antes y después de la ganancia guardada

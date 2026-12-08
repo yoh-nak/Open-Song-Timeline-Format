@@ -1,4 +1,8 @@
 {
+  "保存済みゲインレーンの試聴でも入力を照合する": "核对应用已保存增益曲线时的预览输入",
+  "ゲインレーン付きの試聴はローカルMCPでピークとRMSを測定し、同じWAV、ゲイン計画、フレーム範囲を確認して書き出す。測定結果は試聴レポートに含まれる。": "应用已保存增益曲线的试听通过本地 MCP 测量峰值和均方根，并在导出时核对同一 WAV、增益计划和帧区间。试听报告包含测量值。",
+  "Saved gain-lane auditions use the same checked MCP preview and WAV export flow as cutoff auditions. The client returns the measured peak and RMS alongside the saved gain plan.": "应用已保存增益曲线的试听使用与截止频率计划相同的 MCP 预览和 WAV 导出核对流程。客户端返回已保存的计划以及实测峰值和均方根。",
+  "For a saved gain lane, the audition client discovers gain measurement over local MCP before rendering. It passes the dry WAV, gain plan and frame-range identities from the preview to the writer. The savedGainPreview field contains before and after peak and RMS and the checked input identities.": "应用已保存的增益曲线时，试听客户端会在渲染前通过本地 MCP 发现增益测量功能。客户端向写入程序传递预览中的原始 WAV、增益计划和帧区间标识。savedGainPreview 包含处理前后的峰值和均方根以及用于核对的输入标识。",
   "生成フレーズのローパス書き出しに測定結果を引き継ぐ": "将生成乐句的低通导出与预览绑定",
   "試聴クライアントはローカルMCPでローパスを測定し、同じWAV・カットオフ計画・フレーム範囲を照合して書き出す。試聴レポートに処理前後のピークとRMSを加えた。": "试听客户端通过本地 MCP 测量低通效果，并在导出时核对 WAV、截止频率计划和帧区间。试听报告包含滤波前后的峰值和均方根。",
   "The generated Phrase audition client discovers low-pass preview support and binds the filtered WAV export to the audition, mapped cutoff plan and effective frame range.": "生成乐句试听客户端会发现低通预览能力，并将滤波后的 WAV 导出绑定到试听 WAV、映射后的截止频率计划及实际帧区间。",

@@ -1,4 +1,17 @@
 {
+  "savedGainAuditionPreview": {
+    "status": "saved-gain-lane-mcp-preview-and-checked-export-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "c3d692a26234bb2c2ebdfbc326c55823845a0da7",
+    "source": [
+      "examples/sdk/render-phrase-excerpt-mcp.py",
+      "examples/sdk/test_plan_portable_gain.py"
+    ],
+    "verification": "Windows saved gain-plan suite and focused saved gain audition passed. PCM24 matched standalone render and 15 measured windows. The report holds dry WAV identities and before/after measurements. A dry WAV changed after preview was refused without an output. Shared cutoff capability and PCM tests passed.",
+    "documentation": "Four-language Music Generation Engine guide covers savedGainPreview and checked export.",
+    "pending": "Hosted cross-platform testing of the changed gain audition and macOS cutoff artifact capture remain pending. Formal release held.",
+    "next": "Inspect the hosted cutoff replay after macOS capture and confirm the packaged saved gain client tests."
+  },
   "generatedPhraseLowPassPreview": {
     "status": "generated-phrase-low-pass-preview-and-checked-export-verified-on-windows",
     "branch": "develop",
@@ -22,7 +35,7 @@
     ],
     "verification": "Windows capture and independent Debug C ABI replay matched all four measured windows and both WAV hashes. Altered preview window RMS was rejected. Bash and PowerShell workflow step syntax was checked locally.",
     "documentation": "Four-language Portable DSP manual documents replay of the retained CI folders with an installed library.",
-    "pending": "Hosted artifact capture and cross-platform replay are pending. Formal release held.",
+    "pending": "Linux and Windows captured cutoff evidence successfully in 48093373203. The macOS capture and independent cross-platform replay remain pending. Formal release held.",
     "next": "Inspect the SDK distribution jobs and the low-pass excerpt verification artifact for all three platforms."
   },
   "portableDspLowPassExcerptComparison": {

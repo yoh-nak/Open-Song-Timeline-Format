@@ -1,4 +1,6 @@
 {
+  "保存済みゲインレーンの試聴でも入力を照合する": "Check the preview inputs for saved gain-lane auditions",
+  "ゲインレーン付きの試聴はローカルMCPでピークとRMSを測定し、同じWAV、ゲイン計画、フレーム範囲を確認して書き出す。測定結果は試聴レポートに含まれる。": "The saved gain-lane audition measures peak and RMS over local MCP, then checks the same WAV, gain plan and frame range at export. The measurements are included in the audition report.",
   "生成フレーズのローパス書き出しに測定結果を引き継ぐ": "Bind a generated Phrase audition export to its low-pass preview",
   "試聴クライアントはローカルMCPでローパスを測定し、同じWAV・カットオフ計画・フレーム範囲を照合して書き出す。試聴レポートに処理前後のピークとRMSを加えた。": "The audition client previews the low-pass effect over local MCP and checks the WAV, cutoff plan and frame range when exporting. The audition report adds peak and RMS before and after filtering.",
   "ローパスの測定を配布ジョブで保存・再現する": "Capture and replay low-pass measurements in distribution jobs",
