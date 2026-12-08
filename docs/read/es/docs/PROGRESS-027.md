@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2652
+[Todos los registros](PROGRESS.md) · 2601–2653
+
+<a id="ゲインプランの適用結果を保存前に測る"></a>
+## Medir el resultado del plan de ganancia antes de guardar
+
+La CLI y MCP aplican el plan de ganancia y devuelven los valores de pico y RMS por canal antes y después sin escribir un WAV. En Windows ambos coincidieron y los valores se correspondieron con las muestras PCM16 y PCM24 renderizadas, incluido el redondeo y el recorte.
 
 <a id="mcpでゲインプランを事前検査する"></a>
 ## Comprobar previamente los planes de ganancia en MCP

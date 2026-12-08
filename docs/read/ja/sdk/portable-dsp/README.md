@@ -1653,6 +1653,12 @@ MCPでは `portable_dsp_wav_gain_plan` を呼び、同じJSONオブジェクト�
 python examples/c-api/portable_dsp_gain_plan_wav.py --check input.wav --gain-plan gain.json
 ```
 
+保存前に音量の変化を測るには、`portable_dsp_wav_preview_gain_plan` に `source` と `gainPlan` を渡すか、以下のコマンドを使います。ネイティブ処理を実行し、前後のサンプルピークとRMSをチャンネルごとに返します。処理後の値にはWAV書き出しと同じPCM丸めとクリッピングが反映されます。出力ファイルは作りません。
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json
+```
+
 単体ツールはWAVの長さとPCM16・PCM24のビット深度を維持します。計画に `sampleRateHz`、`channels`、`frames` がある場合は入力と一致する必要があります。イベントや最後のランプが入力範囲を超える場合、WAVは生成されません。スコア由来の参照情報はDSP設定と一緒に計画に含められます。
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

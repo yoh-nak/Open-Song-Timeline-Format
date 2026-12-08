@@ -1653,6 +1653,12 @@ python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav out
 python examples/c-api/portable_dsp_gain_plan_wav.py --check input.wav --gain-plan gain.json
 ```
 
+如需在保存前测量效果，请使用 `source` 和 `gainPlan` 调用 `portable_dsp_wav_preview_gain_plan`，或运行下面的命令。它执行原生增益计划，返回各声道处理前后的样本峰值和 RMS。处理后的值采用与 WAV 写出相同的 PCM 舍入和削波。操作不会创建输出文件。
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json
+```
+
 独立工具保留 WAV 长度及 PCM16 或 PCM24 位深。如果计划包含 `sampleRateHz`、`channels` 或 `frames`，这些值须与输入匹配。事件或最后一段斜坡超出输入时，工具不会创建 WAV。从乐曲生成的计划可以附带来源信息。
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

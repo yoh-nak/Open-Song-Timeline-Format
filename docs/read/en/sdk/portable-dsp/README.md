@@ -1576,6 +1576,12 @@ Before rendering, call `portable_dsp_wav_check_gain_plan` with `source` and `gai
 python examples/c-api/portable_dsp_gain_plan_wav.py --check input.wav --gain-plan gain.json
 ```
 
+To measure the effect before saving, call `portable_dsp_wav_preview_gain_plan` with `source` and `gainPlan`, or use the command below. It runs the native gain plan and returns per-channel sample peak and RMS before and after the plan. The after values include the same PCM rounding and clipping as the WAV renderer. The operation creates no output file.
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json
+```
+
 The standalone tool preserves length and PCM16 or PCM24 sample depth. If the plan includes `sampleRateHz`, `channels` or `frames`, those values must match the input. An event or final ramp outside the input fails without creating a WAV. Provenance fields from a Score-generated plan can travel with the DSP settings.
 
 <a name="listen-to-and-measure-a-gain-plan"></a>

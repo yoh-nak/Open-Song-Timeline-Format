@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+La vista previa ejecuta el procesamiento nativo sin crear un archivo. El pico y el RMS por canal reflejan el redondeo y el recorte PCM del escritor WAV. En Windows coincidieron con las muestras renderizadas en PCM16 y PCM24.
+
 La comprobación previa de ganancia valida el PCM y el plan contra el número de fotogramas de entrada. Informa del límite final exclusivo del último evento. En Windows coincidieron los resúmenes de CLI y MCP y se rechazó una rampa fuera del archivo.
 
 El adaptador MCP de WAV ofrece cambios y rampas de ganancia por fotogramas cuando está disponible el suavizador. En Windows, la CLI y MCP produjeron el mismo WAV y rechazaron las dimensiones y posiciones no válidas.

@@ -1,4 +1,14 @@
 {
+  "portableDspGainPlanPreview": {
+    "status": "gain-plan-pcm-preview-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "04a921451b065c76fd88c2e09d395601a1e6d9c1",
+    "source": ["sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows CLI and live MCP returned identical before and after levels with different block sizes and no output file. The six gain-plan tests passed; PCM16 and PCM24 preview peaks and RMS matched rendered samples including quantization and clipping.",
+    "regression": "The Windows WAV MCP adapter suite and four-language reader checks passed. The gain-plan SVG example already illustrates measured before and after levels.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check hosted WAV tests for measured gain previews and recheck the sidechain distribution captures."
+  },
   "portableDspGainPlanPreflight": {
     "status": "gain-plan-preflight-verified-on-windows",
     "branch": "develop",

@@ -4,12 +4,15 @@
 from argparse import ArgumentParser
 from contextlib import contextmanager
 import json
+import math
+import operator
 from pathlib import Path
 import sys
 import wave
 
 from pcm16_wav import (
-    DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, inspect_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav,
+    DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks, describe_pcm16_or_pcm24_wav, inspect_pcm16_or_pcm24_wav,
+    process_pcm16_or_pcm24_wav, quantize_pcm_samples,
 )
 from portable_dsp_gain_smoother import GainEvent, GainSmoother
 from portable_dsp_native import ABI_VERSION, native_size
@@ -52,6 +55,24 @@ def describe_gain_plan_check():
             "description": "Validate WAV samples and a gain schedule without writing audio.",
             "inputSchema": {"type": "object", "additionalProperties": False, "required": ["source", "gainPlan"],
                             "properties": {field: inputs[field] for field in ("source", "gainPlan")}},
+            "outputSchema": {"type": "object", "additionalProperties": False,
+                             "required": list(result), "properties": result}}
+
+
+def describe_gain_plan_preview():
+    renderer = describe_gain_plan_wav()
+    inputs = renderer["inputSchema"]["properties"]
+    output = renderer["outputSchema"]["properties"]
+    fields = ("source", "gainPlan", "blockFrames")
+    result = {field: output[field] for field in ("sampleRateHz", "channels", "sourceFrames")}
+    result["sampleBits"] = {"enum": [16, 24]}
+    levels = {"type": "array", "minItems": 1, "maxItems": 2,
+              "items": {"type": "number", "minimum": 0, "maximum": 1}}
+    result.update(dict.fromkeys(("beforePeakLinear", "afterPeakLinear", "beforeRmsLinear", "afterRmsLinear"), levels))
+    return {"name": "portable_dsp_wav_preview_gain_plan", "readOnly": True, "audio": renderer["audio"],
+            "description": "Process a gain plan and measure its quantized PCM without creating a WAV.",
+            "inputSchema": {"type": "object", "additionalProperties": False, "required": ["source", "gainPlan"],
+                            "properties": {field: inputs[field] for field in fields}},
             "outputSchema": {"type": "object", "additionalProperties": False,
                              "required": list(result), "properties": result}}
 
@@ -159,30 +180,75 @@ def process_gain_plan_wav(library_path, source, destination, *, plan, block_fram
     return result | {"initialGain": float(plan["initialGain"]), "eventCount": len(plan["events"])}
 
 
+class _PcmLevels:
+    def __init__(self, channels, scale):
+        self.peaks = [0] * channels
+        self.squares = [0] * channels
+        self.scale = scale
+
+    def update(self, block):
+        for index, sample in enumerate(quantize_pcm_samples(block, self.scale, self.scale)):
+            channel = index % len(self.peaks)
+            self.peaks[channel] = max(self.peaks[channel], abs(sample))
+            self.squares[channel] += sample * sample
+
+    def report(self, prefix, frames):
+        return {f"{prefix}PeakLinear": [peak / self.scale for peak in self.peaks],
+                f"{prefix}RmsLinear": [math.sqrt(total / max(1, frames)) / self.scale for total in self.squares]}
+
+
+def preview_gain_plan_wav(library_path, source, *, plan, block_frames=DEFAULT_BLOCK_FRAMES):
+    """Measure the source and the PCM the gain-plan writer would produce."""
+    block_frames = operator.index(block_frames)
+    if block_frames <= 0:
+        raise ValueError("Block length must be a positive frame count.")
+    prepare = prepare_gain_plan_stream(library_path, plan)
+    with _open_pcm_wav(source, (2, 3, 4)) as (wav, width, channels, rate):
+        frames = wav.getnframes()
+        bits = min(width, 3) * 8
+        scale = 1 << (bits - 1)
+        before = _PcmLevels(channels, scale)
+        after = _PcmLevels(channels, scale)
+        with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as stream:
+            for block in _read_pcm_blocks(wav, frames, width, channels, block_frames):
+                before.update(block)
+                stream.process(block)
+                after.update(block)
+    return {"sampleRateHz": rate, "channels": channels, "sourceFrames": frames, "sampleBits": bits} | (
+        before.report("before", frames) | after.report("after", frames))
+
+
 def main():
     if sys.argv[1:] == ["--describe"]:
         print(json.dumps(describe_gain_plan_wav(), allow_nan=False))
         return
     inspect_only = sys.argv[1:2] == ["--check"]
+    preview_only = sys.argv[1:2] == ["--preview"]
     parser = ArgumentParser(description=__doc__, epilog="Run with --describe alone to print the JSON schema.")
     if not inspect_only:
         parser.add_argument("library", type=Path)
     parser.add_argument("source", type=Path)
-    if not inspect_only:
+    if not inspect_only and not preview_only:
         parser.add_argument("destination", type=Path)
+    if not inspect_only:
         parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     parser.add_argument("--gain-plan", type=Path, required=True, help="JSON gain plan in zero-based source frames.")
     parser.add_argument("--check", action="store_true", help="Use before SOURCE.wav to check the plan without rendering.")
+    parser.add_argument("--preview", action="store_true", help="Use before LIBRARY SOURCE.wav to measure without writing WAVs.")
     args = parser.parse_args(sys.argv[1:])
     if args.check != inspect_only:
         parser.error("--check must precede SOURCE.wav")
+    if args.preview != preview_only:
+        parser.error("--preview must precede LIBRARY SOURCE.wav")
     try:
         plan = json.loads(args.gain_plan.read_text(encoding="utf-8"))
         if inspect_only:
             result = check_gain_plan_wav(args.source, plan=plan)
+        elif preview_only:
+            result = preview_gain_plan_wav(args.library, args.source, plan=plan, block_frames=args.block_frames)
         else:
             result = process_gain_plan_wav(args.library, args.source, args.destination, plan=plan, block_frames=args.block_frames)
-    except (OSError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
+    except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, allow_nan=False))
 

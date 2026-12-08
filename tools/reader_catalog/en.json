@@ -1,4 +1,6 @@
 {
+  "ゲインプランの適用結果を保存前に測る": "Measure gain-plan results before saving",
+  "CLIとMCPからゲインプランを試し、WAVを作らずに各チャンネルの処理前後のピークとRMSを取得できるようにした。WindowsではCLIとMCPの値が一致した。PCM16とPCM24で、丸めやクリッピングを含めて実際の出力WAVから求めた値とも一致した。": "The CLI and MCP can apply a gain plan and return per-channel before and after peak and RMS values without writing a WAV. On Windows both agreed, and the results matched the rendered PCM16 and PCM24 samples including rounding and clipping.",
   "MCPでゲインプランを事前検査する": "Preflight WAV gain plans through MCP",
   "ゲインプランの事前検査をCLIとMCPに追加した。WAVのPCMと予定を照合し、入力の仕様と最後のイベントが完了する境界を返す。Windowsで両経路の結果が一致し、末尾に収まらないランプは出力を作らずに拒否した。": "The CLI and MCP gain-plan preflight read the source PCM and check the schedule. They return the stream dimensions and the end boundary of the final event. Windows verified matching summaries and rejection of a ramp past the end without creating an output.",
   "フレーム単位のゲインプランをMCPからレンダーする": "Render frame-addressed gain plans through MCP",

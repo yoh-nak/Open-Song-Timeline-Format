@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2652
+[All entries](PROGRESS.md) · 2601–2653
+
+<a id="ゲインプランの適用結果を保存前に測る"></a>
+## Measure gain-plan results before saving
+
+The CLI and MCP can apply a gain plan and return per-channel before and after peak and RMS values without writing a WAV. On Windows both agreed, and the results matched the rendered PCM16 and PCM24 samples including rounding and clipping.
 
 <a id="mcpでゲインプランを事前検査する"></a>
 ## Preflight WAV gain plans through MCP

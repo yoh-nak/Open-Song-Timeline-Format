@@ -358,10 +358,15 @@ def _measure_pcm_peaks(samples, peaks):
         yield value
 
 
+def quantize_pcm_samples(block, full_scale, sample_limit):
+    # Round to nearest with ties away from zero, then apply the signed PCM bounds.
+    upper = min(full_scale - 1, sample_limit)
+    return (max(-sample_limit, min(upper, math.trunc(value * full_scale + math.copysign(0.5, value))))
+            for value in block)
+
+
 def write_pcm16_samples(output, block, sample_limit=32768, *, peaks=None, observe=None):
-    # Round to the nearest integer with ties away from zero and keep PCM16 bounds.
-    upper = min(32767, sample_limit)
-    pcm = (max(-sample_limit, min(upper, math.trunc(value * 32768 + math.copysign(0.5, value)))) for value in block)
+    pcm = quantize_pcm_samples(block, 32768, sample_limit)
     if peaks is not None:
         pcm = _measure_pcm_peaks(pcm, peaks)
     if observe is not None:
@@ -370,8 +375,7 @@ def write_pcm16_samples(output, block, sample_limit=32768, *, peaks=None, observ
 
 
 def write_pcm24_samples(output, block, sample_limit=8388608, *, peaks=None, observe=None):
-    upper = min(8388607, sample_limit)
-    pcm = (max(-sample_limit, min(upper, math.trunc(value * 8388608 + math.copysign(0.5, value)))) for value in block)
+    pcm = quantize_pcm_samples(block, 8388608, sample_limit)
     if peaks is not None:
         pcm = _measure_pcm_peaks(pcm, peaks)
     if observe is not None:

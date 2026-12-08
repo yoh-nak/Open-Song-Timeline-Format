@@ -3,6 +3,7 @@
 
 from argparse import ArgumentParser
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -11,7 +12,7 @@ import unittest
 import wave
 import xml.etree.ElementTree as ET
 
-from portable_dsp_gain_plan_wav import process_gain_plan_wav
+from portable_dsp_gain_plan_wav import preview_gain_plan_wav, process_gain_plan_wav
 from preview_gain_plan import gain_markers, preview_gain_plan
 
 
@@ -70,6 +71,28 @@ class GainPlanWavTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, diagnostic):
                     process_gain_plan_wav(library_path, self.source, self.output, plan=self.plan | overrides)
                 self.assertEqual(set(self.root.iterdir()), {self.source})
+
+    def test_preview_reports_quantized_levels_without_publishing_a_wav(self):
+        plan = {"initialGain": 6, "events": [{"frame": 3, "linearGain": 0, "rampFrames": 1}]}
+        for width in (2, 3):
+            with self.subTest(width=width):
+                self.write_wav(width)
+                original = self.source.read_bytes()
+                measured = preview_gain_plan_wav(library_path, self.source, plan=plan, block_frames=3)
+                self.assertEqual(set(self.root.iterdir()), {self.source})
+                self.assertEqual(self.source.read_bytes(), original)
+                process_gain_plan_wav(library_path, self.source, self.output, plan=plan, block_frames=7)
+                scale = 1 << (width * 8 - 1)
+                with wave.open(str(self.output), "rb") as wav:
+                    raw = wav.readframes(10)
+                for channel in range(2):
+                    samples = [int.from_bytes(raw[offset:offset + width], "little", signed=True)
+                               for offset in range(channel * width, len(raw), 2 * width)]
+                    self.assertEqual(measured["afterPeakLinear"][channel], max(map(abs, samples)) / scale)
+                    self.assertEqual(measured["afterRmsLinear"][channel],
+                                     math.sqrt(sum(value ** 2 for value in samples) / 10) / scale)
+                self.assertEqual(measured["afterPeakLinear"], [(scale - 1) / scale, 1.0])
+                self.output.unlink()
 
     def test_cli_can_apply_constant_gain_and_keeps_an_existing_output(self):
         self.write_wav(2)

@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+Gain-plan preview runs native processing without producing a file. Its per-channel peak and RMS reflect the WAV writer's PCM rounding and clipping. Windows tests matched the preview against rendered PCM16 and PCM24 samples.
+
 The gain-plan preflight validates PCM and the schedule against the input frame count. It reports the final event's exclusive end frame. Windows verified matching CLI and MCP summaries and rejection of a ramp beyond the source.
 
 The standalone WAV MCP adapter exposes frame-addressed gain steps and ramps when the gain smoother is available. Windows verified matching CLI and MCP output and rejection of invalid frame dimensions or schedules.
