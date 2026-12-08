@@ -1,4 +1,6 @@
 {
+  "フィルターのWAV書き出しでクリップ数を報告": "Report clipping counts in filtered WAV exports",
+  "ローパスとハイパスの書き出し結果に、PCMの範囲に収めたサンプル数をチャンネルごとに含められるようにした。PCM16とPCM24で、丸め後に正負の限界を超える場合だけを数え、同じ条件で書き出し拒否を選んだ場合にも検出する。": "A low-pass or high-pass export can report how many samples were clamped to the PCM range on each channel. For PCM16 and PCM24, the count includes only samples that cross the signed range after rounding. The same samples trigger refusal when that option is enabled.",
   "クリップするWAVの書き出しを停止するオプションを追加": "Add an option to stop WAV exports that would clip",
   "ローパスとハイパスのWAV書き出しに、出力区間でPCMの範囲を超えるサンプルがあれば保存を止めるオプションを追加した。既定ではこれまで通りPCMの範囲に収める。プレビューではクリップするサンプル数を確認できる。": "Low-pass and high-pass WAV exports can stop if a sample in the output range would exceed the PCM range. The default still clamps samples to the PCM range. The preview can report how many samples would clip.",
   "3 OSの固定フィルター出力を配布検証で照合": "Compare fixed-filter WAV outputs from three operating systems",

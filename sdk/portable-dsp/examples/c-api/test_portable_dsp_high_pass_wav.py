@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 import wave
 
-from pcm16_wav import PcmClippingError
+from pcm16_wav import PcmClippingError, quantize_pcm_samples
 from portable_dsp_filter_wav import process_pcm16_or_pcm24_wav
 from portable_dsp_high_pass_wav import preview_high_pass_wav, process_high_pass_wav
 from verify_fixed_filter_preview import verify_fixed_filter_preview
@@ -128,14 +128,34 @@ class HighPassWavTests(unittest.TestCase):
         self.assertIn(b"exceed the PCM sample range", failure.stderr)
         self.assertFalse(refused.exists())
         default = self.root / "default.wav"
-        process_high_pass_wav(library_path, self.source, default, **options)
+        report = process_high_pass_wav(library_path, self.source, default, **options)
+        self.assertNotIn("clippedSamples", report)
         with wave.open(str(default), "rb") as audio:
             self.assertEqual(struct.unpack("<4h", audio.readframes(2)), (32767, 0, 32767, 0))
+        counted = self.root / "counted.wav"
+        receipt = json.loads(subprocess.check_output([*self.cli, library_path, self.source, counted, "--cutoff-hz", "100",
+                                                       "--start-frame", "64", "--frame-count", "2", "--include-clipping"]))
+        self.assertEqual(receipt["clippedSamples"], preview["clippedSamples"])
+        self.assertEqual(counted.read_bytes(), default.read_bytes())
         safe = self.root / "safe.wav"
         report = process_high_pass_wav(library_path, self.source, safe, cutoff_hz=100, start_frame=1,
-                                       frame_count=63, reject_clipping=True)
+                                       frame_count=63, reject_clipping=True, include_clipping=True)
         self.assertEqual(report["outputFrames"], 63)
+        self.assertEqual(report["clippedSamples"], [0, 0])
         self.assertEqual(self.source.read_bytes(), original)
+
+    def test_sample_limits_count_only_when_rounding_crosses_the_pcm_boundary(self):
+        for scale in (32768, 8388608):
+            with self.subTest(scale=scale):
+                bounds = [(scale - 1) / scale, -1.0]
+                half_steps = [(scale - 0.5) / scale, (-scale - 0.5) / scale]
+                counts = [0, 0]
+                result = list(quantize_pcm_samples(bounds + half_steps, scale, scale, clipped_counts=counts))
+                self.assertEqual(result, [scale - 1, -scale] * 2)
+                self.assertEqual(counts, [1, 1])
+                for sample in half_steps:
+                    with self.assertRaises(PcmClippingError):
+                        list(quantize_pcm_samples([sample], scale, scale, reject_clipping=True))
 
     def test_saved_preview_recomputes_levels_and_replays_exact_wav(self):
         preview = preview_high_pass_wav(library_path, self.source, cutoff_hz=12000, frames_per_window=2,

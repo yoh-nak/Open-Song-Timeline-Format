@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2746
+[All entries](PROGRESS.md) · 2701–2747
+
+<a id="フィルターのwav書き出しでクリップ数を報告"></a>
+## Report clipping counts in filtered WAV exports
+
+A low-pass or high-pass export can report how many samples were clamped to the PCM range on each channel. For PCM16 and PCM24, the count includes only samples that cross the signed range after rounding. The same samples trigger refusal when that option is enabled.
 
 <a id="クリップするwavの書き出しを停止するオプションを追加"></a>
 ## Add an option to stop WAV exports that would clip

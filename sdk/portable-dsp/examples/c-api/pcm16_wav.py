@@ -81,13 +81,15 @@ def describe_pcm16_or_pcm24_wav(name, description, backend, *, required, optiona
 
 def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0,
                               sample_limit_pcm16=32768, sample_limit_pcm24=8388608, compensate_latency=False,
-                              measure_output_peaks=False, reject_clipping=False, start_frame=None, frame_count=None,
+                              measure_output_peaks=False, reject_clipping=False, include_clipping=False,
+                              start_frame=None, frame_count=None,
                               inspect_staged=None):
     """Process PCM16 or PCM24, writing 24-bit samples in three bytes."""
     return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2, 3, 4),
                             requested_tail_frames=requested_tail_frames, sample_limit=sample_limit_pcm16,
                             sample_limit_pcm24=sample_limit_pcm24, compensate_latency=compensate_latency,
                             measure_output_peaks=measure_output_peaks, reject_clipping=reject_clipping,
+                            include_clipping=include_clipping,
                             start_frame=start_frame, frame_count=frame_count, inspect_staged=inspect_staged)
 
 
@@ -165,7 +167,7 @@ def resolve_pcm_frame_range(source_frames, start_frame, frame_count):
 
 def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requested_tail_frames, sample_limit,
                      sample_limit_pcm24, compensate_latency, measure_output_peaks=False, reject_clipping=False,
-                     start_frame=None, frame_count=None, inspect_staged=None):
+                     include_clipping=False, start_frame=None, frame_count=None, inspect_staged=None):
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
         raise ValueError("Block length must be a positive frame count.")
@@ -190,9 +192,12 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
         tail_frames = requested_tail_frames if source_frames else 0
         output_frames = count + tail_frames
         peaks = [0] * channels if measure_output_peaks else None
-        writer = (partial(write_pcm16_samples, sample_limit=sample_limit, peaks=peaks, reject_clipping=reject_clipping)
+        clipped = [0] * channels if include_clipping else None
+        writer = (partial(write_pcm16_samples, sample_limit=sample_limit, peaks=peaks, reject_clipping=reject_clipping,
+                          clipped_counts=clipped)
                   if width == 2 else
-                  partial(write_pcm24_samples, sample_limit=sample_limit_pcm24, peaks=peaks, reject_clipping=reject_clipping))
+                  partial(write_pcm24_samples, sample_limit=sample_limit_pcm24, peaks=peaks, reject_clipping=reject_clipping,
+                          clipped_counts=clipped))
         with _new_pcm_wav(destination, channels=channels, rate=rate, frames=output_frames, width=min(3, width),
                           inspect_staged=inspect_staged) as output:
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
@@ -207,7 +212,7 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
                         processor.process(block)
                 elif compensate_latency:
                     _write_aligned_pcm(processor, output, blocks, source_frames, channels, block_frames, writer)
-                elif width != 2 or measure_output_peaks or reject_clipping:
+                elif width != 2 or measure_output_peaks or reject_clipping or include_clipping:
                     for block in blocks:
                         processor.process(block)
                         writer(output, block)
@@ -229,6 +234,8 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
     if peaks is not None:
         full_scale = 32768 if width == 2 else 8388608
         result["outputPeakLinear"] = [peak / full_scale for peak in peaks]
+    if clipped is not None:
+        result["clippedSamples"] = clipped
     return result
 
 
@@ -409,8 +416,9 @@ def _check_pcm_clipping(samples, lower, upper, counts, reject):
         yield value
 
 
-def write_pcm16_samples(output, block, sample_limit=32768, *, peaks=None, observe=None, reject_clipping=False):
-    pcm = quantize_pcm_samples(block, 32768, sample_limit, reject_clipping=reject_clipping)
+def write_pcm16_samples(output, block, sample_limit=32768, *, peaks=None, observe=None, reject_clipping=False,
+                        clipped_counts=None):
+    pcm = quantize_pcm_samples(block, 32768, sample_limit, reject_clipping=reject_clipping, clipped_counts=clipped_counts)
     if peaks is not None:
         pcm = _measure_pcm_peaks(pcm, peaks)
     if observe is not None:
@@ -418,8 +426,9 @@ def write_pcm16_samples(output, block, sample_limit=32768, *, peaks=None, observ
     output.writeframesraw(struct.pack(f"={len(block)}h", *pcm))
 
 
-def write_pcm24_samples(output, block, sample_limit=8388608, *, peaks=None, observe=None, reject_clipping=False):
-    pcm = quantize_pcm_samples(block, 8388608, sample_limit, reject_clipping=reject_clipping)
+def write_pcm24_samples(output, block, sample_limit=8388608, *, peaks=None, observe=None, reject_clipping=False,
+                        clipped_counts=None):
+    pcm = quantize_pcm_samples(block, 8388608, sample_limit, reject_clipping=reject_clipping, clipped_counts=clipped_counts)
     if peaks is not None:
         pcm = _measure_pcm_peaks(pcm, peaks)
     if observe is not None:

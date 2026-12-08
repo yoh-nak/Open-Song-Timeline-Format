@@ -1568,7 +1568,17 @@ async def check_high_pass_clipping_guard(call, tools, directory):
     reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
     assert reply.get("isError") and reply["structuredContent"]["code"] == "clipping_detected", reply
     assert not blocked.exists()
-    return {source.name}
+    output = directory / "high-pass-clipping-counted.wav"
+    arguments.update(destination=output.name, rejectClipping=False, includeClipping=True)
+    Draft202012Validator(tool["inputSchema"]).validate(arguments)
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert not reply.get("isError"), reply
+    payload = reply["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(payload)
+    assert payload["audioResult"]["clippedSamples"] == result["clippedSamples"]
+    with wave.open(str(output), "rb") as audio:
+        assert audio.readframes(2) == (8388607).to_bytes(3, "little", signed=True) * 2
+    return {source.name, output.name}
 
 
 async def check_pcm24_fixed_filter_excerpts(call, tools, library, directory, functions):

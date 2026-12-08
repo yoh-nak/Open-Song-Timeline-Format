@@ -1758,6 +1758,8 @@ python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libporta
 
 クリップする出力を拒否するには、書き出し時に `--reject-clipping` を指定します。Pythonでは `reject_clipping=True`、ローカルMCPでは `rejectClipping: true` を使います。ローパスのカットオフ計画を含むローパスとハイパスに対応します。書き出す区間のサンプルを検査し、区間外のサンプルもフィルターの状態には反映されます。既定では、サンプルをPCMの範囲に収めて書き出します。
 
+書き出し時に `--include-clipping` を指定すると、JSONの結果に `clippedSamples` が追加されます。Pythonでは `include_clipping=True`、ローカルMCPでは `includeClipping: true` を使います。各値は、丸めた後にPCMの範囲に収めたサンプルのチャンネル別件数です。拒否オプションも有効にした場合、書き出しが成功すれば全チャンネルが0になります。
+
 `--include-input-identities` を付けてプレビューすると、WAVのファイル名とSHA-256、フィルター種別、カットオフ、確定したフレーム範囲が返ります。返された `inputIdentities` をJSONファイルに保存し、書き出し時に `--expected-input-identities` で指定します。Pythonでは `include_input_identities` と `expected_input_identities`、ローカルMCPでは `includeInputIdentities` と `expectedInputIdentities` を使います。条件が一致しない場合や処理中にWAVが変わった場合は、出力を作成しません。照合するのは入力と処理設定で、ネイティブライブラリのビルドは照合対象外です。
 
 別のプロセスで確認するには、`inputIdentities` を含むプレビュー結果のJSON全体を保存します。`verify_fixed_filter_preview.py` は入力・出力WAVから、指定区間と各窓のピークとRMSを再計算します。`--replay-library` を指定すると、そのPortable DSPのCライブラリで再レンダーし、出力WAVの全バイトを照合します。極性を反転した場合など、ピークとRMSが同じ音声同士を区別するときに使えます。

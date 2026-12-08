@@ -19,6 +19,10 @@ from portable_dsp_wav_identity import check_measurement_stamp, read_measurement_
 
 REJECT_CLIPPING_OPTION = {"type": "boolean", "default": False,
                           "description": "Refuse the export if any selected sample would exceed the output PCM range."}
+INCLUDE_CLIPPING_OPTION = {"type": "boolean", "default": False,
+                           "description": "Report the number of samples clamped on each output channel."}
+CLIPPED_SAMPLES = {"type": "array", "minItems": 1, "maxItems": 2,
+                   "items": {"type": "integer", "minimum": 0}}
 
 
 def _fixed_cutoff_identity_schema(filter_name):
@@ -46,8 +50,10 @@ def describe_cutoff_wav(name, description, native_feature):
         frameCount=frames | {"description": "Number of frames to write. Defaults to the remaining frames."},
         expectedInputIdentities=_fixed_cutoff_identity_schema(native_feature),
         rejectClipping=REJECT_CLIPPING_OPTION,
+        includeClipping=INCLUDE_CLIPPING_OPTION,
     )
     descriptor["outputSchema"]["properties"].update(startFrame=frames, frameCount=frames)
+    descriptor["outputSchema"]["properties"]["clippedSamples"] = CLIPPED_SAMPLES
     descriptor["outputSchema"]["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
     return descriptor
 
@@ -95,7 +101,7 @@ def _fixed_cutoff_identity(source, filter_name, cutoff_hz, first, count):
 
 
 def render_fixed_cutoff(source, destination, *, prepare, filter_name, cutoff_hz, block_frames,
-                        start_frame, frame_count, expected_input_identities, reject_clipping):
+                        start_frame, frame_count, expected_input_identities, reject_clipping, include_clipping):
     inspect_staged = None
     if expected_input_identities is not None:
         source = Path(source)
@@ -111,7 +117,7 @@ def render_fixed_cutoff(source, destination, *, prepare, filter_name, cutoff_hz,
 
     result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
                                         start_frame=start_frame, frame_count=frame_count, inspect_staged=inspect_staged,
-                                        reject_clipping=reject_clipping)
+                                        reject_clipping=reject_clipping, include_clipping=include_clipping)
     return result | {"cutoffHz": cutoff_hz}
 
 
@@ -214,7 +220,7 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, fixed_previ
         parser.error("--preview takes no destination")
     if not measure and options.destination is None:
         parser.error("a destination is required for rendering")
-    if not measure and (options.frames_per_window is not None or options.include_clipping or options.include_input_identities):
+    if not measure and (options.frames_per_window is not None or options.include_input_identities):
         parser.error("measurement options require --preview")
     if measure and options.expected_input_identities:
         parser.error("--expected-input-identities requires rendering")
@@ -256,7 +262,7 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, fixed_previ
                 settings["expected_input_identities"] = expected
             result = process(options.library, options.source, options.destination,
                              cutoff_hz=options.cutoff_hz, block_frames=options.block_frames,
-                             reject_clipping=options.reject_clipping, **settings)
+                             reject_clipping=options.reject_clipping, include_clipping=options.include_clipping, **settings)
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result))

@@ -741,6 +741,8 @@ El flujo de distribución guarda el WAV de origen, ambas vistas previas de filtr
 
 La exportación WAV con filtros pasabajos y pasaaltos de Portable DSP puede rechazar el recorte desde la CLI, Python y MCP local. La comprobación se aplica a los fotogramas que se escriben. El filtro sigue procesando las muestras anteriores para conservar su estado.
 
+Las mismas exportaciones pueden informar cuántas muestras se limitaron al rango PCM en cada canal. El recuento se calcula después del redondeo y solo abarca los fotogramas escritos. Puede solicitarse independientemente del rechazo de recorte.
+
 La vista previa del plan de ganancia mide el pico y el RMS antes y después del procesamiento y marca las tramas exactas de los pasos y de las rampas completadas. En Windows se verificó el SVG medido con distintos tamaños de bloque. [Audio y mediciones del plan de ganancia](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 El ejemplo de escucha aplica la curva de ganancia de Portable DSP guardada a una sola pista seleccionada. Comprueba a qué canal de Production Session pertenece el dispositivo y permite renderizar el audio seco. [Escuchar una pista con su curva de ganancia guardada](../../../MUSIC_GENERATION_ENGINE.es.md#audition-a-track-with-its-saved-gain-lane)

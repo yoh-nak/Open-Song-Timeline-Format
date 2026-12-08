@@ -1,4 +1,13 @@
 {
+  "portableDspCutoffClippingReceipt": {
+    "status": "cutoff-wav-export-clipping-counts-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "d6493572afc144af291bb28a4fe5bb03445f1c1e",
+    "source": ["sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_low_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows passed eight high-pass tests, fifteen low-pass tests with one runtime-specific skip, and the stdio MCP WAV suite. PCM16 and PCM24 endpoint and half-step tests matched clipping counts and rejection. CLI PCM16 and MCP PCM24 rendering reported the same counts as preview. Requesting the count did not change the output bytes compared with ordinary saturation.",
+    "pending": "GitHub distribution run 48160405088 for the preceding milestone was queued. The current milestone has no verified Linux or macOS result yet. Formal release held.",
+    "next": "Check hosted distribution evidence and continue the next standalone DSP or interoperability capability from the coverage plan."
+  },
   "portableDspCutoffRejectClipping": {
     "status": "cutoff-wav-export-clipping-guard-verified-on-windows",
     "branch": "develop",

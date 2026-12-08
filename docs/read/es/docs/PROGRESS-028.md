@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2746
+[Todos los registros](PROGRESS.md) · 2701–2747
+
+<a id="フィルターのwav書き出しでクリップ数を報告"></a>
+## Informar del recorte en las exportaciones WAV filtradas
+
+Las exportaciones con filtros pasabajos o pasaaltos pueden informar cuántas muestras se limitaron al rango PCM por canal. Con PCM16 y PCM24 solo cuentan las muestras que superan el rango con signo tras el redondeo. Esas mismas muestras provocan el rechazo cuando la opción está activa.
 
 <a id="クリップするwavの書き出しを停止するオプションを追加"></a>
 ## Añadir una opción para detener exportaciones WAV con recorte

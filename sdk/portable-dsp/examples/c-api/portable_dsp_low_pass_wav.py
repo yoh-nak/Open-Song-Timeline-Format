@@ -13,8 +13,8 @@ from pcm16_wav import (
     resolve_pcm_frame_range,
 )
 from portable_dsp_filter_wav import (
-    REJECT_CLIPPING_OPTION, describe_cutoff_wav, describe_fixed_cutoff_preview, preview_fixed_cutoff,
-    render_fixed_cutoff, run_cutoff_wav_cli,
+    CLIPPED_SAMPLES, INCLUDE_CLIPPING_OPTION, REJECT_CLIPPING_OPTION, describe_cutoff_wav,
+    describe_fixed_cutoff_preview, preview_fixed_cutoff, render_fixed_cutoff, run_cutoff_wav_cli,
 )
 from portable_dsp_low_pass import OnePoleLowPass
 from portable_dsp_native import ABI_VERSION
@@ -47,13 +47,14 @@ def describe_low_pass_wav():
 
 
 def process_low_pass_wav(library_path, source, destination, *, cutoff_hz, block_frames=DEFAULT_BLOCK_FRAMES,
-                         start_frame=None, frame_count=None, expected_input_identities=None, reject_clipping=False):
+                         start_frame=None, frame_count=None, expected_input_identities=None, reject_clipping=False,
+                         include_clipping=False):
     cutoff_hz = float(cutoff_hz)
     return render_fixed_cutoff(
         source, destination, prepare=partial(OnePoleLowPass, library_path, cutoff_hz=cutoff_hz),
         filter_name="one-pole-low-pass", cutoff_hz=cutoff_hz, block_frames=block_frames,
         start_frame=start_frame, frame_count=frame_count, expected_input_identities=expected_input_identities,
-        reject_clipping=reject_clipping,
+        reject_clipping=reject_clipping, include_clipping=include_clipping,
     )
 
 
@@ -80,11 +81,14 @@ def describe_low_pass_retune_wav():
         "changeFrame": {"type": "integer", "minimum": 0, "description": "Zero-based input frame that uses the new cutoff."},
         "targetCutoffHz": {"type": "number", "exclusiveMinimum": 0, "description": "New cutoff below input Nyquist."},
     }
-    return describe_pcm16_or_pcm24_wav(
+    descriptor = describe_pcm16_or_pcm24_wav(
         "portable_dsp_wav_low_pass_retune", "Change the low-pass cutoff at a source frame, retaining filter history.",
         {"abiVersion": ABI_VERSION, "requires": "low-pass-retune"},
-        required=settings, optional={"rejectClipping": REJECT_CLIPPING_OPTION}, output=settings,
+        required=settings, optional={"rejectClipping": REJECT_CLIPPING_OPTION,
+                                     "includeClipping": INCLUDE_CLIPPING_OPTION}, output=settings,
     )
+    descriptor["outputSchema"]["properties"]["clippedSamples"] = CLIPPED_SAMPLES
+    return descriptor
 
 
 def describe_low_pass_plan_wav():
@@ -106,6 +110,7 @@ def describe_low_pass_plan_wav():
         {"abiVersion": ABI_VERSION, "requires": "low-pass-retune"},
         required=settings, optional={
             "rejectClipping": REJECT_CLIPPING_OPTION,
+            "includeClipping": INCLUDE_CLIPPING_OPTION,
             "startFrame": frames | {"description": "First source frame to write. Defaults to frame zero."},
             "frameCount": frames | {"description": "Frames to write. Defaults to the remaining source frames."},
             "expectedInputIdentities": _input_identity_schema() | {
@@ -113,7 +118,7 @@ def describe_low_pass_plan_wav():
             },
         }, output=settings,
     )
-    descriptor["outputSchema"]["properties"].update(startFrame=frames, frameCount=frames)
+    descriptor["outputSchema"]["properties"].update(startFrame=frames, frameCount=frames, clippedSamples=CLIPPED_SAMPLES)
     descriptor["outputSchema"]["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
     return descriptor
 
@@ -184,20 +189,20 @@ def _prepare_changes(library_path, cutoff_hz, changes):
 
 
 def _process_changes(library_path, source, destination, *, cutoff_hz, changes, block_frames,
-                     start_frame=None, frame_count=None, inspect_staged=None, reject_clipping=False):
+                     start_frame=None, frame_count=None, inspect_staged=None, reject_clipping=False, include_clipping=False):
     prepare = _prepare_changes(library_path, cutoff_hz, changes)
     return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
                                      start_frame=start_frame, frame_count=frame_count, inspect_staged=inspect_staged,
-                                     reject_clipping=reject_clipping)
+                                     reject_clipping=reject_clipping, include_clipping=include_clipping)
 
 
 def process_low_pass_retune_wav(library_path, source, destination, *, cutoff_hz, change_frame, target_cutoff_hz,
-                                block_frames=DEFAULT_BLOCK_FRAMES, reject_clipping=False):
+                                block_frames=DEFAULT_BLOCK_FRAMES, reject_clipping=False, include_clipping=False):
     change_frame = _change_frame(change_frame)
     cutoff_hz, target_cutoff_hz = float(cutoff_hz), float(target_cutoff_hz)
     result = _process_changes(library_path, source, destination, cutoff_hz=cutoff_hz,
                               changes=((change_frame, target_cutoff_hz),), block_frames=block_frames,
-                              reject_clipping=reject_clipping)
+                              reject_clipping=reject_clipping, include_clipping=include_clipping)
     return result | {"cutoffHz": cutoff_hz, "changeFrame": change_frame, "targetCutoffHz": target_cutoff_hz}
 
 
@@ -225,7 +230,7 @@ def _normalize_cutoff_changes(changes):
 
 def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, changes,
                               block_frames=DEFAULT_BLOCK_FRAMES, start_frame=None, frame_count=None,
-                              expected_input_identities=None, reject_clipping=False):
+                              expected_input_identities=None, reject_clipping=False, include_clipping=False):
     """Apply a sequence of zero-based cutoff changes without resetting the filter."""
     normalized = _normalize_cutoff_changes(changes)
     cutoff_hz = float(cutoff_hz)
@@ -243,7 +248,8 @@ def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, c
 
     result = _process_changes(library_path, source, destination, cutoff_hz=cutoff_hz,
                               changes=normalized, block_frames=block_frames, start_frame=start_frame,
-                              frame_count=frame_count, inspect_staged=inspect_staged, reject_clipping=reject_clipping)
+                              frame_count=frame_count, inspect_staged=inspect_staged, reject_clipping=reject_clipping,
+                              include_clipping=include_clipping)
     return result | {"cutoffHz": cutoff_hz,
                      "changes": [{"frame": frame, "cutoffHz": target} for frame, target in normalized]}
 

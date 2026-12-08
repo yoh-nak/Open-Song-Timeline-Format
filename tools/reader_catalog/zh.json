@@ -1,4 +1,7 @@
 {
+  "The same exports can report how many samples were clamped on each channel. The count is measured after rounding and applies only to the frames actually written. It can be requested independently of clipping refusal.": "同一导出操作还可报告各声道被限制到 PCM 范围的采样数。计数在舍入后进行，只覆盖实际写入的帧。可以独立于拒绝削波选项启用。",
+  "フィルターのWAV書き出しでクリップ数を報告": "报告滤波后 WAV 导出的削波数",
+  "ローパスとハイパスの書き出し結果に、PCMの範囲に収めたサンプル数をチャンネルごとに含められるようにした。PCM16とPCM24で、丸め後に正負の限界を超える場合だけを数え、同じ条件で書き出し拒否を選んだ場合にも検出する。": "低通和高通导出可报告各声道被限制到 PCM 范围的采样数。对于 PCM16 和 PCM24，只统计舍入后超出有符号范围的采样。启用拒绝选项时，同样的采样会导致导出被拒绝。",
   "Portable DSP WAV low-pass and high-pass exports can refuse clipping through CLI, Python and local MCP. The check covers only the frames written to the destination, while the filter still processes the earlier samples to maintain its history.": "Portable DSP 的低通和高通 WAV 导出可通过 CLI、Python 或本地 MCP 拒绝削波。检查只覆盖将写入目标的帧。滤波器仍会处理选区之前的采样以保留状态。",
   "クリップするWAVの書き出しを停止するオプションを追加": "添加选项停止会削波的 WAV 导出",
   "ローパスとハイパスのWAV書き出しに、出力区間でPCMの範囲を超えるサンプルがあれば保存を止めるオプションを追加した。既定ではこれまで通りPCMの範囲に収める。プレビューではクリップするサンプル数を確認できる。": "低通和高通 WAV 导出可在输出区间内的采样超出 PCM 范围时停止。默认仍将采样限制在 PCM 范围内。预览可以报告将被削波的采样数。",

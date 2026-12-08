@@ -1758,6 +1758,8 @@ python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libporta
 
 若要拒绝会发生削波的导出，请在渲染时使用 `--reject-clipping`。Python 使用 `reject_clipping=True`，本地 MCP 使用 `rejectClipping: true`。此选项适用于低通和高通，包括低通截止频率计划。检查覆盖将写入的采样，选区外的采样仍参与更新滤波器状态。默认情况下，写入器会将采样限制在 PCM 可表示范围内。
 
+导出时使用 `--include-clipping` 可在 JSON 结果中添加 `clippedSamples`。Python 使用 `include_clipping=True`，本地 MCP 使用 `includeClipping: true`。每个值统计一个输出声道中舍入后被限制到 PCM 范围的采样数。若同时开启拒绝削波并成功导出，则各声道的计数均为零。
+
 预览时添加 `--include-input-identities`，即可取得 WAV 文件名和 SHA-256、滤波器类型、截止频率及解析后的帧范围。将返回的 `inputIdentities` 对象保存为 JSON 文件，导出时通过 `--expected-input-identities` 指定。Python 使用 `include_input_identities` 和 `expected_input_identities`，本地 MCP 使用 `includeInputIdentities` 和 `expectedInputIdentities`。参数不一致或处理期间源文件发生变化时，不会发布输出。标识涵盖输入与滤波设置，原生库构建不在核对范围内。
 
 要在另一进程中检查结果，请保存包括 `inputIdentities` 在内的完整预览 JSON。`verify_fixed_filter_preview.py` 会从两个 WAV 重新计算所测区间及各窗口的峰值和 RMS。`--replay-library` 还会使用指定的 Portable DSP C 库重新渲染并核对输出 WAV 的所有字节。重新渲染可区分峰值和 RMS 相同的音频，例如极性反转后的音频。
