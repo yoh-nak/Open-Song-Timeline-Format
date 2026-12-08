@@ -55,6 +55,8 @@
 | `DraftGenerationArtifacts` | AIが出した編曲案を、比較や採用のための候補として渡したい。 | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L109) |
 | `DraftGenerationInput` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。 | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L11) |
 | `DraftGlobalMixInventory` | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 | [tool-global-inventory.ts](../../../../sdk/typescript/src/tool-global-inventory.ts#L46) |
+| `DraftGlobalMixParameterQuery` | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 | [tool-global-inventory.ts](../../../../sdk/typescript/src/tool-global-inventory.ts#L211) |
+| `DraftGlobalMixParameterSelection` | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 | [tool-global-inventory.ts](../../../../sdk/typescript/src/tool-global-inventory.ts#L230) |
 | `DraftNoteSplit` | 長い1音を複数の打点に変える提案を受け取りたい。 | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L13) |
 | `DraftOstfpBaselineProjectionOptions` | 対応する制作プロジェクトを5.4アプリで開ける形にしたい。 | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L878) |
 | `DraftOstfpScaleHost` | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。 | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 | [tool-scale-host.ts](../../../../sdk/typescript/src/tool-scale-host.ts#L10) |
@@ -423,6 +425,7 @@
 | `sampleExpressionSourceLane` | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 | [expression.ts](../../../../sdk/typescript/src/expression.ts#L50) |
 | `saveEfficientCheckpoint` | 編集を中断してもトランザクションを再開できるようにしたい。 | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 | [efficient_checkpoint_storage.ts](../../../../sdk/typescript/src/efficient_checkpoint_storage.ts#L23) |
 | `saveGenerationProviderCheckpoint` | 生成サービスの停止後に受付状態やジョブを引き継ぎたい。 | チェックポイントを保存し、再開時にサービスの記録を復元できる。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2146) |
+| `selectDraftGlobalMixParameters` | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 | [tool-global-inventory.ts](../../../../sdk/typescript/src/tool-global-inventory.ts#L261) |
 | `selectOffer` | 必要な操作と条件に合う実装を選びたい。 | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1375) |
 | `setCandidateCoreSubtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [core.ts](../../../../sdk/typescript/src/core.ts#L200) |
 | `setCandidateScoreSubtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3427) |
@@ -584,6 +587,8 @@
 | `DraftGenerationOutcomeVerification` | 生成依頼の結果としてどの候補が返ったか記録したい。 | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L161) |
 | `DraftGenerationRequestVerification` | ある曲への生成依頼を作り、受信側で元の曲を照合したい。 | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98) |
 | `DraftGlobalMixInventory` | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) |
+| `DraftGlobalMixParameterQuery` | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L261) |
+| `DraftGlobalMixParameterSelection` | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L290) |
 | `DraftHistoryProjectInspection` | プロジェクト履歴に入っている5.4資料を開きたい。 | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L410) |
 | `DraftHistorySnapshotInspection` | 編集直前の草案プロジェクトを履歴から開きたい。 | 対象のスナップショットを指定して、内容を検査できる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L461) |
 | `DraftOstfpBaselineCompanionBlocker` | 5.4に戻す前に、一緒に移せる付随文書を確認したい。 | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1380) |
@@ -1018,6 +1023,7 @@
 | `sample_expression_source_lane` | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 | [_expression.py](../../../../sdk/python/src/ostf_sdk/_expression.py#L65) |
 | `save_efficient_checkpoint` | 編集を中断してもトランザクションを再開できるようにしたい。 | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 | [_efficient_checkpoint_storage.py](../../../../sdk/python/src/ostf_sdk/_efficient_checkpoint_storage.py#L32) |
 | `save_generation_provider_checkpoint` | 生成サービスの停止後に受付状態やジョブを引き継ぎたい。 | チェックポイントを保存し、再開時にサービスの記録を復元できる。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2531) |
+| `select_draft_global_mix_parameters` | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) |
 | `select_offer` | 必要な操作と条件に合う実装を選びたい。 | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [_implementation_profile.py](../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1398) |
 | `set_candidate_core_subtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L203) |
 | `set_candidate_score_subtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3861) |

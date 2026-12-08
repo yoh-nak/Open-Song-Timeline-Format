@@ -53,7 +53,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 
 | Tema | API |
 |---|---|
-| [Descubrir herramientas y proponer ediciones](tools.md) | 49 |
+| [Descubrir herramientas y proponer ediciones](tools.md) | 52 |
 | [Intercambiar cambios y guardar transacciones](exchange.md) | 54 |
 | [Inspeccionar y reanudar sesiones](sessions.md) | 15 |
 | [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 129 |
@@ -868,6 +868,8 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) | Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo. | Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host. |
 | [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
 | [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
+| [DraftGlobalMixParameterQuery](tools.md#draftglobalmixparameterquery) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
+| [DraftGlobalMixParameterSelection](tools.md#draftglobalmixparameterselection) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
@@ -891,6 +893,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [ProjectSyncHost](tools.md#projectsynchost) | Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción. | Ofrece una vista permitida para cada suscripción y le informa de las últimas modificaciones. La edición y el lanzamiento de los huéspedes cuando se confirme que Undo. |
 | [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) | Se trata de una revisión de la armonía fuera del alcance de muestra. | Obtenga una vista especial de lectura asociada con el ID de suscripción y la modificación. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar. | Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes. |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala. | Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos. |
 | [ToolAgreement](tools.md#toolagreement) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
@@ -1092,6 +1095,8 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
 | [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
 | [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
+| [DraftGlobalMixParameterQuery](tools.md#draftglobalmixparameterquery) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
+| [DraftGlobalMixParameterSelection](tools.md#draftglobalmixparameterselection) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | Examina un paquete 5.4 guardado en el historial del proyecto. | Lee el ZIP histórico con un límite de tamaño independiente. |
 | [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | Abre desde el historial un proyecto de borrador justo antes de una edición. | Selecciona y examina la instantánea deseada. |
 | [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
@@ -1476,6 +1481,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [ScoreProjection](migrate.md#scoreprojection) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
 | [SDK_VERSION](bytes.md#sdk_version) | Comprueba qué versión del SDK está instalada. | Consulta la versión del SDK en ejecución. Las versiones de documentos OSTF admitidas se indican en su declaración de capacidades. |
 | [SdkError](bytes.md#sdkerror) | Trata los errores de lectura según su causa. | Los códigos de diagnóstico distinguen los límites superados de las entradas inválidas y ayudan a decidir qué comunicar o reintentar. |
+| [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [select_offer](evidence.md#select_offer) | Elige una implementación que admita la operación y cumpla las condiciones. | Comprueba los requisitos de una oferta concreta o selecciona la primera que los cumpla todos en el orden declarado. |
 | [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |

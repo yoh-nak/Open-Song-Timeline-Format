@@ -51,7 +51,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 
 | Topic | API |
 |---|---|
-| [Discover tools and propose edits](tools.md) | 33 |
+| [Discover tools and propose edits](tools.md) | 34 |
 | [Exchange changes and persist transactions](exchange.md) | 30 |
 | [Inspect and resume sessions](sessions.md) | 13 |
 | [Track generation inputs, candidates and adoption](generation.md) | 60 |
@@ -525,6 +525,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [ProjectSyncClient](tools.md#projectsyncclient) | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. |
 | [ProjectSyncHost](tools.md#projectsynchost) | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. |
 | [readDraftScaleContext](tools.md#readdraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [stageDraftNoteSplits](tools.md#stagedraftnotesplits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stageDraftScaleAdditions](tools.md#stagedraftscaleadditions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
 
@@ -835,6 +836,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
 | [SDK_VERSION](bytes.md#sdk_version) | Check which SDK distribution is installed. | Read the running SDK version. Inspect its capability declaration for supported OSTF document versions. |
 | [SdkError](bytes.md#sdkerror) | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. |
+| [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [selectOffer](evidence.md#selectoffer) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
 | [setCandidateCoreSubtitle](score.md#setcandidatecoresubtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [setCandidateScoreSubtitle](archive.md#setcandidatescoresubtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |

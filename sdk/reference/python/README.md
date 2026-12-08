@@ -45,7 +45,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 
 | 分野 / Topic | API |
 |---|---|
-| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 49 |
+| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 52 |
 | [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) | 54 |
 | [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) | 15 |
 | [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 129 |
@@ -855,6 +855,8 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
 | [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
+| [DraftGlobalMixParameterQuery](tools.md#draftglobalmixparameterquery) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
+| [DraftGlobalMixParameterSelection](tools.md#draftglobalmixparameterselection) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
@@ -878,6 +880,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [ProjectSyncHost](tools.md#projectsynchost) | 同じ曲を開いている複数のToolへ確定済みの編集を知らせたい | 購読ごとに許可されたビューを提供し、最新の改訂を知らせる。編集やUndoが確定したときにホストから発行する。 |
 | [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) | 表示範囲外の和声などを同じ改訂で読み直したい | 購読IDと改訂に結び付いた読み取り専用のビューを得る。 |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
+| [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 |
 | [ToolAgreement](tools.md#toolagreement) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
@@ -1075,6 +1078,8 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
 | [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
 | [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
+| [DraftGlobalMixParameterQuery](tools.md#draftglobalmixparameterquery) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
+| [DraftGlobalMixParameterSelection](tools.md#draftglobalmixparameterselection) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | プロジェクト履歴に入っている5.4資料を開きたい | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 |
 | [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | 編集直前の草案プロジェクトを履歴から開きたい | 対象のスナップショットを指定して、内容を検査できる。 |
 | [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | 5.4に戻す前に、一緒に移せる付随文書を確認したい | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 |
@@ -1459,6 +1464,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [ScoreProjection](migrate.md#scoreprojection) | 素材を含むプロジェクトから譜面だけを別アプリへ渡したい | 現在のScoreを取り出し、元のOSTFPを別に保持できる。 |
 | [SDK_VERSION](bytes.md#sdk_version) | 配布パッケージを正しく導入できたか確認したい | 実行中のSDKの版を表示できる。対応するOSTF文書の版は能力宣言から確認する。 |
 | [SdkError](bytes.md#sdkerror) | 読み込みに失敗したとき、上限超過・不正な入力などの原因に応じて処理を変えたい | 安定した診断コードで失敗を分類し、利用者への説明や再試行の条件に使える。 |
+| [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [select_offer](evidence.md#select_offer) | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 |
 | [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |

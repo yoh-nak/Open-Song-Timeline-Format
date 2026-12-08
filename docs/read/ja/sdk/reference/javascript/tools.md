@@ -39,6 +39,7 @@
 | [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい。 | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 |
 | [resolveDraftVelocityScope](#resolvedraftvelocityscope) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。 | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
 | [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい。 | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
+| [selectDraftGlobalMixParameters](#selectdraftglobalmixparameters) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [stageDraftNoteSplits](#stagedraftnotesplits) | ノートの分割案にIDを割り当て、確定前に競合を確認したい。 | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 |
 | [stageDraftScaleAdditions](#stagedraftscaleadditions) | 既存スケールや別の編集と衝突しないことを確認してから追加したい。 | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 |
 | [writeDraftCoreCompOutputVelocities](#writedraftcorecompoutputvelocities) | テイク編集で採用したCompの出力ノートに強弱を付けたい。 | 対応する出力ノートのベロシティを変更した譜面・パッケージを得られる。 |
@@ -603,6 +604,26 @@ resolveDraftVelocityTargetRange(source, maxByteLength, kind, id, bounds)
 **戻り値** `Readonly<{ startTick: number; endTick: number; }> | null`
 
 [宣言](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+
+## selectDraftGlobalMixParameters
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#selectdraftglobalmixparameters) · [ES](../../../../es/sdk/reference/javascript/tools.md#selectdraftglobalmixparameters) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#selectdraftglobalmixparameters)
+
+**使う場面**　ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい。
+
+**得られるもの**　条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+検証済みの一覧から対象パラメーターを選びます。プロジェクトの内容は変わりません。
+
+~~~js
+selectDraftGlobalMixParameters(inventory, query)
+~~~
+
+**戻り値** `DraftGlobalMixParameterSelection`
+
+[宣言](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作の契約](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
 
 ## stageDraftNoteSplits
 

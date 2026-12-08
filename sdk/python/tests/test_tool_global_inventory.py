@@ -7,7 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python" / "src"))
 
-from ostf_sdk import SdkError, parse_draft_global_mix_inventory, parse_draft_tool_parameter_catalog
+from ostf_sdk import SdkError, parse_draft_global_mix_inventory, parse_draft_tool_parameter_catalog, select_draft_global_mix_parameters
 
 FIXTURE = json.loads((ROOT / "fixtures" / "tool-global-inventory.json").read_bytes())
 
@@ -17,6 +17,20 @@ def parse(value):
 
 
 class ToolGlobalInventoryTest(unittest.TestCase):
+    def test_selects_parameter_identities_without_changing_the_inventory(self):
+        fields = ("trackId", "instanceId", "format", "pluginId", "catalogRevision", "parameterId")
+        inventory = parse(FIXTURE["inventory"])
+        for case in FIXTURE["selectionCases"]:
+            with self.subTest(case=case["name"]):
+                targets = [dict(zip(fields, values, strict=True)) for values in case["targets"]]
+                self.assertEqual(select_draft_global_mix_parameters(inventory, case["query"]),
+                                 {"projectId": "mix", "projectRevision": 2, "targets": targets})
+        self.assertEqual(inventory, FIXTURE["inventory"])
+        for query in FIXTURE["invalidQueries"]:
+            with self.subTest(query=query), self.assertRaises(SdkError) as error:
+                select_draft_global_mix_parameters(inventory, query)
+            self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+
     def test_complete_and_empty_views(self):
         self.assertEqual(parse(FIXTURE["inventory"]), FIXTURE["inventory"])
         empty = {**FIXTURE["inventory"], "tracks": [], "routingGraph": {"connections": []}}

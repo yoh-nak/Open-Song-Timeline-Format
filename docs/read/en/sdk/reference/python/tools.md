@@ -18,6 +18,8 @@ Discover tools and propose edits
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | Compare a standalone score before and after a note split. | Inspect the original, split output and results of reading it back. |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | Review a velocity edit before saving a standalone score. | Compare original and updated bytes and inspect the reread score. |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
+| [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
+| [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSelection](#draftostfpscaleselection) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
@@ -50,6 +52,7 @@ Discover tools and propose edits
 | [resolve_draft_velocity_owner_spans](#resolve_draft_velocity_owner_spans) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
 | [resolve_draft_velocity_scope](#resolve_draft_velocity_scope) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
 | [resolve_draft_velocity_target_range](#resolve_draft_velocity_target_range) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
+| [select_draft_global_mix_parameters](#select_draft_global_mix_parameters) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [stage_draft_note_splits](#stage_draft_note_splits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stage_draft_scale_additions](#stage_draft_scale_additions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
 | [ToolAgreement](#toolagreement) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
@@ -205,9 +208,77 @@ DraftGlobalMixInventory
 | `tracks: list[_Track]` | — |
 | `routingGraph: _RoutingGraph` | — |
 
-**Used by** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory)
+**Used by** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory)
+
+## DraftGlobalMixParameterQuery
+
+[JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixparameterquery) · [ES](../../../../es/sdk/reference/python/tools.md#draftglobalmixparameterquery) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftglobalmixparameterquery)
+
+**When to use**　Filter a mix inventory by track and parameter facts before proposing an edit.
+
+**What you get**　Get the matching target IDs and their project and catalog revisions.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Exact-match filters over host-declared facts and authorized Parameter Catalogs.
+
+~~~python
+DraftGlobalMixParameterQuery
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `trackId: str` | — |
+| `trackType: _TrackType` | — |
+| `roleId: str` | — |
+| `routesToTrackId: str` | — |
+| `instanceId: str` | — |
+| `format: str` | — |
+| `pluginId: str` | — |
+| `pluginKind: Literal['effect', 'instrument', 'unknown']` | — |
+| `manufacturer: str` | — |
+| `productName: str` | — |
+| `semanticId: str` | — |
+| `semanticSource: Literal['vendor', 'adapter', 'host']` | — |
+| `parameterType: Literal['number', 'boolean', 'choice']` | — |
+| `unit: str` | — |
+| `writableOnly: bool` | — |
+
+**Used by** [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L261)
+
+## DraftGlobalMixParameterSelection
+
+[JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixparameterselection) · [ES](../../../../es/sdk/reference/python/tools.md#draftglobalmixparameterselection) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftglobalmixparameterselection)
+
+**When to use**　Filter a mix inventory by track and parameter facts before proposing an edit.
+
+**What you get**　Get the matching target IDs and their project and catalog revisions.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Selected parameter identities bound to one project revision and each instance's catalog revision.
+
+~~~python
+DraftGlobalMixParameterSelection
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `projectId: str` | — |
+| `projectRevision: int` | — |
+| `targets: list[_ParameterTarget]` | — |
+
+**Used by** [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L290)
 
 ## DraftOstfpScaleHost
 
@@ -962,6 +1033,28 @@ resolve_draft_velocity_target_range(source: bytes, max_byte_length: int, kind: s
 **Returns** `dict[str, int] | None`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L260) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L184)
+
+## select_draft_global_mix_parameters
+
+[JA](../../../../ja/sdk/reference/python/tools.md#select_draft_global_mix_parameters) · [ES](../../../../es/sdk/reference/python/tools.md#select_draft_global_mix_parameters) · [ZH](../../../../zh/sdk/reference/python/tools.md#select_draft_global_mix_parameters)
+
+**When to use**　Filter a mix inventory by track and parameter facts before proposing an edit.
+
+**What you get**　Get the matching target IDs and their project and catalog revisions.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Select existing parameter targets from a validated snapshot without editing the project.
+
+~~~python
+select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: DraftGlobalMixParameterQuery | None=None) -> DraftGlobalMixParameterSelection
+~~~
+
+**Call** `select_draft_global_mix_parameters(inventory, query)`
+
+**Returns** `DraftGlobalMixParameterSelection`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [Operation contract](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Usage example](../../../../../../sdk/python/tests/test_tool_global_inventory.py#L26)
 
 ## stage_draft_note_splits
 

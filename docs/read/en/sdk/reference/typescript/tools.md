@@ -15,6 +15,8 @@ Discover tools and propose edits
 | [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
+| [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
+| [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [DraftNoteSplit](#draftnotesplit) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOwnedVelocityChange](#draftownedvelocitychange) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
@@ -57,6 +59,7 @@ Discover tools and propose edits
 | [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
 | [resolveDraftVelocityScope](#resolvedraftvelocityscope) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
 | [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
+| [selectDraftGlobalMixParameters](#selectdraftglobalmixparameters) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [stageDraftNoteSplits](#stagedraftnotesplits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stageDraftScaleAdditions](#stagedraftscaleadditions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
 | [ToolCapabilities](#toolcapabilities) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
@@ -143,9 +146,77 @@ DraftGlobalMixInventory
 | `tracks: readonly Track[]` | — |
 | `routingGraph: { readonly connections: readonly Connection[]; readonly externalEndpoints?: readonly ExternalEndpoint[] }` | — |
 
-**Used by** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory)
+**Used by** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) · [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
 
 [Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L46) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory)
+
+## DraftGlobalMixParameterQuery
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftglobalmixparameterquery) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftglobalmixparameterquery) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftglobalmixparameterquery)
+
+**When to use**　Filter a mix inventory by track and parameter facts before proposing an edit.
+
+**What you get**　Get the matching target IDs and their project and catalog revisions.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Exact-match filters over host-declared facts and authorized Parameter Catalogs.
+
+~~~typescript
+DraftGlobalMixParameterQuery
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `trackId?: string` | — |
+| `trackType?: Track["trackType"]` | — |
+| `roleId?: string` | — |
+| `routesToTrackId?: string` | — |
+| `instanceId?: string` | — |
+| `format?: string` | — |
+| `pluginId?: string` | — |
+| `pluginKind?: Plugin["kind"]` | — |
+| `manufacturer?: string` | — |
+| `productName?: string` | — |
+| `semanticId?: string` | — |
+| `semanticSource?: "vendor" \| "adapter" \| "host"` | — |
+| `parameterType?: "number" \| "boolean" \| "choice"` | — |
+| `unit?: string` | — |
+| `writableOnly?: boolean` | — |
+
+**Used by** [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L211)
+
+## DraftGlobalMixParameterSelection
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftglobalmixparameterselection) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftglobalmixparameterselection) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftglobalmixparameterselection)
+
+**When to use**　Filter a mix inventory by track and parameter facts before proposing an edit.
+
+**What you get**　Get the matching target IDs and their project and catalog revisions.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Selected parameter identities bound to one project revision and each instance's catalog revision.
+
+~~~typescript
+DraftGlobalMixParameterSelection
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `projectId: string` | — |
+| `projectRevision: number` | — |
+| `targets: readonly { readonly trackId: string; readonly instanceId: string; readonly format: string; readonly pluginId: string; readonly catalogRevision: number; readonly parameterId: string; }[]` | — |
+
+**Used by** [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L230)
 
 ## DraftNoteSplit
 
@@ -1149,6 +1220,28 @@ resolveDraftVelocityTargetRange(source: Uint8Array, maxByteLength: number, kind:
 **Returns** `Readonly<{ startTick: number; endTick: number; }> | null`
 
 [Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+
+## selectDraftGlobalMixParameters
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#selectdraftglobalmixparameters) · [ES](../../../../es/sdk/reference/typescript/tools.md#selectdraftglobalmixparameters) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#selectdraftglobalmixparameters)
+
+**When to use**　Filter a mix inventory by track and parameter facts before proposing an edit.
+
+**What you get**　Get the matching target IDs and their project and catalog revisions.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Select existing parameter targets from a validated snapshot without editing the project.
+
+~~~typescript
+selectDraftGlobalMixParameters(inventory: DraftGlobalMixInventory, query: DraftGlobalMixParameterQuery = {}): DraftGlobalMixParameterSelection
+~~~
+
+**Call** `selectDraftGlobalMixParameters(inventory, query)`
+
+**Returns** `DraftGlobalMixParameterSelection`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [Operation contract](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
 
 ## stageDraftNoteSplits
 

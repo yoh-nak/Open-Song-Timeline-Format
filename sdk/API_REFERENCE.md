@@ -1734,6 +1734,23 @@ The parser accepts up to 131,072 bytes. It checks unique track and instance IDs,
 
 [Shared fixture](fixtures/tool-global-inventory.json) · [TypeScript example](typescript/tests/tool-global-inventory.test.mjs) · [Python example](python/tests/test_tool_global_inventory.py)
 
+## Select Global Mix parameter targets
+
+Use selectDraftGlobalMixParameters in TypeScript or select_draft_global_mix_parameters in Python with a validated inventory. Filters combine by exact match. They cover track identity, type and declared role, direct routing to a track, instance identity, format, product, plug-in kind, parameter semantic ID and source, type and unit. An empty filter lists the parameters present in the authorized catalogs.
+
+For example, select the dB gain controls of vocal tracks directly routed to the main mix. Set writableOnly to require both the observed read and write flags. Selection returns explicit target IDs and the project and catalog revisions. The host must recheck access and freshness when handling a later edit.
+
+```ts
+const selection = selectDraftGlobalMixParameters(inventory, {
+  trackType: "audio", roleId: "vocal", routesToTrackId: "main",
+  semanticId: "gain.level", unit: "dB", writableOnly: true,
+});
+```
+
+Missing declarations cannot satisfy a filter. A route match uses a direct visible track-to-track connection. No matching targets yields an empty array. Unknown filters or invalid filter values raise SDK.INVALID_ARGUMENT.
+
+[Shared filter vectors](fixtures/tool-global-inventory.json)
+
 ## Check a typed plug-in parameter proposal
 
 `checkDraftToolParameterProposal(catalog, request, block?): DraftToolParameterDecision` and `check_draft_tool_parameter_proposal(catalog, request, block=None) -> DraftToolParameterDecision` check a decoded draft proposal against the host's current authorized catalog. Decode wire data with `parseDraftToolParameterCatalog` and `parseDraftToolProposalRequest` or their Python equivalents. The supported operations on target `plugin-parameter` are `set-typed-plugin-parameter` for an immediate edit, `automate-typed-plugin-parameter` for steps and `ramp-typed-plugin-parameter` for linear ramps.

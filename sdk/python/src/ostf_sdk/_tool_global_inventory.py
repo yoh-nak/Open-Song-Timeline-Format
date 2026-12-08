@@ -256,3 +256,103 @@ def parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory:
     inventory.update(revision=1, projectRevision=int(inventory["projectRevision"]))
     _validate_graph(inventory["routingGraph"], _validate_tracks(inventory))
     return cast(DraftGlobalMixInventory, inventory)
+
+
+class DraftGlobalMixParameterQuery(TypedDict, total=False):
+    """Exact-match filters over host-declared facts and authorized Parameter Catalogs."""
+
+    trackId: str
+    trackType: _TrackType
+    roleId: str
+    routesToTrackId: str
+    instanceId: str
+    format: str
+    pluginId: str
+    pluginKind: Literal["effect", "instrument", "unknown"]
+    manufacturer: str
+    productName: str
+    semanticId: str
+    semanticSource: Literal["vendor", "adapter", "host"]
+    parameterType: Literal["number", "boolean", "choice"]
+    unit: str
+    writableOnly: bool
+
+
+class _ParameterTarget(TypedDict):
+    trackId: str
+    instanceId: str
+    format: str
+    pluginId: str
+    catalogRevision: int
+    parameterId: str
+
+
+class DraftGlobalMixParameterSelection(TypedDict):
+    """Selected parameter identities bound to one project revision and each instance's catalog revision."""
+
+    projectId: str
+    projectRevision: int
+    targets: list[_ParameterTarget]
+
+
+_QUERY_TEXT_FIELDS = {"trackId", "roleId", "routesToTrackId", "instanceId", "format", "pluginId", "manufacturer",
+                      "productName", "semanticId", "unit"}
+_QUERY_ENUMS = {"trackType": _TRACK_TYPES, "pluginKind": ("effect", "instrument", "unknown"),
+                "semanticSource": ("vendor", "adapter", "host"), "parameterType": ("number", "boolean", "choice")}
+
+
+def _valid_query_field(name: str, value: object) -> bool:
+    if name == "writableOnly":
+        return type(value) is bool
+    if name in _QUERY_ENUMS:
+        return value in _QUERY_ENUMS[name]
+    return name in _QUERY_TEXT_FIELDS and _text(value)
+
+
+def _matches(expected: str | None, found: str | None) -> bool:
+    return expected is None or expected == found
+
+
+def select_draft_global_mix_parameters(
+    inventory: DraftGlobalMixInventory, query: DraftGlobalMixParameterQuery | None = None,
+) -> DraftGlobalMixParameterSelection:
+    """Select existing parameter targets from a validated snapshot without editing the project."""
+    if query is None:
+        query = {}
+    if not isinstance(query, dict) or any(not _valid_query_field(name, value) for name, value in query.items()):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected recognized inventory filters and valid values.")
+    destination = query.get("routesToTrackId")
+    sources = set()
+    if destination is not None:
+        sources = {edge["sourceTrackId"] for edge in inventory["routingGraph"]["connections"]
+                   if "sourceTrackId" in edge and edge.get("destinationTrackId") == destination}
+    targets: list[_ParameterTarget] = []
+    for track in inventory["tracks"]:
+        role = track.get("trackRole")
+        if (not _matches(query.get("trackId"), track["trackId"]) or not _matches(query.get("trackType"), track["trackType"])
+                or not _matches(query.get("roleId"), role["id"] if role else None)
+                or (destination is not None and track["trackId"] not in sources)):
+            continue
+        for plugin in track["plugins"]:
+            catalog = plugin["catalog"]
+            metadata = plugin.get("metadata")
+            if (catalog is None or not _matches(query.get("instanceId"), plugin["instanceId"])
+                    or not _matches(query.get("format"), plugin["format"]) or not _matches(query.get("pluginId"), plugin["pluginId"])
+                    or not _matches(query.get("pluginKind"), plugin["kind"])
+                    or not _matches(query.get("manufacturer"), metadata.get("manufacturer") if metadata else None)
+                    or not _matches(query.get("productName"), metadata.get("productName") if metadata else None)):
+                continue
+            for parameter in catalog["parameters"]:
+                semantic = parameter.get("semantic")
+                access = parameter["access"]
+                if (not _matches(query.get("semanticId"), semantic["id"] if semantic else None)
+                        or not _matches(query.get("semanticSource"), semantic["source"] if semantic else None)
+                        or not _matches(query.get("parameterType"), parameter["type"])
+                        or not _matches(query.get("unit"), parameter["unit"] if parameter["type"] == "number" else None)
+                        or (query.get("writableOnly") and not (access["read"] and access["write"]))):
+                    continue
+                targets.append({
+                    "trackId": track["trackId"], "instanceId": plugin["instanceId"], "format": plugin["format"],
+                    "pluginId": plugin["pluginId"], "catalogRevision": catalog["catalogRevision"], "parameterId": parameter["id"],
+                })
+    return {"projectId": inventory["projectId"], "projectRevision": inventory["projectRevision"], "targets": targets}

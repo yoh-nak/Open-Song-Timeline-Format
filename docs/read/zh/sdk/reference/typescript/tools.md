@@ -16,6 +16,8 @@
 | [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 |
+| [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
+| [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
 | [DraftNoteSplit](#draftnotesplit) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
 | [DraftOwnedVelocityChange](#draftownedvelocitychange) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
@@ -58,6 +60,7 @@
 | [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
 | [resolveDraftVelocityScope](#resolvedraftvelocityscope) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
 | [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [selectDraftGlobalMixParameters](#selectdraftglobalmixparameters) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
 | [stageDraftNoteSplits](#stagedraftnotesplits) | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 |
 | [stageDraftScaleAdditions](#stagedraftscaleadditions) | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 |
 | [ToolCapabilities](#toolcapabilities) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
@@ -144,9 +147,77 @@ DraftGlobalMixInventory
 | `tracks: readonly Track[]` | — |
 | `routingGraph: { readonly connections: readonly Connection[]; readonly externalEndpoints?: readonly ExternalEndpoint[] }` | — |
 
-**使用的** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory)
+**使用的** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) · [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
 
 [声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L46) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory)
+
+## DraftGlobalMixParameterQuery
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#draftglobalmixparameterquery) · [JA](../../../../ja/sdk/reference/typescript/tools.md#draftglobalmixparameterquery) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftglobalmixparameterquery)
+
+**使用场景**　提出编辑方案前按轨道及参数条件筛选混音清单。
+
+**可以获得什么**　获取匹配的目标 ID、项目修订与目录修订。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+对宿主声明的信息和已授权 Parameter Catalog 执行精确匹配的筛选条件。
+
+~~~typescript
+DraftGlobalMixParameterQuery
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `trackId?: string` | — |
+| `trackType?: Track["trackType"]` | — |
+| `roleId?: string` | — |
+| `routesToTrackId?: string` | — |
+| `instanceId?: string` | — |
+| `format?: string` | — |
+| `pluginId?: string` | — |
+| `pluginKind?: Plugin["kind"]` | — |
+| `manufacturer?: string` | — |
+| `productName?: string` | — |
+| `semanticId?: string` | — |
+| `semanticSource?: "vendor" \| "adapter" \| "host"` | — |
+| `parameterType?: "number" \| "boolean" \| "choice"` | — |
+| `unit?: string` | — |
+| `writableOnly?: boolean` | — |
+
+**使用的** [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+
+[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L211)
+
+## DraftGlobalMixParameterSelection
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#draftglobalmixparameterselection) · [JA](../../../../ja/sdk/reference/typescript/tools.md#draftglobalmixparameterselection) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftglobalmixparameterselection)
+
+**使用场景**　提出编辑方案前按轨道及参数条件筛选混音清单。
+
+**可以获得什么**　获取匹配的目标 ID、项目修订与目录修订。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+绑定到单一项目修订及各实例目录修订的所选参数标识。
+
+~~~typescript
+DraftGlobalMixParameterSelection
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `projectId: string` | — |
+| `projectRevision: number` | — |
+| `targets: readonly { readonly trackId: string; readonly instanceId: string; readonly format: string; readonly pluginId: string; readonly catalogRevision: number; readonly parameterId: string; }[]` | — |
+
+**使用的** [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+
+[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L230)
 
 ## DraftNoteSplit
 
@@ -1150,6 +1221,28 @@ resolveDraftVelocityTargetRange(source: Uint8Array, maxByteLength: number, kind:
 **返回值** `Readonly<{ startTick: number; endTick: number; }> | null`
 
 [声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+
+## selectDraftGlobalMixParameters
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#selectdraftglobalmixparameters) · [JA](../../../../ja/sdk/reference/typescript/tools.md#selectdraftglobalmixparameters) · [ES](../../../../es/sdk/reference/typescript/tools.md#selectdraftglobalmixparameters)
+
+**使用场景**　提出编辑方案前按轨道及参数条件筛选混音清单。
+
+**可以获得什么**　获取匹配的目标 ID、项目修订与目录修订。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+从已验证的快照选择参数目标，项目内容保持原状。
+
+~~~typescript
+selectDraftGlobalMixParameters(inventory: DraftGlobalMixInventory, query: DraftGlobalMixParameterQuery = {}): DraftGlobalMixParameterSelection
+~~~
+
+**调用方式** `selectDraftGlobalMixParameters(inventory, query)`
+
+**返回值** `DraftGlobalMixParameterSelection`
+
+[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
 
 ## stageDraftNoteSplits
 

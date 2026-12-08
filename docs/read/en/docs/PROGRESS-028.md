@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2766
+[All entries](PROGRESS.md) · 2701–2767
+
+<a id="global-mix-controlでパラメーターの対象を絞り込む"></a>
+## Filter Global Mix Control parameter targets
+
+TypeScript and Python can filter by track type, declared role, direct destination, product, parameter semantic ID and unit. The selection carries target IDs and project and catalog revisions.
 
 <a id="python-sdkでglobal-mix-controlの一覧を検証"></a>
 ## Validate Global Mix Control inventory with the Python SDK

@@ -1836,6 +1836,24 @@ El analizador admite hasta 131.072 bytes. Comprueba los ID únicos de pistas e i
 
 [Caso de prueba compartido](../../../../sdk/fixtures/tool-global-inventory.json) · [Ejemplo de TypeScript](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs) · [El ejemplo de Python](../../../../sdk/python/tests/test_tool_global_inventory.py)
 
+<a id="select-global-mix-parameter-targets"></a>
+## Seleccionar parámetros de Global Mix
+
+Usa selectDraftGlobalMixParameters en TypeScript o select_draft_global_mix_parameters en Python con un inventario validado. Los filtros exigen que todos los criterios coincidan exactamente. Permiten especificar identidad, tipo y rol declarado de pista, conexión directa, identidad y formato de instancia, producto, clase de plug-in, ID semántico y fuente, tipo y unidad. Un filtro vacío devuelve los parámetros de los catálogos autorizados.
+
+Por ejemplo, selecciona los controles de ganancia en dB de las pistas vocales conectadas directamente al máster. Configura writableOnly para exigir los permisos de lectura y escritura observados. La selección devuelve los ID de los destinos y las revisiones del proyecto y del catálogo. El anfitrión debe volver a comprobar el acceso y la vigencia de la revisión cuando tramite una edición.
+
+```ts
+const selection = selectDraftGlobalMixParameters(inventory, {
+  trackType: "audio", roleId: "vocal", routesToTrackId: "main",
+  semanticId: "gain.level", unit: "dB", writableOnly: true,
+});
+```
+
+Las declaraciones ausentes no cumplen un filtro. Una ruta coincide mediante una conexión visible y directa entre pistas. Si no hay coincidencias, devuelve una matriz vacía. Los filtros desconocidos o valores inválidos generan SDK.INVALID_ARGUMENT.
+
+[Casos compartidos de filtrado](../../../../sdk/fixtures/tool-global-inventory.json)
+
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## Comprobar una propuesta tipada de parámetros
 

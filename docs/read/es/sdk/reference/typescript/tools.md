@@ -16,6 +16,8 @@ Descubrir herramientas y proponer ediciones
 | [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo. | Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host. |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
+| [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
+| [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [DraftNoteSplit](#draftnotesplit) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOwnedVelocityChange](#draftownedvelocitychange) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
@@ -58,6 +60,7 @@ Descubrir herramientas y proponer ediciones
 | [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
 | [resolveDraftVelocityScope](#resolvedraftvelocityscope) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
 | [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [selectDraftGlobalMixParameters](#selectdraftglobalmixparameters) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [stageDraftNoteSplits](#stagedraftnotesplits) | Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar. | Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes. |
 | [stageDraftScaleAdditions](#stagedraftscaleadditions) | Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala. | Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos. |
 | [ToolCapabilities](#toolcapabilities) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
@@ -144,9 +147,77 @@ DraftGlobalMixInventory
 | `tracks: readonly Track[]` | — |
 | `routingGraph: { readonly connections: readonly Connection[]; readonly externalEndpoints?: readonly ExternalEndpoint[] }` | — |
 
-**Usado por** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory)
+**Usado por** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) · [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
 
 [Declaración](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L46) · [Contrato de la operación](../../API_REFERENCE.md#read-a-global-mix-inventory)
+
+## DraftGlobalMixParameterQuery
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#draftglobalmixparameterquery) · [JA](../../../../ja/sdk/reference/typescript/tools.md#draftglobalmixparameterquery) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftglobalmixparameterquery)
+
+**Cuándo usarla**　Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición.
+
+**Qué se obtiene**　Obtener los ID coincidentes y sus revisiones de proyecto y catálogo.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Filtros de coincidencia exacta para los datos declarados por el host y los Parameter Catalog autorizados.
+
+~~~typescript
+DraftGlobalMixParameterQuery
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `trackId?: string` | — |
+| `trackType?: Track["trackType"]` | — |
+| `roleId?: string` | — |
+| `routesToTrackId?: string` | — |
+| `instanceId?: string` | — |
+| `format?: string` | — |
+| `pluginId?: string` | — |
+| `pluginKind?: Plugin["kind"]` | — |
+| `manufacturer?: string` | — |
+| `productName?: string` | — |
+| `semanticId?: string` | — |
+| `semanticSource?: "vendor" \| "adapter" \| "host"` | — |
+| `parameterType?: "number" \| "boolean" \| "choice"` | — |
+| `unit?: string` | — |
+| `writableOnly?: boolean` | — |
+
+**Usado por** [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+
+[Declaración](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L211)
+
+## DraftGlobalMixParameterSelection
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#draftglobalmixparameterselection) · [JA](../../../../ja/sdk/reference/typescript/tools.md#draftglobalmixparameterselection) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftglobalmixparameterselection)
+
+**Cuándo usarla**　Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición.
+
+**Qué se obtiene**　Obtener los ID coincidentes y sus revisiones de proyecto y catálogo.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Identidades seleccionadas vinculadas a una revisión del proyecto y a la revisión del catálogo de cada instancia.
+
+~~~typescript
+DraftGlobalMixParameterSelection
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `projectId: string` | — |
+| `projectRevision: number` | — |
+| `targets: readonly { readonly trackId: string; readonly instanceId: string; readonly format: string; readonly pluginId: string; readonly catalogRevision: number; readonly parameterId: string; }[]` | — |
+
+**Usado por** [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+
+[Declaración](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L230)
 
 ## DraftNoteSplit
 
@@ -1150,6 +1221,28 @@ resolveDraftVelocityTargetRange(source: Uint8Array, maxByteLength: number, kind:
 **Devuelve** `Readonly<{ startTick: number; endTick: number; }> | null`
 
 [Declaración](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+
+## selectDraftGlobalMixParameters
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#selectdraftglobalmixparameters) · [JA](../../../../ja/sdk/reference/typescript/tools.md#selectdraftglobalmixparameters) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#selectdraftglobalmixparameters)
+
+**Cuándo usarla**　Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición.
+
+**Qué se obtiene**　Obtener los ID coincidentes y sus revisiones de proyecto y catálogo.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Selecciona parámetros existentes de una captura validada sin editar el proyecto.
+
+~~~typescript
+selectDraftGlobalMixParameters(inventory: DraftGlobalMixInventory, query: DraftGlobalMixParameterQuery = {}): DraftGlobalMixParameterSelection
+~~~
+
+**Llamada** `selectDraftGlobalMixParameters(inventory, query)`
+
+**Devuelve** `DraftGlobalMixParameterSelection`
+
+[Declaración](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [Contrato de la operación](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
 
 ## stageDraftNoteSplits
 

@@ -39,6 +39,7 @@ Descubrir herramientas y proponer ediciones
 | [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
 | [resolveDraftVelocityScope](#resolvedraftvelocityscope) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
 | [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [selectDraftGlobalMixParameters](#selectdraftglobalmixparameters) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [stageDraftNoteSplits](#stagedraftnotesplits) | Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar. | Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes. |
 | [stageDraftScaleAdditions](#stagedraftscaleadditions) | Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala. | Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos. |
 | [writeDraftCoreCompOutputVelocities](#writedraftcorecompoutputvelocities) | Ajusta las velocidades de las notas de salida de un montaje aceptado. | Obtén una partitura o paquete con las velocidades de salida correspondientes actualizadas. |
@@ -603,6 +604,26 @@ resolveDraftVelocityTargetRange(source, maxByteLength, kind, id, bounds)
 **Devuelve** `Readonly<{ startTick: number; endTick: number; }> | null`
 
 [Declaración](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+
+## selectDraftGlobalMixParameters
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#selectdraftglobalmixparameters) · [JA](../../../../ja/sdk/reference/javascript/tools.md#selectdraftglobalmixparameters) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#selectdraftglobalmixparameters)
+
+**Cuándo usarla**　Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición.
+
+**Qué se obtiene**　Obtener los ID coincidentes y sus revisiones de proyecto y catálogo.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Selecciona parámetros existentes de una captura validada sin editar el proyecto.
+
+~~~js
+selectDraftGlobalMixParameters(inventory, query)
+~~~
+
+**Devuelve** `DraftGlobalMixParameterSelection`
+
+[Declaración](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [Contrato de la operación](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
 
 ## stageDraftNoteSplits
 

@@ -52,7 +52,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 
 | Topic | API |
 |---|---|
-| [Discover tools and propose edits](tools.md) | 49 |
+| [Discover tools and propose edits](tools.md) | 52 |
 | [Exchange changes and persist transactions](exchange.md) | 54 |
 | [Inspect and resume sessions](sessions.md) | 15 |
 | [Track generation inputs, candidates and adoption](generation.md) | 129 |
@@ -862,6 +862,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
 | [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
 | [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
+| [DraftGlobalMixParameterQuery](tools.md#draftglobalmixparameterquery) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
+| [DraftGlobalMixParameterSelection](tools.md#draftglobalmixparameterselection) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
@@ -885,6 +887,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [ProjectSyncHost](tools.md#projectsynchost) | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. |
 | [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) | I would like to read the harmony outside the display range and so on with the same modification. | Get a subscription ID and modified reading-specific view. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
 | [ToolAgreement](tools.md#toolagreement) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
@@ -1083,6 +1086,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
 | [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
 | [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
+| [DraftGlobalMixParameterQuery](tools.md#draftglobalmixparameterquery) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
+| [DraftGlobalMixParameterSelection](tools.md#draftglobalmixparameterselection) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | Inspect a 5.4 package saved in project history. | Read the historical ZIP with a separate size bound. |
 | [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | Reopen a draft project from immediately before an edit. | Select and inspect the desired snapshot. |
 | [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | Check which sidecar documents can be projected to 5.4. | Identify documents that block projection and the reasons. |
@@ -1467,6 +1472,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [ScoreProjection](migrate.md#scoreprojection) | Send only a project's score to another app. | Extract the current score and retain the original OSTFP separately. |
 | [SDK_VERSION](bytes.md#sdk_version) | Check which SDK distribution is installed. | Read the running SDK version. Inspect its capability declaration for supported OSTF document versions. |
 | [SdkError](bytes.md#sdkerror) | Handle read errors according to their cause. | Stable diagnostic codes distinguish limits from invalid input and help decide what to report or retry. |
+| [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [select_offer](evidence.md#select_offer) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
 | [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |

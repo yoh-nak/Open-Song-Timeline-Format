@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mix Controlでパラメーターの対象を絞り込む
+
+TypeScriptとPythonから、トラック種別、明示された役割、直接の接続先、製品、パラメーターの意味IDや単位で絞り込めるようにした。選択結果には対象IDとプロジェクト・カタログの改訂を含める。
+
 ## Python SDKでGlobal Mix Controlの一覧を検証
 
 PythonとTypeScriptの両SDKで、同じ一覧と不正例を読み、IDや経路、カタログに不整合がある場合は同じJSON Pointerを返すようにした。埋め込まれたカタログは一覧全体のサイズ上限で検証する。

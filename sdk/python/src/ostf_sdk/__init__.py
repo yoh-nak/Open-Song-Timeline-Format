@@ -478,3 +478,8 @@ __all__ += ["DraftTrackUnfreezeStaging", "stage_draft_track_unfreeze",
 from ._tool_global_inventory import DraftGlobalMixInventory, parse_draft_global_mix_inventory
 
 __all__ += ["DraftGlobalMixInventory", "parse_draft_global_mix_inventory"]
+from ._tool_global_inventory import (
+    DraftGlobalMixParameterQuery, DraftGlobalMixParameterSelection, select_draft_global_mix_parameters,
+)
+
+__all__ += ["DraftGlobalMixParameterQuery", "DraftGlobalMixParameterSelection", "select_draft_global_mix_parameters"]

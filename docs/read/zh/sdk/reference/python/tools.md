@@ -19,6 +19,8 @@
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | 分割音符后，在保存前对比编辑前后的独立乐谱。 | 查看分割前原件、分割后输出及重新读取的检查结果。 |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | 保存独立乐谱前复核力度编辑结果。 | 可查看原件与更新字节，以及重新读取新乐谱的检查结果。 |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 |
+| [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
+| [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
 | [DraftOstfpScaleSelection](#draftostfpscaleselection) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
@@ -51,6 +53,7 @@
 | [resolve_draft_velocity_owner_spans](#resolve_draft_velocity_owner_spans) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
 | [resolve_draft_velocity_scope](#resolve_draft_velocity_scope) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
 | [resolve_draft_velocity_target_range](#resolve_draft_velocity_target_range) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [select_draft_global_mix_parameters](#select_draft_global_mix_parameters) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
 | [stage_draft_note_splits](#stage_draft_note_splits) | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 |
 | [stage_draft_scale_additions](#stage_draft_scale_additions) | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 |
 | [ToolAgreement](#toolagreement) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
@@ -206,9 +209,77 @@ DraftGlobalMixInventory
 | `tracks: list[_Track]` | — |
 | `routingGraph: _RoutingGraph` | — |
 
-**使用的** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory)
+**使用的** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory)
+
+## DraftGlobalMixParameterQuery
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftglobalmixparameterquery) · [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixparameterquery) · [ES](../../../../es/sdk/reference/python/tools.md#draftglobalmixparameterquery)
+
+**使用场景**　提出编辑方案前按轨道及参数条件筛选混音清单。
+
+**可以获得什么**　获取匹配的目标 ID、项目修订与目录修订。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+对宿主声明的信息和已授权 Parameter Catalog 执行精确匹配的筛选条件。
+
+~~~python
+DraftGlobalMixParameterQuery
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `trackId: str` | — |
+| `trackType: _TrackType` | — |
+| `roleId: str` | — |
+| `routesToTrackId: str` | — |
+| `instanceId: str` | — |
+| `format: str` | — |
+| `pluginId: str` | — |
+| `pluginKind: Literal['effect', 'instrument', 'unknown']` | — |
+| `manufacturer: str` | — |
+| `productName: str` | — |
+| `semanticId: str` | — |
+| `semanticSource: Literal['vendor', 'adapter', 'host']` | — |
+| `parameterType: Literal['number', 'boolean', 'choice']` | — |
+| `unit: str` | — |
+| `writableOnly: bool` | — |
+
+**使用的** [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L261)
+
+## DraftGlobalMixParameterSelection
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftglobalmixparameterselection) · [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixparameterselection) · [ES](../../../../es/sdk/reference/python/tools.md#draftglobalmixparameterselection)
+
+**使用场景**　提出编辑方案前按轨道及参数条件筛选混音清单。
+
+**可以获得什么**　获取匹配的目标 ID、项目修订与目录修订。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+绑定到单一项目修订及各实例目录修订的所选参数标识。
+
+~~~python
+DraftGlobalMixParameterSelection
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `projectId: str` | — |
+| `projectRevision: int` | — |
+| `targets: list[_ParameterTarget]` | — |
+
+**使用的** [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L290)
 
 ## DraftOstfpScaleHost
 
@@ -963,6 +1034,28 @@ resolve_draft_velocity_target_range(source: bytes, max_byte_length: int, kind: s
 **返回值** `dict[str, int] | None`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L260) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L184)
+
+## select_draft_global_mix_parameters
+
+[EN](../../../../en/sdk/reference/python/tools.md#select_draft_global_mix_parameters) · [JA](../../../../ja/sdk/reference/python/tools.md#select_draft_global_mix_parameters) · [ES](../../../../es/sdk/reference/python/tools.md#select_draft_global_mix_parameters)
+
+**使用场景**　提出编辑方案前按轨道及参数条件筛选混音清单。
+
+**可以获得什么**　获取匹配的目标 ID、项目修订与目录修订。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+从已验证的快照选择参数目标，项目内容保持原状。
+
+~~~python
+select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: DraftGlobalMixParameterQuery | None=None) -> DraftGlobalMixParameterSelection
+~~~
+
+**调用方式** `select_draft_global_mix_parameters(inventory, query)`
+
+**返回值** `DraftGlobalMixParameterSelection`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/python/tests/test_tool_global_inventory.py#L26)
 
 ## stage_draft_note_splits
 

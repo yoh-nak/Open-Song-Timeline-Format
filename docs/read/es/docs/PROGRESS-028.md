@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2766
+[Todos los registros](PROGRESS.md) · 2701–2767
+
+<a id="global-mix-controlでパラメーターの対象を絞り込む"></a>
+## Filtrar los parámetros de Global Mix Control
+
+TypeScript y Python permiten filtrar por tipo de pista, rol declarado, destino directo, producto, ID semántico y unidad. La selección conserva los ID y las revisiones del proyecto y del catálogo.
 
 <a id="python-sdkでglobal-mix-controlの一覧を検証"></a>
 ## Validar el inventario de Global Mix Control con el SDK de Python

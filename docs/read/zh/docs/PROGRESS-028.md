@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2766
+[全部记录](PROGRESS.md) · 2701–2767
+
+<a id="global-mix-controlでパラメーターの対象を絞り込む"></a>
+## 筛选 Global Mix Control 的参数目标
+
+TypeScript 和 Python 可按轨道类型、声明角色、直连目标、产品、参数语义 ID 和单位筛选。选择结果包含目标 ID、项目修订和目录修订。
 
 <a id="python-sdkでglobal-mix-controlの一覧を検証"></a>
 ## 使用 Python SDK 验证 Global Mix Control 清单

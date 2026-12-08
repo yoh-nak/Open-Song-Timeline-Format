@@ -14,6 +14,8 @@
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | ノート分割を保存する前に、元の単体譜面と編集後の譜面を比較したい | 分割前の原本、分割後の出力、読み直した検査結果を参照できる。 |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | 強弱を変えた単体譜面を保存する前に変更結果を確認したい | 原本と更新後のバイト、および更新後の譜面の検査結果を参照できる。 |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
+| [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
+| [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSelection](#draftostfpscaleselection) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
@@ -46,6 +48,7 @@
 | [resolve_draft_velocity_owner_spans](#resolve_draft_velocity_owner_spans) | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 |
 | [resolve_draft_velocity_scope](#resolve_draft_velocity_scope) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
 | [resolve_draft_velocity_target_range](#resolve_draft_velocity_target_range) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
+| [select_draft_global_mix_parameters](#select_draft_global_mix_parameters) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [stage_draft_note_splits](#stage_draft_note_splits) | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 |
 | [stage_draft_scale_additions](#stage_draft_scale_additions) | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 |
 | [ToolAgreement](#toolagreement) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
@@ -189,9 +192,73 @@ DraftGlobalMixInventory
 | `tracks: list[_Track]` | — |
 | `routingGraph: _RoutingGraph` | — |
 
-**この型を使う操作 / Used by** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory)
+**この型を使う操作 / Used by** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory)
+
+## DraftGlobalMixParameterQuery
+
+**使う場面 / When to use**　ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい。
+
+**得られるもの / Outcome**　条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Exact-match filters over host-declared facts and authorized Parameter Catalogs.
+
+~~~python
+DraftGlobalMixParameterQuery
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `trackId: str` | — |
+| `trackType: _TrackType` | — |
+| `roleId: str` | — |
+| `routesToTrackId: str` | — |
+| `instanceId: str` | — |
+| `format: str` | — |
+| `pluginId: str` | — |
+| `pluginKind: Literal['effect', 'instrument', 'unknown']` | — |
+| `manufacturer: str` | — |
+| `productName: str` | — |
+| `semanticId: str` | — |
+| `semanticSource: Literal['vendor', 'adapter', 'host']` | — |
+| `parameterType: Literal['number', 'boolean', 'choice']` | — |
+| `unit: str` | — |
+| `writableOnly: bool` | — |
+
+**この型を使う操作 / Used by** [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L261)
+
+## DraftGlobalMixParameterSelection
+
+**使う場面 / When to use**　ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい。
+
+**得られるもの / Outcome**　条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Selected parameter identities bound to one project revision and each instance's catalog revision.
+
+~~~python
+DraftGlobalMixParameterSelection
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `projectId: str` | — |
+| `projectRevision: int` | — |
+| `targets: list[_ParameterTarget]` | — |
+
+**この型を使う操作 / Used by** [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L290)
 
 ## DraftOstfpScaleHost
 
@@ -882,6 +949,26 @@ resolve_draft_velocity_target_range(source: bytes, max_byte_length: int, kind: s
 **戻り値 / Returns** `dict[str, int] | None`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L260) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L184)
+
+## select_draft_global_mix_parameters
+
+**使う場面 / When to use**　ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい。
+
+**得られるもの / Outcome**　条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Select existing parameter targets from a validated snapshot without editing the project.
+
+~~~python
+select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: DraftGlobalMixParameterQuery | None=None) -> DraftGlobalMixParameterSelection
+~~~
+
+**呼び出し方 / Call** `select_draft_global_mix_parameters(inventory, query)`
+
+**戻り値 / Returns** `DraftGlobalMixParameterSelection`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_global_inventory.py#L26)
 
 ## stage_draft_note_splits
 

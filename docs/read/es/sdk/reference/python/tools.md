@@ -19,6 +19,8 @@ Descubrir herramientas y proponer ediciones
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | Compara una partitura suelta antes y después de dividir una nota. | Examina el original, el resultado dividido y los datos de su relectura. |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | Revisa una edición de velocidad MIDI antes de guardar una partitura suelta. | Compara los bytes originales y actualizados y examina la partitura releída. |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
+| [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
+| [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOstfpScaleSelection](#draftostfpscaleselection) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
@@ -51,6 +53,7 @@ Descubrir herramientas y proponer ediciones
 | [resolve_draft_velocity_owner_spans](#resolve_draft_velocity_owner_spans) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
 | [resolve_draft_velocity_scope](#resolve_draft_velocity_scope) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
 | [resolve_draft_velocity_target_range](#resolve_draft_velocity_target_range) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [select_draft_global_mix_parameters](#select_draft_global_mix_parameters) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [stage_draft_note_splits](#stage_draft_note_splits) | Asigna ID a las partes de una nota y comprueba conflictos antes de confirmar. | Obtén un plan que conserva el ID original en la primera nota y asigna ID nuevos a las restantes. |
 | [stage_draft_scale_additions](#stage_draft_scale_additions) | Comprueba si hay conflictos con escalas o ediciones antes de insertar una escala. | Entrega al anfitrión una propuesta comprobada en cuanto a revisión, ID y solapamiento de intervalos. |
 | [ToolAgreement](#toolagreement) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
@@ -206,9 +209,77 @@ DraftGlobalMixInventory
 | `tracks: list[_Track]` | — |
 | `routingGraph: _RoutingGraph` | — |
 
-**Usado por** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory)
+**Usado por** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [Contrato de la operación](../../API_REFERENCE.md#read-a-global-mix-inventory)
+
+## DraftGlobalMixParameterQuery
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftglobalmixparameterquery) · [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixparameterquery) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftglobalmixparameterquery)
+
+**Cuándo usarla**　Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición.
+
+**Qué se obtiene**　Obtener los ID coincidentes y sus revisiones de proyecto y catálogo.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Filtros de coincidencia exacta para los datos declarados por el host y los Parameter Catalog autorizados.
+
+~~~python
+DraftGlobalMixParameterQuery
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `trackId: str` | — |
+| `trackType: _TrackType` | — |
+| `roleId: str` | — |
+| `routesToTrackId: str` | — |
+| `instanceId: str` | — |
+| `format: str` | — |
+| `pluginId: str` | — |
+| `pluginKind: Literal['effect', 'instrument', 'unknown']` | — |
+| `manufacturer: str` | — |
+| `productName: str` | — |
+| `semanticId: str` | — |
+| `semanticSource: Literal['vendor', 'adapter', 'host']` | — |
+| `parameterType: Literal['number', 'boolean', 'choice']` | — |
+| `unit: str` | — |
+| `writableOnly: bool` | — |
+
+**Usado por** [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L261)
+
+## DraftGlobalMixParameterSelection
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftglobalmixparameterselection) · [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixparameterselection) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftglobalmixparameterselection)
+
+**Cuándo usarla**　Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición.
+
+**Qué se obtiene**　Obtener los ID coincidentes y sus revisiones de proyecto y catálogo.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Identidades seleccionadas vinculadas a una revisión del proyecto y a la revisión del catálogo de cada instancia.
+
+~~~python
+DraftGlobalMixParameterSelection
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `projectId: str` | — |
+| `projectRevision: int` | — |
+| `targets: list[_ParameterTarget]` | — |
+
+**Usado por** [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L290)
 
 ## DraftOstfpScaleHost
 
@@ -963,6 +1034,28 @@ resolve_draft_velocity_target_range(source: bytes, max_byte_length: int, kind: s
 **Devuelve** `dict[str, int] | None`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L260) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L184)
+
+## select_draft_global_mix_parameters
+
+[EN](../../../../en/sdk/reference/python/tools.md#select_draft_global_mix_parameters) · [JA](../../../../ja/sdk/reference/python/tools.md#select_draft_global_mix_parameters) · [ZH](../../../../zh/sdk/reference/python/tools.md#select_draft_global_mix_parameters)
+
+**Cuándo usarla**　Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición.
+
+**Qué se obtiene**　Obtener los ID coincidentes y sus revisiones de proyecto y catálogo.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Selecciona parámetros existentes de una captura validada sin editar el proyecto.
+
+~~~python
+select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: DraftGlobalMixParameterQuery | None=None) -> DraftGlobalMixParameterSelection
+~~~
+
+**Llamada** `select_draft_global_mix_parameters(inventory, query)`
+
+**Devuelve** `DraftGlobalMixParameterSelection`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [Contrato de la operación](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_global_inventory.py#L26)
 
 ## stage_draft_note_splits
 

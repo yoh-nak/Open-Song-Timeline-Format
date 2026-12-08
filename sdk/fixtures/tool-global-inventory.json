@@ -35,7 +35,8 @@
               "plugin": {"format": "vst3", "pluginId": "example.eq"},
               "parameters": [
                 {"id": "gain", "name": "Gain", "type": "number", "minimum": -12, "maximum": 12,
-                 "unit": "dB", "value": 0, "access": {"read": true, "write": false, "automate": false, "modulate": false}}
+                 "unit": "dB", "value": 0, "semantic": {"id": "gain.level", "source": "adapter"},
+                 "access": {"read": true, "write": false, "automate": false, "modulate": false}}
               ]
             }
           }
@@ -49,8 +50,22 @@
         "mute": false,
         "solo": false,
         "ports": [{"portId": "in", "direction": "input", "media": "audio"}],
-        "plugins": [{"instanceId": "limiter", "format": "clap", "pluginId": "example.limiter",
-                     "kind": "effect", "bypass": false, "position": 0, "catalog": null}]
+        "plugins": [
+          {"instanceId": "limiter", "format": "clap", "pluginId": "example.limiter",
+           "kind": "effect", "bypass": false, "position": 0, "catalog": null},
+          {"instanceId": "master-eq", "format": "clap", "pluginId": "example.eq",
+           "kind": "effect", "bypass": false, "position": 1, "metadata": {"source": "host", "productName": "Example EQ"},
+           "catalog": {"revision": 1, "projectId": "mix", "projectRevision": 2, "instanceId": "master-eq",
+                       "catalogRevision": 9, "plugin": {"format": "clap", "pluginId": "example.eq"},
+                       "parameters": [
+                         {"id": "amount", "name": "Amount", "type": "number", "minimum": 0, "maximum": 100,
+                          "unit": "percent", "value": 40, "semantic": {"id": "gain.level", "source": "vendor"},
+                          "access": {"read": true, "write": true, "automate": false, "modulate": false}},
+                         {"id": "amount-hidden", "name": "Amount hidden", "type": "number", "minimum": 0, "maximum": 100,
+                          "unit": "percent", "semantic": {"id": "gain.level", "source": "vendor"},
+                          "access": {"read": false, "write": true, "automate": false, "modulate": false}}
+                       ]}}
+        ]
       }
     ],
     "routingGraph": {
@@ -67,6 +82,21 @@
       ]
     }
   },
+  "selectionCases": [
+    {"name": "track type role and semantic ID intersect", "query": {"trackType": "audio", "roleId": "vocal", "semanticId": "gain.level"},
+     "targets": [["vocal", "voice-eq", "vst3", "example.eq", 1, "gain"]]},
+    {"name": "direct routing excludes the external output", "query": {"routesToTrackId": "main", "productName": "Example EQ"},
+     "targets": [["vocal", "voice-eq", "vst3", "example.eq", 1, "gain"]]},
+    {"name": "same product preserves each instance", "query": {"pluginId": "example.eq", "parameterType": "number"},
+     "targets": [["vocal", "voice-eq", "vst3", "example.eq", 1, "gain"],
+                 ["main", "master-eq", "clap", "example.eq", 9, "amount"], ["main", "master-eq", "clap", "example.eq", 9, "amount-hidden"]]},
+    {"name": "explicit unit source and readable writable grants", "query": {"unit": "percent", "semanticSource": "vendor", "writableOnly": true},
+     "targets": [["main", "master-eq", "clap", "example.eq", 9, "amount"]]},
+    {"name": "no catalog matching a device", "query": {"instanceId": "limiter"}, "targets": []},
+    {"name": "no inferred role", "query": {"roleId": "main"}, "targets": []},
+    {"name": "unknown route destination", "query": {"routesToTrackId": "missing"}, "targets": []}
+  ],
+  "invalidQueries": [{"roleID": "vocal"}, {"trackId": ""}, {"writableOnly": 1}, {"trackType": "vocal"}, {"semanticSource": null}],
   "cases": [
     {"name": "duplicate track", "path": ["tracks", 1, "trackId"], "set": "vocal", "pointer": "/tracks/1/trackId"},
     {"name": "duplicate instance across tracks", "path": ["tracks", 1, "plugins", 0, "instanceId"], "set": "voice-eq", "pointer": "/tracks/1/plugins/0/instanceId"},

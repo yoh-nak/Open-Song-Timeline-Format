@@ -1824,6 +1824,24 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp sile
 
 [共通フィクスチャ](../../../../sdk/fixtures/tool-global-inventory.json) · [TypeScriptの使用例](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs) · [Python 例](../../../../sdk/python/tests/test_tool_global_inventory.py)
 
+<a id="select-global-mix-parameter-targets"></a>
+## Global Mixのパラメーターを選ぶ
+
+TypeScriptではselectDraftGlobalMixParameters、Pythonではselect_draft_global_mix_parametersに検証済みの一覧を渡します。指定した条件をすべて完全一致で照合します。トラックID・種別・宣言済みの役割、直接の接続先、インスタンスID、形式、製品、プラグインの種別、意味IDと情報源、パラメーターの型と単位を指定できます。条件が空の場合は許可済みカタログ内のパラメーターを列挙します。
+
+たとえばマスターに直接つながるボーカルトラックから、単位がdBのゲインを選べます。writableOnlyを指定すると、読み取りと書き込みの権限が両方ある対象を選びます。結果は対象IDとプロジェクト・カタログの改訂を返します。後で編集するときは、ホストが権限と改訂を再確認します。
+
+```ts
+const selection = selectDraftGlobalMixParameters(inventory, {
+  trackType: "audio", roleId: "vocal", routesToTrackId: "main",
+  semanticId: "gain.level", unit: "dB", writableOnly: true,
+});
+```
+
+宣言がなければ条件に一致しません。ルーティング条件は、表示できるトラック間の直接接続に一致します。該当する対象がなければ空の配列を返します。未知のフィルターや無効な値はSDK.INVALID_ARGUMENTとして報告します。
+
+[共通の絞り込み試験データ](../../../../sdk/fixtures/tool-global-inventory.json)
+
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## 型付きプラグインパラメーターの提案を検証する
 

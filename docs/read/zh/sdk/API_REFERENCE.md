@@ -1836,6 +1836,24 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp sile
 
 [共享测试数据](../../../../sdk/fixtures/tool-global-inventory.json) · [TypeScript 示例](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs) · [Python 例子](../../../../sdk/python/tests/test_tool_global_inventory.py)
 
+<a id="select-global-mix-parameter-targets"></a>
+## 选择 Global Mix 参数目标
+
+在 TypeScript 中使用 selectDraftGlobalMixParameters，或在 Python 中使用 select_draft_global_mix_parameters，并传入已验证的清单。所有筛选条件都需要精确匹配。可指定轨道 ID、类型和声明角色，直连目标轨道、实例 ID、格式、产品、插件类别、参数语义 ID 和来源、类型与单位。空筛选条件会列出授权目录中的参数。
+
+例如，选择直接路由到主混音的人声轨中以 dB 为单位的增益控件。设置 writableOnly 可要求同时具备读取与写入权限。结果包含目标 ID、项目修订和目录修订。宿主在后续编辑时须重新确认权限和修订是否有效。
+
+```ts
+const selection = selectDraftGlobalMixParameters(inventory, {
+  trackType: "audio", roleId: "vocal", routesToTrackId: "main",
+  semanticId: "gain.level", unit: "dB", writableOnly: true,
+});
+```
+
+缺少声明的条目无法满足筛选条件。路由筛选匹配可见的轨道间直接连线。无匹配时返回空数组。未知条件或无效值返回 SDK.INVALID_ARGUMENT。
+
+[共享筛选测试数据](../../../../sdk/fixtures/tool-global-inventory.json)
+
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## 检查带类型的插件参数提案
 

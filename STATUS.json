@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixParameterSelection": {
+    "status": "read-only-parameter-selection-verified-in-python-and-typescript",
+    "branch": "develop",
+    "baseCommit": "4843b9332b9b38fae5be85e78bed4ad72a690c52",
+    "source": ["sdk/typescript/src/tool-global-inventory.ts", "sdk/python/src/ostf_sdk/_tool_global_inventory.py", "sdk/fixtures/tool-global-inventory.json", "sdk/API_REFERENCE.md"],
+    "verification": "Windows passed 20 Python tool tests and 32 focused TypeScript catalog and inventory tests. Seven shared filter vectors and five invalid queries checked role, track, route, format, product, semantic and access behavior. Selection preserved per-instance catalog revisions for matching products and required both read and write for writableOnly. The Python selector found two authorized instances in a running reference host's pipe reply. The public API index check passed after regeneration.",
+    "pending": "Selection reads a host-authorized snapshot. Host-side batch Preview, Apply, Undo, persisted user group selection and independent DAW integration remain pending. Formal release held.",
+    "next": "Define the bounded batch proposal and read-only preview using explicit targets, current before and after values and project and catalog revisions."
+  },
   "toolsGlobalMixPythonClient": {
     "status": "python-and-typescript-inventory-client-parity-verified",
     "branch": "develop",

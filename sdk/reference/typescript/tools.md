@@ -11,6 +11,8 @@
 | [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
+| [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
+| [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [DraftNoteSplit](#draftnotesplit) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOwnedVelocityChange](#draftownedvelocitychange) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
@@ -53,6 +55,7 @@
 | [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 |
 | [resolveDraftVelocityScope](#resolvedraftvelocityscope) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
 | [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
+| [selectDraftGlobalMixParameters](#selectdraftglobalmixparameters) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [stageDraftNoteSplits](#stagedraftnotesplits) | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 |
 | [stageDraftScaleAdditions](#stagedraftscaleadditions) | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 |
 | [ToolCapabilities](#toolcapabilities) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
@@ -133,9 +136,73 @@ DraftGlobalMixInventory
 | `tracks: readonly Track[]` | — |
 | `routingGraph: { readonly connections: readonly Connection[]; readonly externalEndpoints?: readonly ExternalEndpoint[] }` | — |
 
-**この型を使う操作 / Used by** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory)
+**この型を使う操作 / Used by** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) · [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
 
 [宣言 / Source](../../../sdk/typescript/src/tool-global-inventory.ts#L46) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory)
+
+## DraftGlobalMixParameterQuery
+
+**使う場面 / When to use**　ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい。
+
+**得られるもの / Outcome**　条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Exact-match filters over host-declared facts and authorized Parameter Catalogs.
+
+~~~typescript
+DraftGlobalMixParameterQuery
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `trackId?: string` | — |
+| `trackType?: Track["trackType"]` | — |
+| `roleId?: string` | — |
+| `routesToTrackId?: string` | — |
+| `instanceId?: string` | — |
+| `format?: string` | — |
+| `pluginId?: string` | — |
+| `pluginKind?: Plugin["kind"]` | — |
+| `manufacturer?: string` | — |
+| `productName?: string` | — |
+| `semanticId?: string` | — |
+| `semanticSource?: "vendor" \| "adapter" \| "host"` | — |
+| `parameterType?: "number" \| "boolean" \| "choice"` | — |
+| `unit?: string` | — |
+| `writableOnly?: boolean` | — |
+
+**この型を使う操作 / Used by** [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+
+[宣言 / Source](../../../sdk/typescript/src/tool-global-inventory.ts#L211)
+
+## DraftGlobalMixParameterSelection
+
+**使う場面 / When to use**　ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい。
+
+**得られるもの / Outcome**　条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Selected parameter identities bound to one project revision and each instance's catalog revision.
+
+~~~typescript
+DraftGlobalMixParameterSelection
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `projectId: string` | — |
+| `projectRevision: number` | — |
+| `targets: readonly { readonly trackId: string; readonly instanceId: string; readonly format: string; readonly pluginId: string; readonly catalogRevision: number; readonly parameterId: string; }[]` | — |
+
+**この型を使う操作 / Used by** [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+
+[宣言 / Source](../../../sdk/typescript/src/tool-global-inventory.ts#L230)
 
 ## DraftNoteSplit
 
@@ -1055,6 +1122,26 @@ resolveDraftVelocityTargetRange(source: Uint8Array, maxByteLength: number, kind:
 **戻り値 / Returns** `Readonly<{ startTick: number; endTick: number; }> | null`
 
 [宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+
+## selectDraftGlobalMixParameters
+
+**使う場面 / When to use**　ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい。
+
+**得られるもの / Outcome**　条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Select existing parameter targets from a validated snapshot without editing the project.
+
+~~~typescript
+selectDraftGlobalMixParameters(inventory: DraftGlobalMixInventory, query: DraftGlobalMixParameterQuery = {}): DraftGlobalMixParameterSelection
+~~~
+
+**呼び出し方 / Call** `selectDraftGlobalMixParameters(inventory, query)`
+
+**戻り値 / Returns** `DraftGlobalMixParameterSelection`
+
+[宣言 / Source](../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
 
 ## stageDraftNoteSplits
 

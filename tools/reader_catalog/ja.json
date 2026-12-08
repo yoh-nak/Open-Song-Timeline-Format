@@ -1,4 +1,12 @@
 {
+  "Exact-match filters over host-declared facts and authorized Parameter Catalogs.": "ホストが明示した情報と、許可済みのParameter Catalogに対する完全一致の条件。",
+  "For example, select the dB gain controls of vocal tracks directly routed to the main mix. Set writableOnly to require both the observed read and write flags. Selection returns explicit target IDs and the project and catalog revisions. The host must recheck access and freshness when handling a later edit.": "たとえばマスターに直接つながるボーカルトラックから、単位がdBのゲインを選べます。writableOnlyを指定すると、読み取りと書き込みの権限が両方ある対象を選びます。結果は対象IDとプロジェクト・カタログの改訂を返します。後で編集するときは、ホストが権限と改訂を再確認します。",
+  "Missing declarations cannot satisfy a filter. A route match uses a direct visible track-to-track connection. No matching targets yields an empty array. Unknown filters or invalid filter values raise SDK.INVALID_ARGUMENT.": "宣言がなければ条件に一致しません。ルーティング条件は、表示できるトラック間の直接接続に一致します。該当する対象がなければ空の配列を返します。未知のフィルターや無効な値はSDK.INVALID_ARGUMENTとして報告します。",
+  "Select Global Mix parameter targets": "Global Mixのパラメーターを選ぶ",
+  "Select existing parameter targets from a validated snapshot without editing the project.": "検証済みの一覧から対象パラメーターを選びます。プロジェクトの内容は変わりません。",
+  "Selected parameter identities bound to one project revision and each instance's catalog revision.": "単一のプロジェクト改訂と各インスタンスのカタログ改訂にひも付く、選択済みのパラメーターID。",
+  "Shared filter vectors": "共通の絞り込み試験データ",
+  "Use selectDraftGlobalMixParameters in TypeScript or select_draft_global_mix_parameters in Python with a validated inventory. Filters combine by exact match. They cover track identity, type and declared role, direct routing to a track, instance identity, format, product, plug-in kind, parameter semantic ID and source, type and unit. An empty filter lists the parameters present in the authorized catalogs.": "TypeScriptではselectDraftGlobalMixParameters、Pythonではselect_draft_global_mix_parametersに検証済みの一覧を渡します。指定した条件をすべて完全一致で照合します。トラックID・種別・宣言済みの役割、直接の接続先、インスタンスID、形式、製品、プラグインの種別、意味IDと情報源、パラメーターの型と単位を指定できます。条件が空の場合は許可済みカタログ内のパラメーターを列挙します。",
   "is the corresponding Python API. Both SDKs validate embedded catalogs within the inventory's 131,072-byte budget. The separate parsers for standalone catalogs retain their 65,536-byte limit.": "が対応するPython APIです。両SDKで埋め込みカタログを一覧全体の131,072バイトの上限内で検証します。単体カタログを読むAPIの上限は65,536バイトです。",
   ". For example, a mix inspector can show a vocal track, its loaded EQ and the route to the master at the same project revision.": "に渡します。たとえばボーカルトラック、ロード済みのEQ、マスターまでの経路を、同じプロジェクト改訂の画面に表示できます。",
   "One host-authorized mix snapshot at a single project revision.": "ホストが許可した単一のプロジェクト改訂のミックス一覧。",

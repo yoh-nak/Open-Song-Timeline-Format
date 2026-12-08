@@ -7,7 +7,7 @@
 
 | 記録番号（最古が1） | 記録日 | このページの最初の見出し |
 |---|---|---|
-| [2701–2766](PROGRESS-028.md) | — | Python SDKでGlobal Mix Controlの一覧を検証 |
+| [2701–2767](PROGRESS-028.md) | — | Global Mix Controlでパラメーターの対象を絞り込む |
 | [2601–2700](PROGRESS-027.md) | — | CoreとTool参照をホスト内で同じ改訂として保存 |
 | [2501–2600](PROGRESS-026.md) | — | Linuxで他のOSのサイドチェインを再生する |
 | [2401–2500](PROGRESS-025.md) | — | モノラルトラックからステレオBusへの経路をVisit編集で保持する |

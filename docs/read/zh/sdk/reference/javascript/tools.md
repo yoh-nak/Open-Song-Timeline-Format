@@ -39,6 +39,7 @@
 | [resolveDraftVelocityOwnerSpans](#resolvedraftvelocityownerspans) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
 | [resolveDraftVelocityScope](#resolvedraftvelocityscope) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
 | [resolveDraftVelocityTargetRange](#resolvedraftvelocitytargetrange) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [selectDraftGlobalMixParameters](#selectdraftglobalmixparameters) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
 | [stageDraftNoteSplits](#stagedraftnotesplits) | 给分割音符分配 ID，提交前检查冲突。 | 取得在首个音符保留原 ID、为新增音符分配新 ID 的编辑计划。 |
 | [stageDraftScaleAdditions](#stagedraftscaleadditions) | 添加音阶前检查与现有音阶或其他编辑的冲突。 | 将核对过修订号、ID 和区间重叠的添加提案交给宿主提交。 |
 | [writeDraftCoreCompOutputVelocities](#writedraftcorecompoutputvelocities) | 修改已采纳 comp 输出音符的力度。 | 取得已更新相应输出音符力度的乐谱或项目包。 |
@@ -603,6 +604,26 @@ resolveDraftVelocityTargetRange(source, maxByteLength, kind, id, bounds)
 **返回值** `Readonly<{ startTick: number; endTick: number; }> | null`
 
 [声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L279) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L215)
+
+## selectDraftGlobalMixParameters
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#selectdraftglobalmixparameters) · [JA](../../../../ja/sdk/reference/javascript/tools.md#selectdraftglobalmixparameters) · [ES](../../../../es/sdk/reference/javascript/tools.md#selectdraftglobalmixparameters)
+
+**使用场景**　提出编辑方案前按轨道及参数条件筛选混音清单。
+
+**可以获得什么**　获取匹配的目标 ID、项目修订与目录修订。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+从已验证的快照选择参数目标，项目内容保持原状。
+
+~~~js
+selectDraftGlobalMixParameters(inventory, query)
+~~~
+
+**返回值** `DraftGlobalMixParameterSelection`
+
+[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
 
 ## stageDraftNoteSplits
 

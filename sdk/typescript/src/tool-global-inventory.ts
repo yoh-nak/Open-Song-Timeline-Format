@@ -206,3 +206,91 @@ export function parseDraftGlobalMixInventory(source: Uint8Array): DraftGlobalMix
   }
   return inventory as unknown as DraftGlobalMixInventory;
 }
+
+/** Exact-match filters over host-declared facts and authorized Parameter Catalogs. */
+export interface DraftGlobalMixParameterQuery {
+  readonly trackId?: string;
+  readonly trackType?: Track["trackType"];
+  readonly roleId?: string;
+  readonly routesToTrackId?: string;
+  readonly instanceId?: string;
+  readonly format?: string;
+  readonly pluginId?: string;
+  readonly pluginKind?: Plugin["kind"];
+  readonly manufacturer?: string;
+  readonly productName?: string;
+  readonly semanticId?: string;
+  readonly semanticSource?: "vendor" | "adapter" | "host";
+  readonly parameterType?: "number" | "boolean" | "choice";
+  readonly unit?: string;
+  readonly writableOnly?: boolean;
+}
+
+/** Selected parameter identities bound to one project revision and each instance's catalog revision. */
+export interface DraftGlobalMixParameterSelection {
+  readonly projectId: string;
+  readonly projectRevision: number;
+  readonly targets: readonly {
+    readonly trackId: string;
+    readonly instanceId: string;
+    readonly format: string;
+    readonly pluginId: string;
+    readonly catalogRevision: number;
+    readonly parameterId: string;
+  }[];
+}
+
+const queryTextFields = ["trackId", "roleId", "routesToTrackId", "instanceId", "format", "pluginId", "manufacturer",
+  "productName", "semanticId", "unit"];
+const queryEnums: Record<string, readonly string[]> = {
+  trackType: trackTypes, pluginKind: ["effect", "instrument", "unknown"], semanticSource: ["vendor", "adapter", "host"],
+  parameterType: ["number", "boolean", "choice"],
+};
+
+function validQueryField(name: string, value: unknown): boolean {
+  if (name === "writableOnly") return typeof value === "boolean";
+  if (owns(queryEnums, name)) return among(value, queryEnums[name]!);
+  return queryTextFields.includes(name) && text(value);
+}
+
+function matches(expected: string | undefined, found: string | undefined): boolean {
+  return expected === undefined || expected === found;
+}
+
+/** Select existing parameter targets from a validated snapshot without editing the project. */
+export function selectDraftGlobalMixParameters(
+  inventory: DraftGlobalMixInventory, query: DraftGlobalMixParameterQuery = {},
+): DraftGlobalMixParameterSelection {
+  if (!query || typeof query !== "object" || ![null, Object.prototype].includes(Object.getPrototypeOf(query)) ||
+      Object.entries(query).some(([name, value]) => !validQueryField(name, value))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected recognized inventory filters and valid values.");
+  }
+  const sources = new Set<string>();
+  if (query.routesToTrackId !== undefined) {
+    for (const edge of inventory.routingGraph.connections) {
+      if ("sourceTrackId" in edge && "destinationTrackId" in edge && edge.destinationTrackId === query.routesToTrackId) {
+        sources.add(edge.sourceTrackId);
+      }
+    }
+  }
+  const targets = [];
+  for (const track of inventory.tracks) {
+    if (!matches(query.trackId, track.trackId) || !matches(query.trackType, track.trackType) ||
+        !matches(query.roleId, track.trackRole?.id) || (query.routesToTrackId !== undefined && !sources.has(track.trackId))) continue;
+    for (const plugin of track.plugins) {
+      if (!plugin.catalog || !matches(query.instanceId, plugin.instanceId) || !matches(query.format, plugin.format) ||
+          !matches(query.pluginId, plugin.pluginId) || !matches(query.pluginKind, plugin.kind) ||
+          !matches(query.manufacturer, plugin.metadata?.manufacturer) || !matches(query.productName, plugin.metadata?.productName)) continue;
+      for (const parameter of plugin.catalog.parameters) {
+        if (!matches(query.semanticId, parameter.semantic?.id) || !matches(query.semanticSource, parameter.semantic?.source) ||
+            !matches(query.parameterType, parameter.type) || !matches(query.unit, parameter.type === "number" ? parameter.unit : undefined) ||
+            (query.writableOnly && !(parameter.access.read && parameter.access.write))) continue;
+        targets.push({
+          trackId: track.trackId, instanceId: plugin.instanceId, format: plugin.format, pluginId: plugin.pluginId,
+          catalogRevision: plugin.catalog.catalogRevision, parameterId: parameter.id,
+        });
+      }
+    }
+  }
+  return { projectId: inventory.projectId, projectRevision: inventory.projectRevision, targets };
+}

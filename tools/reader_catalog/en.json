@@ -1,4 +1,9 @@
 {
+  "Global Mix Controlでパラメーターの対象を絞り込む": "Filter Global Mix Control parameter targets",
+  "TypeScriptとPythonから、トラック種別、明示された役割、直接の接続先、製品、パラメーターの意味IDや単位で絞り込めるようにした。選択結果には対象IDとプロジェクト・カタログの改訂を含める。": "TypeScript and Python can filter by track type, declared role, direct destination, product, parameter semantic ID and unit. The selection carries target IDs and project and catalog revisions.",
+  "ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい": "Filter a mix inventory by track and parameter facts before proposing an edit",
+  "ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい。": "Filter a mix inventory by track and parameter facts before proposing an edit.",
+  "条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。": "Get the matching target IDs and their project and catalog revisions.",
   "Python SDKでGlobal Mix Controlの一覧を検証": "Validate Global Mix Control inventory with the Python SDK",
   "PythonとTypeScriptの両SDKで、同じ一覧と不正例を読み、IDや経路、カタログに不整合がある場合は同じJSON Pointerを返すようにした。埋め込まれたカタログは一覧全体のサイズ上限で検証する。": "Python and TypeScript read the same inventory fixtures and return the same JSON Pointers for inconsistent IDs, routes and catalogs. Embedded catalogs are covered by the overall inventory size limit.",
   "TypeScript SDKでGlobal Mix Controlの一覧を検証": "Validate Global Mix Control inventory with the TypeScript SDK",
