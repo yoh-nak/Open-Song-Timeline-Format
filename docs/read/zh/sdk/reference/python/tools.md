@@ -18,6 +18,7 @@
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | 分割音符后，在保存前对比编辑前后的独立乐谱。 | 查看分割前原件、分割后输出及重新读取的检查结果。 |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | 保存独立乐谱前复核力度编辑结果。 | 可查看原件与更新字节，以及重新读取新乐谱的检查结果。 |
+| [DraftGlobalMixBatchPreview](#draftglobalmixbatchpreview) | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 |
 | [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
 | [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
@@ -42,6 +43,7 @@
 | [parse_draft_tool_proposal_request](#parse_draft_tool_proposal_request) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
 | [parse_draft_velocity_changes](#parse_draft_velocity_changes) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
 | [plan_draft_velocity_clip_edits](#plan_draft_velocity_clip_edits) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [preview_draft_global_mix_batch](#preview_draft_global_mix_batch) | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 |
 | [ProjectSyncClient](#projectsyncclient) | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 |
 | [ProjectSyncHost](#projectsynchost) | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 |
 | [ProjectSyncSnapshot](#projectsyncsnapshot) | 希望在外界的 Harmony 等,以相同的修改重新阅读。 | 接收订阅ID和修改相关的阅读专用视图。 |
@@ -183,6 +185,34 @@ DraftCoreVelocityOutput
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50)
 
+## DraftGlobalMixBatchPreview
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftglobalmixbatchpreview) · [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixbatchpreview) · [ES](../../../../es/sdk/reference/python/tools.md#draftglobalmixbatchpreview)
+
+**使用场景**　在提交之前审查多个设备的变更提案。
+
+**可以获得什么**　对照修订和值，查看各目标及整批的判定。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+对混音批次的只读判定及各目标的结果。
+
+~~~python
+DraftGlobalMixBatchPreview
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `status: Literal['checked', 'unchanged', 'rejected', 'invalid-proposal', 'wrong-target', 'stale']` | — |
+| `projectRevision: NotRequired[int]` | — |
+| `targets: NotRequired[list[_TargetPreview]]` | — |
+
+**使用的** [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L28)
+
 ## DraftGlobalMixInventory
 
 [EN](../../../../en/sdk/reference/python/tools.md#draftglobalmixinventory) · [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixinventory) · [ES](../../../../es/sdk/reference/python/tools.md#draftglobalmixinventory)
@@ -209,7 +239,7 @@ DraftGlobalMixInventory
 | `tracks: list[_Track]` | — |
 | `routingGraph: _RoutingGraph` | — |
 
-**使用的** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+**使用的** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory)
 
@@ -618,7 +648,7 @@ parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory
 
 **返回值** `DraftGlobalMixInventory`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory) · [调用示例](../../../../../../examples/sdk/tools-editing/check_parameter_mcp.py#L256)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory) · [调用示例](../../../../../../examples/sdk/tools-editing/check_parameter_mcp.py#L276)
 
 ## parse_draft_note_splits
 
@@ -773,6 +803,28 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 **返回值** `tuple[DraftClipVelocityEdit, ...]`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L162)
+
+## preview_draft_global_mix_batch
+
+[EN](../../../../en/sdk/reference/python/tools.md#preview_draft_global_mix_batch) · [JA](../../../../ja/sdk/reference/python/tools.md#preview_draft_global_mix_batch) · [ES](../../../../es/sdk/reference/python/tools.md#preview_draft_global_mix_batch)
+
+**使用场景**　在提交之前审查多个设备的变更提案。
+
+**可以获得什么**　对照修订和值，查看各目标及整批的判定。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+批量审核前，将指定参数与当前目录值和权限进行核对。
+
+~~~python
+preview_draft_global_mix_batch(inventory: DraftGlobalMixInventory, request: ToolProposalRequest) -> DraftGlobalMixBatchPreview
+~~~
+
+**调用方式** `preview_draft_global_mix_batch(inventory, request)`
+
+**返回值** `DraftGlobalMixBatchPreview`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [操作约定](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [调用示例](../../../../../../examples/sdk/tools-editing/plugin_parameter_host.py#L546)
 
 ## ProjectSyncClient
 
@@ -1055,7 +1107,7 @@ select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: Dr
 
 **返回值** `DraftGlobalMixParameterSelection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/python/tests/test_tool_global_inventory.py#L26)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/python/tests/test_tool_global_batch.py#L17)
 
 ## stage_draft_note_splits
 
@@ -1198,7 +1250,7 @@ ToolProposalRequest
 | `target: str` | — |
 | `input: object` | — |
 
-**使用的** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
+**使用的** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) · [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29)
 

@@ -2,6 +2,7 @@ negotiateDraftTool ToolAgreement ToolCapabilities ToolOperation | tools | 自作
 parseDraftToolParameterCatalog DraftToolParameter DraftToolParameterCatalog | tools | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。
 parseDraftGlobalMixInventory DraftGlobalMixInventory | tools | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。
 selectDraftGlobalMixParameters DraftGlobalMixParameterQuery DraftGlobalMixParameterSelection | tools | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。
+previewDraftGlobalMixBatch DraftGlobalMixBatchPreview | tools | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。
 checkDraftToolParameterProposal DraftToolParameterDecision DraftToolParameterBlock | tools | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。
 parseDraftToolDescription readToolDescription IToolDiscovery writeToolDescription DiscoveryStage discovery_iid draftVst3ToolDiscoveryId max_description_bytes | tools | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 encodeDraftToolProposalRequest parseDraftToolProposalRequest ToolProposalRequest readToolProposal IToolProposal tool_proposal_iid | tools | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。

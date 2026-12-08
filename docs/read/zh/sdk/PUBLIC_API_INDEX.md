@@ -585,6 +585,7 @@
 | `DraftGenerationCandidate` | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L355) |
 | `DraftGenerationOutcomeVerification` | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L161) |
 | `DraftGenerationRequestVerification` | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98) |
+| `DraftGlobalMixBatchPreview` | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 | [_tool_global_batch.py](../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L28) |
 | `DraftGlobalMixInventory` | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) |
 | `DraftGlobalMixParameterQuery` | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L261) |
 | `DraftGlobalMixParameterSelection` | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L290) |
@@ -954,6 +955,7 @@
 | `preview_core_subtitle_edit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L229) |
 | `preview_core_subtitle_removal` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L245) |
 | `preview_core_title_edit` | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 | [_core.py](../../../../sdk/python/src/ostf_sdk/_core.py#L164) |
+| `preview_draft_global_mix_batch` | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 | [_tool_global_batch.py](../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) |
 | `preview_ostfp_score_subtitle_addition` | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6132) |
 | `preview_ostfp_score_subtitle_edit` | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6121) |
 | `preview_ostfp_score_subtitle_removal` | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L6143) |

@@ -9,6 +9,13 @@ _REPLY_SCHEMAS = json.loads(Path(__file__).with_name("parameter-replies.schema.j
 _INVENTORY_SCHEMA = json.loads(
     Path(__file__).with_name("global-mix-inventory-reply.schema.json").read_text(encoding="utf-8")
 )
+_BATCH_PREVIEW_SCHEMA = json.loads(
+    Path(__file__).with_name("global-mix-batch-preview.schema.json").read_text(encoding="utf-8")
+)
+
+
+def global_batch_preview_output_schema():
+    return deepcopy(_BATCH_PREVIEW_SCHEMA)
 
 
 def global_inventory_output_schema():

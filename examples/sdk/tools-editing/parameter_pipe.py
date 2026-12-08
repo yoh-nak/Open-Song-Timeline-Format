@@ -3,8 +3,9 @@
 import json
 
 from ostf_sdk import MAX_SAFE_INTEGER, SdkError
+from ostf_sdk._tool_global_batch import _BATCH_OPERATION, _BATCH_TARGET
 
-from parameter_reply_schema import global_inventory_output_schema, parameter_output_schemas
+from parameter_reply_schema import global_batch_preview_output_schema, global_inventory_output_schema, parameter_output_schemas
 from plugin_parameter_host import TARGET, TYPED_OPERATION
 from timed_audio_result import AUDIO_CHUNK_BYTES
 from timed_parameter_schema import timed_output_schemas
@@ -30,16 +31,21 @@ TIMED_FIELDS = {
 }
 BYTE_RANGE_FIELDS = {"byteOffset", "byteLength"}
 GLOBAL_INVENTORY_METHOD = "read-global-plugin-inventory"
+GLOBAL_BATCH_PREVIEW_METHOD = "preview-global-mix-batch"
+GLOBAL_FIELDS = {GLOBAL_INVENTORY_METHOD: set(), GLOBAL_BATCH_PREVIEW_METHOD: {"proposal"}}
 
 
 def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False):
     methods = []
     fields_by_method = {**FIELDS, **TIMED_FIELDS} if timed_discovery else FIELDS
+    operations = [{"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []}]
     if global_inventory:
-        fields_by_method = {**fields_by_method, GLOBAL_INVENTORY_METHOD: set()}
+        fields_by_method = {**fields_by_method, **GLOBAL_FIELDS}
+        operations.append({"operation": _BATCH_OPERATION, "target": _BATCH_TARGET, "requiredHostFeatures": []})
     output_schemas = parameter_output_schemas()
     if global_inventory:
         output_schemas[GLOBAL_INVENTORY_METHOD] = global_inventory_output_schema()
+        output_schemas[GLOBAL_BATCH_PREVIEW_METHOD] = global_batch_preview_output_schema()
     if timed_discovery:
         output_schemas.update(timed_output_schemas())
     for method, fields in fields_by_method.items():
@@ -68,7 +74,7 @@ def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False):
         "protocol": "ostf-tools-parameter-pipe", "revision": 1, "maxFrameBytes": MAX_FRAME_BYTES,
         "proposalCapabilities": {
             "revisions": [1],
-            "operations": [{"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []}],
+            "operations": operations,
         },
         "methods": methods,
     }
@@ -96,8 +102,8 @@ def _decode(frame, *, timed_discovery, global_inventory):
     fields = FIELDS.get(request["method"])
     if fields is None and timed_discovery:
         fields = TIMED_FIELDS.get(request["method"])
-    if global_inventory and request["method"] == GLOBAL_INVENTORY_METHOD:
-        fields = set()
+    if fields is None and global_inventory:
+        fields = GLOBAL_FIELDS.get(request["method"])
     if request["method"] == "undo-change" and request.keys() & UNDO_RECEIPT_FIELDS:
         revision = request.get("projectRevision")
         if type(revision) is not int or not 0 < revision <= MAX_SAFE_INTEGER:
@@ -125,6 +131,8 @@ def _dispatch(client, request, before_write, *, timed_discovery, global_inventor
         return describe_parameter_pipe(timed_discovery=timed_discovery, global_inventory=global_inventory)
     if method == GLOBAL_INVENTORY_METHOD:
         return client.read_global_inventory()
+    if method == GLOBAL_BATCH_PREVIEW_METHOD:
+        return client.preview_global_mix_batch(request["proposal"].encode("utf-8"))
     if method == "list-instances":
         return {"instances": client.list_instances()}
     instance = request["instanceId"]

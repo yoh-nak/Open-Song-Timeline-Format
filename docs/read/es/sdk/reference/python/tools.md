@@ -18,6 +18,7 @@ Descubrir herramientas y proponer ediciones
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | Compara una partitura suelta antes y después de dividir una nota. | Examina el original, el resultado dividido y los datos de su relectura. |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | Revisa una edición de velocidad MIDI antes de guardar una partitura suelta. | Compara los bytes originales y actualizados y examina la partitura releída. |
+| [DraftGlobalMixBatchPreview](#draftglobalmixbatchpreview) | Revisar los cambios de varios dispositivos antes de confirmarlos | Coteja las revisiones y los valores y muestra la decisión por destino y por lote. |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
 | [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | Filtrar un inventario de mezcla por pista y parámetro antes de proponer una edición | Obtener los ID coincidentes y sus revisiones de proyecto y catálogo. |
@@ -42,6 +43,7 @@ Descubrir herramientas y proponer ediciones
 | [parse_draft_tool_proposal_request](#parse_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
 | [parse_draft_velocity_changes](#parse_draft_velocity_changes) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
 | [plan_draft_velocity_clip_edits](#plan_draft_velocity_clip_edits) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+| [preview_draft_global_mix_batch](#preview_draft_global_mix_batch) | Revisar los cambios de varios dispositivos antes de confirmarlos | Coteja las revisiones y los valores y muestra la decisión por destino y por lote. |
 | [ProjectSyncClient](#projectsyncclient) | Para actualizar la vista de la parte trasera de la herramienta, desea eliminar las respuestas retrasadas. | Sólo se puede utilizar una vista completa que coincide con las últimas notificaciones y suscripciones, para desactivar la vista en el momento del corte. |
 | [ProjectSyncHost](#projectsynchost) | Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción. | Ofrece una vista permitida para cada suscripción y le informa de las últimas modificaciones. La edición y el lanzamiento de los huéspedes cuando se confirme que Undo. |
 | [ProjectSyncSnapshot](#projectsyncsnapshot) | Se trata de una revisión de la armonía fuera del alcance de muestra. | Obtenga una vista especial de lectura asociada con el ID de suscripción y la modificación. |
@@ -183,6 +185,34 @@ DraftCoreVelocityOutput
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50)
 
+## DraftGlobalMixBatchPreview
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftglobalmixbatchpreview) · [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixbatchpreview) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftglobalmixbatchpreview)
+
+**Cuándo usarla**　Revisar los cambios de varios dispositivos antes de confirmarlos.
+
+**Qué se obtiene**　Coteja las revisiones y los valores y muestra la decisión por destino y por lote.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Decisión de solo lectura para un lote de mezcla y resultados individuales.
+
+~~~python
+DraftGlobalMixBatchPreview
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `status: Literal['checked', 'unchanged', 'rejected', 'invalid-proposal', 'wrong-target', 'stale']` | — |
+| `projectRevision: NotRequired[int]` | — |
+| `targets: NotRequired[list[_TargetPreview]]` | — |
+
+**Usado por** [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L28)
+
 ## DraftGlobalMixInventory
 
 [EN](../../../../en/sdk/reference/python/tools.md#draftglobalmixinventory) · [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixinventory) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftglobalmixinventory)
@@ -209,7 +239,7 @@ DraftGlobalMixInventory
 | `tracks: list[_Track]` | — |
 | `routingGraph: _RoutingGraph` | — |
 
-**Usado por** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+**Usado por** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [Contrato de la operación](../../API_REFERENCE.md#read-a-global-mix-inventory)
 
@@ -618,7 +648,7 @@ parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory
 
 **Devuelve** `DraftGlobalMixInventory`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [Contrato de la operación](../../API_REFERENCE.md#read-a-global-mix-inventory) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check_parameter_mcp.py#L256)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [Contrato de la operación](../../API_REFERENCE.md#read-a-global-mix-inventory) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check_parameter_mcp.py#L276)
 
 ## parse_draft_note_splits
 
@@ -773,6 +803,28 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 **Devuelve** `tuple[DraftClipVelocityEdit, ...]`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L162)
+
+## preview_draft_global_mix_batch
+
+[EN](../../../../en/sdk/reference/python/tools.md#preview_draft_global_mix_batch) · [JA](../../../../ja/sdk/reference/python/tools.md#preview_draft_global_mix_batch) · [ZH](../../../../zh/sdk/reference/python/tools.md#preview_draft_global_mix_batch)
+
+**Cuándo usarla**　Revisar los cambios de varios dispositivos antes de confirmarlos.
+
+**Qué se obtiene**　Coteja las revisiones y los valores y muestra la decisión por destino y por lote.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Comprueba los parámetros indicados frente a los valores y permisos actuales del catálogo antes de revisar el lote.
+
+~~~python
+preview_draft_global_mix_batch(inventory: DraftGlobalMixInventory, request: ToolProposalRequest) -> DraftGlobalMixBatchPreview
+~~~
+
+**Llamada** `preview_draft_global_mix_batch(inventory, request)`
+
+**Devuelve** `DraftGlobalMixBatchPreview`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [Contrato de la operación](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/plugin_parameter_host.py#L546)
 
 ## ProjectSyncClient
 
@@ -1055,7 +1107,7 @@ select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: Dr
 
 **Devuelve** `DraftGlobalMixParameterSelection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [Contrato de la operación](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_global_inventory.py#L26)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [Contrato de la operación](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_global_batch.py#L17)
 
 ## stage_draft_note_splits
 
@@ -1198,7 +1250,7 @@ ToolProposalRequest
 | `target: str` | — |
 | `input: object` | — |
 
-**Usado por** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
+**Usado por** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) · [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29)
 

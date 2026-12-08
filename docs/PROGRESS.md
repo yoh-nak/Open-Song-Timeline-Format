@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mixの一括編集案をプレビュー
+
+一つの提案で複数の対象を指定し、変更前後の値、単位、権限と改訂を対象ごとに照合できるようにした。パラメーターパイプとMCPからプレビューでき、プロジェクトの値、改訂、Undo履歴は変わらない。
+
 ## Global Mix Controlでパラメーターの対象を絞り込む
 
 TypeScriptとPythonから、トラック種別、明示された役割、直接の接続先、製品、パラメーターの意味IDや単位で絞り込めるようにした。選択結果には対象IDとプロジェクト・カタログの改訂を含める。

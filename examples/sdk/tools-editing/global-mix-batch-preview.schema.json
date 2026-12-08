@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Draft Global Mix batch preview reply",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "status": {"enum": ["checked", "unchanged", "rejected"]},
+        "projectRevision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "targets": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"$ref": "#/$defs/target"}}
+      },
+      "required": ["status", "projectRevision", "targets"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {"status": {"enum": ["invalid-proposal", "wrong-target", "stale", "denied", "inventory-unavailable",
+                                         "invalid-request", "response-too-large"]}},
+      "required": ["status"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {"status": {"const": "sdk-error"}, "code": {"$ref": "#/$defs/id"}},
+      "required": ["status", "code"],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "target": {
+      "type": "object",
+      "properties": {
+        "index": {"type": "integer", "minimum": 0, "maximum": 255},
+        "trackId": {"$ref": "#/$defs/id"},
+        "instanceId": {"$ref": "#/$defs/id"},
+        "parameterId": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["checked", "unchanged", "invalid-proposal", "wrong-target", "denied", "stale",
+                             "catalog-changed", "invalid-value"]},
+        "before": {"type": ["number", "boolean", "string"]},
+        "after": {"type": ["number", "boolean", "string"]},
+        "unit": {"$ref": "#/$defs/id"}
+      },
+      "required": ["index", "trackId", "instanceId", "parameterId", "status"],
+      "if": {"properties": {"status": {"enum": ["checked", "unchanged"]}}},
+      "then": {"required": ["before", "after"]},
+      "else": {"not": {"anyOf": [{"required": ["before"]}, {"required": ["after"]}, {"required": ["unit"]}]}},
+      "additionalProperties": false
+    }
+  }
+}

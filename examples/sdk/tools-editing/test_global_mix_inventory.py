@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "sdk" / "python" / "src"))
 
 from global_mix_inventory import build_global_plugin_inventory
 from immediate_parameter_replay import make_typed_request
-from parameter_pipe import GLOBAL_INVENTORY_METHOD, dispatch_parameter_frame, serve_parameter_pipe
+from parameter_pipe import GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD, dispatch_parameter_frame, serve_parameter_pipe
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 from test_plugin_parameter import SimulatedReverb
 
@@ -82,6 +82,28 @@ def wire_request(method, **fields):
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_pipe_batch_preview_does_not_write_or_create_undo(self):
+        proposal = {"revision": 1, "operation": "set-global-mix-parameters", "target": "global-mix",
+                    "input": {"projectId": "song-session", "projectRevision": 1, "reason": "Test both equalizers",
+                              "changes": [
+                                  {"trackId": track, "instanceId": instance, "format": "vst3", "pluginId": "eq", "parameterId": "wet",
+                                   "catalogRevision": 1, "before": 35, "after": after, "unit": "percent"}
+                                  for track, instance, after in (("keys", "keys-eq", 60), ("band", "bus-eq", 50))
+                              ]}}
+        request = b"".join((wire_request("describe"), wire_request(GLOBAL_INVENTORY_METHOD),
+                            wire_request(GLOBAL_BATCH_PREVIEW_METHOD, proposal=json.dumps(proposal)),
+                            wire_request("undo-change", instanceId="keys-eq"), wire_request(GLOBAL_INVENTORY_METHOD)))
+        completed = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--serve"], input=request,
+                                   capture_output=True, timeout=15)
+        self.assertEqual(completed.returncode, 0, completed.stderr.decode(errors="replace"))
+        descriptor, initial, preview, undo, final = map(json.loads, completed.stdout.splitlines())
+        method, = [method for method in descriptor["methods"] if method["name"] == GLOBAL_BATCH_PREVIEW_METHOD]
+        self.assertFalse(method["hostConfirmation"])
+        self.assertEqual(preview["status"], "checked")
+        self.assertEqual([row["after"] for row in preview["targets"]], [60, 50])
+        self.assertEqual(undo, {"status": "no-undo"})
+        self.assertEqual(initial, final)
+
     def test_external_routes_require_independent_grants_and_preserve_old_shape(self):
         snapshot = sample_snapshot()
         snapshot["externalEndpoints"] = [

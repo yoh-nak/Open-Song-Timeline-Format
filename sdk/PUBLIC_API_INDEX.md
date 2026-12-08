@@ -579,6 +579,7 @@
 | `DraftGenerationCandidate` | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 | [_native_generation.py](python/src/ostf_sdk/_native_generation.py#L355) |
 | `DraftGenerationOutcomeVerification` | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 | [_native_generation.py](python/src/ostf_sdk/_native_generation.py#L161) |
 | `DraftGenerationRequestVerification` | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 | [_native_generation.py](python/src/ostf_sdk/_native_generation.py#L98) |
+| `DraftGlobalMixBatchPreview` | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 | [_tool_global_batch.py](python/src/ostf_sdk/_tool_global_batch.py#L28) |
 | `DraftGlobalMixInventory` | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 | [_tool_global_inventory.py](python/src/ostf_sdk/_tool_global_inventory.py#L86) |
 | `DraftGlobalMixParameterQuery` | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 | [_tool_global_inventory.py](python/src/ostf_sdk/_tool_global_inventory.py#L261) |
 | `DraftGlobalMixParameterSelection` | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 | [_tool_global_inventory.py](python/src/ostf_sdk/_tool_global_inventory.py#L290) |
@@ -948,6 +949,7 @@
 | `preview_core_subtitle_edit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_core.py](python/src/ostf_sdk/_core.py#L229) |
 | `preview_core_subtitle_removal` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_core.py](python/src/ostf_sdk/_core.py#L245) |
 | `preview_core_title_edit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [_core.py](python/src/ostf_sdk/_core.py#L164) |
+| `preview_draft_global_mix_batch` | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 | [_tool_global_batch.py](python/src/ostf_sdk/_tool_global_batch.py#L51) |
 | `preview_ostfp_score_subtitle_addition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [_package.py](python/src/ostf_sdk/_package.py#L6132) |
 | `preview_ostfp_score_subtitle_edit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_package.py](python/src/ostf_sdk/_package.py#L6121) |
 | `preview_ostfp_score_subtitle_removal` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_package.py](python/src/ostf_sdk/_package.py#L6143) |

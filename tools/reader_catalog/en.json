@@ -1,4 +1,9 @@
 {
+  "Global Mixの一括編集案をプレビュー": "Preview a Global Mix batch edit",
+  "一つの提案で複数の対象を指定し、変更前後の値、単位、権限と改訂を対象ごとに照合できるようにした。パラメーターパイプとMCPからプレビューでき、プロジェクトの値、改訂、Undo履歴は変わらない。": "A single proposal can name multiple targets and check before and after values, units, grants and revisions per target. Pipe and MCP previews leave values, project revision and Undo history intact.",
+  "改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。": "Check revisions and values and see the decision for each target and for the batch.",
+  "複数機器に対する変更案を確定前に確かめたい": "Review proposed changes to several devices before committing",
+  "複数機器に対する変更案を確定前に確かめたい。": "Review proposed changes to several devices before committing.",
   "Global Mix Controlでパラメーターの対象を絞り込む": "Filter Global Mix Control parameter targets",
   "TypeScriptとPythonから、トラック種別、明示された役割、直接の接続先、製品、パラメーターの意味IDや単位で絞り込めるようにした。選択結果には対象IDとプロジェクト・カタログの改訂を含める。": "TypeScript and Python can filter by track type, declared role, direct destination, product, parameter semantic ID and unit. The selection carries target IDs and project and catalog revisions.",
   "ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい": "Filter a mix inventory by track and parameter facts before proposing an edit",

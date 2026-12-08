@@ -1751,6 +1751,14 @@ Missing declarations cannot satisfy a filter. A route match uses a direct visibl
 
 [Shared filter vectors](fixtures/tool-global-inventory.json)
 
+## Preview Global Mix batch changes
+
+The Python API preview_draft_global_mix_batch checks a decoded proposal of revision 1 with operation set-global-mix-parameters and target global-mix. Supply the project ID and revision, a reason, optional evidence strings and from one to 256 changes. Each change identifies the exact track, instance, format, plug-in, parameter and catalog revision and gives its before and after values. Numeric values use the parameter's reported unit. Repeated instance and parameter pairs are refused.
+
+The result reports one decision for the batch and one for each checked target, in request order. A rejected batch can contain checked targets along with denied, stale or incompatible targets. Failed targets omit before and after values. The host preview uses an authorized current snapshot and performs no writes or Undo changes. A checked reply is available for review before a future Apply operation.
+
+[Python batch example](python/tests/test_tool_global_batch.py) · [Reference transport](../examples/sdk/tools-editing/README.md#preview-a-global-mix-batch)
+
 ## Check a typed plug-in parameter proposal
 
 `checkDraftToolParameterProposal(catalog, request, block?): DraftToolParameterDecision` and `check_draft_tool_parameter_proposal(catalog, request, block=None) -> DraftToolParameterDecision` check a decoded draft proposal against the host's current authorized catalog. Decode wire data with `parseDraftToolParameterCatalog` and `parseDraftToolProposalRequest` or their Python equivalents. The supported operations on target `plugin-parameter` are `set-typed-plugin-parameter` for an immediate edit, `automate-typed-plugin-parameter` for steps and `ramp-typed-plugin-parameter` for linear ramps.

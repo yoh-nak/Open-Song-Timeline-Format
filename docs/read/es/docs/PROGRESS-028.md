@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2767
+[Todos los registros](PROGRESS.md) · 2701–2768
+
+<a id="global-mixの一括編集案をプレビュー"></a>
+## Previsualizar una edición Global Mix por lotes
+
+Una propuesta puede indicar varios destinos y verificar los valores anteriores y posteriores, las unidades, los permisos y las revisiones de cada uno. Las vistas previas por el canal y MCP conservan los valores, la revisión y Deshacer.
 
 <a id="global-mix-controlでパラメーターの対象を絞り込む"></a>
 ## Filtrar los parámetros de Global Mix Control

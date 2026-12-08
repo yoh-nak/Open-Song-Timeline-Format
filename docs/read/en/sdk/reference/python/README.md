@@ -52,7 +52,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 
 | Topic | API |
 |---|---|
-| [Discover tools and propose edits](tools.md) | 52 |
+| [Discover tools and propose edits](tools.md) | 54 |
 | [Exchange changes and persist transactions](exchange.md) | 54 |
 | [Inspect and resume sessions](sessions.md) | 15 |
 | [Track generation inputs, candidates and adoption](generation.md) | 129 |
@@ -861,6 +861,7 @@ You can find in the documents and interoperability contracts that the API deals 
 |---|---|---|
 | [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
 | [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
+| [DraftGlobalMixBatchPreview](tools.md#draftglobalmixbatchpreview) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [DraftGlobalMixParameterQuery](tools.md#draftglobalmixparameterquery) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [DraftGlobalMixParameterSelection](tools.md#draftglobalmixparameterselection) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
@@ -883,6 +884,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [parse_draft_tool_parameter_catalog](tools.md#parse_draft_tool_parameter_catalog) | Display authorized plug-in settings with their types and units. | Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit. |
 | [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
+| [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [ProjectSyncClient](tools.md#projectsyncclient) | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. |
 | [ProjectSyncHost](tools.md#projectsynchost) | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. |
 | [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) | I would like to read the harmony outside the display range and so on with the same modification. | Get a subscription ID and modified reading-specific view. |
@@ -1085,6 +1087,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
 | [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
 | [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
+| [DraftGlobalMixBatchPreview](tools.md#draftglobalmixbatchpreview) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [DraftGlobalMixParameterQuery](tools.md#draftglobalmixparameterquery) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [DraftGlobalMixParameterSelection](tools.md#draftglobalmixparameterselection) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
@@ -1387,6 +1390,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [preview_core_title_edit](score.md#preview_core_title_edit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [preview_ostfp_score_subtitle_addition](archive.md#preview_ostfp_score_subtitle_addition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [preview_ostfp_score_subtitle_edit](archive.md#preview_ostfp_score_subtitle_edit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [preview_ostfp_score_subtitle_removal](archive.md#preview_ostfp_score_subtitle_removal) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |

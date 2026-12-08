@@ -483,3 +483,7 @@ from ._tool_global_inventory import (
 )
 
 __all__ += ["DraftGlobalMixParameterQuery", "DraftGlobalMixParameterSelection", "select_draft_global_mix_parameters"]
+
+from ._tool_global_batch import DraftGlobalMixBatchPreview, preview_draft_global_mix_batch
+
+__all__ += ["DraftGlobalMixBatchPreview", "preview_draft_global_mix_batch"]

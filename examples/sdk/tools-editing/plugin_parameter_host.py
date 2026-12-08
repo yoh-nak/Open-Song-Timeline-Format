@@ -6,6 +6,7 @@ from threading import RLock
 
 from ostf_sdk import (
     MAX_SAFE_INTEGER, ProjectSyncHost, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request,
+    preview_draft_global_mix_batch,
 )
 from global_mix_inventory import build_global_plugin_inventory
 from timed_audio_result import AUDIO_RESULT_BYTES, TimedAudioResult
@@ -536,6 +537,14 @@ class ReferencePluginSession:
                 return {"status": "inventory-unavailable"}
             return {"status": "ok", "inventory": inventory}
 
+    def preview_global_mix_batch(self, source, allows_track, *, caller_scope, allows_endpoint=None):
+        request = parse_draft_tool_proposal_request(source)
+        with self._state.lock:
+            captured = self.read_global_inventory(allows_track, caller_scope=caller_scope, allows_endpoint=allows_endpoint)
+            if captured["status"] != "ok":
+                return captured
+            return preview_draft_global_mix_batch(captured["inventory"], request)
+
     def describe_timed_offer(self, instance_id, find_offer, *, caller_scope):
         with self._state.lock:
             host, scope = self._route(instance_id, caller_scope)
@@ -735,6 +744,10 @@ class ReferenceParameterClient:
     def read_global_inventory(self):
         return self._session.read_global_inventory(self._allows_inventory_track, caller_scope=self._scope,
                                                    allows_endpoint=self._allows_inventory_endpoint)
+
+    def preview_global_mix_batch(self, source):
+        return self._session.preview_global_mix_batch(source, self._allows_inventory_track, caller_scope=self._scope,
+                                                       allows_endpoint=self._allows_inventory_endpoint)
 
     def preview_change(self, instance_id, source):
         return self._session.propose(instance_id, source, caller_scope=self._scope)

@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchPreview": {
+    "status": "python-and-reference-transports-read-only-batch-preview-verified",
+    "branch": "develop",
+    "baseCommit": "df58b8e9005bf7d1005838e3e7d3aa63e1740507",
+    "source": ["sdk/python/src/ostf_sdk/_tool_global_batch.py", "sdk/python/tests/test_tool_global_batch.py", "examples/sdk/tools-editing/global-mix-batch-preview.schema.json", "examples/sdk/tools-editing/test_global_mix_inventory.py", "examples/sdk/tools-editing/check_parameter_mcp.py"],
+    "verification": "Windows passed 23 Python Tools tests, ten inventory/pipe tests and five native VST3/CLAP MCP replay modes. The pipe preview checked two explicit targets while preserving values, project revision and the empty Undo history. The native MCP reply validated against the schema advertised by both transports, checked writable VST3, denied read-only CLAP, rejected the full batch and preserved both live values. Target-level stale values, stale catalogs, invalid units, wrong binding, duplicates and size bounds were tested.",
+    "pending": "Batch Apply, Undo, rollback and TypeScript checker parity remain pending. This milestone only previews edits. Formal release held.",
+    "next": "Implement TypeScript parity for the batch preview and shared vectors, then implement a host Apply transaction with staged rollback and one Undo entry."
+  },
   "toolsGlobalMixParameterSelection": {
     "status": "read-only-parameter-selection-verified-in-python-and-typescript",
     "branch": "develop",

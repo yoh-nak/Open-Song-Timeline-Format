@@ -10,7 +10,10 @@ from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from parameter_pipe import GLOBAL_INVENTORY_METHOD, describe_parameter_pipe, dispatch_parameter_frame, encode_parameter_reply
+from parameter_pipe import (
+    GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD, describe_parameter_pipe, dispatch_parameter_frame,
+    encode_parameter_reply,
+)
 
 
 DESCRIPTIONS = {
@@ -18,6 +21,7 @@ DESCRIPTIONS = {
     "list-instances": "List the plug-in instances visible to this connection.",
     "read-catalog": "Read the current authorized parameter catalog for an instance.",
     GLOBAL_INVENTORY_METHOD: "Read the authorized mix inventory at one project revision.",
+    GLOBAL_BATCH_PREVIEW_METHOD: "Preview explicit parameter changes against the authorized mix snapshot.",
     "read-timed-offer": "Read the current host-issued offline automation offer for an instance.",
     "preview-timed-render": "Check a timed proposal against the current host-issued block.",
     "render-timed": "Request an offline render of a host-issued block, subject to host confirmation.",

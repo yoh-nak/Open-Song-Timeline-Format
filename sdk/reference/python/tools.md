@@ -13,6 +13,7 @@
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | ノート分割を保存する前に、元の単体譜面と編集後の譜面を比較したい | 分割前の原本、分割後の出力、読み直した検査結果を参照できる。 |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | 強弱を変えた単体譜面を保存する前に変更結果を確認したい | 原本と更新後のバイト、および更新後の譜面の検査結果を参照できる。 |
+| [DraftGlobalMixBatchPreview](#draftglobalmixbatchpreview) | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
@@ -37,6 +38,7 @@
 | [parse_draft_tool_proposal_request](#parse_draft_tool_proposal_request) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [parse_draft_velocity_changes](#parse_draft_velocity_changes) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
 | [plan_draft_velocity_clip_edits](#plan_draft_velocity_clip_edits) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+| [preview_draft_global_mix_batch](#preview_draft_global_mix_batch) | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 |
 | [ProjectSyncClient](#projectsyncclient) | Toolの裏側のビューを更新しながら遅延した応答を破棄したい | 最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。 |
 | [ProjectSyncHost](#projectsynchost) | 同じ曲を開いている複数のToolへ確定済みの編集を知らせたい | 購読ごとに許可されたビューを提供し、最新の改訂を知らせる。編集やUndoが確定したときにホストから発行する。 |
 | [ProjectSyncSnapshot](#projectsyncsnapshot) | 表示範囲外の和声などを同じ改訂で読み直したい | 購読IDと改訂に結び付いた読み取り専用のビューを得る。 |
@@ -168,6 +170,32 @@ DraftCoreVelocityOutput
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50)
 
+## DraftGlobalMixBatchPreview
+
+**使う場面 / When to use**　複数機器に対する変更案を確定前に確かめたい。
+
+**得られるもの / Outcome**　改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Read-only decision for one mix batch plus the individual target results.
+
+~~~python
+DraftGlobalMixBatchPreview
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `status: Literal['checked', 'unchanged', 'rejected', 'invalid-proposal', 'wrong-target', 'stale']` | — |
+| `projectRevision: NotRequired[int]` | — |
+| `targets: NotRequired[list[_TargetPreview]]` | — |
+
+**この型を使う操作 / Used by** [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L28)
+
 ## DraftGlobalMixInventory
 
 **使う場面 / When to use**　ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい。
@@ -192,7 +220,7 @@ DraftGlobalMixInventory
 | `tracks: list[_Track]` | — |
 | `routingGraph: _RoutingGraph` | — |
 
-**この型を使う操作 / Used by** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+**この型を使う操作 / Used by** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory)
 
@@ -569,7 +597,7 @@ parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory
 
 **戻り値 / Returns** `DraftGlobalMixInventory`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_parameter_mcp.py#L256)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_parameter_mcp.py#L276)
 
 ## parse_draft_note_splits
 
@@ -710,6 +738,26 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 **戻り値 / Returns** `tuple[DraftClipVelocityEdit, ...]`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L162)
+
+## preview_draft_global_mix_batch
+
+**使う場面 / When to use**　複数機器に対する変更案を確定前に確かめたい。
+
+**得られるもの / Outcome**　改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Check all named parameters against current catalog values and grants before batch review.
+
+~~~python
+preview_draft_global_mix_batch(inventory: DraftGlobalMixInventory, request: ToolProposalRequest) -> DraftGlobalMixBatchPreview
+~~~
+
+**呼び出し方 / Call** `preview_draft_global_mix_batch(inventory, request)`
+
+**戻り値 / Returns** `DraftGlobalMixBatchPreview`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#preview-global-mix-batch-changes) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin_parameter_host.py#L546)
 
 ## ProjectSyncClient
 
@@ -968,7 +1016,7 @@ select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: Dr
 
 **戻り値 / Returns** `DraftGlobalMixParameterSelection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_global_inventory.py#L26)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_global_batch.py#L17)
 
 ## stage_draft_note_splits
 
@@ -1099,7 +1147,7 @@ ToolProposalRequest
 | `target: str` | — |
 | `input: object` | — |
 
-**この型を使う操作 / Used by** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
+**この型を使う操作 / Used by** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) · [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29)
 

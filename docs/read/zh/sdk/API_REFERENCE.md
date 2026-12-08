@@ -1854,6 +1854,15 @@ const selection = selectDraftGlobalMixParameters(inventory, {
 
 [共享筛选测试数据](../../../../sdk/fixtures/tool-global-inventory.json)
 
+<a id="preview-global-mix-batch-changes"></a>
+## 预览 Global Mix 批量变更
+
+Python API preview_draft_global_mix_batch 验证已解码的修订 1 提案，其操作为 set-global-mix-parameters，目标为 global-mix。提供项目 ID 和修订、理由、可选证据字符串及 1 至 256 项变更。每项变更指定轨道、实例、格式、插件、参数及目录修订，并包含变更前后的值。数值使用参数公开的单位。重复的实例与参数组合将被拒绝。
+
+结果按请求顺序返回批次判定和各目标的判定。被拒绝的批次仍可能包含校验通过的目标，也可能包含无权限、已过期或不兼容的目标。失败目标省略变更前后的值。宿主基于当前授权快照预览，且不修改值或撤销记录。校验通过的结果可供将来应用之前审阅。
+
+[Python 批量示例](../../../../sdk/python/tests/test_tool_global_batch.py) · [参考传输方式](../examples/sdk/tools-editing/README.md#preview-a-global-mix-batch)
+
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## 检查带类型的插件参数提案
 

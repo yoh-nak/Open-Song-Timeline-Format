@@ -17,6 +17,7 @@ Discover tools and propose edits
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | Compare a standalone score before and after a note split. | Inspect the original, split output and results of reading it back. |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | Review a velocity edit before saving a standalone score. | Compare original and updated bytes and inspect the reread score. |
+| [DraftGlobalMixBatchPreview](#draftglobalmixbatchpreview) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
@@ -41,6 +42,7 @@ Discover tools and propose edits
 | [parse_draft_tool_proposal_request](#parse_draft_tool_proposal_request) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [parse_draft_velocity_changes](#parse_draft_velocity_changes) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
 | [plan_draft_velocity_clip_edits](#plan_draft_velocity_clip_edits) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [preview_draft_global_mix_batch](#preview_draft_global_mix_batch) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [ProjectSyncClient](#projectsyncclient) | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. |
 | [ProjectSyncHost](#projectsynchost) | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. |
 | [ProjectSyncSnapshot](#projectsyncsnapshot) | I would like to read the harmony outside the display range and so on with the same modification. | Get a subscription ID and modified reading-specific view. |
@@ -182,6 +184,34 @@ DraftCoreVelocityOutput
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50)
 
+## DraftGlobalMixBatchPreview
+
+[JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixbatchpreview) · [ES](../../../../es/sdk/reference/python/tools.md#draftglobalmixbatchpreview) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftglobalmixbatchpreview)
+
+**When to use**　Review proposed changes to several devices before committing.
+
+**What you get**　Check revisions and values and see the decision for each target and for the batch.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Read-only decision for one mix batch plus the individual target results.
+
+~~~python
+DraftGlobalMixBatchPreview
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `status: Literal['checked', 'unchanged', 'rejected', 'invalid-proposal', 'wrong-target', 'stale']` | — |
+| `projectRevision: NotRequired[int]` | — |
+| `targets: NotRequired[list[_TargetPreview]]` | — |
+
+**Used by** [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L28)
+
 ## DraftGlobalMixInventory
 
 [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixinventory) · [ES](../../../../es/sdk/reference/python/tools.md#draftglobalmixinventory) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftglobalmixinventory)
@@ -208,7 +238,7 @@ DraftGlobalMixInventory
 | `tracks: list[_Track]` | — |
 | `routingGraph: _RoutingGraph` | — |
 
-**Used by** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
+**Used by** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) · [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch) · [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory)
 
@@ -617,7 +647,7 @@ parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory
 
 **Returns** `DraftGlobalMixInventory`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory) · [Usage example](../../../../../../examples/sdk/tools-editing/check_parameter_mcp.py#L256)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory) · [Usage example](../../../../../../examples/sdk/tools-editing/check_parameter_mcp.py#L276)
 
 ## parse_draft_note_splits
 
@@ -772,6 +802,28 @@ plan_draft_velocity_clip_edits(candidates: Sequence[Mapping[str, object]], targe
 **Returns** `tuple[DraftClipVelocityEdit, ...]`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L207) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L162)
+
+## preview_draft_global_mix_batch
+
+[JA](../../../../ja/sdk/reference/python/tools.md#preview_draft_global_mix_batch) · [ES](../../../../es/sdk/reference/python/tools.md#preview_draft_global_mix_batch) · [ZH](../../../../zh/sdk/reference/python/tools.md#preview_draft_global_mix_batch)
+
+**When to use**　Review proposed changes to several devices before committing.
+
+**What you get**　Check revisions and values and see the decision for each target and for the batch.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Check all named parameters against current catalog values and grants before batch review.
+
+~~~python
+preview_draft_global_mix_batch(inventory: DraftGlobalMixInventory, request: ToolProposalRequest) -> DraftGlobalMixBatchPreview
+~~~
+
+**Call** `preview_draft_global_mix_batch(inventory, request)`
+
+**Returns** `DraftGlobalMixBatchPreview`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [Operation contract](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [Usage example](../../../../../../examples/sdk/tools-editing/plugin_parameter_host.py#L546)
 
 ## ProjectSyncClient
 
@@ -1054,7 +1106,7 @@ select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: Dr
 
 **Returns** `DraftGlobalMixParameterSelection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [Operation contract](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Usage example](../../../../../../sdk/python/tests/test_tool_global_inventory.py#L26)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [Operation contract](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Usage example](../../../../../../sdk/python/tests/test_tool_global_batch.py#L17)
 
 ## stage_draft_note_splits
 
@@ -1197,7 +1249,7 @@ ToolProposalRequest
 | `target: str` | — |
 | `input: object` | — |
 
-**Used by** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
+**Used by** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) · [preview_draft_global_mix_batch](tools.md#preview_draft_global_mix_batch)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29)
 

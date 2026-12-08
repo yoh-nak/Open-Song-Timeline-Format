@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2767
+[All entries](PROGRESS.md) · 2701–2768
+
+<a id="global-mixの一括編集案をプレビュー"></a>
+## Preview a Global Mix batch edit
+
+A single proposal can name multiple targets and check before and after values, units, grants and revisions per target. Pipe and MCP previews leave values, project revision and Undo history intact.
 
 <a id="global-mix-controlでパラメーターの対象を絞り込む"></a>
 ## Filter Global Mix Control parameter targets

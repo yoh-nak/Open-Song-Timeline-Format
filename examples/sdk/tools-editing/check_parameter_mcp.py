@@ -12,7 +12,7 @@ from check_parameter_pipe import check_descriptor, prepare_native_inventory_capt
 from immediate_parameter_replay import check_catalog_binding
 from ostf_sdk import parse_draft_global_mix_inventory
 from parameter_mcp import serve_parameter_mcp
-from parameter_pipe import GLOBAL_INVENTORY_METHOD
+from parameter_pipe import GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 MODES = ("editor", "restricted", "mixed-grants", "manual-during-approval", "revoke-during-approval")
@@ -124,6 +124,7 @@ async def check_client(process, mode):
                       "ostf_apply_change", "ostf_read_change_receipt", "ostf_undo_change"}
     if mode in INVENTORY_MODES:
         expected_tools.add("ostf_" + INVENTORY_CALL)
+        expected_tools.add("ostf_" + GLOBAL_BATCH_PREVIEW_METHOD.replace("-", "_"))
     assert set(tools) == expected_tools
     apply = tools["ostf_apply_change"]
     assert not apply["annotations"]["readOnlyHint"]
@@ -156,12 +157,18 @@ async def check_client(process, mode):
     pipe_methods = {entry["name"]: entry for entry in descriptor["methods"]}
     if mode in INVENTORY_MODES:
         inventory_tool = tools["ostf_" + INVENTORY_CALL]
+        preview_call = GLOBAL_BATCH_PREVIEW_METHOD.replace("-", "_")
+        preview_tool = tools["ostf_" + preview_call]
         assert inventory_tool["annotations"]["readOnlyHint"] and not inventory_tool["annotations"]["destructiveHint"]
         assert inventory_tool["inputSchema"]["properties"] == {} and not inventory_tool["inputSchema"]["additionalProperties"]
         schema = inventory_tool["outputSchema"]
         assert schema == pipe_methods[GLOBAL_INVENTORY_METHOD]["outputSchema"]
         Draft202012Validator.check_schema(schema)
         reply_schemas[INVENTORY_CALL] = Draft202012Validator(schema)
+        assert preview_tool["annotations"]["readOnlyHint"]
+        assert preview_tool["outputSchema"] == pipe_methods[GLOBAL_BATCH_PREVIEW_METHOD]["outputSchema"]
+        Draft202012Validator.check_schema(preview_tool["outputSchema"])
+        reply_schemas[preview_call] = Draft202012Validator(preview_tool["outputSchema"])
         assert await call(INVENTORY_CALL, error=True, instanceId="vocal") == {"status": "invalid-request"}
     else:
         assert GLOBAL_INVENTORY_METHOD not in pipe_methods
@@ -182,6 +189,19 @@ async def check_client(process, mode):
         return
     if mode == "mixed-grants":
         bass = opening_catalogs["bass"]
+        batch = {"revision": 1, "operation": "set-global-mix-parameters", "target": "global-mix",
+                 "input": {"projectId": bass["projectId"], "projectRevision": bass["projectRevision"],
+                           "reason": "Audition two gain changes", "changes": [
+                               {"trackId": key, "instanceId": key, **catalog["plugin"],
+                                "catalogRevision": catalog["catalogRevision"], "parameterId": catalog["parameters"][0]["id"],
+                                "before": catalog["parameters"][0]["value"], "after": 25, "unit": "percent"}
+                               for key, catalog in opening_catalogs.items()
+                           ]}}
+        preview = await call(preview_call, error=True, proposal=json.dumps(batch))
+        assert preview["status"] == "rejected"
+        assert [row["status"] for row in preview["targets"]] == ["checked", "denied"]
+        assert "before" not in preview["targets"][1]
+        await check_inventory(call, opening_catalogs)
         access = bass["parameters"][0]["access"]
         assert access["read"] and not access["write"], access
         proposal = make_typed_request(bass, 25).decode()
