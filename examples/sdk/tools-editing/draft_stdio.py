@@ -4,19 +4,29 @@ import asyncio
 import json
 
 from preflight_editing_profile import check_description_subset, parse_draft_tool_description
+from ostf_sdk import parse_draft_tool_proposal_request
 from scan_discovery_layout import reject_constant, unique_object
 from select_discovered_tool import select_tool
 
 
 FRAME_LIMIT = 1024 * 1024
 INITIALIZE_TIMEOUT = 5
+PROPOSAL_TIMEOUT = 30
+PROPOSAL_LIMIT = 65536
 
 
-def encode_frame(message):
-    body = json.dumps(message, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+def json_bytes(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def frame_body(body):
     if not 0 < len(body) <= FRAME_LIMIT:
         raise ValueError("frame size out of bounds")
     return len(body).to_bytes(4, "big") + body
+
+
+def encode_frame(message):
+    return frame_body(json_bytes(message))
 
 
 async def read_frame(reader):
@@ -48,14 +58,7 @@ async def initialize_tool(reader, writer, candidate, reference, host, features, 
         },
     }
 
-    async def exchange():
-        writer.write(encode_frame(request))
-        await writer.drain()
-        return await read_frame(reader)
-
-    response = await asyncio.wait_for(exchange(), timeout)
-    if response.get("id") != request["id"]:
-        raise ValueError("unexpected initialization response ID")
+    response = await exchange(reader, writer, encode_frame(request), request["id"], timeout)
     payload = response.get("result")
     if response.get("status") != "ok" or not isinstance(payload, dict):
         raise ValueError("initialization rejected")
@@ -78,3 +81,32 @@ async def initialize_tool(reader, writer, candidate, reference, host, features, 
     if select_tool([live], reference, host, features)["status"] != "selected":
         raise ValueError("runtime capabilities or settings do not satisfy the saved reference")
     return live
+
+
+async def exchange(reader, writer, frame, request_id, timeout):
+    async def send_and_read():
+        writer.write(frame)
+        await writer.drain()
+        return await read_frame(reader)
+
+    response = await asyncio.wait_for(send_and_read(), timeout)
+    if response.get("id") != request_id:
+        raise ValueError("unexpected response ID")
+    return response
+
+
+async def propose_edit(reader, writer, request, settings=None, *, timeout=PROPOSAL_TIMEOUT):
+    """Send SDK-encoded request bytes on an initialized reference connection."""
+    parse_draft_tool_proposal_request(request)
+    body = b'{"id":"r2","method":"propose","params":{"request":' + request
+    if settings is not None:
+        body += b',"settings":' + json_bytes(settings)
+    response = await exchange(reader, writer, frame_body(body + b"}}"), "r2", timeout)
+    if response.get("status") == "declined":
+        return b""
+    if response.get("status") != "proposal" or not isinstance(response.get("result"), list):
+        raise ValueError("invalid proposal response")
+    reply = json_bytes(response["result"])
+    if len(reply) > PROPOSAL_LIMIT:
+        raise ValueError("proposal exceeds the Editing Profile byte limit")
+    return reply

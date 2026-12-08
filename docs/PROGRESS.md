@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 標準入出力で編集案を受け取り、プレビューとUndoを確認
+
+初期化済みの接続でベロシティの編集案を受け取り、既存のEditing Profile参考ホストで適用する。単体CoreとOSTFPでプレビューの取消、適用・再読込・Undo、提案の辞退と応答ID不一致を検証した。
+
 ## 独立したToolと標準入出力で初期化
 
 参考ホストは選んだ記述子とToolが返すID・版・能力・設定形式を照合する。分割された応答を読み取り、不一致、不正なフレーム、応答待ちの期限切れを検証した。

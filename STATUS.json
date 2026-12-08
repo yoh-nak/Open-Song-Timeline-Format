@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftStdioEditing": {
+    "status": "draft-framed-note-velocity-transaction-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "aaa618e231965ffed379a06869fd3c5dd283a9d3",
+    "source": [
+      "examples/sdk/tools-editing/draft_stdio.py", "examples/sdk/tools-editing/host.py",
+      "examples/sdk/tools-editing/tool-framed-initialize.py", "examples/sdk/tools-editing/test_draft_stdio.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Seven Windows test methods passed. The Python reference host received a framed proposal from the independent Tool and verified preview cancellation and Apply, reopen and Undo on standalone Core and OSTFP, including exact original bytes after Undo. Declined and wrong-ID responses preserved the project and Undo. A wire test confirmed exact embedding of the SDK request with whitespace intact. The existing 66 paired reference cases and saved evidence replay, API index and 616 reader pages passed.",
+    "documentation": "Four-language reference example covers framed velocity proposals and the preview and Undo checks.",
+    "pending": "Hosted results, another independent framed host and project reference persistence remain pending. Draft only. Formal release held.",
+    "next": "Run the same installed Tool and saved reference through a second host's independent framing implementation and compare both hosts' transaction results."
+  },
   "toolsDiscoveryDraftStdioInitialization": {
     "status": "draft-stdio-initialization-with-independent-tool-verified-on-windows",
     "branch": "develop",
@@ -11,7 +25,7 @@
     ],
     "verification": "Four Windows test methods passed. A separately framed child selected through a temporary package initialized after sending its header and body in multiple writes. Nine refusal scenarios covered response ID, Tool ID, exact package version, transport version, expanded or withdrawn capabilities, changed settings schemas and explicit rejection. Frame validation and timeout cases passed. The child observed no edit request or project payload.",
     "documentation": "Four-language reference example describes how to run the independent initialization test.",
-    "pending": "Hosted results, a second independent framed host, proposal transactions and project persistence remain pending. Draft only. Formal release held.",
+    "pending": "Run 48117104942 passed framed initialization on Windows and Ubuntu. macOS was queued. A second independent framed host and project persistence remain pending. Draft only. Formal release held.",
     "next": "Carry an existing Editing Profile note velocity proposal over the initialized framed connection and compare it with the established reference-host transaction."
   },
   "toolsDiscoveryDraftSavedReferenceSelection": {

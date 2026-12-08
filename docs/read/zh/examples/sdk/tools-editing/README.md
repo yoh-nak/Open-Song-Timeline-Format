@@ -1240,7 +1240,9 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### 通过草案的带帧标准输入输出初始化工具
 
-运行 python examples/sdk/tools-editing/test_draft_stdio.py -v。测试宿主解析已保存的引用后，从临时包显式启动独立 Python 工具。宿主只发送初始化请求，并核对响应 ID、传输版本、所选工具的标识、运行时能力和设置模式。测试工具分多次写入帧头和正文。测试也覆盖无效帧和超时。项目编辑和撤销在单独的 Editing Profile 参考测试中验证。
+运行 python examples/sdk/tools-editing/test_draft_stdio.py -v。测试宿主解析已保存的引用，再从临时包显式启动独立 Python 工具。它核对初始化响应 ID、传输版本、所选工具标识、运行时能力和设置模式。测试工具分多次写入帧头和正文，测试也覆盖无效帧和超时。
+
+初始化后，宿主把 SDK 请求的原始字节和已保存设置放入力度提案请求。现有 Editing Profile 宿主验证独立 Core 与 OSTFP 的取消预览、应用、重新打开和撤销。工具拒绝提案或返回错误的响应 ID 时，项目及撤销历史保持原样。
 
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令

@@ -1,13 +1,17 @@
 """Test the draft framing and static-to-live startup checks with an independent Tool."""
 
 import asyncio
+from io import BytesIO
+import json
 from pathlib import Path
 import platform
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from draft_stdio import FRAME_LIMIT, encode_frame, initialize_tool, read_frame
+from check import check_project_outputs, fixture_selection, load_fixture_inputs
+from draft_stdio import FRAME_LIMIT, encode_frame, initialize_tool, json_bytes, propose_edit, read_frame
+from host import open_score, run
 from scan_discovery_layout import STDIO_TRANSPORT, scan_roots
 from select_discovered_tool import select_tool
 from test_scan_discovery_layout import VELOCITY, entry
@@ -42,6 +46,67 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
     async def test_initialization_timeout(self):
         await self.initialize_fixture("stall", timeout=0.1)
 
+    async def test_preview_cancel_and_apply_undo_on_the_framed_connection(self):
+        for extension in (".ostf", ".ostfp"):
+            for mode in ("preview", "preview-apply"):
+                with self.subTest(extension=extension, mode=mode):
+                    await self.initialize_fixture("propose", edit=(extension, mode))
+
+    async def test_decline_and_wrong_proposal_id_leave_project_intact(self):
+        for extension in (".ostf", ".ostfp"):
+            for mode in ("decline", "wrong-proposal-id"):
+                with self.subTest(extension=extension, mode=mode):
+                    await self.initialize_fixture(mode, edit=(extension, "preview-apply"))
+
+    async def test_common_request_keeps_its_original_bytes_in_the_frame(self):
+        class Writer(BytesIO):
+            async def drain(self):
+                pass
+
+        request = b'{ "revision": 1, "operation": "edit-note-velocity",\n "target": "note-selection", "input": [] }'
+        writer = Writer()
+        reader = asyncio.StreamReader()
+        reader.feed_data(encode_frame({"id": "r2", "status": "declined"}))
+        self.assertEqual(await propose_edit(reader, writer, request), b"")
+        raw = writer.getvalue()
+        self.assertEqual(int.from_bytes(raw[:4], "big"), len(raw) - 4)
+        self.assertEqual(raw[4:], b'{"id":"r2","method":"propose","params":{"request":' + request + b"}}")
+
+    async def check_transaction(self, child, live, saved, root, mode, edit):
+        extension, apply_mode = edit
+        unpackaged, _, package = load_fixture_inputs()
+        project = root / ("working" + extension)
+        source = json_bytes(unpackaged) if extension == ".ostf" else package
+        core = json.loads(open_score(project, source))
+        project.write_bytes(source)
+        output = root / "transaction"
+        output.mkdir()
+        observation = {}
+        operation = "edit-note-velocity"
+        selection = fixture_selection(operation, apply_mode, False)
+        loop = asyncio.get_running_loop()
+
+        def exchange(method, _selection, _output, request=None):
+            if method == "describe":
+                return json_bytes(live["capabilities"])
+            proposal = propose_edit(child.stdout, child.stdin, request, saved["settings"])
+            return asyncio.run_coroutine_threadsafe(proposal, loop).result()
+
+        if mode == "wrong-proposal-id":
+            with self.assertRaisesRegex(ValueError, "unexpected response ID"):
+                await asyncio.to_thread(run, project, selection, output, observation, exchange=exchange)
+        else:
+            status = await asyncio.to_thread(run, project, selection, output, observation, exchange=exchange)
+            expected = {"preview": "previewed", "preview-apply": "committed-and-undone"}
+            self.assertEqual(status, "declined" if mode == "decline" else expected[apply_mode])
+        self.assertEqual(project.read_bytes(), source)
+        files = {item.name: item.read_bytes() for item in output.iterdir()}
+        if mode == "propose":
+            check_project_outputs(files, source, observation, core, source, extension, operation, "python", apply_mode)
+        else:
+            self.assertEqual(set(files), {"request.json"})
+            self.assertEqual(observation["undoDepth"], [0, 0, 0])
+
     async def test_invalid_frames_are_rejected(self):
         for payload, message in (
             (b"\x00\x00", "incomplete frame"),
@@ -61,7 +126,7 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, "frame size out of bounds"):
             encode_frame({"value": "x" * FRAME_LIMIT})
 
-    async def initialize_fixture(self, mode, *, message=None, timeout=None):
+    async def initialize_fixture(self, mode, *, message=None, timeout=None, edit=None):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             manifest = install(root, "1.2.0", schemas=["velocity-style/1", "velocity-style/legacy"],
@@ -87,6 +152,8 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
                     result = None
                 else:
                     result = await initialize_tool(*args)
+                    if edit is not None:
+                        await self.check_transaction(child, result, saved, root, mode, edit)
                 child.stdin.close()
                 self.assertEqual(await asyncio.wait_for(child.wait(), timeout=2), 0)
                 return result

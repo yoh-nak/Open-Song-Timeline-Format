@@ -1240,7 +1240,9 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### Inicializar una herramienta con el protocolo stdio en borrador
 
-Ejecute python examples/sdk/tools-editing/test_draft_stdio.py -v. El host de prueba resuelve una referencia guardada y luego inicia explícitamente una herramienta Python independiente desde un paquete temporal. Envía solo la solicitud de inicialización y comprueba el ID de respuesta, la versión del transporte, la identidad seleccionada, las capacidades en ejecución y los esquemas de ajustes. La herramienta escribe la cabecera y el cuerpo en varios fragmentos. La prueba también cubre las tramas inválidas y el tiempo límite. La edición del proyecto y deshacer se comprueban en la prueba de referencia de Editing Profile por separado.
+Ejecute python examples/sdk/tools-editing/test_draft_stdio.py -v. El host de prueba resuelve una referencia guardada e inicia explícitamente una herramienta Python independiente desde un paquete temporal. Comprueba el ID de respuesta de inicialización, la versión del transporte, la identidad elegida, las capacidades en ejecución y los esquemas de ajustes. La herramienta escribe la cabecera y el cuerpo en fragmentos. También se prueban las tramas inválidas y el límite de tiempo.
+
+Después de inicializar, el host inserta los bytes exactos de la solicitud del SDK y los ajustes guardados en una petición de propuesta de velocidad. El host existente de Editing Profile comprueba cancelar la vista previa, aplicar, reabrir y deshacer tanto en Core independiente como en OSTFP. Una propuesta rechazada o una respuesta con un ID incorrecto conserva el proyecto y el historial de deshacer.
 
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia

@@ -5,11 +5,24 @@ import sys
 import time
 
 
-def main(mode):
-    incoming, outgoing = sys.stdin.buffer, sys.stdout.buffer
+def read_message(incoming):
     size = int.from_bytes(incoming.read(4), "big")
     assert 0 < size < 65536
-    request = json.loads(incoming.read(size))
+    return json.loads(incoming.read(size))
+
+
+def send_message(outgoing, response):
+    body = json.dumps(response).encode("utf-8")
+    frame = len(body).to_bytes(4, "big") + body
+    for part in (frame[:2], frame[2:7], frame[7:]):
+        outgoing.write(part)
+        outgoing.flush()
+        time.sleep(0.01)
+
+
+def main(mode):
+    incoming, outgoing = sys.stdin.buffer, sys.stdout.buffer
+    request = read_message(incoming)
     assert request.keys() == {"id", "method", "params"} and request["method"] == "initialize"
     params = request["params"]
     assert params.keys() == {"transportVersion", "hostRevisions", "hostOperations", "hostFeatures"}
@@ -48,13 +61,25 @@ def main(mode):
         response = {"id": request["id"], "status": "error", "error": {"code": "host-unavailable"}}
     elif mode == "stall":
         time.sleep(30)
-    body = json.dumps(response).encode("utf-8")
-    frame = len(body).to_bytes(4, "big") + body
-    for part in (frame[:2], frame[2:7], frame[7:]):
-        outgoing.write(part)
-        outgoing.flush()
-        time.sleep(0.01)
-    assert incoming.read(1) == b"", "initialization test must not send project data or a proposal"
+    send_message(outgoing, response)
+
+    if mode in {"propose", "decline", "wrong-proposal-id"}:
+        message = read_message(incoming)
+        assert message.keys() == {"id", "method", "params"} and message["method"] == "propose"
+        proposal = message["params"]["request"]
+        settings = message["params"]["settings"]
+        assert settings["schema"] == "velocity-style/1" and settings["value"]["delta"] == 10
+        assert proposal.keys() == {"revision", "operation", "target", "input"}
+        assert (proposal["revision"], proposal["operation"], proposal["target"]) == (1, "edit-note-velocity", "note-selection")
+        assert [row["noteId"] for row in proposal["input"]] == ["lite.note.2.1", "lite.note.2.2"]
+        note = proposal["input"][0]
+        reply = {"id": message["id"], "status": "declined"} if mode == "decline" else {
+            "id": message["id"] if mode == "propose" else "another-request",
+            "status": "proposal",
+            "result": [{**note, "after": note["before"] - settings["value"]["delta"]}],
+        }
+        send_message(outgoing, reply)
+    assert incoming.read(1) == b"", "fixture received another unexpected request"
 
 
 if __name__ == "__main__":

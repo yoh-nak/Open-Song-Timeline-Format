@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2694
+[Todos los registros](PROGRESS.md) · 2601–2695
+
+<a id="標準入出力で編集案を受け取りプレビューとundoを確認"></a>
+## Recibir una propuesta por entrada y salida estándar y comprobar la vista previa y deshacer
+
+El host recibe una propuesta de velocidad por la conexión inicializada y la aplica mediante el host de referencia existente de Editing Profile. En Core independiente y OSTFP se comprueban la cancelación de vista previa, la aplicación, la reapertura, deshacer, una propuesta declinada y un ID de respuesta incorrecto.
 
 <a id="独立したtoolと標準入出力で初期化"></a>
 ## Inicializar una herramienta independiente por entrada y salida estándar

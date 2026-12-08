@@ -1189,7 +1189,9 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 ### Initialize a Tool over draft framed stdio
 
-Run python examples/sdk/tools-editing/test_draft_stdio.py -v. The host test resolves a saved reference, then explicitly starts an independent Python Tool fixture from a temporary package. It sends only the initialization request and checks the response ID, transport version, selected identity, runtime capabilities and settings schemas. The fixture sends its header and body in multiple writes. The test also covers invalid frames and a time limit. Project editing and Undo remain part of the separate Editing Profile reference test.
+Run python examples/sdk/tools-editing/test_draft_stdio.py -v. The host test resolves a saved reference, then explicitly starts an independent Python Tool fixture from a temporary package. It checks the initialization response ID, transport version, selected identity, runtime capabilities and settings schemas. The fixture sends its header and body in multiple writes. The test also covers invalid frames and a time limit.
+
+After initialization, the host embeds the exact SDK request bytes and the saved settings in a velocity proposal request. The existing Editing Profile host verifies preview cancellation, Apply, reopen and Undo for standalone Core and OSTFP. A decline or a response with the wrong ID preserves the project and Undo history.
 
 ### Check the adapter command with the reference host
 

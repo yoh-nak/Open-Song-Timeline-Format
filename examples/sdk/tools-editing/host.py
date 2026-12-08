@@ -173,7 +173,7 @@ def supports_edit(description, kind, features, operation):
     return agreement is not None and operation in agreement["operations"]
 
 
-def run(path, selection, output, observation, database=None):
+def run(path, selection, output, observation, database=None, *, exchange=tool):
     original = path.read_bytes()
     undo = []
     observation["undoDepth"] = [len(undo)] * 3
@@ -195,7 +195,7 @@ def run(path, selection, output, observation, database=None):
             evidence.write(advertised)
         if not supports_edit(declared, kind, features, operation):
             return "prelaunch-unavailable"
-    description = tool("describe", selection, output)
+    description = exchange("describe", selection, output)
     if selection.get("recordDescription"):
         with (output / "description.json").open("xb") as evidence:
             evidence.write(description)
@@ -226,7 +226,7 @@ def run(path, selection, output, observation, database=None):
 
     request = sdk.encode_draft_tool_proposal_request(HOST, descriptor, kind, features, operation, payload)
     (output / "request.json").write_bytes(request)
-    proposal = tool(mode, selection, output, request)
+    proposal = exchange(mode, selection, output, request)
     if not proposal:
         return "declined"
     (output / "proposal.json").write_bytes(proposal)

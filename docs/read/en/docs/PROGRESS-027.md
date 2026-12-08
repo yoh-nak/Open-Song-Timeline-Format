@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2694
+[All entries](PROGRESS.md) · 2601–2695
+
+<a id="標準入出力で編集案を受け取りプレビューとundoを確認"></a>
+## Receive an edit proposal over stdio and verify preview and Undo
+
+The host receives a velocity proposal over the initialized connection and applies it through the existing Editing Profile reference host. Standalone Core and OSTFP tests cover preview cancellation, Apply, reopen, Undo, a declined proposal and an unmatched response ID.
 
 <a id="独立したtoolと標準入出力で初期化"></a>
 ## Initialize an independent Tool over standard input and output

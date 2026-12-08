@@ -1,4 +1,6 @@
 {
+  "初期化済みの接続でベロシティの編集案を受け取り、既存のEditing Profile参考ホストで適用する。単体CoreとOSTFPでプレビューの取消、適用・再読込・Undo、提案の辞退と応答ID不一致を検証した。": "The host receives a velocity proposal over the initialized connection and applies it through the existing Editing Profile reference host. Standalone Core and OSTFP tests cover preview cancellation, Apply, reopen, Undo, a declined proposal and an unmatched response ID.",
+  "標準入出力で編集案を受け取り、プレビューとUndoを確認": "Receive an edit proposal over stdio and verify preview and Undo",
   "参考ホストは選んだ記述子とToolが返すID・版・能力・設定形式を照合する。分割された応答を読み取り、不一致、不正なフレーム、応答待ちの期限切れを検証した。": "The reference host checks the chosen descriptor against the Tool ID, package version, runtime capabilities and settings schemas in its reply. The tests covered a split response, mismatches, invalid frames and an initialization timeout.",
   "独立したToolと標準入出力で初期化": "Initialize an independent Tool over standard input and output",
   "保存済みTool参照から互換候補を選ぶ": "Select a compatible package from a saved Tool reference",
