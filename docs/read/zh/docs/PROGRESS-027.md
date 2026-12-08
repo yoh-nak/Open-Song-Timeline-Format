@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2601–2611
+[全部记录](PROGRESS.md) · 2601–2612
+
+<a id="windowsのファイル変更試験を再現可能にする"></a>
+## 使 Windows 上的 WAV 变更测试可复现
+
+GitHub Actions 的 Windows 环境中，快速等长覆盖保留了时间戳，导致预期立即发现变更的测试失败。渲染阶段的用例现在改变文件长度。测量阶段仍通过哈希核对等长改动。三个用例均在 Windows 上连续通过十次。 [Windows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48035589095/job/147371405548)
 
 <a id="サイドチェイン測定のwavを保存後に照合する"></a>
 ## 核对已保存的侧链测量所用的 WAV

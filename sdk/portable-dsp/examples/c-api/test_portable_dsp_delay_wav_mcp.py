@@ -475,7 +475,8 @@ async def check_sidechain_measurement_file_changes(directory):
                 assert name == "portable_dsp_wav_sidechain_compressor"
                 filenames["output"].write_bytes(b"render")
                 if phase == "render":
-                    filenames[changed].write_bytes(b"change")
+                    # Windows can give rapid same-size writes the same timestamps.
+                    filenames[changed].write_bytes(b"changed-size")
                 return {"artifact": {"name": arguments["destination"]}}
 
             async def measure(*_):

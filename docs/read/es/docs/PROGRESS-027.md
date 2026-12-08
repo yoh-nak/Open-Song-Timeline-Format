@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2611
+[Todos los registros](PROGRESS.md) · 2601–2612
+
+<a id="windowsのファイル変更試験を再現可能にする"></a>
+## Hacer reproducible la prueba de cambios de WAV en Windows
+
+En el entorno Windows de GitHub Actions, una sobrescritura rápida del mismo tamaño conservó las marcas de tiempo y falló la prueba de detección inmediata. El caso de procesamiento ahora cambia el tamaño. Los casos de medición siguen verificando los cambios del mismo tamaño mediante hash. Los tres casos pasaron diez repeticiones en Windows. [CI en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48035589095/job/147371405548)
 
 <a id="サイドチェイン測定のwavを保存後に照合する"></a>
 ## Verificar los WAV de una medición de cadena lateral guardada

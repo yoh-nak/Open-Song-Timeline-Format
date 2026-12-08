@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2611
+[All entries](PROGRESS.md) · 2601–2612
+
+<a id="windowsのファイル変更試験を再現可能にする"></a>
+## Make the WAV mutation test repeatable on Windows
+
+A rapid same-size overwrite kept the file timestamps on the GitHub Actions Windows runner, so the test expecting immediate detection failed. The render-stage case now changes the size. The measurement-stage cases still check detection of same-size edits by hash. All three cases passed ten repetitions on Windows. [Windows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48035589095/job/147371405548)
 
 <a id="サイドチェイン測定のwavを保存後に照合する"></a>
 ## Verify the WAVs from a saved sidechain measurement

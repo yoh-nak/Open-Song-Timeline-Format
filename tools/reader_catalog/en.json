@@ -1,4 +1,7 @@
 {
+  "Windowsのファイル変更試験を再現可能にする": "Make the WAV mutation test repeatable on Windows",
+  "GitHub ActionsのWindowsでは短時間の同サイズ上書きで記録時刻が同じになり、即時検出を期待した試験が失敗した。書き出し中の変更にはサイズの差を使い、測定中の同サイズ変更はハッシュで検出する試験として残した。Windowsで3件を10回繰り返して通過した。": "A rapid same-size overwrite kept the file timestamps on the GitHub Actions Windows runner, so the test expecting immediate detection failed. The render-stage case now changes the size. The measurement-stage cases still check detection of same-size edits by hash. All three cases passed ten repetitions on Windows.",
+  "Windows CIの記録": "Windows CI",
   "サイドチェイン測定のWAVを保存後に照合する": "Verify the WAVs from a saved sidechain measurement",
   "保存済みの測定JSONと3つのWAVを、Pythonの標準ライブラリだけで照合する例を追加した。Windowsで別のフォルダにコピーした3ファイルを照合でき、同じサイズの検出用WAVの変更、不正なパス、出力名の不一致、重複キーを拒否した。次はSDK配布CIで同じ照合を確認する。正式リリースは保留。": "Added a Python standard-library example that checks a saved measurement JSON against three WAVs. On Windows the check passed for files copied to another directory and rejected a same-size detector change, an invalid path, a mismatched output name and a duplicate JSON key. Next, check the SDK distribution CI for the same verification. Formal release held.",
   "サイドチェイン測定で使ったWAVを後から確認する": "Identify the WAV files used in a sidechain measurement",

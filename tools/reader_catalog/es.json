@@ -1,4 +1,7 @@
 {
+  "Windowsのファイル変更試験を再現可能にする": "Hacer reproducible la prueba de cambios de WAV en Windows",
+  "GitHub ActionsのWindowsでは短時間の同サイズ上書きで記録時刻が同じになり、即時検出を期待した試験が失敗した。書き出し中の変更にはサイズの差を使い、測定中の同サイズ変更はハッシュで検出する試験として残した。Windowsで3件を10回繰り返して通過した。": "En el entorno Windows de GitHub Actions, una sobrescritura rápida del mismo tamaño conservó las marcas de tiempo y falló la prueba de detección inmediata. El caso de procesamiento ahora cambia el tamaño. Los casos de medición siguen verificando los cambios del mismo tamaño mediante hash. Los tres casos pasaron diez repeticiones en Windows.",
+  "Windows CIの記録": "CI en Windows",
   "サイドチェイン測定のWAVを保存後に照合する": "Verificar los WAV de una medición de cadena lateral guardada",
   "保存済みの測定JSONと3つのWAVを、Pythonの標準ライブラリだけで照合する例を追加した。Windowsで別のフォルダにコピーした3ファイルを照合でき、同じサイズの検出用WAVの変更、不正なパス、出力名の不一致、重複キーを拒否した。次はSDK配布CIで同じ照合を確認する。正式リリースは保留。": "Se añadió un ejemplo con la biblioteca estándar de Python para verificar tres WAV contra el JSON de una medición guardada. En Windows aceptó las copias en otro directorio y rechazó una modificación del detector sin cambio de tamaño, una ruta inválida, un nombre de salida distinto y una clave JSON duplicada. Queda comprobar la verificación en el CI de distribución del SDK. La publicación formal sigue en pausa.",
   "サイドチェイン測定で使ったWAVを後から確認する": "Identificar los WAV de una medición de cadena lateral",
