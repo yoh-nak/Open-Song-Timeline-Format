@@ -40,6 +40,7 @@ INVALID_DESCRIPTOR = "invalid-descriptor"
 DISCOVERY_TOOLS = CAPABILITY_TOOLS | {INVALID_DESCRIPTOR: HERE / "tool-with-invalid-descriptor.mjs"}
 NO_REQUEST_CASES = {"unavailable", *DISCOVERY_TOOLS}
 INVALID_DESCRIPTOR_CODE = "SDK.INVALID_STRUCTURE"
+DESCRIPTION_FILE = "description.json"
 ARTIFACT_LIMIT = 4 * 1024 * 1024
 COMMIT_CASES = {"commit", "undo-conflict", "preview-apply"}
 PREVIEW_CASES = {"preview", "preview-apply"}
@@ -219,6 +220,37 @@ def read_wire(content):
     return json.loads(content, object_pairs_hook=unique_object, parse_constant=reject_constant)
 
 
+def check_description(content, operation, mode):
+    assert len(content) <= 65536, "Tool description exceeds the byte limit"
+    description = read_wire(content)
+    revisions = description.get("revisions") if isinstance(description, dict) else None
+    operations = description.get("operations") if isinstance(description, dict) else None
+    valid = (
+        isinstance(revisions, list)
+        and all(type(value) in (int, float) and 0 < value <= 2**53 - 1 and value == int(value) for value in revisions)
+        and isinstance(operations, list)
+        and all(
+            isinstance(row, dict)
+            and all(isinstance(row.get(key), str) and row[key] for key in ("operation", "target"))
+            and isinstance(row.get("requiredHostFeatures"), list)
+            and all(isinstance(feature, str) and feature for feature in row["requiredHostFeatures"])
+            for row in operations
+        )
+    )
+    if mode == INVALID_DESCRIPTOR:
+        assert not valid, "Expected a structurally invalid Tool description"
+        return
+    assert valid, "Expected a valid Tool description"
+    target = "harmony-range" if operation == "edit-scale" else "note-selection"
+    features = set() if mode == "unavailable" else {"edit-transaction"}
+    offered = 1 in revisions and any(
+        row["operation"] == operation and row["target"] == target
+        and set(row["requiredHostFeatures"]) <= features
+        for row in operations
+    )
+    assert offered == (mode not in NO_REQUEST_CASES), "Tool description disagrees with the expected eligibility"
+
+
 def same_wire_value(observed, expected):
     if isinstance(expected, dict):
         return isinstance(observed, dict) and observed.keys() == expected.keys() and all(
@@ -292,7 +324,7 @@ def check_sqlite_checkpoint(content, mode, source, competitor, exported):
 
 
 def run_pair(root, source, competitor, core, extension, operation, mode, expected_status, native=None, adapter=None,
-             sqlite_checkpoint=False, stdio_command=None):
+             sqlite_checkpoint=False, stdio_command=None, description_evidence=False):
     expected_messages = expected_wire(core, operation, mode, native)
     evidence = []
     hosts = {"js": HOSTS["js"], "adapter": adapter} if adapter else HOSTS
@@ -302,6 +334,8 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         working = directory / ("work" + extension)
         working.write_bytes(source)
         configuration = fixture_selection(operation, mode, native)
+        if description_evidence:
+            configuration["recordDescription"] = True
         if native:
             configuration["native"] = [str(path) for path in native]
         elif stdio_command is not None and mode not in DISCOVERY_TOOLS:
@@ -346,6 +380,9 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         check_wire(messages, expected_messages, host, extension, operation, mode)
         wire, outputs = case_files(extension, mode)
         files = {name: (directory / name).read_bytes() for name in (*wire, *outputs)}
+        if description_evidence:
+            files[DESCRIPTION_FILE] = read_artifact(directory / DESCRIPTION_FILE)
+            check_description(files[DESCRIPTION_FILE], operation, mode)
         if sqlite_checkpoint and host == "adapter":
             files[CHECKPOINT_FILE] = read_artifact(directory / CHECKPOINT_FILE)
             check_sqlite_checkpoint(files[CHECKPOINT_FILE], mode, source, competitor, state)
@@ -402,7 +439,8 @@ def retain_artifacts(root, target, inputs, rows):
 def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False,
                     require_undo_conflict=False, require_sqlite_checkpoint=False, *, source_commit=None,
                     adapter_script=None, require_capability_refusal=False, stdio_tool=None,
-                    tool_script=None, tool_interpreter=None, require_descriptor_rejection=False):
+                    tool_script=None, tool_interpreter=None, require_descriptor_rejection=False,
+                    require_description_evidence=False):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
@@ -416,6 +454,11 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     transport = report["transport"]
     assert transport in {"stdio", "vst3"}
     native = transport == "vst3"
+    description_evidence = report.get("descriptionEvidence", False)
+    assert type(description_evidence) is bool and (description_evidence or not require_description_evidence), (
+        "The report needs Tool description evidence"
+    )
+    assert not description_evidence or not native, "Tool description evidence requires standard I/O"
     recorded_tool = report.get("stdioToolKind", "javascript")
     assert recorded_tool in (EXTERNAL_TOOL, *STDIO_TOOLS), "Unknown standard-I/O Tool fixture"
     if stdio_tool is not None:
@@ -480,6 +523,9 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
             directory = case_directory(root, host, extension, operation, mode)
             state = read_artifact(directory / ("work" + extension))
             files = {name: read_artifact(directory / name) for name in (*wire, *outputs)}
+            if description_evidence:
+                files[DESCRIPTION_FILE] = read_artifact(directory / DESCRIPTION_FILE)
+                check_description(files[DESCRIPTION_FILE], operation, mode)
             if sqlite_checkpoint and host == "adapter":
                 files[CHECKPOINT_FILE] = read_artifact(directory / CHECKPOINT_FILE)
             if mode in DISCOVERY_TOOLS:
@@ -550,6 +596,8 @@ def main():
                         help="Exercise standard-I/O Tools with no shared revision or no matching operation target")
     parser.add_argument("--require-descriptor-rejection", action="store_true",
                         help="Require rejection of an invalid Tool capability descriptor over standard I/O")
+    parser.add_argument("--require-description-evidence", action="store_true",
+                        help="Capture Tool descriptions or recheck the retained descriptions offline")
     parser.add_argument("--source-commit", help="Record a full Git SHA, or require the recorded commit and checker on replay")
     args = parser.parse_args()
     if not __debug__:
@@ -569,7 +617,7 @@ def main():
         parser.error("--adapter-script requires --host-adapter or --verify-evidence.")
     if args.require_sqlite_checkpoint and not args.verify_evidence and (not args.host_adapter or args.vst3 or not args.artifacts):
         parser.error("Live --require-sqlite-checkpoint needs a standard-I/O host adapter and --artifacts.")
-    if args.vst3 and (args.require_capability_refusal or args.require_descriptor_rejection
+    if args.vst3 and (args.require_capability_refusal or args.require_descriptor_rejection or args.require_description_evidence
                       or args.stdio_tool is not None or args.tool_script):
         parser.error("Standard-I/O Tool options cannot be used with --vst3.")
     if args.tool_script and args.stdio_tool is not None:
@@ -597,7 +645,8 @@ def main():
                                 args.require_sqlite_checkpoint, source_commit=args.source_commit, adapter_script=script,
                                 require_capability_refusal=args.require_capability_refusal, stdio_tool=args.stdio_tool,
                                 tool_script=tool_script, tool_interpreter=tool_interpreter,
-                                require_descriptor_rejection=args.require_descriptor_rejection)
+                                require_descriptor_rejection=args.require_descriptor_rejection,
+                                require_description_evidence=args.require_description_evidence)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -629,7 +678,7 @@ def main():
         for extension, operation, mode, status in matrix:
             base, concurrent = inputs[extension]
             rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
-                                 args.require_sqlite_checkpoint, stdio_command))
+                                 args.require_sqlite_checkpoint, stdio_command, args.require_description_evidence))
         if sha256(tool_path.read_bytes()) != tool_sha256:
             raise ValueError("The Tool changed during the run.")
         if tool_interpreter is not None and sha256(tool_interpreter.read_bytes()) != tool_interpreter_digest:
@@ -653,6 +702,7 @@ def main():
                    if args.require_capability_refusal else {}),
                 **({"descriptorRejectionEvidence": True, "invalidDescriptorToolSha256": invalid_descriptor_tool_hash()}
                    if args.require_descriptor_rejection else {}),
+                **({"descriptionEvidence": True} if args.require_description_evidence else {}),
                 "transport": "vst3" if native else "stdio",
                 "toolSha256": tool_sha256,
                 **({"stdioToolKind": stdio_tool} if args.stdio_tool is not None or tool_script is not None else {}),

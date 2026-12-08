@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2679
+[Todos los registros](PROGRESS.md) · 2601–2680
+
+<a id="toolが実際に返した能力記述子を保存する"></a>
+## Conservar los descriptores que devolvieron las herramientas
+
+La verificación por entrada y salida estándar conserva los bytes recibidos por ambos anfitriones. La comprobación sin conexión vuelve a evaluar la revisión, operación, destino y funciones del anfitrión.
 
 <a id="不正なtool記述子は編集を始める前に拒否する"></a>
 ## Rechazar un descriptor de herramienta no válido antes de editar

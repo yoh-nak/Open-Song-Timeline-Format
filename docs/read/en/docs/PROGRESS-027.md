@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2679
+[All entries](PROGRESS.md) · 2601–2680
+
+<a id="toolが実際に返した能力記述子を保存する"></a>
+## Retain the capability descriptors actually returned by Tools
+
+The standard-I/O check can retain the descriptor bytes both reference hosts received. Offline replay checks editing eligibility from the revision, operation, target and host features.
 
 <a id="不正なtool記述子は編集を始める前に拒否する"></a>
 ## Reject an invalid Tool descriptor before editing

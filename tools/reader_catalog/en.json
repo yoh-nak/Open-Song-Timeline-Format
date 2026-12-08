@@ -1,4 +1,6 @@
 {
+  "Toolが実際に返した能力記述子を保存する": "Retain the capability descriptors actually returned by Tools",
+  "標準入出力の検証で、両参照ホストが受け取った記述子のバイト列を保存できるようにした。オフラインでも、リビジョン、操作、対象とホスト機能から編集の可否を照合する。": "The standard-I/O check can retain the descriptor bytes both reference hosts received. Offline replay checks editing eligibility from the revision, operation, target and host features.",
   "不正なTool記述子は編集を始める前に拒否する": "Reject an invalid Tool descriptor before editing",
   "JavaScriptとPythonの参照ホストで、リビジョン配列が不正なTool記述子を拒否するケースを追加した。編集要求を送らず、保存やUndoを変更せずに診断コードを返す。": "The JavaScript and Python reference hosts now exercise rejection of a Tool descriptor with an invalid revisions field. They return a diagnostic without sending a proposal request or changing storage or Undo.",
   "異なるToolの編集結果を保存済み記録で比較する": "Compare retained editing results from different Tools",

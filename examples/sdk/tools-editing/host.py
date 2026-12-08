@@ -173,7 +173,11 @@ def run(path, selection, output, observation, database=None):
     expected = database.prepare(original) if database is not None else None
     operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
-    descriptor = sdk.parse_draft_tool_description(tool("describe", selection, output))
+    description = tool("describe", selection, output)
+    if selection.get("recordDescription"):
+        with (output / "description.json").open("xb") as evidence:
+            evidence.write(description)
+    descriptor = sdk.parse_draft_tool_description(description)
     features = set() if mode == "unavailable" else {FEATURE}
     agreement = sdk.negotiate_draft_tool(HOST, descriptor, kind, features)
     if not agreement or operation not in agreement["operations"]:

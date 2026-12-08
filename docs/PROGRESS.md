@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Toolが実際に返した能力記述子を保存する
+
+標準入出力の検証で、両参照ホストが受け取った記述子のバイト列を保存できるようにした。オフラインでも、リビジョン、操作、対象とホスト機能から編集の可否を照合する。
+
 ## 不正なTool記述子は編集を始める前に拒否する
 
 JavaScriptとPythonの参照ホストで、リビジョン配列が不正なTool記述子を拒否するケースを追加した。編集要求を送らず、保存やUndoを変更せずに診断コードを返す。

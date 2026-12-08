@@ -1188,6 +1188,8 @@ python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND
 
 --require-descriptor-rejection を指定すると、両ホストが不正な記述子を編集要求の送信前に拒否することを検証できます。試験用Toolはリビジョン配列の位置に文字列を返します。成功時は SDK.INVALID_STRUCTURE を返し、プロジェクトのバイト列とUndo件数が維持され、要求・提案・プレビュー・保存ファイルが生成されません。
 
+--require-description-evidence と --artifacts を指定すると、各ホストが受け取ったdescribe応答をそのまま description.json に保存できます。再検証ではハッシュを照合し、記録されたリビジョン・操作対象・必須のホスト機能から編集できる条件だったかを判定します。拒否したケースも、構造が不正な記述子を含めて応答を保持します。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

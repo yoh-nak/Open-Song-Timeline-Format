@@ -1188,6 +1188,8 @@ python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND
 
 Añade --require-descriptor-rejection para verificar que ambos anfitriones rechazan un descriptor inválido antes de pedir una edición. La herramienta de prueba devuelve una cadena en lugar de la lista de revisiones. El caso debe devolver SDK.INVALID_STRUCTURE, conservar los bytes del proyecto y Deshacer, y no generar solicitud, propuesta, vista previa ni proyecto guardado.
 
+Usa --require-description-evidence con --artifacts para conservar la respuesta exacta a describe de cada anfitrión en description.json. En la verificación se coteja el hash y se comprueba si la revisión, el destino y las funciones requeridas permiten la edición. Los casos rechazados también conservan la respuesta, incluido el descriptor con estructura inválida.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

@@ -50,7 +50,11 @@ async function commit(bytes) {
 }
 
 async function run() {
-  const descriptor = sdk.parseDraftToolDescription(call("describe"));
+  const description = call("describe");
+  if (selection.recordDescription) {
+    await writeFile(join(outputDir, "description.json"), description, { flag: "wx" });
+  }
+  const descriptor = sdk.parseDraftToolDescription(description);
   const agreement = sdk.negotiateDraftTool(host, descriptor, targetKind, features);
   if (!agreement?.operations.includes(operation)) return "unavailable";
   const input = JSON.parse(score);

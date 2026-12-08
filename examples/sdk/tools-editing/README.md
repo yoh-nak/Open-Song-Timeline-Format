@@ -1137,6 +1137,8 @@ python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND
 
 Add --require-descriptor-rejection to verify that both hosts reject an invalid capability descriptor before sending an edit request. The fixture supplies a string where the revisions array belongs. A passing case reports SDK.INVALID_STRUCTURE, preserves the project bytes and Undo depth, and produces no request, proposal, preview or saved project.
 
+Use --require-description-evidence with --artifacts to retain the exact describe reply from each host run in description.json. Replay checks the file digest and decides whether the recorded revision, operation target and required host features allow the edit. Rejected cases also retain the reply, including the structurally invalid descriptor.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.
