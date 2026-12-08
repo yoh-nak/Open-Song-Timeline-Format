@@ -91,7 +91,8 @@ def scale_pcm_range(samples, gain, start, end):
             samples[index] *= gain
 
 
-def process_pcm16_or_pcm24_wav_with_sidechain(source, detector, destination, *, prepare, block_frames, detector_gain=1):
+def process_pcm16_or_pcm24_wav_with_sidechain(source, detector, destination, *, prepare, block_frames, detector_gain=1,
+                                              last_event_frame=None):
     """Read two synchronized PCM streams and publish a new program WAV."""
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
@@ -101,6 +102,8 @@ def process_pcm16_or_pcm24_wav_with_sidechain(source, detector, destination, *, 
         frames = program.getnframes()
         if key_rate != rate or key.getnframes() != frames:
             raise ValueError("The program and sidechain WAVs must have the same sample rate and frame count.")
+        if last_event_frame is not None and last_event_frame >= frames:
+            raise ValueError("Every sidechain curve event must be inside the input WAV.")
         writer = write_pcm16_samples if width == 2 else write_pcm24_samples
         with _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=min(width, 3)) as output:
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:

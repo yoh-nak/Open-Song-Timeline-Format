@@ -1056,6 +1056,8 @@ Las herramientas WAV de cadena lateral de Portable DSP admiten ganancia del dete
 
 Los eventos de cadena lateral WAV pueden compartir trama cuando cambian controles diferentes. El adaptador WAV los combina antes de llamar al compresor nativo. Rechaza cambios repetidos al mismo control en una trama y conserva el número de eventos de entrada en el informe.
 
+La comprobación de la curva de cadena lateral valida los WAV sincronizados y la automatización sin renderizar. La CLI no necesita la biblioteca nativa. La operación MCP de solo lectura devuelve el mismo intervalo y los recuentos de eventos originales y de tramas distintas.
+
 La curva de cadena lateral WAV puede cambiar la ganancia del detector en una trama absoluta junto con el umbral y la relación. Los eventos anteriores mantienen la ganancia previa. Las pruebas de Windows cubren un detector PCM24 estéreo empaquetado, el cambio y mantenimiento de ganancia, y la reproducción exacta con CLI, MCP y mediciones guardadas.
 
 La automatización de cadena lateral WAV acepta eventos que actualizan solo los controles que cambian. Cada trama absoluta requiere al menos el umbral, la relación o la ganancia del detector. Los eventos explícitos y parciales producen WAV idénticos cuando sus valores efectivos son iguales.

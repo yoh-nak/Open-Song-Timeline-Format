@@ -1,4 +1,7 @@
 {
+  "レンダー前にWAVとサイドチェイン曲線を検査する": "渲染前核对 WAV 输入与侧链曲线",
+  "CLIとMCPから、WAVを作らずに入力PCM、サンプルレートと長さの一致、イベントの範囲と競合を検査できる。結果には入力イベント件数と統合後の変更フレーム数が入る。Windowsで同一フレームの2イベントを1変更として確認し、範囲外のイベントと異なるサンプルレートのWAVを拒否した。": "CLI 和 MCP 可在不创建 WAV 的情况下核对 PCM、采样率和长度是否一致，以及事件的范围与冲突。结果包含输入事件数和合并后的变更帧数。Windows 测试中，同帧两个事件计为一次变更，越界事件与采样率不匹配均被拒绝。",
+  "The standalone sidechain curve check validates synchronized WAV inputs and the automation schedule without rendering. The CLI needs no native library. The read-only MCP operation returns the same frame range and original versus distinct event counts.": "独立侧链曲线检查可验证同步 WAV 输入与自动化计划而无需渲染。CLI 不需要原生库。只读 MCP 操作返回相同的帧范围、原始事件数和不同变更帧数。",
   "同じフレームの分割イベントをそのまま配布試験に残す": "在分发测试中保留同帧独立事件",
   "同じフレームに分けた5件の入力イベントを、測定レポートとWAVとともに保存する。Windowsで同じ変更を1件ずつにまとめた形式と出力が一致し、別ビルドでも1・5フレーム分割で再現できた。先行する省略形式のLinux・Windows成果物も取得し、計54回の再レンダーが保存済みWAVと一致した。": "产物保留五个输入事件，包括共用帧号的独立条目，以及测量报告和 WAV。在 Windows 上，输出与合并曲线一致，另行构建的库按一帧和五帧分块也能重现。此前 Linux 与 Windows 的部分参数曲线产物在 54 次重新渲染中也全部一致。",
   "同じフレームの異なるサイドチェイン変更をまとめて適用する": "同时应用同一帧的不同侧链参数变更",

@@ -1134,6 +1134,8 @@ Las entradas pueden combinar PCM16, PCM24 empaquetado y, desde Python 3.12, PCM 
 
 Pasa `--curve-plan` con números de trama absolutos en orden ascendente. Distintos eventos pueden compartir una trama si actualizan controles diferentes. Por ejemplo, `{"frame":2,"thresholdDb":-18}` y `{"frame":2,"detectorGainDb":-6}` se aplican juntos antes de la trama 2. Se rechazan asignaciones repetidas al mismo control dentro de una trama. El descriptor indica la capacidad C ABI necesaria. `eventCount` cuenta las entradas antes de agruparlas.
 
+Antes de renderizar, comprueba las entradas y la curva con `python portable_dsp_compressor_wav.py --check-sidechain-curve program.wav key.wav plan.json`. El comando funciona sin biblioteca DSP ni ruta de salida. La herramienta MCP `portable_dsp_wav_check_sidechain_curve` recibe `source`, `sidechain` y `curvePlan` y devuelve el mismo JSON. Ambas comprueban el PCM, la frecuencia y longitud sincronizadas, y los límites de la curva. El resultado incluye `eventCount`, `changeFrameCount` y las tramas del primer y último cambio.
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

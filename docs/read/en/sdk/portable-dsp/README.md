@@ -1080,6 +1080,8 @@ PCM16, packed PCM24 and, with Python 3.12 or later, 24 valid bits in a 32-bit PC
 
 Pass `--curve-plan` with absolute input frame numbers in ascending order. Separate events may share a frame when they update different controls. For example, `{"frame":2,"thresholdDb":-18}` and `{"frame":2,"detectorGainDb":-6}` are applied together before frame 2. Repeated assignments to the same control in a frame are rejected. The descriptor lists the required C ABI capability. `eventCount` counts the input entries before merging.
 
+Check the inputs and plan before rendering with `python portable_dsp_compressor_wav.py --check-sidechain-curve program.wav key.wav plan.json`. The command needs no DSP library or output path. The MCP tool `portable_dsp_wav_check_sidechain_curve` accepts `source`, `sidechain` and `curvePlan` and returns the same JSON. Both check PCM input, synchronized sample rates and lengths, and the curve bounds. The result includes the original `eventCount`, the distinct `changeFrameCount`, and the first and last change frames.
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

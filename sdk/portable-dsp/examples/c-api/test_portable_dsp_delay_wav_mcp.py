@@ -116,13 +116,14 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         backend = load_library(library)
         sidechain_name = "portable_dsp_wav_sidechain_compressor"
         curve_name = "portable_dsp_wav_sidechain_curve"
+        curve_check_name = "portable_dsp_wav_check_sidechain_curve"
         sidechain = not without_compressor and hasattr(backend, "portable_dsp_c_compressor_process_sidechain")
         curve = sidechain and all(hasattr(backend, f"portable_dsp_c_compressor_{suffix}")
                                   for suffix in ("create_with_curve", "process_sidechain_curve_planar"))
         if sidechain:
             expected_tools.add(sidechain_name)
         if curve:
-            expected_tools.add(curve_name)
+            expected_tools.update((curve_name, curve_check_name))
         if not without_limiter:
             expected_tools.add("portable_dsp_wav_sample_peak_limiter")
         lookahead_name = "portable_dsp_wav_sample_peak_limiter_lookahead"
@@ -346,7 +347,8 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             expected_files.update(await check_compression(call, tools["portable_dsp_wav_compressor"], library, directory, source))
         if sidechain:
             expected_files.update(await check_sidechain_compression(
-                call, tools[sidechain_name], tools.get(curve_name), library, directory, source))
+                call, tools[sidechain_name], tools.get(curve_name), library, directory, source,
+                curve_check=tools.get(curve_check_name)))
         if without_limiter:
             reply = await call("tools/call", {"name": "portable_dsp_wav_sample_peak_limiter", "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
@@ -670,7 +672,7 @@ async def check_compression(call, tool, library, directory, source):
     return {output.name, cli_output.name, pcm24.name, compressed.name, direct.name}
 
 
-async def check_sidechain_compression(call, tool, curve_tool, library, directory, source):
+async def check_sidechain_compression(call, tool, curve_tool, library, directory, source, *, curve_check=None):
     key = directory / "compressor-key.wav"
     with wave.open(str(key), "wb") as audio:
         audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
@@ -715,6 +717,23 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
         path.write_text(json.dumps(plan), encoding="utf-8")
         # JSON Schema accepts 1.0 for integer positions, while the CLI plan uses integers.
         supplied_plan = {"events": [event | {"frame": 1.0} for event in plan["events"]]}
+        if curve_check is not None:
+            check_args = {"source": source.name, "sidechain": key.name, "curvePlan": supplied_plan}
+            contents = set(directory.iterdir())
+            checked = await call("tools/call", {"name": curve_check["name"], "arguments": check_args})
+            assert not checked.get("isError") and curve_check["annotations"]["readOnlyHint"], checked
+            measurement = checked["structuredContent"]
+            Draft202012Validator(curve_check["outputSchema"]).validate(measurement)
+            assert measurement == {"sampleRateHz": 48000, "sourceFrames": 3, "eventCount": 2,
+                                   "changeFrameCount": 1, "firstChangeFrame": 1, "lastChangeFrame": 1}
+            for changes, code in (
+                ({"sidechain": "../detector.wav"}, "invalid_audio_name"),
+                ({"curvePlan": {"events": [{"frame": 3, "ratio": 2}]}}, "invalid_input"),
+                ({"curvePlan": {"events": [plan["events"][0]] * 2}}, "invalid_input"),
+            ):
+                rejected = await call("tools/call", {"name": curve_check["name"], "arguments": check_args | changes})
+                assert rejected.get("isError") and rejected["structuredContent"]["code"] == code, rejected
+            assert set(directory.iterdir()) == contents
         arguments = common | {"destination": "sidechain-curve.wav", "blockFrames": 1, "curvePlan": supplied_plan}
         Draft202012Validator(curve_tool["inputSchema"]).validate(arguments)
         result = await call("tools/call", {"name": curve_tool["name"], "arguments": arguments})

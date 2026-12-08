@@ -307,6 +307,31 @@ class CompressorWavTests(unittest.TestCase):
             self.process(sidechain=key)
         self.assertEqual(self.destination.read_bytes(), b"existing output")
 
+    def test_curve_check_cli_needs_no_library_and_writes_no_audio(self):
+        key = self.root / "key.wav"
+        plan = self.root / "plan.json"
+        self.write_source(INPUT)
+        self.write_source((-32768,) * 4, 1, path=key)
+        plan.write_text(json.dumps({"events": [{"frame": 3, "ratio": 4}, {"frame": 3, "detectorGainDb": -6}]}),
+                        encoding="utf-8")
+        command = [sys.executable, "-B", self.script, "--check-sidechain-curve", self.source, key, plan]
+        report = json.loads(subprocess.check_output(command))
+        self.assertEqual(report, {"sampleRateHz": 48000, "sourceFrames": 4, "eventCount": 2,
+                                  "changeFrameCount": 1, "firstChangeFrame": 3, "lastChangeFrame": 3})
+        plan.write_text(json.dumps({"events": [{"frame": 4, "ratio": 4}]}), encoding="utf-8")
+        rejected = subprocess.run(command, capture_output=True, check=False)
+        self.assertEqual(rejected.returncode, 1)
+        self.assertIn(b"inside the input WAV", rejected.stderr)
+        with self.assertRaisesRegex(ValueError, "inside the input WAV"):
+            process_compressor_wav(self.root / "missing.dll", self.source, self.destination, threshold_db=THRESHOLD,
+                                   ratio=2, sidechain=key, curve_plan={"events": [{"frame": 4, "ratio": 4}]})
+        plan.write_text(json.dumps({"events": [{"frame": 3, "ratio": 4}]}), encoding="utf-8")
+        self.write_source((-32768,) * 4, 1, path=key, rate=44100)
+        mismatch = subprocess.run(command, capture_output=True, check=False)
+        self.assertEqual(mismatch.returncode, 1)
+        self.assertIn(b"same sample rate and frame count", mismatch.stderr)
+        self.assertEqual(set(self.root.iterdir()), {self.source, key, plan})
+
     def test_detector_gain_keeps_pcm24_input_and_does_not_clip_before_detection(self):
         key = self.root / "key.wav"
         self.write_source((16384, -8192) * 2)

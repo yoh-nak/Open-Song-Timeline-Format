@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2640
+[Todos los registros](PROGRESS.md) · 2601–2641
+
+<a id="レンダー前にwavとサイドチェイン曲線を検査する"></a>
+## Comprobar WAV y curva de cadena lateral antes de renderizar
+
+La CLI y MCP comprueban el PCM, la coincidencia de frecuencia y longitud, y los límites y conflictos de eventos sin crear un WAV. Devuelven el número de eventos de entrada y de tramas con cambios agrupados. En Windows dos eventos de la misma trama contaron como un cambio, y se rechazaron los eventos fuera de rango y las frecuencias distintas.
 
 <a id="同じフレームの分割イベントをそのまま配布試験に残す"></a>
 ## Conservar los eventos de una misma trama en las pruebas de distribución

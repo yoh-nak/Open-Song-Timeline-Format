@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import wave
 
-from pcm16_wav import (DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav,
+from pcm16_wav import (DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, inspect_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav,
                        process_pcm16_or_pcm24_wav_with_sidechain, scale_pcm_range)
 from portable_dsp_compressor import Compressor, CompressorCurveEvent
 from portable_dsp_native import ABI_VERSION, native_size
@@ -128,6 +128,39 @@ def detector_gain_linear(gain_db):
     return 10 ** (gain_db / 20)
 
 
+def describe_sidechain_curve_check():
+    compressor = describe_compressor_wav(sidechain=True, curve=True)
+    inputs = compressor["inputSchema"]["properties"]
+    fields = ("source", "sidechain", "curvePlan")
+    integer = {"type": "integer"}
+    result = {
+        "sampleRateHz": integer | {"minimum": 1}, "sourceFrames": integer | {"minimum": 1},
+        "eventCount": integer | {"minimum": 1}, "changeFrameCount": integer | {"minimum": 1},
+        "firstChangeFrame": integer | {"minimum": 0}, "lastChangeFrame": integer | {"minimum": 0},
+    }
+    return {"name": "portable_dsp_wav_check_sidechain_curve", "readOnly": True, "audio": compressor["audio"],
+            "description": "Validate synchronized WAV inputs and a sidechain curve without rendering audio.",
+            "inputSchema": {"type": "object", "additionalProperties": False, "required": list(fields),
+                            "properties": {field: inputs[field] for field in fields}},
+            "outputSchema": {"type": "object", "additionalProperties": False, "required": list(result),
+                             "properties": result}}
+
+
+def check_sidechain_curve_wav(source, *, sidechain, curve_plan):
+    """Check the schedule and both PCM streams without opening a DSP library."""
+    events = _read_curve_events(curve_plan)
+    program = inspect_pcm16_or_pcm24_wav(source)
+    detector = inspect_pcm16_or_pcm24_wav(sidechain)
+    rate, frames = program["sampleRateHz"], program["sourceFrames"]
+    if (rate, frames) != (detector["sampleRateHz"], detector["sourceFrames"]):
+        raise ValueError("The program and sidechain WAVs must have the same sample rate and frame count.")
+    if events[-1].frame_offset >= frames:
+        raise ValueError("Every sidechain curve event must be inside the input WAV.")
+    return {"sampleRateHz": rate, "sourceFrames": frames, "eventCount": len(curve_plan["events"]),
+            "changeFrameCount": len(events), "firstChangeFrame": events[0].frame_offset,
+            "lastChangeFrame": events[-1].frame_offset}
+
+
 class _SidechainCurveStream:
     supports_sidechain = True
 
@@ -203,13 +236,11 @@ def process_compressor_wav(library_path, source, destination, *, threshold_db, r
         def prepare_curve(*, sample_rate_hz, max_block_frames, channels):
             with prepare(sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames, channels=channels,
                          max_events=min(len(events), max_block_frames)) as compressor:
-                stream = _SidechainCurveStream(compressor, channels, events, threshold_db, ratio, detector_gain)
-                yield stream
-                if stream.next_event != len(events):
-                    raise ValueError("Every sidechain curve event must be inside the input WAV.")
+                yield _SidechainCurveStream(compressor, channels, events, threshold_db, ratio, detector_gain)
 
         result = process_pcm16_or_pcm24_wav_with_sidechain(
             source, sidechain, destination, prepare=prepare_curve, block_frames=block_frames,
+            last_event_frame=events[-1].frame_offset,
         )
         fields["eventCount"] = len(curve_plan["events"])
     elif sidechain is None:
@@ -235,10 +266,24 @@ def main(argv=None):
     if argv == ["--describe-sidechain-curve"]:
         print(json.dumps(describe_compressor_wav(sidechain=True, curve=True)))
         return
+    if argv and argv[0] == "--check-sidechain-curve":
+        checker = argparse.ArgumentParser(prog=f"{Path(sys.argv[0]).name} --check-sidechain-curve",
+                                          description="Validate synchronized WAV inputs and a curve without rendering audio.")
+        checker.add_argument("source", type=Path)
+        checker.add_argument("sidechain", type=Path)
+        checker.add_argument("curve_plan", type=Path)
+        options = checker.parse_args(argv[1:])
+        try:
+            plan = json.loads(options.curve_plan.read_text(encoding="utf-8"))
+            print(json.dumps(check_sidechain_curve_wav(options.source, sidechain=options.sidechain, curve_plan=plan)))
+        except (OSError, ArithmeticError, ValueError, MemoryError, EOFError, wave.Error) as error:
+            checker.exit(1, f"{error}\n")
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor alone.")
     parser.add_argument("--describe-sidechain", action="store_true", help="Print only the sidechain JSON descriptor.")
     parser.add_argument("--describe-sidechain-curve", action="store_true", help="Print the sidechain curve JSON descriptor.")
+    parser.add_argument("--check-sidechain-curve", action="store_true", help="Use on its own with PROGRAM.wav DETECTOR.wav PLAN.json.")
     parser.add_argument("library")
     parser.add_argument("source")
     parser.add_argument("destination")
@@ -259,6 +304,8 @@ def main(argv=None):
         parser.error("--describe-sidechain must be used on its own")
     if options.describe_sidechain_curve:
         parser.error("--describe-sidechain-curve must be used on its own")
+    if options.check_sidechain_curve:
+        parser.error("--check-sidechain-curve must precede PROGRAM.wav DETECTOR.wav PLAN.json")
     try:
         curve_plan = json.loads(options.curve_plan.read_text(encoding="utf-8")) if options.curve_plan else None
         if options.curve_plan and curve_plan is None:

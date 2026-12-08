@@ -1134,6 +1134,8 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 通过 `--curve-plan` 按升序指定相对输入 WAV 起点的绝对帧号。不同事件可以共用帧号，只要它们更新的参数不同。例如 `{"frame":2,"thresholdDb":-18}` 和 `{"frame":2,"detectorGainDb":-6}` 会在处理帧 2 前一并应用。同一帧内重复设置同一参数会被拒绝。描述符列出所需的 C ABI 功能，`eventCount` 按合并前的输入条目计数。
 
+渲染前可运行 `python portable_dsp_compressor_wav.py --check-sidechain-curve program.wav key.wav plan.json` 核对输入和曲线。该命令无需 DSP 库或输出路径。MCP 工具 `portable_dsp_wav_check_sidechain_curve` 接收 `source`、`sidechain` 和 `curvePlan`，返回相同的 JSON。两者都会检查 PCM、采样率和长度是否同步，以及事件是否在范围内。结果包含原始条目数 `eventCount`、不同变更帧数 `changeFrameCount`，以及首尾变更帧。
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

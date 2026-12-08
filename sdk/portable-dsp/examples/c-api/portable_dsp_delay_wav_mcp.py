@@ -15,7 +15,9 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 from portable_dsp_band_pass_wav import describe_band_pass_wav, process_band_pass_wav
-from portable_dsp_compressor_wav import describe_compressor_wav, process_compressor_wav
+from portable_dsp_compressor_wav import (
+    check_sidechain_curve_wav, describe_compressor_wav, describe_sidechain_curve_check, process_compressor_wav,
+)
 from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
 from portable_dsp_fir_wav import describe_fir_wav, process_fir_wav
@@ -99,6 +101,9 @@ def available_operations(library):
             if all(hasattr(backend, f"portable_dsp_c_compressor_{name}") for name in curve_symbols):
                 operations.append((describe_compressor_wav(sidechain=True, curve=True), process_compressor_wav,
                                    compressor_fields | {"curve_plan": "curvePlan"}))
+                operations.append((describe_sidechain_curve_check(),
+                                   lambda _library, source, **options: check_sidechain_curve_wav(source, **options),
+                                   {"curve_plan": "curvePlan"}))
     if all(hasattr(backend, f"portable_dsp_c_sample_peak_limiter_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_sample_peak_limiter_wav(), process_sample_peak_limiter_wav, {
             "ceiling_db": "ceilingDb", "release_frames": "releaseFrames", "block_frames": "blockFrames",

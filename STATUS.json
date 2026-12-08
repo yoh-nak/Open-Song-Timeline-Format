@@ -1,11 +1,22 @@
 {
+  "portableDspSidechainCurvePreflight": {
+    "status": "read-only-curve-check-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "213352164ca7e36b605c526f31bf503e9f4748bf",
+    "source": ["sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows CLI checked WAVs and a curve without a native DLL or destination. Two same-frame events produced one distinct change frame. The CLI rejected invalid bounds and unmatched rates. Real MCP stdio reported the same counts, rejected duplicate controls and invalid paths, and left the directory unchanged. A renderer request with an invalid event frame failed before it attempted to load a missing DLL.",
+    "regression": "The complete Windows WAV/MCP suite and four-language reader checks passed. Standalone compressor WAV tests passed with the optional legacy-library case skipped.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Verify the hosted read-only CLI and MCP checks and continue external replay of the split detector curve captures in run 48064056252."
+  },
   "portableDspSplitDetectorCurveArtifacts": {
     "status": "same-frame-input-entries-retained-and-replayed-on-windows",
     "branch": "develop",
     "baseCommit": "f23fe0d63d1d6feeb9ec47513890b27d0f80538e",
     "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
     "verification": "The complete Windows WAV/MCP suite passed. The capture retains the original five entries, plan, report and output WAV. All ten producer-library receipts passed, and a separate Windows Debug library matched all 29 renders, including the split curve at block lengths 1 and 5. The verifier rejected a rewritten eventCount and a missing split capture. Four-language reader checks passed.",
-    "pending": "Hosted split curve capture and comparison, macOS and independent DAW testing remain pending. Formal release held.",
+    "hostedVerification": "Downloaded Linux artifact 16168009244 and Windows artifact 16170045821 from run 48064056252. Both ZIP digests and producing commit 213352164ca7e36b605c526f31bf503e9f4748bf matched. A separate Windows Debug library reproduced all 58 renders, including the split plans at block lengths 1 and 5.",
+    "pending": "macOS capture, three-platform hosted comparison and independent DAW testing remain pending. Formal release held.",
     "next": "Check each hosted gain-curve-split producer receipt and verify fullReplay.renderCount = 87 in portable-dsp-sidechain-comparison."
   },
   "portableDspCoincidentCurveControls": {

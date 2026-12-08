@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2640
+[All entries](PROGRESS.md) · 2601–2641
+
+<a id="レンダー前にwavとサイドチェイン曲線を検査する"></a>
+## Check the WAV inputs and sidechain curve before rendering
+
+The CLI and MCP can validate PCM, matching sample rates and frame counts, and event bounds and conflicts without creating a WAV. The result contains both input event count and the merged change-frame count. On Windows two events at one frame counted as one change, and out-of-range events and mismatched sample rates were rejected.
 
 <a id="同じフレームの分割イベントをそのまま配布試験に残す"></a>
 ## Retain same-frame input entries in distribution tests
