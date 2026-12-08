@@ -1587,7 +1587,7 @@ async def check_pcm24_fixed_filter_excerpts(call, tools, library, directory, fun
             preview = tools[f"portable_dsp_wav_preview_{effect}"]
             assert preview["annotations"]["readOnlyHint"] and "destination" not in preview["inputSchema"]["properties"]
             measure = {"source": source.name, "cutoffHz": 12000, "startFrame": 2, "frameCount": 3,
-                       "blockFrames": 4, "framesPerWindow": 2, "includeClipping": True}
+                       "blockFrames": 4, "framesPerWindow": 2, "includeClipping": True, "includeInputIdentities": True}
             Draft202012Validator(preview["inputSchema"]).validate(measure)
             directory_before = set(directory.iterdir())
             reply = await call("tools/call", {"name": preview["name"], "arguments": measure})
@@ -1597,8 +1597,31 @@ async def check_pcm24_fixed_filter_excerpts(call, tools, library, directory, fun
             command = Path(__file__).with_name(filename)
             cli = subprocess.check_output([sys.executable, "-B", command, library, source, "--preview",
                                            "--cutoff-hz", "12000", "--start-frame", "2", "--frame-count", "3",
-                                           "--block-frames", "2", "--frames-per-window", "2", "--include-clipping"])
+                                           "--block-frames", "2", "--frames-per-window", "2", "--include-clipping",
+                                           "--include-input-identities"])
             assert levels == json.loads(cli) and directory_before == set(directory.iterdir())
+            identities = levels["inputIdentities"]
+            assert identities["source"]["sha256"] == sha256(content).hexdigest()
+            assert (identities["cutoffHz"], identities["startFrame"], identities["frameCount"]) == (12000, 2, 3)
+            receipt_json = directory / f"{effect}-{encoding}-identities.json"
+            receipt_json.write_text(json.dumps(identities), encoding="utf-8")
+            bound = directory / f"{effect}-{encoding}-bound.wav"
+            await render_cli(filename, library, source, bound, "--cutoff-hz", "12000", "--block-frames", "1",
+                             "--start-frame", "2", "--frame-count", "3", "--expected-input-identities", receipt_json)
+            assert bound.read_bytes() == excerpt.read_bytes()
+            verified = directory / f"{effect}-{encoding}-bound-mcp.wav"
+            request = arguments | {"destination": verified.name, "expectedInputIdentities": identities}
+            Draft202012Validator(tool["inputSchema"]).validate(request)
+            accepted = await call("tools/call", {"name": tool["name"], "arguments": request})
+            assert not accepted.get("isError"), accepted
+            assert verified.read_bytes() == excerpt.read_bytes()
+            rejected = directory / "mismatched-fixed-preview.wav"
+            for mismatch in ({"cutoffHz": 6000}, {"startFrame": 1}):
+                reply = await call("tools/call", {"name": tool["name"], "arguments": request | {
+                    "destination": rejected.name, **mismatch,
+                }})
+                assert reply.get("isError") and not rejected.exists(), reply
+            files.update((receipt_json.name, bound.name, verified.name))
             output_samples = [int.from_bytes(pcm[i:i + 3], "little", signed=True) for i in range(0, len(pcm), 3)]
             assert (levels["startFrame"], levels["frameCount"], levels["clippedSamples"]) == (2, 3, [0])
             assert levels["sampleBits"] == 24 and levels.get("sourceContainerBits") == receipt.get("sourceContainerBits")

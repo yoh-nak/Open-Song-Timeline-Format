@@ -1756,6 +1756,8 @@ python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libporta
 
 `--describe-fixed-preview` でJSON契約を確認できます。Pythonでは `preview_low_pass_wav` と `preview_high_pass_wav`、ローカルMCPでは `portable_dsp_wav_preview_low_pass` と `portable_dsp_wav_preview_high_pass` を使います。入力PCMと、フィルター処理後に量子化したPCMのピークとRMSをチャンネルごとに返します。ローパスのカットオフが途中で変わる場合は `--cutoff-plan` と `--preview` を併用し、`--describe-preview` で契約を確認します。
 
+`--include-input-identities` を付けてプレビューすると、WAVのファイル名とSHA-256、フィルター種別、カットオフ、確定したフレーム範囲が返ります。返された `inputIdentities` をJSONファイルに保存し、書き出し時に `--expected-input-identities` で指定します。Pythonでは `include_input_identities` と `expected_input_identities`、ローカルMCPでは `includeInputIdentities` と `expectedInputIdentities` を使います。条件が一致しない場合や処理中にWAVが変わった場合は、出力を作成しません。照合するのは入力と処理設定で、ネイティブライブラリのビルドは照合対象外です。
+
 PythonからC ABIを使うWAV処理例では、宣言された音声データ長がフレーム途中で終わる入力を拒否します。たとえばステレオPCM16では1フレームに4バイト必要なため、6バイトを宣言するデータチャンクは処理前に拒否されます。入力ファイルを保持し、出力ファイルは作成しません。ヘッダーの毎秒バイト数と1フレームのバイト数も照合します。拡張形式のPCM16と3バイト格納PCM24は格納幅と有効ビット数が一致する必要があります。24-in-32は32ビットの格納幅に24有効ビットを認めます。
 
 <a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>

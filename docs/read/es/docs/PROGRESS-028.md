@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2742
+[Todos los registros](PROGRESS.md) · 2701–2743
+
+<a id="固定フィルターのプレビューとwav書き出しを照合"></a>
+## Vincular la vista previa de un filtro fijo con la exportación WAV
+
+La vista previa puede devolver el SHA-256 del WAV de entrada, el filtro, la frecuencia de corte y el intervalo para compararlos al exportar. Si el archivo o los ajustes difieren, la salida no se publica y el escritor vuelve a comprobar el origen justo antes de publicarla.
 
 <a id="portable-dspの固定フィルターで処理前後の音量を測定"></a>
 ## Medir los niveles antes y después de un filtro fijo de Portable DSP

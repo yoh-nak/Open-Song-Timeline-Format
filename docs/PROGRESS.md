@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定フィルターのプレビューとWAV書き出しを照合
+
+プレビューから入力WAVのSHA-256、フィルター種別、カットオフ、フレーム範囲を取得し、書き出し時に照合できるようにした。設定や素材が違う場合は出力せず、処理後の公開直前にも素材が変わっていないことを確認する。
+
 ## Portable DSPの固定フィルターで処理前後の音量を測定
 
 固定ローパスとハイパスをファイルに書き出す前に、入力と処理後のピーク、RMS、クリップ数を確認できるようにした。CLIとローカルMCPで区間や測定窓を指定でき、フィルターは区間より前の音声も処理する。

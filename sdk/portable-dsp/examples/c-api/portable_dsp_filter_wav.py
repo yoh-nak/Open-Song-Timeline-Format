@@ -3,14 +3,32 @@
 
 import argparse
 import json
+import operator
 from pathlib import Path
 import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
+from pcm16_wav import (
+    DEFAULT_BLOCK_FRAMES, _open_pcm_wav, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav,
+    resolve_pcm_frame_range,
+)
 from portable_dsp_biquad import Biquad
 from portable_dsp_native import ABI_VERSION
-from portable_dsp_pcm_preview import describe_pcm_plan_preview
+from portable_dsp_pcm_preview import describe_pcm_plan_preview, measure_pcm_plan
+from portable_dsp_wav_identity import check_measurement_stamp, read_measurement_json, wav_snapshot
+
+
+def _fixed_cutoff_identity_schema(filter_name):
+    def object_schema(properties):
+        return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
+
+    source = object_schema({"name": {"type": "string", "minLength": 1},
+                            "byteLength": {"type": "integer", "minimum": 1},
+                            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}})
+    frames = {"type": "integer", "minimum": 0}
+    return object_schema({"source": source, "filter": {"const": filter_name},
+                          "cutoffHz": {"type": "number", "exclusiveMinimum": 0},
+                          "startFrame": frames, "frameCount": frames})
 
 
 def describe_cutoff_wav(name, description, native_feature):
@@ -23,6 +41,7 @@ def describe_cutoff_wav(name, description, native_feature):
     descriptor["inputSchema"]["properties"].update(
         startFrame=frames | {"description": "First source frame to write. Defaults to zero."},
         frameCount=frames | {"description": "Number of frames to write. Defaults to the remaining frames."},
+        expectedInputIdentities=_fixed_cutoff_identity_schema(native_feature),
     )
     descriptor["outputSchema"]["properties"].update(startFrame=frames, frameCount=frames)
     descriptor["outputSchema"]["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
@@ -54,16 +73,57 @@ def prepare_designed_biquad(library_path, *, design, settings):
     return prepare
 
 
-def process_designed_biquad_wav(library_path, source, destination, *, design, settings, block_frames,
-                                start_frame=None, frame_count=None):
+def process_designed_biquad_wav(library_path, source, destination, *, design, settings, block_frames):
     prepare = prepare_designed_biquad(library_path, design=design, settings=settings)
-    return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
-                                     start_frame=start_frame, frame_count=frame_count)
+    return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
 
 
 def describe_fixed_cutoff_preview(renderer, *, name, filter_name):
-    return describe_pcm_plan_preview(renderer, name=name, plan_fields=("cutoffHz",),
-                                     description=f"Measure WAV peak and RMS before and after a fixed {filter_name} filter.")
+    descriptor = describe_pcm_plan_preview(renderer, name=name, plan_fields=("cutoffHz",),
+                                             description=f"Measure WAV peak and RMS before and after a fixed {filter_name} filter.")
+    descriptor["inputSchema"]["properties"]["includeInputIdentities"] = {"type": "boolean", "default": False}
+    descriptor["outputSchema"]["properties"]["inputIdentities"] = renderer["inputSchema"]["properties"]["expectedInputIdentities"]
+    return descriptor
+
+
+def _fixed_cutoff_identity(source, filter_name, cutoff_hz, first, count):
+    return {"source": source, "filter": filter_name, "cutoffHz": cutoff_hz, "startFrame": first, "frameCount": count}
+
+
+def render_fixed_cutoff(source, destination, *, prepare, filter_name, cutoff_hz, block_frames,
+                        start_frame, frame_count, expected_input_identities):
+    inspect_staged = None
+    if expected_input_identities is not None:
+        source = Path(source)
+        stamp, identity = wav_snapshot(source)
+        with _open_pcm_wav(source, (2, 3, 4)) as (wav, _, _, _):
+            first, count = resolve_pcm_frame_range(wav.getnframes(), start_frame, frame_count)
+        if (expected_input_identities != _fixed_cutoff_identity(identity, filter_name, cutoff_hz, first, count)
+                or any(type(expected_input_identities[key]) is bool for key in ("cutoffHz", "startFrame", "frameCount"))):
+            raise ValueError("The WAV, filter, cutoff or frame range does not match the preview input identities.")
+
+        def inspect_staged(_output):
+            check_measurement_stamp(source, stamp, operation="fixed filter render")
+
+    result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
+                                        start_frame=start_frame, frame_count=frame_count, inspect_staged=inspect_staged)
+    return result | {"cutoffHz": cutoff_hz}
+
+
+def preview_fixed_cutoff(source, *, prepare, filter_name, cutoff_hz, block_frames, frames_per_window,
+                         include_clipping, start_frame, frame_count, include_input_identities):
+    source = Path(source)
+    snapshot = wav_snapshot(source) if include_input_identities else None
+    result = measure_pcm_plan(source, prepare=prepare, block_frames=operator.index(block_frames),
+                              frames_per_window=frames_per_window, include_clipping=include_clipping,
+                              start_frame=start_frame, frame_count=frame_count)
+    if snapshot is not None:
+        stamp, identity = snapshot
+        check_measurement_stamp(source, stamp, operation="fixed filter preview")
+        result["inputIdentities"] = _fixed_cutoff_identity(
+            identity, filter_name, cutoff_hz, result.get("startFrame", 0), result.get("frameCount", result["sourceFrames"]),
+        )
+    return result
 
 
 def run_centered_wav_cli(description, describe, process, argv=None):
@@ -126,14 +186,14 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, fixed_previ
     parser.add_argument("--preview", action="store_true", help="Measure the filter without writing a WAV.")
     parser.add_argument("--frames-per-window", type=int)
     parser.add_argument("--include-clipping", action="store_true")
+    parser.add_argument("--include-input-identities", action="store_true",
+                        help="Return the identities of the WAV, filter settings and selection.")
+    parser.add_argument("--expected-input-identities", type=Path,
+                        help="Require the inputIdentities JSON object returned by a preview.")
     if preview is not None:
         if argv == ["--describe-preview"]:
             print(json.dumps(preview[0]()))
             return
-        parser.add_argument("--include-input-identities", action="store_true",
-                            help="Return the identities of the WAV, cutoff plan and selection.")
-        parser.add_argument("--expected-input-identities", type=Path,
-                            help="Require the inputIdentities JSON object returned by a preview.")
     options = parser.parse_args(argv)
     if options.describe:
         parser.error("--describe must be used on its own")
@@ -148,14 +208,11 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, fixed_previ
         parser.error("--preview takes no destination")
     if not measure and options.destination is None:
         parser.error("a destination is required for rendering")
-    if not measure and (options.frames_per_window is not None or options.include_clipping):
+    if not measure and (options.frames_per_window is not None or options.include_clipping or options.include_input_identities):
         parser.error("measurement options require --preview")
+    if measure and options.expected_input_identities:
+        parser.error("--expected-input-identities requires rendering")
     use_plan = plan is not None and options.cutoff_plan is not None
-    if preview is not None:
-        if options.include_input_identities and (not measure or not use_plan):
-            parser.error("--include-input-identities requires --preview and --cutoff-plan")
-        if options.expected_input_identities and (measure or options.cutoff_plan is None):
-            parser.error("--expected-input-identities requires rendering with --cutoff-plan")
     settings = {}
     selection = {"start_frame": options.start_frame, "frame_count": options.frame_count}
     if retune is not None and (options.change_frame is not None or options.target_cutoff_hz is not None):
@@ -165,8 +222,8 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, fixed_previ
             parser.error("Use --cutoff-plan to preview a cutoff change.")
         process = retune[1]
         settings = {"change_frame": options.change_frame, "target_cutoff_hz": options.target_cutoff_hz}
-        if any(value is not None for value in selection.values()):
-            parser.error("Use --cutoff-plan to combine a cutoff change with frame selection.")
+        if options.expected_input_identities or any(value is not None for value in selection.values()):
+            parser.error("Use --cutoff-plan to combine a cutoff change with frame selection or input identities.")
     try:
         if use_plan:
             if settings:
@@ -179,13 +236,13 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, fixed_previ
             measure_filter = fixed_preview[1]
             if use_plan:
                 measure_filter = preview[1]
-                settings["include_input_identities"] = options.include_input_identities
             result = measure_filter(options.library, options.source, cutoff_hz=options.cutoff_hz,
                                     block_frames=options.block_frames, frames_per_window=options.frames_per_window,
-                                    include_clipping=options.include_clipping, **settings)
+                                    include_clipping=options.include_clipping,
+                                    include_input_identities=options.include_input_identities, **settings)
         else:
-            if preview is not None and options.expected_input_identities:
-                expected = json.loads(options.expected_input_identities.read_text(encoding="utf-8"))
+            if options.expected_input_identities:
+                expected = read_measurement_json(options.expected_input_identities)
                 if not isinstance(expected, dict):
                     raise ValueError("Expected an inputIdentities JSON object.")
                 settings["expected_input_identities"] = expected

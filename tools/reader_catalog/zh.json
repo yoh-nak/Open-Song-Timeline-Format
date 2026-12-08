@@ -1,4 +1,7 @@
 {
+  "An export can require the source WAV identity, filter, cutoff and frame range from a fixed-filter preview. The CLI, Python and local MCP apply the same checks. The writer also checks the source again before publishing the output.": "导出可以要求使用固定滤波预览所记录的源 WAV 标识、滤波器、截止频率和帧范围。CLI、Python 和本地 MCP 执行相同的检查，写入器也会在发布输出前再次检查源文件。",
+  "プレビューから入力WAVのSHA-256、フィルター種別、カットオフ、フレーム範囲を取得し、書き出し時に照合できるようにした。設定や素材が違う場合は出力せず、処理後の公開直前にも素材が変わっていないことを確認する。": "预览可以返回输入 WAV 的 SHA-256、滤波器、截止频率和帧范围，以便导出时核对。如果源文件或设置不一致，将不发布输出。写入器还会在发布前立即检查源文件是否发生变化。",
+  "固定フィルターのプレビューとWAV書き出しを照合": "将固定滤波预览与 WAV 导出关联",
   "Fixed low-pass and high-pass previews measure before and after peak and RMS with optional frame windows and clipping counts. Python, CLI and local MCP can request a preview without specifying a destination.": "固定低通和高通的预览可测量处理前后的峰值与 RMS，并可选用帧窗口和削波计数。Python、CLI 和本地 MCP 均可在不指定输出路径时请求预览。",
   "Measure a fixed filter before export": "导出前测量固定滤波器",
   "Portable DSPの固定フィルターで処理前後の音量を測定": "测量 Portable DSP 固定滤波前后的电平",

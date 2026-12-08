@@ -1681,6 +1681,8 @@ python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libporta
 
 `--describe-fixed-preview` prints the JSON contract for either filter. Python callers can use `preview_low_pass_wav` or `preview_high_pass_wav`. The local MCP tools are `portable_dsp_wav_preview_low_pass` and `portable_dsp_wav_preview_high_pass`. They return peak and RMS per channel for the input PCM and for the quantized PCM that the filter would write. For a varying low-pass cutoff, pass `--cutoff-plan` with `--preview` and use `--describe-preview` for the plan-specific contract.
 
+Add `--include-input-identities` to the preview to receive the WAV name and SHA-256, filter, cutoff and resolved frame range. Save the returned `inputIdentities` object to a JSON file and pass it as `--expected-input-identities` when rendering. Python uses `include_input_identities` and `expected_input_identities`, and local MCP uses `includeInputIdentities` and `expectedInputIdentities`. A mismatch or a source change during rendering leaves the destination unpublished. The identity covers the source and filter settings. It does not identify the native library build.
+
 The Python C ABI WAV examples reject inputs whose declared audio data length ends inside a frame. For example, stereo PCM16 requires four bytes per frame, so a data chunk declaring six bytes is rejected before rendering. The input is kept and no output is published. The format header must also declare the correct byte rate and frame size. Extensible PCM16 and packed PCM24 require all container bits to be valid. The 24-in-32 input profile permits 24 valid bits in a 32-bit container.
 
 #### Discover and apply the WAV low-pass over MCP

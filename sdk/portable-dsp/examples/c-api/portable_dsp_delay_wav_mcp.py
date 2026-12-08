@@ -89,13 +89,15 @@ def available_operations(library):
     cutoff_fields = {"cutoff_hz": "cutoffHz"}
     range_fields = {"start_frame": "startFrame", "frame_count": "frameCount"}
     fixed_cutoff_fields = cutoff_fields | range_fields
-    preview_fields = fixed_cutoff_fields | {"frames_per_window": "framesPerWindow", "include_clipping": "includeClipping"}
+    fixed_render_fields = fixed_cutoff_fields | {"expected_input_identities": "expectedInputIdentities"}
+    preview_fields = fixed_cutoff_fields | {"frames_per_window": "framesPerWindow", "include_clipping": "includeClipping",
+                                          "include_input_identities": "includeInputIdentities"}
     center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"}
     for processor, extra_symbols, describe, process, fields in (
-        ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, fixed_cutoff_fields),
+        ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, fixed_render_fields),
         ("low_pass", (), describe_low_pass_preview, preview_low_pass_wav, preview_fields),
         ("biquad", ("portable_dsp_c_design_first_order_high_pass",), describe_high_pass_wav, process_high_pass_wav,
-         fixed_cutoff_fields),
+         fixed_render_fields),
         ("biquad", ("portable_dsp_c_design_first_order_high_pass",), describe_high_pass_preview, preview_high_pass_wav,
          preview_fields),
         ("biquad", ("portable_dsp_c_design_peaking_eq",), describe_peaking_eq_wav, process_peaking_eq_wav,

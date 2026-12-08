@@ -1756,6 +1756,8 @@ python examples/c-api/portable_dsp_high_pass_wav.py ./c-abi-install/lib/libporta
 
 `--describe-fixed-preview` 显示 JSON 契约。Python 使用 `preview_low_pass_wav` 或 `preview_high_pass_wav`，本地 MCP 使用 `portable_dsp_wav_preview_low_pass` 或 `portable_dsp_wav_preview_high_pass`。两种接口都返回输入 PCM 和滤波后量化 PCM 的逐声道峰值与 RMS。低通截止频率有变化时，将 `--cutoff-plan` 与 `--preview` 一起使用，并通过 `--describe-preview` 查看契约。
 
+预览时添加 `--include-input-identities`，即可取得 WAV 文件名和 SHA-256、滤波器类型、截止频率及解析后的帧范围。将返回的 `inputIdentities` 对象保存为 JSON 文件，导出时通过 `--expected-input-identities` 指定。Python 使用 `include_input_identities` 和 `expected_input_identities`，本地 MCP 使用 `includeInputIdentities` 和 `expectedInputIdentities`。参数不一致或处理期间源文件发生变化时，不会发布输出。标识涵盖输入与滤波设置，原生库构建不在核对范围内。
+
 通过 Python 使用 C ABI 的 WAV 示例会拒绝声明的音频数据长度在帧中间结束的输入。例如，立体声 PCM16 每帧需要四字节，因此在渲染前会拒绝声明为六字节的数据块。输入文件会保留，且不会生成输出文件。格式头中声明的字节率和帧大小也必须正确。扩展格式的 PCM16 和紧凑 PCM24 要求容器中的所有位均有效。24-in-32 输入允许在 32 位容器中使用 24 个有效位。
 
 <a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>

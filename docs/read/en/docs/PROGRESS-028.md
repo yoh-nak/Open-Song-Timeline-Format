@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2742
+[All entries](PROGRESS.md) · 2701–2743
+
+<a id="固定フィルターのプレビューとwav書き出しを照合"></a>
+## Match a fixed-filter preview to the WAV export
+
+A preview can return the input WAV SHA-256, filter, cutoff and frame range for comparison at export. The destination is left unpublished if the source or settings differ, and the writer checks again for source changes immediately before publishing.
 
 <a id="portable-dspの固定フィルターで処理前後の音量を測定"></a>
 ## Measure levels before and after a fixed Portable DSP filter

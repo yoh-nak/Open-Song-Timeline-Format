@@ -12,7 +12,9 @@ from pcm16_wav import (
     DEFAULT_BLOCK_FRAMES, _open_pcm_wav, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav,
     resolve_pcm_frame_range,
 )
-from portable_dsp_filter_wav import describe_cutoff_wav, describe_fixed_cutoff_preview, run_cutoff_wav_cli
+from portable_dsp_filter_wav import (
+    describe_cutoff_wav, describe_fixed_cutoff_preview, preview_fixed_cutoff, render_fixed_cutoff, run_cutoff_wav_cli,
+)
 from portable_dsp_low_pass import OnePoleLowPass
 from portable_dsp_native import ABI_VERSION
 from portable_dsp_pcm_preview import describe_pcm_plan_preview, measure_pcm_plan
@@ -44,13 +46,13 @@ def describe_low_pass_wav():
 
 
 def process_low_pass_wav(library_path, source, destination, *, cutoff_hz, block_frames=DEFAULT_BLOCK_FRAMES,
-                         start_frame=None, frame_count=None):
+                         start_frame=None, frame_count=None, expected_input_identities=None):
     cutoff_hz = float(cutoff_hz)
-    result = process_pcm16_or_pcm24_wav(
+    return render_fixed_cutoff(
         source, destination, prepare=partial(OnePoleLowPass, library_path, cutoff_hz=cutoff_hz),
-        block_frames=block_frames, start_frame=start_frame, frame_count=frame_count,
+        filter_name="one-pole-low-pass", cutoff_hz=cutoff_hz, block_frames=block_frames,
+        start_frame=start_frame, frame_count=frame_count, expected_input_identities=expected_input_identities,
     )
-    return result | {"cutoffHz": cutoff_hz}
 
 
 def describe_low_pass_preview():
@@ -59,10 +61,15 @@ def describe_low_pass_preview():
 
 
 def preview_low_pass_wav(library_path, source, *, cutoff_hz, block_frames=DEFAULT_BLOCK_FRAMES,
-                         frames_per_window=None, include_clipping=False, start_frame=None, frame_count=None):
-    return measure_pcm_plan(source, prepare=partial(OnePoleLowPass, library_path, cutoff_hz=float(cutoff_hz)),
-                            block_frames=operator.index(block_frames), frames_per_window=frames_per_window,
-                            include_clipping=include_clipping, start_frame=start_frame, frame_count=frame_count)
+                         frames_per_window=None, include_clipping=False, start_frame=None, frame_count=None,
+                         include_input_identities=False):
+    cutoff_hz = float(cutoff_hz)
+    return preview_fixed_cutoff(
+        source, prepare=partial(OnePoleLowPass, library_path, cutoff_hz=cutoff_hz),
+        filter_name="one-pole-low-pass", cutoff_hz=cutoff_hz, block_frames=block_frames,
+        frames_per_window=frames_per_window, include_clipping=include_clipping,
+        start_frame=start_frame, frame_count=frame_count, include_input_identities=include_input_identities,
+    )
 
 
 def describe_low_pass_retune_wav():

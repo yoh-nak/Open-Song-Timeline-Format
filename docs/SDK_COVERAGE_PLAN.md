@@ -728,6 +728,8 @@ Fixed-cutoff low-pass now accepts the same range. Windows checks compare both fi
 
 Fixed low-pass and high-pass previews measure before and after peak and RMS with optional frame windows and clipping counts. Python, CLI and local MCP can request a preview without specifying a destination. [Measure a fixed filter before export](../sdk/portable-dsp/README.md#measure-a-fixed-filter-before-export)
 
+An export can require the source WAV identity, filter, cutoff and frame range from a fixed-filter preview. The CLI, Python and local MCP apply the same checks. The writer also checks the source again before publishing the output.
+
 The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes. [Gain plan audio and measurements](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 The phrase audition example can render one selected track with its saved Portable DSP gain lane. It checks Production Session channel ownership and leaves dry audition available. [Audition a track with its saved gain lane](MUSIC_GENERATION_ENGINE.md#audition-a-track-with-its-saved-gain-lane)

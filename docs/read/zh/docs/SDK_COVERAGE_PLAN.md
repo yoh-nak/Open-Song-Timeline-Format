@@ -733,6 +733,8 @@ Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间�
 
 固定低通和高通的预览可测量处理前后的峰值与 RMS，并可选用帧窗口和削波计数。Python、CLI 和本地 MCP 均可在不指定输出路径时请求预览。 [导出前测量固定滤波器](../sdk/portable-dsp/README.md#measure-a-fixed-filter-before-export)
 
+导出可以要求使用固定滤波预览所记录的源 WAV 标识、滤波器、截止频率和帧范围。CLI、Python 和本地 MCP 执行相同的检查，写入器也会在发布输出前再次检查源文件。
+
 增益计划预览测量处理前后的峰值和 RMS，并标出阶跃以及已完成斜坡的精确帧位置。Windows 验证了不同渲染块长度下实测 SVG 一致。 [增益计划的音频和实测图](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 乐句试听示例将已保存的 Portable DSP 增益曲线应用于一个选定轨道。它会核对设备所属的 Production Session 通道，也支持输出干声。 [试听应用已保存增益曲线的轨道](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-a-track-with-its-saved-gain-lane)

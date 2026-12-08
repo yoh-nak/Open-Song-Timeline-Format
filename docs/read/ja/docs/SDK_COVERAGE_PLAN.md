@@ -733,6 +733,8 @@ Source Tick 3からランプの途中を抜粋しても、分数の開始位置�
 
 固定ローパスとハイパスのプレビューでは、処理前後のピークとRMSを測定できます。フレーム窓とクリップ数は任意です。Python、CLI、ローカルMCPのいずれからも、出力先を指定せずにプレビューできます。 [固定フィルターを出力前に測定](../sdk/portable-dsp/README.md#measure-a-fixed-filter-before-export)
 
+固定フィルターのプレビューで得た入力WAVの識別情報、フィルター種別、カットオフ、フレーム範囲を、書き出し時の必須条件にできます。CLI、Python、ローカルMCPは同じ項目を照合し、出力を公開する直前にも素材が変わっていないことを確認します。
+
 ゲイン計画のプレビューは処理前後のピークとRMSを測定し、ステップと完了したランプの正確なフレーム位置を示す。Windowsでは処理ブロック長が異なっても計測SVGが一致することを確認した。 [ゲイン計画の音声と実測図](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 フレーズの試聴例では、選んだ1トラックに保存済みのPortable DSPゲインレーンを適用できる。Production Sessionで対象チャンネルを確認し、ドライ音声も書き出せる。 [保存済みのゲインレーンでトラックを試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-a-track-with-its-saved-gain-lane)

@@ -1,4 +1,13 @@
 {
+  "portableDspFixedCutoffPreviewBinding": {
+    "status": "fixed-filter-preview-binding-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "05e2b63992579a84fa22fb3001b28549211595ec",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_low_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py"],
+    "verification": "The Windows stdio MCP WAV suite passed, including CLI and MCP export against fixed low-pass and high-pass receipts for both PCM24 encodings. Changed cutoff or range produced no output. Five high-pass tests passed including changed source bytes and a change at staged-output inspection. Fifteen low-pass tests passed with one existing runtime-specific skip.",
+    "pending": "Native library build identities are outside this input check. Hosted run 48156603818 for the preceding milestone was queued. Linux and macOS remain unverified. Formal release held.",
+    "next": "Check hosted WAV and distribution jobs, then verify that an independent program can persist and replay a fixed-filter preview and its rendered audio."
+  },
   "portableDspFixedCutoffPreview": {
     "status": "fixed-filter-wav-previews-verified-on-windows",
     "branch": "develop",

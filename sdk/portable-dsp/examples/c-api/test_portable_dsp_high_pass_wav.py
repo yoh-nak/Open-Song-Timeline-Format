@@ -6,9 +6,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import wave
 
-from portable_dsp_high_pass_wav import process_high_pass_wav
+from portable_dsp_filter_wav import process_pcm16_or_pcm24_wav
+from portable_dsp_high_pass_wav import preview_high_pass_wav, process_high_pass_wav
 
 
 class HighPassWavTests(unittest.TestCase):
@@ -78,6 +80,31 @@ class HighPassWavTests(unittest.TestCase):
         self.assertEqual(descriptor["backend"], {"abiVersion": 1, "requires": "first-order-high-pass"})
         self.assertIn("cutoffHz", descriptor["inputSchema"]["required"])
         self.assertEqual(descriptor["outputSchema"]["properties"]["tailFrames"], {"const": 0})
+
+    def test_checked_output_refuses_changed_source_and_source_changed_while_rendering(self):
+        identities = preview_high_pass_wav(library_path, self.source, cutoff_hz=12000,
+                                           include_input_identities=True)["inputIdentities"]
+        original = self.source.read_bytes()
+        changed = original[:-1] + bytes([original[-1] ^ 1])
+        destination = self.root / "bound.wav"
+        self.source.write_bytes(changed)
+        with self.assertRaisesRegex(ValueError, "does not match the preview"):
+            process_high_pass_wav(library_path, self.source, destination, cutoff_hz=12000,
+                                  expected_input_identities=identities)
+        self.source.write_bytes(original)
+
+        def change_before_publication(source, output, *, inspect_staged, **settings):
+            def inspect(path):
+                source.write_bytes(changed)
+                inspect_staged(path)
+
+            return process_pcm16_or_pcm24_wav(source, output, inspect_staged=inspect, **settings)
+
+        with patch("portable_dsp_filter_wav.process_pcm16_or_pcm24_wav", side_effect=change_before_publication):
+            with self.assertRaisesRegex(RuntimeError, "changed during the fixed filter render"):
+                process_high_pass_wav(library_path, self.source, destination, cutoff_hz=12000,
+                                      expected_input_identities=identities)
+        self.assertFalse(destination.exists())
 
 
 if __name__ == "__main__":
