@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+Las pruebas de distribución exigen sumas de curva en todos los informes automatizados, incluidas las capturas anidadas de profundidad de bits, cambio de detector y ganancia. La comparación predeterminada sigue aceptando informes históricos sin la suma.
+
 Las nuevas mediciones automatizadas incluyen el SHA-256 del plan de curva en su orden original. La verificación rechaza los cambios de curva que no coinciden con la suma. Los informes anteriores aún se pueden verificar y reproducir con sus WAV guardados.
 
 El cliente de medición pasa al motor las identidades originales de los WAV en los modos fijo y con curva. En una prueba MCP en Windows, sustituir el detector antes de renderizar impidió que se publicara la salida.

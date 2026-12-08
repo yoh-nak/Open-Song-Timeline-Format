@@ -1159,6 +1159,8 @@ The sidechain report also includes `fileIdentities` for the program, detector an
 
 Automated reports also carry `curvePlanSha256`. It covers the ordered events in `sidechain.curvePlan` with sorted JSON keys and compact UTF-8 encoding, so reformatting the report preserves the checksum. The verifier checks it before replay. Older reports without this field can still be verified against their WAVs.
 
+Use `--require-curve-digest` with `portable_dsp_compare_sidechain_measurements.py` to require this field in every automated report in a capture. The distribution workflow uses it for new captures.
+
 Verify a saved report and the three WAVs using only Python's standard library. Pass the directory holding the WAVs as the second argument. The check confirms their byte identities. The result does not attest to the measured amplitudes or the report's authorship.
 
 ```sh

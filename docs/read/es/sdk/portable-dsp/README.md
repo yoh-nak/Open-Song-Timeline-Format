@@ -1215,6 +1215,8 @@ El informe de cadena lateral incluye `fileIdentities` para la entrada, el detect
 
 Los informes automatizados también incluyen `curvePlanSha256`. La suma abarca los eventos ordenados de `sidechain.curvePlan` con claves JSON ordenadas y codificación UTF-8 compacta. Cambiar el formato del informe conserva la suma. El verificador la comprueba antes de repetir el renderizado. Los informes anteriores todavía se pueden verificar con sus WAV.
 
+Usa `--require-curve-digest` con `portable_dsp_compare_sidechain_measurements.py` para exigir este campo en todos los informes automatizados de una captura. Las pruebas de distribución lo usan con las capturas nuevas.
+
 Verifica un informe guardado y los tres WAV con la biblioteca estándar de Python. Pasa el directorio de los WAV como segundo argumento. La comprobación evalúa la identidad de los archivos byte por byte.
 
 ```sh

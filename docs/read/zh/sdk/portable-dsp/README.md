@@ -1215,6 +1215,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 带曲线的报告还记录 `curvePlanSha256`。校验值涵盖 `sidechain.curvePlan` 中按原顺序排列的事件，按键排序并使用紧凑的 UTF-8 JSON，因此重排报告格式不会改变校验值。验证器会在重新渲染前检查它。旧报告仍可使用对应的 WAV 进行验证。
 
+向 `portable_dsp_compare_sidechain_measurements.py` 传入 `--require-curve-digest`，即可要求采集目录中的每份曲线报告都包含此字段。发行测试会对新记录启用此选项。
+
 仅使用 Python 标准库即可核对保存的报告和三个 WAV。第二个参数指定 WAV 所在目录。该检查验证 WAV 的字节标识。
 
 ```sh

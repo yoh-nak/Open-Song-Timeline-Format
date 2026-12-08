@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+Distribution jobs require curve digests for all automated sidechain measurement reports, including nested bit-depth, detector handoff and gain captures. The default comparator still accepts historical reports without the digest.
+
 New automated sidechain measurements include the SHA-256 of the ordered curve plan. Verification rejects a curve changed independently of that checksum. Legacy reports still verify and replay against their saved WAVs.
 
 The sidechain measurement client passes the original WAV identities to the renderer for both fixed and curve measurements. In a Windows MCP test, replacing the detector before rendering prevented output publication.

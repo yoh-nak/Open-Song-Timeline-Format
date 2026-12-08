@@ -1,4 +1,7 @@
 {
+  "配布用の再現試験で曲線チェックサムを必須にする": "发行重放测试要求曲线校验值",
+  "配布用のサイドチェイン比較に、すべての曲線付きレポートでSHA-256を必須にするオプションを追加した。独立した各OSの配布試験と横断比較で有効にする。従来の記録は既定の比較で検証できる。": "侧链比较现在可要求每份带曲线的报告包含 SHA-256。工作流在各平台和跨平台比较中都启用此检查。默认比较仍可验证较早的记录。",
+  "Distribution jobs require curve digests for all automated sidechain measurement reports, including nested bit-depth, detector handoff and gain captures. The default comparator still accepts historical reports without the digest.": "发行测试要求所有带曲线的侧链测量报告提供校验值，包括嵌套的位深、检测输入切换和增益记录。默认比较仍接受没有曲线校验值的历史报告。",
   "保存した測定レポートで曲線も照合する": "在已保存的测量报告中核对曲线",
   "サイドチェインの曲線付き測定レポートに曲線のSHA-256を保存するようにした。保存したイベントだけを変更した場合は再レンダーの前に拒否する。曲線のチェックサムがない旧レポートでも、LinuxとWindowsの採取記録58件を再現できた。": "带曲线的侧链测量报告现在保存曲线的 SHA-256。单独更改已保存的事件会在重新渲染前被拒绝。使用没有曲线校验值的旧报告，仍复现了 Linux 和 Windows 的全部 58 个记录。",
   "New automated sidechain measurements include the SHA-256 of the ordered curve plan. Verification rejects a curve changed independently of that checksum. Legacy reports still verify and replay against their saved WAVs.": "新的自动侧链测量包含按原顺序排列的曲线计划的 SHA-256。曲线变化而校验值未随之改变时，验证会拒绝。旧报告仍可使用对应的 WAV 进行验证和重放。",

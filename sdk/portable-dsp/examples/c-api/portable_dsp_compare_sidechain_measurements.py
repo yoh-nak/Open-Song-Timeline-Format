@@ -2,6 +2,7 @@
 """Compare retained PCM16 and PCM24 sidechain measurements across runs."""
 
 import argparse
+from functools import partial
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -36,7 +37,7 @@ def _replay_report(name, report, directory, observation, library):
             raise ValueError(f"{name}: {error}") from error
 
 
-def _read_detector_handoff(directory, replay_library):
+def _read_detector_handoff(directory, replay_library, verify_wavs):
     plan = read_measurement_json(directory / "handoff-curve.json")
     if plan != {"events": [{"frame": 2, "thresholdDb": -24.082399653118497, "ratio": 4}]}:
         raise ValueError("Unexpected detector handoff automation plan.")
@@ -53,7 +54,7 @@ def _read_detector_handoff(directory, replay_library):
         for layout, channels, bits in (("stereo", 2, 24), ("mono", 1, 16)):
             name = f"{mode}-{layout}"
             report = read_measurement_json(directory / f"{name}-detector.json")
-            identities = verify_sidechain_wavs(report, directory)
+            identities = verify_wavs(report, directory)
             levels = verify_sidechain_levels(report, directory, identities)
             if (levels != {"sampleRateHz": 48000, "channels": 2, "startFrame": 0, "frames": 4, "windows": 4}
                     or [identities[role]["name"] for role in ("program", "detector", "output")]
@@ -76,9 +77,9 @@ def _read_detector_handoff(directory, replay_library):
     return observations
 
 
-def _read_pcm24_automation(directory, replay_library):
+def _read_pcm24_automation(directory, replay_library, verify_wavs):
     report = read_measurement_json(directory / "block-boundary-report.json")
-    identities = verify_sidechain_wavs(report, directory)
+    identities = verify_wavs(report, directory)
     if [identities[role]["name"] for role in ("program", "detector", "output")] != [
         "program-3.wav", "detector.wav", "block-boundary-render.wav",
     ]:
@@ -106,7 +107,7 @@ def _read_pcm24_automation(directory, replay_library):
     return {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **replay}
 
 
-def _read_detector_gain(directory, plan, replay_library):
+def _read_detector_gain(directory, plan, replay_library, verify_wavs):
     for name in ("program.wav", "detector.wav", "curve.json"):
         if (directory / name).read_bytes() != (directory.parent / name).read_bytes():
             raise ValueError(f"Detector gain capture uses a different {name}.")
@@ -120,7 +121,7 @@ def _read_detector_gain(directory, plan, replay_library):
     )
     for name, detector, gain_db, curve, expected_sample in cases:
         report = read_measurement_json(directory / f"{name}.json")
-        identities = verify_sidechain_wavs(report, directory)
+        identities = verify_wavs(report, directory)
         levels = verify_sidechain_levels(report, directory, identities)
         if ([identities[role]["name"] for role in ("program", "detector", "output")]
                 != ["program.wav", detector, f"{name}.wav"] or report["sidechain"] != {"detector": detector, **curve}
@@ -134,7 +135,7 @@ def _read_detector_gain(directory, plan, replay_library):
     return observations
 
 
-def _read_detector_gain_curve(directory, replay_library, *, variant="explicit"):
+def _read_detector_gain_curve(directory, replay_library, verify_wavs, *, variant="explicit"):
     event = {"thresholdDb": -12.041199826559248, "ratio": 2}
     expected_plan = {"events": [event | {"frame": 0, "detectorGainDb": -6.020599913279624},
                                 event | {"frame": 1, "thresholdDb": -18.06179973983887},
@@ -155,7 +156,7 @@ def _read_detector_gain_curve(directory, replay_library, *, variant="explicit"):
     output_name = f"{prefix}rendered.wav"
     plan = read_measurement_json(directory / f"{prefix}curve.json")
     report = read_measurement_json(directory / f"{prefix}report.json")
-    identities = verify_sidechain_wavs(report, directory)
+    identities = verify_wavs(report, directory)
     levels = verify_sidechain_levels(report, directory, identities)
     if (plan != expected_plan or report["sidechain"] != {"detector": "detector.wav", "curvePlan": plan}
             or report["audioResult"].get("detectorGainDb") != 6.020599913279624
@@ -204,7 +205,8 @@ def _read_library_replays(directory, producer, expected):
 def read_capture(directory, *, require_pcm24_automation=False, require_library_replays=False,
                  require_detector_handoff=False, require_detector_gain=False, require_detector_gain_curve=False,
                  require_sparse_detector_curve=False, require_split_detector_curve=False,
-                 replay_handoff_library=None, replay_library=None):
+                 require_curve_digest=False, replay_handoff_library=None, replay_library=None):
+    verify_wavs = partial(verify_sidechain_wavs, require_curve_digest=require_curve_digest)
     plan_path = directory / "curve.json"
     plan = read_measurement_json(plan_path)
     source = _read_pcm16(directory / "program.wav", 2)
@@ -218,7 +220,7 @@ def read_capture(directory, *, require_pcm24_automation=False, require_library_r
     for kind, output_name, left_at_change in (("fixed", "sidechain-measured.wav", 8192),
                                               ("automated", "sidechain-curve-measured.wav", 2048)):
         report = read_measurement_json(directory / f"{kind}.json")
-        identities = verify_sidechain_wavs(report, directory)
+        identities = verify_wavs(report, directory)
         if [identities[role]["name"] for role in ("program", "detector", "output")] != [
             "program.wav", "detector.wav", output_name,
         ]:
@@ -241,25 +243,25 @@ def read_capture(directory, *, require_pcm24_automation=False, require_library_r
     summary = {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **observations}
     pcm24 = directory / "pcm24-automation"
     if require_pcm24_automation or pcm24.exists():
-        automation = _read_pcm24_automation(pcm24, replay_library)
+        automation = _read_pcm24_automation(pcm24, replay_library, verify_wavs)
         summary["pcm24Automation"] = automation
         expected_replays["pcm24-automation"] = {field: value for field, value in automation.items() if field != "curveSha256"}
     handoff = directory / "linked-stereo-detector"
     if require_detector_handoff or replay_handoff_library is not None or handoff.exists():
-        summary["detectorHandoff"] = _read_detector_handoff(handoff, replay_handoff_library or replay_library)
+        summary["detectorHandoff"] = _read_detector_handoff(handoff, replay_handoff_library or replay_library, verify_wavs)
         for mode in ("fixed", "automated"):
             expected_replays[f"handoff-{mode}"] = summary["detectorHandoff"][f"{mode}-stereo"]
     gain_directory = directory / "detector-gain"
     if require_detector_gain and not gain_directory.is_dir():
         raise ValueError("Missing required detector-gain capture.")
     if gain_directory.exists():
-        summary["detectorGain"] = _read_detector_gain(gain_directory, plan, replay_library)
+        summary["detectorGain"] = _read_detector_gain(gain_directory, plan, replay_library, verify_wavs)
         expected_replays.update(summary["detectorGain"])
     gain_curve = directory / "detector-gain-curve"
     if (require_detector_gain_curve or require_sparse_detector_curve or require_split_detector_curve) and not gain_curve.is_dir():
         raise ValueError("Missing required detector-gain-curve capture.")
     if gain_curve.exists():
-        summary["detectorGainCurve"] = _read_detector_gain_curve(gain_curve, replay_library)
+        summary["detectorGainCurve"] = _read_detector_gain_curve(gain_curve, replay_library, verify_wavs)
         expected_replays["gain-curve"] = summary["detectorGainCurve"]
         for variant, required, summary_key in (("sparse", require_sparse_detector_curve, "sparseDetectorGainCurve"),
                                                ("split", require_split_detector_curve, "splitDetectorGainCurve")):
@@ -268,7 +270,7 @@ def read_capture(directory, *, require_pcm24_automation=False, require_library_r
             if required or any(path.exists() for path in variant_files):
                 if not all(path.is_file() for path in variant_files):
                     raise ValueError(f"Missing required {variant} detector gain curve files.")
-                summary[summary_key] = _read_detector_gain_curve(gain_curve, replay_library, variant=variant)
+                summary[summary_key] = _read_detector_gain_curve(gain_curve, replay_library, verify_wavs, variant=variant)
                 expected_replays[f"gain-curve-{variant}"] = summary[summary_key]
                 if output.read_bytes() != (gain_curve / "rendered.wav").read_bytes():
                     raise ValueError(f"The {variant} detector gain curve output differs from the explicit curve output.")
@@ -306,6 +308,7 @@ def main():
     parser.add_argument("--require-detector-gain-curve", action="store_true", help="Require the frame-addressed detector gain capture")
     parser.add_argument("--require-sparse-detector-curve", action="store_true", help="Require the sparse gain curve and explicit comparison")
     parser.add_argument("--require-split-detector-curve", action="store_true", help="Require the same-frame split gain curve and explicit comparison")
+    parser.add_argument("--require-curve-digest", action="store_true", help="Require a verified SHA-256 in every automated report")
     replay_options = parser.add_mutually_exclusive_group()
     replay_options.add_argument("--replay-handoff-library", type=Path,
                                 help="Re-render every handoff report with this local Portable DSP C ABI library")
@@ -339,6 +342,7 @@ def main():
                                     require_detector_gain_curve=options.require_detector_gain_curve,
                                     require_sparse_detector_curve=options.require_sparse_detector_curve,
                                     require_split_detector_curve=options.require_split_detector_curve,
+                                    require_curve_digest=options.require_curve_digest,
                                     replay_handoff_library=replay_library if options.replay_handoff_library else None,
                                     replay_library=replay_library if options.replay_library else None)
             producer = observed.get("producer")

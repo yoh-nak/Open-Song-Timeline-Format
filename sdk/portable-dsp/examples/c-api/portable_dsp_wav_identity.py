@@ -105,7 +105,7 @@ def read_sidechain_producer(path):
     return producer
 
 
-def verify_sidechain_wavs(report, directory):
+def verify_sidechain_wavs(report, directory, *, require_curve_digest=False):
     roles = ("program", "detector", "output")
     identities = report.get("fileIdentities") if isinstance(report, dict) else None
     if not isinstance(identities, dict) or identities.keys() != set(roles):
@@ -125,6 +125,8 @@ def verify_sidechain_wavs(report, directory):
             raise ValueError(f"The report refers to a different {role} WAV.")
     if "curvePlanSha256" in report:
         _verify_curve_identity(report)
+    elif require_curve_digest and "curvePlan" in report["sidechain"]:
+        raise ValueError("Missing required sidechain curve SHA-256.")
     for role in roles:
         expected = identities[role]
         _, actual = wav_snapshot(directory / expected["name"])

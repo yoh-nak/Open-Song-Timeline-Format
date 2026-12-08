@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2649
+[Todos los registros](PROGRESS.md) · 2601–2650
+
+<a id="配布用の再現試験で曲線チェックサムを必須にする"></a>
+## Exigir sumas de comprobación de las curvas en las pruebas de distribución
+
+La comparación de cadena lateral puede exigir SHA-256 en todos los informes automatizados. El flujo lo activa en cada plataforma y en la comparación entre plataformas. La comparación predeterminada aún permite verificar las capturas anteriores.
 
 <a id="保存した測定レポートで曲線も照合する"></a>
 ## Comprobar la curva en el informe de medición guardado

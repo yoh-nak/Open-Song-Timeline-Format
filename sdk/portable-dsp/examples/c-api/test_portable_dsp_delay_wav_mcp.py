@@ -25,7 +25,7 @@ from jsonschema import Draft202012Validator
 import portable_dsp_delay_inspect_mcp as comparison_client
 from portable_dsp_native import load_library
 from portable_dsp_sidechain_fixture import write_sidechain_fixture
-from portable_dsp_wav_identity import native_binary_identity
+from portable_dsp_wav_identity import native_binary_identity, verify_sidechain_wavs
 
 
 def record_sidechain_producer(directory, source_commit, library, inspector):
@@ -2071,6 +2071,7 @@ def check_saved_sidechain_report(report, directory, *, expected_levels=None):
     saved.write_text(json.dumps(report), encoding="utf-8")
     checked = json.loads(subprocess.check_output([*command, saved, directory], timeout=15))
     assert checked["verifiedFileIdentities"] == report["fileIdentities"]
+    assert verify_sidechain_wavs(report, directory, require_curve_digest=True) == report["fileIdentities"]
     assert checked["verifiedLevels"] == (expected_levels or {
         "sampleRateHz": 48000, "channels": 2, "startFrame": 0, "frames": 3, "windows": 3,
     })
@@ -2096,6 +2097,13 @@ def check_saved_sidechain_report(report, directory, *, expected_levels=None):
         rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
         assert rejected.returncode == 1 and not rejected.stdout and f"audioResult {field}".encode() in rejected.stderr
     if "curvePlan" in report["sidechain"]:
+        legacy = {name: value for name, value in report.items() if name != "curvePlanSha256"}
+        try:
+            verify_sidechain_wavs(legacy, directory, require_curve_digest=True)
+        except ValueError as error:
+            assert "Missing required sidechain curve SHA-256" in str(error), error
+        else:
+            raise AssertionError("Strict verification accepted an automated report without a curve digest.")
         wrong_audio = report["audioResult"] | {"eventCount": report["audioResult"]["eventCount"] + 1}
         mismatched.write_text(json.dumps(report | {"audioResult": wrong_audio}), encoding="utf-8")
         rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)

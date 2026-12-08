@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 配布用の再現試験で曲線チェックサムを必須にする
+
+配布用のサイドチェイン比較に、すべての曲線付きレポートでSHA-256を必須にするオプションを追加した。独立した各OSの配布試験と横断比較で有効にする。従来の記録は既定の比較で検証できる。
+
 ## 保存した測定レポートで曲線も照合する
 
 サイドチェインの曲線付き測定レポートに曲線のSHA-256を保存するようにした。保存したイベントだけを変更した場合は再レンダーの前に拒否する。曲線のチェックサムがない旧レポートでも、LinuxとWindowsの採取記録58件を再現できた。

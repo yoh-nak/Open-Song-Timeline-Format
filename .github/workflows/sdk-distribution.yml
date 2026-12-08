@@ -1045,6 +1045,7 @@ jobs:
           python -S "$work/c-consumer/portable_dsp_compare_sidechain_measurements.py" \
             --require-pcm24-automation --require-detector-handoff --require-detector-gain --require-library-replays \
             --require-detector-gain-curve --require-sparse-detector-curve --require-split-detector-curve \
+            --require-curve-digest \
             --require-source-commit "$GITHUB_SHA" "$evidence"
       - uses: actions/upload-artifact@v4
         with:
@@ -1291,6 +1292,7 @@ jobs:
           python -S sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py `
             --require-pcm24-automation --require-detector-handoff --require-detector-gain --require-library-replays `
             --require-detector-gain-curve --require-sparse-detector-curve --require-split-detector-curve `
+            --require-curve-digest `
             --require-source-commit $env:GITHUB_SHA $directory
       - uses: actions/upload-artifact@v4
         with:
@@ -1330,6 +1332,7 @@ jobs:
             --require-detector-gain-curve \
             --require-sparse-detector-curve \
             --require-split-detector-curve \
+            --require-curve-digest \
             --require-library-replays \
             --replay-library "$RUNNER_TEMP/sidechain-replay-build/libportable_dsp_c.so" \
             --require-source-commit "$GITHUB_SHA" \

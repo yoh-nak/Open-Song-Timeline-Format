@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2649
+[All entries](PROGRESS.md) · 2601–2650
+
+<a id="配布用の再現試験で曲線チェックサムを必須にする"></a>
+## Require curve checksums in distribution replay tests
+
+The sidechain comparison can now require SHA-256 in every automated report. The workflow enables it both on individual platforms and in the cross-platform comparison. The default comparison can still verify older captures.
 
 <a id="保存した測定レポートで曲線も照合する"></a>
 ## Verify the curve in the saved measurement report

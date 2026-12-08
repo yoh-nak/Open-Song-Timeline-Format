@@ -1,4 +1,13 @@
 {
+  "portableDspDistributionCurveDigest": {
+    "status": "required-curve-digests-verified-in-fresh-windows-capture",
+    "branch": "develop",
+    "baseCommit": "033c2150450c20fe1eb665bc4e0f877cdf42e4b4",
+    "source": [".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", "sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "The complete Windows WAV/MCP suite produced a fresh capture that passed with every curve digest required. Strict mode accepted eight curve reports and rejected a missing digest in the nested split report. Default verification accepted historical captures. Four-language reader checks passed.",
+    "pending": "The updated hosted workflow, macOS cross-platform evidence and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the workflow jobs for the new commit and compare the retained evidence across Linux, Windows and macOS once the jobs complete."
+  },
   "portableDspSavedCurveDigest": {
     "status": "saved-curve-digest-and-legacy-replay-verified-on-windows",
     "branch": "develop",

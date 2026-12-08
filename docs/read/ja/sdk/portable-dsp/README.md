@@ -1215,6 +1215,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 曲線付きレポートには `curvePlanSha256` も記録します。`sidechain.curvePlan` のイベント順を保ち、JSONのキーを並べ替えて空白を省いたUTF-8表現で計算するため、レポートの整形で値は変わりません。再レンダーの前にこの値を確認します。この項目を持たない旧レポートも、対応するWAVを使って検証できます。
 
+採取したすべての曲線付きレポートにこの項目を必須とするには、`portable_dsp_compare_sidechain_measurements.py` に `--require-curve-digest` を指定します。配布試験では新しい記録にこのオプションを使います。
+
 保存したレポートと3つのWAVをPythonの標準ライブラリだけで照合できます。第2引数にはWAVを置いたディレクトリを指定します。照合の対象はWAVのバイト列です。
 
 ```sh
