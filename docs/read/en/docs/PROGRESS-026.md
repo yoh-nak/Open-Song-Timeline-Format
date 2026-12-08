@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2598
+[All entries](PROGRESS.md) · 2501–2599
+
+<a id="サイドチェイン曲線を3つのosで照合する"></a>
+## Compare sidechain curves across three operating systems
+
+Compare saved changes and output PCM at 48 kHz and 44.1 kHz in the distribution check.
 
 <a id="保存済みサイドチェインの再生証跡を持ち運ぶ"></a>
 ## Make saved sidechain replay evidence portable

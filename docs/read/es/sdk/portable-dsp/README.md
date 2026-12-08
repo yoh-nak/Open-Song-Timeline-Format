@@ -4086,6 +4086,8 @@ El mismo comando comprueba la colocación nativa a 44,1 kHz. El detector mono em
 
 Usa `--export-automation DIRECTORY` para guardar las pruebas de reproducción. Las dos carpetas por frecuencia contienen `source.ostfp`, `curve.json` y `output.f32le`. Con `--verify-automation DIRECTORY`, el mismo script usa un host y módulo CLAP para reabrir cada paquete en un proceso nuevo y comparar sus eventos y su PCM. La verificación utiliza el SDK de TypeScript compilado.
 
+La comparación de distribución exige ambas frecuencias. Compara los fotogramas de cambio, el umbral y la relación, y comprueba el PCM con la tolerancia entre plataformas.
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サイドチェイン曲線を3つのOSで照合する
+
+配布時の比較で、48 kHzと44.1 kHzの保存済み変更点と出力PCMを照合する。
+
 ## 保存済みサイドチェインの再生証跡を持ち運ぶ
 
 OSTFP、フレームごとの変更と出力PCMを記録し、別のCLAPプロセスで開き直して照合する。

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2598
+[Todos los registros](PROGRESS.md) · 2501–2599
+
+<a id="サイドチェイン曲線を3つのosで照合する"></a>
+## Comparar curvas de cadena lateral en tres sistemas operativos
+
+La comprobación de distribución compara los cambios guardados y el PCM de salida a 48 kHz y 44,1 kHz.
 
 <a id="保存済みサイドチェインの再生証跡を持ち運ぶ"></a>
 ## Hacer portátiles las pruebas de reproducción de la cadena lateral

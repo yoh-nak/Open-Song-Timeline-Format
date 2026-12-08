@@ -1,4 +1,6 @@
 {
+  "サイドチェイン曲線を3つのOSで照合する": "Compare sidechain curves across three operating systems",
+  "配布時の比較で、48 kHzと44.1 kHzの保存済み変更点と出力PCMを照合する。": "Compare saved changes and output PCM at 48 kHz and 44.1 kHz in the distribution check.",
   "保存済みサイドチェインの再生証跡を持ち運ぶ": "Make saved sidechain replay evidence portable",
   "OSTFP、フレームごとの変更と出力PCMを記録し、別のCLAPプロセスで開き直して照合する。": "Record the OSTFP, frame-aligned changes and output PCM, and verify them in a fresh CLAP process.",
   "44.1 kHzの素材配置とサイドチェイン曲線を同時に照合する": "Verify native placement with saved sidechain curves at 44.1 kHz",

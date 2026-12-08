@@ -1,4 +1,13 @@
 {
+  "savedClapSidechainAutomationPlatformComparison": {
+    "status": "saved-sidechain-automation-platform-comparison-wired-and-verified-with-windows-builds",
+    "branch": "develop",
+    "baseCommit": "ecfa359e2898c836cf85fc7ae4216c2885a66f77",
+    "source": [".github/workflows/sdk-distribution.yml", "examples/sdk/tools-editing/compare_clap_sidechain_platforms.py", "examples/sdk/tools-editing/check_clap_sidechain_evidence.py", "docs/PROGRESS.md"],
+    "verification": "The comparator matched LLVM and MSVC Windows saved automation exports at both rates. The MSVC archive replay also ran in fresh CLAP processes. Negative comparisons rejected a modified 44.1 kHz ratio and a missing automation export. The previous run 48016776486 passed the Windows validator, Linux and macOS CLAP jobs and the previous cross-platform check.",
+    "pending": "The new three-platform automation report and independent DAW replay remain pending. Formal release held.",
+    "next": "Inspect the portable-dsp-clap-cross-platform job after push. Download the comparison JSON and confirm savedAutomation44100 and savedAutomation48000 record every platform's archive identity, ordered events and PCM comparison."
+  },
   "savedClapSidechainAutomationEvidence": {
     "status": "saved-sidechain-curve-export-and-independent-native-replay-verified-on-windows",
     "branch": "develop",

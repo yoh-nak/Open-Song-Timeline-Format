@@ -4086,6 +4086,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 用 `--export-automation DIRECTORY` 保存回放证据。两个采样率目录各包含 `source.ostfp`、`curve.json` 和 `output.f32le`。使用同一脚本，传入 CLAP 参考宿主和模块并指定 `--verify-automation DIRECTORY`，即可在新进程中重新打开每个 OSTFP 并核对事件与 PCM。验证使用已构建的 TypeScript SDK。
 
+发行验证会比较两种采样率下的变更帧位置、阈值和压缩比，并检查输出 PCM 是否在跨平台容差内。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

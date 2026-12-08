@@ -33,6 +33,28 @@ def identity(data):
     return {"byteLength": len(data), "sha256": sha256(data).hexdigest()}
 
 
+def read_saved_sidechain_automation_evidence(directory, sample_rate):
+    evidence = directory / str(sample_rate)
+    saved = evidence / "source.ostfp"
+    output = evidence / "output.f32le"
+    receipt = json.loads((evidence / "curve.json").read_bytes())
+    frames = receipt["frames"]
+    if (receipt["format"] != "OSTF-CLAP-Saved-Sidechain-Curve-1" or receipt["sampleRate"] != sample_rate
+            or type(frames) is not int or not 1 <= frames <= 8192):
+        raise ValueError("Invalid saved sidechain evidence header")
+    if saved.stat().st_size > LIMITS.max_archive_bytes:
+        raise ValueError("Saved sidechain OSTFP exceeds the archive limit")
+    archive = saved.read_bytes()
+    if receipt["archive"] != identity(archive):
+        raise ValueError("Saved sidechain OSTFP identity differs from the evidence")
+    if output.stat().st_size != frames * 8:
+        raise ValueError("Saved sidechain PCM length differs from the evidence")
+    pcm = output.read_bytes()
+    if receipt["capture"] != {"encoding": "float32le-interleaved", "channels": 2, **identity(pcm)}:
+        raise ValueError("Saved sidechain PCM identity or layout differs from the evidence")
+    return receipt, archive, pcm
+
+
 def pcm_layout(channels, sample_rate=RATE):
     return {"sampleRate": sample_rate, "channelLayout": "mono" if channels == 1 else "stereo-lr"}
 

@@ -300,7 +300,7 @@ bind_ostfp_production_wave(source: bytes | bytearray, expected: ArtifactIdentity
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L65) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L1024)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_production_audio.py#L65) · [操作约定](../../API_REFERENCE.md#bind-the-original-production-wav) · [调用示例](../../../../../../examples/sdk/tools-editing/check_clap_sidechain_parameter.py#L1010)
 
 ## CandidateAudioCompRenderReference
 

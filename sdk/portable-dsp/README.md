@@ -3939,6 +3939,8 @@ The same command also checks native placement at 44.1 kHz. The mono detector sta
 
 Use `--export-automation DIRECTORY` to save replay evidence. The two rate directories contain `source.ostfp`, `curve.json` and `output.f32le`. Run the same script with `--verify-automation DIRECTORY` and a CLAP reference host and module to reopen each archive in a fresh process and compare the event plan and PCM. The TypeScript SDK must be built for verification.
 
+The distribution comparison requires both sample rates. It compares frame offsets, threshold and ratio values and checks the rendered PCM within the cross-platform tolerance.
+
 <a id="clap-sidechain-controls"></a>
 
 ### Automate and save the sidechain settings

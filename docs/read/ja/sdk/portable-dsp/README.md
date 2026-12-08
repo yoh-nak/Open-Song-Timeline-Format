@@ -4086,6 +4086,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 `--export-automation DIRECTORY` で再生証跡を保存できます。サンプルレートごとのフォルダーに `source.ostfp`、`curve.json`、`output.f32le` が入ります。同じスクリプトにCLAP参照ホストとモジュールを渡し、`--verify-automation DIRECTORY` を指定すると、別プロセスでOSTFPを開き直し、イベントの配置とPCMを照合します。検証にはビルド済みのTypeScript SDKを使います。
 
+配布時のプラットフォーム間比較では両方のサンプルレートを必須とします。変更フレーム、しきい値、レシオを照合し、出力PCMはプラットフォーム間の許容誤差内かを確認します。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

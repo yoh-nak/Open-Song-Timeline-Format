@@ -9,7 +9,8 @@ import struct
 from zipfile import ZipFile
 
 from check_clap_sidechain_evidence import (
-    PRODUCTION, identity, read_verified_native_detector, verify_host_capture_receipt, verify_saved_reopen,
+    NATIVE_CLAP_RATES, PRODUCTION, identity, read_saved_sidechain_automation_evidence, read_verified_native_detector,
+    verify_host_capture_receipt, verify_saved_reopen,
     verify_native_host_reopen,
 )
 
@@ -106,9 +107,18 @@ def read_platform(directory):
             )
             # Each adapter reopened the exact archive on its own platform. ZIP bytes can differ across platforms.
             native_inputs[stage] = {key: value for key, value in request.items() if key != "openedArchive"}
+    automation = {}
+    automation_root = directory / "sidechain-automation"
+    if automation_root.exists():
+        for rate in NATIVE_CLAP_RATES:
+            receipt, archive, output = read_saved_sidechain_automation_evidence(automation_root, rate)
+            stage = f"savedAutomation{rate}"
+            archives[stage] = archive
+            pcm[stage] = output
+            automation[stage] = {key: receipt[key] for key in ("sampleRate", "frames", "channelId", "deviceId", "events")}
     return {"frames": frames, "inputs": [before["inputs"], after["inputs"]], "referenceBinaries": before["reference"],
             "host": capture["host"], "archives": archives, "pcm": pcm, "nativeDetectorInputs": native_inputs,
-            "nativeAdapterReceipts": receipts}
+            "nativeAdapterReceipts": receipts, "savedAutomation": automation}
 
 
 def compare_pcm(reference, candidate, label):
@@ -122,7 +132,7 @@ def compare_pcm(reference, candidate, label):
 
 
 def compare_platforms(platforms, *, require_native_regions=False, require_tempo_change=False, require_fractional=False,
-                      require_native_reopen=False, require_native_44100=False):
+                      require_native_reopen=False, require_native_44100=False, require_saved_automation=False):
     reference_label, reference_dir = platforms[0]
     reference = read_platform(reference_dir)
     native = reference["nativeDetectorInputs"]
@@ -136,6 +146,9 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
         raise ValueError(f"{reference_label}: missing native adapter reopen evidence")
     if require_native_44100 and "nativeAdapter44100" not in native:
         raise ValueError(f"{reference_label}: missing native 44.1 kHz adapter reopen evidence")
+    automation = reference["savedAutomation"]
+    if require_saved_automation and not automation:
+        raise ValueError(f"{reference_label}: missing saved sidechain automation evidence")
     platforms_evidence = {}
     for label, directory in platforms:
         candidate = reference if label == reference_label else read_platform(directory)
@@ -144,6 +157,8 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
         if candidate_native.keys() != native.keys():
             raise ValueError(f"{label}: inconsistent multi-Region detector evidence across exports")
         assert candidate_native == native, (label, "multi-Region detector input identity differs")
+        if candidate["savedAutomation"] != automation:
+            raise ValueError(f"{label}: saved sidechain automation events or target differ across exports")
         audio = {}
         for stage, archive in candidate["archives"].items():
             assert comparable_members(archive) == comparable_members(reference["archives"][stage]), (label, stage)
@@ -157,6 +172,8 @@ def compare_platforms(platforms, *, require_native_regions=False, require_tempo_
               "frames": reference["frames"], "platforms": platforms_evidence}
     for stage, inputs in native.items():
         result[stage + "Inputs"] = inputs
+    if automation:
+        result["savedAutomation"] = automation
     return result
 
 
@@ -171,13 +188,16 @@ def main():
                         help="require the separate native adapter capture from every platform")
     parser.add_argument("--require-native-44100", action="store_true",
                         help="require the separate 44.1 kHz native adapter capture from every platform")
+    parser.add_argument("--require-saved-automation", action="store_true",
+                        help="require saved sidechain automation evidence at 44.1 and 48 kHz from every platform")
     args = parser.parse_args()
     platforms = [(label, Path(path)) for label, path in args.platform]
     if len(platforms) < 2 or len({label for label, _ in platforms}) != len(platforms) or args.output.exists():
         parser.error("provide distinct labels for at least two exports and a new output file")
     result = compare_platforms(platforms, require_native_regions=args.require_native_regions,
                                require_tempo_change=args.require_tempo_change, require_fractional=args.require_fractional,
-                               require_native_reopen=args.require_native_reopen, require_native_44100=args.require_native_44100)
+                               require_native_reopen=args.require_native_reopen, require_native_44100=args.require_native_44100,
+                               require_saved_automation=args.require_saved_automation)
     with args.output.open("x", encoding="utf-8") as report:
         json.dump(result, report, indent=2)
         report.write("\n")
@@ -197,6 +217,8 @@ def main():
     if "nativeAdapter44100Inputs" in result:
         native_frames = result["nativeAdapter44100Inputs"]["frames"]
         print(f"Compared 44.1 kHz adapter requests and {native_frames} reopened stereo frames across {len(platforms)} platform exports.")
+    if "savedAutomation" in result:
+        print(f"Compared saved sidechain events and PCM at 44.1 and 48 kHz across {len(platforms)} platform exports.")
 
 
 if __name__ == "__main__":

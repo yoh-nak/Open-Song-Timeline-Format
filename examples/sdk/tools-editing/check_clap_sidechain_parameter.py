@@ -27,7 +27,7 @@ from ostf_sdk import (
 )
 from check_clap_sidechain_evidence import (
     NATIVE_OBSERVATION_LAYOUT, SAVED_PROCESSOR, check_pcm, identity, inspect_inputs, pack_stereo, pcm_layout,
-    save_replay_evidence, verify_native_detector_evidence, verify_saved_reopen,
+    read_saved_sidechain_automation_evidence, save_replay_evidence, verify_native_detector_evidence, verify_saved_reopen,
 )
 from immediate_parameter_replay import make_typed_request
 from native_plugin_state_package import (
@@ -401,23 +401,9 @@ def check_saved_sidechain_curve(command, directory, compare_js, *, sample_rate=4
 
 def verify_saved_sidechain_automation(command, directory):
     for sample_rate in (48_000, 44_100):
-        evidence = directory / str(sample_rate)
-        saved = evidence / "source.ostfp"
-        output = evidence / "output.f32le"
-        receipt = json.loads((evidence / "curve.json").read_bytes())
+        receipt, _, pcm = read_saved_sidechain_automation_evidence(directory, sample_rate)
+        saved = directory / str(sample_rate) / "source.ostfp"
         frames = receipt["frames"]
-        if (receipt["format"] != "OSTF-CLAP-Saved-Sidechain-Curve-1" or receipt["sampleRate"] != sample_rate
-                or type(frames) is not int or not 1 <= frames <= 8192):
-            raise ValueError("Invalid saved sidechain evidence header")
-        if saved.stat().st_size > LIMITS.max_archive_bytes or receipt["archive"] != identity(saved.read_bytes()):
-            raise ValueError("Saved sidechain OSTFP identity differs from the evidence")
-        if output.stat().st_size != frames * 8:
-            raise ValueError("Saved sidechain PCM length differs from the evidence")
-        pcm = output.read_bytes()
-        if receipt["capture"] != {
-            "encoding": "float32le-interleaved", "channels": 2, **identity(pcm),
-        }:
-            raise ValueError("Saved sidechain PCM identity or layout differs from the evidence")
         replayed = replay_saved_sidechain_curve_js(
             saved, command, receipt["channelId"], receipt["deviceId"], frames, sample_rate,
         )

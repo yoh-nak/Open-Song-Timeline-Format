@@ -371,6 +371,11 @@ jobs:
           name: portable-dsp-clap-sidechain-host-run
           path: ${{ runner.temp }}/portable-dsp-clap/sidechain-evidence/sidechain-host-run/
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-clap-sidechain-automation
+          path: ${{ runner.temp }}/portable-dsp-clap/sidechain-evidence/sidechain-automation/
+          if-no-files-found: error
 
   portable-dsp-clap-validator:
     runs-on: windows-2022
@@ -631,6 +636,10 @@ jobs:
           path: ${{ runner.temp }}/sidechain-platforms/linux/sidechain-host-run
       - uses: actions/download-artifact@v4
         with:
+          name: portable-dsp-clap-sidechain-automation
+          path: ${{ runner.temp }}/sidechain-platforms/linux/sidechain-automation
+      - uses: actions/download-artifact@v4
+        with:
           name: macos-clap-sidechain-evidence
           path: ${{ runner.temp }}/sidechain-platforms/macos
       - uses: actions/download-artifact@v4
@@ -642,6 +651,7 @@ jobs:
           work="$RUNNER_TEMP/sidechain-platforms"
           python -B examples/sdk/tools-editing/compare_clap_sidechain_platforms.py "$work/comparison.json" \
             --require-native-regions --require-tempo-change --require-fractional --require-native-reopen --require-native-44100 \
+            --require-saved-automation \
             --platform linux "$work/linux" --platform macos "$work/macos" --platform windows "$work/windows"
       - uses: actions/upload-artifact@v4
         with:
