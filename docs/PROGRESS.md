@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolの配置直前と直後のプロセス終了を検証
+
+別プロセスを版ディレクトリへの移動直前と直後に終了させた。Windowsでは旧版をどちらの場合も検出でき、新版は移動後だけ検出できた。どちらの場合もロックが残った。書き込み元が停止した試験専用ルートでロックを外し、パッケージの内容を照合した。
+
 ## OSTF Toolのインストール中断後に配置状態を照合
 
 確認済みの内容と照合し、準備済み、配置済み、競合、配置なし、ロックありを区別できるようにした。確認中はパッケージを移動せず、既存のロックを保持する。Windowsでインストーラーの参考試験9件が通った。

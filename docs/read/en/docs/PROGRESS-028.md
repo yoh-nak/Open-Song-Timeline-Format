@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2755
+[All entries](PROGRESS.md) · 2701–2756
+
+<a id="ostf-toolの配置直前と直後のプロセス終了を検証"></a>
+## Verify installer process exit immediately before and after an OSTF Tool is installed
+
+A separate process exited immediately before and immediately after moving the package to its version directory. On Windows both cases retained discovery of the older version, and only the second exposed the new version. The lock remained in both cases. The test removed the lock in its isolated root after the writer had exited, then checked the package contents.
 
 <a id="ostf-toolのインストール中断後に配置状態を照合"></a>
 ## Inspect OSTF Tool installation after an interruption

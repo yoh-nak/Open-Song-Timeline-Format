@@ -1,4 +1,6 @@
 {
+  "OSTF Toolの配置直前と直後のプロセス終了を検証": "Verify installer process exit immediately before and after an OSTF Tool is installed",
+  "別プロセスを版ディレクトリへの移動直前と直後に終了させた。Windowsでは旧版をどちらの場合も検出でき、新版は移動後だけ検出できた。どちらの場合もロックが残った。書き込み元が停止した試験専用ルートでロックを外し、パッケージの内容を照合した。": "A separate process exited immediately before and immediately after moving the package to its version directory. On Windows both cases retained discovery of the older version, and only the second exposed the new version. The lock remained in both cases. The test removed the lock in its isolated root after the writer had exited, then checked the package contents.",
   "OSTF Toolのインストール中断後に配置状態を照合": "Inspect OSTF Tool installation after an interruption",
   "確認済みの内容と照合し、準備済み、配置済み、競合、配置なし、ロックありを区別できるようにした。確認中はパッケージを移動せず、既存のロックを保持する。Windowsでインストーラーの参考試験9件が通った。": "The example checks the reviewed package identity and distinguishes a ready stage, an installed copy, a conflict, absent copies and an existing lock. It moves no package files and keeps existing locks in place. All nine installer example tests passed on Windows.",
   "保持していたパッケージの内容が元の確認記録と一致する場合、同じ検索ルートに復元できるようにした。固定版のプロジェクト参照とローカル承認はそのまま使える。別ルートからの復元、内容が変わったパッケージ、同じ版の配置がある場合の上書きは拒否する。": "Restore a Tool version retired from discovery",

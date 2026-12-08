@@ -1,4 +1,7 @@
 {
+  "A subprocess test exits immediately before and immediately after the version rename. Discovery still finds the older version in both cases. It finds the new version only after rename. The test checks the remaining lock and removes it only after the sole writer has exited in the disposable test root, then checks the reviewed package identity.": "子进程测试分别在将安装包移到版本目录之前和之后立即退出。两种情况下均能发现旧版本，只有完成移动后才能发现新版本。测试会检查残留的锁，等临时根目录中唯一的写入进程退出后才移除锁，然后核对安装包是否与已审核的包匹配。",
+  "OSTF Toolの配置直前と直後のプロセス終了を検証": "验证 OSTF Tool 安装前后的进程退出",
+  "別プロセスを版ディレクトリへの移動直前と直後に終了させた。Windowsでは旧版をどちらの場合も検出でき、新版は移動後だけ検出できた。どちらの場合もロックが残った。書き込み元が停止した試験専用ルートでロックを外し、パッケージの内容を照合した。": "测试进程分别在将安装包移到版本目录之前和之后立即退出。在 Windows 上，两种情况下均可发现旧版本，只有移动后才能发现新版本。两种情况下锁均保留。测试在隔离的根目录中等待写入进程退出，移除锁并核对安装包内容。",
   "After an interrupted install, call": "安装中断后，调用",
   "Run python examples/sdk/tools-editing/test_publish_staged_tool.py -v. The draft installer validates a package in a staging directory and checks its reviewed identity again before renaming it to the version directory in the same Tool folder. Scans skip staged packages. Cooperating installers use a publication lock. The tests cover changed content, an occupied version path, a busy lock and stages from another root. Native installer integration and durability after power loss remain open.": "运行 python examples/sdk/tools-editing/test_publish_staged_tool.py -v。参考安装程序在暂存目录中验证安装包，再次核对已审核的包标识后，将其移到同一个工具目录下的版本目录。扫描会跳过暂存安装包。协作的安装程序使用发布锁。测试涵盖内容变更、版本路径已占用、锁已存在和暂存目录位于其他根目录等情况。原生安装程序集成和断电后的持久性仍待验证。",
   "a matching installed copy.": "表示已安装的副本匹配。",

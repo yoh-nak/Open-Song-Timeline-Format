@@ -2,6 +2,8 @@
 
 import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -30,6 +32,50 @@ def populate_stage(root, version):
 
 
 class PublishStagedToolTests(unittest.TestCase):
+    def test_process_exit_at_either_side_of_rename_preserves_the_package(self):
+        child = """
+import json
+import os
+from pathlib import Path
+import sys
+from publish_staged_tool import publish_stage
+
+root, tool, version, stage, target, reviewed, bounds, phase = json.loads(sys.argv[1])
+rename = Path.rename
+
+def stop_during_rename(source, destination):
+    if phase == 'after':
+        rename(source, destination)
+    os._exit(41)
+
+Path.rename = stop_during_rename
+publish_stage(root, tool, version, stage, tuple(target), reviewed, **bounds)
+"""
+        for phase in ("before", "after"):
+            with self.subTest(phase=phase), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                older = install(root, "1.0.0")
+                previous_bytes = older.read_bytes()
+                stage, approved = populate_stage(root, "1.2.0")
+                args = (root, TOOL, "1.2.0", stage, TARGET, approved)
+                encoded = json.dumps([str(root), TOOL, "1.2.0", str(stage), TARGET, approved, BOUNDS, phase])
+                process = subprocess.run([sys.executable, "-c", child, encoded], cwd=Path(__file__).resolve().parent,
+                                         capture_output=True, timeout=15)
+                self.assertEqual(process.returncode, 41, process.stderr.decode(errors="replace"))
+                self.assertEqual(inspect_publication(*args, **BOUNDS), "publication-busy")
+                candidates = scan_roots([root], target=TARGET)["candidates"]
+                versions = [candidate["version"] for candidate in candidates]
+                self.assertEqual(versions, ["1.0.0"] if phase == "before" else ["1.0.0", "1.2.0"])
+                self.assertEqual(older.read_bytes(), previous_bytes)
+
+                # In this temporary root the sole process has exited and there are no other writers.
+                (stage.parent / ".publish-lock").unlink()
+                expected = "ready-to-publish" if phase == "before" else "published"
+                self.assertEqual(inspect_publication(*args, **BOUNDS), expected)
+                if phase == "before":
+                    publish_stage(*args, **BOUNDS)
+                    self.assertEqual(inspect_publication(*args, **BOUNDS), "published")
+
     def test_inspection_distinguishes_staging_and_completed_publication(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2755
+[Todos los registros](PROGRESS.md) · 2701–2756
+
+<a id="ostf-toolの配置直前と直後のプロセス終了を検証"></a>
+## Verificar la salida del proceso antes y después de instalar una OSTF Tool
+
+El proceso terminó justo antes y justo después del traslado al directorio de versión. En Windows el escaneo encontró la versión anterior en ambos casos y la nueva solo después del traslado. El bloqueo permaneció en los dos casos. La prueba retiró el bloqueo tras la salida del proceso en una raíz aislada y comprobó el contenido del paquete.
 
 <a id="ostf-toolのインストール中断後に配置状態を照合"></a>
 ## Comprobar la instalación de una OSTF Tool tras una interrupción

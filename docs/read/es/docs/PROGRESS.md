@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2701–2755](PROGRESS-028.md) | — | Comprobar la instalación de una OSTF Tool tras una interrupción |
+| [2701–2756](PROGRESS-028.md) | — | Verificar la salida del proceso antes y después de instalar una OSTF Tool |
 | [2601–2700](PROGRESS-027.md) | — | Guardar Core y su referencia en la misma revisión del host |
 | [2501–2600](PROGRESS-026.md) | — | Reproducir en Linux proyectos de cadena lateral de otros sistemas |
 | [2401–2500](PROGRESS-025.md) | — | Conservar una pista mono conectada a un bus estéreo al editar una Visit |

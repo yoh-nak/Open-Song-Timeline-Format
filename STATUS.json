@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftPublicationProcessExit": {
+    "status": "publication-process-exit-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "810d47c2317ad0c436fdf58e6bfe3db4ca124649",
+    "source": ["examples/sdk/tools-editing/test_publish_staged_tool.py"],
+    "verification": "Ten installer tests passed on Windows. A separate process exited without cleanup immediately before or after the version rename. Discovery retained the older version in both cases and included the new version only after rename. The parent confirmed the old descriptor bytes, the surviving lock, and the reviewed identity after removing the marker in the isolated test root. The pre-rename case could then publish successfully.",
+    "pending": "Linux and macOS results for this test depend on the hosted installer test step. Concurrent recovery, native installers and power-loss durability remain unverified. Formal release held.",
+    "next": "Check hosted interruption results and prototype a process-owned lock that is released on exit, with explicit handling for the existing marker."
+  },
   "toolsDiscoveryDraftPublicationInspection": {
     "status": "publication-inspection-verified-in-windows-fixtures",
     "branch": "develop",
