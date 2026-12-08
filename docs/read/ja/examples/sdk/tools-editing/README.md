@@ -1536,3 +1536,7 @@ CIでの記録と再検証では、`--source-commit` に完全なGit SHAを渡�
 OSTFPがアーカイブサイズの上限を超えた時点で読み込みを止めます。SDKが展開サイズの上限内でパッケージを検証してから、メンバーを比較します。素材を差し替えてダイジェストを更新しても、元の素材とバイトが異なれば照合は失敗します。
 
 [OSTF Tools編集プロファイル](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+<a id="inspect-a-mixed-format-project-inventory"></a>
+### 複数形式のプロジェクト一覧を調べる
+
+python examples/sdk/tools-editing/test_global_mix_inventory.py -v を実行する。Python参考実装は一つのプロジェクトスナップショットからトラック、プラグイン配置、ルーティング、許可済みParameter Catalogを結び付ける。フィクスチャにはInstrument、Audio、Return、Bus、Masterの各トラック、VST3・CLAP・AUの識別子、並列経路と循環を含む。限られた権限で閲覧すると対象外のトラック、機器、経路は現れない。カタログが一致しないと一覧の返却を拒否する。フィクスチャはネイティブプラグインを読み込まず、ホストの情報を供給する。

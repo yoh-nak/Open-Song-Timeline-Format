@@ -1536,3 +1536,7 @@ CI 采集与复核均通过 `--source-commit` 传入完整的 Git SHA。离线�
 OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在解包大小限制内验证包之后，检查器才比较成员。即使替换素材的摘要已更新，只要字节与测试文件不一致，检查就会失败。
 
 [OSTF 工具编辑个人资料](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+<a id="inspect-a-mixed-format-project-inventory"></a>
+### 检查包含不同格式的项目清单
+
+运行 python examples/sdk/tools-editing/test_global_mix_inventory.py -v。Python 参考实现从同一项目快照组合轨道、插件位置、路由和已授权的 Parameter Catalog。测试包含乐器、音频、返回、总线和主轨道，以及 VST3、CLAP、AU 标识、并行路径和路由循环。受限视图隐藏未获准的轨道、设备和路径，目录不匹配时拒绝返回结果。测试由模拟宿主提供数据，不加载原生插件。

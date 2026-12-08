@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mix Controlのトラック横断一覧を試作
+
+単一のプロジェクト改訂から、トラック、機器の挿入順、接続、既存Parameter CatalogをまとめるPython参考実装を追加した。複数形式の機器、Return・Bus・Master、並列経路と循環、接続ごとの閲覧範囲をフィクスチャで確認した。
+
 ## インストーラー終了時にOSTF Toolの配置ロックを解放
 
 参考インストーラーはOSのファイルロックを使う。別プロセスでの同時操作を拒否し、所有プロセス終了後は準備済みと配置済みを再照合できる。旧方式のマーカーが残っている場合は処理を保留する。

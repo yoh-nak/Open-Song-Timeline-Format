@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2757
+[Todos los registros](PROGRESS.md) · 2701–2758
+
+<a id="global-mix-controlのトラック横断一覧を試作"></a>
+## Prototipo del inventario de pistas de Global Mix Control
+
+La referencia Python reúne pistas, orden de inserción, conexiones y catálogos en una revisión del proyecto. La prueba cubre varios formatos, retorno, bus y máster, rutas paralelas, un ciclo y la visibilidad por conexión.
 
 <a id="インストーラー終了時にostf-toolの配置ロックを解放"></a>
 ## Liberar el bloqueo de instalación de una OSTF Tool al salir el instalador

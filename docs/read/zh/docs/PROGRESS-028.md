@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2757
+[全部记录](PROGRESS.md) · 2701–2758
+
+<a id="global-mix-controlのトラック横断一覧を試作"></a>
+## 试作 Global Mix Control 的跨轨道清单
+
+Python 参考实现汇总单一项目修订中的轨道、插件插入顺序、连接和现有 Parameter Catalog。测试涵盖多个插件格式、返回轨、总线、主轨、并行路径、循环以及连接对应的访问范围。
 
 <a id="インストーラー終了時にostf-toolの配置ロックを解放"></a>
 ## 安装程序退出时释放 OSTF Tool 安装锁

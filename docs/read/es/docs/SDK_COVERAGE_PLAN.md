@@ -6,6 +6,15 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+<a id="global-mix-control-development-plan"></a>
+## Plan de desarrollo de Global Mix Control
+
+Parameter Catalog describe una instancia autorizada, Project Sync aporta la revisión del proyecto y Production Session describe las rutas guardadas. La fase 1 recibe una captura del anfitrión en una única revisión. La referencia Python proyecta las pistas, plug-ins y conexiones permitidos y valida los catálogos existentes. El anfitrión real debe capturar pistas, rutas y orden de la cadena en su ruta de control y obtener catálogos con los mismos permisos. El siguiente paso es conectar un adaptador de referencia y una RPC de lectura opcional, con comprobaciones posteriores en TypeScript, anfitriones nativos y MCP. El esquema y los nombres de las capacidades siguen en borrador.
+
+La fase 2 añade selección por tipo de pista y rol musical, y prepara lotes con revisiones explícitas de la instancia y del catálogo. La propuesta contiene valores anteriores y nuevos, motivo, evidencia y diagnósticos por destino. La vista previa es de solo lectura. El anfitrión vuelve a validar al aplicar e informa del éxito completo, rechazo o resultado parcial con las restauraciones fallidas. Un lote confirmado ocupa una sola entrada de Deshacer. Los ID semánticos compartidos requieren tipos, unidades y conversiones compatibles. Los roles declarados tienen prioridad sobre las inferencias registradas con fuente y confianza.
+
+La fase 3 negocia la inserción, eliminación, reordenación, bypass, presets y restauración como capacidades independientes de la escritura de parámetros. Portable DSP puede ofrecer un procesador mediante un adaptador compatible. La fase 4 utiliza evidencia de Score, MIDI, audio y rutas para sugerir roles y mezclas. Studio y los DAW independientes controlan la enumeración, las rutas, el procesamiento, la aprobación, la reproducción y Deshacer. El SDK comparte los contratos de intercambio y validación. Las identidades VST3, CLAP y AU de la prueba no acreditan capacidades nativas. AAX queda fuera de este alcance.
+
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 
 La audición con una curva de ganancia guardada verifica la vista previa MCP y la exportación WAV igual que los planes de corte. El cliente devuelve el pico y el RMS junto al plan guardado.

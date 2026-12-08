@@ -1536,3 +1536,7 @@ Las dos exportaciones también deben abrirse con el lector de la edición del SD
 El verificador interrumpe la lectura de un OSTFP en cuanto supera el límite de tamaño del archivo. Compara los miembros solo después de que el SDK haya validado el paquete dentro del límite de tamaño expandido. Un recurso de reemplazo con resúmenes actualizados se rechaza si sus bytes difieren de los del archivo de prueba.
 
 [OSTF herramientas para editar perfiles](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+<a id="inspect-a-mixed-format-project-inventory"></a>
+### Inspeccionar un inventario con varios formatos
+
+Ejecuta python examples/sdk/tools-editing/test_global_mix_inventory.py -v. La referencia Python reúne pistas, posiciones de plug-ins, rutas y catálogos autorizados en una captura. La prueba contiene pistas de instrumento, audio, retorno, bus y máster, identidades VST3, CLAP y AU, rutas paralelas y un ciclo. La vista restringida oculta pistas, dispositivos y rutas sin permiso. Un catálogo incoherente impide devolver la vista. La prueba proporciona datos de anfitrión sin cargar plug-ins nativos.

@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixInventoryPhase1": {
+    "status": "scoped-python-reference-projection-verified",
+    "branch": "develop",
+    "baseCommit": "35d482fcc2cb871c80439c659a513b2b9e628072",
+    "source": ["examples/sdk/tools-editing/global_mix_inventory.py", "examples/sdk/tools-editing/test_global_mix_inventory.py", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "Two Windows tests joined fixture tracks, placements, routing and authorized Catalogs. Checked insertion order, instance identity, same-product isolation, mixed VST3/CLAP/AU identities, parallel output, sidechain and cyclic routes, resource visibility, duplicate IDs and stale or inconsistent Catalog rejection.",
+    "pending": "Phase 1 Python reference only. Live host enumeration, vendor metadata, state capabilities, external endpoints, routing ports, RPC, TypeScript/C++ parity and independent DAW adapters are pending. Phases 2–4 are design only. Formal release held.",
+    "next": "Capture one live snapshot from the reference host on its serialized control path and add an opt-in authorized inventory request."
+  },
   "toolsDiscoveryDraftPublicationGuard": {
     "status": "reference-publication-lock-releases-on-process-exit-on-windows",
     "branch": "develop",

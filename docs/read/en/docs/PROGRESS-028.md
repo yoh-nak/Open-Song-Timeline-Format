@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2757
+[All entries](PROGRESS.md) · 2701–2758
+
+<a id="global-mix-controlのトラック横断一覧を試作"></a>
+## Prototype the project-wide Global Mix Control inventory
+
+The Python reference joins tracks, plug-in chain order, connections and existing Parameter Catalogs at one project revision. The fixture checks multiple formats, return, bus and master tracks, parallel paths, a routing cycle and per-connection visibility.
 
 <a id="インストーラー終了時にostf-toolの配置ロックを解放"></a>
 ## Release the OSTF Tool installation lock when the installer exits

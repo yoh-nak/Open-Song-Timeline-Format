@@ -1,5 +1,13 @@
 # SDK coverage plan / SDK対応範囲計画
 
+## Global Mix Control development plan
+
+The existing Parameter Catalog describes one authorized instance, Project Sync supplies the project revision, and Production Session describes saved routing. Phase 1 adds a host-supplied live snapshot at one project revision. The Python reference projects the granted tracks, plug-ins and connections and validates the existing catalogs. A live host still needs to capture tracks, routing and chain order on its control path and supply catalog snapshots using the same authorization. The next step is a live reference adapter and an optional read RPC, followed by parity checks for TypeScript, native hosts and MCP. The snapshot schema and host capability names remain draft decisions.
+
+Phase 2 adds selection by host track type and musical role, then proposes a batch against explicit instance and catalog revisions. The proposal carries before and after values, the reason, evidence and per-target diagnostics. Preview is read-only. The host revalidates on Apply and reports full success, rejection, or a partial outcome with any failed restoration. A committed batch gets one host Undo entry. Shared semantic IDs require compatible type, unit and conversion. Host-declared roles take precedence over separately recorded inference with source and confidence.
+
+Phase 3 negotiates chain insertion, removal, ordering, bypass, preset and state restoration as capabilities separate from parameter writes. Portable DSP can supply a processor through a host adapter when the corresponding capability exists. Phase 4 adds evidence from Score, MIDI, audio and routing for role suggestions and mix proposals. Studio and independent DAWs own enumeration, routing, processing, approvals, playback and Undo. The common SDK holds the interchange and validation contracts. VST3, CLAP and AU identity in the fixture establishes no native host capabilities. AAX stays outside this adapter scope.
+
 The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.
 
 Saved gain-lane auditions use the same checked MCP preview and WAV export flow as cutoff auditions. The client returns the measured peak and RMS alongside the saved gain plan.

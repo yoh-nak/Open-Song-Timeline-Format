@@ -41,6 +41,8 @@ jobs:
         run: python examples/sdk/tools-editing/test_discovered_tool_approval.py -v
       - name: Verify staged Tool publication in a disposable root
         run: python examples/sdk/tools-editing/test_publish_staged_tool.py -v
+      - name: Verify project-wide inventory projection and authorization
+        run: python examples/sdk/tools-editing/test_global_mix_inventory.py -v
       - name: Build the TypeScript host dependency
         run: |
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund

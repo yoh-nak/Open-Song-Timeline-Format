@@ -1469,3 +1469,6 @@ Both exports must also open in the SDK edition reader. It checks OSTFP ZIP layou
 The checker stops reading an OSTFP as soon as it exceeds the archive size limit. It compares members only after the SDK has validated the package within the expanded size limit. A valid replacement asset with updated digests still fails if its bytes differ from the fixture.
 
 [OSTF Tools Editing Profile](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+### Inspect a mixed-format project inventory
+
+Run python examples/sdk/tools-editing/test_global_mix_inventory.py -v. The Python reference joins host-provided tracks, plug-in placements, routing and authorized Parameter Catalogs from one project snapshot. The fixture includes instrument, audio, return, bus and master tracks, VST3, CLAP and AU identities, parallel signal paths and a routing cycle. A scoped view hides unauthorized tracks, devices and routes. A mismatched catalog prevents the view from being returned. The fixture supplies host facts without loading native plug-ins.
