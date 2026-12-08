@@ -433,7 +433,7 @@ Editing Profileの任意のプレビュー試験では、有効な候補を期�
 
 Editing Profileの任意試験では、プレビュー候補と保存状態を適用前に記録し、保存・再読込とUndoを検証する。適用とUndoの件数とは別に、プレビュー中のUndo件数を試験開始時と比較する。
 
-SDK配布CIには、2種類のプレビュー検証を有効にしたLinuxとmacOSの標準入出力によるEditing Profile試験がある。別のLinuxジョブが、両環境から保持したファイルをオフラインで再検証する。
+SDK配布のCIではLinux、Windows、macOSでEditing Profileの標準入出力と両方のプレビューを検証する。別のLinuxジョブが3環境すべてのレポートと出力をオフラインで照合する。
 
 標準入出力のEditing Profile検証は、外部アダプターに試験用Toolの入口を渡せる。SDK配布CIは、この入口を使うPython参照アダプターを起動し、保存済みプロジェクトとUndoの観測をオフライン再検証のために保持する。
 

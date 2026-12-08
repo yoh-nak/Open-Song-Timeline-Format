@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2672
+[Todos los registros](PROGRESS.md) · 2601–2673
+
+<a id="windowsをediting-profileの標準入出力検証に加える"></a>
+## Añadir Windows a la verificación del perfil de edición por entrada y salida estándar
+
+Windows se suma a la vista previa, Aplicar, Deshacer y la persistencia SQLite en la distribución. La verificación puede cotejar el commit de Git y los hashes del verificador y la herramienta.
 
 <a id="試聴wavを書き出さずにエフェクトの測定値を取得する"></a>
 ## Medir efectos de la audición sin guardar un WAV

@@ -433,7 +433,7 @@ The opt-in Editing Profile preview cases compare a valid candidate with the expe
 
 The opt-in Editing Profile preview-to-Apply cases record the candidate and working project before Apply, then check the saved and reopened Score and Undo. They compare the preview-stage Undo depth with the opening depth, independently of the later Apply and Undo counts.
 
-SDK distribution CI includes Linux and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks both runners' retained files offline.
+SDK distribution CI includes Linux, Windows and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks all three reports and exports offline.
 
 The standard-I/O Editing Profile runner also accepts an external host adapter and gives it the fixture Tool entry point. SDK distribution CI uses this entry point to launch the Python reference adapter and retains its saved project and Undo observations for offline replay.
 

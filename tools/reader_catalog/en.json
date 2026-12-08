@@ -1,4 +1,6 @@
 {
+  "WindowsをEditing Profileの標準入出力検証に加える": "Add Windows to standard-I/O Editing Profile checks",
+  "プレビュー、適用、UndoとSQLite保存を確認する標準入出力の配布検証にWindowsを追加した。保存した証跡はGitコミット、検証スクリプト、ツールの識別情報も照合できる。": "Distribution checks for preview, Apply, Undo and SQLite persistence now include Windows. Evidence verification can also check the Git commit and the checker and Tool digests.",
   "試聴WAVを書き出さずにエフェクトの測定値を取得する": "Measure audition effects without saving a WAV",
   "試聴クライアントに測定専用モードを追加した。ゲインレーンとローパスは同じMCP経路でピークとRMSを返し、指定すればフレーム区間ごとの値も返す。": "The audition client now has a measurement-only mode. Gain and low-pass plans return peak and RMS over the same MCP path, with optional frame windows.",
   "保存済みゲインレーンの試聴でも入力を照合する": "Check the preview inputs for saved gain-lane auditions",

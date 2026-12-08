@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2672
+[All entries](PROGRESS.md) · 2601–2673
+
+<a id="windowsをediting-profileの標準入出力検証に加える"></a>
+## Add Windows to standard-I/O Editing Profile checks
+
+Distribution checks for preview, Apply, Undo and SQLite persistence now include Windows. Evidence verification can also check the Git commit and the checker and Tool digests.
 
 <a id="試聴wavを書き出さずにエフェクトの測定値を取得する"></a>
 ## Measure audition effects without saving a WAV

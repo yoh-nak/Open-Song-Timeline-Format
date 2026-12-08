@@ -1,4 +1,18 @@
 {
+  "toolsEditingStdioWindowsEvidence": {
+    "status": "editing-profile-stdio-windows-verified-with-source-bound-evidence",
+    "branch": "develop",
+    "baseCommit": "51987b60eb7c72cb972b0e2a7a10aad83e37de88",
+    "source": [
+      "examples/sdk/tools-editing/check.py",
+      ".github/workflows/sdk-distribution.yml",
+      "examples/sdk/tools-editing/README.md"
+    ],
+    "verification": "Windows ran 58 paired Core and OSTFP cases (116 host outcomes) with JavaScript and independently launched Python SQLite hosts. Offline verification passed at a path with spaces. Different expected source commit, checker digest and Tool digest were rejected. The older no-commit report also verified without the new option.",
+    "documentation": "Four-language Editing Profile walkthrough and SDK coverage record explain the three-runner matrix and source-bound verification.",
+    "pending": "Hosted Windows capture and all three hosted offline rechecks are pending. Independent production DAW adoption and formal release remain pending.",
+    "next": "Check the Windows Editing Profile CI report and the independent Linux replay of all three hosted exports."
+  },
   "phraseEffectPreviewOnly": {
     "status": "phrase-effect-preview-only-gain-and-cutoff-verified-on-windows",
     "branch": "develop",

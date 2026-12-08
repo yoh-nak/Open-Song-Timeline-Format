@@ -7,6 +7,7 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
+import re
 import sqlite3
 import subprocess
 import sys
@@ -376,10 +377,13 @@ def retain_artifacts(root, target, inputs, rows):
 
 
 def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False,
-                    require_undo_conflict=False, require_sqlite_checkpoint=False):
+                    require_undo_conflict=False, require_sqlite_checkpoint=False, *, source_commit=None):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
+    if source_commit is not None:
+        assert report.get("sourceCommit") == source_commit, "Recorded source commit differs from the expected commit"
+        assert report.get("checkerSha256") == sha256(Path(__file__).read_bytes()), "Recorded checker differs from this checkout"
     preview = report.get("previewEvidence", False)
     assert type(preview) is bool and (preview or not require_preview), "The report needs preview evidence"
     preview_apply = report.get("previewApplyEvidence", False)
@@ -387,6 +391,8 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     transport = report["transport"]
     assert transport in {"stdio", "vst3"}
     native = transport == "vst3"
+    if source_commit is not None and not native:
+        assert report.get("toolSha256") == sha256((HERE / "tool.mjs").read_bytes()), "Recorded Tool differs from this checkout"
     undo_conflict = report.get("undoConflictEvidence", False)
     assert type(undo_conflict) is bool and (native or undo_conflict or not require_undo_conflict), "The report needs stale Undo evidence"
     adapter = report["adapterExecutableSha256"] is not None
@@ -447,9 +453,15 @@ def main():
     parser.add_argument("--require-preview-apply", action="store_true", help="Run preview-to-Apply cases or require them in a saved report")
     parser.add_argument("--require-undo-conflict", action="store_true", help="Run stale Undo cases or require them in a saved report")
     parser.add_argument("--require-sqlite-checkpoint", action="store_true", help="Verify the portable reference adapter's saved SQLite rows")
+    parser.add_argument("--source-commit", help="Record a full Git SHA, or require the recorded commit and checker on replay")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run the conformance checker without Python optimization.")
+    if args.source_commit is not None:
+        if not re.fullmatch("[0-9a-f]{40}", args.source_commit):
+            parser.error("--source-commit requires a 40-digit lowercase Git SHA.")
+        if not (args.evidence or args.verify_evidence):
+            parser.error("--source-commit requires --evidence or --verify-evidence.")
     if args.verify_evidence and (not args.artifacts or args.evidence or args.host_adapter or args.vst3):
         parser.error("--verify-evidence requires --artifacts and excludes live-run options.")
     if args.artifacts and not args.verify_evidence and (not args.evidence or args.artifacts.exists()):
@@ -476,7 +488,7 @@ def main():
     if args.verify_evidence:
         count = verify_evidence(args.verify_evidence, args.artifacts, core, edited, demo,
                                 args.require_preview, args.require_preview_apply, args.require_undo_conflict,
-                                args.require_sqlite_checkpoint)
+                                args.require_sqlite_checkpoint, source_commit=args.source_commit)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -514,6 +526,7 @@ def main():
                 "checkerSha256": sha256(Path(__file__).read_bytes()),
                 "adapterBuild": args.host_build,
                 "adapterExecutableSha256": sha256(adapter[0].read_bytes()) if adapter else None,
+                **({"sourceCommit": args.source_commit} if args.source_commit is not None else {}),
                 "inputs": input_identities,
                 "cases": rows,
             }, output, indent=2, ensure_ascii=False)

@@ -1159,11 +1159,13 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
   --verify-evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
 ```
 
-用途 `--require-undo-conflict` を標準入出力の実行・オフライン検証コマンドに指定すると、古いUndoの試験を追加する。競合するプロジェクトは `concurrentUndo` にある。Tool編集を保存・再読込してから、このファイルを保存する。元のTool編集に対するUndoを試み、最終プロジェクトを出力する。検証では `undo-stale`、新しいプロジェクト、Tool編集のUndoエントリが1件残ることを確認する。VST3の試験にはこのケースが含まれている。LinuxとmacOSのCIでは標準入出力でも有効にする。
+用途 `--require-undo-conflict` を標準入出力の実行・オフライン検証コマンドに指定すると、古いUndoの試験を追加する。競合するプロジェクトは `concurrentUndo` にある。Tool編集を保存・再読込してから、このファイルを保存する。元のTool編集に対するUndoを試み、最終プロジェクトを出力する。検証では `undo-stale`、新しいプロジェクト、Tool編集のUndoエントリが1件残ることを確認する。VST3の試験にはこのケースが含まれている。Linux、Windows、macOSのCIでは標準入出力でも有効にする。
 
-渡す `--adapter-arg=--sqlite` をPython参照アダプターに渡すと、作業プロジェクトをSQLiteで扱う。プレビューのスナップショットを保存先から読み、書き込み、保存、再読込、Undoを確認するたびにデータベースを開き直す。適用とUndoでは期待する改訂を照合してからバイト列を置き換える。最後のチェックポイントは、試験で比較できるよう作業ファイルに出力する。LinuxとmacOSのCIでは標準入出力の試験にこの構成を使う。
+渡す `--adapter-arg=--sqlite` をPython参照アダプターに渡すと、作業中のプロジェクトをSQLiteに保存する。アダプターはプレビューの状態をデータベースから読み、書き込み、保存、再オープン、Undoでデータベースを開き直す。ApplyとUndoは書き換え前に保存済みの改訂を比較する。最後に参照試験で照合できるように、保存済みの状態を作業ファイルへ出力する。Linux、Windows、macOSのCIで標準入出力の検証にこの構成を使う。
 
-用途 `--require-sqlite-checkpoint` を使う場合に `--artifacts` を指定すると、閉じた `host.sqlite` ファイルを保持する。オフライン再検証でも同じオプションを指定する。保存された改訂とプロジェクトのバイト列を期待する結果と照合し、別プロジェクトの行が維持されていることを確認する。LinuxとmacOSのCIでは各環境でアップロード前に再検証する。別のLinuxジョブでも両方のダウンロードを照合する。
+用途 `--require-sqlite-checkpoint` を使う場合に `--artifacts` を指定すると、閉じた `host.sqlite` ファイルを保持する。オフライン再検証でも同じオプションを指定する。保存された改訂とプロジェクトのバイト列を照合し、別プロジェクトの行が維持されていることを確認する。3環境ともアップロード前に再検証し、別のLinuxジョブで全環境のダウンロードを照合する。
+
+新しい検証記録の作成時や再検証時に --source-commit で完全なGitコミットSHAを指定できます。再検証ではコミットと検証スクリプトのハッシュ、標準入出力ではJavaScriptの参考Toolのハッシュも照合します。コミット記録がない従来の証跡は、このオプションを省略して照合できます。
 
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する

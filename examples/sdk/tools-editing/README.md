@@ -1108,11 +1108,13 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
   --verify-evidence artifacts/stdio-adapter.json --artifacts artifacts/stdio-adapter
 ```
 
-Use `--require-undo-conflict` on the live and offline standard-I/O commands to include stale Undo checks. The host receives the competing project at `concurrentUndo` after it saves and reopens the Tool edit. Attempt Undo against that older edit and export the resulting working project. The checker expects `undo-stale`, the newer project, and one retained Tool Undo entry. VST3 runs already include this case. Linux and macOS CI enable it for standard I/O.
+Use `--require-undo-conflict` on the live and offline standard-I/O commands to include stale Undo checks. The host receives the competing project at `concurrentUndo` after it saves and reopens the Tool edit. Attempt Undo against that older edit and export the resulting working project. The checker expects `undo-stale`, the newer project, and one retained Tool Undo entry. VST3 runs already include this case. Linux, Windows and macOS CI enable it for standard I/O.
 
-Pass `--adapter-arg=--sqlite` with the Python reference adapter to use SQLite for the working project. The adapter reads the preview snapshot from the store, then reopens the database for each write, Save, reopen and Undo check. Apply and Undo both compare the expected storage revision before replacing bytes. The adapter exports the final checkpoint to the working file for comparison by the harness. Linux and macOS CI use this setup for the standard-I/O cases.
+Pass `--adapter-arg=--sqlite` with the Python reference adapter to use SQLite for the working project. The adapter reads the preview snapshot from the store, then reopens the database for each write, Save, reopen and Undo check. Apply and Undo both compare the expected storage revision before replacing bytes. The adapter exports the final checkpoint to the working file for comparison by the harness. Linux, Windows and macOS CI use this setup for the standard-I/O cases.
 
-Use `--require-sqlite-checkpoint` with that reference adapter and `--artifacts` to retain its closed `host.sqlite` files. Pass the same flag to offline verification. The checker matches the stored revision and exact project bytes to the expected result and confirms the second project's row is unchanged. Linux and macOS CI replay the retained files on each runner before upload. A separate Linux job also rechecks both downloads.
+Use `--require-sqlite-checkpoint` with that reference adapter and `--artifacts` to retain its closed `host.sqlite` files. Pass the same flag to offline verification. The checker matches the stored revision and exact project bytes to the expected result and confirms the second project's row is unchanged. Each of the three runners replays the retained files before uploading them. A separate Linux job then rechecks all three downloads.
+
+Pass the full Git commit SHA with --source-commit for a new report or to verify one. Replay checks the reported commit and the checker digest and, for standard I/O, the JavaScript fixture digest. Earlier evidence without a recorded commit can still be checked by omitting this option.
 
 ### Check the adapter command with the reference host
 

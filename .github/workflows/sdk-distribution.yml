@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, windows-2022, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     steps:
@@ -34,19 +34,27 @@ jobs:
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm run build --prefix sdk/typescript
       - name: Capture Editing Profile previews, Apply and Undo
+        shell: pwsh
         run: |
-          evidence="$RUNNER_TEMP/editing-profile-stdio"
-          mkdir "$evidence"
-          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict \
-            --require-sqlite-checkpoint \
-            --host-adapter "$(command -v python)" --adapter-arg examples/sdk/tools-editing/host.py \
-            --adapter-arg=--sqlite --host-build 'Python SQLite SDK reference adapter (fixture)' \
-            --evidence "$evidence/report.json" --artifacts "$evidence/exports"
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $evidence = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'editing-profile-stdio')
+          $python = (Get-Command python).Source
+          $adapter = (Resolve-Path 'examples/sdk/tools-editing/host.py').Path
+          & $python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict `
+            --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
+            --host-adapter $python --adapter-arg $adapter `
+            --adapter-arg=--sqlite --host-build 'Python SQLite SDK reference adapter (fixture)' `
+            --evidence (Join-Path $evidence.FullName 'report.json') --artifacts (Join-Path $evidence.FullName 'exports')
       - name: Replay the retained files on this runner
+        shell: pwsh
         run: |
-          evidence="$RUNNER_TEMP/editing-profile-stdio"
-          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict \
-            --require-sqlite-checkpoint --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $evidence = Join-Path $env:RUNNER_TEMP 'editing-profile-stdio'
+          python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict `
+            --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
+            --verify-evidence (Join-Path $evidence 'report.json') --artifacts (Join-Path $evidence 'exports')
       - uses: actions/upload-artifact@v4
         with:
           name: editing-profile-stdio-${{ matrix.os }}
@@ -68,26 +76,25 @@ jobs:
         with:
           pattern: editing-profile-stdio-*
           path: ${{ runner.temp }}/editing-profile-replay
-      - name: Recheck both runner exports without launching a host
+      - name: Recheck all three runner exports without launching a host
         run: |
           checker=examples/sdk/tools-editing/check.py
-          for target in ubuntu-24.04 macos-15; do
+          for target in ubuntu-24.04 windows-2022 macos-15; do
             evidence="$RUNNER_TEMP/editing-profile-replay/editing-profile-stdio-$target"
-            python - "$checker" "$evidence/report.json" <<'PY'
-          import hashlib
+            python - "$evidence/report.json" <<'PY'
           import json
           import sys
           from pathlib import Path
 
-          checker, report = map(Path, sys.argv[1:])
+          report = Path(sys.argv[1])
           data = json.loads(report.read_bytes())
-          if data["checkerSha256"] != hashlib.sha256(checker.read_bytes()).hexdigest() or data["transport"] != "stdio":
-              raise SystemExit("Expected portable Editing Profile evidence from this checker build.")
+          if data["transport"] != "stdio":
+              raise SystemExit("Expected portable Editing Profile evidence over standard I/O.")
           if data["adapterBuild"] != "Python SQLite SDK reference adapter (fixture)" or not data["adapterExecutableSha256"]:
               raise SystemExit("Expected the independently launched Python SQLite SDK adapter.")
           PY
             python "$checker" --require-preview --require-preview-apply --require-undo-conflict \
-              --require-sqlite-checkpoint \
+              --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
               --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
           done
 

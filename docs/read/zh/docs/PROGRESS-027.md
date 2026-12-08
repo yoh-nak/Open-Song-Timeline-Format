@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2601–2672
+[全部记录](PROGRESS.md) · 2601–2673
+
+<a id="windowsをediting-profileの標準入出力検証に加える"></a>
+## 将 Windows 纳入 Editing Profile 标准输入输出验证
+
+分发验证新增 Windows 上的预览、应用、撤销与 SQLite 持久化测试。还可以核对报告中的 Git 提交及验证脚本和工具的哈希。
 
 <a id="試聴wavを書き出さずにエフェクトの測定値を取得する"></a>
 ## 在不保存 WAV 的情况下测量试听效果

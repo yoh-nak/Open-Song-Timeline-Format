@@ -433,7 +433,7 @@ Los casos opcionales de vista previa del perfil de edición comparan un candidat
 
 Los casos opcionales de vista previa y aplicación del perfil de edición registran el candidato y el proyecto de trabajo antes de aplicar, y luego comprueban la partitura guardada y reabierta y el resultado de Deshacer. Comparan la profundidad durante la vista previa con la inicial, de forma independiente de los recuentos posteriores.
 
-La CI de distribución del SDK incluye pruebas del perfil de edición por entrada y salida estándar en Linux y macOS, con ambas verificaciones de vista previa activadas. Un trabajo independiente en Linux vuelve a comprobar sin conexión los archivos guardados por ambos ejecutores.
+La CI de distribución del SDK incluye las pruebas del perfil de edición por entrada y salida estándar en Linux, Windows y macOS, con ambas comprobaciones de vista previa. Otro trabajo de Linux comprueba sin conexión los tres informes y sus exportaciones.
 
 El ejecutor del perfil de edición por entrada y salida estándar también admite un adaptador externo y le pasa el punto de entrada de la herramienta de prueba. La CI de distribución del SDK utiliza este punto de entrada para iniciar el adaptador de referencia de Python y conserva sus proyectos guardados y observaciones de Deshacer para la verificación sin conexión.
 
