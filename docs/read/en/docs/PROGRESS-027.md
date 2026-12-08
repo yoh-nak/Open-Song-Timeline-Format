@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2614
+[All entries](PROGRESS.md) · 2601–2615
+
+<a id="環境別のサイドチェイン測定をpcmから再計算する"></a>
+## Recompute sidechain measurements directly from PCM across platforms
+
+Added a CI job that gathers saved reports and WAVs from Linux, Windows and macOS and recomputes each frame's peak and RMS from PCM16. Two independent Windows captures matched every sample. The check detected a modified RMS value and a one-sample difference in the output. Hosted three-platform results are pending. Formal release held.
 
 <a id="サイドチェイン測定のレポートとwavをciに保存する"></a>
 ## Retain sidechain measurement reports and WAVs in CI

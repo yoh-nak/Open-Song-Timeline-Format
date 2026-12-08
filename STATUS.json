@@ -1,4 +1,13 @@
 {
+  "portableDspSidechainMeasurementPlatformComparison": {
+    "status": "offline-pcm16-replay-and-local-windows-comparison-verified",
+    "branch": "develop",
+    "baseCommit": "1c4d4aa7e6046e46f4866ab1fb533721689bd346",
+    "source": [".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", "sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/README.md"],
+    "verification": "Two independent Windows MCP render and measurement runs captured fixed and automated results. Standard-library Python replay verified each file identity, recomputed the peak, RMS and deltas from one-frame PCM16 windows, and matched every output sample. It rejected an altered RMS without WAV changes, and rejected a one-sample mismatch between captures even when the altered capture's report matched its own WAV.",
+    "pending": "Run 48038623847 had not yet produced the three preceding measurement artifacts at observation. Hosted comparison with actual Linux, Windows and macOS captures, and independent DAW testing, remain pending. Formal release held.",
+    "next": "Inspect SDK distribution artifact uploads and the portable-dsp-sidechain-comparison job, and independently replay the downloaded artifacts before claiming cross-platform agreement."
+  },
   "portableDspSidechainMeasurementEvidence": {
     "status": "sidechain-report-retention-verified-locally-on-windows",
     "branch": "develop",

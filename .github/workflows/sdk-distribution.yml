@@ -1224,6 +1224,36 @@ jobs:
           path: ${{ runner.temp }}/portable-dsp-wav/sidechain-evidence
           if-no-files-found: error
 
+  portable-dsp-sidechain-comparison:
+    needs: [portable-dsp-standalone, portable-dsp-wav]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: portable-dsp-sidechain-measurement-*
+          path: ${{ runner.temp }}/sidechain-measurements
+      - name: Replay all three sidechain measurements
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/sidechain-measurements"
+          python -S sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py \
+            "$work/portable-dsp-sidechain-measurement-linux" \
+            "$work/portable-dsp-sidechain-measurement-windows-2022" \
+            "$work/portable-dsp-sidechain-measurement-macos-15" \
+            > "$RUNNER_TEMP/portable-dsp-sidechain-comparison.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-sidechain-comparison
+          path: ${{ runner.temp }}/portable-dsp-sidechain-comparison.json
+          if-no-files-found: error
+
   distribution:
     strategy:
       fail-fast: false

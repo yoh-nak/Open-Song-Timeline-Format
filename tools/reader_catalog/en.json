@@ -1,4 +1,6 @@
 {
+  "環境別のサイドチェイン測定をPCMから再計算する": "Recompute sidechain measurements directly from PCM across platforms",
+  "Linux・Windows・macOSの保存済みレポートとWAVを集約し、各フレームのピークとRMSをPCM16から計算し直すCIを追加した。Windowsで独立に測定した2組は全サンプルが一致し、RMSの書き換えと出力の1サンプル分の差を検出できた。3環境の照合結果は確認待ち。正式リリースは保留。": "Added a CI job that gathers saved reports and WAVs from Linux, Windows and macOS and recomputes each frame's peak and RMS from PCM16. Two independent Windows captures matched every sample. The check detected a modified RMS value and a one-sample difference in the output. Hosted three-platform results are pending. Formal release held.",
   "サイドチェイン測定のレポートとWAVをCIに保存する": "Retain sidechain measurement reports and WAVs in CI",
   "固定設定とオートメーションの測定レポート、2つの入力WAV、2つの出力WAV、変更計画を保存するようSDK配布CIを更新した。Windowsで実際の処理からこの7ファイルを作り、保存先で両方のレポートを再照合した。変更後のGitHub Actionsでの配布物は確認待ち。正式リリースは保留。": "The SDK distribution workflow now retains fixed and automated measurement reports, two input WAVs, two output WAVs and the curve plan. A real run on Windows produced the seven files and reverified both reports from their retained location. Hosted GitHub Actions artifacts from this change are pending. Formal release held.",
   "同じ3フレームでサイドチェイン測定を再現する": "Reproduce a sidechain measurement with the same three frames",

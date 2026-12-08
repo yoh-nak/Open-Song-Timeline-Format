@@ -1209,6 +1209,12 @@ python -S examples/c-api/portable_dsp_wav_identity.py ./sidechain-fixture/report
 
 El CI de distribución del SDK vuelve a verificar los WAV y los guarda junto a `curve.json`, `fixed.json` y `automated.json` en los artefactos `portable-dsp-sidechain-measurement-*` de Linux, Windows y macOS.
 
+El trabajo `portable-dsp-sidechain-comparison` lee los artefactos de las tres plataformas, recalcula el pico y RMS de cada trama directamente desde PCM16 y compara las muestras renderizadas entre plataformas. El mismo verificador funciona sin conexión con los directorios extraídos.
+
+```sh
+python -S examples/c-api/portable_dsp_compare_sidechain_measurements.py ./linux ./windows ./macos
+```
+
 Para medir la cadena lateral, añade `--sidechain key.wav`. Añade `--curve-plan plan.json` para medir una curva definida por fotogramas. Usa `--frames-per-window 1` para ver la muestra exacta donde cambian el umbral y la relación. El informe incluye el nombre del detector, el plan enviado y los picos y el RMS antes y después del procesamiento.
 
 La comparación cubre el mismo intervalo de fotogramas en ambos archivos. La exportación termina antes de la medición. Si falla la medición, el WAV exportado sigue disponible con el nombre indicado.

@@ -66,6 +66,11 @@ def _unique_object(pairs):
     return result
 
 
+def read_measurement_json(path):
+    with path.open(encoding="utf-8-sig") as source:
+        return json.load(source, object_pairs_hook=_unique_object)
+
+
 def verify_sidechain_wavs(report, directory):
     roles = ("program", "detector", "output")
     identities = report.get("fileIdentities") if isinstance(report, dict) else None
@@ -98,9 +103,7 @@ def main():
     parser.add_argument("audio_directory", type=Path)
     args = parser.parse_args()
     try:
-        with args.report.open(encoding="utf-8-sig") as source:
-            report = json.load(source, object_pairs_hook=_unique_object)
-        identities = verify_sidechain_wavs(report, args.audio_directory)
+        identities = verify_sidechain_wavs(read_measurement_json(args.report), args.audio_directory)
     except (OSError, ValueError, RuntimeError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps({"verifiedFileIdentities": identities}, ensure_ascii=True))

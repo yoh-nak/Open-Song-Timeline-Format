@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2614
+[Todos los registros](PROGRESS.md) · 2601–2615
+
+<a id="環境別のサイドチェイン測定をpcmから再計算する"></a>
+## Recalcular desde PCM las mediciones de cadena lateral de cada plataforma
+
+Se añadió un trabajo de CI que reúne los informes y WAV de Linux, Windows y macOS y recalcula el pico y RMS de cada trama desde PCM16. Dos capturas independientes en Windows coincidieron en cada muestra. La comprobación detectó un RMS modificado y una diferencia de una muestra en la salida. Queda comprobar el resultado en las tres plataformas. La publicación formal sigue en pausa.
 
 <a id="サイドチェイン測定のレポートとwavをciに保存する"></a>
 ## Guardar en CI los informes de medición y los WAV de cadena lateral

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 環境別のサイドチェイン測定をPCMから再計算する
+
+Linux・Windows・macOSの保存済みレポートとWAVを集約し、各フレームのピークとRMSをPCM16から計算し直すCIを追加した。Windowsで独立に測定した2組は全サンプルが一致し、RMSの書き換えと出力の1サンプル分の差を検出できた。3環境の照合結果は確認待ち。正式リリースは保留。
+
 ## サイドチェイン測定のレポートとWAVをCIに保存する
 
 固定設定とオートメーションの測定レポート、2つの入力WAV、2つの出力WAV、変更計画を保存するようSDK配布CIを更新した。Windowsで実際の処理からこの7ファイルを作り、保存先で両方のレポートを再照合した。変更後のGitHub Actionsでの配布物は確認待ち。正式リリースは保留。

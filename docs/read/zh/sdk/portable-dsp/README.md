@@ -1209,6 +1209,12 @@ python -S examples/c-api/portable_dsp_wav_identity.py ./sidechain-fixture/report
 
 SDK 分发 CI 会重新核对保存的 WAV，并将它们与 `curve.json`、`fixed.json`、`automated.json` 一同保存到 Linux、Windows 和 macOS 各自的 `portable-dsp-sidechain-measurement-*` 构件。
 
+`portable-dsp-sidechain-comparison` 作业读取三个平台的构件，从 PCM16 重新计算每一帧的峰值和 RMS，并核对各平台渲染后的采样。解压构件后，将各目录传给验证器即可离线运行相同的检查。
+
+```sh
+python -S examples/c-api/portable_dsp_compare_sidechain_measurements.py ./linux ./windows ./macos
+```
+
 测量侧链处理时添加 `--sidechain key.wav`。如需测量按帧指定的曲线，再添加 `--curve-plan plan.json`。使用 `--frames-per-window 1` 可以查看阈值和压缩比改变的确切样本。报告包含检测文件名、提交的曲线以及处理前后的峰值和 RMS。
 
 比较两个文件中的同一帧范围。WAV 在测量前已写出。如果测量失败，仍可按指定的输出文件名打开 WAV。
