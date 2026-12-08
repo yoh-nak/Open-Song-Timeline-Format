@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewMeasurementVerification": {
+    "status": "standalone-mixer-wav-verification-checked-on-windows",
+    "branch": "develop",
+    "baseCommit": "035c5bdca2e15b6373d17024c7ba923b64c7d2e0",
+    "source": ["examples/sdk/mixer_output_measurement.py", "examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The Windows example checked copied Track, Bus and Master WAVs against their JSON reports. A one-byte change failed the SHA-256 check, and a changed silent-frame count failed PCM verification with the original WAV. The guide example independently returned 247 nonzero frames inside the supplied ranges and 4028 silent frames. Four reader editions regenerated with zero missing segments.",
+    "priorCI": "Run 48000823555 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. Verification uses the report's ranges and does not derive routing from a source project. Formal release held.",
+    "next": "Evaluate how the standalone checker can be discovered by external audio tooling using the existing CLI description conventions, with only file inputs and a typed verification result."
+  },
   "savedMixerPreviewWavIdentity": {
     "status": "finalized-wav-identity-verified-on-windows",
     "branch": "develop",

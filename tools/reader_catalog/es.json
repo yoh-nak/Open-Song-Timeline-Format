@@ -1,4 +1,7 @@
 {
+  "The standalone checker can verify WAV identity, metadata and PCM measurements against an exported mixer report using only the WAV and JSON.": "La herramienta independiente coteja la identidad, los metadatos y la medición PCM con el informe del mezclador usando únicamente el WAV y el JSON.",
+  "WAVと計測レポートのコピーを照合する": "Cotejar una copia del WAV con su informe de medición",
+  "元のプロジェクトを開かずに、コピーしたWAVの同一性と区間内外のPCM集計をレポートと照合する。": "Comprueba el WAV y vuelve a contar los fotogramas PCM dentro y fuera de los intervalos del informe sin abrir el proyecto de origen.",
   "Measured exports record the SHA-256 and byte count of the finalized WAV, including the header and padding, so a copied file can be compared with its report.": "La exportación medida registra el SHA-256 y el tamaño en bytes del WAV terminado, incluidos la cabecera y el relleno, para poder cotejar una copia con su informe.",
   "PCMの計測結果をWAVのバイト列に紐付ける": "Vincular la medición de PCM con los bytes del WAV",
   "完成したWAVを配置する前にSHA-256とバイト数を記録し、コピーしたファイルと計測結果を照合できるようにする。": "Registra el SHA-256 y el tamaño antes de publicar el WAV terminado para poder cotejar una copia con el informe de medición.",

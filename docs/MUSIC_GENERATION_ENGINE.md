@@ -707,6 +707,8 @@ With `--measure-output`, `sourceRangeComparison` also merges the selected pathsâ
 
 `audioResult.wavIdentity` records the SHA-256 and byte count of the complete WAV, including the RIFF header and any padding. Compare both values with a copied WAV to check whether the measurement report still matches it. The exporter hashes the finalized WAV in bounded chunks before placing it at the requested destination.
 
+To verify a copy without opening the source project, run `python examples/sdk/mixer_output_measurement.py measurement.json production-only-master.wav` with the JSON printed by a measured export. The check compares file identity, WAV metadata and sample counts in the reported ranges. Recomputing route eligibility takes the source project.
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

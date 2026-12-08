@@ -717,6 +717,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 `audioResult.wavIdentity` に、RIFFヘッダーと必要なパディングを含むWAV全体のSHA-256とバイト数が入ります。WAVを別の場所にコピーした場合も、両方の値を照合すると、そのファイルに計測結果が対応するか確認できます。書き出し先に配置する前に、完成したWAVを一定サイズずつ読み取ってハッシュを計算します。
 
+元のプロジェクトを開かずにコピーを確かめるには、`python examples/sdk/mixer_output_measurement.py measurement.json production-only-master.wav` を実行します。`measurement.json` には計測付き書き出しで出力したJSONを使います。WAVの同一性、音声の形式、記録された区間内外のPCM集計を照合します。経路の到達可能区間自体を再計算するには、元のプロジェクトを使います。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

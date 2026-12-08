@@ -1321,6 +1321,23 @@ def check_multi_source_bus(library, directory, lane):
             "nonzeroFramesInside": inside, "nonzeroFramesOutside": len(signal_frames) - inside,
             "zeroFramesInside": sum(last - first for first, last in possible_ranges) - inside,
         }
+        report_path = directory / f"measurement-{index}.json"
+        report_path.write_text(json.dumps(measurement_report), encoding="utf-8")
+        copied_wav = directory / f"copied-output-{index}.wav"
+        copied_wav.write_bytes(exported)
+        verify_args = (sys.executable, HERE / "mixer_output_measurement.py", report_path, copied_wav)
+        verified = json.loads(subprocess.check_output(verify_args, timeout=40))
+        assert verified == {key: measurement_report["audioResult"][key] for key in
+                            ("wavIdentity", "pcmMeasurement", "sourceRangeComparison")}
+        if index == 0:
+            copied_wav.write_bytes(changed)
+            failed = subprocess.run(verify_args, capture_output=True, timeout=40)
+            assert failed.returncode == 1 and b"WAV identity does not match" in failed.stderr
+            copied_wav.write_bytes(exported)
+            measurement_report["audioResult"]["pcmMeasurement"]["silentFrames"] += 1
+            report_path.write_text(json.dumps(measurement_report), encoding="utf-8")
+            failed = subprocess.run(verify_args, capture_output=True, timeout=40)
+            assert failed.returncode == 1 and b"do not match pcmMeasurement" in failed.stderr
     silent_wav = directory / "measured-silent.wav"
     silent_report = json.loads(subprocess.check_output([*production_base[:-2], "20", "30", "-", "--audio-track-id",
                                                         "other-track", "--output-wav", silent_wav, "--measure-output"], timeout=40))

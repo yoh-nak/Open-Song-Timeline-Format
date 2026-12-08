@@ -710,6 +710,8 @@ The measured output also compares nonzero PCM frames with the union of possible 
 
 Measured exports record the SHA-256 and byte count of the finalized WAV, including the header and padding, so a copied file can be compared with its report.
 
+The standalone checker can verify WAV identity, metadata and PCM measurements against an exported mixer report using only the WAV and JSON.
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../examples/sdk/render-phrase-excerpt-mcp.py)

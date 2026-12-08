@@ -684,6 +684,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 `audioResult.wavIdentity` 记录完整 WAV 的 SHA-256 和字节数，涵盖 RIFF 头及填充字节。复制文件后可比对这两个值，确认测量报告仍与文件对应。导出程序在将已完成的 WAV 放到指定位置前，分块读取并计算哈希。
 
+无需打开源工程即可验证副本。运行 `python examples/sdk/mixer_output_measurement.py measurement.json production-only-master.wav`，使用启用测量时输出的 JSON。程序会核对文件身份、WAV 元数据以及报告区间内外的 PCM 统计。重新推导路由可达区间时需要源工程。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

@@ -1,4 +1,7 @@
 {
+  "The standalone checker can verify WAV identity, metadata and PCM measurements against an exported mixer report using only the WAV and JSON.": "独立校验工具只使用 WAV 和 JSON，即可核对文件身份、元数据及 PCM 测量值是否与混音报告一致。",
+  "WAVと計測レポートのコピーを照合する": "对照测量报告核验 WAV 副本",
+  "元のプロジェクトを開かずに、コピーしたWAVの同一性と区間内外のPCM集計をレポートと照合する。": "无需打开源工程，即可验证 WAV 副本并重新统计报告区间内外的 PCM 帧。",
   "Measured exports record the SHA-256 and byte count of the finalized WAV, including the header and padding, so a copied file can be compared with its report.": "启用测量时，导出会记录完整 WAV 的 SHA-256 和字节数，包含文件头和填充字节，便于将副本与报告进行比对。",
   "PCMの計測結果をWAVのバイト列に紐付ける": "将 PCM 测量结果与 WAV 字节关联",
   "完成したWAVを配置する前にSHA-256とバイト数を記録し、コピーしたファイルと計測結果を照合できるようにする。": "在发布完整 WAV 前记录其 SHA-256 和字节数，以便将文件副本与测量报告对照。",

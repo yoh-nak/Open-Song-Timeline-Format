@@ -8,7 +8,6 @@ from contextlib import ExitStack, closing
 from fractions import Fraction
 from functools import partial
 from graphlib import TopologicalSorter
-from hashlib import sha256
 from io import BytesIO
 import json
 from math import ceil, fsum
@@ -17,6 +16,8 @@ import sys
 import wave
 
 from ostf_sdk import OstfpInspection, OstfpLimits, SdkError, open_project, read_core_source_frame_positions
+
+from mixer_output_measurement import PcmOutputMeasurement
 
 
 LIMITS = OstfpLimits(max_archive_bytes=16 * 1024 * 1024, max_expanded_bytes=16 * 1024 * 1024, max_members=256)
@@ -308,70 +309,6 @@ def preflight_audio(library, plans, block_frames, audio):
         for plan in plans:
             open_mix_gain(stack, library, plan, block_frames, audio["sampleRateHz"], audio["channels"], initialize_only=True)
     return {"plannedAudio": audio, "preflight": {"requiresLibrary": bool(plans), "preparedGainDevices": len(plans)}}
-
-
-class PcmOutputMeasurement:
-    def __init__(self, channels, start_frame, possible_ranges=None):
-        self.peaks = [0] * channels
-        self.frame = start_frame
-        self.silent = 0
-        self.first_nonzero = None
-        self.end_nonzero = None
-        self.possible_ranges = possible_ranges
-        self.range_starts = [start for start, _ in (possible_ranges or ())]
-        self.nonzero_inside = 0
-        self.nonzero_outside = 0
-        self.wav_identity = None
-
-    def inspect_wav(self, path):
-        """Fingerprint the finalized RIFF bytes before the destination is published."""
-        digest = sha256()
-        size = 0
-        with path.open("rb") as source:
-            for block in iter(lambda: source.read(1024 * 1024), b""):
-                digest.update(block)
-                size += len(block)
-        self.wav_identity = {"sha256": digest.hexdigest(), "bytes": size}
-
-    def observe(self, samples):
-        has_signal = False
-        for index, sample in enumerate(samples):
-            channel = index % len(self.peaks)
-            self.peaks[channel] = max(self.peaks[channel], abs(sample))
-            has_signal = has_signal or sample != 0
-            if channel == len(self.peaks) - 1:
-                if has_signal:
-                    if self.first_nonzero is None:
-                        self.first_nonzero = self.frame
-                    self.end_nonzero = self.frame + 1
-                    if self.possible_ranges is not None:
-                        index = bisect_right(self.range_starts, self.frame) - 1
-                        if index >= 0 and self.frame < self.possible_ranges[index][1]:
-                            self.nonzero_inside += 1
-                        else:
-                            self.nonzero_outside += 1
-                else:
-                    self.silent += 1
-                self.frame += 1
-                has_signal = False
-            yield sample
-
-    def report(self):
-        return {"peakPcmByChannel": self.peaks, "silentFrames": self.silent,
-                "nonzeroTimelineFrameRange": None if self.first_nonzero is None else [self.first_nonzero, self.end_nonzero]}
-
-    def output_report(self):
-        result = {"pcmMeasurement": self.report()}
-        if self.wav_identity is not None:
-            result["wavIdentity"] = self.wav_identity
-        if self.possible_ranges is not None:
-            possible_frames = sum(end - start for start, end in self.possible_ranges)
-            result["sourceRangeComparison"] = {
-                "possibleTimelineFrameRanges": self.possible_ranges,
-                "nonzeroFramesInside": self.nonzero_inside, "nonzeroFramesOutside": self.nonzero_outside,
-                "zeroFramesInside": possible_frames - self.nonzero_inside,
-            }
-        return result
 
 
 def write_gain_audio(library, destination, plan, timeline_start, width, contributions, *, channel_levels=None,

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVと計測レポートのコピーを照合する
+
+元のプロジェクトを開かずに、コピーしたWAVの同一性と区間内外のPCM集計をレポートと照合する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## PCMの計測結果をWAVのバイト列に紐付ける
 
 完成したWAVを配置する前にSHA-256とバイト数を記録し、コピーしたファイルと計測結果を照合できるようにする。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

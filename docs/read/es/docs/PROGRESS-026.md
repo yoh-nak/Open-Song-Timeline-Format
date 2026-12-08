@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2582
+[Todos los registros](PROGRESS.md) · 2501–2583
+
+<a id="wavと計測レポートのコピーを照合する"></a>
+## Cotejar una copia del WAV con su informe de medición
+
+Comprueba el WAV y vuelve a contar los fotogramas PCM dentro y fuera de los intervalos del informe sin abrir el proyecto de origen. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="pcmの計測結果をwavのバイト列に紐付ける"></a>
 ## Vincular la medición de PCM con los bytes del WAV

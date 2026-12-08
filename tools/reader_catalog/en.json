@@ -1,4 +1,6 @@
 {
+  "WAVと計測レポートのコピーを照合する": "Verify a copied WAV against its measurement report",
+  "元のプロジェクトを開かずに、コピーしたWAVの同一性と区間内外のPCM集計をレポートと照合する。": "Check the copied WAV and recount PCM frames inside and outside the reported ranges without opening the source project.",
   "PCMの計測結果をWAVのバイト列に紐付ける": "Bind the PCM measurement to the WAV bytes",
   "完成したWAVを配置する前にSHA-256とバイト数を記録し、コピーしたファイルと計測結果を照合できるようにする。": "Record the SHA-256 and byte count before publishing the finished WAV so that a copy can be checked against the measurement report.",
   "経路の到達可能区間と実際のPCMを照合する": "Compare measured PCM with possible signal ranges",

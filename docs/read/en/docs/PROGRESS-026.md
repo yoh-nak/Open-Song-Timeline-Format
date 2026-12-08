@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2582
+[All entries](PROGRESS.md) · 2501–2583
+
+<a id="wavと計測レポートのコピーを照合する"></a>
+## Verify a copied WAV against its measurement report
+
+Check the copied WAV and recount PCM frames inside and outside the reported ranges without opening the source project. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="pcmの計測結果をwavのバイト列に紐付ける"></a>
 ## Bind the PCM measurement to the WAV bytes
