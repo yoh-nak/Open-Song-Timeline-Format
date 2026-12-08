@@ -333,9 +333,11 @@ def check_project_outputs(files, state, observation, core, source, extension, op
                               bounded=bounded)
 
 
-def check_sqlite_checkpoint(content, mode, source, competitor, exported):
+def check_sqlite_checkpoint(content, mode, source, competitor, exported, *, prior_revision=None):
     expected = competitor if mode in {"stale", "undo-conflict"} else source
     revision = 2 if mode == "stale" else 3 if mode in COMMIT_CASES else 1
+    if prior_revision is not None:
+        revision += prior_revision - 1
     with TemporaryDirectory(prefix="ostf-editing-checkpoint-") as directory:
         snapshot = Path(directory) / CHECKPOINT_FILE
         snapshot.write_bytes(content)

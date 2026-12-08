@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2719
+[Todos los registros](PROGRESS.md) · 2701–2720
+
+<a id="再起動後に同じsqliteプロジェクトを開いて編集"></a>
+## Tras un conflicto, el adaptador SQLite de referencia reabre la misma base de datos en un proceso nuevo. La prueba comprueba que continúa desde la revisión conservada tras el conflicto, que avanza con una nueva aplicación y su acción de deshacer, y que preserva el otro proyecto.
+
+Reabrir el mismo proyecto de SQLite tras reiniciar el anfitrión
 
 <a id="競合後にホストを再起動し保存済みtool参照で編集を再開"></a>
 ## Reiniciar el anfitrión y reanudar la edición con la referencia guardada

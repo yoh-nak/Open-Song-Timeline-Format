@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 import asyncio
 import json
 from pathlib import Path
+from shutil import copyfile
 
 from draft_stdio import initialize_tool, json_bytes, propose_edit
 from host import FEATURE, HOST, SqliteProject, replace, run, sdk
@@ -29,12 +30,19 @@ async def run_adapter(project, selection, output, observation, *, sqlite=False):
             proposal = propose_edit(child.stdout, child.stdin, request, reference.get("settings"))
             return asyncio.run_coroutine_threadsafe(proposal, loop).result()
 
-        database = SqliteProject(output) if sqlite else None
-        status = await asyncio.to_thread(run, project, selection, output, observation, database, exchange=exchange)
+        existing = selection.get("reopenSqlite") if sqlite else None
+        database = SqliteProject(Path(existing).parent if existing else output) if sqlite else None
+        if existing and (Path(existing) != database.database or not database.database.is_file()):
+            raise ValueError("expected an existing host-local SQLite checkpoint")
+        status = await asyncio.to_thread(
+            run, project, selection, output, observation, database, exchange=exchange, reopen=bool(existing),
+        )
         if database is not None:
             final_project = database.read().bytes.copy_bytes()
             if project.read_bytes() != final_project:
                 replace(project, final_project)
+            if existing:
+                copyfile(database.database, output / database.database.name)
         child.stdin.close()
         if await asyncio.wait_for(child.wait(), timeout=2) != 0:
             raise ValueError("Tool process returned an error")

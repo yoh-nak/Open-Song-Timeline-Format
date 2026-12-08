@@ -173,12 +173,20 @@ def supports_edit(description, kind, features, operation):
     return agreement is not None and operation in agreement["operations"]
 
 
-def run(path, selection, output, observation, database=None, *, exchange=tool):
+def run(path, selection, output, observation, database=None, *, exchange=tool, reopen=False):
     original = path.read_bytes()
     undo = []
     observation["undoDepth"] = [len(undo)] * 3
     score = open_score(path, original)
-    expected = database.prepare(original) if database is not None else None
+    expected = None
+    if database is not None:
+        if reopen:
+            checkpoint = database.read()
+            if checkpoint.bytes.copy_bytes() != original:
+                raise ValueError("working export differs from the reopened SQLite project")
+            expected = checkpoint.revision
+        else:
+            expected = database.prepare(original)
     operation, mode = selection["operation"], selection["mode"]
     kind = OPERATIONS[operation]
     features = set() if mode == "unavailable" else {FEATURE}

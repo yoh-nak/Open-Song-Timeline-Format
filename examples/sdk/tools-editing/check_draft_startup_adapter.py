@@ -34,6 +34,7 @@ OPERATION = "edit-note-velocity"
 APPLY = "preview-apply"
 SCENARIOS = (*DIAGNOSTICS, APPLY)
 CONFLICTS = {"stale": "stale", "undo-conflict": "undo-stale"}
+CONFLICT_REVISIONS = {"stale": 2, "undo-conflict": 3}
 SIDES = {"reference": "js", "adapter": "adapter"}
 
 
@@ -82,7 +83,8 @@ def observe_case(command, root, project_name, project_bytes, scenario, host, ret
     if restart and scenario in CONFLICTS:
         if retained is not None:
             (retained / "tool-reference.json").write_bytes(json_bytes(saved))
-        observed["afterRestart"] = observe_restart(command, root / "restart", project, case, host, sqlite, retained)
+        observed["afterRestart"] = observe_restart(command, root / "restart", project, case, host,
+                                                    scenario, sqlite=sqlite, retained=retained)
     return observed
 
 
@@ -91,18 +93,24 @@ def run_host(command, project, case, output):
     return {key: result[key] for key in ("status", "diagnostic", "undoDepth", "previewUndoDepth") if key in result}
 
 
-def observe_restart(command, root, project, prior_case, host, sqlite, retained):
+def observe_restart(command, root, project, prior_case, host, conflict, *, sqlite=False, retained=None):
     root.mkdir()
     reopened_source = read_artifact(project)
     saved_case = json.loads(read_artifact(prior_case))
     marker = root / "tool-started"
     framed = saved_case["framedTool"] | {"fixtureArgs": ["propose", str(marker)]}
     case = root / "case.json"
-    case.write_bytes(json_bytes(fixture_selection(OPERATION, APPLY, False) | {"framedTool": framed}))
+    selection = fixture_selection(OPERATION, APPLY, False) | {"framedTool": framed}
+    prior_revision = None
+    if sqlite:
+        selection["reopenSqlite"] = str(root.parent / "output" / CHECKPOINT_FILE)
+        prior_revision = CONFLICT_REVISIONS[conflict]
+    case.write_bytes(json_bytes(selection))
     output = root / "output"
     output.mkdir()
     result = run_host(command, project, case, output)
-    observed = check_case(project, reopened_source, output, marker, result, APPLY, host, sqlite=sqlite)
+    observed = check_case(project, reopened_source, output, marker, result, APPLY, host,
+                          sqlite=sqlite, prior_revision=prior_revision)
     if retained is not None:
         restarted = retained / "restart"
         retain_case(restarted, project, output, marker, result)
@@ -110,12 +118,13 @@ def observe_restart(command, root, project, prior_case, host, sqlite, retained):
     return observed
 
 
-def check_case(project, project_bytes, output, marker, result, scenario, host, *, sqlite=False, competitor=None):
+def check_case(project, project_bytes, output, marker, result, scenario, host, *,
+               sqlite=False, competitor=None, prior_revision=None):
     if output.resolve(strict=True) != output.absolute() or not output.is_dir():
         raise ValueError("expected a local case output directory")
     if scenario not in DIAGNOSTICS:
         return check_accepted_case(project, project_bytes, output, marker, result, scenario, host,
-                                   sqlite=sqlite, competitor=competitor)
+                                   sqlite=sqlite, competitor=competitor, prior_revision=prior_revision)
     diagnostic = scenario
     if (result.get("status") != "connection-failed" or result.get("diagnostic") != diagnostic
             or result.get("undoDepth") != [0, 0, 0]):
@@ -126,7 +135,8 @@ def check_case(project, project_bytes, output, marker, result, scenario, host, *
             "workingSha256": sha256(project_bytes), "toolLaunchMarker": False, "outputFiles": []}
 
 
-def check_accepted_case(project, source, output, marker, result, mode, host, *, sqlite=False, competitor=None):
+def check_accepted_case(project, source, output, marker, result, mode, host, *,
+                        sqlite=False, competitor=None, prior_revision=None):
     state = read_artifact(project)
     expected_state = competitor if mode in CONFLICTS else source
     expected_status = CONFLICTS.get(mode, "committed-and-undone")
@@ -144,12 +154,15 @@ def check_accepted_case(project, source, output, marker, result, mode, host, *, 
                host, extension, OPERATION, mode)
     check_project_outputs(files, state, result, core, source, extension, OPERATION, host, mode, bounded=True)
     if sqlite:
-        check_sqlite_checkpoint(files[CHECKPOINT_FILE], mode, source, competitor, state)
+        check_sqlite_checkpoint(files[CHECKPOINT_FILE], mode, source, competitor, state, prior_revision=prior_revision)
     observed = {"status": result["status"], "undoDepth": verify_undo_depth(result, mode),
                 "workingSha256": sha256(state), "toolLaunchMarker": True,
                 "outputFiles": {name: sha256(content) for name, content in files.items()}}
     if mode == APPLY:
         observed["previewUndoDepth"] = result["previewUndoDepth"]
+    if prior_revision is not None:
+        observed["sqliteBeforeRestart"] = prior_revision
+        observed["sqliteAfterUndo"] = prior_revision + 2
     return observed
 
 
@@ -206,6 +219,8 @@ def verify_retained(report, root, *, sqlite=False, restart=False):
                 observed["afterRestart"] = check_case(
                     reopened / f"working.{extension}", competitor, reopened / "output",
                     reopened / "tool-started", followup, APPLY, host, sqlite=sqlite and side == "adapter",
+                    prior_revision=(CONFLICT_REVISIONS[scenario]
+                                    if side == "adapter" and report.get("persistentSqliteRestart") is True else None),
                 )
             if observed != row[side]:
                 raise ValueError(f"{extension} / {scenario} / {side}: retained evidence differs from the report")
@@ -284,6 +299,8 @@ def main():
         report["conflictCases"] = True
     if args.require_restart:
         report["restartAfterConflict"] = True
+        if args.require_sqlite_checkpoint:
+            report["persistentSqliteRestart"] = True
     with args.evidence.open("x", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2)
         stream.write("\n")

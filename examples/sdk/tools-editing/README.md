@@ -1207,7 +1207,7 @@ To exercise the Python reference adapter with a host-local SQLite project store,
 
 Add --require-conflicts to test a competing save before Apply and before Undo. The case JSON supplies the competing project at concurrent or concurrentUndo. Return stale when Apply conflicts and undo-stale when Undo conflicts. The final project export must match the competing project and the failed Undo keeps the existing Undo entry. The offline checker also checks the retained competing input and final export.
 
-Add --require-restart with --require-conflicts to start a new host process after each conflict. The new process opens the retained newer project and uses the same saved Tool reference and local approval. The checker validates a fresh preview and edit, then verifies that Undo restores the newer revision. The retained report pairs both runs. The SQLite fixture starts a fresh local store from the newer project export.
+Add --require-restart with --require-conflicts to start a new host process after each conflict. The new process uses the same saved Tool reference and local approval. With --require-sqlite-checkpoint, the adapter reopens the existing database supplied at reopenSqlite and checks that it matches the newer project export. The checker compares the database before and after restart and verifies that the revision advances through the new Apply and Undo while preserving the newer project bytes.
 
 ### Stage and publish a Tool in a discovery root
 

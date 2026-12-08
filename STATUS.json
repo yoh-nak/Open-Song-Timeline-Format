@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftPersistentSqliteRestart": {
+    "status": "draft-framed-adapter-reopens-same-sqlite-store-after-conflict-on-windows",
+    "branch": "develop",
+    "baseCommit": "a21ceb0d301f0f0d0b9a90240eaeaa108b8a9445",
+    "source": [
+      "examples/sdk/tools-editing/host.py",
+      "examples/sdk/tools-editing/host-framed-adapter.py",
+      "examples/sdk/tools-editing/check_draft_startup_adapter.py",
+      "examples/sdk/tools-editing/check.py"
+    ],
+    "verification": "Sixteen paired cases and eight restart transactions passed on Windows. The Python adapter reopened the same SQLite database after each conflict. In both formats, stale Apply advanced from revision 2 to 4 after the fresh Apply and Undo, and stale Undo advanced from revision 3 to 5. Retained database snapshots passed offline verification.",
+    "pending": "Hosted runs and an independent DAW integration remain pending. Formal release held.",
+    "next": "Review hosted evidence and trace the remaining conformance gaps between the reference discovery contract and independent DAW integrations."
+  },
   "toolsDiscoveryDraftAdapterRestartAfterConflict": {
     "status": "draft-tool-reference-reused-after-host-restart-on-windows",
     "branch": "develop",

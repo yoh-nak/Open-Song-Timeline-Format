@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2719
+[All entries](PROGRESS.md) · 2701–2720
+
+<a id="再起動後に同じsqliteプロジェクトを開いて編集"></a>
+## After a conflict, the SQLite reference adapter reopens the same database in a new process. The test verifies that it continues from the revision left by the conflict, advances through a fresh Apply and Undo, and preserves the unrelated project.
+
+Reopen the same SQLite project after a host restart
 
 <a id="競合後にホストを再起動し保存済みtool参照で編集を再開"></a>
 ## Restart the host and resume editing with the saved Tool reference
