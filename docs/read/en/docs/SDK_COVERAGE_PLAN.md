@@ -1054,6 +1054,8 @@ The optional local PCM16 MCP server exposes the installed standalone compressor 
 
 The standalone Portable DSP sidechain WAV tools accept detector gain before linked peak detection. CLI, MCP and saved-measurement replay share the setting. Windows tests cover attenuation, unclipped packed PCM24 detector boost, and replay with threshold and ratio automation.
 
+The standalone WAV sidechain curve can change detector gain at an absolute frame alongside threshold and ratio. Old events keep the previous detector gain. Windows checks cover a packed PCM24 stereo detector, gain replacement and hold, and exact CLI, MCP and saved-measurement replay.
+
 The workflow client can pass the compressed artifact to the independent local inspector. It aligns the original and processed windows and returns per-channel peak and RMS values. Windows verification independently checked the values against decoded PCM and covered a short last window and empty output. [Measured comparison](../sdk/portable-dsp/README.md#measure-wav-compression)
 
 The standalone C++ library also applies zero-lookahead sample-peak limiting to interleaved or planar Float32 buffers. Its shared gain and release carry across valid blocks. Windows native and installed-consumer tests cover the sample ceiling, different block layouts, reset and rejected blocks. [Standalone limiter and settings](../sdk/portable-dsp/README.md#sample-peak-limiter)

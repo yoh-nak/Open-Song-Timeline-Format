@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サイドチェインの検出ゲインをフレーム単位で切り替える
+
+Portable DSPのWAV用サイドチェイン自動化のイベントで検出ゲインも指定できるようにした。指定フレームの処理前に切り替え、省略時は直前のゲインを保持する。Windowsで、PCM24ステレオ検出の減衰・保持・増幅・等倍への復帰を1・2・3・5フレームの分割で照合し、CLIとMCPの出力も一致した。
+
 ## 検出ゲインの減衰と増幅を配布成果物に残す
 
 自動化と組み合わせたPCM16検出の減衰と、右チャンネルが最大振幅のパックPCM24検出の増幅を、配布試験で保存する。Windowsで、元のPCM16プログラムの同じフレームの左サンプルがそれぞれ3444と5793になり、別にビルドしたライブラリでも1・3フレームの分割で同じWAVになった。

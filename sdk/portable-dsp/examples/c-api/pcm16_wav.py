@@ -85,6 +85,12 @@ def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, re
                             measure_output_peaks=measure_output_peaks)
 
 
+def scale_pcm_range(samples, gain, start, end):
+    if gain != 1:
+        for index in range(start, end):
+            samples[index] *= gain
+
+
 def process_pcm16_or_pcm24_wav_with_sidechain(source, detector, destination, *, prepare, block_frames, detector_gain=1):
     """Read two synchronized PCM streams and publish a new program WAV."""
     block_frames = operator.index(block_frames)
@@ -103,9 +109,7 @@ def process_pcm16_or_pcm24_wav_with_sidechain(source, detector, destination, *, 
                 program_blocks = _read_pcm_blocks(program, frames, width, channels, block_frames)
                 key_blocks = _read_pcm_blocks(key, frames, key_width, key_channels, block_frames)
                 for samples, detection in zip(program_blocks, key_blocks, strict=True):
-                    if detector_gain != 1:
-                        for index, sample in enumerate(detection):
-                            detection[index] = sample * detector_gain
+                    scale_pcm_range(detection, detector_gain, 0, len(detection))
                     processor.process_sidechain(samples, detection, detector_channels=key_channels)
                     writer(output, samples)
 

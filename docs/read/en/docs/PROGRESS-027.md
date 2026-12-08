@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2634
+[All entries](PROGRESS.md) · 2601–2635
+
+<a id="サイドチェインの検出ゲインをフレーム単位で切り替える"></a>
+## Switch sidechain detector gain at an exact frame
+
+Portable DSP WAV sidechain automation events can now set detector gain. The value changes before the specified frame is processed. Events that omit it hold the previous gain. Windows checks matched attenuation, hold, boost and return to unity with a packed stereo PCM24 detector in one-, two-, three- and five-frame blocks. CLI and MCP outputs matched.
 
 <a id="検出ゲインの減衰と増幅を配布成果物に残す"></a>
 ## Retain detector attenuation and boost in distribution artifacts

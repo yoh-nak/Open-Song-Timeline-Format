@@ -1054,6 +1054,8 @@ El servidor MCP local opcional para PCM16 ofrece el compresor autónomo instalad
 
 Las herramientas WAV de cadena lateral de Portable DSP admiten ganancia del detector antes de medir el pico enlazado. La CLI, MCP y la repetición de la medición comparten el ajuste. Las pruebas de Windows cubren atenuación, amplificación del detector PCM24 empaquetado sin recorte y repetición con automatización de umbral y relación.
 
+La curva de cadena lateral WAV puede cambiar la ganancia del detector en una trama absoluta junto con el umbral y la relación. Los eventos anteriores mantienen la ganancia previa. Las pruebas de Windows cubren un detector PCM24 estéreo empaquetado, el cambio y mantenimiento de ganancia, y la reproducción exacta con CLI, MCP y mediciones guardadas.
+
 El cliente del flujo puede pasar el artefacto comprimido al inspector local independiente. Alinea los intervalos original y procesado y devuelve pico y RMS por canal. En Windows los valores se verificaron de forma independiente con PCM decodificado, incluida una última ventana corta y una salida vacía. [Comparación medida](../sdk/portable-dsp/README.md#measure-wav-compression)
 
 La biblioteca C++ autónoma aplica limitación de picos de muestra sin anticipación a búferes Float32 intercalados o planares. La ganancia compartida y la liberación se mantienen entre bloques válidos. Las pruebas nativas y del consumidor instalado en Windows cubren el techo de muestra, distintas disposiciones de bloque, reinicio y rechazo de bloques inválidos. [Limitador autónomo y parámetros](../sdk/portable-dsp/README.md#sample-peak-limiter)

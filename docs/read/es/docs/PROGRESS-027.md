@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2634
+[Todos los registros](PROGRESS.md) · 2601–2635
+
+<a id="サイドチェインの検出ゲインをフレーム単位で切り替える"></a>
+## Cambiar la ganancia del detector en una trama exacta
+
+Los eventos de automatización de cadena lateral para WAV en Portable DSP pueden ajustar la ganancia del detector. El valor cambia antes de procesar la trama indicada y, si se omite, mantiene la ganancia anterior. En Windows coincidieron la atenuación, el mantenimiento, la amplificación y el retorno a ganancia unitaria con un detector PCM24 estéreo empaquetado y bloques de una, dos, tres y cinco tramas. Las salidas de CLI y MCP coincidieron.
 
 <a id="検出ゲインの減衰と増幅を配布成果物に残す"></a>
 ## Conservar la atenuación y amplificación del detector en los artefactos

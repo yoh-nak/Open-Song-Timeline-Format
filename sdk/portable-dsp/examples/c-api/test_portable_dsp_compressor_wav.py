@@ -216,6 +216,8 @@ class CompressorWavTests(unittest.TestCase):
         event = {"frame": 1, "thresholdDb": -24.082399653118497, "ratio": 4}
         originals = self.source.read_bytes(), key.read_bytes()
         for events in ([], [event, event], [event | {"frame": True}], [event | {"ratio": 0}],
+                       [event | {"detectorGainDb": None}], [event | {"detectorGainDb": True}],
+                       [event | {"detectorGainDb": 25}],
                        [event, event | {"frame": 3}]):
             with self.subTest(events=events), self.assertRaises(ValueError):
                 self.process(sidechain=key, curve_plan={"events": events}, block_frames=1)
@@ -226,6 +228,27 @@ class CompressorWavTests(unittest.TestCase):
         with wave.open(str(self.destination), "rb") as audio:
             self.assertEqual(audio.getparams()[:4], (2, 3, 48000, 3))
             self.assertEqual(audio.readframes(3), pcm24_bytes((2097152, 64, 524288, 16, 524288, 16)))
+        self.assertEqual((self.source.read_bytes(), key.read_bytes()), originals)
+
+    def test_detector_gain_curve_replaces_holds_and_resets_gain_across_blocks(self):
+        key = self.root / "key.wav"
+        self.write_source((16384, -8192) * 5)
+        self.write_source(pcm24_bytes((0, -8388608) * 5), width=3, path=key)
+        originals = self.source.read_bytes(), key.read_bytes()
+        event = {"thresholdDb": THRESHOLD, "ratio": 2}
+        plan = {"events": [event | {"frame": 0, "detectorGainDb": -6.020599913279624},
+                           event | {"frame": 1, "thresholdDb": -18.06179973983887},
+                           event | {"frame": 3, "detectorGainDb": 6.020599913279624},
+                           event | {"frame": 4, "detectorGainDb": 0}]}
+        expected = (11585, -5793, 8192, -4096, 8192, -4096, 5793, -2896, 8192, -4096)
+        for block_frames in (1, 2, 3, 5):
+            self.destination = self.root / f"detector-curve-{block_frames}.wav"
+            report = process_compressor_wav(library_path, self.source, self.destination, threshold_db=THRESHOLD,
+                                            ratio=2, sidechain=key, curve_plan=plan, detector_gain_db=6.020599913279624,
+                                            block_frames=block_frames)
+            self.assertEqual(report["eventCount"], 4)
+            self.assertEqual(report["detectorGainDb"], 6.020599913279624)
+            self.read_output(self.destination, expected)
         self.assertEqual((self.source.read_bytes(), key.read_bytes()), originals)
 
     def test_sidechain_refuses_different_clock_truncation_and_existing_output(self):

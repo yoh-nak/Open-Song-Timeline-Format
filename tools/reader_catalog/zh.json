@@ -1,4 +1,7 @@
 {
+  "サイドチェインの検出ゲインをフレーム単位で切り替える": "按指定帧切换侧链检测增益",
+  "Portable DSPのWAV用サイドチェイン自動化のイベントで検出ゲインも指定できるようにした。指定フレームの処理前に切り替え、省略時は直前のゲインを保持する。Windowsで、PCM24ステレオ検出の減衰・保持・増幅・等倍への復帰を1・2・3・5フレームの分割で照合し、CLIとMCPの出力も一致した。": "Portable DSP 的 WAV 侧链自动化事件现在可以设置检测增益。增益在处理指定帧前切换，事件省略增益时保持上一值。在 Windows 上使用紧凑 PCM24 立体声检测信号，验证了衰减、保持、放大和恢复单位增益在 1、2、3、5 帧分块下均一致，CLI 和 MCP 的输出也一致。",
+  "The standalone WAV sidechain curve can change detector gain at an absolute frame alongside threshold and ratio. Old events keep the previous detector gain. Windows checks cover a packed PCM24 stereo detector, gain replacement and hold, and exact CLI, MCP and saved-measurement replay.": "独立 WAV 侧链曲线可在绝对帧同时更改阈值、压缩比与检测增益。旧事件沿用先前的增益。Windows 测试覆盖紧凑 PCM24 立体声检测、增益替换与保持，以及 CLI、MCP 和测量记录的精确重放。",
   "検出ゲインの減衰と増幅を配布成果物に残す": "在分发产物中保留检测信号衰减与放大",
   "自動化と組み合わせたPCM16検出の減衰と、右チャンネルが最大振幅のパックPCM24検出の増幅を、配布試験で保存する。Windowsで、元のPCM16プログラムの同じフレームの左サンプルがそれぞれ3444と5793になり、別にビルドしたライブラリでも1・3フレームの分割で同じWAVになった。": "分发测试保存含自动化的 PCM16 检测信号衰减结果，以及右声道满幅的紧凑 PCM24 检测信号放大结果。在 Windows 上，同一个 PCM16 主信号帧的左声道样本分别为 3444 和 5793。另行构建的库按一帧及三帧分块重放时，两种 WAV 均一致。",
   "WAVを保ったままサイドチェイン検出ゲインを指定する": "保留 WAV 并调节侧链检测增益",

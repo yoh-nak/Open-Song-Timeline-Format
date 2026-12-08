@@ -1054,6 +1054,8 @@ macOS 上原生 AU 增益编辑及两份重开捕获通过了 Windows 的独立�
 
 独立 Portable DSP 侧链 WAV 工具支持在联动峰值检测前调节检测增益。CLI、MCP 和保存测量的重放采用同一设置。Windows 测试覆盖衰减、紧凑 PCM24 检测信号无削波放大，以及含阈值与压缩比自动化的重放。
 
+独立 WAV 侧链曲线可在绝对帧同时更改阈值、压缩比与检测增益。旧事件沿用先前的增益。Windows 测试覆盖紧凑 PCM24 立体声检测、增益替换与保持，以及 CLI、MCP 和测量记录的精确重放。
+
 工作流客户端可将压缩后产物交给独立的本地检查工具。工具对齐原始与处理后的窗口，返回各声道峰值与 RMS。Windows 以解码后的 PCM 独立核验这些值，并覆盖末尾短窗口和空输出。 [实测比较](../sdk/portable-dsp/README.md#measure-wav-compression)
 
 独立 C++ 库对交错或平面 Float32 缓冲区应用零前瞻采样峰值限幅。共享增益和释放状态在有效块之间延续。Windows 原生及安装后使用方测试覆盖样本上限、不同块布局、重置及拒绝无效块。 [独立限幅器与设置](../sdk/portable-dsp/README.md#sample-peak-limiter)

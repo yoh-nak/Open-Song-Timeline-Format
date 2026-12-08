@@ -710,7 +710,8 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
     filenames.update((output.name, cli_output.name))
 
     if curve_tool is not None:
-        plan = {"events": [{"frame": 1, "thresholdDb": 20 * math.log10(0.0625), "ratio": 4}]}
+        plan = {"events": [{"frame": 1, "thresholdDb": 20 * math.log10(0.0625), "ratio": 4,
+                            "detectorGainDb": gain_db}]}
         path = directory / "sidechain-curve.json"
         path.write_text(json.dumps(plan), encoding="utf-8")
         # JSON Schema accepts 1.0 for integer positions, while the CLI plan uses integers.
@@ -727,13 +728,14 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
         encoded = rendered.read_bytes()
         assert encoded == direct.read_bytes()
         with wave.open(str(rendered), "rb") as audio:
-            assert struct.unpack("<6h", audio.readframes(3))[:4] == (-16384, 16384, 2048, -150)
+            assert struct.unpack("<6h", audio.readframes(3))[:4] == (-16384, 16384, 3444, -252)
         for overrides, code in (
             ({"sidechain": "../key.wav"}, "invalid_audio_name"),
             ({"sidechain": "C:\\key.wav"}, "invalid_audio_name"),
             ({"sidechain": "missing-key.wav"}, "input_open"),
             ({"curvePlan": {"events": [{"frame": 3, "thresholdDb": -18, "ratio": 2}]}}, "invalid_input"),
             ({"curvePlan": {"events": [plan["events"][0] | {"frame": False}]}}, "invalid_request"),
+            ({"curvePlan": {"events": [plan["events"][0] | {"detectorGainDb": 25}]}}, "invalid_request"),
         ):
             reply = await call("tools/call", {"name": curve_tool["name"], "arguments":
                                arguments | {"destination": "sidechain-rejected.wav"} | overrides})
@@ -1674,6 +1676,7 @@ def check_sidechain_compression_chain(command, directory, library, *, curve, evi
         ], capture_output=True, check=False, timeout=30)
         assert refused.returncode != 0 and b"Use --curve-plan with --sidechain." in refused.stderr
         assert not (directory / "curve-without-key.wav").exists()
+        check_curve_gain_replay(command, directory, library, settings, plan)
     for report in reports:
         for role, name in (("program", source.name), ("detector", key.name), ("output", report["artifact"]["name"])):
             data = (directory / name).read_bytes()
@@ -1694,6 +1697,30 @@ def check_sidechain_compression_chain(command, directory, library, *, curve, evi
             (evidence / f"{kind}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     check_detector_gain_measurements(command, directory, library, settings, curve=curve, evidence=evidence)
     print("Measured fixed and available automated sidechain renders through separate MCP processes.")
+
+
+def check_curve_gain_replay(command, directory, library, settings, plan):
+    gain_plan = {"events": [plan["events"][0] | {"detectorGainDb": -6.020599913279624}]}
+    plan_path = directory / "detector-gain-curve.json"
+    plan_path.write_text(json.dumps(gain_plan), encoding="utf-8")
+    receipt = directory / "detector-gain-curve-receipt.json"
+    output = "detector-gain-curve.wav"
+    receipt.write_bytes(subprocess.check_output([
+        *command, "program.wav", output, *settings, "--sidechain", "detector.wav",
+        "--detector-gain-db=6.020599913279624", "--curve-plan", plan_path,
+    ], timeout=60))
+    report = json.loads(receipt.read_bytes())
+    assert report["sidechain"]["curvePlan"] == gain_plan
+    assert report["audioResult"]["detectorGainDb"] == 6.020599913279624
+    with wave.open(str(directory / output), "rb") as audio:
+        assert struct.unpack("<6h", audio.readframes(3))[:4] == (-11585, 11585, 3444, -252)
+    verifier = Path(__file__).with_name("portable_dsp_wav_identity.py")
+    replay = json.loads(subprocess.check_output([
+        sys.executable, "-S", verifier, receipt, directory, "--replay-library", library,
+        "--replay-block-frames", "1", "--replay-block-frames", "3",
+    ], timeout=30))
+    assert replay["replayedOutput"] == report["fileIdentities"]["output"]
+    print("Replayed detector gain changes from the saved sidechain curve.")
 
 
 def check_detector_gain_measurements(command, fixture, library, settings, *, curve, evidence):

@@ -1,4 +1,6 @@
 {
+  "サイドチェインの検出ゲインをフレーム単位で切り替える": "Switch sidechain detector gain at an exact frame",
+  "Portable DSPのWAV用サイドチェイン自動化のイベントで検出ゲインも指定できるようにした。指定フレームの処理前に切り替え、省略時は直前のゲインを保持する。Windowsで、PCM24ステレオ検出の減衰・保持・増幅・等倍への復帰を1・2・3・5フレームの分割で照合し、CLIとMCPの出力も一致した。": "Portable DSP WAV sidechain automation events can now set detector gain. The value changes before the specified frame is processed. Events that omit it hold the previous gain. Windows checks matched attenuation, hold, boost and return to unity with a packed stereo PCM24 detector in one-, two-, three- and five-frame blocks. CLI and MCP outputs matched.",
   "検出ゲインの減衰と増幅を配布成果物に残す": "Retain detector attenuation and boost in distribution artifacts",
   "自動化と組み合わせたPCM16検出の減衰と、右チャンネルが最大振幅のパックPCM24検出の増幅を、配布試験で保存する。Windowsで、元のPCM16プログラムの同じフレームの左サンプルがそれぞれ3444と5793になり、別にビルドしたライブラリでも1・3フレームの分割で同じWAVになった。": "The distribution test saves attenuated PCM16 detection with automation and boosted packed PCM24 detection with a full-scale right channel. On Windows, the same PCM16 program frame produced left samples of 3444 and 5793 respectively. A separately built library matched both WAVs at block lengths of one and three frames.",
   "WAVを保ったままサイドチェイン検出ゲインを指定する": "Set sidechain detector gain while preserving the WAVs",

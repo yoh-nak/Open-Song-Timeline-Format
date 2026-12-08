@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import contextmanager
+from dataclasses import dataclass
 from functools import partial
 import json
 import operator
@@ -11,7 +12,7 @@ import sys
 import wave
 
 from pcm16_wav import (DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav,
-                       process_pcm16_or_pcm24_wav_with_sidechain)
+                       process_pcm16_or_pcm24_wav_with_sidechain, scale_pcm_range)
 from portable_dsp_compressor import Compressor, CompressorCurveEvent
 from portable_dsp_native import ABI_VERSION, native_size
 
@@ -63,7 +64,7 @@ def describe_compressor_wav(*, sidechain=False, curve=False):
             result["properties"]["detectorContainerBits"] = {"const": 32}
         if curve:
             descriptor["name"] = "portable_dsp_wav_sidechain_curve"
-            descriptor["description"] = "Compress against a synchronized detector WAV with frame-addressed threshold and ratio changes."
+            descriptor["description"] = "Compress against a synchronized detector WAV with frame-addressed threshold, ratio and optional detector gain changes."
             descriptor["backend"]["requires"] = "compressor-sidechain-curve-planar"
             inputs["required"].append("curvePlan")
             inputs["properties"]["curvePlan"] = {
@@ -72,7 +73,8 @@ def describe_compressor_wav(*, sidechain=False, curve=False):
                     "description": "Order by strictly increasing frame inside the source WAV.",
                     "items": {
                     "type": "object", "required": ["frame", "thresholdDb", "ratio"], "additionalProperties": False,
-                    "properties": {"frame": {"type": "integer", "minimum": 0}, "thresholdDb": _DB, "ratio": _RATIO},
+                    "properties": {"frame": {"type": "integer", "minimum": 0}, "thresholdDb": _DB, "ratio": _RATIO,
+                                   "detectorGainDb": _DB | {"description": "Replace detector gain at this frame. Omit to hold it."}},
                 }}},
             }
             result["required"].append("eventCount")
@@ -80,13 +82,22 @@ def describe_compressor_wav(*, sidechain=False, curve=False):
     return descriptor
 
 
+@dataclass(frozen=True)
+class _WavCurveEvent:
+    frame_offset: int
+    threshold_db: float
+    ratio: float
+    detector_gain: float | None
+
+
 def _read_curve_events(plan):
     if not isinstance(plan, dict) or set(plan) != {"events"} or not isinstance(plan["events"], list) or not plan["events"]:
         raise ValueError("Expected a sidechain curve plan with a nonempty events array.")
     events = []
+    required = {"frame", "thresholdDb", "ratio"}
     for point in plan["events"]:
-        if not isinstance(point, dict) or set(point) != {"frame", "thresholdDb", "ratio"}:
-            raise ValueError("Each sidechain curve event requires frame, thresholdDb and ratio.")
+        if not isinstance(point, dict) or not required <= point.keys() <= required | {"detectorGainDb"}:
+            raise ValueError("Each sidechain curve event requires frame, thresholdDb and ratio, with optional detectorGainDb.")
         if type(point["frame"]) is not int:
             raise ValueError("Sidechain curve frames must be integers.")
         frame = native_size(point["frame"])
@@ -97,7 +108,8 @@ def _read_curve_events(plan):
             raise ValueError("Sidechain curve thresholdDb must be a number between -120 and 24.")
         if type(ratio) not in (int, float) or not 1 <= ratio <= 1000:
             raise ValueError("Sidechain curve ratio must be a number between 1 and 1000.")
-        events.append(CompressorCurveEvent(frame, threshold, ratio))
+        gain = detector_gain_linear(point["detectorGainDb"]) if "detectorGainDb" in point else None
+        events.append(_WavCurveEvent(frame, threshold, ratio, gain))
     return events
 
 
@@ -110,21 +122,31 @@ def detector_gain_linear(gain_db):
 class _SidechainCurveStream:
     supports_sidechain = True
 
-    def __init__(self, compressor, channels, events):
+    def __init__(self, compressor, channels, events, detector_gain):
         self.compressor = compressor
         self.channels = channels
         self.events = events
+        self.detector_gain = detector_gain
         self.position = 0
         self.next_event = 0
 
     def process_sidechain(self, samples, detector, *, detector_channels):
         end = self.position + len(samples) // self.channels
         next_event = self.next_event
+        detector_gain = self.detector_gain
+        detector_start = 0
         changes = []
         while next_event < len(self.events) and self.events[next_event].frame_offset < end:
             event = self.events[next_event]
-            changes.append(CompressorCurveEvent(event.frame_offset - self.position, event.threshold_db, event.ratio))
+            offset = event.frame_offset - self.position
+            changes.append(CompressorCurveEvent(offset, event.threshold_db, event.ratio))
+            if event.detector_gain is not None:
+                detector_end = offset * detector_channels
+                scale_pcm_range(detector, detector_gain, detector_start, detector_end)
+                detector_start = detector_end
+                detector_gain = event.detector_gain
             next_event += 1
+        scale_pcm_range(detector, detector_gain, detector_start, len(detector))
         if changes:
             program_planes = tuple(samples[channel::self.channels] for channel in range(self.channels))
             detector_planes = tuple(detector[channel::detector_channels] for channel in range(detector_channels))
@@ -135,6 +157,7 @@ class _SidechainCurveStream:
             self.compressor.process_sidechain(samples, detector, detector_channels=detector_channels)
         self.position = end
         self.next_event = next_event
+        self.detector_gain = detector_gain
 
 
 def process_compressor_wav(library_path, source, destination, *, threshold_db, ratio,
@@ -162,13 +185,13 @@ def process_compressor_wav(library_path, source, destination, *, threshold_db, r
         def prepare_curve(*, sample_rate_hz, max_block_frames, channels):
             with prepare(sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames, channels=channels,
                          max_events=min(len(events), max_block_frames)) as compressor:
-                stream = _SidechainCurveStream(compressor, channels, events)
+                stream = _SidechainCurveStream(compressor, channels, events, detector_gain)
                 yield stream
                 if stream.next_event != len(events):
                     raise ValueError("Every sidechain curve event must be inside the input WAV.")
 
         result = process_pcm16_or_pcm24_wav_with_sidechain(
-            source, sidechain, destination, prepare=prepare_curve, block_frames=block_frames, detector_gain=detector_gain,
+            source, sidechain, destination, prepare=prepare_curve, block_frames=block_frames,
         )
         fields["eventCount"] = len(events)
     elif sidechain is None:
