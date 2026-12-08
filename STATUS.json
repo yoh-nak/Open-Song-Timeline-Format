@@ -6,16 +6,16 @@
     "source": ["sdk/portable-dsp/examples/standalone/duck_stereo.cpp", "sdk/portable-dsp/examples/standalone/CMakeLists.txt", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
     "verification": "A fresh Visual Studio Release build installed Portable DSP and built the separate CMake consumer against that installation. All three standalone sidechain CTest cases passed. The curve example printed stereo output 0.25/-0.125 before the event and 0.0625/-0.03125 at the event and at the start of the next block.",
     "pending": "Hosted isolated distribution checks of the new standalone example remain pending. Formal release held.",
-    "next": "Verify the standalone example in GitHub Actions, then document measured results for the full native cross-platform replay run once the macOS destination job completes."
+    "next": "Verify the standalone example in GitHub Actions and review the compressor C ABI for an additive, allocation-free sidechain-curve entry point with the same block and failure semantics."
   },
   "savedClapSidechainAutomationMacosForeignReplay": {
-    "status": "macos-native-replay-of-foreign-ostfp-artifacts-wired-in-ci",
+    "status": "all-six-cross-platform-replay-directions-verified-at-both-rates-in-ci",
     "branch": "develop",
     "baseCommit": "7727d28e6422e9a9ea7fe1e94a273145f2faceaf",
     "source": [".github/workflows/sdk-distribution.yml", "examples/sdk/tools-editing/check_clap_sidechain_parameter.py", "docs/PROGRESS.md"],
     "verification": "The macOS replay shell syntax passed locally. A stubbed run checked Linux and Windows source paths and confirmed a failed first replay stops the job. The workflow adds macOS as the remaining destination for the same saved automation verifier.",
-    "pending": "Hosted native macOS replay of the Linux and Windows exports and independent DAW testing remain pending. Formal release held.",
-    "next": "Inspect all three destination jobs from the same GitHub run and verify each replay artifact contains its two foreign sources at both rates."
+    "hostedVerification": "GitHub run 48022516862 on 914810fd9aa470bece9b08018ca5a6506318ef05 passed native replay jobs 147328936008 (Linux), 147328935987 (Windows) and 147328936078 (macOS). The downloaded ZIP files 16150888146, 16150223034 and 16149963371 matched GitHub artifact digests. All six directed source/destination combinations matched eight events and eight stereo frames at each of two sample rates. The comparison JSON reports byte-identical captures and zero maximum sample difference across platforms.",
+    "pending": "Independent third-party DAW replay remains pending. Formal release held."
   },
   "savedClapSidechainAutomationWindowsForeignReplay": {
     "status": "windows-native-replay-of-linux-and-macos-ostfp-artifacts-verified-in-ci",

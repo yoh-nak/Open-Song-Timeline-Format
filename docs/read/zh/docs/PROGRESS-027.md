@@ -17,6 +17,8 @@
 
 在发行验证的 macOS CLAP 宿主中重新打开 Linux 和 Windows 保存的 OSTFP。分别以三个操作系统为重放目标，比对两种采样率。
 
+同一次 GitHub Actions 运行在 44.1 kHz 和 48 kHz 下验证了三个操作系统间的全部六个方向。12 种重放组合的 8 个已保存变更与立体声 PCM 均一致。 [三个操作系统上的重放结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48022516862)
+
 <a id="windowsで他のosのサイドチェインを再生する"></a>
 ## 在 Windows 上重放其他操作系统保存的侧链工程
 

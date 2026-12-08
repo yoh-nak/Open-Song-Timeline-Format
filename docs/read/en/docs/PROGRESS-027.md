@@ -17,6 +17,8 @@ The new example changes threshold and ratio at the second sample of the first bl
 
 Reopen the OSTFP files saved by Linux and Windows in the distribution check's macOS CLAP host. Verify both sample rates with each of the three operating systems as a playback destination.
 
+One GitHub Actions run checked all six directions between the three operating systems at 44.1 and 48 kHz. All 12 replays matched the eight saved changes and stereo PCM. [Replay results on three operating systems](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48022516862)
+
 <a id="windowsで他のosのサイドチェインを再生する"></a>
 ## Replay sidechain projects from other operating systems on Windows
 

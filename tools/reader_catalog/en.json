@@ -1,4 +1,6 @@
 {
+  "同じGitHub Actions実行で、3つのOS間の全6方向を44.1 kHzと48 kHzで照合した。12通りすべてで保存済み変更点8件とステレオPCMが一致した。": "One GitHub Actions run checked all six directions between the three operating systems at 44.1 and 48 kHz. All 12 replays matched the eight saved changes and stereo PCM.",
+  "3つのOSの再生結果": "Replay results on three operating systems",
   "単体C++でサイドチェインの設定を変更する": "Change a sidechain curve in standalone C++",
   "最初のブロックの2サンプル目でしきい値とレシオを変え、次のブロックでも変更後の設定が使われる例を追加した。": "The new example changes threshold and ratio at the second sample of the first block and shows that the next block keeps those values.",
   "macOSで他のOSのサイドチェインを再生する": "Replay sidechain projects from other operating systems on macOS",

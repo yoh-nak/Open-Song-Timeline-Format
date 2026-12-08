@@ -17,6 +17,8 @@ El nuevo ejemplo cambia el umbral y la relación en la segunda muestra del prime
 
 Volver a abrir en el anfitrión CLAP de macOS los OSTFP guardados en Linux y Windows. Verificar ambas frecuencias con cada uno de los tres sistemas como destino de reproducción.
 
+Una sola ejecución de GitHub Actions verificó las seis direcciones entre los tres sistemas a 44,1 y 48 kHz. Las 12 reproducciones coincidieron en los ocho cambios guardados y el PCM estéreo. [Resultados de reproducción en los tres sistemas](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48022516862)
+
 <a id="windowsで他のosのサイドチェインを再生する"></a>
 ## Reproducir en Windows proyectos de cadena lateral de otros sistemas
 

@@ -1,4 +1,6 @@
 {
+  "同じGitHub Actions実行で、3つのOS間の全6方向を44.1 kHzと48 kHzで照合した。12通りすべてで保存済み変更点8件とステレオPCMが一致した。": "Una sola ejecución de GitHub Actions verificó las seis direcciones entre los tres sistemas a 44,1 y 48 kHz. Las 12 reproducciones coincidieron en los ocho cambios guardados y el PCM estéreo.",
+  "3つのOSの再生結果": "Resultados de reproducción en los tres sistemas",
   "単体C++でサイドチェインの設定を変更する": "Cambiar la curva de cadena lateral en C++ independiente",
   "最初のブロックの2サンプル目でしきい値とレシオを変え、次のブロックでも変更後の設定が使われる例を追加した。": "El nuevo ejemplo cambia el umbral y la relación en la segunda muestra del primer bloque y muestra que el siguiente conserva esos valores.",
   "macOSで他のOSのサイドチェインを再生する": "Reproducir en macOS proyectos de cadena lateral de otros sistemas",

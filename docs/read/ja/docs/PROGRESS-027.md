@@ -15,6 +15,8 @@
 
 LinuxとWindowsが保存したOSTFPを、配布検証のmacOS版CLAPホストで開き直す。3つのOSをそれぞれ再生先にして両サンプルレートを照合する。
 
+同じGitHub Actions実行で、3つのOS間の全6方向を44.1 kHzと48 kHzで照合した。12通りすべてで保存済み変更点8件とステレオPCMが一致した。 [3つのOSの再生結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48022516862)
+
 ## Windowsで他のOSのサイドチェインを再生する
 
 LinuxとmacOSが保存したOSTFPを、配布検証のWindows版CLAPホストで開き直す。両サンプルレートの照合結果を保存する。
