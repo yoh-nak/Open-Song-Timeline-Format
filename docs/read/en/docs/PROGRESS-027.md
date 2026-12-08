@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2644
+[All entries](PROGRESS.md) · 2601–2645
+
+<a id="保存済みの検出wavを再レンダー時にも照合する"></a>
+## Recheck the saved detector WAV during replay
+
+Sidechain curve replay now passes the saved input WAV checksums to the renderer. On Windows, replacing the detector WAV after verification prevented replay and preserved the retained output. The independent Windows library reproduced all 58 outputs from the retained Linux and Windows captures.
 
 <a id="事前検査のチェックサムをレンダー時に照合する"></a>
 ## Verify preflight checksums at render time

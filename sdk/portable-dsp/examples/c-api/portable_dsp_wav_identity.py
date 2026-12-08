@@ -258,7 +258,7 @@ def verify_sidechain_levels(report, directory, identities):
 
 def replay_sidechain_output(report, directory, identities, library, *, block_frames=DEFAULT_BLOCK_FRAMES):
     """Render from the saved settings and compare the output file bytes."""
-    from portable_dsp_compressor_wav import describe_compressor_wav, process_compressor_wav
+    from portable_dsp_compressor_wav import _curve_plan_sha256, describe_compressor_wav, process_compressor_wav
 
     audio = report["audioResult"]
     controls = describe_compressor_wav()["outputSchema"]["properties"]
@@ -275,10 +275,17 @@ def replay_sidechain_output(report, directory, identities, library, *, block_fra
     source = directory / identities["program"]["name"]
     detector = directory / identities["detector"]["name"]
     expected = identities["output"]
+    curve_plan = report["sidechain"].get("curvePlan")
+    if curve_plan is not None:
+        settings["expected_input_identities"] = {
+            "program": identities["program"],
+            "detector": identities["detector"],
+            "curvePlanSha256": _curve_plan_sha256(curve_plan),
+        }
     with TemporaryDirectory(prefix="portable-dsp-sidechain-replay-") as folder:
         destination = Path(folder) / expected["name"]
         replayed = process_compressor_wav(library, source, destination, sidechain=detector,
-                                          curve_plan=report["sidechain"].get("curvePlan"),
+                                          curve_plan=curve_plan,
                                           detector_gain_db=audio.get("detectorGainDb"),
                                           block_frames=min(block_frames, max(1, audio["sourceFrames"])), **settings)
         _, output = wav_snapshot(destination)

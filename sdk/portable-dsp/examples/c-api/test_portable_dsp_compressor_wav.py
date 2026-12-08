@@ -14,6 +14,7 @@ import wave
 
 from pcm16_wav import _new_pcm_wav
 from portable_dsp_compressor_wav import check_sidechain_curve_wav, inspect_pcm16_or_pcm24_wav, process_compressor_wav
+from portable_dsp_wav_identity import replay_sidechain_output, verify_sidechain_wavs, wav_snapshot
 
 
 THRESHOLD = -12.041199826559248
@@ -424,6 +425,27 @@ class CompressorWavTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "changed during the sidechain measurement"):
                 self.process(sidechain=key, curve_plan=curve, expected_input_identities=checked)
         self.assertEqual(set(self.root.iterdir()), {self.source, key})
+
+    def test_saved_curve_replay_rejects_detector_changed_after_verification(self):
+        key = self.root / "key.wav"
+        self.write_source(INPUT)
+        self.write_source((-32768,) * 4, 1, path=key)
+        curve = {"events": [{"frame": 1, "ratio": 4}]}
+        audio = self.process(sidechain=key, curve_plan=curve)
+        report = {
+            "audioResult": audio,
+            "sidechain": {"detector": key.name, "curvePlan": curve},
+            "artifact": {"name": self.destination.name},
+            "fileIdentities": {role: wav_snapshot(path)[1] for role, path in
+                               (("program", self.source), ("detector", key), ("output", self.destination))},
+        }
+        identities = verify_sidechain_wavs(report, self.root)
+        self.assertEqual(replay_sidechain_output(report, self.root, identities, library_path), identities["output"])
+        original_output = self.destination.read_bytes()
+        self.write_source((-16384,) * 4, 1, path=key)
+        with self.assertRaisesRegex(ValueError, "detector WAV does not match the expected input identity"):
+            replay_sidechain_output(report, self.root, identities, library_path)
+        self.assertEqual(self.destination.read_bytes(), original_output)
 
     def test_detector_gain_keeps_pcm24_input_and_does_not_clip_before_detection(self):
         key = self.root / "key.wav"

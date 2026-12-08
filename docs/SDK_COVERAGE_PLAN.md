@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+The sidechain curve replay passes the recorded program and detector WAV identities to the renderer and derives the curve identity from the saved report. It rejects an input changed after verification. All 58 re-renders of the retained Linux and Windows captures matched on Windows using an independent build.
+
 The native Windows same-product VST3 reference uses two instances on one saved Production channel. It passed live and offline verification of eight OSTFP exports. The offline checker rejected exchanged saved bindings even when the report used that exchanged mapping consistently across restarts.
 
 The native AUv3 same-product workflow requests all eight OSTFPs for state-isolation verification. A local synthetic package test placed both devices on one channel and rejected an exchanged instance-to-device mapping even though both devices had the same product ID.

@@ -1,4 +1,7 @@
 {
+  "保存済みの検出WAVを再レンダー時にも照合する": "重新渲染时再次核对已保存的检测 WAV",
+  "サイドチェイン曲線の再現検証でも、保存された入力WAVのチェックサムをレンダーに渡す。Windowsでは、照合後に検出WAVを差し替えると処理を拒否し、保存済み出力が維持された。LinuxとWindowsで採取済みの記録を独立ビルドのWindowsライブラリで再レンダーし、58件すべての出力が一致した。": "复现侧链曲线时，渲染器也会接收已保存的输入 WAV 校验值。在 Windows 上，验证后替换检测 WAV 会阻止重新渲染，并保留原有输出。使用独立构建的 Windows 库重新渲染 Linux 和 Windows 的留存记录，全部 58 个输出均一致。",
+  "The sidechain curve replay passes the recorded program and detector WAV identities to the renderer and derives the curve identity from the saved report. It rejects an input changed after verification. All 58 re-renders of the retained Linux and Windows captures matched on Windows using an independent build.": "复现侧链曲线时，渲染器接收记录中的主输入和检测 WAV 标识，并根据已保存的报告计算曲线标识。验证后发生变化的输入会被拒绝。使用独立构建在 Windows 上重新渲染 Linux 和 Windows 的留存记录，全部 58 个输出均一致。",
   "事前検査のチェックサムをレンダー時に照合する": "渲染时核对预检的校验值",
   "CLIとMCPのサイドチェイン曲線レンダーに、事前検査で得た入力のチェックサムを渡せるようにした。Windowsで、検査済み入力は通常どおりレンダーでき、PCMや曲線を変えると出力を作らずに拒否した。レンダー中に検出WAVを変更した試験でも出力は確定されなかった。": "CLI 和 MCP 侧链曲线渲染现在可接收预检返回的输入标识。Windows 上已核对的输入可正常渲染，修改 PCM 或曲线会被拒绝且不发布输出。测试在渲染过程中修改检测 WAV，同样未发布输出。",
   "Standalone sidechain curve rendering can require the inputIdentities from the read-only check. CLI and MCP verify the checked WAVs and original curve before rendering and check the WAV file stamps before publishing a new output. Windows tests cover stale inputs and a detector modified before publication.": "独立侧链曲线渲染可以要求只读检查返回的 inputIdentities。CLI 和 MCP 在渲染前核对已检查的 WAV 和原始曲线，在发布前再次检查 WAV 文件状态。Windows 测试覆盖已变更的输入及发布前修改的检测 WAV。",

@@ -1,4 +1,14 @@
 {
+  "portableDspGuardedEvidenceReplay": {
+    "status": "guarded-curve-replay-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "f71aedaf018497fae5afa4efbdca6c9cf861c2ab",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor_wav.py"],
+    "verification": "The Windows compressor suite passed 20 tests with one optional legacy case skipped. Changing the detector after report verification prevented curve replay and preserved the retained output. All 58 independent re-renders of Linux and Windows captures from workflow 48064056252 matched on Windows.",
+    "documentation": "The four reader editions passed the localized link and API index checks.",
+    "pending": "Hosted verification on the new revision, the macOS capture and independent DAW testing remain pending. Formal release held.",
+    "next": "Check portable-dsp-standalone and portable-dsp-wav in the new push workflow. Re-run the retained comparison with the macOS capture when available."
+  },
   "portableDspCheckedInputRender": {
     "status": "render-from-checked-inputs-verified-on-windows",
     "branch": "develop",

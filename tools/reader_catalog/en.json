@@ -1,4 +1,6 @@
 {
+  "保存済みの検出WAVを再レンダー時にも照合する": "Recheck the saved detector WAV during replay",
+  "サイドチェイン曲線の再現検証でも、保存された入力WAVのチェックサムをレンダーに渡す。Windowsでは、照合後に検出WAVを差し替えると処理を拒否し、保存済み出力が維持された。LinuxとWindowsで採取済みの記録を独立ビルドのWindowsライブラリで再レンダーし、58件すべての出力が一致した。": "Sidechain curve replay now passes the saved input WAV checksums to the renderer. On Windows, replacing the detector WAV after verification prevented replay and preserved the retained output. The independent Windows library reproduced all 58 outputs from the retained Linux and Windows captures.",
   "事前検査のチェックサムをレンダー時に照合する": "Verify preflight checksums at render time",
   "CLIとMCPのサイドチェイン曲線レンダーに、事前検査で得た入力のチェックサムを渡せるようにした。Windowsで、検査済み入力は通常どおりレンダーでき、PCMや曲線を変えると出力を作らずに拒否した。レンダー中に検出WAVを変更した試験でも出力は確定されなかった。": "CLI and MCP sidechain rendering can now accept the input identities returned by preflight. On Windows, checked inputs rendered successfully, and changing the PCM or curve was rejected without publishing an output. A test that modified the detector during rendering also left no published WAV.",
   "事前検査で入力WAVと曲線のSHA-256を取得する": "Report input WAV and curve SHA-256 during preflight",

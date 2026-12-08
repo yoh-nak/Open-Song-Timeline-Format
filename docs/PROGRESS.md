@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みの検出WAVを再レンダー時にも照合する
+
+サイドチェイン曲線の再現検証でも、保存された入力WAVのチェックサムをレンダーに渡す。Windowsでは、照合後に検出WAVを差し替えると処理を拒否し、保存済み出力が維持された。LinuxとWindowsで採取済みの記録を独立ビルドのWindowsライブラリで再レンダーし、58件すべての出力が一致した。
+
 ## 事前検査のチェックサムをレンダー時に照合する
 
 CLIとMCPのサイドチェイン曲線レンダーに、事前検査で得た入力のチェックサムを渡せるようにした。Windowsで、検査済み入力は通常どおりレンダーでき、PCMや曲線を変えると出力を作らずに拒否した。レンダー中に検出WAVを変更した試験でも出力は確定されなかった。

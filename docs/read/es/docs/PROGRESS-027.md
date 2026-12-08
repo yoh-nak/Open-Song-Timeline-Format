@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2644
+[Todos los registros](PROGRESS.md) · 2601–2645
+
+<a id="保存済みの検出wavを再レンダー時にも照合する"></a>
+## Volver a comprobar el WAV de detección guardado al repetir el renderizado
+
+Al repetir el renderizado de una curva de cadena lateral, se pasan al motor las sumas de comprobación guardadas de los WAV de entrada. En Windows, sustituir el WAV de detección después de verificarlo impidió repetir el renderizado y conservó la salida guardada. Una biblioteca de Windows compilada por separado reprodujo las 58 salidas de las capturas de Linux y Windows.
 
 <a id="事前検査のチェックサムをレンダー時に照合する"></a>
 ## Verificar las huellas de la comprobación previa al renderizar

@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+Al repetir el renderizado de una curva de cadena lateral, se pasan al motor las identidades registradas de los WAV de programa y detección. La identidad de la curva se calcula a partir del informe guardado. El motor rechaza una entrada que haya cambiado tras la verificación. Los 58 renderizados de las capturas de Linux y Windows coincidieron en Windows con una compilación independiente.
+
 La referencia nativa de Windows con un mismo producto VST3 usa dos instancias en un solo canal guardado de Production. Pasaron la ejecución y la verificación sin anfitrión de ocho exportaciones OSTFP. El verificador sin anfitrión rechazó el intercambio de vinculaciones pese a que el informe lo mantenía tras cada reinicio.
 
 El flujo nativo con dos AUv3 del mismo producto solicita los ocho OSTFP para verificar el aislamiento de estados. Una prueba local con un paquete sintético puso ambos dispositivos en un canal y rechazó el intercambio de vinculaciones de instancia a dispositivo pese a que compartían el ID de producto.
