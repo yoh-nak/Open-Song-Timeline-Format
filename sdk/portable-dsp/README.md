@@ -1571,6 +1571,12 @@ For MCP, call `portable_dsp_wav_gain_plan` with the same JSON object under `gain
 {"source":"input.wav","destination":"output.wav","gainPlan":{"initialGain":0.25,"events":[{"frame":2,"linearGain":0.5,"rampFrames":0},{"frame":3,"linearGain":1,"rampFrames":4}]}}
 ```
 
+Before rendering, call `portable_dsp_wav_check_gain_plan` with `source` and `gainPlan`, or run the command below. The check reads the PCM, validates the schedule against the source WAV, and returns the stream dimensions and `lastEventEndFrameExclusive`. That value is one frame past the last step or the last frame of the final ramp, and is zero for an empty schedule.
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py --check input.wav --gain-plan gain.json
+```
+
 The standalone tool preserves length and PCM16 or PCM24 sample depth. If the plan includes `sampleRateHz`, `channels` or `frames`, those values must match the input. An event or final ramp outside the input fails without creating a WAV. Provenance fields from a Score-generated plan can travel with the DSP settings.
 
 <a name="listen-to-and-measure-a-gain-plan"></a>

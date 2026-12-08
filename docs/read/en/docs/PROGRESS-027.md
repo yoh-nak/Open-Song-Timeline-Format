@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2651
+[All entries](PROGRESS.md) · 2601–2652
+
+<a id="mcpでゲインプランを事前検査する"></a>
+## Preflight WAV gain plans through MCP
+
+The CLI and MCP gain-plan preflight read the source PCM and check the schedule. They return the stream dimensions and the end boundary of the final event. Windows verified matching summaries and rejection of a ramp past the end without creating an output.
 
 <a id="フレーム単位のゲインプランをmcpからレンダーする"></a>
 ## Render frame-addressed gain plans through MCP

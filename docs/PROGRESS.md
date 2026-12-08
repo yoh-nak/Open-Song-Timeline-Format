@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPでゲインプランを事前検査する
+
+ゲインプランの事前検査をCLIとMCPに追加した。WAVのPCMと予定を照合し、入力の仕様と最後のイベントが完了する境界を返す。Windowsで両経路の結果が一致し、末尾に収まらないランプは出力を作らずに拒否した。
+
 ## フレーム単位のゲインプランをMCPからレンダーする
 
 Portable DSPのゲインプランをMCPで指定できるようにした。Windowsでフレーム1から2フレームのランプを適用し、1フレームずつ処理したMCP出力が3フレームずつ処理したCLI出力と一致した。長さの不一致、末尾を越えるランプ、小数のフレーム位置を指定した場合は出力を作らずに拒否する。

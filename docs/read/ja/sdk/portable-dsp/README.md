@@ -1647,6 +1647,12 @@ MCPでは `portable_dsp_wav_gain_plan` を呼び、同じJSONオブジェクト�
 {"source":"input.wav","destination":"output.wav","gainPlan":{"initialGain":0.25,"events":[{"frame":2,"linearGain":0.5,"rampFrames":0},{"frame":3,"linearGain":1,"rampFrames":4}]}}
 ```
 
+レンダー前の検査には、MCPの `portable_dsp_wav_check_gain_plan` に `source` と `gainPlan` を渡すか、以下のコマンドを使います。PCMを読み、WAVに対して予定を検査し、入力の仕様と `lastEventEndFrameExclusive` を返します。この値は最後のステップまたはランプが適用される最終フレームの次を指し、イベントがなければ0です。
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py --check input.wav --gain-plan gain.json
+```
+
 単体ツールはWAVの長さとPCM16・PCM24のビット深度を維持します。計画に `sampleRateHz`、`channels`、`frames` がある場合は入力と一致する必要があります。イベントや最後のランプが入力範囲を超える場合、WAVは生成されません。スコア由来の参照情報はDSP設定と一緒に計画に含められます。
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

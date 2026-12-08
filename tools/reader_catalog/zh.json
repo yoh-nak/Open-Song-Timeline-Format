@@ -1,4 +1,7 @@
 {
+  "MCPでゲインプランを事前検査する": "通过 MCP 预检增益计划",
+  "ゲインプランの事前検査をCLIとMCPに追加した。WAVのPCMと予定を照合し、入力の仕様と最後のイベントが完了する境界を返す。Windowsで両経路の結果が一致し、末尾に収まらないランプは出力を作らずに拒否した。": "CLI 和 MCP 新增增益计划预检。它读取源 PCM 并验证计划，返回输入规格与最后一个事件完成的边界。Windows 上两个途径的结果一致，渐变超出末尾时会拒绝并且不生成输出。",
+  "The gain-plan preflight validates PCM and the schedule against the input frame count. It reports the final event's exclusive end frame. Windows verified matching CLI and MCP summaries and rejection of a ramp beyond the source.": "增益计划预检会读取 PCM 并检查事件是否落在输入帧数内，报告最后一个事件结束后的下一帧。Windows 上的 CLI 和 MCP 摘要一致，超出源文件的渐变被拒绝。",
   "フレーム単位のゲインプランをMCPからレンダーする": "通过 MCP 渲染逐帧增益计划",
   "Portable DSPのゲインプランをMCPで指定できるようにした。Windowsでフレーム1から2フレームのランプを適用し、1フレームずつ処理したMCP出力が3フレームずつ処理したCLI出力と一致した。長さの不一致、末尾を越えるランプ、小数のフレーム位置を指定した場合は出力を作らずに拒否する。": "Portable DSP 的增益计划现在可通过 MCP 传入。在 Windows 上，从第 1 帧开始的两帧渐变，在 MCP 每块 1 帧和 CLI 每块 3 帧时生成了相同的 WAV。长度不符、渐变超出文件末尾或帧位置为小数时，操作会拒绝且不生成输出。",
   "The standalone WAV MCP adapter exposes frame-addressed gain steps and ramps when the gain smoother is available. Windows verified matching CLI and MCP output and rejection of invalid frame dimensions or schedules.": "独立 WAV MCP 适配器在增益平滑器可用时提供逐帧的增益跳变和渐变。Windows 上的 CLI 和 MCP 输出一致，且拒绝无效的帧数和调度位置。",

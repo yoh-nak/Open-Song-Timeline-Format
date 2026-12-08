@@ -23,7 +23,7 @@ from portable_dsp_compressor_wav import (
 from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
 from portable_dsp_fir_wav import describe_fir_wav, process_fir_wav
-from portable_dsp_gain_plan_wav import describe_gain_plan_wav, process_gain_plan_wav
+from portable_dsp_gain_plan_wav import check_gain_plan_wav, describe_gain_plan_check, describe_gain_plan_wav, process_gain_plan_wav
 from portable_dsp_gain_smoother import supports_gain_smoother
 from portable_dsp_hard_clip_wav import describe_hard_clip_wav, process_hard_clip_wav
 from portable_dsp_high_pass_wav import describe_high_pass_wav, process_high_pass_wav
@@ -61,6 +61,8 @@ def available_operations(library):
     if supports_gain_smoother(library):
         operations.append((describe_gain_plan_wav(), process_gain_plan_wav,
                            {"plan": "gainPlan", "block_frames": "blockFrames"}))
+        operations.append((describe_gain_plan_check(), lambda _library, source, **options: check_gain_plan_wav(source, **options),
+                           {"plan": "gainPlan"}))
     for symbol, describe, processor in (
         ("portable_dsp_c_process_hard_clip", describe_hard_clip_wav, process_hard_clip_wav),
         ("portable_dsp_c_process_tanh_saturation", describe_tanh_wav, process_tanh_wav),

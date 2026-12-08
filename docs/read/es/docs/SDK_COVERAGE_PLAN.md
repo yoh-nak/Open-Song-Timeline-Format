@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+La comprobación previa de ganancia valida el PCM y el plan contra el número de fotogramas de entrada. Informa del límite final exclusivo del último evento. En Windows coincidieron los resúmenes de CLI y MCP y se rechazó una rampa fuera del archivo.
+
 El adaptador MCP de WAV ofrece cambios y rampas de ganancia por fotogramas cuando está disponible el suavizador. En Windows, la CLI y MCP produjeron el mismo WAV y rechazaron las dimensiones y posiciones no válidas.
 
 Las pruebas de distribución exigen sumas de curva en todos los informes automatizados, incluidas las capturas anidadas de profundidad de bits, cambio de detector y ganancia. La comparación predeterminada sigue aceptando informes históricos sin la suma.

@@ -1,4 +1,14 @@
 {
+  "portableDspGainPlanPreflight": {
+    "status": "gain-plan-preflight-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "f3e0b182b803d44717a5d3deaa87a09472a2b8fb",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows live MCP and CLI returned identical PCM dimensions and final event boundary without creating a WAV. Both render paths still matched, and MCP preflight rejected an unfinished ramp. Five native gain-plan example tests passed.",
+    "regression": "The Windows WAV MCP adapter suite and four-language reader checks passed. The previous gain-plan render commit also passed the Windows measurement and replay suite.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check hosted gain-plan discovery and preflight, and verify any available new sidechain distribution evidence."
+  },
   "portableDspMcpGainPlan": {
     "status": "gain-plan-mcp-render-verified-on-windows",
     "branch": "develop",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2651
+[Todos los registros](PROGRESS.md) · 2601–2652
+
+<a id="mcpでゲインプランを事前検査する"></a>
+## Comprobar previamente los planes de ganancia en MCP
+
+La CLI y MCP leen el PCM de origen y comprueban el plan. Devuelven las dimensiones del archivo y el límite final del último evento. En Windows coincidieron los resúmenes y se rechazó una rampa más allá del final sin crear una salida.
 
 <a id="フレーム単位のゲインプランをmcpからレンダーする"></a>
 ## Renderizar planes de ganancia por fotogramas mediante MCP

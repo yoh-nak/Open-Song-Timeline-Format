@@ -1647,6 +1647,12 @@ python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav out
 {"source":"input.wav","destination":"output.wav","gainPlan":{"initialGain":0.25,"events":[{"frame":2,"linearGain":0.5,"rampFrames":0},{"frame":3,"linearGain":1,"rampFrames":4}]}}
 ```
 
+渲染前，可用 `source` 和 `gainPlan` 调用 `portable_dsp_wav_check_gain_plan`，或运行下面的命令。它读取 PCM 并对照源 WAV 验证计划，返回输入规格与 `lastEventEndFrameExclusive`。该值为最后一次跳变或最后一段渐变结束后的下一帧，无事件时为零。
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py --check input.wav --gain-plan gain.json
+```
+
 独立工具保留 WAV 长度及 PCM16 或 PCM24 位深。如果计划包含 `sampleRateHz`、`channels` 或 `frames`，这些值须与输入匹配。事件或最后一段斜坡超出输入时，工具不会创建 WAV。从乐曲生成的计划可以附带来源信息。
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

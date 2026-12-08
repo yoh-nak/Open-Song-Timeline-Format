@@ -116,10 +116,11 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             expected_tools.add("portable_dsp_wav_compressor")
         backend = load_library(library)
         gain_plan_name = "portable_dsp_wav_gain_plan"
+        gain_plan_check_name = "portable_dsp_wav_check_gain_plan"
         gain_plan = all(hasattr(backend, f"portable_dsp_c_gain_smoother_{suffix}")
                         for suffix in ("create", "process", "reset", "destroy"))
         if gain_plan:
-            expected_tools.add(gain_plan_name)
+            expected_tools.update((gain_plan_name, gain_plan_check_name))
         sidechain_name = "portable_dsp_wav_sidechain_compressor"
         sidechain_check_name = "portable_dsp_wav_check_sidechain"
         curve_name = "portable_dsp_wav_sidechain_curve"
@@ -348,7 +349,8 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
                 assert rejected.get("isError") and rejected["structuredContent"] == {"errorVersion": 1, "code": code}
             expected_files.add(kernel["destination"])
         if gain_plan:
-            expected_files.update(await check_gain_plan(call, tools[gain_plan_name], library, directory, source))
+            expected_files.update(await check_gain_plan(
+                call, tools[gain_plan_name], library, directory, source, preflight=tools[gain_plan_check_name]))
         if without_compressor:
             reply = await call("tools/call", {"name": "portable_dsp_wav_compressor", "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
@@ -630,7 +632,7 @@ async def check_planar_chain(call, tool, library, directory):
     return {source.name, destination.name, direct.name, custom.name}
 
 
-async def check_gain_plan(call, tool, library, directory, source):
+async def check_gain_plan(call, tool, library, directory, source, *, preflight=None):
     plan = {
         "initialGain": 0.25, "sampleRateHz": 48000, "channels": 2, "frames": 3,
         "events": [{"frame": 1, "linearGain": 0.75, "rampFrames": 2}],
@@ -641,6 +643,25 @@ async def check_gain_plan(call, tool, library, directory, source):
     cli_output = directory / "gain-plan-cli.wav"
     original = source.read_bytes()
     mcp_plan = plan | {"frames": 3.0, "events": [plan["events"][0] | {"frame": 1.0, "rampFrames": 2.0}]}
+    if preflight is not None:
+        before = set(directory.iterdir())
+        args = {"source": source.name, "gainPlan": mcp_plan}
+        assert preflight["annotations"]["readOnlyHint"] and "destination" not in preflight["inputSchema"]["properties"]
+        checked = await call("tools/call", {"name": preflight["name"], "arguments": args})
+        assert not checked.get("isError"), checked
+        Draft202012Validator(preflight["outputSchema"]).validate(checked["structuredContent"])
+        script = Path(__file__).with_name("portable_dsp_gain_plan_wav.py")
+        cli_check = json.loads(subprocess.check_output([
+            sys.executable, "-S", script, "--check", source, "--gain-plan", cli_plan,
+        ], timeout=30))
+        assert checked["structuredContent"] == cli_check == {
+            "sampleRateHz": 48000, "channels": 2, "sourceFrames": 3, "sampleBits": 16,
+            "sourceContainerBits": 16, "initialGain": 0.25, "eventCount": 1, "lastEventEndFrameExclusive": 3,
+        }
+        invalid = args | {"gainPlan": plan | {"events": [plan["events"][0] | {"rampFrames": 3}]}}
+        rejected = await call("tools/call", {"name": preflight["name"], "arguments": invalid})
+        assert rejected.get("isError") and rejected["structuredContent"]["code"] == "invalid_input", rejected
+        assert set(directory.iterdir()) == before
     arguments = {"source": source.name, "destination": output.name, "gainPlan": mcp_plan, "blockFrames": 1}
     reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
     assert not reply.get("isError"), reply

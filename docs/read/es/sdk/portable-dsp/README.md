@@ -1647,6 +1647,12 @@ En MCP, llama a `portable_dsp_wav_gain_plan` y pasa el mismo objeto JSON en `gai
 {"source":"input.wav","destination":"output.wav","gainPlan":{"initialGain":0.25,"events":[{"frame":2,"linearGain":0.5,"rampFrames":0},{"frame":3,"linearGain":1,"rampFrames":4}]}}
 ```
 
+Antes de renderizar, llama a `portable_dsp_wav_check_gain_plan` con `source` y `gainPlan`, o ejecuta el comando indicado. Lee el PCM, valida el plan contra el WAV y devuelve sus dimensiones y `lastEventEndFrameExclusive`. Ese valor señala el fotograma siguiente al último cambio instantáneo o al final de la última rampa; vale cero si no hay eventos.
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py --check input.wav --gain-plan gain.json
+```
+
 La herramienta independiente conserva la longitud y la profundidad PCM16 o PCM24. Si el plan incluye `sampleRateHz`, `channels` o `frames`, deben coincidir con la entrada. Un evento o una rampa final que salgan del intervalo impiden crear el WAV. Los datos de procedencia de un plan derivado de la partitura pueden acompañar los ajustes de DSP.
 
 <a id="listen-to-and-measure-a-gain-plan"></a>
