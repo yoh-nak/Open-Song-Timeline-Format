@@ -743,6 +743,8 @@ Portable DSPのローパス・ハイパスWAV書き出しでは、CLI、Python�
 
 同じ書き出しで、PCMの範囲に収めたサンプルのチャンネル別件数を報告できます。丸めた後の値を調べ、実際に書き出すフレームだけを数えます。クリップ時の拒否とは独立して指定できます。
 
+単体のノッチ、バンドパス、ピーキングEQはCLI、Python、ローカルMCPから入力フレーム範囲と両方のクリップオプションを指定できます。区間前のフレームも処理し、フィルターの状態を保持します。
+
 ゲイン計画のプレビューは処理前後のピークとRMSを測定し、ステップと完了したランプの正確なフレーム位置を示す。Windowsでは処理ブロック長が異なっても計測SVGが一致することを確認した。 [ゲイン計画の音声と実測図](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 フレーズの試聴例では、選んだ1トラックに保存済みのPortable DSPゲインレーンを適用できる。Production Sessionで対象チャンネルを確認し、ドライ音声も書き出せる。 [保存済みのゲインレーンでトラックを試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-a-track-with-its-saved-gain-lane)

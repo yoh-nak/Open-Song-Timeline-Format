@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2747
+[Todos los registros](PROGRESS.md) · 2701–2748
+
+<a id="ノッチバンドパスピーキングeqでwavの範囲出力に対応"></a>
+## Añadir exportaciones WAV por intervalo al rechazo de banda, pasabanda y ecualizador de campana
+
+Los tres filtros admiten intervalos de salida en la CLI, Python y MCP local. Procesan los fotogramas anteriores para conservar su estado. También pueden informar del recorte o rechazarlo en el intervalo seleccionado.
 
 <a id="フィルターのwav書き出しでクリップ数を報告"></a>
 ## Informar del recorte en las exportaciones WAV filtradas

@@ -272,6 +272,8 @@ Use `--describe` to read the input and result schemas without loading the librar
 
 The adapter advertises the operation when the library exposes the band-pass designer and Biquad functions. The CLI and MCP accept mono or stereo PCM16 and packed PCM24 and keep the source sample width, sample rate and frame count. Results for packed PCM24 include `sampleBits: 24`.
 
+Band-pass, notch and peaking EQ also support writing a selected source-frame range. In the CLI, pass `--start-frame` and `--frame-count`. Python uses `start_frame` and `frame_count`, and MCP uses `startFrame` and `frameCount`. The filter processes the preceding frames so the excerpt matches the same range from a full render. Use `--include-clipping` to report clamped samples or `--reject-clipping` to stop export. The equivalent options are `include_clipping` and `reject_clipping` in Python and `includeClipping` and `rejectClipping` in MCP.
+
 #### Filter 24-bit recordings stored in a 32-bit WAV
 
 With Python 3.12 or later, the band-pass, notch, bell EQ, high-pass and low-pass file examples also accept WAVE_FORMAT_EXTENSIBLE PCM with 24 valid bits in a 32-bit container. The same commands and MCP requests write packed PCM24 with the original channel count, sample rate and frame count. The result reports `sampleBits: 24` and `sourceContainerBits: 32`. Each input sample must have zero padding in its lowest eight bits. A full-width 32-bit PCM source is outside this input profile.

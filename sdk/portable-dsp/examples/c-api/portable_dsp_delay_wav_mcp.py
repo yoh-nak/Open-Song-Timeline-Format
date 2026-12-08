@@ -93,7 +93,7 @@ def available_operations(library):
     fixed_render_fields = fixed_cutoff_fields | render_clipping_fields | {"expected_input_identities": "expectedInputIdentities"}
     preview_fields = fixed_cutoff_fields | {"frames_per_window": "framesPerWindow", "include_clipping": "includeClipping",
                                           "include_input_identities": "includeInputIdentities"}
-    center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"}
+    center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"} | range_fields | render_clipping_fields
     for processor, extra_symbols, describe, process, fields in (
         ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, fixed_render_fields),
         ("low_pass", (), describe_low_pass_preview, preview_low_pass_wav, preview_fields),

@@ -743,6 +743,8 @@ La exportación WAV con filtros pasabajos y pasaaltos de Portable DSP puede rech
 
 Las mismas exportaciones pueden informar cuántas muestras se limitaron al rango PCM en cada canal. El recuento se calcula después del redondeo y solo abarca los fotogramas escritos. Puede solicitarse independientemente del rechazo de recorte.
 
+Los filtros de rechazo de banda, pasabanda y ecualizador de campana admiten intervalos de la fuente y ambas opciones de recorte en la CLI, Python y MCP local. El filtro conserva su estado procesando los fotogramas anteriores.
+
 La vista previa del plan de ganancia mide el pico y el RMS antes y después del procesamiento y marca las tramas exactas de los pasos y de las rampas completadas. En Windows se verificó el SVG medido con distintos tamaños de bloque. [Audio y mediciones del plan de ganancia](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 El ejemplo de escucha aplica la curva de ganancia de Portable DSP guardada a una sola pista seleccionada. Comprueba a qué canal de Production Session pertenece el dispositivo y permite renderizar el audio seco. [Escuchar una pista con su curva de ganancia guardada](../../../MUSIC_GENERATION_ENGINE.es.md#audition-a-track-with-its-saved-gain-lane)

@@ -286,6 +286,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 库支持系数设计函数和 Biquad 时才会显示该工具。CLI 与 MCP 支持单声道或立体声 PCM16 和每个采样占 3 字节的 PCM24，并保留位深、采样率和帧数。PCM24 结果含 `sampleBits: 24`。
 
+带通、陷波和峰值均衡均可导出源 WAV 中的指定区间。CLI 使用 `--start-frame` 和 `--frame-count`，Python 使用 `start_frame` 和 `frame_count`，MCP 使用 `startFrame` 和 `frameCount`。滤波器也会处理区间之前的帧，因此导出片段与完整渲染中的对应区间一致。CLI 用 `--include-clipping` 报告削波数，或用 `--reject-clipping` 在发生削波时停止导出。Python 对应 `include_clipping` 和 `reject_clipping`，MCP 对应 `includeClipping` 和 `rejectClipping`。
+
 <a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
 #### 处理 32 位容器中的 24 位 WAV
 

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2747
+[All entries](PROGRESS.md) · 2701–2748
+
+<a id="ノッチバンドパスピーキングeqでwavの範囲出力に対応"></a>
+## Add WAV range exports to notch, band-pass and peaking EQ
+
+Three filters now accept output ranges through the CLI, Python and local MCP. They process the preceding source frames to retain filter history. They can also report or refuse clipping in the selected output.
 
 <a id="フィルターのwav書き出しでクリップ数を報告"></a>
 ## Report clipping counts in filtered WAV exports

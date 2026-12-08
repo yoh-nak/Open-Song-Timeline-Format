@@ -14,12 +14,14 @@ def describe_notch_wav():
 
 
 def process_notch_wav(library_path, source, destination, *, center_hz, quality_factor,
-                      block_frames=DEFAULT_BLOCK_FRAMES):
-    """Write a filtered WAV at the source sample rate and duration."""
+                      block_frames=DEFAULT_BLOCK_FRAMES, start_frame=None, frame_count=None,
+                      reject_clipping=False, include_clipping=False):
+    """Write a filtered WAV or selected range at the source sample rate."""
     center_hz, quality_factor = map(float, (center_hz, quality_factor))
     result = process_designed_biquad_wav(library_path, source, destination, design=design_notch,
                                         settings={"center_hz": center_hz, "quality_factor": quality_factor},
-                                        block_frames=block_frames)
+                                        block_frames=block_frames, start_frame=start_frame, frame_count=frame_count,
+                                        reject_clipping=reject_clipping, include_clipping=include_clipping)
     return result | {"centerHz": center_hz, "qualityFactor": quality_factor}
 
 

@@ -1386,8 +1386,58 @@ async def check_pcm24_filters(call, band_pass, peaking_eq, notch, library, direc
     assert reply.get("isError") and reply["structuredContent"]["code"] == "invalid_input" and not invalid.exists(), reply
     assert source.read_bytes() == original
     files = await check_pcm24_in_32_filter(call, band_pass, library, directory, samples, written)
+    for effect, tool in (("band_pass", band_pass), ("peaking_eq", peaking_eq), ("notch", notch)):
+        program = f"portable_dsp_{effect}_wav.py"
+        full = directory / f"{effect}-centered-full.wav"
+        cli = directory / f"{effect}-centered-cli.wav"
+        mcp = directory / f"{effect}-centered-mcp.wav"
+        gain_cli = ["--gain-db", "6"] if effect == "peaking_eq" else []
+        gain_mcp = {"gainDb": 6} if effect == "peaking_eq" else {}
+        flags = ["--center-hz", "1200", "--quality-factor", "5", *gain_cli]
+        await render_cli(program, library, source, full, *flags, "--block-frames", "1024")
+        receipt = await render_cli(program, library, source, cli, *flags, "--block-frames", "7",
+                                   "--start-frame", "118", "--frame-count", "37", "--include-clipping")
+        request = arguments | gain_mcp | {"destination": mcp.name, "startFrame": 118, "frameCount": 37,
+                                          "blockFrames": 13, "includeClipping": True, "rejectClipping": True}
+        Draft202012Validator(tool["inputSchema"]).validate(request)
+        result = await call("tools/call", {"name": tool["name"], "arguments": request})
+        assert not result.get("isError"), result
+        payload = result["structuredContent"]
+        Draft202012Validator(tool["outputSchema"]).validate(payload)
+        assert receipt == payload["audioResult"] and receipt["clippedSamples"] == [0]
+        assert (receipt["startFrame"], receipt["frameCount"], receipt["outputFrames"]) == (118, 37, 37)
+        assert cli.read_bytes() == mcp.read_bytes()
+        with wave.open(str(full), "rb") as complete, wave.open(str(cli), "rb") as excerpt:
+            complete.setpos(118)
+            assert excerpt.readframes(37) == complete.readframes(37)
+        files.update((full.name, cli.name, mcp.name))
+    files.update(await check_centered_eq_clipping(call, peaking_eq, directory))
+    print("Centered WAV filters: range outputs matched whole renders, and EQ clipping was reported and refused.")
     print("Packed PCM24: CLI and MCP matched, retaining sub-PCM16 samples and odd data-chunk alignment.")
     return files | {source.name, output.name, direct.name, identity.name, stopped.name, truncated.name}
+
+
+async def check_centered_eq_clipping(call, tool, directory):
+    source = directory / "boost-input.wav"
+    destination = directory / "boost-counted.wav"
+    blocked = directory / "boost-rejected.wav"
+    samples = [round(24576 * math.sin(math.tau * frame / 40)) for frame in range(480)]
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<480h", *samples))
+    arguments = {"source": source.name, "centerHz": 1200, "qualityFactor": 1, "gainDb": 6,
+                 "startFrame": 320, "frameCount": 40, "includeClipping": True}
+    result = await call("tools/call", {"name": tool["name"], "arguments": arguments | {"destination": destination.name}})
+    assert not result.get("isError"), result
+    payload = result["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(payload)
+    assert 0 < payload["audioResult"]["clippedSamples"][0] < 40
+    result = await call("tools/call", {"name": tool["name"], "arguments": arguments | {
+        "destination": blocked.name, "rejectClipping": True,
+    }})
+    assert result.get("isError") and result["structuredContent"]["code"] == "clipping_detected", result
+    assert not blocked.exists()
+    return {source.name, destination.name}
 
 
 def make_mono_pcm_wave(values, *, width=4, valid_bits=24, encoding=0xFFFE, rate=48000):

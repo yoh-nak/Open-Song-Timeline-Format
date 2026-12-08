@@ -743,6 +743,8 @@ Portable DSP 的低通和高通 WAV 导出可通过 CLI、Python 或本地 MCP �
 
 同一导出操作还可报告各声道被限制到 PCM 范围的采样数。计数在舍入后进行，只覆盖实际写入的帧。可以独立于拒绝削波选项启用。
 
+独立的陷波、带通和峰值均衡现在可通过 CLI、Python 和本地 MCP 指定源帧范围并使用两种削波选项。滤波器会处理选区之前的源帧以保留状态。
+
 增益计划预览测量处理前后的峰值和 RMS，并标出阶跃以及已完成斜坡的精确帧位置。Windows 验证了不同渲染块长度下实测 SVG 一致。 [增益计划的音频和实测图](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 乐句试听示例将已保存的 Portable DSP 增益曲线应用于一个选定轨道。它会核对设备所属的 Production Session 通道，也支持输出干声。 [试听应用已保存增益曲线的轨道](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-a-track-with-its-saved-gain-lane)

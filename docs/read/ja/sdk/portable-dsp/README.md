@@ -286,6 +286,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 インストールしたライブラリが係数設計と `Biquad` に対応すると操作が表示されます。CLIとMCPはモノラル・ステレオのPCM16と3バイト格納PCM24に対応し、ビット深度、サンプルレート、フレーム数を保持します。PCM24の結果には `sampleBits: 24` が入ります。
 
+バンドパス、ノッチ、ピーキングEQでは、入力WAVの指定区間だけを書き出せます。CLIは `--start-frame` と `--frame-count`、Pythonは `start_frame` と `frame_count`、MCPは `startFrame` と `frameCount` を使います。区間より前のフレームも処理するため、全体処理から切り出した区間と一致します。CLIでは `--include-clipping` でクリップ数を報告し、`--reject-clipping` でクリップ時の書き出しを止めます。Pythonでは `include_clipping` と `reject_clipping`、MCPでは `includeClipping` と `rejectClipping` を使います。
+
 <a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
 #### 32ビット枠に格納された24ビットWAVを処理する
 

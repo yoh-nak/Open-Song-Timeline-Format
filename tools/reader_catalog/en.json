@@ -1,4 +1,6 @@
 {
+  "3種類のフィルターで、CLI、Python、ローカルMCPから書き出し範囲を指定できるようにした。区間より前の音声も処理して状態を引き継ぐ。書き出し区間について、クリップ数の報告とクリップ時の書き出し拒否にも対応する。": "Three filters now accept output ranges through the CLI, Python and local MCP. They process the preceding source frames to retain filter history. They can also report or refuse clipping in the selected output.",
+  "ノッチ・バンドパス・ピーキングEQでWAVの範囲出力に対応": "Add WAV range exports to notch, band-pass and peaking EQ",
   "フィルターのWAV書き出しでクリップ数を報告": "Report clipping counts in filtered WAV exports",
   "ローパスとハイパスの書き出し結果に、PCMの範囲に収めたサンプル数をチャンネルごとに含められるようにした。PCM16とPCM24で、丸め後に正負の限界を超える場合だけを数え、同じ条件で書き出し拒否を選んだ場合にも検出する。": "A low-pass or high-pass export can report how many samples were clamped to the PCM range on each channel. For PCM16 and PCM24, the count includes only samples that cross the signed range after rounding. The same samples trigger refusal when that option is enabled.",
   "クリップするWAVの書き出しを停止するオプションを追加": "Add an option to stop WAV exports that would clip",

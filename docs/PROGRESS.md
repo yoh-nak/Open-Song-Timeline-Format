@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ノッチ・バンドパス・ピーキングEQでWAVの範囲出力に対応
+
+3種類のフィルターで、CLI、Python、ローカルMCPから書き出し範囲を指定できるようにした。区間より前の音声も処理して状態を引き継ぐ。書き出し区間について、クリップ数の報告とクリップ時の書き出し拒否にも対応する。
+
 ## フィルターのWAV書き出しでクリップ数を報告
 
 ローパスとハイパスの書き出し結果に、PCMの範囲に収めたサンプル数をチャンネルごとに含められるようにした。PCM16とPCM24で、丸め後に正負の限界を超える場合だけを数え、同じ条件で書き出し拒否を選んだ場合にも検出する。

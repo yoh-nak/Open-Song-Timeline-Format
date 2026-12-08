@@ -1,4 +1,13 @@
 {
+  "portableDspCenteredFilterWavRanges": {
+    "status": "notch-band-pass-and-peaking-eq-excerpts-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "f757ffb7a0bdeca23bc9cde6a88c109fe5456acd",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_band_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_notch_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_peaking_eq_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows passed the stdio MCP WAV suite, eight high-pass tests and fifteen low-pass tests with one runtime-specific skip. For three centered filters, CLI and MCP produced identical 37-frame PCM24 files matching frames 118 through 154 of full renders. Block sizes were 7, 13 and 1024. A PCM16 peaking EQ boost reported clipping and rejected export under the clipping guard.",
+    "pending": "GitHub distribution run 48161303396 for the preceding milestone was queued. Linux and macOS results for these ranges remain unverified. Formal release held.",
+    "next": "Check the hosted WAV jobs and verify whether external applications need read-only measurement for these centered filters."
+  },
   "portableDspCutoffClippingReceipt": {
     "status": "cutoff-wav-export-clipping-counts-verified-on-windows",
     "branch": "develop",

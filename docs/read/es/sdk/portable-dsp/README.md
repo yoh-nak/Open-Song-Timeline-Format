@@ -286,6 +286,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 La herramienta aparece si la biblioteca incluye el diseñador y el Biquad. La CLI y MCP admiten PCM16 y PCM24 empaquetado, mono o estéreo, y conservan profundidad, frecuencia de muestreo y número de fotogramas. Para PCM24, el resultado incluye `sampleBits: 24`.
 
+El filtro pasabanda, el de rechazo de banda y el ecualizador de campana también pueden exportar un intervalo de la fuente. En la CLI usa `--start-frame` y `--frame-count`. En Python usa `start_frame` y `frame_count`, y en MCP usa `startFrame` y `frameCount`. El filtro procesa los fotogramas anteriores para que el fragmento coincida con el renderizado completo. Usa `--include-clipping` para contar el recorte o `--reject-clipping` para detener la exportación. En Python son `include_clipping` y `reject_clipping`, y en MCP son `includeClipping` y `rejectClipping`.
+
 <a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
 #### Filtrar grabaciones de 24 bits en un WAV de 32 bits
 

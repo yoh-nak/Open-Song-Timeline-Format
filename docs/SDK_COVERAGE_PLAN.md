@@ -738,6 +738,8 @@ Portable DSP WAV low-pass and high-pass exports can refuse clipping through CLI,
 
 The same exports can report how many samples were clamped on each channel. The count is measured after rounding and applies only to the frames actually written. It can be requested independently of clipping refusal.
 
+The standalone notch, band-pass and peaking EQ now accept source-frame ranges and both clipping options through the CLI, Python and local MCP. Filter history is retained over the preceding source frames.
+
 The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes. [Gain plan audio and measurements](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 The phrase audition example can render one selected track with its saved Portable DSP gain lane. It checks Production Session channel ownership and leaves dry audition available. [Audition a track with its saved gain lane](MUSIC_GENERATION_ENGINE.md#audition-a-track-with-its-saved-gain-lane)

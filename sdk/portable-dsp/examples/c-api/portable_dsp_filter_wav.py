@@ -44,17 +44,7 @@ def describe_cutoff_wav(name, description, native_feature):
         name, description, native_feature,
         {"cutoffHz": cutoff | {"description": "Cutoff in hertz, below half the input sample rate."}},
     )
-    frames = {"type": "integer", "minimum": 0}
-    descriptor["inputSchema"]["properties"].update(
-        startFrame=frames | {"description": "First source frame to write. Defaults to zero."},
-        frameCount=frames | {"description": "Number of frames to write. Defaults to the remaining frames."},
-        expectedInputIdentities=_fixed_cutoff_identity_schema(native_feature),
-        rejectClipping=REJECT_CLIPPING_OPTION,
-        includeClipping=INCLUDE_CLIPPING_OPTION,
-    )
-    descriptor["outputSchema"]["properties"].update(startFrame=frames, frameCount=frames)
-    descriptor["outputSchema"]["properties"]["clippedSamples"] = CLIPPED_SAMPLES
-    descriptor["outputSchema"]["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
+    descriptor["inputSchema"]["properties"]["expectedInputIdentities"] = _fixed_cutoff_identity_schema(native_feature)
     return descriptor
 
 
@@ -67,11 +57,20 @@ def describe_centered_biquad_wav(name, description, native_feature, *, q_descrip
 
 
 def _describe_filter_wav(name, description, native_feature, settings):
-    return describe_pcm16_or_pcm24_wav(
+    frames = {"type": "integer", "minimum": 0}
+    descriptor = describe_pcm16_or_pcm24_wav(
         name, description,
         {"abiVersion": ABI_VERSION, "requires": native_feature},
-        required=settings, optional={}, output=settings | {"tailFrames": {"const": 0}},
+        required=settings, optional={
+            "startFrame": frames | {"description": "First source frame to write. Defaults to zero."},
+            "frameCount": frames | {"description": "Number of frames to write. Defaults to the remaining frames."},
+            "rejectClipping": REJECT_CLIPPING_OPTION,
+            "includeClipping": INCLUDE_CLIPPING_OPTION,
+        }, output=settings | {"tailFrames": {"const": 0}},
     )
+    descriptor["outputSchema"]["properties"].update(startFrame=frames, frameCount=frames, clippedSamples=CLIPPED_SAMPLES)
+    descriptor["outputSchema"]["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
+    return descriptor
 
 
 def prepare_designed_biquad(library_path, *, design, settings):
@@ -83,9 +82,12 @@ def prepare_designed_biquad(library_path, *, design, settings):
     return prepare
 
 
-def process_designed_biquad_wav(library_path, source, destination, *, design, settings, block_frames):
+def process_designed_biquad_wav(library_path, source, destination, *, design, settings, block_frames,
+                                start_frame, frame_count, reject_clipping, include_clipping):
     prepare = prepare_designed_biquad(library_path, design=design, settings=settings)
-    return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
+    return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
+                                     start_frame=start_frame, frame_count=frame_count,
+                                     reject_clipping=reject_clipping, include_clipping=include_clipping)
 
 
 def describe_fixed_cutoff_preview(renderer, *, name, filter_name):
@@ -137,7 +139,7 @@ def preview_fixed_cutoff(source, *, prepare, filter_name, cutoff_hz, block_frame
     return result
 
 
-def run_centered_wav_cli(description, describe, process, argv=None):
+def run_centered_wav_cli(description, describe, process, argv=None, *, accepts_gain=False):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv == ["--describe"]:
         print(json.dumps(describe()))
@@ -150,13 +152,22 @@ def run_centered_wav_cli(description, describe, process, argv=None):
     parser.add_argument("--center-hz", type=float, required=True)
     parser.add_argument("--quality-factor", type=float, required=True)
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
+    parser.add_argument("--start-frame", type=int, help="First source frame to write.")
+    parser.add_argument("--frame-count", type=int, help="Number of source frames to write.")
+    parser.add_argument("--reject-clipping", action="store_true", help="Fail instead of clamping during export.")
+    parser.add_argument("--include-clipping", action="store_true", help="Report clamped samples by output channel.")
+    if accepts_gain:
+        parser.add_argument("--gain-db", type=float, required=True)
     options = parser.parse_args(argv)
     if options.describe:
         parser.error("--describe must be used on its own")
+    gain = {"gain_db": options.gain_db} if accepts_gain else {}
     try:
         result = process(options.library, options.source, options.destination,
                          center_hz=options.center_hz, quality_factor=options.quality_factor,
-                         block_frames=options.block_frames)
+                         block_frames=options.block_frames, start_frame=options.start_frame,
+                         frame_count=options.frame_count, reject_clipping=options.reject_clipping,
+                         include_clipping=options.include_clipping, **gain)
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result))
