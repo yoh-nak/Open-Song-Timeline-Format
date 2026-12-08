@@ -709,6 +709,8 @@ With `--measure-output`, `sourceRangeComparison` also merges the selected pathsâ
 
 To verify a copy without opening the source project, run `python examples/sdk/mixer_output_measurement.py measurement.json production-only-master.wav` with the JSON printed by a measured export. The check compares file identity, WAV metadata and sample counts in the reported ranges. Recomputing route eligibility takes the source project.
 
+External applications can run `python examples/sdk/mixer_output_measurement.py --describe` to get the positional argument order and the JSON schemas for input and successful output. Discovery opens neither file. Verification reads both inputs and writes its JSON to standard output. A failed check returns a nonzero exit status and a diagnostic on standard error.
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

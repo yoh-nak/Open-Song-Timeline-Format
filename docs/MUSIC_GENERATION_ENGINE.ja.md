@@ -719,6 +719,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 元のプロジェクトを開かずにコピーを確かめるには、`python examples/sdk/mixer_output_measurement.py measurement.json production-only-master.wav` を実行します。`measurement.json` には計測付き書き出しで出力したJSONを使います。WAVの同一性、音声の形式、記録された区間内外のPCM集計を照合します。経路の到達可能区間自体を再計算するには、元のプロジェクトを使います。
 
+外部アプリは `python examples/sdk/mixer_output_measurement.py --describe` を実行すると、引数の順序と入力・成功結果のJSON Schemaを取得できます。この照会ではファイルを開きません。検証はファイルを読み取り、結果のJSONを標準出力に返します。失敗時は終了コードと標準エラー出力で確認できます。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

@@ -8,11 +8,48 @@ from hashlib import sha256
 import json
 from os import fstat
 from pathlib import Path
+import sys
 import wave
 
 
 MAX_REPORT_BYTES = 16 * 1024 * 1024
 READ_BYTES = 1024 * 1024
+
+
+def describe_verifier():
+    count = {"type": "integer", "minimum": 0}
+    frame_range = {"type": "array", "items": count, "minItems": 2, "maxItems": 2}
+
+    def record(**properties):
+        return {"type": "object", "required": list(properties), "additionalProperties": False,
+                "properties": properties}
+
+    return {
+        "descriptorVersion": 1,
+        "name": "ostf_verify_mixer_wav_measurement",
+        "description": "Check a WAV against an existing mixer measurement report.",
+        "backend": {"language": "python", "requiresNativeLibrary": False},
+        "readOnly": True,
+        "audio": {"mediaType": "audio/wav", "sampleFormats": ["pcm16", "pcm24"]},
+        "argumentOrder": ["report", "wav"],
+        "inputSchema": record(
+            report={"type": "string", "minLength": 1,
+                    "description": "Path to JSON from an export using --measure-output (up to 16 MiB)."},
+            wav={"type": "string", "minLength": 1, "description": "Path to the exported WAV or a copy."},
+        ),
+        "outputSchema": record(
+            wavIdentity=record(sha256={"type": "string", "pattern": "^[a-f0-9]{64}$"}, bytes=count),
+            pcmMeasurement=record(
+                peakPcmByChannel={"type": "array", "minItems": 1, "items": count},
+                silentFrames=count,
+                nonzeroTimelineFrameRange={"anyOf": [frame_range, {"type": "null"}]},
+            ),
+            sourceRangeComparison=record(
+                possibleTimelineFrameRanges={"type": "array", "items": frame_range},
+                nonzeroFramesInside=count, nonzeroFramesOutside=count, zeroFramesInside=count,
+            ),
+        ),
+    }
 
 
 def wav_identity(source):
@@ -141,11 +178,19 @@ def verify_measurement(report, wav_path):
     return {"wavIdentity": identity, **observed}
 
 
-def main():
-    parser = ArgumentParser(description="Verify a saved mixer measurement against its exported WAV.")
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    parser = ArgumentParser(description="Verify a saved mixer measurement against its exported WAV.",
+                            epilog="Run with --describe alone to print the input and output schemas.")
+    parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor without opening files.")
+    if argv == ["--describe"]:
+        print(json.dumps(describe_verifier()))
+        return
     parser.add_argument("report", type=Path, help="JSON from a mixer export using --measure-output")
     parser.add_argument("wav", type=Path, help="Exported or copied WAV")
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
+    if arguments.describe:
+        parser.error("--describe must be used on its own")
     try:
         with arguments.report.open("rb") as source:
             content = source.read(MAX_REPORT_BYTES + 1)

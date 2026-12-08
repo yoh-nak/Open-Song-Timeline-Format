@@ -1,4 +1,6 @@
 {
+  "外部アプリからWAV照合の入出力を照会する": "Describe WAV verification inputs and results for external applications",
+  "ファイルを開く前に、WAV照合ツールの引数順と入出力のJSON Schemaを取得できるようにする。": "Expose the WAV verifier's argument order and input and output JSON Schemas before opening files.",
   "WAVと計測レポートのコピーを照合する": "Verify a copied WAV against its measurement report",
   "元のプロジェクトを開かずに、コピーしたWAVの同一性と区間内外のPCM集計をレポートと照合する。": "Check the copied WAV and recount PCM frames inside and outside the reported ranges without opening the source project.",
   "PCMの計測結果をWAVのバイト列に紐付ける": "Bind the PCM measurement to the WAV bytes",

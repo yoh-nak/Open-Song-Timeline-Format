@@ -686,6 +686,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 无需打开源工程即可验证副本。运行 `python examples/sdk/mixer_output_measurement.py measurement.json production-only-master.wav`，使用启用测量时输出的 JSON。程序会核对文件身份、WAV 元数据以及报告区间内外的 PCM 统计。重新推导路由可达区间时需要源工程。
 
+外部应用可运行 `python examples/sdk/mixer_output_measurement.py --describe` 获取参数顺序及输入和成功结果的 JSON Schema。查询时无需打开文件。验证会读取两个输入文件，并将 JSON 写到标准输出。验证失败时返回非零退出码，并将诊断写到标准错误。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

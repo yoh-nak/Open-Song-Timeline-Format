@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2583
+[All entries](PROGRESS.md) · 2501–2584
+
+<a id="外部アプリからwav照合の入出力を照会する"></a>
+## Describe WAV verification inputs and results for external applications
+
+Expose the WAV verifier's argument order and input and output JSON Schemas before opening files. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="wavと計測レポートのコピーを照合する"></a>
 ## Verify a copied WAV against its measurement report

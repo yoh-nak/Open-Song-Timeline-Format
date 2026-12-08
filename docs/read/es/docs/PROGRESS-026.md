@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2583
+[Todos los registros](PROGRESS.md) · 2501–2584
+
+<a id="外部アプリからwav照合の入出力を照会する"></a>
+## Consultar entradas y resultados de la verificación WAV desde una aplicación externa
+
+Publica el orden de los argumentos y los esquemas JSON de entrada y salida antes de abrir los archivos. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="wavと計測レポートのコピーを照合する"></a>
 ## Cotejar una copia del WAV con su informe de medición

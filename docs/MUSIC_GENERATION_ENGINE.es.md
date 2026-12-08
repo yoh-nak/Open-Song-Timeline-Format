@@ -686,6 +686,8 @@ Con `--measure-output`, `sourceRangeComparison` reúne los intervalos posibles d
 
 Para verificar una copia sin abrir el proyecto de origen, ejecuta `python examples/sdk/mixer_output_measurement.py measurement.json production-only-master.wav` con el JSON de la exportación medida. La comprobación compara la identidad del WAV, sus metadatos y los recuentos de PCM. Para volver a derivar los intervalos del enrutamiento, se usa el proyecto de origen.
 
+Las aplicaciones externas pueden ejecutar `python examples/sdk/mixer_output_measurement.py --describe` para obtener el orden de los argumentos y los esquemas JSON de entrada y de éxito. La consulta se responde antes de abrir los archivos. La verificación lee ambos archivos y devuelve el JSON por la salida estándar. Si falla, devuelve un código distinto de cero y un diagnóstico por la salida de error.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

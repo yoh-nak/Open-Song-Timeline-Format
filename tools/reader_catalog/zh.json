@@ -1,4 +1,7 @@
 {
+  "The verifier's read-only CLI description lists both file inputs, their argument order and the success-result schema without opening either file.": "只读校验命令可在打开文件之前返回两个文件输入、参数顺序及成功结果的架构。",
+  "外部アプリからWAV照合の入出力を照会する": "为外部应用提供 WAV 校验的输入和结果说明",
+  "ファイルを開く前に、WAV照合ツールの引数順と入出力のJSON Schemaを取得できるようにする。": "在打开文件之前提供 WAV 校验工具的参数顺序以及输入、输出的 JSON Schema。",
   "The standalone checker can verify WAV identity, metadata and PCM measurements against an exported mixer report using only the WAV and JSON.": "独立校验工具只使用 WAV 和 JSON，即可核对文件身份、元数据及 PCM 测量值是否与混音报告一致。",
   "WAVと計測レポートのコピーを照合する": "对照测量报告核验 WAV 副本",
   "元のプロジェクトを開かずに、コピーしたWAVの同一性と区間内外のPCM集計をレポートと照合する。": "无需打开源工程，即可验证 WAV 副本并重新统计报告区间内外的 PCM 帧。",

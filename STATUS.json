@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewVerificationDiscovery": {
+    "status": "read-only-verifier-cli-discovery-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "9482df2ac5c44e18caf94285b92171fa75b4c356",
+    "source": ["examples/sdk/mixer_output_measurement.py", "examples/sdk/test_plan_portable_gain.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The Windows mixer example obtained a descriptor with no file arguments and verified copied Track, Bus and Master WAVs. Ajv 2020 compiled both schemas, accepted the real success response and a nullable frame range, and rejected a missing or extra input and an invalid SHA-256. A client used the advertised argument order and returned 247 nonzero frames in the guide sample. Four reader editions regenerated and passed structural checks.",
+    "priorCI": "Run 48001598853 had been queued when this milestone started.",
+    "pending": "Hosted and independent DAW verification pending. The descriptor covers the CLI success body; diagnostic text is reported on standard error. Formal release held.",
+    "next": "Connect the verifier to an optional local MCP adapter. Reuse the advertised output schema and keep report and WAV access limited to files selected by the operator."
+  },
   "savedMixerPreviewMeasurementVerification": {
     "status": "standalone-mixer-wav-verification-checked-on-windows",
     "branch": "develop",

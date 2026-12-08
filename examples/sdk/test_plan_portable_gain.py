@@ -1299,6 +1299,11 @@ def check_multi_source_bus(library, directory, lane):
         ([*production_base, "-", "--audio-track-id", "other-track", "--post-fader"], track_wav),
         ([*production_base, "--bus-mix-id", "parallel-bus", "--bus-source", "other-track", "-", "--post-fader"], bus_wav),
     )
+    verifier = (sys.executable, HERE / "mixer_output_measurement.py")
+    descriptor = json.loads(subprocess.check_output([*verifier, "--describe"], cwd=directory, timeout=40))
+    assert descriptor["descriptorVersion"] == 1 and descriptor["readOnly"] is True
+    assert descriptor["argumentOrder"] == descriptor["inputSchema"]["required"] == ["report", "wav"]
+    assert descriptor["audio"]["sampleFormats"] == ["pcm16", "pcm24"]
     for index, (arguments, reference) in enumerate(measured_options):
         measured_wav = directory / f"measured-output-{index}.wav"
         measurement_report = json.loads(subprocess.check_output([*arguments, "--output-wav", measured_wav, "--measure-output"], timeout=40))
@@ -1325,11 +1330,15 @@ def check_multi_source_bus(library, directory, lane):
         report_path.write_text(json.dumps(measurement_report), encoding="utf-8")
         copied_wav = directory / f"copied-output-{index}.wav"
         copied_wav.write_bytes(exported)
-        verify_args = (sys.executable, HERE / "mixer_output_measurement.py", report_path, copied_wav)
+        verify_args = (*verifier, report_path, copied_wav)
         verified = json.loads(subprocess.check_output(verify_args, timeout=40))
         assert verified == {key: measurement_report["audioResult"][key] for key in
                             ("wavIdentity", "pcmMeasurement", "sourceRangeComparison")}
         if index == 0:
+            for key, schema in descriptor["outputSchema"]["properties"].items():
+                assert set(verified[key]) == set(schema["required"])
+            failed = subprocess.run([*verify_args, "--describe"], capture_output=True, timeout=40)
+            assert failed.returncode == 2 and b"--describe must be used on its own" in failed.stderr
             copied_wav.write_bytes(changed)
             failed = subprocess.run(verify_args, capture_output=True, timeout=40)
             assert failed.returncode == 1 and b"WAV identity does not match" in failed.stderr

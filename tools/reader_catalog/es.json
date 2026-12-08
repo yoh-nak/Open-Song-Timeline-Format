@@ -1,4 +1,7 @@
 {
+  "The verifier's read-only CLI description lists both file inputs, their argument order and the success-result schema without opening either file.": "La descripción de la CLI de solo lectura enumera los dos archivos de entrada, el orden de los argumentos y el esquema del resultado antes de abrir los archivos.",
+  "外部アプリからWAV照合の入出力を照会する": "Consultar entradas y resultados de la verificación WAV desde una aplicación externa",
+  "ファイルを開く前に、WAV照合ツールの引数順と入出力のJSON Schemaを取得できるようにする。": "Publica el orden de los argumentos y los esquemas JSON de entrada y salida antes de abrir los archivos.",
   "The standalone checker can verify WAV identity, metadata and PCM measurements against an exported mixer report using only the WAV and JSON.": "La herramienta independiente coteja la identidad, los metadatos y la medición PCM con el informe del mezclador usando únicamente el WAV y el JSON.",
   "WAVと計測レポートのコピーを照合する": "Cotejar una copia del WAV con su informe de medición",
   "元のプロジェクトを開かずに、コピーしたWAVの同一性と区間内外のPCM集計をレポートと照合する。": "Comprueba el WAV y vuelve a contar los fotogramas PCM dentro y fuera de los intervalos del informe sin abrir el proyecto de origen.",
