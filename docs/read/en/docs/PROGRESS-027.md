@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2639
+[All entries](PROGRESS.md) · 2601–2640
+
+<a id="同じフレームの分割イベントをそのまま配布試験に残す"></a>
+## Retain same-frame input entries in distribution tests
+
+The capture retains all five input events, including the separate entries that share a frame, alongside the measurement report and WAV. The output matched the combined curve on Windows and a separate build reproduced it at block lengths of one and five frames. The earlier Linux and Windows sparse-curve artifacts also matched in all 54 fresh renders.
 
 <a id="同じフレームの異なるサイドチェイン変更をまとめて適用する"></a>
 ## Apply separate sidechain changes together at the same frame

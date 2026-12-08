@@ -1758,12 +1758,6 @@ def check_curve_gain_replay(command, fixture, library, settings, *, evidence):
         "--replay-block-frames", "1", "--replay-block-frames", "5",
     ], timeout=30))
     assert sparse_replay["replayedOutput"] == sparse_report["fileIdentities"]["output"]
-    assert all(path.read_bytes() == data for path, data in inputs.items())
-    if evidence is not None:
-        capture = evidence / directory.name
-        capture.mkdir()
-        for path in directory.iterdir():
-            copyfile(path, capture / path.name)
     events = sparse["events"]
     split = {"events": [*events[:2], {"frame": 3, "detectorGainDb": events[2]["detectorGainDb"]},
                         {"frame": 3, "thresholdDb": events[2]["thresholdDb"]}, events[3]]}
@@ -1783,6 +1777,12 @@ def check_curve_gain_replay(command, fixture, library, settings, *, evidence):
         "--replay-block-frames", "1", "--replay-block-frames", "5",
     ], timeout=30))
     assert split_replay["replayedOutput"] == split_report["fileIdentities"]["output"]
+    assert all(path.read_bytes() == data for path, data in inputs.items())
+    if evidence is not None:
+        capture = evidence / directory.name
+        capture.mkdir()
+        for path in directory.iterdir():
+            copyfile(path, capture / path.name)
     bad_count = directory / "split-wrong-count.json"
     split_report["audioResult"]["eventCount"] = 4
     bad_count.write_text(json.dumps(split_report), encoding="utf-8")

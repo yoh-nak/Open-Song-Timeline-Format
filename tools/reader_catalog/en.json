@@ -1,4 +1,6 @@
 {
+  "同じフレームの分割イベントをそのまま配布試験に残す": "Retain same-frame input entries in distribution tests",
+  "同じフレームに分けた5件の入力イベントを、測定レポートとWAVとともに保存する。Windowsで同じ変更を1件ずつにまとめた形式と出力が一致し、別ビルドでも1・5フレーム分割で再現できた。先行する省略形式のLinux・Windows成果物も取得し、計54回の再レンダーが保存済みWAVと一致した。": "The capture retains all five input events, including the separate entries that share a frame, alongside the measurement report and WAV. The output matched the combined curve on Windows and a separate build reproduced it at block lengths of one and five frames. The earlier Linux and Windows sparse-curve artifacts also matched in all 54 fresh renders.",
   "同じフレームの異なるサイドチェイン変更をまとめて適用する": "Apply separate sidechain changes together at the same frame",
   "しきい値・圧縮比・検出ゲインの変更は、異なる項目であれば同じフレームに別々のイベントとして指定できる。Windowsで、複数のレーンから分けて渡したイベントと1件にまとめたイベントが同じWAVになることを確認した。同一フレームで同じ項目が重複した場合は拒否し、測定レポートのeventCountには入力の件数を保持する。": "Threshold, ratio and detector gain changes can be specified as separate events at the same frame when each changes a different control. On Windows, events from separate lanes produced the same WAV as a combined event. Duplicate changes to the same control in a frame were rejected. The measurement report retains the input event count.",
   "省略形式と全項目を明示した曲線のWAVを配布試験で照合する": "Compare sparse and explicit automation WAVs in distribution tests",

@@ -1037,12 +1037,15 @@ jobs:
           python -S "$work/c-consumer/portable_dsp_wav_identity.py" --replay-library "$library" \
             --require-producer-library "$evidence/producer.json" --replay-block-frames 1 --replay-block-frames 2 \
             --replay-block-frames 5 "$curve/report.json" "$curve" > "$evidence/library-replays/gain-curve.json"
-          python -S "$work/c-consumer/portable_dsp_wav_identity.py" --replay-library "$library" \
-            --require-producer-library "$evidence/producer.json" --replay-block-frames 1 --replay-block-frames 5 \
-            "$curve/sparse-report.json" "$curve" > "$evidence/library-replays/gain-curve-sparse.json"
+          for variant in sparse split; do
+            python -S "$work/c-consumer/portable_dsp_wav_identity.py" --replay-library "$library" \
+              --require-producer-library "$evidence/producer.json" --replay-block-frames 1 --replay-block-frames 5 \
+              "$curve/$variant-report.json" "$curve" > "$evidence/library-replays/gain-curve-$variant.json"
+          done
           python -S "$work/c-consumer/portable_dsp_compare_sidechain_measurements.py" \
             --require-pcm24-automation --require-detector-handoff --require-detector-gain --require-library-replays \
-            --require-detector-gain-curve --require-sparse-detector-curve --require-source-commit "$GITHUB_SHA" "$evidence"
+            --require-detector-gain-curve --require-sparse-detector-curve --require-split-detector-curve \
+            --require-source-commit "$GITHUB_SHA" "$evidence"
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-sidechain-measurement-linux
@@ -1280,12 +1283,15 @@ jobs:
           python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py --replay-library $library `
             --require-producer-library $producer --replay-block-frames 1 --replay-block-frames 2 --replay-block-frames 5 `
             (Join-Path $curve 'report.json') $curve > (Join-Path $replays.FullName 'gain-curve.json')
-          python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py --replay-library $library `
-            --require-producer-library $producer --replay-block-frames 1 --replay-block-frames 5 `
-            (Join-Path $curve 'sparse-report.json') $curve > (Join-Path $replays.FullName 'gain-curve-sparse.json')
+          foreach ($variant in @('sparse', 'split')) {
+            python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py --replay-library $library `
+              --require-producer-library $producer --replay-block-frames 1 --replay-block-frames 5 `
+              (Join-Path $curve "$variant-report.json") $curve > (Join-Path $replays.FullName "gain-curve-$variant.json")
+          }
           python -S sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py `
             --require-pcm24-automation --require-detector-handoff --require-detector-gain --require-library-replays `
-            --require-detector-gain-curve --require-sparse-detector-curve --require-source-commit $env:GITHUB_SHA $directory
+            --require-detector-gain-curve --require-sparse-detector-curve --require-split-detector-curve `
+            --require-source-commit $env:GITHUB_SHA $directory
       - uses: actions/upload-artifact@v4
         with:
           name: portable-dsp-sidechain-measurement-${{ matrix.os }}
@@ -1323,6 +1329,7 @@ jobs:
             --require-detector-gain \
             --require-detector-gain-curve \
             --require-sparse-detector-curve \
+            --require-split-detector-curve \
             --require-library-replays \
             --replay-library "$RUNNER_TEMP/sidechain-replay-build/libportable_dsp_c.so" \
             --require-source-commit "$GITHUB_SHA" \

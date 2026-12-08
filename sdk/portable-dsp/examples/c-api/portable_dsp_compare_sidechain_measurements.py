@@ -134,19 +134,24 @@ def _read_detector_gain(directory, plan, replay_library):
     return observations
 
 
-def _read_detector_gain_curve(directory, replay_library, *, sparse=False):
+def _read_detector_gain_curve(directory, replay_library, *, variant="explicit"):
     event = {"thresholdDb": -12.041199826559248, "ratio": 2}
     expected_plan = {"events": [event | {"frame": 0, "detectorGainDb": -6.020599913279624},
                                 event | {"frame": 1, "thresholdDb": -18.06179973983887},
                                 event | {"frame": 3, "detectorGainDb": 6.020599913279624},
                                 event | {"frame": 4, "detectorGainDb": 0}]}
-    if sparse:
+    if variant != "explicit":
         for point, omitted in zip(expected_plan["events"], (
             ("thresholdDb", "ratio"), ("ratio",), ("ratio",), ("thresholdDb", "ratio"),
         ), strict=True):
             for field in omitted:
                 del point[field]
-    prefix = "sparse-" if sparse else ""
+    if variant == "split":
+        events = expected_plan["events"]
+        change = events[2]
+        events[2:3] = [{"frame": 3, "detectorGainDb": change["detectorGainDb"]},
+                       {"frame": 3, "thresholdDb": change["thresholdDb"]}]
+    prefix = "" if variant == "explicit" else f"{variant}-"
     output_name = f"{prefix}rendered.wav"
     plan = read_measurement_json(directory / f"{prefix}curve.json")
     report = read_measurement_json(directory / f"{prefix}report.json")
@@ -167,8 +172,10 @@ def _read_detector_gain_curve(directory, replay_library, *, sparse=False):
             or levels["windows"] != 5):
         raise ValueError("Detector gain curve does not reproduce the five expected output frames.")
     observation = {"verifiedFileIdentities": identities, "verifiedLevels": levels,
-                   "replayBlockFrames": [1, 5] if sparse else [1, 2, 5], "replayedOutput": identities["output"]}
-    _replay_report("gain-curve-sparse" if sparse else "gain-curve", report, directory, observation, replay_library)
+                   "replayBlockFrames": [1, 2, 5] if variant == "explicit" else [1, 5],
+                   "replayedOutput": identities["output"]}
+    case_name = "gain-curve" if variant == "explicit" else f"gain-curve-{variant}"
+    _replay_report(case_name, report, directory, observation, replay_library)
     return observation
 
 
@@ -196,7 +203,8 @@ def _read_library_replays(directory, producer, expected):
 
 def read_capture(directory, *, require_pcm24_automation=False, require_library_replays=False,
                  require_detector_handoff=False, require_detector_gain=False, require_detector_gain_curve=False,
-                 require_sparse_detector_curve=False, replay_handoff_library=None, replay_library=None):
+                 require_sparse_detector_curve=False, require_split_detector_curve=False,
+                 replay_handoff_library=None, replay_library=None):
     plan_path = directory / "curve.json"
     plan = read_measurement_json(plan_path)
     source = _read_pcm16(directory / "program.wav", 2)
@@ -248,19 +256,22 @@ def read_capture(directory, *, require_pcm24_automation=False, require_library_r
         summary["detectorGain"] = _read_detector_gain(gain_directory, plan, replay_library)
         expected_replays.update(summary["detectorGain"])
     gain_curve = directory / "detector-gain-curve"
-    if (require_detector_gain_curve or require_sparse_detector_curve) and not gain_curve.is_dir():
+    if (require_detector_gain_curve or require_sparse_detector_curve or require_split_detector_curve) and not gain_curve.is_dir():
         raise ValueError("Missing required detector-gain-curve capture.")
     if gain_curve.exists():
         summary["detectorGainCurve"] = _read_detector_gain_curve(gain_curve, replay_library)
         expected_replays["gain-curve"] = summary["detectorGainCurve"]
-        sparse_files = [gain_curve / f"sparse-{name}" for name in ("curve.json", "report.json", "rendered.wav")]
-        if require_sparse_detector_curve or any(path.exists() for path in sparse_files):
-            if not all(path.is_file() for path in sparse_files):
-                raise ValueError("Missing required sparse detector gain curve files.")
-            summary["sparseDetectorGainCurve"] = _read_detector_gain_curve(gain_curve, replay_library, sparse=True)
-            expected_replays["gain-curve-sparse"] = summary["sparseDetectorGainCurve"]
-            if sparse_files[-1].read_bytes() != (gain_curve / "rendered.wav").read_bytes():
-                raise ValueError("Sparse detector gain curve output differs from the explicit curve output.")
+        for variant, required, summary_key in (("sparse", require_sparse_detector_curve, "sparseDetectorGainCurve"),
+                                               ("split", require_split_detector_curve, "splitDetectorGainCurve")):
+            plan, report, output = (gain_curve / f"{variant}-{name}" for name in ("curve.json", "report.json", "rendered.wav"))
+            variant_files = (plan, report, output)
+            if required or any(path.exists() for path in variant_files):
+                if not all(path.is_file() for path in variant_files):
+                    raise ValueError(f"Missing required {variant} detector gain curve files.")
+                summary[summary_key] = _read_detector_gain_curve(gain_curve, replay_library, variant=variant)
+                expected_replays[f"gain-curve-{variant}"] = summary[summary_key]
+                if output.read_bytes() != (gain_curve / "rendered.wav").read_bytes():
+                    raise ValueError(f"The {variant} detector gain curve output differs from the explicit curve output.")
     producer = directory / "producer.json"
     if producer.exists():
         summary["producer"] = read_sidechain_producer(producer)
@@ -279,7 +290,7 @@ def read_capture(directory, *, require_pcm24_automation=False, require_library_r
         summary["freshReplayBlocks"].update({
             name: report["replayBlockFrames"] for name, report in summary.get("detectorGain", {}).items()
         })
-        for kind in ("gain-curve", "gain-curve-sparse"):
+        for kind in ("gain-curve", "gain-curve-sparse", "gain-curve-split"):
             if kind in expected_replays:
                 summary["freshReplayBlocks"][kind] = expected_replays[kind]["replayBlockFrames"]
     return summary
@@ -294,6 +305,7 @@ def main():
     parser.add_argument("--require-detector-gain", action="store_true", help="Require the attenuation and boost capture")
     parser.add_argument("--require-detector-gain-curve", action="store_true", help="Require the frame-addressed detector gain capture")
     parser.add_argument("--require-sparse-detector-curve", action="store_true", help="Require the sparse gain curve and explicit comparison")
+    parser.add_argument("--require-split-detector-curve", action="store_true", help="Require the same-frame split gain curve and explicit comparison")
     replay_options = parser.add_mutually_exclusive_group()
     replay_options.add_argument("--replay-handoff-library", type=Path,
                                 help="Re-render every handoff report with this local Portable DSP C ABI library")
@@ -326,6 +338,7 @@ def main():
                                     require_detector_gain=options.require_detector_gain,
                                     require_detector_gain_curve=options.require_detector_gain_curve,
                                     require_sparse_detector_curve=options.require_sparse_detector_curve,
+                                    require_split_detector_curve=options.require_split_detector_curve,
                                     replay_handoff_library=replay_library if options.replay_handoff_library else None,
                                     replay_library=replay_library if options.replay_library else None)
             producer = observed.get("producer")
@@ -347,7 +360,8 @@ def main():
                 raise ValueError("Inputs, plan or rendered PCM16 differ from the first capture.")
             for key, label in (("pcm24Automation", "PCM24 automation"), ("detectorHandoff", "Detector handoff"),
                                ("detectorGain", "Detector gain"), ("detectorGainCurve", "Detector gain curve"),
-                               ("sparseDetectorGainCurve", "Sparse detector gain curve")):
+                               ("sparseDetectorGainCurve", "Sparse detector gain curve"),
+                               ("splitDetectorGainCurve", "Split detector gain curve")):
                 if key in observed and expected_groups.setdefault(key, observed[key]) != observed[key]:
                     raise ValueError(f"{label} evidence differs between captures.")
         except (KeyError, TypeError, ValueError, OSError, RuntimeError, wave.Error, EOFError, struct.error) as error:

@@ -1,4 +1,13 @@
 {
+  "portableDspSplitDetectorCurveArtifacts": {
+    "status": "same-frame-input-entries-retained-and-replayed-on-windows",
+    "branch": "develop",
+    "baseCommit": "f23fe0d63d1d6feeb9ec47513890b27d0f80538e",
+    "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
+    "verification": "The complete Windows WAV/MCP suite passed. The capture retains the original five entries, plan, report and output WAV. All ten producer-library receipts passed, and a separate Windows Debug library matched all 29 renders, including the split curve at block lengths 1 and 5. The verifier rejected a rewritten eventCount and a missing split capture. Four-language reader checks passed.",
+    "pending": "Hosted split curve capture and comparison, macOS and independent DAW testing remain pending. Formal release held.",
+    "next": "Check each hosted gain-curve-split producer receipt and verify fullReplay.renderCount = 87 in portable-dsp-sidechain-comparison."
+  },
   "portableDspCoincidentCurveControls": {
     "status": "same-frame-distinct-controls-merged-in-standalone-wav-automation",
     "branch": "develop",
@@ -15,7 +24,8 @@
     "baseCommit": "c63b0a00806d866ae3fae0af596dffba03f56dc1",
     "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
     "verification": "The Windows WAV/MCP distribution suite passed. Both five-frame reports produced byte-identical WAVs. Verified all nine producer-library replay receipts and all 27 fresh renders with a separate Windows Debug library, including the sparse setting at block lengths 1 and 5. The verifier rejected a substituted explicit curve and a missing sparse capture. The four-language reader checks passed.",
-    "pending": "Hosted sparse curve capture and comparison, macOS and independent DAW testing remain pending. Formal release held.",
+    "hostedVerification": "Downloaded Linux artifact 16168139338 and Windows artifact 16168301769 from run 48061781734, verified both ZIP hashes and producing commit a2e36b1e48f1a3f6b39fbbdc8e0bf8f134b124ad, and reproduced all 54 renders with a separate Windows Debug library.",
+    "pending": "macOS capture, hosted three-platform comparison and independent DAW testing remain pending. Formal release held.",
     "next": "Check the gain-curve-sparse producer receipt in each platform capture and verify fullReplay.renderCount = 81 in portable-dsp-sidechain-comparison."
   },
   "portableDspIndependentCurveControls": {

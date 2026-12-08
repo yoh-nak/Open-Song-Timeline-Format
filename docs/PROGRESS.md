@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じフレームの分割イベントをそのまま配布試験に残す
+
+同じフレームに分けた5件の入力イベントを、測定レポートとWAVとともに保存する。Windowsで同じ変更を1件ずつにまとめた形式と出力が一致し、別ビルドでも1・5フレーム分割で再現できた。先行する省略形式のLinux・Windows成果物も取得し、計54回の再レンダーが保存済みWAVと一致した。
+
 ## 同じフレームの異なるサイドチェイン変更をまとめて適用する
 
 しきい値・圧縮比・検出ゲインの変更は、異なる項目であれば同じフレームに別々のイベントとして指定できる。Windowsで、複数のレーンから分けて渡したイベントと1件にまとめたイベントが同じWAVになることを確認した。同一フレームで同じ項目が重複した場合は拒否し、測定レポートのeventCountには入力の件数を保持する。

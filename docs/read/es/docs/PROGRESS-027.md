@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2639
+[Todos los registros](PROGRESS.md) · 2601–2640
+
+<a id="同じフレームの分割イベントをそのまま配布試験に残す"></a>
+## Conservar los eventos de una misma trama en las pruebas de distribución
+
+La captura conserva los cinco eventos de entrada, incluidas las entradas separadas que comparten trama, junto con el informe y el WAV. La salida coincidió con la curva combinada en Windows y otra compilación la reprodujo con bloques de una y cinco tramas. Los artefactos previos de Linux y Windows con curvas parciales también coincidieron en las 54 renderizaciones.
 
 <a id="同じフレームの異なるサイドチェイン変更をまとめて適用する"></a>
 ## Aplicar juntos los cambios de cadena lateral de una misma trama

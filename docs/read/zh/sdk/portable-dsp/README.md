@@ -1118,7 +1118,7 @@ CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE
 
 加入 `--replay-handoff-library LIBRARY`，从保存的设置按 1、2、3 帧分块重新渲染四种组合。摘要分别记录用于此次重放的库和最初生成各份产物的库。
 
-使用 `--replay-library LIBRARY` 重新渲染所有保存的报告。短 PCM16 用例的分块为 1、2 帧，8,201 帧 PCM24 用例的分块为 257、4,096 帧。`--require-detector-gain` 要求包含衰减和放大用例，并按 1、3 帧核对。`--require-detector-gain-curve` 要求包含切换、保持及恢复单位增益的五帧用例，并按 1、2、5 帧核对。`--require-sparse-detector-curve` 比较只填写变动参数的曲线与完整曲线所生成的 WAV，并按 1、5 帧重放部分参数报告。 完整产物共重新渲染 27 次。每份报告的分块长度记录在 `freshReplayBlocks` 中。
+使用 `--replay-library LIBRARY` 重新渲染所有保存的报告。短 PCM16 用例的分块为 1、2 帧，8,201 帧 PCM24 用例的分块为 257、4,096 帧。`--require-detector-gain` 要求包含衰减和放大用例，并按 1、3 帧核对。`--require-detector-gain-curve` 要求包含切换、保持及恢复单位增益的五帧用例，并按 1、2、5 帧核对。`--require-sparse-detector-curve` 比较只填写变动参数的曲线与完整曲线所生成的 WAV，并按 1、5 帧重放部分参数报告。 加入 `--require-split-detector-curve` 可核对保留同帧独立输入事件的报告。两种分块长度下，它均须重现完整曲线的 WAV。完整产物共重新渲染 29 次。每份报告的分块长度记录在 `freshReplayBlocks` 中。
 
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
