@@ -491,6 +491,8 @@ Un cargador dinámico puede consultar `compressor-sidechain` o `compressor-sidec
 
 Con un umbral de 0 dBFS y relación 2:1, una muestra de detector mono de −4 produce una ganancia de 0,5 y transforma un cuadro estéreo (0,5, −0,25) en (0,25, −0,125). [C](../../../../../sdk/portable-dsp/examples/c-api/main.c) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+Para cambiar el umbral y la relación en posiciones de muestreo concretas, prepara un objeto con `portable_dsp_c_compressor_create_with_curve` y una capacidad de eventos. Pasa los eventos `portable_dsp_c_compressor_curve_event` ordenados a `portable_dsp_c_compressor_process_sidechain_curve_planar`. Las posiciones son relativas al bloque y la última curva aplicada se mantiene en la siguiente llamada. La memoria se reserva al crear el objeto. Una aplicación con carga dinámica puede consultar `compressor-sidechain-curve-planar` y resolver ambos símbolos. [Ejemplo en C](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-through-the-c-abi"></a>

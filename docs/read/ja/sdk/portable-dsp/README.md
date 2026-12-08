@@ -491,6 +491,8 @@ int32_t portable_dsp_c_compressor_process_sidechain_planar(
 
 しきい値0 dBFS、比率2:1の例では、モノの検出値−4がゲイン0.5を作り、ステレオの (0.5, −0.25) が (0.25, −0.125) になります。 [C](../../../../../sdk/portable-dsp/examples/c-api/main.c) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+サンプル位置を指定してしきい値とレシオを変更するには、`portable_dsp_c_compressor_create_with_curve` で最大イベント数を指定して準備します。ブロック内の位置順に並べた `portable_dsp_c_compressor_curve_event` を `portable_dsp_c_compressor_process_sidechain_curve_planar` に渡します。最後に成功した設定は次の呼び出しに引き継がれます。イベント用メモリは作成時に確保します。動的にロードする場合は `compressor-sidechain-curve-planar` を確認し、両関数を解決できます。 [Cの実行例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-through-the-c-abi"></a>

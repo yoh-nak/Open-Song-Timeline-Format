@@ -397,6 +397,51 @@ static int check_compressor_sidechain(void) {
     return valid;
 }
 
+static int check_compressor_sidechain_curve(void) {
+    const portable_dsp_c_compressor_settings settings = {-12.041199826559248, 2, 0, 0, 0, 0};
+    portable_dsp_c_compressor* compressor = NULL;
+    if (portable_dsp_c_compressor_create_with_curve(48000, 2, 2, 1, &settings, &compressor) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    portable_dsp_c_compressor* original = compressor;
+    const float left[] = {.5f, .5f}, right[] = {-.25f, -.25f}, mono[] = {1, 1}, broken[] = {1, NAN};
+    const float* inputs[] = {left, right};
+    const float* detector[] = {mono};
+    const float* broken_detector[] = {broken};
+    float left_out[] = {9, 8}, right_out[] = {7, 6};
+    float* outputs[] = {left_out, right_out};
+    const portable_dsp_c_compressor_curve_event change = {1, -24.082399653118497, 4};
+    const portable_dsp_c_compressor_curve_event bad_events[] = {{2, -18, 4}, {0, -18, .5}};
+    const portable_dsp_c_compressor_curve_event failed_change = {0, 0, 1};
+    const int valid =
+        portable_dsp_c_compressor_create_with_curve(48000, 2, 2, 3, &settings, &compressor) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT && compressor == original &&
+        portable_dsp_c_compressor_process_sidechain_curve_planar(compressor, inputs, outputs, 2, 2, detector, 1,
+            bad_events, 2) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_compressor_process_sidechain_curve_planar(compressor, inputs, outputs, 2, 2, detector, 1,
+            bad_events, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_compressor_process_sidechain_curve_planar(compressor, inputs, outputs, 2, 2, detector, 1,
+            bad_events + 1, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_compressor_process_sidechain_curve_planar(compressor, inputs, outputs, 2, 2, detector, 1,
+            NULL, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        left_out[0] == 9 && left_out[1] == 8 && right_out[0] == 7 && right_out[1] == 6 &&
+        portable_dsp_c_compressor_process_sidechain_curve_planar(compressor, inputs, outputs, 2, 2, detector, 1,
+            &change, 1) == PORTABLE_DSP_C_OK &&
+        near(left_out[0], .25f) && near(right_out[0], -.125f) &&
+        near(left_out[1], .0625f) && near(right_out[1], -.03125f) &&
+        portable_dsp_c_compressor_process_sidechain_curve_planar(compressor, inputs, outputs, 2, 2, broken_detector, 1,
+            &failed_change, 1) == PORTABLE_DSP_C_NUMERIC_ERROR &&
+        near(left_out[0], .25f) && near(right_out[0], -.125f) &&
+        near(left_out[1], .0625f) && near(right_out[1], -.03125f) &&
+        portable_dsp_c_compressor_reset(compressor) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_compressor_process_sidechain_planar(compressor, inputs, outputs, 2, 2, detector, 1) ==
+            PORTABLE_DSP_C_OK &&
+        near(left_out[0], .0625f) && near(right_out[0], -.03125f) &&
+        near(left_out[1], .0625f) && near(right_out[1], -.03125f);
+    portable_dsp_c_compressor_destroy(original);
+    return valid;
+}
+
 static int check_sample_peak_limiter(void) {
     portable_dsp_c_sample_peak_limiter* limiter = NULL;
     if (portable_dsp_c_sample_peak_limiter_create(48000, 2, 2, 0, 2, &limiter) != PORTABLE_DSP_C_OK) {
@@ -943,7 +988,8 @@ int main(void) {
         fputs("Unexpected FIR output, status or history.\n", stderr);
         return 1;
     }
-    if (!check_compressor() || !check_compressor_planar() || !check_compressor_sidechain()) {
+    if (!check_compressor() || !check_compressor_planar() || !check_compressor_sidechain() ||
+        !check_compressor_sidechain_curve()) {
         fputs("Unexpected compressor output, status or history.\n", stderr);
         return 1;
     }

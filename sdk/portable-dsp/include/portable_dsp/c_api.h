@@ -44,7 +44,7 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    gain, gain-ramp (interleaved), gain-ramp-planar, hard-clip,
    tanh-saturation, delay, delay-planar, low-pass, low-pass-planar, low-pass-retune, biquad,
    biquad-planar, fir, fir-planar, compressor, compressor-planar,
-   compressor-sidechain, compressor-sidechain-planar,
+   compressor-sidechain, compressor-sidechain-planar, compressor-sidechain-curve-planar,
    sample-peak-limiter, sample-peak-limiter-planar,
    sample-peak-limiter-lookahead (includes drain),
    sample-peak-limiter-lookahead-planar (includes planar drain),
@@ -276,10 +276,23 @@ typedef struct portable_dsp_c_compressor_settings {
     double makeup_db;
 } portable_dsp_c_compressor_settings;
 
+typedef struct portable_dsp_c_compressor_curve_event {
+    size_t frame_offset;
+    double threshold_db;
+    double ratio;
+} portable_dsp_c_compressor_curve_event;
+
 /* Prepare a linked compressor and copy its static settings.
    Prepare off the audio callback. On failure, leave result untouched. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create(
     double sample_rate_hz, size_t max_block_frames, size_t channels,
+    const portable_dsp_c_compressor_settings* settings, portable_dsp_c_compressor** result);
+
+/* Additive ABI 1. Reserve storage for up to max_events per block off the
+   audio callback. max_events must not exceed max_block_frames. Zero reserves
+   no event storage. Uses the same settings and result-pointer rules as create. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create_with_curve(
+    double sample_rate_hz, size_t max_block_frames, size_t channels, size_t max_events,
     const portable_dsp_c_compressor_settings* settings, portable_dsp_c_compressor** result);
 
 /* Serialize calls per handle. Process interleaved Float32 in place with one
@@ -318,6 +331,19 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_sidechain_planar(
     portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
     size_t frames, size_t channel_count, const float* const* detector, size_t detector_channels);
+
+/* Additive ABI 1. Apply each event before its block-relative frame. Offsets
+   must be strictly increasing and less than frames. Threshold is [-120, 24]
+   dBFS and ratio is [1, 1000]. Null events require a zero count. The event
+   buffer stays caller-owned and is read only during the call. The last
+   successful curve carries across calls, including calls without events.
+   Reset clears the envelope and preserves the curve. Routing or event errors
+   return INVALID_ARGUMENT; invalid audio or results return NUMERIC_ERROR.
+   Failure preserves output, envelope and curve. Processing does not allocate. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_sidechain_curve_planar(
+    portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count, const float* const* detector, size_t detector_channels,
+    const portable_dsp_c_compressor_curve_event* events, size_t event_count);
 
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_reset(portable_dsp_c_compressor* compressor);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_compressor_destroy(portable_dsp_c_compressor* compressor);

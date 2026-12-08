@@ -13,6 +13,7 @@
 #include <portable_dsp/tanh_saturator.hpp>
 
 #include "audio_block.hpp"
+#include "compressor_curve.hpp"
 
 #include <limits>
 #include <memory>
@@ -64,7 +65,9 @@ struct portable_dsp_c_delay : StreamHandle<portable_dsp::Delay> {};
 struct portable_dsp_c_low_pass : StreamHandle<portable_dsp::OnePoleLowPass> {};
 struct portable_dsp_c_biquad : StreamHandle<portable_dsp::Biquad> {};
 struct portable_dsp_c_fir : StreamHandle<portable_dsp::Fir> {};
-struct portable_dsp_c_compressor : StreamHandle<portable_dsp::Compressor> {};
+struct portable_dsp_c_compressor : StreamHandle<portable_dsp::Compressor> {
+    std::vector<portable_dsp::CompressorCurveEvent> events;
+};
 struct portable_dsp_c_sample_peak_limiter : StreamHandle<portable_dsp::SamplePeakLimiter> {
     bool draining{};
 };
@@ -111,6 +114,7 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "compressor-sidechain",
         "compressor-sidechain-planar",
         "low-pass-retune",
+        "compressor-sidechain-curve-planar",
     };
     return index < sizeof ids / sizeof ids[0] ? ids[index] : nullptr;
 }
@@ -438,6 +442,30 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create(
     return prepare_stream({sample_rate_hz, max_block_frames, channels}, result, values);
 }
 
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create_with_curve(
+    double sample_rate_hz, size_t max_block_frames, size_t channels, size_t max_events,
+    const portable_dsp_c_compressor_settings* settings, portable_dsp_c_compressor** result) {
+    if (!result || max_events > max_block_frames ||
+        max_events > std::vector<portable_dsp::CompressorCurveEvent>().max_size()) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    portable_dsp_c_compressor* prepared = nullptr;
+    const auto status = portable_dsp_c_compressor_create(sample_rate_hz, max_block_frames, channels, settings, &prepared);
+    if (status != PORTABLE_DSP_C_OK) {
+        return status;
+    }
+    std::unique_ptr<portable_dsp_c_compressor> compressor(prepared);
+    try {
+        compressor->events.resize(max_events);
+        *result = compressor.release();
+        return PORTABLE_DSP_C_OK;
+    } catch (const std::bad_alloc&) {
+        return PORTABLE_DSP_C_OUT_OF_MEMORY;
+    } catch (...) {
+        return PORTABLE_DSP_C_INTERNAL_ERROR;
+    }
+}
+
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process(portable_dsp_c_compressor* compressor,
                                                              float* interleaved, size_t frames, size_t sample_count) {
     return process_stream(compressor, interleaved, frames, sample_count, PORTABLE_DSP_C_NUMERIC_ERROR);
@@ -469,14 +497,30 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_sidechain(
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_sidechain_planar(
     portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
     size_t frames, size_t channel_count, const float* const* detector, size_t detector_channels) {
-    if (!compressor || frames > compressor->max_block_frames || channel_count != compressor->channels) {
+    return portable_dsp_c_compressor_process_sidechain_curve_planar(
+        compressor, inputs, outputs, frames, channel_count, detector, detector_channels, nullptr, 0);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_sidechain_curve_planar(
+    portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count, const float* const* detector, size_t detector_channels,
+    const portable_dsp_c_compressor_curve_event* events, size_t event_count) {
+    if (!compressor || frames > compressor->max_block_frames || channel_count != compressor->channels ||
+        event_count > frames || event_count > compressor->events.size() || (event_count != 0 && !events)) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
-    if (compressor->stream.process_sidechain_planar(inputs, outputs, frames, channel_count, detector, detector_channels)) {
+    for (size_t index = 0; index < event_count; ++index) {
+        const auto& event = events[index];
+        compressor->events[index] = {event.frame_offset, event.threshold_db, event.ratio};
+    }
+    const auto* curve = compressor->events.data();
+    if (compressor->stream.process_sidechain_planar(inputs, outputs, frames, channel_count, detector, detector_channels,
+                                                  curve, event_count)) {
         return PORTABLE_DSP_C_OK;
     }
     const portable_dsp::detail::PlanarBlock block{inputs, outputs, channel_count};
-    return block.valid_detector(detector, detector_channels, frames)
+    return block.valid_detector(detector, detector_channels, frames) &&
+           portable_dsp::detail::valid_compressor_curve(curve, event_count, frames)
         ? PORTABLE_DSP_C_NUMERIC_ERROR : PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 

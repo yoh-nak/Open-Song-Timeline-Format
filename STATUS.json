@@ -1,12 +1,21 @@
 {
+  "portableDspCompressorCurveCAbi": {
+    "status": "additive-compressor-sidechain-curve-c-abi-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "81a21015609f5960c40ef38ba0ead04e2b84885b",
+    "source": ["sdk/portable-dsp/include/portable_dsp/c_api.h", "sdk/portable-dsp/src/c_api.cpp", "sdk/portable-dsp/src/compressor_curve.hpp", "sdk/portable-dsp/examples/c-api/main.c", "sdk/portable-dsp/README.md"],
+    "verification": "Visual Studio Release passed 15 core CTest entries and the separately installed C consumer. The C example checked frame-accurate changes, capacity and argument errors, unchanged buffers and curve after a numeric failure, and curve persistence across reset and the existing no-event entry point. The installed DLL exposed 64 symbols and 35 capabilities. The current-library compressor Python suite passed eight cases and skipped three that require older feature-specific libraries. A prebuilt ABI 1 C example ran with the new DLL under the basename it imported.",
+    "pending": "Hosted cross-platform C ABI build and export verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the isolated distribution build and exports on Linux and macOS, then extend sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py to use the opt-in curve capability."
+  },
   "portableDspStandaloneSidechainCurve": {
-    "status": "standalone-cpp-sidechain-curve-example-verified-with-installed-windows-sdk",
+    "status": "standalone-cpp-sidechain-curve-example-verified-on-windows-and-hosted-linux",
     "branch": "develop",
     "baseCommit": "914810fd9aa470bece9b08018ca5a6506318ef05",
     "source": ["sdk/portable-dsp/examples/standalone/duck_stereo.cpp", "sdk/portable-dsp/examples/standalone/CMakeLists.txt", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
     "verification": "A fresh Visual Studio Release build installed Portable DSP and built the separate CMake consumer against that installation. All three standalone sidechain CTest cases passed. The curve example printed stereo output 0.25/-0.125 before the event and 0.0625/-0.03125 at the event and at the start of the next block.",
-    "pending": "Hosted isolated distribution checks of the new standalone example remain pending. Formal release held.",
-    "next": "Verify the standalone example in GitHub Actions and review the compressor C ABI for an additive, allocation-free sidechain-curve entry point with the same block and failure semantics."
+    "hostedVerification": "The Linux isolated standalone consumer ran portable_dsp_sidechain_curve and all 25 consumer tests passed in run 48023694914 job 147330891672.",
+    "pending": "Formal release held."
   },
   "savedClapSidechainAutomationMacosForeignReplay": {
     "status": "all-six-cross-platform-replay-directions-verified-at-both-rates-in-ci",

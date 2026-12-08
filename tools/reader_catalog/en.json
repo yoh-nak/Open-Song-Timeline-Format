@@ -1,4 +1,6 @@
 {
+  "C APIからサイドチェインの設定を変更する": "Change a sidechain curve through the C API",
+  "作成時にイベント用のメモリを確保し、サンプル位置を指定してしきい値とレシオを変更する。処理が失敗した場合は、直前の設定と出力を保持する。": "Reserve event storage at creation and change the threshold and ratio at a specified sample. A processing error preserves the previous settings and output.",
   "同じGitHub Actions実行で、3つのOS間の全6方向を44.1 kHzと48 kHzで照合した。12通りすべてで保存済み変更点8件とステレオPCMが一致した。": "One GitHub Actions run checked all six directions between the three operating systems at 44.1 and 48 kHz. All 12 replays matched the eight saved changes and stereo PCM.",
   "3つのOSの再生結果": "Replay results on three operating systems",
   "単体C++でサイドチェインの設定を変更する": "Change a sidechain curve in standalone C++",

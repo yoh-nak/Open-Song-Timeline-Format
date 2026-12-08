@@ -474,6 +474,8 @@ A dynamic loader can check `compressor-sidechain` or `compressor-sidechain-plana
 
 With a threshold of 0 dBFS and a 2:1 ratio, a mono detector sample of −4 gives gain 0.5 and maps a stereo program frame (0.5, −0.25) to (0.25, −0.125). [C](../../../../../sdk/portable-dsp/examples/c-api/main.c) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+For per-sample Threshold and Ratio changes, prepare a handle with `portable_dsp_c_compressor_create_with_curve` and an event capacity. Pass ordered `portable_dsp_c_compressor_curve_event` values to `portable_dsp_c_compressor_process_sidechain_curve_planar`. Offsets are relative to each block, and the last successful curve carries into the next call. Event storage is reserved at creation. A dynamic loader can check `compressor-sidechain-curve-planar` and resolve both symbols. [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 ### Limit sample peaks through the C ABI

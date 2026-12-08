@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C APIからサイドチェインの設定を変更する
+
+作成時にイベント用のメモリを確保し、サンプル位置を指定してしきい値とレシオを変更する。処理が失敗した場合は、直前の設定と出力を保持する。
+
 ## 単体C++でサイドチェインの設定を変更する
 
 最初のブロックの2サンプル目でしきい値とレシオを変え、次のブロックでも変更後の設定が使われる例を追加した。

@@ -491,6 +491,8 @@ int32_t portable_dsp_c_compressor_process_sidechain_planar(
 
 阈值为 0 dBFS、压缩比为 2:1 时，单声道检测采样 −4 得到 0.5 的增益，立体声帧 (0.5, −0.25) 因此变成 (0.25, −0.125)。 [C](../../../../../sdk/portable-dsp/examples/c-api/main.c) · [API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+如需在指定样本位置调整阈值和压缩比，可通过 `portable_dsp_c_compressor_create_with_curve` 创建句柄并预留事件容量。将排序后的 `portable_dsp_c_compressor_curve_event` 传给 `portable_dsp_c_compressor_process_sidechain_curve_planar`。偏移量以当前块为基准，最后成功应用的设置会延续到下一次调用。事件内存在创建句柄时分配。动态加载时可查询 `compressor-sidechain-curve-planar` 并解析两个函数。 [C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-through-the-c-abi"></a>

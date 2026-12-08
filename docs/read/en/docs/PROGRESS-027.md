@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2604
+[All entries](PROGRESS.md) · 2601–2605
+
+<a id="c-apiからサイドチェインの設定を変更する"></a>
+## Change a sidechain curve through the C API
+
+Reserve event storage at creation and change the threshold and ratio at a specified sample. A processing error preserves the previous settings and output.
 
 <a id="単体cでサイドチェインの設定を変更する"></a>
 ## Change a sidechain curve in standalone C++

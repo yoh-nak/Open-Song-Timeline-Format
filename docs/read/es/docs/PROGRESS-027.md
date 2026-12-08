@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2604
+[Todos los registros](PROGRESS.md) · 2601–2605
+
+<a id="c-apiからサイドチェインの設定を変更する"></a>
+## Cambiar la curva de cadena lateral desde la API de C
+
+Reservar la memoria de eventos al crear el procesador y cambiar el umbral y la relación en una muestra concreta. Si el procesamiento falla, se conservan los ajustes y la salida anteriores.
 
 <a id="単体cでサイドチェインの設定を変更する"></a>
 ## Cambiar la curva de cadena lateral en C++ independiente

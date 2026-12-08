@@ -2,6 +2,7 @@
 #include <portable_dsp/compressor.hpp>
 
 #include "audio_block.hpp"
+#include "compressor_curve.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -20,22 +21,14 @@ double coefficient(std::size_t frames) noexcept {
     return frames == 0 ? 0.0 : std::exp(-1.0 / static_cast<double>(frames));
 }
 
-bool valid_db(double value) noexcept {
-    return value >= -120.0 && value <= 24.0;
-}
-
-bool valid_ratio(double ratio) noexcept {
-    return ratio >= 1.0 && ratio <= 1000.0;
-}
-
 }  // namespace
 
 bool Compressor::prepare(ProcessSpec spec, CompressorSettings settings) {
     if (!std::isfinite(spec.sample_rate_hz) || spec.sample_rate_hz <= 0 ||
         spec.channels == 0 || spec.max_block_frames == 0 ||
         spec.max_block_frames > output_.max_size() / spec.channels ||
-        !valid_db(settings.threshold_db) || !valid_db(settings.makeup_db) ||
-        !valid_ratio(settings.ratio) ||
+        !detail::valid_compressor_db(settings.threshold_db) || !detail::valid_compressor_db(settings.makeup_db) ||
+        !detail::valid_compressor_ratio(settings.ratio) ||
         !(settings.knee_db >= 0.0 && settings.knee_db <= 48.0) ||
         settings.attack_frames > max_smoothing_frames || settings.release_frames > max_smoothing_frames) {
         return false;
@@ -95,14 +88,9 @@ bool Compressor::process_sidechain_planar(const float* const* inputs, float* con
                                           const CompressorCurveEvent* events, std::size_t event_count) noexcept {
     const detail::PlanarBlock block{inputs, outputs, channels};
     if (channels_ == 0 || frames > max_block_frames_ || channels != channels_ ||
-        !block.valid_detector(detector, detector_channels, frames) || event_count > frames ||
-        (event_count != 0 && events == nullptr)) {
+        !block.valid_detector(detector, detector_channels, frames) ||
+        !detail::valid_compressor_curve(events, event_count, frames)) {
         return false;
-    }
-    for (std::size_t i = 0; i < event_count; ++i) {
-        const auto& event = events[i];
-        if (event.frame_offset >= frames || (i != 0 && event.frame_offset <= events[i - 1].frame_offset) ||
-            !valid_db(event.threshold_db) || !valid_ratio(event.ratio)) return false;
     }
     struct Sidechain {
         const float* const* planes;
