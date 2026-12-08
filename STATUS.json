@@ -1,4 +1,14 @@
 {
+  "scoreCutoffPlanFractionalOrigin": {
+    "status": "fractional-excerpt-origin-and-rounding-order-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "2664d32c1a2355b596347ad2a031301e8bf7bc7d",
+    "source": ["examples/sdk/test_render_phrase_excerpt_mcp.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows rendered a later 48 kHz PCM16 excerpt starting at exact absolute frame 5/8. Source Ticks 1, 4 and 13 resolved to local frames 0, 2 and 8. The saved WAV matched the separate native frame-plan reference byte for byte; subtracting rounded absolute positions produced frames 0, 1 and 7 and different WAV bytes. The exact excerpt endpoint remained 9605/8 frames and rendered length 1201. The prior tie and refusal tests passed in the same run, and the original and later Score bytes were retained.",
+    "readerVerification": "The reader link audit and scoped four-language coverage and progress checks passed, excluding the untracked discovery review draft.",
+    "pending": "Hosted WAV coverage for this fixture remains pending. Formal release held.",
+    "next": "Check hosted waveform verification. Then inspect Portable DSP graph parameter declarations and the score audition adapter for a small reference case that maps saved automation to excerpt frames while keeping the DSP runtime format-independent."
+  },
   "scoreCutoffPlanFrameRounding": {
     "status": "half-frame-rounding-and-cutoff-collisions-verified-on-windows",
     "branch": "develop",

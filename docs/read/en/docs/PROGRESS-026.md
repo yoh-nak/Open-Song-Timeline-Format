@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2543
+[All entries](PROGRESS.md) · 2501–2544
+
+<a id="フレーム途中から始まる抜粋のカットオフ位置を照合する"></a>
+## Compare cutoff positions when an excerpt starts between frames
+
+With an excerpt starting at 5/8 of a frame, subtracting its start before rounding places cutoff changes at frames 0, 2 and 8. The result matches a WAV processed at those explicit positions and differs from the WAV produced by rounding the absolute positions first.
 
 <a id="カットオフ変更を音声フレームへ丸める境界を確認する"></a>
 ## Check cutoff changes at frame-rounding boundaries

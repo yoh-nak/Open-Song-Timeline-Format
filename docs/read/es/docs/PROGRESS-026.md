@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2543
+[Todos los registros](PROGRESS.md) · 2501–2544
+
+<a id="フレーム途中から始まる抜粋のカットオフ位置を照合する"></a>
+## Comparar los cortes cuando un fragmento empieza entre tramas
+
+Al restar el inicio de 5/8 de trama antes de redondear, los cortes quedan en las tramas 0, 2 y 8. El resultado coincide con un WAV procesado en esas posiciones explícitas y difiere del WAV obtenido al redondear primero las posiciones absolutas.
 
 <a id="カットオフ変更を音声フレームへ丸める境界を確認する"></a>
 ## Comprobar los cambios de corte en los límites de redondeo

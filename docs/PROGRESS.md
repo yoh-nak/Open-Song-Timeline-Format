@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フレーム途中から始まる抜粋のカットオフ位置を照合する
+
+抜粋の開始位置が5/8フレームにあるとき、開始位置を引いてから丸めるとカットオフはフレーム0、2、8で変わる。これらの位置を直接指定したWAVと一致し、曲全体での位置を先に丸めたWAVとは異なることを確認した。
+
 ## カットオフ変更を音声フレームへ丸める境界を確認する
 
 フレームの中間にある2.5と7.5は、それぞれ偶数の2と8に丸める。異なるSource Tickが同じフレームに重なる場合と、変更がWAVの終端に丸められる場合は、該当する位置を示して書き出し前に拒否する。

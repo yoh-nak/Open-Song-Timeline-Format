@@ -1,4 +1,7 @@
 {
+  "For an excerpt starting at an exact position of 5/8 frame, the reference test matches explicit local frames 0, 2 and 8 byte for byte. Rounding the absolute positions before subtracting the start produces different PCM.": "对于精确起点为 5/8 帧的片段，参考测试与直接指定片段内第 0、2 和 8 帧的结果逐字节一致。先对绝对帧位置舍入再减去起点会得到不同的 PCM。",
+  "フレーム途中から始まる抜粋のカットオフ位置を照合する": "比较起点位于两个帧之间的片段中的截止频率切换",
+  "抜粋の開始位置が5/8フレームにあるとき、開始位置を引いてから丸めるとカットオフはフレーム0、2、8で変わる。これらの位置を直接指定したWAVと一致し、曲全体での位置を先に丸めたWAVとは異なることを確認した。": "在舍入前减去 5/8 帧的片段起点，可将切换定位到第 0、2 和 8 帧。结果与直接在这些位置处理的 WAV 一致，与先舍入绝对位置得到的 WAV 不同。",
   "An exact half-sample in the audition clock rounds to the nearest even frame. The reference test compares explicit even-frame output and checks diagnostics for two changes on the same frame and for a change that rounds to the exclusive WAV end.": "试听时钟恰好落在两个采样帧中间时，舍入到最近的偶数帧。参考测试比较直接指定偶数帧的结果，并检查两个变更映射到同一帧和变更舍入到 WAV 排他结束帧时的诊断。",
   "カットオフ変更を音声フレームへ丸める境界を確認する": "检查截止频率切换在帧舍入边界的行为",
   "フレームの中間にある2.5と7.5は、それぞれ偶数の2と8に丸める。異なるSource Tickが同じフレームに重なる場合と、変更がWAVの終端に丸められる場合は、該当する位置を示して書き出し前に拒否する。": "2.5 和 7.5 帧分别舍入到偶数帧 2 和 8。不同 Source Tick 映射到同一帧，或变更舍入到 WAV 结束位置时，客户端会报告具体位置并在渲染前拒绝导出。",

@@ -412,6 +412,8 @@ Si otro proceso crea el destino durante el renderizado, la exportación informa 
 
 El cliente resta el tiempo de inicio del fragmento y redondea a la trama más cercana. Si el valor queda justo en el punto medio, elige la trama par, de modo que 2,5 pasa a 2 y 7,5 a 8. Si dos cambios caen en la misma trama, el diagnóstico indica ambos Source Ticks y la trama. Un cambio redondeado al extremo final excluido también se rechaza antes de renderizar.
 
+En la prueba de referencia, un fragmento posterior empieza en la posición exacta de 5/8 de trama. Los cambios de los Source Ticks 1, 4 y 13 se aplican en las tramas locales 0, 2 y 8. Redondear primero las posiciones absolutas desplazaría los dos últimos cambios a las tramas 1 y 7 y produciría un PCM distinto.
+
 La prueba de referencia también cambia de 120 a 90 BPM en un fragmento en 6/8 que comienza en el Tick 1440. A 48 kHz, los Ticks 1799, 1800 y 1801 se corresponden con las tramas 17950, 18000 y 18067. Los niveles medidos y las posiciones de pico coinciden con los del filtro ejecutado con esos números de trama. Retrasar cada cambio una trama afecta el RMS cerca del cambio de tempo.
 
 De forma predeterminada se usan las pistas `lead`, `bass` y `drums`. Se elige un clip preferido como `lead-1` si está activo, vacío y abarca todo el compás. Si no está disponible, se elige el único clip elegible de la misma pista. Con varios candidatos hay que desambiguar. Una nota ya presente en esa pista durante el compás impide generar. Si el clip empieza 120 ticks antes del compás, la primera nota generada se guarda en el tick local 120.

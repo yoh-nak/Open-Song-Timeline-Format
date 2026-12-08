@@ -616,14 +616,17 @@ def check_cutoff_frame_rounding(library, directory):
     ]}
     assert result["audioResult"]["outputFrames"] == 1201
 
-    frame_plan = directory / "cutoffs-by-frame.json"
-    reference = directory / "reference.wav"
-    frame_plan.write_text(json.dumps(frame_changes), encoding="utf-8")
-    subprocess.run([sys.executable, RENDERER.with_name("portable_dsp_low_pass_wav.py"),
-                    library, dry, reference, "--cutoff-plan", frame_plan, "--cutoff-hz", str(initial)],
-                   check=True, capture_output=True, timeout=30)
+    def render_frame_reference(source, name, changes):
+        frame_plan = directory / f"{name}.json"
+        reference = directory / f"{name}.wav"
+        frame_plan.write_text(json.dumps(changes), encoding="utf-8")
+        subprocess.run([sys.executable, RENDERER.with_name("portable_dsp_low_pass_wav.py"),
+                        library, source, reference, "--cutoff-plan", frame_plan, "--cutoff-hz", str(initial)],
+                       check=True, capture_output=True, timeout=30)
+        return reference.read_bytes()
+
     filtered_bytes = filtered.read_bytes()
-    assert filtered_bytes == reference.read_bytes() != dry.read_bytes()
+    assert filtered_bytes == render_frame_reference(dry, "reference", frame_changes) != dry.read_bytes()
 
     rejected = directory / "rejected.wav"
     for ticks, reason in (
@@ -639,6 +642,40 @@ def check_cutoff_frame_rounding(library, directory):
         assert not rejected.exists()
     assert score.read_bytes() == score_bytes and filtered.read_bytes() == filtered_bytes
     print("Half-frame cutoffs matched explicit even frames 2 and 8; collapsed changes and EOF rounding were rejected.")
+
+    # Keep the lead note within the later excerpt. Tick 1 has absolute frame position 5/8.
+    core["tracks"][0]["clips"][0]["notes"][0]["start"] = 1
+    later_score = directory / "fractional-origin.ostf"
+    later_bytes = json.dumps(core).encode("utf-8")
+    later_score.write_bytes(later_bytes)
+    later_dry = directory / "later-dry.wav"
+    later_filtered = directory / "later-filtered.wav"
+    later_plan = directory / "later-cutoffs.json"
+    later_changes = [{"sourceTick": 1, "cutoffHz": 8000}, {"sourceTick": 4, "cutoffHz": 200},
+                     {"sourceTick": 13, "cutoffHz": 9000}]
+    later_plan.write_text(json.dumps({"cutoffHz": initial, "changes": later_changes}), encoding="utf-8")
+    later_command = [*command[:3], later_score]
+    later_options = ["--source-ticks", "1", "1922", "--part", "lead"]
+    subprocess.run([*later_command, later_dry, *later_options], check=True, capture_output=True, timeout=45)
+    rebased = json.loads(subprocess.check_output([
+        *later_command, later_filtered, *later_options, "--low-pass-plan", later_plan,
+    ], timeout=45))
+    local_frames = [0, 2, 8]
+    assert rebased["lowPassPlan"] == {"cutoffHz": initial, "changes": [
+        row | {"frame": frame} for row, frame in zip(later_changes, local_frames, strict=True)
+    ]}
+    assert rebased["excerpt"]["scoreClock"]["boundaries"] == [
+        {"sourceTick": 1, "frameNumerator": "0", "frameDenominator": "1", "sampleFrame": 0},
+        {"sourceTick": 1922, "frameNumerator": "9605", "frameDenominator": "8", "sampleFrame": 1201},
+    ]
+    reference_changes = [{"frame": frame, "cutoffHz": row["cutoffHz"]}
+                         for row, frame in zip(later_changes, local_frames, strict=True)]
+    rounded_first = [row | {"frame": frame} for row, frame in zip(reference_changes, (0, 1, 7), strict=True)]
+    published = later_filtered.read_bytes()
+    assert published == render_frame_reference(later_dry, "rebased-reference", reference_changes)
+    assert published != render_frame_reference(later_dry, "rounded-before-rebasing", rounded_first)
+    assert score.read_bytes() == score_bytes and later_score.read_bytes() == later_bytes
+    print("Fractional excerpt origin 5/8: exact rebasing produced frames 0, 2 and 8 and different PCM from rounding first.")
 
 
 def check(library, directory, inspector=None):

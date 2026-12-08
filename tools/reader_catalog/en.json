@@ -1,4 +1,6 @@
 {
+  "フレーム途中から始まる抜粋のカットオフ位置を照合する": "Compare cutoff positions when an excerpt starts between frames",
+  "抜粋の開始位置が5/8フレームにあるとき、開始位置を引いてから丸めるとカットオフはフレーム0、2、8で変わる。これらの位置を直接指定したWAVと一致し、曲全体での位置を先に丸めたWAVとは異なることを確認した。": "With an excerpt starting at 5/8 of a frame, subtracting its start before rounding places cutoff changes at frames 0, 2 and 8. The result matches a WAV processed at those explicit positions and differs from the WAV produced by rounding the absolute positions first.",
   "カットオフ変更を音声フレームへ丸める境界を確認する": "Check cutoff changes at frame-rounding boundaries",
   "フレームの中間にある2.5と7.5は、それぞれ偶数の2と8に丸める。異なるSource Tickが同じフレームに重なる場合と、変更がWAVの終端に丸められる場合は、該当する位置を示して書き出し前に拒否する。": "Half-frame positions 2.5 and 7.5 round to the even frames 2 and 8. When different Source Ticks land on the same frame or a change rounds to the WAV end, the client reports the position and refuses the export before rendering.",
   "ローパス処理後、出力確定の直前に同名のWAVが保存される状況を再現した。先に保存されたWAVはバイト単位で保持され、試聴の書き出しは失敗として報告される。一時ファイルも残らないことを確認した。": "Preserve the WAV published first when an audition export conflicts",
