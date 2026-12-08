@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2579
+[All entries](PROGRESS.md) · 2501–2580
+
+<a id="wavを書きながらpcmピークと無音フレームを測る"></a>
+## Measure PCM peaks and silent frames during WAV export
+
+The exported quantized PCM provides per-channel peaks, the number of frames with all channels zero and the start and end of nonzero signal. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="経路ごとにクリップの信号が届き得る区間を確認する"></a>
 ## Inspect possible clip contribution ranges by route

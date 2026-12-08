@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewPcmMeasurement": {
+    "status": "streaming-quantized-pcm-measurement-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "ef12119a7d290eb5224fbe85c4d36a0ec6d57d64",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "sdk/portable-dsp/examples/c-api/pcm16_wav.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "Windows Track, Bus and Master measurements matched independent scans of 4275 output frames, and measured and unmeasured WAVs were byte-identical. The guide fixture reported master peaks of 519360 and 403255 PCM units with 4028 all-channel-zero frames. Additional tests covered all-zero output and quantization saturation at the PCM24 bounds. All five standalone gain-plan WAV tests passed.",
+    "priorCI": "Run 47997482048 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. The measurement is at the selected output tap. Formal release held.",
+    "next": "Compare the observed PCM with the preflight range union to report whether quantized signal occurred inside or outside possible source placement windows, while keeping derived and measured observations distinguishable."
+  },
   "savedMixerPreviewPossibleSources": {
     "status": "preflight-source-eligibility-along-selected-routes-verified-on-windows",
     "branch": "develop",

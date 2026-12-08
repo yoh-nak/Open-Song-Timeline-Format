@@ -701,6 +701,8 @@ The report also shows `mutedTimelineFrameRanges` where a selected channel mute a
 
 `possibleSources` combines each track’s clip coverage with the mute and Send enable controls along its selected path. Each row identifies the route with `channelPath` and, for Sends, `sendId`. Its half-open `timelineFrameRanges` show where those controls allow a prepared clip to reach the selected tap. An empty range list means the route has no eligible frames. The intervals express routing eligibility. Audio samples and gain can still yield silence within an eligible interval.
 
+When writing a Track, Bus or Master WAV, add `--measure-output` to report the PCM that was actually written. `pcmMeasurement` contains the absolute sample peak in each channel, the number of frames where every channel is zero, and the half-open extent from the first to the last nonzero frame. That extent can contain quiet gaps. It is `null` for an entirely silent export.
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

@@ -709,6 +709,8 @@ Audio Trackの試聴では、通常のネイティブクリップをそれぞれ
 
 事前検証はクリップ配置と経路の制御を合わせ、選択したトラック、バス、マスターの出力点で信号が届き得る区間を返す。各行にはチャンネル経路と、該当する場合はセンドIDが入る。信号レベルはPCMとゲインにも依存する。 [ミキサー試聴ガイド](../../../MUSIC_GENERATION_ENGINE.ja.md#mix-sends-from-multiple-audio-tracks)
 
+用途 `--measure-output` をトラック、バス、マスターのWAV書き出しに加えると、全チャンネルがゼロのフレーム数、チャンネルごとのPCM絶対ピーク、先頭から最後の非ゼロフレームまでの範囲を報告する。実際にWAVに書いた量子化済みのサンプルを使う。 [ミキサー試聴ガイド](../../../MUSIC_GENERATION_ENGINE.ja.md#mix-sends-from-multiple-audio-tracks)
+
 Phraseの試聴では、Coreの先頭を1小節目とするSource Barを指定できます。アプリは有理数のテンポ計算をその小節の先頭からやり直してからサンプルフレームに丸め、指定区間をまたぐノートを拒否します。Windowsでは、テンポ変更を含む6/8の小節を、1ブロック257フレームと4096フレームで処理し、同じ90000フレームのステレオWAVが得られました。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
 アプリは同じ小節のノートイベントを、ローカルPortable DSP MCPの正弦波ボイスプールへ送れます。WindowsではMCPと直接レンダラーのWAVが完全に一致し、元のScoreと既存WAVを保持しました。選択区間が空の場合は出力を作りませんでした。 [MCPで試聴する例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

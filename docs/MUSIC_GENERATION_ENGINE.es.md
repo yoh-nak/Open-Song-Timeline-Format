@@ -678,6 +678,8 @@ El informe muestra `mutedTimelineFrameRanges` para los intervalos en que actúa 
 
 `possibleSources` cruza la cobertura de clips con los controles de silencio y activación en cada ruta. Cada fila muestra `channelPath` y, para un envío, `sendId`. Los intervalos semiabiertos de `timelineFrameRanges` indican cuándo puede llegar un clip al punto de escucha. Una lista vacía indica que esa ruta carece de fotogramas elegibles. Las muestras y la ganancia pueden producir silencio dentro de un intervalo elegible.
 
+Al exportar un WAV de pista, bus o máster, añade `--measure-output` para medir el PCM escrito. `pcmMeasurement` devuelve el pico absoluto de cada canal, el número de fotogramas donde todos los canales son cero y el intervalo semiabierto entre el primer y último fotograma no nulos. El intervalo puede contener huecos silenciosos. Si todo el archivo es silencioso, vale `null`.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

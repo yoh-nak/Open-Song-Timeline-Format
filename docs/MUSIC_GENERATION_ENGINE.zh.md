@@ -678,6 +678,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 `possibleSources` 将片段覆盖区间与所选路径上的静音和发送开关合并。`channelPath` 标识路由，发送还带有 `sendId`。`timelineFrameRanges` 给出片段可能到达所选试听点的半开区间。空列表表示此路由没有符合条件的帧。符合条件的区间仍可能因采样内容或增益而无声。
 
+导出轨道、总线或主控 WAV 时加入 `--measure-output`，即可在 `pcmMeasurement` 中查看实际写入的 PCM。报告各声道的绝对整数峰值、所有声道均为零的帧数，以及从首个到末个非零帧的半开范围。范围内部可以有静音间隔。全段静音时，范围为 `null`。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

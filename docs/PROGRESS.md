@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVを書きながらPCMピークと無音フレームを測る
+
+量子化して書き出すPCMから、チャンネルごとのピーク、全チャンネルがゼロのフレーム数、非ゼロ信号の開始と終了を集計する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## 経路ごとにクリップの信号が届き得る区間を確認する
 
 クリップの配置と経路全体のミュート、センド有効状態を合わせ、選択した出力点まで信号を通せるフレーム区間を返す。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

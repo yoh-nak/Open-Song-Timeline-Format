@@ -343,18 +343,22 @@ def _measure_pcm_peaks(samples, peaks):
         yield value
 
 
-def write_pcm16_samples(output, block, sample_limit=32768, *, peaks=None):
+def write_pcm16_samples(output, block, sample_limit=32768, *, peaks=None, observe=None):
     # Round to the nearest integer with ties away from zero and keep PCM16 bounds.
     upper = min(32767, sample_limit)
     pcm = (max(-sample_limit, min(upper, math.trunc(value * 32768 + math.copysign(0.5, value)))) for value in block)
     if peaks is not None:
         pcm = _measure_pcm_peaks(pcm, peaks)
+    if observe is not None:
+        pcm = observe(pcm)
     output.writeframesraw(struct.pack(f"={len(block)}h", *pcm))
 
 
-def write_pcm24_samples(output, block, sample_limit=8388608, *, peaks=None):
+def write_pcm24_samples(output, block, sample_limit=8388608, *, peaks=None, observe=None):
     upper = min(8388607, sample_limit)
     pcm = (max(-sample_limit, min(upper, math.trunc(value * 8388608 + math.copysign(0.5, value)))) for value in block)
     if peaks is not None:
         pcm = _measure_pcm_peaks(pcm, peaks)
+    if observe is not None:
+        pcm = observe(pcm)
     output.writeframesraw(b"".join(value.to_bytes(3, sys.byteorder, signed=True) for value in pcm))

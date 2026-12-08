@@ -1294,6 +1294,39 @@ def check_multi_source_bus(library, directory, lane):
                              "--output-wav", without_loading], timeout=40)
     assert without_loading.read_bytes() == live_wav.read_bytes() and production_only.read_bytes() == original
 
+    measured_options = (
+        (mix_options, live_wav),
+        ([*production_base, "-", "--audio-track-id", "other-track", "--post-fader"], track_wav),
+        ([*production_base, "--bus-mix-id", "parallel-bus", "--bus-source", "other-track", "-", "--post-fader"], bus_wav),
+    )
+    for index, (arguments, reference) in enumerate(measured_options):
+        measured_wav = directory / f"measured-output-{index}.wav"
+        measurement_report = json.loads(subprocess.check_output([*arguments, "--output-wav", measured_wav, "--measure-output"], timeout=40))
+        assert measured_wav.read_bytes() == reference.read_bytes()
+        samples = pcm(measured_wav, 4275)
+        signal_frames = [54 + index // 2 for index in range(0, len(samples), 2) if any(samples[index:index + 2])]
+        assert measurement_report["audioResult"]["pcmMeasurement"] == {
+            "peakPcmByChannel": [max(map(abs, samples[::2])), max(map(abs, samples[1::2]))],
+            "silentFrames": 4275 - len(signal_frames), "nonzeroTimelineFrameRange": [signal_frames[0], signal_frames[-1] + 1],
+        }
+    silent_wav = directory / "measured-silent.wav"
+    silent_report = json.loads(subprocess.check_output([*production_base[:-2], "20", "30", "-", "--audio-track-id",
+                                                        "other-track", "--output-wav", silent_wav, "--measure-output"], timeout=40))
+    assert silent_report["audioResult"]["pcmMeasurement"] == {
+        "peakPcmByChannel": [0, 0], "silentFrames": silent_report["audioResult"]["outputFrames"], "nonzeroTimelineFrameRange": None,
+    }
+    measure = runpy.run_path(str(HERE / "plan-portable-gain.py"))["PcmOutputMeasurement"](2, 99)
+    from pcm16_wav import new_pcm24_wav, write_pcm24_samples
+    saturated_wav = directory / "measured-saturation.wav"
+    with new_pcm24_wav(saturated_wav, channels=2, rate=48000, frames=3) as wav:
+        write_pcm24_samples(wav, [0.49 / (1 << 23), 0, 1.25, -1.25, 0, 0], observe=measure.observe)
+    assert measure.report() == {"peakPcmByChannel": [8388607, 8388608], "silentFrames": 2, "nonzeroTimelineFrameRange": [100, 101]}
+    with wave.open(str(saturated_wav), "rb") as wav:
+        assert wav.readframes(3) == bytes.fromhex("000000000000ffff7f000080000000000000")
+    invalid = subprocess.run([*mix_options, "--check-mix", "--measure-output"], capture_output=True, timeout=40)
+    assert invalid.returncode and b"--measure-output requires" in invalid.stderr, invalid
+    print("Render measurements matched Track, Bus and Master PCM bytes, including zero and saturated samples.")
+
     needs_library = [sys.executable, HERE / "plan-portable-gain.py", native_project, *native_args, "--source-ticks", "1", "100"]
     protected = directory / "protected.wav"
     protected.write_bytes(b"existing contents")

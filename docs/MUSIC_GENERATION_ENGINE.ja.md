@@ -711,6 +711,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 `possibleSources` は、クリップが入っている区間に、選択した経路のミュートとセンド有効状態を重ねた結果です。`channelPath` で経路を、センドの場合は `sendId` で識別します。`timelineFrameRanges` は、その経路で選択した出力点までクリップが届き得る範囲で、終端を含みません。空の配列は有効な区間がない経路を示します。区間内の実際の音量は素材やゲインにも依存します。
 
+トラック、バス、マスターをWAVに書き出すときに `--measure-output` を加えると、実際に書き出したPCMの集計を `pcmMeasurement` で確認できます。チャンネルごとのPCM整数の絶対ピーク、全チャンネルがゼロのフレーム数、最初から最後の非ゼロフレームまでの範囲を返します。この範囲は終端を含まず、途中に無音を含む場合があります。全区間が無音なら範囲は `null` です。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

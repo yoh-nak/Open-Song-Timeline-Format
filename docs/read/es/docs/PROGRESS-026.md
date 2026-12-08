@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2579
+[Todos los registros](PROGRESS.md) · 2501–2580
+
+<a id="wavを書きながらpcmピークと無音フレームを測る"></a>
+## Medir picos PCM y fotogramas silenciosos al exportar el WAV
+
+El PCM cuantizado exportado proporciona los picos por canal, el recuento de fotogramas con todos los canales en cero y los límites de señal no nula. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="経路ごとにクリップの信号が届き得る区間を確認する"></a>
 ## Consultar los intervalos de contribución por ruta
