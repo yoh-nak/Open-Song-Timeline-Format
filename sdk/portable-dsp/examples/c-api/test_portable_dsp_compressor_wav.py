@@ -215,7 +215,8 @@ class CompressorWavTests(unittest.TestCase):
         self.write_source((-32768,) * 3, channels=1, path=key)
         event = {"frame": 1, "thresholdDb": -24.082399653118497, "ratio": 4}
         originals = self.source.read_bytes(), key.read_bytes()
-        for events in ([], [event, event], [event | {"frame": True}], [event | {"ratio": 0}],
+        for events in ([], [event, event], [event | {"frame": True}], [event | {"ratio": 0}], [{"frame": 0}],
+                       [{"frame": 0, "thresholdDb": None}], [{"frame": 0, "ratio": None}],
                        [event | {"detectorGainDb": None}], [event | {"detectorGainDb": True}],
                        [event | {"detectorGainDb": 25}],
                        [event, event | {"frame": 3}]):
@@ -250,6 +251,33 @@ class CompressorWavTests(unittest.TestCase):
             self.assertEqual(report["detectorGainDb"], 6.020599913279624)
             self.read_output(self.destination, expected)
         self.assertEqual((self.source.read_bytes(), key.read_bytes()), originals)
+
+    def test_sparse_sidechain_events_match_explicit_held_controls(self):
+        key = self.root / "key.wav"
+        self.write_source((16384, -8192) * 5)
+        self.write_source(pcm24_bytes((0, -8388608) * 5), width=3, path=key)
+        sparse = {"events": [
+            {"frame": 0, "detectorGainDb": -6.020599913279624},
+            {"frame": 1, "thresholdDb": -18.06179973983887},
+            {"frame": 2, "ratio": 4},
+            {"frame": 3, "detectorGainDb": 6.020599913279624},
+            {"frame": 4, "detectorGainDb": 0, "thresholdDb": THRESHOLD, "ratio": 2},
+        ]}
+        explicit = {"events": [
+            sparse["events"][0] | {"thresholdDb": THRESHOLD, "ratio": 2},
+            sparse["events"][1] | {"ratio": 2},
+            sparse["events"][2] | {"thresholdDb": -18.06179973983887},
+            sparse["events"][3] | {"thresholdDb": -18.06179973983887, "ratio": 4},
+            sparse["events"][4],
+        ]}
+        expected = (11585, -5793, 8192, -4096, 5793, -2896, 2048, -1024, 8192, -4096)
+        for name, plan in (("explicit", explicit), ("sparse", sparse)):
+            for block_frames in (1, 2, 5):
+                self.destination = self.root / f"{name}-{block_frames}.wav"
+                report = process_compressor_wav(library_path, self.source, self.destination, threshold_db=THRESHOLD,
+                                                ratio=2, sidechain=key, curve_plan=plan, block_frames=block_frames)
+                self.assertEqual(report["eventCount"], 5)
+                self.read_output(self.destination, expected)
 
     def test_sidechain_refuses_different_clock_truncation_and_existing_output(self):
         key = self.root / "key.wav"

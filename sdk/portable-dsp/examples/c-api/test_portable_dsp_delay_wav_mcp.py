@@ -710,8 +710,7 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
     filenames.update((output.name, cli_output.name))
 
     if curve_tool is not None:
-        plan = {"events": [{"frame": 1, "thresholdDb": 20 * math.log10(0.0625), "ratio": 4,
-                            "detectorGainDb": gain_db}]}
+        plan = {"events": [{"frame": 1, "detectorGainDb": gain_db}]}
         path = directory / "sidechain-curve.json"
         path.write_text(json.dumps(plan), encoding="utf-8")
         # JSON Schema accepts 1.0 for integer positions, while the CLI plan uses integers.
@@ -728,7 +727,7 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
         encoded = rendered.read_bytes()
         assert encoded == direct.read_bytes()
         with wave.open(str(rendered), "rb") as audio:
-            assert struct.unpack("<6h", audio.readframes(3))[:4] == (-16384, 16384, 3444, -252)
+            assert struct.unpack("<6h", audio.readframes(3))[:4] == (-16384, 16384, 11585, -849)
         for overrides, code in (
             ({"sidechain": "../key.wav"}, "invalid_audio_name"),
             ({"sidechain": "C:\\key.wav"}, "invalid_audio_name"),
@@ -736,6 +735,7 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
             ({"curvePlan": {"events": [{"frame": 3, "thresholdDb": -18, "ratio": 2}]}}, "invalid_input"),
             ({"curvePlan": {"events": [plan["events"][0] | {"frame": False}]}}, "invalid_request"),
             ({"curvePlan": {"events": [plan["events"][0] | {"detectorGainDb": 25}]}}, "invalid_request"),
+            ({"curvePlan": {"events": [{"frame": 1}]}}, "invalid_request"),
         ):
             reply = await call("tools/call", {"name": curve_tool["name"], "arguments":
                                arguments | {"destination": "sidechain-rejected.wav"} | overrides})
@@ -1742,6 +1742,27 @@ def check_curve_gain_replay(command, fixture, library, settings, *, evidence):
         capture.mkdir()
         for path in directory.iterdir():
             copyfile(path, capture / path.name)
+    sparse = {"events": [
+        {"frame": 0, "detectorGainDb": -6.020599913279624},
+        {"frame": 1, "thresholdDb": -18.06179973983887},
+        {"frame": 3, "thresholdDb": -12.041199826559248, "detectorGainDb": 6.020599913279624},
+        {"frame": 4, "detectorGainDb": 0},
+    ]}
+    sparse_plan = directory / "sparse-curve.json"
+    sparse_plan.write_text(json.dumps(sparse), encoding="utf-8")
+    sparse_receipt = directory / "sparse-report.json"
+    sparse_receipt.write_bytes(subprocess.check_output([
+        *command[:-1], directory, source.name, "sparse-rendered.wav", *settings, "--sidechain", detector.name,
+        "--detector-gain-db=6.020599913279624", "--curve-plan", sparse_plan,
+    ], timeout=60))
+    sparse_report = json.loads(sparse_receipt.read_bytes())
+    assert sparse_report["sidechain"]["curvePlan"] == sparse
+    assert (directory / "sparse-rendered.wav").read_bytes() == (directory / output).read_bytes()
+    sparse_replay = json.loads(subprocess.check_output([
+        sys.executable, "-S", verifier, sparse_receipt, directory, "--replay-library", library,
+        "--replay-block-frames", "1", "--replay-block-frames", "5",
+    ], timeout=30))
+    assert sparse_replay["replayedOutput"] == sparse_report["fileIdentities"]["output"]
     print("Replayed detector gain changes from the saved sidechain curve.")
 
 

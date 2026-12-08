@@ -1112,7 +1112,7 @@ CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE
 
 与 `--sidechain` 一起使用 `--detector-gain-db=-6.020599913279624`，可在峰值检测前把检测信号振幅减半。两个 MCP 侧链工具均使用 `detectorGainDb`。范围为 −120 至 +24 dB，默认为 0 dB。增益应用于 Float32 检测样本，无 PCM 削波，并保留两个输入 WAV。非零值记录在 `audioResult.detectorGainDb` 中供重放使用。省略初始增益与设为 0 dB 都使用单位增益。
 
-`curvePlan.events` 中的可选 `detectorGainDb` 会在处理指定帧前替换检测增益。事件省略该字段时沿用上一增益。例 `{"frame":12000,"thresholdDb":-12,"ratio":2,"detectorGainDb":0}` 会从帧 12000 恢复单位增益，同时设置阈值和压缩比。
+`curvePlan.events` 中每个事件都需要绝对 `frame`，以及 `thresholdDb`、`ratio` 或 `detectorGainDb` 中至少一项。所指定的值在处理该帧前生效。省略的项目保留上一次值或初始值。例如 `{"frame":12000,"detectorGainDb":0}` 会恢复检测信号的单位增益，阈值和压缩比维持原值。
 
 分发测试保留两种检测信号的 WAV、固定设置与自动化报告，以及原生库的重放记录。使用 `portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURE` 可核对四帧样本及保存的文件。
 

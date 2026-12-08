@@ -1,4 +1,13 @@
 {
+  "portableDspIndependentCurveControls": {
+    "status": "sparse-wav-sidechain-events-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "1b4d39a4e9ccd47364fedd8030daa63abe00ed0d",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md"],
+    "verification": "Windows standalone WAV tests compared gain-only, threshold-only and ratio-only events with equivalent explicit events at block lengths 1, 2 and 5. The optional old-library case was skipped. Real MCP stdio accepted a gain-only event, matched CLI WAV bytes and rejected an event without controls. A separately captured sparse curve produced the same WAV as its explicit form, and the stored sparse report replayed at block lengths 1 and 5.",
+    "pending": "Hosted sparse-event coverage, macOS and independent DAW testing remain pending. Formal release held.",
+    "next": "Verify hosted CLI/MCP replay for sparse events. Continue checking the retained gain-curve comparison in run 48059634087."
+  },
   "portableDspDetectorGainCurveArtifacts": {
     "status": "five-frame-detector-gain-curve-replayed-on-windows",
     "branch": "develop",

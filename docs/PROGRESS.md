@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サイドチェイン自動化で変更する項目だけを指定する
+
+WAV用サイドチェイン自動化では、しきい値・圧縮比・検出ゲインのうち変更する項目だけを書けるようにした。省略した項目は直前の値を保持する。Windowsで各項目を個別に変更する5フレームの例を用い、従来の書き方と同じWAVになることを1・2・5フレーム分割で確認した。CLI、MCP、保存済み測定からの再レンダーも一致した。
+
 ## 検出ゲイン曲線の5フレームを配布成果物に残す
 
 PCM24ステレオ検出のゲイン切り替え・保持・等倍復帰を含む5フレームのWAV、曲線、測定レポートを保存する。Windowsで別のライブラリを使い、1・2・5フレームの分割でも同じ出力になった。先行する固定ゲインのLinuxとWindowsの配布成果物も取得し、計44回の再レンダーが保存済みWAVと一致した。

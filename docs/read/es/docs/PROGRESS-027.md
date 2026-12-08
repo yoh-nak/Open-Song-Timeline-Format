@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2636
+[Todos los registros](PROGRESS.md) · 2601–2637
+
+<a id="サイドチェイン自動化で変更する項目だけを指定する"></a>
+## Especificar solo los controles que cambian en la automatización de cadena lateral
+
+La automatización de cadena lateral WAV permite indicar solo el umbral, la relación o la ganancia que cambia. Los valores omitidos conservan su ajuste anterior. En Windows, un ejemplo de cinco tramas con cambios individuales coincidió con la forma explícita con bloques de una, dos y cinco tramas. La CLI, MCP y la repetición desde la medición guardada también coincidieron.
 
 <a id="検出ゲイン曲線の5フレームを配布成果物に残す"></a>
 ## Conservar la curva de ganancia del detector de cinco tramas

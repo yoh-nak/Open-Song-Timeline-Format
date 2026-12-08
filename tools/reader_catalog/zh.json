@@ -1,4 +1,7 @@
 {
+  "サイドチェイン自動化で変更する項目だけを指定する": "侧链自动化只需指定变动的参数",
+  "WAV用サイドチェイン自動化では、しきい値・圧縮比・検出ゲインのうち変更する項目だけを書けるようにした。省略した項目は直前の値を保持する。Windowsで各項目を個別に変更する5フレームの例を用い、従来の書き方と同じWAVになることを1・2・5フレーム分割で確認した。CLI、MCP、保存済み測定からの再レンダーも一致した。": "WAV 侧链自动化现在只需填写发生变化的阈值、压缩比或检测增益，省略的项目保持原值。在 Windows 上逐项改变参数的五帧用例，在 1、2、5 帧分块下与完整事件生成相同 WAV。CLI、MCP 和保存测量的重放也一致。",
+  "Standalone WAV sidechain automation accepts events that update only the controls that change. Each absolute frame requires at least one of threshold, ratio or detector gain. Existing explicit events and sparse events produce identical WAVs when the effective values are the same.": "独立 WAV 侧链自动化允许事件只更新发生变化的参数。每个绝对帧至少要指定阈值、压缩比或检测增益之一。有效值一致时，完整事件与部分事件生成相同 WAV。",
   "検出ゲイン曲線の5フレームを配布成果物に残す": "在分发产物中保留五帧检测增益曲线",
   "PCM24ステレオ検出のゲイン切り替え・保持・等倍復帰を含む5フレームのWAV、曲線、測定レポートを保存する。Windowsで別のライブラリを使い、1・2・5フレームの分割でも同じ出力になった。先行する固定ゲインのLinuxとWindowsの配布成果物も取得し、計44回の再レンダーが保存済みWAVと一致した。": "产物保存五帧 WAV、曲线与测量报告，覆盖紧凑 PCM24 立体声检测信号的增益切换、保持及恢复单位增益。另行构建的 Windows 库按一帧、两帧和五帧分块得到相同输出。此前 Linux 与 Windows 的固定增益分发产物也在 44 次重新渲染中全部一致。",
   "サイドチェインの検出ゲインをフレーム単位で切り替える": "按指定帧切换侧链检测增益",

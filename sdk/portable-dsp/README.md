@@ -1060,7 +1060,7 @@ The automated case changes the threshold and ratio on the same frame as the hand
 
 Set `--detector-gain-db=-6.020599913279624` with `--sidechain` to halve the detector amplitude before the linked peak is measured. MCP uses `detectorGainDb` on either sidechain tool. The range is −120 to +24 dB, with 0 dB as the default. Gain is applied to Float32 detector samples without PCM clipping. Both input WAVs remain intact. A nonzero value is saved in `audioResult.detectorGainDb` for replay. Omitting the starting gain or setting it to 0 dB uses unity gain.
 
-This is the starting gain. In `curvePlan.events`, an optional `detectorGainDb` replaces it before processing the stated frame. An event that omits the field holds the previous gain. For example, `{"frame":12000,"thresholdDb":-12,"ratio":2,"detectorGainDb":0}` restores unity gain at frame 12000 while setting the threshold and ratio.
+Each `curvePlan.events` entry requires an absolute `frame` and at least one of `thresholdDb`, `ratio` or `detectorGainDb`. The selected controls change before that frame is processed. Omitted controls retain their previous values or the initial settings. For example, `{"frame":12000,"detectorGainDb":0}` restores unity detector gain without changing the threshold or ratio.
 
 The distribution capture keeps both detector WAVs, the fixed and automated reports, and native replay receipts. Run `portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURE` to check the four-frame samples and verify the saved evidence.
 

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2636
+[All entries](PROGRESS.md) · 2601–2637
+
+<a id="サイドチェイン自動化で変更する項目だけを指定する"></a>
+## Specify only the changed controls in sidechain automation
+
+WAV sidechain automation can now specify just the changed threshold, ratio or detector gain. Omitted controls retain their previous values. On Windows, a five-frame sequence that changes the controls individually matched the explicit form at block lengths of one, two and five frames. CLI, MCP and saved-measurement replay also matched.
 
 <a id="検出ゲイン曲線の5フレームを配布成果物に残す"></a>
 ## Retain the five-frame detector gain curve in distribution artifacts

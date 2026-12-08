@@ -1112,7 +1112,7 @@ CLIとMCPはパック形式のPCM24にも対応します。Python 3.12以降で�
 
 `--sidechain` と `--detector-gain-db=-6.020599913279624` を指定すると、ピークを検出する前に検出信号の振幅を半分にします。MCPでは固定設定・自動化の両ツールで `detectorGainDb` を使います。範囲は−120〜+24 dB、既定値は0 dBです。Float32の検出信号にゲインを掛けるため、PCMの最大振幅でクリップせず、入力WAVも保持します。0以外の値は `audioResult.detectorGainDb` に記録し、再レンダーで使います。初期ゲインの省略と0 dBはいずれも等倍です。
 
-`curvePlan.events` の `detectorGainDb` は、指定フレームの処理前に検出ゲインをその値へ切り替えます。イベントで省略すると直前の値を引き継ぎます。たとえば `{"frame":12000,"thresholdDb":-12,"ratio":2,"detectorGainDb":0}` は、0から数えたフレーム番号12000で検出ゲインを等倍に戻し、しきい値と圧縮比も設定します。
+`curvePlan.events` の各イベントに、絶対位置の `frame` と、`thresholdDb`、`ratio`、`detectorGainDb` のうち少なくとも1つを指定します。指定した項目はそのフレームの処理前に切り替わり、省略した項目は直前の値または初期値を保持します。たとえば `{"frame":12000,"detectorGainDb":0}` は、しきい値と圧縮比を維持して検出ゲインを等倍に戻します。
 
 配布試験では、両方の検出WAV、固定設定と自動化のレポート、ネイティブライブラリでの再レンダー記録を残します。`portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURE` で、4フレームのサンプル値と保存ファイルを照合できます。
 
