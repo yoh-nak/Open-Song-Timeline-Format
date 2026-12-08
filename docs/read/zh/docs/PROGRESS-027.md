@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2601–2615
+[全部记录](PROGRESS.md) · 2601–2616
+
+<a id="linuxとwindowsのサイドチェイン測定結果を照合する"></a>
+## 核对 Linux 与 Windows 的侧链测量结果
+
+从 GitHub Actions 下载 Linux 和 Windows 的测量文件，并从 PCM16 重新计算保存的峰值与 RMS。固定设置与自动化处理的每个采样以及完整输出 WAV 字节均一致。macOS 结果尚待确认。正式发布继续暂缓。
 
 <a id="環境別のサイドチェイン測定をpcmから再計算する"></a>
 ## 从 PCM 重新计算各平台的侧链测量

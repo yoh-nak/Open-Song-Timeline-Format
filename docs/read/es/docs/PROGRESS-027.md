@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2615
+[Todos los registros](PROGRESS.md) · 2601–2616
+
+<a id="linuxとwindowsのサイドチェイン測定結果を照合する"></a>
+## Comparar las mediciones de cadena lateral de Linux y Windows
+
+Se descargaron de GitHub Actions los archivos de medición de Linux y Windows y se recalcularon los picos y RMS guardados desde PCM16. Coincidieron todas las muestras y los bytes completos de los WAV de salida del procesamiento fijo y automatizado. Quedan por comprobar los resultados de macOS. La publicación formal sigue en pausa.
 
 <a id="環境別のサイドチェイン測定をpcmから再計算する"></a>
 ## Recalcular desde PCM las mediciones de cadena lateral de cada plataforma

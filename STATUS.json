@@ -5,8 +5,9 @@
     "baseCommit": "1c4d4aa7e6046e46f4866ab1fb533721689bd346",
     "source": [".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", "sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/README.md"],
     "verification": "Two independent Windows MCP render and measurement runs captured fixed and automated results. Standard-library Python replay verified each file identity, recomputed the peak, RMS and deltas from one-frame PCM16 windows, and matched every output sample. It rejected an altered RMS without WAV changes, and rejected a one-sample mismatch between captures even when the altered capture's report matched its own WAV.",
-    "pending": "Run 48038623847 had not yet produced the three preceding measurement artifacts at observation. Hosted comparison with actual Linux, Windows and macOS captures, and independent DAW testing, remain pending. Formal release held.",
-    "next": "Inspect SDK distribution artifact uploads and the portable-dsp-sidechain-comparison job, and independently replay the downloaded artifacts before claiming cross-platform agreement."
+    "hostedVerification": "Downloaded the Linux and Windows artifacts 16158056868 and 16156739919 from run 48038623847. Independent Python -S replay found both platform reports accurate for all one-frame windows and matched every rendered sample and the complete output WAV identities for both modes. The observed stereo PCM16 frames were [-16384,16384], [8192,-600], [1,-1] for fixed processing and [-16384,16384], [2048,-150], [0,0] for automation.",
+    "pending": "macOS measurement job 147381782535 was queued in run 48038623847. The new automatic comparison in run 48039437579 and independent DAW testing remain pending. Formal release held.",
+    "next": "Retrieve the macOS capture when its job completes and replay it together with the verified Linux and Windows artifacts. Check the automatic CI comparison and retained summary."
   },
   "portableDspSidechainMeasurementEvidence": {
     "status": "sidechain-report-retention-verified-locally-on-windows",
@@ -14,7 +15,7 @@
     "baseCommit": "27c80d2d14ea287e78f18746664fa89a8c7bedea",
     "source": [".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md"],
     "verification": "The Windows installed MSVC library rendered fixed and automated sidechain outputs; a separate native WAV inspector measured them. The retention check confirmed exactly seven files. Independent Python -S runs verified the file identities in each report after copying. The PowerShell workflow blocks parsed successfully.",
-    "pending": "Hosted Linux, Windows and macOS artifact uploads for this change are pending. Independent DAW testing remains pending. Formal release held.",
+    "pending": "Linux and Windows artifact uploads were downloaded and verified. macOS upload and independent DAW testing remain pending. Formal release held.",
     "next": "Check the SDK distribution jobs and retrieve the three sidechain artifacts for an independent comparison of the fixture identities and observed measurements."
   },
   "portableDspSidechainMeasurementFixture": {

@@ -1,4 +1,6 @@
 {
+  "LinuxとWindowsのサイドチェイン測定結果を照合する": "Compare the Linux and Windows sidechain measurements",
+  "GitHub ActionsからLinuxとWindowsの測定ファイルを取得し、保存済みレポートのピークとRMSをPCM16から再計算した。固定設定とオートメーションの両方で、全サンプルと出力WAVのバイト列が一致した。macOSの結果は確認待ち。正式リリースは保留。": "Downloaded the Linux and Windows measurement files from GitHub Actions and recomputed the saved peak and RMS values from PCM16. Every sample and the complete output WAV bytes matched for fixed and automated processing. macOS results are pending. Formal release held.",
   "環境別のサイドチェイン測定をPCMから再計算する": "Recompute sidechain measurements directly from PCM across platforms",
   "Linux・Windows・macOSの保存済みレポートとWAVを集約し、各フレームのピークとRMSをPCM16から計算し直すCIを追加した。Windowsで独立に測定した2組は全サンプルが一致し、RMSの書き換えと出力の1サンプル分の差を検出できた。3環境の照合結果は確認待ち。正式リリースは保留。": "Added a CI job that gathers saved reports and WAVs from Linux, Windows and macOS and recomputes each frame's peak and RMS from PCM16. Two independent Windows captures matched every sample. The check detected a modified RMS value and a one-sample difference in the output. Hosted three-platform results are pending. Formal release held.",
   "サイドチェイン測定のレポートとWAVをCIに保存する": "Retain sidechain measurement reports and WAVs in CI",

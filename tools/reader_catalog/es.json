@@ -1,4 +1,6 @@
 {
+  "LinuxとWindowsのサイドチェイン測定結果を照合する": "Comparar las mediciones de cadena lateral de Linux y Windows",
+  "GitHub ActionsからLinuxとWindowsの測定ファイルを取得し、保存済みレポートのピークとRMSをPCM16から再計算した。固定設定とオートメーションの両方で、全サンプルと出力WAVのバイト列が一致した。macOSの結果は確認待ち。正式リリースは保留。": "Se descargaron de GitHub Actions los archivos de medición de Linux y Windows y se recalcularon los picos y RMS guardados desde PCM16. Coincidieron todas las muestras y los bytes completos de los WAV de salida del procesamiento fijo y automatizado. Quedan por comprobar los resultados de macOS. La publicación formal sigue en pausa.",
   "環境別のサイドチェイン測定をPCMから再計算する": "Recalcular desde PCM las mediciones de cadena lateral de cada plataforma",
   "Linux・Windows・macOSの保存済みレポートとWAVを集約し、各フレームのピークとRMSをPCM16から計算し直すCIを追加した。Windowsで独立に測定した2組は全サンプルが一致し、RMSの書き換えと出力の1サンプル分の差を検出できた。3環境の照合結果は確認待ち。正式リリースは保留。": "Se añadió un trabajo de CI que reúne los informes y WAV de Linux, Windows y macOS y recalcula el pico y RMS de cada trama desde PCM16. Dos capturas independientes en Windows coincidieron en cada muestra. La comprobación detectó un RMS modificado y una diferencia de una muestra en la salida. Queda comprobar el resultado en las tres plataformas. La publicación formal sigue en pausa.",
   "サイドチェイン測定のレポートとWAVをCIに保存する": "Guardar en CI los informes de medición y los WAV de cadena lateral",

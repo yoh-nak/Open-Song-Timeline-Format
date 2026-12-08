@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2615
+[All entries](PROGRESS.md) · 2601–2616
+
+<a id="linuxとwindowsのサイドチェイン測定結果を照合する"></a>
+## Compare the Linux and Windows sidechain measurements
+
+Downloaded the Linux and Windows measurement files from GitHub Actions and recomputed the saved peak and RMS values from PCM16. Every sample and the complete output WAV bytes matched for fixed and automated processing. macOS results are pending. Formal release held.
 
 <a id="環境別のサイドチェイン測定をpcmから再計算する"></a>
 ## Recompute sidechain measurements directly from PCM across platforms
