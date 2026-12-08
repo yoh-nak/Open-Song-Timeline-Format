@@ -1520,4 +1520,6 @@ El verificador conserva la traza y las huellas de las exportaciones, el módulo 
 
 Las dos exportaciones también deben abrirse con el lector de la edición del SDK. El lector comprueba la disposición ZIP de OSTFP y las vinculaciones entre documentos tanto durante la captura como en la verificación sin conexión. La prueba limita cada exportación a un millón de bytes, tanto comprimida como expandida, y a 64 entradas.
 
+El verificador interrumpe la lectura de un OSTFP en cuanto supera el límite de tamaño del archivo. Compara los miembros solo después de que el SDK haya validado el paquete dentro del límite de tamaño expandido. Un recurso de reemplazo con resúmenes actualizados se rechaza si sus bytes difieren de los del archivo de prueba.
+
 [OSTF herramientas para editar perfiles](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

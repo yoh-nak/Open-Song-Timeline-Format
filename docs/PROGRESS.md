@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Project SyncのOSTFP出力を上限内で読み取って照合
+
+外部アダプターのOSTFPは読み込む時点でアーカイブサイズを制限し、SDKで展開上限を検証した後に、読み取り済みのメンバーを比較する。Windowsでサイズ超過、展開上限超過、ハッシュを更新した音声差し替えの拒否を確認した。VST3参照実行とオフライン再検証も通過した。
+
 ## Project Syncの保存結果をOSTFPリーダーでも検証
 
 保存時と再オープン時の出力を、メンバー内容の照合に加えて現行SDKのOSTFPリーダーでも検証する。メンバー内容が同一でもZIP内の配置規則に違反する出力は失敗する。WindowsのVST3参照ホストで9段階と2つの出力を確認し、保存した証跡をオフラインで再検証した。

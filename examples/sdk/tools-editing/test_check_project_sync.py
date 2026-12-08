@@ -8,7 +8,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import check_project_sync as checker
 
@@ -26,6 +26,11 @@ def export_edit(output, original, replacements=None):
     manifest["score"]["sha256"] = checker.sha256(score_bytes)
     production = json.loads(original.read("production.json"))
     production["score"]["sha256"] = checker.sha256(score_bytes)
+    audio_path = manifest["assets"][0]["path"]
+    if replacements and audio_path in replacements:
+        audio = replacements[audio_path]
+        manifest["assets"][0].update(sha256=checker.sha256(audio), sizeBytes=len(audio))
+        production["assets"][0].update(sha256=checker.sha256(audio), byteLength=len(audio))
     production_bytes = json.dumps(production).encode()
     manifest["documents"][0]["sha256"] = checker.sha256(production_bytes)
     changed = {"manifest.json": json.dumps(manifest).encode(), score_path: score_bytes,
@@ -94,12 +99,31 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             output = Path(directory) / "saved.ostfp"
             score = export_edit(output, original)
             checker.check_package(output.name, output.read_bytes(), score, original)
-            export_edit(output, original, {"assets/phrase.wav": b"changed audio"})
+            audio = original.read("assets/phrase.wav")
+            export_edit(output, original, {"assets/phrase.wav": audio[:-1] + bytes([audio[-1] ^ 1])})
             with self.assertRaisesRegex(ValueError, "changed member"):
                 checker.check_package(output.name, output.read_bytes(), score, original)
             export_edit(output, original, {"production.json": original.read("production.json")})
-            with self.assertRaisesRegex(ValueError, "Production changed"):
+            with self.assertRaisesRegex(ValueError, "export cannot be reopened as OSTFP"):
                 checker.check_package(output.name, output.read_bytes(), score, original)
+
+    def test_rejects_archive_and_expanded_size_over_the_fixture_limits(self):
+        with TemporaryDirectory() as directory, ZipFile(checker.FIXTURE) as original:
+            root = Path(directory)
+            limit = checker.SYNC_EXPORT_LIMITS.max_archive_bytes
+            (root / "saved.ostfp").write_bytes(b"0" * (limit + 1))
+            with self.assertRaisesRegex(ValueError, "saved.ostfp: export exceeds the OSTFP archive limit"):
+                checker.read_exports(root)
+            valid = BytesIO()
+            score = export_edit(valid, original)
+            expanded = BytesIO()
+            with ZipFile(valid) as expected, ZipFile(expanded, "w") as oversized:
+                for name in expected.namelist():
+                    oversized.writestr(name, expected.read(name))
+                oversized.writestr("large.txt", b"0" * checker.SYNC_EXPORT_LIMITS.max_expanded_bytes, ZIP_DEFLATED)
+            self.assertLess(len(expanded.getvalue()), limit)
+            with self.assertRaisesRegex(ValueError, r"reopened.ostfp: .*SDK\.RESOURCE_LIMIT"):
+                checker.check_package("reopened.ostfp", expanded.getvalue(), score, original)
 
     def test_rejects_exports_with_valid_members_but_invalid_ostfp_layout(self):
         valid = BytesIO()
@@ -176,7 +200,8 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             result = subprocess.run(offline, capture_output=True, timeout=15)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(b"SHA-256 differs", result.stderr)
-            export_edit(reopened, original, {"assets/phrase.wav": b"changed audio"})
+            audio = original.read("assets/phrase.wav")
+            export_edit(reopened, original, {"assets/phrase.wav": audio[:-1] + bytes([audio[-1] ^ 1])})
             altered_report = copy.deepcopy(report)
             altered_report["outputs"]["reopened.ostfp"] = checker.sha256(reopened.read_bytes())
             evidence.write_text(json.dumps(altered_report), encoding="utf-8")

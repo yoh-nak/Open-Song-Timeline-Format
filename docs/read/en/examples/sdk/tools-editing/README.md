@@ -1457,4 +1457,6 @@ The checker retains the reported trace and hashes of the exports, fixture, check
 
 Both exports must also open in the SDK edition reader. It checks OSTFP ZIP layout and document bindings on live capture and offline replay. The supplied fixture uses a one-megabyte archive and expanded size limit and a 64-entry limit for each export.
 
+The checker stops reading an OSTFP as soon as it exceeds the archive size limit. It compares members only after the SDK has validated the package within the expanded size limit. A valid replacement asset with updated digests still fails if its bytes differ from the fixture.
+
 [OSTF Tools Editing Profile](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

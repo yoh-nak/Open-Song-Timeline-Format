@@ -109,27 +109,26 @@ def check_trace(trace, note):
 
 
 def check_package(name, content, expected_score, original):
-    with ZipFile(BytesIO(content)) as saved:
-        manifest = json.loads(original.read("manifest.json"))
-        score_path = manifest["score"]["path"]
-        production = next(item for item in manifest["documents"] if item["role"] == "productionSession")
-        production_path = production["path"]
-        require(sorted(saved.namelist()) == sorted(original.namelist()), f"{name}: ZIP members changed")
-        for member in set(original.namelist()) - {"manifest.json", score_path, production_path}:
-            require(saved.read(member) == original.read(member), f"{name}: changed member {member}")
-        score = saved.read(score_path)
-        require(json.loads(score) == expected_score, f"{name}: unexpected Score edit")
-        manifest["score"]["sha256"] = sha256(score)
-        expected_production = json.loads(original.read(production_path))
-        expected_production["score"]["sha256"] = sha256(score)
-        production_bytes = saved.read(production_path)
-        require(json.loads(production_bytes) == expected_production, f"{name}: Production changed")
-        production["sha256"] = sha256(production_bytes)
-        require(json.loads(saved.read("manifest.json")) == manifest, f"{name}: Manifest changed or invalid digests")
     try:
-        inspect_edition_ostfp(content, SYNC_EXPORT_LIMITS)
+        saved = inspect_edition_ostfp(content, SYNC_EXPORT_LIMITS)
     except SdkError as error:
         raise ValueError(f"{name}: export cannot be reopened as OSTFP ({error.diagnostic.code})") from error
+    manifest = json.loads(original.read("manifest.json"))
+    score_path = manifest["score"]["path"]
+    production = next(item for item in manifest["documents"] if item["role"] == "productionSession")
+    production_path = production["path"]
+    require(set(saved.member_paths) == set(original.namelist()), f"{name}: ZIP members changed")
+    for member in set(original.namelist()) - {"manifest.json", score_path, production_path}:
+        require(saved.read_member(member).copy_bytes() == original.read(member), f"{name}: changed member {member}")
+    score = saved.read_member(score_path).copy_bytes()
+    require(json.loads(score) == expected_score, f"{name}: unexpected Score edit")
+    manifest["score"]["sha256"] = sha256(score)
+    expected_production = json.loads(original.read(production_path))
+    expected_production["score"]["sha256"] = sha256(score)
+    production_bytes = saved.read_member(production_path).copy_bytes()
+    require(json.loads(production_bytes) == expected_production, f"{name}: Production changed")
+    production["sha256"] = sha256(production_bytes)
+    require(json.loads(saved.read_member("manifest.json").copy_bytes()) == manifest, f"{name}: Manifest changed")
 
 
 def run_adapter(command, native, directory, fixture):
@@ -146,7 +145,15 @@ def run_adapter(command, native, directory, fixture):
 
 
 def read_exports(directory):
-    return {name: (directory / name).read_bytes() for name in EXPORTS}
+    exports = {}
+    for name in PACKAGES:
+        limit = SYNC_EXPORT_LIMITS.max_archive_bytes
+        with (directory / name).open("rb") as package:
+            content = package.read(limit + 1)
+        require(len(content) <= limit, f"{name}: export exceeds the OSTFP archive limit")
+        exports[name] = content
+    exports["project-sync.json"] = (directory / "project-sync.json").read_bytes()
+    return exports
 
 
 def check_exports(exports, fixture):

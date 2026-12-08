@@ -1,4 +1,13 @@
 {
+  "toolsProjectSyncBoundedEditionExportValidation": {
+    "status": "bounded-ostfp-export-check-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "286bd04043ba4d46f00e8c38602c49cd448d098f",
+    "source": ["examples/sdk/tools-editing/check_project_sync.py", "examples/sdk/tools-editing/test_check_project_sync.py"],
+    "verification": "Six test cases passed on Windows, including archive size and expansion limits and a valid digest chain around changed audio. Nine Project Sync stages and both exports passed in the native VST3 reference run and offline replay.",
+    "pending": "The independent DAW still needs an adapter and exports from its own Save and reopen path. Formal release held.",
+    "next": "Use the independent adapter run when available. Continue other SDK work under the development plan while it is unavailable."
+  },
   "toolsProjectSyncEditionExportValidation": {
     "status": "reference-host-exports-checked-by-edition-reader-on-windows",
     "branch": "develop",

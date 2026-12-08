@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2738
+[全部记录](PROGRESS.md) · 2701–2739
+
+<a id="project-syncのostfp出力を上限内で読み取って照合"></a>
+## 在大小限制内读取并比较 Project Sync 的 OSTFP 导出
+
+检查器限制从外部适配器导出的 OSTFP 中读取的数据量。SDK 在比较成员之前验证解包大小限制。Windows 测试确认超限的归档、解包后超限的归档以及更新摘要后替换音频的情况都会被拒绝。VST3 参考运行和离线复核均通过。
 
 <a id="project-syncの保存結果をostfpリーダーでも検証"></a>
 ## 使用 OSTFP 读取器验证 Project Sync 导出

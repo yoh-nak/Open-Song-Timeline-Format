@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2738
+[Todos los registros](PROGRESS.md) · 2701–2739
+
+<a id="project-syncのostfp出力を上限内で読み取って照合"></a>
+## Leer y comparar las exportaciones OSTFP de Project Sync dentro de los límites
+
+El verificador limita cuánto lee de las exportaciones OSTFP de adaptadores externos. El SDK aplica el límite de tamaño expandido antes de comparar los miembros inspeccionados. Las pruebas en Windows confirmaron el rechazo de archivos demasiado grandes, una expansión excesiva y cambios de audio con resúmenes actualizados. La ejecución de referencia VST3 y la repetición sin conexión se completaron correctamente.
 
 <a id="project-syncの保存結果をostfpリーダーでも検証"></a>
 ## Validar las exportaciones de Project Sync con el lector de OSTFP
