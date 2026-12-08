@@ -3,6 +3,8 @@
 
 import argparse
 import asyncio
+from contextlib import asynccontextmanager
+from hashlib import sha256
 import json
 import math
 import os
@@ -456,6 +458,51 @@ async def check_planar_summary_discovery():
                                                                     "before.wav", rendered)
             assert result == rendered | {"comparisonSummary": dimensions | levels}
             assert calls == [expected_tool]
+
+
+async def check_sidechain_measurement_file_changes(directory):
+    filenames = {role: directory / f"stamp-{role}.wav" for role in ("program", "detector", "output")}
+    for changed, phase in (("detector", "render"), ("program", "measure"), ("output", "measure")):
+        try:
+            filenames["program"].write_bytes(b"before")
+            filenames["detector"].write_bytes(b"key___")
+
+            @asynccontextmanager
+            async def open_tools(*_):
+                yield None, None
+
+            async def render(_, name, arguments):
+                assert name == "portable_dsp_wav_sidechain_compressor"
+                filenames["output"].write_bytes(b"render")
+                if phase == "render":
+                    filenames[changed].write_bytes(b"change")
+                return {"artifact": {"name": arguments["destination"]}}
+
+            async def measure(*_):
+                assert phase == "measure"
+                # Leave the length and mtime unchanged to exercise the second hash.
+                path = filenames[changed]
+                info = path.stat()
+                path.write_bytes(b"change")
+                os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+                return {}
+
+            with (patch.object(comparison_client, "open_tools", open_tools),
+                  patch.object(comparison_client, "call", render),
+                  patch.object(comparison_client, "_compare_rendered", measure)):
+                try:
+                    await comparison_client.compress_and_compare(
+                        None, None, None, directory, source=filenames["program"].name,
+                        destination=filenames["output"].name, sidechain=filenames["detector"].name,
+                        settings={}, frames_per_window=1,
+                    )
+                except RuntimeError as error:
+                    assert filenames[changed].name in str(error), error
+                else:
+                    raise AssertionError(f"Expected rejection when {changed} changed during {phase}.")
+        finally:
+            for path in filenames.values():
+                path.unlink(missing_ok=True)
 
 
 async def check_planar_budget(call, tool, library, source):
@@ -1567,6 +1614,7 @@ def check_sidechain_compression_chain(command, directory, *, curve):
     ], timeout=60))
     assert fixed["sidechain"] == {"detector": key.name}
     assert fixed["comparison"]["windows"][1]["afterPeakLinear"][0] == 0.25
+    reports = [fixed]
     if curve:
         path = directory / "sidechain-measurement-plan.json"
         plan = {"events": [{"frame": 1, "thresholdDb": 20 * math.log10(0.0625), "ratio": 4}]}
@@ -1577,6 +1625,7 @@ def check_sidechain_compression_chain(command, directory, *, curve):
         ], timeout=60))
         assert result["sidechain"] == {"detector": key.name, "curvePlan": plan}
         assert result["audioResult"]["eventCount"] == 1
+        reports.append(result)
         first, changed, last = result["comparison"]["windows"]
         assert [(row["startFrame"], row["frames"]) for row in (first, changed, last)] == [(0, 1), (1, 1), (2, 1)]
         assert first["afterPeakLinear"][0] == first["afterRmsLinear"][0] == 0.5
@@ -1588,6 +1637,12 @@ def check_sidechain_compression_chain(command, directory, *, curve):
         ], capture_output=True, check=False, timeout=30)
         assert refused.returncode != 0 and b"Use --curve-plan with --sidechain." in refused.stderr
         assert not (directory / "curve-without-key.wav").exists()
+    for report in reports:
+        for role, name in (("program", source.name), ("detector", key.name), ("output", report["artifact"]["name"])):
+            data = (directory / name).read_bytes()
+            assert report["fileIdentities"][role] == {
+                "name": name, "byteLength": len(data), "sha256": sha256(data).hexdigest(),
+            }
     assert (source.read_bytes(), key.read_bytes()) == original
     print("Measured fixed and available automated sidechain renders through separate MCP processes.")
 
@@ -1717,6 +1772,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as folder:
         library = options.library.resolve(strict=True)
         directory = Path(folder)
+        asyncio.run(check_sidechain_measurement_file_changes(directory))
         without_limiter = options.without_limiter or options.without_compressor or options.delay_only
         without_lookahead = options.without_lookahead or without_limiter
         without_sine = options.without_sine or without_lookahead

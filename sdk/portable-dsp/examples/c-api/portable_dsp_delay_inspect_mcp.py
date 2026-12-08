@@ -4,7 +4,9 @@
 import argparse
 import asyncio
 from contextlib import AsyncExitStack, asynccontextmanager
+from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import stat
 import sys
@@ -194,23 +196,39 @@ async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *,
                                settings, frames_per_window, sidechain=None, curve_plan=None):
     if curve_plan is not None and sidechain is None:
         raise ValueError("A compressor curve requires a detector WAV.")
-    tool = "portable_dsp_wav_compressor"
-    sidechain_settings = {}
-    if sidechain is not None:
-        tool = "portable_dsp_wav_sidechain_compressor"
-        sidechain_settings["sidechain"] = sidechain
-        if curve_plan is not None:
-            tool = "portable_dsp_wav_sidechain_curve"
-            sidechain_settings["curvePlan"] = curve_plan
-    rendered = await _process_and_compare(
-        library, inspect_adapter, wav_tool, directory, source=source, destination=destination,
-        tool=tool, settings=settings | sidechain_settings, frames_per_window=frames_per_window,
-    )
-    if sidechain is not None:
-        rendered["sidechain"] = {"detector": sidechain}
-        if curve_plan is not None:
-            rendered["sidechain"]["curvePlan"] = curve_plan
-    return rendered
+    if sidechain is None:
+        return await _process_and_compare(
+            library, inspect_adapter, wav_tool, directory, source=source, destination=destination,
+            tool="portable_dsp_wav_compressor", settings=settings, frames_per_window=frames_per_window,
+        )
+
+    names = {"program": source, "detector": sidechain, "output": destination}
+    if not all(audio_name(name) for name in names.values()):
+        raise ValueError("Expected WAV file names in the configured audio directory.")
+    paths = {role: Path(directory) / name for role, name in names.items()}
+    request = {"source": source, "destination": destination, **settings, "sidechain": sidechain}
+    tool = "portable_dsp_wav_sidechain_compressor"
+    sidechain_info = {"detector": sidechain}
+    if curve_plan is not None:
+        tool = "portable_dsp_wav_sidechain_curve"
+        request["curvePlan"] = curve_plan
+        sidechain_info["curvePlan"] = curve_plan
+
+    async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
+        snapshots = {role: await asyncio.to_thread(_wav_snapshot, paths[role]) for role in ("program", "detector")}
+        rendered = await call(processor, tool, request)
+        if rendered["artifact"]["name"] != destination:
+            raise RuntimeError("The sidechain processor reported a different output WAV.")
+        for role, (stamp, _) in snapshots.items():
+            _check_measurement_stamp(paths[role], stamp)
+        snapshots["output"] = await asyncio.to_thread(_wav_snapshot, paths["output"])
+        result = await _compare_rendered(inspection, source, rendered, frames_per_window)
+        for role, snapshot in snapshots.items():
+            if await asyncio.to_thread(_wav_snapshot, paths[role]) != snapshot:
+                raise RuntimeError(f"The WAV changed during the sidechain measurement: {paths[role].name}")
+    return result | {"sidechain": sidechain_info, "fileIdentities": {
+        role: identity for role, (_, identity) in snapshots.items()
+    }}
 
 
 def _source_stamp(path):
@@ -218,9 +236,36 @@ def _source_stamp(path):
         info = path.stat(follow_symlinks=False)
     except FileNotFoundError:
         return None
+    return _regular_file_stamp(info)
+
+
+def _regular_file_stamp(info):
     if not stat.S_ISREG(info.st_mode):
         return None
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def _check_measurement_stamp(path, expected):
+    if _source_stamp(path) != expected:
+        raise RuntimeError(f"The WAV changed during the sidechain measurement: {path.name}")
+
+
+def _wav_snapshot(path):
+    stamp = _source_stamp(path)
+    if stamp is None:
+        raise ValueError(f"Expected a regular WAV in the configured audio directory: {path.name}")
+    digest = sha256()
+    with path.open("rb") as wav:
+        # Some Windows runtimes report different device IDs for stat and fstat.
+        opened = _regular_file_stamp(os.fstat(wav.fileno()))
+        if opened is None or opened[2] != stamp[2]:
+            raise RuntimeError(f"The WAV changed before hashing: {path.name}")
+        for chunk in iter(lambda: wav.read(1024 * 1024), b""):
+            digest.update(chunk)
+        if _regular_file_stamp(os.fstat(wav.fileno())) != opened:
+            raise RuntimeError(f"The WAV changed while hashing: {path.name}")
+    _check_measurement_stamp(path, stamp)
+    return stamp, {"name": path.name, "byteLength": stamp[2], "sha256": digest.hexdigest()}
 
 
 def _check_source_stamp(path, expected):

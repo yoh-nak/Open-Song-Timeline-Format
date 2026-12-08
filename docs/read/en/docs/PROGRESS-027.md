@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2609
+[All entries](PROGRESS.md) · 2601–2610
+
+<a id="サイドチェイン測定で使ったwavを後から確認する"></a>
+## Identify the WAV files used in a sidechain measurement
+
+Record the SHA-256 and byte count of the program, detector and output WAVs. On Windows all three files matched an independent check. Three tests withheld the report when a file changed during measurement. The broader local run timed out. Next, check CI and add an offline example that verifies a saved report. Formal release held.
 
 <a id="サイドチェイン処理の前後を別のmcp接続で測る"></a>
 ## Measure sidechain processing over a second MCP connection

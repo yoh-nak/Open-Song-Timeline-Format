@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サイドチェイン測定で使ったWAVを後から確認する
+
+処理対象・検出用・出力WAVのSHA-256とバイト数をレポートに記録する。Windowsで3ファイルを別の手段で照合し、測定中にいずれかが変わる3件の試験ではレポートの返却を拒否した。広範なローカル試験はタイムアウトした。次はCIを確認し、保存済みレポートのオフライン照合例を追加する。正式リリースは保留。
+
 ## サイドチェイン処理の前後を別のMCP接続で測る
 
 検出用WAVと変更計画を指定して書き出し、処理対象のピークとRMSを同じフレーム範囲で比較する。

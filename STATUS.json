@@ -1,11 +1,21 @@
 {
+  "portableDspMcpSidechainFileIdentities": {
+    "status": "sidechain-wav-byte-identities-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "287309a3f7b9d0f6edfecf53bbce53993e46ce6c",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
+    "verification": "The Windows CLI measured a three-frame automated sidechain render using the installed MSVC C ABI library and a separate WAV inspector process. PowerShell independently matched the SHA-256 and byte size of the program, detector and output WAVs. At frame 1 the left peak and RMS changed from 0.5 to 0.0625. The focused mutation test rejected a detector changed during rendering and program and output files changed during inspection.",
+    "pending": "The broader local sidechain probe timed out before reaching measurement in its temporary directory. Hosted checks for this commit and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the SDK distribution WAV jobs for this commit. Add an offline verification example that consumes a saved measurement report and checks the three WAV byte identities without rerendering."
+  },
   "portableDspMcpSidechainMeasurement": {
     "status": "sidechain-curve-render-and-independent-mcp-measurement-verified-on-windows",
     "branch": "develop",
     "baseCommit": "bda24da728c9383f64d6010527cbb0af030ea303",
     "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
     "verification": "The focused Windows CLI check passed fixed compression, automated compression and refusal of a curve without a detector. It used separate local MCP render and WAV inspector processes, with a freshly built MSVC WAV inspector. At the event frame, the left peak and RMS were 0.0625 from a source value of 0.5. The report recorded the detector basename and the submitted curve plan.",
-    "pending": "The full local MCP suite hit its 10-second initialization timeout. Hosted distribution verification and independent DAW testing remain pending. Formal release held.",
+    "hostedVerification": "SDK distribution run 48031190869 passed the Linux standalone job 147356320776 and the Windows and macOS WAV jobs 147356320645 and 147356320770. The Linux standalone log recorded the fixed and automated sidechain comparisons through separate MCP processes.",
+    "pending": "The full local MCP suite hit its 10-second initialization timeout. Independent DAW testing remains pending. Formal release held.",
     "next": "Check the hosted two-connection comparison suite. Review whether the saved report should retain fingerprints of the program, detector and rendered WAV to permit later independent verification."
   },
   "portableDspMcpSidechainCurve": {

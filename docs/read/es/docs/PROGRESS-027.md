@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2609
+[Todos los registros](PROGRESS.md) · 2601–2610
+
+<a id="サイドチェイン測定で使ったwavを後から確認する"></a>
+## Identificar los WAV de una medición de cadena lateral
+
+El informe registra el SHA-256 y el tamaño en bytes de los WAV de entrada, detección y salida. Una comprobación independiente en Windows confirmó los tres archivos y tres pruebas retuvieron el informe cuando cambió un archivo durante la medición. La prueba local más amplia agotó el tiempo de espera. Queda revisar CI y añadir un ejemplo de verificación sin conexión de un informe guardado. La publicación formal sigue en pausa.
 
 <a id="サイドチェイン処理の前後を別のmcp接続で測る"></a>
 ## Medir el procesamiento de cadena lateral en una segunda conexión MCP

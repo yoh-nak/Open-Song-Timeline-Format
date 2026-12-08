@@ -1131,6 +1131,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
   --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3 --frames-per-window 2
 ```
 
+The sidechain report also includes `fileIdentities` for the program, detector and output. Each entry records the WAV name, byte length and SHA-256 digest of the complete file. The client checks the input files around rendering and rechecks all three files after measurement. A detected change prevents the report from being returned.
+
 For a sidechain measurement, add `--sidechain key.wav`. Add `--curve-plan plan.json` to measure a frame-addressed curve. Use `--frames-per-window 1` to see the exact sample where the threshold and ratio change. The report records the detector name and the submitted curve plan alongside the program's before-and-after peaks and RMS.
 
 The comparison uses the same source frame range on the two files. Export completes before measurement. If measurement fails, the exported WAV is available by its requested output name.
