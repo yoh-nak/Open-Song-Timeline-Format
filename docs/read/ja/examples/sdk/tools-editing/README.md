@@ -1258,6 +1258,8 @@ python examples/sdk/tools-editing/test_draft_stdio.py -v を実行する。試�
 
 初期化後、ホストはSDKの要求バイト列と保存設定をベロシティの提案要求に埋め込む。既存のEditing Profileホストで、単体CoreとOSTFPのプレビュー取消、適用、再読込、Undoを確認する。提案辞退や誤った応答IDでは、プロジェクトとUndo履歴が保持される。
 
+試験では、まず配布物を一時フォルダにコピーし、検索で候補が返らないことを確認します。配布物を検査して公開し、保存済み参照から選んだ配布物の内容が同じローカル許可に一致することを確認します。両ホストは公開先のフォルダから実行ファイルを起動します。
+
 試験は同じToolと保存参照をPythonとJavaScriptの参考ホストに渡す。それぞれが独立したフレーム処理で試験用プロセスを起動する。両形式でSDK要求と提案のバイト列、編集後のスコアと保持されるパッケージ内ファイル、プロジェクトとUndoの結果を照合する。
 
 <a id="preserve-an-unresolved-tool-reference-during-a-project-save"></a>

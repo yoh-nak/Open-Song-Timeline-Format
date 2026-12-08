@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2706
+[All entries](PROGRESS.md) · 2701–2707
+
+<a id="インストールしたtoolで編集保存undoを照合"></a>
+## Compare edit, save and Undo with an installed Tool
+
+The test publishes a package reviewed in a staging directory and selects it using a saved Tool reference. The Python and JavaScript reference hosts each start the same package and compare preview, Apply, reopen and Undo for standalone Core and OSTFP.
 
 <a id="同じ検索先でtoolの新版を準備して公開"></a>
 ## Stage and publish a new Tool version in the same discovery root

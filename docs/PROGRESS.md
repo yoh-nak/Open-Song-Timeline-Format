@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストールしたToolで編集・保存・Undoを照合
+
+一時フォルダで検査した配布物を公開し、保存済みのTool参照から選択した。PythonとJavaScriptの参考ホストはそれぞれ同じ配布物を起動し、単体CoreとOSTFPでプレビュー・確定・再読込・Undoの結果を照合した。
+
 ## 同じ検索先でToolの新版を準備して公開
 
 参考インストーラーは選択した検索先の一時フォルダで配布物を検証し、版フォルダに一括で移す。準備中の版は検索に出ず、検査後に内容が変わった配布物の公開を拒否し、公開済みの同じ版を上書きしないことを確認した。

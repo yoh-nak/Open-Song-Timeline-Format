@@ -1201,6 +1201,8 @@ Run python examples/sdk/tools-editing/test_draft_stdio.py -v. The host test reso
 
 After initialization, the host embeds the exact SDK request bytes and the saved settings in a velocity proposal request. The existing Editing Profile host verifies preview cancellation, Apply, reopen and Undo for standalone Core and OSTFP. A decline or a response with the wrong ID preserves the project and Undo history.
 
+The fixture first copies the distribution into a staging directory and checks that discovery returns no candidates. It reviews and publishes the package, then resolves the saved reference and verifies that the selected bytes match the same local approval. The two hosts start the executable from the published directory.
+
 The test sends the same resolved Tool and saved reference to the Python and JavaScript reference hosts. Each host implements framing independently and starts its own fixture process. The comparison checks identical SDK request and proposal bytes, the resulting score and retained package members, and the same project and Undo outcomes for both formats.
 
 ### Preserve an unresolved Tool reference during a project save

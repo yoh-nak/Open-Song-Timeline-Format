@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import platform
+from shutil import copytree
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -13,6 +14,7 @@ from check import HOSTS, check_project_outputs, fixture_selection, load_fixture_
 from check_discovered_tool_approval import check_local_approval, identify_selected_tool
 from draft_stdio import FRAME_LIMIT, encode_frame, initialize_tool, json_bytes, propose_edit, read_frame
 from host import open_score, run
+from publish_staged_tool import begin_stage, publish_stage, review_stage
 from scan_discovery_layout import STDIO_TRANSPORT, scan_roots
 from select_discovered_tool import select_tool
 from test_scan_discovery_layout import VELOCITY, entry
@@ -171,17 +173,25 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
     async def initialize_fixture(self, mode, *, message=None, timeout=None, edit=None):
         with TemporaryDirectory() as folder:
             root = Path(folder)
-            manifest = install(root, "1.2.0", schemas=["velocity-style/1", "velocity-style/legacy"],
-                               offered={"revisions": [1, 2], "operations": [VELOCITY]},
-                               target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
-            executable = manifest.parent / "bin" / "tool.py"
-            executable.write_bytes(FIXTURE.read_bytes())
             saved = reference()
-            selection = select_tool(scan_roots([root], target=TARGET)["candidates"], saved, HOST, FEATURES)
+            version = "1.2.0"
+            source = install(root / "distribution", version, schemas=["velocity-style/1", "velocity-style/legacy"],
+                             offered={"revisions": [1, 2], "operations": [VELOCITY]},
+                             target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
+            (source.parent / "bin" / "tool.py").write_bytes(FIXTURE.read_bytes())
+            discovery = root / "installed"
+            discovery.mkdir()
+            tool_id = saved["toolId"]
+            stage = begin_stage(discovery, tool_id)
+            copytree(source.parent, stage, dirs_exist_ok=True)
+            self.assertEqual(scan_roots([discovery], target=TARGET)["candidates"], [])
+            approval = review_stage(discovery, tool_id, version, stage, TARGET, **APPROVAL_BOUNDS)
+            package = publish_stage(discovery, tool_id, version, stage, TARGET, approval, **APPROVAL_BOUNDS)
+            selection = select_tool(scan_roots([discovery], target=TARGET)["candidates"], saved, HOST, FEATURES)
             candidate = selection["candidate"]
-            self.assertEqual(manifest.parent / candidate["entryPoint"], executable.resolve())
-            # The test owns the installed fixture and supplies its approval separately from the saved reference.
-            approval = identify_selected_tool(candidate, **APPROVAL_BOUNDS)
+            self.assertEqual(Path(candidate["descriptor"]), package / source.name)
+            executable = package / candidate["entryPoint"]
+            self.assertEqual(identify_selected_tool(candidate, **APPROVAL_BOUNDS), approval)
             self.assertEqual(check_local_approval(candidate, approval, **APPROVAL_BOUNDS)["status"], "matched")
             child = await asyncio.create_subprocess_exec(
                 sys.executable, str(executable), mode, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,

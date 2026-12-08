@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftInstalledTransactions": {
+    "status": "draft-staged-install-through-two-host-transactions-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "404be3bba60fbb8b2843c016cc415b1519aab198",
+    "source": ["examples/sdk/tools-editing/test_draft_stdio.py", "examples/sdk/tools-editing/README.md"],
+    "verification": "All seven framed stdio tests passed on Windows. The fixture stages a separate Tool distribution, checks that discovery sees no candidates, publishes the reviewed bytes and selects by the saved reference. The Python and JavaScript hosts launch from the published package and compare preview, apply, reopen and Undo on standalone Core and OSTFP.",
+    "pending": "Hosted checks, production installer integration and independent DAW verification remain pending. Formal release held.",
+    "next": "Exercise reopening with the same saved reference after the Tool has been removed or reinstalled in a different discovery root."
+  },
   "toolsDiscoveryDraftInstallerPublication": {
     "status": "draft-staged-installer-publication-verified-on-windows",
     "branch": "develop",

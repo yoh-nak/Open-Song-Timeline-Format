@@ -1258,6 +1258,8 @@ Ejecute python examples/sdk/tools-editing/test_draft_stdio.py -v. El host de pru
 
 Después de inicializar, el host inserta los bytes exactos de la solicitud del SDK y los ajustes guardados en una petición de propuesta de velocidad. El host existente de Editing Profile comprueba cancelar la vista previa, aplicar, reabrir y deshacer tanto en Core independiente como en OSTFP. Una propuesta rechazada o una respuesta con un ID incorrecto conserva el proyecto y el historial de deshacer.
 
+La prueba copia primero la distribución en un directorio temporal y comprueba que la búsqueda no devuelve candidatos. Revisa y publica el paquete, resuelve la referencia guardada y verifica que los bytes seleccionados coinciden con la misma autorización local. Los dos anfitriones inician el ejecutable desde el directorio publicado.
+
 La prueba entrega la misma herramienta localizada y la misma referencia guardada a los hosts de Python y JavaScript. Cada host procesa las tramas de manera independiente e inicia su propio proceso de prueba. Se contrastan los mismos bytes de solicitud y propuesta del SDK, la partitura resultante y los miembros del paquete conservados, así como el proyecto y el historial de deshacer en ambos formatos.
 
 <a id="preserve-an-unresolved-tool-reference-during-a-project-save"></a>

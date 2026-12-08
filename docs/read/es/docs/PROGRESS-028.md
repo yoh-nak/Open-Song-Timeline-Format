@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2706
+[Todos los registros](PROGRESS.md) · 2701–2707
+
+<a id="インストールしたtoolで編集保存undoを照合"></a>
+## Comparar edición, guardado y deshacer con una herramienta instalada
+
+La prueba publica un paquete revisado en un directorio temporal y lo selecciona mediante una referencia guardada. Los anfitriones de referencia de Python y JavaScript inician el mismo paquete y comparan la vista previa, la aplicación, la reapertura y la opción de deshacer para Core independiente y OSTFP.
 
 <a id="同じ検索先でtoolの新版を準備して公開"></a>
 ## Preparar y publicar una nueva versión en la misma raíz de búsqueda
