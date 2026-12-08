@@ -1266,6 +1266,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 重新安装测试先移除原先的临时安装，确认保存的引用无法解析。随后将相同的软件包安装到另一个搜索根目录，并使用原有的保存设置和本地授权恢复编辑。两个宿主比对独立 Core 和 OSTFP 的应用、重新打开及撤销结果。
 
+JavaScript 参考宿主在启动已选中的工具候选项之前重新检查 edit-transaction。测试将具备提交能力的宿主选中的候选项交给缺少该能力的宿主，验证后者不会启动工具进程，也不会修改乐曲或撤销历史。
+
 <a id="preserve-an-unresolved-tool-reference-during-a-project-save"></a>
 ### 保存项目时保留未解析的工具引用
 

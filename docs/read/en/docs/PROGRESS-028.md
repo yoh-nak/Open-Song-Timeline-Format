@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2709
+[All entries](PROGRESS.md) · 2701–2710
+
+<a id="javascript参考ホストがtool起動前に編集機能を照合"></a>
+## The JavaScript reference host checks editing capabilities before launching a Tool
+
+The JavaScript reference host checks its ability to commit edits even when another host selected the candidate. With that capability missing, tests on standalone Core and OSTFP confirmed no process launch, edit request, project change or new Undo entry.
 
 <a id="編集を確定できないホストでtoolの起動候補を返さない"></a>
 ## Withhold the Tool launch candidate when the host cannot commit edits

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import platform
 from shutil import copytree
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -51,7 +52,7 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
     async def test_initialization_timeout(self):
         await self.initialize_fixture("stall", timeout=0.1)
 
-    async def test_initialize_stops_before_sending_to_tool_when_host_cannot_commit(self):
+    async def test_hosts_block_reused_candidate_when_host_cannot_commit(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             install(root, "1.2.0", target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
@@ -61,6 +62,30 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ValueError, "candidate does not match the reference before initialization"):
                 await initialize_tool(asyncio.StreamReader(), writer, candidate, saved, HOST, set())
             self.assertEqual(writer.getvalue(), b"")
+
+            core, _, package = load_fixture_inputs()
+            marker = root / "started"
+            command = [sys.executable, "-c",
+                       "from pathlib import Path; import sys; Path(sys.argv[1]).touch()", str(marker)]
+            for extension, source in ((".ostf", json_bytes(core)), (".ostfp", package)):
+                with self.subTest(extension=extension):
+                    project = root / ("working" + extension)
+                    project.write_bytes(source)
+                    output = root / ("output" + extension)
+                    output.mkdir()
+                    case = root / "case.json"
+                    framed = {"candidate": candidate, "reference": saved, "command": command}
+                    selection = fixture_selection("edit-note-velocity", "unavailable", False)
+                    case.write_bytes(json_bytes(selection | {"framedTool": framed}))
+                    stdout = await asyncio.to_thread(
+                        subprocess.check_output, [*HOSTS["js"], str(project), str(case), str(output)], timeout=25,
+                    )
+                    self.assertEqual(json.loads(stdout), {
+                        "status": "connection-failed", "reason": "host cannot commit edits", "undoDepth": [0, 0, 0],
+                    })
+                    self.assertFalse(marker.exists())
+                    self.assertEqual(project.read_bytes(), source)
+                    self.assertEqual(list(output.iterdir()), [])
 
     async def test_preview_cancel_and_apply_undo_on_the_framed_connection(self):
         for extension in (".ostf", ".ostfp"):

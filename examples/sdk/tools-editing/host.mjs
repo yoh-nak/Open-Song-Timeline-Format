@@ -77,6 +77,23 @@ function supportsEdit(description) {
     sdk.negotiateDraftTool(host, description, targetKind, features)?.operations.includes(operation);
 }
 
+function supportsSavedEdit(description, reference) {
+  return features.has("edit-transaction") && reference.profileRevision === 1 &&
+    description.revisions.includes(1) && reference.requiredOperations.every(({ operation, target }) =>
+      sdk.negotiateDraftTool(host, description, target, features)?.operations.includes(operation));
+}
+
+function checkFramedStartup({ candidate, reference }) {
+  if (!features.has("edit-transaction")) {
+    throw new DraftConnectionError("host cannot commit edits");
+  }
+  if (candidate.toolId !== reference.toolId ||
+      (reference.settings && !candidate.settingsSchemas.includes(reference.settings.schema)) ||
+      !supportsSavedEdit(candidate.capabilities, reference) || !supportsEdit(candidate.capabilities)) {
+    throw new DraftConnectionError("candidate does not support the saved reference and requested edit");
+  }
+}
+
 async function initializeFramedTool(exchange) {
   const { candidate, reference } = selection.framedTool;
   const request = { id: "r1", method: "initialize", params: {
@@ -98,9 +115,7 @@ async function initializeFramedTool(exchange) {
       (reference.settings && !settings.includes(reference.settings.schema))) {
     throw new DraftConnectionError("runtime settings do not match the saved reference");
   }
-  if (!allowsRuntimeDescription(candidate.capabilities, descriptor) || reference.profileRevision !== 1 ||
-      !descriptor.revisions.includes(1) || !reference.requiredOperations.every(({ operation, target }) =>
-        sdk.negotiateDraftTool(host, descriptor, target, features)?.operations.includes(operation))) {
+  if (!allowsRuntimeDescription(candidate.capabilities, descriptor) || !supportsSavedEdit(descriptor, reference)) {
     throw new DraftConnectionError("runtime capabilities do not match the saved reference");
   }
   return bytes;
@@ -224,6 +239,7 @@ async function edit(reply, ids, requestInput) {
 }
 
 try {
+  if (selection.framedTool) checkFramedStartup(selection.framedTool);
   const status = selection.framedTool ? await withFramedTool(selection.framedTool.command, run) : await run();
   console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth }));
 } catch (error) {

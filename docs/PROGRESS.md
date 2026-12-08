@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## JavaScript参考ホストがTool起動前に編集機能を照合
+
+別のホストで選択した候補を受け取っても、JavaScript参考ホストは自身に編集確定機能がなければToolを起動しない。単体CoreとOSTFPで、起動、編集要求、プロジェクトの変更、Undoの追加が発生しないことを確認した。
+
 ## 編集を確定できないホストでToolの起動候補を返さない
 
 参考ホストは配布物を検出し、編集確定機能だけが不足している場合にその理由を返す。起動候補は返さず、接続の初期化要求も送らない。保存済み参照は保持し、必要な機能を持つホストでは同じ配布物を選択できることを確認した。

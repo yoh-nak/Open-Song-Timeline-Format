@@ -1266,6 +1266,8 @@ La prueba entrega la misma herramienta localizada y la misma referencia guardada
 
 La prueba elimina la instalación temporal original y confirma que la referencia guardada queda sin resolver. Instala el mismo paquete en otra raíz y reanuda la edición con los ajustes guardados y la autorización local anterior. Los dos anfitriones comparan la aplicación, la reapertura y la opción de deshacer para Core independiente y OSTFP.
 
+El anfitrión de referencia de JavaScript vuelve a comprobar edit-transaction antes de iniciar una herramienta recibida como candidato ya seleccionado. La prueba toma el candidato de un anfitrión que puede confirmar ediciones y comprueba que el receptor sin esa capacidad no inicia el proceso ni cambia la partitura o el historial de deshacer.
+
 <a id="preserve-an-unresolved-tool-reference-during-a-project-save"></a>
 ### Conservar una referencia de herramienta sin resolver al guardar un proyecto
 

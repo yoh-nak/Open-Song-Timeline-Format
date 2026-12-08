@@ -1,4 +1,7 @@
 {
+  "The JavaScript reference host rechecks edit-transaction before starting a Tool supplied as an already selected candidate. The test provides the candidate from a host that can commit edits and verifies that the receiving host with no such capability leaves the Tool process, score and Undo untouched.": "JavaScript 参考宿主在启动已选中的工具候选项之前重新检查 edit-transaction。测试将具备提交能力的宿主选中的候选项交给缺少该能力的宿主，验证后者不会启动工具进程，也不会修改乐曲或撤销历史。",
+  "JavaScript参考ホストがTool起動前に編集機能を照合": "JavaScript 参考宿主在启动工具前检查编辑能力",
+  "別のホストで選択した候補を受け取っても、JavaScript参考ホストは自身に編集確定機能がなければToolを起動しない。単体CoreとOSTFPで、起動、編集要求、プロジェクトの変更、Undoの追加が発生しないことを確認した。": "即使候选项由另一个宿主选出，JavaScript 参考宿主仍会检查自己是否有提交编辑的能力。独立 Core 和 OSTFP 测试确认，缺少该能力时不会启动进程、发出编辑请求、修改项目或增加撤销记录。",
   "The selector reports host-feature-unavailable when adding edit-transaction alone would make an installed package eligible. It returns no candidate to launch. A missing package or incompatible version still returns unavailable. The Python initialization guard also refuses to send a frame if the caller passes a candidate with insufficient host capabilities.": "如果只需添加 edit-transaction 就能使已安装的软件包符合条件，选择器会返回 host-feature-unavailable，且不返回可启动的候选项。软件包缺失或版本不兼容时仍返回 unavailable。调用者在宿主能力不足时传入候选项，Python 初始化检查也会阻止发送数据帧。",
   "参考ホストは配布物を検出し、編集確定機能だけが不足している場合にその理由を返す。起動候補は返さず、接続の初期化要求も送らない。保存済み参照は保持し、必要な機能を持つホストでは同じ配布物を選択できることを確認した。": "参考宿主会检测软件包，并在仅缺少提交编辑的能力时报告原因。它不会返回可启动的候选项，也不会发送初始化请求。测试确认保存的引用保持原样，具备所需能力的宿主可以选择同一个软件包。",
   "編集を確定できないホストでToolの起動候補を返さない": "宿主无法提交编辑时不返回可启动的工具候选项",

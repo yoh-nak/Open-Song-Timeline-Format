@@ -1,4 +1,6 @@
 {
+  "JavaScript参考ホストがTool起動前に編集機能を照合": "The JavaScript reference host checks editing capabilities before launching a Tool",
+  "別のホストで選択した候補を受け取っても、JavaScript参考ホストは自身に編集確定機能がなければToolを起動しない。単体CoreとOSTFPで、起動、編集要求、プロジェクトの変更、Undoの追加が発生しないことを確認した。": "The JavaScript reference host checks its ability to commit edits even when another host selected the candidate. With that capability missing, tests on standalone Core and OSTFP confirmed no process launch, edit request, project change or new Undo entry.",
   "参考ホストは配布物を検出し、編集確定機能だけが不足している場合にその理由を返す。起動候補は返さず、接続の初期化要求も送らない。保存済み参照は保持し、必要な機能を持つホストでは同じ配布物を選択できることを確認した。": "The reference host detects the package and reports when the only missing capability is the ability to commit edits. It returns no launch candidate and sends no initialization request. Tests confirmed that the saved reference remains intact and that a host with the required capability can select the same package.",
   "編集を確定できないホストでToolの起動候補を返さない": "Withhold the Tool launch candidate when the host cannot commit edits",
   "Toolを別の検索先へ入れ直して編集を再開": "Resume editing after reinstalling the Tool in another discovery root",

@@ -1266,6 +1266,8 @@ python examples/sdk/tools-editing/test_draft_stdio.py -v を実行する。試�
 
 再インストールの試験では、元の一時インストールを外し、保存済み参照が未解決になることを確認します。同じ配布物を別の検索先に入れ直し、保存済み設定と元のローカル許可を使って編集を再開します。両ホストで単体CoreとOSTFPの確定・再読込・Undoを照合します。
 
+JavaScript参考ホストは、選択済み候補として渡されたToolでも、起動前に edit-transaction を再確認します。試験では、編集を確定できるホストから候補を渡し、その機能がない受け取り側で、起動やスコア・Undoの変更が発生しないことを確認します。
+
 <a id="preserve-an-unresolved-tool-reference-during-a-project-save"></a>
 ### プロジェクトを保存しても未解決のTool参照を保持する
 

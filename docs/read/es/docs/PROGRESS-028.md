@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2709
+[Todos los registros](PROGRESS.md) · 2701–2710
+
+<a id="javascript参考ホストがtool起動前に編集機能を照合"></a>
+## El anfitrión de referencia de JavaScript comprueba la capacidad de edición antes de iniciar una herramienta
+
+El anfitrión de referencia de JavaScript comprueba su capacidad para confirmar ediciones aunque otro anfitrión haya seleccionado el candidato. Las pruebas en Core independiente y OSTFP confirmaron que, cuando falta esa capacidad, no se inicia ningún proceso, no se emite ninguna solicitud de edición, no se modifica el proyecto y no se añade ninguna entrada al historial de deshacer.
 
 <a id="編集を確定できないホストでtoolの起動候補を返さない"></a>
 ## Omitir el candidato de ejecución si el anfitrión no puede confirmar ediciones

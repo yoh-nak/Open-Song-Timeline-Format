@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftJsStartupGate": {
+    "status": "draft-javascript-prelaunch-host-capability-gate-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "498ac1cd997b9cbf10979310631322ef2a916725",
+    "source": ["examples/sdk/tools-editing/host.mjs", "examples/sdk/tools-editing/test_draft_stdio.py", "examples/sdk/tools-editing/README.md"],
+    "verification": "Nine framed stdio tests passed locally on Windows. A selected candidate from a capable host could not cause the JavaScript reference host without edit-transaction to start a process or write a request. Standalone Core and OSTFP retained exact project bytes and empty Undo history. The Python guard sent no initialization frame. The reference harness with --require-preview and --require-preview-apply completed 52 paired cases and 104 host outcomes. The four-language reader check covered 620 pages and 86199 local links.",
+    "pending": "Hosted platform checks and independent DAW validation remain pending. Formal release held.",
+    "next": "Compare checks against saved version constraints and current descriptor identity at the process boundary."
+  },
   "toolsDiscoveryDraftHostCapabilityDiagnostics": {
     "status": "draft-edit-transaction-capability-gate-verified-on-windows",
     "branch": "develop",

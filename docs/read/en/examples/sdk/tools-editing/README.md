@@ -1213,6 +1213,8 @@ The test sends the same resolved Tool and saved reference to the Python and Java
 
 A reinstall test removes the original temporary installation and confirms that the saved reference is unresolved. It installs the same package in a different root and resumes the edit with the saved settings and previous local approval. Both hosts compare Apply, reopen and Undo for standalone Core and OSTFP.
 
+The JavaScript reference host rechecks edit-transaction before starting a Tool supplied as an already selected candidate. The test provides the candidate from a host that can commit edits and verifies that the receiving host with no such capability leaves the Tool process, score and Undo untouched.
+
 ### Preserve an unresolved Tool reference during a project save
 
 Run python examples/sdk/tools-editing/test_saved_reference_persistence.py -v after building the TypeScript SDK. The fixture saves a title edit in standalone Core and OSTFP and reopens the result in another directory with a fixture reference file. Both SDKs preserve the reference bytes, including settings and unknown fields, when the Tool is absent or incompatible.
