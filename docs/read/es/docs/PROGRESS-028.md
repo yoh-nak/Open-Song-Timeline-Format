@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2730
+[Todos los registros](PROGRESS.md) · 2701–2731
+
+<a id="単体coreとostfpのtool付随文書を同じ草案で比較"></a>
+## Comparar los documentos complementarios de Core independiente y OSTFP en un borrador
+
+Dos documentos complementarios de ejemplo coinciden con la demo publicada. Core independiente usa el SHA-256 de la partitura y OSTFP usa los bytes del documento verificados por el Manifest y el ID de proyecto. Las pruebas confirmaron que los vínculos rechazan una partitura o un proyecto distintos.
 
 <a id="保存済みtool参照の草案スキーマと記入例を追加"></a>
 ## Añadir un esquema provisional y un ejemplo de referencia guardada

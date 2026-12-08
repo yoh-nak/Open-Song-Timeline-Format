@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTF Tools project companion (draft)",
+  "description": "A standalone Score binds by its exact SHA-256. An optional OSTFP metadata member binds to the enclosing package project ID. Hosts verify the binding and unique instance IDs.",
+  "type": "object",
+  "required": ["companionVersion", "instances"],
+  "properties": {
+    "companionVersion": {"const": 1},
+    "scoreSha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+    "projectId": {"type": "string", "minLength": 1},
+    "instances": {"type": "array", "items": {"$ref": "ostf-tool-reference.schema.json"}}
+  },
+  "oneOf": [
+    {"properties": {"scoreSha256": true}, "required": ["scoreSha256"]},
+    {"properties": {"projectId": true}, "required": ["projectId"]}
+  ]
+}

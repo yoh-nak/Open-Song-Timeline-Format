@@ -1,0 +1,14 @@
+{
+  "companionVersion": 1,
+  "scoreSha256": "20e6719deda94b750ad2e0242e716a79e003baf3ea7b9e8c99c6954f2590d6d4",
+  "instances": [
+    {
+      "instanceId": "vocal.velocity",
+      "toolId": "org.example.velocity",
+      "profileRevision": 1,
+      "versionRange": {"minInclusive": "1.0.0", "maxExclusive": "2.0.0"},
+      "requiredOperations": [{"operation": "edit-note-velocity", "target": "note-selection"}],
+      "settings": {"schema": "velocity-style/1", "value": {"delta": 10, "unknown": [2, "preserve"]}}
+    }
+  ]
+}

@@ -1,4 +1,9 @@
 {
+  "Both draft companions use the same instances array. A standalone companion binds to the exact Score SHA-256. An OSTFP companion binds to the enclosing Manifest project ID and is read through an optional metadata declaration with its own member digest. Hosts check unique instance IDs and verify the binding before using the settings. The examples match the distributed A path into the chorus demo. The OSTFP example is a JSON member to use in the reference fixture.": "两种配套文档草案共用 instances 数组。独立 Core 通过乐曲的精确 SHA-256 关联。OSTFP 通过包含该成员的 Manifest 项目 ID 关联，并通过带有成员摘要的可选 metadata 声明读取。宿主使用设置前验证实例 ID 唯一性和关联。示例与已发布的 A path into the chorus 演示匹配。OSTFP 示例是参考测试包中的 JSON 成员。",
+  "Companion schema": "配套文档草案架构",
+  "Standalone example": "独立 Core 示例",
+  "公開済みデモに合わせた2つの付随文書の例を追加した。単体CoreではスコアのSHA-256、OSTFPではManifestが検証する文書バイトとプロジェクトIDが結び付けに使われる。両方式で別のスコアやプロジェクトに参照が結び付かないことを確認した。": "两个配套文档示例与已发布的演示匹配。独立 Core 使用乐曲的 SHA-256，OSTFP 则使用 Manifest 验证的文档字节和项目 ID。测试确认两种方式都不会把引用关联到其他乐曲或项目。",
+  "単体CoreとOSTFPのTool付随文書を同じ草案で比較": "在同一草案中比较独立 Core 与 OSTFP 的工具配套文档",
   "Draft reference schema": "引用草案架构",
   "Sample reference": "引用示例",
   "The saved reference schema covers the Tool and instance IDs, Editing Profile revision, required operations and optional settings. Choose an exact version or an inclusive minimum with an exclusive maximum. The host checks that the range is ordered and that an installed package satisfies it. Store the selected local path and launch approval in the host's settings.": "已保存引用的架构涵盖工具 ID、实例 ID、Editing Profile 修订、所需操作和可选设置。可以指定精确版本，也可以指定包含下限且不包含上限的范围。宿主检查范围顺序和已安装软件包是否符合条件。选定的本地路径与启动授权应保存在宿主设置中。",

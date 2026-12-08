@@ -1364,6 +1364,8 @@ TypeScript SDKをビルドしたあと、python examples/sdk/tools-editing/test_
 <a id="check-a-standalone-score-and-its-companion"></a>
 ### 単体Scoreと参照の付随文書を照合する
 
+どちらの付随文書案も同じ instances 配列を使います。単体Coreの付随文書はスコアそのもののSHA-256で結び付けます。OSTFPの付随文書は、格納先のManifestのプロジェクトIDで結び付け、独自のダイジェストを持つ任意のmetadata宣言を通して読み込みます。ホストは設定を使う前にインスタンスIDの一意性と結び付けを検査します。例は配布済みデモ A path into the chorus に対応します。OSTFPの例は参考試験のパッケージに入れるJSONメンバーです。 [付随文書の草案スキーマ](../../../../../../examples/sdk/tools-editing/ostf-tool-companion.schema.json) · [単体Coreの記入例](../../../../../../examples/sdk/tools-editing/ostf-tool-companion-standalone.example.json) · [OSTFPサンプル](../../../../../../examples/sdk/tools-editing/ostf-tool-companion-ostfp.example.json)
+
 python examples/sdk/tools-editing/check_reference_binding.py SCORE REFERENCE に対象パスを明示する。試験用の付随文書は scoreSha256 で参照を単体Scoreの正確なバイト列に結び付ける。2ファイルの組を移動・改名しても一致し、Scoreを差し替え・編集すると score-mismatch を返して設定の適用を保留する。
 
 単体Coreのライターでは、新しいScoreと更新したハッシュを一緒に確定するか、保存が中断された場合に復旧してから設定を紐付ける必要がある。OSTFPでは、内容のハッシュを持つ既知の任意Manifest文書とし、無関係なScore編集で参照のバイト列が変わらない案とする。現在の不透明メタデータの試験が、この案で扱う書き込み制約を示している。ファイル名と文書の役割は草案の判断事項。

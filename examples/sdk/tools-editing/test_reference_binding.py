@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from check import load_fixture_inputs
+from check import DEMO, load_fixture_inputs
 from check_reference_binding import inspect_reference_binding, plan_reference_recovery
 from test_saved_reference_persistence import fixture_reference, python_title_bytes
 
@@ -20,6 +20,14 @@ def companion_bytes(score, instances):
 
 
 class ReferenceBindingTests(unittest.TestCase):
+    def test_documented_companion_matches_the_published_score(self):
+        score = (DEMO / "a-path-into-the-chorus.ostf").read_bytes()
+        companion = Path(__file__).with_name("ostf-tool-companion-standalone.example.json").read_bytes()
+        reference = Path(__file__).with_name("ostf-tool-reference.example.json").read_bytes()
+        self.assertEqual(inspect_reference_binding(score, companion),
+                         {"status": "matched", "instances": [json.loads(reference)]})
+        self.assertEqual(inspect_reference_binding(score + b"\n", companion)["status"], "score-mismatch")
+
     @staticmethod
     def save_snapshots():
         standalone, _, _ = load_fixture_inputs()

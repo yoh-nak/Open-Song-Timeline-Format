@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2730
+[All entries](PROGRESS.md) · 2701–2731
+
+<a id="単体coreとostfpのtool付随文書を同じ草案で比較"></a>
+## Compare standalone Core and OSTFP Tool companions in one draft
+
+Two companion examples match the published demo. Standalone Core uses the Score SHA-256, while OSTFP uses the document bytes verified by the Manifest and the package project ID. Tests confirmed that neither binding associates the reference with a different Score or project.
 
 <a id="保存済みtool参照の草案スキーマと記入例を追加"></a>
 ## Add a draft schema and example for saved Tool references

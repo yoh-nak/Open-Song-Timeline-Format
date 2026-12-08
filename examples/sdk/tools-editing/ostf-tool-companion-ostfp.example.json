@@ -1,0 +1,14 @@
+{
+  "companionVersion": 1,
+  "projectId": "a-path-into-the-chorus",
+  "instances": [
+    {
+      "instanceId": "vocal.velocity",
+      "toolId": "org.example.velocity",
+      "profileRevision": 1,
+      "versionRange": {"minInclusive": "1.0.0", "maxExclusive": "2.0.0"},
+      "requiredOperations": [{"operation": "edit-note-velocity", "target": "note-selection"}],
+      "settings": {"schema": "velocity-style/1", "value": {"delta": 10, "unknown": [2, "preserve"]}}
+    }
+  ]
+}

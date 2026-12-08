@@ -25,6 +25,15 @@ def fixture_payload(package):
 
 
 class PackageReferenceTests(unittest.TestCase):
+    def test_documented_companion_matches_the_demonstration_package_id(self):
+        _, _, package = load_fixture_inputs()
+        companion = Path(__file__).with_name("ostf-tool-companion-ostfp.example.json").read_bytes()
+        reference = Path(__file__).with_name("ostf-tool-reference.example.json").read_bytes()
+        self.assertEqual(inspect_package_reference(package_with_fixture_document(package, companion)),
+                         {"status": "matched", "path": ATTACHMENT, "instances": [json.loads(reference)]})
+        different = package_with_fixture_document(package, companion, project_id="other-project")
+        self.assertEqual(inspect_package_reference(different), {"status": "project-mismatch", "path": ATTACHMENT})
+
     def test_descriptor_family_can_remain_opaque_but_a_new_role_is_rejected(self):
         _, _, package = load_fixture_inputs()
         payload, _ = fixture_payload(package)

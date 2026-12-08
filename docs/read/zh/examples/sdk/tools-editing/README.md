@@ -1364,6 +1364,8 @@ JavaScript 参考宿主在启动已选中的工具候选项之前重新检查 ed
 <a id="check-a-standalone-score-and-its-companion"></a>
 ### 检查独立 Score 与附属文档的绑定
 
+两种配套文档草案共用 instances 数组。独立 Core 通过乐曲的精确 SHA-256 关联。OSTFP 通过包含该成员的 Manifest 项目 ID 关联，并通过带有成员摘要的可选 metadata 声明读取。宿主使用设置前验证实例 ID 唯一性和关联。示例与已发布的 A path into the chorus 演示匹配。OSTFP 示例是参考测试包中的 JSON 成员。 [配套文档草案架构](../../../../../../examples/sdk/tools-editing/ostf-tool-companion.schema.json) · [独立 Core 示例](../../../../../../examples/sdk/tools-editing/ostf-tool-companion-standalone.example.json) · [OSTFP 示例](../../../../../../examples/sdk/tools-editing/ostf-tool-companion-ostfp.example.json)
+
 运行 python examples/sdk/tools-editing/check_reference_binding.py SCORE REFERENCE，显式指定两个路径。测试文档使用 scoreSha256 将引用与独立 Score 的确切字节绑定。成对移动或重命名仍能匹配。替换或编辑 Score 时会报告 score-mismatch 并暂缓使用引用。
 
 独立 Score 写入器需一并提交新 Score 和更新后的哈希，或在关联设置前恢复中断的保存。OSTFP 草案拟使用带自身内容摘要的已识别可选 Manifest 文档，使无关的 Score 编辑保持引用字节稳定。现有不透明元数据测试展示了该提案要处理的写入限制。文件名与文档角色仍待草案决定。

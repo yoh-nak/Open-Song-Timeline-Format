@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftCompanionSchemas": {
+    "status": "draft-standalone-and-ostfp-companion-examples-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "91fd90dfe377e703b7e147275e81cb5901bcb5a2",
+    "source": ["examples/sdk/tools-editing/ostf-tool-companion.schema.json", "examples/sdk/tools-editing/ostf-tool-companion-standalone.example.json", "examples/sdk/tools-editing/ostf-tool-companion-ostfp.example.json", "examples/sdk/tools-editing/test_reference_binding.py", "examples/sdk/tools-editing/test_ostfp_reference_binding.py"],
+    "verification": "Eight strict Ajv structure cases and twelve binding tests passed on Windows. The examples bind to the published demo Score bytes and the demo package project ID respectively, and reject a different Score or project.",
+    "pending": "The optional OSTFP metadata family and candidate writer contract remain proposals. Formal release held.",
+    "next": "Compare semantic validation messages for saved Tool instances across standalone and packaged companions while preserving unknown settings."
+  },
   "toolsDiscoveryDraftPortableReferenceSchema": {
     "status": "draft-saved-tool-reference-schema-and-example-verified-on-windows",
     "branch": "develop",
