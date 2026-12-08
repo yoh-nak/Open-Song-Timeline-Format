@@ -674,6 +674,8 @@ Several Sends from one Audio Track into the same Bus can be previewed together. 
 
 The Bus input preview can also combine explicitly selected Audio Tracks. Each source runs its own saved gain device and Send controls on the common Score frame grid. The aligned signals are summed before the single PCM24 conversion. [Mix Sends from multiple Audio Tracks](MUSIC_GENERATION_ENGINE.md#mix-sends-from-multiple-audio-tracks)
 
+The same example can export the selected Sends after the Bus gain, stereo balance and mute with `--post-fader`. It applies saved Bus automation to the sum on the common Source Tick clock. This tap requires an empty Bus device chain and stops before the destination channel. [Mix Sends from multiple Audio Tracks](MUSIC_GENERATION_ENGINE.md#mix-sends-from-multiple-audio-tracks)
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../examples/sdk/render-phrase-excerpt-mcp.py)

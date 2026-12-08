@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2501–2564](PROGRESS-026.md) | — | Combine Sends from multiple tracks at one Bus input |
+| [2501–2565](PROGRESS-026.md) | — | Preview summed Sends after the Bus fader |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |
 | [2301–2400](PROGRESS-024.md) | — | Save a sidechain connection gain through the SDK |
 | [2201–2300](PROGRESS-023.md) | — | Render Portable DSP C instruments directly into separate channel buffers |

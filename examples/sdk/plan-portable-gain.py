@@ -254,6 +254,14 @@ def add_audio_crop(block, block_start, block_end, clip_start, clip_end, samples,
             block[start + channel] += (first + (second - first) * phase) * gain / scale
 
 
+def apply_channel_levels(block, channels, start, levels):
+    final_samples = []
+    for offset in range(0, len(block), channels):
+        gains = levels(start + offset // channels)
+        final_samples.extend(sample * gain for sample, gain in zip(block[offset:offset + channels], gains, strict=True))
+    return final_samples
+
+
 def gain_audio_blocks(library, plan, timeline_start, contributions, channel_levels):
     helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
     sys.path.insert(0, str(helpers))
@@ -273,12 +281,7 @@ def gain_audio_blocks(library, plan, timeline_start, contributions, channel_leve
             if channel_levels is None:
                 yield block
             else:
-                final_samples = []
-                for offset in range(0, len(block), channels):
-                    gains = channel_levels(start + offset // channels)
-                    final_samples.extend(sample * gain for sample, gain in
-                                         zip(block[offset:offset + channels], gains, strict=True))
-                yield final_samples
+                yield apply_channel_levels(block, channels, start, channel_levels)
 
 
 def write_gain_audio(library, destination, plan, timeline_start, width, contributions, *, channel_levels=None):
@@ -381,12 +384,12 @@ def automation_curves(owner, lanes, score, plan, source_ticks):
 
 
 def prepare_channel_levels(production, channel_id, score, plan, source_ticks):
-    channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
+    channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected mixer channel")
     lanes = {lane["target"]["parameter"]: lane for lane in production.get("automation", [])
              if lane["target"]["kind"] == "channel" and lane["target"]["channelId"] == channel_id}
     channels = plan["channels"]
     if channels == 1 and (channel["pan"] or any(point["value"] for point in lanes.get("pan", {}).get("points", []))):
-        raise ValueError("Post-fader preview requires centered mono or uses linear balance on stereo tracks.")
+        raise ValueError("Post-fader preview requires centered mono or uses linear balance on stereo channels.")
     curve_for = automation_curves(channel, lanes, score, plan, source_ticks)
     gain_db, pan, mute = (curve_for(parameter) for parameter in ("gainDb", "pan", "mute"))
 
@@ -525,7 +528,7 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
     return report | {"audioResult": result}
 
 
-def render_multi_source_bus(archive, bus_id, sources, library, destination, source_ticks):
+def render_multi_source_bus(archive, bus_id, sources, library, destination, source_ticks, *, post_fader=False):
     if not sources or len({channel_id for channel_id, _ in sources}) != len(sources):
         raise ValueError("Select each Audio Track once with its saved gain lane.")
     project = open_gain_project(archive)
@@ -543,16 +546,31 @@ def render_multi_source_bus(archive, bus_id, sources, library, destination, sour
         raise ValueError("All Audio Track Sends must share the same Score frame grid and channel width.")
     helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
     sys.path.insert(0, str(helpers))
-    from pcm16_wav import new_pcm24_wav, write_pcm24_samples
+    from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm24_wav, write_pcm24_samples
 
     rate, channels, _, end = grid
+    tap = {"tapPoint": "busInput", "targetChannelId": bus_id}
+    bus_levels = None
+    if post_fader:
+        production = read_gain_document(project, "productionSession")
+        bus = only([row for row in production["channels"] if row["id"] == bus_id and row["kind"] == "bus"],
+                   "selected Bus")
+        if bus["deviceIds"]:
+            raise ValueError("Bus output preview requires a Bus without devices.")
+        bus_levels, mixer = prepare_channel_levels(production, bus_id, project.score.original.copy_bytes(),
+                                                   plan, source_ticks)
+        tap = mixer | {"tapPoint": "busOutput", "targetChannelId": bus_id,
+                       "outputChannelId": bus.get("outputChannelId")}
     with new_pcm24_wav(destination, channels=channels, rate=rate, frames=end - start) as output:
         with ExitStack() as stack:
             streams = [stack.enter_context(closing(gain_audio_blocks(
                 library, report["gainPlan"], start, contributions, levels))) for report, contributions, levels in tracks]
-            for aligned in zip(*streams, strict=True):
-                write_pcm24_samples(output, [fsum(values) for values in zip(*aligned, strict=True)])
-    return {"tapPoint": "busInput", "targetChannelId": bus_id, "sources": [report for report, _, _ in tracks],
+            for index, aligned in enumerate(zip(*streams, strict=True)):
+                mixed = [fsum(values) for values in zip(*aligned, strict=True)]
+                if bus_levels is not None:
+                    mixed = apply_channel_levels(mixed, channels, start + index * DEFAULT_BLOCK_FRAMES, bus_levels)
+                write_pcm24_samples(output, mixed)
+    return tap | {"sources": [report for report, _, _ in tracks],
             "timelineStartFrame": start, "timelineEndFrame": end,
             "audioResult": {"sampleRateHz": rate, "channels": channels, "sampleBits": 24, "outputFrames": end - start}}
 
@@ -571,7 +589,7 @@ def main():
     parser.add_argument("--bus-source", action="append", nargs=2, metavar=("CHANNEL_ID", "LANE_ID"),
                         help="Select a source track and its saved device gain lane. Repeat for a Bus mix.")
     tap = parser.add_mutually_exclusive_group()
-    tap.add_argument("--post-fader", action="store_true", help="Apply saved Audio Track gain, pan and mute after its gain device.")
+    tap.add_argument("--post-fader", action="store_true", help="Apply saved gain, pan and mute after the Audio Track device or Bus sum.")
     tap.add_argument("--send-id", help="Preview one saved Audio Track Send at the input to its target Bus.")
     tap.add_argument("--send-bus-id", help="Sum the selected Audio Track's saved Sends to this Bus input.")
     parser.add_argument("--library", type=Path, help="Installed Portable DSP C shared library for audio rendering.")
@@ -583,8 +601,8 @@ def main():
             parser.error("--bus-mix-id requires --bus-source, --library, --output-wav and --source-ticks, without a positional lane or --track-id")
     elif args.bus_source or args.lane_id is None:
         parser.error("provide a saved gain lane, or select a Bus with --bus-mix-id and --bus-source")
-    if args.post_fader and args.audio_track_id is None:
-        parser.error("--post-fader requires --audio-track-id")
+    if args.post_fader and args.audio_track_id is None and args.bus_mix_id is None:
+        parser.error("--post-fader requires --audio-track-id or --bus-mix-id")
     if args.send_id is not None and args.audio_track_id is None:
         parser.error("--send-id requires --audio-track-id")
     if args.send_bus_id is not None and args.audio_track_id is None:
@@ -611,7 +629,7 @@ def main():
                                              send_bus_id=args.send_bus_id)
         elif args.bus_mix_id is not None:
             result = render_multi_source_bus(archive, args.bus_mix_id, args.bus_source, args.library, args.output_wav,
-                                             args.source_ticks)
+                                             args.source_ticks, post_fader=args.post_fader)
         else:
             result = prepare_gain_plan(archive, args.lane_id, *args.source_ticks, track_id=args.track_id)
     except (OSError, ValueError, SdkError, RuntimeError, MemoryError, EOFError, wave.Error) as error:

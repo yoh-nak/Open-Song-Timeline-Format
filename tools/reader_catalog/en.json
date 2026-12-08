@@ -1,4 +1,7 @@
 {
+  "バス入力へ合算したセンドに、保存された音量、左右バランス、ミュートのオートメーションを適用できる。Windowsで4,275フレームを照合し、テンポ変更後も設定が反映されることと、バスがミュートされてもその入力を試聴できることを確認した。": "Saved gain, stereo balance and mute automation can be applied to the summed Sends. The Windows check compared 4,275 frames through a tempo change and confirmed the muted Bus still has audible input.",
+  "合算したセンドをバスのフェーダー後で試聴する": "Preview summed Sends after the Bus fader",
+  "試聴手順": "Preview instructions",
   "複数トラックのセンドを同じバス入力で合わせる": "Combine Sends from multiple tracks at one Bus input",
   "別々のゲインデバイスを持つ2トラックを曲のフレーム位置で同期し、PCM24へ変換する前に合算した。2つ目のトラックが処理ブロックの境界をまたいで鳴る4,275フレームを独立計算と照合した。": "Aligned two tracks with independent gain devices on the Score frame grid and summed them before PCM24 conversion. An independent calculation checked 4,275 frames, including the second track playing across a processing block boundary.",
   "同じバスに入るトラックのセンドを合算する": "Sum an Audio Track's Sends into the same Bus",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2564
+[Todos los registros](PROGRESS.md) · 2501–2565
+
+<a id="合算したセンドをバスのフェーダー後で試聴する"></a>
+## Escuchar los envíos sumados después del fader del bus
+
+Se puede aplicar la automatización guardada de nivel, balance estéreo y silencio a la suma de envíos. En Windows se comprobaron 4.275 fotogramas a través de un cambio de tempo y se confirmó que la entrada del bus seguía siendo audible con el bus silenciado. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="複数トラックのセンドを同じバス入力で合わせる"></a>
 ## Combinar envíos de varias pistas en una entrada de bus

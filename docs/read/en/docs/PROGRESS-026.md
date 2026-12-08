@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2564
+[All entries](PROGRESS.md) · 2501–2565
+
+<a id="合算したセンドをバスのフェーダー後で試聴する"></a>
+## Preview summed Sends after the Bus fader
+
+Saved gain, stereo balance and mute automation can be applied to the summed Sends. The Windows check compared 4,275 frames through a tempo change and confirmed the muted Bus still has audible input. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="複数トラックのセンドを同じバス入力で合わせる"></a>
 ## Combine Sends from multiple tracks at one Bus input

@@ -1,4 +1,13 @@
 {
+  "savedPortableGainBusOutput": {
+    "status": "selected-send-bus-fader-automation-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "8621a2fcc94c72efea95780187e202e0849df25f",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-bus-output.ostfp", "docs/MUSIC_GENERATION_ENGINE.md"],
+    "verification": "The complete Windows gain-plan regression with MCP audition passed. It checked 4275 stereo PCM24 frames for automated post-sum Bus gain, balance and mute across a tempo change, silent Bus output with audible input, and preserved project bytes. Reader editions regenerated with zero missing translations for progress and coverage. The repository-wide checker flagged only the four absent editions of the separate untracked discovery draft.",
+    "pending": "Hosted checks and independent DAW verification pending. Preview covers selected Sends and a Bus without devices, before its destination channel. Release held.",
+    "next": "Extend the conformance fixture to a saved gain device on the selected Bus and verify that the graph runs on the aligned Send sum before the Bus fader."
+  },
   "savedPortableGainMultiSourceBus": {
     "status": "independent-native-track-sends-summed-at-bus-input-verified-on-windows",
     "branch": "develop",

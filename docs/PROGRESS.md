@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 合算したセンドをバスのフェーダー後で試聴する
+
+バス入力へ合算したセンドに、保存された音量、左右バランス、ミュートのオートメーションを適用できる。Windowsで4,275フレームを照合し、テンポ変更後も設定が反映されることと、バスがミュートされてもその入力を試聴できることを確認した。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## 複数トラックのセンドを同じバス入力で合わせる
 
 別々のゲインデバイスを持つ2トラックを曲のフレーム位置で同期し、PCM24へ変換する前に合算した。2つ目のトラックが処理ブロックの境界をまたいで鳴る4,275フレームを独立計算と照合した。

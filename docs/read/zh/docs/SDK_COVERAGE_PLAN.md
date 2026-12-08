@@ -679,6 +679,8 @@ Audio Region 示例先应用已保存的片段增益，再处理设备的增益�
 
 总线输入试听也能合并明确选中的多条音频轨道。每个源在共享的 Score 帧网格上运行其已保存的增益设备和发送控制。对齐信号相加后只进行一次 PCM24 转换。 [合并多条音频轨道发往同一总线的发送](../../../MUSIC_GENERATION_ENGINE.zh.md#mix-sends-from-multiple-audio-tracks)
 
+同一示例可在应用总线增益、立体声平衡和静音后导出选定的发送信号，使用 `--post-fader`。总线自动化在共同的 Source Tick 时钟上作用于合计信号。此导出点要求总线的设备链为空，导出位置在目标通道之前。 [合并多条音频轨道发往同一总线的发送](../../../MUSIC_GENERATION_ENGINE.zh.md#mix-sends-from-multiple-audio-tracks)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

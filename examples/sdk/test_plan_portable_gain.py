@@ -29,7 +29,7 @@ def encode(value):
 
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
-                 automate_track=False, send_preview=False, multi_source=False):
+                 automate_track=False, send_preview=False, multi_source=False, automate_bus=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -179,6 +179,18 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         production["automation"].append({"id": "secondary-envelope", "valueType": "number", "interpolation": "linear",
                                          "target": {"kind": "device", "deviceId": "secondary-gain", "parameterId": "level"},
                                          "points": [{"atTick": 2, "value": 0.25}, {"atTick": 100, "value": 1.0}]})
+    if automate_bus:
+        manifest.update(projectId="portable-gain-bus-output", title="Mix Audio Track Sends through an automated Bus fader")
+        bus = next(row for row in production["channels"] if row["id"] == "cue-bus")
+        bus["gainDb"] = -12.041199826559248
+        for parameter, mode, kind, points in (
+            ("gainDb", "linear", "number", ((2, bus["gainDb"]), (6, 0))),
+            ("pan", "linear", "number", ((2, 0.5), (6, -0.5))),
+            ("mute", "step", "boolean", ((2, False), (7, True), (96, False))),
+        ):
+            production["automation"].append({"id": "bus-" + parameter, "valueType": kind, "interpolation": mode,
+                                             "target": {"kind": "channel", "channelId": "cue-bus", "parameter": parameter},
+                                             "points": [{"atTick": tick, "value": value} for tick, value in points]})
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
@@ -873,6 +885,33 @@ def check_multi_source_bus(library, directory, lane):
     assert denied.returncode and b"must belong to the selected Audio Track" in denied.stderr, denied
     assert not rejected.exists() and project.read_bytes() == original
     print("Two independent gain processors matched 4275 Bus input frames, including a gap, an active block boundary and a 225-frame slice.")
+
+    muted = directory / "muted-bus-output.wav"
+    subprocess.check_output([*command, "--post-fader", "--source-ticks", "1", "100", "--output-wav", muted], timeout=40)
+    assert any(actual) and not any(pcm(muted, 4275))
+    automated = HERE / "portable-gain-bus-output.ostfp"
+    original = automated.read_bytes()
+    assert original == make_fixture(region_start=1, region_ticks=8, tempo_change=True, interpolation="linear",
+                                    automate_track=True, send_preview=True, multi_source=True, automate_bus=True)
+    command = [automated if argument == project else argument for argument in command]
+    output = directory / "automated-bus-output.wav"
+    report = json.loads(subprocess.check_output([*command, "--post-fader", "--source-ticks", "1", "100",
+                                                 "--output-wav", output], timeout=40))
+    assert report["tapPoint"] == "busOutput" and report["outputChannelId"] == "master"
+    assert set(report["channelAutomationLaneIds"]) == {"bus-gainDb", "bus-pan", "bus-mute"}
+    processed = pcm(output, 4275)
+    for frame in range(54, 4329):
+        tick = Fraction(frame * 7, 375) if frame * 7 < 1500 else 4 + Fraction(frame * 7 - 1500, 300)
+        progress = float(min(1, max(0, (tick - 2) / 4)))
+        gain = 4 ** (progress - 1) if 2 <= tick < 7 or tick >= 96 else 0
+        pan = 0.5 - progress
+        i = 2 * (frame - 54)
+        assert abs(processed[i] - actual[i] * gain * (1 - max(0, pan))) <= 1.5, frame
+        assert abs(processed[i + 1] - actual[i + 1] * gain * (1 + min(0, pan))) <= 1.5, frame
+    first_unmuted = 2 * (108 - 54)  # First integer frame at or after Source Tick 2.
+    assert not any(processed[:first_unmuted]) and any(processed[first_unmuted:600]) and any(processed[-100:])
+    assert automated.read_bytes() == original
+    print("Bus output matched saved fader, pan and mute across the tempo change. Muting the Bus left its input audible.")
 
 
 def check(library, inspector):

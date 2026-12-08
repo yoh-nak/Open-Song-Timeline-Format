@@ -1,4 +1,6 @@
 {
+  ". It applies saved Bus automation to the sum on the common Source Tick clock. This tap requires an empty Bus device chain and stops before the destination channel.": "。共通のSource Tickに沿って、合算信号にバスのオートメーションを適用する。デバイスチェーンが空のバスを対象とし、送り先のチャンネルに入る前の信号を書き出す。",
+  "The same example can export the selected Sends after the Bus gain, stereo balance and mute with": "同じサンプルで、選んだセンドにバスの音量・左右バランス・ミュートを反映して書き出すには、次のオプションを使う",
   "Mix Sends from multiple Audio Tracks": "複数トラックから同じバスへ送る音を合わせて試聴する",
   "The Bus input preview can also combine explicitly selected Audio Tracks. Each source runs its own saved gain device and Send controls on the common Score frame grid. The aligned signals are summed before the single PCM24 conversion.": "バス入力の試聴では、明示的に選んだ複数のAudio Trackも扱える。各トラックのゲインデバイスとセンド設定を共通の曲のフレーム位置に揃え、信号を合算してからPCM24へ一度だけ変換する。",
   "Combine the track's Sends at one Bus input": "同じバスへ送るセンドを合算して試聴する",

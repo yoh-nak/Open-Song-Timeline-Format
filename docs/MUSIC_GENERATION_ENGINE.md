@@ -625,11 +625,14 @@ flowchart LR
     a["Recording track · first gain device"] --> mix["Saved Sends · shared Score frame grid"]
     b["Other track · second gain device"] --> mix
     mix --> wav["One PCM24 WAV"]
+    mix --> fader["Bus gain · balance · mute"] --> output["Post-fader PCM24 WAV"]
 ```
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-source-bus.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --source-ticks 1 100 --library SHARED_LIBRARY --output-wav cue-bus-mix.wav
 ```
+
+Add `--post-fader` and use `portable-gain-bus-output.ostfp` to hear the same selected Sends through the Bus fader, stereo balance and mute automation. The Bus controls act on the floating-point sum before WAV conversion. The result stops at the Bus output. Use a Bus with an empty device chain. In the original fixture the Bus input is audible and the Bus output is silent because the Bus is muted. [Automated Bus output example](../examples/sdk/portable-gain-bus-output.ostfp)
 
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 

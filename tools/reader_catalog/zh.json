@@ -1,4 +1,9 @@
 {
+  ". It applies saved Bus automation to the sum on the common Source Tick clock. This tap requires an empty Bus device chain and stops before the destination channel.": "。总线自动化在共同的 Source Tick 时钟上作用于合计信号。此导出点要求总线的设备链为空，导出位置在目标通道之前。",
+  "The same example can export the selected Sends after the Bus gain, stereo balance and mute with": "同一示例可在应用总线增益、立体声平衡和静音后导出选定的发送信号，使用",
+  "バス入力へ合算したセンドに、保存された音量、左右バランス、ミュートのオートメーションを適用できる。Windowsで4,275フレームを照合し、テンポ変更後も設定が反映されることと、バスがミュートされてもその入力を試聴できることを確認した。": "可将已保存的电平、立体声平衡和静音自动化应用于发送信号的合计。Windows 上核对了跨速度变化的 4,275 帧，并确认总线静音时仍可试听输入。",
+  "合算したセンドをバスのフェーダー後で試聴する": "试听总线推子后的发送合计",
+  "試聴手順": "试听步骤",
   "Mix Sends from multiple Audio Tracks": "合并多条音频轨道发往同一总线的发送",
   "The Bus input preview can also combine explicitly selected Audio Tracks. Each source runs its own saved gain device and Send controls on the common Score frame grid. The aligned signals are summed before the single PCM24 conversion.": "总线输入试听也能合并明确选中的多条音频轨道。每个源在共享的 Score 帧网格上运行其已保存的增益设备和发送控制。对齐信号相加后只进行一次 PCM24 转换。",
   "複数トラックのセンドを同じバス入力で合わせる": "在同一总线输入合并多条轨道的发送",

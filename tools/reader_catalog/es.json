@@ -1,4 +1,9 @@
 {
+  ". It applies saved Bus automation to the sum on the common Source Tick clock. This tap requires an empty Bus device chain and stops before the destination channel.": ". Aplica la automatización guardada del bus a la suma en el reloj común de Source Ticks. La cadena de dispositivos del bus debe estar vacía. La salida se obtiene antes del canal de destino.",
+  "The same example can export the selected Sends after the Bus gain, stereo balance and mute with": "El mismo ejemplo puede exportar los envíos seleccionados después del nivel, balance estéreo y silencio del bus mediante",
+  "バス入力へ合算したセンドに、保存された音量、左右バランス、ミュートのオートメーションを適用できる。Windowsで4,275フレームを照合し、テンポ変更後も設定が反映されることと、バスがミュートされてもその入力を試聴できることを確認した。": "Se puede aplicar la automatización guardada de nivel, balance estéreo y silencio a la suma de envíos. En Windows se comprobaron 4.275 fotogramas a través de un cambio de tempo y se confirmó que la entrada del bus seguía siendo audible con el bus silenciado.",
+  "合算したセンドをバスのフェーダー後で試聴する": "Escuchar los envíos sumados después del fader del bus",
+  "試聴手順": "Instrucciones de escucha",
   "Mix Sends from multiple Audio Tracks": "Mezclar envíos de varias pistas de audio",
   "The Bus input preview can also combine explicitly selected Audio Tracks. Each source runs its own saved gain device and Send controls on the common Score frame grid. The aligned signals are summed before the single PCM24 conversion.": "La escucha en la entrada del bus también combina pistas de audio seleccionadas explícitamente. Cada fuente aplica su propio dispositivo de ganancia y sus controles de envío en el reloj de fotogramas común del Score. Las señales alineadas se suman antes de una única conversión a PCM24.",
   "複数トラックのセンドを同じバス入力で合わせる": "Combinar envíos de varias pistas en una entrada de bus",

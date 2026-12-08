@@ -602,11 +602,14 @@ flowchart LR
     a["Pista de grabación · primer dispositivo"] --> mix["Envíos guardados · fotogramas del Score"]
     b["Otra pista · segundo dispositivo"] --> mix
     mix --> wav["Un WAV PCM24"]
+    mix --> fader["Nivel · balance · silencio del bus"] --> output["WAV PCM24 posfader"]
 ```
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-source-bus.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --source-ticks 1 100 --library SHARED_LIBRARY --output-wav cue-bus-mix.wav
 ```
+
+Añade `--post-fader` y usa `portable-gain-bus-output.ostfp` para escuchar los mismos envíos con la automatización de nivel, balance estéreo y silencio del bus. Los controles actúan sobre la suma en coma flotante antes de convertirla a WAV. El resultado termina en la salida del bus. Usa un bus con la cadena de dispositivos vacía. En el ejemplo anterior, la entrada se oye y la salida queda en silencio porque el bus está silenciado. [Ejemplo de salida de bus automatizada](../examples/sdk/portable-gain-bus-output.ostfp)
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
