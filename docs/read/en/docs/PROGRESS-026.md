@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2546
+[All entries](PROGRESS.md) · 2501–2547
+
+<a id="線形ゲインの途中から始める試聴を照合する"></a>
+## The Source Tick 3 to 9 excerpt starts at absolute frame 1125/7. The starting gain and values after the tempo change were compared with an independent calculation from that fractional origin across 268 frames. Rounding the origin first produced different results.
+
+Compare an audition that starts in the middle of a gain ramp
 
 <a id="テンポ変更をまたぐ線形ゲインをportable-dspで再生する"></a>
 ## The host splits Source Tick interpolation at tempo changes and automation points and converts it to sample-frame ramps. On Windows, all 514 stereo frames were compared with an independent calculation. The maximum sample error was about 3.0×10⁻⁸, and the output matched across three block sizes.

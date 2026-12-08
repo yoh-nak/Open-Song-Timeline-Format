@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 線形ゲインの途中から始める試聴を照合する
+
+Source Tick 3から9の抜粋は1125/7フレームの位置から始まる。開始ゲインとテンポ変更後の値を、分数の開始位置から独立に計算した268フレームと照合した。開始位置を先に丸めると異なる結果になった。
+
 ## テンポ変更をまたぐ線形ゲインをPortable DSPで再生する
 
 Source Tickの線形補間をテンポ変更とオートメーション点で分け、サンプルフレーム単位のランプへ変換した。Windowsでステレオ514フレームを独立計算と比較し、最大サンプル誤差は約3.0×10⁻⁸だった。3種類のブロック長でも出力は一致した。

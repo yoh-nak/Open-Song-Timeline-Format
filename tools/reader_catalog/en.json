@@ -1,4 +1,6 @@
 {
+  "Source Tick 3から9の抜粋は1125/7フレームの位置から始まる。開始ゲインとテンポ変更後の値を、分数の開始位置から独立に計算した268フレームと照合した。開始位置を先に丸めると異なる結果になった。": "Compare an audition that starts in the middle of a gain ramp",
+  "線形ゲインの途中から始める試聴を照合する": "The Source Tick 3 to 9 excerpt starts at absolute frame 1125/7. The starting gain and values after the tempo change were compared with an independent calculation from that fractional origin across 268 frames. Rounding the origin first produced different results.",
   "Source Tickの線形補間をテンポ変更とオートメーション点で分け、サンプルフレーム単位のランプへ変換した。Windowsでステレオ514フレームを独立計算と比較し、最大サンプル誤差は約3.0×10⁻⁸だった。3種類のブロック長でも出力は一致した。": "Play a linear gain ramp across a tempo change with Portable DSP",
   "テンポ変更をまたぐ線形ゲインをPortable DSPで再生する": "The host splits Source Tick interpolation at tempo changes and automation points and converts it to sample-frame ramps. On Windows, all 514 stereo frames were compared with an independent calculation. The maximum sample error was about 3.0×10⁻⁸, and the output matched across three block sizes.",
   "OSTFPのProductionとDSPグラフから、開始ゲイン0.25とフレーム54・375のステップ変更を取り出した。WindowsではOSTFを読み込まないCのゲイン処理で、3種類のブロック長にわたりステレオ482フレームが一致した。": "Apply a saved gain lane with Portable DSP",

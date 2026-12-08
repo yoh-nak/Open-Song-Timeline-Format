@@ -643,6 +643,8 @@ The saved Portable DSP gain example resolves one Production step lane, maps norm
 
 The same planner compiles a linear gain lane into sample-frame ramps split at tempo changes. Windows matched the 514-frame tempo-change fixture to an independent Source Tick calculation with maximum Float32 sample error below 1e-7.
 
+Starting inside that ramp at Source Tick 3 preserves its gain and sample phase at the fractional origin. Windows matched 268 frames to an independent calculation and detected the change when the comparison rounded the origin first.
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2546
+[Todos los registros](PROGRESS.md) · 2501–2547
+
+<a id="線形ゲインの途中から始める試聴を照合する"></a>
+## El fragmento de Source Tick 3 a 9 empieza en la trama absoluta 1125/7. La ganancia inicial y los valores tras el cambio de tempo se compararon con un cálculo independiente desde ese origen fraccionario a lo largo de 268 tramas. Redondear el origen primero dio valores distintos.
+
+Comparar una audición que comienza en medio de una rampa de ganancia
 
 <a id="テンポ変更をまたぐ線形ゲインをportable-dspで再生する"></a>
 ## El anfitrión divide la interpolación por Source Tick en los cambios de tempo y puntos de automatización y la convierte en rampas por trama de audio. En Windows se compararon 514 tramas estéreo con un cálculo independiente. El error máximo por muestra fue de aproximadamente 3,0×10⁻⁸ y la salida coincidió con tres tamaños de bloque.

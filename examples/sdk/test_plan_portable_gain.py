@@ -95,24 +95,12 @@ def render(library, plan, block_frames):
     return output
 
 
-def check_linear(library, prepare, lane, directory):
-    original = (HERE / "portable-gain-linear.ostfp").read_bytes()
-    assert original == make_fixture(interpolation="linear", tempo_change=True)
-    project = directory / "portable-gain-linear.ostfp"
-    project.write_bytes(original)
-    plan = json.loads(subprocess.check_output([
-        sys.executable, HERE / "plan-portable-gain.py", project, lane, "--source-ticks", "0", "11",
-    ], timeout=30))
-    assert project.read_bytes() == original
-    assert plan["frames"] == 514 and plan["initialGain"] == 0.75
-    assert [row["frame"] for row in plan["events"]] == [54, 55, 108, 109, 215, 216, 386, 387, 472]
-    assert plan["events"][3]["frame"] + plan["events"][3]["rampFrames"] == 215
-    assert plan["events"][5]["frame"] + plan["events"][5]["rampFrames"] == 386
-
-    expected = array("f")
-    for frame in range(514):
+def expected_linear_samples(frames, origin=Fraction(0)):
+    samples = array("f")
+    for frame in range(frames):
         # Independent clock at PPQ 480 and 48 kHz: 375/7 then 300/7 frames per Tick.
-        tick = Fraction(frame * 7, 375) if frame * 7 < 1500 else 4 + Fraction(frame * 7 - 1500, 300)
+        absolute = (origin + frame) * 7
+        tick = absolute / 375 if absolute < 1500 else 4 + (absolute - 1500) / 300
         if tick < 1:
             gain = Fraction(3, 4)
         else:
@@ -125,16 +113,52 @@ def check_linear(library, prepare, lane, directory):
             else:
                 normalized = Fraction(1, 4)
             gain = Fraction(1, 4) + normalized * Fraction(3, 4)
-        expected.extend((float(gain / 2), float(-gain / 4)))
+        samples.extend((float(gain / 2), float(-gain / 4)))
+    return samples
+
+
+def check_linear(library, lane, directory):
+    original = (HERE / "portable-gain-linear.ostfp").read_bytes()
+    assert original == make_fixture(interpolation="linear", tempo_change=True)
+    project = directory / "portable-gain-linear.ostfp"
+    project.write_bytes(original)
+    def plan_excerpt(start_tick, end_tick):
+        result = subprocess.check_output([
+            sys.executable, HERE / "plan-portable-gain.py", project, lane, "--source-ticks", str(start_tick), str(end_tick),
+        ], timeout=30)
+        assert project.read_bytes() == original
+        return json.loads(result)
+
+    plan = plan_excerpt(0, 11)
+    assert plan["frames"] == 514 and plan["initialGain"] == 0.75
+    assert [row["frame"] for row in plan["events"]] == [54, 55, 108, 109, 215, 216, 386, 387, 472]
+    assert plan["events"][3]["frame"] + plan["events"][3]["rampFrames"] == 215
+    assert plan["events"][5]["frame"] + plan["events"][5]["rampFrames"] == 386
+
+    expected = expected_linear_samples(514)
     whole = render(library, plan, 514)
     assert whole[53 * 2] == 0.375 and whole[54 * 2] < 0.13
     assert whole == render(library, plan, 17) == render(library, plan, 215)
     maximum_error = max(abs(actual - target) for actual, target in zip(whole, expected, strict=True))
     assert maximum_error < 1e-7
-    clipped = prepare(original, lane, 3, 9)
-    assert abs(clipped["initialGain"] - 0.6875) < 1e-12
-    assert all(0 <= row["frame"] < clipped["frames"] for row in clipped["events"])
     print(f"Linear gain across a tempo change matched 514 frames with Float32 error {maximum_error:.3g}.")
+
+    clipped = plan_excerpt(3, 9)
+    assert clipped["frames"] == 268 and abs(clipped["initialGain"] - 0.6875) < 1e-12
+    assert [(row["frame"], row["rampFrames"]) for row in clipped["events"]] == [
+        (1, 53), (54, 0), (55, 170), (225, 0), (226, 42),
+    ]
+    clipped_samples = render(library, clipped, 268)
+    for block_frames in (1, 54, 225):
+        assert clipped_samples == render(library, clipped, block_frames)
+    origin = Fraction(1125, 7)
+    expected = expected_linear_samples(268, origin)
+    error = max(abs(actual - target) for actual, target in zip(clipped_samples, expected, strict=True))
+    assert error < 1e-7
+    shifted = expected_linear_samples(268, Fraction(round(origin)))
+    difference = max(abs(actual - target) for actual, target in zip(clipped_samples, shifted, strict=True))
+    assert difference > 1e-5
+    print(f"Clipped linear gain matched 268 frames from exact origin 1125/7 with Float32 error {error:.3g}.")
 
 
 def check(library):
@@ -149,7 +173,7 @@ def check(library):
         plan = json.loads(subprocess.check_output([sys.executable, script, project, lane, "--source-ticks", "1", "10"],
                                                   timeout=30))
         assert project.read_bytes() == original
-        check_linear(library, prepare, lane, Path(directory))
+        check_linear(library, lane, Path(directory))
     assert plan == {"graphId": "gain-stage", "deviceId": "lead-gain", "parameterId": "level", "startTick": 1,
                     "endTick": 10, "sampleRateHz": 48000, "channels": 2, "frames": 482, "initialGain": 0.25,
                     "events": [{"frame": 54, "linearGain": 0.625, "rampFrames": 0},

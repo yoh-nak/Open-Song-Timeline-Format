@@ -406,6 +406,8 @@ El [ejemplo con interpolación lineal](../examples/sdk/portable-gain-linear.ostf
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-linear.ostfp lead-gain-envelope --source-ticks 0 11
 ```
 
+Para empezar dentro de la rampa, cambia la selección a `--source-ticks 3 9`. El origen exacto del fragmento es 1125/7 tramas. El plan empieza con una ganancia de 0,6875 y aplica el nuevo tempo desde la trama local 54 y el siguiente punto desde la trama 225. La prueba de 268 tramas compara la ganancia calculada desde ese origen fraccionario exacto. Redondear primero el origen cambia los valores muestreados.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

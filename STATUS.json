@@ -1,4 +1,15 @@
 {
+  "savedPortableLinearGainClippedRange": {
+    "status": "clipped-gain-ramp-from-fractional-origin-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "c37089f56f115aac4460cadade1a6cfd3682aff3",
+    "source": ["examples/sdk/test_plan_portable_gain.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows rendered a 268-frame excerpt from Source Tick 3 through the exclusive Tick 9. It preserved initial gain 0.6875, the slope change at local frame 54, and the automation point at frame 225. Its C gain output matched an independent calculation at exact origin 1125/7 with maximum absolute Float32 error 2.98e-08. Rounding the origin to a whole frame before evaluating produced a measurable different result. Blocks of 1, 54, 225 and 268 frames agreed exactly. Full-range linear and step reference tests also passed.",
+    "priorCI": "Run 47969241848 passed the macOS and Ubuntu Editing Profile live tests and offline retained-evidence comparison. The distribution and Portable DSP WAV jobs were still running when checked.",
+    "readerVerification": "Public API index, full reader links and scoped four-language coverage and progress checks passed, excluding the untracked discovery review draft from the link check.",
+    "pending": "Hosted verification of the clipped gain fixture is pending. Formal release held.",
+    "next": "Check hosted distribution and WAV jobs, then add a standalone Portable DSP WAV example that accepts the generated frame gain plan without loading OSTF and writes audio with the same stepped or ramped gain."
+  },
   "savedPortableLinearGainExcerptPlan": {
     "status": "source-tick-linear-gain-through-tempo-change-verified-on-windows",
     "branch": "develop",

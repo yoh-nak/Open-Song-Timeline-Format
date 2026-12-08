@@ -1,4 +1,7 @@
 {
+  "Starting inside that ramp at Source Tick 3 preserves its gain and sample phase at the fractional origin. Windows matched 268 frames to an independent calculation and detected the change when the comparison rounded the origin first.": "从第 3 Source Tick 开始截取斜坡中间时，保留分数起点所对应的增益和采样相位。Windows 上，268 帧与独立计算一致，并检测到了先舍入起点所产生的差异。",
+  "Source Tick 3から9の抜粋は1125/7フレームの位置から始まる。開始ゲインとテンポ変更後の値を、分数の開始位置から独立に計算した268フレームと照合した。開始位置を先に丸めると異なる結果になった。": "对照从增益斜坡中间开始的试听",
+  "線形ゲインの途中から始める試聴を照合する": "第 3 至 9 Source Tick 的片段起点为绝对帧 1125/7。以这个分数起点独立计算起始增益和速度变化后的增益，并对照了 268 帧。先对起点舍入会产生不同的结果。",
   "The same planner compiles a linear gain lane into sample-frame ramps split at tempo changes. Windows matched the 514-frame tempo-change fixture to an independent Source Tick calculation with maximum Float32 sample error below 1e-7.": "同一个计划器在速度变化处拆分线性增益轨，将其转换为按采样帧执行的斜坡。Windows 上，含有速度变化的 514 帧与独立的 Source Tick 计算一致，Float32 样本最大误差低于 1e-7。",
   "Source Tickの線形補間をテンポ変更とオートメーション点で分け、サンプルフレーム単位のランプへ変換した。Windowsでステレオ514フレームを独立計算と比較し、最大サンプル誤差は約3.0×10⁻⁸だった。3種類のブロック長でも出力は一致した。": "用 Portable DSP 播放跨越速度变化的线性增益",
   "テンポ変更をまたぐ線形ゲインをPortable DSPで再生する": "宿主在速度变化和自动化点处拆分 Source Tick 插值并转换为采样帧斜坡。在 Windows 上与独立计算对比了 514 个立体声帧，样本最大误差约为 3.0×10⁻⁸，三种块大小下输出一致。",

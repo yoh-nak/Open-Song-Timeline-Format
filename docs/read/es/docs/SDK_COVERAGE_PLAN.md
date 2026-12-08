@@ -643,6 +643,8 @@ El ejemplo resuelve una pista por pasos de Production, convierte los valores nor
 
 El mismo planificador convierte una pista de ganancia lineal en rampas por trama de audio, separadas en los cambios de tempo. En Windows, el ejemplo de 514 tramas coincidió con un cálculo independiente basado en Source Tick con un error máximo Float32 por muestra inferior a 1e-7.
 
+Al comenzar dentro de la rampa en el Source Tick 3, se conserva la ganancia y la posición de muestreo en el origen fraccionario. En Windows se compararon 268 tramas con un cálculo independiente y se detectó la diferencia al redondear primero el origen.
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)
