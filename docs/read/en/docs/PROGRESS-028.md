@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2702
+[All entries](PROGRESS.md) · 2701–2703
+
+<a id="ostfpのtool参照を格納する文書種別の互換性を比較"></a>
+## Compare OSTFP companion descriptors for Tool references
+
+Both current SDKs can open a test package carrying Tool references as an unknown metadata family. They reject a test package with a new role. The draft records an optional metadata document with a dedicated family as the compatibility proposal.
 
 <a id="ostfpのtool参照をプロジェクトidと文書ハッシュで照合"></a>
 ## Match OSTFP Tool references with the project ID and document digest

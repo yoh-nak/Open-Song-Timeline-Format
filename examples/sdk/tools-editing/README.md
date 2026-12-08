@@ -1215,7 +1215,11 @@ Run python examples/sdk/tools-editing/test_draft_reference_export.py -v to exerc
 
 Run python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v. The existing edition reader verifies the test member against its declared digest. The draft reader then compares the companion's projectId with the Manifest. This lets unrelated Score edits retain the same companion bytes, while a companion copied into a package with a different project ID stays unresolved.
 
-The test assembles packages around the original and edited Scores to check that proposed association. The future dedicated optional document role would permit a verified writer to preserve that member through a Score edit. A deliberate project fork with a new project ID would need an explicit decision about carrying its settings forward.
+The test assembles packages around the original and edited Scores to check that proposed association. A deliberate project fork with a new project ID would need an explicit decision about carrying its settings forward.
+
+The compatibility test compares an experimental OSTF-Tool-References family under metadata with a new toolReferences role. Both edition readers open the metadata form and preserve its bytes as opaque. Both reject the new role. Setting required marks the metadata as an unresolved required document in the current reader.
+
+The draft recommendation is optional metadata with a dedicated family. A future writer could validate the family, project ID and member digest and preserve the original member during unrelated Score edits. The current title writers refuse all of the tested packages and leave the originals intact. The family and write contract remain proposals.
 
 ### Check the adapter command with the reference host
 

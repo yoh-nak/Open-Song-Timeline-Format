@@ -11,7 +11,9 @@ from zipfile import ZipFile
 
 from check import load_fixture_inputs, verify_saved
 from check_ostfp_reference import SdkError, inspect_package_reference
-from test_saved_reference_persistence import ATTACHMENT, fixture_reference, package_with_fixture_document, python_title_bytes
+from test_saved_reference_persistence import (
+    ATTACHMENT, EDITED_TITLE, JS_WRITER, LIMITS, fixture_reference, package_with_fixture_document, python_title_bytes, sdk,
+)
 
 
 def fixture_payload(package):
@@ -23,6 +25,47 @@ def fixture_payload(package):
 
 
 class PackageReferenceTests(unittest.TestCase):
+    def test_descriptor_family_can_remain_opaque_but_a_new_role_is_rejected(self):
+        _, _, package = load_fixture_inputs()
+        payload, _ = fixture_payload(package)
+        family = "OSTF-Tool-References"
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for role, required, is_readable in (
+                ("metadata", False, True),
+                ("metadata", True, True),
+                ("toolReferences", False, False),
+            ):
+                with self.subTest(role=role, required=required):
+                    source = package_with_fixture_document(package, payload, descriptor_updates={
+                        "role": role, "family": family, "required": required,
+                    })
+                    path = root / "descriptor-test.ostfp"
+                    path.write_bytes(source)
+                    js = subprocess.run(
+                        ["node", JS_WRITER, "read-member", path, ATTACHMENT], capture_output=True, timeout=25,
+                    )
+                    if is_readable:
+                        opened = sdk.open_project(source, LIMITS)
+                        self.assertEqual(opened.read_member(ATTACHMENT).copy_bytes(), payload)
+                        self.assertIn(ATTACHMENT, opened.opaque_document_paths)
+                        self.assertEqual(ATTACHMENT in opened.required_opaque_document_paths, required)
+                        self.assertEqual((js.returncode, js.stdout), (0, payload))
+                    else:
+                        with self.assertRaises(SdkError) as refused:
+                            sdk.open_project(source, LIMITS)
+                        self.assertEqual(refused.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+                        self.assertEqual((js.returncode, js.stderr.strip()), (1, b"SDK.UNSUPPORTED_FORMAT"))
+
+                    with self.assertRaises(SdkError) as refused:
+                        python_title_bytes(path)
+                    self.assertEqual(refused.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+                    save = subprocess.run(
+                        ["node", JS_WRITER, "replace-title", path, EDITED_TITLE], capture_output=True, timeout=25,
+                    )
+                    self.assertEqual((save.returncode, save.stdout, save.stderr.strip()), (1, b"", b"SDK.UNSUPPORTED_FORMAT"))
+                    self.assertEqual(path.read_bytes(), source)
+
     def test_title_change_with_same_project_id_preserves_the_reference_binding(self):
         _, _, package = load_fixture_inputs()
         payload, instances = fixture_payload(package)

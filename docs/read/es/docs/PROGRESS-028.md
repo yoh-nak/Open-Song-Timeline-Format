@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2702
+[Todos los registros](PROGRESS.md) · 2701–2703
+
+<a id="ostfpのtool参照を格納する文書種別の互換性を比較"></a>
+## Comparar descriptores de documentos OSTFP para referencias de herramientas
+
+Los dos SDK actuales pueden abrir un paquete de prueba con referencias en una familia metadata desconocida. Rechazan un paquete que declara un nuevo rol. El borrador recoge como propuesta compatible un documento metadata opcional con una familia propia.
 
 <a id="ostfpのtool参照をプロジェクトidと文書ハッシュで照合"></a>
 ## Verificar las referencias de OSTFP mediante el ID de proyecto y el resumen del documento

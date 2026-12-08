@@ -30,7 +30,7 @@ def fixture_reference():
     return (json.dumps(document, ensure_ascii=False, indent=3) + "\n").encode("utf-8")
 
 
-def package_with_fixture_document(package, payload, *, project_id=None, declared_payload=None):
+def package_with_fixture_document(package, payload, *, project_id=None, declared_payload=None, descriptor_updates=None):
     """Use the edition's opaque metadata role for this test fixture only."""
     output = BytesIO()
     with ZipFile(BytesIO(package)) as original, ZipFile(output, "w") as edited:
@@ -38,10 +38,11 @@ def package_with_fixture_document(package, payload, *, project_id=None, declared
         if project_id is not None:
             manifest["projectId"] = project_id
         digest = sha256(payload if declared_payload is None else declared_payload).hexdigest()
-        manifest["documents"].append({
+        descriptor = {
             "id": "test-tool-reference", "role": "metadata", "family": "org.example.tool-reference",
             "version": "1", "path": ATTACHMENT, "sha256": digest, "required": False,
-        })
+        }
+        manifest["documents"].append(descriptor | (descriptor_updates or {}))
         for member in original.infolist():
             body = json.dumps(manifest).encode("utf-8") if member.filename == "manifest.json" else original.read(member)
             edited.writestr(member, body)

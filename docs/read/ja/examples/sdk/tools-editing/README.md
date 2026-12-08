@@ -1273,7 +1273,11 @@ python examples/sdk/tools-editing/test_draft_reference_export.py -v で、ホス
 
 python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v を実行する。既存の刊行版リーダーが、試験用メンバーを宣言済みハッシュと照合する。草案リーダーは参照文書の projectId をManifestと照合する。無関係なScore編集で同じ参照を保持でき、別IDのパッケージへコピーされた文書は未解決のままになる。
 
-この対応付けを確認するため、元のScoreと曲名変更後のScoreからそれぞれ試験パッケージを組み立てる。将来の専用の任意文書種別では、対応するライターがScore編集時にこの文書を保持できる。新しいプロジェクトIDで意図的に複製する場合は、設定を引き継ぐかを明示的に決める。
+この対応付けを確認するため、元のScoreと曲名変更後のScoreからそれぞれ試験パッケージを組み立てる。新しいプロジェクトIDで意図的に複製する場合は、設定を引き継ぐかを明示的に決める。
+
+互換性試験では、metadata配下の試験用 OSTF-Tool-References familyと新しい toolReferences roleを比較する。両方の刊行版リーダーはmetadataを開き、不透明な文書としてバイト列を保持する。新しいroleは拒否する。requiredを指定すると、現行リーダーでは未解決の必須文書として扱う。
+
+草案では、任意のmetadataに専用familyを持たせることを提案する。将来のライターではfamily、プロジェクトID、メンバーのハッシュを確認し、無関係なScore編集で参照の原本を保持できる。現行のタイトルライターは試験したパッケージの保存を拒否し、原本を保持する。familyと書き込み契約は草案段階。
 
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する

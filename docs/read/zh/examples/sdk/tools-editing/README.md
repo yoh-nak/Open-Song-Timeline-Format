@@ -1273,7 +1273,11 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 运行 python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v。现有版本读取器根据声明的摘要验证测试成员，草案读取器再将伴随文档的 projectId 与 Manifest 核对。与引用无关的 Score 编辑可保留伴随文档的原始字节，复制到另一项目 ID 的包中时，引用保持未解析。
 
-测试分别使用原始和编辑后的 Score 组装包，以验证拟议的关联关系。未来采用专用可选文档角色后，经过验证的写入器可在 Score 编辑时保留该成员。主动分叉到新项目 ID 时需要明确决定是否继承设置。
+测试分别使用原始和编辑后的 Score 组装包，以验证拟议的关联关系。主动分叉到新项目 ID 时需要明确决定是否继承设置。
+
+兼容性测试比较 metadata 下的实验性 OSTF-Tool-References family 与新增 toolReferences 角色。两种现有读取器均可打开 metadata 形式并将其字节作为不透明内容保留，但均拒绝新角色。设置 required 会让现有读取器将其标记为未解析的必需文档。
+
+草案建议在可选 metadata 下定义专用 family。未来写入器可核验 family、项目 ID 和成员摘要，并在无关的 Score 编辑中保留成员原始字节。现有标题写入器拒绝保存所测包并保留原件。family 和写入契约仍属草案。
 
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令

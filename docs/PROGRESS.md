@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPのTool参照を格納する文書種別の互換性を比較
+
+現行の両SDKは、Tool参照をmetadataの未知のfamilyとして格納した試験パッケージを開ける。新しいroleを直接指定した試験パッケージは開けない。既存リーダーとの互換性を保つ案として、任意のmetadataに専用familyを定義する方針を草案に記録した。
+
 ## OSTFPのTool参照をプロジェクトIDと文書ハッシュで照合
 
 OSTFPの試験用メタデータにプロジェクトIDを持たせる。曲名を更新したスコアを含む試験パッケージでも、同じプロジェクトIDなら参照を読み取れる。別プロジェクトへの取り違えと文書のハッシュ不一致を検出した。専用の文書種別と書き込み契約は草案段階。

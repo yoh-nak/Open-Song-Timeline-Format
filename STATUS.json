@@ -1,4 +1,17 @@
 {
+  "toolsDiscoveryDraftOstfpCompanionRoleComparison": {
+    "status": "optional-metadata-family-compatibility-compared-on-windows",
+    "branch": "develop",
+    "baseCommit": "85fc595d46aeb81c4a4454911257b6a1044990eb",
+    "source": [
+      "examples/sdk/tools-editing/test_ostfp_reference_binding.py",
+      "examples/sdk/tools-editing/test_saved_reference_persistence.py"
+    ],
+    "verification": "Four Windows package-reference tests and both persistence tests passed. The TypeScript and Python edition readers preserved exact bytes under an unrecognized metadata family, including recording the required variant as unresolved. Both rejected a new toolReferences role. Both candidate title writers refused all three fixture declarations and kept the package unchanged.",
+    "documentation": "Four-language guide compares the descriptors and proposes a dedicated optional metadata family with scoped future write handling.",
+    "pending": "Hosted results and owner adoption of the metadata family, profile and write contract remain pending. Published schemas and writer behavior are unchanged. Formal release held.",
+    "next": "Verify hosted companion compatibility and record the optional family proposal against the exact Manifest schema and native writer policy before any adoption."
+  },
   "toolsDiscoveryDraftOstfpReferenceBinding": {
     "status": "draft-package-relative-reference-binding-verified-on-windows",
     "branch": "develop",
@@ -12,7 +25,7 @@
     ],
     "verification": "Three new Windows binding tests and both persistence tests passed. Two fixtures assembled from original and SDK-edited Scores retained the same companion bytes and project ID. Copying it to a different project ID left the reference unresolved. Altering the document bytes failed the edition reader's Manifest digest check. The CLI reported matching instance IDs without changing the package.",
     "documentation": "Four-language guide explains the proposed package-relative association, the known opaque title-writer refusal and the explicit fork decision. The new progress archive is included in every reader edition.",
-    "pending": "Hosted results, adoption of a dedicated optional OSTFP document role and any writer changes remain pending. Formal release held.",
+    "pending": "Run 48123729179 passed the project-relative binding step on Windows and Ubuntu. macOS was queued. A dedicated companion family and writer contract remain draft decisions. Formal release held.",
     "next": "Check hosted package binding and localized documentation results, then compare a dedicated draft role with existing optional document preservation rules before proposing writer changes."
   },
   "toolsDiscoveryDraftReferenceExport": {

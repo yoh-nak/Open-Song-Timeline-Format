@@ -1273,7 +1273,11 @@ Ejecute python examples/sdk/tools-editing/test_draft_reference_export.py -v para
 
 Ejecute python examples/sdk/tools-editing/test_ostfp_reference_binding.py -v. El lector existente verifica el miembro de prueba según el resumen declarado. El lector del borrador compara el projectId del documento con el del Manifest. Así, las ediciones del Score sin relación con la referencia mantienen sus bytes, mientras que un documento copiado a un paquete con otro ID de proyecto queda sin resolver.
 
-La prueba crea paquetes con los Scores original y editado para comprobar la asociación propuesta. Un rol opcional específico permitiría que un escritor validado conservara ese miembro al editar el Score. Una bifurcación deliberada con un nuevo ID de proyecto requeriría decidir expresamente si conserva los ajustes.
+La prueba crea paquetes con los Scores original y editado para comprobar la asociación propuesta. Una bifurcación deliberada con un nuevo ID de proyecto requeriría decidir expresamente si conserva los ajustes.
+
+La prueba compara la familia experimental OSTF-Tool-References bajo metadata con un nuevo rol toolReferences. Los lectores de ambas ediciones abren la variante metadata y conservan sus bytes como datos opacos. Ambos rechazan el nuevo rol. El campo required hace que el lector actual marque el documento como obligatorio y no resuelto.
+
+El borrador recomienda metadata opcional con una familia propia. Un futuro escritor podría validar la familia, el ID de proyecto y el resumen del miembro, y conservar el miembro original al editar otras partes del Score. Los escritores de títulos actuales rechazan los paquetes probados y conservan los originales. La familia y el contrato de escritura siguen siendo propuestas.
 
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
