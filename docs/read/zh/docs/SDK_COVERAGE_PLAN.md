@@ -625,6 +625,8 @@ Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间�
 
 原生 WAV 检查工具和 SVG 渲染器将同一拍号变化选段分为 13 个测量窗口进行验证。图中有两个声道面板，在第 0 帧显示 6/8，在第 308,571 帧标记选段终点。
 
+试听客户端可以对同一个临时混音执行按 Source Tick 编排的低通计划，并比较处理前后的测量结果。变拍示例在第 102857 帧标记 6/8 拍的入口和首次截止频率切换。 [按乐曲位置设置滤波并比较效果](../../../MUSIC_GENERATION_ENGINE.zh.md#compare-a-filter-scheduled-in-score-time)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

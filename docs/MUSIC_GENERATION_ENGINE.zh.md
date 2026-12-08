@@ -378,6 +378,24 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --start-bar 2 --bars 4 --drum-cues --sample-bits 24 --include-score-clock --measure-with WAV_INSPECTOR --measure-window-frames 24000 --measurement-svg mixed-meter.svg
 ```
 
+<a id="compare-a-filter-scheduled-in-score-time"></a>
+
+### 按乐曲位置设置滤波并比较效果
+
+将以下内容保存为 `cutoffs.json`。截止频率作用于整个试听混音。每次变化使用绝对 Source Tick，客户端根据速度图换算为相对片段起点的帧。
+
+```json
+{"cutoffHz":12000,"changes":[{"sourceTick":1920,"cutoffHz":100},{"sourceTick":3361,"cutoffHz":40}]}
+```
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --source-ticks 0 7680 --drum-cues --sample-bits 24 --measure-with WAV_INSPECTOR --measure-window-frames 24000 --low-pass-plan cutoffs.json --measurement-svg mixed-meter-cutoffs.svg
+```
+
+第 1920 Tick 进入 6/8 拍，且第一次截止频率切换也发生在第 102857 帧。第 3361 Tick 四舍五入到第 180054 帧。上方面板标记乐曲位置，下方面板标记截止频率。JSON 输出包含 `lowPassPlan` 和峰值与 RMS 实测对比。
+
+![按乐曲位置设置滤波并比较效果](images/phrase-mixed-meter-cutoffs.svg)
+
 示例默认使用 `lead`、`bass` 和 `drums` 轨道。若 `lead-1` 等首选片段已启用、为空且覆盖整个目标小节，则选用该片段。首选片段不可用时，只在同一轨道恰有一个合格片段时选用它。若存在多个候选，需先明确目标。如果所选轨道在目标小节内已有音符，则停止生成。若片段比小节提前 120 个 tick 开始，首个生成音符保存在片段内第 120 个 tick。
 
 如果有多个准备好的片段，可用 `--clip-map clips.json` 选择。键为 `lead`、`bass`、`drums`，每个指定声部按小节顺序提供四个片段 ID。某小节由程序自动选择时填 `null`。显式指定的片段仍须已启用、为空并覆盖整小节。

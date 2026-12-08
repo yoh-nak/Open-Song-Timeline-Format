@@ -401,6 +401,24 @@ To draw a waveform from the same selection, pass the current native WAV inspecto
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --start-bar 2 --bars 4 --drum-cues --sample-bits 24 --include-score-clock --measure-with WAV_INSPECTOR --measure-window-frames 24000 --measurement-svg mixed-meter.svg
 ```
 
+<a name="compare-a-filter-scheduled-in-score-time"></a>
+
+### Compare the effect of a filter scheduled in Score time
+
+Save this as `cutoffs.json`. The cutoff applies to the entire audition mix. Each change uses an absolute Source Tick, which the client converts to an excerpt-relative frame using the tempo map.
+
+```json
+{"cutoffHz":12000,"changes":[{"sourceTick":1920,"cutoffHz":100},{"sourceTick":3361,"cutoffHz":40}]}
+```
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --source-ticks 0 7680 --drum-cues --sample-bits 24 --measure-with WAV_INSPECTOR --measure-window-frames 24000 --low-pass-plan cutoffs.json --measurement-svg mixed-meter-cutoffs.svg
+```
+
+The measured 6/8 entrance at Tick 1920 shares frame 102857 with the first cutoff. Tick 3361 rounds to frame 180054. The top panel labels Score time and the bottom labels the filter settings. The JSON output gives `lowPassPlan` and the measured peak and RMS comparison.
+
+![Compare the effect of a filter scheduled in Score time](images/phrase-mixed-meter-cutoffs.svg)
+
 By default the example uses Tracks with IDs `lead`, `bass` and `drums`. It selects a preferred Clip such as `lead-1` when the Clip is enabled, empty and spans the complete requested bar. If that Clip is unavailable, the example selects the sole eligible Clip on the same Track. Multiple eligible alternatives require disambiguation. A Note already present on the selected Track within the requested bar blocks generation. If a selected Clip begins 120 ticks before the bar, the first generated Note is stored at Clip-local Tick 120.
 
 To choose among several prepared Clips, pass `--clip-map clips.json`. Use `lead`, `bass` or `drums` as keys. Each supplied part takes four Clip IDs in bar order. Use `null` to select a Clip automatically for that bar. The explicit Clip must still be enabled, empty and cover its bar.

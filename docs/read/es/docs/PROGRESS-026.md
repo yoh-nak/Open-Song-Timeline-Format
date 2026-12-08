@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2537
+[Todos los registros](PROGRESS.md) · 2501–2538
+
+<a id="スコア上のカットオフ変更を試聴の計測図に重ねる"></a>
+## Mostrar los cambios de corte de la partitura en el gráfico de audición
+
+El mapa de tempo convierte los cambios de corte de Source Tick a tramas de audio del fragmento. El gráfico comparativo de picos y RMS muestra que la entrada en 6/8 y el corte coinciden en la misma trama.
 
 <a id="wavのカットオフ変更前後を実測して図にする"></a>
 ## Dibujar el efecto medido de los cambios de corte de un WAV

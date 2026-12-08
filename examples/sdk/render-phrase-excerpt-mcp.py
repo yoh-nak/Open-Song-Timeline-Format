@@ -7,6 +7,7 @@ from bisect import bisect_right
 from contextlib import AsyncExitStack
 from fractions import Fraction
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -21,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 ADAPTER = HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api" / "portable_dsp_delay_wav_mcp.py"
 WAV_PREVIEW = ADAPTER.parent.parent / "standalone" / "wav_preview.py"
 WAV_LOCAL_TOOL = WAV_PREVIEW.with_name("wav_gain_local_tool.py")
+LOW_PASS = ADAPTER.with_name("portable_dsp_low_pass_wav.py")
 POOL_TOOL = "portable_dsp_wav_sine_voice_pool"
 WAV_METADATA = "io.github.yoh-nak/portable-dsp-audio"
 PCM_ENCODINGS = {16: "pcm-s16le", 24: "pcm-s24le"}
@@ -233,6 +235,52 @@ def run_measurement_preview(report_path, output, *arguments):
         raise RuntimeError(completed.stderr.strip() or "Portable DSP could not present the audition measurement.")
 
 
+def prepare_cutoff_plan(plan_path, clock, render_frames):
+    plan = json.loads(plan_path.read_bytes())
+    if (not isinstance(plan, dict) or set(plan) != {"cutoffHz", "changes"} or
+            not isinstance(plan["changes"], list) or not plan["changes"]):
+        raise ValueError("Expected cutoffHz and a nonempty changes array in the low-pass plan.")
+
+    def cutoff(value):
+        if type(value) not in (int, float) or not 0 < value < clock["sampleRateHz"] / 2 or not math.isfinite(value):
+            raise ValueError("Each cutoff must be in hertz between zero and Nyquist.")
+        return value
+
+    initial = cutoff(plan["cutoffHz"])
+    bounds = clock["boundaries"]
+    ticks = [row["sourceTick"] for row in bounds]
+    frames = [Fraction(int(row["frameNumerator"]), int(row["frameDenominator"])) for row in bounds]
+    changes = []
+    last_tick = ticks[0] - 1
+    for change in plan["changes"]:
+        if (not isinstance(change, dict) or set(change) != {"sourceTick", "cutoffHz"} or
+                type(change["sourceTick"]) is not int):
+            raise ValueError("Each change requires an integer sourceTick and cutoffHz.")
+        tick = change["sourceTick"]
+        if not ticks[0] <= tick < ticks[-1] or tick <= last_tick:
+            raise ValueError("Cutoff changes must have strictly increasing Source Ticks inside the excerpt.")
+        index = bisect_right(ticks, tick) - 1
+        frame = round(frames[index] + (tick - ticks[index]) *
+                      (frames[index + 1] - frames[index]) / (ticks[index + 1] - ticks[index]))
+        if frame >= render_frames or (changes and frame <= changes[-1]["frame"]):
+            raise ValueError("Cutoff changes must map to distinct frames inside the rendered WAV.")
+        changes.append({"sourceTick": tick, "frame": frame, "cutoffHz": cutoff(change["cutoffHz"])})
+        last_tick = tick
+    return {"cutoffHz": initial, "changes": changes}
+
+
+def measure_low_pass(library, inspector, source, destination, plan, block_frames, audio, window_args):
+    changes = destination.with_suffix(".json")
+    changes.write_text(json.dumps([{"frame": row["frame"], "cutoffHz": row["cutoffHz"]} for row in plan["changes"]]),
+                       encoding="utf-8")
+    completed = subprocess.run([sys.executable, LOW_PASS, library, source, destination, "--cutoff-plan", changes,
+                                "--cutoff-hz", str(plan["cutoffHz"]), "--block-frames", str(block_frames)],
+                               capture_output=True, text=True, encoding="utf-8", timeout=30)
+    if completed.returncode:
+        raise RuntimeError(completed.stderr.strip() or "Portable DSP could not render the cutoff plan.")
+    return inspect_render(inspector, destination, audio, window_args)["inspection"]
+
+
 def plot_marker_args(clock, path, flag):
     if clock is None:
         return ()
@@ -250,7 +298,8 @@ def plot_marker_args(clock, path, flag):
     return flag, path
 
 
-def present_measurements(inspection, directory, *, comparison=None, plot=None, score_clock=None, compared_score_clock=None):
+def present_measurements(inspection, directory, *, comparison=None, plot=None, score_clock=None,
+                         compared_score_clock=None, cutoff_plan=None):
     report_path = directory / "inspection.json"
     report_path.write_text(json.dumps(inspection), encoding="utf-8")
     comparison_args = ()
@@ -266,6 +315,14 @@ def present_measurements(inspection, directory, *, comparison=None, plot=None, s
     if plot is not None:
         markers = plot_marker_args(score_clock, directory / "markers.json", "--markers")
         compared_markers = plot_marker_args(compared_score_clock, directory / "compared-markers.json", "--compare-markers")
+        if cutoff_plan is not None:
+            changes = cutoff_plan["changes"]
+            cutoff_markers = [{"frame": row["frame"], "label": f'{row["cutoffHz"]:g} Hz'} for row in changes]
+            if changes[0]["frame"] != 0:
+                cutoff_markers.insert(0, {"frame": 0, "label": f'{cutoff_plan["cutoffHz"]:g} Hz'})
+            path = directory / "cutoff-markers.json"
+            path.write_text(json.dumps(cutoff_markers), encoding="utf-8")
+            compared_markers = ("--compare-markers", path)
         run_measurement_preview(report_path, plot, *comparison_args, "--plot-rms", *markers, *compared_markers)
     return result
 
@@ -304,6 +361,8 @@ def main():
                         help="Write peak bars and RMS lines to a new SVG with --measure-window-frames.")
     parser.add_argument("--compare-score", type=Path, metavar="SCORE",
                         help="Measure the same excerpt in a second Core or OSTFP and compare the results.")
+    parser.add_argument("--low-pass-plan", type=Path, metavar="JSON",
+                        help="Measure a low-pass plan with changes addressed by Source Tick.")
     parser.add_argument("--compare-summary-only", action="store_true",
                         help="Compare range-level peak and RMS without windows or an SVG.")
     options = parser.parse_args()
@@ -319,6 +378,8 @@ def main():
         parser.error("--compare-summary-only and --measure-window-frames are mutually exclusive")
     if options.compare_score is not None and options.measure_window_frames is None and not options.compare_summary_only:
         parser.error("--compare-score requires --measure-window-frames or --compare-summary-only")
+    if options.low_pass_plan is not None and (options.measure_window_frames is None or options.compare_score is not None):
+        parser.error("--low-pass-plan requires --measure-with and --measure-window-frames, and excludes --compare-score")
     if options.destination is None and options.measure_with is None:
         parser.error("supply a destination unless using --measure-with")
     excerpt_defaults = {} if options.source_ticks is not None else {
@@ -338,10 +399,12 @@ def main():
                 "start_bar": options.start_bar, "display_bar": options.display_bar, "bars": options.bars,
                 "source_ticks": options.source_ticks,
                 "drum_cues": options.drum_cues, "note_velocity": options.note_velocity, "parts": options.part,
-                "include_score_clock": options.include_score_clock,
+                "include_score_clock": options.include_score_clock or options.low_pass_plan is not None,
                 "routing": {option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS},
             }
             program, excerpt = prepare(options.score, directory / "excerpt.json", **selection_options)
+            cutoff_plan = None if options.low_pass_plan is None else prepare_cutoff_plan(
+                options.low_pass_plan, excerpt["scoreClock"], program["frames"])
             compared_program = None
             if options.compare_score is not None:
                 compared_program, compared_excerpt = prepare(options.compare_score, directory / "compared.json",
@@ -365,6 +428,12 @@ def main():
                     result["peakScorePositions"] = peak_score_positions(result["inspection"], excerpt["scoreClock"])
             compared_inspection = None
             compared_score_clock = None
+            if cutoff_plan is not None:
+                compared_inspection = measure_low_pass(library, inspector, destination, compared_wav, cutoff_plan,
+                                                       options.block_frames, result["audioResult"], window_args)
+                result["lowPassPlan"] = cutoff_plan
+                if options.include_score_clock:
+                    result["comparedPeakScorePositions"] = peak_score_positions(compared_inspection, excerpt["scoreClock"])
             if compared_program is not None:
                 compared_result, = compared_results
                 if options.compare_summary_only:
@@ -383,7 +452,7 @@ def main():
             if options.measurement_svg is not None or compared_inspection is not None:
                 result.update(present_measurements(result["inspection"], directory, comparison=compared_inspection,
                                                    plot=options.measurement_svg, score_clock=excerpt.get("scoreClock"),
-                                                   compared_score_clock=compared_score_clock))
+                                                   compared_score_clock=compared_score_clock, cutoff_plan=cutoff_plan))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result | {"excerpt": excerpt_defaults | excerpt},

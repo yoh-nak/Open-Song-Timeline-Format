@@ -1,4 +1,14 @@
 {
+  "mixedMeterAuditionCutoffPlan": {
+    "status": "score-tick-filter-window-comparison-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "ba8c529ca2743064cd26b901c3682e20ebe2853f",
+    "source": ["examples/sdk/render-phrase-excerpt-mcp.py", "examples/sdk/test_render_phrase_excerpt_mcp.py", "docs/images/phrase-mixed-meter-cutoffs.svg", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows passed the full Phrase audition reference check with a native WAV inspector and installed C library. The 48 kHz stereo PCM24 audition compared all 411429 frames before and after filtering. Source Ticks 1920 and 3361 mapped to frames 102857 and 180054, including a meter change and fractional frame rounding. The penultimate 24000-frame window had measured RMS 0.2270713 before and 0.0563784 after on both channels. The exclusive end was rejected without changing the source Score or existing SVG. A focused forward and inverse clock check passed through two tempo boundaries. Previous hosted run 47959258132 passed standalone and Windows WAV jobs.",
+    "readerVerification": "The mixed-meter test was rerun with the filtered peak frames mapped back to Score positions. The full reader link audit and four-language coverage and progress checks passed, excluding the untracked discovery review draft.",
+    "pending": "Hosted validation of the Score-tick cutoff plan is pending. Formal release held.",
+    "next": "Check the hosted WAV matrix for the new plan. In examples/sdk/test_render_phrase_excerpt_mcp.py add a rendered tempo-change case with cutoffs on either side of the tempo boundary, then compare its measured WAV alignment with the exact rational clock."
+  },
   "portableDspWavCutoffPlanPreview": {
     "status": "standalone-cutoff-plan-plot-verified-on-windows",
     "branch": "develop",

@@ -411,6 +411,24 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --start-bar 2 --bars 4 --drum-cues --sample-bits 24 --include-score-clock --measure-with WAV_INSPECTOR --measure-window-frames 24000 --measurement-svg mixed-meter.svg
 ```
 
+<a id="compare-a-filter-scheduled-in-score-time"></a>
+
+### スコア上の位置を指定してフィルターの効果を比較する
+
+以下を `cutoffs.json` に保存します。カットオフは試聴用のミックス全体にかかります。各変更は絶対Source Tickで指定し、クライアントがテンポマップから抜粋先頭基準のフレームに換算します。
+
+```json
+{"cutoffHz":12000,"changes":[{"sourceTick":1920,"cutoffHz":100},{"sourceTick":3361,"cutoffHz":40}]}
+```
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --source-ticks 0 7680 --drum-cues --sample-bits 24 --measure-with WAV_INSPECTOR --measure-window-frames 24000 --low-pass-plan cutoffs.json --measurement-svg mixed-meter-cutoffs.svg
+```
+
+6/8に入るTick 1920と最初のカットオフ変更は、いずれもフレーム102857です。Tick 3361はフレーム180054に丸められます。図の上段はスコア上の位置、下段はカットオフを示します。JSON出力の `lowPassPlan` で変更位置を確認でき、ピークとRMSの実測値も比較できます。
+
+![スコア上の位置を指定してフィルターの効果を比較する](images/phrase-mixed-meter-cutoffs.svg)
+
 既定では `lead`、`bass`、`drums` のトラックを使います。`lead-1` などの既定クリップが有効で空かつ対象小節全体を覆う場合は、そのクリップを選びます。既定クリップを使えない場合は、同じトラックで条件を満たす候補が1つの場合に選びます。候補が複数なら、選択先を一意にしてから実行します。対象小節の同じトラックに既存ノートがあると生成は停止します。選んだクリップが小節の120ティック前から始まる場合、最初の生成ノートはクリップ内の120ティック目に入ります。
 
 準備済みクリップが複数ある場合は `--clip-map clips.json` で選択できます。キーは `lead`、`bass`、`drums` です。指定したパートごとに4小節分のクリップIDを小節順に並べ、自動で選ぶ小節には `null` を指定します。明示したクリップにも、有効・空・小節全体を覆う条件が適用されます。

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2537
+[All entries](PROGRESS.md) · 2501–2538
+
+<a id="スコア上のカットオフ変更を試聴の計測図に重ねる"></a>
+## Show Score-scheduled cutoff changes on the audition plot
+
+The tempo map converts Source Tick cutoff changes to audio frames within the excerpt. The before-and-after peak and RMS plot shows that the 6/8 entrance and the cutoff land at the same frame.
 
 <a id="wavのカットオフ変更前後を実測して図にする"></a>
 ## Plot the measured effect of WAV cutoff changes

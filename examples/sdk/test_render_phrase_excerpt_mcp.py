@@ -182,6 +182,15 @@ def check_fractional_peak_positions():
             {"sampleFrame": 18067, "sourceTickNumerator": "270151", "sourceTickDenominator": "150"},
         ]},
     ]
+    with TemporaryDirectory() as temporary:
+        plan = Path(temporary) / "cutoffs.json"
+        plan.write_text(json.dumps({"cutoffHz": 12000, "changes": [
+            {"sourceTick": 1799, "cutoffHz": 6000},
+            {"sourceTick": 1801, "cutoffHz": 3000},
+            {"sourceTick": 1802, "cutoffHz": 1000},
+        ]}), encoding="utf-8")
+        mapped = client["prepare_cutoff_plan"](plan, clock | {"sampleRateHz": 48000}, measured["frames"])
+        assert [change["frame"] for change in mapped["changes"]] == [17950, 18067, 18117]
 
 
 def check_mapped_windows(positions, windows, *, change_frame, change_tick, frames_per_tick):
@@ -333,6 +342,44 @@ def check_mixed_meter_composition_audition(library, directory, inspector=None):
             "Tick 1,920 (6/8) · frame 0", "Tick 7,680 · frame 308,571",
         ]
         assert len(figure.findall("s:g[@data-channel]", ns)) == 2
+
+        plan = directory / "mixed-cutoff-plan.json"
+        settings = {"cutoffHz": 12000, "changes": [
+            {"sourceTick": 1920, "cutoffHz": 100},
+            {"sourceTick": 3361, "cutoffHz": 40},
+        ]}
+        plan.write_text(json.dumps(settings), encoding="utf-8")
+        cutoff_plot = directory / "mixed-cutoff.svg"
+        command = [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, core,
+                   "--source-ticks", "0", "7680", "--drum-cues", "--sample-bits", "24",
+                   "--measure-with", inspector, "--measure-window-frames", "24000",
+                   "--low-pass-plan", plan, "--measurement-svg", cutoff_plot, "--include-score-clock"]
+        source = core.read_bytes()
+        measured = json.loads(subprocess.check_output(command, timeout=40))
+        assert measured["lowPassPlan"] == {"cutoffHz": 12000, "changes": [
+            {"sourceTick": 1920, "frame": 102857, "cutoffHz": 100},
+            {"sourceTick": 3361, "frame": 180054, "cutoffHz": 40},
+        ]}
+        assert measured["audioResult"]["outputFrames"] == 411429
+        before = measured["comparison"]["windows"][-2]["beforeRmsLinear"]
+        after = measured["comparison"]["windows"][-2]["afterRmsLinear"]
+        assert all(0 < processed < original * 0.5 for original, processed in zip(before, after, strict=True))
+        window = measured["comparison"]["windows"][-2]
+        positions = measured["comparedPeakScorePositions"][-2]
+        assert positions["startFrame"] == window["startFrame"]
+        assert [peak["sampleFrame"] for peak in positions["peaks"]] == window["afterPeakFrames"]
+        figure = ET.parse(cutoff_plot)
+        before_lines = figure.findall(".//s:g[@data-markers='before']/s:line", ns)
+        after_lines = figure.findall(".//s:g[@data-markers='after']/s:line", ns)
+        assert any(line.findtext("s:title", namespaces=ns) == "Tick 1,920 (6/8) · frame 102,857"
+                   for line in before_lines)
+        assert [line.attrib["data-frame"] for line in after_lines] == ["0", "102857", "180054"]
+        saved_plot = cutoff_plot.read_bytes()
+        settings["changes"][-1]["sourceTick"] = 7680
+        plan.write_text(json.dumps(settings), encoding="utf-8")
+        invalid = subprocess.run(command, capture_output=True, timeout=40)
+        assert invalid.returncode == 1 and b"Source Ticks inside the excerpt" in invalid.stderr
+        assert cutoff_plot.read_bytes() == saved_plot and core.read_bytes() == source
     wav.unlink()
     print(f"Mixed-meter composition: direct Core and MCP OSTFP matched 308571 PCM24 frames; "
           f"SHA-256 {sha256(reference).hexdigest()}.")

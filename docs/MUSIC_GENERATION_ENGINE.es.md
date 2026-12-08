@@ -378,6 +378,24 @@ Para dibujar la forma de onda del mismo tramo, pasa el inspector WAV nativo actu
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --start-bar 2 --bars 4 --drum-cues --sample-bits 24 --include-score-clock --measure-with WAV_INSPECTOR --measure-window-frames 24000 --measurement-svg mixed-meter.svg
 ```
 
+<a id="compare-a-filter-scheduled-in-score-time"></a>
+
+### Comparar un filtro programado en el tiempo de la partitura
+
+Guarda este contenido como `cutoffs.json`. El corte se aplica a toda la mezcla de audición. El cliente convierte el Source Tick absoluto de cada cambio a una trama relativa al inicio del fragmento mediante el mapa de tempo.
+
+```json
+{"cutoffHz":12000,"changes":[{"sourceTick":1920,"cutoffHz":100},{"sourceTick":3361,"cutoffHz":40}]}
+```
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --source-ticks 0 7680 --drum-cues --sample-bits 24 --measure-with WAV_INSPECTOR --measure-window-frames 24000 --low-pass-plan cutoffs.json --measurement-svg mixed-meter-cutoffs.svg
+```
+
+La entrada en 6/8 en el Tick 1920 coincide con el primer corte en la trama 102857. El Tick 3361 se redondea a la trama 180054. El panel superior indica las posiciones de la partitura y el inferior los cortes. El JSON devuelve `lowPassPlan` y la comparación de picos y valores RMS medidos.
+
+![Comparar un filtro programado en el tiempo de la partitura](images/phrase-mixed-meter-cutoffs.svg)
+
 De forma predeterminada se usan las pistas `lead`, `bass` y `drums`. Se elige un clip preferido como `lead-1` si está activo, vacío y abarca todo el compás. Si no está disponible, se elige el único clip elegible de la misma pista. Con varios candidatos hay que desambiguar. Una nota ya presente en esa pista durante el compás impide generar. Si el clip empieza 120 ticks antes del compás, la primera nota generada se guarda en el tick local 120.
 
 Para elegir entre varios clips preparados, usa `--clip-map clips.json`. Las claves son `lead`, `bass` y `drums`. Cada parte incluida toma cuatro identificadores de clip en orden de compás. Usa `null` para elegir automáticamente en ese compás. Un clip explícito debe estar activo, vacío y abarcar su compás.

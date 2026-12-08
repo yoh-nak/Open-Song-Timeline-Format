@@ -1,4 +1,6 @@
 {
+  "Compare a filter scheduled in Score time": "スコア上の位置を指定してフィルターの効果を比較する",
+  "The audition client can measure the same temporary mix before and after a low-pass plan scheduled by Source Tick. The mixed-meter example marks the 6/8 entrance and first cutoff at frame 102857.": "試聴クライアントは、Source Tickで指定したローパスの処理前後を同じ一時ミックスで測定する。変拍子の例では、6/8に入る位置と最初のカットオフをフレーム102857に示す。",
   "Measure a cutoff plan": "カットオフ変更前後を測定する",
   "The standalone cutoff plan example plots measured peak and RMS levels on both sides of the processing step and marks the exact change frames. On Windows, different rendering block lengths produced the same SVG.": "単体サンプルは処理前後のピークとRMSの実測値を描き、変更したフレームを正確に示す。Windowsでは異なる処理ブロック長で同じSVGを得た。",
   "A JSON cutoff plan can carry multiple changes in strictly increasing source frame order. Windows verified history across three changes even when they share one input block, and byte-identical CLI and MCP output from the same plan. Duplicate or out-of-range frames prevent publication.": "JSONで複数のカットオフ変更を入力フレームの昇順で指定できる。Windowsでは3回の変更が同じ入力ブロックにある場合も履歴が続き、同じ計画でCLIとMCPの出力バイト列が一致した。フレームに重複がある場合や範囲外の場合は出力しない。",

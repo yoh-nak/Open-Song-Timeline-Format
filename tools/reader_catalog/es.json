@@ -1,4 +1,8 @@
 {
+  "Compare a filter scheduled in Score time": "Comparar un filtro programado en el tiempo de la partitura",
+  "The audition client can measure the same temporary mix before and after a low-pass plan scheduled by Source Tick. The mixed-meter example marks the 6/8 entrance and first cutoff at frame 102857.": "El cliente mide la misma mezcla temporal antes y después de un plan de paso bajo programado por Source Tick. El ejemplo con cambio de compás marca la entrada en 6/8 y el primer corte en la trama 102857.",
+  "スコア上のカットオフ変更を試聴の計測図に重ねる": "Mostrar los cambios de corte de la partitura en el gráfico de audición",
+  "テンポマップを使い、Source Tickで指定したカットオフ変更を抜粋内の音声フレームに換算する。6/8に入る位置とカットオフの切り替えが同じフレームにあることを、処理前後のピークとRMSの図で比較できる。": "El mapa de tempo convierte los cambios de corte de Source Tick a tramas de audio del fragmento. El gráfico comparativo de picos y RMS muestra que la entrada en 6/8 y el corte coinciden en la misma trama.",
   "Measure a cutoff plan": "Medir un plan de cortes",
   "The standalone cutoff plan example plots measured peak and RMS levels on both sides of the processing step and marks the exact change frames. On Windows, different rendering block lengths produced the same SVG.": "El ejemplo independiente dibuja los niveles de pico y RMS medidos antes y después del proceso y marca las tramas exactas de cada cambio. En Windows, distintos tamaños de bloque produjeron el mismo SVG.",
   "WAVのカットオフ変更前後を実測して図にする": "Dibujar el efecto medido de los cambios de corte de un WAV",

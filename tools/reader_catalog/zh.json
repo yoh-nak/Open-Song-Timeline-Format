@@ -1,4 +1,8 @@
 {
+  "Compare a filter scheduled in Score time": "按乐曲位置设置滤波并比较效果",
+  "The audition client can measure the same temporary mix before and after a low-pass plan scheduled by Source Tick. The mixed-meter example marks the 6/8 entrance and first cutoff at frame 102857.": "试听客户端可以对同一个临时混音执行按 Source Tick 编排的低通计划，并比较处理前后的测量结果。变拍示例在第 102857 帧标记 6/8 拍的入口和首次截止频率切换。",
+  "スコア上のカットオフ変更を試聴の計測図に重ねる": "在试听图中标出按乐曲位置设置的截止频率切换",
+  "テンポマップを使い、Source Tickで指定したカットオフ変更を抜粋内の音声フレームに換算する。6/8に入る位置とカットオフの切り替えが同じフレームにあることを、処理前後のピークとRMSの図で比較できる。": "速度图将以 Source Tick 指定的截止频率切换换算成片段内的音频帧。处理前后的峰值和 RMS 图显示，切换到 6/8 拍和截止频率变化发生在同一帧。",
   "Measure a cutoff plan": "测量截止频率计划",
   "The standalone cutoff plan example plots measured peak and RMS levels on both sides of the processing step and marks the exact change frames. On Windows, different rendering block lengths produced the same SVG.": "独立示例绘制处理前后的实测峰值和 RMS，并标出切换的确切帧。Windows 上使用不同处理块长度生成的 SVG 完全一致。",
   "WAVのカットオフ変更前後を実測して図にする": "绘制 WAV 截止频率切换的实测效果",
