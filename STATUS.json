@@ -1,4 +1,18 @@
 {
+  "toolsEditingStdioAdapterScriptEvidence": {
+    "status": "editing-profile-stdio-adapter-entry-script-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "91fcf363c98aad9247cb0ad9018c10e501fdd6e8",
+    "source": [
+      "examples/sdk/tools-editing/check.py",
+      ".github/workflows/sdk-distribution.yml",
+      "examples/sdk/tools-editing/README.md"
+    ],
+    "verification": "Windows ran 58 paired cases (116 outcomes) and independently rechecked all retained evidence. The recorded digest matched the Python adapter entry script; a changed script and a missing digest were refused when explicitly requested. Older evidence still verified with the option omitted.",
+    "documentation": "Four-language Tools Editing Profile walkthrough and coverage describe how to name and verify the entry script.",
+    "pending": "Hosted Windows and Ubuntu produced the prior source-bound standard-I/O artifacts in run 48097763368. The new entry-script checks, hosted macOS and three-platform replay are pending. Formal release held.",
+    "next": "Check Windows and Ubuntu entry-script evidence in the new distribution run and the offline matrix replay once macOS supplies its artifact."
+  },
   "toolsEditingStdioWindowsEvidence": {
     "status": "editing-profile-stdio-windows-verified-with-source-bound-evidence",
     "branch": "develop",

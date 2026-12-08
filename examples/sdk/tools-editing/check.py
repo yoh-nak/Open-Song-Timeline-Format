@@ -377,7 +377,8 @@ def retain_artifacts(root, target, inputs, rows):
 
 
 def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False,
-                    require_undo_conflict=False, require_sqlite_checkpoint=False, *, source_commit=None):
+                    require_undo_conflict=False, require_sqlite_checkpoint=False, *, source_commit=None,
+                    adapter_script=None):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
@@ -397,6 +398,11 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     assert type(undo_conflict) is bool and (native or undo_conflict or not require_undo_conflict), "The report needs stale Undo evidence"
     adapter = report["adapterExecutableSha256"] is not None
     assert not adapter or report["adapterBuild"]
+    if adapter_script is not None:
+        assert adapter, "The report needs an external host adapter"
+        assert report.get("adapterScriptSha256") == sha256(adapter_script.read_bytes()), (
+            "Recorded adapter script differs from the supplied file"
+        )
     sqlite_checkpoint = report.get("sqliteCheckpointEvidence", False)
     assert type(sqlite_checkpoint) is bool and (sqlite_checkpoint or not require_sqlite_checkpoint), "The report needs SQLite checkpoint evidence"
     assert not sqlite_checkpoint or (adapter and not native), "Expected a standard-I/O SQLite adapter report"
@@ -444,6 +450,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vst3", nargs=2, type=Path, metavar=("LOADER", "MODULE"))
     parser.add_argument("--host-adapter", type=Path, metavar="EXECUTABLE")
+    parser.add_argument("--adapter-script", type=Path, metavar="SCRIPT",
+                        help="Run this script as the adapter's first argument and record its SHA-256, or check it on replay")
     parser.add_argument("--adapter-arg", action="append", default=[])
     parser.add_argument("--host-build", help="Name and version of the implementation under test")
     parser.add_argument("--evidence", type=Path, help="Write a new evidence JSON file after all cases pass")
@@ -468,13 +476,17 @@ def main():
         parser.error("Live --artifacts requires --evidence and a new destination directory.")
     if args.host_adapter and not (args.host_build and args.evidence):
         parser.error("--host-adapter requires --host-build and --evidence.")
+    if args.adapter_script is not None and not (args.host_adapter or args.verify_evidence):
+        parser.error("--adapter-script requires --host-adapter or --verify-evidence.")
     if args.require_sqlite_checkpoint and not args.verify_evidence and (not args.host_adapter or args.vst3 or not args.artifacts):
         parser.error("Live --require-sqlite-checkpoint needs a standard-I/O host adapter and --artifacts.")
     if not args.host_adapter and (args.adapter_arg or args.host_build):
         parser.error("--adapter-arg and --host-build require --host-adapter.")
     if args.evidence and args.evidence.exists():
         parser.error("The evidence file must not already exist.")
-    adapter = (args.host_adapter.resolve(strict=True), *args.adapter_arg) if args.host_adapter else None
+    script = args.adapter_script.resolve(strict=True) if args.adapter_script is not None else None
+    script_args = (script,) if script is not None else ()
+    adapter = (args.host_adapter.resolve(strict=True), *script_args, *args.adapter_arg) if args.host_adapter else None
     native = tuple(path.resolve(strict=True) for path in args.vst3) if args.vst3 else None
     core = json.loads((DEMO / "a-path-into-the-chorus.ostf").read_bytes())
     # Use the demo's exact notes and chords, with lyric editing dependencies excluded.
@@ -488,12 +500,14 @@ def main():
     if args.verify_evidence:
         count = verify_evidence(args.verify_evidence, args.artifacts, core, edited, demo,
                                 args.require_preview, args.require_preview_apply, args.require_undo_conflict,
-                                args.require_sqlite_checkpoint, source_commit=args.source_commit)
+                                args.require_sqlite_checkpoint, source_commit=args.source_commit, adapter_script=script)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
     input_identities = {}
     inputs = {}
+    adapter_digest = sha256(adapter[0].read_bytes()) if adapter else None
+    script_digest = sha256(script.read_bytes()) if script is not None else None
     with TemporaryDirectory(prefix="ostf-tools-editing-") as directory:
         # The OS temporary path can have an alias, such as /var on macOS.
         root = Path(directory).resolve(strict=True)
@@ -508,6 +522,10 @@ def main():
             base, concurrent = inputs[extension]
             rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
                                  args.require_sqlite_checkpoint))
+        if adapter is not None and sha256(adapter[0].read_bytes()) != adapter_digest:
+            raise ValueError("The adapter executable changed during the run.")
+        if script is not None and sha256(script.read_bytes()) != script_digest:
+            raise ValueError("The adapter script changed during the run.")
         if args.artifacts:
             retain_artifacts(root, args.artifacts, inputs, rows)
     tool_sha256 = sha256((native[1] if native else HERE / "tool.mjs").read_bytes())
@@ -525,7 +543,8 @@ def main():
                 "loaderSha256": sha256(native[0].read_bytes()) if native else None,
                 "checkerSha256": sha256(Path(__file__).read_bytes()),
                 "adapterBuild": args.host_build,
-                "adapterExecutableSha256": sha256(adapter[0].read_bytes()) if adapter else None,
+                "adapterExecutableSha256": adapter_digest,
+                **({"adapterScriptSha256": script_digest} if script_digest is not None else {}),
                 **({"sourceCommit": args.source_commit} if args.source_commit is not None else {}),
                 "inputs": input_identities,
                 "cases": rows,

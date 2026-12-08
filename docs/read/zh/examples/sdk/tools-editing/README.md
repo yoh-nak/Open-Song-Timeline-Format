@@ -1167,6 +1167,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 创建或验证报告时可通过 --source-commit 指定完整的 Git 提交 SHA。重放检查提交和验证脚本的哈希，在标准输入输出模式下还核对 JavaScript 工具的哈希。省略该选项仍可核对早期报告。
 
+若宿主通过脚本运行，可用 --host-adapter 指定解释器，并用 --adapter-script 指定入口脚本。脚本是解释器的第一个参数，之后是适配器参数。报告记录这两个文件的哈希。重放时再次传入 --adapter-script 即可核对脚本。验证没有脚本哈希的早期证据时可省略此选项。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

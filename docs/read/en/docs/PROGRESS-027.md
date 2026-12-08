@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2673
+[All entries](PROGRESS.md) · 2601–2674
+
+<a id="標準入出力の証跡にホストの起動スクリプトを結び付ける"></a>
+## Bind standard-I/O evidence to the host entry script
+
+The checker can record the SHA-256 of the entry script passed to the external host executable. Offline verification can check the supplied script against that record.
 
 <a id="windowsをediting-profileの標準入出力検証に加える"></a>
 ## Add Windows to standard-I/O Editing Profile checks

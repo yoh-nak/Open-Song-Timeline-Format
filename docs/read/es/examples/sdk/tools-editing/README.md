@@ -1167,6 +1167,8 @@ Uso `--require-sqlite-checkpoint` con el adaptador de referencia y `--artifacts`
 
 Usa el SHA completo del commit de Git con --source-commit para crear o verificar un informe. La reproducción comprueba el commit y el hash del verificador y, en la entrada y salida estándar, el hash de la herramienta de JavaScript. Los informes anteriores se pueden comprobar omitiendo la opción.
 
+Para un anfitrión basado en un script, indica el archivo de entrada con --adapter-script y el intérprete con --host-adapter. El script es el primer argumento del intérprete y los argumentos del adaptador van después. El informe registra el hash de ambos archivos. Para comprobar el script al reproducir, vuelve a indicar --adapter-script. Omite la opción para verificar evidencia anterior sin el hash del script.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

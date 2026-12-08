@@ -1167,6 +1167,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 新しい検証記録の作成時や再検証時に --source-commit で完全なGitコミットSHAを指定できます。再検証ではコミットと検証スクリプトのハッシュ、標準入出力ではJavaScriptの参考Toolのハッシュも照合します。コミット記録がない従来の証跡は、このオプションを省略して照合できます。
 
+スクリプトで起動するホストには、--host-adapter でインタープリターを、--adapter-script で起動ファイルを指定します。スクリプトはインタープリターの最初の引数になり、アダプター用の引数が後に続きます。証跡には両方のファイルのハッシュが入ります。再検証でスクリプトを照合するときも --adapter-script を指定します。スクリプトのハッシュがない従来の証跡を照合するときは、このオプションを省略します。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

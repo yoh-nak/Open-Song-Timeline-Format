@@ -1116,6 +1116,8 @@ Use `--require-sqlite-checkpoint` with that reference adapter and `--artifacts` 
 
 Pass the full Git commit SHA with --source-commit for a new report or to verify one. Replay checks the reported commit and the checker digest and, for standard I/O, the JavaScript fixture digest. Earlier evidence without a recorded commit can still be checked by omitting this option.
 
+For a scripted host, pass its entry file with --adapter-script and the interpreter with --host-adapter. The script is the interpreter’s first argument and any adapter arguments follow it. The report hashes both files. To compare the script on replay, pass --adapter-script again. Omit it when replaying older evidence that has no script digest.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

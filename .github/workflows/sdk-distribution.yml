@@ -43,7 +43,7 @@ jobs:
           $adapter = (Resolve-Path 'examples/sdk/tools-editing/host.py').Path
           & $python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict `
             --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
-            --host-adapter $python --adapter-arg $adapter `
+            --host-adapter $python --adapter-script $adapter `
             --adapter-arg=--sqlite --host-build 'Python SQLite SDK reference adapter (fixture)' `
             --evidence (Join-Path $evidence.FullName 'report.json') --artifacts (Join-Path $evidence.FullName 'exports')
       - name: Replay the retained files on this runner
@@ -54,6 +54,7 @@ jobs:
           $evidence = Join-Path $env:RUNNER_TEMP 'editing-profile-stdio'
           python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict `
             --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
+            --adapter-script examples/sdk/tools-editing/host.py `
             --verify-evidence (Join-Path $evidence 'report.json') --artifacts (Join-Path $evidence 'exports')
       - uses: actions/upload-artifact@v4
         with:
@@ -95,6 +96,7 @@ jobs:
           PY
             python "$checker" --require-preview --require-preview-apply --require-undo-conflict \
               --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
+              --adapter-script examples/sdk/tools-editing/host.py \
               --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
           done
 

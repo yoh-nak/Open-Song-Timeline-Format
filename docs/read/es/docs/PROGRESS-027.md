@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2673
+[Todos los registros](PROGRESS.md) · 2601–2674
+
+<a id="標準入出力の証跡にホストの起動スクリプトを結び付ける"></a>
+## Vincular la evidencia de entrada y salida estándar al script del anfitrión
+
+El verificador puede registrar el SHA-256 del script que se pasa al ejecutable del anfitrión. La comprobación sin conexión coteja el script proporcionado con ese registro.
 
 <a id="windowsをediting-profileの標準入出力検証に加える"></a>
 ## Añadir Windows a la verificación del perfil de edición por entrada y salida estándar

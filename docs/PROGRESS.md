@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 標準入出力の証跡にホストの起動スクリプトを結び付ける
+
+検証ツールで、外部ホストの実行ファイルに渡すスクリプトを明示し、そのSHA-256を証跡に記録できるようにした。オフライン検証でも指定したスクリプトを照合する。
+
 ## WindowsをEditing Profileの標準入出力検証に加える
 
 プレビュー、適用、UndoとSQLite保存を確認する標準入出力の配布検証にWindowsを追加した。保存した証跡はGitコミット、検証スクリプト、ツールの識別情報も照合できる。

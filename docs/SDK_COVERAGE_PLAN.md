@@ -430,6 +430,8 @@ The opt-in Editing Profile preview-to-Apply cases record the candidate and worki
 
 SDK distribution CI includes Linux, Windows and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks all three reports and exports offline.
 
+Editing Profile standard-I/O evidence can identify the launched adapter script as well as the interpreter executable. Distribution replay checks the Python reference adapter script against the captured digest.
+
 The standard-I/O Editing Profile runner also accepts an external host adapter and gives it the fixture Tool entry point. SDK distribution CI uses this entry point to launch the Python reference adapter and retains its saved project and Undo observations for offline replay.
 
 An optional standard-I/O case publishes a competing project after the Tool edit is saved and reopened. The checker verifies that stale Undo preserves the newer project and the reported Undo depth. Both Core and OSTFP are covered in the portable CI matrix.
