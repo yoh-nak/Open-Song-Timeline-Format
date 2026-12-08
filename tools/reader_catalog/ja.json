@@ -1,4 +1,6 @@
 {
+  "Listen after the saved fader and pan": "保存済みフェーダーとパンを反映して試聴する",
+  "An optional post-fader preview applies the saved static channel gain and pan after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "ポストフェーダー試聴では、デバイスゲインの後、PCM24への変換前に保存済みの固定チャンネル音量とパンを適用する。ステレオはリニアバランスを使い、モノラルは中央のパンを要求する。",
   "Mix native clips before the track device": "同じトラックのクリップを重ねてからゲインを適用する",
   "The Audio Track preview sums ordinary native clips with their individual source phases, gains and fades in floating point. A single saved device gain stage processes the sum, including the silent gaps, before PCM24 export.": "Audio Trackの試聴では、通常のネイティブクリップをそれぞれの補間位相、音量、フェードで処理し、浮動小数点で合算する。無音の隙間を含めて保存済みデバイスのゲインを1段適用し、PCM24に書き出す。",
   "Stop at the earlier clip or source endpoint": "タイムラインと素材のうち先に終わる位置で止める",

@@ -664,6 +664,8 @@ The native clip export ends at the earlier of the timeline boundary and the end 
 
 The Audio Track preview sums ordinary native clips with their individual source phases, gains and fades in floating point. A single saved device gain stage processes the sum, including the silent gaps, before PCM24 export. [Mix native clips before the track device](MUSIC_GENERATION_ENGINE.md#mix-native-clips-before-the-track-device)
 
+An optional post-fader preview applies the saved static channel gain and pan after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan. [Listen after the saved fader and pan](MUSIC_GENERATION_ENGINE.md#listen-after-the-saved-fader-and-pan)
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../examples/sdk/render-phrase-excerpt-mcp.py)

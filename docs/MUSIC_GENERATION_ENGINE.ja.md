@@ -563,6 +563,16 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-mix.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --library SHARED_LIBRARY --output-wav recording-track.wav
 ```
 
+<a id="listen-after-the-saved-fader-and-pan"></a>
+
+### 保存済みフェーダーとパンを反映して試聴する
+
+`--post-fader` を追加すると、デバイス処理の後に、Audio Trackに保存されたフェーダー音量とパンを適用します。既定はプリフェーダーです。ステレオ試聴にはリニアバランスを使います。この例では、フェーダーの −6.02 dB で左右とも半分になり、右寄りのパン +0.5 で左だけがさらに半分になります。デバイス直後の信号に対して左は4分の1、右は2分の1です。PCMへの変換と上限処理はWAVを書き出すときに行います。 [フェーダーとパンのサンプル](../examples/sdk/portable-gain-audio-track-controls.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-controls.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --post-fader --library SHARED_LIBRARY --output-wav recording-post-fader.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

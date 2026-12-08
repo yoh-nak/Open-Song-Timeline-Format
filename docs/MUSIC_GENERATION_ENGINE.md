@@ -553,6 +553,16 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-mix.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --library SHARED_LIBRARY --output-wav recording-track.wav
 ```
 
+<a id="listen-after-the-saved-fader-and-pan"></a>
+
+### Listen after the saved fader and pan
+
+Add `--post-fader` to apply the Audio Track’s saved fader and pan after the device stage. The default export remains pre-fader. The stereo preview uses linear balance. In the example, the fader at −6.02 dB halves both channels and pan +0.5 halves the left again. The result is one-quarter of the left and one-half of the right signal at the device output. PCM limiting occurs when writing the WAV. [Fader and pan example](../examples/sdk/portable-gain-audio-track-controls.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-controls.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --post-fader --library SHARED_LIBRARY --output-wav recording-post-fader.wav
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

@@ -253,7 +253,7 @@ def add_audio_crop(block, block_start, block_end, clip_start, clip_end, samples,
             block[start + channel] += (first + (second - first) * phase) * gain / scale
 
 
-def write_gain_audio(library, destination, plan, timeline_start, width, contributions):
+def write_gain_audio(library, destination, plan, timeline_start, width, contributions, *, channel_gains=None):
     helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
     sys.path.insert(0, str(helpers))
     from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, new_pcm24_wav, write_pcm16_samples, write_pcm24_samples
@@ -271,7 +271,10 @@ def write_gain_audio(library, destination, plan, timeline_start, width, contribu
                     add_audio_crop(mixed, start, stop, clip_start, clip_end, samples, source_width, channels, phase, level)
                 block = array("f", mixed)
                 processor.process(block)
-                write_samples(output, block)
+                final_samples = block if channel_gains is None else [
+                    sample * channel_gains[index % channels] for index, sample in enumerate(block)
+                ]
+                write_samples(output, final_samples)
     result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": frames, "outputFrames": frames,
               "tailFrames": 0, "initialGain": plan["initialGain"], "eventCount": len(plan["events"])}
     return result if width == 2 else result | {"sampleBits": 24}
@@ -311,7 +314,7 @@ def render_audio_region_gain(archive, lane_id, region_id, library, destination, 
             "sourceInterpolationPhase": str(phase), "gainPlan": plan, "audioResult": result}
 
 
-def render_audio_track_gain(archive, lane_id, channel_id, library, destination, source_ticks):
+def render_audio_track_gain(archive, lane_id, channel_id, library, destination, source_ticks, *, post_fader=False):
     project = open_gain_project(archive)
     first, last = source_ticks
     plan = compile_gain_plan(project, lane_id, first, last, audio_channel_id=channel_id)
@@ -319,6 +322,19 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
     if plan["frames"] * channels * 3 > LIMITS.max_expanded_bytes:
         raise ValueError("The requested Audio Track output exceeds the WAV byte limit.")
     production = read_gain_document(project, "productionSession")
+    channel_gains = None
+    tap = {"tapPoint": "preFader"}
+    if post_fader:
+        channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
+        if any(lane["target"].get("channelId") == channel_id and lane["target"]["kind"] == "channel"
+               for lane in production.get("automation", [])):
+            raise ValueError("Post-fader preview requires static Audio Track gain, pan and mute.")
+        gain_db, pan = channel["gainDb"], channel["pan"]
+        if channels == 1 and pan != 0:
+            raise ValueError("Post-fader preview requires centered mono or uses linear balance on stereo tracks.")
+        gain = 10 ** (gain_db / 20)
+        channel_gains = (gain,) if channels == 1 else (gain * (1 - max(0, pan)), gain * (1 + min(0, pan)))
+        tap = {"tapPoint": "postFader", "channelGainDb": gain_db, "channelPan": pan}
     if production.get("audioModel") or any(group["channelId"] == channel_id
                                           for group in production.get("audioTakeGroups", [])):
         raise ValueError("Audio Track preview requires ordinary native regions without Audio Model or Take Groups.")
@@ -354,9 +370,9 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
         remaining_bytes -= len(samples)
         contributions.append((first_frame, end_frame, samples, width, float(phase), level))
         rendered_ids.append(placement.region_id)
-    result = write_gain_audio(library, destination, plan, timeline_start, 3, contributions)
+    result = write_gain_audio(library, destination, plan, timeline_start, 3, contributions, channel_gains=channel_gains)
     return {"channelId": channel_id, "audioRegionIds": rendered_ids, "timelineStartFrame": timeline_start,
-            "timelineEndFrame": timeline_end, "gainPlan": plan, "audioResult": result}
+            "timelineEndFrame": timeline_end, "gainPlan": plan, "audioResult": result} | tap
 
 
 def main():
@@ -368,10 +384,13 @@ def main():
                         help="Half-open Source Tick range. With an Audio Region, defaults to the whole clip.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--audio-region-id", help="Render the bound native Audio Region's saved crop through the gain lane.")
-    mode.add_argument("--audio-track-id", help="Render native clips on this Production Audio Track channel ID before fader.")
+    mode.add_argument("--audio-track-id", help="Render native clips on this Production Audio Track channel ID.")
+    parser.add_argument("--post-fader", action="store_true", help="Apply saved Audio Track gain and pan after its gain device.")
     parser.add_argument("--library", type=Path, help="Installed Portable DSP C shared library for audio rendering.")
     parser.add_argument("--output-wav", type=Path, help="New WAV for the processed audio.")
     args = parser.parse_args()
+    if args.post_fader and args.audio_track_id is None:
+        parser.error("--post-fader requires --audio-track-id")
     if args.audio_region_id is not None:
         if args.library is None or args.output_wav is None or args.track_id is not None:
             parser.error("--audio-region-id requires --library and --output-wav and excludes --track-id")
@@ -390,7 +409,7 @@ def main():
                                               args.output_wav, source_ticks=args.source_ticks)
         elif args.audio_track_id is not None:
             result = render_audio_track_gain(archive, args.lane_id, args.audio_track_id, args.library, args.output_wav,
-                                             args.source_ticks)
+                                             args.source_ticks, post_fader=args.post_fader)
         else:
             result = prepare_gain_plan(archive, args.lane_id, *args.source_ticks, track_id=args.track_id)
     except (OSError, ValueError, SdkError, RuntimeError, MemoryError, EOFError, wave.Error) as error:

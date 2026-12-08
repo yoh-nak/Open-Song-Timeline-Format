@@ -1,4 +1,8 @@
 {
+  "Listen after the saved fader and pan": "试听应用已保存推子和声像后的输出",
+  "An optional post-fader preview applies the saved static channel gain and pan after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "可选的推子后试听在设备增益之后、转换为 PCM24 之前应用保存的静态声道增益和声像。立体声采用线性平衡，单声道要求声像居中。",
+  "保存済みのフェーダー音量とパンを反映して試聴する": "试听已保存的推子和声像",
+  "オーディオトラックのデバイス処理後に、保存済みのフェーダー音量とパンを適用できるようにした。フェーダー前でPCMの上限を超えるサンプルも浮動小数点で後段へ渡し、WAVを書き出す段階でPCMに変換する。": "在音频轨道设备处理之后应用已保存的推子和声像。推子前超过 PCM 上限的采样以浮点数传递到后续阶段，写入 WAV 时才转换为 PCM。",
   "Mix native clips before the track device": "先混合原生片段，再处理轨道设备",
   "The Audio Track preview sums ordinary native clips with their individual source phases, gains and fades in floating point. A single saved device gain stage processes the sum, including the silent gaps, before PCM24 export.": "音频轨道试听按各片段的素材插值相位、增益和淡化，以浮点数混合普通原生片段。保存的一级设备增益会处理混音及静音空隙，然后导出 PCM24。",
   "同じオーディオトラックのクリップを重ねて試聴する": "在同一音频轨道上试听多个片段",

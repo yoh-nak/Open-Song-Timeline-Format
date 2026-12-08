@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2559
+[All entries](PROGRESS.md) · 2501–2560
+
+<a id="保存済みのフェーダー音量とパンを反映して試聴する"></a>
+## Audition the saved fader and pan
+
+Applied the saved fader and pan after the Audio Track device. Samples above the PCM limit at the pre-fader stage stay in floating point until WAV export.
 
 <a id="同じオーディオトラックのクリップを重ねて試聴する"></a>
 ## Audition clips together on one Audio Track

@@ -28,7 +28,7 @@ def encode(value):
 
 
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
-                 region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False):
+                 region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -113,8 +113,15 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
             manifest["projectId"] = "portable-gain-audio-track-mix"
             manifest["title"] = "Overlapping clips and a gap before a saved device gain lane"
             template = production["audioRegions"][0]
+            overlap_gain_db = 12.041199826559248
+            if track_controls is not None:
+                manifest["projectId"] = "portable-gain-audio-track-controls"
+                manifest["title"] = "An Audio Track with a saved fader and rightward stereo balance"
+                channel = next(row for row in production["channels"] if row["id"] == template["channelId"])
+                channel["gainDb"], channel["pan"] = track_controls
+                overlap_gain_db = 15.563025007672874
             production["audioRegions"].extend([
-                template | {"id": "overlap", "startTick": 14, "gainDb": 12.041199826559248, "fadeInTicks": 4},
+                template | {"id": "overlap", "startTick": 14, "gainDb": overlap_gain_db, "fadeInTicks": 4},
                 template | {"id": "after-gap", "startTick": 35, "durationTicks": 7, "gainDb": 0},
                 template | {"id": "muted-on-track", "startTick": 28, "mute": True},
             ])
@@ -558,8 +565,8 @@ def check_audio_track_gain(library, directory, lane):
     original = project.read_bytes()
     assert original == make_fixture(region_start=7, region_gain_db=6.020599913279624, track_mix=True)
 
-    def command(channel, first, last, output):
-        return [sys.executable, HERE / "plan-portable-gain.py", project, lane, "--audio-track-id", channel,
+    def command(channel, first, last, output, source=project):
+        return [sys.executable, HERE / "plan-portable-gain.py", source, lane, "--audio-track-id", channel,
                 "--source-ticks", str(first), str(last), "--library", library, "--output-wav", output]
 
     def samples(wav_path, frames):
@@ -596,6 +603,48 @@ def check_audio_track_gain(library, directory, lane):
     assert denied.returncode and b"must belong to the selected Audio Track" in denied.stderr, denied
     assert not no_match.exists() and project.read_bytes() == original
     print("The Audio Track mixed overlapping clips before device gain, preserved a 375-frame gap, and matched the 750-frame slice.")
+
+    centered = directory / "mix-centered-post.wav"
+    centered_report = json.loads(subprocess.check_output([
+        *command("recording-track", 0, 42, centered), "--post-fader",
+    ], timeout=40))
+    assert centered_report["tapPoint"] == "postFader" and centered_report["channelPan"] == 0
+    assert centered.read_bytes() == output.read_bytes()
+
+    controlled = HERE / "portable-gain-audio-track-controls.ostfp"
+    controlled_original = controlled.read_bytes()
+    controls = (-6.020599913279624, 0.5)
+    assert controlled_original == make_fixture(region_start=7, region_gain_db=6.020599913279624, track_mix=True,
+                                                track_controls=controls)
+    pre, post = directory / "controlled-pre.wav", directory / "controlled-post.wav"
+    pre_report = json.loads(subprocess.check_output(command("recording-track", 0, 42, pre, controlled), timeout=40))
+    post_report = json.loads(subprocess.check_output([
+        *command("recording-track", 0, 42, post, controlled), "--post-fader",
+    ], timeout=40))
+    assert pre_report["tapPoint"] == "preFader" and post_report["tapPoint"] == "postFader"
+    assert (post_report["channelGainDb"], post_report["channelPan"]) == controls
+    assert post_report["gainPlan"] == pre_report["gainPlan"]
+    before, after = samples(pre, 2250), samples(post, 2250)
+    for frame in range(2250):
+        tick = Fraction(frame * 7, 375)
+        mix = 2 if 375 <= frame < 1125 else 0
+        if 750 <= frame < 1500:
+            mix += 6 * min(1, (tick - 14) / 4)
+        if 1875 <= frame < 2250:
+            mix += 1
+        gain = Fraction(1, 4) if frame < 750 else Fraction(5, 8) if frame < 1125 else 1
+        dry = (256 * 4096 * mix * gain, 256 * -8192 * mix * gain)
+        expected_pre = [max(-8388608, min(8388607, value)) for value in dry]
+        expected_post = (dry[0] / 4, dry[1] / 2)
+        for output_samples, expected in ((before, expected_pre), (after, expected_post)):
+            assert all(abs(value - sample) <= 1 for value, sample in
+                       zip(output_samples[2 * frame:2 * frame + 2], expected, strict=True)), frame
+    assert before[2 * 1200 + 1] == -8388608 and after[2 * 1200 + 1] == -6291456
+    post_selection = directory / "controlled-post-selection.wav"
+    subprocess.check_output([*command("recording-track", 10, 24, post_selection, controlled), "--post-fader"], timeout=40)
+    assert samples(post_selection, 750) == after[2 * 536:2 * 1286]
+    assert controlled.read_bytes() == controlled_original
+    print("Post-fader PCM24 matched static stereo balance, centered parity and the 750-frame slice without pre-fader clipping.")
 
 
 def check(library, inspector):

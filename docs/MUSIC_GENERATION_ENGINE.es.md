@@ -530,6 +530,16 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-mix.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --library SHARED_LIBRARY --output-wav recording-track.wav
 ```
 
+<a id="listen-after-the-saved-fader-and-pan"></a>
+
+### Escuchar después del fader y la panoramización guardados
+
+Añade `--post-fader` para aplicar el fader y la panoramización de la pista después del dispositivo. La exportación predeterminada es prefader. La escucha estéreo usa balance lineal. En el ejemplo, el fader de −6,02 dB reduce a la mitad ambos canales y la panoramización +0,5 vuelve a reducir el izquierdo a la mitad. La señal de salida del dispositivo queda a un cuarto en el canal izquierdo y a la mitad en el derecho. El límite PCM se aplica al escribir el WAV. [Ejemplo de fader y panoramización](../examples/sdk/portable-gain-audio-track-controls.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-controls.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --post-fader --library SHARED_LIBRARY --output-wav recording-post-fader.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

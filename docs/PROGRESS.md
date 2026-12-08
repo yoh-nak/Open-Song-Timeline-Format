@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みのフェーダー音量とパンを反映して試聴する
+
+オーディオトラックのデバイス処理後に、保存済みのフェーダー音量とパンを適用できるようにした。フェーダー前でPCMの上限を超えるサンプルも浮動小数点で後段へ渡し、WAVを書き出す段階でPCMに変換する。
+
 ## 同じオーディオトラックのクリップを重ねて試聴する
 
 複数のネイティブクリップを合算してから保存済みのトラックデバイスのゲインを適用し、PCM24で書き出した。重なりと375フレームの無音を含む出力2250フレームを独立計算と照合した。750フレームの区間出力も全体の対応部分と一致した。

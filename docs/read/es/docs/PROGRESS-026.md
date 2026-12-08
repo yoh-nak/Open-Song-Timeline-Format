@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2559
+[Todos los registros](PROGRESS.md) · 2501–2560
+
+<a id="保存済みのフェーダー音量とパンを反映して試聴する"></a>
+## Escuchar el fader y la panoramización guardados
+
+Se aplicaron el fader y la panoramización guardados después del dispositivo de pista. Las muestras que superan el límite PCM en la etapa prefader se mantienen en coma flotante hasta exportar el WAV.
 
 <a id="同じオーディオトラックのクリップを重ねて試聴する"></a>
 ## Escuchar varios clips juntos en una pista de audio

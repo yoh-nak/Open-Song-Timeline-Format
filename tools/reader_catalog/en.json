@@ -1,4 +1,6 @@
 {
+  "保存済みのフェーダー音量とパンを反映して試聴する": "Audition the saved fader and pan",
+  "オーディオトラックのデバイス処理後に、保存済みのフェーダー音量とパンを適用できるようにした。フェーダー前でPCMの上限を超えるサンプルも浮動小数点で後段へ渡し、WAVを書き出す段階でPCMに変換する。": "Applied the saved fader and pan after the Audio Track device. Samples above the PCM limit at the pre-fader stage stay in floating point until WAV export.",
   "同じオーディオトラックのクリップを重ねて試聴する": "Audition clips together on one Audio Track",
   "複数のネイティブクリップを合算してから保存済みのトラックデバイスのゲインを適用し、PCM24で書き出した。重なりと375フレームの無音を含む出力2250フレームを独立計算と照合した。750フレームの区間出力も全体の対応部分と一致した。": "Summed the native clips in floating point before applying the saved track device gain and writing PCM24. An independent calculation checked all 2250 output frames, including the overlap and a 375-frame gap. The 750-frame selection matched that section of the full render.",
   "タイムラインが先に終わるクリップを696フレーム、素材の切り出し範囲が先に終わるクリップを750フレーム書き出した。両方を独立計算と照合し、区間が素材の終点をまたぐ場合も同じ位置で止まることを確認した。": "Exported 696 frames when the timeline ended first and 750 when the source crop ended first. Both were checked against an independent calculation. A selection crossing the source boundary stopped at the same frame.",

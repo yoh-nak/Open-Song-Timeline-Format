@@ -530,6 +530,16 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-mix.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --library SHARED_LIBRARY --output-wav recording-track.wav
 ```
 
+<a id="listen-after-the-saved-fader-and-pan"></a>
+
+### 试听应用已保存推子和声像后的输出
+
+添加 `--post-fader`，即可在设备处理之后应用音频轨道保存的推子增益与声像。默认导出为推子前信号。立体声试听采用线性平衡。本例中，−6.02 dB 的推子使左右声道减半，+0.5 的声像再将左声道减半。因此，相对设备输出，左声道为四分之一，右声道为二分之一。PCM 限幅在写入 WAV 时应用。 [推子和声像示例](../examples/sdk/portable-gain-audio-track-controls.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-controls.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --post-fader --library SHARED_LIBRARY --output-wav recording-post-fader.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

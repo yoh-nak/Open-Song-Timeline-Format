@@ -1,4 +1,8 @@
 {
+  "Listen after the saved fader and pan": "Escuchar después del fader y la panoramización guardados",
+  "An optional post-fader preview applies the saved static channel gain and pan after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "La escucha posfader opcional aplica la ganancia y la panoramización estáticas del canal tras la ganancia del dispositivo y antes de convertir a PCM24. En estéreo usa balance lineal y en mono requiere panoramización centrada.",
+  "保存済みのフェーダー音量とパンを反映して試聴する": "Escuchar el fader y la panoramización guardados",
+  "オーディオトラックのデバイス処理後に、保存済みのフェーダー音量とパンを適用できるようにした。フェーダー前でPCMの上限を超えるサンプルも浮動小数点で後段へ渡し、WAVを書き出す段階でPCMに変換する。": "Se aplicaron el fader y la panoramización guardados después del dispositivo de pista. Las muestras que superan el límite PCM en la etapa prefader se mantienen en coma flotante hasta exportar el WAV.",
   "Mix native clips before the track device": "Mezclar clips nativos antes del dispositivo de pista",
   "The Audio Track preview sums ordinary native clips with their individual source phases, gains and fades in floating point. A single saved device gain stage processes the sum, including the silent gaps, before PCM24 export.": "La escucha de una pista de audio suma en coma flotante los clips nativos ordinarios con sus respectivas fases de interpolación, niveles y fundidos. Una etapa de ganancia guardada procesa la suma, incluidos los huecos en silencio, antes de exportar a PCM24.",
   "同じオーディオトラックのクリップを重ねて試聴する": "Escuchar varios clips juntos en una pista de audio",

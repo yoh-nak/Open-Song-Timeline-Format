@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAudioTrackPostFader": {
+    "status": "static-audio-track-post-fader-gain-and-pan-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "3b5a350c4b53eb6a6d4cb08062ca4e34f1b3c8e1",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-audio-track-controls.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows verified all 2250 stereo PCM24 frames against an independent calculation for both taps. The saved -6.020599913279624 dB fader and +0.5 pan made the left one-quarter and right one-half of the unquantized device output. A sample clipped to -8388608 at the pre-fader WAV export and was -6291456 after the fader. Centered unity produced byte-identical WAVs and the 750-frame post-fader selection matched the full render. JavaScript validation accepted the fixture with zero diagnostics.",
+    "priorCI": "Run 47981641964 passed Portable DSP standalone, Windows/macOS WAV, and Ubuntu/Windows/macOS distribution.",
+    "pending": "Hosted checks of the post-fader preview are pending. This reference supports static controls, with linear balance for stereo and centered mono. Formal release held.",
+    "next": "Verify hosted results. Then use saved channel gain, pan and mute automation for the post-fader preview, retaining the device-only pre-fader path. Review the bounded Production automation evaluation and existing linear-pan and step-mute detector witnesses before adding a tempo-change fixture."
+  },
   "savedPortableGainAudioTrackMix": {
     "status": "native-track-overlap-and-gap-before-device-gain-verified-on-windows",
     "branch": "develop",
