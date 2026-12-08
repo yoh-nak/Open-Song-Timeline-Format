@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectChainPreview": {
+    "status": "complete-authorized-effect-chain-reorder-preview-verified",
+    "branch": "develop",
+    "baseCommit": "59169c1a578ef8753ce1e414f728e58055eac064",
+    "source": ["examples/sdk/tools-editing/effect_chain_reorder.py", "examples/sdk/tools-editing/effect-chain-preview.schema.json", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/check_global_mix_batch_transport.py", "examples/sdk/tools-editing/test_global_mix_inventory.py"],
+    "verification": "Twenty-seven unit tests passed. The reorder case exchanged two fixture effect IDs without editing the live chain. It rejected stale orders and revisions, another project, mismatched sets, duplicate IDs and partial visibility. The Windows VST3 and CLAP pipe and MCP tests discovered the same preview schema and returned unchanged for the current authorized order with both in-memory and saved hosts.",
+    "pending": "The reorder proposal is a read-only draft reference contract. It is not advertised as an operation that can be applied. Native effect-chain writes, AU, independent DAWs and formal release remain open.",
+    "next": "Connect a host-supplied reorder callback that compares current topology and applies one change to existing effect slots, then verify readback, rollback, Undo and Project Sync before exposing write support."
+  },
   "toolsGlobalMixEffectChainRead": {
     "status": "scoped-effect-chain-reply-and-read-only-discovery-verified",
     "branch": "develop",

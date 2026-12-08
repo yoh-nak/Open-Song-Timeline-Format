@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2780
+[Todos los registros](PROGRESS.md) · 2701–2781
+
+<a id="エフェクトの並べ替え案を適用前に検証"></a>
+## Validar un cambio de orden antes de aplicarlo
+
+El host comprueba los ID de instancia y el orden anterior contra la cadena completa de la revisión solicitada. Si algún efecto está oculto por los permisos de la conexión, rechaza la propuesta. La previsualización de solo lectura se verificó por el canal y MCP.
 
 <a id="外部接続からエフェクトチェーンを照会"></a>
 ## Leer la cadena de efectos desde una conexión externa

@@ -17,7 +17,7 @@ from native_state_checkpoint import _store
 from ostf_sdk import ByteSequence
 from parameter_mcp import serve_parameter_mcp
 from parameter_pipe import (
-    EFFECT_CHAIN_METHOD as CHAIN,
+    EFFECT_CHAIN_METHOD as CHAIN, EFFECT_CHAIN_PREVIEW_METHOD as CHAIN_PREVIEW,
     GLOBAL_BATCH_APPLY_METHOD as APPLY, GLOBAL_BATCH_PREVIEW_METHOD as PREVIEW,
     GLOBAL_BATCH_RECEIPT_METHOD as RECEIPT, GLOBAL_BATCH_UNDO_METHOD as UNDO,
     GLOBAL_INVENTORY_METHOD as INVENTORY, MAX_FRAME_BYTES, serve_parameter_pipe,
@@ -114,14 +114,14 @@ async def check_client(process, transport, store):
             }, rpc_id)
             reply = response["structuredContent"]
             assert json.loads(response["content"][0]["text"]) == reply
-            assert response["isError"] == (reply.get("status") not in {None, "ok", "checked", "applied"})
+            assert response["isError"] == (reply.get("status") not in {None, "ok", "checked", "applied", "unchanged"})
         if method in validators:
             validators[method].validate(reply)
         return reply
 
     descriptor = await call("describe")
     entries = {entry["name"]: entry for entry in descriptor["methods"]}
-    for method in (INVENTORY, CHAIN, PREVIEW, APPLY, UNDO, RECEIPT):
+    for method in (INVENTORY, CHAIN, CHAIN_PREVIEW, PREVIEW, APPLY, UNDO, RECEIPT):
         entry = entries[method]
         assert entry["hostConfirmation"] == (method in {APPLY, UNDO})
         Draft202012Validator.check_schema(entry["outputSchema"])
@@ -140,6 +140,16 @@ async def check_client(process, transport, store):
             for plugin in track["plugins"] if plugin["kind"] == "effect"
         ]
         assert chain["supportedOperations"] == [] and chain["visibility"] == "authorized"
+        order = [effect["instanceId"] for effect in chain["effects"]]
+        if order:
+            reorder = json.dumps({
+                "revision": 1, "operation": "reorder-effect-chain", "target": "effect-chain",
+                "input": {"projectId": initial["projectId"], "projectRevision": 1, "trackId": track["trackId"],
+                          "before": order, "after": order},
+            })
+            assert await call(CHAIN_PREVIEW, proposal=reorder) == {
+                "status": "unchanged", "projectRevision": 1, "trackId": track["trackId"], "before": order, "after": order,
+            }
     assert await call(CHAIN, trackId="missing", projectRevision=1) == {"status": "denied"}
     original = store.read(PROJECT) if store is not None else None
     proposal = make_proposal(initial)

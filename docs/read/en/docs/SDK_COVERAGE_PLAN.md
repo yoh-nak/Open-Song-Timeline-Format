@@ -20,6 +20,8 @@ Phase 3 negotiates chain insertion, removal, ordering, bypass, preset and state 
 
 The Phase 3 reference offers a revision-bound read of the visible effects on a track. The pipe and MCP share its reply schema. The read returns ordered effect IDs and bypass flags. Its supportedOperations list is empty while chain editing is unimplemented.
 
+The reorder preview compares an explicit before and after order with the complete authorized effect chain at one revision. It rejects an incomplete grant, stale order or changed membership. Applying the proposed order and restoring it through host Undo still require a topology adapter.
+
 The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.
 
 Saved gain-lane auditions use the same checked MCP preview and WAV export flow as cutoff auditions. The client returns the measured peak and RMS alongside the saved gain plan.

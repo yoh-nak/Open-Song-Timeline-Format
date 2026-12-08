@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2780
+[All entries](PROGRESS.md) · 2701–2781
+
+<a id="エフェクトの並べ替え案を適用前に検証"></a>
+## Validate an effect-chain reorder before applying it
+
+The host checks the proposal's instance IDs and previous order against the complete chain at the requested revision. It rejects the proposal when any effect is hidden by the connection's grants. The read-only preview was verified over the pipe and MCP.
 
 <a id="外部接続からエフェクトチェーンを照会"></a>
 ## Read the effect chain from an external connection

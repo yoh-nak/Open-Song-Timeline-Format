@@ -1589,3 +1589,8 @@ check_global_mix_batch_transport.py に --saved を付けると、パイプとMC
 ### エフェクトチェーンを照会
 
 一覧が返したtrackIdとprojectRevisionを使い、パイプの read-effect-chain またはMCPの ostf_read_effect_chain を呼びます。参照権限のあるエフェクトが、インスタンスID、プラグインID、バイパス状態とともに順番どおり返ります。effectsが空の場合、この接続から参照できるエフェクトはありません。非表示や存在しないトラックの応答はいずれもdeniedです。参照可能なトラックに異なる改訂を指定するとstaleが返ります。supportedOperationsは、この接続で利用できるチェーン編集操作の一覧です。現在の参考ホストでは空です。
+
+<a id="preview-an-effect-chain-reorder"></a>
+### エフェクトチェーンの並べ替えをプレビュー
+
+提案をJSON文字列にして、パイプの preview-effect-chain またはMCPの ostf_preview_effect_chain に渡します。草案の共通形式はrevisionが1、operationがreorder-effect-chain、targetがeffect-chainです。inputにはprojectId、projectRevision、trackIdと、インスタンスIDのbefore・after配列を入れます。2つの配列は同じエフェクトIDを重複なく含みます。ホストは現在のチェーン全体の順序を確認し、checkedまたはunchangedを返します。接続から全エフェクトを参照できない場合はdeniedを返します。プレビューに成功してもライブのチェーンと改訂は変わりません。

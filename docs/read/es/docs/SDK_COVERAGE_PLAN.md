@@ -21,6 +21,8 @@ La fase 3 negocia la inserción, eliminación, reordenación, bypass, presets y 
 
 La referencia de fase 3 permite leer los efectos visibles en una pista para una revisión concreta. El canal y MCP comparten el esquema de respuesta, que devuelve los ID de efecto y su estado de bypass en orden. La lista supportedOperations está vacía mientras la edición de cadenas siga sin implementarse.
 
+La previsualización comprueba el orden anterior y posterior con la cadena autorizada completa en una revisión concreta. Rechaza una autorización incompleta, un orden obsoleto o un cambio de integrantes. Aplicar el orden y restaurarlo con Undo requiere un adaptador de topología.
+
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 
 La audición con una curva de ganancia guardada verifica la vista previa MCP y la exportación WAV igual que los planes de corte. El cliente devuelve el pico y el RMS junto al plan guardado.

@@ -17,10 +17,17 @@ _BATCH_PREVIEW_SCHEMA = json.loads(
 _EFFECT_CHAIN_SCHEMA = json.loads(
     Path(__file__).with_name("effect-chain-reply.schema.json").read_text(encoding="utf-8")
 )
+_EFFECT_CHAIN_PREVIEW_SCHEMA = json.loads(
+    Path(__file__).with_name("effect-chain-preview.schema.json").read_text(encoding="utf-8")
+)
 
 
 def effect_chain_output_schema():
     return deepcopy(_EFFECT_CHAIN_SCHEMA)
+
+
+def effect_chain_preview_output_schema():
+    return deepcopy(_EFFECT_CHAIN_PREVIEW_SCHEMA)
 
 
 def global_batch_preview_output_schema():

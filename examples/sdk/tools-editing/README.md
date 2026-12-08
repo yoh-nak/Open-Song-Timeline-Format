@@ -1518,3 +1518,7 @@ Use SavedGlobalMix.reopen before exposing catalogs or subscribing to Project Syn
 ### Read an effect chain
 
 Call read-effect-chain on the pipe or ostf_read_effect_chain on MCP with the trackId and projectRevision returned by the inventory. The reply lists authorized effects in order, including their instance IDs, plug-in IDs and bypass flags. An empty effects array means there are no effects visible to this connection. Hidden and missing tracks both return denied. A visible track queried at the wrong revision returns stale. The supportedOperations array describes chain edits offered to this connection, and is empty in the current reference host.
+
+### Preview an effect-chain reorder
+
+Send the proposal as a JSON string to preview-effect-chain on the pipe or ostf_preview_effect_chain on MCP. The draft envelope uses revision 1, operation reorder-effect-chain and target effect-chain. Its input contains projectId, projectRevision, trackId and the before and after arrays of instance IDs. The arrays contain the same unique effect IDs. The host checks the full current order and returns checked or unchanged. It returns denied when the connection cannot read every effect on the track. A successful preview leaves the live chain and revision unchanged.

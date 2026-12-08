@@ -1589,3 +1589,8 @@ Usa SavedGlobalMix.reopen antes de publicar catálogos o suscribirte a Project S
 ### Leer una cadena de efectos
 
 Llama a read-effect-chain en el canal o a ostf_read_effect_chain en MCP con el trackId y projectRevision del inventario. La respuesta enumera en orden los efectos autorizados, junto con su ID de instancia, ID de complemento y estado de bypass. Una lista effects vacía significa que esta conexión no puede ver ningún efecto. Las pistas ocultas e inexistentes devuelven denied. Una revisión incorrecta para una pista visible devuelve stale. supportedOperations indica las ediciones de cadena disponibles para esta conexión. Actualmente la lista está vacía en el host de referencia.
+
+<a id="preview-an-effect-chain-reorder"></a>
+### Previsualizar un cambio de orden de efectos
+
+Envía la propuesta como texto JSON a preview-effect-chain en el canal o a ostf_preview_effect_chain en MCP. El borrador usa la revisión 1, la operación reorder-effect-chain y el destino effect-chain. En input se indican projectId, projectRevision, trackId y los identificadores de instancia de before y after. Ambas listas contienen los mismos efectos sin repetir. El host compara todo el orden actual y devuelve checked o unchanged. Devuelve denied si la conexión no puede leer todos los efectos de la pista. Una previsualización correcta conserva la cadena activa y su revisión.

@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT / "sdk" / "python" / "src"))
 from global_mix_inventory import build_global_plugin_inventory
 from immediate_parameter_replay import make_typed_request
 from parameter_pipe import (
-    EFFECT_CHAIN_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD, dispatch_parameter_frame, serve_parameter_pipe,
+    EFFECT_CHAIN_METHOD, EFFECT_CHAIN_PREVIEW_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD,
+    dispatch_parameter_frame, serve_parameter_pipe,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 from test_plugin_parameter import SimulatedReverb
@@ -84,6 +85,40 @@ def wire_request(method, **fields):
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_previews_only_a_permutation_of_the_complete_effect_chain(self):
+        layout = sample_snapshot()
+        next(row for row in layout["instances"] if row["instanceId"] == "bus-eq").update(trackId="keys", position=1)
+        session = reference_session(layout=layout)
+        client = reference_client(session)
+        hidden = ReferenceParameterClient(session, lambda key: key != "bus-eq", lambda *_: True,
+                                          lambda *_: True, allows_inventory_track=lambda _: True)
+        order = ["bus-eq", "keys-eq"]
+
+        def check(connection, **overrides):
+            request = {"revision": 1, "operation": "reorder-effect-chain", "target": "effect-chain",
+                       "input": {"projectId": "song-session", "projectRevision": 1, "trackId": "keys",
+                                 "before": order, "after": order[::-1], **overrides}}
+            return dispatch_parameter_frame(connection, wire_request(EFFECT_CHAIN_PREVIEW_METHOD, proposal=json.dumps(request)))
+
+        descriptor = dispatch_parameter_frame(client, wire_request("describe"))
+        self.assertFalse(any(row["operation"] == "reorder-effect-chain"
+                             for row in descriptor["proposalCapabilities"]["operations"]))
+        visible = client.read_effect_chain("keys", 1)
+        self.assertEqual(check(client), {"status": "checked", "projectRevision": 1, "trackId": "keys",
+                                         "before": order, "after": order[::-1]})
+        self.assertEqual(check(client, after=order)["status"], "unchanged")
+        self.assertEqual(check(client, projectRevision=2), {"status": "stale"})
+        self.assertEqual(check(client, projectId="other"), {"status": "wrong-target"})
+        self.assertEqual(check(client, before=order[::-1]), {"status": "stale"})
+        self.assertEqual(check(client, after=["keys-eq", "piano"]), {"status": "invalid-proposal"})
+        self.assertEqual(check(client, after=["keys-eq", "keys-eq"]), {"status": "invalid-proposal"})
+        self.assertEqual(check(hidden, before=["keys-eq"], after=["keys-eq"]), {"status": "denied"})
+        self.assertEqual(check(hidden, trackId="invalid"), {"status": "denied"})
+        self.assertEqual(client.read_effect_chain("keys", 1), visible)
+        client.close()
+        self.assertEqual(check(client), {"status": "denied"})
+        hidden.close()
+
     def test_effect_chain_order_hidden_effects_and_revision(self):
         layout = sample_snapshot()
         next(row for row in layout["instances"] if row["instanceId"] == "bus-eq").update(trackId="keys", position=1)

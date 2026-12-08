@@ -1589,3 +1589,8 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 ### 读取效果链
 
 使用清单返回的 trackId 和 projectRevision，在管道调用 read-effect-chain 或在 MCP 调用 ostf_read_effect_chain。响应按顺序返回授权可见的效果及其实例 ID、插件 ID 和旁通状态。effects 为空表示当前连接看不到任何效果。隐藏轨道和不存在的轨道均返回 denied。可见轨道的修订号不匹配时返回 stale。supportedOperations 列出当前连接可用的效果链编辑操作，当前参考主机返回空列表。
+
+<a id="preview-an-effect-chain-reorder"></a>
+### 预览效果链重新排序
+
+将提案作为 JSON 字符串发送到管道的 preview-effect-chain 或 MCP 的 ostf_preview_effect_chain。草案使用修订 1、操作 reorder-effect-chain 和目标 effect-chain。input 包含 projectId、projectRevision、trackId 及实例 ID 的 before 与 after 数组。两个数组包含相同且不重复的效果 ID。主机检查当前完整顺序，返回 checked 或 unchanged。连接不能读取轨道的全部效果时返回 denied。预览成功时实时效果链和修订号保持不变。

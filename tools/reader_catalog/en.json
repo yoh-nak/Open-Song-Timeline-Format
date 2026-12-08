@@ -1,4 +1,6 @@
 {
+  "エフェクトの並べ替え案を適用前に検証": "Validate an effect-chain reorder before applying it",
+  "並べ替え案のインスタンスIDと変更前の順序を、指定改訂のチェーン全体と照合する。権限で一部のエフェクトが非表示の場合は案を拒否する。パイプとMCPで読み取り専用のプレビューを確認した。": "The host checks the proposal's instance IDs and previous order against the complete chain at the requested revision. It rejects the proposal when any effect is hidden by the connection's grants. The read-only preview was verified over the pipe and MCP.",
   "パイプとMCPから、指定した改訂で参照権限のあるエフェクトを順番に取得できる。別の改訂を指定すると古い要求として拒否される。参考ホストはチェーンの変更操作を公開していない。": "The pipe and MCP return authorized effects in order at the requested revision. A request for a different revision is rejected as stale. The reference host offers no chain editing operations.",
   "外部接続からエフェクトチェーンを照会": "Read the effect chain from an external connection",
   "VST3とCLAPの復元中に別の接続が新しい改訂を保存すると、参考ホストは処理中の復元を両機器で取り消した。途中の改訂はProject Syncに通知せず、新しい保存済みOSTFPを維持した。": "During VST3 and CLAP restoration, another connection saved a newer revision. The reference host rolled back the restore on both devices, skipped the intermediate Project Sync notice and preserved the newer saved OSTFP.",

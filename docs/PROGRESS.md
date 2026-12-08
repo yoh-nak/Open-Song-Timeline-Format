@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## エフェクトの並べ替え案を適用前に検証
+
+並べ替え案のインスタンスIDと変更前の順序を、指定改訂のチェーン全体と照合する。権限で一部のエフェクトが非表示の場合は案を拒否する。パイプとMCPで読み取り専用のプレビューを確認した。
+
 ## 外部接続からエフェクトチェーンを照会
 
 パイプとMCPから、指定した改訂で参照権限のあるエフェクトを順番に取得できる。別の改訂を指定すると古い要求として拒否される。参考ホストはチェーンの変更操作を公開していない。
