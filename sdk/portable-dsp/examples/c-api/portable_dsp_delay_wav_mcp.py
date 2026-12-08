@@ -32,8 +32,10 @@ from portable_dsp_gain_smoother import supports_gain_smoother
 from portable_dsp_hard_clip_wav import describe_hard_clip_wav, process_hard_clip_wav
 from portable_dsp_high_pass_wav import describe_high_pass_wav, process_high_pass_wav
 from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
-from portable_dsp_low_pass_wav import (describe_low_pass_plan_wav, describe_low_pass_retune_wav, describe_low_pass_wav,
-                                       process_low_pass_plan_wav, process_low_pass_retune_wav, process_low_pass_wav)
+from portable_dsp_low_pass_wav import (
+    describe_low_pass_plan_preview, describe_low_pass_plan_wav, describe_low_pass_retune_wav, describe_low_pass_wav,
+    preview_low_pass_plan_wav, process_low_pass_plan_wav, process_low_pass_retune_wav, process_low_pass_wav,
+)
 from portable_dsp_notch_wav import describe_notch_wav, process_notch_wav
 from portable_dsp_peaking_eq_wav import describe_peaking_eq_wav, process_peaking_eq_wav
 from portable_dsp_planar_chain_wav import (
@@ -99,8 +101,12 @@ def available_operations(library):
         operations.append((describe_low_pass_retune_wav(), process_low_pass_retune_wav, cutoff_fields | {
             "change_frame": "changeFrame", "target_cutoff_hz": "targetCutoffHz", "block_frames": "blockFrames",
         }))
-        operations.append((describe_low_pass_plan_wav(), process_low_pass_plan_wav, cutoff_fields | {
+        plan_fields = cutoff_fields | {
             "changes": "changes", "block_frames": "blockFrames", "start_frame": "startFrame", "frame_count": "frameCount",
+        }
+        operations.append((describe_low_pass_plan_wav(), process_low_pass_plan_wav, plan_fields))
+        operations.append((describe_low_pass_plan_preview(), preview_low_pass_plan_wav, plan_fields | {
+            "frames_per_window": "framesPerWindow", "include_clipping": "includeClipping",
         }))
     if all(hasattr(backend, f"portable_dsp_c_fir_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_fir_wav(), process_fir_wav, {

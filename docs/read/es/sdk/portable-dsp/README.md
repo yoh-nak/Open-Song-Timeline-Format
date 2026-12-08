@@ -1617,6 +1617,14 @@ La herramienta MCP local `portable_dsp_wav_low_pass_plan` acepta la misma matriz
 
 Para guardar una selección, añade `--start-frame` y `--frame-count` al comando con `--cutoff-plan` o pasa `startFrame` y `frameCount` en MCP. Los cambios de frecuencia conservan sus posiciones de origen. El filtro procesa el audio anterior para que el extracto coincida con el renderizado completo en esos fotogramas. `sourceFrames` es la longitud de la entrada y `outputFrames` la del extracto.
 
+La herramienta MCP de solo lectura `portable_dsp_wav_preview_low_pass_plan` mide el pico y el RMS lineales de cada canal antes y después del filtro. Acepta el mismo plan de corte y el mismo rango de fotogramas que la exportación. Usa `framesPerWindow` para medir hasta 256 ventanas e `includeClipping` para contar las muestras de salida recortadas. Aplica el mismo redondeo PCM que la exportación WAV y no crea archivos.
+
+Ejecuta la CLI sin destino. Usa `--describe-preview` para consultar el esquema.
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --preview --cutoff-hz 12000 --cutoff-plan changes.json --start-frame 2400 --frame-count 2400 --frames-per-window 1200
+```
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### Medir y dibujar el efecto del plan de cortes

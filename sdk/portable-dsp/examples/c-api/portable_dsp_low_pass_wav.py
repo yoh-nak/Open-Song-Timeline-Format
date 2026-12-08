@@ -9,6 +9,7 @@ from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process
 from portable_dsp_filter_wav import describe_cutoff_wav, run_cutoff_wav_cli
 from portable_dsp_low_pass import OnePoleLowPass
 from portable_dsp_native import ABI_VERSION
+from portable_dsp_pcm_preview import describe_pcm_plan_preview, measure_pcm_plan
 
 
 def describe_low_pass_wav():
@@ -67,6 +68,14 @@ def describe_low_pass_plan_wav():
     return descriptor
 
 
+def describe_low_pass_plan_preview():
+    return describe_pcm_plan_preview(
+        describe_low_pass_plan_wav(), name="portable_dsp_wav_preview_low_pass_plan",
+        description="Measure quantized PCM before and after cutoff changes without writing a WAV.",
+        plan_fields=("cutoffHz", "changes"),
+    )
+
+
 class _CutoffChanges:
     def __init__(self, processor, channels, changes):
         self.processor = processor
@@ -105,8 +114,7 @@ def _change_frame(value):
     return frame
 
 
-def _process_changes(library_path, source, destination, *, cutoff_hz, changes, block_frames,
-                     start_frame=None, frame_count=None):
+def _prepare_changes(library_path, cutoff_hz, changes):
     @contextmanager
     def prepare(**settings):
         with OnePoleLowPass(library_path, cutoff_hz=cutoff_hz, **settings) as low_pass:
@@ -119,6 +127,12 @@ def _process_changes(library_path, source, destination, *, cutoff_hz, changes, b
             if processor.next_change != len(changes):
                 raise ValueError("The change frame must be inside the input WAV.")
 
+    return prepare
+
+
+def _process_changes(library_path, source, destination, *, cutoff_hz, changes, block_frames,
+                     start_frame=None, frame_count=None):
+    prepare = _prepare_changes(library_path, cutoff_hz, changes)
     return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
                                      start_frame=start_frame, frame_count=frame_count)
 
@@ -132,9 +146,7 @@ def process_low_pass_retune_wav(library_path, source, destination, *, cutoff_hz,
     return result | {"cutoffHz": cutoff_hz, "changeFrame": change_frame, "targetCutoffHz": target_cutoff_hz}
 
 
-def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, changes,
-                              block_frames=DEFAULT_BLOCK_FRAMES, start_frame=None, frame_count=None):
-    """Apply a sequence of zero-based cutoff changes without resetting the filter."""
+def _normalize_cutoff_changes(changes):
     if not isinstance(changes, (list, tuple)) or not changes:
         raise ValueError("Expected at least one cutoff change.")
     normalized = []
@@ -153,6 +165,13 @@ def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, c
             normalized.append((frame, float(target)))
         except OverflowError:
             raise ValueError("The target cutoff must be finite.") from None
+    return normalized
+
+
+def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, changes,
+                              block_frames=DEFAULT_BLOCK_FRAMES, start_frame=None, frame_count=None):
+    """Apply a sequence of zero-based cutoff changes without resetting the filter."""
+    normalized = _normalize_cutoff_changes(changes)
     cutoff_hz = float(cutoff_hz)
     result = _process_changes(library_path, source, destination, cutoff_hz=cutoff_hz,
                               changes=normalized, block_frames=block_frames, start_frame=start_frame,
@@ -161,10 +180,22 @@ def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, c
                      "changes": [{"frame": frame, "cutoffHz": target} for frame, target in normalized]}
 
 
+def preview_low_pass_plan_wav(library_path, source, *, cutoff_hz, changes, block_frames=DEFAULT_BLOCK_FRAMES,
+                              start_frame=None, frame_count=None, frames_per_window=None, include_clipping=False):
+    """Measure the source and quantized low-pass output while retaining filter history."""
+    normalized = _normalize_cutoff_changes(changes)
+    return measure_pcm_plan(
+        source, prepare=_prepare_changes(library_path, float(cutoff_hz), normalized),
+        block_frames=operator.index(block_frames), frames_per_window=frames_per_window,
+        include_clipping=include_clipping, start_frame=start_frame, frame_count=frame_count,
+    )
+
+
 def main(argv=None):
     run_cutoff_wav_cli(__doc__, describe_low_pass_wav, process_low_pass_wav, argv,
                        retune=(describe_low_pass_retune_wav, process_low_pass_retune_wav),
-                       plan=(describe_low_pass_plan_wav, process_low_pass_plan_wav))
+                       plan=(describe_low_pass_plan_wav, process_low_pass_plan_wav),
+                       preview=(describe_low_pass_plan_preview, preview_low_pass_plan_wav))
 
 
 if __name__ == "__main__":

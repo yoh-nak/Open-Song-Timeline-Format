@@ -1,4 +1,7 @@
 {
+  "書き出す前にローパスのピークとRMSを測る": "导出前测量低通滤波的峰值和均方根",
+  "カットオフ計画の読み取り専用プレビューをCLIとMCPに追加した。Windowsで両者の結果が同じになり、前後のピーク・RMSが入力と出力のPCM16に一致した。選択範囲より後にある不正な変更も拒否した。": "CLI 和 MCP 新增了只读的截止频率计划预览。在 Windows 上，两者的结果一致，峰值和均方根与输入及输出 PCM16 一致。所选区间之后的无效变更也会被拒绝。",
+  "Low-pass cutoff plan preview measures per-channel peak and RMS over an optional source-frame range and windows without writing a WAV. On Windows the CLI and local MCP results matched the source and rendered PCM16.": "低通截止频率计划的预览可以按声道在选定源帧区间及窗口内测量峰值和均方根，无需写出 WAV。在 Windows 上，CLI 和本地 MCP 的结果与输入及输出 PCM16 一致。",
   "カットオフ変更を保ってローパスの区間を書き出す": "保留截止频率自动化并导出低通片段",
   "低域通過フィルターのカットオフ計画に入力フレームの範囲指定を追加した。Windowsで、区間の手前の音と周波数変更を反映した書き出しが、全体を処理してから切り出したPCMと一致した。": "低通滤波计划现在可指定源帧范围。Windows 测试确认导出片段反映了区间之前的音频及截止频率变化，并与完整渲染中截取的 PCM 一致。",
   "A WAV low-pass cutoff plan can render an absolute source-frame selection. The filter history and cutoff changes preserve the original source timeline. Windows verified matching PCM against a slice of the full render.": "WAV 低通截止频率计划可导出绝对源帧范围。滤波状态和截止频率变化沿用原时间轴。Windows 上的 PCM 与完整渲染的片段一致。",

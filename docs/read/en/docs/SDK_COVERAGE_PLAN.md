@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+Low-pass cutoff plan preview measures per-channel peak and RMS over an optional source-frame range and windows without writing a WAV. On Windows the CLI and local MCP results matched the source and rendered PCM16.
+
 A WAV low-pass cutoff plan can render an absolute source-frame selection. The filter history and cutoff changes preserve the original source timeline. Windows verified matching PCM against a slice of the full render.
 
 The gain excerpt verifier checks manifest hashes, PCM slices and measured levels. It can independently replay the saved gain plan. The distribution comparison runs it on Linux, macOS and Windows captures using an independent Linux build.

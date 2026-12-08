@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2664
+[All entries](PROGRESS.md) · 2601–2665
+
+<a id="書き出す前にローパスのピークとrmsを測る"></a>
+## Measure low-pass peak and RMS before exporting
+
+The CLI and MCP now offer a read-only cutoff plan preview. On Windows they returned the same results, and their peaks and RMS matched the source and rendered PCM16. A bad change after the selected frames was rejected.
 
 <a id="カットオフ変更を保ってローパスの区間を書き出す"></a>
 ## Export a low-pass excerpt with its scheduled cutoff changes

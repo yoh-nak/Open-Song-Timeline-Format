@@ -1,4 +1,20 @@
 {
+  "portableDspLowPassPlanPreview": {
+    "status": "low-pass-plan-preview-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "21fb249c59806ee447632b5b03dbf64fbfbcb4fe",
+    "source": [
+      "sdk/portable-dsp/examples/c-api/portable_dsp_pcm_preview.py",
+      "sdk/portable-dsp/examples/c-api/portable_dsp_low_pass_wav.py",
+      "sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py",
+      "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py",
+      "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"
+    ],
+    "verification": "14 native low-pass WAV tests, 8 native gain-plan WAV tests and the local Windows MCP WAV adapter suite passed. The low-pass CLI and MCP preview matched per-channel PCM16 peak and RMS, and rejected an invalid cutoff change after the measured range.",
+    "documentation": "Four-language Portable DSP manual has the CLI example, read-only MCP tool name, and range and measurement options.",
+    "pending": "Native verification on Linux and macOS is pending. Formal release held.",
+    "next": "Check hosted SDK distribution for the low-pass preview and compare independently replayed gain excerpt artifacts from the three platforms."
+  },
   "portableDspLowPassRenderRange": {
     "status": "low-pass-cutoff-plan-range-verified-on-windows",
     "branch": "develop",

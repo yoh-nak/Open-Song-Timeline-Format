@@ -96,8 +96,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             expected_tools.add("portable_dsp_wav_low_pass")
         low_pass_retune = "portable_dsp_wav_low_pass_retune"
         low_pass_plan = "portable_dsp_wav_low_pass_plan"
+        low_pass_preview = "portable_dsp_wav_preview_low_pass_plan"
         if hasattr(load_library(library), "portable_dsp_c_low_pass_set_cutoff"):
-            expected_tools.update((low_pass_retune, low_pass_plan))
+            expected_tools.update((low_pass_retune, low_pass_plan, low_pass_preview))
         high_pass = "portable_dsp_wav_high_pass"
         if not without_high_pass:
             expected_tools.add(high_pass)
@@ -301,6 +302,36 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
                 whole.setpos(1)
                 assert selected.getnframes() == 1 and selected.readframes(1) == whole.readframes(1)
             assert excerpt.read_bytes() == cli_excerpt.read_bytes()
+            preview = tools[low_pass_preview]
+            assert preview["annotations"]["readOnlyHint"] and "destination" not in preview["inputSchema"]["properties"]
+            measure_args = {k: v for k, v in params.items() if k != "destination"}
+            measure_args.update(startFrame=1, frameCount=2, framesPerWindow=1, includeClipping=True)
+            reply = await call("tools/call", {"name": low_pass_preview, "arguments": measure_args})
+            assert not reply.get("isError"), reply
+            levels = reply["structuredContent"]
+            Draft202012Validator(preview["outputSchema"]).validate(levels)
+            cli_levels = subprocess.check_output([
+                sys.executable, "-B", command, library, source, "--preview", "--cutoff-hz", "12000",
+                "--cutoff-plan", plan, "--start-frame", "1", "--frame-count", "2", "--frames-per-window", "1",
+                "--include-clipping", "--block-frames", "1",
+            ])
+            assert levels == json.loads(cli_levels)
+            assert (levels["startFrame"], levels["frameCount"], levels["clippedSamples"]) == (1, 2, [0, 0])
+            for prefix, path in (("before", source), ("after", rendered)):
+                with wave.open(str(path), "rb") as pcm:
+                    pcm.setpos(1)
+                    samples = struct.unpack("<4h", pcm.readframes(2))
+                for channel in range(2):
+                    values = samples[channel::2]
+                    assert levels[f"{prefix}PeakLinear"][channel] == max(map(abs, values)) / 32768
+                    assert levels[f"{prefix}RmsLinear"][channel] == math.sqrt(sum(v * v for v in values) / 2) / 32768
+                    for index, window in enumerate(levels["windows"]):
+                        assert window["startFrame"] == index + 1
+                        assert window[f"{prefix}PeakLinear"][channel] == abs(values[index]) / 32768
+            refused = await call("tools/call", {"name": low_pass_preview, "arguments": measure_args | {
+                "frameCount": 1, "changes": [*changes, {"frame": 3, "cutoffHz": 1000}],
+            }})
+            assert refused.get("isError") and refused["structuredContent"]["code"] == "invalid_input", refused
             for invalid in ({"startFrame": 3}, {"changes": [*changes, {"frame": 3, "cutoffHz": 1000}]}):
                 refused = await call("tools/call", {"name": low_pass_plan, "arguments": excerpt_args | invalid | {
                     "destination": "low-pass-rejected.wav",
@@ -309,7 +340,7 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             assert not (directory / "low-pass-rejected.wav").exists()
             expected_files.update((plan.name, rendered.name, direct_plan.name, excerpt.name, cli_excerpt.name))
         else:
-            for absent in (low_pass_retune, low_pass_plan):
+            for absent in (low_pass_retune, low_pass_plan, low_pass_preview):
                 reply = await call("tools/call", {"name": absent, "arguments": {}})
                 assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         if not delay_only:

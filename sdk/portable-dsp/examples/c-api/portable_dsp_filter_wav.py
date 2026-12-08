@@ -70,13 +70,13 @@ def run_centered_wav_cli(description, describe, process, argv=None):
     print(json.dumps(result))
 
 
-def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None, plan=None):
+def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None, plan=None, preview=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor without loading a library.")
     parser.add_argument("library")
     parser.add_argument("source")
-    parser.add_argument("destination")
+    parser.add_argument("destination", nargs="?" if preview is not None else None)
     parser.add_argument("--cutoff-hz", type=float, required=True)
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     if retune is not None:
@@ -97,6 +97,13 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
     if argv == ["--describe"]:
         print(json.dumps(describe()))
         return
+    if preview is not None:
+        if argv == ["--describe-preview"]:
+            print(json.dumps(preview[0]()))
+            return
+        parser.add_argument("--preview", action="store_true", help="Measure a cutoff plan without writing a WAV.")
+        parser.add_argument("--frames-per-window", type=int)
+        parser.add_argument("--include-clipping", action="store_true")
     options = parser.parse_args(argv)
     if options.describe:
         parser.error("--describe must be used on its own")
@@ -104,6 +111,13 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         parser.error("--describe-retune must be used on its own")
     if plan is not None and options.describe_plan:
         parser.error("--describe-plan must be used on its own")
+    measure = preview is not None and options.preview
+    if measure and (options.destination is not None or options.cutoff_plan is None):
+        parser.error("--preview requires --cutoff-plan and takes no destination")
+    if not measure and options.destination is None:
+        parser.error("a destination is required for rendering")
+    if preview is not None and not measure and (options.frames_per_window is not None or options.include_clipping):
+        parser.error("--frames-per-window and --include-clipping require --preview")
     if (plan is not None and options.cutoff_plan is None
             and (options.start_frame is not None or options.frame_count is not None)):
         parser.error("--start-frame and --frame-count require --cutoff-plan")
@@ -120,8 +134,13 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
             process = plan[1]
             settings = {"changes": json.loads(options.cutoff_plan.read_text(encoding="utf-8")),
                         "start_frame": options.start_frame, "frame_count": options.frame_count}
-        result = process(options.library, options.source, options.destination,
-                         cutoff_hz=options.cutoff_hz, block_frames=options.block_frames, **settings)
-    except (OSError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
+        if measure:
+            result = preview[1](options.library, options.source, cutoff_hz=options.cutoff_hz,
+                                block_frames=options.block_frames, frames_per_window=options.frames_per_window,
+                                include_clipping=options.include_clipping, **settings)
+        else:
+            result = process(options.library, options.source, options.destination,
+                             cutoff_hz=options.cutoff_hz, block_frames=options.block_frames, **settings)
+    except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result))

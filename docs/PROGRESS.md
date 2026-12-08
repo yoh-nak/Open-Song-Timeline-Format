@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 書き出す前にローパスのピークとRMSを測る
+
+カットオフ計画の読み取り専用プレビューをCLIとMCPに追加した。Windowsで両者の結果が同じになり、前後のピーク・RMSが入力と出力のPCM16に一致した。選択範囲より後にある不正な変更も拒否した。
+
 ## カットオフ変更を保ってローパスの区間を書き出す
 
 低域通過フィルターのカットオフ計画に入力フレームの範囲指定を追加した。Windowsで、区間の手前の音と周波数変更を反映した書き出しが、全体を処理してから切り出したPCMと一致した。

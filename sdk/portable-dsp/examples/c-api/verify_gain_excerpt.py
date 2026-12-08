@@ -9,8 +9,9 @@ import wave
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks, resolve_pcm_frame_range
 from portable_dsp_gain_plan_wav import (
-    MAX_PREVIEW_WINDOWS, _PcmLevels, _gain_input_identities, preview_gain_plan_wav, process_gain_plan_wav,
+    _gain_input_identities, preview_gain_plan_wav, process_gain_plan_wav,
 )
+from portable_dsp_pcm_preview import MAX_PREVIEW_WINDOWS, _PcmLevels
 from portable_dsp_wav_identity import read_measurement_json, wav_snapshot
 
 

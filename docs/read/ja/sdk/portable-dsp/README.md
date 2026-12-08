@@ -1617,6 +1617,14 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 選択区間を書き出すには、`--cutoff-plan` のコマンドに `--start-frame` と `--frame-count` を追加するか、MCPに `startFrame` と `frameCount` を渡します。周波数の変更は入力WAVの元のフレーム位置で適用します。選択区間の手前も処理するので、全体をレンダーしてから切り出した場合と同じ音になります。`sourceFrames` は入力全体、`outputFrames` は書き出した区間のフレーム数です。
 
+読み取り専用のMCPツール `portable_dsp_wav_preview_low_pass_plan` は、フィルターの前後でチャンネルごとのピークとRMSを線形値で返します。書き出しと同じカットオフ計画と入力フレーム範囲を指定できます。`framesPerWindow` で最大256区間に分け、`includeClipping` で出力のクリップ数を取得できます。WAV書き出しと同じPCM丸めを使い、ファイルは生成しません。
+
+CLIでは出力先を指定せずに実行します。`--describe-preview` でスキーマを表示できます。
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --preview --cutoff-hz 12000 --cutoff-plan changes.json --start-frame 2400 --frame-count 2400 --frames-per-window 1200
+```
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### カットオフ変更前後の音量を図にする

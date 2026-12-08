@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2664
+[Todos los registros](PROGRESS.md) · 2601–2665
+
+<a id="書き出す前にローパスのピークとrmsを測る"></a>
+## Medir el pico y el RMS del filtro de paso bajo antes de exportar
+
+La CLI y MCP ofrecen una vista previa de solo lectura del plan de corte. En Windows devolvieron los mismos resultados de pico y RMS para la entrada y la salida PCM16. Se rechazó un cambio no válido después del rango seleccionado.
 
 <a id="カットオフ変更を保ってローパスの区間を書き出す"></a>
 ## Exportar un extracto de paso bajo con los cambios de corte programados
