@@ -631,6 +631,8 @@ Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间�
 
 同一个按乐曲 Tick 设置的计划可以把经过滤波的 PCM16 或 PCM24 WAV 保存到新路径。保存的 PCM16 与直接按帧指定的方案逐字节一致。保存的 PCM24 试听片段也与滤波后的测量结果一致。 [保存滤波后的试听](../../../MUSIC_GENERATION_ENGINE.zh.md#save-the-filtered-audition-as-a-wav)
 
+客户端在查询能力时检查已安装的库是否支持截止频率计划。在 Windows 上，历史版本的库拒绝了滤波导出和格式预览，但普通试听仍可保存 102857 帧 PCM16。
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

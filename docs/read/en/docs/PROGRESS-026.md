@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2540
+[All entries](PROGRESS.md) · 2501–2541
+
+<a id="ローパスのカットオフ変更への対応を試聴前に確認する"></a>
+## Check cutoff-plan support before rendering an audition
+
+An older Portable DSP library refuses filtered export and description before rendering when cutoff changes are requested. The same library can save a normal audition WAV without low-pass filtering.
 
 <a id="スコアで指定したローパス処理をwavに保存する"></a>
 ## Save a low-pass audition scheduled on the Score as WAV

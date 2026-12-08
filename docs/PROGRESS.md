@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローパスのカットオフ変更への対応を試聴前に確認する
+
+旧版のPortable DSPでは、カットオフ変更を伴う保存と出力形式の確認をレンダー前に拒否する。同じ旧版で、ローパスをかけない通常の試聴WAVは保存できることを確認した。
+
 ## スコアで指定したローパス処理をWAVに保存する
 
 計測に使った変更予定をそのまま使い、処理後の試聴を新しいPCM16またはPCM24のWAVに保存できる。保存前に計画を確認でき、同名のWAVを保護する。

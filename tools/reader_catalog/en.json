@@ -1,4 +1,6 @@
 {
+  "ローパスのカットオフ変更への対応を試聴前に確認する": "Check cutoff-plan support before rendering an audition",
+  "旧版のPortable DSPでは、カットオフ変更を伴う保存と出力形式の確認をレンダー前に拒否する。同じ旧版で、ローパスをかけない通常の試聴WAVは保存できることを確認した。": "An older Portable DSP library refuses filtered export and description before rendering when cutoff changes are requested. The same library can save a normal audition WAV without low-pass filtering.",
   "スコアで指定したローパス処理をWAVに保存する": "Save a low-pass audition scheduled on the Score as WAV",
   "計測に使った変更予定をそのまま使い、処理後の試聴を新しいPCM16またはPCM24のWAVに保存できる。保存前に計画を確認でき、同名のWAVを保護する。": "The measurement plan can also save the filtered audition to a new PCM16 or PCM24 WAV. The client can describe the plan before rendering and protects an existing WAV at the destination.",
   "120 BPMから90 BPMへ切り替わる前後の3か所でローパスを変更した。スコア上のTickで指定した結果と、音声フレームを直接指定した結果の実測値が90窓で一致した。各変更を1フレーム遅らせると、テンポ境界付近のRMSに差が出ることも確認した。": "Compare cutoff timing on both sides of a tempo change",

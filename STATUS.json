@@ -1,4 +1,14 @@
 {
+  "scoreCutoffPlanCapabilityDiscovery": {
+    "status": "legacy-cutoff-plan-refusal-and-unfiltered-wav-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "e8a58061d62377b655d43341e6d568d46cab170b",
+    "source": ["examples/sdk/render-phrase-excerpt-mcp.py", "examples/sdk/test_render_phrase_excerpt_mcp.py", ".github/workflows/sdk-distribution.yml", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows ran the historical C ABI 1 DLL from a5b853c18280463297e4b57bdd5edc69, with a sine voice pool and no cutoff setter. Describe and export with a cutoff plan failed without creating a WAV; normal audition wrote 102857 PCM16 frames while preserving the Score and JSON plan. A fake independent MCP session confirmed the refusal stops after capability discovery before any render call. The distribution matrix runs the new probe with its pre-choke C library on Windows and macOS.",
+    "readerVerification": "The full reader link audit and scoped four-language coverage and progress checks passed, excluding the untracked discovery review draft. Previous CI run 47962373868 passed the standalone and Windows WAV jobs and the full Ubuntu distribution job.",
+    "pending": "Hosted runs for the new legacy-library test and macOS coverage are pending. Formal release held.",
+    "next": "Verify the hosted legacy-library probe. Review shared Portable DSP WAV publishing tests for a simulated concurrent destination and add a race witness for the Score-scheduled export without changing its public CLI."
+  },
   "scoreCutoffPlanWavExport": {
     "status": "score-tick-filtered-pcm16-and-pcm24-export-verified-on-windows",
     "branch": "develop",

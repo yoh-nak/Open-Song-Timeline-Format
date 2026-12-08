@@ -25,6 +25,7 @@ WAV_PREVIEW = ADAPTER.parent.parent / "standalone" / "wav_preview.py"
 WAV_LOCAL_TOOL = WAV_PREVIEW.with_name("wav_gain_local_tool.py")
 LOW_PASS = ADAPTER.with_name("portable_dsp_low_pass_wav.py")
 POOL_TOOL = "portable_dsp_wav_sine_voice_pool"
+CUTOFF_PLAN_TOOL = "portable_dsp_wav_low_pass_plan"
 WAV_METADATA = "io.github.yoh-nak/portable-dsp-audio"
 PCM_ENCODINGS = {16: "pcm-s16le", 24: "pcm-s24le"}
 ROUTING_OPTIONS = ("lead-track", "bass-track", "drum-track", "kick-slot", "snare-slot", "hat-slot")
@@ -109,7 +110,7 @@ def check_rendered_wav(destination, program, output):
 
 
 async def render_auditions(library, auditions, *, block_frames, max_voices, max_storage_bytes, sample_bits,
-                           describe_output=False):
+                           describe_output=False, require_cutoff_plan=False):
     directory = auditions[0][0].parent
     if any(destination.parent != directory for destination, _ in auditions):
         raise ValueError("Audition WAVs must share a local audio directory.")
@@ -123,6 +124,8 @@ async def render_auditions(library, auditions, *, block_frames, max_voices, max_
         voice_pool = next((tool for tool in tools.tools if tool.name == POOL_TOOL), None)
         if voice_pool is None:
             raise RuntimeError("The local adapter did not advertise the Portable DSP sine voice pool.")
+        if require_cutoff_plan and not any(tool.name == CUTOFF_PLAN_TOOL for tool in tools.tools):
+            raise RuntimeError("The installed Portable DSP library does not support low-pass cutoff plans.")
         supports_sample_bits = "sampleBits" in voice_pool.inputSchema.get("properties", {})
         for destination, program in auditions:
             output = select_wav_output(voice_pool, program, sample_bits)
@@ -423,7 +426,8 @@ def main():
                 window_args = window_measurement_args(inspector, program["frames"], options.measure_window_frames)
             voices, storage = options.voice_pool
             render_options = {"block_frames": options.block_frames, "max_voices": voices, "max_storage_bytes": storage,
-                              "sample_bits": options.sample_bits, "describe_output": options.describe_output}
+                              "sample_bits": options.sample_bits, "describe_output": options.describe_output,
+                              "require_cutoff_plan": cutoff_plan is not None}
             auditions = [(destination, program)]
             compared_wav = directory / "compared.wav"
             if compared_program is not None:

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Verify a generated Core excerpt through the local MCP and direct WAV entry points."""
 
+from argparse import ArgumentParser
 import asyncio
 from contextlib import asynccontextmanager
 from hashlib import sha256
@@ -95,6 +96,18 @@ def check_shared_render_connection(directory):
     auditions = [(directory / "before.wav", program), (directory / "after.wav", program | {"frames": 4})]
     options = {"block_frames": 257, "max_voices": 4, "max_storage_bytes": 65536}
     with patch.dict(render.__globals__, {"stdio_client": connect, "ClientSession": session}):
+        for describe in (False, True):
+            events.clear()
+            try:
+                asyncio.run(render("unused.dll", auditions, **options, sample_bits=24,
+                                   describe_output=describe, require_cutoff_plan=True))
+            except RuntimeError as error:
+                assert "does not support low-pass cutoff plans" in str(error)
+            else:
+                raise AssertionError("A cutoff plan was accepted without runtime support")
+            assert events == ["connect", "initialize", "list"]
+            assert all(not path.exists() for path, _ in auditions)
+        events.clear()
         results = asyncio.run(render("unused.dll", auditions, **options, sample_bits=24))
         assert events == ["connect", "initialize", "list", ("before.wav", 3), ("after.wav", 4)]
         assert [r["audioResult"]["outputFrames"] for r in results] == [3, 4]
@@ -477,6 +490,33 @@ def check_cutoffs_across_tempo_change(library, inspector, score, original_wav, d
     assert score.read_bytes() == original_score and original_wav.read_bytes() == original_audio
     print("Tempo-change cutoff plan: 90 measured windows matched the fixed frame plan, including frames 17950, 18000 and 18067.")
     print("Score-tick filtered WAV matched the fixed-frame reference bytes and preserved its neighboring JSON plan.")
+
+
+def check_legacy_cutoff_refusal(library, directory):
+    fixture = HERE / "composition-mixed-meter.ostf"
+    score = fixture.read_bytes()
+    wav = directory / "legacy-unfiltered.wav"
+    filtered = directory / "legacy-filtered.wav"
+    plan = directory / "legacy-cutoffs.json"
+    plan.write_text(json.dumps({"cutoffHz": 12000, "changes": [
+        {"sourceTick": 240, "cutoffHz": 1200},
+    ]}), encoding="utf-8")
+    plan_bytes = plan.read_bytes()
+    command = [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, fixture]
+    selection = ["--source-ticks", "0", "1920", "--part", "lead"]
+    for options in ([], ["--describe-output"]):
+        refused = subprocess.run([*command, filtered, *selection, "--low-pass-plan", plan, *options],
+                                 capture_output=True, timeout=40)
+        assert refused.returncode == 1 and not refused.stdout
+        assert b"does not support low-pass cutoff plans" in refused.stderr
+        assert not filtered.exists()
+    legacy = json.loads(subprocess.check_output([*command, wav, *selection], timeout=40))
+    assert legacy["artifact"] == {"name": wav.name, "mediaType": "audio/wav"}
+    with wave.open(str(wav), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 102857)
+        assert any(audio.readframes(256))
+    assert fixture.read_bytes() == score and plan.read_bytes() == plan_bytes
+    print("The older C library refused cutoff-plan describe and export while saving 102857 unfiltered PCM16 frames.")
 
 
 def check(library, directory, inspector=None):
@@ -865,14 +905,26 @@ def check(library, directory, inspector=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3) or not __debug__:
-        raise SystemExit("usage: python test_render_phrase_excerpt_mcp.py SHARED_LIBRARY [WAV_TOOL]")
-    check_legacy_output_discovery()
-    check_fractional_peak_positions()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("library", type=Path)
+    parser.add_argument("inspector", type=Path, nargs="?")
+    parser.add_argument("--legacy-cutoff-only", action="store_true")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("Verification requires Python assertions.")
+    if args.legacy_cutoff_only and args.inspector is not None:
+        parser.error("--legacy-cutoff-only does not use a WAV inspector.")
+    library = args.library.resolve(strict=True)
     with TemporaryDirectory(prefix="ostf-phrase-mcp-test-") as temporary:
-        check_shared_render_connection(Path(temporary))
-        check_meter_plot_markers(Path(temporary))
-        inspector = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
-        check(Path(sys.argv[1]).resolve(strict=True), Path(temporary), inspector)
-        check_composed_routing_audition(Path(sys.argv[1]).resolve(strict=True), Path(temporary))
-        check_mixed_meter_composition_audition(Path(sys.argv[1]).resolve(strict=True), Path(temporary), inspector)
+        directory = Path(temporary)
+        if args.legacy_cutoff_only:
+            check_legacy_cutoff_refusal(library, directory)
+        else:
+            check_legacy_output_discovery()
+            check_fractional_peak_positions()
+            check_shared_render_connection(directory)
+            check_meter_plot_markers(directory)
+            inspector = args.inspector.resolve(strict=True) if args.inspector is not None else None
+            check(library, directory, inspector)
+            check_composed_routing_audition(library, directory)
+            check_mixed_meter_composition_audition(library, directory, inspector)

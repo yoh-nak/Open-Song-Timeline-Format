@@ -631,6 +631,8 @@ Una prueba de audición con un cambio de 120 a 90 BPM compara las 90 ventanas co
 
 El mismo plan en ticks de la partitura permite guardar un WAV PCM16 o PCM24 filtrado en una ruta nueva. El PCM16 guardado coincide byte por byte con el plan definido por tramas. Un fragmento PCM24 guardado coincide con la medición del audio filtrado. [Guardar la audición filtrada](../../../MUSIC_GENERATION_ENGINE.es.md#save-the-filtered-audition-as-a-wav)
 
+Durante la consulta de capacidades, el cliente comprueba si la biblioteca instalada admite planes de cortes. En Windows, la biblioteca anterior rechazó la exportación filtrada y su descripción, pero guardó 102857 tramas PCM16 en una audición normal.
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

@@ -1,4 +1,7 @@
 {
+  "The client checks the installed library for cutoff-plan support during capability discovery. On Windows, the historical library refused filtered export and description while a normal audition saved 102857 PCM16 frames.": "Durante la consulta de capacidades, el cliente comprueba si la biblioteca instalada admite planes de cortes. En Windows, la biblioteca anterior rechazó la exportación filtrada y su descripción, pero guardó 102857 tramas PCM16 en una audición normal.",
+  "ローパスのカットオフ変更への対応を試聴前に確認する": "Consultar el soporte de planes de cortes antes de renderizar la audición",
+  "旧版のPortable DSPでは、カットオフ変更を伴う保存と出力形式の確認をレンダー前に拒否する。同じ旧版で、ローパスをかけない通常の試聴WAVは保存できることを確認した。": "Una biblioteca Portable DSP anterior rechaza la exportación filtrada y su descripción antes de renderizar si se piden cambios del corte. Con esa misma biblioteca se puede guardar una audición WAV normal sin aplicar el paso bajo.",
   "Save the filtered audition": "Guardar la audición filtrada",
   "The same Score-tick plan can save a filtered PCM16 or PCM24 WAV to a new path. The saved PCM16 matches the explicit frame plan byte for byte. A saved PCM24 excerpt matches the filtered measurement.": "El mismo plan en ticks de la partitura permite guardar un WAV PCM16 o PCM24 filtrado en una ruta nueva. El PCM16 guardado coincide byte por byte con el plan definido por tramas. Un fragmento PCM24 guardado coincide con la medición del audio filtrado.",
   "スコアで指定したローパス処理をWAVに保存する": "Guardar en WAV una audición con el paso bajo programado en la partitura",

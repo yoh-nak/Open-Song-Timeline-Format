@@ -1028,6 +1028,8 @@ jobs:
           $env:PYTHONPATH = (Resolve-Path 'sdk/python/src').Path
           & $mcpPython -B examples/sdk/test_render_phrase_excerpt_mcp.py `
             (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) $wavTool.FullName
+          & $mcpPython -B examples/sdk/test_render_phrase_excerpt_mcp.py `
+            (Join-Path "$work/before-choke/install" $env:PORTABLE_DSP_LIBRARY) --legacy-cutoff-only
 
   distribution:
     strategy:

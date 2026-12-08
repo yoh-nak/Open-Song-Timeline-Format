@@ -1,4 +1,7 @@
 {
+  "The client checks the installed library for cutoff-plan support during capability discovery. On Windows, the historical library refused filtered export and description while a normal audition saved 102857 PCM16 frames.": "客户端在查询能力时检查已安装的库是否支持截止频率计划。在 Windows 上，历史版本的库拒绝了滤波导出和格式预览，但普通试听仍可保存 102857 帧 PCM16。",
+  "ローパスのカットオフ変更への対応を試聴前に確認する": "试听渲染前检查是否支持截止频率计划",
+  "旧版のPortable DSPでは、カットオフ変更を伴う保存と出力形式の確認をレンダー前に拒否する。同じ旧版で、ローパスをかけない通常の試聴WAVは保存できることを確認した。": "旧版 Portable DSP 遇到截止频率切换请求时，在渲染前拒绝滤波导出和格式预览。同一旧版仍可保存未经低通滤波的普通试听 WAV。",
   "Save the filtered audition": "保存滤波后的试听",
   "The same Score-tick plan can save a filtered PCM16 or PCM24 WAV to a new path. The saved PCM16 matches the explicit frame plan byte for byte. A saved PCM24 excerpt matches the filtered measurement.": "同一个按乐曲 Tick 设置的计划可以把经过滤波的 PCM16 或 PCM24 WAV 保存到新路径。保存的 PCM16 与直接按帧指定的方案逐字节一致。保存的 PCM24 试听片段也与滤波后的测量结果一致。",
   "スコアで指定したローパス処理をWAVに保存する": "将按乐曲位置设置低通的试听保存为 WAV",

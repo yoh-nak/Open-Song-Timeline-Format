@@ -439,6 +439,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf mixed-meter-filtered.wav --source-ticks 0 7680 --drum-cues --sample-bits 24 --low-pass-plan cutoffs.json
 ```
 
+保存時と `--describe-output` の実行時には、インストール済みのPortable DSPがカットオフ変更に対応しているかを確認します。変更に対応していない旧版でも、ローパス処理を指定せずに試聴WAVを保存できます。
+
 参考試験では、Tick 1440からの6/8の抜粋でテンポを120 BPMから90 BPMに変えます。48 kHzでは、Tick 1799、1800、1801が、それぞれフレーム17950、18000、18067に対応します。このフレーム番号を直接指定した処理と、実測レベルおよびピーク位置が一致します。3回の変更を1フレームずつ遅らせると、テンポ境界付近のRMSに差が出ます。
 
 既定では `lead`、`bass`、`drums` のトラックを使います。`lead-1` などの既定クリップが有効で空かつ対象小節全体を覆う場合は、そのクリップを選びます。既定クリップを使えない場合は、同じトラックで条件を満たす候補が1つの場合に選びます。候補が複数なら、選択先を一意にしてから実行します。対象小節の同じトラックに既存ノートがあると生成は停止します。選んだクリップが小節の120ティック前から始まる場合、最初の生成ノートはクリップ内の120ティック目に入ります。

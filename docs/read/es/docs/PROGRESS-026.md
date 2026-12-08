@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2540
+[Todos los registros](PROGRESS.md) · 2501–2541
+
+<a id="ローパスのカットオフ変更への対応を試聴前に確認する"></a>
+## Consultar el soporte de planes de cortes antes de renderizar la audición
+
+Una biblioteca Portable DSP anterior rechaza la exportación filtrada y su descripción antes de renderizar si se piden cambios del corte. Con esa misma biblioteca se puede guardar una audición WAV normal sin aplicar el paso bajo.
 
 <a id="スコアで指定したローパス処理をwavに保存する"></a>
 ## Guardar en WAV una audición con el paso bajo programado en la partitura

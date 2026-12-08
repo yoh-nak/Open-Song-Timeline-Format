@@ -406,6 +406,8 @@ Usa el mismo `cutoffs.json` e indica una ruta nueva para el WAV. El comando guar
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf mixed-meter-filtered.wav --source-ticks 0 7680 --drum-cues --sample-bits 24 --low-pass-plan cutoffs.json
 ```
 
+Tanto el renderizado como `--describe-output` comprueban que la biblioteca Portable DSP instalada anuncie soporte para planes de cortes. Con una biblioteca anterior se puede guardar la audición sin filtrar.
+
 La prueba de referencia también cambia de 120 a 90 BPM en un fragmento en 6/8 que comienza en el Tick 1440. A 48 kHz, los Ticks 1799, 1800 y 1801 se corresponden con las tramas 17950, 18000 y 18067. Los niveles medidos y las posiciones de pico coinciden con los del filtro ejecutado con esos números de trama. Retrasar cada cambio una trama afecta el RMS cerca del cambio de tempo.
 
 De forma predeterminada se usan las pistas `lead`, `bass` y `drums`. Se elige un clip preferido como `lead-1` si está activo, vacío y abarca todo el compás. Si no está disponible, se elige el único clip elegible de la misma pista. Con varios candidatos hay que desambiguar. Una nota ya presente en esa pista durante el compás impide generar. Si el clip empieza 120 ticks antes del compás, la primera nota generada se guarda en el tick local 120.
