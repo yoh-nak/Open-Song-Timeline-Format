@@ -1,12 +1,13 @@
 {
   "savedClapSidechainAutomationPlatformComparison": {
-    "status": "saved-sidechain-automation-platform-comparison-wired-and-verified-with-windows-builds",
+    "status": "saved-sidechain-automation-matched-on-three-platforms-and-replayed-across-platforms",
     "branch": "develop",
     "baseCommit": "ecfa359e2898c836cf85fc7ae4216c2885a66f77",
     "source": [".github/workflows/sdk-distribution.yml", "examples/sdk/tools-editing/compare_clap_sidechain_platforms.py", "examples/sdk/tools-editing/check_clap_sidechain_evidence.py", "docs/PROGRESS.md"],
     "verification": "The comparator matched LLVM and MSVC Windows saved automation exports at both rates. The MSVC archive replay also ran in fresh CLAP processes. Negative comparisons rejected a modified 44.1 kHz ratio and a missing automation export. The previous run 48016776486 passed the Windows validator, Linux and macOS CLAP jobs and the previous cross-platform check.",
-    "pending": "The new three-platform automation report and independent DAW replay remain pending. Formal release held.",
-    "next": "Inspect the portable-dsp-clap-cross-platform job after push. Download the comparison JSON and confirm savedAutomation44100 and savedAutomation48000 record every platform's archive identity, ordered events and PCM comparison."
+    "hostedVerification": "Run 48018063449 on 44c5858092a77c9f4bd773a787665a73dd02a7af passed Linux job 147311924206, macOS job 147311924542, Windows validator 147311924696 and the comparison job 147313874188. Downloaded artifact 16148742412 records eight events and eight stereo frames at each rate and byte-identical PCM across all three platforms. After checking ZIP digests, the local Windows MSVC CLAP host loaded the actual Linux and macOS archives from artifacts 16148820922 and 16147433658 and reproduced all four event plans and PCM captures.",
+    "pending": "The Windows replay of foreign artifacts ran locally. A hosted runner loading another platform's saved artifacts and independent DAW replay remain pending. Formal release held.",
+    "next": "In .github/workflows/sdk-distribution.yml, make the Linux reference host binaries available to portable-dsp-clap-cross-platform. Use examples/sdk/tools-editing/check_clap_sidechain_parameter.py --verify-automation there to load the macOS and Windows archives on Linux."
   },
   "savedClapSidechainAutomationEvidence": {
     "status": "saved-sidechain-curve-export-and-independent-native-replay-verified-on-windows",

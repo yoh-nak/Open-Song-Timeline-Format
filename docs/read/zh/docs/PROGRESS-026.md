@@ -12,6 +12,8 @@
 
 发行验证会比对 48 kHz 和 44.1 kHz 下保存的变更与输出 PCM。
 
+Linux、macOS 和 Windows 在两种采样率下输出的 PCM 逐字节一致。在 Windows 上重新打开 Linux 和 macOS 保存的 OSTFP，也复现了参数变更和 PCM。 [GitHub Actions 比对结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48018063449/job/147313874188)
+
 <a id="保存済みサイドチェインの再生証跡を持ち運ぶ"></a>
 ## 保存可移交的侧链回放证据
 

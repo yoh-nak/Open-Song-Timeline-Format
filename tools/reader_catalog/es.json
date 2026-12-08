@@ -1,4 +1,6 @@
 {
+  "Linux・macOS・Windowsで両レートの出力PCMがバイト単位で一致した。LinuxとmacOSが保存したOSTFPをWindowsで開き直し、変更点とPCMの一致も確認した。": "El PCM coincidió byte por byte a ambas frecuencias en Linux, macOS y Windows. Al volver a abrir en Windows los OSTFP guardados en Linux y macOS, también coincidieron los cambios de parámetros y el PCM.",
+  "GitHub Actionsの比較結果": "Comparación en GitHub Actions",
   "サイドチェイン曲線を3つのOSで照合する": "Comparar curvas de cadena lateral en tres sistemas operativos",
   "配布時の比較で、48 kHzと44.1 kHzの保存済み変更点と出力PCMを照合する。": "La comprobación de distribución compara los cambios guardados y el PCM de salida a 48 kHz y 44,1 kHz.",
   "保存済みサイドチェインの再生証跡を持ち運ぶ": "Hacer portátiles las pruebas de reproducción de la cadena lateral",

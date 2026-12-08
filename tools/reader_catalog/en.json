@@ -1,4 +1,6 @@
 {
+  "Linux・macOS・Windowsで両レートの出力PCMがバイト単位で一致した。LinuxとmacOSが保存したOSTFPをWindowsで開き直し、変更点とPCMの一致も確認した。": "PCM matched byte for byte at both rates on Linux, macOS and Windows. Reopening the Linux and macOS OSTFP files on Windows also reproduced the parameter changes and PCM.",
+  "GitHub Actionsの比較結果": "GitHub Actions comparison",
   "サイドチェイン曲線を3つのOSで照合する": "Compare sidechain curves across three operating systems",
   "配布時の比較で、48 kHzと44.1 kHzの保存済み変更点と出力PCMを照合する。": "Compare saved changes and output PCM at 48 kHz and 44.1 kHz in the distribution check.",
   "保存済みサイドチェインの再生証跡を持ち運ぶ": "Make saved sidechain replay evidence portable",

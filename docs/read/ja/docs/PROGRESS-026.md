@@ -11,6 +11,8 @@
 
 配布時の比較で、48 kHzと44.1 kHzの保存済み変更点と出力PCMを照合する。
 
+Linux・macOS・Windowsで両レートの出力PCMがバイト単位で一致した。LinuxとmacOSが保存したOSTFPをWindowsで開き直し、変更点とPCMの一致も確認した。 [GitHub Actionsの比較結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48018063449/job/147313874188)
+
 ## 保存済みサイドチェインの再生証跡を持ち運ぶ
 
 OSTFP、フレームごとの変更と出力PCMを記録し、別のCLAPプロセスで開き直して照合する。

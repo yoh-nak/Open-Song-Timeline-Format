@@ -12,6 +12,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 La comprobación de distribución compara los cambios guardados y el PCM de salida a 48 kHz y 44,1 kHz.
 
+El PCM coincidió byte por byte a ambas frecuencias en Linux, macOS y Windows. Al volver a abrir en Windows los OSTFP guardados en Linux y macOS, también coincidieron los cambios de parámetros y el PCM. [Comparación en GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48018063449/job/147313874188)
+
 <a id="保存済みサイドチェインの再生証跡を持ち運ぶ"></a>
 ## Hacer portátiles las pruebas de reproducción de la cadena lateral
 

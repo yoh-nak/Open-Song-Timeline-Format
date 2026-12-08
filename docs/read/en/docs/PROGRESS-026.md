@@ -12,6 +12,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 Compare saved changes and output PCM at 48 kHz and 44.1 kHz in the distribution check.
 
+PCM matched byte for byte at both rates on Linux, macOS and Windows. Reopening the Linux and macOS OSTFP files on Windows also reproduced the parameter changes and PCM. [GitHub Actions comparison](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48018063449/job/147313874188)
+
 <a id="保存済みサイドチェインの再生証跡を持ち運ぶ"></a>
 ## Make saved sidechain replay evidence portable
 
