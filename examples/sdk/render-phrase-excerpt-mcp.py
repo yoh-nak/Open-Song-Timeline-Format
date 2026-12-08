@@ -24,6 +24,8 @@ ADAPTER = HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api" / "por
 WAV_PREVIEW = ADAPTER.parent.parent / "standalone" / "wav_preview.py"
 WAV_LOCAL_TOOL = WAV_PREVIEW.with_name("wav_gain_local_tool.py")
 LOW_PASS = ADAPTER.with_name("portable_dsp_low_pass_wav.py")
+GAIN_PLAN = HERE / "plan-portable-gain.py"
+PROJECT_BYTES = 16 * 1024 * 1024
 POOL_TOOL = "portable_dsp_wav_sine_voice_pool"
 CUTOFF_PLAN_TOOL = "portable_dsp_wav_low_pass_plan"
 WAV_METADATA = "io.github.yoh-nak/portable-dsp-audio"
@@ -286,6 +288,25 @@ def apply_low_pass(library, source, destination, plan, changes, block_frames):
         raise RuntimeError((completed.stderr or "").strip() or "Portable DSP could not render the cutoff plan.")
 
 
+def prepare_saved_gain(library, project, lane, program, excerpt):
+    from portable_dsp_gain_plan_wav import process_gain_plan_wav
+    from portable_dsp_gain_smoother import supports_gain_smoother
+
+    track_id, = excerpt["tracks"]
+    bounds = excerpt["scoreClock"]["boundaries"]
+    completed = subprocess.run([sys.executable, "-X", "utf8", GAIN_PLAN, project, lane, "--track-id", track_id,
+                                "--source-ticks", str(bounds[0]["sourceTick"]), str(bounds[-1]["sourceTick"])],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+    if completed.returncode:
+        raise RuntimeError((completed.stderr or "").strip() or "Could not prepare the saved gain lane.")
+    plan = json.loads(completed.stdout)
+    if any(plan[field] != program[field] for field in ("sampleRateHz", "channels", "frames")):
+        raise ValueError("The saved gain plan must match the audition clock, frame count and channels.")
+    if not supports_gain_smoother(library):
+        raise RuntimeError("The installed Portable DSP library does not support gain plans.")
+    return plan, process_gain_plan_wav
+
+
 def plot_marker_args(clock, path, flag):
     if clock is None:
         return ()
@@ -368,6 +389,8 @@ def main():
                         help="Measure the same excerpt in a second Core or OSTFP and compare the results.")
     parser.add_argument("--low-pass-plan", type=Path, metavar="JSON",
                         help="Apply a low-pass plan with changes addressed by Source Tick when saving or measuring.")
+    parser.add_argument("--saved-gain-lane", metavar="LANE_ID",
+                        help="Save one selected track with a gain lane from its OSTFP Production document.")
     parser.add_argument("--compare-summary-only", action="store_true",
                         help="Compare range-level peak and RMS without windows or an SVG.")
     options = parser.parse_args()
@@ -388,6 +411,11 @@ def main():
             parser.error("--low-pass-plan excludes --compare-score")
         if options.measure_with is not None and options.measure_window_frames is None:
             parser.error("measuring --low-pass-plan requires --measure-window-frames")
+    if options.saved_gain_lane is not None:
+        if options.part is None or len(options.part) != 1:
+            parser.error("--saved-gain-lane requires exactly one selected --part")
+        if any(value is not None for value in (options.measure_with, options.compare_score, options.low_pass_plan)):
+            parser.error("--saved-gain-lane saves one WAV and cannot be combined with measurement, comparison or a low-pass plan")
     if options.destination is None and options.measure_with is None:
         parser.error("supply a destination unless using --measure-with")
     excerpt_defaults = {} if options.source_ticks is not None else {
@@ -402,22 +430,32 @@ def main():
             output_path = None if inspector is not None else (
                 options.destination.parent.resolve(strict=True) / options.destination.name
             )
-            destination = output_path
-            if inspector is not None or options.low_pass_plan is not None:
-                destination = directory / "audition.wav"
-            if (output_path is not None and options.low_pass_plan is not None and
+            apply_effect = options.low_pass_plan is not None or options.saved_gain_lane is not None
+            destination = directory / "audition.wav" if inspector is not None or apply_effect else output_path
+            if (output_path is not None and apply_effect and
                     not options.describe_output and os.path.lexists(output_path)):
                 raise FileExistsError(f"Destination already exists: {output_path}")
+            source = options.score
+            if options.saved_gain_lane is not None:
+                sys.path.insert(0, str(ADAPTER.parent))
+                source = directory / "saved-project.ostfp"
+                with options.score.open("rb") as project:
+                    archive = project.read(PROJECT_BYTES + 1)
+                if len(archive) > PROJECT_BYTES:
+                    raise ValueError("The saved gain audition project exceeds the 16 MiB limit.")
+                source.write_bytes(archive)
             selection_options = {
                 "start_bar": options.start_bar, "display_bar": options.display_bar, "bars": options.bars,
                 "source_ticks": options.source_ticks,
                 "drum_cues": options.drum_cues, "note_velocity": options.note_velocity, "parts": options.part,
-                "include_score_clock": options.include_score_clock or options.low_pass_plan is not None,
+                "include_score_clock": options.include_score_clock or apply_effect,
                 "routing": {option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS},
             }
-            program, excerpt = prepare(options.score, directory / "excerpt.json", **selection_options)
+            program, excerpt = prepare(source, directory / "excerpt.json", **selection_options)
             cutoff_plan = None if options.low_pass_plan is None else prepare_cutoff_plan(
                 options.low_pass_plan, excerpt["scoreClock"], program["frames"])
+            if options.saved_gain_lane is not None:
+                gain_plan, render_gain = prepare_saved_gain(library, source, options.saved_gain_lane, program, excerpt)
             compared_program = None
             if options.compare_score is not None:
                 compared_program, compared_excerpt = prepare(options.compare_score, directory / "compared.json",
@@ -436,6 +474,11 @@ def main():
             if compared_program is not None:
                 auditions.append((compared_wav, compared_program))
             result, *compared_results = asyncio.run(render_auditions(library, auditions, **render_options))
+            if options.saved_gain_lane is not None:
+                result["savedGainPlan"] = gain_plan
+                if not options.describe_output:
+                    render_gain(library, destination, output_path, plan=gain_plan, block_frames=options.block_frames)
+                    result["artifact"] = {"name": output_path.name, "mediaType": "audio/wav"}
             if inspector is not None and not options.compare_summary_only:
                 result = inspect_render(inspector, destination, result["audioResult"], window_args)
                 if options.include_score_clock and window_args:
@@ -475,7 +518,7 @@ def main():
                 result.update(present_measurements(result["inspection"], directory, comparison=compared_inspection,
                                                    plot=options.measurement_svg, score_clock=excerpt.get("scoreClock"),
                                                    compared_score_clock=compared_score_clock, cutoff_plan=cutoff_plan))
-    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+    except (OSError, RuntimeError, ValueError, MemoryError, EOFError, wave.Error, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result | {"excerpt": excerpt_defaults | excerpt},
                      ensure_ascii=True))

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みゲインを対象トラックの試聴に適用する
+
+OSTFPに保存したゲインレーンを、デバイスを持つトラックだけに適用する試聴例を追加した。同じ区間をドライで書き出す操作と、WAVを作らずゲイン計画を確認する操作も用意した。
+
 ## ゲイン計画の処理前後を音声と実測図で比較する
 
 1秒のステレオコードにゲインのステップとランプを適用し、前後のWAVとピーク・RMS比較図を追加した。処理ブロックを変えても同じ比較図になり、途中で中断されたランプは目標値に到達した印を付けないことを確認した。

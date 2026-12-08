@@ -25,29 +25,35 @@ def encode(value):
     return json.dumps(value, separators=(",", ":")).encode("utf-8")
 
 
-def make_fixture(*, interpolation="step", bypass=False, tempo_change=False):
+def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
     manifest["projectId"] = "portable-gain-step"
     manifest["title"] = "A saved Portable DSP gain lane"
     production = json.loads(members["production.json"])
-    if tempo_change:
+    if tempo_change or audition:
         score_path = manifest["score"]["path"]
-        score = json.loads(members[score_path])
-        score["timeline"]["tempoChanges"].append({"at": 4, "bpm": 140})
+        score = json.loads((HERE / "composition-mixed-meter.ostf").read_bytes() if audition else members[score_path])
+        score["timeline"]["tempoChanges"].append({"at": 720 if audition else 4, "bpm": 140})
+        if audition:
+            bass = next(track for track in score["tracks"] if track["id"] == "bass")
+            bass["clips"].insert(0, {"id": "intro-bass", "start": 0, "duration": 1920, "notes": [
+                {"id": "intro-bass-note", "start": 0, "duration": 960, "pitch": 43, "velocity": 80},
+            ]})
         members[score_path] = encode(score)
         digest = sha256(members[score_path]).hexdigest()
         manifest["score"]["sha256"] = production["score"]["sha256"] = digest
-        manifest["projectId"] = "portable-gain-linear"
-        manifest["title"] = "A saved Portable DSP gain ramp across a tempo change"
+        manifest["projectId"] = "portable-gain-audition" if audition else "portable-gain-linear"
+        manifest["title"] = ("Lead and bass with a saved lead gain lane" if audition
+                             else "A saved Portable DSP gain ramp across a tempo change")
     production["channels"][0]["deviceIds"] = ["lead-gain"]
     production["devices"] = [{"id": "lead-gain", "role": "effect", "enabled": True, "bypass": bypass,
                               "portableDspGraphId": "gain-stage", "rendererSelection": "portable"}]
+    values = ((0, 0), (240, 1), (480, 0.5), (1440, 0.25)) if audition else ((1, 0), (2, 0.5), (8, 1), (10, 0.25))
     production["automation"] = [{"id": "lead-gain-envelope", "valueType": "number", "interpolation": interpolation,
                                  "target": {"kind": "device", "deviceId": "lead-gain", "parameterId": "level"},
-                                 "points": [{"atTick": tick, "value": value} for tick, value in
-                                            ((1, 0), (2, 0.5), (8, 1), (10, 0.25))]}]
+                                 "points": [{"atTick": tick, "value": value} for tick, value in values]}]
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
@@ -182,6 +188,43 @@ def check_linear(library, lane, directory):
     print("The standalone WAV tool applied the emitted plan to PCM24 without reading the OSTFP.")
 
 
+def check_saved_gain_audition(library, directory, lane):
+    source = HERE / "portable-gain-audition.ostfp"
+    original = source.read_bytes()
+    assert original == make_fixture(interpolation="linear", audition=True)
+    dry, wet, bass = (directory / name for name in ("lead-dry.wav", "lead-wet.wav", "bass-dry.wav"))
+    script = HERE / "render-phrase-excerpt-mcp.py"
+    selection = ("--source-ticks", "0", "1920", "--sample-bits", "24")
+    command = [sys.executable, script, library, source]
+    for output, part in ((dry, "lead"), (bass, "bass")):
+        subprocess.run([*command, output, *selection, "--part", part], check=True, capture_output=True, timeout=60)
+    bass_bytes = bass.read_bytes()
+    apply = [*command, wet, *selection, "--part", "lead", "--saved-gain-lane", lane]
+    description = json.loads(subprocess.check_output([*apply, "--describe-output"], timeout=60))
+    assert not wet.exists()
+    saved = json.loads(subprocess.check_output(apply, timeout=60))
+    assert saved["artifact"] == {"name": wet.name, "mediaType": "audio/wav"}
+    assert description["savedGainPlan"] == saved["savedGainPlan"]
+    assert list(saved["excerpt"]["tracks"]) == ["lead"]
+
+    reference = directory / "lead-reference.wav"
+    explicit = directory / "frame-plan.json"
+    explicit.write_bytes(encode(saved["savedGainPlan"]))
+    subprocess.run([sys.executable, GAIN / "portable_dsp_gain_plan_wav.py", library, dry, reference,
+                    "--gain-plan", explicit, "--block-frames", "257"],
+                   check=True, capture_output=True, timeout=30)
+    assert wet.read_bytes() == reference.read_bytes() != dry.read_bytes()
+    rejected = directory / "rejected.wav"
+    for part, reason in ((["--part", "bass"], b"must belong to the selected audition track"),
+                         ([], b"requires exactly one selected --part")):
+        refused = subprocess.run([*command, rejected, *selection, *part, "--saved-gain-lane", lane],
+                                 capture_output=True, timeout=45)
+        assert refused.returncode != 0 and reason in refused.stderr, refused
+        assert not rejected.exists()
+    assert source.read_bytes() == original and bass.read_bytes() == bass_bytes
+    print("The lead audition matched standalone gain-plan PCM24; bass stayed dry and an unowned gain request was rejected.")
+
+
 def check(library):
     script = HERE / "plan-portable-gain.py"
     prepare = runpy.run_path(str(script))["prepare_gain_plan"]
@@ -195,6 +238,7 @@ def check(library):
                                                   timeout=30))
         assert project.read_bytes() == original
         check_linear(library, lane, Path(directory))
+        check_saved_gain_audition(library, Path(directory), lane)
     assert plan == {"graphId": "gain-stage", "deviceId": "lead-gain", "parameterId": "level", "startTick": 1,
                     "endTick": 10, "sampleRateHz": 48000, "channels": 2, "frames": 482, "initialGain": 0.25,
                     "events": [{"frame": 54, "linearGain": 0.625, "rampFrames": 0},

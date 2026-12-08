@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2549
+[All entries](PROGRESS.md) · 2501–2550
+
+<a id="保存済みゲインを対象トラックの試聴に適用する"></a>
+## Apply saved gain to the selected track audition
+
+The audition example applies a gain lane saved in an OSTFP only to the track that owns the device. It also renders the same excerpt dry and displays the gain plan without creating a WAV.
 
 <a id="ゲイン計画の処理前後を音声と実測図で比較する"></a>
 ## The one-second stereo chord shows gain steps and ramps in two WAVs and a measured peak and RMS comparison. Different processing block lengths produce an identical comparison. Interrupted ramps do not display a target-reached marker.

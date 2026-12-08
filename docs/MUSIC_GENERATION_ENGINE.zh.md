@@ -410,6 +410,17 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-linear.ostf
 
 要从斜坡中间开始试听，请将区间改为 `--source-ticks 3 9`。片段的精确起点为 1125/7 帧。计划从增益 0.6875 开始，在片段内第 54 帧应用新速度，第 225 帧应用下一个自动化点。268 帧的参考测试与基于这一精确分数起点计算的增益进行对比。先舍入起点会改变采样值。
 
+<a id="audition-a-track-with-its-saved-gain-lane"></a>
+
+### 试听应用已保存增益曲线的轨道
+
+从同一个 OSTFP 示例渲染两次主旋律轨道。第一条命令输出干声，第二条应用保存在该轨道设备中的增益曲线。项目内容保持原样。此示例只应用一级增益处理，完整的 Production Session 混音由宿主负责。添加 `--describe-output` 可查看增益计划而无需写入 WAV。 [OSTFP 示例](../examples/sdk/portable-gain-audition.ostfp)
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-dry.wav --source-ticks 0 1920 --part lead --sample-bits 24
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-wet.wav --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

@@ -410,6 +410,17 @@ Guarda el JSON como `gain.json` y pásalo a la [herramienta WAV independiente](r
 
 Para empezar dentro de la rampa, cambia la selección a `--source-ticks 3 9`. El origen exacto del fragmento es 1125/7 tramas. El plan empieza con una ganancia de 0,6875 y aplica el nuevo tempo desde la trama local 54 y el siguiente punto desde la trama 225. La prueba de 268 tramas compara la ganancia calculada desde ese origen fraccionario exacto. Redondear primero el origen cambia los valores muestreados.
 
+<a id="audition-a-track-with-its-saved-gain-lane"></a>
+
+### Escuchar una pista con su curva de ganancia guardada
+
+Renderiza dos veces la pista principal del mismo OSTFP. El primer comando guarda el audio seco. El segundo aplica la curva de ganancia guardada en un dispositivo de esa pista. El proyecto se conserva. El ejemplo aplica una sola etapa de ganancia y deja la mezcla completa de Production Session a cargo del anfitrión. Añade `--describe-output` para consultar el plan de ganancia sin escribir un WAV. [OSTFP de ejemplo](../examples/sdk/portable-gain-audition.ostfp)
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-dry.wav --source-ticks 0 1920 --part lead --sample-bits 24
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-wet.wav --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

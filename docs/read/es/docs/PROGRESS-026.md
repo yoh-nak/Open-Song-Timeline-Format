@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2549
+[Todos los registros](PROGRESS.md) · 2501–2550
+
+<a id="保存済みゲインを対象トラックの試聴に適用する"></a>
+## Aplicar la ganancia guardada a la pista seleccionada
+
+El ejemplo aplica la curva de ganancia guardada en el OSTFP solo a la pista que contiene el dispositivo. También renderiza el mismo fragmento en seco y muestra el plan de ganancia sin crear un WAV.
 
 <a id="ゲイン計画の処理前後を音声と実測図で比較する"></a>
 ## El acorde estéreo de un segundo muestra los pasos y las rampas en dos WAV y una comparación de picos y RMS medidos. Distintos tamaños de bloque producen la misma comparación. Las rampas interrumpidas no muestran la marca de objetivo alcanzado.

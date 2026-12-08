@@ -1,4 +1,8 @@
 {
+  "Audition a track with its saved gain lane": "Escuchar una pista con su curva de ganancia guardada",
+  "The phrase audition example can render one selected track with its saved Portable DSP gain lane. It checks Production Session channel ownership and leaves dry audition available.": "El ejemplo de escucha aplica la curva de ganancia de Portable DSP guardada a una sola pista seleccionada. Comprueba a qué canal de Production Session pertenece el dispositivo y permite renderizar el audio seco.",
+  "OSTFPに保存したゲインレーンを、デバイスを持つトラックだけに適用する試聴例を追加した。同じ区間をドライで書き出す操作と、WAVを作らずゲイン計画を確認する操作も用意した。": "El ejemplo aplica la curva de ganancia guardada en el OSTFP solo a la pista que contiene el dispositivo. También renderiza el mismo fragmento en seco y muestra el plan de ganancia sin crear un WAV.",
+  "保存済みゲインを対象トラックの試聴に適用する": "Aplicar la ganancia guardada a la pista seleccionada",
   "Gain plan audio and measurements": "Audio y mediciones del plan de ganancia",
   "The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes.": "La vista previa del plan de ganancia mide el pico y el RMS antes y después del procesamiento y marca las tramas exactas de los pasos y de las rampas completadas. En Windows se verificó el SVG medido con distintos tamaños de bloque.",
   "1秒のステレオコードにゲインのステップとランプを適用し、前後のWAVとピーク・RMS比較図を追加した。処理ブロックを変えても同じ比較図になり、途中で中断されたランプは目標値に到達した印を付けないことを確認した。": "Comparar el antes y el después de un plan de ganancia con audio y mediciones",

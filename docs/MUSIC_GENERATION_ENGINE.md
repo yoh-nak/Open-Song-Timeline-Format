@@ -433,6 +433,17 @@ Save the JSON output as `gain.json` and pass it to the [standalone WAV tool](../
 
 To start inside the ramp, change the selection to `--source-ticks 3 9`. The exact excerpt origin is 1125/7 frames. The plan starts at gain 0.6875 and applies the new tempo from local frame 54 and the next point from frame 225. The 268-frame reference compares gains evaluated at the exact fractional origin. Rounding that origin before evaluation changes the sampled values.
 
+<a id="audition-a-track-with-its-saved-gain-lane"></a>
+
+### Audition a track with its saved gain lane
+
+Render the same lead track twice from the example OSTFP. The first command renders the dry track. The second applies the saved gain lane from a device on that track. The project stays unchanged. This example applies one gain stage and leaves general Production Session mixing to the host. Add `--describe-output` to inspect the gain plan without writing a WAV. [Example OSTFP](../examples/sdk/portable-gain-audition.ostfp)
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-dry.wav --source-ticks 0 1920 --part lead --sample-bits 24
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-wet.wav --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

@@ -53,7 +53,7 @@ def linear_events(ticks, positions, points, frames, initial, static, mapped):
     return events
 
 
-def prepare_gain_plan(archive, lane_id, start_tick, end_tick):
+def prepare_gain_plan(archive, lane_id, start_tick, end_tick, *, track_id=None):
     """Read verified members and resolve one normalized lane for a gain effect."""
     if type(start_tick) is not int or type(end_tick) is not int or not 0 <= start_tick < end_tick:
         raise ValueError("Expected a nonnegative, half-open Source Tick interval.")
@@ -77,6 +77,11 @@ def prepare_gain_plan(archive, lane_id, start_tick, end_tick):
                   "selected Portable DSP device")
     if device.status != "mapped" or not device.enabled or device.bypass:
         raise ValueError("The selected Portable DSP effect must be available, enabled and active.")
+    if track_id is not None:
+        channel = only([row for row in production["channels"] if device_id in row.get("deviceIds", [])],
+                       "owning channel for the saved gain device")
+        if channel["kind"] != "track" or channel.get("trackId") != track_id:
+            raise ValueError("The saved gain device must belong to the selected audition track.")
     if any(other is not lane and other["target"].get("deviceId") == device_id for other in lanes):
         raise ValueError("This example supports one automation lane on the selected effect.")
 
@@ -138,12 +143,13 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("lane_id")
+    parser.add_argument("--track-id", help="Require the saved gain device to belong to this Core track.")
     parser.add_argument("--source-ticks", type=int, nargs=2, metavar=("START", "END"), required=True)
     args = parser.parse_args()
     try:
         with args.project.open("rb") as source:
             archive = source.read(LIMITS.max_archive_bytes + 1)
-        plan = prepare_gain_plan(archive, args.lane_id, *args.source_ticks)
+        plan = prepare_gain_plan(archive, args.lane_id, *args.source_ticks, track_id=args.track_id)
     except (OSError, ValueError, SdkError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(plan, allow_nan=False))

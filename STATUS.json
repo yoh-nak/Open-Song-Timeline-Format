@@ -1,4 +1,14 @@
 {
+  "savedPortableGainTrackAudition": {
+    "status": "selected-track-gain-audition-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "183fd25bd80b25c7b1e6a908f9d7118a947e003d",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/render-phrase-excerpt-mcp.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-audition.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "On Windows test_plan_portable_gain.py matched the wet lead PCM24 WAV byte for byte with standalone processing of the dry lead using its saved plan. The bass dry file and input project remained unchanged. The tool rejected a bass request with the lead's lane and a request lacking a selected part before writing an output. Describe returned the same plan without creating a WAV. The JavaScript CLI validator accepted the OSTFP fixture with zero diagnostics.",
+    "priorCI": "Run 47972105356 passed standalone, Windows/macOS WAV, and Ubuntu/Windows/macOS distribution jobs.",
+    "pending": "Other platforms will be checked by the distribution workflow after push. The example applies one gain stage for one selected score track. Formal release held.",
+    "next": "Verify hosted results, then reuse the measured WAV comparison for the selected track's saved gain lane in examples/sdk/render-phrase-excerpt-mcp.py, preserving the exact event frame markers and binding the two auditions to the same source snapshot."
+  },
   "portableDspGainPlanMeasuredPreview": {
     "status": "playable-gain-plan-example-and-native-peak-rms-verified-on-windows",
     "branch": "develop",

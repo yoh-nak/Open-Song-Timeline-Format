@@ -1,4 +1,6 @@
 {
+  "Audition a track with its saved gain lane": "保存済みのゲインレーンでトラックを試聴する",
+  "The phrase audition example can render one selected track with its saved Portable DSP gain lane. It checks Production Session channel ownership and leaves dry audition available.": "フレーズの試聴例では、選んだ1トラックに保存済みのPortable DSPゲインレーンを適用できる。Production Sessionで対象チャンネルを確認し、ドライ音声も書き出せる。",
   "Gain plan audio and measurements": "ゲイン計画の音声と実測図",
   "The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes.": "ゲイン計画のプレビューは処理前後のピークとRMSを測定し、ステップと完了したランプの正確なフレーム位置を示す。Windowsでは処理ブロック長が異なっても計測SVGが一致することを確認した。",
   "Apply a frame gain plan": "フレーム単位のゲイン計画を適用する",
