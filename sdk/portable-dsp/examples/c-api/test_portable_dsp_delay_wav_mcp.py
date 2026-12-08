@@ -1676,7 +1676,6 @@ def check_sidechain_compression_chain(command, directory, library, *, curve, evi
         ], capture_output=True, check=False, timeout=30)
         assert refused.returncode != 0 and b"Use --curve-plan with --sidechain." in refused.stderr
         assert not (directory / "curve-without-key.wav").exists()
-        check_curve_gain_replay(command, directory, library, settings, plan)
     for report in reports:
         for role, name in (("program", source.name), ("detector", key.name), ("output", report["artifact"]["name"])):
             data = (directory / name).read_bytes()
@@ -1696,30 +1695,53 @@ def check_sidechain_compression_chain(command, directory, library, *, curve, evi
             copyfile(directory / name, evidence / name)
             (evidence / f"{kind}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     check_detector_gain_measurements(command, directory, library, settings, curve=curve, evidence=evidence)
+    if curve:
+        check_curve_gain_replay(command, directory, library, settings, evidence=evidence)
     print("Measured fixed and available automated sidechain renders through separate MCP processes.")
 
 
-def check_curve_gain_replay(command, directory, library, settings, plan):
-    gain_plan = {"events": [plan["events"][0] | {"detectorGainDb": -6.020599913279624}]}
-    plan_path = directory / "detector-gain-curve.json"
+def check_curve_gain_replay(command, fixture, library, settings, *, evidence):
+    directory = fixture / "detector-gain-curve"
+    directory.mkdir()
+    source = directory / "program.wav"
+    detector = directory / "detector.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<10h", *((16384, -8192) * 5)))
+    with wave.open(str(detector), "wb") as audio:
+        audio.setparams((2, 3, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(b"\0\0\0\0\0\x80" * 5)
+    event = {"thresholdDb": -12.041199826559248, "ratio": 2}
+    gain_plan = {"events": [event | {"frame": 0, "detectorGainDb": -6.020599913279624},
+                            event | {"frame": 1, "thresholdDb": -18.06179973983887},
+                            event | {"frame": 3, "detectorGainDb": 6.020599913279624},
+                            event | {"frame": 4, "detectorGainDb": 0}]}
+    plan_path = directory / "curve.json"
     plan_path.write_text(json.dumps(gain_plan), encoding="utf-8")
-    receipt = directory / "detector-gain-curve-receipt.json"
-    output = "detector-gain-curve.wav"
+    inputs = {path: path.read_bytes() for path in (source, detector, plan_path)}
+    receipt = directory / "report.json"
+    output = "rendered.wav"
     receipt.write_bytes(subprocess.check_output([
-        *command, "program.wav", output, *settings, "--sidechain", "detector.wav",
+        *command[:-1], directory, source.name, output, *settings, "--sidechain", detector.name,
         "--detector-gain-db=6.020599913279624", "--curve-plan", plan_path,
     ], timeout=60))
     report = json.loads(receipt.read_bytes())
     assert report["sidechain"]["curvePlan"] == gain_plan
     assert report["audioResult"]["detectorGainDb"] == 6.020599913279624
     with wave.open(str(directory / output), "rb") as audio:
-        assert struct.unpack("<6h", audio.readframes(3))[:4] == (-11585, 11585, 3444, -252)
+        assert struct.unpack("<10h", audio.readframes(5)) == (11585, -5793, 8192, -4096, 8192, -4096, 5793, -2896, 8192, -4096)
     verifier = Path(__file__).with_name("portable_dsp_wav_identity.py")
     replay = json.loads(subprocess.check_output([
         sys.executable, "-S", verifier, receipt, directory, "--replay-library", library,
-        "--replay-block-frames", "1", "--replay-block-frames", "3",
+        "--replay-block-frames", "1", "--replay-block-frames", "2", "--replay-block-frames", "5",
     ], timeout=30))
     assert replay["replayedOutput"] == report["fileIdentities"]["output"]
+    assert all(path.read_bytes() == data for path, data in inputs.items())
+    if evidence is not None:
+        capture = evidence / directory.name
+        capture.mkdir()
+        for path in directory.iterdir():
+            copyfile(path, capture / path.name)
     print("Replayed detector gain changes from the saved sidechain curve.")
 
 

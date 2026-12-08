@@ -1,4 +1,13 @@
 {
+  "portableDspDetectorGainCurveArtifacts": {
+    "status": "five-frame-detector-gain-curve-replayed-on-windows",
+    "branch": "develop",
+    "baseCommit": "e01f4cf8d82584ca0062a237f599d99f5cf33e98",
+    "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
+    "verification": "The complete Windows WAV/MCP suite passed. It retained the packed PCM24 stereo detector gain curve with four events. Verified eight producer-library receipts and all 25 fresh renders using a separate Debug library, including the five output frames replayed at block lengths 1, 2 and 5. The verifier rejected a changed gain event and a missing required curve capture. Four-language reader checks passed.",
+    "pending": "Hosted capture and 75 fresh renders across the three platforms, independent DAW testing and formal release remain pending.",
+    "next": "Inspect portable-dsp-sidechain-comparison for fullReplay.renderCount = 75 and verify gain-curve receipts and the 1, 2 and 5 frame replay blocks."
+  },
   "portableDspDetectorGainCurve": {
     "status": "frame-addressed-detector-gain-verified-on-windows",
     "branch": "develop",
@@ -15,8 +24,8 @@
     "baseCommit": "6aad303c7043fe742f0b01f60729e638fd47c309",
     "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
     "verification": "Windows WAV/MCP distribution probe passed. The retained -6.020599913279624 dB automated PCM16 detector and +6.020599913279624 dB packed PCM24 right-channel detector rendered PCM16 frame-1 pairs [3444,-252] and [5793,-424]. Verified all seven producer-library receipts and all 22 fresh renders with a separately built Windows Debug library. Rejected a modified gain record and a missing required capture.",
-    "hostedVerification": "Downloaded Linux artifact 16166557128 from run 48057387678, checked its ZIP SHA-256 and producing commit fa26262b0692cc5458fa9c21af19602ae05551ca, and matched all 22 fresh renders with a separate Windows build. This includes both signed detector gain captures.",
-    "pending": "Windows and macOS capture results, three-platform hosted replay and independent DAW testing remain pending. Formal release held.",
+    "hostedVerification": "Downloaded Linux artifact 16166557128 and Windows artifact 16166622588 from run 48057387678, checked both ZIP SHA-256 digests and producing commit fa26262b0692cc5458fa9c21af19602ae05551ca, and matched all 44 fresh renders with a separate Windows build. This includes both signed detector gain captures on each platform.",
+    "pending": "macOS capture, three-platform hosted replay and independent DAW testing remain pending. Formal release held.",
     "next": "Check the hosted gain-attenuated and gain-boosted receipts and verify the three-platform comparison reports 66 fresh renders."
   },
   "portableDspWavDetectorGain": {

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出ゲイン曲線の5フレームを配布成果物に残す
+
+PCM24ステレオ検出のゲイン切り替え・保持・等倍復帰を含む5フレームのWAV、曲線、測定レポートを保存する。Windowsで別のライブラリを使い、1・2・5フレームの分割でも同じ出力になった。先行する固定ゲインのLinuxとWindowsの配布成果物も取得し、計44回の再レンダーが保存済みWAVと一致した。
+
 ## サイドチェインの検出ゲインをフレーム単位で切り替える
 
 Portable DSPのWAV用サイドチェイン自動化のイベントで検出ゲインも指定できるようにした。指定フレームの処理前に切り替え、省略時は直前のゲインを保持する。Windowsで、PCM24ステレオ検出の減衰・保持・増幅・等倍への復帰を1・2・3・5フレームの分割で照合し、CLIとMCPの出力も一致した。

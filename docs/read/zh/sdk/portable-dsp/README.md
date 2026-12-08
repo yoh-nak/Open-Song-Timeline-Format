@@ -1118,7 +1118,7 @@ CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE
 
 加入 `--replay-handoff-library LIBRARY`，从保存的设置按 1、2、3 帧分块重新渲染四种组合。摘要分别记录用于此次重放的库和最初生成各份产物的库。
 
-使用 `--replay-library LIBRARY` 还会重放短 PCM16 测试和 8,201 帧的 PCM24 测试，分块分别为 1、2 帧和 257、4,096 帧。加入 `--require-detector-gain` 可要求同时包含用于自动化测试的 PCM16 检测信号衰减和紧凑 PCM24 检测信号放大。两例均按 1、3 帧重放，完整产物共重新渲染 22 次。`freshReplayBlocks` 记录各报告采用的分块长度。
+使用 `--replay-library LIBRARY` 重新渲染所有保存的报告。短 PCM16 用例的分块为 1、2 帧，8,201 帧 PCM24 用例的分块为 257、4,096 帧。`--require-detector-gain` 要求包含衰减和放大用例，并按 1、3 帧核对。`--require-detector-gain-curve` 要求包含切换、保持及恢复单位增益的五帧用例，并按 1、2、5 帧核对。完整产物共重新渲染 25 次。每份报告的分块长度记录在 `freshReplayBlocks` 中。
 
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400

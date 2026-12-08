@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2635
+[Todos los registros](PROGRESS.md) · 2601–2636
+
+<a id="検出ゲイン曲線の5フレームを配布成果物に残す"></a>
+## Conservar la curva de ganancia del detector de cinco tramas
+
+La captura conserva el WAV de cinco tramas, la curva y el informe de los cambios de ganancia, el mantenimiento y el regreso a ganancia unitaria de un detector PCM24 estéreo empaquetado. Una biblioteca independiente de Windows reprodujo la misma salida en bloques de una, dos y cinco tramas. Los artefactos previos de ganancia fija de Linux y Windows también coincidieron en las 44 renderizaciones.
 
 <a id="サイドチェインの検出ゲインをフレーム単位で切り替える"></a>
 ## Cambiar la ganancia del detector en una trama exacta

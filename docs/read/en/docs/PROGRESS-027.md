@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2635
+[All entries](PROGRESS.md) · 2601–2636
+
+<a id="検出ゲイン曲線の5フレームを配布成果物に残す"></a>
+## Retain the five-frame detector gain curve in distribution artifacts
+
+The capture retains the five-frame WAV, curve and report for gain changes, hold and return to unity on a packed PCM24 stereo detector. A separate Windows library matched the output in blocks of one, two and five frames. The earlier fixed-gain Linux and Windows distribution artifacts also matched in all 44 fresh renders.
 
 <a id="サイドチェインの検出ゲインをフレーム単位で切り替える"></a>
 ## Switch sidechain detector gain at an exact frame
