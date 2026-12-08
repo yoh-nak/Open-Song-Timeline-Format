@@ -1,4 +1,5 @@
 {
+  "The same planner compiles a linear gain lane into sample-frame ramps split at tempo changes. Windows matched the 514-frame tempo-change fixture to an independent Source Tick calculation with maximum Float32 sample error below 1e-7.": "同じ変換サンプルは、線形ゲインレーンをテンポ変更点で分け、サンプルフレーム単位のランプに変換する。Windowsではテンポ変更を含む514フレームをSource Tickから独立に計算した結果と比較し、Float32の最大サンプル誤差は1e-7未満だった。",
   "Saved gain plan": "保存済みゲイン計画",
   "The saved Portable DSP gain example resolves one Production step lane, maps normalized values through the bound graph and emits excerpt-relative frame events. Windows matched all 482 stereo frames in the standalone C gain smoother at three block sizes.": "サンプルはProductionのステップレーンを1本解決し、紐付いたDSPグラフで正規化値を変換し、抜粋内の音声フレームのイベントを出力する。WindowsではCのゲインスムーサーで3種類のブロック長のステレオ482フレームがすべて一致した。",
   "For an excerpt starting at an exact position of 5/8 frame, the reference test matches explicit local frames 0, 2 and 8 byte for byte. Rounding the absolute positions before subtracting the start produces different PCM.": "5/8フレームの位置から始まる抜粋で、フレーム0、2、8を直接指定した処理とバイト単位で一致した。開始位置を引く前に曲全体での位置を丸めると、異なるPCMになる。",

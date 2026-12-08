@@ -483,7 +483,8 @@ def main():
     input_identities = {}
     inputs = {}
     with TemporaryDirectory(prefix="ostf-tools-editing-") as directory:
-        root = Path(directory)
+        # The OS temporary path can have an alias, such as /var on macOS.
+        root = Path(directory).resolve(strict=True)
         for extension in FORMATS:
             package = extension == ".ostfp"
             base = make_project(original, demo) if package else original
@@ -496,7 +497,7 @@ def main():
             rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
                                  args.require_sqlite_checkpoint))
         if args.artifacts:
-            retain_artifacts(root.resolve(), args.artifacts, inputs, rows)
+            retain_artifacts(root, args.artifacts, inputs, rows)
     tool_sha256 = sha256((native[1] if native else HERE / "tool.mjs").read_bytes())
     if args.evidence:
         with args.evidence.open("x", encoding="utf-8") as output:

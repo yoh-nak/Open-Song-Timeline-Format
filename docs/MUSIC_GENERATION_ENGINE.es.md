@@ -400,6 +400,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-step.ostfp 
 
 En el intervalo `[1, 10)`, la ganancia comienza en 0,25, cambia a 0,625 en la trama 54 y llega a 1 en la trama 375. El punto del Tick 10 queda fuera del fragmento. La prueba de referencia envía cambios sin rampa al suavizador de ganancia en C instalado y compara las muestras Float32. El ejemplo cubre un solo nodo de ganancia con automatización numérica por pasos y mapeo lineal continuo.
 
+El [ejemplo con interpolación lineal](../examples/sdk/portable-gain-linear.ostfp) cambia la ganancia durante un cambio de tempo. El cliente divide la rampa en cambios de tempo y puntos de automatización, evalúa cada tramo en su primera y última muestra y envía eventos por trama al mismo procesador en C. La prueba compara 514 tramas a 48 kHz con ganancias calculadas de forma independiente desde Source Tick.
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-linear.ostfp lead-gain-envelope --source-ticks 0 11
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

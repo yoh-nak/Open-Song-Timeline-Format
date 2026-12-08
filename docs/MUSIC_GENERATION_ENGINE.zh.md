@@ -400,6 +400,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-step.ostfp 
 
 在区间 `[1, 10)` 中，初始增益为 0.25，到第 54 帧切换为 0.625，第 375 帧切换为 1。第 10 Tick 的点位于片段之外。参考测试将计划作为零斜坡的阶跃事件交给已安装的 C 增益平滑器，并比较 Float32 样本。示例覆盖单个增益节点、数值阶跃自动化和连续线性映射。
 
+[线性插值示例](../examples/sdk/portable-gain-linear.ostfp)跨越速度变化调整增益。客户端在速度变化和自动化点处分段，计算各段首末样本的增益，并将帧级事件交给同一个 C 处理器。参考测试将 48 kHz 下的 514 帧与独立按 Source Tick 计算的增益进行对比。
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-linear.ostfp lead-gain-envelope --source-ticks 0 11
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

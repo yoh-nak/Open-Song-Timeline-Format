@@ -433,6 +433,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-step.ostfp 
 
 区間 `[1, 10)` では初期ゲインが0.25、フレーム54で0.625、フレーム375で1になります。Tick 10のポイントは範囲外です。参照試験はランプ長0の変更をインストール済みのCゲインスムーサーに渡し、Float32のサンプルを比較します。対象は数値のステップレーンと連続的な線形マッピングを持つ単一のゲインノードです。
 
+[線形補間のサンプル](../examples/sdk/portable-gain-linear.ostfp)では、テンポ変更をまたいでゲインが変わります。クライアントはテンポ変更とオートメーション点で区間を分け、各区間の最初と最後のサンプルの値を求めて、同じCの処理にフレーム単位のイベントを渡します。参照試験では48 kHzの514フレームを、Source Tickから独立に計算したゲインと照合します。
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-linear.ostfp lead-gain-envelope --source-ticks 0 11
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

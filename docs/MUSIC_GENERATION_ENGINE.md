@@ -423,6 +423,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-step.ostfp 
 
 For `[1, 10)`, the plan starts at gain 0.25, changes to 0.625 at frame 54 and reaches 1 at frame 375. The point at Tick 10 is outside the excerpt. The reference test sends the plan to the installed C gain smoother as zero-ramp changes and compares the Float32 samples. This example handles one gain node with a numeric step lane and a continuous linear mapping.
 
+The [linear-lane example](../examples/sdk/portable-gain-linear.ostfp) ramps gain across a tempo change. The client splits the ramp at tempo changes and automation points, evaluates each section at its first and last sample, and sends sample-frame gain events to the same C processor. The reference test compares 514 frames at 48 kHz against gains independently calculated from Source Tick.
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-linear.ostfp lead-gain-envelope --source-ticks 0 11
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

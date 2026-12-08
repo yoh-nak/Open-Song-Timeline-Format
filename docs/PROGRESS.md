@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## テンポ変更をまたぐ線形ゲインをPortable DSPで再生する
+
+Source Tickの線形補間をテンポ変更とオートメーション点で分け、サンプルフレーム単位のランプへ変換した。Windowsでステレオ514フレームを独立計算と比較し、最大サンプル誤差は約3.0×10⁻⁸だった。3種類のブロック長でも出力は一致した。
+
 ## 保存済みのゲインレーンをPortable DSPの処理に渡す
 
 OSTFPのProductionとDSPグラフから、開始ゲイン0.25とフレーム54・375のステップ変更を取り出した。WindowsではOSTFを読み込まないCのゲイン処理で、3種類のブロック長にわたりステレオ482フレームが一致した。

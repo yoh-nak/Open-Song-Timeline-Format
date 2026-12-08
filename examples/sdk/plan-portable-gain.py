@@ -2,8 +2,10 @@
 """Compile a saved Portable DSP gain lane into excerpt-relative DSP events."""
 
 from argparse import ArgumentParser
+from bisect import bisect_right
 from fractions import Fraction
 import json
+from math import ceil
 from pathlib import Path
 
 from ostf_sdk import OstfpInspection, OstfpLimits, SdkError, open_project, read_core_source_frame_positions
@@ -18,8 +20,41 @@ def only(items, description):
     return items[0]
 
 
+def linear_events(ticks, positions, points, frames, initial, static, mapped):
+    """Compile each affine section on the sample grid, including clipped sections."""
+    point_ticks = [point["atTick"] for point in points]
+    events = []
+    current = initial
+    for left_tick, right_tick, left, right in zip(ticks[:-1], ticks[1:], positions[:-1], positions[1:], strict=True):
+        first, stop = ceil(left), min(frames, ceil(right))
+        if first >= stop:
+            continue
+        index = bisect_right(point_ticks, left_tick) - 1
+        if index < 0:
+            first_gain = last_gain = static
+        elif index == len(points) - 1:
+            first_gain = last_gain = mapped(points[index]["value"])
+        else:
+            prior, following = points[index:index + 2]
+
+            def gain_at(frame):
+                tick = left_tick + (frame - left) * (right_tick - left_tick) / (right - left)
+                ratio = (tick - prior["atTick"]) / (following["atTick"] - prior["atTick"])
+                return mapped(prior["value"] + (following["value"] - prior["value"]) * float(ratio))
+
+            first_gain, last_gain = gain_at(first), gain_at(stop - 1)
+
+        if current != first_gain:
+            events.append({"frame": first, "linearGain": first_gain, "rampFrames": 0})
+        if last_gain != first_gain:
+            # The smoother advances one step on the frame receiving a ramp event.
+            events.append({"frame": first + 1, "linearGain": last_gain, "rampFrames": stop - first - 1})
+        current = last_gain
+    return events
+
+
 def prepare_gain_plan(archive, lane_id, start_tick, end_tick):
-    """Read verified members and resolve one normalized step lane for a gain effect."""
+    """Read verified members and resolve one normalized lane for a gain effect."""
     if type(start_tick) is not int or type(end_tick) is not int or not 0 <= start_tick < end_tick:
         raise ValueError("Expected a nonnegative, half-open Source Tick interval.")
     project = open_project(archive, LIMITS)
@@ -35,8 +70,8 @@ def prepare_gain_plan(archive, lane_id, start_tick, end_tick):
     lanes = production.get("automation", [])
     lane = only([row for row in lanes if row["id"] == lane_id], "saved automation lane with that ID")
     target = lane["target"]
-    if target["kind"] != "device" or lane["interpolation"] != "step" or lane["valueType"] != "number":
-        raise ValueError("The lane must be normalized numeric step automation of a device parameter.")
+    if target["kind"] != "device" or lane["interpolation"] not in ("step", "linear") or lane["valueType"] != "number":
+        raise ValueError("The lane must be normalized numeric step or linear automation of a device parameter.")
     device_id = target["deviceId"]
     device = only([row for row in project.portable_device_dependencies if row.device_id == device_id],
                   "selected Portable DSP device")
@@ -70,20 +105,30 @@ def prepare_gain_plan(archive, lane_id, start_tick, end_tick):
     active = only([row for row in project.inspect_production_automation(start_tick)
                    if row.lane_id == lane_id], "evaluated automation lane")
     initial = static if active.value is None else mapped(active.value)
+    score = project.score.original.copy_bytes()
     points = [point for point in lane["points"] if start_tick < point["atTick"] < end_tick]
-    clock = read_core_source_frame_positions(project.score.original.copy_bytes(),
-                                              [start_tick, *[point["atTick"] for point in points], end_tick],
+    linear = lane["interpolation"] == "linear"
+    boundaries = {start_tick, end_tick, *[point["atTick"] for point in points]}
+    if linear:
+        boundaries.update(change["at"] for change in json.loads(score)["timeline"]["tempoChanges"]
+                          if start_tick < change["at"] < end_tick)
+    ticks = sorted(boundaries)
+    clock = read_core_source_frame_positions(score, ticks,
                                               graph["sampleRateHz"], LIMITS.max_expanded_bytes, 100000)
     exact = [Fraction(int(row.numerator), int(row.denominator)) for row in clock]
     frames = round(exact[-1] - exact[0])
     if not frames:
         raise ValueError("The selected interval is shorter than one rounded audio frame.")
     events = []
-    for position, point in zip(exact[1:-1], points, strict=True):
-        frame = round(position - exact[0])
-        if frame >= frames or (events and events[-1]["frame"] == frame):
-            raise ValueError("Saved gain changes must map to distinct frames before the exclusive WAV end.")
-        events.append({"frame": frame, "linearGain": mapped(point["value"]), "rampFrames": 0})
+    if linear:
+        events = linear_events(ticks, [position - exact[0] for position in exact], lane["points"],
+                               frames, initial, static, mapped)
+    else:
+        for position, point in zip(exact[1:-1], points, strict=True):
+            frame = round(position - exact[0])
+            if frame >= frames or (events and events[-1]["frame"] == frame):
+                raise ValueError("Saved gain changes must map to distinct frames before the exclusive WAV end.")
+            events.append({"frame": frame, "linearGain": mapped(point["value"]), "rampFrames": 0})
     return {"graphId": graph["id"], "deviceId": device_id, "parameterId": parameter["id"],
             "startTick": start_tick, "endTick": end_tick, "sampleRateHz": graph["sampleRateHz"],
             "channels": graph["channels"], "frames": frames, "initialGain": initial, "events": events}

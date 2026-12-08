@@ -2,6 +2,7 @@
 """Exercise an OSTFP gain plan against an installed, OSTF-independent DSP library."""
 
 from array import array
+from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -23,13 +24,22 @@ def encode(value):
     return json.dumps(value, separators=(",", ":")).encode("utf-8")
 
 
-def make_fixture(*, interpolation="step", bypass=False):
+def make_fixture(*, interpolation="step", bypass=False, tempo_change=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
     manifest["projectId"] = "portable-gain-step"
     manifest["title"] = "A saved Portable DSP gain lane"
     production = json.loads(members["production.json"])
+    if tempo_change:
+        score_path = manifest["score"]["path"]
+        score = json.loads(members[score_path])
+        score["timeline"]["tempoChanges"].append({"at": 4, "bpm": 140})
+        members[score_path] = encode(score)
+        digest = sha256(members[score_path]).hexdigest()
+        manifest["score"]["sha256"] = production["score"]["sha256"] = digest
+        manifest["projectId"] = "portable-gain-linear"
+        manifest["title"] = "A saved Portable DSP gain ramp across a tempo change"
     production["channels"][0]["deviceIds"] = ["lead-gain"]
     production["devices"] = [{"id": "lead-gain", "role": "effect", "enabled": True, "bypass": bypass,
                               "portableDspGraphId": "gain-stage", "rendererSelection": "portable"}]
@@ -85,6 +95,48 @@ def render(library, plan, block_frames):
     return output
 
 
+def check_linear(library, prepare, lane, directory):
+    original = (HERE / "portable-gain-linear.ostfp").read_bytes()
+    assert original == make_fixture(interpolation="linear", tempo_change=True)
+    project = directory / "portable-gain-linear.ostfp"
+    project.write_bytes(original)
+    plan = json.loads(subprocess.check_output([
+        sys.executable, HERE / "plan-portable-gain.py", project, lane, "--source-ticks", "0", "11",
+    ], timeout=30))
+    assert project.read_bytes() == original
+    assert plan["frames"] == 514 and plan["initialGain"] == 0.75
+    assert [row["frame"] for row in plan["events"]] == [54, 55, 108, 109, 215, 216, 386, 387, 472]
+    assert plan["events"][3]["frame"] + plan["events"][3]["rampFrames"] == 215
+    assert plan["events"][5]["frame"] + plan["events"][5]["rampFrames"] == 386
+
+    expected = array("f")
+    for frame in range(514):
+        # Independent clock at PPQ 480 and 48 kHz: 375/7 then 300/7 frames per Tick.
+        tick = Fraction(frame * 7, 375) if frame * 7 < 1500 else 4 + Fraction(frame * 7 - 1500, 300)
+        if tick < 1:
+            gain = Fraction(3, 4)
+        else:
+            if tick < 2:
+                normalized = (tick - 1) / 2
+            elif tick < 8:
+                normalized = Fraction(1, 2) + (tick - 2) / 12
+            elif tick < 10:
+                normalized = 1 - (tick - 8) * Fraction(3, 8)
+            else:
+                normalized = Fraction(1, 4)
+            gain = Fraction(1, 4) + normalized * Fraction(3, 4)
+        expected.extend((float(gain / 2), float(-gain / 4)))
+    whole = render(library, plan, 514)
+    assert whole[53 * 2] == 0.375 and whole[54 * 2] < 0.13
+    assert whole == render(library, plan, 17) == render(library, plan, 215)
+    maximum_error = max(abs(actual - target) for actual, target in zip(whole, expected, strict=True))
+    assert maximum_error < 1e-7
+    clipped = prepare(original, lane, 3, 9)
+    assert abs(clipped["initialGain"] - 0.6875) < 1e-12
+    assert all(0 <= row["frame"] < clipped["frames"] for row in clipped["events"])
+    print(f"Linear gain across a tempo change matched 514 frames with Float32 error {maximum_error:.3g}.")
+
+
 def check(library):
     script = HERE / "plan-portable-gain.py"
     prepare = runpy.run_path(str(script))["prepare_gain_plan"]
@@ -97,6 +149,7 @@ def check(library):
         plan = json.loads(subprocess.check_output([sys.executable, script, project, lane, "--source-ticks", "1", "10"],
                                                   timeout=30))
         assert project.read_bytes() == original
+        check_linear(library, prepare, lane, Path(directory))
     assert plan == {"graphId": "gain-stage", "deviceId": "lead-gain", "parameterId": "level", "startTick": 1,
                     "endTick": 10, "sampleRateHz": 48000, "channels": 2, "frames": 482, "initialGain": 0.25,
                     "events": [{"frame": 54, "linearGain": 0.625, "rampFrames": 0},
@@ -108,14 +161,12 @@ def check(library):
                 + array("f", [0.5, -0.25]) * 107)
     for block_frames in (17, 54, 482):
         assert render(library, plan, block_frames) == expected
-    for invalid, required in ((make_fixture(interpolation="linear"), "numeric step"),
-                              (make_fixture(bypass=True), "enabled and active")):
-        try:
-            prepare(invalid, lane, 1, 10)
-        except ValueError as error:
-            assert required in str(error)
-        else:
-            raise AssertionError("Accepted a gain plan outside the supported scope")
+    try:
+        prepare(make_fixture(bypass=True), lane, 1, 10)
+    except ValueError as error:
+        assert "enabled and active" in str(error)
+    else:
+        raise AssertionError("Accepted a gain plan for a bypassed effect")
     print("Saved gain automation produced matching native stereo outputs across 482 frames and three block sizes.")
 
 

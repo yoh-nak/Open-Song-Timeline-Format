@@ -1,4 +1,7 @@
 {
+  "The same planner compiles a linear gain lane into sample-frame ramps split at tempo changes. Windows matched the 514-frame tempo-change fixture to an independent Source Tick calculation with maximum Float32 sample error below 1e-7.": "同一个计划器在速度变化处拆分线性增益轨，将其转换为按采样帧执行的斜坡。Windows 上，含有速度变化的 514 帧与独立的 Source Tick 计算一致，Float32 样本最大误差低于 1e-7。",
+  "Source Tickの線形補間をテンポ変更とオートメーション点で分け、サンプルフレーム単位のランプへ変換した。Windowsでステレオ514フレームを独立計算と比較し、最大サンプル誤差は約3.0×10⁻⁸だった。3種類のブロック長でも出力は一致した。": "用 Portable DSP 播放跨越速度变化的线性增益",
+  "テンポ変更をまたぐ線形ゲインをPortable DSPで再生する": "宿主在速度变化和自动化点处拆分 Source Tick 插值并转换为采样帧斜坡。在 Windows 上与独立计算对比了 514 个立体声帧，样本最大误差约为 3.0×10⁻⁸，三种块大小下输出一致。",
   "Saved gain plan": "已保存的增益计划",
   "The saved Portable DSP gain example resolves one Production step lane, maps normalized values through the bound graph and emits excerpt-relative frame events. Windows matched all 482 stereo frames in the standalone C gain smoother at three block sizes.": "示例解析一条 Production 阶跃轨，经绑定的处理图映射归一化值，并输出片段内的帧事件。Windows 上，独立 C 增益平滑器在三种处理块长度下生成的 482 个立体声帧完全一致。",
   "OSTFPのProductionとDSPグラフから、開始ゲイン0.25とフレーム54・375のステップ変更を取り出した。WindowsではOSTFを読み込まないCのゲイン処理で、3種類のブロック長にわたりステレオ482フレームが一致した。": "用 Portable DSP 应用已保存的增益轨",

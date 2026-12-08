@@ -641,6 +641,8 @@ Source Tickで指定する書き出しの回帰試験では、ローパス処理
 
 サンプルはProductionのステップレーンを1本解決し、紐付いたDSPグラフで正規化値を変換し、抜粋内の音声フレームのイベントを出力する。WindowsではCのゲインスムーサーで3種類のブロック長のステレオ482フレームがすべて一致した。 [保存済みゲイン計画](../../../MUSIC_GENERATION_ENGINE.ja.md#prepare-portable-gain-events)
 
+同じ変換サンプルは、線形ゲインレーンをテンポ変更点で分け、サンプルフレーム単位のランプに変換する。Windowsではテンポ変更を含む514フレームをSource Tickから独立に計算した結果と比較し、Float32の最大サンプル誤差は1e-7未満だった。
+
 Phraseの試聴では、Coreの先頭を1小節目とするSource Barを指定できます。アプリは有理数のテンポ計算をその小節の先頭からやり直してからサンプルフレームに丸め、指定区間をまたぐノートを拒否します。Windowsでは、テンポ変更を含む6/8の小節を、1ブロック257フレームと4096フレームで処理し、同じ90000フレームのステレオWAVが得られました。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
 アプリは同じ小節のノートイベントを、ローカルPortable DSP MCPの正弦波ボイスプールへ送れます。WindowsではMCPと直接レンダラーのWAVが完全に一致し、元のScoreと既存WAVを保持しました。選択区間が空の場合は出力を作りませんでした。 [MCPで試聴する例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

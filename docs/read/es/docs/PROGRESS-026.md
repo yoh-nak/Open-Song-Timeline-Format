@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2545
+[Todos los registros](PROGRESS.md) · 2501–2546
+
+<a id="テンポ変更をまたぐ線形ゲインをportable-dspで再生する"></a>
+## El anfitrión divide la interpolación por Source Tick en los cambios de tempo y puntos de automatización y la convierte en rampas por trama de audio. En Windows se compararon 514 tramas estéreo con un cálculo independiente. El error máximo por muestra fue de aproximadamente 3,0×10⁻⁸ y la salida coincidió con tres tamaños de bloque.
+
+Reproducir una rampa de ganancia lineal a través de un cambio de tempo con Portable DSP
 
 <a id="保存済みのゲインレーンをportable-dspの処理に渡す"></a>
 ## El documento Production y el grafo DSP de OSTFP dan una ganancia inicial de 0,25 y cambios en las tramas 54 y 375. En Windows, el procesador de ganancia independiente en C produjo las mismas 482 tramas estéreo con tres tamaños de bloque.

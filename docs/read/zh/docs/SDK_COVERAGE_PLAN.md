@@ -641,6 +641,8 @@ Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间�
 
 示例解析一条 Production 阶跃轨，经绑定的处理图映射归一化值，并输出片段内的帧事件。Windows 上，独立 C 增益平滑器在三种处理块长度下生成的 482 个立体声帧完全一致。 [已保存的增益计划](../../../MUSIC_GENERATION_ENGINE.zh.md#prepare-portable-gain-events)
 
+同一个计划器在速度变化处拆分线性增益轨，将其转换为按采样帧执行的斜坡。Windows 上，含有速度变化的 514 帧与独立的 Source Tick 计算一致，Float32 样本最大误差低于 1e-7。
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

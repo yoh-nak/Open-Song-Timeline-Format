@@ -1,4 +1,15 @@
 {
+  "savedPortableLinearGainExcerptPlan": {
+    "status": "source-tick-linear-gain-through-tempo-change-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "01e6db1e9fae7d5cdb9535767ddad27f3cc53a43",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-linear.ostfp", "examples/sdk/tools-editing/check.py", "sdk/reference/python/archive.md", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows matched 514 stereo Float32 frames against an independent rational Source Tick calculation through the tempo change from 112 to 140 BPM. Maximum absolute sample error was 2.98e-08 and native output was identical at block sizes 17, 215 and 514. The step fixture and baseline/carry tests passed, and the JavaScript validator accepted the linear OSTFP fixture with zero diagnostics.",
+    "priorCIDiagnostics": "Run 47968140532 passed standalone and the macOS WAV job. The three distribution jobs failed because the newly added example changed the generated Python archive API reference link; regenerated references now pass the public API index check. The macOS Editing Profile job failed when its OS temporary directory was spelled through an alias. The checker now canonicalizes its own temporary root before capture, preserving checks on evidence files. A Windows junction-based replay captured two paired JavaScript and Python SQLite cases and independently verified their retained evidence.",
+    "readerVerification": "The reader link audit and scoped four-language coverage, archive API reference and progress checks passed, excluding the untracked discovery review draft.",
+    "pending": "Hosted confirmation of the new gain fixture, generated reference and temporary path fix is pending. Formal release held.",
+    "next": "Check hosted Windows/macOS gain and Editing Profile tests and full distribution after regenerating the archive reference. Then verify a clipped linear gain range against the same source timeline and test its saved graph mapping on a nonzero excerpt origin."
+  },
   "savedPortableGainExcerptPlan": {
     "status": "saved-step-gain-plan-and-native-float32-reference-verified-on-windows",
     "branch": "develop",

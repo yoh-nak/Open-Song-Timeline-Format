@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2545
+[All entries](PROGRESS.md) · 2501–2546
+
+<a id="テンポ変更をまたぐ線形ゲインをportable-dspで再生する"></a>
+## The host splits Source Tick interpolation at tempo changes and automation points and converts it to sample-frame ramps. On Windows, all 514 stereo frames were compared with an independent calculation. The maximum sample error was about 3.0×10⁻⁸, and the output matched across three block sizes.
+
+Play a linear gain ramp across a tempo change with Portable DSP
 
 <a id="保存済みのゲインレーンをportable-dspの処理に渡す"></a>
 ## The OSTFP Production document and DSP graph yield an initial gain of 0.25 and step changes at frames 54 and 375. On Windows, the standalone C gain processor produced the same 482 stereo frames with three block sizes.
