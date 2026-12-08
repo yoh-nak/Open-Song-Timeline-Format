@@ -406,6 +406,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-step.ostfp 
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-linear.ostfp lead-gain-envelope --source-ticks 0 11
 ```
 
+将 JSON 保存为 `gain.json`，连同采样率、声道数和帧数均与计划相符的 WAV，交给[独立 WAV 工具](read/zh/sdk/portable-dsp/README.md#apply-a-frame-gain-plan-to-a-wav)。
+
 要从斜坡中间开始试听，请将区间改为 `--source-ticks 3 9`。片段的精确起点为 1125/7 帧。计划从增益 0.6875 开始，在片段内第 54 帧应用新速度，第 225 帧应用下一个自动化点。268 帧的参考测试与基于这一精确分数起点计算的增益进行对比。先舍入起点会改变采样值。
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

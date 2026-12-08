@@ -429,6 +429,8 @@ The [linear-lane example](../examples/sdk/portable-gain-linear.ostfp) ramps gain
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-linear.ostfp lead-gain-envelope --source-ticks 0 11
 ```
 
+Save the JSON output as `gain.json` and pass it to the [standalone WAV tool](../sdk/portable-dsp/README.md#apply-a-frame-gain-plan-to-a-wav) with a WAV matching the plan's sample rate, channel count and frame count.
+
 To start inside the ramp, change the selection to `--source-ticks 3 9`. The exact excerpt origin is 1125/7 frames. The plan starts at gain 0.6875 and applies the new tempo from local frame 54 and the next point from frame 225. The 268-frame reference compares gains evaluated at the exact fractional origin. Rounding that origin before evaluation changes the sampled values.
 
 <a name="compare-a-filter-scheduled-in-score-time"></a>

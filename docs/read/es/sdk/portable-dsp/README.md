@@ -1495,6 +1495,22 @@ Usa un WAV, el mismo plan JSON, la biblioteca compartida instalada y el ejecutab
 python examples/c-api/preview_low_pass_plan.py SHARED_LIBRARY WAV_INSPECTOR input.wav changes.json levels.svg --cutoff-hz 12000 --window-frames 1200
 ```
 
+<a id="apply-a-frame-gain-plan-to-a-wav"></a>
+
+### Aplicar un plan de ganancia por tramas a un WAV
+
+Usa un objeto JSON con `initialGain` y `events` en orden estricto. Cada evento indica la trama de entrada `frame` desde cero, el objetivo `linearGain` y la duración `rampFrames`. Una rampa de duración cero aplica el valor en la trama del evento. Una rampa positiva avanza desde esa trama y alcanza el objetivo en su última trama. Un evento posterior puede interrumpirla.
+
+```json
+{"initialGain":0.25,"events":[{"frame":2,"linearGain":0.5,"rampFrames":0},{"frame":3,"linearGain":1,"rampFrames":4}]}
+```
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav output.wav --gain-plan gain.json
+```
+
+La herramienta independiente conserva la longitud y la profundidad PCM16 o PCM24. Si el plan incluye `sampleRateHz`, `channels` o `frames`, deben coincidir con la entrada. Un evento o una rampa final que salgan del intervalo impiden crear el WAV. Los datos de procedencia de un plan derivado de la partitura pueden acompañar los ajustes de DSP.
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### Aplicar un paso bajo a un WAV PCM16 o PCM24

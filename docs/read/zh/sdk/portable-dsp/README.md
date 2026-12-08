@@ -1495,6 +1495,22 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 python examples/c-api/preview_low_pass_plan.py SHARED_LIBRARY WAV_INSPECTOR input.wav changes.json levels.svg --cutoff-hz 12000 --window-frames 1200
 ```
 
+<a id="apply-a-frame-gain-plan-to-a-wav"></a>
+
+### 将按帧设置的增益计划应用于 WAV
+
+使用包含 `initialGain` 和严格按顺序排列的 `events` 的 JSON 对象。每个事件须指定从零开始的输入 `frame`、目标 `linearGain` 以及 `rampFrames`。长度为零会在事件帧直接切换。长度为正会从事件帧开始变化，在斜坡最后一帧达到目标值。后续事件可中断正在进行的斜坡。
+
+```json
+{"initialGain":0.25,"events":[{"frame":2,"linearGain":0.5,"rampFrames":0},{"frame":3,"linearGain":1,"rampFrames":4}]}
+```
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav output.wav --gain-plan gain.json
+```
+
+独立工具保留 WAV 长度及 PCM16 或 PCM24 位深。如果计划包含 `sampleRateHz`、`channels` 或 `frames`，这些值须与输入匹配。事件或最后一段斜坡超出输入时，工具不会创建 WAV。从乐曲生成的计划可以附带来源信息。
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### 为 PCM16 或 PCM24 WAV 应用低通

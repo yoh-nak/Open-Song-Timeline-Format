@@ -11,6 +11,7 @@ import runpy
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import wave
 from zipfile import ZipFile, ZipInfo
 
 
@@ -158,7 +159,27 @@ def check_linear(library, lane, directory):
     shifted = expected_linear_samples(268, Fraction(round(origin)))
     difference = max(abs(actual - target) for actual, target in zip(clipped_samples, shifted, strict=True))
     assert difference > 1e-5
+    gain_path = directory / "clipped-gain.json"
+    gain_path.write_text(json.dumps(clipped), encoding="utf-8")
+    source_wav, filtered_wav = directory / "source.wav", directory / "filtered.wav"
+    scale = 1 << 23
+    source_frame = b"".join(sample.to_bytes(3, "little", signed=True) for sample in (scale // 2, -scale // 4))
+    with wave.open(str(source_wav), "wb") as audio:
+        audio.setparams((2, 3, 48000, clipped["frames"], "NONE", "not compressed"))
+        audio.writeframes(source_frame * clipped["frames"])
+    receipt = json.loads(subprocess.check_output([
+        sys.executable, GAIN / "portable_dsp_gain_plan_wav.py", library, source_wav, filtered_wav,
+        "--gain-plan", gain_path, "--block-frames", "54",
+    ], timeout=30))
+    assert receipt["sampleBits"] == 24 and receipt["outputFrames"] == clipped["frames"]
+    with wave.open(str(filtered_wav), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 3, 48000, 268)
+        pcm = audio.readframes(268)
+    for offset, sample in enumerate(clipped_samples):
+        integer = int.from_bytes(pcm[offset * 3:offset * 3 + 3], "little", signed=True)
+        assert abs(integer - sample * scale) <= 0.5
     print(f"Clipped linear gain matched 268 frames from exact origin 1125/7 with Float32 error {error:.3g}.")
+    print("The standalone WAV tool applied the emitted plan to PCM24 without reading the OSTFP.")
 
 
 def check(library):

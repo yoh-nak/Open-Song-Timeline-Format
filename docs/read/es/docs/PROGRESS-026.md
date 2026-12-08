@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2547
+[Todos los registros](PROGRESS.md) · 2501–2548
+
+<a id="保存済みゲイン計画を単体ツールでwavに適用する"></a>
+## Aplicar un plan de ganancia guardado a un WAV con la herramienta independiente
+
+La herramienta independiente aplicó pasos y rampas por trama de entrada a WAV PCM16 y PCM24. También guardó como WAV el plan de 268 tramas de un OSTFP sin leer el OSTFP original.
 
 <a id="線形ゲインの途中から始める試聴を照合する"></a>
 ## El fragmento de Source Tick 3 a 9 empieza en la trama absoluta 1125/7. La ganancia inicial y los valores tras el cambio de tempo se compararon con un cálculo independiente desde ese origen fraccionario a lo largo de 268 tramas. Redondear el origen primero dio valores distintos.

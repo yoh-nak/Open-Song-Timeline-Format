@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2547
+[All entries](PROGRESS.md) · 2501–2548
+
+<a id="保存済みゲイン計画を単体ツールでwavに適用する"></a>
+## Apply a saved gain plan to a WAV with the standalone tool
+
+The standalone tool applied input-frame steps and ramps to PCM16 and PCM24 WAVs. It also saved the 268-frame plan from an OSTFP as a WAV without reading the original OSTFP.
 
 <a id="線形ゲインの途中から始める試聴を照合する"></a>
 ## The Source Tick 3 to 9 excerpt starts at absolute frame 1125/7. The starting gain and values after the tempo change were compared with an independent calculation from that fractional origin across 268 frames. Rounding the origin first produced different results.

@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2501–2547](PROGRESS-026.md) | — | El fragmento de Source Tick 3 a 9 empieza en la trama absoluta 1125/7. La ganancia inicial y los valores tras el cambio de tempo se compararon con un cálculo independiente desde ese origen fraccionario a lo largo de 268 tramas. Redondear el origen primero dio valores distintos. |
+| [2501–2548](PROGRESS-026.md) | — | Aplicar un plan de ganancia guardado a un WAV con la herramienta independiente |
 | [2401–2500](PROGRESS-025.md) | — | Conservar una pista mono conectada a un bus estéreo al editar una Visit |
 | [2301–2400](PROGRESS-024.md) | — | Guardar la ganancia de la conexión de cadena lateral desde el SDK |
 | [2201–2300](PROGRESS-023.md) | — | Renderizar instrumentos C de Portable DSP directamente en búferes por canal |

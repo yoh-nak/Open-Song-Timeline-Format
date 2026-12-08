@@ -1,4 +1,8 @@
 {
+  "Apply a frame gain plan": "应用按帧设置的增益计划",
+  "The standalone WAV gain-plan tool applies frame steps and ramps with the installed Portable DSP C library. Windows verified PCM16 and PCM24 across block sizes and rendered the 268-frame plan from the saved Score to PCM24.": "独立 WAV 工具通过已安装的 Portable DSP C 库应用按帧设置的阶跃和斜坡。Windows 在不同块大小下验证了 PCM16 和 PCM24，并将已保存乐曲的 268 帧计划渲染为 PCM24。",
+  "保存済みゲイン計画を単体ツールでWAVに適用する": "使用独立工具将已保存的增益计划应用于 WAV",
+  "入力フレームで指定したステップとランプをPCM16・PCM24のWAVに適用した。OSTFPから生成した268フレームの計画も、元のOSTFPを読み込まずに単体ツールで書き出せた。": "独立工具将按输入帧设置的阶跃和斜坡应用于 PCM16 和 PCM24 WAV。它还可以将从 OSTFP 生成的 268 帧计划保存为 WAV，无需读取原始 OSTFP。",
   "Starting inside that ramp at Source Tick 3 preserves its gain and sample phase at the fractional origin. Windows matched 268 frames to an independent calculation and detected the change when the comparison rounded the origin first.": "从第 3 Source Tick 开始截取斜坡中间时，保留分数起点所对应的增益和采样相位。Windows 上，268 帧与独立计算一致，并检测到了先舍入起点所产生的差异。",
   "Source Tick 3から9の抜粋は1125/7フレームの位置から始まる。開始ゲインとテンポ変更後の値を、分数の開始位置から独立に計算した268フレームと照合した。開始位置を先に丸めると異なる結果になった。": "对照从增益斜坡中间开始的试听",
   "線形ゲインの途中から始める試聴を照合する": "第 3 至 9 Source Tick 的片段起点为绝对帧 1125/7。以这个分数起点独立计算起始增益和速度变化后的增益，并对照了 268 帧。先对起点舍入会产生不同的结果。",

@@ -786,6 +786,7 @@ jobs:
           python -B "$work/c-consumer/test_portable_dsp_exports.py" "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/c-abi-install/include/portable_dsp/c_api.h"
           python -B "$work/c-consumer/test_portable_dsp_gain.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_gain_smoother.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
+          python -B "$work/c-consumer/test_portable_dsp_gain_plan_wav.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_hard_clip.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_hard_clip_wav.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_tanh_saturator.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
@@ -1019,6 +1020,8 @@ jobs:
           $wavToolName = if ($IsWindows) { 'portable_dsp_wav_gain.exe' } else { 'portable_dsp_wav_gain' }
           $wavTool = Get-ChildItem -LiteralPath "$work/standalone-consumer-build" -Recurse -File -Filter $wavToolName
           $previewTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_low_pass_wav.py'
+          $gainPlanTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_gain_plan_wav.py'
+          & $mcpPython -B $gainPlanTest (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY)
           & $mcpPython -B $previewTest (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) --inspector $wavTool.FullName
           & $mcpPython -B $test (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) $inspector $wavTool.FullName
           & $mcpPython -B $test (Join-Path "$work/before-choke/install" $env:PORTABLE_DSP_LIBRARY) `

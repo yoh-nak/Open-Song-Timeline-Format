@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: MIT
+"""Verify that frame gain plans render independently of OSTF."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+import wave
+
+from portable_dsp_gain_plan_wav import process_gain_plan_wav
+
+
+class GainPlanWavTests(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.source = self.root / "source.wav"
+        self.output = self.root / "output.wav"
+        self.plan = {
+            "sampleRateHz": 48000, "channels": 2, "frames": 10, "initialGain": 0.25,
+            "events": [{"frame": 2, "linearGain": 0.5, "rampFrames": 0},
+                       {"frame": 3, "linearGain": 1, "rampFrames": 4},
+                       {"frame": 7, "linearGain": 0.25, "rampFrames": 0}],
+        }
+
+    def write_wav(self, width):
+        scale = 1 << (width * 8 - 1)
+        frame = b"".join(value.to_bytes(width, "little", signed=True) for value in (scale // 2, -scale // 4))
+        with wave.open(str(self.source), "wb") as output:
+            output.setparams((2, width, 48000, 10, "NONE", "not compressed"))
+            output.writeframes(frame * 10)
+
+    def test_steps_and_ramps_are_independent_of_pcm_depth_and_block_size(self):
+        gains = (0.25, 0.25, 0.5, 0.625, 0.75, 0.875, 1, 0.25, 0.25, 0.25)
+        for width in (2, 3):
+            self.write_wav(width)
+            original = self.source.read_bytes()
+            scale = 1 << (width * 8 - 1)
+            expected = b"".join(int(gain * amplitude).to_bytes(width, "little", signed=True)
+                                for gain in gains for amplitude in (scale // 2, -scale // 4))
+            for block_frames in (1, 3, 10):
+                with self.subTest(width=width, block_frames=block_frames):
+                    output = self.root / f"gain-{width}-{block_frames}.wav"
+                    report = process_gain_plan_wav(library_path, self.source, output, plan=self.plan,
+                                                   block_frames=block_frames)
+                    self.assertEqual((report["eventCount"], report["tailFrames"], report["outputFrames"]), (3, 0, 10))
+                    with wave.open(str(output), "rb") as audio:
+                        self.assertEqual(audio.getparams()[:4], (2, width, 48000, 10))
+                        self.assertEqual(audio.readframes(10), expected)
+            self.assertEqual(self.source.read_bytes(), original)
+
+    def test_incompatible_plan_or_incomplete_ramp_leaves_no_output(self):
+        self.write_wav(2)
+        for overrides, diagnostic in (
+            ({"frames": 9}, "frame count"),
+            ({"sampleRateHz": 44100}, "sample rate or channel count"),
+            ({"channels": 1}, "sample rate or channel count"),
+            ({"initialGain": float("nan")}, "finite Float32"),
+            ({"events": [{"frame": 8, "linearGain": 0.5, "rampFrames": 3}]}, "finish inside"),
+            ({"events": [{"frame": 10, "linearGain": 0.5, "rampFrames": 0}]}, "finish inside"),
+            ({"events": [self.plan["events"][0]] * 2}, "strictly increasing"),
+        ):
+            with self.subTest(overrides=overrides):
+                with self.assertRaisesRegex(ValueError, diagnostic):
+                    process_gain_plan_wav(library_path, self.source, self.output, plan=self.plan | overrides)
+                self.assertEqual(set(self.root.iterdir()), {self.source})
+
+    def test_cli_can_apply_constant_gain_and_keeps_an_existing_output(self):
+        self.write_wav(2)
+        plan = self.root / "gain.json"
+        plan.write_text(json.dumps({"initialGain": 1, "events": []}))
+        script = Path(__file__).with_name("portable_dsp_gain_plan_wav.py")
+        command = [sys.executable, script, library_path, self.source, self.output, "--gain-plan", plan]
+        report = json.loads(subprocess.check_output(command))
+        self.assertEqual(report["eventCount"], 0)
+        self.assertEqual(self.output.read_bytes(), self.source.read_bytes())
+        refused = subprocess.run(command, capture_output=True)
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn(b"Destination already exists", refused.stderr)
+        self.assertEqual(self.output.read_bytes(), self.source.read_bytes())
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: python test_portable_dsp_gain_plan_wav.py SHARED_LIBRARY")
+    library_path = Path(sys.argv.pop()).resolve(strict=True)
+    unittest.main()

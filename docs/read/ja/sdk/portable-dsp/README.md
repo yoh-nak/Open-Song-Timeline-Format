@@ -1495,6 +1495,22 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 python examples/c-api/preview_low_pass_plan.py SHARED_LIBRARY WAV_INSPECTOR input.wav changes.json levels.svg --cutoff-hz 12000 --window-frames 1200
 ```
 
+<a id="apply-a-frame-gain-plan-to-a-wav"></a>
+
+### フレーム単位のゲイン計画をWAVに適用する
+
+`initialGain` と、昇順の `events` を持つJSONを渡します。各イベントには0から始まる入力フレーム `frame`、目標ゲイン `linearGain`、ランプ長 `rampFrames` を指定します。長さ0なら指定フレームで切り替えます。長さが正なら指定フレームから変化し、ランプの最後のフレームで目標値に達します。途中で次のイベントを適用することもできます。
+
+```json
+{"initialGain":0.25,"events":[{"frame":2,"linearGain":0.5,"rampFrames":0},{"frame":3,"linearGain":1,"rampFrames":4}]}
+```
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav output.wav --gain-plan gain.json
+```
+
+単体ツールはWAVの長さとPCM16・PCM24のビット深度を維持します。計画に `sampleRateHz`、`channels`、`frames` がある場合は入力と一致する必要があります。イベントや最後のランプが入力範囲を超える場合、WAVは生成されません。スコア由来の参照情報はDSP設定と一緒に計画に含められます。
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### PCM16やPCM24のWAVにローパスをかける

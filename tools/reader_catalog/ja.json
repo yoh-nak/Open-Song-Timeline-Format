@@ -1,4 +1,6 @@
 {
+  "Apply a frame gain plan": "フレーム単位のゲイン計画を適用する",
+  "The standalone WAV gain-plan tool applies frame steps and ramps with the installed Portable DSP C library. Windows verified PCM16 and PCM24 across block sizes and rendered the 268-frame plan from the saved Score to PCM24.": "単体WAVツールはインストール済みのPortable DSP Cライブラリでフレーム単位のステップとランプを適用する。Windowsでは異なるブロック長でPCM16とPCM24を照合し、保存済みのスコアから生成した268フレームの計画をPCM24に書き出した。",
   "Starting inside that ramp at Source Tick 3 preserves its gain and sample phase at the fractional origin. Windows matched 268 frames to an independent calculation and detected the change when the comparison rounded the origin first.": "Source Tick 3からランプの途中を抜粋しても、分数の開始位置でのゲインとサンプル位置が保たれる。Windowsでは268フレームを独立計算と照合し、開始位置を先に丸めた場合との差も確認した。",
   "The same planner compiles a linear gain lane into sample-frame ramps split at tempo changes. Windows matched the 514-frame tempo-change fixture to an independent Source Tick calculation with maximum Float32 sample error below 1e-7.": "同じ変換サンプルは、線形ゲインレーンをテンポ変更点で分け、サンプルフレーム単位のランプに変換する。Windowsではテンポ変更を含む514フレームをSource Tickから独立に計算した結果と比較し、Float32の最大サンプル誤差は1e-7未満だった。",
   "Saved gain plan": "保存済みゲイン計画",

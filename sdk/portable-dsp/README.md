@@ -1420,6 +1420,22 @@ Use a WAV, the same JSON plan, the installed shared library and the built `porta
 python examples/c-api/preview_low_pass_plan.py SHARED_LIBRARY WAV_INSPECTOR input.wav changes.json levels.svg --cutoff-hz 12000 --window-frames 1200
 ```
 
+<a name="apply-a-frame-gain-plan-to-a-wav"></a>
+
+### Apply a frame gain plan to a WAV
+
+Use a JSON object with `initialGain` and strictly ordered `events`. Each event specifies the zero-based input `frame`, a target `linearGain`, and `rampFrames`. A zero-length ramp changes the gain on its event frame. A positive ramp advances on the event frame and reaches its target on the last ramp frame. A later event can interrupt the ramp.
+
+```json
+{"initialGain":0.25,"events":[{"frame":2,"linearGain":0.5,"rampFrames":0},{"frame":3,"linearGain":1,"rampFrames":4}]}
+```
+
+```sh
+python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav output.wav --gain-plan gain.json
+```
+
+The standalone tool preserves length and PCM16 or PCM24 sample depth. If the plan includes `sampleRateHz`, `channels` or `frames`, those values must match the input. An event or final ramp outside the input fails without creating a WAV. Provenance fields from a Score-generated plan can travel with the DSP settings.
+
 <a name="apply-a-low-pass-to-a-pcm16-wav"></a>
 
 #### Apply a low-pass to a PCM16 or PCM24 WAV

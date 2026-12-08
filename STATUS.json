@@ -1,4 +1,15 @@
 {
+  "portableDspGainPlanWavWriter": {
+    "status": "standalone-frame-gain-plan-pcm16-and-pcm24-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "4588aec3789499449b449b8d315ec8e5a2157d99",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_plan_wav.py", "examples/sdk/test_plan_portable_gain.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "The installed C library passed all three standalone WAV gain-plan tests on Windows. Steps and ramps matched expected PCM16 and PCM24 bytes across block sizes 1, 3 and 10. A mismatched clock or size, bad event, or unfinished final ramp produced no output, and an existing destination remained unchanged. The OSTFP host example emitted a 268-frame clipped linear gain plan and the independent WAV command matched its native Float32 result to PCM24 rounding precision without reading the package.",
+    "priorCI": "Run 47969817666 passed the standalone job, Windows and macOS WAV jobs, full Ubuntu/Windows/macOS distributions, and the Ubuntu and macOS Editing Profile tests and retained-evidence replay.",
+    "readerVerification": "The public API index, reader link audit and scoped four-language coverage and progress checks passed. The untracked discovery review draft was excluded from the link audit.",
+    "pending": "Hosted results for the new standalone WAV writer are pending. Formal release held.",
+    "next": "Verify hosted standalone and native WAV jobs. Then add a reproducible input/output audio example and a measured peak/RMS comparison for the saved gain plan, keeping the standalone writer independent of OSTF."
+  },
   "savedPortableLinearGainClippedRange": {
     "status": "clipped-gain-ramp-from-fractional-origin-verified-on-windows",
     "branch": "develop",

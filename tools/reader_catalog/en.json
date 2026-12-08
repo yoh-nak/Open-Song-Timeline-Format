@@ -1,4 +1,6 @@
 {
+  "保存済みゲイン計画を単体ツールでWAVに適用する": "Apply a saved gain plan to a WAV with the standalone tool",
+  "入力フレームで指定したステップとランプをPCM16・PCM24のWAVに適用した。OSTFPから生成した268フレームの計画も、元のOSTFPを読み込まずに単体ツールで書き出せた。": "The standalone tool applied input-frame steps and ramps to PCM16 and PCM24 WAVs. It also saved the 268-frame plan from an OSTFP as a WAV without reading the original OSTFP.",
   "Source Tick 3から9の抜粋は1125/7フレームの位置から始まる。開始ゲインとテンポ変更後の値を、分数の開始位置から独立に計算した268フレームと照合した。開始位置を先に丸めると異なる結果になった。": "Compare an audition that starts in the middle of a gain ramp",
   "線形ゲインの途中から始める試聴を照合する": "The Source Tick 3 to 9 excerpt starts at absolute frame 1125/7. The starting gain and values after the tempo change were compared with an independent calculation from that fractional origin across 268 frames. Rounding the origin first produced different results.",
   "Source Tickの線形補間をテンポ変更とオートメーション点で分け、サンプルフレーム単位のランプへ変換した。Windowsでステレオ514フレームを独立計算と比較し、最大サンプル誤差は約3.0×10⁻⁸だった。3種類のブロック長でも出力は一致した。": "Play a linear gain ramp across a tempo change with Portable DSP",

@@ -439,6 +439,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-step.ostfp 
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-linear.ostfp lead-gain-envelope --source-ticks 0 11
 ```
 
+JSON出力を `gain.json` に保存し、計画とサンプルレート・チャンネル数・フレーム数が一致するWAVとともに[単体WAVツール](read/ja/sdk/portable-dsp/README.md#apply-a-frame-gain-plan-to-a-wav)へ渡せます。
+
 ランプの途中から試聴するには、区間を `--source-ticks 3 9` に変更します。抜粋の開始位置は正確には1125/7フレームです。開始ゲインは0.6875で、フレーム54から新しいテンポ、フレーム225から次のオートメーション点を適用します。268フレームの参照試験では、この分数の開始位置からゲインを計算して照合します。開始位置を先に整数へ丸めると、サンプル値が変わります。
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
