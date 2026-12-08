@@ -622,6 +622,8 @@ The native WAV inspector and SVG renderer verified the same mixed-meter excerpt 
 
 The audition client can measure the same temporary mix before and after a low-pass plan scheduled by Source Tick. The mixed-meter example marks the 6/8 entrance and first cutoff at frame 102857. [Compare a filter scheduled in Score time](MUSIC_GENERATION_ENGINE.md#compare-a-filter-scheduled-in-score-time)
 
+A 120 to 90 BPM audition test compares all 90 windows against the same cutoffs addressed by sample frame. A deliberately one-frame-late plan changes the measured RMS at the tempo boundary.
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../examples/sdk/render-phrase-excerpt-mcp.py)

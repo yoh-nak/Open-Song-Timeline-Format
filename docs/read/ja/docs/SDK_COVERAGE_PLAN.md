@@ -627,6 +627,8 @@ Portable DSPの試聴試験では、2小節にまたがるメロディーのク�
 
 試聴クライアントは、Source Tickで指定したローパスの処理前後を同じ一時ミックスで測定する。変拍子の例では、6/8に入る位置と最初のカットオフをフレーム102857に示す。 [スコア上の位置を指定してフィルターの効果を比較する](../../../MUSIC_GENERATION_ENGINE.ja.md#compare-a-filter-scheduled-in-score-time)
 
+120 BPMから90 BPMに変わる試聴で、同じカットオフをサンプルフレームで指定した結果と全90窓を比較する。意図的に1フレーム遅らせると、テンポ境界付近の実測RMSに差が出る。
+
 Phraseの試聴では、Coreの先頭を1小節目とするSource Barを指定できます。アプリは有理数のテンポ計算をその小節の先頭からやり直してからサンプルフレームに丸め、指定区間をまたぐノートを拒否します。Windowsでは、テンポ変更を含む6/8の小節を、1ブロック257フレームと4096フレームで処理し、同じ90000フレームのステレオWAVが得られました。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
 アプリは同じ小節のノートイベントを、ローカルPortable DSP MCPの正弦波ボイスプールへ送れます。WindowsではMCPと直接レンダラーのWAVが完全に一致し、元のScoreと既存WAVを保持しました。選択区間が空の場合は出力を作りませんでした。 [MCPで試聴する例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

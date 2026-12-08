@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## テンポ変更を挟むカットオフの適用位置を照合する
+
+120 BPMから90 BPMへ切り替わる前後の3か所でローパスを変更した。スコア上のTickで指定した結果と、音声フレームを直接指定した結果の実測値が90窓で一致した。各変更を1フレーム遅らせると、テンポ境界付近のRMSに差が出ることも確認した。
+
 ## スコア上のカットオフ変更を試聴の計測図に重ねる
 
 テンポマップを使い、Source Tickで指定したカットオフ変更を抜粋内の音声フレームに換算する。6/8に入る位置とカットオフの切り替えが同じフレームにあることを、処理前後のピークとRMSの図で比較できる。

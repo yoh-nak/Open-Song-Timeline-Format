@@ -1,4 +1,7 @@
 {
+  "A 120 to 90 BPM audition test compares all 90 windows against the same cutoffs addressed by sample frame. A deliberately one-frame-late plan changes the measured RMS at the tempo boundary.": "在一段速度由 120 BPM 切换到 90 BPM 的试听中，将全部 90 个测量窗口与按采样帧指定相同截止频率的结果对比。故意延迟一帧会改变速度边界附近的实测 RMS。",
+  "120 BPMから90 BPMへ切り替わる前後の3か所でローパスを変更した。スコア上のTickで指定した結果と、音声フレームを直接指定した結果の実測値が90窓で一致した。各変更を1フレーム遅らせると、テンポ境界付近のRMSに差が出ることも確認した。": "对照速度变化前后的截止频率切换位置",
+  "テンポ変更を挟むカットオフの適用位置を照合する": "试听在从 120 BPM 变为 90 BPM 的前后进行三次低通切换。按乐曲 Tick 指定的方案与直接按音频帧指定的方案在 90 个窗口内的测量结果一致。每次切换延迟一帧会改变速度边界附近的 RMS。",
   "Compare a filter scheduled in Score time": "按乐曲位置设置滤波并比较效果",
   "The audition client can measure the same temporary mix before and after a low-pass plan scheduled by Source Tick. The mixed-meter example marks the 6/8 entrance and first cutoff at frame 102857.": "试听客户端可以对同一个临时混音执行按 Source Tick 编排的低通计划，并比较处理前后的测量结果。变拍示例在第 102857 帧标记 6/8 拍的入口和首次截止频率切换。",
   "スコア上のカットオフ変更を試聴の計測図に重ねる": "在试听图中标出按乐曲位置设置的截止频率切换",

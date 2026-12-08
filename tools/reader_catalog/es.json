@@ -1,4 +1,7 @@
 {
+  "A 120 to 90 BPM audition test compares all 90 windows against the same cutoffs addressed by sample frame. A deliberately one-frame-late plan changes the measured RMS at the tempo boundary.": "Una prueba de audición con un cambio de 120 a 90 BPM compara las 90 ventanas con los mismos cortes definidos por trama de audio. Un retraso deliberado de una trama cambia el RMS medido cerca del cambio de tempo.",
+  "120 BPMから90 BPMへ切り替わる前後の3か所でローパスを変更した。スコア上のTickで指定した結果と、音声フレームを直接指定した結果の実測値が90窓で一致した。各変更を1フレーム遅らせると、テンポ境界付近のRMSに差が出ることも確認した。": "Comparar la posición de los cortes alrededor de un cambio de tempo",
+  "テンポ変更を挟むカットオフの適用位置を照合する": "La audición ajusta el corte del paso bajo en tres posiciones en torno a un cambio de 120 a 90 BPM. Las mediciones del plan en ticks coinciden con las del plan en tramas de audio en 90 ventanas. Retrasar cada ajuste una trama cambia el RMS cerca del cambio de tempo.",
   "Compare a filter scheduled in Score time": "Comparar un filtro programado en el tiempo de la partitura",
   "The audition client can measure the same temporary mix before and after a low-pass plan scheduled by Source Tick. The mixed-meter example marks the 6/8 entrance and first cutoff at frame 102857.": "El cliente mide la misma mezcla temporal antes y después de un plan de paso bajo programado por Source Tick. El ejemplo con cambio de compás marca la entrada en 6/8 y el primer corte en la trama 102857.",
   "スコア上のカットオフ変更を試聴の計測図に重ねる": "Mostrar los cambios de corte de la partitura en el gráfico de audición",

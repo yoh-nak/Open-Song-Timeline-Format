@@ -1,4 +1,6 @@
 {
+  "120 BPMから90 BPMへ切り替わる前後の3か所でローパスを変更した。スコア上のTickで指定した結果と、音声フレームを直接指定した結果の実測値が90窓で一致した。各変更を1フレーム遅らせると、テンポ境界付近のRMSに差が出ることも確認した。": "Compare cutoff timing on both sides of a tempo change",
+  "テンポ変更を挟むカットオフの適用位置を照合する": "The audition changes the low-pass cutoff at three positions around a switch from 120 to 90 BPM. Measurements for the Score-tick plan match the explicit audio-frame plan across 90 windows. Delaying each change by one frame changes the RMS near the tempo boundary.",
   "スコア上のカットオフ変更を試聴の計測図に重ねる": "Show Score-scheduled cutoff changes on the audition plot",
   "テンポマップを使い、Source Tickで指定したカットオフ変更を抜粋内の音声フレームに換算する。6/8に入る位置とカットオフの切り替えが同じフレームにあることを、処理前後のピークとRMSの図で比較できる。": "The tempo map converts Source Tick cutoff changes to audio frames within the excerpt. The before-and-after peak and RMS plot shows that the 6/8 entrance and the cutoff land at the same frame.",
   "WAVのカットオフ変更前後を実測して図にする": "Plot the measured effect of WAV cutoff changes",

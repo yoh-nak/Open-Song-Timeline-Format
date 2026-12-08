@@ -1,4 +1,5 @@
 {
+  "A 120 to 90 BPM audition test compares all 90 windows against the same cutoffs addressed by sample frame. A deliberately one-frame-late plan changes the measured RMS at the tempo boundary.": "120 BPMから90 BPMに変わる試聴で、同じカットオフをサンプルフレームで指定した結果と全90窓を比較する。意図的に1フレーム遅らせると、テンポ境界付近の実測RMSに差が出る。",
   "Compare a filter scheduled in Score time": "スコア上の位置を指定してフィルターの効果を比較する",
   "The audition client can measure the same temporary mix before and after a low-pass plan scheduled by Source Tick. The mixed-meter example marks the 6/8 entrance and first cutoff at frame 102857.": "試聴クライアントは、Source Tickで指定したローパスの処理前後を同じ一時ミックスで測定する。変拍子の例では、6/8に入る位置と最初のカットオフをフレーム102857に示す。",
   "Measure a cutoff plan": "カットオフ変更前後を測定する",

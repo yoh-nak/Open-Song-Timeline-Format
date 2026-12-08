@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2538
+[Todos los registros](PROGRESS.md) · 2501–2539
+
+<a id="テンポ変更を挟むカットオフの適用位置を照合する"></a>
+## La audición ajusta el corte del paso bajo en tres posiciones en torno a un cambio de 120 a 90 BPM. Las mediciones del plan en ticks coinciden con las del plan en tramas de audio en 90 ventanas. Retrasar cada ajuste una trama cambia el RMS cerca del cambio de tempo.
+
+Comparar la posición de los cortes alrededor de un cambio de tempo
 
 <a id="スコア上のカットオフ変更を試聴の計測図に重ねる"></a>
 ## Mostrar los cambios de corte de la partitura en el gráfico de audición

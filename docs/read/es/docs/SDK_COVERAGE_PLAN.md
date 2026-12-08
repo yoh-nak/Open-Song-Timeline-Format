@@ -627,6 +627,8 @@ El inspector WAV nativo y el generador de SVG verificaron el mismo fragmento con
 
 El cliente mide la misma mezcla temporal antes y después de un plan de paso bajo programado por Source Tick. El ejemplo con cambio de compás marca la entrada en 6/8 y el primer corte en la trama 102857. [Comparar un filtro programado en el tiempo de la partitura](../../../MUSIC_GENERATION_ENGINE.es.md#compare-a-filter-scheduled-in-score-time)
 
+Una prueba de audición con un cambio de 120 a 90 BPM compara las 90 ventanas con los mismos cortes definidos por trama de audio. Un retraso deliberado de una trama cambia el RMS medido cerca del cambio de tempo.
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

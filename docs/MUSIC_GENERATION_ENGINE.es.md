@@ -396,6 +396,8 @@ La entrada en 6/8 en el Tick 1920 coincide con el primer corte en la trama 10285
 
 ![Comparar un filtro programado en el tiempo de la partitura](images/phrase-mixed-meter-cutoffs.svg)
 
+La prueba de referencia también cambia de 120 a 90 BPM en un fragmento en 6/8 que comienza en el Tick 1440. A 48 kHz, los Ticks 1799, 1800 y 1801 se corresponden con las tramas 17950, 18000 y 18067. Los niveles medidos y las posiciones de pico coinciden con los del filtro ejecutado con esos números de trama. Retrasar cada cambio una trama afecta el RMS cerca del cambio de tempo.
+
 De forma predeterminada se usan las pistas `lead`, `bass` y `drums`. Se elige un clip preferido como `lead-1` si está activo, vacío y abarca todo el compás. Si no está disponible, se elige el único clip elegible de la misma pista. Con varios candidatos hay que desambiguar. Una nota ya presente en esa pista durante el compás impide generar. Si el clip empieza 120 ticks antes del compás, la primera nota generada se guarda en el tick local 120.
 
 Para elegir entre varios clips preparados, usa `--clip-map clips.json`. Las claves son `lead`, `bass` y `drums`. Cada parte incluida toma cuatro identificadores de clip en orden de compás. Usa `null` para elegir automáticamente en ese compás. Un clip explícito debe estar activo, vacío y abarcar su compás.

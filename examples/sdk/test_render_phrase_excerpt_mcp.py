@@ -385,6 +385,57 @@ def check_mixed_meter_composition_audition(library, directory, inspector=None):
           f"SHA-256 {sha256(reference).hexdigest()}.")
 
 
+def check_cutoffs_across_tempo_change(library, inspector, score, original_wav, directory):
+    plan = directory / "tempo-cutoffs-by-tick.json"
+    events = [
+        {"sourceTick": 1799, "cutoffHz": 4500, "frame": 17950},
+        {"sourceTick": 1800, "cutoffHz": 1200, "frame": 18000},
+        {"sourceTick": 1801, "cutoffHz": 300, "frame": 18067},
+    ]
+    initial_cutoff = 12000
+    plan.write_text(json.dumps({"cutoffHz": initial_cutoff, "changes": [
+        {"sourceTick": event["sourceTick"], "cutoffHz": event["cutoffHz"]} for event in events
+    ]}), encoding="utf-8")
+    inspection_options = ["--frames-per-window", "1000", "--include-window-rms", "--include-window-peak-frames"]
+    command = [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score,
+               "--source-ticks", "1440", "2880", "--drum-cues", "--measure-with", inspector,
+               "--measure-window-frames", "1000", "--block-frames", "257", "--low-pass-plan", plan]
+    original_score = score.read_bytes()
+    original_audio = original_wav.read_bytes()
+    measured = json.loads(subprocess.check_output(command, timeout=40))
+    assert measured["lowPassPlan"] == {"cutoffHz": initial_cutoff, "changes": events}
+    assert measured["audioResult"]["outputFrames"] == 90000
+    original = json.loads(subprocess.check_output([inspector, "--inspect", original_wav, *inspection_options],
+                                                  timeout=30))
+
+    def measure_frame_plan(name, shift):
+        frame_plan = directory / f"{name}.json"
+        frame_plan.write_text(json.dumps([
+            {"frame": event["frame"] + shift, "cutoffHz": event["cutoffHz"]} for event in events
+        ]), encoding="utf-8")
+        destination = directory / f"{name}.wav"
+        subprocess.run([sys.executable, RENDERER.with_name("portable_dsp_low_pass_wav.py"),
+                        library, original_wav, destination, "--cutoff-plan", frame_plan,
+                        "--cutoff-hz", str(initial_cutoff), "--block-frames", "4096"],
+                       check=True, capture_output=True, timeout=30)
+        return json.loads(subprocess.check_output([inspector, "--inspect", destination, *inspection_options],
+                                                  timeout=30))
+
+    aligned = measure_frame_plan("tempo-cutoffs-by-frame", 0)
+    shifted = measure_frame_plan("tempo-cutoffs-one-frame-late", 1)
+    assert measured["inspection"] == original
+    for compared, before, after in zip(measured["comparison"]["windows"], original["windows"],
+                                       aligned["windows"], strict=True):
+        assert (compared["startFrame"], compared["frames"]) == (before["startFrame"], before["frames"])
+        for key, label in (("peakLinear", "PeakLinear"), ("rmsLinear", "RmsLinear"), ("peakFrames", "PeakFrames")):
+            assert compared[f"before{label}"] == before[key]
+            assert compared[f"after{label}"] == after[key]
+    assert any(aligned["windows"][index]["rmsLinear"] != shifted["windows"][index]["rmsLinear"]
+               for index in (17, 18))
+    assert score.read_bytes() == original_score and original_wav.read_bytes() == original_audio
+    print("Tempo-change cutoff plan: 90 measured windows matched the fixed frame plan, including frames 17950, 18000 and 18067.")
+
+
 def check(library, directory, inspector=None):
     score = directory / "composed.ostf"
     program = directory / "second-bar.json"
@@ -466,6 +517,8 @@ def check(library, directory, inspector=None):
     ], timeout=40))
     assert tick_result["excerpt"] == tick_summary and tick_result["audioResult"] == receipt
     assert tick_wav.read_bytes() == written
+    if inspector is not None:
+        check_cutoffs_across_tempo_change(library, inspector, mixed_score, tick_wav, directory)
     refused = subprocess.run([*preview, "--source-ticks", "1440", "1440"], capture_output=True, timeout=30)
     assert refused.returncode == 1 and b"half-open Source Tick interval" in refused.stderr
     assert tick_program.read_bytes() == program.read_bytes()

@@ -1,4 +1,14 @@
 {
+  "scoreCutoffPlanTempoBoundaryEvidence": {
+    "status": "score-tick-time-and-one-frame-counterexample-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "6248eec4489ee5e645fb0149a5a02825f4180120",
+    "source": ["examples/sdk/test_render_phrase_excerpt_mcp.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/MUSIC_GENERATION_ENGINE.ja.md", "docs/MUSIC_GENERATION_ENGINE.es.md", "docs/MUSIC_GENERATION_ENGINE.zh.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows compared independently specified frame numbers against the score audition around a 120 to 90 BPM transition. Source Ticks 1799, 1800 and 1801 mapped to frames 17950, 18000 and 18067 at 48000 Hz. A 257-frame MCP audition and 4096-frame standalone reference produced the same native peak, RMS and peak frames across all 90 windows. Delaying the three changes by one frame changed the measured RMS near the tempo boundary. Source Core and baseline WAV bytes were unchanged. Prior GitHub run 47960628401 passed standalone and Windows native WAV jobs and full Ubuntu distribution.",
+    "readerVerification": "The full reader link audit and scoped four-language coverage and progress generation checks passed, excluding the untracked discovery review draft.",
+    "pending": "The hosted runs for the new tempo-boundary evidence are pending. Formal release held.",
+    "next": "Check the hosted WAV matrix. Then inspect examples/sdk/render-phrase-excerpt-mcp.py and the standalone low-pass writer for a file-output path that can save the audition with its validated Score-tick cutoff plan without replacing an existing WAV."
+  },
   "mixedMeterAuditionCutoffPlan": {
     "status": "score-tick-filter-window-comparison-verified-on-windows",
     "branch": "develop",
