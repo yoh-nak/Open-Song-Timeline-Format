@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2751
+[All entries](PROGRESS.md) · 2701–2752
+
+<a id="project-syncの記録をアダプターとvst3の実ファイルに照合"></a>
+## Match Project Sync records to the adapter and VST3 files
+
+The sync test compares SHA-256 fingerprints before and after running the DAW adapter executable, script, VST3 loader and Tool. When verifying the retained report and OSTFP files, the same files can be supplied to check their hashes again.
 
 <a id="ostf-toolsの起動編集記録をアダプターの実体と照合"></a>
 ## Match OSTF Tools startup and editing evidence to the actual adapter files

@@ -1,4 +1,8 @@
 {
+  "compare local files with their recorded hashes without executing them. The live run checks the same files again before publishing the report. Archived reports still replay with these options omitted.": "将本地文件与登记的哈希进行比对，无需执行这些文件。实际运行在发布报告前也会再次检查同一批文件。省略这些参数时，仍可核验以前保存的报告。",
+  "when an interpreter runs the adapter. The report records the script separately from the executable. On offline replay,": "用于由解释器运行适配器的情况。报告分别记录脚本和可执行文件。离线复核时，",
+  "Project Syncの記録をアダプターとVST3の実ファイルに照合": "将 Project Sync 记录与适配器和 VST3 文件关联",
+  "同期試験ではDAWアダプターの実行ファイルとスクリプト、VST3ローダーとToolのSHA-256を実行前後で比較する。保存済みの報告とOSTFPを再検証するときも、同じファイルを指定してハッシュを照合できる。": "同步测试会在运行前后比较 DAW 适配器的可执行文件和脚本、VST3 加载器及工具的 SHA-256。核验留存的报告和 OSTFP 时，可提供同一批文件以再次比对哈希。",
   "during offline replay to compare the corresponding local file with the SHA-256 recorded in the report. The check reads the file without launching it. The adapter executable and script are hashed byte for byte before and after the live cases. For offline replay on a different platform, these flags require a copy of the original files. Leave the flags out to check the retained results without comparing local adapter files.": "在离线复核时比较对应的本地文件及报告中的 SHA-256。检查只读取文件，无需运行。实时用例执行前后都会按字节计算适配器可执行文件和脚本的哈希。若在其他平台使用这些选项，需要原始文件的副本。省略这些选项仍可验证保存的结果，无需比对本地适配器文件。",
   "OSTF Toolsの起動・編集記録をアダプターの実体と照合": "将 OSTF Tools 启动和编辑记录与适配器文件关联",
   "発見、接続、編集、Undoの試験報告に、実行前後で一致を確認したアダプター実行ファイルとスクリプトのSHA-256を記録する。後から報告と保存データを検証するときは、手元のアダプターを起動せずに同じファイルか確かめられる。": "发现、连接、编辑和撤销测试报告会记录适配器可执行文件和脚本的 SHA-256，并检查运行前后是否一致。之后核验报告和保存的数据时，可以直接检查本地适配器而无需启动它。",

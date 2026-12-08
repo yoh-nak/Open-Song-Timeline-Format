@@ -156,7 +156,7 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             )
             command = [
                 sys.executable, checker.__file__, "--vst3", str(adapter), str(adapter),
-                "--host-adapter", sys.executable, "--adapter-arg", str(adapter),
+                "--host-adapter", sys.executable, "--adapter-script", str(adapter),
                 "--adapter-arg", str(edited), "--adapter-arg", str(trace_path), "--host-build", "Mock adapter",
             ]
             evidence = root / "valid.json"
@@ -172,6 +172,19 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             offline = [sys.executable, checker.__file__, "--verify-evidence", evidence, "--artifacts", exports]
             result = subprocess.run(offline, capture_output=True, check=True, timeout=15)
             self.assertIn(b"verified offline", result.stdout)
+            subprocess.run([*offline, "--verify-adapter-executable", sys.executable, "--adapter-script", adapter,
+                            "--verify-native", adapter, adapter], capture_output=True, check=True, timeout=15)
+            self.assertEqual(report["adapterScriptSha256"], checker.sha256(adapter.read_bytes()))
+            for args, digest in (
+                (["--verify-adapter-executable", trace_path], b"adapterSha256"),
+                (["--adapter-script", trace_path], b"adapterScriptSha256"),
+                (["--verify-native", trace_path, adapter], b"loaderSha256"),
+                (["--verify-native", adapter, trace_path], b"toolSha256"),
+            ):
+                with self.subTest(args=args):
+                    result = subprocess.run([*offline, *args], capture_output=True, timeout=15)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(b"supplied file differs from recorded " + digest, result.stderr)
             bound_evidence = root / "commit-bound.json"
             subprocess.run([*command, "--evidence", bound_evidence, "--source-commit", source_commit],
                            capture_output=True, check=True, timeout=15)
@@ -221,6 +234,28 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(b"save: unexpected notification", result.stderr)
             self.assertFalse(failed_evidence.exists())
+
+    def test_live_run_refuses_script_changed_after_launch(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            script = root / "changing.py"
+            script.write_text(
+                "import sys\n"
+                "from pathlib import Path\n"
+                "for name in ('saved.ostfp', 'reopened.ostfp', 'project-sync.json'):\n"
+                "    (Path(sys.argv[-1]) / name).touch()\n"
+                "Path(__file__).write_text('# changed')\n",
+                encoding="utf-8",
+            )
+            evidence = root / "report.json"
+            result = subprocess.run([
+                sys.executable, checker.__file__, "--vst3", sys.executable, sys.executable,
+                "--host-adapter", sys.executable, "--adapter-script", script, "--host-build", "Mock adapter",
+                "--evidence", evidence,
+            ], capture_output=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"changed during Project Sync verification", result.stderr)
+            self.assertFalse(evidence.exists())
 
 
 if __name__ == "__main__":

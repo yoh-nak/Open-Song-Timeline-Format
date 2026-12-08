@@ -1,4 +1,13 @@
 {
+  "toolsProjectSyncAdapterFingerprints": {
+    "status": "project-sync-adapter-and-native-file-fingerprints-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "36b9a645a182d99c9435d96212d6aee571b57181",
+    "source": ["examples/sdk/tools-editing/adapter_evidence.py", "examples/sdk/tools-editing/check_project_sync.py", "examples/sdk/tools-editing/check_draft_startup_adapter.py", "examples/sdk/tools-editing/test_check_project_sync.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Seven Windows Project Sync regression tests passed. Replay rejects mismatches for adapter executable, script, native loader and Tool. A script that changed during the run produced no report. The native Windows VST3 reference run passed all nine stages and offline replay checked both OSTFP exports and all four file hashes.",
+    "pending": "Third-party DAW transaction evidence is still required. The new hosted workflow step has not yet been verified. Formal release held.",
+    "next": "Check the hosted Windows Project Sync capture and the retained Linux replay, and apply the procedure to an independent DAW when an adapter is available."
+  },
   "toolsDiscoveryDraftAdapterFingerprintReplay": {
     "status": "startup-adapter-fingerprint-capture-and-offline-replay-verified-on-windows",
     "branch": "develop",

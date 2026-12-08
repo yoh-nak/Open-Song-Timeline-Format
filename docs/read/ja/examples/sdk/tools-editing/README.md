@@ -1495,9 +1495,11 @@ python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifa
 $NodeHost = (Get-Command node).Source
 $SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.mjs).Path
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
-  --host-adapter $NodeHost --adapter-arg $SyncHost --host-build 'SDK reference with native VST3 proposal' `
+  --host-adapter $NodeHost --adapter-script $SyncHost --host-build 'SDK reference with native VST3 proposal' `
   --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
 ```
+
+用途 `--adapter-script` をインタープリターでアダプターを起動する場合に使います。報告では実行ファイルとスクリプトを別々に記録します。オフライン検証時に指定する `--verify-adapter-executable`, `--adapter-script` そして、 `--verify-native LOADER MODULE` は、ローカルファイルを実行せずに記録済みのハッシュと照合します。実行時の試験では、報告の公開前に同じファイルを再確認します。保存済みの報告は、これらのオプションを省略しても検証できます。
 
 WindowsのCIジョブ `tools-vst3-project-sync` は、`OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` を使って編集プロファイルの試験用VST3をビルドします。報告書と照合済みの3ファイルを `windows-project-sync-evidence` として保存し、LinuxのCIジョブ `tools-checkpoint-evidence` がダウンロードしてオフラインで再検証します。
 

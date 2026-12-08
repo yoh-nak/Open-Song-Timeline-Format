@@ -9,6 +9,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from adapter_evidence import file_fingerprints
 from check import (
     CHECKPOINT_FILE, HOSTS, case_files, check_project_outputs, check_sqlite_checkpoint, check_wire, expected_wire, fixture_selection,
     load_fixture_inputs, read_artifact, read_wire, sha256, verify_saved, verify_undo_depth,
@@ -51,15 +52,10 @@ SIDES = {"reference": "js", "adapter": "adapter"}
 
 def source_fingerprints():
     directory = Path(__file__).resolve().parent
-    files = (Path(__file__).resolve(), directory / "check.py", directory / "host.mjs",
+    files = (Path(__file__).resolve(), directory / "adapter_evidence.py", directory / "check.py", directory / "host.mjs",
              directory / "draft-stdio.mjs", directory / "resolve_approved_tool_startup.py",
              directory / "scan_discovery_layout.py", directory / "select_discovered_tool.py", FRAMED_FIXTURE)
     return {path.name: sha256(path.read_bytes().replace(b"\r\n", b"\n")) for path in files}
-
-
-def adapter_fingerprints(executable, script):
-    files = {"adapterSha256": executable, "adapterScriptSha256": script}
-    return {field: sha256(path.read_bytes()) for field, path in files.items() if path is not None}
 
 
 def observe_case(command, root, project_name, project_bytes, scenario, host, retained=None, *,
@@ -446,7 +442,7 @@ def main():
         if not args.artifacts or args.host_adapter or args.adapter_arg or args.host_build:
             parser.error("--verify-evidence requires --artifacts and accepts no adapter launch options")
         report = json.loads(read_artifact(args.verify_evidence.resolve(strict=True)))
-        fingerprints = adapter_fingerprints(args.verify_adapter_executable, args.adapter_script)
+        fingerprints = file_fingerprints(adapterSha256=args.verify_adapter_executable, adapterScriptSha256=args.adapter_script)
         if any(report.get(field) != digest for field, digest in fingerprints.items()):
             parser.error("The supplied adapter executable or script differs from the recorded SHA-256.")
         if args.source_commit is not None:
@@ -503,7 +499,7 @@ def main():
             (args.artifacts / f"competitor.{extension}").write_bytes(data)
     script = args.adapter_script.resolve(strict=True) if args.adapter_script else None
     executable = args.host_adapter.resolve(strict=True)
-    fingerprints = adapter_fingerprints(executable, script)
+    fingerprints = file_fingerprints(adapterSha256=executable, adapterScriptSha256=script)
     adapter = [executable, *([script] if script else []), *args.adapter_arg]
     results = []
     with TemporaryDirectory() as folder:
@@ -523,7 +519,7 @@ def main():
                                              explicit_choice=args.require_explicit_choice,
                                              renew_choice=args.require_renewed_approval)
                 results.append(row)
-    if adapter_fingerprints(executable, script) != fingerprints:
+    if file_fingerprints(adapterSha256=executable, adapterScriptSha256=script) != fingerprints:
         raise ValueError("The adapter executable or script changed during startup and editing verification.")
     report = {"reportVersion": 1, "suite": "draft-tools-startup", "hostBuild": args.host_build,
               **fingerprints, "cases": results}

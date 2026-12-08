@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Project Syncの記録をアダプターとVST3の実ファイルに照合
+
+同期試験ではDAWアダプターの実行ファイルとスクリプト、VST3ローダーとToolのSHA-256を実行前後で比較する。保存済みの報告とOSTFPを再検証するときも、同じファイルを指定してハッシュを照合できる。
+
 ## OSTF Toolsの起動・編集記録をアダプターの実体と照合
 
 発見、接続、編集、Undoの試験報告に、実行前後で一致を確認したアダプター実行ファイルとスクリプトのSHA-256を記録する。後から報告と保存データを検証するときは、手元のアダプターを起動せずに同じファイルか確かめられる。

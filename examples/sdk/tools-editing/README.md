@@ -1428,9 +1428,11 @@ The adapter runs edit and save in one Node.js process. After that process exits,
 $NodeHost = (Get-Command node).Source
 $SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.mjs).Path
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
-  --host-adapter $NodeHost --adapter-arg $SyncHost --host-build 'SDK reference with native VST3 proposal' `
+  --host-adapter $NodeHost --adapter-script $SyncHost --host-build 'SDK reference with native VST3 proposal' `
   --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
 ```
+
+Use `--adapter-script` when an interpreter runs the adapter. The report records the script separately from the executable. On offline replay, `--verify-adapter-executable`, `--adapter-script` and `--verify-native LOADER MODULE` compare local files with their recorded hashes without executing them. The live run checks the same files again before publishing the report. Archived reports still replay with these options omitted.
 
 The Windows `tools-vst3-project-sync` job builds the Editing Profile fixture using `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` and uploads the report plus the three checked exports as `windows-project-sync-evidence`. The Linux `tools-checkpoint-evidence` job reruns the offline checker against those files.
 

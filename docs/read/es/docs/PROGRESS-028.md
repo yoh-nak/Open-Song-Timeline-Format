@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2751
+[Todos los registros](PROGRESS.md) · 2701–2752
+
+<a id="project-syncの記録をアダプターとvst3の実ファイルに照合"></a>
+## Vincular los registros de Project Sync con el adaptador y los archivos VST3
+
+La prueba de sincronización compara el SHA-256 del ejecutable y el script del adaptador DAW, del cargador VST3 y de la herramienta antes y después de la ejecución. Para verificar el informe y los OSTFP guardados, se pueden proporcionar los mismos archivos y volver a comprobar sus hashes.
 
 <a id="ostf-toolsの起動編集記録をアダプターの実体と照合"></a>
 ## Vincular las pruebas de inicio y edición de OSTF Tools con los archivos del adaptador

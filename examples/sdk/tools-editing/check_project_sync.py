@@ -11,6 +11,8 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+from adapter_evidence import file_fingerprints
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
 from ostf_sdk import OstfpLimits, SdkError, inspect_edition_ostfp
 
@@ -191,6 +193,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vst3", nargs=2, type=Path, metavar=("LOADER", "MODULE"))
     parser.add_argument("--host-adapter", type=Path)
+    parser.add_argument("--adapter-script", type=Path, help="Script passed to the adapter or checked during offline replay")
+    parser.add_argument("--verify-adapter-executable", type=Path, help="Check the recorded adapter executable on replay")
+    parser.add_argument("--verify-native", nargs=2, type=Path, metavar=("LOADER", "MODULE"),
+                        help="Check the recorded native loader and Tool files on replay")
     parser.add_argument("--adapter-arg", action="append", default=[])
     parser.add_argument("--host-build")
     parser.add_argument("--source-commit", help="Record a full Git SHA, or require it and the same checker on replay")
@@ -205,20 +211,32 @@ def main():
     if args.verify_evidence is not None:
         if args.artifacts is None or any((args.vst3, args.host_adapter, args.adapter_arg, args.host_build)):
             parser.error("Offline verification requires --artifacts and does not launch a host adapter.")
-        verify_evidence(json.loads(args.verify_evidence.read_bytes()), read_exports(args.artifacts), fixture,
-                        source_commit=args.source_commit)
+        report = json.loads(args.verify_evidence.read_bytes())
+        loader, module = args.verify_native or (None, None)
+        fingerprints = file_fingerprints(adapterSha256=args.verify_adapter_executable, adapterScriptSha256=args.adapter_script,
+                                         loaderSha256=loader, toolSha256=module)
+        for field, digest in fingerprints.items():
+            require(report.get(field) == digest, f"The supplied file differs from recorded {field}.")
+        verify_evidence(report, read_exports(args.artifacts), fixture, source_commit=args.source_commit)
         print(f"{len(STAGES)} Project Sync stages and both OSTFP exports verified offline")
         return
     if not (args.vst3 and args.host_adapter and args.host_build and args.host_build.strip()):
         parser.error("A live run requires --vst3, --host-adapter and --host-build.")
+    if args.verify_adapter_executable is not None or args.verify_native is not None:
+        parser.error("Binary verification options require --verify-evidence.")
     if args.evidence.exists():
         parser.error("The evidence file must not already exist.")
     if args.artifacts is not None and (args.artifacts.exists() or args.artifacts.is_symlink()):
         parser.error("The artifact directory must not already exist.")
     adapter = args.host_adapter.resolve(strict=True)
+    script = args.adapter_script.resolve(strict=True) if args.adapter_script else None
     native = tuple(path.resolve(strict=True) for path in args.vst3)
+    files = {"adapterSha256": adapter, "adapterScriptSha256": script, "loaderSha256": native[0], "toolSha256": native[1]}
+    fingerprints = file_fingerprints(**files)
     with TemporaryDirectory(prefix="ostf-tools-project-sync-") as directory:
-        exports = run_adapter([adapter, *args.adapter_arg], native, Path(directory), fixture)
+        command = [adapter, *([script] if script else []), *args.adapter_arg]
+        exports = run_adapter(command, native, Path(directory), fixture)
+    require(file_fingerprints(**files) == fingerprints, "The adapter, loader or Tool changed during Project Sync verification.")
     trace = check_exports(exports, fixture)
     if args.artifacts is not None:
         args.artifacts.mkdir()
@@ -229,9 +247,7 @@ def main():
         report = {
             "kind": EVIDENCE_KIND,
             "hostBuild": args.host_build,
-            "adapterSha256": sha256(adapter.read_bytes()),
-            "loaderSha256": sha256(native[0].read_bytes()),
-            "toolSha256": sha256(native[1].read_bytes()),
+            **fingerprints,
             "checkerSha256": sha256(Path(__file__).read_bytes()),
             "fixtureSha256": sha256(fixture),
             "outputs": export_hashes(exports),

@@ -1495,9 +1495,11 @@ El adaptador edita y guarda en un proceso de Node.js. Cuando ese proceso termina
 $NodeHost = (Get-Command node).Source
 $SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.mjs).Path
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
-  --host-adapter $NodeHost --adapter-arg $SyncHost --host-build 'SDK reference with native VST3 proposal' `
+  --host-adapter $NodeHost --adapter-script $SyncHost --host-build 'SDK reference with native VST3 proposal' `
   --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
 ```
+
+Uso `--adapter-script` cuando un intérprete ejecuta el adaptador. El informe registra el script por separado del ejecutable. Durante la verificación sin conexión, `--verify-adapter-executable`, `--adapter-script` y `--verify-native LOADER MODULE` comparan los archivos locales con sus hashes registrados sin ejecutarlos. La ejecución comprueba los mismos archivos de nuevo antes de publicar el informe. Los informes archivados se pueden verificar omitiendo estas opciones.
 
 El job de Windows `tools-vst3-project-sync` compila el módulo de prueba del perfil de edición mediante `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` y sube el informe y los tres archivos comprobados como `windows-project-sync-evidence`. El job de Linux `tools-checkpoint-evidence` vuelve a ejecutar la verificación sin conexión sobre esos archivos.
 
