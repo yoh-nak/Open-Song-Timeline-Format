@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2624
+[All entries](PROGRESS.md) · 2601–2625
+
+<a id="ライブラリ照合を含む再レンダー結果をci成果物に残す"></a>
+## Retain producer-matched replay results in CI artifacts
+
+CI sidechain artifacts retain three replay results so the library identity, block lengths and output WAV can be checked later. Three actual Windows receipts passed verification, and altered or missing receipts were rejected. Formal release held.
 
 <a id="再レンダーに使うライブラリを測定時の記録と照合する"></a>
 ## Check the replay library against its recorded fingerprint

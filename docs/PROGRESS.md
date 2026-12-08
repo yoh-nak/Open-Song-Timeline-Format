@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ライブラリ照合を含む再レンダー結果をCI成果物に残す
+
+CIのサイドチェイン成果物に3件の再レンダー結果を残し、ライブラリの記録、ブロック長、出力WAVを後から照合できるようにした。Windowsで実際に作成した3件の記録は一致し、記録の改変と欠落は拒否された。正式リリースは保留。
+
 ## 再レンダーに使うライブラリを測定時の記録と照合する
 
 保存済みレポートを再レンダーする前に、ライブラリのバイト数とSHA-256を記録と照合するオプションを追加した。Windowsで名前を変えた同じDLLは3件の測定を再現でき、同じサイズで1バイトだけ変えたDLLは読み込み前に拒否された。正式リリースは保留。

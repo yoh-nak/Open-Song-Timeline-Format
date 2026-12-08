@@ -1240,6 +1240,8 @@ python -S examples/c-api/portable_dsp_compare_sidechain_measurements.py ./linux 
 
 `--require-producer-library` に `producer.json` のパスを渡すと、再レンダー用ライブラリを読み込む前に、バイト数とSHA-256が記録と一致するか検証します。ライブラリの名前や配置場所を変更しても照合できます。
 
+CIの成果物の `library-replays/` には3件の再レンダー結果が入ります。照合ジョブは、再レンダーに使ったライブラリのハッシュ、ブロック長、出力WAVの識別情報を、バイナリの記録と保存済みの測定結果に照らして確認します。
+
 ```sh
 python -S examples/c-api/portable_dsp_wav_identity.py ./capture/fixed.json ./capture \
   --replay-library LIBRARY --require-producer-library ./capture/producer.json

@@ -1240,6 +1240,8 @@ python -S examples/c-api/portable_dsp_compare_sidechain_measurements.py ./linux 
 
 通过 `--require-producer-library` 指定 `producer.json`，即可在加载重放库前验证其字节数和 SHA-256。库文件可改名或移动。
 
+CI 构件的 `library-replays/` 包含三个重放结果。核对作业会将各结果的库哈希、块长和输出 WAV 标识与生成记录和保存的测量结果核对。
+
 ```sh
 python -S examples/c-api/portable_dsp_wav_identity.py ./capture/fixed.json ./capture \
   --replay-library LIBRARY --require-producer-library ./capture/producer.json

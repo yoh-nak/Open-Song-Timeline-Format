@@ -1240,6 +1240,8 @@ El registro `producer.json` incluye el commit de Git, la plataforma, la arquitec
 
 Añade `--require-producer-library` con la ruta a `producer.json` para comprobar el tamaño y SHA-256 de la biblioteca antes de cargarla. La biblioteca se puede renombrar o mover.
 
+El artefacto de CI incluye los tres resultados de repetición en `library-replays/`. La comparación coteja el hash de la biblioteca, las longitudes de bloque y la identidad del WAV de cada resultado con el registro de origen y la medición guardada.
+
 ```sh
 python -S examples/c-api/portable_dsp_wav_identity.py ./capture/fixed.json ./capture \
   --replay-library LIBRARY --require-producer-library ./capture/producer.json

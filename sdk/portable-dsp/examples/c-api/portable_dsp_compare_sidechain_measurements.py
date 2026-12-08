@@ -51,7 +51,29 @@ def _read_pcm24_automation(directory):
     return {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **replay}
 
 
-def read_capture(directory, *, require_pcm24_automation=False):
+def _read_library_replays(directory, producer, expected):
+    if producer is None:
+        raise ValueError("Library replay evidence requires sidechain producer metadata.")
+    library = producer["binaries"]["library"]
+    replays = {}
+    for kind, measurement in expected.items():
+        replay = read_measurement_json(directory / f"{kind}.json")
+        if not isinstance(replay, dict):
+            raise ValueError(f"Invalid recorded library replay for {kind}.")
+        actual_library = replay.get("verifiedProducerLibrary")
+        if not isinstance(actual_library, dict) or any(
+            actual_library.get(field) != library[field] for field in ("byteLength", "sha256")
+        ):
+            raise ValueError(f"The recorded replay library for {kind} does not match the producer.")
+        blocks = replay.get("replayBlockFrames")
+        if (not isinstance(blocks, list) or any(type(block) is not int for block in blocks)
+                or any(replay.get(field) != value for field, value in measurement.items())):
+            raise ValueError(f"The recorded library replay for {kind} does not match the saved measurement.")
+        replays[kind] = replay
+    return replays
+
+
+def read_capture(directory, *, require_pcm24_automation=False, require_library_replays=False):
     plan_path = directory / "curve.json"
     plan = read_measurement_json(plan_path)
     source = _read_pcm16(directory / "program.wav", 2)
@@ -61,6 +83,7 @@ def read_capture(directory, *, require_pcm24_automation=False):
     if plan != {"events": [{"frame": 1, "thresholdDb": -24.082399653118497, "ratio": 4}]}:
         raise ValueError("Unexpected sidechain curve plan.")
     observations = {}
+    expected_replays = {}
     for kind, output_name, left_at_change in (("fixed", "sidechain-measured.wav", 8192),
                                               ("automated", "sidechain-curve-measured.wav", 2048)):
         report = read_measurement_json(directory / f"{kind}.json")
@@ -81,13 +104,20 @@ def read_capture(directory, *, require_pcm24_automation=False):
         if (levels["startFrame"], levels["frames"], levels["windows"]) != (0, 3, 3):
             raise ValueError("Expected three one-frame comparison windows.")
         observations[kind] = {"fileIdentities": identities, "pcm16": pcm}
+        expected_replays[kind] = {"verifiedFileIdentities": identities, "verifiedLevels": levels,
+                                  "replayedOutput": identities["output"], "replayBlockFrames": [1, 2]}
     summary = {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **observations}
     pcm24 = directory / "pcm24-automation"
     if require_pcm24_automation or pcm24.exists():
-        summary["pcm24Automation"] = _read_pcm24_automation(pcm24)
+        automation = _read_pcm24_automation(pcm24)
+        summary["pcm24Automation"] = automation
+        expected_replays["pcm24-automation"] = {field: value for field, value in automation.items() if field != "curveSha256"}
     producer = directory / "producer.json"
     if producer.exists():
         summary["producer"] = read_sidechain_producer(producer)
+    replay_directory = directory / "library-replays"
+    if require_library_replays or replay_directory.exists():
+        summary["libraryReplays"] = _read_library_replays(replay_directory, summary.get("producer"), expected_replays)
     return summary
 
 
@@ -95,6 +125,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captures", type=Path, nargs="+", help="Directories containing retained CI measurements")
     parser.add_argument("--require-pcm24-automation", action="store_true", help="Require the block-boundary capture")
+    parser.add_argument("--require-library-replays", action="store_true", help="Require replay receipts using the producer library")
     parser.add_argument("--require-source-commit", help="Require this Git commit in every producer record")
     parser.add_argument("--require-platform", action="append", default=[],
                         help="Require one capture for this platform; repeat to check a complete platform set")
@@ -109,7 +140,8 @@ def main():
         try:
             if directory.name in captures:
                 raise ValueError("Use distinct capture directory names.")
-            observed = read_capture(directory, require_pcm24_automation=options.require_pcm24_automation)
+            observed = read_capture(directory, require_pcm24_automation=options.require_pcm24_automation,
+                                    require_library_replays=options.require_library_replays)
             producer = observed.get("producer")
             if producer is None and (options.require_source_commit or options.require_platform):
                 raise ValueError("Missing required sidechain producer metadata.")

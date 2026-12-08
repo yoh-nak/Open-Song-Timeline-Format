@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2624
+[Todos los registros](PROGRESS.md) · 2601–2625
+
+<a id="ライブラリ照合を含む再レンダー結果をci成果物に残す"></a>
+## Conservar resultados de repetición con la biblioteca comprobada
+
+Los artefactos de cadena lateral de CI conservan tres resultados de repetición para comprobar después la biblioteca, los bloques y el WAV de salida. Se verificaron tres resultados reales de Windows y se rechazaron registros alterados o ausentes. La publicación formal sigue en pausa.
 
 <a id="再レンダーに使うライブラリを測定時の記録と照合する"></a>
 ## Cotejar la biblioteca de repetición con su huella registrada

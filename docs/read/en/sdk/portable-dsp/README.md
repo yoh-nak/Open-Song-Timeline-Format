@@ -1184,6 +1184,8 @@ The `producer.json` record includes the Git commit, platform, architecture and S
 
 Add `--require-producer-library` with the path to `producer.json` to check the replay library's byte length and SHA-256 before loading it. The library can be renamed or moved.
 
+The CI artifact includes the three replay results in `library-replays/`. The comparison checks each result's library hash, block lengths and output identity against the producer record and the saved measurement.
+
 ```sh
 python -S examples/c-api/portable_dsp_wav_identity.py ./capture/fixed.json ./capture \
   --replay-library LIBRARY --require-producer-library ./capture/producer.json
