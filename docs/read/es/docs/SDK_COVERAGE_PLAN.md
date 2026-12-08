@@ -669,7 +669,9 @@ La exportación de un clip nativo se detiene en el primer extremo entre la líne
 
 La escucha de una pista de audio suma en coma flotante los clips nativos ordinarios con sus respectivas fases de interpolación, niveles y fundidos. Una etapa de ganancia guardada procesa la suma, incluidos los huecos en silencio, antes de exportar a PCM24. [Mezclar clips nativos antes del dispositivo de pista](../../../MUSIC_GENERATION_ENGINE.es.md#mix-native-clips-before-the-track-device)
 
-La escucha posfader opcional aplica la ganancia y la panoramización estáticas del canal tras la ganancia del dispositivo y antes de convertir a PCM24. En estéreo usa balance lineal y en mono requiere panoramización centrada. [Escuchar después del fader y la panoramización guardados](../../../MUSIC_GENERATION_ENGINE.es.md#listen-after-the-saved-fader-and-pan)
+La escucha posfader opcional aplica la ganancia, la panoramización y el silencio del canal tras la ganancia del dispositivo y antes de convertir a PCM24. En estéreo usa balance lineal y en mono requiere panoramización centrada. [Escuchar después del fader y la panoramización guardados](../../../MUSIC_GENERATION_ENGINE.es.md#listen-after-the-saved-fader-and-pan)
+
+La automatización guardada usa el reloj original del Score para la ganancia en dB, la panoramización y el silencio por pasos. La escucha prefader conserva la salida del dispositivo en el mismo intervalo. [Aplicar la automatización guardada de la pista](../../../MUSIC_GENERATION_ENGINE.es.md#follow-saved-track-automation)
 
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 

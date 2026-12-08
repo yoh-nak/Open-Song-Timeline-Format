@@ -563,6 +563,21 @@ Add `--post-fader` to apply the Audio Track’s saved fader and pan after the de
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-controls.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --post-fader --library SHARED_LIBRARY --output-wav recording-post-fader.wav
 ```
 
+<a id="follow-saved-track-automation"></a>
+
+### Follow saved track automation
+
+The post-fader example reads the selected Audio Track’s gain, pan and mute lanes on the original Score clock. It interpolates gain in dB and pan as a numeric balance. Mute uses steps. The example changes from 112 BPM to 140 BPM at Tick 4. Its mute lane leaves the start silent, opens at Tick 2, mutes at Tick 7 and opens again at Tick 8. The pre-fader export continues to provide the device output. [Automation example](../examples/sdk/portable-gain-audio-track-automation.ostfp)
+
+```mermaid
+flowchart LR
+    device["Track device output"] --> controls["Saved gain and pan"] --> mute["Saved mute"] --> wav["WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-automation.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --post-fader --library SHARED_LIBRARY --output-wav recording-automated.wav
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

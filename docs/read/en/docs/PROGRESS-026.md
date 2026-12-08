@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2560
+[All entries](PROGRESS.md) · 2501–2561
+
+<a id="トラックの音量パンミュートのオートメーションを試聴する"></a>
+## Audition track gain, pan and mute automation
+
+Compared both taps against an independent calculation over 375 frames with a tempo change. The post-fader tap followed the saved gain, pan and mute, while the pre-fader tap retained the device output over the same range.
 
 <a id="保存済みのフェーダー音量とパンを反映して試聴する"></a>
 ## Audition the saved fader and pan

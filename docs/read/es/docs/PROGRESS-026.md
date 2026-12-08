@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2560
+[Todos los registros](PROGRESS.md) · 2501–2561
+
+<a id="トラックの音量パンミュートのオートメーションを試聴する"></a>
+## Escuchar la automatización de ganancia, panoramización y silencio
+
+Se compararon ambas tomas con un cálculo independiente en 375 fotogramas que incluyen un cambio de tempo. La toma posfader siguió la ganancia, la panoramización y el silencio guardados, y la toma prefader conservó la salida del dispositivo en el mismo intervalo.
 
 <a id="保存済みのフェーダー音量とパンを反映して試聴する"></a>
 ## Escuchar el fader y la panoramización guardados

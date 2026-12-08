@@ -540,6 +540,21 @@ Añade `--post-fader` para aplicar el fader y la panoramización de la pista des
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-controls.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --post-fader --library SHARED_LIBRARY --output-wav recording-post-fader.wav
 ```
 
+<a id="follow-saved-track-automation"></a>
+
+### Aplicar la automatización guardada de la pista
+
+La escucha posfader evalúa las curvas de ganancia, panoramización y silencio de la pista en el reloj original del Score. Interpola la ganancia en dB y la panoramización como balance numérico. El silencio cambia por pasos. En el ejemplo, el tempo pasa de 112 a 140 BPM en el Tick 4. La pista empieza en silencio, se activa en el Tick 2, vuelve a silenciarse en el 7 y se activa en el 8. La exportación prefader sigue ofreciendo la salida del dispositivo. [Ejemplo de automatización](../examples/sdk/portable-gain-audio-track-automation.ostfp)
+
+```mermaid
+flowchart LR
+    device["Salida del dispositivo"] --> controls["Ganancia y balance guardados"] --> mute["Silencio guardado"] --> wav["WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-automation.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --post-fader --library SHARED_LIBRARY --output-wav recording-automated.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

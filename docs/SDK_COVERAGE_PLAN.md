@@ -664,7 +664,9 @@ The native clip export ends at the earlier of the timeline boundary and the end 
 
 The Audio Track preview sums ordinary native clips with their individual source phases, gains and fades in floating point. A single saved device gain stage processes the sum, including the silent gaps, before PCM24 export. [Mix native clips before the track device](MUSIC_GENERATION_ENGINE.md#mix-native-clips-before-the-track-device)
 
-An optional post-fader preview applies the saved static channel gain and pan after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan. [Listen after the saved fader and pan](MUSIC_GENERATION_ENGINE.md#listen-after-the-saved-fader-and-pan)
+An optional post-fader preview applies channel gain, pan and mute after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan. [Listen after the saved fader and pan](MUSIC_GENERATION_ENGINE.md#listen-after-the-saved-fader-and-pan)
+
+Saved track automation uses the original Score clock for gain in dB, pan and stepped mute. The pre-fader preview retains the saved device output through the same range. [Follow saved track automation](MUSIC_GENERATION_ENGINE.md#follow-saved-track-automation)
 
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 

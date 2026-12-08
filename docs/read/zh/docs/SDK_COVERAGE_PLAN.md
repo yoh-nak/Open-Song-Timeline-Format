@@ -669,7 +669,9 @@ Audio Region 示例先应用已保存的片段增益，再处理设备的增益�
 
 音频轨道试听按各片段的素材插值相位、增益和淡化，以浮点数混合普通原生片段。保存的一级设备增益会处理混音及静音空隙，然后导出 PCM24。 [先混合原生片段，再处理轨道设备](../../../MUSIC_GENERATION_ENGINE.zh.md#mix-native-clips-before-the-track-device)
 
-可选的推子后试听在设备增益之后、转换为 PCM24 之前应用保存的静态声道增益和声像。立体声采用线性平衡，单声道要求声像居中。 [试听应用已保存推子和声像后的输出](../../../MUSIC_GENERATION_ENGINE.zh.md#listen-after-the-saved-fader-and-pan)
+可选的推子后试听在设备增益之后、转换为 PCM24 前应用声道增益、声像和静音。立体声采用线性平衡，单声道要求声像居中。 [试听应用已保存推子和声像后的输出](../../../MUSIC_GENERATION_ENGINE.zh.md#listen-after-the-saved-fader-and-pan)
+
+已保存的轨道自动化以原始 Score 时钟计算 dB 增益、声像和阶跃静音。推子前试听保留同一区间的设备输出。 [应用已保存的轨道自动化](../../../MUSIC_GENERATION_ENGINE.zh.md#follow-saved-track-automation)
 
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 

@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAudioTrackAutomation": {
+    "status": "post-fader-track-automation-on-the-original-score-clock-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "c6fe79d50bf16855b25765cbda4845dcfb675d42",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-audio-track-automation.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows independently checked both stereo PCM24 taps over 375 frames through the 112 to 140 BPM tempo change. Saved dB gain and pan followed the original Score clock. Mute changed at the intended sample boundaries, including frame 343 and frame 386, without affecting the pre-fader output. The [3,8) selection matched the same part of the full render within one PCM unit. The OSTFP stayed exact and JavaScript validation returned zero diagnostics.",
+    "priorCI": "Run 47983426528 passed Portable DSP standalone, Windows WAV and Ubuntu/macOS distribution. Windows distribution and macOS WAV were in progress at the checkpoint.",
+    "pending": "Hosted automation verification is pending. The command previews one Audio Track with one Portable DSP gain stage and stops before downstream routing. Formal release held.",
+    "next": "Verify hosted results. Then add preview of a selected saved Send from the same Audio Track, using its pre- or post-fader tap and saved Send gain. Review the existing sidechain Send evidence and verify that the selected Send and direct track output follow distinct saved routes."
+  },
   "savedPortableGainAudioTrackPostFader": {
     "status": "static-audio-track-post-fader-gain-and-pan-verified-on-windows",
     "branch": "develop",

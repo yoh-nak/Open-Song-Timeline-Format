@@ -1,4 +1,9 @@
 {
+  "An optional post-fader preview applies channel gain, pan and mute after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "La escucha posfader opcional aplica la ganancia, la panoramización y el silencio del canal tras la ganancia del dispositivo y antes de convertir a PCM24. En estéreo usa balance lineal y en mono requiere panoramización centrada.",
+  "Follow saved track automation": "Aplicar la automatización guardada de la pista",
+  "Saved track automation uses the original Score clock for gain in dB, pan and stepped mute. The pre-fader preview retains the saved device output through the same range.": "La automatización guardada usa el reloj original del Score para la ganancia en dB, la panoramización y el silencio por pasos. La escucha prefader conserva la salida del dispositivo en el mismo intervalo.",
+  "トラックの音量・パン・ミュートのオートメーションを試聴する": "Escuchar la automatización de ganancia, panoramización y silencio",
+  "テンポが変わる375フレームの前後を独立計算と照合した。ポストフェーダーは保存された音量、パン、ミュートに従い、プリフェーダーは同じ区間でデバイス出力を保持した。": "Se compararon ambas tomas con un cálculo independiente en 375 fotogramas que incluyen un cambio de tempo. La toma posfader siguió la ganancia, la panoramización y el silencio guardados, y la toma prefader conservó la salida del dispositivo en el mismo intervalo.",
   "Listen after the saved fader and pan": "Escuchar después del fader y la panoramización guardados",
   "An optional post-fader preview applies the saved static channel gain and pan after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "La escucha posfader opcional aplica la ganancia y la panoramización estáticas del canal tras la ganancia del dispositivo y antes de convertir a PCM24. En estéreo usa balance lineal y en mono requiere panoramización centrada.",
   "保存済みのフェーダー音量とパンを反映して試聴する": "Escuchar el fader y la panoramización guardados",

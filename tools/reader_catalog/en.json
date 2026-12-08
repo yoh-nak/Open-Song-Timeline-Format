@@ -1,4 +1,6 @@
 {
+  "トラックの音量・パン・ミュートのオートメーションを試聴する": "Audition track gain, pan and mute automation",
+  "テンポが変わる375フレームの前後を独立計算と照合した。ポストフェーダーは保存された音量、パン、ミュートに従い、プリフェーダーは同じ区間でデバイス出力を保持した。": "Compared both taps against an independent calculation over 375 frames with a tempo change. The post-fader tap followed the saved gain, pan and mute, while the pre-fader tap retained the device output over the same range.",
   "保存済みのフェーダー音量とパンを反映して試聴する": "Audition the saved fader and pan",
   "オーディオトラックのデバイス処理後に、保存済みのフェーダー音量とパンを適用できるようにした。フェーダー前でPCMの上限を超えるサンプルも浮動小数点で後段へ渡し、WAVを書き出す段階でPCMに変換する。": "Applied the saved fader and pan after the Audio Track device. Samples above the PCM limit at the pre-fader stage stay in floating point until WAV export.",
   "同じオーディオトラックのクリップを重ねて試聴する": "Audition clips together on one Audio Track",

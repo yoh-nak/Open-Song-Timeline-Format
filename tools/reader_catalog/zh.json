@@ -1,4 +1,9 @@
 {
+  "An optional post-fader preview applies channel gain, pan and mute after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "可选的推子后试听在设备增益之后、转换为 PCM24 前应用声道增益、声像和静音。立体声采用线性平衡，单声道要求声像居中。",
+  "Follow saved track automation": "应用已保存的轨道自动化",
+  "Saved track automation uses the original Score clock for gain in dB, pan and stepped mute. The pre-fader preview retains the saved device output through the same range.": "已保存的轨道自动化以原始 Score 时钟计算 dB 增益、声像和阶跃静音。推子前试听保留同一区间的设备输出。",
+  "トラックの音量・パン・ミュートのオートメーションを試聴する": "试听轨道的增益、声像与静音自动化",
+  "テンポが変わる375フレームの前後を独立計算と照合した。ポストフェーダーは保存された音量、パン、ミュートに従い、プリフェーダーは同じ区間でデバイス出力を保持した。": "对包含速度变化的 375 帧分别独立核对了推子前与推子后信号。推子后信号遵循已保存的增益、声像与静音，推子前信号保留同一区间内的设备输出。",
   "Listen after the saved fader and pan": "试听应用已保存推子和声像后的输出",
   "An optional post-fader preview applies the saved static channel gain and pan after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "可选的推子后试听在设备增益之后、转换为 PCM24 之前应用保存的静态声道增益和声像。立体声采用线性平衡，单声道要求声像居中。",
   "保存済みのフェーダー音量とパンを反映して試聴する": "试听已保存的推子和声像",

@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2501–2560](PROGRESS-026.md) | — | Audition the saved fader and pan |
+| [2501–2561](PROGRESS-026.md) | — | Audition track gain, pan and mute automation |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |
 | [2301–2400](PROGRESS-024.md) | — | Save a sidechain connection gain through the SDK |
 | [2201–2300](PROGRESS-023.md) | — | Render Portable DSP C instruments directly into separate channel buffers |

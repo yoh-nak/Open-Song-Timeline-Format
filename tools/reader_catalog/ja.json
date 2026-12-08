@@ -1,4 +1,7 @@
 {
+  "An optional post-fader preview applies channel gain, pan and mute after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "ポストフェーダー試聴では、デバイスゲインの後、PCM24への変換前にチャンネルの音量、パン、ミュートを適用する。ステレオはリニアバランスを使い、モノラルのパンは中央を要求する。",
+  "Follow saved track automation": "保存済みのトラックオートメーションを反映する",
+  "Saved track automation uses the original Score clock for gain in dB, pan and stepped mute. The pre-fader preview retains the saved device output through the same range.": "保存されたトラックオートメーションは、元のスコアの時計でdB音量、パン、段階的なミュートを評価する。プリフェーダーでは同じ区間でデバイスの出力を保持する。",
   "Listen after the saved fader and pan": "保存済みフェーダーとパンを反映して試聴する",
   "An optional post-fader preview applies the saved static channel gain and pan after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "ポストフェーダー試聴では、デバイスゲインの後、PCM24への変換前に保存済みの固定チャンネル音量とパンを適用する。ステレオはリニアバランスを使い、モノラルは中央のパンを要求する。",
   "Mix native clips before the track device": "同じトラックのクリップを重ねてからゲインを適用する",

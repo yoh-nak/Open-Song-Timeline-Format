@@ -573,6 +573,21 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-controls.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --post-fader --library SHARED_LIBRARY --output-wav recording-post-fader.wav
 ```
 
+<a id="follow-saved-track-automation"></a>
+
+### 保存済みのトラックオートメーションを反映する
+
+ポストフェーダー試聴では、選んだAudio Trackの音量・パン・ミュートを、元の曲のタイムラインに沿って評価します。音量はdBの値を、パンはバランスの値を補間します。ミュートは指定した位置で切り替えます。この例ではTick 4で112 BPMから140 BPMに変わります。最初は無音で、Tick 2で鳴り始め、Tick 7で無音になり、Tick 8で再び鳴ります。プリフェーダーではデバイス直後の信号を試聴できます。 [オートメーションのサンプル](../examples/sdk/portable-gain-audio-track-automation.ostfp)
+
+```mermaid
+flowchart LR
+    device["デバイス出力"] --> controls["保存済みの音量・パン"] --> mute["保存済みのミュート"] --> wav["WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-automation.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --post-fader --library SHARED_LIBRARY --output-wav recording-automated.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

@@ -540,6 +540,21 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-controls.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 0 42 --post-fader --library SHARED_LIBRARY --output-wav recording-post-fader.wav
 ```
 
+<a id="follow-saved-track-automation"></a>
+
+### 应用已保存的轨道自动化
+
+推子后试听按原始 Score 时钟计算所选音频轨道的增益、声像和静音轨道。增益以 dB 插值，声像以数值平衡插值，静音逐点切换。本例在 Tick 4 从 112 BPM 切换至 140 BPM。开始时静音，Tick 2 发声，Tick 7 静音，Tick 8 恢复发声。推子前导出仍提供设备的直接输出。 [自动化示例](../examples/sdk/portable-gain-audio-track-automation.ostfp)
+
+```mermaid
+flowchart LR
+    device["轨道设备输出"] --> controls["已保存的增益和声像"] --> mute["已保存的静音"] --> wav["WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-automation.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --post-fader --library SHARED_LIBRARY --output-wav recording-automated.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

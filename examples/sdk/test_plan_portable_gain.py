@@ -28,7 +28,8 @@ def encode(value):
 
 
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
-                 region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None):
+                 region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
+                 automate_track=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -129,6 +130,21 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
     production["automation"] = [{"id": "lead-gain-envelope", "valueType": "number", "interpolation": interpolation,
                                  "target": {"kind": "device", "deviceId": "lead-gain", "parameterId": "level"},
                                  "points": [{"atTick": tick, "value": value} for tick, value in values]}]
+    if automate_track:
+        manifest["projectId"] = "portable-gain-audio-track-automation"
+        manifest["title"] = "An Audio Track with animated fader, pan and mute through a tempo change"
+        channel = next(row for row in production["channels"] if row["id"] == "recording-track")
+        gain_db = -6.020599913279624
+        channel.update(gainDb=gain_db, pan=-0.5, mute=True)
+        for parameter, mode, kind, points in (
+            ("gainDb", "linear", "number", ((2, gain_db), (6, 0))),
+            ("pan", "linear", "number", ((3, -0.5), (8, 0.5))),
+            ("mute", "step", "boolean", ((2, False), (7, True), (8, False))),
+        ):
+            production["automation"].append({"id": "channel-" + parameter, "valueType": kind, "interpolation": mode,
+                                             "target": {"kind": "channel", "channelId": "recording-track",
+                                                        "parameter": parameter},
+                                             "points": [{"atTick": tick, "value": value} for tick, value in points]})
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
@@ -645,6 +661,41 @@ def check_audio_track_gain(library, directory, lane):
     assert samples(post_selection, 750) == after[2 * 536:2 * 1286]
     assert controlled.read_bytes() == controlled_original
     print("Post-fader PCM24 matched static stereo balance, centered parity and the 750-frame slice without pre-fader clipping.")
+
+    automated = HERE / "portable-gain-audio-track-automation.ostfp"
+    automated_original = automated.read_bytes()
+    assert automated_original == make_fixture(region_start=1, region_ticks=8, tempo_change=True,
+                                               interpolation="linear", automate_track=True)
+    pre, post = directory / "automated-pre.wav", directory / "automated-post.wav"
+    pre_report = json.loads(subprocess.check_output(command("recording-track", 1, 9, pre, automated), timeout=40))
+    post_report = json.loads(subprocess.check_output([
+        *command("recording-track", 1, 9, post, automated), "--post-fader",
+    ], timeout=40))
+    assert post_report["channelAutomationLaneIds"] == ["channel-gainDb", "channel-pan", "channel-mute"]
+    assert pre_report["gainPlan"] == post_report["gainPlan"]
+    pre_sample, post_sample = samples(pre, 375), samples(post, 375)
+    for i in range(375):
+        frame = i + 54
+        position = frame * 7
+        tick = Fraction(position, 375) if position < 1500 else 4 + Fraction(position - 1500, 300)
+        phase = Fraction(3, 7) if i < 374 else 0
+        raw_gain = Fraction(1, 4) + Fraction(3, 40) * tick
+        raw = (256 * (4096 + 7 * (i + phase)) * raw_gain, 256 * (-8192 + 14 * (i + phase)) * raw_gain)
+        assert all(abs(a - b) <= 1 for a, b in zip(pre_sample[2 * i:2 * i + 2], raw, strict=True)), frame
+        if tick < 2 or 7 <= tick < 8:
+            expected = (0, 0)
+        else:
+            fader = 2 ** float(min(1, (tick - 6) / 4)) if tick < 6 else 1
+            balance = float(max(Fraction(-1, 2), min(Fraction(1, 2), (tick - 3) / 5 - Fraction(1, 2))))
+            expected = (raw[0] * fader * (1 - max(0, balance)), raw[1] * fader * (1 + min(0, balance)))
+        assert all(abs(a - b) <= 1 for a, b in zip(post_sample[2 * i:2 * i + 2], expected, strict=True)), frame
+    assert pre_sample[0] != 0 and post_sample[0] == 0
+    assert post_sample[2 * (343 - 54)] == 0 and post_sample[2 * (386 - 54)] != 0
+    selected = directory / "automated-post-selection.wav"
+    subprocess.check_output([*command("recording-track", 3, 8, selected, automated), "--post-fader"], timeout=40)
+    assert all(abs(a - b) <= 1 for a, b in zip(samples(selected, 225), post_sample[214:664], strict=True))
+    assert automated.read_bytes() == automated_original
+    print("Automated fader, pan and mute matched their Score clock while the pre-fader export retained the device output.")
 
 
 def check(library, inspector):

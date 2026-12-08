@@ -669,7 +669,9 @@ Audio Regionの例では、保存されたクリップゲインをデバイス�
 
 Audio Trackの試聴では、通常のネイティブクリップをそれぞれの補間位相、音量、フェードで処理し、浮動小数点で合算する。無音の隙間を含めて保存済みデバイスのゲインを1段適用し、PCM24に書き出す。 [同じトラックのクリップを重ねてからゲインを適用する](../../../MUSIC_GENERATION_ENGINE.ja.md#mix-native-clips-before-the-track-device)
 
-ポストフェーダー試聴では、デバイスゲインの後、PCM24への変換前に保存済みの固定チャンネル音量とパンを適用する。ステレオはリニアバランスを使い、モノラルは中央のパンを要求する。 [保存済みフェーダーとパンを反映して試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#listen-after-the-saved-fader-and-pan)
+ポストフェーダー試聴では、デバイスゲインの後、PCM24への変換前にチャンネルの音量、パン、ミュートを適用する。ステレオはリニアバランスを使い、モノラルのパンは中央を要求する。 [保存済みフェーダーとパンを反映して試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#listen-after-the-saved-fader-and-pan)
+
+保存されたトラックオートメーションは、元のスコアの時計でdB音量、パン、段階的なミュートを評価する。プリフェーダーでは同じ区間でデバイスの出力を保持する。 [保存済みのトラックオートメーションを反映する](../../../MUSIC_GENERATION_ENGINE.ja.md#follow-saved-track-automation)
 
 Phraseの試聴では、Coreの先頭を1小節目とするSource Barを指定できます。アプリは有理数のテンポ計算をその小節の先頭からやり直してからサンプルフレームに丸め、指定区間をまたぐノートを拒否します。Windowsでは、テンポ変更を含む6/8の小節を、1ブロック257フレームと4096フレームで処理し、同じ90000フレームのステレオWAVが得られました。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 

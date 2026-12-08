@@ -101,14 +101,14 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
             raise ValueError("The saved gain device must belong to the selected audition track.")
         if audio_channel_id is not None and (channel["kind"] != "audioTrack" or channel["id"] != audio_channel_id):
             raise ValueError("The saved gain device must belong to the selected Audio Track.")
-        if audio_grid and (channel.get("mute") or channel["audioChannels"] not in (1, 2)):
-            raise ValueError("Expected an unmuted mono or stereo Audio Track.")
+        if audio_grid and channel["audioChannels"] not in (1, 2):
+            raise ValueError("Expected a mono or stereo Audio Track.")
         if placement is not None:
             if channel["kind"] != "audioTrack" or channel["id"] != placement.channel_id:
                 raise ValueError("The saved gain device must belong to the Audio Region's channel.")
             region = only([row for row in production["audioRegions"] if row["id"] == placement.region_id],
                           "selected Audio Region")
-            if region["mute"] or "pitchPolicy" in region:
+            if region["mute"] or channel.get("mute") or "pitchPolicy" in region:
                 raise ValueError("Expected an unmuted native Audio Region.")
     if any(other is not lane and other["target"].get("deviceId") == device_id for other in lanes):
         raise ValueError("This example supports one automation lane on the selected effect.")
@@ -253,7 +253,7 @@ def add_audio_crop(block, block_start, block_end, clip_start, clip_end, samples,
             block[start + channel] += (first + (second - first) * phase) * gain / scale
 
 
-def write_gain_audio(library, destination, plan, timeline_start, width, contributions, *, channel_gains=None):
+def write_gain_audio(library, destination, plan, timeline_start, width, contributions, *, channel_levels=None):
     helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
     sys.path.insert(0, str(helpers))
     from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, new_pcm24_wav, write_pcm16_samples, write_pcm24_samples
@@ -271,9 +271,13 @@ def write_gain_audio(library, destination, plan, timeline_start, width, contribu
                     add_audio_crop(mixed, start, stop, clip_start, clip_end, samples, source_width, channels, phase, level)
                 block = array("f", mixed)
                 processor.process(block)
-                final_samples = block if channel_gains is None else [
-                    sample * channel_gains[index % channels] for index, sample in enumerate(block)
-                ]
+                final_samples = block
+                if channel_levels is not None:
+                    final_samples = []
+                    for offset in range(0, len(block), channels):
+                        gains = channel_levels(start + offset // channels)
+                        final_samples.extend(sample * gain for sample, gain in
+                                             zip(block[offset:offset + channels], gains, strict=True))
                 write_samples(output, final_samples)
     result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": frames, "outputFrames": frames,
               "tailFrames": 0, "initialGain": plan["initialGain"], "eventCount": len(plan["events"])}
@@ -314,6 +318,77 @@ def render_audio_region_gain(archive, lane_id, region_id, library, destination, 
             "sourceInterpolationPhase": str(phase), "gainPlan": plan, "audioResult": result}
 
 
+def channel_automation_curve(lane, initial, ticks, exact):
+    points = lane["points"]
+    point_ticks = [point["atTick"] for point in points]
+    if lane["interpolation"] == "step":
+        values = [initial if (index := bisect_right(point_ticks, tick) - 1) < 0 else points[index]["value"]
+                  for tick in ticks[:-1]]
+        starts = [ceil(frame) for frame in exact[:-1]]
+        return lambda frame: values[bisect_right(starts, frame) - 1]
+
+    segments = []
+    for tick, next_tick, start, end in zip(ticks[:-1], ticks[1:], exact[:-1], exact[1:], strict=True):
+        index = bisect_right(point_ticks, tick) - 1
+        base = initial if index < 0 else points[index]["value"]
+        slope = 0.0
+        if 0 <= index < len(points) - 1:
+            left, right = points[index:index + 2]
+            per_tick = (right["value"] - left["value"]) / (right["atTick"] - left["atTick"])
+            base += (tick - left["atTick"]) * per_tick
+            slope = per_tick * float(Fraction(next_tick - tick) / (end - start))
+        whole = ceil(start)
+        segments.append((whole, base + float(whole - start) * slope, slope))
+    starts = [row[0] for row in segments]
+
+    def curve(frame):
+        start, value, slope = segments[bisect_right(starts, frame) - 1]
+        return value + (frame - start) * slope
+
+    return curve
+
+
+def prepare_channel_levels(production, channel_id, score, plan, source_ticks):
+    channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
+    lanes = {lane["target"]["parameter"]: lane for lane in production.get("automation", [])
+             if lane["target"]["kind"] == "channel" and lane["target"]["channelId"] == channel_id}
+    if lanes:
+        first, last = source_ticks
+        ticks = sorted({first, last, *(point["atTick"] for lane in lanes.values() for point in lane["points"]
+                                     if first < point["atTick"] < last), *(
+            change["at"] for change in json.loads(score)["timeline"]["tempoChanges"] if first < change["at"] < last
+        )})
+        exact = [exact_frame(point) for point in read_core_source_frame_positions(
+            score, ticks, plan["sampleRateHz"], LIMITS.max_expanded_bytes, 100000)]
+
+    def curve_for(parameter):
+        initial = channel[parameter]
+        if parameter in lanes:
+            return channel_automation_curve(lanes[parameter], initial, ticks, exact)
+        return lambda frame: initial
+
+    channels = plan["channels"]
+    if channels == 1 and (channel["pan"] or any(point["value"] for point in lanes.get("pan", {}).get("points", []))):
+        raise ValueError("Post-fader preview requires centered mono or uses linear balance on stereo tracks.")
+    gain_db, pan, mute = (curve_for(parameter) for parameter in ("gainDb", "pan", "mute"))
+
+    def levels(frame):
+        if mute(frame):
+            return (0,) * channels
+        gain = 10 ** (gain_db(frame) / 20)
+        if channels == 1:
+            return (gain,)
+        balance = min(1, max(-1, pan(frame)))
+        return gain * (1 - max(0, balance)), gain * (1 + min(0, balance))
+
+    tap = {"tapPoint": "postFader", "channelGainDb": channel["gainDb"], "channelPan": channel["pan"],
+           "channelMute": channel["mute"], "channelAutomationLaneIds": [lane["id"] for lane in lanes.values()]}
+    if not lanes:
+        fixed = levels(0)
+        return lambda frame: fixed, tap
+    return levels, tap
+
+
 def render_audio_track_gain(archive, lane_id, channel_id, library, destination, source_ticks, *, post_fader=False):
     project = open_gain_project(archive)
     first, last = source_ticks
@@ -322,19 +397,11 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
     if plan["frames"] * channels * 3 > LIMITS.max_expanded_bytes:
         raise ValueError("The requested Audio Track output exceeds the WAV byte limit.")
     production = read_gain_document(project, "productionSession")
-    channel_gains = None
+    score = project.score.original.copy_bytes()
+    channel_levels = None
     tap = {"tapPoint": "preFader"}
     if post_fader:
-        channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
-        if any(lane["target"].get("channelId") == channel_id and lane["target"]["kind"] == "channel"
-               for lane in production.get("automation", [])):
-            raise ValueError("Post-fader preview requires static Audio Track gain, pan and mute.")
-        gain_db, pan = channel["gainDb"], channel["pan"]
-        if channels == 1 and pan != 0:
-            raise ValueError("Post-fader preview requires centered mono or uses linear balance on stereo tracks.")
-        gain = 10 ** (gain_db / 20)
-        channel_gains = (gain,) if channels == 1 else (gain * (1 - max(0, pan)), gain * (1 + min(0, pan)))
-        tap = {"tapPoint": "postFader", "channelGainDb": gain_db, "channelPan": pan}
+        channel_levels, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks)
     if production.get("audioModel") or any(group["channelId"] == channel_id
                                           for group in production.get("audioTakeGroups", [])):
         raise ValueError("Audio Track preview requires ordinary native regions without Audio Model or Take Groups.")
@@ -345,7 +412,6 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
         raise ValueError("Audio Track preview requires saved static clip levels and mutes.")
     region_ids = [identifier for identifier, region in regions.items() if not region["mute"]]
     placements = project.inspect_native_audio_region_placements(region_ids, 100000)
-    score = project.score.original.copy_bytes()
     bounds = read_core_source_frame_positions(score, source_ticks, rate, LIMITS.max_expanded_bytes, 100000)
     timeline_start, timeline_end = (ceil(exact_frame(point)) for point in bounds)
     contributions, rendered_ids = [], []
@@ -370,7 +436,7 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
         remaining_bytes -= len(samples)
         contributions.append((first_frame, end_frame, samples, width, float(phase), level))
         rendered_ids.append(placement.region_id)
-    result = write_gain_audio(library, destination, plan, timeline_start, 3, contributions, channel_gains=channel_gains)
+    result = write_gain_audio(library, destination, plan, timeline_start, 3, contributions, channel_levels=channel_levels)
     return {"channelId": channel_id, "audioRegionIds": rendered_ids, "timelineStartFrame": timeline_start,
             "timelineEndFrame": timeline_end, "gainPlan": plan, "audioResult": result} | tap
 
