@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2551
+[All entries](PROGRESS.md) · 2501–2552
+
+<a id="録音クリップに保存済みゲインを適用する"></a>
+## Apply saved gain to a recorded clip
+
+The example cropped 750 frames from an OSTFP recording and applied the saved gain of the track that owns the clip. It scheduled the gain change by the clip's position in the song and used the original WAV's separate crop offset.
 
 <a id="保存済みゲインの処理前後を同じ演奏で測る"></a>
 ## Measure the same performance before and after applying saved gain

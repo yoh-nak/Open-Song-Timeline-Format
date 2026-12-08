@@ -433,6 +433,25 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --measure-with WAV_TOOL --measure-window-frames 6000 --measurement-svg lead-gain.svg --include-score-clock
 ```
 
+<a id="apply-saved-gain-to-an-audio-region"></a>
+
+### 对录音片段应用已保存的增益
+
+此 OSTFP 将同一个立体声 WAV 绑定到两个 Audio Region。选择 `recording-track-clip`，即可使用其通道上的 `lead-gain-envelope` 处理裁剪片段，输出 750 帧 PCM16 WAV。输出的第 0 帧取自录音素材的第 3 帧，对应 Score 时间线的第 375 帧。增益在片段中点从 0.25 变为 1.0，对应输出第 375 帧和时间线第 750 帧。
+
+```mermaid
+flowchart LR
+    source["绑定的录音 · 从素材第 3 帧开始"] --> clip["所选音频片段 · 时间线第 375–1125 帧"]
+    clip --> lane["所属音频轨道 · 已保存的增益曲线"]
+    lane --> output["输出 WAV · 750 帧"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
+```
+
+此单效果试听支持与 DSP 图采样率及声道数一致、对齐整数帧、增益为 0 dB 且无淡化的原生 PCM16 和 PCM24 Audio Region。完整混音和其他效果由宿主渲染。OSTFP 及绑定的录音保持原样。 [打开 OSTFP 示例](../examples/sdk/portable-gain-audio-region.ostfp)
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

@@ -8,6 +8,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import runpy
+from struct import pack, unpack
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -26,7 +27,7 @@ def encode(value):
     return json.dumps(value, separators=(",", ":")).encode("utf-8")
 
 
-def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False):
+def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -52,6 +53,37 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
     production["devices"] = [{"id": "lead-gain", "role": "effect", "enabled": True, "bypass": bypass,
                               "portableDspGraphId": "gain-stage", "rendererSelection": "portable"}]
     values = ((0, 0), (240, 1), (480, 0.5), (1440, 0.25)) if audition else ((1, 0), (2, 0.5), (8, 1), (10, 0.25))
+    if region_start is not None:
+        values = ((0, 0), (14, 1), (21, 0.5))
+        manifest["projectId"] = "portable-gain-audio-region"
+        manifest["title"] = "A source crop with a saved Audio Track gain lane"
+        production["channels"][0]["deviceIds"] = []
+        source_path, source_id = "assets/recording.wav", "recording"
+        crop_start, crop_count = 3, 750
+        wav = BytesIO()
+        with wave.open(wav, "wb") as audio:
+            audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(pack("<hh", 30000, -30000) * crop_start
+                              + pack("<hh", 4096, -8192) * crop_count + pack("<hh", -20000, 20000))
+        content = members[source_path] = wav.getvalue()
+        digest = sha256(content).hexdigest()
+        production["assets"].append({"id": source_id, "purpose": "audioSource", "uri": source_path,
+                                     "sha256": digest, "mediaType": "audio/wav", "byteLength": len(content),
+                                     "sampleRateHz": 48000, "frameCount": crop_start + crop_count + 1,
+                                     "audioChannels": 2})
+        manifest["assets"].append({"id": source_id, "path": source_path, "purpose": "audioSource",
+                                   "mediaType": "audio/wav", "sha256": digest, "sizeBytes": len(content)})
+        manifest["bindings"].append({"documentPath": "production.json", "resourceKind": "productionAsset",
+                                     "resourceId": source_id, "assetId": source_id})
+        production["audioRegions"] = []
+        for channel_id, devices in (("recording-track", ["lead-gain"]), ("other-track", [])):
+            production["channels"].append({"id": channel_id, "kind": "audioTrack", "audioChannels": 2,
+                                           "gainDb": 0, "pan": 0, "mute": False, "solo": False, "soloSafe": False,
+                                           "deviceIds": devices, "outputChannelId": "master"})
+            production["audioRegions"].append({"id": channel_id + "-clip", "channelId": channel_id,
+                                               "sourceAssetId": source_id, "sourceStartFrame": crop_start,
+                                               "sourceFrameCount": crop_count, "startTick": region_start,
+                                               "durationTicks": 14, "playbackMode": "native", "gainDb": 0, "mute": False})
     production["automation"] = [{"id": "lead-gain-envelope", "valueType": "number", "interpolation": interpolation,
                                  "target": {"kind": "device", "deviceId": "lead-gain", "parameterId": "level"},
                                  "points": [{"atTick": tick, "value": value} for tick, value in values]}]
@@ -253,6 +285,41 @@ def check_saved_gain_audition(library, directory, lane, inspector):
     print("The lead audition matched standalone gain-plan PCM24; bass stayed dry and an unowned gain request was rejected.")
 
 
+def check_audio_region_gain(library, directory, lane):
+    project = HERE / "portable-gain-audio-region.ostfp"
+    original = project.read_bytes()
+    assert original == make_fixture(region_start=7)
+    output = directory / "recording-with-gain.wav"
+
+    def command(source, destination, region):
+        return [sys.executable, HERE / "plan-portable-gain.py", source, lane, "--audio-region-id", region,
+                "--library", library, "--output-wav", destination]
+
+    result = json.loads(subprocess.check_output(command(project, output, "recording-track-clip"), timeout=35))
+    assert result["audioRegionId"] == "recording-track-clip" and result["channelId"] == "recording-track"
+    assert (result["sourceStartFrame"], result["timelineStartFrame"], result["timelineEndFrame"]) == (3, 375, 1125)
+    assert result["gainPlan"]["initialGain"] == 0.25
+    assert result["gainPlan"]["events"] == [{"frame": 375, "linearGain": 1.0, "rampFrames": 0}]
+    with wave.open(str(output), "rb") as wav:
+        assert wav.getparams()[:4] == (2, 2, 48000, 750)
+        samples = unpack("<1500h", wav.readframes(750))
+    assert samples == (1024, -2048) * 375 + (4096, -8192) * 375
+    before = output.read_bytes()
+    duplicate = subprocess.run(command(project, output, "recording-track-clip"), capture_output=True, timeout=35)
+    assert duplicate.returncode and output.read_bytes() == before
+
+    refused_path = directory / "wrong-recording.wav"
+    fractional = directory / "fractional-region.ostfp"
+    fractional.write_bytes(make_fixture(region_start=8))
+    for source, region, error in ((project, "other-track-clip", b"must belong to the Audio Region's channel"),
+                                  (fractional, "recording-track-clip", b"whole-frame placement")):
+        refused = subprocess.run(command(source, refused_path, region), capture_output=True, timeout=35)
+        assert refused.returncode and error in refused.stderr, refused
+        assert not refused_path.exists()
+    assert project.read_bytes() == original
+    print("The native Audio Region rendered 750 PCM16 frames from source frame 3 and switched gain at timeline frame 750.")
+
+
 def check(library, inspector):
     script = HERE / "plan-portable-gain.py"
     prepare = runpy.run_path(str(script))["prepare_gain_plan"]
@@ -266,6 +333,7 @@ def check(library, inspector):
                                                   timeout=30))
         assert project.read_bytes() == original
         check_linear(library, lane, Path(directory))
+        check_audio_region_gain(library, Path(directory), lane)
         check_saved_gain_audition(library, Path(directory), lane, inspector)
     assert plan == {"graphId": "gain-stage", "deviceId": "lead-gain", "parameterId": "level", "startTick": 1,
                     "endTick": 10, "sampleRateHz": 48000, "channels": 2, "frames": 482, "initialGain": 0.25,

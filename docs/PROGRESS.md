@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 録音クリップに保存済みゲインを適用する
+
+OSTFPの録音素材から750フレームを切り出し、クリップの所属トラックに保存されたゲインを適用した。曲で鳴る位置からゲインの切り替えを計算し、元のWAVの切り出し位置と区別して書き出した。
+
 ## 保存済みゲインの処理前後を同じ演奏で測る
 
 90,000フレームの同じリード音声を使い、ゲインレーンの適用前後のピークとRMSを測った。6,000フレームごとの比較図には、スコアの位置と処理に使ったゲインのイベント位置を表示する。

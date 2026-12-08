@@ -653,6 +653,8 @@ Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间�
 
 可比较同一次轨道试听在应用已保存增益曲线前后的峰值和 RMS。两次测量共用同一份源数据快照，以保持时间对齐。SVG 上图标记 Score 时间，下图标记增益事件。 [比较应用已保存增益前后的电平](../../../MUSIC_GENERATION_ENGINE.zh.md#compare-a-tracks-saved-gain-levels)
 
+此示例也能处理一个已绑定的原生 Audio Region 的保存裁剪范围。它核对所属音频轨道、图的采样率和声道数，并返回裁剪后的 WAV 和对应的 Score 时间线范围。 [对录音片段应用已保存的增益](../../../MUSIC_GENERATION_ENGINE.zh.md#apply-saved-gain-to-an-audio-region)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

@@ -1,12 +1,16 @@
 # SPDX-License-Identifier: MIT
-"""Compile a saved Portable DSP gain lane into excerpt-relative DSP events."""
+"""Compile saved gain automation or apply it to a bound native Audio Region."""
 
 from argparse import ArgumentParser
 from bisect import bisect_right
 from fractions import Fraction
+from io import BytesIO
 import json
 from math import ceil
 from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import wave
 
 from ostf_sdk import OstfpInspection, OstfpLimits, SdkError, open_project, read_core_source_frame_positions
 
@@ -55,11 +59,19 @@ def linear_events(ticks, positions, points, frames, initial, static, mapped):
 
 def prepare_gain_plan(archive, lane_id, start_tick, end_tick, *, track_id=None):
     """Read verified members and resolve one normalized lane for a gain effect."""
-    if type(start_tick) is not int or type(end_tick) is not int or not 0 <= start_tick < end_tick:
-        raise ValueError("Expected a nonnegative, half-open Source Tick interval.")
+    return compile_gain_plan(open_gain_project(archive), lane_id, start_tick, end_tick, track_id=track_id)
+
+
+def open_gain_project(archive):
     project = open_project(archive, LIMITS)
     if not isinstance(project, OstfpInspection):
         raise ValueError("Expected an OSTFP with Production and Portable DSP documents.")
+    return project
+
+
+def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, placement=None):
+    if type(start_tick) is not int or type(end_tick) is not int or not 0 <= start_tick < end_tick:
+        raise ValueError("Expected a nonnegative, half-open Source Tick interval.")
     manifest = json.loads(project.read_member("manifest.json").copy_bytes())
 
     def document(role):
@@ -77,11 +89,21 @@ def prepare_gain_plan(archive, lane_id, start_tick, end_tick, *, track_id=None):
                   "selected Portable DSP device")
     if device.status != "mapped" or not device.enabled or device.bypass:
         raise ValueError("The selected Portable DSP effect must be available, enabled and active.")
-    if track_id is not None:
+    if track_id is not None or placement is not None:
         channel = only([row for row in production["channels"] if device_id in row.get("deviceIds", [])],
                        "owning channel for the saved gain device")
-        if channel["kind"] != "track" or channel.get("trackId") != track_id:
+        if track_id is not None and (channel["kind"] != "track" or channel.get("trackId") != track_id):
             raise ValueError("The saved gain device must belong to the selected audition track.")
+        if placement is not None:
+            if channel["kind"] != "audioTrack" or channel["id"] != placement.channel_id:
+                raise ValueError("The saved gain device must belong to the Audio Region's channel.")
+            region = only([row for row in production["audioRegions"] if row["id"] == placement.region_id],
+                          "selected Audio Region")
+            if (region["mute"] or region["gainDb"] != 0 or region.get("fadeInTicks", 0)
+                    or region.get("fadeOutTicks", 0) or "pitchPolicy" in region):
+                raise ValueError("Expected an unmuted native Audio Region with unity gain and no fades.")
+            if channel.get("mute") or channel["audioChannels"] not in (1, 2):
+                raise ValueError("Expected an unmuted mono or stereo Audio Region channel.")
     if any(other is not lane and other["target"].get("deviceId") == device_id for other in lanes):
         raise ValueError("This example supports one automation lane on the selected effect.")
 
@@ -100,6 +122,9 @@ def prepare_gain_plan(archive, lane_id, start_tick, end_tick, *, track_id=None):
             or len(graph["connections"]) != len(path) or any(edge not in graph["connections"] for edge in path)
             or graph["tailFrames"] or graph["compensationFrames"]):
         raise ValueError("Expected a single zero-latency gain effect with a continuous linear gain mapping.")
+    if placement is not None and (graph["sampleRateHz"] != placement.sample_rate_hz
+                                  or graph["channels"] != channel["audioChannels"]):
+        raise ValueError("The saved gain graph must match the Audio Region rate and channel width.")
     low, high, static = parameter["minimum"], parameter["maximum"], node["gain"]
     if not 0 <= low < high <= 1 or not 0 <= static <= 1:
         raise ValueError("The standalone gain example supports linear gains from zero to one.")
@@ -139,20 +164,65 @@ def prepare_gain_plan(archive, lane_id, start_tick, end_tick, *, track_id=None):
             "channels": graph["channels"], "frames": frames, "initialGain": initial, "events": events}
 
 
+def render_audio_region_gain(archive, lane_id, region_id, library, destination):
+    project = open_gain_project(archive)
+    placement = project.inspect_native_audio_region_placement(region_id, 100000)
+    start, end = (Fraction(int(point.numerator), int(point.denominator)) for point in (placement.start, placement.end))
+    if start.denominator != 1 or end.denominator != 1 or end - start != placement.source_frame_count:
+        raise ValueError("Expected whole-frame placement matching the saved native Audio Region crop length.")
+    plan = compile_gain_plan(project, lane_id, placement.start.source_tick, placement.end.source_tick,
+                             placement=placement)
+    asset = project.resolve_resource(placement.document_path, "productionAsset", placement.source_asset_id)
+    helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
+    sys.path.insert(0, str(helpers))
+    from portable_dsp_gain_plan_wav import process_gain_plan_wav
+
+    with TemporaryDirectory(prefix="ostf-audio-region-gain-") as directory:
+        crop_path = Path(directory) / "crop.wav"
+        with wave.open(BytesIO(asset.copy_bytes()), "rb") as source:
+            width = source.getsampwidth()
+            if (source.getframerate() != plan["sampleRateHz"] or source.getnchannels() != plan["channels"]
+                    or width not in (2, 3) or placement.source_start_frame + plan["frames"] > source.getnframes()):
+                raise ValueError("The bound WAV must contain the PCM16 or PCM24 crop at the saved rate and width.")
+            source.setpos(placement.source_start_frame)
+            samples = source.readframes(plan["frames"])
+            if len(samples) != plan["frames"] * plan["channels"] * width:
+                raise ValueError("The bound WAV ended before the saved Audio Region crop.")
+            with wave.open(str(crop_path), "wb") as crop:
+                crop.setparams(source.getparams())
+                crop.writeframes(samples)
+        result = process_gain_plan_wav(library, crop_path, destination, plan=plan)
+    return {"audioRegionId": region_id, "channelId": placement.channel_id, "sourceAssetId": placement.source_asset_id,
+            "sourceStartFrame": placement.source_start_frame, "timelineStartFrame": int(start),
+            "timelineEndFrame": int(end), "gainPlan": plan, "audioResult": result}
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("lane_id")
     parser.add_argument("--track-id", help="Require the saved gain device to belong to this Core track.")
-    parser.add_argument("--source-ticks", type=int, nargs=2, metavar=("START", "END"), required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--source-ticks", type=int, nargs=2, metavar=("START", "END"))
+    mode.add_argument("--audio-region-id", help="Render the bound native Audio Region's saved crop through the gain lane.")
+    parser.add_argument("--library", type=Path, help="Installed Portable DSP C shared library for Audio Region rendering.")
+    parser.add_argument("--output-wav", type=Path, help="New WAV for the processed Audio Region crop.")
     args = parser.parse_args()
+    if args.audio_region_id is not None:
+        if args.library is None or args.output_wav is None or args.track_id is not None:
+            parser.error("--audio-region-id requires --library and --output-wav and excludes --track-id")
+    elif args.library is not None or args.output_wav is not None:
+        parser.error("--library and --output-wav require --audio-region-id")
     try:
         with args.project.open("rb") as source:
             archive = source.read(LIMITS.max_archive_bytes + 1)
-        plan = prepare_gain_plan(archive, args.lane_id, *args.source_ticks, track_id=args.track_id)
-    except (OSError, ValueError, SdkError) as error:
+        if args.audio_region_id is None:
+            result = prepare_gain_plan(archive, args.lane_id, *args.source_ticks, track_id=args.track_id)
+        else:
+            result = render_audio_region_gain(archive, args.lane_id, args.audio_region_id, args.library, args.output_wav)
+    except (OSError, ValueError, SdkError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
-    print(json.dumps(plan, allow_nan=False))
+    print(json.dumps(result, allow_nan=False))
 
 
 if __name__ == "__main__":

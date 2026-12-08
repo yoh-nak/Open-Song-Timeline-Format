@@ -1,4 +1,6 @@
 {
+  "OSTFPの録音素材から750フレームを切り出し、クリップの所属トラックに保存されたゲインを適用した。曲で鳴る位置からゲインの切り替えを計算し、元のWAVの切り出し位置と区別して書き出した。": "The example cropped 750 frames from an OSTFP recording and applied the saved gain of the track that owns the clip. It scheduled the gain change by the clip's position in the song and used the original WAV's separate crop offset.",
+  "録音クリップに保存済みゲインを適用する": "Apply saved gain to a recorded clip",
   "90,000フレームの同じリード音声を使い、ゲインレーンの適用前後のピークとRMSを測った。6,000フレームごとの比較図には、スコアの位置と処理に使ったゲインのイベント位置を表示する。": "Measured peak and RMS before and after applying the gain lane to the same 90,000-frame lead render. The 6,000-frame comparison windows show Score positions and the gain event positions used in processing.",
   "保存済みゲインの処理前後を同じ演奏で測る": "Measure the same performance before and after applying saved gain",
   "OSTFPに保存したゲインレーンを、デバイスを持つトラックだけに適用する試聴例を追加した。同じ区間をドライで書き出す操作と、WAVを作らずゲイン計画を確認する操作も用意した。": "The audition example applies a gain lane saved in an OSTFP only to the track that owns the device. It also renders the same excerpt dry and displays the gain plan without creating a WAV.",

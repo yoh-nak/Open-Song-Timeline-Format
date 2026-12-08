@@ -3082,7 +3082,7 @@ read_core_source_frame_positions(source: bytes | bytearray, source_ticks: Sequen
 
 **Devuelve** `tuple[CoreSourceFramePosition, ...]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L1776) · [Contrato de la operación](../../API_REFERENCE.md#map-saved-source-ticks-to-sample-frames) · [Ejemplo de uso](../../../../../../examples/sdk/plan-portable-gain.py#L121)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L1776) · [Contrato de la operación](../../API_REFERENCE.md#map-saved-source-ticks-to-sample-frames) · [Ejemplo de uso](../../../../../../examples/sdk/plan-portable-gain.py#L146)
 
 ## read_ostfp_document_bytes
 

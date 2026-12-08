@@ -1,4 +1,8 @@
 {
+  "Apply saved gain to a recorded audio clip": "对录音片段应用已保存的增益",
+  "The gain example also processes one bound native Audio Region from its saved source crop. It checks the Audio Track owner, matches the graph clock and channel width to the clip, and returns both the WAV crop and its Score timeline bounds.": "此示例也能处理一个已绑定的原生 Audio Region 的保存裁剪范围。它核对所属音频轨道、图的采样率和声道数，并返回裁剪后的 WAV 和对应的 Score 时间线范围。",
+  "OSTFPの録音素材から750フレームを切り出し、クリップの所属トラックに保存されたゲインを適用した。曲で鳴る位置からゲインの切り替えを計算し、元のWAVの切り出し位置と区別して書き出した。": "示例从 OSTFP 的录音素材中裁剪 750 帧，并应用片段所属轨道中保存的增益。增益切换按片段在歌曲中的位置计算，原始 WAV 的裁剪偏移则独立使用。",
+  "録音クリップに保存済みゲインを適用する": "对录音片段应用已保存的增益",
   "Compare levels before and after saved gain": "比较应用已保存增益前后的电平",
   "The same track audition can compare peak and RMS before and after applying its saved gain lane. A shared source snapshot keeps the two measurements aligned. The SVG marks Score time above and gain events below.": "可比较同一次轨道试听在应用已保存增益曲线前后的峰值和 RMS。两次测量共用同一份源数据快照，以保持时间对齐。SVG 上图标记 Score 时间，下图标记增益事件。",
   "90,000フレームの同じリード音声を使い、ゲインレーンの適用前後のピークとRMSを測った。6,000フレームごとの比較図には、スコアの位置と処理に使ったゲインのイベント位置を表示する。": "使用同一段 90,000 帧的主旋律音频，测量应用增益曲线前后的峰值和 RMS。以 6,000 帧为窗口的比较图显示 Score 位置和处理所用的增益事件位置。",

@@ -433,6 +433,25 @@ Mide la misma interpretación antes y después de aplicar la curva guardada. Las
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --measure-with WAV_TOOL --measure-window-frames 6000 --measurement-svg lead-gain.svg --include-score-clock
 ```
 
+<a id="apply-saved-gain-to-an-audio-region"></a>
+
+### Aplicar la ganancia guardada a un clip grabado
+
+Este OSTFP vincula un WAV estéreo a dos Audio Regions. Elige `recording-track-clip` para procesar el recorte con `lead-gain-envelope`, que pertenece a su canal. El resultado es un WAV PCM16 de 750 fotogramas. El fotograma de salida 0 procede del fotograma 3 de la grabación y corresponde al 375 en la línea de tiempo del Score. La ganancia pasa de 0,25 a 1,0 en mitad del recorte, en el fotograma 375 de salida y el 750 de la línea de tiempo.
+
+```mermaid
+flowchart LR
+    source["Grabación vinculada · comienza en el fotograma 3"] --> clip["Clip seleccionado · fotogramas 375–1125 del Score"]
+    clip --> lane["Pista de audio del clip · curva de ganancia guardada"]
+    lane --> output["WAV de salida · 750 fotogramas"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
+```
+
+La escucha aislada admite Audio Regions PCM16 o PCM24 nativas con la frecuencia y el número de canales del grafo, ubicadas en fotogramas enteros, con ganancia unitaria y sin fundidos. La mezcla completa y otros efectos se renderizan en el anfitrión. El OSTFP y la grabación vinculada se conservan. [Descargar el OSTFP de ejemplo](../examples/sdk/portable-gain-audio-region.ostfp)
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

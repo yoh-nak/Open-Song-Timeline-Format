@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAudioRegion": {
+    "status": "whole-frame-native-audio-region-gain-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "acd1dab6f398e72489efd7569f6be9d54fe95f9d",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-audio-region.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows matched all 750 stereo PCM16 samples per channel against independently computed gain values. The crop started at source frame 3, played on Score frames [375,1125) and changed gain at Score frame 750. A different track referencing the same WAV and a fractional placement produced no output. Repeating an export preserved the existing WAV, and the input package bytes remained exact. The complete gain-plan regression passed and JavaScript validation reported zero diagnostics on the new OSTFP fixture.",
+    "priorCI": "Run 47975086704 passed standalone, Windows/macOS WAV and Ubuntu distribution. Windows and macOS distribution were still in progress at the observed checkpoint.",
+    "pending": "Hosted verification of the new native Audio Region fixture is pending. This example renders one whole-frame PCM16/PCM24 crop through one saved gain stage. Formal release held.",
+    "next": "Verify the hosted native PCM crop test. Then extend the Audio Region gain example to a fractional clip placement by comparing the source interpolation phase and timeline-aligned gain against an independent sample witness. Start in examples/sdk/plan-portable-gain.py and reuse the existing native-region placement inspection."
+  },
   "savedPortableGainAuditionMeasurements": {
     "status": "gain-audition-peak-rms-and-event-markers-verified-on-windows",
     "branch": "develop",

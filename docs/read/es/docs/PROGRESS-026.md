@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2551
+[Todos los registros](PROGRESS.md) · 2501–2552
+
+<a id="録音クリップに保存済みゲインを適用する"></a>
+## Aplicar la ganancia guardada a un clip grabado
+
+El ejemplo recortó 750 fotogramas de una grabación del OSTFP y aplicó la ganancia guardada de la pista a la que pertenece el clip. Programó el cambio según la posición del clip en la canción y usó por separado el desplazamiento en el WAV original.
 
 <a id="保存済みゲインの処理前後を同じ演奏で測る"></a>
 ## Medir la misma interpretación antes y después de aplicar la ganancia guardada

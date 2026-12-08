@@ -466,6 +466,25 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --measure-with WAV_TOOL --measure-window-frames 6000 --measurement-svg lead-gain.svg --include-score-clock
 ```
 
+<a id="apply-saved-gain-to-an-audio-region"></a>
+
+### 録音クリップに保存済みゲインを適用する
+
+このOSTFPでは、2つのAudio Regionが同じステレオWAVを参照します。`recording-track-clip` を選ぶと、そのチャンネルが持つ `lead-gain-envelope` を適用して750フレームのPCM16 WAVを書き出します。出力のフレーム0は、素材のフレーム3に対応し、曲のタイムラインではフレーム375に当たります。切り出しの途中でゲインが0.25から1.0に変わります。出力のフレーム375、曲全体ではフレーム750です。
+
+```mermaid
+flowchart LR
+    source["録音素材 · 素材のフレーム3から"] --> clip["選んだクリップ · 曲のフレーム375〜1125"]
+    clip --> lane["所属するオーディオトラック · 保存済みゲイン"]
+    lane --> output["出力WAV · 750フレーム"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
+```
+
+この試聴例は、DSPグラフと同じサンプルレート・チャンネル数で、配置が整数フレームに揃い、ゲインが0 dBでフェードのないネイティブPCM16・PCM24のAudio Regionに対応します。ミックス全体と他のエフェクトのレンダーはホストが担当します。OSTFPと録音素材の内容は保持します。 [サンプルOSTFPを開く](../examples/sdk/portable-gain-audio-region.ostfp)
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

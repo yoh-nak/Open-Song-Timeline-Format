@@ -456,6 +456,25 @@ Measure the same rendered lead before and after applying its saved lane. The cha
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --measure-with WAV_TOOL --measure-window-frames 6000 --measurement-svg lead-gain.svg --include-score-clock
 ```
 
+<a id="apply-saved-gain-to-an-audio-region"></a>
+
+### Apply saved gain to a recorded audio clip
+
+This OSTFP binds a stereo WAV to two Audio Regions. Choose `recording-track-clip` to process the crop on the channel that owns `lead-gain-envelope`. The result is a 750-frame PCM16 WAV. Frame 0 in the exported WAV comes from frame 3 in the recording and plays at frame 375 on the Score timeline. Gain changes from 0.25 to 1.0 halfway through the crop (output frame 375, Score timeline frame 750).
+
+```mermaid
+flowchart LR
+    source["Bound recording · start at source frame 3"] --> clip["Selected Audio Region · timeline frames 375–1125"]
+    clip --> lane["Owning Audio Track · saved gain lane"]
+    lane --> output["Output WAV · 750 frames"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-region.ostfp lead-gain-envelope --audio-region-id recording-track-clip --library SHARED_LIBRARY --output-wav recording-with-gain.wav
+```
+
+This isolated effect preview supports native PCM16/PCM24 Regions at the saved graph rate and channel width, with whole-frame placement, unity Region gain and zero fades. Host mixing and other effects require separate rendering. The OSTFP and its bound recording are preserved. [Download the example OSTFP](../examples/sdk/portable-gain-audio-region.ostfp)
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

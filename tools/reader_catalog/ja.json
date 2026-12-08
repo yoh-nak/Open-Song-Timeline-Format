@@ -1,4 +1,6 @@
 {
+  "Apply saved gain to a recorded audio clip": "録音クリップに保存済みゲインを適用する",
+  "The gain example also processes one bound native Audio Region from its saved source crop. It checks the Audio Track owner, matches the graph clock and channel width to the clip, and returns both the WAV crop and its Score timeline bounds.": "ゲイン処理の例では、バインド済みのネイティブAudio Regionを指定して、保存された範囲の素材を処理できる。所属するAudio Trackと、グラフとクリップのサンプルレート・チャンネル数を確認し、切り出したWAVと曲のタイムライン上の範囲を返す。",
   "Compare levels before and after saved gain": "保存済みゲインの処理前後で音量を比較する",
   "The same track audition can compare peak and RMS before and after applying its saved gain lane. A shared source snapshot keeps the two measurements aligned. The SVG marks Score time above and gain events below.": "同じトラックの試聴で、保存されたゲインレーンの適用前後のピークとRMSを比較できる。両方の測定は同じ時点に読み込んだスコアから行う。SVGは上段にスコア上の位置、下段にゲインイベントを示す。",
   "Audition a track with its saved gain lane": "保存済みのゲインレーンでトラックを試聴する",
