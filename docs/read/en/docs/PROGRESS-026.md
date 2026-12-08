@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2574
+[All entries](PROGRESS.md) · 2501–2575
+
+<a id="試聴前に保存済みのミキサー経路を確認する"></a>
+## Inspect saved mixer routes before previewing
+
+The inspection reads saved destinations, Sends, gain lanes and selectable master routes as JSON. Clips and sample positions are checked at render time. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="production-sessionのミックスをライブラリなしで書き出す"></a>
 ## Export a Production Session mix without a shared library

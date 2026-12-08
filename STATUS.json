@@ -1,4 +1,14 @@
 {
+  "savedMixerRouteInventory": {
+    "status": "mixer-route-inventory-and-render-parity-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a67ecbe3b235d6420ac2264803f6ce310157a570",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The Windows guide command listed saved direct outputs, Sends and candidate master routes without rendering. Two reported Production-only routes reproduced the manually selected master WAV byte for byte. The DSP fixture reported the required lanes for a child Bus, its parent and the master. Input bytes stayed intact and the four-language reader link check passed.",
+    "priorCI": "Run 47993943967 was queued at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. The inventory describes structural candidates; time range, clip data and mixed frame grid are checks at render time. Formal release held.",
+    "next": "Add range-aware mix preflight using the same preparation as rendering, including diagnostics for sample-rate, clip selection and channel-layout mismatches before opening an output."
+  },
   "savedProductionOnlyAudioPreview": {
     "status": "production-only-device-free-mix-verified-on-windows",
     "branch": "develop",

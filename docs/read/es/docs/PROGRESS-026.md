@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2574
+[Todos los registros](PROGRESS.md) · 2501–2575
+
+<a id="試聴前に保存済みのミキサー経路を確認する"></a>
+## Consultar las rutas guardadas antes de la escucha
+
+La inspección lee como JSON los destinos, envíos, pistas de ganancia y rutas seleccionables hacia el máster. Los clips y las posiciones de muestras se comprueban en la exportación. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="production-sessionのミックスをライブラリなしで書き出す"></a>
 ## Exportar la mezcla de una Production Session sin biblioteca

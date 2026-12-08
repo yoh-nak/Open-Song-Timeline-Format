@@ -683,6 +683,12 @@ If every selected track, Bus and master has an empty device chain, omit `--libra
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --output-wav production-only-master.wav
 ```
 
+Use `--list-mixer-routes` before choosing a preview. The JSON lists saved outputs, Send IDs, device gain lanes and candidate paths to the master. A route includes `sourceArguments` and any required `mixerArguments`. When combining routes, supply each shared mixer option once. Choose the Source Tick range and native sample rate separately. The render checks the actual clips and frame grid for that range.
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --list-mixer-routes
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

@@ -693,6 +693,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-nati
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --output-wav production-only-master.wav
 ```
 
+試聴する経路を選ぶ前に、`--list-mixer-routes` で保存済みの出力先、センドID、ゲインレーン、マスターへの候補経路をJSONで確認できます。各経路の `sourceArguments` と、必要な `mixerArguments` を使います。複数の経路で共通するミキサーの指定は一度だけ渡します。Source Tick範囲とネイティブのサンプルレートは別途選び、その範囲のクリップとフレーム位置は書き出し時に検証します。
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --list-mixer-routes
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

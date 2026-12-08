@@ -1298,6 +1298,32 @@ def check_multi_source_bus(library, directory, lane):
         assert result.returncode and b"--library is required" in result.stderr and protected.read_bytes() == b"existing contents", result
     print("A Production-only project rendered 4275 master frames without loading a shared library.")
 
+    script = HERE / "plan-portable-gain.py"
+    inventory = json.loads(subprocess.check_output([sys.executable, script, production_only, "--list-mixer-routes"], timeout=40))
+    assert inventory["master"] == {"channelId": "master", "channels": 2, "gain": {"mode": "none"}}
+    track = next(row for row in inventory["audioTracks"] if row["channelId"] == "other-track")
+    assert track["nativeSampleRatesHz"] == [48000] and track["gain"] == {"mode": "native"}
+    direct = next(row for row in track["masterRoutes"] if row["channelPath"] == ["other-track", "master"])
+    send = next(row for row in track["masterRoutes"] if row["channelPath"] == ["other-track", "parallel-bus", "master"])
+    assert not (direct["mixerArguments"] or send["mixerArguments"])
+    listed_wav = directory / "production-listed-routes.wav"
+    subprocess.check_output([*production_base, *direct["sourceArguments"], *send["sourceArguments"],
+                             "--master-output", "--output-wav", listed_wav], timeout=40)
+    assert listed_wav.read_bytes() == live_wav.read_bytes() and production_only.read_bytes() == original
+
+    inventory = json.loads(subprocess.check_output([sys.executable, script, master_device, "--list-mixer-routes"], timeout=40))
+    track = next(row for row in inventory["audioTracks"] if row["channelId"] == "other-track")
+    nested = next(row for row in track["masterRoutes"] if row["channelPath"] == ["other-track", "return-bus", "cue-bus", "master"])
+    assert nested["sourceArguments"] == ["--master-bus-source", "return-bus", "other-track", "secondary-envelope"]
+    assert nested["mixerArguments"] == ["--master-bus-gain-lane", "return-bus", "return-envelope",
+                                        "--master-bus-gain-lane", "cue-bus", "cue-envelope",
+                                        "--master-gain-lane", "master-envelope"]
+    assert nested["requiredSampleRateHz"] == 48000
+    result = subprocess.run([sys.executable, script, production_only, "--list-mixer-routes", "--output-wav", rejected],
+                            capture_output=True, timeout=40)
+    assert result.returncode and not rejected.exists(), result
+    print("The mixer inventory reported native and nested DSP routes, and its selected arguments reproduced the master WAV byte for byte.")
+
 
 def check(library, inspector):
     script = HERE / "plan-portable-gain.py"

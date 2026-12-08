@@ -660,6 +660,12 @@ Si todas las pistas, buses y el máster seleccionados tienen cadenas de disposit
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --output-wav production-only-master.wav
 ```
 
+Usa `--list-mixer-routes` antes de elegir la escucha. El JSON enumera las salidas guardadas, los IDs de envío, las pistas de ganancia y las rutas candidatas al máster. Cada ruta incluye `sourceArguments` y los `mixerArguments` necesarios. Si combinas rutas, indica cada opción de mezclador compartida una sola vez. Elige por separado el intervalo de Source Ticks y la frecuencia nativa. La exportación comprueba los clips y la cuadrícula reales.
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --list-mixer-routes
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

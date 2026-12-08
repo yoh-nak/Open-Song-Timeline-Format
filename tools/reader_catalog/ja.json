@@ -1,4 +1,6 @@
 {
+  "Mixer preview guide": "ミキサー試聴ガイド",
+  "to inspect saved outputs, Sends, native source rates and candidate master routes without rendering. For each candidate path the report gives the source selection and saved mixer lane arguments. Time bounds and audio data are checked at render time.": "を使うと、書き出さずに保存済みの出力先、センド、素材のサンプルレート、マスターへの候補経路を確認できる。各候補には入力を選ぶ引数と、保存済みミキサーレーンの引数が入る。時間範囲と音声データは書き出し時に検証する。",
   "Device-free routes can also be previewed from a Production Session and audio assets without a Portable DSP document or shared library. A selected gain device requires a library before any output is opened.": "デバイスなしの経路は、Production Sessionと音声素材からPortable DSP文書や共有ライブラリなしで試聴できる。ゲインデバイスを選んだ場合は、出力ファイルを開く前にライブラリが必要になる。",
   "Production-only example": "Production Sessionだけで試聴するサンプル",
   "Device-free track example": "デバイスなしトラックのサンプル",

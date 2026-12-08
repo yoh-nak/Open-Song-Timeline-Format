@@ -1,4 +1,8 @@
 {
+  "Mixer preview guide": "混音试听指南",
+  "to inspect saved outputs, Sends, native source rates and candidate master routes without rendering. For each candidate path the report gives the source selection and saved mixer lane arguments. Time bounds and audio data are checked at render time.": "可在渲染前检查保存的输出、发送、源采样率和候选主控路由。每条路径给出输入选择和已保存混音轨道的参数。渲染时检查时间范围和音频数据。",
+  "保存済みの出力先、センド、ゲインレーンと、選択に使えるマスター経路をJSONで読み取れる。クリップとサンプル位置の検証は書き出し時に行う。": "检查功能以 JSON 读取已保存的输出目标、发送、增益轨道以及可选的主控路由。导出时核查片段和采样位置。",
+  "試聴前に保存済みのミキサー経路を確認する": "试听前检查已保存的混音路由",
   "Device-free routes can also be previewed from a Production Session and audio assets without a Portable DSP document or shared library. A selected gain device requires a library before any output is opened.": "无设备路由可直接使用 Production Session 和音频素材试听，无需 Portable DSP 文档或共享库。选用增益设备时，打开输出文件前必须提供共享库。",
   "Production-only example": "仅含 Production Session 的示例",
   "Production Sessionのミックスをライブラリなしで書き出す": "无需共享库即可导出 Production Session 混音",

@@ -6,7 +6,7 @@ from array import array
 from bisect import bisect_right
 from contextlib import ExitStack, closing
 from fractions import Fraction
-from graphlib import CycleError, TopologicalSorter
+from graphlib import TopologicalSorter
 from io import BytesIO
 import json
 from math import ceil, fsum
@@ -81,6 +81,38 @@ def read_gain_document(project, role):
     return json.loads(project.read_member(entry["path"]).copy_bytes())
 
 
+def inspect_gain_effect(project, dsp, lane, lanes):
+    target = lane["target"]
+    device_id = target["deviceId"]
+    device = only([row for row in project.portable_device_dependencies if row.device_id == device_id],
+                  "selected Portable DSP device")
+    if device.status != "mapped" or not device.enabled or device.bypass:
+        raise ValueError("The selected Portable DSP effect must be available, enabled and active.")
+    if any(other is not lane and other["target"].get("deviceId") == device_id for other in lanes):
+        raise ValueError("This example supports one automation lane on the selected effect.")
+
+    graph = only([row for row in dsp["graphs"] if row["id"] == device.graph_id], "bound graph")
+    node = only(graph["nodes"], "gain node")
+    parameter = only(graph["parameters"], "exported gain parameter")
+    main = only(graph["inputs"], "main input")
+    path = [
+        {"from": {"kind": "input", "id": main["id"]}, "to": {"kind": "node", "id": node["id"], "port": "in"}},
+        {"from": {"kind": "node", "id": node["id"]}, "to": {"kind": "output"}},
+    ]
+    if (graph["role"] != "effect" or node["kind"] != "gain" or parameter["nodeId"] != node["id"]
+            or parameter["id"] != target["parameterId"] or parameter["field"] != "gain"
+            or parameter["scale"] != "linear" or parameter["quantization"] != "continuous"
+            or graph["channels"] not in (1, 2) or main["binding"] != "main"
+            or len(graph["connections"]) != len(path) or any(edge not in graph["connections"] for edge in path)
+            or graph["tailFrames"] or graph["compensationFrames"]):
+        raise ValueError("Expected a single zero-latency gain effect with a continuous linear gain mapping.")
+    low, high, static = parameter["minimum"], parameter["maximum"], node["gain"]
+    if not 0 <= low < high <= 1 or not 0 <= static <= 1:
+        raise ValueError("The standalone gain example supports linear gains from zero to one.")
+
+    return graph, low, high, static
+
+
 def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, placement=None,
                       audio_channel_id=None, mixer_target=None):
     if type(start_tick) is not int or type(end_tick) is not int or not 0 <= start_tick < end_tick:
@@ -92,10 +124,6 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
     if target["kind"] != "device" or lane["interpolation"] not in ("step", "linear") or lane["valueType"] != "number":
         raise ValueError("The lane must be normalized numeric step or linear automation of a device parameter.")
     device_id = target["deviceId"]
-    device = only([row for row in project.portable_device_dependencies if row.device_id == device_id],
-                  "selected Portable DSP device")
-    if device.status != "mapped" or not device.enabled or device.bypass:
-        raise ValueError("The selected Portable DSP effect must be available, enabled and active.")
     audio_grid = placement is not None or audio_channel_id is not None or mixer_target is not None
     if track_id is not None or audio_grid:
         channel = only([row for row in production["channels"] if device_id in row.get("deviceIds", [])],
@@ -115,31 +143,11 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
                           "selected Audio Region")
             if region["mute"] or channel.get("mute") or "pitchPolicy" in region:
                 raise ValueError("Expected an unmuted native Audio Region.")
-    if any(other is not lane and other["target"].get("deviceId") == device_id for other in lanes):
-        raise ValueError("This example supports one automation lane on the selected effect.")
-
-    graph = only([row for row in dsp["graphs"] if row["id"] == device.graph_id], "bound graph")
-    node = only(graph["nodes"], "gain node")
-    parameter = only(graph["parameters"], "exported gain parameter")
-    main = only(graph["inputs"], "main input")
-    path = [
-        {"from": {"kind": "input", "id": main["id"]}, "to": {"kind": "node", "id": node["id"], "port": "in"}},
-        {"from": {"kind": "node", "id": node["id"]}, "to": {"kind": "output"}},
-    ]
-    if (graph["role"] != "effect" or node["kind"] != "gain" or parameter["nodeId"] != node["id"]
-            or parameter["id"] != target["parameterId"] or parameter["field"] != "gain"
-            or parameter["scale"] != "linear" or parameter["quantization"] != "continuous"
-            or graph["channels"] not in (1, 2) or main["binding"] != "main"
-            or len(graph["connections"]) != len(path) or any(edge not in graph["connections"] for edge in path)
-            or graph["tailFrames"] or graph["compensationFrames"]):
-        raise ValueError("Expected a single zero-latency gain effect with a continuous linear gain mapping.")
+    graph, low, high, static = inspect_gain_effect(project, dsp, lane, lanes)
     if audio_grid and graph["channels"] != channel["audioChannels"]:
         raise ValueError("The saved gain graph must match its mixer channel width.")
     if placement is not None and graph["sampleRateHz"] != placement.sample_rate_hz:
         raise ValueError("The saved gain graph must match the Audio Region rate.")
-    low, high, static = parameter["minimum"], parameter["maximum"], node["gain"]
-    if not 0 <= low < high <= 1 or not 0 <= static <= 1:
-        raise ValueError("The standalone gain example supports linear gains from zero to one.")
 
     def mapped(normalized):
         return low + (high - low) * normalized
@@ -186,7 +194,7 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
             if frame >= frames or (events and events[-1]["frame"] == frame):
                 raise ValueError("Saved gain changes must map to distinct frames before the exclusive WAV end.")
             events.append({"frame": frame, "linearGain": mapped(point["value"]), "rampFrames": 0})
-    plan = {"graphId": graph["id"], "deviceId": device_id, "parameterId": parameter["id"],
+    plan = {"graphId": graph["id"], "deviceId": device_id, "parameterId": target["parameterId"],
             "startTick": start_tick, "endTick": end_tick, "sampleRateHz": graph["sampleRateHz"],
             "channels": graph["channels"], "frames": frames, "initialGain": initial, "events": events}
     return plan if placement is None else plan | {
@@ -726,6 +734,20 @@ def render_multi_source_bus(archive, bus_id, sources, library, destination, sour
         library, destination, [bus], bus[1], master_levels, master_report.get("masterGainPlan"))
 
 
+def bus_path_to_master(bus_id, buses, master_id):
+    path = []
+    seen = set()
+    while bus_id != master_id:
+        if bus_id in seen:
+            raise ValueError("Selected Bus outputs contain a cycle.")
+        if bus_id not in buses:
+            raise ValueError("Every selected Bus must reach the master through saved Bus outputs.")
+        seen.add(bus_id)
+        path.append(bus_id)
+        bus_id = buses[bus_id].get("outputChannelId")
+    return path
+
+
 def render_master_mix(archive, sources, direct_sources, gain_lanes, library, destination, source_ticks, *,
                       master_gain_lane=None, master_sources=(), native_rate=None):
     source_buses = {}
@@ -740,23 +762,16 @@ def render_master_mix(archive, sources, direct_sources, gain_lanes, library, des
     children = {}
     roots = set()
     for source in source_buses:
-        bus_id = source
-        while bus_id not in children:
-            if bus_id not in channels:
-                raise ValueError("Every selected Bus must reach the master through saved Bus outputs.")
-            children[bus_id] = []
-            output_id = channels[bus_id].get("outputChannelId")
-            if output_id == master["id"]:
-                roots.add(bus_id)
-                break
-            bus_id = output_id
+        if source not in channels:
+            raise ValueError("Expected a saved Bus as the source destination.")
+        path = bus_path_to_master(source, channels, master["id"])
+        for bus_id in path:
+            children.setdefault(bus_id, [])
+        roots.add(path[-1])
     for child in children:
         if child not in roots:
             children[channels[child]["outputChannelId"]].append(child)
-    try:
-        order = tuple(TopologicalSorter(children).static_order())
-    except CycleError as error:
-        raise ValueError("Selected Bus outputs contain a cycle.") from error
+    order = tuple(TopologicalSorter(children).static_order())
     bus_gains = dict(gain_lanes)
     if len(bus_gains) != len(gain_lanes) or bus_gains.keys() - children.keys():
         raise ValueError("Select at most one gain lane for each included Bus.")
@@ -803,6 +818,101 @@ def render_master_mix(archive, sources, direct_sources, gain_lanes, library, des
         library, destination, prepared, grid, master_levels, master_report.get("masterGainPlan"), master_tracks=master_tracks)
 
 
+def inspect_mixer_gain(project, production, dsp, channel):
+    if channel["audioChannels"] not in (1, 2):
+        return {"mode": "unsupported", "reason": "Expected a mono or stereo mixer channel."}
+    devices = channel["deviceIds"]
+    if not devices:
+        return {"mode": "native" if channel["kind"] == "audioTrack" else "none"}
+    try:
+        device_id = only(devices, "gain device in the selected preview chain")
+        if dsp is None:
+            raise ValueError("The project does not have a Portable DSP document.")
+        lanes = production.get("automation", [])
+        lane = only([row for row in lanes if row["target"].get("deviceId") == device_id], "saved gain automation lane")
+        if lane["interpolation"] not in ("step", "linear") or lane["valueType"] != "number":
+            raise ValueError("The lane must be normalized numeric step or linear automation of a device parameter.")
+        graph, _, _, _ = inspect_gain_effect(project, dsp, lane, lanes)
+        if graph["channels"] != channel["audioChannels"]:
+            raise ValueError("The saved gain graph must match its mixer channel width.")
+    except ValueError as error:
+        return {"mode": "unsupported", "reason": str(error)}
+    return {"mode": "portableGain", "laneId": lane["id"], "sampleRateHz": graph["sampleRateHz"]}
+
+
+def list_mixer_routes(archive):
+    project = open_preview_project(archive)
+    production = read_gain_document(project, "productionSession")
+    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+    dsp = read_gain_document(project, "dsp") if any(row["role"] == "dsp" for row in manifest["documents"]) else None
+    channels = production["channels"]
+    master = only([channel for channel in channels if channel["kind"] == "master"], "saved master channel")
+    buses = {channel["id"]: channel for channel in channels if channel["kind"] == "bus"}
+    gains = {channel["id"]: inspect_mixer_gain(project, production, dsp, channel) for channel in channels
+             if channel["kind"] in ("master", "bus", "audioTrack")}
+    master_id = master["id"]
+    widths = {channel["id"]: channel["audioChannels"] for channel in channels}
+    source_rates = {asset["id"]: asset["sampleRateHz"] for asset in production.get("assets", []) if "sampleRateHz" in asset}
+    rates_by_track = {}
+    for region in production.get("audioRegions", []):
+        asset_id = region.get("sourceAssetId")
+        if not region["mute"] and asset_id in source_rates:
+            rates_by_track.setdefault(region["channelId"], set()).add(source_rates[asset_id])
+
+    def channel_row(channel):
+        identifier = channel["id"]
+        return {"channelId": identifier, "channels": widths[identifier], "gain": gains[identifier]}
+
+    tracks = []
+    for track in channels:
+        if track["kind"] != "audioTrack":
+            continue
+        track_id = track["id"]
+        output_id = track.get("outputChannelId")
+        sends = [{field: send[field] for field in ("id", "targetChannelId", "preFader", "enabled")}
+                 for send in track.get("sends", [])]
+        row = channel_row(track) | {"outputChannelId": output_id, "nativeSampleRatesHz": sorted(rates_by_track.get(track_id, ())),
+                                    "sends": sends, "masterRoutes": []}
+        tracks.append(row)
+        if production.get("audioModel") or any(group["channelId"] == track_id for group in production.get("audioTakeGroups", [])):
+            row["sourceReason"] = "Audio Track preview requires ordinary native regions without Audio Model or Take Groups."
+            continue
+        gain = gains[track_id]
+        if gain["mode"] == "unsupported":
+            continue
+        lane = gain.get("laneId", "-")
+        routes = []
+        if output_id == master_id:
+            routes.append((master_id, ["--master-track-source", track_id, lane]))
+        elif output_id in buses:
+            routes.append((output_id, ["--master-bus-direct-source", output_id, track_id, lane]))
+        routes.extend((bus_id, ["--master-bus-source", bus_id, track_id, lane])
+                      for bus_id in dict.fromkeys(send["targetChannelId"] for send in sends) if bus_id in buses)
+        for destination, arguments in routes:
+            try:
+                path = bus_path_to_master(destination, buses, master_id)
+            except ValueError:
+                continue
+            stages = [*path, master_id]
+            if any(widths[node] != widths[track_id] or gains[node]["mode"] == "unsupported" for node in stages):
+                continue
+            rates = {gains[node]["sampleRateHz"] for node in [track_id, *stages] if "sampleRateHz" in gains[node]}
+            if len(rates) > 1:
+                continue
+            mixer_arguments = []
+            for node in stages:
+                stage_gain = gains[node]
+                if stage_gain["mode"] == "portableGain":
+                    mixer_arguments.extend(["--master-gain-lane", stage_gain["laneId"]] if node == master_id
+                                           else ["--master-bus-gain-lane", node, stage_gain["laneId"]])
+            route = {"channelPath": [track_id, *stages], "sourceArguments": arguments, "mixerArguments": mixer_arguments}
+            if rates:
+                route["requiredSampleRateHz"] = rates.pop()
+            row["masterRoutes"].append(route)
+    return {"master": channel_row(master), "buses": [channel_row(bus) | {"outputChannelId": bus.get("outputChannelId")}
+                                                     for bus in buses.values()], "audioTracks": tracks}
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
@@ -816,6 +926,7 @@ def main():
     mode.add_argument("--audio-region-id", help="Render the bound native Audio Region's saved crop through the gain lane.")
     mode.add_argument("--audio-track-id", help="Render native clips on this Production Audio Track channel ID.")
     mode.add_argument("--bus-mix-id", help="Sum selected Sends and direct outputs into this Bus.")
+    mode.add_argument("--list-mixer-routes", action="store_true", help="List saved mixer routes and candidate master preview arguments as JSON.")
     parser.add_argument("--bus-source", action="append", nargs=2, metavar=("CHANNEL_ID", "LANE_ID"),
                         help="Select a source track and its saved device gain lane. Repeat for a Bus mix.")
     parser.add_argument("--bus-direct-source", action="append", nargs=2, metavar=("CHANNEL_ID", "LANE_ID"),
@@ -838,6 +949,17 @@ def main():
     parser.add_argument("--library", type=Path, help="Installed Portable DSP C shared library, required when a selected path uses a gain device.")
     parser.add_argument("--output-wav", type=Path, help="New WAV for the processed audio.")
     args = parser.parse_args()
+    if args.list_mixer_routes:
+        if any(value is not None and value is not False for key, value in vars(args).items()
+               if key not in ("project", "list_mixer_routes")):
+            parser.error("--list-mixer-routes takes only the project path.")
+        try:
+            with args.project.open("rb") as source:
+                result = list_mixer_routes(source.read(LIMITS.max_archive_bytes + 1))
+        except (OSError, ValueError, SdkError) as error:
+            parser.exit(1, f"{error}\n")
+        print(json.dumps(result, allow_nan=False))
+        return
     master_mix = args.master_bus_source or args.master_bus_direct_source or args.master_track_source
     if args.native_sample_rate is not None and not (args.audio_track_id or args.bus_mix_id or master_mix):
         parser.error("--native-sample-rate requires an Audio Track, Bus or Master preview")

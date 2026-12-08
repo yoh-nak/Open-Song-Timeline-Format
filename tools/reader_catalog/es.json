@@ -1,4 +1,8 @@
 {
+  "Mixer preview guide": "Guía de escucha del mezclador",
+  "to inspect saved outputs, Sends, native source rates and candidate master routes without rendering. For each candidate path the report gives the source selection and saved mixer lane arguments. Time bounds and audio data are checked at render time.": "para consultar las salidas, envíos, frecuencias nativas y rutas candidatas al máster sin exportar audio. Cada ruta indica cómo seleccionar la fuente y las automatizaciones guardadas del mezclador. El intervalo y el audio se comprueban durante la exportación.",
+  "保存済みの出力先、センド、ゲインレーンと、選択に使えるマスター経路をJSONで読み取れる。クリップとサンプル位置の検証は書き出し時に行う。": "La inspección lee como JSON los destinos, envíos, pistas de ganancia y rutas seleccionables hacia el máster. Los clips y las posiciones de muestras se comprueban en la exportación.",
+  "試聴前に保存済みのミキサー経路を確認する": "Consultar las rutas guardadas antes de la escucha",
   "Device-free routes can also be previewed from a Production Session and audio assets without a Portable DSP document or shared library. A selected gain device requires a library before any output is opened.": "Las rutas sin dispositivos se pueden escuchar desde una Production Session y archivos de audio sin un documento Portable DSP ni biblioteca compartida. Si se selecciona un dispositivo de ganancia, la biblioteca es obligatoria antes de abrir cualquier salida.",
   "Production-only example": "Ejemplo con solo Production Session",
   "Production Sessionのミックスをライブラリなしで書き出す": "Exportar la mezcla de una Production Session sin biblioteca",

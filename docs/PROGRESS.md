@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴前に保存済みのミキサー経路を確認する
+
+保存済みの出力先、センド、ゲインレーンと、選択に使えるマスター経路をJSONで読み取れる。クリップとサンプル位置の検証は書き出し時に行う。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## Production Sessionのミックスをライブラリなしで書き出す
 
 選んだ経路にデバイスがなければ、Portable DSPの共有ライブラリを読み込まずに、保存済みのクリップとミキサー設定を反映したWAVを書き出せる。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

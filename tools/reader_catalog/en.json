@@ -1,4 +1,6 @@
 {
+  "保存済みの出力先、センド、ゲインレーンと、選択に使えるマスター経路をJSONで読み取れる。クリップとサンプル位置の検証は書き出し時に行う。": "The inspection reads saved destinations, Sends, gain lanes and selectable master routes as JSON. Clips and sample positions are checked at render time.",
+  "試聴前に保存済みのミキサー経路を確認する": "Inspect saved mixer routes before previewing",
   "Production Sessionのミックスをライブラリなしで書き出す": "Export a Production Session mix without a shared library",
   "選んだ経路にデバイスがなければ、Portable DSPの共有ライブラリを読み込まずに、保存済みのクリップとミキサー設定を反映したWAVを書き出せる。": "When the selected paths have no devices, the preview writes a WAV with saved clip and mixer controls without loading a Portable DSP shared library.",
   "デバイスのないトラックをミックスに加える": "Include a device-free track in the mix",

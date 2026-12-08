@@ -660,6 +660,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-nati
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --output-wav production-only-master.wav
 ```
 
+选择试听路径前，使用 `--list-mixer-routes` 查看已保存的输出、发送 ID、增益轨道及通往主控的候选路径。每条路径提供 `sourceArguments` 及所需的 `mixerArguments`。组合路径时，每个共用混音选项只传一次。另行选择 Source Tick 区间与原始采样率，导出时核查该区间的实际片段和帧网格。
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --list-mixer-routes
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果
