@@ -1578,3 +1578,5 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 运行 python examples/sdk/tools-editing/check_global_mix_batch_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，在 SQLite DELETE 和 WAL 模式下验证 OSTFP 保存。第一项测试检查重新打开两个设备，以及通过独立进程恢复原始包。第二项测试启用进程内批量主机的保存功能，在公布实时修订和回执前保存两个设备的状态。Apply 和 Undo 可通过匹配的 SQLite 回执恢复丢失的保存响应。提交前失败会恢复两个设备的原生状态。保存结果无法确认时，主机会关闭会话，以便重新打开已持久保存的包。此批量配置不支持单设备写入。
 
 为 check_global_mix_batch_transport.py 添加 --saved，使用管道和 MCP 验证启用保存的主机。独立的 SQLite 连接先提交更新的 OSTFP，使后续批量操作的条件保存失败。主机将两台设备恢复到之前的实时状态，并返回 rolled-back，原因为 save-stale。获胜的包与修订号保持不变。重新载入保存内容是单独的操作。
+
+在受信任的主机控制路径上，reconcile_saved_checkpoint 重新载入刚保存的下一版本并清除上一次批量 Undo。主机验证两台设备恢复后的状态，并重新核对检查点标识，随后推进实时修订。设备恢复失败时，撤销已尝试的修改。如果回滚不完整，主机将关闭会话。重新载入成功时发布一个 Project Sync 修订号。若发布仍待处理，主机在接受下一次编辑前用 flush_project_sync 重试。已保存批次的测试使用两个权限范围独立的 Project Sync 读取端验证此流程。

@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchReload": {
+    "status": "trusted-multi-device-checkpoint-reload-and-project-sync-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "41fa220e130d4fa70cd17ef4350ff7fefccb3bd4",
+    "source": ["examples/sdk/tools-editing/saved_global_mix.py", "examples/sdk/tools-editing/global_mix_transaction.py", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/check_global_mix_batch_saved.py"],
+    "verification": "A second SQLite connection published the immediate successor. The Windows reference host restored both VST3 and CLAP, and two scoped Project Sync readers saw the same revision. Forced failure on the second device restored the prior live mix without advancing the revision. A temporary publication failure left a retriable pending notice. Reload discarded the outdated Undo entry and the next batch committed against the refreshed archive. Failed rollback closed the session. The saved pipe and MCP conflict replays and 25 unit tests passed.",
+    "pending": "Reload runs on the trusted host control path. Saved transport cancellation and competing writes during reload, AU and independent DAW integration remain open. Formal release held.",
+    "next": "Extend the saved MCP replay with scheduled interruption immediately before the batch checkpoint write and receipt lookup after an interrupted response. Retain exact archive and per-device checks."
+  },
   "toolsGlobalMixBatchSavedTransport": {
     "status": "saved-batch-and-competing-writer-verified-over-pipe-and-mcp-on-windows",
     "branch": "develop",

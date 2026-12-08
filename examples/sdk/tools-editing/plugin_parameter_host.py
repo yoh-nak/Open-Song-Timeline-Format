@@ -389,14 +389,21 @@ class ReferencePluginSession:
                 return {"status": "reopen-required", "sessionClosed": True}
             if self._reconcile_checkpoint is None:
                 return {"status": "unsupported"}
+            blocked = self._pending_edit()
+            if blocked is not None:
+                return blocked
             result = self._reconcile_checkpoint(self._state.revision)
             if result.get("sessionClosed"):
                 self._invalidate_session()
+                if self._sync is not None:
+                    self._sync.close()
             elif result["status"] == "reconciled":
                 self._state.revision = result["revision"]
                 self._mix_batch_undo = None
                 for _, host in self._instances.values():
                     host._undo = None
+                if not self.flush_project_sync():
+                    return {**result, "sync": "pending"}
             return result
 
     def _invalidate_session(self):

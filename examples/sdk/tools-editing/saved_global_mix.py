@@ -3,7 +3,7 @@
 from sqlite3 import Error as SqliteError
 from uuid import uuid4
 
-from global_mix_transaction import MixBatchSaveFailure
+from global_mix_transaction import MixBatchSaveFailure, restore_mix_checkpoint
 from native_plugin_state_package import LIMITS, read_bound_states
 from ostf_sdk import EfficientCheckpointRecord, SdkError, replace_ostfp_plugin_state
 
@@ -66,6 +66,41 @@ class SavedGlobalMix:
                 and current.bytes.identify() == expected.bytes.identify()):
             raise MixBatchSaveFailure("save-rejected")
         raise MixBatchSaveFailure("save-unresolved")
+
+    def reconcile_checkpoint(self, revision):
+        """Load the immediate saved successor on the host control path."""
+        if revision != self._revision:
+            return {"status": "stale"}
+        try:
+            checkpoint = self._store.read(self._project)
+            if checkpoint is None:
+                return {"status": "stale"}
+            current = self._checkpoint
+            if checkpoint.revision == current.revision and checkpoint.bytes.identify() == current.bytes.identify():
+                return {"status": "unchanged", "revision": revision}
+            if checkpoint.revision != str(int(current.revision) + 1):
+                return {"status": "reopen-required", "sessionClosed": True}
+            states = self._read_bound_states(checkpoint.bytes)
+            if any((states[key].format, states[key].plugin_id) != (device.format, device.plugin_id)
+                   for key, device in self._devices.items()):
+                return {"status": "unsupported"}
+            result = restore_mix_checkpoint(self._devices, {key: state.data for key, state in states.items()},
+                                            lambda: self._checkpoint_is_current(checkpoint))
+        except (OSError, SqliteError, MixBatchSaveFailure, SdkError):
+            return {"status": "reload-failed"}
+        if result["status"] == "rollback-incomplete":
+            return {**result, "sessionClosed": True}
+        if result["status"] != "reconciled":
+            return result
+        self._checkpoint = checkpoint
+        self._before_apply = None
+        self._revision += 1
+        return {"status": "reconciled", "revision": self._revision}
+
+    def _checkpoint_is_current(self, checkpoint):
+        current = self._store.read(self._project)
+        return (current is not None and current.revision == checkpoint.revision
+                and current.bytes.identify() == checkpoint.bytes.identify())
 
     def __call__(self, action, revision, states, guard):
         current = self._checkpoint

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みの次の改訂を両機器へ再読込
+
+別の接続が保存したOSTFPをWindowsのVST3とCLAPに再読込し、2つの参照先にProject Syncで同じ改訂を届けた。途中で機器の復元に失敗した場合、ライブ状態を更新前に戻した。通知だけが失敗した場合は、保存済みの状態を保ったまま通知を再試行できる。
+
 ## 保存付きのパイプとMCPで一括操作と競合を検証
 
 別プロセスから一括ApplyとUndoを行い、WindowsのVST3・CLAPで保存結果を照合した。別の接続が先に保存した場合は、後続の一括変更を両機器で取り消し、先に保存されたOSTFPを維持した。次は、新しい保存内容を両機器に再読込する処理をつなぐ。

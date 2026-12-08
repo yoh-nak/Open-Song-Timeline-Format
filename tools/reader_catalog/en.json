@@ -1,4 +1,6 @@
 {
+  "保存済みの次の改訂を両機器へ再読込": "Reload both devices from the next saved revision",
+  "別の接続が保存したOSTFPをWindowsのVST3とCLAPに再読込し、2つの参照先にProject Syncで同じ改訂を届けた。途中で機器の復元に失敗した場合、ライブ状態を更新前に戻した。通知だけが失敗した場合は、保存済みの状態を保ったまま通知を再試行できる。": "The Windows reference host reloaded the OSTFP saved by a separate connection into VST3 and CLAP. Two scoped Project Sync readers received the same revision. A device restoration failure rolled back the live mix. A publication failure could be retried while retaining the reloaded state.",
   "保存付きのパイプとMCPで一括操作と競合を検証": "Verify saved batch operations and conflicts over the pipe and MCP",
   "別プロセスから一括ApplyとUndoを行い、WindowsのVST3・CLAPで保存結果を照合した。別の接続が先に保存した場合は、後続の一括変更を両機器で取り消し、先に保存されたOSTFPを維持した。次は、新しい保存内容を両機器に再読込する処理をつなぐ。": "Separate processes ran batch Apply and Undo and checked saved native VST3 and CLAP states on Windows. When another connection saved first, the later batch restored both live devices and preserved the winning OSTFP. The next step reloads the newer saved state into both devices.",
   "Global Mixの一括ApplyとUndoをOSTFP保存に接続": "Connect Global Mix batch Apply and Undo to OSTFP saving",

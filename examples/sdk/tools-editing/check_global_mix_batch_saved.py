@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 import sys
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from check_global_mix_batch_transport import make_proposal
 from check_native_parameter import check_reopen, open_native
@@ -12,7 +13,7 @@ from check_parameter_mcp_saved import preserved_members
 from check_parameter_pipe import prepare_native_inventory_capture
 from native_plugin_state_package import LIMITS, NativeState, build_package, fixture_binding, read_states
 from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _store, _undo
-from ostf_sdk import ByteSequence, replace_ostfp_plugin_state
+from ostf_sdk import ByteSequence, ProjectSyncClient, replace_ostfp_plugin_state
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 from saved_global_mix import SavedGlobalMix
 
@@ -183,12 +184,94 @@ def check_host_save(directory, journal, paths):
     print(f"{journal}: the batch host restored native state on failed saves and reconciled lost Apply and Undo replies")
 
 
+def check_host_reload(directory, paths):
+    database = directory / "global-mix-reload.sqlite"
+    with (open_native(paths[:2], clap=False) as vocal, open_native(paths[2:], clap=True) as bass,
+          closing(_store(database)) as store, closing(_store(database)) as peer):
+        devices = {"vocal": vocal, "bass": bass}
+        initial = capture_states(devices)
+        source = ByteSequence.capture(build_package(initial), LIMITS.max_archive_bytes)
+        assert store.replace(PROJECT, None, source, "seed").revision == "1"
+        commit = SavedGlobalMix(store, PROJECT, devices,
+                                {key: fixture_binding(device.format) for key, device in devices.items()})
+        session = ReferencePluginSession(
+            PROJECT, devices, lambda _: True, lambda *_: True,
+            capture_inventory_layout=prepare_native_inventory_capture(devices), enable_global_mix_transactions=True,
+            commit_global_mix=commit, reconcile_checkpoint=commit.reconcile_checkpoint,
+        )
+        client = ReferenceParameterClient(
+            session, lambda _: True, lambda *_: True, lambda *_: True,
+            allows_inventory_track=lambda _: True, allows_inventory_endpoint=lambda _: True,
+        )
+        can_publish = True
+
+        def capture_views():
+            if not can_publish:
+                raise OSError("view temporarily unavailable")
+            return {key: ByteSequence.capture(device.capture_state(), LIMITS.max_archive_bytes)
+                    for key, device in devices.items()}
+
+        sync = session.enable_project_sync(capture_views)
+        watchers = {key: ProjectSyncClient(sync.subscribe(key)) for key in devices}
+
+        def refresh(revision, expected):
+            for watcher, state in zip(watchers.values(), expected, strict=True):
+                previous = watcher.snapshot
+                notice = sync.notice(previous.subscription_id, previous.project_revision)
+                assert notice["projectRevision"] == revision and watcher.notify(notice)
+                assert watcher.snapshot is None
+                request = watcher.read_request()
+                assert watcher.accept(sync.read(request["subscriptionId"], request["projectRevision"]))
+                assert watcher.snapshot.view.copy_bytes() == state.data
+
+        try:
+            proposal = make_proposal(client.read_global_inventory()["inventory"]).encode("utf-8")
+            assert client.apply_global_mix_batch(proposal, request_id="apply")["revision"] == 2
+            changed = capture_states(devices)
+            refresh(2, changed)
+            assert peer.replace(PROJECT, "2", source, "other-host").revision == "3"
+            restore_bass = bass.restore_state
+            with patch.object(bass, "restore_state", side_effect=lambda data: (
+                False if data == initial[1].data else restore_bass(data)
+            )):
+                assert session.reconcile_saved_checkpoint() == {
+                    "status": "rolled-back", "cause": "device-write-failed", "instanceId": "bass",
+                }
+            assert capture_states(devices) == changed and sync.project_revision == 2
+            can_publish = False
+            assert session.reconcile_saved_checkpoint() == {
+                "status": "reconciled", "revision": 3, "sync": "pending",
+            }
+            assert capture_states(devices) == initial
+            assert sync.project_revision == 2
+            assert session.reconcile_saved_checkpoint() == {"status": "sync-pending", "revision": 3}
+            can_publish = True
+            assert session.flush_project_sync()
+            refresh(3, initial)
+            assert session.reconcile_saved_checkpoint() == {"status": "unchanged", "revision": 3}
+            assert client.undo_global_mix_batch(3, request_id="old-undo") == {"status": "no-undo"}
+            new_proposal = make_proposal(client.read_global_inventory()["inventory"]).encode("utf-8")
+            assert client.apply_global_mix_batch(new_proposal, request_id="rebased")["revision"] == 4
+            refresh(4, changed)
+            assert peer.replace(PROJECT, "4", source, "other-host-again").revision == "5"
+            with patch.object(bass, "restore_state", return_value=False):
+                assert session.reconcile_saved_checkpoint() == {
+                    "status": "rollback-incomplete", "unrestoredInstances": ["bass"], "sessionClosed": True,
+                }
+            assert client.list_instances() == []
+            assert store.read(PROJECT).revision == "5" and sync.project_revision == 4
+        finally:
+            client.close()
+    print("Reload: one Project Sync revision for both native states; failed restoration rolled back or closed the session")
+
+
 def check(paths):
     base_package, changes = confirmed_batch(paths)
     with TemporaryDirectory() as temporary:
         for journal in ("delete", "wal"):
             check_save(Path(temporary), journal, paths, base_package, changes)
             check_host_save(Path(temporary), journal, paths)
+        check_host_reload(Path(temporary), paths)
 
 
 if __name__ == "__main__":

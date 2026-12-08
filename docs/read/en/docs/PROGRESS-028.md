@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2775
+[All entries](PROGRESS.md) · 2701–2776
+
+<a id="保存済みの次の改訂を両機器へ再読込"></a>
+## Reload both devices from the next saved revision
+
+The Windows reference host reloaded the OSTFP saved by a separate connection into VST3 and CLAP. Two scoped Project Sync readers received the same revision. A device restoration failure rolled back the live mix. A publication failure could be retried while retaining the reloaded state.
 
 <a id="保存付きのパイプとmcpで一括操作と競合を検証"></a>
 ## Verify saved batch operations and conflicts over the pipe and MCP

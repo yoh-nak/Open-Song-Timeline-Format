@@ -127,3 +127,22 @@ def undo_mix_batch(backends, state, inverse_changes, guard, *, commit=None):
         return MixBatchState(before=current, after=state.before)
 
     return _transact(backends, current, steps, guard, verify, commit)
+
+
+def restore_mix_checkpoint(backends, target, is_current):
+    """Restore and verify the device set before accepting a saved checkpoint."""
+    try:
+        original = _capture(backends, target)
+    except (OSError, RuntimeError, ValueError):
+        return {"status": "device-state-unavailable"}
+    steps = [(key, lambda key=key: _restore(backends[key], target[key]))
+             for key in target if original[key] != target[key]]
+
+    def verify():
+        if _capture(backends, target) != target:
+            raise _BatchFailure("readback-mismatch")
+        if not is_current():
+            raise _BatchFailure("stale")
+        return {"status": "reconciled"}
+
+    return _transact(backends, original, steps, lambda: True, verify, None)

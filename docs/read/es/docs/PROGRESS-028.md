@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2775
+[Todos los registros](PROGRESS.md) · 2701–2776
+
+<a id="保存済みの次の改訂を両機器へ再読込"></a>
+## Recargar ambos dispositivos desde la siguiente revisión guardada
+
+El host de referencia en Windows recargó en VST3 y CLAP el OSTFP guardado por otra conexión. Dos lectores de Project Sync recibieron la misma revisión. Un fallo de restauración revirtió la mezcla activa. Un fallo de publicación pudo reintentarse conservando los estados recargados.
 
 <a id="保存付きのパイプとmcpで一括操作と競合を検証"></a>
 ## Verificar lotes guardados y conflictos mediante el canal y MCP
