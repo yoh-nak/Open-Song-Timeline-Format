@@ -703,6 +703,8 @@ Uso `--list-mixer-routes` para consultar las salidas, envíos, frecuencias nativ
 
 Uso `--check-mix` en lugar del destino WAV para preparar el intervalo con las mismas comprobaciones de clips, recortes PCM y mezclador que al exportar e inicializar los dispositivos de ganancia seleccionados. El informe indica los fotogramas previstos y el formato antes de procesar el audio. [Guía de escucha del mezclador](../../../MUSIC_GENERATION_ENGINE.es.md#mix-sends-from-multiple-audio-tracks)
 
+La comprobación previa informa por clip de los intervalos de la línea de tiempo y del WAV de origen, incluida la posición inicial fraccionaria exacta. Marca los clips excluidos por silencio y los huecos antes del mezclador. [Guía de escucha del mezclador](../../../MUSIC_GENERATION_ENGINE.es.md#mix-sends-from-multiple-audio-tracks)
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

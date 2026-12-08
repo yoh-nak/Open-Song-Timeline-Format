@@ -695,6 +695,8 @@ To validate the selected interval before writing audio, replace `--output-wav FI
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --check-mix
 ```
 
+Each selected track reports `clipSpans`. For an included clip, `timelineFrameRange` gives its placed frames and `wavFrameRange` gives the source frames actually read, including any interpolation neighbor. Both ranges are zero-based and half-open. `firstWavFramePosition` preserves the exact fractional position as text. Muted clips and crops with no usable frames have their own states. `uncoveredTimelineFrameRanges` identifies gaps in clip placement before track and mixer processing.
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

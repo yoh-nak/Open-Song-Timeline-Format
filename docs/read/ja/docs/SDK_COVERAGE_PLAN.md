@@ -703,6 +703,8 @@ Audio Trackの試聴では、通常のネイティブクリップをそれぞれ
 
 用途 `--check-mix` をWAVの出力先の代わりに指定すると、実際の書き出しと同じクリップ、PCM範囲、ミキサー経路を検証し、選んだゲインデバイスを初期化できる。音声処理前に予定フレーム数と形式を返す。 [ミキサー試聴ガイド](../../../MUSIC_GENERATION_ENGINE.ja.md#mix-sends-from-multiple-audio-tracks)
 
+事前検証はクリップごとにタイムラインと元のWAVの範囲を返し、正確な分数フレームの開始位置も示す。ミュートで除外したクリップと、ミキサーに入る前にクリップがない区間も確認できる。 [ミキサー試聴ガイド](../../../MUSIC_GENERATION_ENGINE.ja.md#mix-sends-from-multiple-audio-tracks)
+
 Phraseの試聴では、Coreの先頭を1小節目とするSource Barを指定できます。アプリは有理数のテンポ計算をその小節の先頭からやり直してからサンプルフレームに丸め、指定区間をまたぐノートを拒否します。Windowsでは、テンポ変更を含む6/8の小節を、1ブロック257フレームと4096フレームで処理し、同じ90000フレームのステレオWAVが得られました。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
 アプリは同じ小節のノートイベントを、ローカルPortable DSP MCPの正弦波ボイスプールへ送れます。WindowsではMCPと直接レンダラーのWAVが完全に一致し、元のScoreと既存WAVを保持しました。選択区間が空の場合は出力を作りませんでした。 [MCPで試聴する例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

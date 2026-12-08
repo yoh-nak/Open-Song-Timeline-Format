@@ -705,6 +705,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --check-mix
 ```
 
+選んだトラックごとの `clipSpans` で、クリップがタイムラインに入る範囲と、元のWAVから実際に読む範囲を確認できます。どちらも0始まりで、終端を含みません。WAVの読み取り範囲には補間に使う隣接フレームも含まれ、最初の小数フレーム位置は `firstWavFramePosition` に分数で載ります。ミュートしたクリップや読み取れるフレームがないクリップは状態で分かり、`uncoveredTimelineFrameRanges` にはミキサー処理前にクリップが入らない区間が載ります。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewClipSpans": {
+    "status": "preflight-clip-and-source-wav-spans-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "9cc4aa861c433ef7f8579333dbc81f8f647147d4",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "Windows preflight of the Production-only fixture reported two WAV reads with fractional starts, a 3557-frame uncovered interval and a 225-frame selection whose WAV read includes one interpolation neighbor. An overlapping clip fixture distinguished its muted clip and preserved the uncovered interval. Reader editions regenerated with zero missing progress and coverage translations.",
+    "priorCI": "Run 47995589496 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. The spans describe prepared clip inputs before the mixer and make no statement about signal level after routing. Formal release held.",
+    "next": "Report saved mute and enable windows for selected mixer routes on the same frame grid, so callers can distinguish gaps in clip placement from routing-level mute."
+  },
   "savedMixerPreviewPreflight": {
     "status": "interval-and-mixer-preflight-verified-on-windows",
     "branch": "develop",

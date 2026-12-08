@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2576
+[All entries](PROGRESS.md) · 2501–2577
+
+<a id="事前検証でクリップの配置とwavの読み取り範囲を確認する"></a>
+## Inspect clip placement and source WAV reads in preflight
+
+Per track, the report shows where clips enter the timeline, which source WAV frames are read, the fractional frame position and intervals with no clip coverage before mixing. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="書き出す区間とミックスを事前に検証する"></a>
 ## Validate the selected interval and mix before exporting

@@ -672,6 +672,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --check-mix
 ```
 
+每条选定轨道的 `clipSpans` 提供片段的放置范围 `timelineFrameRange` 和实际读取的 WAV 范围 `wavFrameRange`，后者包含插值需要的邻帧。两个范围均从零计数且不含结束帧。`firstWavFramePosition` 用分数字符串记录精确起始位置。静音片段或没有可用帧的片段有独立状态，`uncoveredTimelineFrameRanges` 标出混音处理前没有片段覆盖的区间。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

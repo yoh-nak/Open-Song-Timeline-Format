@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2576
+[Todos los registros](PROGRESS.md) · 2501–2577
+
+<a id="事前検証でクリップの配置とwavの読み取り範囲を確認する"></a>
+## Consultar la colocación y la lectura del WAV antes de exportar
+
+El informe muestra por pista dónde se colocan los clips, qué fotogramas del WAV se leen, la posición fraccionaria y los intervalos sin cobertura antes de mezclar. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="書き出す区間とミックスを事前に検証する"></a>
 ## Validar el intervalo y la mezcla antes de exportar

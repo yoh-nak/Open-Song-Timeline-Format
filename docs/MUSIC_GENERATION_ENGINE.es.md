@@ -672,6 +672,8 @@ Para validar el intervalo, sustituye `--output-wav FILE` por `--check-mix` al es
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --check-mix
 ```
 
+Cada pista seleccionada incluye `clipSpans`. Para un clip incluido, `timelineFrameRange` indica su posición y `wavFrameRange` los fotogramas leídos del WAV, incluido cualquier vecino de interpolación. Ambos intervalos empiezan en cero y excluyen el final. `firstWavFramePosition` conserva la posición fraccionaria exacta como texto. Los clips silenciados y los recortes sin fotogramas utilizables tienen estados propios. `uncoveredTimelineFrameRanges` indica los huecos de colocación antes del mezclador.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

@@ -504,9 +504,20 @@ def prepare_bus_input_levels(production, channel_id, bus_id, score, plan, source
     return levels, report
 
 
+def uncovered_frame_ranges(start, end, spans):
+    gaps = []
+    for left, right in sorted(spans):
+        if left > start:
+            gaps.append([start, left])
+        start = max(start, right)
+    if start < end:
+        gaps.append([start, end])
+    return gaps
+
+
 def prepare_audio_track_gain(project, lane_id, channel_id, source_ticks, *, post_fader=False, send_id=None,
                              send_bus_id=None, direct_bus_id=None, max_input_bytes=LIMITS.max_expanded_bytes,
-                             native_rate=None):
+                             native_rate=None, report_spans=False):
     first, last = source_ticks
     production = read_gain_document(project, "productionSession")
     score = project.score.original.copy_bytes()
@@ -551,6 +562,9 @@ def prepare_audio_track_gain(project, lane_id, channel_id, source_ticks, *, post
     region_ids = [identifier for identifier, region in regions.items() if not region["mute"]]
     placements = project.inspect_native_audio_region_placements(region_ids, 100000)
     contributions, rendered_ids = [], []
+    clip_spans = {identifier: {"audioRegionId": identifier, "sourceAssetId": region.get("sourceAssetId"),
+                               "state": "muted" if region["mute"] else "noSourceFrames"}
+                  for identifier, region in regions.items()} if report_spans else {}
     remaining_bytes = max_input_bytes
     for placement in placements:
         if placement.sample_rate_hz != rate:
@@ -567,13 +581,24 @@ def prepare_audio_track_gain(project, lane_id, channel_id, source_ticks, *, post
         })
         asset = project.resolve_resource(placement.document_path, "productionAsset", placement.source_asset_id)
         phase = ceil(onset) - onset
-        samples, width = read_audio_crop(asset, placement, phase, first_frame - ceil(onset), end_frame - first_frame,
+        source_offset = first_frame - ceil(onset)
+        samples, width = read_audio_crop(asset, placement, phase, source_offset, end_frame - first_frame,
                                          rate, channels, max_bytes=remaining_bytes)
         remaining_bytes -= len(samples)
         contributions.append((first_frame, end_frame, samples, width, float(phase), level))
         rendered_ids.append(placement.region_id)
+        if report_spans:
+            source_start = placement.source_start_frame + source_offset
+            clip_spans[placement.region_id] |= {
+                "state": "included", "timelineFrameRange": [first_frame, end_frame],
+                "wavFrameRange": [source_start, source_start + len(samples) // (width * channels)],
+                "firstWavFramePosition": str(source_start + phase), "sourceSampleBits": width * 8,
+            }
     report = {"channelId": channel_id, "audioRegionIds": rendered_ids, "timelineStartFrame": timeline_start,
               "timelineEndFrame": timeline_end, "nativePlan" if device_free else "gainPlan": plan} | tap
+    if report_spans:
+        report |= {"clipSpans": list(clip_spans.values()), "uncoveredTimelineFrameRanges": uncovered_frame_ranges(
+            timeline_start, timeline_end, [(start, end) for start, end, *_ in contributions])}
     return report, contributions, channel_levels, remaining_bytes
 
 
@@ -582,7 +607,7 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
     project = open_preview_project(archive)
     report, contributions, levels, _ = prepare_audio_track_gain(
         project, lane_id, channel_id, source_ticks, post_fader=post_fader, send_id=send_id,
-        send_bus_id=send_bus_id, native_rate=native_rate)
+        send_bus_id=send_bus_id, native_rate=native_rate, report_spans=destination is None)
     result = write_gain_audio(library, destination, track_render_plan(report), report["timelineStartFrame"], 3,
                               contributions, channel_levels=levels)
     return report | (result if destination is None else {"audioResult": result})
@@ -609,7 +634,7 @@ def audio_track_grid(report):
 
 
 def prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, remaining_bytes, *,
-                    post_fader=False, bus_gain_lane=None, upstream_grid=None, native_rate=None):
+                    post_fader=False, bus_gain_lane=None, upstream_grid=None, native_rate=None, report_spans=False):
     sends = dict(sources)
     direct = dict(direct_sources)
     if (not (sends or direct) and upstream_grid is None) or len(sends) != len(sources) or len(direct) != len(direct_sources):
@@ -620,7 +645,8 @@ def prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, rema
     for channel_id, lane_id in (sends | direct).items():
         report, contributions, levels, remaining_bytes = prepare_audio_track_gain(
             project, lane_id, channel_id, source_ticks, send_bus_id=bus_id if channel_id in sends else None,
-            direct_bus_id=bus_id if channel_id in direct else None, max_input_bytes=remaining_bytes, native_rate=native_rate)
+            direct_bus_id=bus_id if channel_id in direct else None, max_input_bytes=remaining_bytes,
+            native_rate=native_rate, report_spans=report_spans)
         tracks.append((report, contributions, levels))
     grid = upstream_grid
     for report, _, _ in tracks:
@@ -742,7 +768,8 @@ def render_multi_source_bus(archive, bus_id, sources, library, destination, sour
                             native_rate=None):
     project = open_preview_project(archive)
     bus, _ = prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, LIMITS.max_expanded_bytes,
-                             post_fader=post_fader or master_output, bus_gain_lane=bus_gain_lane, native_rate=native_rate)
+                             post_fader=post_fader or master_output, bus_gain_lane=bus_gain_lane, native_rate=native_rate,
+                             report_spans=destination is None)
     master_levels, master_report = (prepare_master_levels(project, [bus], bus[1], source_ticks, master_gain_lane)
                                     if master_output else (None, {}))
     return bus[0] | master_report | write_mixer_outputs(
@@ -799,7 +826,8 @@ def render_master_mix(archive, sources, direct_sources, gain_lanes, library, des
         bus, remaining_bytes = prepare_bus_mix(project, bus_id, **group, source_ticks=source_ticks,
                                                remaining_bytes=remaining_bytes, post_fader=True,
                                                upstream_grid=grid if children[bus_id] else None,
-                                               bus_gain_lane=bus_gains.get(bus_id), native_rate=native_rate)
+                                               bus_gain_lane=bus_gains.get(bus_id), native_rate=native_rate,
+                                               report_spans=destination is None)
         if grid is not None and bus[1] != grid:
             raise ValueError("All Buses must share the same Score frame grid and channel width.")
         grid = bus[1]
@@ -818,7 +846,8 @@ def render_master_mix(archive, sources, direct_sources, gain_lanes, library, des
         if channel.get("outputChannelId") != master["id"]:
             raise ValueError("The selected Audio Track must route directly to the master channel.")
         report, contributions, levels, remaining_bytes = prepare_audio_track_gain(
-            project, lane_id, channel_id, source_ticks, post_fader=True, max_input_bytes=remaining_bytes, native_rate=native_rate)
+            project, lane_id, channel_id, source_ticks, post_fader=True, max_input_bytes=remaining_bytes,
+            native_rate=native_rate, report_spans=destination is None)
         track_grid = audio_track_grid(report)
         if grid is not None and track_grid != grid:
             raise ValueError("All Master routes must share the same Score frame grid and channel width.")

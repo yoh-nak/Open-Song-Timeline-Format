@@ -714,6 +714,12 @@ def check_audio_track_gain(library, directory, lane):
     report = json.loads(subprocess.check_output(command("recording-track", 0, 42, output), timeout=40))
     assert report["audioRegionIds"] == ["recording-track-clip", "overlap", "after-gap"]
     assert (report["timelineStartFrame"], report["timelineEndFrame"]) == (0, 2250)
+    assert "clipSpans" not in report
+    full_plan = json.loads(subprocess.check_output([*command("recording-track", 0, 42, output)[:-2], "--check-mix"], timeout=40))
+    assert full_plan["uncoveredTimelineFrameRanges"] == [[0, 375], [1500, 1875]]
+    silent_plan = json.loads(subprocess.check_output([*command("recording-track", 28, 35, output)[:-2], "--check-mix"], timeout=40))
+    assert silent_plan["uncoveredTimelineFrameRanges"] == [[1500, 1875]] and not silent_plan["audioRegionIds"]
+    assert silent_plan["clipSpans"] == [{"audioRegionId": "muted-on-track", "sourceAssetId": "recording", "state": "muted"}]
     observed = samples(output, 2250)
     for frame in range(2250):
         tick = Fraction(frame * 7, 375)
@@ -1334,6 +1340,19 @@ def check_multi_source_bus(library, directory, lane):
     bus_plan = json.loads(subprocess.check_output([*production_base, "--bus-mix-id", "parallel-bus", "--bus-source",
                                                   "other-track", "-", "--post-fader", "--check-mix"], timeout=40))
     assert bus_plan["plannedAudio"] == preflight["plannedAudio"] and bus_plan["tapPoint"] == "busOutput"
+    assert preflight["directSources"][0]["clipSpans"] == bus_plan["sources"][0]["clipSpans"] == direct_plan["clipSpans"]
+    assert direct_plan["uncoveredTimelineFrameRanges"] == [[429, 3986]]
+    assert direct_plan["clipSpans"] == [
+        {"audioRegionId": "other-track-clip", "sourceAssetId": "recording", "state": "included",
+         "timelineFrameRange": [54, 429], "wavFrameRange": [3, 378], "firstWavFramePosition": "24/7", "sourceSampleBits": 16},
+        {"audioRegionId": "other-track-late-clip", "sourceAssetId": "recording", "state": "included",
+         "timelineFrameRange": [3986, 4329], "wavFrameRange": [3, 347], "firstWavFramePosition": "23/7", "sourceSampleBits": 16},
+    ]
+    selected_plan = json.loads(subprocess.check_output([*production_base[:-2], "3", "8", "-", "--audio-track-id", "other-track",
+                                                        "--check-mix"], timeout=40))
+    selected_span, = selected_plan["clipSpans"]
+    assert selected_span["timelineFrameRange"] == [161, 386] and selected_span["wavFrameRange"] == [110, 336]
+    assert selected_span["firstWavFramePosition"] == "773/7" and not selected_plan["uncoveredTimelineFrameRanges"]
 
     processed_project = [sys.executable, script, master_device, "--source-ticks", "1", "100"]
     processed_route = ["--bus-mix-id", "cue-bus", "--bus-direct-source", "recording-track", lane,
@@ -1354,7 +1373,7 @@ def check_multi_source_bus(library, directory, lane):
         result = subprocess.run(arguments, capture_output=True, timeout=40)
         assert result.returncode and message in result.stderr and not rejected.exists(), result
     assert production_only.read_bytes() == original
-    print("Mixer preflight matched the rendered frame grid, initialized three selected gain devices, and rejected invalid render arguments without writing.")
+    print("Mixer preflight matched the frame grid, fractional WAV crop, and uncovered intervals without writing audio.")
 
 
 def check(library, inspector):
