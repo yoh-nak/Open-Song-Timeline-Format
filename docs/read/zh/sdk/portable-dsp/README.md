@@ -1238,6 +1238,13 @@ python -S examples/c-api/portable_dsp_compare_sidechain_measurements.py ./linux 
 
 `producer.json` 记录 Git 提交、操作系统、CPU 架构，以及安装的 DSP 库和 WAV 检查工具的 SHA-256。CI 核对各份结果报告的提交是否一致，并确认 Linux、Windows 和 macOS 各有一份结果。
 
+通过 `--require-producer-library` 指定 `producer.json`，即可在加载重放库前验证其字节数和 SHA-256。库文件可改名或移动。
+
+```sh
+python -S examples/c-api/portable_dsp_wav_identity.py ./capture/fixed.json ./capture \
+  --replay-library LIBRARY --require-producer-library ./capture/producer.json
+```
+
 测量侧链处理时添加 `--sidechain key.wav`。如需测量按帧指定的曲线，再添加 `--curve-plan plan.json`。使用 `--frames-per-window 1` 可以查看阈值和压缩比改变的确切样本。报告包含检测文件名、提交的曲线以及处理前后的峰值和 RMS。
 
 比较两个文件中的同一帧范围。WAV 在测量前已写出。如果测量失败，仍可按指定的输出文件名打开 WAV。

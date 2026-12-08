@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再レンダーに使うライブラリを測定時の記録と照合する
+
+保存済みレポートを再レンダーする前に、ライブラリのバイト数とSHA-256を記録と照合するオプションを追加した。Windowsで名前を変えた同じDLLは3件の測定を再現でき、同じサイズで1バイトだけ変えたDLLは読み込み前に拒否された。正式リリースは保留。
+
 ## サイドチェイン検証に使用したコミットとバイナリを記録する
 
 CIのサイドチェイン成果物にGitコミット、OS、CPUアーキテクチャ、使用した2つのバイナリのSHA-256を記録するようにした。Windowsで実ファイルから求めたハッシュと一致し、異なるコミット、OSの重複、不正な識別情報を照合時に拒否した。正式リリースは保留。

@@ -1238,6 +1238,13 @@ python -S examples/c-api/portable_dsp_compare_sidechain_measurements.py ./linux 
 
 `producer.json` にはGitコミット、OS、CPUアーキテクチャ、使用したDSPライブラリとWAV検査ツールのSHA-256を記録します。CIの照合では、すべての成果物が同じコミットを報告し、Linux・Windows・macOSの結果が各1件ずつあることを確認します。
 
+`--require-producer-library` に `producer.json` のパスを渡すと、再レンダー用ライブラリを読み込む前に、バイト数とSHA-256が記録と一致するか検証します。ライブラリの名前や配置場所を変更しても照合できます。
+
+```sh
+python -S examples/c-api/portable_dsp_wav_identity.py ./capture/fixed.json ./capture \
+  --replay-library LIBRARY --require-producer-library ./capture/producer.json
+```
+
 サイドチェインを測る場合は `--sidechain key.wav` を追加します。フレーム位置を指定した設定変更も測るには `--curve-plan plan.json` を加えます。`--frames-per-window 1` を指定すると、しきい値とレシオが変わるサンプルを確認できます。レポートには検出用WAV名、渡した設定変更、処理対象の前後のピークとRMSが入ります。
 
 元と出力の同じフレーム範囲を比較します。出力WAVは測定の前に完成します。測定に失敗した場合も、指定した名前で出力WAVを開けます。

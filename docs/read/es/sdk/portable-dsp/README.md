@@ -1238,6 +1238,13 @@ Los artefactos actuales de CI también contienen `pcm24-automation/`. Usa `--req
 
 El registro `producer.json` incluye el commit de Git, la plataforma, la arquitectura y el SHA-256 de la biblioteca DSP instalada y del inspector WAV. La comparación de CI verifica que cada captura declare el commit del trabajo y que estén representados Linux, Windows y macOS.
 
+Añade `--require-producer-library` con la ruta a `producer.json` para comprobar el tamaño y SHA-256 de la biblioteca antes de cargarla. La biblioteca se puede renombrar o mover.
+
+```sh
+python -S examples/c-api/portable_dsp_wav_identity.py ./capture/fixed.json ./capture \
+  --replay-library LIBRARY --require-producer-library ./capture/producer.json
+```
+
 Para medir la cadena lateral, añade `--sidechain key.wav`. Añade `--curve-plan plan.json` para medir una curva definida por fotogramas. Usa `--frames-per-window 1` para ver la muestra exacta donde cambian el umbral y la relación. El informe incluye el nombre del detector, el plan enviado y los picos y el RMS antes y después del procesamiento.
 
 La comparación cubre el mismo intervalo de fotogramas en ambos archivos. La exportación termina antes de la medición. Si falla la medición, el WAV exportado sigue disponible con el nombre indicado.

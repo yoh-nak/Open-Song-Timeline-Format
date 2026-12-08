@@ -1,11 +1,21 @@
 {
+  "portableDspSidechainReplayProducerLibrary": {
+    "status": "recorded-native-library-identity-verified-before-windows-replay",
+    "branch": "develop",
+    "baseCommit": "3901653a399989dc49cc83805048ecf97c28f180",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
+    "verification": "A renamed Windows MSVC DLL reproduced the retained fixed and automated PCM16 outputs and the 8201-frame PCM24 output using the recorded library hash and byte length. A same-size copy with one altered byte was rejected before native loading. The Windows DLL reproduced the Linux fixed output in ordinary replay but was rejected when compared with the Linux producer's library identity. CI now requests the recorded library for its retained short and long replays.",
+    "pending": "Hosted library-identity replay, macOS scheduling, and independent DAW testing remain pending. Formal release held.",
+    "next": "Read the WAV jobs for verifiedProducerLibrary and independently compare the next producer-bearing Linux and Windows artifacts. Check the macOS job before claiming the three-platform result."
+  },
   "portableDspSidechainProducerProvenance": {
     "status": "producer-metadata-recording-and-negative-checks-verified-on-windows",
     "branch": "develop",
     "baseCommit": "103cf9e9ac4f4ee49cd55a54419c63ad27ba4eba",
     "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
     "verification": "Local Windows records for a native replay fixture matched independent hashes and byte lengths of the installed MSVC library and WAV inspector. The comparison rejected a mixed source commit, a duplicate Windows capture in a required Linux/Windows set, an invalid binary hash and a missing required producer. Older captures still pass without requiring producer metadata.",
-    "pending": "Hosted producer artifacts, macOS scheduling and independent DAW testing remain pending. Formal release held.",
+    "hostedVerification": "Downloaded Linux artifact 16160997401 and Windows artifact 16162027696 from run 48046932072 after the Linux standalone and Windows WAV jobs passed. Python -S independently verified both producer records for checkout 3901653a399989dc49cc83805048ecf97c28f180, the distinct native binary identities and the matching short and PCM24 automation captures.",
+    "pending": "macOS was queued. Independent DAW testing remains pending. Formal release held.",
     "next": "Inspect the hosted WAV artifacts for their producer metadata and independently compare the new PCM24 captures from successful platform jobs."
   },
   "portableDspPcm24SidechainPlatformEvidence": {

@@ -1007,11 +1007,17 @@ jobs:
       - name: Verify retained sidechain measurement files
         run: |
           work="$RUNNER_TEMP/portable-dsp"
+          evidence="$work/sidechain-evidence"
+          library="$work/c-abi-install/lib/libportable_dsp_c.so"
           for report in fixed automated; do
-            python -S "$work/c-consumer/portable_dsp_wav_identity.py" --replay-library "$work/c-abi-install/lib/libportable_dsp_c.so" \
+            python -S "$work/c-consumer/portable_dsp_wav_identity.py" --replay-library "$library" \
+              --require-producer-library "$evidence/producer.json" \
               --replay-block-frames 1 --replay-block-frames 2 \
-              "$work/sidechain-evidence/$report.json" "$work/sidechain-evidence"
+              "$evidence/$report.json" "$evidence"
           done
+          python -S "$work/c-consumer/portable_dsp_wav_identity.py" --replay-library "$library" \
+            --require-producer-library "$evidence/producer.json" --replay-block-frames 257 --replay-block-frames 4096 \
+            "$evidence/pcm24-automation/block-boundary-report.json" "$evidence/pcm24-automation"
           python -S "$work/c-consumer/portable_dsp_compare_sidechain_measurements.py" \
             --require-pcm24-automation --require-source-commit "$GITHUB_SHA" "$work/sidechain-evidence"
       - uses: actions/upload-artifact@v4
@@ -1221,10 +1227,16 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           $directory = Join-Path $env:RUNNER_TEMP 'portable-dsp-wav/sidechain-evidence'
           $library = Join-Path $env:RUNNER_TEMP "portable-dsp-wav/installed Portable DSP/$env:PORTABLE_DSP_LIBRARY"
+          $producer = Join-Path $directory 'producer.json'
           foreach ($report in @('fixed', 'automated')) {
             python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py --replay-library $library `
+              --require-producer-library $producer `
               --replay-block-frames 1 --replay-block-frames 2 (Join-Path $directory "$report.json") $directory
           }
+          $automation = Join-Path $directory 'pcm24-automation'
+          python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py --replay-library $library `
+            --require-producer-library $producer --replay-block-frames 257 --replay-block-frames 4096 `
+            (Join-Path $automation 'block-boundary-report.json') $automation
           python -S sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py `
             --require-pcm24-automation --require-source-commit $env:GITHUB_SHA $directory
       - uses: actions/upload-artifact@v4

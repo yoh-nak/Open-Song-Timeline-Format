@@ -1,4 +1,6 @@
 {
+  "再レンダーに使うライブラリを測定時の記録と照合する": "Check the replay library against its recorded fingerprint",
+  "保存済みレポートを再レンダーする前に、ライブラリのバイト数とSHA-256を記録と照合するオプションを追加した。Windowsで名前を変えた同じDLLは3件の測定を再現でき、同じサイズで1バイトだけ変えたDLLは読み込み前に拒否された。正式リリースは保留。": "Added an option to verify the library's byte length and SHA-256 before re-rendering a saved report. A renamed copy of the same DLL reproduced three Windows measurements. The verifier rejected an equal-size DLL with one changed byte before loading it. Formal release held.",
   "サイドチェイン検証に使用したコミットとバイナリを記録する": "Record the Git commit and binaries used for sidechain verification",
   "CIのサイドチェイン成果物にGitコミット、OS、CPUアーキテクチャ、使用した2つのバイナリのSHA-256を記録するようにした。Windowsで実ファイルから求めたハッシュと一致し、異なるコミット、OSの重複、不正な識別情報を照合時に拒否した。正式リリースは保留。": "CI sidechain artifacts now record the Git commit, platform, CPU architecture and SHA-256 of both native binaries. The hashes matched the Windows files independently. Comparison rejected a different commit, duplicate platform and invalid identity. Formal release held.",
   "長いPCM24サイドチェイン測定も環境間で照合する": "Compare long PCM24 sidechain measurements across platforms",

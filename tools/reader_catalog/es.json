@@ -1,4 +1,6 @@
 {
+  "再レンダーに使うライブラリを測定時の記録と照合する": "Cotejar la biblioteca de repetición con su huella registrada",
+  "保存済みレポートを再レンダーする前に、ライブラリのバイト数とSHA-256を記録と照合するオプションを追加した。Windowsで名前を変えた同じDLLは3件の測定を再現でき、同じサイズで1バイトだけ変えたDLLは読み込み前に拒否された。正式リリースは保留。": "Se añadió una opción para verificar el tamaño y SHA-256 de la biblioteca antes de volver a renderizar un informe guardado. La misma DLL con otro nombre reprodujo tres mediciones en Windows. Se rechazó antes de cargar una DLL del mismo tamaño con un byte modificado. La publicación formal sigue en pausa.",
   "サイドチェイン検証に使用したコミットとバイナリを記録する": "Registrar el commit y los binarios usados en la verificación de cadena lateral",
   "CIのサイドチェイン成果物にGitコミット、OS、CPUアーキテクチャ、使用した2つのバイナリのSHA-256を記録するようにした。Windowsで実ファイルから求めたハッシュと一致し、異なるコミット、OSの重複、不正な識別情報を照合時に拒否した。正式リリースは保留。": "Los artefactos de cadena lateral de CI registran el commit de Git, la plataforma, la arquitectura y el SHA-256 de los dos binarios nativos. Los hashes coincidieron con los archivos de Windows y la comparación rechazó otro commit, una plataforma duplicada y una identidad inválida. La publicación formal sigue en pausa.",
   "長いPCM24サイドチェイン測定も環境間で照合する": "Comparar mediciones largas de cadena lateral PCM24 entre plataformas",

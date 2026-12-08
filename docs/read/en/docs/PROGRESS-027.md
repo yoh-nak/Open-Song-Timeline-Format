@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2623
+[All entries](PROGRESS.md) · 2601–2624
+
+<a id="再レンダーに使うライブラリを測定時の記録と照合する"></a>
+## Check the replay library against its recorded fingerprint
+
+Added an option to verify the library's byte length and SHA-256 before re-rendering a saved report. A renamed copy of the same DLL reproduced three Windows measurements. The verifier rejected an equal-size DLL with one changed byte before loading it. Formal release held.
 
 <a id="サイドチェイン検証に使用したコミットとバイナリを記録する"></a>
 ## Record the Git commit and binaries used for sidechain verification

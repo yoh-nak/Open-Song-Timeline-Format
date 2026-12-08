@@ -9,7 +9,7 @@ import re
 import struct
 import wave
 
-from portable_dsp_wav_identity import read_measurement_json, verify_sidechain_levels, verify_sidechain_wavs
+from portable_dsp_wav_identity import read_measurement_json, read_sidechain_producer, verify_sidechain_levels, verify_sidechain_wavs
 
 
 def _read_pcm16(path, channels):
@@ -51,26 +51,6 @@ def _read_pcm24_automation(directory):
     return {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **replay}
 
 
-def _read_producer(path):
-    producer = read_measurement_json(path)
-    if (not isinstance(producer, dict) or type(producer.get("version")) is not int or producer["version"] != 1
-            or not isinstance(producer.get("sourceCommit"), str)
-            or not re.fullmatch("[0-9a-f]{40}", producer["sourceCommit"])
-            or any(not isinstance(producer.get(field), str) or not producer[field]
-                   for field in ("platform", "architecture"))):
-        raise ValueError("Invalid sidechain producer metadata.")
-    binaries = producer.get("binaries")
-    if not isinstance(binaries, dict) or binaries.keys() != {"library", "inspector"}:
-        raise ValueError("Expected a producer identity for the library and WAV inspector.")
-    for record in binaries.values():
-        if (not isinstance(record, dict) or not isinstance(record.get("name"), str) or not record["name"]
-                or any(character in record["name"] for character in "/\\:")
-                or type(record.get("byteLength")) is not int or record["byteLength"] < 1
-                or not isinstance(record.get("sha256"), str) or not re.fullmatch("[0-9a-f]{64}", record["sha256"])):
-            raise ValueError("Invalid native binary identity in sidechain producer metadata.")
-    return producer
-
-
 def read_capture(directory, *, require_pcm24_automation=False):
     plan_path = directory / "curve.json"
     plan = read_measurement_json(plan_path)
@@ -107,7 +87,7 @@ def read_capture(directory, *, require_pcm24_automation=False):
         summary["pcm24Automation"] = _read_pcm24_automation(pcm24)
     producer = directory / "producer.json"
     if producer.exists():
-        summary["producer"] = _read_producer(producer)
+        summary["producer"] = read_sidechain_producer(producer)
     return summary
 
 

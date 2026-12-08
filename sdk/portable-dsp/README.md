@@ -1183,6 +1183,13 @@ Current CI artifacts also contain `pcm24-automation/`. Use `--require-pcm24-auto
 
 The `producer.json` record includes the Git commit, platform, architecture and SHA-256 of the installed DSP library and WAV inspector. The CI comparison checks that every capture reports the checkout commit and that Linux, Windows and macOS are each represented.
 
+Add `--require-producer-library` with the path to `producer.json` to check the replay library's byte length and SHA-256 before loading it. The library can be renamed or moved.
+
+```sh
+python -S examples/c-api/portable_dsp_wav_identity.py ./capture/fixed.json ./capture \
+  --replay-library LIBRARY --require-producer-library ./capture/producer.json
+```
+
 For a sidechain measurement, add `--sidechain key.wav`. Add `--curve-plan plan.json` to measure a frame-addressed curve. Use `--frames-per-window 1` to see the exact sample where the threshold and ratio change. The report records the detector name and the submitted curve plan alongside the program's before-and-after peaks and RMS.
 
 The comparison uses the same source frame range on the two files. Export completes before measurement. If measurement fails, the exported WAV is available by its requested output name.

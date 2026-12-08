@@ -45,22 +45,31 @@ def check_measurement_stamp(path, expected):
         raise RuntimeError(f"The WAV changed during the sidechain measurement: {path.name}")
 
 
-def wav_snapshot(path):
+def _file_snapshot(path, kind):
     stamp = source_stamp(path)
     if stamp is None:
-        raise ValueError(f"Expected a regular WAV in the configured audio directory: {path.name}")
+        raise ValueError(f"Expected a regular {kind}: {path.name}")
     digest = sha256()
-    with path.open("rb") as wav:
+    with path.open("rb") as stream:
         # Some Windows runtimes report different device IDs for stat and fstat.
-        opened = _regular_file_stamp(os.fstat(wav.fileno()))
+        opened = _regular_file_stamp(os.fstat(stream.fileno()))
         if opened is None or opened[2] != stamp[2]:
-            raise RuntimeError(f"The WAV changed before hashing: {path.name}")
-        for chunk in iter(lambda: wav.read(1024 * 1024), b""):
+            raise RuntimeError(f"The {kind} changed before hashing: {path.name}")
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
-        if _regular_file_stamp(os.fstat(wav.fileno())) != opened:
-            raise RuntimeError(f"The WAV changed while hashing: {path.name}")
-    check_measurement_stamp(path, stamp)
+        if _regular_file_stamp(os.fstat(stream.fileno())) != opened:
+            raise RuntimeError(f"The {kind} changed while hashing: {path.name}")
+    if source_stamp(path) != stamp:
+        raise RuntimeError(f"The {kind} changed during hashing: {path.name}")
     return stamp, {"name": path.name, "byteLength": stamp[2], "sha256": digest.hexdigest()}
+
+
+def wav_snapshot(path):
+    return _file_snapshot(path, "WAV")
+
+
+def native_binary_identity(path):
+    return _file_snapshot(path.resolve(strict=True), "native binary")[1]
 
 
 def _unique_object(pairs):
@@ -75,6 +84,26 @@ def _unique_object(pairs):
 def read_measurement_json(path):
     with path.open(encoding="utf-8-sig") as source:
         return json.load(source, object_pairs_hook=_unique_object)
+
+
+def read_sidechain_producer(path):
+    producer = read_measurement_json(path)
+    if (not isinstance(producer, dict) or type(producer.get("version")) is not int or producer["version"] != 1
+            or not isinstance(producer.get("sourceCommit"), str)
+            or not re.fullmatch("[0-9a-f]{40}", producer["sourceCommit"])
+            or any(not isinstance(producer.get(field), str) or not producer[field]
+                   for field in ("platform", "architecture"))):
+        raise ValueError("Invalid sidechain producer metadata.")
+    binaries = producer.get("binaries")
+    if not isinstance(binaries, dict) or binaries.keys() != {"library", "inspector"}:
+        raise ValueError("Expected a producer identity for the library and WAV inspector.")
+    for record in binaries.values():
+        if (not isinstance(record, dict) or not isinstance(record.get("name"), str) or not record["name"]
+                or any(character in record["name"] for character in "/\\:")
+                or type(record.get("byteLength")) is not int or record["byteLength"] < 1
+                or not isinstance(record.get("sha256"), str) or not re.fullmatch("[0-9a-f]{64}", record["sha256"])):
+            raise ValueError("Invalid native binary identity in sidechain producer metadata.")
+    return producer
 
 
 def verify_sidechain_wavs(report, directory):
@@ -258,11 +287,15 @@ def main():
     parser.add_argument("--verify-levels", action="store_true", help="Also recompute the reported peak and RMS windows")
     parser.add_argument("--replay-library", type=Path,
                         help="Recreate the output with this installed Portable DSP C library and check its bytes")
+    parser.add_argument("--require-producer-library", type=Path, metavar="PRODUCER_JSON",
+                        help="Require the replay library to match the binary hash in this producer record")
     parser.add_argument("--replay-block-frames", type=int, action="append",
                         help="Replay with this block length; repeat to test multiple lengths")
     args = parser.parse_args()
     if args.replay_block_frames and (args.replay_library is None or min(args.replay_block_frames) < 1):
         parser.error("--replay-block-frames requires --replay-library and a positive frame count.")
+    if args.require_producer_library and args.replay_library is None:
+        parser.error("--require-producer-library requires --replay-library.")
     try:
         report = read_measurement_json(args.report)
         identities = verify_sidechain_wavs(report, args.audio_directory)
@@ -270,9 +303,16 @@ def main():
         if args.verify_levels or args.replay_library is not None:
             result["verifiedLevels"] = verify_sidechain_levels(report, args.audio_directory, identities)
         if args.replay_library is not None:
+            library = args.replay_library.resolve(strict=True)
+            if args.require_producer_library:
+                expected = read_sidechain_producer(args.require_producer_library)["binaries"]["library"]
+                actual = native_binary_identity(library)
+                if any(actual[field] != expected[field] for field in ("byteLength", "sha256")):
+                    raise ValueError("The replay library does not match the recorded producer library.")
+                result["verifiedProducerLibrary"] = actual
             for block_frames in args.replay_block_frames or (DEFAULT_BLOCK_FRAMES,):
                 result["replayedOutput"] = replay_sidechain_output(
-                    report, args.audio_directory, identities, args.replay_library, block_frames=block_frames,
+                    report, args.audio_directory, identities, library, block_frames=block_frames,
                 )
             if args.replay_block_frames:
                 result["replayBlockFrames"] = args.replay_block_frames

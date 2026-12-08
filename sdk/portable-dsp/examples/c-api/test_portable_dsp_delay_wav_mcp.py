@@ -25,19 +25,14 @@ from jsonschema import Draft202012Validator
 import portable_dsp_delay_inspect_mcp as comparison_client
 from portable_dsp_native import load_library
 from portable_dsp_sidechain_fixture import write_sidechain_fixture
+from portable_dsp_wav_identity import native_binary_identity
 
 
 def record_sidechain_producer(directory, source_commit, library, inspector):
-    binaries = {}
-    for role, path in (("library", library), ("inspector", inspector)):
-        digest = sha256()
-        with path.open("rb") as source:
-            for chunk in iter(lambda: source.read(1024 * 1024), b""):
-                digest.update(chunk)
-            binaries[role] = {"name": path.name, "byteLength": source.tell(), "sha256": digest.hexdigest()}
     producer = {
         "version": 1, "sourceCommit": source_commit, "platform": platform.system(),
-        "architecture": platform.machine(), "binaries": binaries,
+        "architecture": platform.machine(),
+        "binaries": {"library": native_binary_identity(library), "inspector": native_binary_identity(inspector)},
     }
     (directory / "producer.json").write_text(json.dumps(producer, indent=2) + "\n", encoding="utf-8")
 

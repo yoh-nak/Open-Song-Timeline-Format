@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2623
+[Todos los registros](PROGRESS.md) · 2601–2624
+
+<a id="再レンダーに使うライブラリを測定時の記録と照合する"></a>
+## Cotejar la biblioteca de repetición con su huella registrada
+
+Se añadió una opción para verificar el tamaño y SHA-256 de la biblioteca antes de volver a renderizar un informe guardado. La misma DLL con otro nombre reprodujo tres mediciones en Windows. Se rechazó antes de cargar una DLL del mismo tamaño con un byte modificado. La publicación formal sigue en pausa.
 
 <a id="サイドチェイン検証に使用したコミットとバイナリを記録する"></a>
 ## Registrar el commit y los binarios usados en la verificación de cadena lateral
