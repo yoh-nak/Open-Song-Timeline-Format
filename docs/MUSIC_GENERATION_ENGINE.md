@@ -689,6 +689,12 @@ Use `--list-mixer-routes` before choosing a preview. The JSON lists saved output
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --list-mixer-routes
 ```
 
+To validate the selected interval before writing audio, replace `--output-wav FILE` in a Track, Bus or Master preview with `--check-mix`. It checks the same clip placements, PCM crops, rate, channel width and routes as the render. If the mix uses gain devices, supply the same library so the check can initialize them. The JSON reports the planned frames and device count. Processing blocks and writing a WAV happen during the render.
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --check-mix
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

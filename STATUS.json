@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewPreflight": {
+    "status": "interval-and-mixer-preflight-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "2f893a36e5299baec63e2c656c4295f07c04a2b8",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "Windows preflight matched the 4275-frame stereo PCM24 render grid for Track, Bus and Master selections without creating a WAV. A processed Bus-to-master route initialized three saved gain devices without processing audio. Invalid ranges, source rates and missing libraries were rejected. A mono-master witness rejected a stereo route in both preflight and render. All five standalone gain-plan WAV tests and the localized reader link check passed.",
+    "priorCI": "Run 47994690059 was queued at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. Preflight validates preparation and device initialization. Formal release held.",
+    "next": "Report the checked per-clip PCM source and timeline spans in preflight so callers can inspect why a selected route is silent or starts late."
+  },
   "savedMixerRouteInventory": {
     "status": "mixer-route-inventory-and-render-parity-verified-on-windows",
     "branch": "develop",

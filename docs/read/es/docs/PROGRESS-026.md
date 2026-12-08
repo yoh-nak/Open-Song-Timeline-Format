@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2575
+[Todos los registros](PROGRESS.md) · 2501–2576
+
+<a id="書き出す区間とミックスを事前に検証する"></a>
+## Validar el intervalo y la mezcla antes de exportar
+
+La preparación coincide con la escucha e informa en JSON de los fotogramas previstos y los dispositivos de ganancia inicializados. Comprueba los recortes PCM y las rutas antes de exportar el WAV. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="試聴前に保存済みのミキサー経路を確認する"></a>
 ## Consultar las rutas guardadas antes de la escucha

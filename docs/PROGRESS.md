@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 書き出す区間とミックスを事前に検証する
+
+試聴と同じ入力の準備を行い、予定フレーム数と初期化したゲインデバイス数をJSONで返す。WAVを書き出す前に、PCM範囲やミキサーの経路を確認できる。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## 試聴前に保存済みのミキサー経路を確認する
 
 保存済みの出力先、センド、ゲインレーンと、選択に使えるマスター経路をJSONで読み取れる。クリップとサンプル位置の検証は書き出し時に行う。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

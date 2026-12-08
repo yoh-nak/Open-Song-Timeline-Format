@@ -63,7 +63,7 @@ class _GainPlanStream:
         self.position = end
 
 
-def prepare_gain_plan_stream(library_path, plan):
+def prepare_gain_plan_stream(library_path, plan, *, initialize_only=False):
     """Prepare a frame-addressed processor shared by the example WAV writers."""
     initial, events = _parse_plan(plan)
     expected_frames = _frame_count(plan["frames"]) if "frames" in plan else None
@@ -75,13 +75,18 @@ def prepare_gain_plan_stream(library_path, plan):
     def prepare(*, sample_rate_hz, max_block_frames, channels):
         if plan.get("sampleRateHz", sample_rate_hz) != sample_rate_hz or plan.get("channels", channels) != channels:
             raise ValueError("The gain plan sample rate or channel count does not match the input WAV.")
+        final_event_end = events[-1].frame_offset + max(1, events[-1].ramp_frames) if events else 0
+        if initialize_only and expected_frames is not None and final_event_end > expected_frames:
+            raise ValueError("The final gain event and its ramp must finish inside the input WAV.")
         with GainSmoother(library_path, max_block_frames=max_block_frames, channels=channels,
                           max_events=min(len(events), max_block_frames), initial_gain=initial) as processor:
             stream = _GainPlanStream(processor, channels, events)
             yield stream
+            if initialize_only:
+                return
             if expected_frames is not None and stream.position != expected_frames:
                 raise ValueError("The gain plan frame count does not match the input WAV.")
-            if events and events[-1].frame_offset + max(1, events[-1].ramp_frames) > stream.position:
+            if final_event_end > stream.position:
                 raise ValueError("The final gain event and its ramp must finish inside the input WAV.")
 
     return prepare

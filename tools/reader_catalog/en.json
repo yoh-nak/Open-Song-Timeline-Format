@@ -1,4 +1,6 @@
 {
+  "書き出す区間とミックスを事前に検証する": "Validate the selected interval and mix before exporting",
+  "試聴と同じ入力の準備を行い、予定フレーム数と初期化したゲインデバイス数をJSONで返す。WAVを書き出す前に、PCM範囲やミキサーの経路を確認できる。": "Preparation matches the audition and reports planned frames and the number of initialized gain devices in JSON. It checks PCM crops and mixer routes before WAV export.",
   "保存済みの出力先、センド、ゲインレーンと、選択に使えるマスター経路をJSONで読み取れる。クリップとサンプル位置の検証は書き出し時に行う。": "The inspection reads saved destinations, Sends, gain lanes and selectable master routes as JSON. Clips and sample positions are checked at render time.",
   "試聴前に保存済みのミキサー経路を確認する": "Inspect saved mixer routes before previewing",
   "Production Sessionのミックスをライブラリなしで書き出す": "Export a Production Session mix without a shared library",

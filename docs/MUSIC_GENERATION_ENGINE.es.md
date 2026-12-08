@@ -666,6 +666,12 @@ Usa `--list-mixer-routes` antes de elegir la escucha. El JSON enumera las salida
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --list-mixer-routes
 ```
 
+Para validar el intervalo, sustituye `--output-wav FILE` por `--check-mix` al escuchar una pista, bus o máster. Comprueba las mismas posiciones, recortes PCM, frecuencia, número de canales y rutas que la exportación. Si hay dispositivos de ganancia, indica la misma biblioteca para que se inicialicen. El JSON informa de los fotogramas previstos y del número de dispositivos. El procesamiento y la escritura del WAV ocurren al exportar.
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --check-mix
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

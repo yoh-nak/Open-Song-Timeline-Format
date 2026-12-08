@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2575
+[All entries](PROGRESS.md) · 2501–2576
+
+<a id="書き出す区間とミックスを事前に検証する"></a>
+## Validate the selected interval and mix before exporting
+
+Preparation matches the audition and reports planned frames and the number of initialized gain devices in JSON. It checks PCM crops and mixer routes before WAV export. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="試聴前に保存済みのミキサー経路を確認する"></a>
 ## Inspect saved mixer routes before previewing

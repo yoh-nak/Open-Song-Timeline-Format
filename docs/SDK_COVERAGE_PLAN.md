@@ -696,6 +696,8 @@ Device-free routes can also be previewed from a Production Session and audio ass
 
 Use `--list-mixer-routes` to inspect saved outputs, Sends, native source rates and candidate master routes without rendering. For each candidate path the report gives the source selection and saved mixer lane arguments. Time bounds and audio data are checked at render time. [Mixer preview guide](MUSIC_GENERATION_ENGINE.md#mix-sends-from-multiple-audio-tracks)
 
+Use `--check-mix` in place of a WAV destination to prepare a selected interval with the same clip, PCM crop and mixer checks used for rendering and initialize the selected gain devices. The report lists planned output frames and format before processing audio. [Mixer preview guide](MUSIC_GENERATION_ENGINE.md#mix-sends-from-multiple-audio-tracks)
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../examples/sdk/render-phrase-excerpt-mcp.py)

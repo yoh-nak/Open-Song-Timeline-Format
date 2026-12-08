@@ -1324,6 +1324,38 @@ def check_multi_source_bus(library, directory, lane):
     assert result.returncode and not rejected.exists(), result
     print("The mixer inventory reported native and nested DSP routes, and its selected arguments reproduced the master WAV byte for byte.")
 
+    preflight = json.loads(subprocess.check_output([*mix_options, "--check-mix"], timeout=40))
+    assert "audioResult" not in preflight and preflight["plannedAudio"] == report["audioResult"]
+    assert preflight["preflight"] == {"requiresLibrary": False, "preparedGainDevices": 0, "sourceTicks": [1, 100]}
+    assert [preflight[key] for key in ("timelineStartFrame", "timelineEndFrame")] == [54, 4329]
+    direct_plan = json.loads(subprocess.check_output([*production_base, "-", "--audio-track-id", "other-track",
+                                                      "--post-fader", "--check-mix"], timeout=40))
+    assert direct_plan["plannedAudio"] == preflight["plannedAudio"] and direct_plan["tapPoint"] == "postFader"
+    bus_plan = json.loads(subprocess.check_output([*production_base, "--bus-mix-id", "parallel-bus", "--bus-source",
+                                                  "other-track", "-", "--post-fader", "--check-mix"], timeout=40))
+    assert bus_plan["plannedAudio"] == preflight["plannedAudio"] and bus_plan["tapPoint"] == "busOutput"
+
+    processed_project = [sys.executable, script, master_device, "--source-ticks", "1", "100"]
+    processed_route = ["--bus-mix-id", "cue-bus", "--bus-direct-source", "recording-track", lane,
+                       "--bus-gain-lane", "cue-envelope", "--master-output", "--master-gain-lane", "master-envelope"]
+    plan = json.loads(subprocess.check_output([*processed_project, *processed_route, "--library", library,
+                                               "--check-mix"], timeout=40))
+    assert plan["preflight"] == {"requiresLibrary": True, "preparedGainDevices": 3, "sourceTicks": [1, 100]}
+    assert plan["plannedAudio"] == preflight["plannedAudio"] and len(plan["masterGainPlan"]["events"]) == 2
+    for arguments, message in (
+        ([*processed_project, *processed_route, "--check-mix"], b"--library is required"),
+        ([*processed_project, *processed_route, "--check-mix", "--library", str(directory / "missing.dll")], b"missing.dll"),
+        ([sys.executable, script, production_only, "--native-sample-rate", "44100", "-", "--audio-track-id",
+          "other-track", "--source-ticks", "1", "100", "--check-mix"], b"source sample rate"),
+        ([sys.executable, script, production_only, "--native-sample-rate", "48000", "-", "--audio-track-id",
+          "other-track", "--source-ticks", "100", "1", "--check-mix"], b"half-open Source Tick interval"),
+        ([*mix_options, "--check-mix", "--output-wav", rejected], b"not allowed"),
+    ):
+        result = subprocess.run(arguments, capture_output=True, timeout=40)
+        assert result.returncode and message in result.stderr and not rejected.exists(), result
+    assert production_only.read_bytes() == original
+    print("Mixer preflight matched the rendered frame grid, initialized three selected gain devices, and rejected invalid render arguments without writing.")
+
 
 def check(library, inspector):
     script = HERE / "plan-portable-gain.py"

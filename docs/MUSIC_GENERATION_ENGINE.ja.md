@@ -699,6 +699,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --list-mixer-routes
 ```
 
+オーディオトラック、バス、マスターの試聴で `--output-wav FILE` を `--check-mix` に替えると、指定区間を事前に検証できます。実際の書き出しと同じクリップ配置、PCM範囲、サンプルレート、チャンネル数、経路を確認します。ゲインデバイスがある場合は同じライブラリを指定し、初期化まで確認します。予定フレーム数とデバイス数はJSONで確認でき、音声処理とWAV作成は書き出し時に行います。
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --check-mix
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

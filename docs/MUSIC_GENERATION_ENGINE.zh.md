@@ -666,6 +666,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --list-mixer-routes
 ```
 
+要在写出前检查所选区间，请在轨道、总线或主控试听中用 `--check-mix` 替换 `--output-wav FILE`。它与渲染使用相同的片段位置、PCM 范围、采样率、声道数和路由检查。混音使用增益设备时，请指定相同的库以便检查初始化。JSON 返回计划帧数和设备数量，音频处理与 WAV 写入在渲染时完成。
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --check-mix
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

@@ -1,4 +1,7 @@
 {
+  "in place of a WAV destination to prepare a selected interval with the same clip, PCM crop and mixer checks used for rendering and initialize the selected gain devices. The report lists planned output frames and format before processing audio.": "取代 WAV 输出路径，使用与渲染一致的片段、PCM 范围和混音检查来准备所选区间，并初始化选定的增益设备。报告在音频处理前列出计划帧数与格式。",
+  "書き出す区間とミックスを事前に検証する": "导出前验证所选区间与混音",
+  "試聴と同じ入力の準備を行い、予定フレーム数と初期化したゲインデバイス数をJSONで返す。WAVを書き出す前に、PCM範囲やミキサーの経路を確認できる。": "准备步骤与试听相同，以 JSON 返回计划帧数和已初始化的增益设备数量。写出 WAV 前可核查 PCM 范围和混音路由。",
   "Mixer preview guide": "混音试听指南",
   "to inspect saved outputs, Sends, native source rates and candidate master routes without rendering. For each candidate path the report gives the source selection and saved mixer lane arguments. Time bounds and audio data are checked at render time.": "可在渲染前检查保存的输出、发送、源采样率和候选主控路由。每条路径给出输入选择和已保存混音轨道的参数。渲染时检查时间范围和音频数据。",
   "保存済みの出力先、センド、ゲインレーンと、選択に使えるマスター経路をJSONで読み取れる。クリップとサンプル位置の検証は書き出し時に行う。": "检查功能以 JSON 读取已保存的输出目标、发送、增益轨道以及可选的主控路由。导出时核查片段和采样位置。",
