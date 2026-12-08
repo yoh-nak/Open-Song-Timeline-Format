@@ -1,4 +1,7 @@
 {
+  "ゲインレンダーでクリッピングを拒否する": "增益渲染时拒绝削波",
+  "ゲインプランを書き出すとき、PCMの上限または下限に収める必要があるサンプルを検出し、出力を確定する前に中止できるようにした。WindowsのPCM16・PCM24で、途中まで処理した後のクリッピングでも一時ファイルが残らず、範囲内のフルスケール音声は書き出せることを確認した。": "写出增益计划时，如果样本需要限制到 PCM 上下限，可以在发布输出前终止。Windows 的 PCM16 和 PCM24 测试验证了处理中途发生削波时会清除暂存文件，且范围内的满量程样本可以写出。",
+  "Gain-plan rendering can reject samples that would clip during PCM quantization. The optional check aborts before WAV publication. Windows verified late clipping and successful rendering of in-range full-scale PCM16 and PCM24.": "增益计划渲染可拒绝 PCM 量化时会削波的样本。启用该选项后，渲染会在发布 WAV 前终止。Windows 验证了中途削波和范围内满量程 PCM16、PCM24 的正常写出。",
   "ゲインプレビューでクリップしたサンプルを数える": "在增益预览中统计削波样本",
   "ゲインプレビューに、PCM書き出し時に範囲外だったサンプル数をチャンネル別に返すオプションを追加した。全体と各区間で数えられる。WindowsのPCM16・PCM24で限界値に収まるサンプルは0件となり、増幅によって上下限へ収められたサンプルだけを数えることを確認した。": "增益预览可以按声道返回超出 PCM 范围的样本数，包括整个文件和每个区间。Windows 的 PCM16 和 PCM24 测试对范围内的样本返回零，并统计放大后被限制到上下限的样本。",
   "Gain preview optionally counts rounded output samples that require clamping to signed PCM bounds. Counts are per channel for the whole file and each requested window. Windows verified full-scale samples and actual clipping for PCM16 and PCM24.": "增益预览可统计舍入后超出有符号 PCM 范围并被限制的输出样本。结果按声道提供整个文件及各区间的计数。Windows 验证了 PCM16 和 PCM24 的满量程样本与实际削波样本。",

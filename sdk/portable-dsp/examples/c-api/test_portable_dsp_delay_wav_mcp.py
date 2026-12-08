@@ -664,12 +664,13 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
         rejected = await call("tools/call", {"name": preflight["name"], "arguments": invalid})
         assert rejected.get("isError") and rejected["structuredContent"]["code"] == "invalid_input", rejected
         assert set(directory.iterdir()) == before
-    arguments = {"source": source.name, "destination": output.name, "gainPlan": mcp_plan, "blockFrames": 1}
+    arguments = {"source": source.name, "destination": output.name, "gainPlan": mcp_plan, "blockFrames": 1,
+                 "rejectClipping": True}
     reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
     assert not reply.get("isError"), reply
     Draft202012Validator(tool["outputSchema"]).validate(reply["structuredContent"])
     expected = await render_cli("portable_dsp_gain_plan_wav.py", library, source, cli_output,
-                                "--gain-plan", cli_plan, "--block-frames", "3")
+                                "--gain-plan", cli_plan, "--block-frames", "3", "--reject-clipping")
     assert reply["structuredContent"]["audioResult"] == expected
     assert output.read_bytes() == cli_output.read_bytes()
     with wave.open(str(output), "rb") as audio:
@@ -718,6 +719,15 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
             sys.executable, "-S", script, "--preview", library, source, "--gain-plan", cli_plan,
             "--frames-per-window", "2", "--include-clipping",
         ], timeout=30))
+        refused = await call("tools/call", {"name": tool["name"], "arguments": arguments | {
+            "gainPlan": plan | {"initialGain": 2}, "destination": "gain-rejected.wav",
+        }})
+        assert refused.get("isError") and refused["structuredContent"]["code"] == "clipping_detected", refused
+        rejected = subprocess.run([
+            sys.executable, "-S", script, library, source, directory / "gain-rejected-cli.wav",
+            "--gain-plan", cli_plan, "--reject-clipping",
+        ], capture_output=True, timeout=30)
+        assert rejected.returncode == 1 and b"PCM sample range" in rejected.stderr, rejected.stderr
         assert set(directory.iterdir()) == before
     for overrides, code in (({"frames": 4}, "invalid_input"),
                             ({"events": [plan["events"][0] | {"rampFrames": 3}]}, "invalid_input"),

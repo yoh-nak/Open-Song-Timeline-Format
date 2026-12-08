@@ -1,4 +1,6 @@
 {
+  "ゲインレンダーでクリッピングを拒否する": "Reject clipping during gain-plan rendering",
+  "ゲインプランを書き出すとき、PCMの上限または下限に収める必要があるサンプルを検出し、出力を確定する前に中止できるようにした。WindowsのPCM16・PCM24で、途中まで処理した後のクリッピングでも一時ファイルが残らず、範囲内のフルスケール音声は書き出せることを確認した。": "Gain-plan rendering can stop before publishing when a sample must be clamped to the PCM bounds. Windows PCM16 and PCM24 checks removed the staged file after late clipping and successfully saved full-scale samples already within range.",
   "ゲインプレビューでクリップしたサンプルを数える": "Count clipped samples in the gain preview",
   "ゲインプレビューに、PCM書き出し時に範囲外だったサンプル数をチャンネル別に返すオプションを追加した。全体と各区間で数えられる。WindowsのPCM16・PCM24で限界値に収まるサンプルは0件となり、増幅によって上下限へ収められたサンプルだけを数えることを確認した。": "Gain preview can return counts of out-of-range PCM samples per channel for the whole file and for each window. Windows PCM16 and PCM24 tests returned zero for samples already within the limits and counted the samples clamped after amplification.",
   "ゲインプランの測定を時間区間ごとに表示する": "Report gain-plan measurements in time windows",

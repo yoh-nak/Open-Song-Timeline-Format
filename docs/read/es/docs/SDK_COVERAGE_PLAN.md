@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+El renderizado de un plan de ganancia puede rechazar muestras que se recortarían al cuantizar a PCM. La opción detiene la operación antes de publicar el WAV. En Windows se verificaron el recorte tardío y el guardado de PCM16 y PCM24 a escala completa dentro del intervalo.
+
 La vista previa de ganancia puede contar las muestras de salida redondeadas que se limitan al intervalo PCM con signo. Los recuentos son por canal, para todo el archivo y para cada ventana. En Windows se verificaron la escala completa y el recorte real en PCM16 y PCM24.
 
 La vista previa del plan de ganancia puede devolver hasta 256 ventanas consecutivas además de los valores globales. En Windows se compararon las ventanas de PCM16 y PCM24, incluida una última ventana más corta, con las muestras renderizadas.

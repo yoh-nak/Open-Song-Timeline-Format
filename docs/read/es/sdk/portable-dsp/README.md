@@ -1663,6 +1663,8 @@ Para un desglose temporal, añade `--frames-per-window 2400` o configura `frames
 
 Añade `--include-clipping` o establece `includeClipping` en `true` en MCP para obtener `clippedSamples` por canal de salida, tanto para el archivo entero como para cada ventana. Se cuenta cada muestra cuyo valor redondeado se limita al intervalo PCM con signo. Una muestra cuyo valor ya está en uno de los extremos queda fuera del recuento.
 
+Para exigirlo al guardar, añade `--reject-clipping` al renderizado de la CLI o establece `rejectClipping` en `true` en `portable_dsp_wav_gain_plan`. Una muestra que deba limitarse interrumpe el renderizado antes de publicar la salida. MCP devuelve `clipping_detected`.
+
 La herramienta independiente conserva la longitud y la profundidad PCM16 o PCM24. Si el plan incluye `sampleRateHz`, `channels` o `frames`, deben coincidir con la entrada. Un evento o una rampa final que salgan del intervalo impiden crear el WAV. Los datos de procedencia de un plan derivado de la partitura pueden acompañar los ajustes de DSP.
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

@@ -1,4 +1,14 @@
 {
+  "portableDspGainRejectClipping": {
+    "status": "gain-render-clipping-guard-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "7ebb6933ffecfa655e85647a999582043c6e127b",
+    "source": ["sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows PCM16 and PCM24 tests rejected late clipping, removed staged output and preserved source bytes. Full-scale in-range samples saved byte for byte. All six native gain-plan tests passed.",
+    "regression": "The Windows WAV MCP suite verified CLI and MCP rejection, the clipping_detected error code and cleanup. Four-language reader checks passed.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check hosted gain guard and WAV jobs, then compare the latest sidechain distribution captures."
+  },
   "portableDspGainPreviewClipping": {
     "status": "gain-preview-clipping-counts-verified-on-windows",
     "branch": "develop",

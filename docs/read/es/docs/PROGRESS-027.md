@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2655
+[Todos los registros](PROGRESS.md) · 2601–2656
+
+<a id="ゲインレンダーでクリッピングを拒否する"></a>
+## Rechazar el recorte al renderizar un plan de ganancia
+
+El renderizado puede detenerse antes de publicar la salida cuando una muestra debe limitarse al intervalo PCM. En Windows, las pruebas de PCM16 y PCM24 descartaron el archivo temporal tras un recorte tardío y guardaron las muestras a escala completa que estaban dentro del intervalo.
 
 <a id="ゲインプレビューでクリップしたサンプルを数える"></a>
 ## Contar muestras recortadas en la vista previa de ganancia

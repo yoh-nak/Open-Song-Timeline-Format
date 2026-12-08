@@ -1663,6 +1663,8 @@ python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY inp
 
 添加 `--include-clipping`，或在 MCP 中设置 `includeClipping: true`，即可获取每个输出声道的 `clippedSamples`，包括整个文件和各个请求区间。仅当舍入后的样本超出有符号 PCM 范围并被限制到上下限时计数。原本就在边界上的样本无需计数。
 
+要在保存时拒绝削波，请在 CLI 渲染命令中添加 `--reject-clipping`，或在 `portable_dsp_wav_gain_plan` 中将 `rejectClipping` 设为 `true`。出现需要限制到 PCM 上下限的样本时，渲染会在发布输出前终止。MCP 会返回 `clipping_detected`。
+
 独立工具保留 WAV 长度及 PCM16 或 PCM24 位深。如果计划包含 `sampleRateHz`、`channels` 或 `frames`，这些值须与输入匹配。事件或最后一段斜坡超出输入时，工具不会创建 WAV。从乐曲生成的计划可以附带来源信息。
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

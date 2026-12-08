@@ -40,7 +40,9 @@ def describe_gain_plan_wav():
     return describe_pcm16_or_pcm24_wav(
         "portable_dsp_wav_gain_plan", "Apply frame-addressed gain steps and ramps to a WAV.",
         {"abiVersion": ABI_VERSION, "requires": "gain-ramp"},
-        required={"gainPlan": plan}, optional={},
+        required={"gainPlan": plan}, optional={"rejectClipping": {
+            "type": "boolean", "default": False, "description": "Reject output that would be clipped to the signed PCM range.",
+        }},
         output={"initialGain": gain, "eventCount": frames, "tailFrames": {"const": 0}},
     )
 
@@ -192,10 +194,12 @@ def prepare_gain_plan_stream(library_path, plan, *, initialize_only=False):
     return prepare
 
 
-def process_gain_plan_wav(library_path, source, destination, *, plan, block_frames=DEFAULT_BLOCK_FRAMES):
+def process_gain_plan_wav(library_path, source, destination, *, plan, block_frames=DEFAULT_BLOCK_FRAMES,
+                          reject_clipping=False):
     """Apply gain steps and ramps without interpreting the plan's project metadata."""
     prepare = prepare_gain_plan_stream(library_path, plan)
-    result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
+    result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
+                                       reject_clipping=reject_clipping)
     return result | {"initialGain": float(plan["initialGain"]), "eventCount": len(plan["events"])}
 
 
@@ -282,6 +286,7 @@ def main():
     parser.add_argument("source", type=Path)
     if not inspect_only and not preview_only:
         parser.add_argument("destination", type=Path)
+        parser.add_argument("--reject-clipping", action="store_true", help="Reject output that would clip.")
     if not inspect_only:
         parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     if preview_only:
@@ -303,7 +308,8 @@ def main():
             result = preview_gain_plan_wav(args.library, args.source, plan=plan, block_frames=args.block_frames,
                                            frames_per_window=args.frames_per_window, include_clipping=args.include_clipping)
         else:
-            result = process_gain_plan_wav(args.library, args.source, args.destination, plan=plan, block_frames=args.block_frames)
+            result = process_gain_plan_wav(args.library, args.source, args.destination, plan=plan,
+                                           block_frames=args.block_frames, reject_clipping=args.reject_clipping)
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, allow_nan=False))

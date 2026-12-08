@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2655
+[All entries](PROGRESS.md) · 2601–2656
+
+<a id="ゲインレンダーでクリッピングを拒否する"></a>
+## Reject clipping during gain-plan rendering
+
+Gain-plan rendering can stop before publishing when a sample must be clamped to the PCM bounds. Windows PCM16 and PCM24 checks removed the staged file after late clipping and successfully saved full-scale samples already within range.
 
 <a id="ゲインプレビューでクリップしたサンプルを数える"></a>
 ## Count clipped samples in the gain preview

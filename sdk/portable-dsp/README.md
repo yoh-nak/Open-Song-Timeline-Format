@@ -1587,6 +1587,8 @@ For a time breakdown, add `--frames-per-window 2400` or set `framesPerWindow` to
 
 Add `--include-clipping` or set MCP `includeClipping` to `true` to get `clippedSamples` per output channel, both for the whole file and each requested window. A sample counts only if the rounded value must be clamped to the signed PCM range. A sample already at an endpoint of that range does not count.
 
+To enforce this when saving, add `--reject-clipping` to the CLI render or set `rejectClipping` to `true` in `portable_dsp_wav_gain_plan`. A sample that requires clamping aborts the render before publishing the output. MCP returns `clipping_detected`.
+
 The standalone tool preserves length and PCM16 or PCM24 sample depth. If the plan includes `sampleRateHz`, `channels` or `frames`, those values must match the input. An event or final ramp outside the input fails without creating a WAV. Provenance fields from a Score-generated plan can travel with the DSP settings.
 
 <a name="listen-to-and-measure-a-gain-plan"></a>

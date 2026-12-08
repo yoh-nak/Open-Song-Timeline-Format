@@ -1663,6 +1663,8 @@ python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY inp
 
 `--include-clipping` を追加するか、MCPで `includeClipping` を `true` にすると、出力のクリップ数 `clippedSamples` をチャンネル別に返します。ファイル全体と指定した各区間で確認できます。丸めた値が符号付きPCMの範囲外にあり、書き出し時に上下限へ収められたサンプルだけを数えます。
 
+書き出し時にクリップを拒否するには、CLIのレンダーに `--reject-clipping` を追加するか、MCPの `portable_dsp_wav_gain_plan` で `rejectClipping` を `true` にします。上下限に収める必要のあるサンプルがあれば、出力を確定する前に処理を中止します。MCPは `clipping_detected` を返します。
+
 単体ツールはWAVの長さとPCM16・PCM24のビット深度を維持します。計画に `sampleRateHz`、`channels`、`frames` がある場合は入力と一致する必要があります。イベントや最後のランプが入力範囲を超える場合、WAVは生成されません。スコア由来の参照情報はDSP設定と一緒に計画に含められます。
 
 <a id="listen-to-and-measure-a-gain-plan"></a>

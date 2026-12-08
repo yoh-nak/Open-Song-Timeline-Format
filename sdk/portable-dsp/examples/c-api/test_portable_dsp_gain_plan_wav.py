@@ -13,6 +13,7 @@ import wave
 import xml.etree.ElementTree as ET
 
 from portable_dsp_gain_plan_wav import preview_gain_plan_wav, process_gain_plan_wav
+from pcm16_wav import PcmClippingError
 from preview_gain_plan import gain_markers, preview_gain_plan
 
 
@@ -112,6 +113,19 @@ class GainPlanWavTests(unittest.TestCase):
                                                    plan={"initialGain": 1, "events": []})
                 self.assertEqual(full_scale["afterPeakLinear"], [(scale - 1) / scale, 1.0])
                 self.assertEqual(full_scale["clippedSamples"], [0, 0])
+                process_gain_plan_wav(library_path, self.source, self.output, reject_clipping=True,
+                                      plan={"initialGain": 1, "events": []})
+                self.assertEqual(self.output.read_bytes(), self.source.read_bytes())
+                self.output.unlink()
+
+                self.write_wav(width)
+                original = self.source.read_bytes()
+                late_clip = {"initialGain": 1, "events": [{"frame": 7, "linearGain": 6, "rampFrames": 0}]}
+                with self.assertRaisesRegex(PcmClippingError, "PCM sample range"):
+                    process_gain_plan_wav(library_path, self.source, self.output, plan=late_clip,
+                                          block_frames=3, reject_clipping=True)
+                self.assertEqual(set(self.root.iterdir()), {self.source})
+                self.assertEqual(self.source.read_bytes(), original)
 
         with wave.open(str(self.source), "wb") as wav:
             wav.setparams((1, 2, 48000, 0, "NONE", "not compressed"))

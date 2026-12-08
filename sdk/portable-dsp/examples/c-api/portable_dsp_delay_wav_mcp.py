@@ -14,6 +14,7 @@ from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
+from pcm16_wav import PcmClippingError
 from portable_dsp_band_pass_wav import describe_band_pass_wav, process_band_pass_wav
 from portable_dsp_compressor_wav import (
     check_sidechain_curve_wav, describe_compressor_wav, describe_sidechain_curve_check, process_compressor_wav,
@@ -63,7 +64,7 @@ def available_operations(library):
     backend = load_library(library)
     if supports_gain_smoother(library):
         operations.append((describe_gain_plan_wav(), process_gain_plan_wav,
-                           {"plan": "gainPlan", "block_frames": "blockFrames"}))
+                           {"plan": "gainPlan", "block_frames": "blockFrames", "reject_clipping": "rejectClipping"}))
         operations.append((describe_gain_plan_check(), lambda _library, source, **options: check_gain_plan_wav(source, **options),
                            {"plan": "gainPlan"}))
         operations.append((describe_gain_plan_preview(), preview_gain_plan_wav,
@@ -263,6 +264,8 @@ async def serve(library, directory):
             return error_result("output_open")
         except (EOFError, wave.Error):
             return error_result("invalid_wave")
+        except PcmClippingError:
+            return error_result("clipping_detected")
         except ValueError:
             return error_result("invalid_input")
         except (ArithmeticError, MemoryError, RuntimeError):
