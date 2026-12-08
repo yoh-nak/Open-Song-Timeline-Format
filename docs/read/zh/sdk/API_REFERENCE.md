@@ -1825,6 +1825,15 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp sile
 
 [运行时契约](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [实时与共享测试示例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
+<a id="read-a-global-mix-inventory"></a>
+## 读取 Global Mix 清单
+
+将管道或 MCP 成功响应中的 inventory 对象编码为 UTF-8 JSON，并传给 `parseDraftGlobalMixInventory(source: Uint8Array): DraftGlobalMixInventory`。例如，混音检查器可以在同一项目修订下展示人声轨、已加载的均衡器和通往主轨的路由。
+
+解析器接受最多 131,072 字节，检查轨道和实例 ID 的唯一性、目录标识和值，以及轨道与外部路由引用。快照不一致时返回带 JSON Pointer 的 SDK.INVALID_STRUCTURE。共享 JSON 解析器报告键重复与无效数字。解析器接受宿主授权的部分视图，编辑时由宿主检查访问权限及修订是否仍有效。
+
+[共享测试数据](../../../../sdk/fixtures/tool-global-inventory.json) · [TypeScript 示例](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs)
+
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## 检查带类型的插件参数提案
 

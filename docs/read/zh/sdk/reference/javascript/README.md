@@ -51,7 +51,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 
 | 主题 | API |
 |---|---|
-| [发现工具并提出编辑建议](tools.md) | 32 |
+| [发现工具并提出编辑建议](tools.md) | 33 |
 | [交换更改并保存事务](exchange.md) | 30 |
 | [检查与恢复会话](sessions.md) | 13 |
 | [跟踪生成输入、候选与采用](generation.md) | 60 |
@@ -520,6 +520,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [encodeDraftScaleContext](tools.md#encodedraftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
 | [encodeDraftToolProposalRequest](tools.md#encodedrafttoolproposalrequest) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
 | [negotiateDraftTool](tools.md#negotiatedrafttool) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
@@ -753,6 +754,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [openProject](archive.md#openproject) | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 |
 | [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | 修改包内音符力度前，找出需要复核的关联文档。 | 可取得目标包的标识，并了解需复核哪些文档及其原因。 |
 | [packageScore](archive.md#packagescore) | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |

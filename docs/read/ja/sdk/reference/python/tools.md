@@ -427,7 +427,7 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 
 **戻り値** `bytes`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.py#L216)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.py#L224)
 
 ## encode_draft_tool_proposal_request
 
@@ -754,7 +754,7 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 
 **戻り値** `DraftScaleContext`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.py#L215)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.py#L223)
 
 ## resolve_draft_core_comp_output_notes
 

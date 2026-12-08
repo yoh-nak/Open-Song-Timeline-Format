@@ -54,6 +54,7 @@
 | `DraftEvidenceInput` | 把证据随项目交付，并注明它对应哪份资料。 | 将证据绑定到指定资料，加入包时声明其角色。 | [native-evidence.ts](../../../../sdk/typescript/src/native-evidence.ts#L7) |
 | `DraftGenerationArtifacts` | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L109) |
 | `DraftGenerationInput` | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 | [native-generation.ts](../../../../sdk/typescript/src/native-generation.ts#L11) |
+| `DraftGlobalMixInventory` | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 | [tool-global-inventory.ts](../../../../sdk/typescript/src/tool-global-inventory.ts#L46) |
 | `DraftNoteSplit` | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L13) |
 | `DraftOstfpBaselineProjectionOptions` | 让 5.4 应用能打开受支持的制作项目。 | 得到重新绑定了有效成员引用的 5.4 项目包。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L878) |
 | `DraftOstfpScaleHost` | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 | [tool-scale-host.ts](../../../../sdk/typescript/src/tool-scale-host.ts#L10) |
@@ -338,6 +339,7 @@
 | `negotiateDraftTool` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L80) |
 | `openProject` | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3058) |
 | `packageScore` | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 | [package.ts](../../../../sdk/typescript/src/package.ts#L3037) |
+| `parseDraftGlobalMixInventory` | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 | [tool-global-inventory.ts](../../../../sdk/typescript/src/tool-global-inventory.ts#L157) |
 | `parseDraftNoteSplits` | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 | [tool-note-split.ts](../../../../sdk/typescript/src/tool-note-split.ts#L440) |
 | `parseDraftScaleAdditions` | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 | [tool-scale.ts](../../../../sdk/typescript/src/tool-scale.ts#L133) |
 | `parseDraftToolDescription` | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 | [tool-negotiation.ts](../../../../sdk/typescript/src/tool-negotiation.ts#L58) |

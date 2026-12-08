@@ -1741,6 +1741,14 @@ The input is one UTF-8 JSON object of at most 65,536 bytes. Invalid domains, acc
 
 [Runtime contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Live and shared fixture examples](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
+## Read a Global Mix inventory
+
+Pass the inventory object from a successful pipe or MCP reply as UTF-8 JSON to `parseDraftGlobalMixInventory(source: Uint8Array): DraftGlobalMixInventory`. For example, a mix inspector can show a vocal track, its loaded EQ and the route to the master at the same project revision.
+
+The parser accepts up to 131,072 bytes. It checks unique track and instance IDs, catalog identity and values, and track and external routing references. An inconsistent snapshot raises SDK.INVALID_STRUCTURE with a JSON Pointer. The shared JSON parser reports duplicate keys and invalid numbers. The parser accepts partial host-authorized views and relies on the host for access checks and freshness at the time of an edit.
+
+[Shared fixture](../../../../sdk/fixtures/tool-global-inventory.json) · [TypeScript example](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs)
+
 ## Check a typed plug-in parameter proposal
 
 `checkDraftToolParameterProposal(catalog, request, block?): DraftToolParameterDecision` and `check_draft_tool_parameter_proposal(catalog, request, block=None) -> DraftToolParameterDecision` check a decoded draft proposal against the host's current authorized catalog. Decode wire data with `parseDraftToolParameterCatalog` and `parseDraftToolProposalRequest` or their Python equivalents. The supported operations on target `plugin-parameter` are `set-typed-plugin-parameter` for an immediate edit, `automate-typed-plugin-parameter` for steps and `ramp-typed-plugin-parameter` for linear ramps.

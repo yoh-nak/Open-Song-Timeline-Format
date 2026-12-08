@@ -208,6 +208,8 @@ export { draftVst3ToolDiscoveryId, encodeDraftToolProposalRequest, negotiateDraf
   parseDraftToolProposalRequest } from "./tool-negotiation.js";
 export type { ToolCapabilities, ToolOperation, ToolProposalRequest } from "./tool-negotiation.js";
 export { parseDraftToolParameterCatalog } from "./tool-parameter-catalog.js";
+export { parseDraftGlobalMixInventory } from "./tool-global-inventory.js";
+export type { DraftGlobalMixInventory } from "./tool-global-inventory.js";
 export { checkDraftToolParameterProposal } from "./tool-parameter-proposal.js";
 export type { DraftToolParameterBlock, DraftToolParameterDecision } from "./tool-parameter-proposal.js";
 export type { DraftToolParameter, DraftToolParameterCatalog } from "./tool-parameter-catalog.js";

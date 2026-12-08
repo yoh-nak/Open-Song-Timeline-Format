@@ -44,7 +44,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | 分野 / Topic | API |
 |---|---|
-| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 53 |
+| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 55 |
 | [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) | 37 |
 | [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) | 16 |
 | [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 93 |
@@ -715,6 +715,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | API | 使う場面 / When to use | 得られるもの / Outcome |
 |---|---|---|
 | [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
+| [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [DraftNoteSplit](tools.md#draftnotesplit) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOwnedVelocityChange](tools.md#draftownedvelocitychange) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
@@ -731,6 +732,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [encodeDraftScaleContext](tools.md#encodedraftscalecontext) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
 | [encodeDraftToolProposalRequest](tools.md#encodedrafttoolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [negotiateDraftTool](tools.md#negotiatedrafttool) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
@@ -903,6 +905,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftEvidenceInput](evidence.md#draftevidenceinput) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [DraftGenerationArtifacts](generation.md#draftgenerationartifacts) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
 | [DraftGenerationInput](generation.md#draftgenerationinput) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
+| [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [DraftNoteSplit](tools.md#draftnotesplit) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [DraftOstfpBaselineProjectionOptions](migrate.md#draftostfpbaselineprojectionoptions) | 対応する制作プロジェクトを5.4アプリで開ける形にしたい | 有効なメンバーの参照を結び直した5.4パッケージを作成できる。 |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
@@ -1121,6 +1124,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [PackagedObservationEvidenceOptions](evidence.md#packagedobservationevidenceoptions) | パッケージ内の観測結果を、指定した根拠資料を使って追試したい | パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。 |
 | [PackageEvidenceRole](evidence.md#packageevidencerole) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [packageScore](archive.md#packagescore) | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |

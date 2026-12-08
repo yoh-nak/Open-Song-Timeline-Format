@@ -1,0 +1,81 @@
+{
+  "inventory": {
+    "revision": 1,
+    "projectId": "mix",
+    "projectRevision": 2,
+    "tracks": [
+      {
+        "trackId": "vocal",
+        "trackType": "audio",
+        "name": "Vocal",
+        "enabled": true,
+        "mute": false,
+        "solo": false,
+        "trackRole": {"id": "vocal", "source": "user"},
+        "ports": [
+          {"portId": "in", "direction": "input", "media": "audio", "channelCount": 1},
+          {"portId": "out", "direction": "output", "media": "audio", "channelCount": 1}
+        ],
+        "plugins": [
+          {
+            "instanceId": "voice-eq",
+            "format": "vst3",
+            "pluginId": "example.eq",
+            "kind": "effect",
+            "bypass": false,
+            "position": 0,
+            "metadata": {"source": "host", "productName": "Example EQ"},
+            "stateCapabilities": {"capture": true},
+            "catalog": {
+              "revision": 1,
+              "projectId": "mix",
+              "projectRevision": 2,
+              "instanceId": "voice-eq",
+              "catalogRevision": 1,
+              "plugin": {"format": "vst3", "pluginId": "example.eq"},
+              "parameters": [
+                {"id": "gain", "name": "Gain", "type": "number", "minimum": -12, "maximum": 12,
+                 "unit": "dB", "value": 0, "access": {"read": true, "write": false, "automate": false, "modulate": false}}
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "trackId": "main",
+        "trackType": "master",
+        "name": "Main",
+        "enabled": true,
+        "mute": false,
+        "solo": false,
+        "ports": [{"portId": "in", "direction": "input", "media": "audio"}],
+        "plugins": [{"instanceId": "limiter", "format": "clap", "pluginId": "example.limiter",
+                     "kind": "effect", "bypass": false, "position": 0, "catalog": null}]
+      }
+    ],
+    "routingGraph": {
+      "externalEndpoints": [
+        {"endpointId": "mic", "direction": "input", "media": "audio", "channelCount": 1},
+        {"endpointId": "main", "direction": "output", "media": "audio", "channelCount": 2}
+      ],
+      "connections": [
+        {"connectionId": "input", "sourceExternalEndpointId": "mic", "destinationTrackId": "vocal",
+         "destinationPortId": "in", "kind": "input"},
+        {"connectionId": "sum", "sourceTrackId": "vocal", "sourcePortId": "out",
+         "destinationTrackId": "main", "destinationPortId": "in", "kind": "output"},
+        {"connectionId": "monitor", "sourceTrackId": "main", "destinationExternalEndpointId": "main", "kind": "output"}
+      ]
+    }
+  },
+  "cases": [
+    {"name": "duplicate track", "path": ["tracks", 1, "trackId"], "set": "vocal", "pointer": "/tracks/1/trackId"},
+    {"name": "duplicate instance across tracks", "path": ["tracks", 1, "plugins", 0, "instanceId"], "set": "voice-eq", "pointer": "/tracks/1/plugins/0/instanceId"},
+    {"name": "catalog belongs to old revision", "path": ["tracks", 0, "plugins", 0, "catalog", "projectRevision"], "set": 1, "pointer": "/tracks/0/plugins/0/catalog"},
+    {"name": "catalog product differs", "path": ["tracks", 0, "plugins", 0, "catalog", "plugin", "pluginId"], "set": "different", "pointer": "/tracks/0/plugins/0/catalog"},
+    {"name": "catalog value is out of range", "path": ["tracks", 0, "plugins", 0, "catalog", "parameters", 0, "value"], "set": 40, "pointer": "/tracks/0/plugins/0/catalog"},
+    {"name": "unknown external endpoint", "path": ["routingGraph", "connections", 0, "sourceExternalEndpointId"], "set": "missing", "pointer": "/routingGraph/connections/0/sourceExternalEndpointId"},
+    {"name": "ambiguous endpoint", "path": ["routingGraph", "connections", 0, "sourceTrackId"], "set": "vocal", "pointer": "/routingGraph/connections/0"},
+    {"name": "reversed track port", "path": ["routingGraph", "connections", 1, "sourcePortId"], "set": "in", "pointer": "/routingGraph/connections/1/sourcePortId"},
+    {"name": "incompatible port media", "path": ["tracks", 1, "ports", 0, "media"], "set": "midi", "pointer": "/routingGraph/connections/1"}
+  ]
+}

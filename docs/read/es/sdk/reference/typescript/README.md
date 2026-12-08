@@ -52,7 +52,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | Tema | API |
 |---|---|
-| [Descubrir herramientas y proponer ediciones](tools.md) | 53 |
+| [Descubrir herramientas y proponer ediciones](tools.md) | 55 |
 | [Intercambiar cambios y guardar transacciones](exchange.md) | 37 |
 | [Inspeccionar y reanudar sesiones](sessions.md) | 16 |
 | [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 93 |
@@ -728,6 +728,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | API | Cuándo usarla | Qué se obtiene |
 |---|---|---|
 | [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) | Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo. | Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host. |
+| [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [DraftNoteSplit](tools.md#draftnotesplit) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOwnedVelocityChange](tools.md#draftownedvelocitychange) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
@@ -744,6 +745,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [encodeDraftScaleContext](tools.md#encodedraftscalecontext) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
 | [encodeDraftToolProposalRequest](tools.md#encodedrafttoolproposalrequest) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
 | [negotiateDraftTool](tools.md#negotiatedrafttool) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
@@ -920,6 +922,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [DraftEvidenceInput](evidence.md#draftevidenceinput) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
 | [DraftGenerationArtifacts](generation.md#draftgenerationartifacts) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
 | [DraftGenerationInput](generation.md#draftgenerationinput) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
+| [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [DraftNoteSplit](tools.md#draftnotesplit) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [DraftOstfpBaselineProjectionOptions](migrate.md#draftostfpbaselineprojectionoptions) | Abre un proyecto de producción compatible en una aplicación 5.4. | Crea un paquete 5.4 con las referencias activas vinculadas de nuevo. |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
@@ -1138,6 +1141,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [PackagedObservationEvidenceOptions](evidence.md#packagedobservationevidenceoptions) | Reproduce una observación del paquete con las pruebas indicadas. | Obtén el resultado recalculado con las referencias del paquete y las fuentes externas aportadas. |
 | [PackageEvidenceRole](evidence.md#packageevidencerole) | Adjunta pruebas al proyecto e identifica el material al que se refieren. | Vincula la evidencia a su fuente e indica su función al añadirla al paquete. |
 | [packageScore](archive.md#packagescore) | Entrega una partitura suelta en formato de proyecto. | Obtén un OSTFP releído que conserva la partitura original e incorpora un Manifest. |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |

@@ -52,7 +52,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 
 | Tema | API |
 |---|---|
-| [Descubrir herramientas y proponer ediciones](tools.md) | 32 |
+| [Descubrir herramientas y proponer ediciones](tools.md) | 33 |
 | [Intercambiar cambios y guardar transacciones](exchange.md) | 30 |
 | [Inspeccionar y reanudar sesiones](sessions.md) | 13 |
 | [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 60 |
@@ -521,6 +521,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [encodeDraftScaleContext](tools.md#encodedraftscalecontext) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
 | [encodeDraftToolProposalRequest](tools.md#encodedrafttoolproposalrequest) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
 | [negotiateDraftTool](tools.md#negotiatedrafttool) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
@@ -754,6 +755,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [openProject](archive.md#openproject) | Abrir una partitura o proyecto conservando sus bytes originales. | Detecta el formato y la versión en los bytes. Accede a la partitura suelta o usa el identificador del paquete para consultar la partitura y los recursos internos. |
 | [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | Identifica los documentos dependientes antes de editar la velocidad MIDI en un paquete. | Obtén la identidad del paquete y los documentos que requieren revisión, junto con el motivo. |
 | [packageScore](archive.md#packagescore) | Entrega una partitura suelta en formato de proyecto. | Obtén un OSTFP releído que conserva la partitura original e incorpora un Manifest. |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |

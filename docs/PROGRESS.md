@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## TypeScript SDKでGlobal Mix Controlの一覧を検証
+
+パイプやMCPから受け取った一覧について、IDの重複、プロジェクト改訂とカタログの対応、トラックと外部入出力の参照をクライアント側で検証できるようにした。
+
 ## Global Mix Controlの経路一覧に外部入出力を追加
 
 マイク入力やモニター出力を、トラックから独立した端点として表せるようにした。端点と接続先のトラックをそれぞれ閲覧できる場合に経路を表示する。外部入出力の端点には音声とMIDIを区別して記録できる。

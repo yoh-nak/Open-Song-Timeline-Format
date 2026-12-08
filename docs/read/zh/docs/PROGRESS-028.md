@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2764
+[全部记录](PROGRESS.md) · 2701–2765
+
+<a id="typescript-sdkでglobal-mix-controlの一覧を検証"></a>
+## 使用 TypeScript SDK 验证 Global Mix Control 清单
+
+客户端可验证管道或 MCP 快照中是否有重复 ID，项目修订与目录是否对应，以及轨道与外部端点引用是否有效。
 
 <a id="global-mix-controlの経路一覧に外部入出力を追加"></a>
 ## 为 Global Mix Control 路由添加外部输入输出

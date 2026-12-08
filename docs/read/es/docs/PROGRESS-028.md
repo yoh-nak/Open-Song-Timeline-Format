@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2764
+[Todos los registros](PROGRESS.md) · 2701–2765
+
+<a id="typescript-sdkでglobal-mix-controlの一覧を検証"></a>
+## Validar el inventario de Global Mix Control con el SDK de TypeScript
+
+El cliente verifica los ID duplicados, la vinculación de la revisión con los catálogos y las referencias a pistas y extremos externos en una captura del canal o de MCP.
 
 <a id="global-mix-controlの経路一覧に外部入出力を追加"></a>
 ## Añadir E/S externa a las rutas de Global Mix Control

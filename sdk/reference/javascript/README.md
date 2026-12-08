@@ -44,7 +44,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 
 | 分野 / Topic | API |
 |---|---|
-| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 32 |
+| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 33 |
 | [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) | 30 |
 | [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) | 13 |
 | [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 60 |
@@ -508,6 +508,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [encodeDraftScaleContext](tools.md#encodedraftscalecontext) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
 | [encodeDraftToolProposalRequest](tools.md#encodedrafttoolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [negotiateDraftTool](tools.md#negotiatedrafttool) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
@@ -737,6 +738,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [openProject](archive.md#openproject) | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 |
 | [OstfpVelocityEditReviewError](archive.md#ostfpvelocityeditreviewerror) | パッケージでノートの強さを変える前に、関連文書のレビュー要否を判断したい | 対象のパッケージ識別情報と、どの文書をなぜ確認する必要があるかを調べられる。 |
 | [packageScore](archive.md#packagescore) | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |

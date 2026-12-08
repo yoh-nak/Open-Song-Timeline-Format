@@ -1813,6 +1813,15 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp sile
 
 [実行時の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [実機と共通の実行例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
+<a id="read-a-global-mix-inventory"></a>
+## Global Mixの一覧を読む
+
+パイプまたはMCPの成功応答に含まれるinventoryオブジェクトを、UTF-8のJSONとして `parseDraftGlobalMixInventory(source: Uint8Array): DraftGlobalMixInventory`に渡します。たとえばボーカルトラック、ロード済みのEQ、マスターまでの経路を、同じプロジェクト改訂の画面に表示できます。
+
+入力の上限は131,072バイトです。トラックとインスタンスのIDの一意性、カタログの同一性と値、トラックおよび外部入出力の参照を検証します。不整合にはJSON Pointer付きのSDK.INVALID_STRUCTUREを返します。JSONキーの重複や不正な数値は共通のJSONパーサーが報告します。ホストが許可した部分ビューを受け付けます。編集時のアクセス権と改訂の鮮度はホストが確認します。
+
+[共通フィクスチャ](../../../../sdk/fixtures/tool-global-inventory.json) · [TypeScriptの使用例](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs)
+
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## 型付きプラグインパラメーターの提案を検証する
 

@@ -1825,6 +1825,15 @@ La entrada es un objeto JSON UTF-8 de hasta 65 536 bytes. Dominios, accesos, val
 
 [Contrato de ejecución](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Ejemplos en vivo y compartidos](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
+<a id="read-a-global-mix-inventory"></a>
+## Leer un inventario de Global Mix
+
+Pasa el objeto inventory de una respuesta correcta del canal o de MCP como JSON UTF-8 a `parseDraftGlobalMixInventory(source: Uint8Array): DraftGlobalMixInventory`. Un inspector de mezcla puede mostrar una pista vocal, su ecualizador y la ruta al máster en la misma revisión del proyecto.
+
+El analizador admite hasta 131.072 bytes. Comprueba los ID únicos de pistas e instancias, la identidad y los valores de los catálogos y las referencias a pistas y extremos externos. Un inventario incoherente produce SDK.INVALID_STRUCTURE con un puntero JSON. El analizador JSON compartido informa de claves duplicadas y números inválidos. Se admiten vistas parciales autorizadas. El anfitrión comprueba el acceso y la vigencia de la revisión en el momento de editar.
+
+[Caso de prueba compartido](../../../../sdk/fixtures/tool-global-inventory.json) · [Ejemplo de TypeScript](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs)
+
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## Comprobar una propuesta tipada de parámetros
 

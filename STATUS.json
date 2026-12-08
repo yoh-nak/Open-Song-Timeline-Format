@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixTypeScriptClient": {
+    "status": "typescript-client-inventory-validator-verified",
+    "branch": "develop",
+    "baseCommit": "bfa3333217e134027178d3b4f42176eb390ec22a",
+    "source": ["sdk/typescript/src/tool-global-inventory.ts", "sdk/typescript/src/index.ts", "sdk/typescript/tests/tool-global-inventory.test.mjs", "sdk/fixtures/tool-global-inventory.json", "sdk/API_REFERENCE.md"],
+    "verification": "TypeScript build and 158 tests passed on Windows, including eleven inventory cases. The SDK parsed a snapshot over the running Python reference parameter pipe. The API index was regenerated and checked against public declarations.",
+    "pending": "Python typed client parity, C++ client parity, independent DAW integration and the mix edit contract are pending. The host still owns authorization and edit freshness. Formal release held.",
+    "next": "Implement the Python typed client using the same fixture, diagnostic pointers and catalog binding rules before work on a batch edit proposal."
+  },
   "toolsGlobalMixExternalEndpoints": {
     "status": "scoped-external-routing-endpoints-verified-on-windows",
     "branch": "develop",

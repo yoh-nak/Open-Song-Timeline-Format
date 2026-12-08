@@ -21,6 +21,7 @@
 | [encodeDraftToolProposalRequest](#encodedrafttoolproposalrequest) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
 | [inspectDraftCoreCompNoteLinks](#inspectdraftcorecompnotelinks) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
 | [negotiateDraftTool](#negotiatedrafttool) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [parseDraftGlobalMixInventory](#parsedraftglobalmixinventory) | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 |
 | [parseDraftNoteSplits](#parsedraftnotesplits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
 | [parseDraftScaleAdditions](#parsedraftscaleadditions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
 | [parseDraftToolDescription](#parsedrafttooldescription) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
@@ -160,7 +161,7 @@ encodeDraftScaleContext(context)
 
 **返回值** `Uint8Array`
 
-[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L53) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L151)
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L53) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L178)
 
 ## encodeDraftToolProposalRequest
 
@@ -220,7 +221,27 @@ negotiateDraftTool(host, tool, target, features)
 
 **返回值** `Readonly<{ revision: number; operations: readonly string[]; }> | null`
 
-[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L80) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L77)
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L80) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L78)
+
+## parseDraftGlobalMixInventory
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#parsedraftglobalmixinventory) · [JA](../../../../ja/sdk/reference/javascript/tools.md#parsedraftglobalmixinventory) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedraftglobalmixinventory)
+
+**使用场景**　查看宿主清单中的轨道与设备连接。
+
+**可以获得什么**　检查 ID、路由与设备目录是否在同一项目修订中保持一致。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+选择轨道或设备前，验证来自本地管道或 MCP 的混音清单。
+
+~~~js
+parseDraftGlobalMixInventory(source)
+~~~
+
+**返回值** `DraftGlobalMixInventory`
+
+[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L7)
 
 ## parseDraftNoteSplits
 
@@ -240,7 +261,7 @@ parseDraftNoteSplits(source, selectedNotes)
 
 **返回值** `readonly DraftNoteSplit[]`
 
-[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L440) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L213)
+[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L440) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L240)
 
 ## parseDraftScaleAdditions
 
@@ -340,7 +361,7 @@ parseDraftVelocityChanges(source)
 
 **返回值** `readonly DraftVelocityChange[]`
 
-[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L349) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L207)
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L349) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L234)
 
 ## planDraftVelocityClipEdits
 
@@ -441,7 +462,7 @@ readDraftScaleContext(source, maxByteLength, startTick, endTick)
 
 **返回值** `{ original: ByteSequence; ppq: number; startTick: number; endTick: number; chords: (Record<string, unknown> & DraftScalePlacement)[]; scales: (Record<string, unknown> & DraftScalePlacement)[]; }`
 
-[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L151)
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L20) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L178)
 
 ## resolveDraftCoreCompOutputNotes
 
@@ -665,7 +686,7 @@ await writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, sele
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L19) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L217)
+[声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L19) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L244)
 
 ## writeDraftCoreNoteVelocities
 
@@ -689,7 +710,7 @@ writeDraftCoreNoteVelocities(source, maxByteLength, target, selectedNoteIds, cha
 
 **返回值** `Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>`
 
-[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L446) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L210)
+[声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L446) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L237)
 
 ## writeDraftCoreScaleAdditions
 
@@ -709,7 +730,7 @@ await writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, star
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; }>>`
 
-[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L61) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L221)
+[声明](../../../../../../sdk/typescript/src/tool-scale.ts#L61) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L248)
 
 ## writeDraftCoreVelocityBatch
 

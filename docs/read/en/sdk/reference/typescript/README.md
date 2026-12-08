@@ -51,7 +51,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 
 | Topic | API |
 |---|---|
-| [Discover tools and propose edits](tools.md) | 53 |
+| [Discover tools and propose edits](tools.md) | 55 |
 | [Exchange changes and persist transactions](exchange.md) | 37 |
 | [Inspect and resume sessions](sessions.md) | 16 |
 | [Track generation inputs, candidates and adoption](generation.md) | 93 |
@@ -722,6 +722,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | API | When to use | What you get |
 |---|---|---|
 | [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
+| [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [DraftNoteSplit](tools.md#draftnotesplit) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOwnedVelocityChange](tools.md#draftownedvelocitychange) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
@@ -738,6 +739,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [encodeDraftScaleContext](tools.md#encodedraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [encodeDraftToolProposalRequest](tools.md#encodedrafttoolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [negotiateDraftTool](tools.md#negotiatedrafttool) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
@@ -911,6 +913,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftEvidenceInput](evidence.md#draftevidenceinput) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
 | [DraftGenerationArtifacts](generation.md#draftgenerationartifacts) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
 | [DraftGenerationInput](generation.md#draftgenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
+| [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [DraftNoteSplit](tools.md#draftnotesplit) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
 | [DraftOstfpBaselineProjectionOptions](migrate.md#draftostfpbaselineprojectionoptions) | Open a supported production project in a 5.4 application. | Create a 5.4 package with the active member references rebound. |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
@@ -1129,6 +1132,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [PackagedObservationEvidenceOptions](evidence.md#packagedobservationevidenceoptions) | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. |
 | [PackageEvidenceRole](evidence.md#packageevidencerole) | Attach evidence to the project and identify what it describes. | Bind evidence to the source and specify its role when adding it to the package. |
 | [packageScore](archive.md#packagescore) | Give someone a standalone score as a project. | Get an OSTFP that preserves the original score, adds a Manifest and has been read back. |
+| [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |

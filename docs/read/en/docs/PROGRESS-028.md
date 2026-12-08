@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2764
+[All entries](PROGRESS.md) · 2701–2765
+
+<a id="typescript-sdkでglobal-mix-controlの一覧を検証"></a>
+## Validate Global Mix Control inventory with the TypeScript SDK
+
+Clients can validate pipe or MCP snapshots for duplicate IDs, project and catalog revision binding, and track and external routing references.
 
 <a id="global-mix-controlの経路一覧に外部入出力を追加"></a>
 ## Add external I/O to Global Mix Control routing
