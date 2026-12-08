@@ -677,6 +677,8 @@ Se puede escuchar un envío guardado en la entrada de su bus de destino aplicand
 
 Se pueden escuchar juntos varios envíos de una misma pista de audio al mismo bus. La escucha suma las contribuciones habilitadas antes de convertir a PCM24. [Combinar los envíos de la pista en una entrada de bus](../../../MUSIC_GENERATION_ENGINE.es.md#combine-sends-at-one-bus-input)
 
+La escucha en la entrada del bus también combina pistas de audio seleccionadas explícitamente. Cada fuente aplica su propio dispositivo de ganancia y sus controles de envío en el reloj de fotogramas común del Score. Las señales alineadas se suman antes de una única conversión a PCM24. [Mezclar envíos de varias pistas de audio](../../../MUSIC_GENERATION_ENGINE.es.md#mix-sends-from-multiple-audio-tracks)
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

@@ -29,7 +29,7 @@ def encode(value):
 
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
-                 automate_track=False, send_preview=False):
+                 automate_track=False, send_preview=False, multi_source=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -165,6 +165,20 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
             production["automation"].append({"id": "cue-pre-" + parameter, "valueType": kind, "interpolation": mode,
                                              "target": {"kind": "send", "sendId": "cue-pre", "parameter": parameter},
                                              "points": [{"atTick": tick, "value": value} for tick, value in points]})
+    if multi_source:
+        manifest["projectId"] = "portable-gain-multi-source-bus"
+        manifest["title"] = "Two independently processed Audio Tracks send to a common Bus"
+        secondary = next(row for row in production["channels"] if row["id"] == "other-track")
+        secondary["deviceIds"] = ["secondary-gain"]
+        secondary["sends"] = [{"id": "secondary-cue", "targetChannelId": "cue-bus",
+                                "gainDb": -6.020599913279624, "preFader": True, "enabled": True}]
+        clip = next(row for row in production["audioRegions"] if row["id"] == "other-track-clip")
+        clip["gainDb"] = -6.020599913279624
+        production["audioRegions"].append(clip | {"id": "other-track-late-clip", "startTick": 92})
+        production["devices"].append(production["devices"][0] | {"id": "secondary-gain", "portableDspGraphId": "secondary-stage"})
+        production["automation"].append({"id": "secondary-envelope", "valueType": "number", "interpolation": "linear",
+                                         "target": {"kind": "device", "deviceId": "secondary-gain", "parameterId": "level"},
+                                         "points": [{"atTick": 2, "value": 0.25}, {"atTick": 100, "value": 1.0}]})
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
@@ -185,6 +199,8 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
                             "maximum": 1, "scale": "linear", "quantization": "continuous"}],
         }],
     }
+    if multi_source:
+        dsp["graphs"].append(dsp["graphs"][0] | {"id": "secondary-stage", "name": "Secondary track gain"})
     members["dsp.json"] = encode(dsp)
     manifest["documents"].append({"id": "portable", "role": "dsp", "path": "dsp.json", "family": dsp["profile"],
                                   "version": dsp["profileVersion"], "sha256": sha256(members["dsp.json"]).hexdigest()})
@@ -798,6 +814,67 @@ def check_audio_track_gain(library, directory, lane):
     print("Combined Sends matched 375 frames before PCM conversion, including mute, a disabled Send, and the 225-frame slice.")
 
 
+def check_multi_source_bus(library, directory, lane):
+    project = HERE / "portable-gain-multi-source-bus.ostfp"
+    original = project.read_bytes()
+    assert original == make_fixture(region_start=1, region_ticks=8, tempo_change=True, interpolation="linear",
+                                    automate_track=True, send_preview=True, multi_source=True)
+    command = [sys.executable, HERE / "plan-portable-gain.py", project, "--bus-mix-id", "cue-bus",
+               "--bus-source", "recording-track", lane, "--bus-source", "other-track", "secondary-envelope",
+               "--library", library]
+    output = directory / "multi-source-cue-bus.wav"
+    report = json.loads(subprocess.check_output([*command, "--source-ticks", "1", "100", "--output-wav", output], timeout=40))
+    assert report["targetChannelId"] == "cue-bus" and report["tapPoint"] == "busInput"
+    assert (report["timelineStartFrame"], report["timelineEndFrame"]) == (54, 4329)
+    assert [(row["channelId"], row["gainPlan"]["deviceId"]) for row in report["sources"]] == [
+        ("recording-track", "lead-gain"), ("other-track", "secondary-gain"),
+    ]
+
+    def pcm(path, frames):
+        with wave.open(str(path), "rb") as wav:
+            assert wav.getparams()[:4] == (2, 3, 48000, frames)
+            data = wav.readframes(frames)
+        return [int.from_bytes(data[i:i + 3], sys.byteorder, signed=True) for i in range(0, len(data), 3)]
+
+    actual = pcm(output, 4275)
+    for frame in range(54, 4329):
+        position = frame * 7
+        tick = Fraction(position, 375) if position < 1500 else 4 + Fraction(position - 1500, 300)
+        expected = [0.0, 0.0]
+        if frame < 429:
+            phase = Fraction(3, 7) if frame < 428 else 0
+            source = frame - 54 + phase
+            if 2 <= tick < 7 or tick >= 8:
+                pre = 2 ** float((tick - 8) / 5) if 3 <= tick < 5 or 6 <= tick < 7 else int(tick >= 8)
+                fader = 2 ** float(min(0, (tick - 6) / 4))
+                pan = float(max(Fraction(-1, 2), min(Fraction(1, 2), (tick - 3) / 5 - Fraction(1, 2))))
+                gain = Fraction(1, 4) + Fraction(3, 40) * tick
+                expected = [256 * (4096 + 7 * source) * gain * (pre + fader * (1 - max(0, pan)) / 2),
+                            256 * (-8192 + 14 * source) * gain * (pre + fader * (1 + min(0, pan)) / 2)]
+        if frame < 429 or 3986 <= frame < 4329:
+            source = (frame - 54 + (Fraction(3, 7) if frame < 428 else 0) if frame < 429
+                      else frame - 3986 + Fraction(2, 7))
+            gain = Fraction(3, 4) if tick < 2 else Fraction(7, 16) + Fraction(9, 16) * (tick - 2) / 98
+            expected[0] += 256 * (4096 + 7 * source) * gain / 4
+            expected[1] += 256 * (-8192 + 14 * source) * gain / 4
+        index = 2 * (frame - 54)
+        assert all(abs(a - b) <= 1 for a, b in zip(actual[index:index + 2], expected, strict=True)), frame
+    assert not any(actual[750:2 * (3986 - 54)]) and actual[8192] != 0
+    selected = directory / "multi-source-selection.wav"
+    subprocess.check_output([*command, "--source-ticks", "3", "8", "--output-wav", selected], timeout=40)
+    assert all(abs(a - b) <= 1 for a, b in zip(pcm(selected, 225), actual[214:664], strict=True))
+    rejected = directory / "duplicate-bus-source.wav"
+    duplicate = subprocess.run([*command, "--bus-source", "other-track", "secondary-envelope",
+                                "--source-ticks", "1", "9", "--output-wav", rejected], capture_output=True, timeout=35)
+    assert duplicate.returncode and b"Select each Audio Track once" in duplicate.stderr, duplicate
+    wrong_lane = [lane if token == "secondary-envelope" else token for token in command]
+    denied = subprocess.run([*wrong_lane, "--source-ticks", "1", "9", "--output-wav", rejected],
+                            capture_output=True, timeout=35)
+    assert denied.returncode and b"must belong to the selected Audio Track" in denied.stderr, denied
+    assert not rejected.exists() and project.read_bytes() == original
+    print("Two independent gain processors matched 4275 Bus input frames, including a gap, an active block boundary and a 225-frame slice.")
+
+
 def check(library, inspector):
     script = HERE / "plan-portable-gain.py"
     prepare = runpy.run_path(str(script))["prepare_gain_plan"]
@@ -813,6 +890,7 @@ def check(library, inspector):
         check_linear(library, lane, Path(directory))
         check_audio_region_gain(library, Path(directory), lane)
         check_audio_track_gain(library, Path(directory), lane)
+        check_multi_source_bus(library, Path(directory), lane)
         check_saved_gain_audition(library, Path(directory), lane, inspector)
     assert plan == {"graphId": "gain-stage", "deviceId": "lead-gain", "parameterId": "level", "startTick": 1,
                     "endTick": 10, "sampleRateHz": 48000, "channels": 2, "frames": 482, "initialGain": 0.25,

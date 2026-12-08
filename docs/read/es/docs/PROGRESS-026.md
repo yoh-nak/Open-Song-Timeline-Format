@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2563
+[Todos los registros](PROGRESS.md) · 2501–2564
+
+<a id="複数トラックのセンドを同じバス入力で合わせる"></a>
+## Combinar envíos de varias pistas en una entrada de bus
+
+Se alinearon dos pistas con dispositivos de ganancia independientes en los fotogramas del Score y se sumaron antes de convertir a PCM24. Un cálculo independiente comprobó 4275 fotogramas, incluida la reproducción de la segunda pista a través del límite de un bloque de procesamiento.
 
 <a id="同じバスに入るトラックのセンドを合算する"></a>
 ## Sumar los envíos de una pista hacia el mismo bus

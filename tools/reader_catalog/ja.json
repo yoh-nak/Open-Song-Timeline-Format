@@ -1,4 +1,6 @@
 {
+  "Mix Sends from multiple Audio Tracks": "複数トラックから同じバスへ送る音を合わせて試聴する",
+  "The Bus input preview can also combine explicitly selected Audio Tracks. Each source runs its own saved gain device and Send controls on the common Score frame grid. The aligned signals are summed before the single PCM24 conversion.": "バス入力の試聴では、明示的に選んだ複数のAudio Trackも扱える。各トラックのゲインデバイスとセンド設定を共通の曲のフレーム位置に揃え、信号を合算してからPCM24へ一度だけ変換する。",
   "Combine the track's Sends at one Bus input": "同じバスへ送るセンドを合算して試聴する",
   "Several Sends from one Audio Track into the same Bus can be previewed together. The preview sums their enabled contributions before converting to PCM24.": "1つのAudio Trackから同じバスへ向かう複数のセンドをまとめて試聴できる。有効な各センドを合算してからPCM24へ変換する。",
   "Preview a saved Send at the Bus input": "保存済みセンドをバスの入力で試聴する",

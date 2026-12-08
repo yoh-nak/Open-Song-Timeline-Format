@@ -1,4 +1,8 @@
 {
+  "Mix Sends from multiple Audio Tracks": "Mezclar envíos de varias pistas de audio",
+  "The Bus input preview can also combine explicitly selected Audio Tracks. Each source runs its own saved gain device and Send controls on the common Score frame grid. The aligned signals are summed before the single PCM24 conversion.": "La escucha en la entrada del bus también combina pistas de audio seleccionadas explícitamente. Cada fuente aplica su propio dispositivo de ganancia y sus controles de envío en el reloj de fotogramas común del Score. Las señales alineadas se suman antes de una única conversión a PCM24.",
+  "複数トラックのセンドを同じバス入力で合わせる": "Combinar envíos de varias pistas en una entrada de bus",
+  "別々のゲインデバイスを持つ2トラックを曲のフレーム位置で同期し、PCM24へ変換する前に合算した。2つ目のトラックが処理ブロックの境界をまたいで鳴る4,275フレームを独立計算と照合した。": "Se alinearon dos pistas con dispositivos de ganancia independientes en los fotogramas del Score y se sumaron antes de convertir a PCM24. Un cálculo independiente comprobó 4275 fotogramas, incluida la reproducción de la segunda pista a través del límite de un bloque de procesamiento.",
   "Combine the track's Sends at one Bus input": "Combinar los envíos de la pista en una entrada de bus",
   "Several Sends from one Audio Track into the same Bus can be previewed together. The preview sums their enabled contributions before converting to PCM24.": "Se pueden escuchar juntos varios envíos de una misma pista de audio al mismo bus. La escucha suma las contribuciones habilitadas antes de convertir a PCM24.",
   "同じバスに入るトラックのセンドを合算する": "Sumar los envíos de una pista hacia el mismo bus",

@@ -591,6 +591,23 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-bus-id cue-bus --library SHARED_LIBRARY --output-wav combined-cue-bus-input.wav
 ```
 
+<a id="mix-sends-from-multiple-audio-tracks"></a>
+
+### 合并多条音频轨道发往同一总线的发送
+
+使用 `--bus-mix-id` 选择总线，再通过 `--bus-source` 指定各源音频轨道及其保存的设备增益曲线。各轨道独立处理设备，再应用保存的发送设置，将结果对齐到 Score 帧网格并以浮点数相加，最后写入一个 PCM24 WAV。导出内容为指定轨道对总线输入的贡献。 [多源总线示例](../examples/sdk/portable-gain-multi-source-bus.ostfp)
+
+```mermaid
+flowchart LR
+    a["录音轨道 · 第一个增益设备"] --> mix["已保存的发送 · 共用 Score 帧网格"]
+    b["另一条轨道 · 第二个增益设备"] --> mix
+    mix --> wav["一个 PCM24 WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-source-bus.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --source-ticks 1 100 --library SHARED_LIBRARY --output-wav cue-bus-mix.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

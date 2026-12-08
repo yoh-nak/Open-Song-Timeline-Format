@@ -624,6 +624,23 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-bus-id cue-bus --library SHARED_LIBRARY --output-wav combined-cue-bus-input.wav
 ```
 
+<a id="mix-sends-from-multiple-audio-tracks"></a>
+
+### 複数トラックから同じバスへ送る音を合わせて試聴する
+
+`--bus-mix-id` でバスを選び、`--bus-source` で送信元のAudio Trackと、そのトラックに保存されたデバイスのゲインレーンを指定します。トラックごとに独立してデバイスを処理し、保存済みのセンド設定を反映します。曲のフレーム位置を揃えて浮動小数点で合算し、最後に1つのPCM24 WAVへ書き出します。WAVには、指定したトラックからバスの入力へ送る信号が入ります。 [複数トラックのバス入力サンプル](../examples/sdk/portable-gain-multi-source-bus.ostfp)
+
+```mermaid
+flowchart LR
+    a["録音トラック · 1つ目のゲインデバイス"] --> mix["保存済みセンド · 曲のフレームで同期"]
+    b["別のトラック · 2つ目のゲインデバイス"] --> mix
+    mix --> wav["1つのPCM24 WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-source-bus.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --source-ticks 1 100 --library SHARED_LIBRARY --output-wav cue-bus-mix.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

@@ -614,6 +614,23 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-bus-id cue-bus --library SHARED_LIBRARY --output-wav combined-cue-bus-input.wav
 ```
 
+<a id="mix-sends-from-multiple-audio-tracks"></a>
+
+### Mix Sends from multiple Audio Tracks
+
+Select the Bus with `--bus-mix-id` and supply each incoming Audio Track and its saved device gain lane with `--bus-source`. Each source has an independent device processor. The command applies that track’s saved Send settings, aligns the results on the Score frame grid, and adds them in floating point before writing one PCM24 WAV. The export contains the selected contributions at the Bus input. [Multi-source Bus example](../examples/sdk/portable-gain-multi-source-bus.ostfp)
+
+```mermaid
+flowchart LR
+    a["Recording track · first gain device"] --> mix["Saved Sends · shared Score frame grid"]
+    b["Other track · second gain device"] --> mix
+    mix --> wav["One PCM24 WAV"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-source-bus.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --source-ticks 1 100 --library SHARED_LIBRARY --output-wav cue-bus-mix.wav
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

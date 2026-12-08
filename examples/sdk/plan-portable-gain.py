@@ -4,6 +4,7 @@
 from argparse import ArgumentParser
 from array import array
 from bisect import bisect_right
+from contextlib import ExitStack, closing
 from fractions import Fraction
 from io import BytesIO
 import json
@@ -253,32 +254,44 @@ def add_audio_crop(block, block_start, block_end, clip_start, clip_end, samples,
             block[start + channel] += (first + (second - first) * phase) * gain / scale
 
 
-def write_gain_audio(library, destination, plan, timeline_start, width, contributions, *, channel_levels=None):
+def gain_audio_blocks(library, plan, timeline_start, contributions, channel_levels):
     helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
     sys.path.insert(0, str(helpers))
-    from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, new_pcm24_wav, write_pcm16_samples, write_pcm24_samples
+    from pcm16_wav import DEFAULT_BLOCK_FRAMES
     from portable_dsp_gain_plan_wav import prepare_gain_plan_stream
 
     frames, rate, channels = (plan[key] for key in ("frames", "sampleRateHz", "channels"))
-    create_wav, write_samples = (new_pcm16_wav, write_pcm16_samples) if width == 2 else (new_pcm24_wav, write_pcm24_samples)
     prepare = prepare_gain_plan_stream(library, plan)
+    with prepare(sample_rate_hz=rate, max_block_frames=DEFAULT_BLOCK_FRAMES, channels=channels) as processor:
+        for start in range(timeline_start, timeline_start + frames, DEFAULT_BLOCK_FRAMES):
+            stop = min(start + DEFAULT_BLOCK_FRAMES, timeline_start + frames)
+            mixed = [0.0] * ((stop - start) * channels)
+            for clip_start, clip_end, samples, source_width, phase, level in contributions:
+                add_audio_crop(mixed, start, stop, clip_start, clip_end, samples, source_width, channels, phase, level)
+            block = array("f", mixed)
+            processor.process(block)
+            if channel_levels is None:
+                yield block
+            else:
+                final_samples = []
+                for offset in range(0, len(block), channels):
+                    gains = channel_levels(start + offset // channels)
+                    final_samples.extend(sample * gain for sample, gain in
+                                         zip(block[offset:offset + channels], gains, strict=True))
+                yield final_samples
+
+
+def write_gain_audio(library, destination, plan, timeline_start, width, contributions, *, channel_levels=None):
+    helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
+    sys.path.insert(0, str(helpers))
+    from pcm16_wav import new_pcm16_wav, new_pcm24_wav, write_pcm16_samples, write_pcm24_samples
+
+    frames, rate, channels = (plan[key] for key in ("frames", "sampleRateHz", "channels"))
+    create_wav, write_samples = (new_pcm16_wav, write_pcm16_samples) if width == 2 else (new_pcm24_wav, write_pcm24_samples)
     with create_wav(destination, channels=channels, rate=rate, frames=frames) as output:
-        with prepare(sample_rate_hz=rate, max_block_frames=DEFAULT_BLOCK_FRAMES, channels=channels) as processor:
-            for start in range(timeline_start, timeline_start + frames, DEFAULT_BLOCK_FRAMES):
-                stop = min(start + DEFAULT_BLOCK_FRAMES, timeline_start + frames)
-                mixed = [0.0] * ((stop - start) * channels)
-                for clip_start, clip_end, samples, source_width, phase, level in contributions:
-                    add_audio_crop(mixed, start, stop, clip_start, clip_end, samples, source_width, channels, phase, level)
-                block = array("f", mixed)
-                processor.process(block)
-                final_samples = block
-                if channel_levels is not None:
-                    final_samples = []
-                    for offset in range(0, len(block), channels):
-                        gains = channel_levels(start + offset // channels)
-                        final_samples.extend(sample * gain for sample, gain in
-                                             zip(block[offset:offset + channels], gains, strict=True))
-                write_samples(output, final_samples)
+        with closing(gain_audio_blocks(library, plan, timeline_start, contributions, channel_levels)) as blocks:
+            for block in blocks:
+                write_samples(output, block)
     result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": frames, "outputFrames": frames,
               "tailFrames": 0, "initialGain": plan["initialGain"], "eventCount": len(plan["events"])}
     return result if width == 2 else result | {"sampleBits": 24}
@@ -446,9 +459,8 @@ def prepare_send_bus_levels(production, channel_id, bus_id, score, plan, source_
                     "directOutputChannelId": channel.get("outputChannelId"), "sends": [tap for _, tap in paths]}
 
 
-def render_audio_track_gain(archive, lane_id, channel_id, library, destination, source_ticks, *, post_fader=False,
-                            send_id=None, send_bus_id=None):
-    project = open_gain_project(archive)
+def prepare_audio_track_gain(project, lane_id, channel_id, source_ticks, *, post_fader=False, send_id=None,
+                             send_bus_id=None, max_input_bytes=LIMITS.max_expanded_bytes):
     first, last = source_ticks
     plan = compile_gain_plan(project, lane_id, first, last, audio_channel_id=channel_id)
     rate, channels = plan["sampleRateHz"], plan["channels"]
@@ -477,7 +489,7 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
     bounds = read_core_source_frame_positions(score, source_ticks, rate, LIMITS.max_expanded_bytes, 100000)
     timeline_start, timeline_end = (ceil(exact_frame(point)) for point in bounds)
     contributions, rendered_ids = [], []
-    remaining_bytes = LIMITS.max_expanded_bytes
+    remaining_bytes = max_input_bytes
     for placement in placements:
         if placement.sample_rate_hz != rate:
             raise ValueError("Audio Track preview requires the source sample rate to match its gain graph.")
@@ -498,21 +510,66 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
         remaining_bytes -= len(samples)
         contributions.append((first_frame, end_frame, samples, width, float(phase), level))
         rendered_ids.append(placement.region_id)
-    result = write_gain_audio(library, destination, plan, timeline_start, 3, contributions, channel_levels=channel_levels)
-    return {"channelId": channel_id, "audioRegionIds": rendered_ids, "timelineStartFrame": timeline_start,
-            "timelineEndFrame": timeline_end, "gainPlan": plan, "audioResult": result} | tap
+    report = {"channelId": channel_id, "audioRegionIds": rendered_ids, "timelineStartFrame": timeline_start,
+              "timelineEndFrame": timeline_end, "gainPlan": plan} | tap
+    return report, contributions, channel_levels, remaining_bytes
+
+
+def render_audio_track_gain(archive, lane_id, channel_id, library, destination, source_ticks, *, post_fader=False,
+                            send_id=None, send_bus_id=None):
+    project = open_gain_project(archive)
+    report, contributions, levels, _ = prepare_audio_track_gain(
+        project, lane_id, channel_id, source_ticks, post_fader=post_fader, send_id=send_id, send_bus_id=send_bus_id)
+    result = write_gain_audio(library, destination, report["gainPlan"], report["timelineStartFrame"], 3,
+                              contributions, channel_levels=levels)
+    return report | {"audioResult": result}
+
+
+def render_multi_source_bus(archive, bus_id, sources, library, destination, source_ticks):
+    if not sources or len({channel_id for channel_id, _ in sources}) != len(sources):
+        raise ValueError("Select each Audio Track once with its saved gain lane.")
+    project = open_gain_project(archive)
+    remaining_bytes = LIMITS.max_expanded_bytes
+    tracks = []
+    for channel_id, lane_id in sources:
+        report, contributions, levels, remaining_bytes = prepare_audio_track_gain(
+            project, lane_id, channel_id, source_ticks, send_bus_id=bus_id, max_input_bytes=remaining_bytes)
+        tracks.append((report, contributions, levels))
+    first = tracks[0][0]
+    plan, start = first["gainPlan"], first["timelineStartFrame"]
+    grid = (plan["sampleRateHz"], plan["channels"], start, first["timelineEndFrame"])
+    if any((report["gainPlan"]["sampleRateHz"], report["gainPlan"]["channels"], report["timelineStartFrame"],
+            report["timelineEndFrame"]) != grid for report, _, _ in tracks[1:]):
+        raise ValueError("All Audio Track Sends must share the same Score frame grid and channel width.")
+    helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
+    sys.path.insert(0, str(helpers))
+    from pcm16_wav import new_pcm24_wav, write_pcm24_samples
+
+    rate, channels, _, end = grid
+    with new_pcm24_wav(destination, channels=channels, rate=rate, frames=end - start) as output:
+        with ExitStack() as stack:
+            streams = [stack.enter_context(closing(gain_audio_blocks(
+                library, report["gainPlan"], start, contributions, levels))) for report, contributions, levels in tracks]
+            for aligned in zip(*streams, strict=True):
+                write_pcm24_samples(output, [fsum(values) for values in zip(*aligned, strict=True)])
+    return {"tapPoint": "busInput", "targetChannelId": bus_id, "sources": [report for report, _, _ in tracks],
+            "timelineStartFrame": start, "timelineEndFrame": end,
+            "audioResult": {"sampleRateHz": rate, "channels": channels, "sampleBits": 24, "outputFrames": end - start}}
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
-    parser.add_argument("lane_id")
+    parser.add_argument("lane_id", nargs="?", help="Saved gain lane for a single source. Use --bus-source for a Bus mix.")
     parser.add_argument("--track-id", help="Require the saved gain device to belong to this Core track.")
     parser.add_argument("--source-ticks", type=int, nargs=2, metavar=("START", "END"),
                         help="Half-open Source Tick range. With an Audio Region, defaults to the whole clip.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--audio-region-id", help="Render the bound native Audio Region's saved crop through the gain lane.")
     mode.add_argument("--audio-track-id", help="Render native clips on this Production Audio Track channel ID.")
+    mode.add_argument("--bus-mix-id", help="Sum Sends into this Bus from the explicitly selected source tracks.")
+    parser.add_argument("--bus-source", action="append", nargs=2, metavar=("CHANNEL_ID", "LANE_ID"),
+                        help="Select a source track and its saved device gain lane. Repeat for a Bus mix.")
     tap = parser.add_mutually_exclusive_group()
     tap.add_argument("--post-fader", action="store_true", help="Apply saved Audio Track gain, pan and mute after its gain device.")
     tap.add_argument("--send-id", help="Preview one saved Audio Track Send at the input to its target Bus.")
@@ -520,6 +577,12 @@ def main():
     parser.add_argument("--library", type=Path, help="Installed Portable DSP C shared library for audio rendering.")
     parser.add_argument("--output-wav", type=Path, help="New WAV for the processed audio.")
     args = parser.parse_args()
+    if args.bus_mix_id is not None:
+        if (not args.bus_source or args.lane_id is not None or args.track_id is not None or args.library is None
+                or args.output_wav is None or args.source_ticks is None):
+            parser.error("--bus-mix-id requires --bus-source, --library, --output-wav and --source-ticks, without a positional lane or --track-id")
+    elif args.bus_source or args.lane_id is None:
+        parser.error("provide a saved gain lane, or select a Bus with --bus-mix-id and --bus-source")
     if args.post_fader and args.audio_track_id is None:
         parser.error("--post-fader requires --audio-track-id")
     if args.send_id is not None and args.audio_track_id is None:
@@ -532,8 +595,8 @@ def main():
     elif args.audio_track_id is not None:
         if args.library is None or args.output_wav is None or args.source_ticks is None or args.track_id is not None:
             parser.error("--audio-track-id requires --library, --output-wav and --source-ticks and excludes --track-id")
-    elif args.library is not None or args.output_wav is not None:
-        parser.error("--library and --output-wav require --audio-region-id or --audio-track-id")
+    elif args.bus_mix_id is None and (args.library is not None or args.output_wav is not None):
+        parser.error("--library and --output-wav require an audio or Bus rendering mode")
     elif args.source_ticks is None:
         parser.error("supply --source-ticks or --audio-region-id")
     try:
@@ -546,6 +609,9 @@ def main():
             result = render_audio_track_gain(archive, args.lane_id, args.audio_track_id, args.library, args.output_wav,
                                              args.source_ticks, post_fader=args.post_fader, send_id=args.send_id,
                                              send_bus_id=args.send_bus_id)
+        elif args.bus_mix_id is not None:
+            result = render_multi_source_bus(archive, args.bus_mix_id, args.bus_source, args.library, args.output_wav,
+                                             args.source_ticks)
         else:
             result = prepare_gain_plan(archive, args.lane_id, *args.source_ticks, track_id=args.track_id)
     except (OSError, ValueError, SdkError, RuntimeError, MemoryError, EOFError, wave.Error) as error:

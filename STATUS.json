@@ -1,4 +1,14 @@
 {
+  "savedPortableGainMultiSourceBus": {
+    "status": "independent-native-track-sends-summed-at-bus-input-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "1a84e4dba3f10e409c535d5a85d302db4325bf3e",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-multi-source-bus.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows compared all 4275 stereo PCM24 frames against an independent calculation using distinct gain devices for the two tracks. It verified the silent gap, an audible second track across the 4096-frame block boundary, and a 225-frame subrange within one PCM unit. Duplicate source tracks and a lane belonging to a different track left no WAV. The package bytes stayed exact and JavaScript CLI validation reported zero diagnostics.",
+    "priorCI": "Run 47985822286 passed standalone and Windows/macOS WAV. Ubuntu, macOS and Windows distribution jobs were in progress at the recorded checkpoint.",
+    "pending": "Hosted verification is pending. The mix covers the explicitly selected Send contributors and ends at the Bus input. Formal release held.",
+    "next": "Check hosted results. Add a Bus output preview that applies the saved Bus fader, pan and mute downstream of the aligned Send sum. Reuse the channel automation curve and verify that the selected Bus input remains measurable while the Bus output is muted."
+  },
   "savedPortableGainAudioTrackSendBus": {
     "status": "same-track-send-sum-at-bus-input-verified-on-windows",
     "branch": "develop",

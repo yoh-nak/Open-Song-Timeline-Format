@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2563
+[All entries](PROGRESS.md) · 2501–2564
+
+<a id="複数トラックのセンドを同じバス入力で合わせる"></a>
+## Combine Sends from multiple tracks at one Bus input
+
+Aligned two tracks with independent gain devices on the Score frame grid and summed them before PCM24 conversion. An independent calculation checked 4,275 frames, including the second track playing across a processing block boundary.
 
 <a id="同じバスに入るトラックのセンドを合算する"></a>
 ## Sum an Audio Track's Sends into the same Bus

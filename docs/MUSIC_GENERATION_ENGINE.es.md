@@ -591,6 +591,23 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-bus-id cue-bus --library SHARED_LIBRARY --output-wav combined-cue-bus-input.wav
 ```
 
+<a id="mix-sends-from-multiple-audio-tracks"></a>
+
+### Mezclar envíos de varias pistas de audio
+
+Selecciona el bus con `--bus-mix-id` y especifica cada pista de audio y su curva de ganancia de dispositivo guardada con `--bus-source`. Cada fuente tiene un procesador independiente. El comando aplica los envíos guardados, alinea los resultados con el reloj del Score y suma en coma flotante antes de escribir un WAV PCM24. La exportación contiene las contribuciones seleccionadas a la entrada del bus. [Ejemplo de bus con varias fuentes](../examples/sdk/portable-gain-multi-source-bus.ostfp)
+
+```mermaid
+flowchart LR
+    a["Pista de grabación · primer dispositivo"] --> mix["Envíos guardados · fotogramas del Score"]
+    b["Otra pista · segundo dispositivo"] --> mix
+    mix --> wav["Un WAV PCM24"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-source-bus.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --source-ticks 1 100 --library SHARED_LIBRARY --output-wav cue-bus-mix.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

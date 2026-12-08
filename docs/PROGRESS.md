@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 複数トラックのセンドを同じバス入力で合わせる
+
+別々のゲインデバイスを持つ2トラックを曲のフレーム位置で同期し、PCM24へ変換する前に合算した。2つ目のトラックが処理ブロックの境界をまたいで鳴る4,275フレームを独立計算と照合した。
+
 ## 同じバスに入るトラックのセンドを合算する
 
 プリ／ポストフェーダーの両センドを同じバス入力で合算し、無効なセンドの寄与はゼロにした。テンポ変更を含む375フレームを独立計算と照合し、225フレームの区間出力も全体の対応部分とPCM24の1単位以内で一致した。

@@ -1,4 +1,8 @@
 {
+  "Mix Sends from multiple Audio Tracks": "合并多条音频轨道发往同一总线的发送",
+  "The Bus input preview can also combine explicitly selected Audio Tracks. Each source runs its own saved gain device and Send controls on the common Score frame grid. The aligned signals are summed before the single PCM24 conversion.": "总线输入试听也能合并明确选中的多条音频轨道。每个源在共享的 Score 帧网格上运行其已保存的增益设备和发送控制。对齐信号相加后只进行一次 PCM24 转换。",
+  "複数トラックのセンドを同じバス入力で合わせる": "在同一总线输入合并多条轨道的发送",
+  "別々のゲインデバイスを持つ2トラックを曲のフレーム位置で同期し、PCM24へ変換する前に合算した。2つ目のトラックが処理ブロックの境界をまたいで鳴る4,275フレームを独立計算と照合した。": "将拥有独立增益设备的两条轨道按 Score 帧位置对齐后相加，再转换为 PCM24。独立计算核对了 4,275 帧，包括第二条轨道跨处理块边界播放的部分。",
   "Combine the track's Sends at one Bus input": "在同一个总线输入处合并轨道发送",
   "Several Sends from one Audio Track into the same Bus can be previewed together. The preview sums their enabled contributions before converting to PCM24.": "可同时试听一条音频轨道发往同一总线的多个发送。试听在转换为 PCM24 前合并已启用的各路贡献。",
   "同じバスに入るトラックのセンドを合算する": "合并音频轨道发往同一总线的发送",

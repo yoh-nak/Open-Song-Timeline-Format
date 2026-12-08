@@ -1,4 +1,6 @@
 {
+  "複数トラックのセンドを同じバス入力で合わせる": "Combine Sends from multiple tracks at one Bus input",
+  "別々のゲインデバイスを持つ2トラックを曲のフレーム位置で同期し、PCM24へ変換する前に合算した。2つ目のトラックが処理ブロックの境界をまたいで鳴る4,275フレームを独立計算と照合した。": "Aligned two tracks with independent gain devices on the Score frame grid and summed them before PCM24 conversion. An independent calculation checked 4,275 frames, including the second track playing across a processing block boundary.",
   "同じバスに入るトラックのセンドを合算する": "Sum an Audio Track's Sends into the same Bus",
   "プリ／ポストフェーダーの両センドを同じバス入力で合算し、無効なセンドの寄与はゼロにした。テンポ変更を含む375フレームを独立計算と照合し、225フレームの区間出力も全体の対応部分とPCM24の1単位以内で一致した。": "Combined the pre- and post-fader Sends at the same Bus input, with zero contribution from the disabled Send. An independent calculation covered 375 frames through the tempo change. The 225-frame selection matched the same part of the full export within one PCM24 unit.",
   "保存済みセンドをバスの入力で試聴する": "Preview a saved Send at the Bus input",
