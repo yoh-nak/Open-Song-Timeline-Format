@@ -1,4 +1,8 @@
 {
+  "Master routing example": "主控路由示例",
+  "to include the saved post-fader direct output of an Audio Track to the master. It can be heard on its own or alongside selected Bus routes from the same or different tracks.": "可加入轨道保存的主控直连输出，信号取自轨道推子之后。可单独试听，或与同一轨道或其他轨道选择的总线路由一起试听。",
+  "マスターでトラックの直接出力とバス出力を合わせる": "在主控合计轨道直连和总线输出",
+  "マスターへの保存済み直接出力を選び、トラックのフェーダー後の信号をバス出力と合算できる。合算した信号にマスターデバイスとフェーダーを適用する。": "选择已保存的主控直连路由，将轨道推子后的信号与总线输出相加，再应用主控设备和推子。",
   "Master device example": "主控设备示例",
   "to apply a single saved Portable DSP gain device after summing selected Bus outputs and before applying the master mixer controls. The gain lane must belong to the master and share the mix frame grid and channel width.": "可在总线输出合计后、应用主控混音设置前使用一个已保存的 Portable DSP 增益设备。增益轨道须属于主控，并与混音共享帧网格和声道数。",
   "マスターへ届く信号を合算してから、保存済みのPortable DSPゲインデバイスを適用する。その後にマスターのフェーダー、左右バランス、ミュートを反映する。": "先合计进入主控的信号，再应用已保存的 Portable DSP 增益设备，最后处理主控推子、立体声平衡和静音。",

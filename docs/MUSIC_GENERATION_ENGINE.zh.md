@@ -607,6 +607,7 @@ flowchart LR
     mix -.-> fader
     fader --> masterSum["所选总线输出合计"]
     masterSum --> masterDevice["可选的已保存主控增益设备"] --> master["主控增益 · 平衡 · 静音"] --> masterWav["主控贡献 WAV"]
+    masterDirect["音频轨直连输出 · 推子后"] --> masterSum
     second["第二条总线的输出"] --> masterSum
     second -.->|已保存的父总线路由| mix
 ```
@@ -644,6 +645,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-nested-buse
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-device.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-source parallel-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-device.wav
 ```
+
+在该示例中添加 `--master-track-source other-track secondary-envelope`，即可在总线发送之外加入轨道保存的主控直连输出。直连信号包含轨道推子、立体声平衡和静音设置。若只试听直连，请保留轨道选项并省略总线输入和增益选项。
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

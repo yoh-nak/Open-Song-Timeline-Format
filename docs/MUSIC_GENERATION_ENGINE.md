@@ -630,6 +630,7 @@ flowchart LR
     mix -.-> fader
     fader --> masterSum["Sum of selected Bus outputs"]
     masterSum --> masterDevice["Optional saved master gain device"] --> master["Master gain · balance · mute"] --> masterWav["Master contribution WAV"]
+    masterDirect["Audio Track direct output · post-fader"] --> masterSum
     second["Second Bus output"] --> masterSum
     second -.->|Saved route to parent| mix
 ```
@@ -667,6 +668,8 @@ Use `--master-gain-lane master-envelope` with the master device sample. The sele
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-device.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-source parallel-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-device.wav
 ```
+
+Add `--master-track-source other-track secondary-envelope` to that example to include the track’s saved direct output to the master alongside its Bus Sends. The direct signal includes the track’s fader, stereo balance and mute. To audition only the direct route, keep the track option and omit the Bus source and Bus gain options.
 
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 

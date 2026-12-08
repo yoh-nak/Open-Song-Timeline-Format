@@ -607,6 +607,7 @@ flowchart LR
     mix -.-> fader
     fader --> masterSum["Suma de salidas de bus"]
     masterSum --> masterDevice["Dispositivo de ganancia máster opcional"] --> master["Nivel · balance · silencio del máster"] --> masterWav["WAV de la contribución al máster"]
+    masterDirect["Salida de pista directa · posfader"] --> masterSum
     second["Salida del segundo bus"] --> masterSum
     second -.->|Ruta guardada al bus padre| mix
 ```
@@ -644,6 +645,8 @@ Usa `--master-gain-lane master-envelope` con el ejemplo de dispositivo máster. 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-device.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-source parallel-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-device.wav
 ```
+
+Añade `--master-track-source other-track secondary-envelope` a ese ejemplo para incluir la salida guardada directa al máster junto con los envíos de la pista. La salida directa incluye el fader, balance y silencio de la pista. Para escuchar solo esa salida, conserva la opción de pista y omite las opciones de fuentes y ganancia de bus.
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

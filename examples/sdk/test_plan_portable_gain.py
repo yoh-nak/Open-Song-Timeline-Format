@@ -1166,6 +1166,40 @@ def check_multi_source_bus(library, directory, lane):
     assert master_device.read_bytes() == original
     print("The saved master device matched 4275 frames after summing direct and nested Bus outputs.")
 
+    track_wav = directory / "track-direct-before-master.wav"
+    subprocess.check_output([*base, "secondary-envelope", "--audio-track-id", "other-track", "--post-fader",
+                             "--output-wav", track_wav], timeout=40)
+    track_samples = pcm(track_wav, 4275)
+    track_option = ["--master-track-source", "other-track", "secondary-envelope"]
+    for include_buses in (True, False):
+        master_wav = directory / f"master-direct-{include_buses}.wav"
+        routes = options if include_buses else ["--master-output"]
+        report = json.loads(subprocess.check_output([*base, *routes, *track_option, "--master-gain-lane",
+                                                     "master-envelope", "--output-wav", master_wav], timeout=40))
+        assert len(report["buses"]) == (3 if include_buses else 0)
+        direct_track, = report["directSources"]
+        assert (direct_track["channelId"], direct_track["outputChannelId"], direct_track["tapPoint"]) == (
+            "other-track", "master", "postFader",
+        )
+        mixed = pcm(master_wav, 4275)
+        for frame in range(54, 4329):
+            tick = Fraction(frame * 7, 375) if frame < 215 else 4 + Fraction(frame * 7 - 1500, 300)
+            progress = float(min(1, max(0, (tick - 2) / 4)))
+            mixer_gain = 0 if 5 <= tick < 99 else 2 ** (progress - 1)
+            device_gain = 0.75 if tick < 3 else 0.25 if tick < 99 else 0.625
+            pan = 0.5 - progress
+            i = 2 * (frame - 54)
+            for j, balance in enumerate((1 - max(0, pan), 1 + min(0, pan)), i):
+                buses_sample = rendered[j] if include_buses else 0
+                assert abs(mixed[j] - buses_sample - track_samples[j] * mixer_gain * device_gain * balance) <= 1.5, frame
+    for selections, message in ((["--master-track-source", "recording-track", lane], b"must route directly"),
+                                ([*track_option, *track_option], b"once")):
+        failure = subprocess.run([*base, "--master-output", *selections, "--master-gain-lane", "master-envelope",
+                                  "--output-wav", rejected], capture_output=True, timeout=40)
+        assert failure.returncode and message in failure.stderr and not rejected.exists(), failure
+    assert master_device.read_bytes() == original
+    print("A direct track matched 4275 master frames with and without its Bus sends, and incorrect or duplicate routes were rejected.")
+
 
 def check(library, inspector):
     script = HERE / "plan-portable-gain.py"

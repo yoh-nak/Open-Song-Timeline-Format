@@ -640,6 +640,7 @@ flowchart LR
     mix -.-> fader
     fader --> masterSum["選んだバス出力の合算"]
     masterSum --> masterDevice["任意の保存済みマスターゲインデバイス"] --> master["マスターの音量 · 左右バランス · ミュート"] --> masterWav["マスター出力のWAV"]
+    masterDirect["オーディオトラックの直接出力 · フェーダー後"] --> masterSum
     second["2つ目のバスの出力"] --> masterSum
     second -.->|親バスへの保存済み経路| mix
 ```
@@ -677,6 +678,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-nested-buse
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-device.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-source parallel-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-device.wav
 ```
+
+同じ例に `--master-track-source other-track secondary-envelope` を追加すると、バスへのセンドに加え、トラックからマスターへの保存済み直接出力も聴けます。直接出力にはトラックのフェーダー、左右バランス、ミュートが反映されます。直接出力だけを聴くときは、トラックの指定を残し、バスの入力とゲインレーンの指定を省きます。
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

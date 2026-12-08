@@ -1,4 +1,6 @@
 {
+  "マスターでトラックの直接出力とバス出力を合わせる": "Combine track and Bus outputs at the master",
+  "マスターへの保存済み直接出力を選び、トラックのフェーダー後の信号をバス出力と合算できる。合算した信号にマスターデバイスとフェーダーを適用する。": "Select the saved direct route to the master and mix the track’s post-fader signal with Bus outputs. The combined signal passes through the master device and fader.",
   "マスターへ届く信号を合算してから、保存済みのPortable DSPゲインデバイスを適用する。その後にマスターのフェーダー、左右バランス、ミュートを反映する。": "Sum the signals reaching the master, apply the saved Portable DSP gain device, then apply master fader, stereo balance and mute.",
   "合算したバス出力にマスターの保存済みデバイスを適用する": "Apply a saved master device to the summed Bus outputs",
   "保存済みの出力経路をたどり、子バスの出力と親バスに直接入る信号を合算する。親バスのデバイスとフェーダーを合算信号に適用してからマスターへ送る。": "The preview follows saved output routes and sums the child Bus output with the parent’s local signal. The parent device and fader process the sum before it reaches the master.",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## マスターでトラックの直接出力とバス出力を合わせる
+
+マスターへの保存済み直接出力を選び、トラックのフェーダー後の信号をバス出力と合算できる。合算した信号にマスターデバイスとフェーダーを適用する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## 合算したバス出力にマスターの保存済みデバイスを適用する
 
 マスターへ届く信号を合算してから、保存済みのPortable DSPゲインデバイスを適用する。その後にマスターのフェーダー、左右バランス、ミュートを反映する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

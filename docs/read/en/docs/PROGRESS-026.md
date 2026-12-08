@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2571
+[All entries](PROGRESS.md) · 2501–2572
+
+<a id="マスターでトラックの直接出力とバス出力を合わせる"></a>
+## Combine track and Bus outputs at the master
+
+Select the saved direct route to the master and mix the track’s post-fader signal with Bus outputs. The combined signal passes through the master device and fader. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="合算したバス出力にマスターの保存済みデバイスを適用する"></a>
 ## Apply a saved master device to the summed Bus outputs

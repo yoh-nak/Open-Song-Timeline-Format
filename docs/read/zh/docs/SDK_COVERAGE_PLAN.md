@@ -693,6 +693,8 @@ Audio Region 示例先应用已保存的片段增益，再处理设备的增益�
 
 用途 `--master-gain-lane` 可在总线输出合计后、应用主控混音设置前使用一个已保存的 Portable DSP 增益设备。增益轨道须属于主控，并与混音共享帧网格和声道数。 [主控设备示例](../../../../examples/sdk/portable-gain-master-device.ostfp)
 
+用途 `--master-track-source` 可加入轨道保存的主控直连输出，信号取自轨道推子之后。可单独试听，或与同一轨道或其他轨道选择的总线路由一起试听。 [主控路由示例](../../../../examples/sdk/portable-gain-master-device.ostfp)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

@@ -1,4 +1,14 @@
 {
+  "savedPortableGainMasterDirectTracks": {
+    "status": "selected-direct-audio-tracks-at-master-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "e986c01b30205f56131737f4096c3ddece550b7c",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-master-device.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "Windows compared 4275 stereo PCM24 frames for both a direct-only master preview and a mix of that same Audio Track's direct output with its Bus Sends, including the saved master gain and mixer controls. Incorrect direct routing and duplicate sources produced no WAV. The OSTFP stayed byte-identical. The guide command rendered successfully and the localized reader link check passed.",
+    "priorCI": "Run 47991999056 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. Preview includes explicitly selected saved direct routes and supported Bus paths. Formal release held.",
+    "next": "Support explicitly selected device-free Audio Tracks in this preview and verify their saved fader and routing alongside Tracks with gain devices."
+  },
   "savedPortableGainMasterDevice": {
     "status": "master-gain-device-on-aligned-bus-mix-verified-on-windows",
     "branch": "develop",

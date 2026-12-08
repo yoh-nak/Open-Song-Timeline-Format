@@ -1,4 +1,8 @@
 {
+  "Master routing example": "Ejemplo de rutas al máster",
+  "to include the saved post-fader direct output of an Audio Track to the master. It can be heard on its own or alongside selected Bus routes from the same or different tracks.": "para incluir la salida directa posfader guardada de una pista hacia el máster. Se puede escuchar sola o junto a rutas de bus de la misma pista o de otras.",
+  "マスターでトラックの直接出力とバス出力を合わせる": "Sumar las salidas de pista y de bus en el máster",
+  "マスターへの保存済み直接出力を選び、トラックのフェーダー後の信号をバス出力と合算できる。合算した信号にマスターデバイスとフェーダーを適用する。": "Selecciona la ruta directa guardada al máster y suma la señal posfader de la pista con las salidas de bus. La suma pasa por el dispositivo y fader del máster.",
   "Master device example": "Ejemplo con dispositivo máster",
   "to apply a single saved Portable DSP gain device after summing selected Bus outputs and before applying the master mixer controls. The gain lane must belong to the master and share the mix frame grid and channel width.": "para aplicar un dispositivo de ganancia Portable DSP guardado después de sumar las salidas de bus y antes de los controles máster. La automatización pertenece al máster y comparte la cuadrícula y el número de canales de la mezcla.",
   "マスターへ届く信号を合算してから、保存済みのPortable DSPゲインデバイスを適用する。その後にマスターのフェーダー、左右バランス、ミュートを反映する。": "Suma las señales que llegan al máster, aplica el dispositivo de ganancia Portable DSP guardado y después el fader, balance y silencio.",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2571
+[Todos los registros](PROGRESS.md) · 2501–2572
+
+<a id="マスターでトラックの直接出力とバス出力を合わせる"></a>
+## Sumar las salidas de pista y de bus en el máster
+
+Selecciona la ruta directa guardada al máster y suma la señal posfader de la pista con las salidas de bus. La suma pasa por el dispositivo y fader del máster. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="合算したバス出力にマスターの保存済みデバイスを適用する"></a>
 ## Aplicar un dispositivo máster a las salidas de bus sumadas

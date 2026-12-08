@@ -1,4 +1,6 @@
 {
+  "Master routing example": "マスターのルーティング例",
+  "to include the saved post-fader direct output of an Audio Track to the master. It can be heard on its own or alongside selected Bus routes from the same or different tracks.": "で、マスターへの保存済み直接出力をフェーダー後から取り出せる。単独でも、同じトラックや別のトラックのバス経路と一緒でも試聴できる。",
   "Master device example": "マスターデバイスのサンプル",
   "to apply a single saved Portable DSP gain device after summing selected Bus outputs and before applying the master mixer controls. The gain lane must belong to the master and share the mix frame grid and channel width.": "を使うと、選んだバスの出力を合算した後、マスター設定の前に保存済みのPortable DSPゲインを一つ適用できる。ゲインレーンはマスターに属し、ミックスとフレーム位置およびチャンネル数が一致する。",
   "Nested Bus example": "親子バスのサンプル",
