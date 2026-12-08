@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2550
+[All entries](PROGRESS.md) · 2501–2551
+
+<a id="保存済みゲインの処理前後を同じ演奏で測る"></a>
+## Measure the same performance before and after applying saved gain
+
+Measured peak and RMS before and after applying the gain lane to the same 90,000-frame lead render. The 6,000-frame comparison windows show Score positions and the gain event positions used in processing.
 
 <a id="保存済みゲインを対象トラックの試聴に適用する"></a>
 ## Apply saved gain to the selected track audition

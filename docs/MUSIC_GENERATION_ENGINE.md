@@ -444,6 +444,18 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-wet.wav --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope
 ```
 
+<a id="compare-a-tracks-saved-gain-levels"></a>
+
+### Compare levels before and after saved gain
+
+Measure the same rendered lead before and after applying its saved lane. The chart shows peak bars and RMS lines for 6,000-frame windows. The upper panel marks Score time, and the lower panel marks gain events at their actual sample frames. Hover over a marker in the SVG to read its exact frame. In this example, full-range RMS went from 0.128 to 0.087 on both channels.
+
+![Measured peak and RMS before and after applying the saved lead gain lane](images/lead-saved-gain-comparison.svg)
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --measure-with WAV_TOOL --measure-window-frames 6000 --measurement-svg lead-gain.svg --include-score-clock
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

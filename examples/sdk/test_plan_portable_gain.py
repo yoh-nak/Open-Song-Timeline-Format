@@ -12,6 +12,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import wave
+import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZipInfo
 
 
@@ -188,7 +189,7 @@ def check_linear(library, lane, directory):
     print("The standalone WAV tool applied the emitted plan to PCM24 without reading the OSTFP.")
 
 
-def check_saved_gain_audition(library, directory, lane):
+def check_saved_gain_audition(library, directory, lane, inspector):
     source = HERE / "portable-gain-audition.ostfp"
     original = source.read_bytes()
     assert original == make_fixture(interpolation="linear", audition=True)
@@ -214,6 +215,33 @@ def check_saved_gain_audition(library, directory, lane):
                     "--gain-plan", explicit, "--block-frames", "257"],
                    check=True, capture_output=True, timeout=30)
     assert wet.read_bytes() == reference.read_bytes() != dry.read_bytes()
+    plot = directory / "lead-gain.svg"
+    measured = json.loads(subprocess.check_output([
+        *command, *selection, "--part", "lead", "--saved-gain-lane", lane, "--measure-with", inspector,
+        "--measure-window-frames", "6000", "--measurement-svg", plot, "--include-score-clock",
+    ], timeout=60))
+    assert measured["savedGainPlan"] == saved["savedGainPlan"]
+    assert measured["audioResult"]["outputFrames"] == 90000
+    windows = measured["comparison"]["windows"]
+    for prefix, wav in (("before", dry), ("after", wet)):
+        inspected = json.loads(subprocess.check_output([
+            inspector, "--inspect", wav, "--frames-per-window", "6000",
+            "--include-window-rms", "--include-window-peak-frames",
+        ], timeout=30))
+        for row, expected in zip(windows, inspected["windows"], strict=True):
+            assert row[prefix + "RmsLinear"] == expected["rmsLinear"]
+            assert row[prefix + "PeakFrames"] == expected["peakFrames"]
+    assert any(row["afterRmsLinear"] != row["beforeRmsLinear"] for row in windows)
+    assert [position["startFrame"] for position in measured["comparedPeakScorePositions"]] == [
+        row["startFrame"] for row in windows
+    ]
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    lines = ET.parse(plot).findall(".//s:g[@data-markers='after']/s:line", ns)
+    assert [int(line.attrib["data-frame"]) for line in lines] == [
+        0, 1, 12857, 12858, 12859, 25714, 25715, 25716, 38571, 38572, 38573, 69428, 69429,
+    ]
+    assert "artifact" not in measured
+    print("Gain audition compared 15 PCM24 measurement windows and 13 exact gain markers.")
     rejected = directory / "rejected.wav"
     for part, reason in ((["--part", "bass"], b"must belong to the selected audition track"),
                          ([], b"requires exactly one selected --part")):
@@ -225,7 +253,7 @@ def check_saved_gain_audition(library, directory, lane):
     print("The lead audition matched standalone gain-plan PCM24; bass stayed dry and an unowned gain request was rejected.")
 
 
-def check(library):
+def check(library, inspector):
     script = HERE / "plan-portable-gain.py"
     prepare = runpy.run_path(str(script))["prepare_gain_plan"]
     lane = "lead-gain-envelope"
@@ -238,7 +266,7 @@ def check(library):
                                                   timeout=30))
         assert project.read_bytes() == original
         check_linear(library, lane, Path(directory))
-        check_saved_gain_audition(library, Path(directory), lane)
+        check_saved_gain_audition(library, Path(directory), lane, inspector)
     assert plan == {"graphId": "gain-stage", "deviceId": "lead-gain", "parameterId": "level", "startTick": 1,
                     "endTick": 10, "sampleRateHz": 48000, "channels": 2, "frames": 482, "initialGain": 0.25,
                     "events": [{"frame": 54, "linearGain": 0.625, "rampFrames": 0},
@@ -260,6 +288,6 @@ def check(library):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or not __debug__:
-        raise SystemExit("usage: python test_plan_portable_gain.py SHARED_LIBRARY")
-    check(Path(sys.argv[1]).resolve(strict=True))
+    if len(sys.argv) != 3 or not __debug__:
+        raise SystemExit("usage: python test_plan_portable_gain.py SHARED_LIBRARY WAV_INSPECTOR")
+    check(*(Path(argument).resolve(strict=True) for argument in sys.argv[1:]))

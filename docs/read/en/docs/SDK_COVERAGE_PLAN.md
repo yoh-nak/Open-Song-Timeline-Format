@@ -651,6 +651,8 @@ The gain-plan preview measures peak and RMS before and after processing and mark
 
 The phrase audition example can render one selected track with its saved Portable DSP gain lane. It checks Production Session channel ownership and leaves dry audition available. [Audition a track with its saved gain lane](../../../MUSIC_GENERATION_ENGINE.md#audition-a-track-with-its-saved-gain-lane)
 
+The same track audition can compare peak and RMS before and after applying its saved gain lane. A shared source snapshot keeps the two measurements aligned. The SVG marks Score time above and gain events below. [Compare levels before and after saved gain](../../../MUSIC_GENERATION_ENGINE.md#compare-a-tracks-saved-gain-levels)
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

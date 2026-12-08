@@ -421,6 +421,18 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-wet.wav --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope
 ```
 
+<a id="compare-a-tracks-saved-gain-levels"></a>
+
+### 比较应用已保存增益前后的电平
+
+测量同一次主旋律渲染应用增益曲线前后的电平。柱形表示峰值，折线表示 RMS，测量窗口各为 6,000 帧。上图标记 Score 时间位置，下图标记增益事件的实际采样帧。将指针移到 SVG 的标记上即可查看精确帧号。本例中两个声道在完整区间内的 RMS 均从 0.128 降到 0.087。
+
+![比较主旋律轨道应用已保存增益前后的峰值和 RMS](images/lead-saved-gain-comparison.svg)
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --measure-with WAV_TOOL --measure-window-frames 6000 --measurement-svg lead-gain.svg --include-score-clock
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

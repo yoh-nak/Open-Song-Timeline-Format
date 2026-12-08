@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAuditionMeasurements": {
+    "status": "gain-audition-peak-rms-and-event-markers-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a48ce73f6c84889694544316d033fc97c8dd746e",
+    "source": ["examples/sdk/render-phrase-excerpt-mcp.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-audition.ostfp", ".github/workflows/sdk-distribution.yml", "docs/MUSIC_GENERATION_ENGINE.md", "docs/images/lead-saved-gain-comparison.svg", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows test_plan_portable_gain.py compared 15 windows of 6000 frames against the independent native inspection of the saved dry and wet PCM24 WAVs. It verified 13 exact SVG gain markers and the compared peak-position window alignment. Both channels' full-range RMS fell from 0.12787842415229728 to 0.08663402156770435 in the 90000-frame excerpt. The published SVG was generated with the same tracked fixture and installed native tools.",
+    "priorCI": "Run 47973948561 passed the standalone, Windows/macOS WAV, and Ubuntu/macOS distribution jobs. The Windows distribution job was still running when observed.",
+    "pending": "Hosted verification of the new measurement path is pending. Formal release held.",
+    "next": "Verify hosted distribution results, then exercise a gain lane on a routed audio clip using the same native frame renderer. Start by inspecting how the existing Production audio-region preview resolves its source and exact frame range."
+  },
   "savedPortableGainTrackAudition": {
     "status": "selected-track-gain-audition-verified-on-windows",
     "branch": "develop",

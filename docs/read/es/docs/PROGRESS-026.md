@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2550
+[Todos los registros](PROGRESS.md) · 2501–2551
+
+<a id="保存済みゲインの処理前後を同じ演奏で測る"></a>
+## Medir la misma interpretación antes y después de aplicar la ganancia guardada
+
+Se midieron los picos y el RMS de la misma pista principal de 90 000 fotogramas antes y después de aplicar su curva de ganancia. El gráfico de ventanas de 6000 fotogramas indica las posiciones del Score y de los eventos usados en el procesamiento.
 
 <a id="保存済みゲインを対象トラックの試聴に適用する"></a>
 ## Aplicar la ganancia guardada a la pista seleccionada

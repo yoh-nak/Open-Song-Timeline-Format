@@ -1,4 +1,6 @@
 {
+  "90,000フレームの同じリード音声を使い、ゲインレーンの適用前後のピークとRMSを測った。6,000フレームごとの比較図には、スコアの位置と処理に使ったゲインのイベント位置を表示する。": "Measured peak and RMS before and after applying the gain lane to the same 90,000-frame lead render. The 6,000-frame comparison windows show Score positions and the gain event positions used in processing.",
+  "保存済みゲインの処理前後を同じ演奏で測る": "Measure the same performance before and after applying saved gain",
   "OSTFPに保存したゲインレーンを、デバイスを持つトラックだけに適用する試聴例を追加した。同じ区間をドライで書き出す操作と、WAVを作らずゲイン計画を確認する操作も用意した。": "The audition example applies a gain lane saved in an OSTFP only to the track that owns the device. It also renders the same excerpt dry and displays the gain plan without creating a WAV.",
   "保存済みゲインを対象トラックの試聴に適用する": "Apply saved gain to the selected track audition",
   "1秒のステレオコードにゲインのステップとランプを適用し、前後のWAVとピーク・RMS比較図を追加した。処理ブロックを変えても同じ比較図になり、途中で中断されたランプは目標値に到達した印を付けないことを確認した。": "Compare before and after a gain plan with playable audio and measured levels",

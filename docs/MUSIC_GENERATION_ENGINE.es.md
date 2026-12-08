@@ -421,6 +421,18 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-wet.wav --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope
 ```
 
+<a id="compare-a-tracks-saved-gain-levels"></a>
+
+### Comparar los niveles antes y después de la ganancia guardada
+
+Mide la misma interpretación antes y después de aplicar la curva guardada. Las barras muestran los picos y las líneas muestran el RMS en ventanas de 6000 fotogramas de audio. El panel superior marca las posiciones del Score y el inferior marca los fotogramas exactos de los eventos de ganancia. Coloca el puntero sobre una marca del SVG para ver su posición. El RMS de todo el fragmento pasó de 0,128 a 0,087 en ambos canales.
+
+![Comparación de picos y RMS antes y después de aplicar la ganancia de la pista principal](images/lead-saved-gain-comparison.svg)
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --measure-with WAV_TOOL --measure-window-frames 6000 --measurement-svg lead-gain.svg --include-score-clock
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

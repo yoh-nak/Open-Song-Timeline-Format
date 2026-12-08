@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みゲインの処理前後を同じ演奏で測る
+
+90,000フレームの同じリード音声を使い、ゲインレーンの適用前後のピークとRMSを測った。6,000フレームごとの比較図には、スコアの位置と処理に使ったゲインのイベント位置を表示する。
+
 ## 保存済みゲインを対象トラックの試聴に適用する
 
 OSTFPに保存したゲインレーンを、デバイスを持つトラックだけに適用する試聴例を追加した。同じ区間をドライで書き出す操作と、WAVを作らずゲイン計画を確認する操作も用意した。

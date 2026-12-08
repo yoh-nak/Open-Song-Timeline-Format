@@ -1,4 +1,6 @@
 {
+  "Compare levels before and after saved gain": "保存済みゲインの処理前後で音量を比較する",
+  "The same track audition can compare peak and RMS before and after applying its saved gain lane. A shared source snapshot keeps the two measurements aligned. The SVG marks Score time above and gain events below.": "同じトラックの試聴で、保存されたゲインレーンの適用前後のピークとRMSを比較できる。両方の測定は同じ時点に読み込んだスコアから行う。SVGは上段にスコア上の位置、下段にゲインイベントを示す。",
   "Audition a track with its saved gain lane": "保存済みのゲインレーンでトラックを試聴する",
   "The phrase audition example can render one selected track with its saved Portable DSP gain lane. It checks Production Session channel ownership and leaves dry audition available.": "フレーズの試聴例では、選んだ1トラックに保存済みのPortable DSPゲインレーンを適用できる。Production Sessionで対象チャンネルを確認し、ドライ音声も書き出せる。",
   "Gain plan audio and measurements": "ゲイン計画の音声と実測図",

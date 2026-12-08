@@ -325,7 +325,7 @@ def plot_marker_args(clock, path, flag):
 
 
 def present_measurements(inspection, directory, *, comparison=None, plot=None, score_clock=None,
-                         compared_score_clock=None, cutoff_plan=None):
+                         compared_score_clock=None, cutoff_plan=None, gain_plan=None):
     report_path = directory / "inspection.json"
     report_path.write_text(json.dumps(inspection), encoding="utf-8")
     comparison_args = ()
@@ -348,6 +348,12 @@ def present_measurements(inspection, directory, *, comparison=None, plot=None, s
                 cutoff_markers.insert(0, {"frame": 0, "label": f'{cutoff_plan["cutoffHz"]:g} Hz'})
             path = directory / "cutoff-markers.json"
             path.write_text(json.dumps(cutoff_markers), encoding="utf-8")
+            compared_markers = ("--compare-markers", path)
+        if gain_plan is not None:
+            from preview_gain_plan import gain_markers
+
+            path = directory / "gain-markers.json"
+            path.write_text(json.dumps(gain_markers(gain_plan, gain_plan["frames"])), encoding="utf-8")
             compared_markers = ("--compare-markers", path)
         run_measurement_preview(report_path, plot, *comparison_args, "--plot-rms", *markers, *compared_markers)
     return result
@@ -390,7 +396,7 @@ def main():
     parser.add_argument("--low-pass-plan", type=Path, metavar="JSON",
                         help="Apply a low-pass plan with changes addressed by Source Tick when saving or measuring.")
     parser.add_argument("--saved-gain-lane", metavar="LANE_ID",
-                        help="Save one selected track with a gain lane from its OSTFP Production document.")
+                        help="Apply a saved OSTFP gain lane when exporting or measuring one selected track.")
     parser.add_argument("--compare-summary-only", action="store_true",
                         help="Compare range-level peak and RMS without windows or an SVG.")
     options = parser.parse_args()
@@ -414,8 +420,10 @@ def main():
     if options.saved_gain_lane is not None:
         if options.part is None or len(options.part) != 1:
             parser.error("--saved-gain-lane requires exactly one selected --part")
-        if any(value is not None for value in (options.measure_with, options.compare_score, options.low_pass_plan)):
-            parser.error("--saved-gain-lane saves one WAV and cannot be combined with measurement, comparison or a low-pass plan")
+        if options.compare_score is not None or options.low_pass_plan is not None:
+            parser.error("--saved-gain-lane excludes --compare-score and --low-pass-plan")
+        if options.measure_with is not None and options.measure_window_frames is None:
+            parser.error("measuring --saved-gain-lane requires --measure-window-frames")
     if options.destination is None and options.measure_with is None:
         parser.error("supply a destination unless using --measure-with")
     excerpt_defaults = {} if options.source_ticks is not None else {
@@ -454,6 +462,7 @@ def main():
             program, excerpt = prepare(source, directory / "excerpt.json", **selection_options)
             cutoff_plan = None if options.low_pass_plan is None else prepare_cutoff_plan(
                 options.low_pass_plan, excerpt["scoreClock"], program["frames"])
+            gain_plan = None
             if options.saved_gain_lane is not None:
                 gain_plan, render_gain = prepare_saved_gain(library, source, options.saved_gain_lane, program, excerpt)
             compared_program = None
@@ -474,11 +483,6 @@ def main():
             if compared_program is not None:
                 auditions.append((compared_wav, compared_program))
             result, *compared_results = asyncio.run(render_auditions(library, auditions, **render_options))
-            if options.saved_gain_lane is not None:
-                result["savedGainPlan"] = gain_plan
-                if not options.describe_output:
-                    render_gain(library, destination, output_path, plan=gain_plan, block_frames=options.block_frames)
-                    result["artifact"] = {"name": output_path.name, "mediaType": "audio/wav"}
             if inspector is not None and not options.compare_summary_only:
                 result = inspect_render(inspector, destination, result["audioResult"], window_args)
                 if options.include_score_clock and window_args:
@@ -487,18 +491,23 @@ def main():
             compared_score_clock = None
             if cutoff_plan is not None:
                 result["lowPassPlan"] = cutoff_plan
-                if not options.describe_output:
-                    filtered = compared_wav if inspector is not None else output_path
+            if gain_plan is not None:
+                result["savedGainPlan"] = gain_plan
+            if apply_effect and not options.describe_output:
+                filtered = compared_wav if inspector is not None else output_path
+                if cutoff_plan is not None:
                     apply_low_pass(library, destination, filtered, cutoff_plan,
                                    directory / "cutoff-plan.json", options.block_frames)
-                    if inspector is None:
-                        result["artifact"] = {"name": output_path.name, "mediaType": "audio/wav"}
-                    else:
-                        compared_inspection = inspect_render(inspector, filtered, result["audioResult"],
-                                                             window_args)["inspection"]
-                        if options.include_score_clock:
-                            result["comparedPeakScorePositions"] = peak_score_positions(compared_inspection,
-                                                                                        excerpt["scoreClock"])
+                else:
+                    render_gain(library, destination, filtered, plan=gain_plan, block_frames=options.block_frames)
+                if inspector is None:
+                    result["artifact"] = {"name": output_path.name, "mediaType": "audio/wav"}
+                else:
+                    compared_inspection = inspect_render(inspector, filtered, result["audioResult"],
+                                                         window_args)["inspection"]
+                    if options.include_score_clock:
+                        result["comparedPeakScorePositions"] = peak_score_positions(compared_inspection,
+                                                                                    excerpt["scoreClock"])
             if compared_program is not None:
                 compared_result, = compared_results
                 if options.compare_summary_only:
@@ -517,7 +526,8 @@ def main():
             if options.measurement_svg is not None or compared_inspection is not None:
                 result.update(present_measurements(result["inspection"], directory, comparison=compared_inspection,
                                                    plot=options.measurement_svg, score_clock=excerpt.get("scoreClock"),
-                                                   compared_score_clock=compared_score_clock, cutoff_plan=cutoff_plan))
+                                                   compared_score_clock=compared_score_clock, cutoff_plan=cutoff_plan,
+                                                   gain_plan=gain_plan))
     except (OSError, RuntimeError, ValueError, MemoryError, EOFError, wave.Error, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result | {"excerpt": excerpt_defaults | excerpt},

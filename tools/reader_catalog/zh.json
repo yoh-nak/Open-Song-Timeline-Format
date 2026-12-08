@@ -1,4 +1,8 @@
 {
+  "Compare levels before and after saved gain": "比较应用已保存增益前后的电平",
+  "The same track audition can compare peak and RMS before and after applying its saved gain lane. A shared source snapshot keeps the two measurements aligned. The SVG marks Score time above and gain events below.": "可比较同一次轨道试听在应用已保存增益曲线前后的峰值和 RMS。两次测量共用同一份源数据快照，以保持时间对齐。SVG 上图标记 Score 时间，下图标记增益事件。",
+  "90,000フレームの同じリード音声を使い、ゲインレーンの適用前後のピークとRMSを測った。6,000フレームごとの比較図には、スコアの位置と処理に使ったゲインのイベント位置を表示する。": "使用同一段 90,000 帧的主旋律音频，测量应用增益曲线前后的峰值和 RMS。以 6,000 帧为窗口的比较图显示 Score 位置和处理所用的增益事件位置。",
+  "保存済みゲインの処理前後を同じ演奏で測る": "测量同一次演奏应用已保存增益前后的电平",
   "Audition a track with its saved gain lane": "试听应用已保存增益曲线的轨道",
   "The phrase audition example can render one selected track with its saved Portable DSP gain lane. It checks Production Session channel ownership and leaves dry audition available.": "乐句试听示例将已保存的 Portable DSP 增益曲线应用于一个选定轨道。它会核对设备所属的 Production Session 通道，也支持输出干声。",
   "OSTFPに保存したゲインレーンを、デバイスを持つトラックだけに適用する試聴例を追加した。同じ区間をドライで書き出す操作と、WAVを作らずゲイン計画を確認する操作も用意した。": "试听示例仅对包含该设备的轨道应用 OSTFP 中保存的增益曲线。同时也可输出同一区间的干声，或在不生成 WAV 的情况下查看增益计划。",

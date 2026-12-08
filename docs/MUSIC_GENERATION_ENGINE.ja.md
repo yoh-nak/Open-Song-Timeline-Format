@@ -454,6 +454,18 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp lead-wet.wav --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope
 ```
 
+<a id="compare-a-tracks-saved-gain-levels"></a>
+
+### 保存済みゲインの処理前後で音量を比較する
+
+同じリードの演奏を、ゲインレーン適用前と適用後で測ります。図の棒はピーク、折れ線はRMSで、それぞれ6,000フレームごとの測定値です。上段にスコア上の位置、下段にゲインが変化するサンプル位置を示します。SVGで目印にポインターを合わせると、正確なフレーム番号を確認できます。この例では、区間全体のRMSが両チャンネルとも0.128から0.087に下がりました。
+
+![リードの保存済みゲイン適用前後のピークとRMSの比較](images/lead-saved-gain-comparison.svg)
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --measure-with WAV_TOOL --measure-window-frames 6000 --measurement-svg lead-gain.svg --include-score-clock
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する
