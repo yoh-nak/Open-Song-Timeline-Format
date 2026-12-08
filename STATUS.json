@@ -1,4 +1,19 @@
 {
+  "toolsDiscoveryDraftSavedReferenceSelection": {
+    "status": "draft-saved-tool-reference-resolution-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "3542ae5b0ab5abffe60af81ec99de8b2bb62cc43",
+    "source": [
+      "examples/sdk/tools-editing/select_discovered_tool.py",
+      "examples/sdk/tools-editing/test_select_discovered_tool.py",
+      "examples/sdk/tools-editing/scan_discovery_layout.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Four Windows selector tests and a CLI smoke test passed. The cases covered ID, revision, operation, target, settings schema and host-feature compatibility, fallback to the next root, numeric SemVer precedence, stable intervals, exact prerelease and build matching, and unresolved same-precedence package conflicts. A saved reference and its settings stayed byte-identical when a previously missing package appeared. Six existing layout tests passed; the local link test remained skipped for Windows link permissions.",
+    "documentation": "Four-language reference example documents the read-only reference selection command and conflict behavior.",
+    "pending": "Hosted verification, package identity and local selection, real framed transport and writing the reference through project save remain pending. Draft only. Formal release held.",
+    "next": "Exercise framed initialization against an independent Tool fixture using the selected descriptor and confirm identity and runtime capabilities before any proposal."
+  },
   "toolsDiscoveryDraftTargetInspection": {
     "status": "draft-static-capability-and-entry-point-inspection-verified-on-windows",
     "branch": "develop",
@@ -9,7 +24,7 @@
     ],
     "verification": "Six Windows layout and target tests, seven preflight checks and a CLI target smoke test passed. The tests covered OS, architecture and transport matches independently, duplicate capabilities and entry points, missing files, incompatible path forms and descriptor validation. The combined symbolic-link case was skipped locally because the Windows account could not create test links.",
     "documentation": "Four-language reference example documents optional target inspection and the distinction between a catalogued descriptor and a matched entry point.",
-    "pending": "Hosted link verification, selected operation and setting compatibility, comparison across installed versions and actual framed transport remain pending. Draft only. Formal release held.",
+    "pending": "Run 48115541557 passed the descriptor-scanning step on Windows and Ubuntu. macOS was queued. Actual framed transport remains pending. Draft only. Formal release held.",
     "next": "Exercise compatibility filtering for a saved tool reference and the selected Editing Profile operation using the static scan result."
   },
   "toolsDiscoveryDraftLayoutScan": {

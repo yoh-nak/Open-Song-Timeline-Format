@@ -1179,6 +1179,14 @@ Run python examples/sdk/tools-editing/test_scan_discovery_layout.py -v to exerci
 
 Add --platform windows --arch x86_64 to inspect a descriptor's capabilities and entry point for framed-json-stdio-v1. A descriptor with no matching entry stays in the inventory with a null entry point. A matching entry must name a local regular file inside its package. The scan reads descriptor data and file metadata, so it can verify the path without opening the executable.
 
+### Resolve a saved Tool reference
+
+The draft example compares the saved Tool ID, version constraint, settings schema and required operations with the static inventory. Among eligible packages it prefers the first search root, then the highest eligible version there. It reports a conflict when packages have the selected version precedence and their identity has not been established. The check leaves the reference and settings file untouched even when a package is unavailable.
+
+```sh
+python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
+```
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

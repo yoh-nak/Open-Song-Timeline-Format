@@ -1228,6 +1228,15 @@ Ejecute python examples/sdk/tools-editing/test_scan_discovery_layout.py -v para 
 
 Añada --platform windows --arch x86_64 para inspeccionar las capacidades y el punto de entrada para framed-json-stdio-v1. Si no hay coincidencia, el descriptor permanece en el inventario con un punto de entrada nulo. Una entrada válida debe indicar un archivo regular local dentro del paquete. El escaneo comprueba la ruta con el descriptor y los metadatos del archivo, sin abrir el ejecutable.
 
+<a id="resolve-a-saved-tool-reference"></a>
+### Resolver una referencia de herramienta guardada
+
+El ejemplo del borrador compara la ID, la restricción de versión, el esquema de ajustes y las operaciones requeridas con el inventario estático. Entre los paquetes compatibles, prioriza el primer directorio de búsqueda y luego su versión compatible más alta. Si los paquetes tienen la misma precedencia que la versión seleccionada y su identidad no se ha verificado, informa de un conflicto. El archivo de referencia y sus ajustes se conservan incluso si falta el paquete.
+
+```sh
+python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

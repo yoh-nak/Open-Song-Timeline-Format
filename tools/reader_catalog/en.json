@@ -1,4 +1,6 @@
 {
+  "保存済みTool参照から互換候補を選ぶ": "Select a compatible package from a saved Tool reference",
+  "試作スキャンの候補をTool ID・版・設定形式・必要な編集操作で照合する。互換候補がある最上位の検索先から版を選び、同順位の配布物の同一性を確認できない場合は競合を返す。": "The prototype filters inventory candidates by Tool ID, version, settings schema and required edit operations. It selects a version from the highest-priority root with an eligible package and reports a conflict if the identity of equal-precedence packages is unverified.",
   "OSTF Toolsの試作スキャンでEditing Profileの能力宣言を既存SDKで読み、OS・CPU・接続方式で起動候補を絞る。起動パスがパッケージ内の通常ファイルを指すことを確認する。": "The discovery prototype uses the existing SDK to read Editing Profile capabilities and filters entry points by OS, CPU and transport. It verifies that the entry names a regular file inside the package.",
   "記述子から環境に合う起動候補を確認": "Find the entry point for a target environment in the descriptor",
   "一時フォルダからOSTF Toolsの記述子を探索": "Discover OSTF Tools descriptors in temporary folders",

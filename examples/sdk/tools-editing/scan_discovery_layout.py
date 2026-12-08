@@ -60,6 +60,9 @@ def inspect_target(data, target, package, local_entry):
         json.dumps(data.get("capabilities"), ensure_ascii=False, allow_nan=False).encode("utf-8")
     )
     index_description_operations(capabilities, "prelaunch")
+    settings_schemas = data.get("settingsSchemas", [])
+    if not isinstance(settings_schemas, list) or not all(isinstance(schema, str) and schema for schema in settings_schemas):
+        raise ValueError("expected a list of nonempty settings schema identifiers")
     entries = data.get("entryPoints")
     if not isinstance(entries, list) or not entries:
         raise ValueError("expected one or more entry points")
@@ -89,7 +92,7 @@ def inspect_target(data, target, package, local_entry):
         if not local_entry(current, stat.S_ISREG):
             raise ValueError("entry point executable is missing, linked or not a regular file")
         executable = "/".join(parts)
-    return {"capabilities": capabilities, "entryPoint": executable}
+    return {"capabilities": capabilities, "entryPoint": executable, "settingsSchemas": settings_schemas}
 
 
 def is_link(entry):

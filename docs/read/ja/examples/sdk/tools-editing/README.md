@@ -1228,6 +1228,15 @@ python examples/sdk/tools-editing/test_scan_discovery_layout.py -v で一時フ�
 
 --platform windows --arch x86_64 を追加すると、能力宣言と framed-json-stdio-v1 の起動候補を確認できる。対応する候補がない記述子も、起動候補を null として一覧に残る。候補のパスはパッケージ内の通常ファイルを指す必要がある。記述子とファイルの属性だけを読み、実行ファイル自体は開かない。
 
+<a id="resolve-a-saved-tool-reference"></a>
+### 保存済みTool参照を解決する
+
+草案の参考例は、保存したTool ID、版の条件、設定スキーマ、必要な操作を一覧と照合する。互換候補がある最上位の検索先を優先し、その検索先の最大の互換版を選ぶ。選んだ版と同順位の候補の同一性を確認できない場合は競合を返す。配布物が見つからない場合も参照と設定のファイルはそのまま保持される。
+
+```sh
+python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

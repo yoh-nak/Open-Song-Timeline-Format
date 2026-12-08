@@ -1228,6 +1228,15 @@ python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/dem
 
 添加 --platform windows --arch x86_64，即可检查描述文件的能力及 framed-json-stdio-v1 入口。没有匹配入口的描述文件仍保留在清单中，入口值为 null。匹配入口必须指向包内的本地普通文件。扫描只读取描述数据与文件元数据，无需打开可执行文件。
 
+<a id="resolve-a-saved-tool-reference"></a>
+### 解析已保存的工具引用
+
+草案示例将保存的工具 ID、版本约束、设置模式和所需操作与静态清单进行匹配。在符合条件的安装包中优先选择最靠前的搜索目录，再取其中符合条件的最高版本。若多个包与所选版本优先级相同且尚未确认内容相同，则报告冲突。即使找不到安装包，引用及设置文件仍保持原样。
+
+```sh
+python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examples/sdk/tools-editing/preflight-host.json ROOT --platform windows --arch x86_64 --host-feature edit-transaction
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

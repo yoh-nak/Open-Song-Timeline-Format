@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2692
+[Todos los registros](PROGRESS.md) · 2601–2693
+
+<a id="保存済みtool参照から互換候補を選ぶ"></a>
+## Seleccionar un paquete compatible desde una referencia de herramienta guardada
+
+El prototipo filtra los candidatos por ID, versión, esquema de ajustes y operaciones de edición requeridas. Selecciona una versión del directorio de mayor prioridad con un paquete compatible e informa de un conflicto si no se ha verificado la identidad de paquetes con igual precedencia.
 
 <a id="記述子から環境に合う起動候補を確認"></a>
 ## Encontrar en el descriptor la entrada para un entorno de destino

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みTool参照から互換候補を選ぶ
+
+試作スキャンの候補をTool ID・版・設定形式・必要な編集操作で照合する。互換候補がある最上位の検索先から版を選び、同順位の配布物の同一性を確認できない場合は競合を返す。
+
 ## 記述子から環境に合う起動候補を確認
 
 OSTF Toolsの試作スキャンでEditing Profileの能力宣言を既存SDKで読み、OS・CPU・接続方式で起動候補を絞る。起動パスがパッケージ内の通常ファイルを指すことを確認する。

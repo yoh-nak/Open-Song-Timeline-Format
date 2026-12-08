@@ -35,6 +35,8 @@ jobs:
         run: python examples/sdk/tools-editing/test_plan_discovery_roots.py
       - name: Scan temporary roots for draft Tool descriptors
         run: python examples/sdk/tools-editing/test_scan_discovery_layout.py -v
+      - name: Resolve saved Tool references with the draft rules
+        run: python examples/sdk/tools-editing/test_select_discovered_tool.py -v
       - name: Build the TypeScript host dependency
         run: |
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund

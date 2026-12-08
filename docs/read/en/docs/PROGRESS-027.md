@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2692
+[All entries](PROGRESS.md) · 2601–2693
+
+<a id="保存済みtool参照から互換候補を選ぶ"></a>
+## Select a compatible package from a saved Tool reference
+
+The prototype filters inventory candidates by Tool ID, version, settings schema and required edit operations. It selects a version from the highest-priority root with an eligible package and reports a conflict if the identity of equal-precedence packages is unverified.
 
 <a id="記述子から環境に合う起動候補を確認"></a>
 ## Find the entry point for a target environment in the descriptor

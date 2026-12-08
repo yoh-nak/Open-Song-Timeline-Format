@@ -1,4 +1,8 @@
 {
+  "Resolve a saved Tool reference": "解析已保存的工具引用",
+  "The draft example compares the saved Tool ID, version constraint, settings schema and required operations with the static inventory. Among eligible packages it prefers the first search root, then the highest eligible version there. It reports a conflict when packages have the selected version precedence and their identity has not been established. The check leaves the reference and settings file untouched even when a package is unavailable.": "草案示例将保存的工具 ID、版本约束、设置模式和所需操作与静态清单进行匹配。在符合条件的安装包中优先选择最靠前的搜索目录，再取其中符合条件的最高版本。若多个包与所选版本优先级相同且尚未确认内容相同，则报告冲突。即使找不到安装包，引用及设置文件仍保持原样。",
+  "保存済みTool参照から互換候補を選ぶ": "根据已保存的工具引用选择兼容候选项",
+  "試作スキャンの候補をTool ID・版・設定形式・必要な編集操作で照合する。互換候補がある最上位の検索先から版を選び、同順位の配布物の同一性を確認できない場合は競合を返す。": "原型按工具 ID、版本、设置模式及所需编辑操作筛选清单。它从包含兼容包的最高优先级目录选择版本。在相同版本优先级的包无法确认内容一致时报告冲突。",
   "Add --platform windows --arch x86_64 to inspect a descriptor's capabilities and entry point for framed-json-stdio-v1. A descriptor with no matching entry stays in the inventory with a null entry point. A matching entry must name a local regular file inside its package. The scan reads descriptor data and file metadata, so it can verify the path without opening the executable.": "添加 --platform windows --arch x86_64，即可检查描述文件的能力及 framed-json-stdio-v1 入口。没有匹配入口的描述文件仍保留在清单中，入口值为 null。匹配入口必须指向包内的本地普通文件。扫描只读取描述数据与文件元数据，无需打开可执行文件。",
   "OSTF Toolsの試作スキャンでEditing Profileの能力宣言を既存SDKで読み、OS・CPU・接続方式で起動候補を絞る。起動パスがパッケージ内の通常ファイルを指すことを確認する。": "发现原型使用现有 SDK 读取 Editing Profile 能力声明，并按操作系统、CPU 和连接方式筛选入口。它会检查入口是否指向包内的普通文件。",
   "記述子から環境に合う起動候補を確認": "从描述文件中确认与目标环境匹配的启动入口",
