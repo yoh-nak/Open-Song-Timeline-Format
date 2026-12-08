@@ -82,7 +82,7 @@ jobs:
             --require-advertised-expansion --require-descriptor-rejection --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
             --adapter-script examples/sdk/tools-editing/host.py `
             --verify-evidence (Join-Path $evidence 'report.json') --artifacts (Join-Path $evidence 'exports')
-      - name: Capture draft startup diagnostics through the host adapter command
+      - name: Capture draft Tool startup and editing through the host adapter command
         shell: pwsh
         run: |
           $node = (Get-Command node).Source

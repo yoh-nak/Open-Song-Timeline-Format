@@ -1252,6 +1252,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 外部コマンドを参考ホストと比較するには、python examples/sdk/tools-editing/check_draft_startup_adapter.py に --host-adapter、--host-build、--evidence を指定します。アダプターの最後の3引数は作業中のプロジェクト、試験ケースのJSON、出力フォルダです。試験ケースには選択済みTool、保存済み参照、ローカル許可が入ります。各拒否は connection-failed と起動診断、undoDepth を返します。単体CoreとOSTFPで5種類の拒否を照合し、全ケースが通ったら報告書を出力します。参考アダプターでの実行では、試験用実装を明記し、検証手順を確認します。実際のDAW内部の動作を示すには、そのDAW自身の記録を使います。
 
+同じアダプター試験で、各ファイル形式について成功する preview-apply ケースも実行します。Toolは保存済みのベロシティ設定を使って編集を提案します。committed-and-undone とプレビュー時のUndo件数を返し、要求、提案、プレビュー、プレビュー中の未変更プロジェクト、保存済みプロジェクト、再読込したスコアを出力フォルダに書き出します。検査器は各結果を検証し、Undoでプロジェクトが元のバイト列に戻ったことを確認します。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 検索先でToolを準備して公開する
 

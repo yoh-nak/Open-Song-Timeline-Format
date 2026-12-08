@@ -1,6 +1,7 @@
 """Independent child Tool fixture for the draft initialization exchange."""
 
 import json
+from pathlib import Path
 import sys
 import time
 
@@ -83,4 +84,6 @@ def main(mode):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3:
+        Path(sys.argv[2]).touch()
     main(sys.argv[1])

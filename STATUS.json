@@ -1,4 +1,17 @@
 {
+  "toolsDiscoveryDraftAdapterApplyEvidence": {
+    "status": "draft-external-command-startup-and-edit-evidence-verified-with-reference-fixture-on-windows",
+    "branch": "develop",
+    "baseCommit": "4c79db5066781eb818417cc6a52c20030a80f6df",
+    "source": [
+      "examples/sdk/tools-editing/check_draft_startup_adapter.py",
+      "examples/sdk/tools-editing/tool-framed-initialize.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Twelve paired cases passed locally on Windows with the JavaScript reference implementation as the adapter. The success cases checked actual Tool startup, the saved velocity setting, proposal and preview, saved and reopened Score, and exact project bytes after Undo for standalone Core and OSTFP.",
+    "pending": "Hosted results and an independent DAW adapter remain pending. Formal release held.",
+    "next": "Add a second host adapter that independently reports framed startup and edit outcomes through the external command contract."
+  },
   "toolsDiscoveryDraftStartupAdapterEvidence": {
     "status": "draft-external-command-startup-evidence-verified-with-reference-fixture-on-windows",
     "branch": "develop",

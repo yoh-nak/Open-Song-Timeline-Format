@@ -1,4 +1,6 @@
 {
+  "DAWアダプター試験でTool起動からUndoまでを照合": "Compare Tool startup through Undo in the DAW adapter test",
+  "許可済みToolを起動し、保存済み設定で選択ノートのベロシティを変更する試験を追加した。単体CoreとOSTFPで、プレビュー中の原本、確定後に再読込したスコア、Undo後の原本を照合し、要求・提案と各ファイルのハッシュを記録する。": "The new case launches an approved Tool and changes the selected note velocity using saved settings. For standalone Core and OSTFP, it checks the original project during preview, the Score after Apply and reopen, and the original bytes after Undo. It records hashes of the requests, proposals and project outputs.",
   "DAWアダプター試験でTool起動時の診断を記録": "Record Tool startup diagnostics in the DAW adapter test",
   "外部ホストコマンドの診断とUndo件数を参考ホストと照合する試験を追加した。単体CoreとOSTFPについて、起動を見送る5ケースを実行し、作業ファイルのバイト、Toolの起動を示すマーカー、出力の有無を確認する。": "The new test compares the diagnostics and Undo counts of an external host command with the reference host. It runs five startup refusals on standalone Core and OSTFP and checks the working file bytes, the Tool launch marker and the presence of output.",
   "Toolの起動見送り理由を診断コードで返す": "Report why Tool startup was withheld with diagnostic codes",

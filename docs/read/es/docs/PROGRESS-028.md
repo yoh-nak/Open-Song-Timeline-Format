@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2713
+[Todos los registros](PROGRESS.md) · 2701–2714
+
+<a id="dawアダプター試験でtool起動からundoまでを照合"></a>
+## Comparar desde el inicio de la herramienta hasta deshacer en la prueba del adaptador de la DAW
+
+El nuevo caso inicia una herramienta autorizada y modifica la velocidad de la nota seleccionada con la configuración guardada. En Core independiente y OSTFP comprueba el proyecto original durante la vista previa, la partitura reabierta después de aplicar y los bytes originales tras deshacer. Registra los hashes de las solicitudes, propuestas y archivos del proyecto.
 
 <a id="dawアダプター試験でtool起動時の診断を記録"></a>
 ## Registrar los diagnósticos de inicio de la herramienta en la prueba del adaptador de la DAW

@@ -1252,6 +1252,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 运行 python examples/sdk/tools-editing/check_draft_startup_adapter.py 并指定 --host-adapter、--host-build 和 --evidence，可将外部命令与参考宿主进行比较。适配器的最后三个参数分别是工作项目、用例 JSON 和输出目录。用例提供选中的工具、保存的引用和本地授权。每次拒绝返回 connection-failed、启动诊断以及 undoDepth。检查器在独立 Core 和 OSTFP 上分别比较五种拒绝情形，并在全部用例通过后写入报告。使用参考适配器运行时会标明测试实现，用于验证检查器。请使用 DAW 自身的记录证明其内部行为。
 
+同一适配器检查针对每种文件格式运行一个成功的 preview-apply 用例。工具使用保存的力度设置提出编辑。返回 committed-and-undone，并记录预览期间的撤销深度。请将请求、提案、预览、预览期间保持原样的项目、保存的项目和重新打开的乐曲写入用例输出目录。检查器验证这些结果，并确认撤销使项目恢复为原始字节。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 在搜索根目录中暂存并发布工具
 

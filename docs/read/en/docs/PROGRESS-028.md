@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2713
+[All entries](PROGRESS.md) · 2701–2714
+
+<a id="dawアダプター試験でtool起動からundoまでを照合"></a>
+## Compare Tool startup through Undo in the DAW adapter test
+
+The new case launches an approved Tool and changes the selected note velocity using saved settings. For standalone Core and OSTFP, it checks the original project during preview, the Score after Apply and reopen, and the original bytes after Undo. It records hashes of the requests, proposals and project outputs.
 
 <a id="dawアダプター試験でtool起動時の診断を記録"></a>
 ## Record Tool startup diagnostics in the DAW adapter test

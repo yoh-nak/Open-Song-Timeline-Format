@@ -1252,6 +1252,8 @@ Use el diagnóstico de inicio del borrador para elegir la acción del anfitrión
 
 Ejecute python examples/sdk/tools-editing/check_draft_startup_adapter.py con --host-adapter, --host-build y --evidence para comparar un comando externo con el anfitrión de referencia. El adaptador recibe como últimos tres argumentos el proyecto de trabajo, el JSON del caso y el directorio de salida. El caso proporciona una herramienta seleccionada, una referencia guardada y una autorización local. Cada rechazo devuelve connection-failed, un diagnóstico de inicio y undoDepth. El comprobador compara cinco rechazos tanto en Core independiente como en OSTFP y escribe el informe al superarse todos los casos. La ejecución con el adaptador de referencia identifica el ejemplo de prueba y comprueba el verificador. Use los registros de la DAW como evidencia de su comportamiento interno.
 
+La misma prueba del adaptador ejecuta un caso preview-apply exitoso por formato. La herramienta usa la configuración de velocidad guardada para proponer la edición. Devuelva committed-and-undone e incluya la profundidad de deshacer durante la vista previa. Escriba la solicitud, la propuesta, la vista previa, el proyecto sin cambios durante la vista previa, el proyecto guardado y la partitura reabierta en el directorio de salida. El comprobador valida los resultados y verifica que deshacer restauró los bytes originales del proyecto.
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### Preparar y publicar una herramienta en una raíz de búsqueda
 
