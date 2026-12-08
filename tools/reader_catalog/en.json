@@ -1,4 +1,6 @@
 {
+  "DAWアダプターの検証記録をソースの版に結び付ける": "Link DAW adapter evidence to its source revision",
+  "外部アダプターの試験報告書にソースのコミットと参考実装・検証ツールのファイルハッシュを記録できるようにした。再検証時にコミットや照合対象のソースが違えば拒否する。DAW側で実行して記録する範囲も資料に追記した。": "The external adapter report can now record the source commit and fingerprints of the reference implementation and checker. Verification rejects a different commit or changed reference sources. The guide also records which steps must be performed and recorded by the DAW.",
   "SQLiteの参考アダプターは、競合後に新しいプロセスから同じデータベースを読み直す。最初の競合で確定した改訂番号を引き継ぎ、新たな確定とUndoで改訂番号が進むこと、別プロジェクトが保持されることを照合する。": "Reopen the same SQLite project after a host restart",
   "再起動後に同じSQLiteプロジェクトを開いて編集": "After a conflict, the SQLite reference adapter reopens the same database in a new process. The test verifies that it continues from the revision left by the conflict, advances through a fresh Apply and Undo, and preserves the unrelated project.",
   "競合で残った新しい改訂を別のホストプロセスで開き直す試験を追加した。同じTool参照とローカル許可で新たな編集を行い、そのUndoが競合後の改訂を復元することを単体CoreとOSTFPで照合する。": "A new test opens the newer revision left by a conflict in a separate host process. For standalone Core and OSTFP, it uses the same Tool reference and local approval for a fresh edit and checks that Undo restores the revision that survived the conflict.",

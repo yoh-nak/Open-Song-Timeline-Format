@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2701–2720](PROGRESS-028.md) | — | After a conflict, the SQLite reference adapter reopens the same database in a new process. The test verifies that it continues from the revision left by the conflict, advances through a fresh Apply and Undo, and preserves the unrelated project. |
+| [2701–2721](PROGRESS-028.md) | — | Link DAW adapter evidence to its source revision |
 | [2601–2700](PROGRESS-027.md) | — | Save Core and its Tool reference in the same host revision |
 | [2501–2600](PROGRESS-026.md) | — | Replay sidechain projects from other operating systems on Linux |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |

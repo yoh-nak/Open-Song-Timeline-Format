@@ -1576,6 +1576,8 @@ El ejercicio opcional entre lenguajes abre en Python el punto de JavaScript. Un 
 
 La [especificación de interoperabilidad de edición](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) define operaciones requeridas del DAW y equivalencia musical guardada. La referencia ejecuta el mismo Tool en anfitriones JavaScript y Python sobre Core independiente y OSTFP con solo Score. En Windows también usa VST3 nativo y prueba confirmación SQLite con control de revisión, reapertura y deshacer en Python. La prueba de adaptador externo valida la interfaz con una conexión local de referencia. Un DAW de terceros debe ejecutar los mismos casos con sus operaciones reales de guardado y deshacer.
 
+El borrador de descubrimiento independiente de VST3 cuenta con pruebas de rutas de búsqueda, descriptores, preparación de la instalación y autorización local. La prueba del adaptador por tramas incluye rechazos de inicio y edición, conflictos de guardado y deshacer, y reinicio con el mismo almacén SQLite. Una DAW independiente aún debe probar su búsqueda, su inicio de herramientas y sus transacciones reales. [Evidencia de integración con la DAW](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision)
+
 <a id="track-freeze"></a>
 ## Congelación de pistas
 

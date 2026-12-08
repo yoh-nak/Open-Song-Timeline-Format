@@ -1264,6 +1264,13 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 --require-conflicts と --require-restart を指定すると、各競合の後に新しいホストプロセスを起動します。新しいプロセスは同じ保存済みTool参照とローカル許可を使います。--require-sqlite-checkpoint を指定すると、アダプターは reopenSqlite で指定された既存のデータベースを開き直し、新しいプロジェクトの書き出しと一致することを確認します。検証ツールは再起動前後のデータベースを比較し、新しい確定とUndoで改訂番号が進み、新しいプロジェクトのバイト列が保持されることを確認します。
 
+<a id="verify-a-daw-integration-against-a-recorded-source-revision"></a>
+### 記録したソースの版でDAW連携を検証する
+
+報告書の作成と再検証の両方で --source-commit にチェックアウトの完全なコミットIDを指定します。報告書は検証ツール、フレーム接続の参考ホスト、起動時の照合処理、試験用Toolのハッシュを記録します。これらのソースの改行はCRLFからLFにそろえてハッシュを計算します。CIではチェックアウトのコミットを使い、報告書と保存ファイルをEditing Profileの成果物に含めます。
+
+第三者DAWで検証する場合は、DAW自身の記述子スキャン・起動許可・プロセス起動を行い、実行時に能力を合意できるか確認します。その上でDAW自身のプレビュー・保存・再読込・Undoを使い、DAWのビルド情報とトランザクション記録を報告書と一緒に残します。コマンドの試験では選択済みの記述子を渡し、書き出された結果を照合します。OS用インストーラーと配布元の本人性は、それぞれ別の検証が必要です。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 検索先でToolを準備して公開する
 

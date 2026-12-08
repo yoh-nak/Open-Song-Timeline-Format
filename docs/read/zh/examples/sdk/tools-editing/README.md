@@ -1264,6 +1264,13 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 将 --require-restart 与 --require-conflicts 一起使用，会在每次冲突后启动新的宿主进程。新进程使用相同的已保存工具引用和本地授权。指定 --require-sqlite-checkpoint 时，适配器重新打开 reopenSqlite 指定的现有数据库，并验证其与较新的项目导出一致。检查器比较重启前后的数据库，确认新的应用和撤销会推进修订号，同时保留较新项目的字节。
 
+<a id="verify-a-daw-integration-against-a-recorded-source-revision"></a>
+### 按记录的源码修订验证 DAW 集成
+
+生成和验证报告时，通过 --source-commit 指定当前检出的完整提交标识。报告包含检查器、参考宿主、启动检查和测试工具的源文件哈希。这些源文件中的 CRLF 会先转换为 LF 再计算哈希。CI 使用检出的提交，并把报告和保留的文件放入 Editing Profile 工件。
+
+在独立 DAW 中测试时，请使用 DAW 实际的描述符扫描、授权与进程启动流程，验证运行时能力协商，再使用 DAW 自身的预览、保存、重新打开和撤销。将 DAW 构建信息与事务日志随报告保留。命令测试提供预选描述符并检查导出的结果。平台安装程序与发布者身份需要另行验证。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 在搜索根目录中暂存并发布工具
 

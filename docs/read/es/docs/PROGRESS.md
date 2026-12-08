@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2701–2720](PROGRESS-028.md) | — | Tras un conflicto, el adaptador SQLite de referencia reabre la misma base de datos en un proceso nuevo. La prueba comprueba que continúa desde la revisión conservada tras el conflicto, que avanza con una nueva aplicación y su acción de deshacer, y que preserva el otro proyecto. |
+| [2701–2721](PROGRESS-028.md) | — | Vincular la evidencia del adaptador de la DAW a su revisión de código |
 | [2601–2700](PROGRESS-027.md) | — | Guardar Core y su referencia en la misma revisión del host |
 | [2501–2600](PROGRESS-026.md) | — | Reproducir en Linux proyectos de cadena lateral de otros sistemas |
 | [2401–2500](PROGRESS-025.md) | — | Conservar una pista mono conectada a un bus estéreo al editar una Visit |

@@ -1575,6 +1575,8 @@ Windows CI 构建 Editing Profile 测试模块，发布 Project Sync 报告和�
 
 [编辑互操作规范](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)定义 DAW 所需操作与保存的音乐等价性。参考试验使用独立 Core 与仅含 Score 的 OSTFP，在 JavaScript 和 Python 宿主运行同一 Tool。Windows 还运行原生 VST3，在 Python 宿主测试检查修订的 SQLite 提交、重开和撤销。外部适配器通过参考环回验证验收接口。第三方 DAW 须通过其实际保存及撤销操作运行相同用例。
 
+不依赖 VST3 的发现草案具有搜索根目录、描述符、安装暂存及本地授权的参考测试。帧协议适配器测试涵盖启动拒绝、编辑、保存与撤销冲突，以及重新打开同一 SQLite 存储。独立 DAW 仍需验证实际的扫描器、启动器和项目事务。 [DAW 集成验证记录](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision)
+
 <a id="track-freeze"></a>
 ## 轨道冻结
 

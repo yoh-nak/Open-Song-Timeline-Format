@@ -1213,6 +1213,12 @@ Add --require-conflicts to test a competing save before Apply and before Undo. T
 
 Add --require-restart with --require-conflicts to start a new host process after each conflict. The new process uses the same saved Tool reference and local approval. With --require-sqlite-checkpoint, the adapter reopens the existing database supplied at reopenSqlite and checks that it matches the newer project export. The checker compares the database before and after restart and verifies that the revision advances through the new Apply and Undo while preserving the newer project bytes.
 
+### Verify a DAW integration against a recorded source revision
+
+Pass the full checkout commit with --source-commit when recording and verifying the report. The report includes fingerprints of the checker, framed reference host, startup resolver and Tool fixture. Fingerprints normalize CRLF to LF in these source files. CI sets the commit from the checkout and puts the report and retained artifacts in the Editing Profile artifact.
+
+For an independent DAW run, exercise the DAW's actual descriptor scan, approval and process launch, verify its live capability agreement, then use the DAW's own preview, Save, reopen and Undo. Retain the DAW's build identity and transaction log with the report. The command fixture supplies a preselected descriptor and checks the exported results. Platform installers and publisher identity require separate evidence.
+
 ### Stage and publish a Tool in a discovery root
 
 Run python examples/sdk/tools-editing/test_publish_staged_tool.py -v. The draft installer validates a package in a staging directory and checks its reviewed identity again before renaming it to the version directory in the same Tool folder. Scans skip staged packages. Cooperating installers use a publication lock. The tests cover changed content, an occupied version path, a busy lock and stages from another root. Native installer integration, recovery after an interrupted installer and durability after power loss remain open.

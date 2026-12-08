@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2720
+[Todos los registros](PROGRESS.md) · 2701–2721
+
+<a id="dawアダプターの検証記録をソースの版に結び付ける"></a>
+## Vincular la evidencia del adaptador de la DAW a su revisión de código
+
+El informe del adaptador externo puede registrar el commit y las huellas de los archivos de referencia y del comprobador. La verificación rechaza un commit diferente o cambios en esos archivos. La guía también indica qué pasos debe ejecutar y registrar la DAW.
 
 <a id="再起動後に同じsqliteプロジェクトを開いて編集"></a>
 ## Tras un conflicto, el adaptador SQLite de referencia reabre la misma base de datos en un proceso nuevo. La prueba comprueba que continúa desde la revisión conservada tras el conflicto, que avanza con una nueva aplicación y su acción de deshacer, y que preserva el otro proyecto.

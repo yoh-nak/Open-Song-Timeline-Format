@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2720
+[All entries](PROGRESS.md) · 2701–2721
+
+<a id="dawアダプターの検証記録をソースの版に結び付ける"></a>
+## Link DAW adapter evidence to its source revision
+
+The external adapter report can now record the source commit and fingerprints of the reference implementation and checker. Verification rejects a different commit or changed reference sources. The guide also records which steps must be performed and recorded by the DAW.
 
 <a id="再起動後に同じsqliteプロジェクトを開いて編集"></a>
 ## After a conflict, the SQLite reference adapter reopens the same database in a new process. The test verifies that it continues from the revision left by the conflict, advances through a fresh Apply and Undo, and preserves the unrelated project.

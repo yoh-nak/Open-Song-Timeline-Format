@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftAdapterSourceEvidence": {
+    "status": "draft-framed-adapter-source-pinning-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "d19ad4ce5b5a0fa1ed339f92cb5fa7e539e96ad5",
+    "source": ["examples/sdk/tools-editing/check_draft_startup_adapter.py", ".github/workflows/sdk-distribution.yml", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The Windows run generated and replayed sixteen cases with a test source commit label. Replay rejected a different commit label and a changed reference source fingerprint. CI records the actual checkout commit. The previous run 48137861854 passed the full Editing Profile job on Windows and Ubuntu, including the persistent restart evidence step. macOS was queued.",
+    "pending": "Independent DAW discovery and actual Save and Undo, installer interoperability and publisher identity evidence remain open. Formal release held.",
+    "next": "Check the hosted source-pinned report and keep the independent DAW conformance requirements visible in the draft implementation guide."
+  },
   "toolsDiscoveryDraftPersistentSqliteRestart": {
     "status": "draft-framed-adapter-reopens-same-sqlite-store-after-conflict-on-windows",
     "branch": "develop",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAWアダプターの検証記録をソースの版に結び付ける
+
+外部アダプターの試験報告書にソースのコミットと参考実装・検証ツールのファイルハッシュを記録できるようにした。再検証時にコミットや照合対象のソースが違えば拒否する。DAW側で実行して記録する範囲も資料に追記した。
+
 ## 再起動後に同じSQLiteプロジェクトを開いて編集
 
 SQLiteの参考アダプターは、競合後に新しいプロセスから同じデータベースを読み直す。最初の競合で確定した改訂番号を引き継ぎ、新たな確定とUndoで改訂番号が進むこと、別プロジェクトが保持されることを照合する。

@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -36,6 +37,13 @@ SCENARIOS = (*DIAGNOSTICS, APPLY)
 CONFLICTS = {"stale": "stale", "undo-conflict": "undo-stale"}
 CONFLICT_REVISIONS = {"stale": 2, "undo-conflict": 3}
 SIDES = {"reference": "js", "adapter": "adapter"}
+
+
+def source_fingerprints():
+    directory = Path(__file__).resolve().parent
+    files = (Path(__file__).resolve(), directory / "check.py", directory / "host.mjs",
+             directory / "draft-stdio.mjs", directory / "resolve_approved_tool_startup.py", FRAMED_FIXTURE)
+    return {path.name: sha256(path.read_bytes().replace(b"\r\n", b"\n")) for path in files}
 
 
 def observe_case(command, root, project_name, project_bytes, scenario, host, retained=None, *,
@@ -240,11 +248,19 @@ def main():
     parser.add_argument("--require-sqlite-checkpoint", action="store_true")
     parser.add_argument("--require-conflicts", action="store_true")
     parser.add_argument("--require-restart", action="store_true")
+    parser.add_argument("--source-commit", help="Record or require the full source commit for the reference test")
     args = parser.parse_args()
+    if args.source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
+        parser.error("--source-commit requires a full lowercase Git commit ID")
     if args.verify_evidence:
         if not args.artifacts or args.host_adapter or args.adapter_script or args.adapter_arg or args.host_build:
             parser.error("--verify-evidence requires --artifacts and accepts no adapter options")
         report = json.loads(read_artifact(args.verify_evidence.resolve(strict=True)))
+        if args.source_commit is not None:
+            if report.get("sourceCommit") != args.source_commit:
+                parser.error("recorded source commit differs from the expected commit")
+            if report.get("referenceSourceSha256") != source_fingerprints():
+                parser.error("recorded reference sources differ from this checkout")
         if args.require_sqlite_checkpoint and report.get("adapterStorage") != "sqlite":
             parser.error("the report does not cover a SQLite adapter")
         if args.require_conflicts and report.get("conflictCases") is not True:
@@ -291,6 +307,9 @@ def main():
                 results.append(row)
     report = {"reportVersion": 1, "suite": "draft-tools-startup", "hostBuild": args.host_build,
               "adapterSha256": sha256(adapter[0].read_bytes()), "cases": results}
+    if args.source_commit is not None:
+        report["sourceCommit"] = args.source_commit
+        report["referenceSourceSha256"] = source_fingerprints()
     if script:
         report["adapterScriptSha256"] = sha256(script.read_bytes())
     if args.require_sqlite_checkpoint:

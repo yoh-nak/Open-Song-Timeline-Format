@@ -1576,6 +1576,8 @@ Windows CIはEditing Profileの試験モジュールをビルドし、Linuxで�
 
 [編集の相互運用仕様](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)は、DAWに必要な操作と、保存結果が音楽的に等価となる条件を定義します。参照試験は単体CoreとScoreだけのOSTFPを使い、同じToolをJavaScriptとPythonのホストで実行します。Windows試験は実VST3も動かし、Pythonホストで改訂照合付きのSQLite確定、再読込、Undoを試します。外部アダプター試験は、参照ループバックで適合試験のインターフェースを確認します。第三者DAWでは同じケースを実際の保存・Undo経路で実行する必要があります。
 
+VST3に依存しない発見仕様案には、検索先、記述子、インストールの準備、ローカル許可の参考試験があります。フレーム接続のアダプター試験では、起動拒否と編集、保存とUndoの競合、同じSQLiteを使ったホストの再起動を扱います。第三者DAWでは、実際の検索・起動・プロジェクト編集処理の検証が残っています。 [DAW連携の検証記録](../examples/sdk/tools-editing/README.md#verify-a-daw-integration-against-a-recorded-source-revision)
+
 <a id="track-freeze"></a>
 ## トラックフリーズ
 
