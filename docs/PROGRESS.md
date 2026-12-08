@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みセンドをバスの入力で試聴する
+
+保存されたプリ／ポストフェーダーの位置とセンド音量を使い、バスへ入る信号を書き出した。送信元ミュート、センドの有効状態、テンポ変更をまたぐセンド音量を確認した。トラックの直接出力はセンドのない場合と一致した。
+
 ## トラックの音量・パン・ミュートのオートメーションを試聴する
 
 テンポが変わる375フレームの前後を独立計算と照合した。ポストフェーダーは保存された音量、パン、ミュートに従い、プリフェーダーは同じ区間でデバイス出力を保持した。

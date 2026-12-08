@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2561
+[All entries](PROGRESS.md) · 2501–2562
+
+<a id="保存済みセンドをバスの入力で試聴する"></a>
+## Preview a saved Send at the Bus input
+
+Exported the signal entering the Bus using the saved pre- or post-fader tap and Send gain. Checked source mute, Send enable and the Send gain through a tempo change. The direct track output matched the project without the Sends.
 
 <a id="トラックの音量パンミュートのオートメーションを試聴する"></a>
 ## Audition track gain, pan and mute automation

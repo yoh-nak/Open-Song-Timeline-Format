@@ -1,4 +1,8 @@
 {
+  "Preview a saved Send at the Bus input": "在总线输入处试听已保存的发送",
+  "A saved Send can be previewed at the target Bus input, using its pre- or post-fader tap, saved gain and enable automation, and source channel mute. The selected Send remains separate from the direct track output.": "可以在目标总线的输入处试听已保存的发送。试听会应用其推子前或推子后取样点、增益与启用自动化，以及源声道的静音。所选发送与轨道直接输出保持为不同路径。",
+  "保存済みセンドをバスの入力で試聴する": "在总线输入处试听已保存的发送",
+  "保存されたプリ／ポストフェーダーの位置とセンド音量を使い、バスへ入る信号を書き出した。送信元ミュート、センドの有効状態、テンポ変更をまたぐセンド音量を確認した。トラックの直接出力はセンドのない場合と一致した。": "使用保存的推子前或推子后取样点以及发送增益，导出了进入总线的信号。核对了源静音、发送启用状态及跨越速度变化的发送增益。轨道直接输出与没有这些发送的项目一致。",
   "An optional post-fader preview applies channel gain, pan and mute after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "可选的推子后试听在设备增益之后、转换为 PCM24 前应用声道增益、声像和静音。立体声采用线性平衡，单声道要求声像居中。",
   "Follow saved track automation": "应用已保存的轨道自动化",
   "Saved track automation uses the original Score clock for gain in dB, pan and stepped mute. The pre-fader preview retains the saved device output through the same range.": "已保存的轨道自动化以原始 Score 时钟计算 dB 增益、声像和阶跃静音。推子前试听保留同一区间的设备输出。",

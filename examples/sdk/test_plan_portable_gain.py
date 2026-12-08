@@ -29,7 +29,7 @@ def encode(value):
 
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
-                 automate_track=False):
+                 automate_track=False, send_preview=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -144,6 +144,26 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
             production["automation"].append({"id": "channel-" + parameter, "valueType": kind, "interpolation": mode,
                                              "target": {"kind": "channel", "channelId": "recording-track",
                                                         "parameter": parameter},
+                                             "points": [{"atTick": tick, "value": value} for tick, value in points]})
+    if send_preview:
+        manifest["projectId"] = "portable-gain-audio-track-sends"
+        manifest["title"] = "Preview saved pre-fader and post-fader Sends to a Bus"
+        channel = next(row for row in production["channels"] if row["id"] == "recording-track")
+        half_gain_db = -6.020599913279624
+        channel["sends"] = [
+            {"id": identifier, "targetChannelId": "cue-bus", "gainDb": half_gain_db,
+             "preFader": pre, "enabled": enabled}
+            for identifier, pre, enabled in (("cue-pre", True, False), ("cue-post", False, True), ("cue-off", True, False))
+        ]
+        production["channels"].append({"id": "cue-bus", "kind": "bus", "audioChannels": 2, "gainDb": -12,
+                                       "pan": 0.5, "mute": True, "solo": False, "soloSafe": False,
+                                       "deviceIds": [], "outputChannelId": "master"})
+        for parameter, mode, kind, points in (
+            ("gainDb", "linear", "number", ((3, half_gain_db), (8, 0))),
+            ("enabled", "step", "boolean", ((3, True), (5, False), (6, True))),
+        ):
+            production["automation"].append({"id": "cue-pre-" + parameter, "valueType": kind, "interpolation": mode,
+                                             "target": {"kind": "send", "sendId": "cue-pre", "parameter": parameter},
                                              "points": [{"atTick": tick, "value": value} for tick, value in points]})
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
@@ -696,6 +716,48 @@ def check_audio_track_gain(library, directory, lane):
     assert all(abs(a - b) <= 1 for a, b in zip(samples(selected, 225), post_sample[214:664], strict=True))
     assert automated.read_bytes() == automated_original
     print("Automated fader, pan and mute matched their Score clock while the pre-fader export retained the device output.")
+
+    send_project = HERE / "portable-gain-audio-track-sends.ostfp"
+    send_original = send_project.read_bytes()
+    assert send_original == make_fixture(region_start=1, region_ticks=8, tempo_change=True, interpolation="linear",
+                                          automate_track=True, send_preview=True)
+    buffers = {}
+    for send_id, tap in (("cue-pre", "preFader"), ("cue-post", "postFader"), ("cue-off", "preFader")):
+        sent = directory / f"{send_id}.wav"
+        report = json.loads(subprocess.check_output([
+            *command("recording-track", 1, 9, sent, send_project), "--send-id", send_id,
+        ], timeout=40))
+        assert (report["sendId"], report["tapPoint"], report["targetChannelId"], report["directOutputChannelId"]) == (
+            send_id, tap, "cue-bus", "master",
+        )
+        expected_lanes = ["cue-pre-gainDb", "cue-pre-enabled"] if send_id == "cue-pre" else []
+        assert report["sendAutomationLaneIds"] == expected_lanes
+        buffers[send_id] = samples(sent, 375)
+    for i in range(375):
+        position = (i + 54) * 7
+        tick = Fraction(position, 375) if position < 1500 else 4 + Fraction(position - 1500, 300)
+        if 3 <= tick < 5 or 6 <= tick < 7 or tick >= 8:
+            phase = Fraction(3, 7) if i < 374 else 0
+            gain = (Fraction(1, 4) + Fraction(3, 40) * tick) * 2 ** float(min(0, (tick - 8) / 5))
+            expected = (256 * (4096 + 7 * (i + phase)) * gain, 256 * (-8192 + 14 * (i + phase)) * gain)
+        else:
+            expected = (0, 0)
+        assert all(abs(a - b) <= 1 for a, b in zip(buffers["cue-pre"][2 * i:2 * i + 2], expected, strict=True))
+    assert all(abs(a - b / 2) <= 1 for a, b in zip(buffers["cue-post"], post_sample, strict=True))
+    assert not any(buffers["cue-off"])
+    subsection = directory / "cue-pre-selection.wav"
+    subprocess.check_output([
+        *command("recording-track", 3, 8, subsection, send_project), "--send-id", "cue-pre",
+    ], timeout=40)
+    assert all(abs(a - b) <= 1 for a, b in zip(samples(subsection, 225), buffers["cue-pre"][214:664], strict=True))
+    direct = directory / "send-project-direct.wav"
+    subprocess.check_output([*command("recording-track", 1, 9, direct, send_project), "--post-fader"], timeout=40)
+    assert direct.read_bytes() == post.read_bytes()
+    denied = subprocess.run([*command("recording-track", 1, 9, no_match, send_project), "--send-id", "missing"],
+                            capture_output=True, timeout=35)
+    assert denied.returncode and b"saved Send on the selected Audio Track" in denied.stderr, denied
+    assert not no_match.exists() and send_project.read_bytes() == send_original
+    print("Saved Sends retained the pre/post tap, automated enable and gain, and separate direct output across 375 frames.")
 
 
 def check(library, inspector):

@@ -555,6 +555,24 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-automation.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --post-fader --library SHARED_LIBRARY --output-wav recording-automated.wav
 ```
 
+<a id="preview-a-saved-send-at-the-bus-input"></a>
+
+### Escuchar un envío guardado en la entrada del bus
+
+`--send-id` selecciona un envío guardado de la pista de audio. El comando usa su toma prefader o posfader, su ganancia, su automatización de activación y el silencio de la pista de origen. En el ejemplo, la salida directa llega a `master` y el envío separado llega a `cue-bus`. `cue-pre` toma la señal antes del fader, `cue-post` después de ganancia y panoramización, y `cue-off`, desactivado, exporta silencio. El WAV contiene solo la contribución seleccionada a la entrada del bus. [Ejemplo de envíos](../examples/sdk/portable-gain-audio-track-sends.ostfp)
+
+```mermaid
+flowchart LR
+    device["Salida del dispositivo"] --> fader["Fader y panorama de pista"] --> direct["Salida directa · master"]
+    device -->|preFader| send["Envío · ganancia, activación y silencio de origen"]
+    fader -->|postFader| send
+    send --> bus["Entrada del bus · cue-bus"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-id cue-pre --library SHARED_LIBRARY --output-wav cue-bus-input.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

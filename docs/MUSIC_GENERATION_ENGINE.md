@@ -578,6 +578,24 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-automation.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --post-fader --library SHARED_LIBRARY --output-wav recording-automated.wav
 ```
 
+<a id="preview-a-saved-send-at-the-bus-input"></a>
+
+### Preview a saved Send at the Bus input
+
+`--send-id` selects a saved Send from the Audio Track. The command uses its pre- or post-fader tap, its gain and enable automation, and the source track’s mute. The fixture keeps the direct output routed to `master` and sends a separate signal to `cue-bus`. `cue-pre` taps the device before the fader, `cue-post` taps after gain and pan, and the disabled `cue-off` exports silence. The WAV represents just the selected contribution at the Bus input. [Send example](../examples/sdk/portable-gain-audio-track-sends.ostfp)
+
+```mermaid
+flowchart LR
+    device["Device output"] --> fader["Track fader and pan"] --> direct["Direct output · master"]
+    device -->|preFader| send["Selected Send · gain, enable and source mute"]
+    fader -->|postFader| send
+    send --> bus["Bus input · cue-bus"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-id cue-pre --library SHARED_LIBRARY --output-wav cue-bus-input.wav
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

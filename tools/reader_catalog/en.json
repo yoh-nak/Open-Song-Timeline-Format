@@ -1,4 +1,6 @@
 {
+  "保存済みセンドをバスの入力で試聴する": "Preview a saved Send at the Bus input",
+  "保存されたプリ／ポストフェーダーの位置とセンド音量を使い、バスへ入る信号を書き出した。送信元ミュート、センドの有効状態、テンポ変更をまたぐセンド音量を確認した。トラックの直接出力はセンドのない場合と一致した。": "Exported the signal entering the Bus using the saved pre- or post-fader tap and Send gain. Checked source mute, Send enable and the Send gain through a tempo change. The direct track output matched the project without the Sends.",
   "トラックの音量・パン・ミュートのオートメーションを試聴する": "Audition track gain, pan and mute automation",
   "テンポが変わる375フレームの前後を独立計算と照合した。ポストフェーダーは保存された音量、パン、ミュートに従い、プリフェーダーは同じ区間でデバイス出力を保持した。": "Compared both taps against an independent calculation over 375 frames with a tempo change. The post-fader tap followed the saved gain, pan and mute, while the pre-fader tap retained the device output over the same range.",
   "保存済みのフェーダー音量とパンを反映して試聴する": "Audition the saved fader and pan",

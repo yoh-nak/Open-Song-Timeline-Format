@@ -673,6 +673,8 @@ La escucha posfader opcional aplica la ganancia, la panoramización y el silenci
 
 La automatización guardada usa el reloj original del Score para la ganancia en dB, la panoramización y el silencio por pasos. La escucha prefader conserva la salida del dispositivo en el mismo intervalo. [Aplicar la automatización guardada de la pista](../../../MUSIC_GENERATION_ENGINE.es.md#follow-saved-track-automation)
 
+Se puede escuchar un envío guardado en la entrada de su bus de destino aplicando la toma prefader o posfader, la automatización guardada de ganancia y activación, y el silencio del canal de origen. El envío seleccionado sigue una ruta separada de la salida directa de la pista. [Escuchar un envío guardado en la entrada del bus](../../../MUSIC_GENERATION_ENGINE.es.md#preview-a-saved-send-at-the-bus-input)
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

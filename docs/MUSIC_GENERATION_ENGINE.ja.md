@@ -588,6 +588,24 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-automation.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --post-fader --library SHARED_LIBRARY --output-wav recording-automated.wav
 ```
 
+<a id="preview-a-saved-send-at-the-bus-input"></a>
+
+### 保存済みセンドをバスの入力で試聴する
+
+`--send-id` でAudio Trackの保存済みセンドを選びます。保存されたプリ／ポストフェーダーの位置、センド音量と有効状態のオートメーション、送信元トラックのミュートを反映します。サンプルではトラックの直接出力は `master` へ、センドは別の `cue-bus` へ向かいます。`cue-pre` はフェーダー前、`cue-post` は音量とパンの後から信号を取り出します。無効な `cue-off` は無音です。WAVに入るのは、選択したセンドがバスの入力へ送る信号です。 [保存済みセンドのサンプル](../examples/sdk/portable-gain-audio-track-sends.ostfp)
+
+```mermaid
+flowchart LR
+    device["デバイス出力"] --> fader["トラックのフェーダー・パン"] --> direct["直接出力 · master"]
+    device -->|preFader| send["選択センド · 音量・有効状態・送信元のミュート"]
+    fader -->|postFader| send
+    send --> bus["バスの入力 · cue-bus"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-id cue-pre --library SHARED_LIBRARY --output-wav cue-bus-input.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

@@ -673,6 +673,8 @@ Audio Region 示例先应用已保存的片段增益，再处理设备的增益�
 
 已保存的轨道自动化以原始 Score 时钟计算 dB 增益、声像和阶跃静音。推子前试听保留同一区间的设备输出。 [应用已保存的轨道自动化](../../../MUSIC_GENERATION_ENGINE.zh.md#follow-saved-track-automation)
 
+可以在目标总线的输入处试听已保存的发送。试听会应用其推子前或推子后取样点、增益与启用自动化，以及源声道的静音。所选发送与轨道直接输出保持为不同路径。 [在总线输入处试听已保存的发送](../../../MUSIC_GENERATION_ENGINE.zh.md#preview-a-saved-send-at-the-bus-input)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

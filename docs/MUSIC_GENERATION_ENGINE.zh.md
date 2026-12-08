@@ -555,6 +555,24 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-automation.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --post-fader --library SHARED_LIBRARY --output-wav recording-automated.wav
 ```
 
+<a id="preview-a-saved-send-at-the-bus-input"></a>
+
+### 在总线输入处试听已保存的发送
+
+`--send-id` 选择音频轨道上保存的发送。命令使用保存的推子前或推子后取样点、发送增益和启用自动化，以及源轨道静音。示例的直接输出通往 `master`，另一路发送通往 `cue-bus`。`cue-pre` 从推子前取样，`cue-post` 从增益与声像处理之后取样，禁用的 `cue-off` 导出静音。WAV 只包含所选发送对总线输入的贡献。 [已保存发送示例](../examples/sdk/portable-gain-audio-track-sends.ostfp)
+
+```mermaid
+flowchart LR
+    device["设备输出"] --> fader["轨道推子与声像"] --> direct["直接输出 · master"]
+    device -->|preFader| send["所选发送 · 增益、启用及源静音"]
+    fader -->|postFader| send
+    send --> bus["总线输入 · cue-bus"]
+```
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-audio-track-sends.ostfp lead-gain-envelope --audio-track-id recording-track --source-ticks 1 9 --send-id cue-pre --library SHARED_LIBRARY --output-wav cue-bus-input.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

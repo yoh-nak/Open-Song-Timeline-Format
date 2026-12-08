@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAudioTrackSend": {
+    "status": "saved-send-preview-at-target-bus-input-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "68d2556e12a074e208f1372dc24de301751c9a98",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-audio-track-sends.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows checked 375 stereo PCM24 frames for saved pre- and post-fader Sends into cue-bus. An independent witness checked automated Send gain, enable and source mute through the tempo change. The post-fader Send matched the source post-fader path at half gain, the disabled Send was silent, and a missing Send produced no WAV. The direct track output routed to master remained byte-identical to the no-Send project. JavaScript validated the fixture with zero diagnostics.",
+    "priorCI": "Run 47984394157 passed Portable DSP standalone, macOS WAV and macOS distribution. Windows WAV and Ubuntu/Windows distribution were in progress at the checkpoint.",
+    "pending": "Hosted Send verification is pending. The export is the selected contribution at the Bus input. Formal release held.",
+    "next": "Verify hosted results. Then add a bounded preview that sums the saved Send contributions arriving at the same Bus input, preserving each source channel's mute and tap and quantizing only the summed signal. Verify two Sends with different taps and a disabled Send against an independent witness."
+  },
   "savedPortableGainAudioTrackAutomation": {
     "status": "post-fader-track-automation-on-the-original-score-clock-verified-on-windows",
     "branch": "develop",

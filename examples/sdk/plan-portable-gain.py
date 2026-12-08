@@ -348,10 +348,7 @@ def channel_automation_curve(lane, initial, ticks, exact):
     return curve
 
 
-def prepare_channel_levels(production, channel_id, score, plan, source_ticks):
-    channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
-    lanes = {lane["target"]["parameter"]: lane for lane in production.get("automation", [])
-             if lane["target"]["kind"] == "channel" and lane["target"]["channelId"] == channel_id}
+def automation_curves(owner, lanes, score, plan, source_ticks):
     if lanes:
         first, last = source_ticks
         ticks = sorted({first, last, *(point["atTick"] for lane in lanes.values() for point in lane["points"]
@@ -362,14 +359,22 @@ def prepare_channel_levels(production, channel_id, score, plan, source_ticks):
             score, ticks, plan["sampleRateHz"], LIMITS.max_expanded_bytes, 100000)]
 
     def curve_for(parameter):
-        initial = channel[parameter]
+        initial = owner[parameter]
         if parameter in lanes:
             return channel_automation_curve(lanes[parameter], initial, ticks, exact)
         return lambda frame: initial
 
+    return curve_for
+
+
+def prepare_channel_levels(production, channel_id, score, plan, source_ticks):
+    channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
+    lanes = {lane["target"]["parameter"]: lane for lane in production.get("automation", [])
+             if lane["target"]["kind"] == "channel" and lane["target"]["channelId"] == channel_id}
     channels = plan["channels"]
     if channels == 1 and (channel["pan"] or any(point["value"] for point in lanes.get("pan", {}).get("points", []))):
         raise ValueError("Post-fader preview requires centered mono or uses linear balance on stereo tracks.")
+    curve_for = automation_curves(channel, lanes, score, plan, source_ticks)
     gain_db, pan, mute = (curve_for(parameter) for parameter in ("gainDb", "pan", "mute"))
 
     def levels(frame):
@@ -389,7 +394,45 @@ def prepare_channel_levels(production, channel_id, score, plan, source_ticks):
     return levels, tap
 
 
-def render_audio_track_gain(archive, lane_id, channel_id, library, destination, source_ticks, *, post_fader=False):
+def prepare_send_levels(production, channel_id, send_id, score, plan, source_ticks):
+    channel = only([row for row in production["channels"] if row["id"] == channel_id], "selected Audio Track")
+    send = only([row for row in channel.get("sends", []) if row["id"] == send_id], "saved Send on the selected Audio Track")
+    target = only([row for row in production["channels"] if row["id"] == send["targetChannelId"]
+                   and row["kind"] == "bus"], "target Bus for the saved Send")
+    channels = plan["channels"]
+    if target["audioChannels"] != channels:
+        raise ValueError("Send preview requires the source Audio Track and target Bus widths to match.")
+    automation = production.get("automation", [])
+    if send["preFader"]:
+        mute_lanes = {"mute": lane for lane in automation if lane["target"]["kind"] == "channel"
+                      and lane["target"]["channelId"] == channel_id and lane["target"]["parameter"] == "mute"}
+        mute = automation_curves(channel, mute_lanes, score, plan, source_ticks)("mute")
+
+        def source_levels(frame):
+            return (0 if mute(frame) else 1,) * channels
+
+        tap = {"tapPoint": "preFader", "channelMute": channel["mute"],
+               "channelAutomationLaneIds": [lane["id"] for lane in mute_lanes.values()]}
+    else:
+        source_levels, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks)
+    lanes = {lane["target"]["parameter"]: lane for lane in automation
+             if lane["target"]["kind"] == "send" and lane["target"]["sendId"] == send_id}
+    curve_for = automation_curves(send, lanes, score, plan, source_ticks)
+    gain_db, enabled = curve_for("gainDb"), curve_for("enabled")
+
+    def levels(frame):
+        if not enabled(frame):
+            return (0,) * channels
+        gain = 10 ** (gain_db(frame) / 20)
+        return tuple(value * gain for value in source_levels(frame))
+
+    return levels, tap | {"sendId": send_id, "targetChannelId": target["id"],
+                          "directOutputChannelId": channel.get("outputChannelId"), "sendGainDb": send["gainDb"],
+                          "sendEnabled": send["enabled"], "sendAutomationLaneIds": [lane["id"] for lane in lanes.values()]}
+
+
+def render_audio_track_gain(archive, lane_id, channel_id, library, destination, source_ticks, *, post_fader=False,
+                            send_id=None):
     project = open_gain_project(archive)
     first, last = source_ticks
     plan = compile_gain_plan(project, lane_id, first, last, audio_channel_id=channel_id)
@@ -400,7 +443,9 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
     score = project.score.original.copy_bytes()
     channel_levels = None
     tap = {"tapPoint": "preFader"}
-    if post_fader:
+    if send_id is not None:
+        channel_levels, tap = prepare_send_levels(production, channel_id, send_id, score, plan, source_ticks)
+    elif post_fader:
         channel_levels, tap = prepare_channel_levels(production, channel_id, score, plan, source_ticks)
     if production.get("audioModel") or any(group["channelId"] == channel_id
                                           for group in production.get("audioTakeGroups", [])):
@@ -451,12 +496,16 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--audio-region-id", help="Render the bound native Audio Region's saved crop through the gain lane.")
     mode.add_argument("--audio-track-id", help="Render native clips on this Production Audio Track channel ID.")
-    parser.add_argument("--post-fader", action="store_true", help="Apply saved Audio Track gain and pan after its gain device.")
+    tap = parser.add_mutually_exclusive_group()
+    tap.add_argument("--post-fader", action="store_true", help="Apply saved Audio Track gain, pan and mute after its gain device.")
+    tap.add_argument("--send-id", help="Preview one saved Audio Track Send at the input to its target Bus.")
     parser.add_argument("--library", type=Path, help="Installed Portable DSP C shared library for audio rendering.")
     parser.add_argument("--output-wav", type=Path, help="New WAV for the processed audio.")
     args = parser.parse_args()
     if args.post_fader and args.audio_track_id is None:
         parser.error("--post-fader requires --audio-track-id")
+    if args.send_id is not None and args.audio_track_id is None:
+        parser.error("--send-id requires --audio-track-id")
     if args.audio_region_id is not None:
         if args.library is None or args.output_wav is None or args.track_id is not None:
             parser.error("--audio-region-id requires --library and --output-wav and excludes --track-id")
@@ -475,7 +524,7 @@ def main():
                                               args.output_wav, source_ticks=args.source_ticks)
         elif args.audio_track_id is not None:
             result = render_audio_track_gain(archive, args.lane_id, args.audio_track_id, args.library, args.output_wav,
-                                             args.source_ticks, post_fader=args.post_fader)
+                                             args.source_ticks, post_fader=args.post_fader, send_id=args.send_id)
         else:
             result = prepare_gain_plan(archive, args.lane_id, *args.source_ticks, track_id=args.track_id)
     except (OSError, ValueError, SdkError, RuntimeError, MemoryError, EOFError, wave.Error) as error:

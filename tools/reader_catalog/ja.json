@@ -1,4 +1,6 @@
 {
+  "Preview a saved Send at the Bus input": "保存済みセンドをバスの入力で試聴する",
+  "A saved Send can be previewed at the target Bus input, using its pre- or post-fader tap, saved gain and enable automation, and source channel mute. The selected Send remains separate from the direct track output.": "保存済みのセンドは、送信先バスの入力で試聴できる。プリ／ポストフェーダーの位置、センドの音量と有効状態のオートメーション、送信元チャンネルのミュートを反映する。選択したセンドとトラックの直接出力は別経路になる。",
   "An optional post-fader preview applies channel gain, pan and mute after device gain and before PCM24 conversion. Stereo uses linear balance and mono requires centered pan.": "ポストフェーダー試聴では、デバイスゲインの後、PCM24への変換前にチャンネルの音量、パン、ミュートを適用する。ステレオはリニアバランスを使い、モノラルのパンは中央を要求する。",
   "Follow saved track automation": "保存済みのトラックオートメーションを反映する",
   "Saved track automation uses the original Score clock for gain in dB, pan and stepped mute. The pre-fader preview retains the saved device output through the same range.": "保存されたトラックオートメーションは、元のスコアの時計でdB音量、パン、段階的なミュートを評価する。プリフェーダーでは同じ区間でデバイスの出力を保持する。",

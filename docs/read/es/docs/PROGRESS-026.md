@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2561
+[Todos los registros](PROGRESS.md) · 2501–2562
+
+<a id="保存済みセンドをバスの入力で試聴する"></a>
+## Escuchar un envío guardado en la entrada del bus
+
+Se exportó la señal que entra en el bus usando la toma prefader o posfader y la ganancia guardada del envío. Se comprobaron el silencio de origen, la activación y la ganancia del envío durante un cambio de tempo. La salida directa coincidió con la del proyecto sin envíos.
 
 <a id="トラックの音量パンミュートのオートメーションを試聴する"></a>
 ## Escuchar la automatización de ganancia, panoramización y silencio
