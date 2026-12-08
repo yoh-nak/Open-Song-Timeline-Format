@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2770
+[All entries](PROGRESS.md) · 2701–2771
+
+<a id="global-mixの一括applyとundoの再送で確定結果を返す"></a>
+## Return committed Global Mix results on Apply and Undo retries
+
+The same connection can resend an identical request and recover its committed result. Different content under an existing request ID reports a conflict. The host withholds results from other connections or connections that lost access.
 
 <a id="参考ホストでglobal-mixの一括applyとundoを検証"></a>
 ## Verify Global Mix Apply and Undo in the reference host

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2770
+[Todos los registros](PROGRESS.md) · 2701–2771
+
+<a id="global-mixの一括applyとundoの再送で確定結果を返す"></a>
+## Devolver el resultado confirmado al repetir Apply y Deshacer de Global Mix
+
+La misma conexión puede repetir una solicitud idéntica y recuperar el resultado confirmado. Si se usa un ID existente con otro contenido, se informa de un conflicto. Las otras conexiones y las conexiones sin permisos no reciben el resultado.
 
 <a id="参考ホストでglobal-mixの一括applyとundoを検証"></a>
 ## Verificar Global Mix Apply y Deshacer en el anfitrión de referencia

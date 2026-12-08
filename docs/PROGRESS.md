@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mixの一括ApplyとUndoの再送で確定結果を返す
+
+参考ホストでは、同じ接続が同一要求を再送すると確定済みの結果を返す。要求IDが同じでも内容が違えば競合を返す。権限を失った接続や別の接続には確定結果を返さない。
+
 ## 参考ホストでGlobal Mixの一括ApplyとUndoを検証
 
 承認後に権限と改訂を再検証し、複数機器の変更を一度に確定する。途中で失敗した場合は変更前の状態バイト列へ戻し、戻せなかった機器を報告する。WindowsのVST3とCLAPで一括Applyと1回のUndoを確認した。

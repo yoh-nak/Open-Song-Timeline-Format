@@ -1,4 +1,6 @@
 {
+  "Global Mixの一括ApplyとUndoの再送で確定結果を返す": "Return committed Global Mix results on Apply and Undo retries",
+  "参考ホストでは、同じ接続が同一要求を再送すると確定済みの結果を返す。要求IDが同じでも内容が違えば競合を返す。権限を失った接続や別の接続には確定結果を返さない。": "The same connection can resend an identical request and recover its committed result. Different content under an existing request ID reports a conflict. The host withholds results from other connections or connections that lost access.",
   "参考ホストでGlobal Mixの一括ApplyとUndoを検証": "Verify Global Mix Apply and Undo in the reference host",
   "承認後に権限と改訂を再検証し、複数機器の変更を一度に確定する。途中で失敗した場合は変更前の状態バイト列へ戻し、戻せなかった機器を報告する。WindowsのVST3とCLAPで一括Applyと1回のUndoを確認した。": "After confirmation the reference host rechecks grants and revision and commits the changes together. If the operation fails, it restores the original state bytes and reports devices that could not be restored. Windows VST3 and CLAP fixtures passed a batch Apply and a single Undo.",
   "TypeScriptでもGlobal Mixの一括編集案をプレビュー": "Preview Global Mix batches with TypeScript",

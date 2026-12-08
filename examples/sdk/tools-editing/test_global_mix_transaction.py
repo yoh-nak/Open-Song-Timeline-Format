@@ -96,14 +96,88 @@ class GlobalMixTransactionTests(unittest.TestCase):
         self.assertEqual(len(publications), 3)
         self.assertEqual(self.client.undo_global_mix_batch(3), {"status": "no-undo"})
 
+    def test_receipts_bind_exact_request_and_current_grants(self):
+        prompts = []
+        writable = True
+        visible_tracks = set(self.backends)
+        client = ReferenceParameterClient(
+            self.session, lambda _: True, lambda _key, access, _parameter: access == "read" or writable,
+            lambda action, *_: prompts.append(action) or True, allows_inventory_track=visible_tracks.__contains__,
+        )
+        request = proposal(client)
+        applied = client.apply_global_mix_batch(request, request_id="apply")
+        self.assertEqual(applied, {"status": "applied", "revision": 2, "changed": 2})
+        self.assertEqual(client.read_global_mix_batch_receipt("apply"), applied)
+        self.assertEqual(client_for(self.session).read_global_mix_batch_receipt("apply"), {"status": "not-found"})
+        self.assertEqual(client.apply_global_mix_batch(request + b" ", request_id="apply"), {"status": "request-id-conflict"})
+        self.assertEqual(client.undo_global_mix_batch(2, request_id="apply"), {"status": "request-id-conflict"})
+        self.assertEqual(client.apply_global_mix_batch(request, request_id="apply"), applied)
+        writable = False
+        self.assertEqual(client.read_global_mix_batch_receipt("apply"), {"status": "denied"})
+        self.assertEqual(client.apply_global_mix_batch(request, request_id="apply"), {"status": "denied"})
+        writable = True
+        visible_tracks.remove("second")
+        self.assertEqual(client.read_global_mix_batch_receipt("apply"), {"status": "denied"})
+        visible_tracks.add("second")
+        undone = client.undo_global_mix_batch(2, request_id="undo")
+        self.assertEqual(undone, {"status": "applied", "revision": 3, "changed": 2})
+        self.assertEqual(client.undo_global_mix_batch(2, request_id="undo"), undone)
+        self.assertEqual(client.undo_global_mix_batch(3, request_id="undo"), {"status": "request-id-conflict"})
+        self.assertEqual(client.read_global_mix_batch_receipt("apply"), applied)
+        self.assertEqual(prompts, ["apply-global-mix-batch", "undo-global-mix-batch"])
+        client.close()
+        self.assertEqual(client.read_global_mix_batch_receipt("undo"), {"status": "denied"})
+
+    def test_retry_during_confirmation_does_not_commit_twice(self):
+        nested = []
+        first_prompt = True
+
+        def confirm(_action, _target, source):
+            nonlocal first_prompt
+            if first_prompt:
+                first_prompt = False
+                nested.append(client.apply_global_mix_batch(source, request_id="same"))
+            return True
+
+        client = client_for(self.session, confirm)
+        result = client.apply_global_mix_batch(proposal(client), request_id="same")
+        self.assertEqual(result, {"status": "applied", "revision": 2, "changed": 2})
+        self.assertEqual(nested, [result])
+        self.assertEqual(client.read_catalog("first")["projectRevision"], 2)
+
+    def test_receipt_survives_pending_project_sync_publication(self):
+        can_publish = True
+
+        def capture():
+            if not can_publish:
+                raise OSError("publication paused")
+            return {key: ByteSequence.capture(value, 4096) for key, value in states(self.backends).items()}
+
+        sync = self.session.enable_project_sync(capture)
+        can_publish = False
+        request = proposal(self.client)
+        applied = {"status": "applied", "revision": 2, "changed": 2}
+        pending = {**applied, "sync": "pending"}
+        self.assertEqual(self.client.apply_global_mix_batch(request, request_id="mix"), pending)
+        self.assertEqual(self.client.apply_global_mix_batch(request, request_id="mix"), pending)
+        self.assertEqual(sync.project_revision, 1)
+        can_publish = True
+        self.assertTrue(self.session.flush_project_sync())
+        self.assertEqual(sync.project_revision, 2)
+        self.assertEqual(self.client.read_global_mix_batch_receipt("mix"), applied)
+
     def test_failed_second_write_rolls_back_both_without_publishing(self):
         original = states(self.backends)
         self.backends["second"].fail_write = True
-        result = self.client.apply_global_mix_batch(proposal(self.client))
+        request = proposal(self.client)
+        result = self.client.apply_global_mix_batch(request, request_id="batch")
         self.assertEqual(result, {"status": "rolled-back", "cause": "device-write-failed", "instanceId": "second"})
         self.assertEqual(states(self.backends), original)
         self.assertEqual(self.client.read_catalog("second")["projectRevision"], 1)
         self.assertEqual(self.client.undo_global_mix_batch(1), {"status": "no-undo"})
+        self.assertEqual(self.client.read_global_mix_batch_receipt("batch"), {"status": "not-found"})
+        self.backends["second"].fail_write = False
+        self.assertEqual(self.client.apply_global_mix_batch(request, request_id="batch")["status"], "applied")
 
     def test_mismatched_device_readback_rolls_back(self):
         original = states(self.backends)
@@ -200,13 +274,17 @@ def check_native(paths):
         original = states(backends)
         session = open_mix(backends)
         client = client_for(session)
-        applied = client.apply_global_mix_batch(proposal(client))
+        request = proposal(client)
+        applied = client.apply_global_mix_batch(request, request_id="native-apply")
         assert applied == {"status": "applied", "revision": 2, "changed": 2}, applied
+        assert client.apply_global_mix_batch(request, request_id="native-apply") == applied
         assert [client.read_catalog(key)["parameters"][0]["value"] for key in backends] == [25, 75]
-        undone = client.undo_global_mix_batch(2)
+        undone = client.undo_global_mix_batch(2, request_id="native-undo")
         assert undone == {"status": "applied", "revision": 3, "changed": 2}, undone
+        assert client.undo_global_mix_batch(2, request_id="native-undo") == undone
+        assert [backend.applications for backend in backends.values()] == [[25], [75]]
         assert states(backends) == original
-        print("Native VST3 and CLAP batch applied once and restored both original states with one Undo.")
+        print("Native VST3 and CLAP batch retries recovered receipts without duplicate writes. One Undo restored both original states.")
 
 
 if __name__ == "__main__":

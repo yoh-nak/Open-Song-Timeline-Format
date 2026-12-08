@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchReceipts": {
+    "status": "connection-scoped-batch-receipts-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "ff12601336dcfa0b8b51cfe08fcca4ae2ad76fea",
+    "source": ["examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/test_global_mix_transaction.py"],
+    "verification": "Windows passed eleven transaction tests, ten inventory tests and four existing parameter tests. Same-request retries recovered Apply and Undo receipts, including a retry racing approval and a pending Project Sync publication. Changed bytes, reused IDs across operations, other connections and revoked track or parameter grants were checked. Rolled-back attempts produced no receipt. The native VST3 and CLAP replay recorded one parameter write per device and restored exact state bytes with one Undo.",
+    "pending": "Receipts are in memory for a single open connection. Wire Apply, Undo and receipt methods, persistence and independent DAW integration remain pending. Formal release held.",
+    "next": "Expose the opt-in batch Apply, Undo and receipt requests over the parameter pipe and MCP, including reply schemas and independent subprocess replays."
+  },
   "toolsGlobalMixBatchReferenceTransaction": {
     "status": "confirmed-reference-apply-rollback-and-undo-verified-on-windows",
     "branch": "develop",
