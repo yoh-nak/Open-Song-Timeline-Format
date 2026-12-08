@@ -1,4 +1,18 @@
 {
+  "phraseEffectPreviewOnly": {
+    "status": "phrase-effect-preview-only-gain-and-cutoff-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "3923b1611d8798e46552bd099c40731dfc67c651",
+    "source": [
+      "examples/sdk/render-phrase-excerpt-mcp.py",
+      "examples/sdk/test_plan_portable_gain.py",
+      "examples/sdk/test_render_phrase_excerpt_mcp.py"
+    ],
+    "verification": "Windows shared capability and cutoff tests passed. Preview-only cutoff matched checked export. Preview-only gain matched the same PCM24 across fifteen windows without saving a file. Missing effect and more than 256 preview windows were rejected.",
+    "documentation": "Four-language Music Generation Engine guide includes an independent MCP-only measurement command.",
+    "pending": "Hosted smoke tests and complete cross-platform cutoff artifact replay remain pending. Formal release held.",
+    "next": "Verify the installed example tests in hosted jobs and use the same audition preview contract for callers selecting whether to save audio."
+  },
   "savedGainAuditionPreview": {
     "status": "saved-gain-lane-mcp-preview-and-checked-export-verified-on-windows",
     "branch": "develop",

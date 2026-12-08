@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2671
+[All entries](PROGRESS.md) · 2601–2672
+
+<a id="試聴wavを書き出さずにエフェクトの測定値を取得する"></a>
+## Measure audition effects without saving a WAV
+
+The audition client now has a measurement-only mode. Gain and low-pass plans return peak and RMS over the same MCP path, with optional frame windows.
 
 <a id="保存済みゲインレーンの試聴でも入力を照合する"></a>
 ## Check the preview inputs for saved gain-lane auditions

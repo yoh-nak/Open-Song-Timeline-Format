@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
+
 La audición con una curva de ganancia guardada verifica la vista previa MCP y la exportación WAV igual que los planes de corte. El cliente devuelve el pico y el RMS junto al plan guardado.
 
 El cliente de audición de frases descubre la vista previa del filtro de paso bajo y vincula la exportación al WAV de audición, al plan de corte convertido a fotogramas y al rango efectivo.

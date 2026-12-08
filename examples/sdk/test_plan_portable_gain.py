@@ -496,6 +496,17 @@ def check_saved_gain_audition(library, directory, lane, inspector):
                     "--gain-plan", explicit, "--block-frames", "257"],
                    check=True, capture_output=True, timeout=30)
     assert wet.read_bytes() == reference.read_bytes() != dry.read_bytes()
+    before_preview = set(directory.iterdir())
+    preview_only = json.loads(subprocess.check_output([
+        *command, *selection, "--part", "lead", "--saved-gain-lane", lane,
+        "--preview-effect", "--measure-window-frames", "6000",
+    ], timeout=60))
+    assert preview_only["previewOnly"] is True and "artifact" not in preview_only
+    assert preview_only["savedGainPlan"] == saved["savedGainPlan"]
+    assert set(directory.iterdir()) == before_preview
+    preview_report = preview_only["savedGainPreview"]
+    assert preview_report["framesPerWindow"] == 6000 and len(preview_report["windows"]) == 15
+    assert {k: v for k, v in preview_report.items() if k not in ("windows", "framesPerWindow")} == preview
     plot = directory / "lead-gain.svg"
     measured = json.loads(subprocess.check_output([
         *command, *selection, "--part", "lead", "--saved-gain-lane", lane, "--measure-with", inspector,
@@ -514,9 +525,13 @@ def check_saved_gain_audition(library, directory, lane, inspector):
             assert all(math.isclose(expected, observed, rel_tol=1e-12, abs_tol=0)
                        for expected, observed in zip(
                            preview[prefix + metric], (level[key] for level in inspected["levels"]), strict=True))
-        for row, expected in zip(windows, inspected["windows"], strict=True):
+        for row, expected, effect_window in zip(windows, inspected["windows"], preview_report["windows"], strict=True):
             assert row[prefix + "RmsLinear"] == expected["rmsLinear"]
             assert row[prefix + "PeakFrames"] == expected["peakFrames"]
+            assert (effect_window["startFrame"], effect_window["frames"]) == (row["startFrame"], row["frames"])
+            assert effect_window[prefix + "PeakLinear"] == expected["peakLinear"]
+            assert all(math.isclose(measured, actual, rel_tol=1e-12) for measured, actual in zip(
+                effect_window[prefix + "RmsLinear"], expected["rmsLinear"], strict=True))
     assert any(row["afterRmsLinear"] != row["beforeRmsLinear"] for row in windows)
     assert [position["startFrame"] for position in measured["comparedPeakScorePositions"]] == [
         row["startFrame"] for row in windows

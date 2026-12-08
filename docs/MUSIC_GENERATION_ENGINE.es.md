@@ -444,6 +444,12 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 
 Para una curva de ganancia guardada, el cliente descubre la medición mediante MCP local antes de renderizar. Pasa al exportador las identidades del WAV seco, el plan y el rango de la vista previa. savedGainPreview contiene el pico y el RMS antes y después del efecto y las identidades usadas para verificar la entrada.
 
+El modo de solo vista previa devuelve el pico y el RMS mediante MCP local. Omite la ruta de salida. Con un tamaño de ventana, el informe da las tramas de cada ventana dentro de la audición, incluida una ventana final más corta si hace falta. El comando usa un WAV seco temporal y no guarda ningún WAV. Este modo también funciona con un plan de corte.
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --preview-effect --measure-window-frames 6000
+```
+
 <a id="compare-a-tracks-saved-gain-levels"></a>
 
 ### Comparar los niveles antes y después de la ganancia guardada

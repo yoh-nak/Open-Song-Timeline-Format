@@ -477,6 +477,12 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 
 保存済みゲインレーンを使うと、試聴クライアントはレンダー前にローカルMCPでゲインの測定機能を確認します。プレビューで得た処理前のWAV、ゲイン計画、フレーム範囲の識別情報を書き出しに渡します。savedGainPreview に処理前後のピーク・RMSと、照合に使う入力識別情報が入ります。
 
+測定専用モードでは、ローカルMCPからピークとRMSを取得できます。出力先を指定せずに実行してください。区間サイズを指定すると、各区間の開始位置とフレーム数を試聴WAV上の値で返し、余ったフレームは最後の短い区間に入ります。処理前の試聴には一時WAVを使います。ローパス計画でも同じ方法で測定できます。
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --preview-effect --measure-window-frames 6000
+```
+
 <a id="compare-a-tracks-saved-gain-levels"></a>
 
 ### 保存済みゲインの処理前後で音量を比較する

@@ -1,4 +1,6 @@
 {
+  "試聴WAVを書き出さずにエフェクトの測定値を取得する": "Measure audition effects without saving a WAV",
+  "試聴クライアントに測定専用モードを追加した。ゲインレーンとローパスは同じMCP経路でピークとRMSを返し、指定すればフレーム区間ごとの値も返す。": "The audition client now has a measurement-only mode. Gain and low-pass plans return peak and RMS over the same MCP path, with optional frame windows.",
   "保存済みゲインレーンの試聴でも入力を照合する": "Check the preview inputs for saved gain-lane auditions",
   "ゲインレーン付きの試聴はローカルMCPでピークとRMSを測定し、同じWAV、ゲイン計画、フレーム範囲を確認して書き出す。測定結果は試聴レポートに含まれる。": "The saved gain-lane audition measures peak and RMS over local MCP, then checks the same WAV, gain plan and frame range at export. The measurements are included in the audition report.",
   "生成フレーズのローパス書き出しに測定結果を引き継ぐ": "Bind a generated Phrase audition export to its low-pass preview",

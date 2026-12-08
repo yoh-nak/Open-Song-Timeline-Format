@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2671
+[Todos los registros](PROGRESS.md) · 2601–2672
+
+<a id="試聴wavを書き出さずにエフェクトの測定値を取得する"></a>
+## Medir efectos de la audición sin guardar un WAV
+
+El cliente ofrece un modo de solo medición. Los planes de ganancia y de paso bajo devuelven el pico y el RMS por la misma conexión MCP, con ventanas opcionales.
 
 <a id="保存済みゲインレーンの試聴でも入力を照合する"></a>
 ## Verificar las entradas de la vista previa al aplicar una curva de ganancia guardada

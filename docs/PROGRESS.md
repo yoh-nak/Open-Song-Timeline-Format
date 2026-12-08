@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴WAVを書き出さずにエフェクトの測定値を取得する
+
+試聴クライアントに測定専用モードを追加した。ゲインレーンとローパスは同じMCP経路でピークとRMSを返し、指定すればフレーム区間ごとの値も返す。
+
 ## 保存済みゲインレーンの試聴でも入力を照合する
 
 ゲインレーン付きの試聴はローカルMCPでピークとRMSを測定し、同じWAV、ゲイン計画、フレーム範囲を確認して書き出す。測定結果は試聴レポートに含まれる。

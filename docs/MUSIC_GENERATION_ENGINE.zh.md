@@ -444,6 +444,12 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 
 应用已保存的增益曲线时，试听客户端会在渲染前通过本地 MCP 发现增益测量功能。客户端向写入程序传递预览中的原始 WAV、增益计划和帧区间标识。savedGainPreview 包含处理前后的峰值和均方根以及用于核对的输入标识。
 
+仅预览模式通过本地 MCP 返回峰值和均方根。运行时省略输出路径。指定窗口长度后，报告按试听音频中的帧位置列出各窗口，末尾不足时会返回较短窗口。命令使用临时的未处理 WAV，且不会保存 WAV。截止频率计划也可用相同方式测量。
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --preview-effect --measure-window-frames 6000
+```
+
 <a id="compare-a-tracks-saved-gain-levels"></a>
 
 ### 比较应用已保存增益前后的电平

@@ -467,6 +467,12 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/por
 
 For a saved gain lane, the audition client discovers gain measurement over local MCP before rendering. It passes the dry WAV, gain plan and frame-range identities from the preview to the writer. The savedGainPreview field contains before and after peak and RMS and the checked input identities.
 
+Use preview-only mode to report peak and RMS from local MCP. Omit the output path. With a window size, the report includes absolute frames within the audition and a final short window when needed. The command uses a temporary dry WAV and saves no WAV. The same mode works with a low-pass plan.
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY examples/sdk/portable-gain-audition.ostfp --source-ticks 0 1920 --part lead --sample-bits 24 --saved-gain-lane lead-gain-envelope --preview-effect --measure-window-frames 6000
+```
+
 <a id="compare-a-tracks-saved-gain-levels"></a>
 
 ### Compare levels before and after saved gain

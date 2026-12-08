@@ -648,6 +648,16 @@ def check_cutoff_frame_rounding(library, directory):
     filtered_bytes = filtered.read_bytes()
     assert filtered_bytes == render_frame_reference(dry, "reference", frame_changes) != dry.read_bytes()
     preview = result["lowPassPreview"]
+    directory_before = set(directory.iterdir())
+    preview_mode = [*command, *options, "--low-pass-plan", plan, "--preview-effect"]
+    preview_only = json.loads(subprocess.check_output(preview_mode, timeout=45))
+    assert preview_only["previewOnly"] is True and "artifact" not in preview_only
+    assert preview_only["lowPassPreview"] == preview and preview_only["lowPassPlan"] == result["lowPassPlan"]
+    assert set(directory.iterdir()) == directory_before
+    refusal = subprocess.run([*preview_mode, "--measure-window-frames", "1"], capture_output=True, timeout=45)
+    assert refusal.returncode == 1 and b"effect preview exceeds 256 windows" in refusal.stderr, refusal
+    refusal = subprocess.run([*command, "--preview-effect", *options], capture_output=True, timeout=45)
+    assert refusal.returncode == 2 and b"requires --low-pass-plan or --saved-gain-lane" in refusal.stderr, refusal
     for label, path in (("before", dry), ("after", filtered)):
         with wave.open(str(path), "rb") as audio:
             frames = audio.getnframes()

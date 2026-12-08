@@ -115,12 +115,14 @@ def check_rendered_wav(destination, program, output):
 
 
 async def render_auditions(library, auditions, *, block_frames, max_voices, max_storage_bytes, sample_bits,
-                           describe_output=False, low_pass_plan=None, gain_plan=None):
+                           describe_output=False, low_pass_plan=None, gain_plan=None, effect_window_frames=None):
     directory = auditions[0][0].parent
     if any(destination.parent != directory for destination, _ in auditions):
         raise ValueError("Audition WAVs must share a local audio directory.")
     if low_pass_plan is not None and gain_plan is not None:
         raise ValueError("Choose one effect for the audition.")
+    if effect_window_frames is not None and effect_window_frames < 1:
+        raise ValueError("The effect measurement window must contain at least one frame.")
     effect = None
     if low_pass_plan is not None:
         effect = ("low-pass", "low-pass cutoff plans", CUTOFF_PLAN_TOOL, CUTOFF_PREVIEW_TOOL,
@@ -147,6 +149,16 @@ async def render_auditions(library, auditions, *, block_frames, max_voices, max_
             preview_fields = {} if preview_tool is None else preview_tool.inputSchema.get("properties", {})
             if "expectedInputIdentities" not in render_fields or "includeInputIdentities" not in preview_fields:
                 raise RuntimeError(f"The local DSP adapter does not advertise checked {label} previews.")
+            if effect_window_frames is not None:
+                if "framesPerWindow" not in preview_fields:
+                    raise RuntimeError(f"The local DSP adapter does not advertise {label} preview windows.")
+                limit = (preview_tool.outputSchema or {}).get("properties", {}).get("windows", {}).get("maxItems")
+                if type(limit) is int and any(
+                    (program["frames"] + effect_window_frames - 1) // effect_window_frames > limit
+                    for _, program in auditions
+                ):
+                    raise ValueError(f"The effect preview exceeds {limit} windows. Choose more frames per window.")
+                effect_args["framesPerWindow"] = effect_window_frames
         supports_sample_bits = "sampleBits" in voice_pool.inputSchema.get("properties", {})
         for destination, program in auditions:
             output = select_wav_output(voice_pool, program, sample_bits)
@@ -428,8 +440,10 @@ def main():
                              help="Report the prepared excerpt and WAV format without rendering.")
     output_mode.add_argument("--measure-with", type=Path, metavar="WAV_TOOL",
                              help="Measure a temporary audition with portable_dsp_wav_gain without saving a WAV.")
+    output_mode.add_argument("--preview-effect", action="store_true",
+                             help="Measure a gain or cutoff plan over local MCP without saving a WAV.")
     parser.add_argument("--measure-window-frames", type=int, metavar="N",
-                        help="Measure peak, peak frame and RMS per N frames with --measure-with.")
+                        help="Measure N-frame windows with --measure-with or --preview-effect.")
     parser.add_argument("--measurement-svg", type=Path, metavar="SVG",
                         help="Write peak bars and RMS lines to a new SVG with --measure-window-frames.")
     parser.add_argument("--compare-score", type=Path, metavar="SCORE",
@@ -443,10 +457,19 @@ def main():
     options = parser.parse_args()
     if options.source_ticks is not None and options.bars is not None:
         parser.error("--source-ticks and --bars are mutually exclusive")
-    if options.measure_window_frames is not None and options.measure_with is None:
-        parser.error("--measure-window-frames requires --measure-with")
-    if options.measurement_svg is not None and options.measure_window_frames is None:
-        parser.error("--measurement-svg requires --measure-window-frames")
+    apply_effect = options.low_pass_plan is not None or options.saved_gain_lane is not None
+    if options.preview_effect:
+        if not apply_effect:
+            parser.error("--preview-effect requires --low-pass-plan or --saved-gain-lane")
+        if options.destination is not None:
+            parser.error("--preview-effect takes no destination")
+    if options.measure_window_frames is not None:
+        if options.measure_with is None and not options.preview_effect:
+            parser.error("--measure-window-frames requires --measure-with or --preview-effect")
+        if options.measure_window_frames < 1:
+            parser.error("--measure-window-frames must be positive")
+    if options.measurement_svg is not None and (options.measure_window_frames is None or options.measure_with is None):
+        parser.error("--measurement-svg requires --measure-window-frames and --measure-with")
     if options.compare_summary_only and (options.compare_score is None or options.measure_with is None):
         parser.error("--compare-summary-only requires --compare-score and --measure-with")
     if options.compare_summary_only and options.measure_window_frames is not None:
@@ -465,8 +488,8 @@ def main():
             parser.error("--saved-gain-lane excludes --compare-score and --low-pass-plan")
         if options.measure_with is not None and options.measure_window_frames is None:
             parser.error("measuring --saved-gain-lane requires --measure-window-frames")
-    if options.destination is None and options.measure_with is None:
-        parser.error("supply a destination unless using --measure-with")
+    if options.destination is None and options.measure_with is None and not options.preview_effect:
+        parser.error("supply a destination unless using --measure-with or --preview-effect")
     excerpt_defaults = {} if options.source_ticks is not None else {
         "startBar": 1 if options.start_bar is None else options.start_bar,
         "barCount": 2 if options.bars is None else options.bars,
@@ -476,10 +499,9 @@ def main():
         inspector = options.measure_with.resolve(strict=True) if options.measure_with is not None else None
         with TemporaryDirectory(prefix="ostf-phrase-excerpt-") as folder:
             directory = Path(folder)
-            output_path = None if inspector is not None else (
+            output_path = None if inspector is not None or options.preview_effect else (
                 options.destination.parent.resolve(strict=True) / options.destination.name
             )
-            apply_effect = options.low_pass_plan is not None or options.saved_gain_lane is not None
             destination = directory / "audition.wav" if inspector is not None or apply_effect else output_path
             if (output_path is not None and apply_effect and
                     not options.describe_output and os.path.lexists(output_path)):
@@ -513,12 +535,13 @@ def main():
                 if any(program[field] != compared_program[field] for field in ("sampleRateHz", "channels", "frames")):
                     raise ValueError("Phrase comparison requires matching sample rates, channel counts and frame counts.")
             window_args = ()
-            if options.measure_window_frames is not None:
+            if inspector is not None and options.measure_window_frames is not None:
                 window_args = window_measurement_args(inspector, program["frames"], options.measure_window_frames)
             voices, storage = options.voice_pool
             render_options = {"block_frames": options.block_frames, "max_voices": voices, "max_storage_bytes": storage,
                               "sample_bits": options.sample_bits, "describe_output": options.describe_output,
-                              "low_pass_plan": cutoff_plan, "gain_plan": gain_plan}
+                              "low_pass_plan": cutoff_plan, "gain_plan": gain_plan,
+                              "effect_window_frames": options.measure_window_frames if options.preview_effect else None}
             auditions = [(destination, program)]
             compared_wav = directory / "compared.wav"
             if compared_program is not None:
@@ -536,7 +559,10 @@ def main():
                 result["lowPassPlan"] = cutoff_plan
             if gain_plan is not None:
                 result["savedGainPlan"] = gain_plan
-            if apply_effect and not options.describe_output:
+            if options.preview_effect:
+                result.pop("artifact")
+                result["previewOnly"] = True
+            elif apply_effect and not options.describe_output:
                 filtered = compared_wav if inspector is not None else output_path
                 if cutoff_plan is not None:
                     apply_low_pass(library, destination, filtered, cutoff_plan,

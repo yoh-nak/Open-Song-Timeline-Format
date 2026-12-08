@@ -1,4 +1,8 @@
 {
+  "試聴WAVを書き出さずにエフェクトの測定値を取得する": "在不保存 WAV 的情况下测量试听效果",
+  "試聴クライアントに測定専用モードを追加した。ゲインレーンとローパスは同じMCP経路でピークとRMSを返し、指定すればフレーム区間ごとの値も返す。": "试听客户端新增仅测量模式。增益和低通计划通过同一个 MCP 接口返回峰值和均方根，也可以指定帧窗口。",
+  "The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.": "试听客户端可通过 MCP 返回效果测量值，无需保存 WAV 或调用独立检查器。低通和已保存的增益均支持可选帧窗口。",
+  "Use preview-only mode to report peak and RMS from local MCP. Omit the output path. With a window size, the report includes absolute frames within the audition and a final short window when needed. The command uses a temporary dry WAV and saves no WAV. The same mode works with a low-pass plan.": "仅预览模式通过本地 MCP 返回峰值和均方根。运行时省略输出路径。指定窗口长度后，报告按试听音频中的帧位置列出各窗口，末尾不足时会返回较短窗口。命令使用临时的未处理 WAV，且不会保存 WAV。截止频率计划也可用相同方式测量。",
   "保存済みゲインレーンの試聴でも入力を照合する": "核对应用已保存增益曲线时的预览输入",
   "ゲインレーン付きの試聴はローカルMCPでピークとRMSを測定し、同じWAV、ゲイン計画、フレーム範囲を確認して書き出す。測定結果は試聴レポートに含まれる。": "应用已保存增益曲线的试听通过本地 MCP 测量峰值和均方根，并在导出时核对同一 WAV、增益计划和帧区间。试听报告包含测量值。",
   "Saved gain-lane auditions use the same checked MCP preview and WAV export flow as cutoff auditions. The client returns the measured peak and RMS alongside the saved gain plan.": "应用已保存增益曲线的试听使用与截止频率计划相同的 MCP 预览和 WAV 导出核对流程。客户端返回已保存的计划以及实测峰值和均方根。",
