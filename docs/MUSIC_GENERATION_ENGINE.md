@@ -433,6 +433,15 @@ Save the JSON output as `gain.json` and pass it to the [standalone WAV tool](../
 
 To start inside the ramp, change the selection to `--source-ticks 3 9`. The exact excerpt origin is 1125/7 frames. The plan starts at gain 0.6875 and applies the new tempo from local frame 54 and the next point from frame 225. The 268-frame reference compares gains evaluated at the exact fractional origin. Rounding that origin before evaluation changes the sampled values.
 
+After exporting that 268-frame plan as `gain.json`, give an external WAV tool the plan and a matching 48 kHz stereo WAV. Measure or save local frames `[48, 60)` to inspect the tempo change at local frame 54. These frame positions start at the exported excerpt's origin.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json --start-frame 48 --frame-count 12 --frames-per-window 5
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav excerpt.wav --gain-plan gain.json --start-frame 48 --frame-count 12
+```
+
+For MCP, pass the exported JSON as `gainPlan` to `portable_dsp_wav_preview_gain_plan` or `portable_dsp_wav_gain_plan`, with `startFrame: 48` and `frameCount: 12`. The reference test opens only the WAV in the separate adapter directory and checks the three preview windows and the saved PCM24 excerpt against the full render.
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### Audition a track with its saved gain lane

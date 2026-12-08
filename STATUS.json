@@ -1,4 +1,14 @@
 {
+  "portableDspExportedGainMcpExcerpt": {
+    "status": "saved-gain-plan-external-mcp-excerpt-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "6db6550476007aac8d890688b124ded30bb23ed1",
+    "source": ["examples/sdk/test_plan_portable_gain.py", "docs/MUSIC_GENERATION_ENGINE.md"],
+    "verification": "The Windows project fixture exported a 268-frame PCM24 gain plan at a fractional origin. A standalone MCP adapter previewed and rendered frames 48 through 59 across the tempo change. The excerpt bytes and three window measurements matched the full WAV. The project and source WAV were preserved.",
+    "regression": "The complete Windows saved-gain reference suite and four-language reader checks passed.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the hosted saved-gain reference test and distribution conformance."
+  },
   "portableDspGainRenderRange": {
     "status": "absolute-gain-render-range-verified-on-windows",
     "branch": "develop",

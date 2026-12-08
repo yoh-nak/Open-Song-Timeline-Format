@@ -443,6 +443,15 @@ JSON出力を `gain.json` に保存し、計画とサンプルレート・チャ
 
 ランプの途中から試聴するには、区間を `--source-ticks 3 9` に変更します。抜粋の開始位置は正確には1125/7フレームです。開始ゲインは0.6875で、フレーム54から新しいテンポ、フレーム225から次のオートメーション点を適用します。268フレームの参照試験では、この分数の開始位置からゲインを計算して照合します。開始位置を先に整数へ丸めると、サンプル値が変わります。
 
+268フレームの計画を `gain.json` に保存し、同じ長さの48 kHzステレオWAVと一緒に外部ツールへ渡します。ローカルフレーム `[48, 60)` を測定または書き出すと、フレーム54でのテンポ変更を確認できます。フレーム位置は出力した抜粋の先頭が基準です。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json --start-frame 48 --frame-count 12 --frames-per-window 5
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav excerpt.wav --gain-plan gain.json --start-frame 48 --frame-count 12
+```
+
+MCPでは、出力したJSONを `gainPlan` として `portable_dsp_wav_preview_gain_plan` または `portable_dsp_wav_gain_plan` に渡し、`startFrame: 48` と `frameCount: 12` を指定します。参照試験は別のフォルダのWAVをアダプターで開き、3区間の測定値と書き出したPCM24を全体のレンダーと照合します。
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### 保存済みのゲインレーンでトラックを試聴する

@@ -2,10 +2,13 @@
 """Exercise an OSTFP gain plan against an installed, OSTF-independent DSP library."""
 
 from array import array
+import asyncio
+from contextlib import AsyncExitStack
 from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
 import json
+import math
 from pathlib import Path
 import runpy
 from struct import unpack
@@ -20,6 +23,7 @@ from zipfile import ZipFile, ZipInfo
 HERE = Path(__file__).resolve().parent
 GAIN = HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api"
 sys.path.insert(0, str(GAIN))
+from portable_dsp_delay_inspect_mcp import call, connect_processor
 from portable_dsp_gain_smoother import GainEvent, GainSmoother
 
 
@@ -334,6 +338,43 @@ def expected_linear_samples(frames, origin=Fraction(0)):
     return samples
 
 
+async def check_exported_gain_excerpt(library, source, plan, rendered_pcm):
+    directory = source.parent
+    source_bytes = source.read_bytes()
+    # Starts inside a ramp and crosses the tempo change at local frame 54.
+    start, count = 48, 12
+    request = {"source": source.name, "gainPlan": plan, "startFrame": start, "frameCount": count}
+    async with AsyncExitStack() as stack:
+        client = await connect_processor(stack, library, directory)
+        files = set(directory.iterdir())
+        observed = await call(client, "portable_dsp_wav_preview_gain_plan", request | {
+            "blockFrames": 3, "framesPerWindow": 5,
+        })
+        assert set(directory.iterdir()) == files
+        receipt = await call(client, "portable_dsp_wav_gain_plan", request | {
+            "destination": "gain-excerpt.wav", "blockFrames": 7, "rejectClipping": True,
+        })
+    assert (observed["sourceFrames"], observed["startFrame"], observed["frameCount"]) == (268, start, count)
+    assert [(row["startFrame"], row["frames"]) for row in observed["windows"]] == [(48, 5), (53, 5), (58, 2)]
+    assert receipt["artifact"] == {"mediaType": "audio/wav", "name": "gain-excerpt.wav"}
+    result = receipt["audioResult"]
+    assert (result["sourceFrames"], result["startFrame"], result["outputFrames"]) == (268, start, count)
+    expected = rendered_pcm[start * 6:(start + count) * 6]
+    with wave.open(str(directory / "gain-excerpt.wav"), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 3, 48000, count)
+        assert audio.readframes(count + 1) == expected
+    for channel in range(2):
+        samples = [int.from_bytes(expected[offset:offset + 3], "little", signed=True)
+                   for offset in range(channel * 3, len(expected), 6)]
+        for row in observed["windows"]:
+            position, length = row["startFrame"] - start, row["frames"]
+            window = samples[position:position + length]
+            assert row["afterPeakLinear"][channel] == max(map(abs, window)) / 2**23
+            assert row["afterRmsLinear"][channel] == math.sqrt(sum(value**2 for value in window) / length) / 2**23
+    assert source.read_bytes() == source_bytes
+    print("Exported OSTFP gain plan: external MCP preview and WAV excerpt matched across the tempo change.")
+
+
 def check_linear(library, lane, directory):
     original = (HERE / "portable-gain-linear.ostfp").read_bytes()
     assert original == make_fixture(interpolation="linear", tempo_change=True)
@@ -375,9 +416,11 @@ def check_linear(library, lane, directory):
     shifted = expected_linear_samples(268, Fraction(round(origin)))
     difference = max(abs(actual - target) for actual, target in zip(clipped_samples, shifted, strict=True))
     assert difference > 1e-5
-    gain_path = directory / "clipped-gain.json"
+    wav_directory = directory / "linear-wav"
+    wav_directory.mkdir()
+    gain_path = wav_directory / "clipped-gain.json"
     gain_path.write_text(json.dumps(clipped), encoding="utf-8")
-    source_wav, filtered_wav = directory / "source.wav", directory / "filtered.wav"
+    source_wav, filtered_wav = wav_directory / "source.wav", wav_directory / "filtered.wav"
     scale = 1 << 23
     source_frame = b"".join(sample.to_bytes(3, "little", signed=True) for sample in (scale // 2, -scale // 4))
     with wave.open(str(source_wav), "wb") as audio:
@@ -394,6 +437,7 @@ def check_linear(library, lane, directory):
     for offset, sample in enumerate(clipped_samples):
         integer = int.from_bytes(pcm[offset * 3:offset * 3 + 3], "little", signed=True)
         assert abs(integer - sample * scale) <= 0.5
+    asyncio.run(check_exported_gain_excerpt(library, source_wav, clipped, pcm))
     print(f"Clipped linear gain matched 268 frames from exact origin 1125/7 with Float32 error {error:.3g}.")
     print("The standalone WAV tool applied the emitted plan to PCM24 without reading the OSTFP.")
 

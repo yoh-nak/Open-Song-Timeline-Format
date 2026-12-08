@@ -1,4 +1,5 @@
 {
+  "The saved OSTFP gain-lane exercise passes its exported 268-frame plan to a standalone WAV MCP adapter. Windows verified the excerpt and three peak/RMS windows across the tempo change against a full PCM24 render.": "保存済みOSTFPのゲインオートメーションを268フレームの計画に出力し、独立したWAV MCPアダプターに渡す。Windowsでテンポ変更をまたぐ抜粋と3区間のピーク・RMSを、全体のPCM24レンダーに照合した。",
   "WAV gain-plan rendering can save an absolute source-frame range while preserving gain state from earlier frames. Clipping is checked on the emitted samples. Windows validated PCM24 excerpts against a full render and rejected an input truncated after the selected range.": "ゲインプランのWAVレンダーは、前のフレームから続くゲイン状態を保って入力上の範囲を書き出せる。クリップ判定は書き出すフレームに適用する。WindowsではPCM24区間が全体レンダーと一致し、選択範囲より後に破損のある入力を拒否した。",
   "Gain-plan preview supports an optional absolute source-frame range. It preserves ramp state from before the range. Windows compared a PCM24 preview beginning inside a ramp against the rendered WAV and rejected an out-of-range selection.": "ゲインプレビューでは入力WAV上のフレーム範囲を指定でき、範囲の手前から続くランプの状態を反映する。Windowsでランプ途中からのPCM24プレビューが出力WAVと一致し、範囲外の指定は拒否された。",
   "GitHub Actions": "GitHub Actions",

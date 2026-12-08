@@ -1,4 +1,6 @@
 {
+  "保存したOSTFPのゲイン計画を外部ツールで区間再現する": "Replay an excerpt from saved OSTFP gain automation in an external tool",
+  "テンポ変更を含むOSTFPからゲイン計画を出力し、切り離したPCM24 WAVとともに外部MCPアダプターへ渡した。Windowsで、テンポ変更をまたぐ12フレームの書き出しと3区間の測定値が、全体のレンダーから切り出した音声と一致した。": "The OSTFP gain plan spanning a tempo change was exported and sent to a standalone MCP adapter alongside PCM24 audio. On Windows the 12-frame export and its three measurement windows matched the corresponding audio in the full render.",
   "選択したゲインプレビュー区間をWAVに書き出す": "Save a selected gain-preview range as a WAV",
   "ゲインプレビューと同じ入力フレーム範囲を、CLIとMCPの書き出しに指定できるようにした。Windowsでフェード途中のPCM24区間を書き出し、全体を処理してから切り出したPCMと一致した。範囲外や、選択区間より後で入力が欠けている場合は出力を確定しなかった。": "The CLI and MCP can render the same source-frame range selected in the gain preview. On Windows a PCM24 excerpt starting during a ramp matched a slice of the full render. An out-of-range excerpt and an input truncated after the selection both prevented publication.",
   "ゲインプレビューでWAVの任意区間を測る": "Measure a selected WAV range in gain preview",

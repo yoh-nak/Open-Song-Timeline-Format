@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2659
+[Todos los registros](PROGRESS.md) · 2601–2660
+
+<a id="保存したostfpのゲイン計画を外部ツールで区間再現する"></a>
+## Reproducir un extracto de ganancia OSTFP en una herramienta externa
+
+El plan de ganancia de un OSTFP con cambio de tempo se exportó y se envió a un adaptador MCP independiente junto con audio PCM24. En Windows, el extracto de 12 fotogramas y sus tres ventanas de medición coincidieron con el audio del renderizado completo.
 
 <a id="選択したゲインプレビュー区間をwavに書き出す"></a>
 ## Guardar como WAV el intervalo seleccionado en la vista previa

@@ -410,6 +410,15 @@ Guarda el JSON como `gain.json` y pásalo a la [herramienta WAV independiente](r
 
 Para empezar dentro de la rampa, cambia la selección a `--source-ticks 3 9`. El origen exacto del fragmento es 1125/7 tramas. El plan empieza con una ganancia de 0,6875 y aplica el nuevo tempo desde la trama local 54 y el siguiente punto desde la trama 225. La prueba de 268 tramas compara la ganancia calculada desde ese origen fraccionario exacto. Redondear primero el origen cambia los valores muestreados.
 
+Guarda el plan de 268 fotogramas en `gain.json` y entrégalo a la herramienta externa junto con un WAV estéreo de 48 kHz de la misma duración. Mide o guarda los fotogramas `[48, 60)` para comprobar el cambio de tempo en el fotograma 54. Las posiciones se miden desde el origen del fragmento exportado.
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json --start-frame 48 --frame-count 12 --frames-per-window 5
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav excerpt.wav --gain-plan gain.json --start-frame 48 --frame-count 12
+```
+
+En MCP, pasa el JSON exportado como `gainPlan` a `portable_dsp_wav_preview_gain_plan` o `portable_dsp_wav_gain_plan`, con `startFrame: 48` y `frameCount: 12`. La prueba de referencia abre el WAV en un directorio separado y compara las tres ventanas de medición y el extracto PCM24 con el renderizado completo.
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### Escuchar una pista con su curva de ganancia guardada

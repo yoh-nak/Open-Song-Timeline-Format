@@ -1,4 +1,7 @@
 {
+  "保存したOSTFPのゲイン計画を外部ツールで区間再現する": "用外部工具复现已保存 OSTFP 的增益片段",
+  "テンポ変更を含むOSTFPからゲイン計画を出力し、切り離したPCM24 WAVとともに外部MCPアダプターへ渡した。Windowsで、テンポ変更をまたぐ12フレームの書き出しと3区間の測定値が、全体のレンダーから切り出した音声と一致した。": "从包含速度变化的 OSTFP 导出增益计划，并与 PCM24 音频一起交给独立 MCP 适配器。Windows 上，跨越速度变化的 12 帧导出片段及其三个区间的测量值与完整渲染中的对应音频一致。",
+  "The saved OSTFP gain-lane exercise passes its exported 268-frame plan to a standalone WAV MCP adapter. Windows verified the excerpt and three peak/RMS windows across the tempo change against a full PCM24 render.": "保存的 OSTFP 增益轨测试将导出的 268 帧计划送入独立 WAV MCP 适配器。Windows 将跨速度变化的片段及三个峰值和 RMS 测量区间与完整 PCM24 渲染进行了比对，结果一致。",
   "選択したゲインプレビュー区間をWAVに書き出す": "将增益预览选中的区间保存为 WAV",
   "ゲインプレビューと同じ入力フレーム範囲を、CLIとMCPの書き出しに指定できるようにした。Windowsでフェード途中のPCM24区間を書き出し、全体を処理してから切り出したPCMと一致した。範囲外や、選択区間より後で入力が欠けている場合は出力を確定しなかった。": "CLI 和 MCP 可写出与增益预览相同的源帧区间。Windows 上，从渐变中途开始的 PCM24 片段与完整渲染后截取的样本一致。选择越界，或输入在选中区间之后被截断时，输出不会发布。",
   "WAV gain-plan rendering can save an absolute source-frame range while preserving gain state from earlier frames. Clipping is checked on the emitted samples. Windows validated PCM24 excerpts against a full render and rejected an input truncated after the selected range.": "增益计划渲染可保存绝对源帧区间，同时保留之前帧的增益状态。削波检查应用于写出的样本。Windows 验证了 PCM24 片段与完整渲染一致，并拒绝选中区间之后被截断的输入。",

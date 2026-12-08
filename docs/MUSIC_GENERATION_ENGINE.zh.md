@@ -410,6 +410,15 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-linear.ostf
 
 要从斜坡中间开始试听，请将区间改为 `--source-ticks 3 9`。片段的精确起点为 1125/7 帧。计划从增益 0.6875 开始，在片段内第 54 帧应用新速度，第 225 帧应用下一个自动化点。268 帧的参考测试与基于这一精确分数起点计算的增益进行对比。先舍入起点会改变采样值。
 
+将 268 帧计划保存到 `gain.json`，并和长度匹配的 48 kHz 立体声 WAV 一起交给外部工具。测量或保存本地帧 `[48, 60)` 可查看第 54 帧的速度变化。帧位置从导出片段的起点算起。
+
+```sh
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY input.wav --gain-plan gain.json --start-frame 48 --frame-count 12 --frames-per-window 5
+python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav excerpt.wav --gain-plan gain.json --start-frame 48 --frame-count 12
+```
+
+在 MCP 中，将导出的 JSON 作为 `gainPlan` 传给 `portable_dsp_wav_preview_gain_plan` 或 `portable_dsp_wav_gain_plan`，并指定 `startFrame: 48` 和 `frameCount: 12`。参考测试在单独的适配器目录中打开 WAV，并将三个预览区间及写出的 PCM24 片段与完整渲染结果比较。
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### 试听应用已保存增益曲线的轨道

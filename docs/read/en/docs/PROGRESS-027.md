@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2659
+[All entries](PROGRESS.md) · 2601–2660
+
+<a id="保存したostfpのゲイン計画を外部ツールで区間再現する"></a>
+## Replay an excerpt from saved OSTFP gain automation in an external tool
+
+The OSTFP gain plan spanning a tempo change was exported and sent to a standalone MCP adapter alongside PCM24 audio. On Windows the 12-frame export and its three measurement windows matched the corresponding audio in the full render.
 
 <a id="選択したゲインプレビュー区間をwavに書き出す"></a>
 ## Save a selected gain-preview range as a WAV
