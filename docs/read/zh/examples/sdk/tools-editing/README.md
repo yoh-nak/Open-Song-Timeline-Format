@@ -1169,6 +1169,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 若宿主通过脚本运行，可用 --host-adapter 指定解释器，并用 --adapter-script 指定入口脚本。脚本是解释器的第一个参数，之后是适配器参数。报告记录这两个文件的哈希。重放时再次传入 --adapter-script 即可核对脚本。验证没有脚本哈希的早期证据时可省略此选项。
 
+实测和离线验证命令都可加上 --require-capability-refusal 以检查两类不兼容工具。一类没有共同修订版本，另一类为不同目标声明所请求的操作。在独立 Core 和 OSTFP 中，两个宿主都必须在发送编辑请求前停止，并保留原始项目字节和撤销深度。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

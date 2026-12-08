@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2674
+[Todos los registros](PROGRESS.md) · 2601–2675
+
+<a id="接続先の対応リビジョンや対象が合わないときに編集を止める"></a>
+## Rechazar herramientas sin revisión común o con un destino distinto
+
+La comprobación de entrada y salida estándar incluye herramientas sin revisión común o con un destino distinto. Ambos anfitriones deben conservar el proyecto y Deshacer sin enviar una solicitud de edición.
 
 <a id="標準入出力の証跡にホストの起動スクリプトを結び付ける"></a>
 ## Vincular la evidencia de entrada y salida estándar al script del anfitrión

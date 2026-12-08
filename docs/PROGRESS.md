@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 接続先の対応リビジョンや対象が合わないときに編集を止める
+
+標準入出力のEditing Profile検証に、共通リビジョンがないToolと、選択した対象向けの操作を提供しないToolを追加した。両ホストで編集要求を送らず、プロジェクトとUndoを保持できるか確認する。
+
 ## 標準入出力の証跡にホストの起動スクリプトを結び付ける
 
 検証ツールで、外部ホストの実行ファイルに渡すスクリプトを明示し、そのSHA-256を証跡に記録できるようにした。オフライン検証でも指定したスクリプトを照合する。

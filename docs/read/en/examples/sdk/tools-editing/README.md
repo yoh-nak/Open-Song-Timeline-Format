@@ -1122,6 +1122,8 @@ Pass the full Git commit SHA with --source-commit for a new report or to verify 
 
 For a scripted host, pass its entry file with --adapter-script and the interpreter with --host-adapter. The script is the interpreter’s first argument and any adapter arguments follow it. The report hashes both files. To compare the script on replay, pass --adapter-script again. Omit it when replaying older evidence that has no script digest.
 
+Add --require-capability-refusal to the live and offline standard-I/O commands to check two incompatible Tools. One lacks a shared revision. The other declares the requested operation for the wrong target. Both hosts must stop before sending an edit request and preserve the original project bytes and Undo depth for standalone Core and OSTFP.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

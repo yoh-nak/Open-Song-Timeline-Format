@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2674
+[All entries](PROGRESS.md) · 2601–2675
+
+<a id="接続先の対応リビジョンや対象が合わないときに編集を止める"></a>
+## Refuse a Tool without a shared revision or matching target
+
+Standard-I/O Editing Profile verification now includes Tools with no shared revision or no matching operation target. Both hosts must withhold the edit request and preserve the project and Undo state.
 
 <a id="標準入出力の証跡にホストの起動スクリプトを結び付ける"></a>
 ## Bind standard-I/O evidence to the host entry script

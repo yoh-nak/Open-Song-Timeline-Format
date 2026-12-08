@@ -1,4 +1,8 @@
 {
+  "接続先の対応リビジョンや対象が合わないときに編集を止める": "拒绝没有共同修订版本或匹配目标的工具",
+  "標準入出力のEditing Profile検証に、共通リビジョンがないToolと、選択した対象向けの操作を提供しないToolを追加した。両ホストで編集要求を送らず、プロジェクトとUndoを保持できるか確認する。": "Editing Profile 标准输入输出验证新增无共同修订版本和操作目标不匹配的工具。两个宿主都必须保留项目和撤销状态，并停止发送编辑请求。",
+  "The standard-I/O Editing Profile check tests a Tool with no shared revision and a Tool with a mismatched operation target. Both reference hosts must retain project bytes and Undo and send no proposal request on Core and OSTFP.": "Editing Profile 标准输入输出验证涵盖无共同修订版本和操作目标不匹配的工具。两个参考宿主都必须在 Core 与 OSTFP 中保留项目字节和撤销状态，并且不发送提案请求。",
+  "Add --require-capability-refusal to the live and offline standard-I/O commands to check two incompatible Tools. One lacks a shared revision. The other declares the requested operation for the wrong target. Both hosts must stop before sending an edit request and preserve the original project bytes and Undo depth for standalone Core and OSTFP.": "实测和离线验证命令都可加上 --require-capability-refusal 以检查两类不兼容工具。一类没有共同修订版本，另一类为不同目标声明所请求的操作。在独立 Core 和 OSTFP 中，两个宿主都必须在发送编辑请求前停止，并保留原始项目字节和撤销深度。",
   "標準入出力の証跡にホストの起動スクリプトを結び付ける": "将标准输入输出证据绑定到宿主入口脚本",
   "検証ツールで、外部ホストの実行ファイルに渡すスクリプトを明示し、そのSHA-256を証跡に記録できるようにした。オフライン検証でも指定したスクリプトを照合する。": "验证工具可记录传给外部宿主可执行文件的入口脚本 SHA-256。离线验证时也可核对提供的脚本。",
   "Editing Profile standard-I/O evidence can identify the launched adapter script as well as the interpreter executable. Distribution replay checks the Python reference adapter script against the captured digest.": "Editing Profile 的标准输入输出证据可标识实际启动的适配器脚本和解释器可执行文件。分发重放会用捕获的哈希核对 Python 参考适配器脚本。",

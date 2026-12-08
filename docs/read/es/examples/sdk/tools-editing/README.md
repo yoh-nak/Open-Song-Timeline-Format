@@ -1169,6 +1169,8 @@ Usa el SHA completo del commit de Git con --source-commit para crear o verificar
 
 Para un anfitrión basado en un script, indica el archivo de entrada con --adapter-script y el intérprete con --host-adapter. El script es el primer argumento del intérprete y los argumentos del adaptador van después. El informe registra el hash de ambos archivos. Para comprobar el script al reproducir, vuelve a indicar --adapter-script. Omite la opción para verificar evidencia anterior sin el hash del script.
 
+Añade --require-capability-refusal a los comandos de ejecución y verificación por entrada y salida estándar. Una herramienta carece de revisión común y otra anuncia la operación para un destino distinto. Ambos anfitriones deben detenerse antes de pedir una edición y conservar los bytes originales y la profundidad de Deshacer, tanto para Core como para OSTFP.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

@@ -1,4 +1,6 @@
 {
+  "接続先の対応リビジョンや対象が合わないときに編集を止める": "Refuse a Tool without a shared revision or matching target",
+  "標準入出力のEditing Profile検証に、共通リビジョンがないToolと、選択した対象向けの操作を提供しないToolを追加した。両ホストで編集要求を送らず、プロジェクトとUndoを保持できるか確認する。": "Standard-I/O Editing Profile verification now includes Tools with no shared revision or no matching operation target. Both hosts must withhold the edit request and preserve the project and Undo state.",
   "標準入出力の証跡にホストの起動スクリプトを結び付ける": "Bind standard-I/O evidence to the host entry script",
   "検証ツールで、外部ホストの実行ファイルに渡すスクリプトを明示し、そのSHA-256を証跡に記録できるようにした。オフライン検証でも指定したスクリプトを照合する。": "The checker can record the SHA-256 of the entry script passed to the external host executable. Offline verification can check the supplied script against that record.",
   "WindowsをEditing Profileの標準入出力検証に加える": "Add Windows to standard-I/O Editing Profile checks",

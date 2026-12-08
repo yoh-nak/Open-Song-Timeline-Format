@@ -30,6 +30,11 @@ CASES = (
 )
 TARGET = {"trackId": "lite.melody", "clipId": "lite.clip.2"}
 FORMATS = (".ostf", ".ostfp")
+CAPABILITY_TOOLS = {
+    "unsupported-revision": HERE / "tool-without-shared-revision.mjs",
+    "wrong-target": HERE / "tool-without-matching-target.mjs",
+}
+NO_REQUEST_CASES = {"unavailable", *CAPABILITY_TOOLS}
 ARTIFACT_LIMIT = 4 * 1024 * 1024
 COMMIT_CASES = {"commit", "undo-conflict", "preview-apply"}
 PREVIEW_CASES = {"preview", "preview-apply"}
@@ -108,7 +113,7 @@ def verify_undo_depth(observation, mode):
     return depth
 
 
-def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False):
+def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False, capability_refusal=False):
     for extension in FORMATS:
         for operation in OPERATIONS:
             cases = list(CASES)
@@ -123,6 +128,8 @@ def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False)
                 cases.append(("preview", "previewed"))
             if preview_apply:
                 cases.append(("preview-apply", "committed-and-undone"))
+            if capability_refusal and operation == "edit-note-velocity":
+                cases.extend((mode, "unavailable") for mode in CAPABILITY_TOOLS)
             for mode, status in cases:
                 yield extension, operation, mode, status
 
@@ -140,7 +147,7 @@ def fixture_selection(operation, mode, native):
 
 
 def expected_wire(core, operation, mode, native):
-    if mode == "unavailable":
+    if mode in NO_REQUEST_CASES:
         return ()
     selection = fixture_selection(operation, mode, native)
     target = "harmony-range" if operation == "edit-scale" else "note-selection"
@@ -290,7 +297,7 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         if native:
             configuration["native"] = [str(path) for path in native]
         else:
-            configuration["stdioTool"] = str(HERE / "tool.mjs")
+            configuration["stdioTool"] = str(CAPABILITY_TOOLS.get(mode, HERE / "tool.mjs"))
         if mode in {"stale", "undo-conflict"}:
             competing = directory / "concurrent"
             competing.write_bytes(competitor)
@@ -313,6 +320,9 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
             assert state == source
         else:
             assert state == (competitor if mode in {"stale", "undo-conflict"} else source)
+        if mode in CAPABILITY_TOOLS:
+            assert state == source, "An unnegotiated operation changed the project bytes"
+            undo_depth = verify_undo_depth(result, mode)
 
         saved = directory / ("saved" + extension)
         reopened_path = directory / "reopened.ostf"
@@ -320,8 +330,8 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
             assert not saved.exists() and not reopened_path.exists()
 
         request, proposal = (directory / name for name in ("request.json", "proposal.json"))
-        assert request.is_file() == (mode != "unavailable")
-        assert proposal.is_file() == (mode not in {"unavailable", "decline"})
+        assert request.is_file() == (mode not in NO_REQUEST_CASES)
+        assert proposal.is_file() == (mode not in NO_REQUEST_CASES and mode != "decline")
         messages = tuple(read_wire(path.read_bytes()) for path in (request, proposal) if path.is_file())
         check_wire(messages, expected_messages, host, extension, operation, mode)
         wire, outputs = case_files(extension, mode)
@@ -353,7 +363,7 @@ def read_artifact(path):
 
 
 def case_files(extension, mode):
-    wire = () if mode == "unavailable" else ("request.json",) if mode == "decline" else ("request.json", "proposal.json")
+    wire = () if mode in NO_REQUEST_CASES else ("request.json",) if mode == "decline" else ("request.json", "proposal.json")
     outputs = ("preview" + extension, "preview-working" + extension) if mode in PREVIEW_CASES else ()
     if mode in COMMIT_CASES:
         outputs += ("saved" + extension, "reopened.ostf")
@@ -378,7 +388,7 @@ def retain_artifacts(root, target, inputs, rows):
 
 def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False,
                     require_undo_conflict=False, require_sqlite_checkpoint=False, *, source_commit=None,
-                    adapter_script=None):
+                    adapter_script=None, require_capability_refusal=False):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
@@ -392,6 +402,13 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     transport = report["transport"]
     assert transport in {"stdio", "vst3"}
     native = transport == "vst3"
+    capability_refusal = report.get("capabilityRefusalEvidence", False)
+    assert type(capability_refusal) is bool and (capability_refusal or not require_capability_refusal), (
+        "The report needs capability refusal evidence"
+    )
+    if capability_refusal:
+        assert not native, "Capability refusal fixtures use standard I/O"
+        assert report.get("capabilityToolSha256") == capability_tool_hashes(), "Capability fixture digest mismatch"
     if source_commit is not None and not native:
         assert report.get("toolSha256") == sha256((HERE / "tool.mjs").read_bytes()), "Recorded Tool differs from this checkout"
     undo_conflict = report.get("undoConflictEvidence", False)
@@ -415,7 +432,7 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
         assert json.loads(verify_saved(source, demo, extension, bounded=True)) == core
         assert json.loads(verify_saved(competitor, demo, extension, bounded=True)) == edited
         inputs[extension] = (source, competitor)
-    matrix = case_matrix(native, preview, preview_apply, undo_conflict)
+    matrix = case_matrix(native, preview, preview_apply, undo_conflict, capability_refusal)
     for row, (extension, operation, mode, status) in zip(report["cases"], matrix, strict=True):
         assert (row["format"], row["operation"], row["case"]) == (extension, operation, mode)
         wire, outputs = case_files(extension, mode)
@@ -428,6 +445,12 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
             files = {name: read_artifact(directory / name) for name in (*wire, *outputs)}
             if sqlite_checkpoint and host == "adapter":
                 files[CHECKPOINT_FILE] = read_artifact(directory / CHECKPOINT_FILE)
+            if mode in CAPABILITY_TOOLS:
+                assert {path.name for path in directory.iterdir()} == {"work" + extension, *files}, (
+                    "An unnegotiated operation retained an unexpected file"
+                )
+                assert state == source, "An unnegotiated operation changed the project bytes"
+                verify_undo_depth(observation, mode)
             assert observation["workingSha256"] == sha256(state)
             assert observation["files"] == {name: sha256(content) for name, content in files.items()}
             if CHECKPOINT_FILE in files:
@@ -446,6 +469,10 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     return len(report["cases"])
 
 
+def capability_tool_hashes():
+    return {path.name: sha256(path.read_bytes()) for path in CAPABILITY_TOOLS.values()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vst3", nargs=2, type=Path, metavar=("LOADER", "MODULE"))
@@ -461,6 +488,8 @@ def main():
     parser.add_argument("--require-preview-apply", action="store_true", help="Run preview-to-Apply cases or require them in a saved report")
     parser.add_argument("--require-undo-conflict", action="store_true", help="Run stale Undo cases or require them in a saved report")
     parser.add_argument("--require-sqlite-checkpoint", action="store_true", help="Verify the portable reference adapter's saved SQLite rows")
+    parser.add_argument("--require-capability-refusal", action="store_true",
+                        help="Exercise standard-I/O Tools with no shared revision or no matching operation target")
     parser.add_argument("--source-commit", help="Record a full Git SHA, or require the recorded commit and checker on replay")
     args = parser.parse_args()
     if not __debug__:
@@ -480,6 +509,8 @@ def main():
         parser.error("--adapter-script requires --host-adapter or --verify-evidence.")
     if args.require_sqlite_checkpoint and not args.verify_evidence and (not args.host_adapter or args.vst3 or not args.artifacts):
         parser.error("Live --require-sqlite-checkpoint needs a standard-I/O host adapter and --artifacts.")
+    if args.require_capability_refusal and args.vst3:
+        parser.error("--require-capability-refusal uses standard I/O.")
     if not args.host_adapter and (args.adapter_arg or args.host_build):
         parser.error("--adapter-arg and --host-build require --host-adapter.")
     if args.evidence and args.evidence.exists():
@@ -500,7 +531,8 @@ def main():
     if args.verify_evidence:
         count = verify_evidence(args.verify_evidence, args.artifacts, core, edited, demo,
                                 args.require_preview, args.require_preview_apply, args.require_undo_conflict,
-                                args.require_sqlite_checkpoint, source_commit=args.source_commit, adapter_script=script)
+                                args.require_sqlite_checkpoint, source_commit=args.source_commit, adapter_script=script,
+                                require_capability_refusal=args.require_capability_refusal)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -517,7 +549,8 @@ def main():
             concurrent = make_project(competitor, demo) if package else competitor
             input_identities[extension] = {"originalSha256": sha256(base), "competitorSha256": sha256(concurrent)}
             inputs[extension] = (base, concurrent)
-        matrix = case_matrix(native, args.require_preview, args.require_preview_apply, args.require_undo_conflict)
+        matrix = case_matrix(native, args.require_preview, args.require_preview_apply, args.require_undo_conflict,
+                             args.require_capability_refusal)
         for extension, operation, mode, status in matrix:
             base, concurrent = inputs[extension]
             rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
@@ -538,6 +571,8 @@ def main():
                 "previewApplyEvidence": args.require_preview_apply,
                 "undoConflictEvidence": args.require_undo_conflict,
                 "sqliteCheckpointEvidence": args.require_sqlite_checkpoint,
+                **({"capabilityRefusalEvidence": True, "capabilityToolSha256": capability_tool_hashes()}
+                   if args.require_capability_refusal else {}),
                 "transport": "vst3" if native else "stdio",
                 "toolSha256": tool_sha256,
                 "loaderSha256": sha256(native[0].read_bytes()) if native else None,

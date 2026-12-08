@@ -1169,6 +1169,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 スクリプトで起動するホストには、--host-adapter でインタープリターを、--adapter-script で起動ファイルを指定します。スクリプトはインタープリターの最初の引数になり、アダプター用の引数が後に続きます。証跡には両方のファイルのハッシュが入ります。再検証でスクリプトを照合するときも --adapter-script を指定します。スクリプトのハッシュがない従来の証跡を照合するときは、このオプションを省略します。
 
+標準入出力の実行と再検証に --require-capability-refusal を付けると、2種類の非対応Toolを試せます。一方は共通リビジョンがなく、もう一方は要求した操作を異なる対象に対して宣言します。単体CoreとOSTFPの両方で、編集要求を送る前に止まり、元のプロジェクトのバイト列とUndo件数を保持できるかを照合します。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

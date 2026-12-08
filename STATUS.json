@@ -1,4 +1,19 @@
 {
+  "toolsEditingStdioCapabilityRefusal": {
+    "status": "editing-profile-stdio-capability-refusal-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "ecd31a52bd45c55e38e3b3aa666d87e415868083",
+    "source": [
+      "examples/sdk/tools-editing/check.py",
+      "examples/sdk/tools-editing/tool-without-shared-revision.mjs",
+      "examples/sdk/tools-editing/tool-without-matching-target.mjs",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Windows ran 62 paired cases (124 host outcomes). Four cases used incompatible Tool descriptors. Both hosts sent no edit request and preserved the project bytes and Undo. Offline replay matched all retained artifacts and rejected a request inserted into a refusal case.",
+    "documentation": "The four-language Tools Editing Profile guide describes capability refusal fixtures and how to require that evidence.",
+    "pending": "Hosted Windows and Ubuntu passed the prior adapter identity check in run 48098547966. Hosted validation of the new capability cases, macOS and three-platform replay remains pending. Formal release held.",
+    "next": "Check hosted capability refusal reports and ensure independent clients can distinguish incompatible capability declarations before proposal exchange."
+  },
   "toolsEditingStdioAdapterScriptEvidence": {
     "status": "editing-profile-stdio-adapter-entry-script-verified-on-windows",
     "branch": "develop",
