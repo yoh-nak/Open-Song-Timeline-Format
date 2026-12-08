@@ -1,4 +1,9 @@
 {
+  "The title plan and witness require the Tool companion to be the only Manifest document. A project with a Production Session or another recognized companion returns": "曲名编辑计划和核验要求 Tool 附属文档是 Manifest 中唯一的文档。含有 Production Session 或其他已识别附属文档的项目在计划中返回",
+  "diagnosis. The reference tests also check that both current SDK title writers refuse the draft Tool companion fixture with": "诊断。参考测试还确认，两个现行 SDK 曲名写入器都会拒绝含有 Tool 附属文档草案的测试项目，错误代码为",
+  "in the plan and is outside the title witness. Other opaque documents retain the separate": "，并且超出曲名编辑核验的范围。其他不透明文档仍使用单独的",
+  "Tool付随文書以外にProduction SessionなどがあるOSTFPを、曲名とスコアのダイジェストだけを変更する照合の対象から外した。公開済みの制作サンプルで対象外になることと、現行のTypeScriptとPythonのライターが草案のTool付随文書を含む入力を拒否することを確認した。": "如果 OSTFP 在 Tool 附属文档之外还包含 Production Session 等文档，就不属于仅检查曲名与 Score 摘要变化的核验范围。已发布的制作示例验证了这一限制。现行 TypeScript 和 Python 写入器也会拒绝包含 Tool 附属文档草案的输入。",
+  "曲名編集の照合対象をTool付随文書だけのOSTFPに限定": "将 OSTFP 曲名核验限定于仅包含 Tool 附属文档的项目",
   "to compare a staged package edit with the exact title change produced by the standalone Core SDK writer. The check requires changes only to the Score title token and its Manifest digest and verifies preservation of the Tool companion and all other members. Both packages are read only.": "将编辑后的包与独立 Core SDK 写入器生成的确切标题修改进行比较。检查要求仅修改 Score 的标题值及其在 Manifest 中的摘要，并验证 Tool 附属文档和其他成员均保持原样。两个包均以只读方式打开。",
   "Tool参照を保持したOSTFPの曲名編集を照合": "核验保留 Tool 引用的 OSTFP 曲名编辑",
   "元のOSTFP、指定した曲名、編集後のOSTFPを読み取り専用で照合する。スコアは既存SDKが単体Coreで生成する曲名だけの変更と一致し、ManifestはスコアのSHA-256だけが変わる。Tool付随文書と他のメンバーの内容が保持されることも検査する。": "只读检查比较原始 OSTFP、指定的曲名及编辑后的 OSTFP。Score 必须与现有独立 Core SDK 写入器生成的仅改曲名的结果一致，Manifest 只允许修改 Score 的 SHA-256。检查还验证 Tool 附属文档和其他成员的内容保持原样。",

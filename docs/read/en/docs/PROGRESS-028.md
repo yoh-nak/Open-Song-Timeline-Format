@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2736
+[All entries](PROGRESS.md) · 2701–2737
+
+<a id="曲名編集の照合対象をtool付随文書だけのostfpに限定"></a>
+## Limit the OSTFP title witness to packages with only a Tool companion
+
+Packages containing Production Session or another document alongside the Tool companion are outside the witness that checks changes to the title and Score digest alone. The published production example verifies this exclusion. The current TypeScript and Python writers also reject input containing the draft Tool companion.
 
 <a id="tool参照を保持したostfpの曲名編集を照合"></a>
 ## Verify an OSTFP title edit that preserves the Tool reference

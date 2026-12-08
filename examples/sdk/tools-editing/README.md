@@ -1345,6 +1345,8 @@ Run python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --ve
 
 Run `python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-title-edit TITLE EDITED_OSTFP` to compare a staged package edit with the exact title change produced by the standalone Core SDK writer. The check requires changes only to the Score title token and its Manifest digest and verifies preservation of the Tool companion and all other members. Both packages are read only.
 
+The title plan and witness require the Tool companion to be the only Manifest document. A project with a Production Session or another recognized companion returns `additional-companion-document` in the plan and is outside the title witness. Other opaque documents retain the separate `additional-opaque-document` diagnosis. The reference tests also check that both current SDK title writers refuse the draft Tool companion fixture with `SDK.UNSUPPORTED_FORMAT`.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

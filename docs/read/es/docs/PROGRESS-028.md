@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2736
+[Todos los registros](PROGRESS.md) · 2701–2737
+
+<a id="曲名編集の照合対象をtool付随文書だけのostfpに限定"></a>
+## Limitar la verificación del título de OSTFP a paquetes con solo un complemento de Tool
+
+Los paquetes con una Production Session u otro documento además del complemento de Tool quedan fuera de la verificación que solo comprueba cambios en el título y el resumen del Score. El ejemplo de producción publicado confirma esta exclusión. Los módulos actuales de TypeScript y Python también rechazan entradas con el documento complementario de Tool propuesto.
 
 <a id="tool参照を保持したostfpの曲名編集を照合"></a>
 ## Verificar una edición del título de OSTFP que conserva la referencia de Tool

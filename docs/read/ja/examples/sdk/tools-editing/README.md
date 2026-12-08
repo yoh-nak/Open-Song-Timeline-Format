@@ -1407,6 +1407,8 @@ python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify
 
 Run `python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-title-edit TITLE EDITED_OSTFP` を実行し、編集後のパッケージと、SDKが単体Coreに対して生成する曲名変更を照合します。スコアの曲名の値とManifest内のスコアのダイジェストだけが変わり、Tool付随文書と他のメンバーが保持されることを確認します。両方のOSTFPは読み取り専用です。
 
+曲名編集の事前確認と照合は、Manifestの文書がTool付随文書だけの場合に使えます。Production Sessionなどの既知の付随文書を含むプロジェクトでは、 `additional-companion-document` を事前確認で返し、曲名編集の照合対象から外します。他に不透明な文書がある場合は、 `additional-opaque-document` という診断を使います。参照テストでは、現行の両SDKが草案のTool付随文書を含むパッケージの曲名書き込みを次のコードで拒否することも確認します。 `SDK.UNSUPPORTED_FORMAT`.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

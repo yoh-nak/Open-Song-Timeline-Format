@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2736
+[全部记录](PROGRESS.md) · 2701–2737
+
+<a id="曲名編集の照合対象をtool付随文書だけのostfpに限定"></a>
+## 将 OSTFP 曲名核验限定于仅包含 Tool 附属文档的项目
+
+如果 OSTFP 在 Tool 附属文档之外还包含 Production Session 等文档，就不属于仅检查曲名与 Score 摘要变化的核验范围。已发布的制作示例验证了这一限制。现行 TypeScript 和 Python 写入器也会拒绝包含 Tool 附属文档草案的输入。
 
 <a id="tool参照を保持したostfpの曲名編集を照合"></a>
 ## 核验保留 Tool 引用的 OSTFP 曲名编辑

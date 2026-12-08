@@ -1407,6 +1407,8 @@ Ejecute python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP 
 
 Run `python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-title-edit TITLE EDITED_OSTFP` para comparar la edición del paquete con el cambio exacto de título que genera el SDK para un Core independiente. La comprobación exige que solo cambien el valor del título y su resumen en el manifiesto, y verifica que se conserven el documento complementario de Tool y los demás miembros. Ambos paquetes se abren en modo de solo lectura.
 
+El plan y la verificación del título requieren que el documento complementario de Tool sea el único documento del manifiesto. Un proyecto con una Production Session u otro documento complementario reconocido devuelve `additional-companion-document` en el plan y queda fuera de la verificación del título. Los demás documentos opacos conservan `additional-opaque-document` como diagnóstico. Las pruebas de referencia también comprueban que los dos módulos actuales del SDK para editar títulos rechazan el archivo de prueba con el documento complementario de Tool mediante `SDK.UNSUPPORTED_FORMAT`.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

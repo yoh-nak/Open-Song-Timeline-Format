@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 曲名編集の照合対象をTool付随文書だけのOSTFPに限定
+
+Tool付随文書以外にProduction SessionなどがあるOSTFPを、曲名とスコアのダイジェストだけを変更する照合の対象から外した。公開済みの制作サンプルで対象外になることと、現行のTypeScriptとPythonのライターが草案のTool付随文書を含む入力を拒否することを確認した。
+
 ## Tool参照を保持したOSTFPの曲名編集を照合
 
 元のOSTFP、指定した曲名、編集後のOSTFPを読み取り専用で照合する。スコアは既存SDKが単体Coreで生成する曲名だけの変更と一致し、ManifestはスコアのSHA-256だけが変わる。Tool付随文書と他のメンバーの内容が保持されることも検査する。

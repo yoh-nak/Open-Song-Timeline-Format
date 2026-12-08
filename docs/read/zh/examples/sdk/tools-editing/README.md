@@ -1407,6 +1407,8 @@ JavaScript 参考宿主在启动已选中的工具候选项之前重新检查 ed
 
 Run `python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-title-edit TITLE EDITED_OSTFP` 将编辑后的包与独立 Core SDK 写入器生成的确切标题修改进行比较。检查要求仅修改 Score 的标题值及其在 Manifest 中的摘要，并验证 Tool 附属文档和其他成员均保持原样。两个包均以只读方式打开。
 
+曲名编辑计划和核验要求 Tool 附属文档是 Manifest 中唯一的文档。含有 Production Session 或其他已识别附属文档的项目在计划中返回 `additional-companion-document` ，并且超出曲名编辑核验的范围。其他不透明文档仍使用单独的 `additional-opaque-document` 诊断。参考测试还确认，两个现行 SDK 曲名写入器都会拒绝含有 Tool 附属文档草案的测试项目，错误代码为 `SDK.UNSUPPORTED_FORMAT`.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

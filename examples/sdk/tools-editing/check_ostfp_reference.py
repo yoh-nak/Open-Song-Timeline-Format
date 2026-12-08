@@ -73,7 +73,10 @@ def inspect_title_companion(project, manifest):
     path = reference["path"]
     if set(project.opaque_document_paths) - {path}:
         return {"status": "additional-opaque-document"}
-    declaration = next(row for row in manifest["documents"] if row["path"] == path)
+    # This witness can preserve a Tool reference, but cannot rebind other documents to the edited Score.
+    if len(manifest["documents"]) != 1:
+        return {"status": "additional-companion-document"}
+    declaration, = manifest["documents"]
     return {
         "status": "draft-companion-eligible",
         "preserve": {"path": path, "sha256": declaration["sha256"]},

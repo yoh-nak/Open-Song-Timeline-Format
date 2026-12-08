@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftCompanionTitleScope": {
+    "status": "production-companion-outside-draft-title-witness-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "edb0faca92a40599316cf041e65a43c2c6235edf",
+    "source": ["examples/sdk/tools-editing/check_ostfp_reference.py", "examples/sdk/tools-editing/test_ostfp_reference_binding.py", "examples/sdk/phrase-routing.ostfp"],
+    "verification": "Twelve packaged binding tests and two saved-reference persistence tests passed on Windows. The reference check rejects the Production Session fixture with the proposed Tool companion. Both current packaged title writers return SDK.UNSUPPORTED_FORMAT on the proposed Tool companion fixture.",
+    "pending": "The title witness does not establish an edit contract for packages with Production or other companion documents. The document family and writer remain drafts. Formal release held.",
+    "next": "Resume the independent DAW interoperability track in docs/DEVELOPMENT_PLAN.ja.md and verify whether an external adapter can provide the required synchronization evidence."
+  },
   "toolsDiscoveryDraftCompanionTitleEvidence": {
     "status": "draft-ostfp-companion-title-edit-witness-verified-on-windows",
     "branch": "develop",

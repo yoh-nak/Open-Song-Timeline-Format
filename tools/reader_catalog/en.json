@@ -1,4 +1,6 @@
 {
+  "Tool付随文書以外にProduction SessionなどがあるOSTFPを、曲名とスコアのダイジェストだけを変更する照合の対象から外した。公開済みの制作サンプルで対象外になることと、現行のTypeScriptとPythonのライターが草案のTool付随文書を含む入力を拒否することを確認した。": "Packages containing Production Session or another document alongside the Tool companion are outside the witness that checks changes to the title and Score digest alone. The published production example verifies this exclusion. The current TypeScript and Python writers also reject input containing the draft Tool companion.",
+  "曲名編集の照合対象をTool付随文書だけのOSTFPに限定": "Limit the OSTFP title witness to packages with only a Tool companion",
   "Tool参照を保持したOSTFPの曲名編集を照合": "Verify an OSTFP title edit that preserves the Tool reference",
   "元のOSTFP、指定した曲名、編集後のOSTFPを読み取り専用で照合する。スコアは既存SDKが単体Coreで生成する曲名だけの変更と一致し、ManifestはスコアのSHA-256だけが変わる。Tool付随文書と他のメンバーの内容が保持されることも検査する。": "The read-only check compares the original OSTFP, the requested title and the edited OSTFP. The Score must match the title-only edit produced by the existing standalone Core SDK writer, and the Manifest must differ only in the Score SHA-256. The check also verifies that the Tool companion and all other members retain their contents.",
   "OSTFPへのTool付随文書の追加を読み取り専用で照合": "Verify an OSTFP Tool companion addition without modifying it",

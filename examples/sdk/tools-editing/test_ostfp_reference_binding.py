@@ -156,8 +156,12 @@ class PackageReferenceTests(unittest.TestCase):
                 timeout=20,
             )
             self.assertEqual(json.loads(report), plan)
-            with self.assertRaises(SdkError):
+            with self.assertRaises(SdkError) as refused:
                 python_title_bytes(path)
+            self.assertEqual(refused.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+            js = subprocess.run(["node", JS_WRITER, "replace-title", path, EDITED_TITLE],
+                                capture_output=True, timeout=25)
+            self.assertEqual((js.returncode, js.stdout, js.stderr.strip()), (1, b"", b"SDK.UNSUPPORTED_FORMAT"))
             self.assertEqual(path.read_bytes(), proposed)
         copied = package_with_fixture_document(package, payload, project_id="unrelated", descriptor_updates=family)
         self.assertEqual(plan_reference_title_write(copied)["status"], "project-mismatch")
@@ -176,6 +180,17 @@ class PackageReferenceTests(unittest.TestCase):
         })
         with self.assertRaisesRegex(ValueError, "single fixture reference document"):
             plan_reference_title_write(duplicate)
+
+    def test_title_edit_witness_refuses_a_package_with_a_production_document(self):
+        clean = Path(__file__).resolve().parents[1].joinpath("phrase-routing.ostfp").read_bytes()
+        _, instances = fixture_payload(clean)
+        prepared = prepare_reference_member(clean, instances)
+        source = package_with_fixture_document(
+            clean, prepared["memberUtf8"].encode("utf-8"), descriptor_updates=prepared["declaration"],
+        )
+        self.assertEqual(plan_reference_title_write(source), {"status": "additional-companion-document"})
+        with self.assertRaisesRegex(ValueError, "outside the draft companion scope: additional-companion-document"):
+            verify_reference_title_edit(source, EDITED_TITLE, source)
 
     def test_binding_checkers_share_saved_reference_validation(self):
         core, _, package = load_fixture_inputs()
