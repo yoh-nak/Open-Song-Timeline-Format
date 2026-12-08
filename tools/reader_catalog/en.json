@@ -1,4 +1,7 @@
 {
+  "単体ビルドと試験": "Standalone build and tests",
+  "準備済みPortable DSP処理のヒープ使用を実測する": "Measure heap use during prepared Portable DSP processing",
+  "単体C++試験で、準備後の信号処理に割り当てや解放が発生するかを計測する。": "Measure C++ allocations and releases inside prepared processing calls in the standalone core test.",
   "MCPのWAV照合失敗の原因を識別する": "Identify WAV verification failure reasons over MCP",
   "ファイルやレポートの不一致を外部アプリから判別できるよう、失敗応答に理由を加える。": "Give external applications a machine-readable reason when a WAV or report fails verification.",
   "MCPで複数の書き出し結果を選んで照合する": "Select and verify multiple mixer exports over MCP",

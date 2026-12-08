@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 準備済みPortable DSP処理のヒープ使用を実測する
+
+単体C++試験で、準備後の信号処理に割り当てや解放が発生するかを計測する。 [単体ビルドと試験](../sdk/portable-dsp/README.md#build-and-run)
+
 ## MCPのWAV照合失敗の原因を識別する
 
 ファイルやレポートの不一致を外部アプリから判別できるよう、失敗応答に理由を加える。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

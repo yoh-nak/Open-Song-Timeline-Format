@@ -22,6 +22,8 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --config Release --prefix ./install
 ```
 
+`ctest --test-dir build -C Release -R portable_dsp_prepared_heap --output-on-failure` で、準備済み処理中のC++の割り当てと解放を調べられます。試験ではDelayが履歴を置き換える処理で計測が働くことを確認し、ゲインランプ、Delay、biquad・FIRフィルター、サイドチェイン圧縮、先読みリミッターと残りのフレーム、正弦波ボイスプールを検査します。静的にリンクした試験の実行スレッドで、インターリーブとプレーナーのブロックを測定します。ホストの実行時間や共有ライブラリ・プラグインをまたぐ処理は別途測定します。
+
 独立したサンプルアプリは、インストール済みのライブラリを見つけ、左右を交互に格納したステレオ2フレームを検証します。期待するサンプル値は `0.25`, `-0.25`, `0.5`, `-0.5`.
 
 ```sh

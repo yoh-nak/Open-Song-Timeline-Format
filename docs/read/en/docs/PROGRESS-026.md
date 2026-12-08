@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2587
+[All entries](PROGRESS.md) · 2501–2588
+
+<a id="準備済みportable-dsp処理のヒープ使用を実測する"></a>
+## Measure heap use during prepared Portable DSP processing
+
+Measure C++ allocations and releases inside prepared processing calls in the standalone core test. [Standalone build and tests](../sdk/portable-dsp/README.md#build-and-run)
 
 <a id="mcpのwav照合失敗の原因を識別する"></a>
 ## Identify WAV verification failure reasons over MCP

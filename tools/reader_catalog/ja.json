@@ -1,4 +1,6 @@
 {
+  "Standalone build and tests": "単体ビルドと試験",
+  "The standalone C++ heap test observes allocation and deallocation during Delay preparation, then checks prepared gain, Delay, biquad, FIR, compressor, lookahead limiter and sine voice pool calls on the processing thread.": "単体C++のヒープ試験は、Delay準備中の割り当てと解放を確認し、処理スレッドで準備済みのゲイン、Delay、biquad、FIR、コンプレッサー、先読みリミッター、正弦波ボイスプールを検査します。",
   "The MCP verifier includes a machine-readable reason with verification failures, distinguishing invalid reports, file or WAV metadata mismatches, and separate PCM and source-range measurement mismatches.": "MCPの照合失敗には機械可読な理由が付きます。不正なレポート、ファイルやWAVの形式の不一致、PCM集計や区間内外の集計の不一致を判別できます。",
   "With multiple mixer export pairs registered at startup, MCP discovery lists the approved pair identifiers and a tool call selects one by ID.": "起動時に複数の書き出し結果を登録すると、MCPのツール照会で組のIDが分かり、呼び出し時にそのIDで選べます。",
   "The optional local MCP adapter reuses the verifier's success schema and reads the report and WAV selected at startup. It accepts an empty tool argument object.": "任意で利用できるローカルMCPアダプターは、照合ツールと同じ成功結果のスキーマを使い、起動時に選択したレポートとWAVを読み取ります。ツールの引数は空のオブジェクトです。",

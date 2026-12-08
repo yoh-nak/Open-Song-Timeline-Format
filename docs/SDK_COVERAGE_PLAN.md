@@ -500,6 +500,8 @@ Render a static linked compressor with its input as detector. [Portable DSP](gui
 
 Design a first-order high-pass for streaming DC removal and process through the installed C++ Biquad. [Standalone Portable DSP](../sdk/portable-dsp/README.md#streaming-dc-block)
 
+The standalone C++ heap test observes allocation and deallocation during Delay preparation, then checks prepared gain, Delay, biquad, FIR, compressor, lookahead limiter and sine voice pool calls on the processing thread. [Standalone build and tests](../sdk/portable-dsp/README.md#build-and-run)
+
 The independent Portable DSP C++ library and shared C ABI preview can also design a bell EQ from center frequency, Q and signed dB gain. The standalone Python example applies the returned coefficients through the installed C library. Windows verified the center response, exact zero-dB bypass coefficients, invalid design handling and block-invariant Float32 output. [Peaking EQ example](../sdk/portable-dsp/README.md#boost-or-cut-one-frequency-band)
 
 The standalone library also designs a notch from center frequency and Q in C++ and the shared C preview. Windows verified the Python consumer against synthetic 60 Hz and 120 Hz tones, with gains of −153.6281 dB and −0.0765 dB respectively after settling. Float32 output agreed across processing block sizes. [Notch example](../sdk/portable-dsp/README.md#remove-a-narrow-tone-with-a-notch-filter)

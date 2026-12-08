@@ -22,6 +22,8 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --config Release --prefix ./install
 ```
 
+Ejecuta `ctest --test-dir build -C Release -R portable_dsp_prepared_heap --output-on-failure` para detectar asignaciones y liberaciones de C++ durante el procesamiento preparado. La prueba observa primero la sustitución del historial del retardo y después verifica rampas de ganancia, retardo, filtrado biquad y FIR, compresión con señal de control, limitación anticipada con cola y un conjunto de voces sinusoidales. Mide el hilo actual en una prueba enlazada estáticamente con bloques intercalados y planares. Los tiempos del host y los límites de bibliotecas compartidas o complementos requieren mediciones distintas.
+
 El ejemplo independiente encuentra el paquete instalado y comprueba dos tramas estéreo entrelazadas. Los valores esperados son `0.25`, `-0.25`, `0.5`, `-0.5`.
 
 ```sh

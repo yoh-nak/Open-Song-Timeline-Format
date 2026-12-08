@@ -22,6 +22,8 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --config Release --prefix ./install
 ```
 
+运行 `ctest --test-dir build -C Release -R portable_dsp_prepared_heap --output-on-failure`，可检查准备完成后的处理过程中是否发生 C++ 内存分配或释放。测试先观察延迟历史缓冲区的替换，再检查增益渐变、延迟、biquad 和 FIR 滤波、侧链压缩、前瞻限幅及尾音、正弦波复音池。测量在静态链接测试的当前线程上进行，覆盖交错和分平面音频块。宿主回调耗时、共享库及插件边界需另行测量。
+
 独立示例查找已安装的软件包，并验证两个交错存储的立体声帧。预期采样值为 `0.25`, `-0.25`, `0.5`, `-0.5`.
 
 ```sh

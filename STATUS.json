@@ -1,4 +1,14 @@
 {
+  "portableDspPreparedProcessingHeapProbe": {
+    "status": "prepared-static-cpp-processing-heap-test-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "798f327427018c59350208351358da3e0d587bca",
+    "source": ["sdk/portable-dsp/CMakeLists.txt", "sdk/portable-dsp/tests/prepared_heap.cpp", "sdk/portable-dsp/README.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The Windows Clang 23.1.6 Release build passed all 14 standalone CTest targets. The new probe detected both allocation and release while replacing Delay history as a positive control. It observed zero intercepted C++ allocations and releases for the tested prepared interleaved and planar calls, including sidechain compression, lookahead drain, and sine voice pool events.",
+    "priorCI": "Run 48004460681 was in progress when checked.",
+    "pending": "Hosted platform checks, host callback timings, and deployed plug-in and shared-library allocation checks remain pending. Formal release held.",
+    "next": "Stage the committed Portable DSP source ZIP, extract it outside the source checkout layout, then rebuild and rerun the standalone test suite against that extract."
+  },
   "savedMixerPreviewVerificationMcpDiagnostics": {
     "status": "structured-mcp-verification-reasons-checked-on-windows",
     "branch": "develop",

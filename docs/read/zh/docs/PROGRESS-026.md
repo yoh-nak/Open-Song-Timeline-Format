@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2501–2587
+[全部记录](PROGRESS.md) · 2501–2588
+
+<a id="準備済みportable-dsp処理のヒープ使用を実測する"></a>
+## 测量 Portable DSP 准备后处理的堆使用情况
+
+在独立核心测试中测量准备完成后的处理调用是否发生 C++ 内存分配或释放。 [独立构建与测试](../sdk/portable-dsp/README.md#build-and-run)
 
 <a id="mcpのwav照合失敗の原因を識別する"></a>
 ## 通过 MCP 识别 WAV 核验失败原因

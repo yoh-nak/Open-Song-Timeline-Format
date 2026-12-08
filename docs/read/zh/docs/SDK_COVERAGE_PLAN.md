@@ -505,6 +505,8 @@ FIR 音频素材路径也读取无符号 PCM8 WAV。示例验证无符号偏置�
 
 设计用于流式去除直流分量的一阶高通滤波器，并使用已安装的 C++ Biquad 处理。 [独立 Portable DSP](../sdk/portable-dsp/README.md#streaming-dc-block)
 
+独立 C++ 堆测试先观察延迟准备阶段的分配和释放，再检查处理线程中已准备好的增益、延迟、biquad、FIR、压缩器、前瞻限幅器和正弦波复音池。 [独立构建与测试](../sdk/portable-dsp/README.md#build-and-run)
+
 独立 Portable DSP C++ 库与共享 C ABI 预览也可用中心频率、Q 和有符号 dB 增益设计钟形 EQ。独立 Python 示例通过已安装的 C 库应用返回的系数。Windows 验证中心响应、精确的 0 dB 旁通系数、无效设计处理和不受块大小影响的 Float32 输出。 [峰值 EQ 示例](../sdk/portable-dsp/README.md#boost-or-cut-one-frequency-band)
 
 独立库的 C++ 与共享 C 预览还可用中心频率和 Q 设计陷波滤波器。Windows 对 Python 使用方以 60 Hz、120 Hz 合成音验证，稳定后的增益分别为 −153.6281 dB、−0.0765 dB。不同处理块大小的 Float32 输出一致。 [陷波示例](../sdk/portable-dsp/README.md#remove-a-narrow-tone-with-a-notch-filter)

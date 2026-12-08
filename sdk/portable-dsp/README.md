@@ -17,6 +17,8 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --config Release --prefix ./install
 ```
 
+Run `ctest --test-dir build -C Release -R portable_dsp_prepared_heap --output-on-failure` to check C++ allocation and deallocation during prepared processing. The test first observes Delay replacing its history, then checks gain ramps, Delay, biquad and FIR filtering, sidechain compression, lookahead limiting and its tail, and sine voice pooling. It measures the current thread in the statically linked test, using interleaved and planar blocks. Host callback timings and shared-library or plug-in boundaries require separate measurements.
+
 The independent example finds the installed package and checks two interleaved stereo frames. The expected samples are `0.25`, `-0.25`, `0.5`, `-0.5`.
 
 ```sh

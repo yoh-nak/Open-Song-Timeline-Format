@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2587
+[Todos los registros](PROGRESS.md) · 2501–2588
+
+<a id="準備済みportable-dsp処理のヒープ使用を実測する"></a>
+## Medir el uso de memoria dinámica durante el procesamiento preparado de Portable DSP
+
+Mide las asignaciones y liberaciones de C++ durante las llamadas de procesamiento de la prueba independiente. [Compilación y pruebas independientes](../sdk/portable-dsp/README.md#build-and-run)
 
 <a id="mcpのwav照合失敗の原因を識別する"></a>
 ## Identificar los motivos de fallo de la verificación WAV por MCP

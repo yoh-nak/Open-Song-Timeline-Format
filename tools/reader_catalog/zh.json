@@ -1,4 +1,9 @@
 {
+  "Standalone build and tests": "独立构建与测试",
+  "単体ビルドと試験": "独立构建与测试",
+  "The standalone C++ heap test observes allocation and deallocation during Delay preparation, then checks prepared gain, Delay, biquad, FIR, compressor, lookahead limiter and sine voice pool calls on the processing thread.": "独立 C++ 堆测试先观察延迟准备阶段的分配和释放，再检查处理线程中已准备好的增益、延迟、biquad、FIR、压缩器、前瞻限幅器和正弦波复音池。",
+  "準備済みPortable DSP処理のヒープ使用を実測する": "测量 Portable DSP 准备后处理的堆使用情况",
+  "単体C++試験で、準備後の信号処理に割り当てや解放が発生するかを計測する。": "在独立核心测试中测量准备完成后的处理调用是否发生 C++ 内存分配或释放。",
   "The MCP verifier includes a machine-readable reason with verification failures, distinguishing invalid reports, file or WAV metadata mismatches, and separate PCM and source-range measurement mismatches.": "MCP 校验失败时会返回可供程序读取的原因，用于区分无效报告、文件或 WAV 元数据不符、PCM 统计或来源区间统计不符。",
   "MCPのWAV照合失敗の原因を識別する": "通过 MCP 识别 WAV 核验失败原因",
   "ファイルやレポートの不一致を外部アプリから判別できるよう、失敗応答に理由を加える。": "当 WAV 或报告未通过核验时，向外部应用返回可供程序读取的原因。",

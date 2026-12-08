@@ -505,6 +505,8 @@ Renderiza con un compresor enlazado estático que usa su entrada como señal de 
 
 Diseña un filtro paso alto de primer orden para eliminar DC en flujo continuo y procesa con el Biquad C++ instalado. [Portable DSP autónomo](../sdk/portable-dsp/README.md#streaming-dc-block)
 
+La prueba de memoria de C++ observa asignaciones y liberaciones durante la preparación del retardo y luego comprueba la ganancia, el retardo, los filtros biquad y FIR, el compresor, el limitador anticipado y las voces sinusoidales en el hilo de procesamiento. [Compilación y pruebas independientes](../sdk/portable-dsp/README.md#build-and-run)
+
 La biblioteca C++ independiente de Portable DSP y la vista previa de la ABI C compartida diseñan un ecualizador de campana a partir de frecuencia central, Q y ganancia en dB con signo. El ejemplo autónomo Python aplica los coeficientes con la biblioteca C instalada. Windows verificó la respuesta central, los coeficientes exactos de bypass a 0 dB, el tratamiento de diseños inválidos y la invariancia Float32 al cambiar el tamaño de bloque. [Ejemplo de ecualizador de campana](../sdk/portable-dsp/README.md#boost-or-cut-one-frequency-band)
 
 La biblioteca autónoma también diseña un filtro de muesca a partir de frecuencia central y Q en C++ y en la vista previa compartida de C. Windows probó el consumidor Python con tonos de 60 Hz y 120 Hz, con ganancias estabilizadas de −153,6281 dB y −0,0765 dB. La salida Float32 coincidió entre tamaños de bloque. [Ejemplo de filtro de muesca](../sdk/portable-dsp/README.md#remove-a-narrow-tone-with-a-notch-filter)

@@ -1,4 +1,9 @@
 {
+  "Standalone build and tests": "Compilación y pruebas independientes",
+  "単体ビルドと試験": "Compilación y pruebas independientes",
+  "The standalone C++ heap test observes allocation and deallocation during Delay preparation, then checks prepared gain, Delay, biquad, FIR, compressor, lookahead limiter and sine voice pool calls on the processing thread.": "La prueba de memoria de C++ observa asignaciones y liberaciones durante la preparación del retardo y luego comprueba la ganancia, el retardo, los filtros biquad y FIR, el compresor, el limitador anticipado y las voces sinusoidales en el hilo de procesamiento.",
+  "準備済みPortable DSP処理のヒープ使用を実測する": "Medir el uso de memoria dinámica durante el procesamiento preparado de Portable DSP",
+  "単体C++試験で、準備後の信号処理に割り当てや解放が発生するかを計測する。": "Mide las asignaciones y liberaciones de C++ durante las llamadas de procesamiento de la prueba independiente.",
   "The MCP verifier includes a machine-readable reason with verification failures, distinguishing invalid reports, file or WAV metadata mismatches, and separate PCM and source-range measurement mismatches.": "El verificador MCP devuelve un motivo legible por máquinas e identifica informes inválidos, discrepancias del archivo o sus metadatos y discrepancias de PCM o de los intervalos.",
   "MCPのWAV照合失敗の原因を識別する": "Identificar los motivos de fallo de la verificación WAV por MCP",
   "ファイルやレポートの不一致を外部アプリから判別できるよう、失敗応答に理由を加える。": "Devuelve a las aplicaciones externas un motivo legible por máquinas cuando el WAV o el informe no supera la verificación.",

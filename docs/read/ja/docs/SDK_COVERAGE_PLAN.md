@@ -505,6 +505,8 @@ WAVを係数に使うFIRの例は、`--candidate` で6.0候補OSTFPを明示的�
 
 ストリーミングでDC成分を除去する一次ハイパスを設計し、インストール済みのC++ Biquadで処理できます。 [独立Portable DSP](../sdk/portable-dsp/README.md#streaming-dc-block)
 
+単体C++のヒープ試験は、Delay準備中の割り当てと解放を確認し、処理スレッドで準備済みのゲイン、Delay、biquad、FIR、コンプレッサー、先読みリミッター、正弦波ボイスプールを検査します。 [単体ビルドと試験](../sdk/portable-dsp/README.md#build-and-run)
+
 独立Portable DSPのC++ライブラリと共有C ABIのプレビューでは、中心周波数、Q、正負のdBゲインからベルEQも設計できます。単体のPythonサンプルは、返された係数をインストール済みCライブラリで適用します。Windowsでは中心周波数の応答、0 dBでの正確なバイパス係数、無効な設計入力の処理、ブロックサイズに依存しないFloat32出力を確認しました。 [ピーキングEQの例](../sdk/portable-dsp/README.md#boost-or-cut-one-frequency-band)
 
 独立ライブラリのC++と共有Cプレビューでは、中心周波数とQからノッチフィルターも設計できます。WindowsでPythonの利用例を60 Hzと120 Hzの合成トーンで検証しました。応答が安定した後のゲインは、それぞれ−153.6281 dBと−0.0765 dBでした。処理ブロックサイズを変えてもFloat32出力は一致しました。 [ノッチフィルターの例](../sdk/portable-dsp/README.md#remove-a-narrow-tone-with-a-notch-filter)
