@@ -1197,6 +1197,8 @@ The project reference remains portable, and the host supplies approval separatel
 
 Both reference hosts use the same startup resolver to recheck the saved version constraint and approved package bytes before launch. The Python host calls the resolver directly. The JavaScript host invokes it with the local Python interpreter used for the test fixture. The framed test verifies that a changed descriptor needs a fresh scan, changed executable bytes need approval, and a version outside the saved constraint is refused.
 
+Use the draft startup diagnostic to choose the host action. Host-feature-unavailable means the host cannot commit edits. Reference-incompatible means the candidate no longer satisfies the saved reference. Rescan-required means the descriptor changed. Approval-required means the candidate needs local approval. Package-unavailable means the current package could not be verified. A local approval records inspected bytes. Publisher identity and operating-system protection against changes between verification and launch are separate decisions.
+
 ### Stage and publish a Tool in a discovery root
 
 Run python examples/sdk/tools-editing/test_publish_staged_tool.py -v. The draft installer validates a package in a staging directory and checks its reviewed identity again before renaming it to the version directory in the same Tool folder. Scans skip staged packages. Cooperating installers use a publication lock. The tests cover changed content, an occupied version path, a busy lock and stages from another root. Native installer integration, recovery after an interrupted installer and durability after power loss remain open.

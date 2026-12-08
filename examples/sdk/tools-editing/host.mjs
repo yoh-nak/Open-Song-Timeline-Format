@@ -84,18 +84,25 @@ function supportsSavedEdit(description, reference) {
       sdk.negotiateDraftTool(host, description, target, features)?.operations.includes(operation));
 }
 
+class ToolStartupError extends DraftConnectionError {
+  constructor(diagnostic, reason) {
+    super(reason);
+    this.diagnostic = diagnostic;
+  }
+}
+
 function resolveFramedStartup({ candidate, reference, approval, interpreter, fixtureArgs = [] }) {
   if (!features.has("edit-transaction")) {
-    throw new DraftConnectionError("host cannot commit edits");
+    throw new ToolStartupError("host-feature-unavailable", "host cannot commit edits");
   }
   if (candidate.toolId !== reference.toolId ||
       (reference.settings && !candidate.settingsSchemas.includes(reference.settings.schema)) ||
       !supportsSavedEdit(candidate.capabilities, reference) || !supportsEdit(candidate.capabilities)) {
-    throw new DraftConnectionError("candidate does not support the saved reference and requested edit");
+    throw new ToolStartupError("reference-incompatible", "candidate does not support the saved reference and requested edit");
   }
   const input = JSON.stringify({ candidate, reference, approval, host, features: [...features] });
   const result = JSON.parse(execFileSync(interpreter, [startupResolver], { input, maxBuffer: 65536, timeout: 15000 }));
-  if (!result.entryPoint) throw new DraftConnectionError(result.reason);
+  if (!result.entryPoint) throw new ToolStartupError(result.diagnostic, result.reason);
   return [interpreter, result.entryPoint, ...fixtureArgs];
 }
 
@@ -248,7 +255,9 @@ try {
   console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth }));
 } catch (error) {
   if (error instanceof DraftConnectionError) {
-    console.log(JSON.stringify({ status: "connection-failed", reason: error.message, undoDepth: [...undoDepth, undo.length] }));
+    console.log(JSON.stringify({ status: "connection-failed", reason: error.message,
+      diagnostic: error instanceof ToolStartupError ? error.diagnostic : undefined,
+      undoDepth: [...undoDepth, undo.length] }));
   } else if (error instanceof sdk.SdkError) {
     console.log(JSON.stringify({ status: "rejected", diagnostic: error.diagnostic.code, undoDepth: [...undoDepth, undo.length] }));
   } else {

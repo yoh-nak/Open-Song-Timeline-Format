@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2711
+[All entries](PROGRESS.md) · 2701–2712
+
+<a id="toolの起動見送り理由を診断コードで返す"></a>
+## Report why Tool startup was withheld with diagnostic codes
+
+Before launch, the reference hosts distinguish an incompatible version, a changed descriptor, a package needing renewed approval and a package that could not be verified. A DAW can use these codes to offer separate actions for rescanning and renewing approval.
 
 <a id="toolの版条件と配布物を起動直前に再確認"></a>
 ## Recheck the Tool version constraint and package before launch

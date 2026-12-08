@@ -1248,6 +1248,8 @@ La referencia del proyecto es portable y el host aporta la aprobación por separ
 
 Los dos anfitriones de referencia usan el mismo comprobador antes de iniciar la herramienta para verificar la restricción de versión guardada y los bytes autorizados del paquete. El anfitrión de Python lo llama directamente. El de JavaScript lo ejecuta con el intérprete local de Python de la prueba. La prueba de tramas confirma que un descriptor modificado requiere una nueva búsqueda, un ejecutable modificado requiere autorización y una versión fuera del intervalo guardado se rechaza.
 
+Use el diagnóstico de inicio del borrador para elegir la acción del anfitrión. host-feature-unavailable indica que el anfitrión no puede confirmar ediciones. reference-incompatible indica que el candidato ya no satisface la referencia guardada. rescan-required indica que el descriptor cambió. approval-required indica que el candidato requiere autorización local. package-unavailable indica que el paquete actual no pudo verificarse. La autorización local registra los bytes inspeccionados. La identidad del editor y la protección del sistema operativo frente a cambios entre la verificación y el inicio son decisiones independientes.
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### Preparar y publicar una herramienta en una raíz de búsqueda
 

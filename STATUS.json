@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftStartupDiagnostic": {
+    "status": "draft-startup-diagnostics-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "68bce5885451ad5d20a6cf66ca5ee66f2bf1fb27",
+    "source": [
+      "examples/sdk/tools-editing/check_discovered_tool_approval.py",
+      "examples/sdk/tools-editing/resolve_approved_tool_startup.py",
+      "examples/sdk/tools-editing/host.mjs",
+      "examples/sdk/tools-editing/test_draft_stdio.py"
+    ],
+    "verification": "Ten framed stdio tests and four package approval tests passed on Windows. Python and JavaScript distinguish a saved version mismatch, a changed descriptor, missing local approval or changed executable bytes, and a missing executable. The tested blocked paths left the project bytes and Undo intact.",
+    "pending": "Hosted checks for this change, OS launch binding, publisher trust and independent DAW validation remain pending. Formal release held.",
+    "next": "Carry the startup diagnostic and capability report into the external host adapter evidence so independent integrations can assert the outcome."
+  },
   "toolsDiscoveryDraftStartupApproval": {
     "status": "draft-version-and-local-approval-startup-gate-verified-on-windows",
     "branch": "develop",
@@ -9,7 +23,7 @@
       "examples/sdk/tools-editing/test_draft_stdio.py"
     ],
     "verification": "Ten framed stdio tests and four local approval tests passed on Windows. Both hosts use the same resolver for saved version constraints and bounded local package approval. Tests rejected an incompatible saved version, a changed descriptor and changed executable bytes with no launch marker, project write or new Undo entry.",
-    "pending": "The reference resolver assumes stable files during the check and process launch. OS-level launch binding, platform-wide tests and independent DAW validation remain pending. Formal release held.",
+    "pending": "Run 48129908461 passed the framed stdio step on Windows and Ubuntu. The remaining jobs were still running or queued when checked. OS-level launch binding and independent DAW validation remain pending. Formal release held.",
     "next": "Check hosted results and document the boundary between reference-local approval and platform-specific trust and launch behavior."
   },
   "toolsDiscoveryDraftJsStartupGate": {

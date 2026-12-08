@@ -16,7 +16,7 @@ from check_discovered_tool_approval import identify_selected_tool
 from draft_stdio import FRAME_LIMIT, encode_frame, initialize_tool, json_bytes, propose_edit, read_frame
 from host import open_score, run
 from publish_staged_tool import begin_stage, publish_stage, review_stage
-from resolve_approved_tool_startup import APPROVAL_BOUNDS, resolve_approved_entry_point
+from resolve_approved_tool_startup import APPROVAL_BOUNDS, ToolStartupError, resolve_approved_entry_point
 from scan_discovery_layout import STDIO_TRANSPORT, scan_roots
 from select_discovered_tool import select_tool
 from test_scan_discovery_layout import VELOCITY, entry
@@ -83,7 +83,8 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
                         subprocess.check_output, [*HOSTS["js"], str(project), str(case), str(output)], timeout=25,
                     )
                     self.assertEqual(json.loads(stdout), {
-                        "status": "connection-failed", "reason": "host cannot commit edits", "undoDepth": [0, 0, 0],
+                        "status": "connection-failed", "diagnostic": "host-feature-unavailable",
+                        "reason": "host cannot commit edits", "undoDepth": [0, 0, 0],
                     })
                     self.assertFalse(marker.exists())
                     self.assertEqual(project.read_bytes(), source)
@@ -107,9 +108,10 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
             project.write_bytes(original)
             case = root / "case.json"
 
-            async def check_blocked(saved_reference, reason):
-                with self.assertRaisesRegex(ValueError, reason):
+            async def check_blocked(saved_reference, diagnostic, reason):
+                with self.assertRaisesRegex(ToolStartupError, reason) as startup_error:
                     resolve_approved_entry_point(candidate, saved_reference, HOST, FEATURES, approval)
+                self.assertEqual(startup_error.exception.diagnostic, diagnostic)
                 framed = {"candidate": candidate, "reference": saved_reference, "approval": approval,
                           "interpreter": sys.executable, "fixtureArgs": [str(marker)]}
                 selection = fixture_selection("edit-note-velocity", "preview-apply", False)
@@ -118,19 +120,22 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
                     subprocess.check_output, [*HOSTS["js"], str(project), str(case), str(output)], timeout=25,
                 )
                 self.assertEqual(json.loads(stdout), {
-                    "status": "connection-failed", "reason": reason, "undoDepth": [0, 0, 0],
+                    "status": "connection-failed", "diagnostic": diagnostic, "reason": reason, "undoDepth": [0, 0, 0],
                 })
                 self.assertFalse(marker.exists())
                 self.assertEqual(list(output.iterdir()), [])
                 self.assertEqual(project.read_bytes(), original)
 
-            await check_blocked(reference({"exact": "1.3.0"}), "selected package no longer satisfies the saved reference")
+            await check_blocked(reference({"exact": "1.3.0"}), "reference-incompatible",
+                                "selected package no longer satisfies the saved reference")
             descriptor = manifest.read_bytes()
             manifest.write_bytes(descriptor + b"\n")
-            await check_blocked(saved, "selected descriptor changed after scanning")
+            await check_blocked(saved, "rescan-required", "selected descriptor changed after scanning")
             manifest.write_bytes(descriptor)
             entry_point.write_bytes(entry_point.read_bytes() + b"\n")
-            await check_blocked(saved, "selected package requires local approval")
+            await check_blocked(saved, "approval-required", "selected package requires local approval")
+            entry_point.unlink()
+            await check_blocked(saved, "package-unavailable", "selected package could not be verified")
 
     async def test_preview_cancel_and_apply_undo_on_the_framed_connection(self):
         for extension in (".ostf", ".ostfp"):

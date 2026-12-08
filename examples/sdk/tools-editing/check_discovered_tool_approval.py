@@ -8,6 +8,10 @@ import stat
 from scan_discovery_layout import MANIFEST, executable_parts, is_link
 
 
+class StaleToolDescriptor(ValueError):
+    """The selected descriptor no longer matches the scan."""
+
+
 def file_identity(path, remaining):
     digest = sha256()
     size = 0
@@ -58,7 +62,7 @@ def identify_selected_tool(candidate, *, max_members, max_bytes):
     executable = "/".join(executable_parts(candidate.get("entryPoint")))
     files = package_inventory(descriptor.parent, max_members=max_members, max_bytes=max_bytes)
     if files.get(MANIFEST, {}).get("sha256") != candidate["descriptorSha256"]:
-        raise ValueError("selected descriptor changed after scanning")
+        raise StaleToolDescriptor("selected descriptor changed after scanning")
     if executable not in files:
         raise ValueError("selected executable is missing")
     canon = json.dumps(files, sort_keys=True, separators=(",", ":")).encode("ascii")

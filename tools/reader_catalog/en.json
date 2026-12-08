@@ -1,4 +1,6 @@
 {
+  "Toolの起動見送り理由を診断コードで返す": "Report why Tool startup was withheld with diagnostic codes",
+  "参考ホストは起動前に、版条件の不一致、記述子の変更、配布物の再許可が必要な状態、配布物を検査できない状態を区別する。DAWはこのコードを使って、再スキャンと再許可を別の操作として案内できる。": "Before launch, the reference hosts distinguish an incompatible version, a changed descriptor, a package needing renewed approval and a package that could not be verified. A DAW can use these codes to offer separate actions for rescanning and renewing approval.",
   "PythonとJavaScriptの参考ホストが同じ照合処理を使い、保存済みの版条件とローカル許可を確認してからToolを起動する。版条件に合わない場合、記述子が変わった場合、実行ファイルが許可時と異なる場合に起動を見送ることを試験した。": "The Python and JavaScript reference hosts share a resolver that checks the saved version constraint and local approval before launching a Tool. Tests confirmed that launch is withheld when the version is incompatible, the descriptor has changed, or the executable differs from what was approved.",
   "Toolの版条件と配布物を起動直前に再確認": "Recheck the Tool version constraint and package before launch",
   "JavaScript参考ホストがTool起動前に編集機能を照合": "The JavaScript reference host checks editing capabilities before launching a Tool",

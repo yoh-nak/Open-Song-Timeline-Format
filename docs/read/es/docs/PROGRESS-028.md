@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2711
+[Todos los registros](PROGRESS.md) · 2701–2712
+
+<a id="toolの起動見送り理由を診断コードで返す"></a>
+## Indicar con códigos de diagnóstico por qué se bloqueó el inicio de una herramienta
+
+Antes de iniciar una herramienta, los anfitriones de referencia distinguen una versión incompatible, un descriptor modificado, un paquete que necesita nueva autorización y un paquete que no pudo verificarse. La DAW puede usar estos códigos para ofrecer por separado las acciones de volver a buscar y renovar la autorización.
 
 <a id="toolの版条件と配布物を起動直前に再確認"></a>
 ## Volver a comprobar la versión y el paquete de la herramienta antes de iniciarla

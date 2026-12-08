@@ -1248,6 +1248,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 両参考ホストは、起動前に同じ照合処理で保存済みの版条件と許可済み配布物の内容を再確認します。Pythonホストは照合処理を直接呼び出し、JavaScriptホストは試験用Toolに使うローカルのPythonで呼び出します。記述子の変更時には再スキャン、実行ファイルの変更時には再許可が必要で、保存済みの版条件に合わない場合は起動を拒否することを試験で確認します。
 
+参考実装の起動診断を使って、ホストの案内を決めます。host-feature-unavailable は編集確定機能がないこと、reference-incompatible は候補が保存済み参照に適合しないことを示します。rescan-required は記述子の変更、approval-required はローカル許可が必要な状態、package-unavailable は現在の配布物を検証できない状態です。ローカル許可は検査した配布物の内容を記録します。配布元の本人性の確認と、検査から起動までの間の差し替えをOSで防ぐ方式は、個別に検討します。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 検索先でToolを準備して公開する
 
