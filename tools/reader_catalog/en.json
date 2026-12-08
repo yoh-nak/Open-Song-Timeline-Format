@@ -1,4 +1,6 @@
 {
+  "サイドチェインの設定変更をWAVに適用する": "Apply a sidechain curve to a WAV file",
+  "入力WAVのフレーム番号で指定した変更点を適用し、ブロック長を変えても同じ音声になることを確認した。入力の範囲外に変更点がある場合は出力を確定しない。": "The renderer applies changes at the specified input WAV frames and produces identical audio with different block sizes. It leaves the destination unpublished if an event lies outside the input.",
   "Pythonでサイドチェインの設定を変更する": "Change a sidechain curve from Python",
   "サンプル位置付きのイベントでしきい値とレシオを変更する。従来のDLLでイベントなしのサイドチェイン処理も試せる。": "Change the threshold and ratio using sample-aligned events. The example also covers sidechain processing without events on an older DLL.",
   "C APIからサイドチェインの設定を変更する": "Change a sidechain curve through the C API",

@@ -95,11 +95,11 @@ def process_pcm16_or_pcm24_wav_with_sidechain(source, detector, destination, *, 
         frames = program.getnframes()
         if key_rate != rate or key.getnframes() != frames:
             raise ValueError("The program and sidechain WAVs must have the same sample rate and frame count.")
-        with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
-            if not processor.supports_sidechain:
-                raise RuntimeError("The loaded Portable DSP library does not expose interleaved compressor sidechain processing.")
-            writer = write_pcm16_samples if width == 2 else write_pcm24_samples
-            with _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=min(width, 3)) as output:
+        writer = write_pcm16_samples if width == 2 else write_pcm24_samples
+        with _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=min(width, 3)) as output:
+            with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
+                if not processor.supports_sidechain:
+                    raise RuntimeError("The loaded Portable DSP library does not expose interleaved compressor sidechain processing.")
                 program_blocks = _read_pcm_blocks(program, frames, width, channels, block_frames)
                 key_blocks = _read_pcm_blocks(key, frames, key_width, key_channels, block_frames)
                 for samples, detection in zip(program_blocks, key_blocks, strict=True):

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サイドチェインの設定変更をWAVに適用する
+
+入力WAVのフレーム番号で指定した変更点を適用し、ブロック長を変えても同じ音声になることを確認した。入力の範囲外に変更点がある場合は出力を確定しない。
+
 ## Pythonでサイドチェインの設定を変更する
 
 サンプル位置付きのイベントでしきい値とレシオを変更する。従来のDLLでイベントなしのサイドチェイン処理も試せる。

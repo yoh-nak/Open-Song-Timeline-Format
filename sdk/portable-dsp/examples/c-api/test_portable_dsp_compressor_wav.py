@@ -178,6 +178,56 @@ class CompressorWavTests(unittest.TestCase):
             self.assertEqual(audio.getparams()[:4], (2, 3, 48000, 3))
             self.assertEqual(audio.readframes(2), pcm24_bytes((4194304, -2097152, 2965821, -1482910)))
 
+    def test_sidechain_curve_is_partition_invariant_and_discoverable(self):
+        key = self.root / "key.wav"
+        self.write_source((16384, -8192) * 6)
+        self.write_source((-32768,) * 6, channels=1, path=key)
+        originals = self.source.read_bytes(), key.read_bytes()
+        plan = {"events": [{"frame": 2, "thresholdDb": -24.082399653118497, "ratio": 4},
+                           {"frame": 4, "thresholdDb": 0, "ratio": 1}]}
+        expected = (8192, -4096) * 2 + (2048, -1024) * 2 + (16384, -8192) * 2
+        outputs = []
+        for capacity in (1, 2, 3, 9):
+            self.destination = self.root / f"curve-{capacity}.wav"
+            report = self.process(sidechain=key, curve_plan=plan, block_frames=capacity)
+            self.assertEqual(report["eventCount"], 2)
+            self.read_output(self.destination, expected)
+            outputs.append(self.destination.read_bytes())
+        self.assertEqual(len(set(outputs)), 1)
+        self.assertEqual((self.source.read_bytes(), key.read_bytes()), originals)
+
+        plan_file = self.root / "curve.json"
+        plan_file.write_text(json.dumps(plan), encoding="utf-8")
+        destination = self.root / "curve-cli.wav"
+        descriptor = json.loads(subprocess.check_output(
+            [sys.executable, "-B", self.script, "--describe-sidechain-curve"], cwd=self.root))
+        self.assertEqual(descriptor["backend"]["requires"], "compressor-sidechain-curve-planar")
+        self.assertIn("curvePlan", descriptor["inputSchema"]["required"])
+        report = json.loads(subprocess.check_output(
+            [sys.executable, "-B", self.script, library_path, self.source, destination, f"--threshold-db={THRESHOLD}",
+             "--ratio", "2", "--sidechain", key, "--curve-plan", plan_file, "--block-frames", "3"], cwd=self.root))
+        self.assertEqual(set(report), set(descriptor["outputSchema"]["required"]))
+        self.assertEqual(destination.read_bytes(), outputs[0])
+
+    def test_sidechain_curve_preserves_pcm24_and_rejects_unreached_events(self):
+        key = self.root / "key.wav"
+        self.write_source(pcm24_bytes((4194304, 128) * 3), width=3)
+        self.write_source((-32768,) * 3, channels=1, path=key)
+        event = {"frame": 1, "thresholdDb": -24.082399653118497, "ratio": 4}
+        originals = self.source.read_bytes(), key.read_bytes()
+        for events in ([], [event, event], [event | {"frame": True}], [event | {"ratio": 0}],
+                       [event, event | {"frame": 3}]):
+            with self.subTest(events=events), self.assertRaises(ValueError):
+                self.process(sidechain=key, curve_plan={"events": events}, block_frames=1)
+            self.assertEqual(set(self.root.iterdir()), {self.source, key})
+        with self.assertRaisesRegex(ValueError, "requires a separate sidechain"):
+            self.process(curve_plan={"events": [event]})
+        self.process(sidechain=key, curve_plan={"events": [event]}, block_frames=2)
+        with wave.open(str(self.destination), "rb") as audio:
+            self.assertEqual(audio.getparams()[:4], (2, 3, 48000, 3))
+            self.assertEqual(audio.readframes(3), pcm24_bytes((2097152, 64, 524288, 16, 524288, 16)))
+        self.assertEqual((self.source.read_bytes(), key.read_bytes()), originals)
+
     def test_sidechain_refuses_different_clock_truncation_and_existing_output(self):
         key = self.root / "key.wav"
         self.write_source(INPUT)
@@ -228,6 +278,10 @@ class CompressorWavTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "does not expose interleaved compressor sidechain"):
             process_compressor_wav(legacy_library, self.source, self.destination, threshold_db=THRESHOLD,
                                    ratio=2, sidechain=key)
+        with self.assertRaisesRegex(RuntimeError, "does not expose the compressor sidechain curve API"):
+            process_compressor_wav(legacy_library, self.source, self.destination, threshold_db=THRESHOLD,
+                                   ratio=2, sidechain=key,
+                                   curve_plan={"events": [{"frame": 1, "thresholdDb": -24, "ratio": 4}]})
         self.assertFalse(self.destination.exists())
 
 

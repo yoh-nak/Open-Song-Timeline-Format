@@ -1113,6 +1113,22 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 Las entradas pueden combinar PCM16, PCM24 empaquetado y, desde Python 3.12, PCM con 24 bits válidos en un contenedor de 32 bits. La salida conserva la frecuencia, los canales y los cuadros del programa y escribe PCM24 en tres bytes. El resultado indica los canales y la profundidad del detector. Se requiere la capacidad `compressor-sidechain`. Una discrepancia de reloj, una biblioteca incompatible o una entrada malformada impiden publicar la salida.
 
+<a id="compress-wav-with-sidechain-curve"></a>
+<a id="apply-a-sidechain-curve-to-a-wav"></a>
+
+#### Aplicar una curva de cadena lateral a un WAV
+
+Pasa `--curve-plan` con números de fotograma absolutos del WAV de entrada. El umbral y la relación iniciales se toman de la línea de comandos. En el fotograma 2, el compresor aplica el nuevo par antes de procesar esa muestra y lo mantiene hasta el siguiente evento. Ordena los fotogramas de forma estrictamente creciente dentro del WAV. El descriptor indica la capacidad C ABI necesaria y el resultado incluye `eventCount`.
+
+```json
+{"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
+```
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --curve-plan plan.json --threshold-db=-18 --ratio 4
+python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain-curve
+```
+
 <a name="compress-wav-over-mcp"></a>
 
 <a id="compress-pcm16-wav-over-local-mcp"></a>

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2606
+[Todos los registros](PROGRESS.md) · 2601–2607
+
+<a id="サイドチェインの設定変更をwavに適用する"></a>
+## Aplicar una curva de cadena lateral a un archivo WAV
+
+El procesamiento aplica cambios en los fotogramas indicados del WAV de entrada y produce el mismo audio con distintos tamaños de bloque. Si un evento queda fuera de la entrada, no publica el destino.
 
 <a id="pythonでサイドチェインの設定を変更する"></a>
 ## Cambiar la curva de cadena lateral desde Python

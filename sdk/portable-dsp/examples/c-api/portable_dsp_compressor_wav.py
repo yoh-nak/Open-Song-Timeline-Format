@@ -2,16 +2,18 @@
 """Compress a mono or stereo PCM16 or PCM24 WAV with the standalone Portable DSP library."""
 
 import argparse
+from contextlib import contextmanager
 from functools import partial
 import json
 import operator
+from pathlib import Path
 import sys
 import wave
 
 from pcm16_wav import (DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav,
                        process_pcm16_or_pcm24_wav_with_sidechain)
-from portable_dsp_compressor import Compressor
-from portable_dsp_native import ABI_VERSION
+from portable_dsp_compressor import Compressor, CompressorCurveEvent
+from portable_dsp_native import ABI_VERSION, native_size
 
 
 _DB = {"type": "number", "minimum": -120, "maximum": 24}
@@ -20,8 +22,10 @@ _KNEE = {"type": "number", "minimum": 0, "maximum": 48}
 _TIME = {"type": "integer", "minimum": 0, "maximum": 16777216}
 
 
-def describe_compressor_wav(*, sidechain=False):
+def describe_compressor_wav(*, sidechain=False, curve=False):
     """Describe the file operation without opening a WAV or loading the native library."""
+    if curve and not sidechain:
+        raise ValueError("A WAV curve requires a separate sidechain detector.")
     descriptor = describe_pcm16_or_pcm24_wav(
         "portable_dsp_wav_sidechain_compressor" if sidechain else "portable_dsp_wav_compressor",
         ("Compress PCM16 or packed PCM24 against a separate synchronized detector WAV."
@@ -53,24 +57,110 @@ def describe_compressor_wav(*, sidechain=False):
         result["properties"].update({"detectorChannels": {"enum": [1, 2]}, "detectorSampleBits": {"enum": [16, 24]}})
         if sys.version_info >= (3, 12):
             result["properties"]["detectorContainerBits"] = {"const": 32}
+        if curve:
+            descriptor["name"] = "portable_dsp_wav_sidechain_curve"
+            descriptor["description"] = "Compress against a synchronized detector WAV with frame-addressed threshold and ratio changes."
+            descriptor["backend"]["requires"] = "compressor-sidechain-curve-planar"
+            inputs["required"].append("curvePlan")
+            inputs["properties"]["curvePlan"] = {
+                "type": "object", "required": ["events"], "additionalProperties": False,
+                "properties": {"events": {"type": "array", "minItems": 1,
+                    "description": "Order by strictly increasing frame inside the source WAV.",
+                    "items": {
+                    "type": "object", "required": ["frame", "thresholdDb", "ratio"], "additionalProperties": False,
+                    "properties": {"frame": {"type": "integer", "minimum": 0}, "thresholdDb": _DB, "ratio": _RATIO},
+                }}},
+            }
+            result["required"].append("eventCount")
+            result["properties"]["eventCount"] = {"type": "integer", "minimum": 1}
     return descriptor
+
+
+def _read_curve_events(plan):
+    if not isinstance(plan, dict) or set(plan) != {"events"} or not isinstance(plan["events"], list) or not plan["events"]:
+        raise ValueError("Expected a sidechain curve plan with a nonempty events array.")
+    events = []
+    for point in plan["events"]:
+        if not isinstance(point, dict) or set(point) != {"frame", "thresholdDb", "ratio"}:
+            raise ValueError("Each sidechain curve event requires frame, thresholdDb and ratio.")
+        if type(point["frame"]) is not int:
+            raise ValueError("Sidechain curve frames must be integers.")
+        frame = native_size(point["frame"])
+        if events and frame <= events[-1].frame_offset:
+            raise ValueError("Sidechain curve frames must be strictly increasing.")
+        threshold, ratio = point["thresholdDb"], point["ratio"]
+        if type(threshold) not in (int, float) or not -120 <= threshold <= 24:
+            raise ValueError("Sidechain curve thresholdDb must be a number between -120 and 24.")
+        if type(ratio) not in (int, float) or not 1 <= ratio <= 1000:
+            raise ValueError("Sidechain curve ratio must be a number between 1 and 1000.")
+        events.append(CompressorCurveEvent(frame, threshold, ratio))
+    return events
+
+
+class _SidechainCurveStream:
+    supports_sidechain = True
+
+    def __init__(self, compressor, channels, events):
+        self.compressor = compressor
+        self.channels = channels
+        self.events = events
+        self.position = 0
+        self.next_event = 0
+
+    def process_sidechain(self, samples, detector, *, detector_channels):
+        end = self.position + len(samples) // self.channels
+        next_event = self.next_event
+        changes = []
+        while next_event < len(self.events) and self.events[next_event].frame_offset < end:
+            event = self.events[next_event]
+            changes.append(CompressorCurveEvent(event.frame_offset - self.position, event.threshold_db, event.ratio))
+            next_event += 1
+        if changes:
+            program_planes = tuple(samples[channel::self.channels] for channel in range(self.channels))
+            detector_planes = tuple(detector[channel::detector_channels] for channel in range(detector_channels))
+            self.compressor.process_sidechain_planar(program_planes, detector_planes, events=changes)
+            for channel, plane in enumerate(program_planes):
+                samples[channel::self.channels] = plane
+        else:
+            self.compressor.process_sidechain(samples, detector, detector_channels=detector_channels)
+        self.position = end
+        self.next_event = next_event
 
 
 def process_compressor_wav(library_path, source, destination, *, threshold_db, ratio,
                            knee_db=0, attack_frames=0, release_frames=0, makeup_db=0,
-                           block_frames=DEFAULT_BLOCK_FRAMES, sidechain=None):
+                           block_frames=DEFAULT_BLOCK_FRAMES, sidechain=None, curve_plan=None):
     """Process a WAV in blocks, retaining its initial sample rate and frame count."""
     threshold_db, ratio, knee_db, makeup_db = map(float, (threshold_db, ratio, knee_db, makeup_db))
     attack_frames, release_frames = operator.index(attack_frames), operator.index(release_frames)
     prepare = partial(Compressor, library_path, threshold_db=threshold_db, ratio=ratio,
                       knee_db=knee_db, attack_frames=attack_frames, release_frames=release_frames, makeup_db=makeup_db)
-    if sidechain is None:
+    fields = {}
+    if curve_plan is not None:
+        if sidechain is None:
+            raise ValueError("A WAV curve requires a separate sidechain detector.")
+        events = _read_curve_events(curve_plan)
+
+        @contextmanager
+        def prepare_curve(*, sample_rate_hz, max_block_frames, channels):
+            with prepare(sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames, channels=channels,
+                         max_events=min(len(events), max_block_frames)) as compressor:
+                stream = _SidechainCurveStream(compressor, channels, events)
+                yield stream
+                if stream.next_event != len(events):
+                    raise ValueError("Every sidechain curve event must be inside the input WAV.")
+
+        result = process_pcm16_or_pcm24_wav_with_sidechain(
+            source, sidechain, destination, prepare=prepare_curve, block_frames=block_frames,
+        )
+        fields["eventCount"] = len(events)
+    elif sidechain is None:
         result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
     else:
         result = process_pcm16_or_pcm24_wav_with_sidechain(
             source, sidechain, destination, prepare=prepare, block_frames=block_frames,
         )
-    return result | {
+    return result | fields | {
         "thresholdDb": threshold_db, "ratio": ratio, "kneeDb": knee_db,
         "attackFrames": attack_frames, "releaseFrames": release_frames, "makeupDb": makeup_db,
     }
@@ -84,9 +174,13 @@ def main(argv=None):
     if argv == ["--describe-sidechain"]:
         print(json.dumps(describe_compressor_wav(sidechain=True)))
         return
+    if argv == ["--describe-sidechain-curve"]:
+        print(json.dumps(describe_compressor_wav(sidechain=True, curve=True)))
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor alone.")
     parser.add_argument("--describe-sidechain", action="store_true", help="Print only the sidechain JSON descriptor.")
+    parser.add_argument("--describe-sidechain-curve", action="store_true", help="Print the sidechain curve JSON descriptor.")
     parser.add_argument("library")
     parser.add_argument("source")
     parser.add_argument("destination")
@@ -98,17 +192,23 @@ def main(argv=None):
     parser.add_argument("--makeup-db", type=float, default=0)
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
     parser.add_argument("--sidechain", help="Detector WAV aligned with the input WAV")
+    parser.add_argument("--curve-plan", type=Path, help="JSON sidechain changes at absolute input sample frames")
     options = parser.parse_args(argv)
     if options.describe:
         parser.error("--describe must be used on its own")
     if options.describe_sidechain:
         parser.error("--describe-sidechain must be used on its own")
+    if options.describe_sidechain_curve:
+        parser.error("--describe-sidechain-curve must be used on its own")
     try:
+        curve_plan = json.loads(options.curve_plan.read_text(encoding="utf-8")) if options.curve_plan else None
+        if options.curve_plan and curve_plan is None:
+            raise ValueError("Expected a sidechain curve plan with a nonempty events array.")
         result = process_compressor_wav(
             options.library, options.source, options.destination, threshold_db=options.threshold_db,
             ratio=options.ratio, knee_db=options.knee_db, attack_frames=options.attack_frames,
             release_frames=options.release_frames, makeup_db=options.makeup_db, block_frames=options.block_frames,
-            sidechain=options.sidechain,
+            sidechain=options.sidechain, curve_plan=curve_plan,
         )
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")

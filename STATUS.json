@@ -1,12 +1,21 @@
 {
+  "portableDspWavSidechainCurve": {
+    "status": "frame-addressed-sidechain-wav-curve-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "c7d58bdc8a248446abedcb1202f1a17e79c60167",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor_wav.py", "sdk/portable-dsp/README.md"],
+    "verification": "The installed Windows C ABI passed all 13 compressor WAV tests and all 14 compressor binding tests. The new PCM16 fixture matched exact sample values and complete WAV bytes at block sizes 1, 2, 3 and 9, including changes exactly on block boundaries. A PCM24 fixture preserved values below PCM16 resolution. A curve event beyond the input prevented publication after staged writing, and an older DLL rejected the operation without producing output.",
+    "pending": "Hosted package checks of the WAV curve remain pending. Formal release held.",
+    "next": "Confirm hosted package checks for the new WAV curve, then review whether the existing local MCP WAV server should expose the same descriptor and validate program and detector paths before dispatch."
+  },
   "portableDspPythonCompressorCurve": {
     "status": "python-compressor-sidechain-curve-verified-with-current-and-legacy-windows-libraries",
     "branch": "develop",
     "baseCommit": "4d47a4de00876b6acaf2a33d2ecf9f93f9f8769d",
     "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
     "verification": "On Windows the compressor Python suite passed all 14 tests with the current DLL and four real older ABI 1 libraries. The WAV suite passed all 11 tests with the current library and an older library without sidechain support. The curve CLI printed the expected frame change and carry into the next block. Tests also checked failed-block atomicity, bounded event consumption, and use of older planar sidechain calls without events.",
-    "pending": "Hosted package checks for the updated Python bindings remain pending. Formal release held.",
-    "next": "Verify the installed Python example in hosted CI, then inspect sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py for passing timed sidechain changes through an existing WAV render with bounded blocks."
+    "hostedVerification": "Run 48026717774 passed the installed Python compressor tests in Linux standalone job 147341108072 and Windows package job 147341108251.",
+    "pending": "macOS package job 147341108533 is in progress. Formal release held."
   },
   "portableDspCompressorCurveCAbi": {
     "status": "additive-compressor-sidechain-curve-c-abi-verified-on-windows",

@@ -1113,6 +1113,22 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 输入可以混用 PCM16、打包 PCM24，以及由 Python 3.12 以上版本读取的 32 位容器内的有效 24 位 PCM。输出保留主信号的采样率、声道数和帧数，以三字节打包 PCM24。结果会报告检测信号的声道数和采样位深。此方式需要 `compressor-sidechain` 能力。时钟不匹配、库不支持或输入损坏时不会发布输出。
 
+<a id="compress-wav-with-sidechain-curve"></a>
+<a id="apply-a-sidechain-curve-to-a-wav"></a>
+
+#### 将侧链曲线应用于 WAV
+
+通过 `--curve-plan` 指定从输入 WAV 起点计算的绝对帧号。初始阈值和压缩比由命令行参数指定。处理第 2 帧之前，压缩器切换到新的设置并保持到下一个事件。帧号须在 WAV 范围内严格递增。描述符列出所需的 C ABI 功能，成功渲染的结果包含 `eventCount`。
+
+```json
+{"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
+```
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --curve-plan plan.json --threshold-db=-18 --ratio 4
+python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain-curve
+```
+
 <a name="compress-wav-over-mcp"></a>
 
 <a id="compress-pcm16-wav-over-local-mcp"></a>

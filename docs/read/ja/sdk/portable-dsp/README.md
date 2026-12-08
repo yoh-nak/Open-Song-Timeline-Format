@@ -1113,6 +1113,22 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 入力はPCM16とパック済みPCM24を組み合わせられます。Python 3.12以降は有効24ビットの32ビットPCMコンテナも扱えます。出力は処理対象のサンプルレート、チャンネル数、フレーム数を引き継ぎ、24ビットは3バイトに詰めて保存します。結果には検出WAVのチャンネル数とビット深度が入ります。サイドチェーンには `compressor-sidechain` 対応ライブラリが必要です。サンプルレートや長さの不一致、未対応ライブラリ、不正な入力では出力を作成しません。
 
+<a id="compress-wav-with-sidechain-curve"></a>
+<a id="apply-a-sidechain-curve-to-a-wav"></a>
+
+#### WAVにサイドチェインの設定変更を適用する
+
+`--curve-plan` に入力WAVの先頭を基準にしたフレーム番号を指定します。初期のしきい値とレシオはコマンド引数で指定します。この例では、フレーム2を処理する直前に設定が切り替わり、次の変更まで維持されます。フレーム番号はWAVの範囲内で昇順に指定します。必要なC ABI機能は記述子で確認でき、書き出し結果には `eventCount` が含まれます。
+
+```json
+{"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
+```
+
+```sh
+python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --curve-plan plan.json --threshold-db=-18 --ratio 4
+python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain-curve
+```
+
 <a name="compress-wav-over-mcp"></a>
 
 <a id="compress-pcm16-wav-over-local-mcp"></a>

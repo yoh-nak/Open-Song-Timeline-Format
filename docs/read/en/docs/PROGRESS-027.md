@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2606
+[All entries](PROGRESS.md) · 2601–2607
+
+<a id="サイドチェインの設定変更をwavに適用する"></a>
+## Apply a sidechain curve to a WAV file
+
+The renderer applies changes at the specified input WAV frames and produces identical audio with different block sizes. It leaves the destination unpublished if an event lies outside the input.
 
 <a id="pythonでサイドチェインの設定を変更する"></a>
 ## Change a sidechain curve from Python
