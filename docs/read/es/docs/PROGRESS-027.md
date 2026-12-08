@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2688
+[Todos los registros](PROGRESS.md) · 2601–2689
+
+<a id="起動後に変わった能力で編集を要求しない場合を検証"></a>
+## Comprobar cuándo un cambio de capacidades en ejecución impide solicitar una edición
+
+Los hosts rechazan que una herramienta retire un requisito anunciado del host o añada una revisión no anunciada. Si la herramienta añade un requisito que el host no puede cumplir, se omite la edición. La prueba conserva ambas declaraciones y comprueba el proyecto y el historial de deshacer.
 
 <a id="選択した編集に対応するtoolだけを起動"></a>
 ## Iniciar solo las herramientas compatibles con la edición seleccionada

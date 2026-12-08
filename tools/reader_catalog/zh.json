@@ -1,4 +1,7 @@
 {
+  "The same test probes three live offers after a valid prelaunch match. Removing a required host feature or adding an unadvertised revision returns capability-mismatch. Adding a requirement the host cannot meet returns unavailable. Both hosts retain both capability records and send only describe in all three cases.": "同一测试还覆盖预启动声明匹配后收到的三种实际声明。取消宿主必备功能或加入未声明的修订版，均返回 capability-mismatch。加入宿主无法满足的要求，则返回 unavailable。三种情况下，两种宿主都保留两份能力声明，并且只发送 describe。",
+  "Toolが事前に必須としたホスト機能を取り下げる場合と、未宣言のリビジョンを加える場合を拒否する。Toolが必要条件を追加できる場合でも、ホストがその条件を満たさなければ編集を求めない。両方の能力宣言を保持し、プロジェクトとUndo履歴を照合する。": "宿主拒绝工具撤回预先声明的宿主要求或添加未声明的修订版。工具可以添加要求，但当宿主无法满足该要求时，宿主不会请求编辑。测试保留两份能力声明并核对项目及撤销历史。",
+  "起動後に変わった能力で編集を要求しない場合を検証": "验证何时因工具启动后能力变化而停止请求编辑",
   "A valid prelaunch offer must still match the selected operation and target at revision 1 and require only available host features. An incompatible offer returns prelaunch-unavailable and retains the advertised bytes without starting the Tool. The host checks runtime compatibility again before requesting a proposal.": "有效的预启动声明还须在修订版 1 中匹配选定的操作与目标，且只要求宿主已有的功能。如果不兼容，宿主返回 prelaunch-unavailable，保留声明的原始字节并保持工具未启动。请求编辑提案之前，宿主会再次检查运行时兼容性。",
   "参考ホストは起動前に共通リビジョン、操作、対象、必要なホスト機能を照合する。起動後は同じ条件で実行時の能力を確認してから編集を要求する。": "参考宿主在启动前检查共同修订版、操作、目标和所需宿主功能，并在请求编辑前按相同条件核对实际运行能力。",
   "選択した編集に対応するToolだけを起動": "只启动支持所选编辑的工具",

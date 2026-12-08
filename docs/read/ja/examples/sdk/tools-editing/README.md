@@ -1206,6 +1206,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 正常な事前宣言でも、リビジョン1で選択中の操作と対象が一致し、必要なホスト機能が利用できることが条件となる。対応しない場合は prelaunch-unavailable を返し、Toolを起動せずに宣言の元のバイト列を保持する。提案を要求する前に実行時の能力も照合する。
 
+同じ試験では、事前照合を通過した後の3種類の応答を確認する。必須ホスト機能の取り下げと未宣言リビジョンの追加では capability-mismatch を返す。ホストが満たせない条件を追加した場合は unavailable を返す。3種類とも両ホストが2つの能力宣言を保持し、describe だけを送る。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

@@ -1,4 +1,14 @@
 {
+  "toolsEditingLiveRequirementEvidence": {
+    "status": "live-required-feature-and-revision-changes-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "52e4f486476a81797b9734665e25baaf5a1a7e71",
+    "source": ["examples/sdk/tools-editing/test_advertised_host_gate.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Twelve Windows outcomes covered removal of an advertised host requirement, addition of an unadvertised revision, and an additional requirement that the host cannot fulfill. Both reference hosts used only describe, preserved exact advertised and live bytes, wrote no request or proposal, and retained the project and Undo for standalone Core and OSTFP. Both positive narrowing fixtures, the 28 prelaunch refusals and seven offline checks passed.",
+    "documentation": "Four-language Editing Profile reference example and progress record describe the new runtime probes.",
+    "pending": "Hosted verification of the new probes and independent DAW integration remain pending. Formal release held.",
+    "next": "Check the standard-I/O matrix step for prelaunch refusals, live capability changes and compatible narrowing."
+  },
   "toolsEditingPrelaunchSelection": {
     "status": "valid-but-incompatible-editing-offers-filtered-before-launch-on-windows",
     "branch": "develop",
@@ -9,7 +19,7 @@
     ],
     "verification": "Both Windows reference hosts withheld launch for 16 valid but incompatible offers across standalone Core and OSTFP. The cases covered a missing shared revision, operation, target or host feature. Each retained the exact advertised bytes and kept project bytes and Undo unchanged. Twelve invalid-offer cases, the compatible narrowing edit and Undo, seven offline preflight tests, and 66 paired cases with evidence replay passed. The API index and 616 reader pages passed.",
     "documentation": "Four-language Editing Profile guide and generated API references explain or link the updated reference behavior.",
-    "pending": "Hosted verification of this milestone and independent DAW integration remain pending. Formal release held.",
+    "pending": "Run 48112838930 passed the prelaunch selection, live capture and local artifact replay steps on Windows and Ubuntu. macOS was queued. Independent DAW integration remains pending. Formal release held.",
     "next": "Check the standard-I/O matrix step that rejects invalid or incompatible prelaunch offers and verifies compatible narrowing."
   },
   "toolsEditingPrelaunchValidation": {

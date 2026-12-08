@@ -1159,6 +1159,8 @@ The reference hosts read at most 65,537 bytes from an advertised capability file
 
 A valid prelaunch offer must still match the selected operation and target at revision 1 and require only available host features. An incompatible offer returns prelaunch-unavailable and retains the advertised bytes without starting the Tool. The host checks runtime compatibility again before requesting a proposal.
 
+The same test probes three live offers after a valid prelaunch match. Removing a required host feature or adding an unadvertised revision returns capability-mismatch. Adding a requirement the host cannot meet returns unavailable. Both hosts retain both capability records and send only describe in all three cases.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

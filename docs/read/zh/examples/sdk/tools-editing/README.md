@@ -1206,6 +1206,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 有效的预启动声明还须在修订版 1 中匹配选定的操作与目标，且只要求宿主已有的功能。如果不兼容，宿主返回 prelaunch-unavailable，保留声明的原始字节并保持工具未启动。请求编辑提案之前，宿主会再次检查运行时兼容性。
 
+同一测试还覆盖预启动声明匹配后收到的三种实际声明。取消宿主必备功能或加入未声明的修订版，均返回 capability-mismatch。加入宿主无法满足的要求，则返回 unavailable。三种情况下，两种宿主都保留两份能力声明，并且只发送 describe。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

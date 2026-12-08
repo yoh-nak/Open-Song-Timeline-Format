@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2688
+[All entries](PROGRESS.md) · 2601–2689
+
+<a id="起動後に変わった能力で編集を要求しない場合を検証"></a>
+## Verify when a change to live capabilities prevents an edit request
+
+Hosts reject a Tool that drops an advertised host requirement or adds an unadvertised revision. A Tool may add a requirement, but the host withholds the edit when that requirement is unavailable. The test preserves both capability descriptions and checks the project and Undo history.
 
 <a id="選択した編集に対応するtoolだけを起動"></a>
 ## Launch only a Tool that supports the selected edit

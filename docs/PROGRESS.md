@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 起動後に変わった能力で編集を要求しない場合を検証
+
+Toolが事前に必須としたホスト機能を取り下げる場合と、未宣言のリビジョンを加える場合を拒否する。Toolが必要条件を追加できる場合でも、ホストがその条件を満たさなければ編集を求めない。両方の能力宣言を保持し、プロジェクトとUndo履歴を照合する。
+
 ## 選択した編集に対応するToolだけを起動
 
 参考ホストは起動前に共通リビジョン、操作、対象、必要なホスト機能を照合する。起動後は同じ条件で実行時の能力を確認してから編集を要求する。

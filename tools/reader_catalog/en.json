@@ -1,4 +1,6 @@
 {
+  "Toolが事前に必須としたホスト機能を取り下げる場合と、未宣言のリビジョンを加える場合を拒否する。Toolが必要条件を追加できる場合でも、ホストがその条件を満たさなければ編集を求めない。両方の能力宣言を保持し、プロジェクトとUndo履歴を照合する。": "Hosts reject a Tool that drops an advertised host requirement or adds an unadvertised revision. A Tool may add a requirement, but the host withholds the edit when that requirement is unavailable. The test preserves both capability descriptions and checks the project and Undo history.",
+  "起動後に変わった能力で編集を要求しない場合を検証": "Verify when a change to live capabilities prevents an edit request",
   "参考ホストは起動前に共通リビジョン、操作、対象、必要なホスト機能を照合する。起動後は同じ条件で実行時の能力を確認してから編集を要求する。": "The reference hosts check the shared revision, operation, target and required host features before launch. They use the same conditions to check live capabilities before requesting an edit.",
   "選択した編集に対応するToolだけを起動": "Launch only a Tool that supports the selected edit",
   "不正な事前の能力宣言をTool起動前に拒否": "Reject invalid capability declarations before starting the Tool",

@@ -1206,6 +1206,8 @@ Los hosts de referencia leen como máximo 65 537 bytes del archivo de capacidade
 
 Una oferta válida debe admitir la operación y el objetivo seleccionados en la revisión 1 y requerir únicamente funciones disponibles en el host. Una oferta incompatible devuelve prelaunch-unavailable y conserva los bytes anunciados sin iniciar la herramienta. El host vuelve a comprobar la compatibilidad en ejecución antes de solicitar una propuesta.
 
+La misma prueba comprueba tres respuestas en ejecución tras una oferta previa compatible. Eliminar una función obligatoria del host o añadir una revisión no anunciada devuelve capability-mismatch. Añadir un requisito que el host no puede cumplir devuelve unavailable. En los tres casos, ambos hosts conservan las dos declaraciones y solo envían describe.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 
