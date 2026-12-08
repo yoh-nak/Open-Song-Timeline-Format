@@ -531,6 +531,21 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-fades.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-fades.wav
 ```
 
+<a id="stop-at-the-earlier-native-clip-endpoint"></a>
+
+### タイムラインと素材のうち先に終わる位置で止める
+
+ネイティブクリップは素材の元の速度で再生します。WAVは、保存されたタイムラインの終点と、素材の切り出し範囲の終点のうち、先に来る位置で終わります。指定した区間が素材の終わりを越える場合も同じ位置で止まります。フェードは元のクリップの位置を基準に評価します。処理結果には実際の出力終点、保存されたクリップ終点、素材の切り出し範囲の終点をそれぞれ返します。
+
+| 先に来る終点 | 出力フレーム数 | サンプル |
+| --- | ---: | --- |
+| タイムライン | 696 | [OSTFP](../examples/sdk/portable-gain-region-short-timeline.ostfp) |
+| 素材の切り出し範囲 | 750 | [OSTFP](../examples/sdk/portable-gain-region-short-crop.ostfp) |
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-short-crop.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 21 23 --library SHARED_LIBRARY --output-wav recording-to-source-end.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

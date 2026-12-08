@@ -1,4 +1,6 @@
 {
+  "タイムラインが先に終わるクリップを696フレーム、素材の切り出し範囲が先に終わるクリップを750フレーム書き出した。両方を独立計算と照合し、区間が素材の終点をまたぐ場合も同じ位置で止まることを確認した。": "Exported 696 frames when the timeline ended first and 750 when the source crop ended first. Both were checked against an independent calculation. A selection crossing the source boundary stopped at the same frame.",
+  "ネイティブクリップを先に来る終点まで書き出す": "Export the native clip up to its earlier endpoint",
   "元のクリップのTickを使い、フェードインとフェードアウトをデバイス処理前に適用した。テンポ変更を含む375フレームを独立計算と照合し、両方のフェードの途中を含む225フレームの書き出しも全体の同じ範囲と一致した。": "Applied the saved fades before device processing using the original clip's Tick positions. An independent calculation covered all 375 frames across a tempo change. A 225-frame export that starts and ends inside the fades matched the same interval of the full render.",
   "録音クリップの区間書き出しで元のフェードを維持する": "Preserve the original fades when exporting part of a clip",
   "保存されたクリップの +6.02 dB をトラックのデバイスより先に適用した。途中でPCMの上限を超える信号も浮動小数点で処理し、最後にWAVへ変換した。225フレームの区間書き出しは全体の同じ部分と一致した。": "Applied the saved +6.02 dB clip gain before the track device. Samples exceeding the PCM range stayed in floating point until export to WAV. The 225-frame selection matched the same part of the full render.",

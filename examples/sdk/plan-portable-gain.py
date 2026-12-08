@@ -69,6 +69,10 @@ def open_gain_project(archive):
     return project
 
 
+def exact_frame(position):
+    return Fraction(int(position.numerator), int(position.denominator))
+
+
 def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, placement=None):
     if type(start_tick) is not int or type(end_tick) is not int or not 0 <= start_tick < end_tick:
         raise ValueError("Expected a nonnegative, half-open Source Tick interval.")
@@ -144,10 +148,16 @@ def compile_gain_plan(project, lane_id, start_tick, end_tick, *, track_id=None, 
     ticks = sorted(boundaries)
     clock = read_core_source_frame_positions(score, ticks,
                                               graph["sampleRateHz"], LIMITS.max_expanded_bytes, 100000)
-    exact = [Fraction(int(row.numerator), int(row.denominator)) for row in clock]
+    exact = [exact_frame(row) for row in clock]
     origin = exact[0] if placement is None else ceil(exact[0])
-    frames = round(exact[-1] - origin) if placement is None else ceil(exact[-1]) - origin
-    if not frames:
+    if placement is None:
+        frames = round(exact[-1] - origin)
+    else:
+        crop_end = exact_frame(placement.start) + placement.source_frame_count
+        frames = ceil(min(exact[-1], crop_end)) - origin
+        if frames <= 0:
+            raise ValueError("The selected Audio Region interval contains no native source frames.")
+    if frames == 0:
         raise ValueError("The selected interval is shorter than one rounded audio frame.")
     events = []
     if linear:
@@ -190,7 +200,7 @@ def audio_region_level(score, placement, plan):
         change["at"] for change in json.loads(score)["timeline"]["tempoChanges"] if start < change["at"] < end
     )})
     clock = read_core_source_frame_positions(score, ticks, plan["sampleRateHz"], LIMITS.max_expanded_bytes, 100000)
-    exact = [Fraction(int(row.numerator), int(row.denominator)) for row in clock]
+    exact = [exact_frame(row) for row in clock]
     levels = [min(Fraction(1), Fraction(tick - start, fade_in) if fade_in else Fraction(1),
                   Fraction(end - tick, fade_out) if fade_out else Fraction(1)) for tick in ticks]
     boundaries = [ceil(frame) for frame in exact[:-1]]
@@ -250,10 +260,7 @@ def write_region_gain(asset, placement, phase, source_offset, timeline_start, le
 def render_audio_region_gain(archive, lane_id, region_id, library, destination, *, source_ticks=None):
     project = open_gain_project(archive)
     placement = project.inspect_native_audio_region_placement(region_id, 100000)
-    clip_start, clip_end = (Fraction(int(point.numerator), int(point.denominator))
-                           for point in (placement.start, placement.end))
-    if clip_end - clip_start != placement.source_frame_count:
-        raise ValueError("Expected native Audio Region placement matching the saved crop length.")
+    clip_start, clip_end = exact_frame(placement.start), exact_frame(placement.end)
     start_tick, end_tick = placement.start.source_tick, placement.end.source_tick
     start, end = clip_start, clip_end
     if source_ticks is not None:
@@ -263,17 +270,21 @@ def render_audio_region_gain(archive, lane_id, region_id, library, destination, 
         start_tick, end_tick = first, last
         bounds = read_core_source_frame_positions(project.score.original.copy_bytes(), (first, last),
                                                   placement.sample_rate_hz, LIMITS.max_expanded_bytes, 100000)
-        start, end = (Fraction(int(point.numerator), int(point.denominator)) for point in bounds)
+        start, end = map(exact_frame, bounds)
     plan = compile_gain_plan(project, lane_id, start_tick, end_tick, placement=placement)
     asset = project.resolve_resource(placement.document_path, "productionAsset", placement.source_asset_id)
     source_offset = ceil(start) - ceil(clip_start)
     phase = ceil(clip_start) - clip_start
     level = audio_region_level(project.score.original.copy_bytes(), placement, plan)
     result = write_region_gain(asset, placement, phase, source_offset, ceil(start), level, library, destination, plan)
+    crop_end = clip_start + placement.source_frame_count
+    audible_end = min(end, crop_end)
     return {"audioRegionId": region_id, "channelId": placement.channel_id, "sourceAssetId": placement.source_asset_id,
             "sourceStartFrame": placement.source_start_frame,
             "renderSourceStartFrame": placement.source_start_frame + source_offset, "timelineStartFrame": ceil(start),
-            "timelineEndFrame": ceil(end), "exactTimelineStartFrame": str(start), "exactTimelineEndFrame": str(end),
+            "timelineEndFrame": ceil(audible_end), "exactTimelineStartFrame": str(start),
+            "exactTimelineEndFrame": str(audible_end), "exactRegionEndFrame": str(clip_end),
+            "exactSourceCropEndFrame": str(crop_end),
             "sourceInterpolationPhase": str(phase), "gainPlan": plan, "audioResult": result}
 
 

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2557
+[Todos los registros](PROGRESS.md) · 2501–2558
+
+<a id="ネイティブクリップを先に来る終点まで書き出す"></a>
+## Exportar el clip nativo hasta su primer extremo
+
+Se exportaron 696 fotogramas cuando la línea de tiempo terminó antes y 750 cuando el recorte terminó primero. Ambos se comprobaron mediante un cálculo independiente. Una selección que cruzaba el límite de la fuente se detuvo en el mismo fotograma.
 
 <a id="録音クリップの区間書き出しで元のフェードを維持する"></a>
 ## Conservar los fundidos al exportar parte de un clip

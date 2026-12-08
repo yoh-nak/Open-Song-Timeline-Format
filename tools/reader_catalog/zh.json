@@ -1,4 +1,8 @@
 {
+  "Stop at the earlier clip or source endpoint": "在片段或素材较早结束的位置停止",
+  "The native clip export ends at the earlier of the timeline boundary and the end of the saved source crop. The receipt reports both boundaries and the actual exported end.": "原生片段在时间线与已保存素材裁剪中较早到达的结束位置停止导出。结果同时提供这两个边界和实际导出的结束位置。",
+  "タイムラインが先に終わるクリップを696フレーム、素材の切り出し範囲が先に終わるクリップを750フレーム書き出した。両方を独立計算と照合し、区間が素材の終点をまたぐ場合も同じ位置で止まることを確認した。": "时间线先结束时导出 696 帧，素材裁剪先结束时导出 750 帧。两种情况均通过独立计算核对。选区跨越素材结束位置时也在同一帧停止。",
+  "ネイティブクリップを先に来る終点まで書き出す": "将原生片段导出至最先到达的结束位置",
   "Keep the original fades when exporting a selection": "导出选区时保留原始淡化",
   "Saved clip fades use a linear amplitude envelope on the original clip's Source Tick clock. A selected export retains the same fade levels, including when the original fade crosses a tempo change.": "已保存的淡化在原片段的 Source Tick 时钟上采用线性幅度包络。即使原始淡化跨越速度变化，部分导出也保留相同的淡化电平。",
   "元のクリップのTickを使い、フェードインとフェードアウトをデバイス処理前に適用した。テンポ変更を含む375フレームを独立計算と照合し、両方のフェードの途中を含む225フレームの書き出しも全体の同じ範囲と一致した。": "在设备处理前按原片段的 Tick 应用淡入和淡出。跨越速度变化的全部 375 帧均与独立计算核对。起止均位于原淡化期间的 225 帧导出与完整渲染的对应区间一致。",

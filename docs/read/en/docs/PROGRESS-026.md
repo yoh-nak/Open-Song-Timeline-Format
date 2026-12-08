@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2557
+[All entries](PROGRESS.md) · 2501–2558
+
+<a id="ネイティブクリップを先に来る終点まで書き出す"></a>
+## Export the native clip up to its earlier endpoint
+
+Exported 696 frames when the timeline ended first and 750 when the source crop ended first. Both were checked against an independent calculation. A selection crossing the source boundary stopped at the same frame.
 
 <a id="録音クリップの区間書き出しで元のフェードを維持する"></a>
 ## Preserve the original fades when exporting part of a clip

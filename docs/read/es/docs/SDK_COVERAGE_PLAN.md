@@ -665,6 +665,8 @@ En el ejemplo de Audio Region, la ganancia guardada del clip se aplica antes de 
 
 Los fundidos guardados usan una curva lineal de amplitud en los Source Ticks del clip original. Una exportación parcial conserva sus niveles incluso si el fundido atraviesa un cambio de tempo. [Conservar los fundidos al exportar una selección](../../../MUSIC_GENERATION_ENGINE.es.md#keep-clip-fades-when-exporting-a-selection)
 
+La exportación de un clip nativo se detiene en el primer extremo entre la línea de tiempo y el recorte guardado de la fuente. El resultado indica ambos límites y el final real de la exportación. [Detenerse en el primero de los dos extremos](../../../MUSIC_GENERATION_ENGINE.es.md#stop-at-the-earlier-native-clip-endpoint)
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

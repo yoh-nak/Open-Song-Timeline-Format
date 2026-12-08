@@ -521,6 +521,21 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-fades.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-fades.wav
 ```
 
+<a id="stop-at-the-earlier-native-clip-endpoint"></a>
+
+### Stop at the earlier clip or source endpoint
+
+A native clip plays at the recording's original rate. The WAV stops at the earlier of the saved timeline end and the end of the bound source crop. A selection extending beyond the crop stops at the same boundary. The saved fade stays anchored to the original clip. The receipt reports the actual end, the declared clip end and the source crop end separately.
+
+| Earlier endpoint | Exported frames | Example |
+| --- | ---: | --- |
+| Timeline ends first | 696 | [OSTFP](../examples/sdk/portable-gain-region-short-timeline.ostfp) |
+| Source crop ends first | 750 | [OSTFP](../examples/sdk/portable-gain-region-short-crop.ostfp) |
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-short-crop.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 21 23 --library SHARED_LIBRARY --output-wav recording-to-source-end.wav
+```
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

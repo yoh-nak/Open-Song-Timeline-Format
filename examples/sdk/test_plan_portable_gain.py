@@ -68,6 +68,10 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         if fades is not None:
             manifest["projectId"] = "portable-gain-region-fades"
             manifest["title"] = "Saved clip fades and a Portable DSP track gain ramp"
+        if not tempo_change and region_ticks != 14:
+            side = "short-timeline" if region_ticks < 14 else "short-crop"
+            manifest["projectId"] = f"portable-gain-region-{side}"
+            manifest["title"] = f"Native clip with a {side.replace('-', ' ')}"
         production["channels"][0]["deviceIds"] = []
         source_path, source_id = "assets/recording.wav", "recording"
         crop_start, crop_count = 3, 375 if tempo_change else 750
@@ -369,13 +373,9 @@ def check_audio_region_gain(library, directory, lane):
                        for sample, raw in zip((left, right), signal, strict=True))
 
     refused_path = directory / "wrong-recording.wav"
-    wrong_duration = directory / "wrong-duration.ostfp"
-    wrong_duration.write_bytes(make_fixture(region_start=8, region_ticks=13))
-    for source, region, error in ((project, "other-track-clip", b"must belong to the Audio Region's channel"),
-                                  (wrong_duration, "recording-track-clip", b"matching the saved crop length")):
-        refused = subprocess.run(command(source, refused_path, region), capture_output=True, timeout=35)
-        assert refused.returncode and error in refused.stderr, refused
-        assert not refused_path.exists()
+    refused = subprocess.run(command(project, refused_path, "other-track-clip"), capture_output=True, timeout=35)
+    assert refused.returncode and b"must belong to the Audio Region's channel" in refused.stderr, refused
+    assert not refused_path.exists()
     assert project.read_bytes() == original and fractional.read_bytes() == fractional_original
     print("The native Audio Region rendered 750 PCM16 frames from source frame 3 and switched gain at timeline frame 750.")
     print("Fractional placement used phase 3/7 at frame 429 and held the crop's final sample. PCM16 steps and ramps and PCM24 steps matched an independent calculation.")
@@ -504,6 +504,43 @@ def check_audio_region_gain(library, directory, lane):
     assert refused.returncode and b"fade" in refused.stderr.lower(), refused
     assert not refused_path.exists() and faded.read_bytes() == faded_original
     print("The original Tick fades matched all 375 frames, including the tempo change and the 225-frame subrange.")
+
+    for side, ticks, frames, region_end, audible_end in (
+        ("short-timeline", 13, 696, "1125", "1125"), ("short-crop", 15, 750, "8625/7", "8250/7"),
+    ):
+        package = HERE / f"portable-gain-region-{side}.ostfp"
+        original = package.read_bytes()
+        assert original == make_fixture(region_start=8, region_ticks=ticks, fades=(4, 3))
+        whole = directory / f"clip-{side}.wav"
+        receipt = json.loads(subprocess.check_output(command(package, whole, "recording-track-clip"), timeout=35))
+        assert (receipt["timelineStartFrame"], receipt["timelineEndFrame"]) == (429, 429 + frames)
+        assert receipt["exactRegionEndFrame"] == region_end and receipt["exactTimelineEndFrame"] == audible_end
+        assert receipt["exactSourceCropEndFrame"] == "8250/7"
+        with wave.open(str(whole), "rb") as wav:
+            assert wav.getparams()[:4] == (2, 2, 48000, frames)
+            full_samples = unpack(f"={2 * frames}h", wav.readframes(frames))
+        for frame in range(frames):
+            tick = Fraction((429 + frame) * 7, 375)
+            fade = min((tick - 8) / 4, 1, (8 + ticks - tick) / 3)
+            gain = Fraction(1, 4) if tick < 14 else 1 if tick < 21 else Fraction(5, 8)
+            source = frame + (Fraction(3, 7) if frame < 749 else 0)
+            expected = ((4096 + 7 * source) * gain * fade, (-8192 + 14 * source) * gain * fade)
+            assert all(abs(sample - value) <= Fraction(1001, 2000) for sample, value in
+                       zip(full_samples[2 * frame:2 * frame + 2], expected, strict=True))
+        if side == "short-crop":
+            selected = directory / "clip-up-to-crop-end.wav"
+            request = command(package, selected, "recording-track-clip")
+            clipped = json.loads(subprocess.check_output([*request, "--source-ticks", "21", "23"], timeout=35))
+            assert clipped["exactTimelineEndFrame"] == "8250/7"
+            with wave.open(str(selected), "rb") as wav:
+                assert wav.getparams()[:4] == (2, 2, 48000, 54)
+                assert unpack("=108h", wav.readframes(54)) == full_samples[-108:]
+            request = command(package, refused_path, "recording-track-clip")
+            refused = subprocess.run([*request, "--source-ticks", "22", "23"], capture_output=True, timeout=35)
+            assert refused.returncode and b"contains no native source frames" in refused.stderr, refused
+            assert not refused_path.exists()
+        assert package.read_bytes() == original
+    print("Native clips stopped at 696 frames on the shorter timeline and at 750 on the shorter crop, with original fades.")
 
 
 def check(library, inspector):

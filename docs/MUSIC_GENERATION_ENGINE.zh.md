@@ -498,6 +498,21 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-fades.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-fades.wav
 ```
 
+<a id="stop-at-the-earlier-native-clip-endpoint"></a>
+
+### 在片段或素材较早结束的位置停止
+
+原生片段按录音原速播放。WAV 在已保存时间线的结束位置与绑定素材裁剪的结束位置之间，取较早者停止。选区超出素材时也在同一位置停止。淡化仍以原片段为基准。结果分别提供实际输出结束位置、声明的片段结束位置以及素材裁剪的结束位置。
+
+| 先到达的结束位置 | 导出帧数 | 示例 |
+| --- | ---: | --- |
+| 时间线 | 696 | [OSTFP](../examples/sdk/portable-gain-region-short-timeline.ostfp) |
+| 素材裁剪 | 750 | [OSTFP](../examples/sdk/portable-gain-region-short-crop.ostfp) |
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-short-crop.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 21 23 --library SHARED_LIBRARY --output-wav recording-to-source-end.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

@@ -498,6 +498,21 @@ flowchart LR
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-fades.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 3 8 --library SHARED_LIBRARY --output-wav recording-fades.wav
 ```
 
+<a id="stop-at-the-earlier-native-clip-endpoint"></a>
+
+### Detenerse en el primero de los dos extremos
+
+Un clip nativo se reproduce a la velocidad de la grabación. El WAV se detiene en el primer extremo entre la línea de tiempo guardada y el recorte de la fuente vinculada. Una selección que se prolonga más allá de la fuente se detiene en el mismo límite. Los fundidos conservan su posición en el clip original. El resultado informa por separado del final exportado, el final declarado del clip y el final del recorte.
+
+| Primer extremo | Fotogramas exportados | Ejemplo |
+| --- | ---: | --- |
+| Línea de tiempo | 696 | [OSTFP](../examples/sdk/portable-gain-region-short-timeline.ostfp) |
+| Recorte de la fuente | 750 | [OSTFP](../examples/sdk/portable-gain-region-short-crop.ostfp) |
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-region-short-crop.ostfp lead-gain-envelope --audio-region-id recording-track-clip --source-ticks 21 23 --library SHARED_LIBRARY --output-wav recording-to-source-end.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

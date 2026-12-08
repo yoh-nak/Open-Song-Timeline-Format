@@ -1,4 +1,14 @@
 {
+  "savedPortableGainAudioRegionEndpoints": {
+    "status": "native-clip-ends-at-the-first-saved-boundary-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "554a96d5c984f9962b95e0d0e8576a811040fa40",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-region-short-timeline.ostfp", "examples/sdk/portable-gain-region-short-crop.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows verified 696 stereo PCM16 frames when the saved timeline ended first and 750 frames when the saved source crop ended first. The independent calculation checked the original Tick fades and source phase, including the final audible sample. A selection crossing the source end matched the last 54 frames of the whole render. A selection after the source crop produced no WAV. JavaScript CLI validation returned zero diagnostics for both fixtures.",
+    "priorCI": "The six Portable DSP standalone, WAV and distribution jobs in run 47980116577 were in progress at the recorded checkpoint.",
+    "pending": "Hosted endpoint checks are pending. This remains a native single-clip reference export. Formal release held.",
+    "next": "Verify hosted checks. Then extend the example to mix two ordinary overlapping native Audio Regions on the same saved Audio Track before its Portable DSP gain device, preserving gaps and each clip's own source endpoints and fades. Review the existing native overlap and detector references before choosing shared helpers."
+  },
   "savedPortableGainAudioRegionFades": {
     "status": "native-clip-fades-preserve-original-tick-envelope-verified-on-windows",
     "branch": "develop",

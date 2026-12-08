@@ -1,4 +1,6 @@
 {
+  "Stop at the earlier clip or source endpoint": "タイムラインと素材のうち先に終わる位置で止める",
+  "The native clip export ends at the earlier of the timeline boundary and the end of the saved source crop. The receipt reports both boundaries and the actual exported end.": "ネイティブクリップの書き出しは、タイムラインの終点と保存された素材の切り出し範囲の終点のうち、先に来る位置で終わる。処理結果は両方の境界と実際の出力終点を返す。",
   "Keep the original fades when exporting a selection": "区間を書き出しても元のフェードを維持する",
   "Saved clip fades use a linear amplitude envelope on the original clip's Source Tick clock. A selected export retains the same fade levels, including when the original fade crosses a tempo change.": "保存済みフェードは、元のクリップのSource Tickに沿って振幅が直線的に変化する形で処理する。テンポ変更をまたぐ場合も、区間書き出しのフェードのレベルは全体を書き出した場合と一致する。",
   "The Audio Region example applies the saved clip gain before its device gain lane. Intermediate samples remain floating point through both stages.": "Audio Regionの例では、保存されたクリップゲインをデバイスのゲインレーンより先に適用する。2段の処理の途中もサンプル値を浮動小数点で保持する。",
