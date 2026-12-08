@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2501–2573
+[全部记录](PROGRESS.md) · 2501–2574
+
+<a id="production-sessionのミックスをライブラリなしで書き出す"></a>
+## 无需共享库即可导出 Production Session 混音
+
+所选路径没有设备时，试听无需加载 Portable DSP 共享库，即可应用已保存的片段和混音设置导出 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md)
 
 <a id="デバイスのないトラックをミックスに加える"></a>
 ## 将无设备轨道加入混音

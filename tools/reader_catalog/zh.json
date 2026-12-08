@@ -1,4 +1,8 @@
 {
+  "Device-free routes can also be previewed from a Production Session and audio assets without a Portable DSP document or shared library. A selected gain device requires a library before any output is opened.": "无设备路由可直接使用 Production Session 和音频素材试听，无需 Portable DSP 文档或共享库。选用增益设备时，打开输出文件前必须提供共享库。",
+  "Production-only example": "仅含 Production Session 的示例",
+  "Production Sessionのミックスをライブラリなしで書き出す": "无需共享库即可导出 Production Session 混音",
+  "選んだ経路にデバイスがなければ、Portable DSPの共有ライブラリを読み込まずに、保存済みのクリップとミキサー設定を反映したWAVを書き出せる。": "所选路径没有设备时，试听无需加载 Portable DSP 共享库，即可应用已保存的片段和混音设置导出 WAV。",
   "Device-free track example": "无设备轨道示例",
   "Select a device-free mono or stereo Audio Track with": "对于没有设备的单声道或立体声音频轨，用",
   "for the source WAV rate. The preview preserves saved clip and mixer controls and can mix native and processed tracks on the same frame grid.": "指定源 WAV 采样率。试听保留已保存的片段及混音设置，并可在同一帧网格上合计原生轨道和处理后的轨道。",

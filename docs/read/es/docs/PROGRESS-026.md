@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2573
+[Todos los registros](PROGRESS.md) · 2501–2574
+
+<a id="production-sessionのミックスをライブラリなしで書き出す"></a>
+## Exportar la mezcla de una Production Session sin biblioteca
+
+Cuando las rutas seleccionadas no tienen dispositivos, la escucha exporta un WAV con los ajustes de clip y mezclador guardados sin cargar una biblioteca Portable DSP. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="デバイスのないトラックをミックスに加える"></a>
 ## Incluir una pista sin dispositivos en la mezcla

@@ -697,6 +697,8 @@ Use `--master-track-source` to include the saved post-fader direct output of an 
 
 Select a device-free mono or stereo Audio Track with `-` in place of a gain lane and supply `--native-sample-rate` for the source WAV rate. The preview preserves saved clip and mixer controls and can mix native and processed tracks on the same frame grid. [Device-free track example](../../../../examples/sdk/portable-gain-master-native-track.ostfp)
 
+Device-free routes can also be previewed from a Production Session and audio assets without a Portable DSP document or shared library. A selected gain device requires a library before any output is opened. [Production-only example](../../../../examples/sdk/portable-gain-production-only.ostfp)
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

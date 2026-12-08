@@ -1,4 +1,14 @@
 {
+  "savedProductionOnlyAudioPreview": {
+    "status": "production-only-device-free-mix-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "abe709c336a813b4bb24529b80796febf8619632",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-production-only.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "Windows compared 4275 stereo PCM24 master frames from a Production-only OSTFP against separate track and Bus WAVs with independently evaluated master controls. Supplying a nonexistent library path produced identical bytes, confirming that no library was loaded. Processing paths that required a device rejected an omitted library before overwriting a file. The package bytes stayed exact, the guide command rendered, and the JavaScript validator reported zero diagnostics.",
+    "priorCI": "Run 47993391426 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. Device-free routes remain on their shared native frame grid. Formal release held.",
+    "next": "Add explicit master-route inventory for this preview so a developer can see which saved direct outputs, Sends and gain lanes can be selected before rendering."
+  },
   "savedPortableGainDeviceFreeTracks": {
     "status": "device-free-and-processed-audio-track-mix-verified-on-windows",
     "branch": "develop",

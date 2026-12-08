@@ -1,4 +1,6 @@
 {
+  "Device-free routes can also be previewed from a Production Session and audio assets without a Portable DSP document or shared library. A selected gain device requires a library before any output is opened.": "デバイスなしの経路は、Production Sessionと音声素材からPortable DSP文書や共有ライブラリなしで試聴できる。ゲインデバイスを選んだ場合は、出力ファイルを開く前にライブラリが必要になる。",
+  "Production-only example": "Production Sessionだけで試聴するサンプル",
   "Device-free track example": "デバイスなしトラックのサンプル",
   "Select a device-free mono or stereo Audio Track with": "モノまたはステレオのデバイスなしトラックは",
   "for the source WAV rate. The preview preserves saved clip and mixer controls and can mix native and processed tracks on the same frame grid.": "に元のWAVのサンプルレートを指定する。保存済みのクリップとミキサーの設定を保ち、デバイス付きトラックと同じフレーム位置で合算できる。",

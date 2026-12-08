@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Production Sessionのミックスをライブラリなしで書き出す
+
+選んだ経路にデバイスがなければ、Portable DSPの共有ライブラリを読み込まずに、保存済みのクリップとミキサー設定を反映したWAVを書き出せる。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## デバイスのないトラックをミックスに加える
 
 デバイスチェーンが空のトラックを選んで、保存済みのクリップ音量、フェード、フェーダー、ルーティングを反映する。元のWAVと同じサンプルレートで、デバイス付きトラックと合わせて試聴できる。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

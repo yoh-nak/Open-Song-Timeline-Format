@@ -654,6 +654,12 @@ Para una pista con la cadena de dispositivos vacía, usa `-` en lugar del ID de 
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-native-track.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-source parallel-bus other-track - --master-track-source other-track - --native-sample-rate 48000 --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-native-track.wav
 ```
 
+Si todas las pistas, buses y el máster seleccionados tienen cadenas de dispositivos vacías, omite `--library`. Este ejemplo incluye una partitura Core, una Production Session y archivos de audio. Los controles guardados de clip y mezclador funcionan sin documento Portable DSP ni biblioteca compartida. [Ejemplo con solo Production Session](../examples/sdk/portable-gain-production-only.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --output-wav production-only-master.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

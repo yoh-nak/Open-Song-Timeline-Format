@@ -654,6 +654,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-devi
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-native-track.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-source parallel-bus other-track - --master-track-source other-track - --native-sample-rate 48000 --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-native-track.wav
 ```
 
+如果选中的轨道、总线和主控的设备链都为空，可以省略 `--library`。此示例包含 Core 乐曲、Production Session 和音频素材。即使没有 Portable DSP 文档或共享库，也会应用已保存的片段与混音设置。 [仅含 Production Session 的示例](../examples/sdk/portable-gain-production-only.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --output-wav production-only-master.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

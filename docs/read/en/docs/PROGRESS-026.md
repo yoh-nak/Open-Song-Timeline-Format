@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2573
+[All entries](PROGRESS.md) · 2501–2574
+
+<a id="production-sessionのミックスをライブラリなしで書き出す"></a>
+## Export a Production Session mix without a shared library
+
+When the selected paths have no devices, the preview writes a WAV with saved clip and mixer controls without loading a Portable DSP shared library. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="デバイスのないトラックをミックスに加える"></a>
 ## Include a device-free track in the mix

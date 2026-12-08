@@ -697,6 +697,8 @@ Uso `--master-track-source` para incluir la salida directa posfader guardada de 
 
 Selecciona una pista de audio mono o estéreo sin dispositivos con `-` en lugar de una pista de ganancia y usa `--native-sample-rate` para indicar la frecuencia del WAV de origen. La escucha conserva los controles guardados de clips y mezclador y combina pistas nativas y procesadas en una cuadrícula común. [Ejemplo de pista sin dispositivos](../../../../examples/sdk/portable-gain-master-native-track.ostfp)
 
+Las rutas sin dispositivos se pueden escuchar desde una Production Session y archivos de audio sin un documento Portable DSP ni biblioteca compartida. Si se selecciona un dispositivo de ganancia, la biblioteca es obligatoria antes de abrir cualquier salida. [Ejemplo con solo Production Session](../../../../examples/sdk/portable-gain-production-only.ostfp)
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

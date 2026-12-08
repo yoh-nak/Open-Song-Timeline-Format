@@ -697,6 +697,8 @@ Audio Region 示例先应用已保存的片段增益，再处理设备的增益�
 
 对于没有设备的单声道或立体声音频轨，用 `-` 代替增益轨道，并用 `--native-sample-rate` 指定源 WAV 采样率。试听保留已保存的片段及混音设置，并可在同一帧网格上合计原生轨道和处理后的轨道。 [无设备轨道示例](../../../../examples/sdk/portable-gain-master-native-track.ostfp)
 
+无设备路由可直接使用 Production Session 和音频素材试听，无需 Portable DSP 文档或共享库。选用增益设备时，打开输出文件前必须提供共享库。 [仅含 Production Session 的示例](../../../../examples/sdk/portable-gain-production-only.ostfp)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

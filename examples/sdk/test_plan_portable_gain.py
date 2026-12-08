@@ -31,7 +31,7 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
                  automate_track=False, send_preview=False, multi_source=False, automate_bus=False, bus_device=False,
                  direct_bus=False, automate_master=False, nested_bus=False, second_master_bus=False,
-                 return_to_cue=False, master_device=False, native_secondary=False):
+                 return_to_cue=False, master_device=False, native_secondary=False, production_only=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -249,37 +249,44 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         secondary.update(deviceIds=[], gainDb=-6.020599913279624, pan=0.25)
         production["devices"] = [device for device in production["devices"] if device["id"] != "secondary-gain"]
         production["automation"] = [lane for lane in production["automation"] if lane["id"] != "secondary-envelope"]
+    if production_only:
+        manifest.update(projectId="portable-gain-production-only", title="Preview native audio using the Production Session mixer")
+        for channel in production["channels"]:
+            channel["deviceIds"] = []
+        production["devices"] = []
+        production["automation"] = [lane for lane in production["automation"] if lane["target"]["kind"] != "device"]
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
-    dsp = {
-        "profile": "OSTF-Portable-DSP", "profileVersion": "1.1.0", "id": "lead-gain-dsp",
-        "score": production["score"], "productionSha256": production_digest, "resources": [],
-        "graphs": [{
-            "id": "gain-stage", "name": "Lead gain", "role": "effect", "sampleRateHz": 48000, "channels": 2,
-            "arithmetic": "float64-ordered", "initialization": "node-defined-reset",
-            "compensationFrames": 0, "tailFrames": 0,
-            "inputs": [{"id": "main", "binding": "main", "channels": 2, "required": True}],
-            "nodes": [{"id": "level-node", "kind": "gain", "channels": 2, "gain": 0.75}],
-            "connections": [
-                {"from": {"kind": "input", "id": "main"}, "to": {"kind": "node", "id": "level-node", "port": "in"}},
-                {"from": {"kind": "node", "id": "level-node"}, "to": {"kind": "output"}},
-            ],
-            "parameters": [{"id": "level", "nodeId": "level-node", "field": "gain", "minimum": 0.25,
-                            "maximum": 1, "scale": "linear", "quantization": "continuous"}],
-        }],
-    }
-    if multi_source and not native_secondary:
-        dsp["graphs"].append(dsp["graphs"][0] | {"id": "secondary-stage", "name": "Secondary track gain"})
-    if bus_device:
-        dsp["graphs"].append(dsp["graphs"][0] | {"id": "cue-stage", "name": "Bus gain"})
-    if second_master_bus:
-        dsp["graphs"].append(dsp["graphs"][0] | {"id": "return-stage", "name": "Return Bus gain"})
-    if master_device:
-        dsp["graphs"].append(dsp["graphs"][0] | {"id": "master-stage", "name": "Master gain"})
-    members["dsp.json"] = encode(dsp)
-    manifest["documents"].append({"id": "portable", "role": "dsp", "path": "dsp.json", "family": dsp["profile"],
-                                  "version": dsp["profileVersion"], "sha256": sha256(members["dsp.json"]).hexdigest()})
+    if not production_only:
+        dsp = {
+            "profile": "OSTF-Portable-DSP", "profileVersion": "1.1.0", "id": "lead-gain-dsp",
+            "score": production["score"], "productionSha256": production_digest, "resources": [],
+            "graphs": [{
+                "id": "gain-stage", "name": "Lead gain", "role": "effect", "sampleRateHz": 48000, "channels": 2,
+                "arithmetic": "float64-ordered", "initialization": "node-defined-reset",
+                "compensationFrames": 0, "tailFrames": 0,
+                "inputs": [{"id": "main", "binding": "main", "channels": 2, "required": True}],
+                "nodes": [{"id": "level-node", "kind": "gain", "channels": 2, "gain": 0.75}],
+                "connections": [
+                    {"from": {"kind": "input", "id": "main"}, "to": {"kind": "node", "id": "level-node", "port": "in"}},
+                    {"from": {"kind": "node", "id": "level-node"}, "to": {"kind": "output"}},
+                ],
+                "parameters": [{"id": "level", "nodeId": "level-node", "field": "gain", "minimum": 0.25,
+                                "maximum": 1, "scale": "linear", "quantization": "continuous"}],
+            }],
+        }
+        if multi_source and not native_secondary:
+            dsp["graphs"].append(dsp["graphs"][0] | {"id": "secondary-stage", "name": "Secondary track gain"})
+        if bus_device:
+            dsp["graphs"].append(dsp["graphs"][0] | {"id": "cue-stage", "name": "Bus gain"})
+        if second_master_bus:
+            dsp["graphs"].append(dsp["graphs"][0] | {"id": "return-stage", "name": "Return Bus gain"})
+        if master_device:
+            dsp["graphs"].append(dsp["graphs"][0] | {"id": "master-stage", "name": "Master gain"})
+        members["dsp.json"] = encode(dsp)
+        manifest["documents"].append({"id": "portable", "role": "dsp", "path": "dsp.json", "family": dsp["profile"],
+                                      "version": dsp["profileVersion"], "sha256": sha256(members["dsp.json"]).hexdigest()})
     members["manifest.json"] = encode(manifest)
     output = BytesIO()
     with ZipFile(output, "w") as package:
@@ -1245,6 +1252,51 @@ def check_multi_source_bus(library, directory, lane):
         assert result.returncode and error in result.stderr and not rejected.exists(), result
     assert native_project.read_bytes() == original
     print("A device-free track matched 4275 frames on both its fader and its mixed master routes.")
+
+    production_only = HERE / "portable-gain-production-only.ostfp"
+    original = production_only.read_bytes()
+    assert original == make_fixture(**fixture_settings, second_master_bus=True, return_to_cue=True,
+                                    master_device=True, native_secondary=True, production_only=True)
+    with ZipFile(production_only) as package:
+        assert "dsp.json" not in package.namelist()
+        manifest = json.loads(package.read("manifest.json"))
+        assert [document["role"] for document in manifest["documents"]] == ["productionSession"]
+    production_base = [sys.executable, HERE / "plan-portable-gain.py", production_only, *native_args,
+                       "--source-ticks", "1", "100"]
+    track_wav, bus_wav, live_wav = (directory / name for name in ("production-track.wav", "production-bus.wav", "production-master.wav"))
+    subprocess.check_output([*production_base, "-", "--audio-track-id", "other-track", "--post-fader",
+                             "--output-wav", track_wav], timeout=40)
+    assert pcm(track_wav, 4275) == native_pcm
+    subprocess.check_output([*production_base, "--bus-mix-id", "parallel-bus", "--bus-source", "other-track", "-",
+                             "--post-fader", "--output-wav", bus_wav], timeout=40)
+    mix_options = [*production_base, "--master-track-source", "other-track", "-", "--master-bus-source", "parallel-bus",
+                   "other-track", "-", "--master-output"]
+    report = json.loads(subprocess.check_output([*mix_options, "--output-wav", live_wav], timeout=40))
+    assert "masterGainPlan" not in report and report["masterChannelId"] == "master"
+    assert report["buses"][0]["targetChannelId"] == "parallel-bus" and len(report["directSources"]) == 1
+    master_samples, bus_samples = pcm(live_wav, 4275), pcm(bus_wav, 4275)
+    for frame in range(54, 4329):
+        tick = Fraction(frame * 7, 375) if frame < 215 else 4 + Fraction(frame * 7 - 1500, 300)
+        progress = float(min(1, max(0, (tick - 2) / 4)))
+        gain = 0 if 5 <= tick < 99 else 2 ** (progress - 1)
+        pan = 0.5 - progress
+        i = 2 * (frame - 54)
+        for j, balance in enumerate((1 - max(0, pan), 1 + min(0, pan)), i):
+            assert abs(master_samples[j] - (native_pcm[j] + bus_samples[j]) * gain * balance) <= 1.5, frame
+    without_loading = directory / "production-no-library-load.wav"
+    subprocess.check_output([*mix_options, "--library", directory / "nonexistent.dll",
+                             "--output-wav", without_loading], timeout=40)
+    assert without_loading.read_bytes() == live_wav.read_bytes() and production_only.read_bytes() == original
+
+    needs_library = [sys.executable, HERE / "plan-portable-gain.py", native_project, *native_args, "--source-ticks", "1", "100"]
+    protected = directory / "protected.wav"
+    protected.write_bytes(b"existing contents")
+    for arguments in ([lane, "--audio-track-id", "recording-track"],
+                      ["--master-track-source", "other-track", "-", "--master-output", "--master-gain-lane", "master-envelope"],
+                      ["--bus-mix-id", "cue-bus", "--bus-direct-source", "recording-track", lane]):
+        result = subprocess.run([*needs_library, *arguments, "--output-wav", protected], capture_output=True, timeout=40)
+        assert result.returncode and b"--library is required" in result.stderr and protected.read_bytes() == b"existing contents", result
+    print("A Production-only project rendered 4275 master frames without loading a shared library.")
 
 
 def check(library, inspector):

@@ -687,6 +687,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-devi
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-native-track.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-source parallel-bus other-track - --master-track-source other-track - --native-sample-rate 48000 --master-gain-lane master-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav master-native-track.wav
 ```
 
+選んだトラック、バス、マスターのデバイスチェーンがすべて空なら、`--library` を省略できます。このサンプルはCoreスコア、Production Session、音声素材で構成されます。Portable DSPの文書や共有ライブラリがなくても、保存済みのクリップ設定とミキサー設定が反映されます。 [Production Sessionだけで試聴するサンプル](../examples/sdk/portable-gain-production-only.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-only.ostfp --master-track-source other-track - --master-bus-source parallel-bus other-track - --native-sample-rate 48000 --master-output --source-ticks 1 100 --output-wav production-only-master.wav
+```
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

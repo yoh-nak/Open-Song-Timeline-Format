@@ -1,4 +1,8 @@
 {
+  "Device-free routes can also be previewed from a Production Session and audio assets without a Portable DSP document or shared library. A selected gain device requires a library before any output is opened.": "Las rutas sin dispositivos se pueden escuchar desde una Production Session y archivos de audio sin un documento Portable DSP ni biblioteca compartida. Si se selecciona un dispositivo de ganancia, la biblioteca es obligatoria antes de abrir cualquier salida.",
+  "Production-only example": "Ejemplo con solo Production Session",
+  "Production Sessionのミックスをライブラリなしで書き出す": "Exportar la mezcla de una Production Session sin biblioteca",
+  "選んだ経路にデバイスがなければ、Portable DSPの共有ライブラリを読み込まずに、保存済みのクリップとミキサー設定を反映したWAVを書き出せる。": "Cuando las rutas seleccionadas no tienen dispositivos, la escucha exporta un WAV con los ajustes de clip y mezclador guardados sin cargar una biblioteca Portable DSP.",
   "Device-free track example": "Ejemplo de pista sin dispositivos",
   "Select a device-free mono or stereo Audio Track with": "Selecciona una pista de audio mono o estéreo sin dispositivos con",
   "for the source WAV rate. The preview preserves saved clip and mixer controls and can mix native and processed tracks on the same frame grid.": "para indicar la frecuencia del WAV de origen. La escucha conserva los controles guardados de clips y mezclador y combina pistas nativas y procesadas en una cuadrícula común.",
