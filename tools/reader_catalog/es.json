@@ -1,4 +1,7 @@
 {
+  "With multiple mixer export pairs registered at startup, MCP discovery lists the approved pair identifiers and a tool call selects one by ID.": "Al registrar varios pares al inicio, la consulta MCP enumera los identificadores aprobados y la llamada selecciona uno por su identificador.",
+  "MCPで複数の書き出し結果を選んで照合する": "Seleccionar y verificar varias exportaciones mediante MCP",
+  "起動時に登録したWAVと計測レポートの組を、外部クライアントがIDで選んで照合できるようにする。": "Permite que el cliente elija por un identificador uno de los pares de WAV e informe registrados al inicio.",
   "The optional local MCP adapter reuses the verifier's success schema and reads the report and WAV selected at startup. It accepts an empty tool argument object.": "El adaptador MCP local opcional reutiliza el esquema de éxito y lee el informe y el WAV seleccionados al inicio. Acepta un objeto de argumentos vacío.",
   "MCPから指定済みのWAVと計測レポートを照合する": "Cotejar un WAV y su informe de medición a través de MCP",
   "起動時に利用者が選んだファイルを対象に、読み取り専用のMCPツールでWAVと計測結果を照合する。": "Usa una herramienta MCP de solo lectura para verificar los dos archivos que el operador elige al inicio.",

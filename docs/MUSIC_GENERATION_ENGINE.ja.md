@@ -723,6 +723,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 任意で利用できるMCP stdioアダプターは、照合を `ostf_verify_mixer_wav_measurement` として公開します。Portable DSPのMCP依存関係が入った環境で、クライアントの起動コマンドに `python examples/sdk/mixer_output_measurement_mcp.py measurement.json production-only-master.wav` を指定します。利用者が起動時に2ファイルを選び、ツールには `{}` を渡します。成功時はCLIと同じ構造化結果を返します。照合が一致しなければ `verification_failed` を返します。 [任意の依存関係](../sdk/portable-dsp/examples/standalone/requirements-mcp.txt)
 
+一つのMCP接続に複数の書き出し結果を登録するには、起動コマンドで `--pair ID REPORT WAV` を繰り返します。例は `--pair track track.json track.wav --pair master master.json master.wav` です。ツール照会では `pairId` の候補が分かり、`{"pairId":"master"}` を渡すと対応するレポートとWAVを照合します。ファイルパスはローカルの起動設定で管理します。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

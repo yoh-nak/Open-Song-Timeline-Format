@@ -21,19 +21,20 @@ VERIFIER = HERE / "mixer_output_measurement.py"
 ADAPTER = HERE / "mixer_output_measurement_mcp.py"
 
 
-def make_pair(directory):
+def make_pair(directory, multiplier=1):
     wav = directory / "copied.wav"
     report = directory / "measurement.json"
     with wave.open(str(wav), "wb") as audio:
         audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
-        audio.writeframes(struct.pack("<6h", 4, -7, 0, 0, 0, 2))
+        audio.writeframes(struct.pack("<6h", 4 * multiplier, -7 * multiplier, 0, 0, 0, 2))
     wav_bytes = wav.read_bytes()
     report.write_text(json.dumps({
         "timelineStartFrame": 10, "timelineEndFrame": 13,
         "audioResult": {
             "sampleRateHz": 48000, "channels": 2, "sampleBits": 16, "outputFrames": 3,
             "wavIdentity": {"sha256": sha256(wav_bytes).hexdigest(), "bytes": len(wav_bytes)},
-            "pcmMeasurement": {"peakPcmByChannel": [4, 7], "silentFrames": 1, "nonzeroTimelineFrameRange": [10, 13]},
+            "pcmMeasurement": {"peakPcmByChannel": [4 * multiplier, 7 * multiplier], "silentFrames": 1,
+                               "nonzeroTimelineFrameRange": [10, 13]},
             "sourceRangeComparison": {"possibleTimelineFrameRanges": [[10, 12]], "nonzeroFramesInside": 1,
                                       "nonzeroFramesOutside": 1, "zeroFramesInside": 1},
         },
@@ -63,6 +64,34 @@ async def check_call(report, wav, descriptor, expected):
             Draft202012Validator(tool.outputSchema).validate(response.structuredContent)
 
 
+async def check_pair_selection(directory, descriptor):
+    track, master = (directory / name for name in ("track", "master"))
+    track.mkdir()
+    master.mkdir()
+    names = ("track", "master")
+    pairs = (make_pair(track), make_pair(master, 2))
+    configuration = [argument for key, files in zip(names, pairs, strict=True)
+                     for argument in ("--pair", key, *map(str, files))]
+    expected = {key: json.loads(subprocess.check_output([sys.executable, VERIFIER, *paths], timeout=10))
+                for key, paths in zip(names, pairs, strict=True)}
+    parameters = StdioServerParameters(command=sys.executable, args=[str(ADAPTER), *configuration])
+    async with stdio_client(parameters) as streams, ClientSession(*streams) as client:
+        await client.initialize()
+        (tool,) = (await client.list_tools()).tools
+        assert tool.name == descriptor["name"] and tool.outputSchema == descriptor["outputSchema"]
+        assert tool.inputSchema == {"type": "object", "required": ["pairId"], "additionalProperties": False,
+                                    "properties": {"pairId": {"type": "string", "enum": list(names)}}}
+        for arguments in ({}, {"pairId": "missing"}, {"pairId": ["track"]}, {"pairId": "track", "wav": "alternate.wav"}):
+            response = await client.call_tool(tool.name, arguments)
+            assert response.isError and response.structuredContent == {"errorVersion": 1, "code": "invalid_request"}
+        for key in ("master", "track", "master"):
+            response = await client.call_tool(tool.name, {"pairId": key})
+            assert not response.isError and response.structuredContent == expected[key]
+    duplicate = subprocess.run([sys.executable, ADAPTER, *configuration, "--pair", "track", *pairs[0]],
+                               capture_output=True, timeout=10)
+    assert duplicate.returncode == 2 and b"and be unique" in duplicate.stderr
+
+
 async def check():
     descriptor = json.loads(subprocess.check_output([sys.executable, VERIFIER, "--describe"], timeout=10))
     with TemporaryDirectory(prefix="ostf-mixer-verifier-") as temporary:
@@ -78,7 +107,9 @@ async def check():
         with anyio.fail_after(30):
             await check_call(report, wav, descriptor, None)
         assert wav.read_bytes() == modified
-    print("MCP verified the selected WAV twice, rejected replacement arguments, and detected modified PCM.")
+        with anyio.fail_after(30):
+            await check_pair_selection(Path(temporary), descriptor)
+    print("MCP verified single and named WAV pairs, rejected replacement arguments, and detected modified PCM.")
 
 
 if __name__ == "__main__":

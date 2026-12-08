@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2585
+[All entries](PROGRESS.md) · 2501–2586
+
+<a id="mcpで複数の書き出し結果を選んで照合する"></a>
+## Select and verify multiple mixer exports over MCP
+
+Let the client select a WAV and report pair by an identifier configured at startup. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="mcpから指定済みのwavと計測レポートを照合する"></a>
 ## Verify a selected WAV and measurement report over MCP

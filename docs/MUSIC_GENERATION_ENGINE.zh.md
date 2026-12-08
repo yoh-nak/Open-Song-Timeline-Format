@@ -690,6 +690,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 可选的 MCP stdio 适配器将校验功能公开为 `ostf_verify_mixer_wav_measurement`。安装 Portable DSP 锁定的 MCP 依赖后，可在客户端设置启动命令 `python examples/sdk/mixer_output_measurement_mcp.py measurement.json production-only-master.wav`。两个文件均由本地操作者在启动时选择。工具以 `{}` 为输入，并返回与命令行相同的结构化结果。校验不一致时返回 `verification_failed`。 [可选依赖](../sdk/portable-dsp/examples/standalone/requirements-mcp.txt)
 
+如需在同一个 MCP 连接中使用多组导出结果，可在启动命令中重复指定 `--pair ID REPORT WAV`，例如 `--pair track track.json track.wav --pair master master.json master.wav`。工具查询会列出 `pairId` 的可选值。传入 `{"pairId":"master"}` 即可校验对应的报告和 WAV。文件路径由本地启动配置管理。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

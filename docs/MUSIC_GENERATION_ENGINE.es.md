@@ -690,6 +690,8 @@ Las aplicaciones externas pueden ejecutar `python examples/sdk/mixer_output_meas
 
 Un adaptador MCP stdio opcional expone la comprobación como `ostf_verify_mixer_wav_measurement`. En un entorno con las dependencias MCP fijadas de Portable DSP, configura el cliente para iniciar `python examples/sdk/mixer_output_measurement_mcp.py measurement.json production-only-master.wav`. El operador local selecciona ambos archivos al inicio. La herramienta recibe `{}` y devuelve el mismo resultado estructurado que la CLI. Si los datos no coinciden, devuelve `verification_failed`. [Dependencias opcionales](../sdk/portable-dsp/examples/standalone/requirements-mcp.txt)
 
+Para ver varias exportaciones en una conexión MCP, repite `--pair ID REPORT WAV` al iniciar. Por ejemplo, usa `--pair track track.json track.wav --pair master master.json master.wav`. La consulta enumera los identificadores registrados en `pairId`. La llamada `{"pairId":"master"}` selecciona el informe y el WAV correspondientes. Las rutas se guardan en la configuración local de inicio.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

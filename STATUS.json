@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewVerificationMcpSelection": {
+    "status": "named-mixer-wav-pair-selection-verified-over-mcp-on-windows",
+    "branch": "develop",
+    "baseCommit": "01bdf5c75a3eefdf6b8323fc19c617469192e81a",
+    "source": ["examples/sdk/mixer_output_measurement_mcp.py", "examples/sdk/test_mixer_output_measurement_mcp.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "Windows MCP discovery advertised two registered IDs and the unchanged result schema. The client selected Master, Track and Master in sequence and each reply matched the corresponding standalone verifier. It rejected missing, unknown, non-string and path-bearing requests, and startup rejected a duplicate ID. The existing single-pair invocation and modified-file case also passed.",
+    "priorCI": "Run 48003247670 was in progress when checked.",
+    "pending": "Hosted verification and independent DAW integration pending. Formal release held.",
+    "next": "Provide a machine-readable reason for a verification failure so external clients can distinguish a mismatched WAV from an invalid report or mismatched PCM measurements without surfacing local paths."
+  },
   "savedMixerPreviewVerificationMcp": {
     "status": "local-mixer-wav-verifier-mcp-checked-on-windows",
     "branch": "develop",
