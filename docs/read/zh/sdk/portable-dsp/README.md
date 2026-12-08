@@ -4070,6 +4070,8 @@ cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap p
 ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
 ```
 
+运行 `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark -V` 可查看回调测量结果。参考宿主使用单声道侧链，在 48 kHz 和每块 256 帧的条件下对照直接调用 C++ 的立体声 Float32 输出。预热后每条路径测量 20,000 次，输出中位数、p95、p99、最大值及超过约 5.33 ms 块周期的次数。这些是测试机上参考宿主的观察值。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

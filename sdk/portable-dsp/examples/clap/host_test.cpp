@@ -897,7 +897,11 @@ bool run_sidechain_parameter_session(const clap_plugin_t* plugin) {
     return false;
 }
 
-bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_session, double sample_rate) {
+constexpr uint32_t sidechain_benchmark_frames = 256;
+bool benchmark_sidechain(const clap_plugin_t* plugin, double rate);
+
+bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_session, double sample_rate,
+                           bool benchmark) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -919,20 +923,22 @@ bool test_sidechain_plugin(const clap_plugin_entry_t& entry, bool parameter_sess
         program.in_place_pair != output.id || output.in_place_pair != program.id ||
         !detector.port_type || std::strcmp(detector.port_type, CLAP_PORT_MONO) != 0 ||
         plugin->activate(plugin.get(), 0, 1, 8) ||
-        !plugin->activate(plugin.get(), sample_rate, 1, parameter_session ? sidechain_session_max_frames : 8)) return false;
+        !plugin->activate(plugin.get(), sample_rate, 1, parameter_session ? sidechain_session_max_frames :
+                          benchmark ? sidechain_benchmark_frames : 8)) return false;
     bool passed = false;
     StateStream saved;
     if (plugin->start_processing(plugin.get())) {
-        passed = parameter_session ? run_sidechain_parameter_session(plugin.get()) :
+        passed = benchmark ? benchmark_sidechain(plugin.get(), sample_rate) :
+            parameter_session ? run_sidechain_parameter_session(plugin.get()) :
             check_sidechain_audio(plugin.get()) && check_sidechain_parameters(plugin.get(), notices, saved);
-        if (passed && !parameter_session) {
+        if (passed && !parameter_session && !benchmark) {
             plugin->reset(plugin.get());
             passed = check_sidechain_audio(plugin.get(), -12, 2);
         }
         plugin->stop_processing(plugin.get());
     }
     plugin->deactivate(plugin.get());
-    if (parameter_session || !passed) return passed;
+    if (benchmark || parameter_session || !passed) return passed;
 
     ParameterNotices fresh_notices;
     auto fresh_host = host;
@@ -1747,6 +1753,11 @@ struct BlockTiming {
     std::size_t over_period;
 };
 
+void report_block_timing(const char* name, const BlockTiming& timing) {
+    std::printf("%s,%.3f,%.3f,%.3f,%.3f,%zu\n",
+                name, timing.median, timing.p95, timing.p99, timing.maximum, timing.over_period);
+}
+
 template <typename Call>
 bool measure_blocks(Call process, double period_us, BlockTiming& result) {
     constexpr std::size_t count = 20000;
@@ -1761,6 +1772,51 @@ bool measure_blocks(Call process, double period_us, BlockTiming& result) {
     result = {(elapsed[count / 2 - 1] + elapsed[count / 2]) / 2, elapsed[count * 95 / 100 - 1],
               elapsed[count * 99 / 100 - 1], elapsed.back(),
               static_cast<std::size_t>(elapsed.end() - std::upper_bound(elapsed.begin(), elapsed.end(), period_us))};
+    return true;
+}
+
+bool benchmark_sidechain(const clap_plugin_t* plugin, double rate) {
+    constexpr auto frames = sidechain_benchmark_frames;
+    portable_dsp::Compressor reference;
+    if (!reference.prepare({rate, frames, 2}, {-18, 4, 0, 0, 2400, 0})) return false;
+    std::array<float, frames> left{}, right{}, detector{}, direct_left{}, direct_right{}, clap_left{}, clap_right{};
+    for (uint32_t frame = 0; frame < frames; ++frame) {
+        left[frame] = frame % 2 == 0 ? 0.5f : -0.25f;
+        right[frame] = -left[frame] * 0.5f;
+        detector[frame] = frame < frames / 2 ? 0.75f : 0.0f;
+    }
+    const auto original_left = left, original_right = right, original_detector = detector;
+    const float* ref_inputs[]{left.data(), right.data()};
+    const float* ref_detector[]{detector.data()};
+    float* ref_outputs[]{direct_left.data(), direct_right.data()};
+    float* clap_program[]{left.data(), right.data()}, *clap_detector[]{detector.data()};
+    float* clap_outputs[]{clap_left.data(), clap_right.data()};
+    clap_audio_buffer_t inputs[]{{clap_program, nullptr, 2, 0, 0}, {clap_detector, nullptr, 1, 0, 0}};
+    clap_audio_buffer_t output{clap_outputs, nullptr, 2, 0, 0};
+    clap_process_t block{};
+    block.steady_time = -1;
+    block.frames_count = frames;
+    block.audio_inputs = inputs;
+    block.audio_outputs = &output;
+    block.audio_inputs_count = 2;
+    block.audio_outputs_count = 1;
+    const auto run_direct = [&] {
+        return reference.process_sidechain_planar(ref_inputs, ref_outputs, frames, 2, ref_detector, 1);
+    };
+    const auto run_clap = [&] { return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE; };
+    const auto matches = [&] { return direct_left == clap_left && direct_right == clap_right; };
+    if (!run_direct() || !run_clap() || !matches() || std::abs(direct_left[0]) >= std::abs(left[0])) return false;
+    for (int block_index = 0; block_index < 32; ++block_index) {
+        if (!run_direct() || !run_clap() || !matches()) return false;
+    }
+
+    const double period_us = frames * 1000000.0 / rate;
+    BlockTiming direct{}, module{};
+    if (!measure_blocks(run_direct, period_us, direct) || !measure_blocks(run_clap, period_us, module) ||
+        !matches() || left != original_left || right != original_right || detector != original_detector) return false;
+    std::puts("case,median_us,p95_us,p99_us,max_us,over_period");
+    report_block_timing("direct-sidechain", direct);
+    report_block_timing("clap-sidechain", module);
     return true;
 }
 
@@ -1885,20 +1941,16 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, SineBenchmark scenari
     if (!passed) return false;
 
     std::puts("case,median_us,p95_us,p99_us,max_us,over_period");
-    const auto report = [](const char* name, const BlockTiming& timing) {
-        std::printf("%s,%.3f,%.3f,%.3f,%.3f,%zu\n",
-                    name, timing.median, timing.p95, timing.p99, timing.maximum, timing.over_period);
-    };
-    report("direct-idle", idle_direct);
-    report("clap-idle", idle_module);
-    report("direct-eight-voices", active_direct);
-    report("clap-eight-voices", active_module);
+    report_block_timing("direct-idle", idle_direct);
+    report_block_timing("clap-idle", idle_module);
+    report_block_timing("direct-eight-voices", active_direct);
+    report_block_timing("clap-eight-voices", active_module);
     if (scenario == SineBenchmark::bends) {
-        report("direct-eight-voices-128-bends", event_direct);
-        report("clap-eight-voices-128-bends", event_module);
+        report_block_timing("direct-eight-voices-128-bends", event_direct);
+        report_block_timing("clap-eight-voices-128-bends", event_module);
     } else if (scenario == SineBenchmark::note_volume) {
-        report("direct-eight-voices-128-volumes", event_direct);
-        report("clap-eight-voices-128-volumes", event_module);
+        report_block_timing("direct-eight-voices-128-volumes", event_direct);
+        report_block_timing("clap-eight-voices-128-volumes", event_module);
     }
     return true;
 }
@@ -1918,7 +1970,8 @@ int main(int argc, char** argv) {
     const bool sidechain_44100 = argc == 4 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0 &&
         std::strcmp(argv[3], "44100") == 0;
     const bool sidechain_session = sidechain_44100 || (argc == 3 && std::strcmp(argv[2], "--sidechain-parameter-session") == 0);
-    const bool sidechain = sidechain_session || (argc == 3 && std::strcmp(argv[2], "--sidechain") == 0);
+    const bool sidechain_timing = argc == 3 && std::strcmp(argv[2], "--sidechain-benchmark") == 0;
+    const bool sidechain = sidechain_session || sidechain_timing || (argc == 3 && std::strcmp(argv[2], "--sidechain") == 0);
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
     const bool native_sine = argc == 3 && std::strcmp(argv[2], "--sine-native") == 0;
@@ -1953,7 +2006,8 @@ int main(int argc, char** argv) {
             passed = test_sine_plugin(*entry, true, true, render);
         }
         else if (limiter) passed = test_limiter_plugin(*entry);
-        else if (sidechain) passed = test_sidechain_plugin(*entry, sidechain_session, sidechain_44100 ? 44100.0 : 48000.0);
+        else if (sidechain) passed = test_sidechain_plugin(*entry, sidechain_session, sidechain_44100 ? 44100.0 : 48000.0,
+                                                         sidechain_timing);
         else passed = test_plugin(*entry, session);
         entry->deinit();
     }

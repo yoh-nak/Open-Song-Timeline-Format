@@ -1,4 +1,14 @@
 {
+  "portableDspClapSidechainTiming": {
+    "status": "clap-and-direct-sidechain-callback-timing-observed-on-windows",
+    "branch": "develop",
+    "baseCommit": "1bb6e1c65e3d7f156763500e74cd9e4b9fde4604",
+    "source": ["sdk/portable-dsp/examples/clap/host_test.cpp", "sdk/portable-dsp/examples/clap/CMakeLists.txt", "sdk/portable-dsp/README.md"],
+    "verification": "Windows Clang 23.1.6 Release used the installed standalone core and a CLAP reference host. Stereo Float32 output matched before and after timing, and for 32 intervening reference blocks. At 48 kHz and 256 frames, both paths measured a 15.3 microsecond median over 20000 blocks each. The direct path exceeded the 5.33 ms block period 10 times and CLAP 6 times in this run. Sidechain benchmark, sidechain functional host and sine poly host CTest cases passed.",
+    "priorCI": "Run 48008392567 passed all three SDK distribution jobs after the API reference link regeneration.",
+    "pending": "This measurement describes the reference host on the local test machine. Hosted platform runs and production DAW callback measurements remain pending. Formal release held.",
+    "next": "Exercise the measurement with realistic smaller blocks and a second sample rate, keeping permission and configuration changes outside the measured callback."
+  },
   "pythonApiMixerExampleLinkRegenerated": {
     "status": "distribution-api-reference-check-passed-locally-after-regeneration",
     "branch": "develop",

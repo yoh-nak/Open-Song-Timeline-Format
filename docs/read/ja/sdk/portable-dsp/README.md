@@ -4070,6 +4070,8 @@ cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap p
 ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
 ```
 
+`ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark -V` でコールバックの計測結果を表示できます。参照ホストは48 kHz・256フレームのステレオFloat32を使い、モノの検出信号で処理した出力をC++直接呼び出しと比較します。ウォームアップ後に各経路を20,000回測り、中央値、p95、p99、最大値と、1ブロックの約5.33 msを超えた回数を表示します。値は試験機上の参照ホストでの実測です。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

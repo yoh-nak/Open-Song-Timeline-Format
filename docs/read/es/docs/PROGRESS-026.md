@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2590
+[Todos los registros](PROGRESS.md) · 2501–2591
+
+<a id="clap経由とc直接呼び出しのサイドチェインを測る"></a>
+## Medir el procesamiento de la cadena lateral en CLAP y C++ directo
+
+Comprueba ambos resultados con las mismas señales y compara el tiempo de procesamiento por bloque.
 
 <a id="python-apiのサンプルリンクを再生成する"></a>
 ## Regenerar el enlace al ejemplo de la API de Python

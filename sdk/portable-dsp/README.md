@@ -3923,6 +3923,8 @@ cmake --build CLAP_BUILD --config Release --target portable_dsp_sidechain_clap p
 ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-on-failure
 ```
 
+Use `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark -V` to print the callback measurements. The reference host compares stereo Float32 output against direct C++ with a mono key at 48 kHz and 256 frames per block. After warm-up it takes 20,000 readings per path and prints median, p95, p99, maximum and the number above the 5.33 ms block period. These are observations from the reference host on the machine that ran the test.
+
 <a id="clap-sidechain-controls"></a>
 
 ### Automate and save the sidechain settings

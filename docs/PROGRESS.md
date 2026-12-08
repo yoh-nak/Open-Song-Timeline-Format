@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAP経由とC++直接呼び出しのサイドチェインを測る
+
+同じ音声と検出信号を使い、サイドチェイン出力を照合してから1ブロックの処理時間を比較する。
+
 ## Python APIのサンプルリンクを再生成する
 
 ミキサーの実行例で移動したSource Tick変換の呼び出し位置を参照し直し、SDK配布CIで失敗したAPIリファレンスの照合を修正する。

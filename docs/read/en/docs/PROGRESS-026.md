@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2590
+[All entries](PROGRESS.md) · 2501–2591
+
+<a id="clap経由とc直接呼び出しのサイドチェインを測る"></a>
+## Measure CLAP and direct C++ sidechain processing
+
+Check both outputs with the same audio and key signal, then compare per-block processing times.
 
 <a id="python-apiのサンプルリンクを再生成する"></a>
 ## Regenerate the Python API example link
