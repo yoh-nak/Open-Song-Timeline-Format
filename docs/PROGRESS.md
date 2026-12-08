@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Linux・macOS・Windowsのサイドチェイン記録を再現する
+
+曲線のチェックサムを必須にしたGitHub Actionsの配布試験がLinux・macOS・Windowsで通過した。3環境のアーカイブを取得し、独立ビルドのWindowsライブラリで87件を再レンダーした。各プラットフォームの報告値と音声の識別情報はGitHub Actionsの横断比較と一致した。 [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)
+
 ## ゲインレンダーでクリッピングを拒否する
 
 ゲインプランを書き出すとき、PCMの上限または下限に収める必要があるサンプルを検出し、出力を確定する前に中止できるようにした。WindowsのPCM16・PCM24で、途中まで処理した後のクリッピングでも一時ファイルが残らず、範囲内のフルスケール音声は書き出せることを確認した。

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2656
+[Todos los registros](PROGRESS.md) · 2601–2657
+
+<a id="linuxmacoswindowsのサイドチェイン記録を再現する"></a>
+## Reproducir capturas de cadena lateral de Linux, macOS y Windows
+
+Las pruebas de distribución de GitHub Actions que exigen sumas de curva pasaron en Linux, macOS y Windows. Una compilación independiente de Windows reprodujo los 87 renderizados de los archivos descargados. Las observaciones por plataforma y las identidades de audio coincidieron con la comparación alojada. [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)
 
 <a id="ゲインレンダーでクリッピングを拒否する"></a>
 ## Rechazar el recorte al renderizar un plan de ganancia

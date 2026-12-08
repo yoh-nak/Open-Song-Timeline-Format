@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2656
+[All entries](PROGRESS.md) · 2601–2657
+
+<a id="linuxmacoswindowsのサイドチェイン記録を再現する"></a>
+## Replay retained sidechain captures from Linux, macOS and Windows
+
+The GitHub Actions distribution tests that require curve checksums passed on Linux, macOS and Windows. All 87 renders were reproduced from the downloaded archives using an independent Windows build. The platform observations and audio identities matched the hosted cross-platform comparison. [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)
 
 <a id="ゲインレンダーでクリッピングを拒否する"></a>
 ## Reject clipping during gain-plan rendering

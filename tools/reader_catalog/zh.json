@@ -1,4 +1,9 @@
 {
+  "GitHub Actions": "GitHub Actions",
+  "Hosted comparison": "GitHub Actions 比较结果",
+  "Linux・macOS・Windowsのサイドチェイン記録を再現する": "复现 Linux、macOS 和 Windows 的侧链记录",
+  "曲線のチェックサムを必須にしたGitHub Actionsの配布試験がLinux・macOS・Windowsで通過した。3環境のアーカイブを取得し、独立ビルドのWindowsライブラリで87件を再レンダーした。各プラットフォームの報告値と音声の識別情報はGitHub Actionsの横断比較と一致した。": "要求曲线校验值的 GitHub Actions 发行测试在 Linux、macOS 和 Windows 上全部通过。下载三个环境的记录后，使用独立构建的 Windows 库复现了 87 个渲染结果。各平台的测量结果和音频标识均与 GitHub Actions 的跨平台比较结果一致。",
+  "The hosted strict sidechain comparison passed for Linux, macOS and Windows in run 48075718493. The downloaded captures reproduced all 87 renders using an independent Windows C ABI build and matched the hosted comparison results.": "GitHub Actions 运行 48075718493 的严格侧链比较在 Linux、macOS 和 Windows 上均通过。使用独立构建的 Windows C ABI 库对下载的记录进行重放，87 个渲染结果全部与托管比较一致。",
   "ゲインレンダーでクリッピングを拒否する": "增益渲染时拒绝削波",
   "ゲインプランを書き出すとき、PCMの上限または下限に収める必要があるサンプルを検出し、出力を確定する前に中止できるようにした。WindowsのPCM16・PCM24で、途中まで処理した後のクリッピングでも一時ファイルが残らず、範囲内のフルスケール音声は書き出せることを確認した。": "写出增益计划时，如果样本需要限制到 PCM 上下限，可以在发布输出前终止。Windows 的 PCM16 和 PCM24 测试验证了处理中途发生削波时会清除暂存文件，且范围内的满量程样本可以写出。",
   "Gain-plan rendering can reject samples that would clip during PCM quantization. The optional check aborts before WAV publication. Windows verified late clipping and successful rendering of in-range full-scale PCM16 and PCM24.": "增益计划渲染可拒绝 PCM 量化时会削波的样本。启用该选项后，渲染会在发布 WAV 前终止。Windows 验证了中途削波和范围内满量程 PCM16、PCM24 的正常写出。",

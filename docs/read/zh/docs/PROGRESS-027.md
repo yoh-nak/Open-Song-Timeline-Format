@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2601–2656
+[全部记录](PROGRESS.md) · 2601–2657
+
+<a id="linuxmacoswindowsのサイドチェイン記録を再現する"></a>
+## 复现 Linux、macOS 和 Windows 的侧链记录
+
+要求曲线校验值的 GitHub Actions 发行测试在 Linux、macOS 和 Windows 上全部通过。下载三个环境的记录后，使用独立构建的 Windows 库复现了 87 个渲染结果。各平台的测量结果和音频标识均与 GitHub Actions 的跨平台比较结果一致。 [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)
 
 <a id="ゲインレンダーでクリッピングを拒否する"></a>
 ## 增益渲染时拒绝削波

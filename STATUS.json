@@ -1,4 +1,16 @@
 {
+  "portableDspCrossPlatformCurveDigestEvidence": {
+    "status": "strict-sidechain-captures-replayed-across-three-platforms",
+    "branch": "develop",
+    "baseCommit": "bbd9c5ab9ab28e5f8f0742072cbaa1f72f040704",
+    "sourceCommit": "a51b38a77bef5b52a024ea8c2ea6d0192ce887e9",
+    "run": 48075718493,
+    "comparisonJob": 147527494471,
+    "artifacts": {"linux": 16174532552, "macos": 16175473071, "windows": 16175660297, "comparison": 16176511819},
+    "verification": "The three platform jobs and the cross-platform comparison passed. All four downloaded ZIPs matched their GitHub artifact digests. The current comparator required all curve digests and producer receipts and replayed 87 renders from the same source commit with an independent Windows C ABI library. Per-platform observations matched the hosted comparison after normalizing capture directory names.",
+    "pending": "Hosted jobs for newer gain-plan milestones and independent DAW testing remain pending. Formal release held.",
+    "next": "Continue the gain-plan tool verification and compare the new workflow captures when available."
+  },
   "portableDspGainRejectClipping": {
     "status": "gain-render-clipping-guard-verified-on-windows",
     "branch": "develop",

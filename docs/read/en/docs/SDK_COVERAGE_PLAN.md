@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+The hosted strict sidechain comparison passed for Linux, macOS and Windows in run 48075718493. The downloaded captures reproduced all 87 renders using an independent Windows C ABI build and matched the hosted comparison results. [Hosted comparison](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)
+
 Gain-plan rendering can reject samples that would clip during PCM quantization. The optional check aborts before WAV publication. Windows verified late clipping and successful rendering of in-range full-scale PCM16 and PCM24.
 
 Gain preview optionally counts rounded output samples that require clamping to signed PCM bounds. Counts are per channel for the whole file and each requested window. Windows verified full-scale samples and actual clipping for PCM16 and PCM24.

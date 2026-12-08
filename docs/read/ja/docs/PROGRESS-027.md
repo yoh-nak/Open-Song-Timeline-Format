@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2601–2656
+[記録一覧](PROGRESS.md) · 2601–2657
+
+## Linux・macOS・Windowsのサイドチェイン記録を再現する
+
+曲線のチェックサムを必須にしたGitHub Actionsの配布試験がLinux・macOS・Windowsで通過した。3環境のアーカイブを取得し、独立ビルドのWindowsライブラリで87件を再レンダーした。各プラットフォームの報告値と音声の識別情報はGitHub Actionsの横断比較と一致した。 [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)
 
 ## ゲインレンダーでクリッピングを拒否する
 
