@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ゲインプランの測定を時間区間ごとに表示する
+
+ゲインプランのプレビューに固定フレーム幅の区間を追加した。曲全体のピークとRMSに加えて、指定間隔ごとの各チャンネルの値を返す。WindowsのPCM16・PCM24で最後の短い区間も計測し、再生用WAVから独立に測った値と照合した。1回の応答は最大256区間とする。
+
 ## ゲインプランの適用結果を保存前に測る
 
 CLIとMCPからゲインプランを試し、WAVを作らずに各チャンネルの処理前後のピークとRMSを取得できるようにした。WindowsではCLIとMCPの値が一致した。PCM16とPCM24で、丸めやクリッピングを含めて実際の出力WAVから求めた値とも一致した。

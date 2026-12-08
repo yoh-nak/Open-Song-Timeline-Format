@@ -1,4 +1,7 @@
 {
+  "ゲインプランの測定を時間区間ごとに表示する": "按时间区间显示增益计划测量结果",
+  "ゲインプランのプレビューに固定フレーム幅の区間を追加した。曲全体のピークとRMSに加えて、指定間隔ごとの各チャンネルの値を返す。WindowsのPCM16・PCM24で最後の短い区間も計測し、再生用WAVから独立に測った値と照合した。1回の応答は最大256区間とする。": "增益计划预览除了整个文件的峰值和 RMS，还可返回固定帧宽下各声道的分段结果。Windows 的 PCM16 和 PCM24 测试将最后较短的区间也与导出 WAV 的独立测量值进行比对。单次响应最多包含 256 个区间。",
+  "Gain-plan preview can report up to 256 consecutive source-frame windows in addition to whole-file levels. Windows compared PCM16 and PCM24 windows, including a short final window, against rendered samples.": "增益计划预览在整个文件的电平之外，最多返回 256 个连续源帧区间。Windows 将 PCM16 和 PCM24 的区间结果与渲染后的样本进行了比较，包括最后较短的区间。",
   "ゲインプランの適用結果を保存前に測る": "保存前测量增益计划的结果",
   "CLIとMCPからゲインプランを試し、WAVを作らずに各チャンネルの処理前後のピークとRMSを取得できるようにした。WindowsではCLIとMCPの値が一致した。PCM16とPCM24で、丸めやクリッピングを含めて実際の出力WAVから求めた値とも一致した。": "CLI 和 MCP 可以运行增益计划，在不创建 WAV 的情况下返回各声道处理前后的峰值和 RMS。Windows 上两者结果一致，并且与 PCM16 和 PCM24 输出的实际样本一致，包括舍入和削波。",
   "Gain-plan preview runs native processing without producing a file. Its per-channel peak and RMS reflect the WAV writer's PCM rounding and clipping. Windows tests matched the preview against rendered PCM16 and PCM24 samples.": "增益计划预览执行原生处理而不创建文件。各声道的峰值和 RMS 反映 WAV 写出时的 PCM 舍入和削波。Windows 测试与实际渲染的 PCM16 和 PCM24 样本一致。",

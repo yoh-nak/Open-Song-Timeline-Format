@@ -19,6 +19,7 @@ from portable_dsp_native import ABI_VERSION, native_size
 
 
 MAX_FLOAT32 = float.fromhex("0x1.fffffep+127")
+MAX_PREVIEW_WINDOWS = 256
 
 
 def describe_gain_plan_wav():
@@ -68,13 +69,27 @@ def describe_gain_plan_preview():
     result["sampleBits"] = {"enum": [16, 24]}
     levels = {"type": "array", "minItems": 1, "maxItems": 2,
               "items": {"type": "number", "minimum": 0, "maximum": 1}}
-    result.update(dict.fromkeys(("beforePeakLinear", "afterPeakLinear", "beforeRmsLinear", "afterRmsLinear"), levels))
+    level_fields = dict.fromkeys(("beforePeakLinear", "afterPeakLinear", "beforeRmsLinear", "afterRmsLinear"), levels)
+    result.update(level_fields)
+    positive = {"type": "integer", "minimum": 1}
+    window = {"startFrame": {"type": "integer", "minimum": 0}, "frames": positive} | level_fields
     return {"name": "portable_dsp_wav_preview_gain_plan", "readOnly": True, "audio": renderer["audio"],
             "description": "Process a gain plan and measure its quantized PCM without creating a WAV.",
             "inputSchema": {"type": "object", "additionalProperties": False, "required": ["source", "gainPlan"],
-                            "properties": {field: inputs[field] for field in fields}},
+                            "properties": {field: inputs[field] for field in fields} | {
+                                "framesPerWindow": positive | {
+                                    "description": f"Optional source-frame window size. At most {MAX_PREVIEW_WINDOWS} windows.",
+                                },
+                            }},
             "outputSchema": {"type": "object", "additionalProperties": False,
-                             "required": list(result), "properties": result}}
+                             "required": list(result),
+                             "dependentRequired": {"framesPerWindow": ["windows"], "windows": ["framesPerWindow"]},
+                             "properties": result | {
+                                 "framesPerWindow": positive,
+                                 "windows": {"type": "array", "maxItems": MAX_PREVIEW_WINDOWS,
+                                             "items": {"type": "object", "additionalProperties": False,
+                                                       "required": list(window), "properties": window}},
+                             }}}
 
 
 def _gain(value):
@@ -196,26 +211,51 @@ class _PcmLevels:
         return {f"{prefix}PeakLinear": [peak / self.scale for peak in self.peaks],
                 f"{prefix}RmsLinear": [math.sqrt(total / max(1, frames)) / self.scale for total in self.squares]}
 
+    def merge(self, window):
+        for channel in range(len(self.peaks)):
+            self.peaks[channel] = max(self.peaks[channel], window.peaks[channel])
+            self.squares[channel] += window.squares[channel]
 
-def preview_gain_plan_wav(library_path, source, *, plan, block_frames=DEFAULT_BLOCK_FRAMES):
+
+def preview_gain_plan_wav(library_path, source, *, plan, block_frames=DEFAULT_BLOCK_FRAMES, frames_per_window=None):
     """Measure the source and the PCM the gain-plan writer would produce."""
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
         raise ValueError("Block length must be a positive frame count.")
+    if frames_per_window is not None:
+        frames_per_window = _frame_count(frames_per_window)
+        if frames_per_window == 0:
+            raise ValueError("Window length must be a positive frame count.")
     prepare = prepare_gain_plan_stream(library_path, plan)
     with _open_pcm_wav(source, (2, 3, 4)) as (wav, width, channels, rate):
         frames = wav.getnframes()
+        window_frames = frames_per_window or max(1, frames)
+        if (frames + window_frames - 1) // window_frames > MAX_PREVIEW_WINDOWS:
+            raise ValueError(f"Gain plan preview supports at most {MAX_PREVIEW_WINDOWS} windows.")
+        windows = []
         bits = min(width, 3) * 8
         scale = 1 << (bits - 1)
         before = _PcmLevels(channels, scale)
         after = _PcmLevels(channels, scale)
         with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as stream:
-            for block in _read_pcm_blocks(wav, frames, width, channels, block_frames):
-                before.update(block)
-                stream.process(block)
-                after.update(block)
-    return {"sampleRateHz": rate, "channels": channels, "sourceFrames": frames, "sampleBits": bits} | (
+            for start in range(0, frames, window_frames):
+                count = min(window_frames, frames - start)
+                before_window = _PcmLevels(channels, scale)
+                after_window = _PcmLevels(channels, scale)
+                for block in _read_pcm_blocks(wav, count, width, channels, block_frames):
+                    before_window.update(block)
+                    stream.process(block)
+                    after_window.update(block)
+                before.merge(before_window)
+                after.merge(after_window)
+                if frames_per_window is not None:
+                    windows.append({"startFrame": start, "frames": count} |
+                                   before_window.report("before", count) | after_window.report("after", count))
+    result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": frames, "sampleBits": bits} | (
         before.report("before", frames) | after.report("after", frames))
+    if frames_per_window is not None:
+        result.update(framesPerWindow=frames_per_window, windows=windows)
+    return result
 
 
 def main():
@@ -232,6 +272,8 @@ def main():
         parser.add_argument("destination", type=Path)
     if not inspect_only:
         parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
+    if preview_only:
+        parser.add_argument("--frames-per-window", type=int, help="Measure optional fixed source-frame windows.")
     parser.add_argument("--gain-plan", type=Path, required=True, help="JSON gain plan in zero-based source frames.")
     parser.add_argument("--check", action="store_true", help="Use before SOURCE.wav to check the plan without rendering.")
     parser.add_argument("--preview", action="store_true", help="Use before LIBRARY SOURCE.wav to measure without writing WAVs.")
@@ -245,7 +287,8 @@ def main():
         if inspect_only:
             result = check_gain_plan_wav(args.source, plan=plan)
         elif preview_only:
-            result = preview_gain_plan_wav(args.library, args.source, plan=plan, block_frames=args.block_frames)
+            result = preview_gain_plan_wav(args.library, args.source, plan=plan, block_frames=args.block_frames,
+                                           frames_per_window=args.frames_per_window)
         else:
             result = process_gain_plan_wav(args.library, args.source, args.destination, plan=plan, block_frames=args.block_frames)
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:

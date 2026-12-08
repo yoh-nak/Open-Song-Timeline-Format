@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+Gain-plan preview can report up to 256 consecutive source-frame windows in addition to whole-file levels. Windows compared PCM16 and PCM24 windows, including a short final window, against rendered samples.
+
 Gain-plan preview runs native processing without producing a file. Its per-channel peak and RMS reflect the WAV writer's PCM rounding and clipping. Windows tests matched the preview against rendered PCM16 and PCM24 samples.
 
 The gain-plan preflight validates PCM and the schedule against the input frame count. It reports the final event's exclusive end frame. Windows verified matching CLI and MCP summaries and rejection of a ramp beyond the source.

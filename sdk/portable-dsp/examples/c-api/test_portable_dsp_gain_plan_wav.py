@@ -78,21 +78,36 @@ class GainPlanWavTests(unittest.TestCase):
             with self.subTest(width=width):
                 self.write_wav(width)
                 original = self.source.read_bytes()
-                measured = preview_gain_plan_wav(library_path, self.source, plan=plan, block_frames=3)
+                measured = preview_gain_plan_wav(library_path, self.source, plan=plan, block_frames=3, frames_per_window=4)
                 self.assertEqual(set(self.root.iterdir()), {self.source})
                 self.assertEqual(self.source.read_bytes(), original)
                 process_gain_plan_wav(library_path, self.source, self.output, plan=plan, block_frames=7)
                 scale = 1 << (width * 8 - 1)
                 with wave.open(str(self.output), "rb") as wav:
                     raw = wav.readframes(10)
+                self.assertEqual([(row["startFrame"], row["frames"]) for row in measured["windows"]],
+                                 [(0, 4), (4, 4), (8, 2)])
                 for channel in range(2):
                     samples = [int.from_bytes(raw[offset:offset + width], "little", signed=True)
                                for offset in range(channel * width, len(raw), 2 * width)]
                     self.assertEqual(measured["afterPeakLinear"][channel], max(map(abs, samples)) / scale)
                     self.assertEqual(measured["afterRmsLinear"][channel],
                                      math.sqrt(sum(value ** 2 for value in samples) / 10) / scale)
+                    for row in measured["windows"]:
+                        start, count = row["startFrame"], row["frames"]
+                        values = samples[start:start + count]
+                        self.assertEqual(row["afterPeakLinear"][channel], max(map(abs, values)) / scale)
+                        self.assertEqual(row["afterRmsLinear"][channel],
+                                         math.sqrt(sum(value ** 2 for value in values) / count) / scale)
                 self.assertEqual(measured["afterPeakLinear"], [(scale - 1) / scale, 1.0])
                 self.output.unlink()
+
+        with wave.open(str(self.source), "wb") as wav:
+            wav.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+            wav.writeframes(b"\x00\x00" * 257)
+        with self.assertRaisesRegex(ValueError, "at most 256 windows"):
+            preview_gain_plan_wav(library_path, self.source, plan=plan, frames_per_window=1)
+        self.assertEqual(set(self.root.iterdir()), {self.source})
 
     def test_cli_can_apply_constant_gain_and_keeps_an_existing_output(self):
         self.write_wav(2)

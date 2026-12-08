@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2653
+[All entries](PROGRESS.md) · 2601–2654
+
+<a id="ゲインプランの測定を時間区間ごとに表示する"></a>
+## Report gain-plan measurements in time windows
+
+Gain-plan preview now offers fixed source-frame windows alongside whole-file peak and RMS values. The Windows PCM16 and PCM24 tests also checked a shorter final window against measurements made independently from the rendered WAV. Each response allows up to 256 windows.
 
 <a id="ゲインプランの適用結果を保存前に測る"></a>
 ## Measure gain-plan results before saving

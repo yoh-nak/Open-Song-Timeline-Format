@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+La vista previa del plan de ganancia puede devolver hasta 256 ventanas consecutivas además de los valores globales. En Windows se compararon las ventanas de PCM16 y PCM24, incluida una última ventana más corta, con las muestras renderizadas.
+
 La vista previa ejecuta el procesamiento nativo sin crear un archivo. El pico y el RMS por canal reflejan el redondeo y el recorte PCM del escritor WAV. En Windows coincidieron con las muestras renderizadas en PCM16 y PCM24.
 
 La comprobación previa de ganancia valida el PCM y el plan contra el número de fotogramas de entrada. Informa del límite final exclusivo del último evento. En Windows coincidieron los resúmenes de CLI y MCP y se rechazó una rampa fuera del archivo.

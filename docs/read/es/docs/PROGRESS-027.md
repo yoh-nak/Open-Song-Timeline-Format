@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2653
+[Todos los registros](PROGRESS.md) · 2601–2654
+
+<a id="ゲインプランの測定を時間区間ごとに表示する"></a>
+## Mostrar las mediciones del plan de ganancia por ventanas
+
+La vista previa añade ventanas de fotogramas de tamaño fijo, además del pico y el RMS de todo el archivo. Las pruebas de PCM16 y PCM24 en Windows compararon también la última ventana, más corta, con mediciones independientes del WAV renderizado. Una respuesta admite hasta 256 ventanas.
 
 <a id="ゲインプランの適用結果を保存前に測る"></a>
 ## Medir el resultado del plan de ganancia antes de guardar

@@ -693,6 +693,17 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
                 samples = pcm[channel::2]
                 assert levels[f"{label}PeakLinear"][channel] == max(map(abs, samples)) / 32768
                 assert levels[f"{label}RmsLinear"][channel] == math.sqrt(sum(s*s for s in samples) / 3) / 32768
+        windowed = await call("tools/call", {"name": preview["name"],
+                                             "arguments": preview_args | {"framesPerWindow": 2, "blockFrames": 3}})
+        assert not windowed.get("isError"), windowed
+        windows = windowed["structuredContent"]
+        Draft202012Validator(preview["outputSchema"]).validate(windows)
+        assert windows == json.loads(subprocess.check_output([
+            sys.executable, "-S", script, "--preview", library, source, "--gain-plan", cli_plan,
+            "--block-frames", "1", "--frames-per-window", "2",
+        ], timeout=30))
+        assert [(row["startFrame"], row["frames"]) for row in windows["windows"]] == [(0, 2), (2, 1)]
+        assert {name: value for name, value in windows.items() if name not in ("framesPerWindow", "windows")} == levels
         assert set(directory.iterdir()) == before
     for overrides, code in (({"frames": 4}, "invalid_input"),
                             ({"events": [plan["events"][0] | {"rampFrames": 3}]}, "invalid_input"),
