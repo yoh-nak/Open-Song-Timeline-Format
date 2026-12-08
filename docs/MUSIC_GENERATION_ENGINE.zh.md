@@ -372,6 +372,12 @@ python examples/sdk/preview-generated-phrase.py mixed-meter.ostf mixed-meter.jso
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY mixed-meter.json mixed-meter.wav --block-frames 4096 --voice-pool 4 65536 --sample-bits 24
 ```
 
+要绘制同一选段的波形，请将当前的原生 WAV 检查工具传给本地 MCP 示例。起始标记在第 0 帧显示 6/8，结束标记位于试听区间终点第 308,571 帧。
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf --start-bar 2 --bars 4 --drum-cues --sample-bits 24 --include-score-clock --measure-with WAV_INSPECTOR --measure-window-frames 24000 --measurement-svg mixed-meter.svg
+```
+
 示例默认使用 `lead`、`bass` 和 `drums` 轨道。若 `lead-1` 等首选片段已启用、为空且覆盖整个目标小节，则选用该片段。首选片段不可用时，只在同一轨道恰有一个合格片段时选用它。若存在多个候选，需先明确目标。如果所选轨道在目标小节内已有音符，则停止生成。若片段比小节提前 120 个 tick 开始，首个生成音符保存在片段内第 120 个 tick。
 
 如果有多个准备好的片段，可用 `--clip-map clips.json` 选择。键为 `lead`、`bass`、`drums`，每个指定声部按小节顺序提供四个片段 ID。某小节由程序自动选择时填 `null`。显式指定的片段仍须已启用、为空并覆盖整小节。

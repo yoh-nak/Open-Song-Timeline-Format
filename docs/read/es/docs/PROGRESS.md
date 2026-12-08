@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2501–2530](PROGRESS-026.md) | — | El renderizado directo del Core y el renderizado local por MCP desde OSTFP produjeron el mismo WAV estéreo PCM24 de 308 571 tramas a 48 kHz. El compás de 6/8 empieza en el marcador de la trama 0. |
+| [2501–2531](PROGRESS-026.md) | — | Dibujar la forma de onda SVG tras un cambio de compás |
 | [2401–2500](PROGRESS-025.md) | — | Conservar una pista mono conectada a un bus estéreo al editar una Visit |
 | [2301–2400](PROGRESS-024.md) | — | Guardar la ganancia de la conexión de cadena lateral desde el SDK |
 | [2201–2300](PROGRESS-023.md) | — | Renderizar instrumentos C de Portable DSP directamente en búferes por canal |

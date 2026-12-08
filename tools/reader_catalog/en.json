@@ -1,4 +1,6 @@
 {
+  "拍子変更後の試聴を波形SVGで表示する": "Plot the mixed-meter audition as an SVG waveform",
+  "現行のWAV検査ツールでステレオ音声を13区間に分けて計測した。SVGの2つのチャンネルに対して、6/8がフレーム0、試聴の終端がフレーム308,571に描かれることを確認した。": "The current WAV inspector measured stereo audio in 13 windows. The SVG has two channel panels, and its markers place 6/8 at frame 0 and the excerpt end at frame 308,571.",
   "単体Coreを直接処理したWAVと、OSTFPをローカルMCP経由で処理したWAVが、48 kHz・24-bit PCMのステレオ308,571フレームで一致した。選んだ6/8の小節頭はフレーム0のマーカーに対応する。": "Audition four composed bars after a meter change with Portable DSP",
   "拍子変更後に作曲した4小節をPortable DSPで試聴する": "Direct Core rendering and local MCP rendering from OSTFP produced identical stereo 48 kHz PCM24 WAVs of 308,571 frames. The 6/8 bar starts at the frame-zero marker.",
   "4/4のイントロに続く6/8の4小節を作曲する": "Compose four 6/8 bars after a 4/4 intro",

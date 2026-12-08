@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2501–2530](PROGRESS-026.md) | — | Direct Core rendering and local MCP rendering from OSTFP produced identical stereo 48 kHz PCM24 WAVs of 308,571 frames. The 6/8 bar starts at the frame-zero marker. |
+| [2501–2531](PROGRESS-026.md) | — | Plot the mixed-meter audition as an SVG waveform |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |
 | [2301–2400](PROGRESS-024.md) | — | Save a sidechain connection gain through the SDK |
 | [2201–2300](PROGRESS-023.md) | — | Render Portable DSP C instruments directly into separate channel buffers |

@@ -267,7 +267,7 @@ def check_composed_routing_audition(library, directory):
     print("Standalone Core, routing-only OSTFP and reserved-Clip OSTFP produced identical audition programs and PCM24 WAVs.")
 
 
-def check_mixed_meter_composition_audition(library, directory):
+def check_mixed_meter_composition_audition(library, directory, inspector=None):
     template = HERE / "composition-mixed-meter.ostf"
     package = directory / "mixed-composition-template.ostfp"
     prepare_composition_project(HERE / "phrase-routing-waltz.ostfp", package, template.read_bytes())
@@ -314,6 +314,25 @@ def check_mixed_meter_composition_audition(library, directory):
     with wave.open(str(wav), "rb") as audio:
         assert audio.getparams()[:4] == (2, 3, 48000, 308571)
         assert any(audio.readframes(120))
+    if inspector is not None:
+        window_args = client["window_measurement_args"](inspector, direct["outputFrames"], 24000)
+        report = client["inspect_render"](inspector, wav, direct, window_args)["inspection"]
+        assert len(report["windows"]) == 13 and report["windows"][-1]["frames"] == 20571
+        plot_directory = directory / "mixed-composition-plot"
+        plot_directory.mkdir()
+        plot = plot_directory / "levels.svg"
+        client["present_measurements"](report, plot_directory, plot=plot, score_clock=summary["scoreClock"])
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        figure = ET.parse(plot)
+        assert figure.findtext("s:title", namespaces=ns) == "PCM24 WAV peak and RMS envelope"
+        markers = figure.findall(".//s:g[@data-markers='single']/s:line", ns)
+        assert [(int(line.attrib["data-frame"]), float(line.attrib["x1"])) for line in markers] == [
+            (0, 72), (308571, 572),
+        ]
+        assert [line.findtext("s:title", namespaces=ns) for line in markers] == [
+            "Tick 1,920 (6/8) · frame 0", "Tick 7,680 · frame 308,571",
+        ]
+        assert len(figure.findall("s:g[@data-channel]", ns)) == 2
     wav.unlink()
     print(f"Mixed-meter composition: direct Core and MCP OSTFP matched 308571 PCM24 frames; "
           f"SHA-256 {sha256(reference).hexdigest()}.")
@@ -713,4 +732,4 @@ if __name__ == "__main__":
         inspector = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
         check(Path(sys.argv[1]).resolve(strict=True), Path(temporary), inspector)
         check_composed_routing_audition(Path(sys.argv[1]).resolve(strict=True), Path(temporary))
-        check_mixed_meter_composition_audition(Path(sys.argv[1]).resolve(strict=True), Path(temporary))
+        check_mixed_meter_composition_audition(Path(sys.argv[1]).resolve(strict=True), Path(temporary), inspector)

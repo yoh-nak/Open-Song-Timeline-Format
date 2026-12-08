@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 拍子変更後の試聴を波形SVGで表示する
+
+現行のWAV検査ツールでステレオ音声を13区間に分けて計測した。SVGの2つのチャンネルに対して、6/8がフレーム0、試聴の終端がフレーム308,571に描かれることを確認した。
+
 ## 拍子変更後に作曲した4小節をPortable DSPで試聴する
 
 単体Coreを直接処理したWAVと、OSTFPをローカルMCP経由で処理したWAVが、48 kHz・24-bit PCMのステレオ308,571フレームで一致した。選んだ6/8の小節頭はフレーム0のマーカーに対応する。

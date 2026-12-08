@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2530
+[Todos los registros](PROGRESS.md) · 2501–2531
+
+<a id="拍子変更後の試聴を波形svgで表示する"></a>
+## Dibujar la forma de onda SVG tras un cambio de compás
+
+El inspector WAV actual midió el audio estéreo en 13 ventanas. El SVG tiene dos paneles de canal y marca el 6/8 en la trama 0 y el límite del fragmento en la trama 308 571.
 
 <a id="拍子変更後に作曲した4小節をportable-dspで試聴する"></a>
 ## El renderizado directo del Core y el renderizado local por MCP desde OSTFP produjeron el mismo WAV estéreo PCM24 de 308 571 tramas a 48 kHz. El compás de 6/8 empieza en el marcador de la trama 0.

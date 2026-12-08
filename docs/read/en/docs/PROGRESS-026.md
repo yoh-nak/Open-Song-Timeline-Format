@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2530
+[All entries](PROGRESS.md) · 2501–2531
+
+<a id="拍子変更後の試聴を波形svgで表示する"></a>
+## Plot the mixed-meter audition as an SVG waveform
+
+The current WAV inspector measured stereo audio in 13 windows. The SVG has two channel panels, and its markers place 6/8 at frame 0 and the excerpt end at frame 308,571.
 
 <a id="拍子変更後に作曲した4小節をportable-dspで試聴する"></a>
 ## Direct Core rendering and local MCP rendering from OSTFP produced identical stereo 48 kHz PCM24 WAVs of 308,571 frames. The 6/8 bar starts at the frame-zero marker.

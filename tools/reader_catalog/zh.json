@@ -1,4 +1,7 @@
 {
+  "The native WAV inspector and SVG renderer verified the same mixed-meter excerpt in 13 measurement windows. The resulting plot shows 6/8 at frame 0 and the excerpt boundary at frame 308571 on two channel panels.": "原生 WAV 检查工具和 SVG 渲染器将同一拍号变化选段分为 13 个测量窗口进行验证。图中有两个声道面板，在第 0 帧显示 6/8，在第 308,571 帧标记选段终点。",
+  "拍子変更後の試聴を波形SVGで表示する": "将拍号变化后的试听绘制为 SVG 波形",
+  "現行のWAV検査ツールでステレオ音声を13区間に分けて計測した。SVGの2つのチャンネルに対して、6/8がフレーム0、試聴の終端がフレーム308,571に描かれることを確認した。": "当前 WAV 检查工具将立体声音频分为 13 个窗口测量。SVG 有两个声道面板，标记将 6/8 放在第 0 帧，将选段终点放在第 308,571 帧。",
   "For the mixed-meter composition, Source Bars 2–5 of the standalone Core and Source Ticks 1920–7680 of the OSTFP yield the same 96 events. Windows compared direct and MCP output at block sizes 4096 and 257, with identical 308571-frame stereo PCM24 WAV bytes. The plot marker input places 6/8 at frame 0 and omits the meter at the exclusive end.": "在含拍号变化的作曲示例中，独立 Core 的第 2 至第 5 小节和 OSTFP 的 Source Tick 1920 至 7680 都产生相同的 96 个事件。在 Windows 上，4096 帧分块的直接渲染与 257 帧分块的 MCP 渲染产生字节完全一致的 308,571 帧立体声 PCM24 WAV。波形标记数据将 6/8 放在第 0 帧，并省略从区间终点开始的拍号。",
   "単体Coreを直接処理したWAVと、OSTFPをローカルMCP経由で処理したWAVが、48 kHz・24-bit PCMのステレオ308,571フレームで一致した。選んだ6/8の小節頭はフレーム0のマーカーに対応する。": "用 Portable DSP 试听拍号变化后生成的四个小节",
   "拍子変更後に作曲した4小節をPortable DSPで試聴する": "直接渲染 Core 与通过本地 MCP 渲染 OSTFP 得到相同的 308,571 帧、48 kHz 立体声 PCM24 WAV。6/8 小节的起点对应第 0 帧标记。",
