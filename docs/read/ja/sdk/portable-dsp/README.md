@@ -1627,6 +1627,8 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --pr
 
 プレビューと同じ条件で書き出すには、MCPの `includeInputIdentities` またはCLIの `--include-input-identities` を指定します。返された `inputIdentities` をMCPでは `expectedInputIdentities` に渡し、CLIではJSONに保存して `--expected-input-identities` にそのパスを渡します。WAVのファイル名と内容、初期カットオフと変更計画、実際に選んだ入力フレーム範囲を照合します。一致しなければ出力ファイルは作成されません。
 
+カットオフ計画とゲイン計画のプレビューでは、3バイトのPCM24も、32ビット容器に24ビットの有効データを持つWAVも `sampleBits: 24` になります。32ビット容器の場合は `sourceContainerBits: 32` も返します。測定値はどちらも24ビットのサンプル値を基準にします。
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### カットオフ変更前後の音量を図にする

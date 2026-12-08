@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+Las vistas previas de paso bajo y ganancia identifican el contenedor de 32 bits con 24 bits válidos. En Windows se compararon niveles y exportaciones PCM24 con ambas codificaciones de entrada y se rechazó el relleno no válido tras la selección.
+
 Una exportación de paso bajo puede comprobar el WAV, el plan de corte normalizado y el rango efectivo de la vista previa. En Windows, las exportaciones de la CLI y MCP local coincidieron y se descartó la salida cuando el WAV cambió durante una exportación comprobada.
 
 La vista previa del plan de corte del filtro de paso bajo mide el pico y el RMS de cada canal por rango y ventana sin guardar un WAV. En Windows, los resultados de la CLI y de MCP local coincidieron con la entrada y la salida PCM16.

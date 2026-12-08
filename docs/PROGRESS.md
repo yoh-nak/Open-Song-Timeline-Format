@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットWAVのローパス測定と書き出しを照合する
+
+3バイトのPCM24と、32ビット容器に24ビットの有効データを持つWAVを同じカットオフ計画で処理した。Windowsで両形式のピーク・RMSと出力PCMが一致し、測定範囲より後にある不正なパディングは拒否した。プレビューは32ビット容器を結果に明記する。
+
 ## ローパスの書き出しをプレビューの入力に結び付ける
 
 CLIとMCPで、プレビュー時のWAV・カットオフ計画・入力フレーム範囲を、書き出し時に照合できるようにした。Windowsで両者の書き出し結果が一致し、計画や選択の変更、書き出し確定前のWAV変更で出力が作られないことを確認した。

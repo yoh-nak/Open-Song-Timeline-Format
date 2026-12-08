@@ -1,4 +1,6 @@
 {
+  "24ビットWAVのローパス測定と書き出しを照合する": "Compare low-pass measurements and exports for two 24-bit WAV encodings",
+  "3バイトのPCM24と、32ビット容器に24ビットの有効データを持つWAVを同じカットオフ計画で処理した。Windowsで両形式のピーク・RMSと出力PCMが一致し、測定範囲より後にある不正なパディングは拒否した。プレビューは32ビット容器を結果に明記する。": "The same cutoff plan processed both packed PCM24 and 24 valid bits in a 32-bit WAV container. Windows measured matching peak and RMS and produced matching PCM. Invalid padding after the measured range was rejected. The preview identifies the 32-bit input container.",
   "ローパスの書き出しをプレビューの入力に結び付ける": "Bind low-pass exports to the preview inputs",
   "CLIとMCPで、プレビュー時のWAV・カットオフ計画・入力フレーム範囲を、書き出し時に照合できるようにした。Windowsで両者の書き出し結果が一致し、計画や選択の変更、書き出し確定前のWAV変更で出力が作られないことを確認した。": "CLI and MCP can verify the WAV, cutoff plan and source-frame range against the preview. Windows confirmed identical exports and no output when the plan or selection changed, or when the WAV changed before publication.",
   "書き出す前にローパスのピークとRMSを測る": "Measure low-pass peak and RMS before exporting",

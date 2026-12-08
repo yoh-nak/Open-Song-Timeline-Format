@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2666
+[All entries](PROGRESS.md) · 2601–2667
+
+<a id="24ビットwavのローパス測定と書き出しを照合する"></a>
+## Compare low-pass measurements and exports for two 24-bit WAV encodings
+
+The same cutoff plan processed both packed PCM24 and 24 valid bits in a 32-bit WAV container. Windows measured matching peak and RMS and produced matching PCM. Invalid padding after the measured range was rejected. The preview identifies the 32-bit input container.
 
 <a id="ローパスの書き出しをプレビューの入力に結び付ける"></a>
 ## Bind low-pass exports to the preview inputs

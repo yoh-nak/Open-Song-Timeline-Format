@@ -1,4 +1,7 @@
 {
+  "24ビットWAVのローパス測定と書き出しを照合する": "核对两种 24 位 WAV 的低通测量与导出",
+  "3バイトのPCM24と、32ビット容器に24ビットの有効データを持つWAVを同じカットオフ計画で処理した。Windowsで両形式のピーク・RMSと出力PCMが一致し、測定範囲より後にある不正なパディングは拒否した。プレビューは32ビット容器を結果に明記する。": "用相同的截止频率计划处理紧凑 PCM24 和 32 位 WAV 容器内的 24 位有效数据。Windows 上两种输入的峰值、均方根及输出 PCM 一致，且测量区间之后的无效填充也被拒绝。预览结果注明 32 位输入容器。",
+  "Low-pass and gain previews report a 32-bit input container when it carries 24 valid bits. Windows verified the cutoff plan levels and packed PCM24 exports against both input encodings, and rejected invalid padding after the selection.": "低通和增益预览会注明包含 24 位有效数据的 32 位输入容器。Windows 上已核对两种输入编码的截止频率计划测量值和紧凑 PCM24 输出，并拒绝所选区间之后的无效填充。",
   "ローパスの書き出しをプレビューの入力に結び付ける": "将低通导出与预览输入绑定",
   "CLIとMCPで、プレビュー時のWAV・カットオフ計画・入力フレーム範囲を、書き出し時に照合できるようにした。Windowsで両者の書き出し結果が一致し、計画や選択の変更、書き出し確定前のWAV変更で出力が作られないことを確認した。": "CLI 和 MCP 可在导出时核对预览使用的 WAV、截止频率计划及源帧区间。Windows 上两者导出一致。变更计划或区间，或在输出发布前修改 WAV，均不会生成输出文件。",
   "A low-pass cutoff plan render can verify the WAV, normalized cutoff plan and effective frame range from a preview. Windows verified matching CLI and local MCP exports and cleanup when the WAV changed during a checked render.": "低通截止频率计划在导出时可核对预览使用的 WAV、归一化后的计划和实际帧区间。Windows 上已验证 CLI 和本地 MCP 导出一致，且检查期间修改 WAV 会丢弃输出。",

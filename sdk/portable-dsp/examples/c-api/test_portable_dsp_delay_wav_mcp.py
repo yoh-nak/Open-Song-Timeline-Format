@@ -1527,8 +1527,94 @@ async def check_pcm24_cutoff_filters(call, tools, library, directory, *, without
             assert audio.readframes(frames + 1) == dc + bytes(6 * (frames - 1)) + tail
         files.update((output.name, direct.name))
         print("Packed PCM24 FIR: CLI and MCP matched, including the last tap of the response.")
+    if "portable_dsp_wav_preview_low_pass_plan" in tools:
+        files.update(await check_pcm24_cutoff_plan_preview(call, tools, library, directory))
     print("Packed PCM24 cutoff filters: CLI and MCP matched, with low-pass DC retained and high-pass DC removed when available.")
     return files
+
+
+async def check_pcm24_cutoff_plan_preview(call, tools, library, directory):
+    preview = tools["portable_dsp_wav_preview_low_pass_plan"]
+    render = tools["portable_dsp_wav_low_pass_plan"]
+    samples = [170, -119, 17, -77, 89, -23, 63, -146]
+    arguments = {"cutoffHz": 12000, "changes": [{"frame": 1, "cutoffHz": 6000}, {"frame": 3, "cutoffHz": 3000}],
+                 "startFrame": 2, "frameCount": 3, "blockFrames": 3}
+    changes = directory / "pcm24-cutoff-plan.json"
+    changes.write_text(json.dumps(arguments["changes"]), encoding="utf-8")
+    script = Path(__file__).with_name("portable_dsp_low_pass_wav.py")
+    inputs = [("packed", make_mono_pcm_wave(samples, width=3, encoding=1)),
+              ("24-in-32", make_mono_pcm_wave([sample << 8 for sample in samples]))]
+    files = {changes.name}
+    first_report = first_wav = first_identity = None
+    for encoding, wav in inputs:
+        source = directory / f"cutoff-plan-{encoding}.wav"
+        output = directory / f"cutoff-plan-{encoding}-render.wav"
+        source.write_bytes(wav)
+        reply = await call("tools/call", {"name": preview["name"], "arguments": arguments | {
+            "source": source.name, "framesPerWindow": 2, "includeInputIdentities": True,
+        }})
+        assert not reply.get("isError"), reply
+        report = reply["structuredContent"]
+        Draft202012Validator(preview["outputSchema"]).validate(report)
+        assert report["sampleBits"] == 24
+        assert report.get("sourceContainerBits", 24) == (24 if encoding == "packed" else 32)
+        assert [(row["startFrame"], row["frames"]) for row in report["windows"]] == [(2, 2), (4, 1)]
+        cli = subprocess.check_output([
+            sys.executable, "-B", script, library, source, "--preview", "--cutoff-hz", "12000",
+            "--cutoff-plan", changes, "--start-frame", "2", "--frame-count", "3", "--frames-per-window", "2",
+            "--include-input-identities", "--block-frames", "1",
+        ])
+        assert report == json.loads(cli)
+        identity = report["inputIdentities"]
+        assert identity["source"]["sha256"] == sha256(wav).hexdigest()
+        request = {"name": render["name"], "arguments": arguments | {
+            "source": source.name, "destination": output.name, "expectedInputIdentities": identity,
+        }}
+        result = await call("tools/call", request)
+        assert not result.get("isError"), result
+        receipt = result["structuredContent"]
+        Draft202012Validator(render["outputSchema"]).validate(receipt)
+        assert receipt["audioResult"]["sampleBits"] == 24
+        assert receipt["audioResult"].get("sourceContainerBits", 24) == (24 if encoding == "packed" else 32)
+        with wave.open(str(output), "rb") as audio:
+            assert audio.getparams()[:4] == (1, 3, 48000, 3)
+            raw = audio.readframes(3)
+        filtered = [int.from_bytes(raw[i:i + 3], "little", signed=True) for i in range(0, len(raw), 3)]
+        assert any(filtered) and any(sample % 256 for sample in filtered)
+        for label, values in (("before", samples[2:5]), ("after", filtered)):
+            for row, subset in ((report, values), (report["windows"][0], values[:2]), (report["windows"][1], values[2:])):
+                assert row[f"{label}PeakLinear"] == [max(map(abs, subset)) / 2**23]
+                assert row[f"{label}RmsLinear"] == [math.sqrt(sum(sample**2 for sample in subset) / len(subset)) / 2**23]
+        comparable = {key: value for key, value in report.items() if key not in ("inputIdentities", "sourceContainerBits")}
+        if encoding == "packed":
+            first_report, first_wav, first_identity = comparable, output.read_bytes(), identity
+        else:
+            assert comparable == first_report and output.read_bytes() == first_wav
+            rejected = await call("tools/call", {"name": render["name"], "arguments": request["arguments"] | {
+                "destination": "cutoff-plan-wrong-source.wav", "expectedInputIdentities": first_identity,
+            }})
+            assert rejected.get("isError") and rejected["structuredContent"]["code"] == "invalid_input", rejected
+            gain_preview = tools.get("portable_dsp_wav_preview_gain_plan")
+            if gain_preview is not None:
+                gain = await call("tools/call", {"name": gain_preview["name"], "arguments": {
+                    "source": source.name, "gainPlan": {"initialGain": 1, "events": []},
+                    "startFrame": 2, "frameCount": 3,
+                }})
+                assert not gain.get("isError"), gain
+                gain_report = gain["structuredContent"]
+                Draft202012Validator(gain_preview["outputSchema"]).validate(gain_report)
+                assert gain_report["sampleBits"] == 24 and gain_report["sourceContainerBits"] == 32
+                for metric in ("PeakLinear", "RmsLinear"):
+                    assert gain_report["before" + metric] == gain_report["after" + metric] == report["before" + metric]
+        assert source.read_bytes() == wav
+        files.update((source.name, output.name))
+
+    dirty = directory / "cutoff-plan-dirty-tail.wav"
+    dirty.write_bytes(make_mono_pcm_wave([*(sample << 8 for sample in samples[:-1]), (samples[-1] << 8) | 1]))
+    rejected = await call("tools/call", {"name": preview["name"], "arguments": arguments | {"source": dirty.name}})
+    assert rejected.get("isError") and rejected["structuredContent"]["code"] == "invalid_input", rejected
+    print("24-bit cutoff plan: packed and 24-in-32 previews matched the rendered PCM; invalid trailing padding was rejected.")
+    return files | {dirty.name}
 
 
 async def check_saturation(call, tool, library, directory, source, effect, samples, *, width=2):

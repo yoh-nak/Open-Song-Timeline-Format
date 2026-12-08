@@ -38,6 +38,7 @@ def describe_pcm_plan_preview(renderer, *, name, description, plan_fields):
                              "dependentRequired": {"framesPerWindow": ["windows"], "windows": ["framesPerWindow"],
                                                    "startFrame": ["frameCount"], "frameCount": ["startFrame"]},
                              "properties": result | {
+                                 "sourceContainerBits": {"const": 32, "description": "Present for 24-bit PCM in a 32-bit container."},
                                  "framesPerWindow": positive,
                                  "clippedSamples": clipped,
                                  "startFrame": frames, "frameCount": frames,
@@ -116,6 +117,8 @@ def measure_pcm_plan(source, *, prepare, block_frames, frames_per_window, includ
                 stream.process(block)
     result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": frames, "sampleBits": bits} | (
         before.report("before", measured_frames) | after.report("after", measured_frames))
+    if width == 4:
+        result["sourceContainerBits"] = 32
     if ranged:
         result.update(startFrame=first, frameCount=measured_frames)
     if frames_per_window is not None:

@@ -1,4 +1,17 @@
 {
+  "portableDspPcm24CutoffPreview": {
+    "status": "low-pass-pcm24-preview-and-bound-render-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "387a525b8ee024b13dcb8a6d2a2ee00803a7a3e3",
+    "source": [
+      "sdk/portable-dsp/examples/c-api/portable_dsp_pcm_preview.py",
+      "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"
+    ],
+    "verification": "The Windows MCP WAV suite passed. CLI and MCP preview matched both PCM24 encodings; peaks and RMS matched decoded PCM over unequal windows. Verified renders produced identical packed output. Cross-file preview identity and invalid trailing padding were rejected. Eight native gain-plan WAV tests also passed.",
+    "documentation": "Four-language Portable DSP manual documents sampleBits and sourceContainerBits.",
+    "pending": "Hosted verification of this change remains pending. Formal release held.",
+    "next": "Add a reproducible cutoff plan exercise that saves preview measurements and verifies the selected PCM against an independently run full render."
+  },
   "portableDspLowPassBoundRender": {
     "status": "low-pass-preview-bound-export-verified-on-windows",
     "branch": "develop",
@@ -28,7 +41,7 @@
     ],
     "verification": "14 native low-pass WAV tests, 8 native gain-plan WAV tests and the local Windows MCP WAV adapter suite passed. The low-pass CLI and MCP preview matched per-channel PCM16 peak and RMS, and rejected an invalid cutoff change after the measured range.",
     "documentation": "Four-language Portable DSP manual has the CLI example, read-only MCP tool name, and range and measurement options.",
-    "pending": "Native verification on Linux and macOS is pending. Formal release held.",
+    "pending": "Hosted Linux standalone and Windows WAV adapter jobs passed for the initial cutoff preview on run 48089589095. The macOS WAV job was still queued. Formal release held.",
     "next": "Check hosted SDK distribution for the low-pass preview and compare independently replayed gain excerpt artifacts from the three platforms."
   },
   "portableDspLowPassRenderRange": {

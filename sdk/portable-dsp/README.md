@@ -1551,6 +1551,8 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --pr
 
 For a checked export, request `includeInputIdentities` in MCP or `--include-input-identities` on the CLI. Pass the returned `inputIdentities` object as `expectedInputIdentities` in MCP, or save the object as JSON and pass its path to `--expected-input-identities`. The check covers the WAV name and bytes, the normalized initial cutoff and schedule, and the effective source frame range. A mismatch leaves the destination absent.
 
+The cutoff-plan and gain-plan previews report `sampleBits: 24` for both packed PCM24 and 24 valid bits in a 32-bit WAV container. The latter adds `sourceContainerBits: 32`. Levels use the 24-bit sample scale in both cases.
+
 <a name="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### Measure a cutoff plan and plot the result

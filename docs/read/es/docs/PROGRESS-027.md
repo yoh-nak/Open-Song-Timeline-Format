@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2666
+[Todos los registros](PROGRESS.md) · 2601–2667
+
+<a id="24ビットwavのローパス測定と書き出しを照合する"></a>
+## Comparar las mediciones y exportaciones de paso bajo en WAV de 24 bits
+
+Un mismo plan procesó PCM24 empaquetado y 24 bits válidos en un contenedor WAV de 32 bits. En Windows coincidieron el pico, el RMS y el PCM de salida, y se rechazó el relleno no válido tras el rango medido. La vista previa indica el contenedor de 32 bits.
 
 <a id="ローパスの書き出しをプレビューの入力に結び付ける"></a>
 ## Vincular la exportación de paso bajo a los datos de la vista previa

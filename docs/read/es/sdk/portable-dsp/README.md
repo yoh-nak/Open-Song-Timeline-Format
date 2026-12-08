@@ -1627,6 +1627,8 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --pr
 
 Para comprobar una exportación, solicita `includeInputIdentities` en MCP o `--include-input-identities` en la CLI. Pasa el objeto `inputIdentities` a `expectedInputIdentities` en MCP, o guarda el objeto en JSON y pasa su ruta a `--expected-input-identities`. Se comparan el nombre y los bytes del WAV, el corte inicial y los cambios normalizados, y el rango efectivo de origen. Si hay diferencias, no se crea el archivo de destino.
 
+Las vistas previas de los planes de corte y ganancia devuelven `sampleBits: 24` tanto para PCM24 empaquetado como para 24 bits válidos en un contenedor WAV de 32 bits. Este último añade `sourceContainerBits: 32`. En ambos casos, los niveles usan la escala de muestras de 24 bits.
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### Medir y dibujar el efecto del plan de cortes
