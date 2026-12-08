@@ -1,4 +1,18 @@
 {
+  "toolsEditingRuntimeSubsetPreflight": {
+    "status": "proposed-editing-profile-runtime-subset-check-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "8098581125d9e2274714a5f0f80bac26fbfa350f",
+    "source": [
+      "examples/sdk/tools-editing/preflight_editing_profile.py",
+      "examples/sdk/tools-editing/test_preflight_editing_profile.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Seven Windows preflight tests passed. New revisions, operation-target pairs, relaxed requirements and duplicates were rejected by the proposed check. Added requirements and withdrawn operations retained compatible subsets. Four captured Windows host outcomes confirmed that withdrawal of revision 1 was a valid narrowing but prevented an edit request.",
+    "documentation": "Four-language Editing Profile guide explains the optional proposed subset check and the requestEligible result.",
+    "pending": "Hosted replay with the new subset report and macOS capture remain pending. No installation contract was adopted. Formal release held.",
+    "next": "Inspect the hosted subset report alongside the raw Editing Profile descriptions and verify the independent replay."
+  },
   "toolsEditingAdvertisedRecheck": {
     "status": "editing-profile-live-withdrawal-after-prelaunch-offer-verified-on-windows",
     "branch": "develop",

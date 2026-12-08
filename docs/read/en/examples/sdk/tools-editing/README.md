@@ -1151,6 +1151,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 Use --require-advertised-recheck to retain an eligible prelaunch offer and the live describe reply in the unsupported-revision cases. The fixture initially offers the note velocity edit at revision 1. Its live Tool exposes revision 2 only. Both hosts must withhold the edit request and preserve the file and Undo. The evidence keeps advertised-description.json and description.json side by side.
 
+Use --check-runtime-subset with --runtime-description to evaluate the proposed narrowing rule. The report lists added revisions, added operation-target pairs and removed host requirements. Duplicate pairs are rejected. The requestEligible value requires a compatible subset and a live agreement for the selected operation. A Tool can legitimately withdraw revision 1, which leaves a compatible subset but prevents an Editing Profile request.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

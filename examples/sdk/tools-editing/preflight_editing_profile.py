@@ -28,7 +28,35 @@ def _evaluate(host, tool, operation, target, features):
     return {"status": "eligible", "agreement": agreement}
 
 
-def preflight(host_description, tool_description, *, operation, target, features, runtime_description=None):
+def _index_operations(description, stage):
+    index = {}
+    for row in description["operations"]:
+        key = row["operation"], row["target"]
+        if key in index:
+            raise ValueError(f"Duplicate operation and target in the {stage} description: {key[0]} / {key[1]}")
+        index[key] = set(row["requiredHostFeatures"])
+    return index
+
+
+def _check_runtime_subset(advertised, runtime):
+    before = _index_operations(advertised, "prelaunch")
+    live = _index_operations(runtime, "runtime")
+    added_revisions = sorted(set(runtime["revisions"]) - set(advertised["revisions"]))
+    added_operations = [{"operation": operation, "target": target} for operation, target in sorted(live.keys() - before.keys())]
+    relaxed_requirements = []
+    for operation, target in sorted(live.keys() & before.keys()):
+        removed = before[operation, target] - live[operation, target]
+        if removed:
+            relaxed_requirements.append({"operation": operation, "target": target, "removedHostFeatures": sorted(removed)})
+    return {"compatible": not (added_revisions or added_operations or relaxed_requirements),
+            "addedRevisions": added_revisions, "addedOperations": added_operations,
+            "relaxedRequirements": relaxed_requirements}
+
+
+def preflight(host_description, tool_description, *, operation, target, features, runtime_description=None,
+              check_runtime_subset=False):
+    if check_runtime_subset and runtime_description is None:
+        raise ValueError("--check-runtime-subset requires --runtime-description.")
     host = read_description(host_description)
     advertised = read_description(tool_description)
     declared = _evaluate(host, advertised, operation, target, features)
@@ -37,6 +65,9 @@ def preflight(host_description, tool_description, *, operation, target, features
         runtime = read_description(runtime_description)
         live = _evaluate(host, runtime, operation, target, features)
         result.update(runtime=live, descriptionChanged=advertised != runtime, agreementChanged=declared != live)
+        if check_runtime_subset:
+            subset = _check_runtime_subset(advertised, runtime)
+            result.update(runtimeSubset=subset, requestEligible=subset["compatible"] and live["status"] == "eligible")
     return result
 
 
@@ -48,13 +79,16 @@ def main():
     parser.add_argument("--target", required=True)
     parser.add_argument("--host-feature", action="append", default=[], help="Repeat for each available host feature.")
     parser.add_argument("--runtime-description", type=Path, help="Optionally compare a captured describe reply.")
+    parser.add_argument("--check-runtime-subset", action="store_true",
+                        help="Evaluate the proposed rule that runtime capabilities may only narrow the prelaunch offer.")
     args = parser.parse_args()
     try:
         result = preflight(
             args.host_description, args.tool_description, operation=args.operation, target=args.target,
             features=set(args.host_feature), runtime_description=args.runtime_description,
+            check_runtime_subset=args.check_runtime_subset,
         )
-    except (OSError, SdkError) as error:
+    except (OSError, SdkError, ValueError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result))
 

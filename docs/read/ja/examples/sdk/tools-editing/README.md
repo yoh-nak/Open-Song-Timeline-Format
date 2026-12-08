@@ -1198,6 +1198,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 --require-advertised-recheck を指定すると、共通リビジョンがないケースで、編集可能と表示された事前の宣言と接続後のdescribe応答を保存できます。試験では事前の宣言はリビジョン1のベロシティ編集に対応しますが、実行時のToolはリビジョン2だけを提供します。両ホストが編集要求を送らず、ファイルとUndoを保持することを照合します。記録には advertised-description.json と description.json が入ります。
 
+--runtime-description と --check-runtime-subset を組み合わせると、実行時能力を事前の宣言の範囲内に絞る案を試せます。追加したリビジョン、追加した操作と対象の組、取り除いたホスト要件を報告し、重複する組は拒否します。requestEligible が真になるのは、絞り込み条件を満たし、選択した操作について実行時の合意も得られた場合です。リビジョン1を取り下げること自体は絞り込みとして有効ですが、Editing Profileの要求は送れません。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

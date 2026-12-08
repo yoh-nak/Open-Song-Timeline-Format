@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2682
+[Todos los registros](PROGRESS.md) · 2601–2683
+
+<a id="事前の能力宣言を実行時に広げていないか照合する"></a>
+## Comprobar que las capacidades en ejecución respeten la oferta previa
+
+La comprobación previa puede evaluar si la descripción en ejecución solo restringe la oferta previa e informar de revisiones añadidas, pares de operación y destino nuevos y requisitos relajados.
 
 <a id="事前に対応していた操作を実行時に拒否するケースを検証する"></a>
 ## Verificar cuando una herramienta retira una capacidad al conectarse

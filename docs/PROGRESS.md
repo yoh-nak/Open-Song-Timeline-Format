@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 事前の能力宣言を実行時に広げていないか照合する
+
+Editing Profileの事前照合例に、実行時の能力が事前の宣言を絞る範囲に収まるかを検査するオプションを追加した。リビジョンの追加、操作と対象の追加、ホスト要件の緩和をそれぞれ報告する。
+
 ## 事前に対応していた操作を実行時に拒否するケースを検証する
 
 事前の能力JSONが編集に対応していても、実行時のToolが共通リビジョンを提供しない場合を試す。両方の記述子を保持し、編集要求が送られずプロジェクトが保たれることを照合する。

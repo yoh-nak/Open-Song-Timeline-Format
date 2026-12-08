@@ -1,4 +1,8 @@
 {
+  "事前の能力宣言を実行時に広げていないか照合する": "核对运行时能力是否超出启动前声明",
+  "Editing Profileの事前照合例に、実行時の能力が事前の宣言を絞る範囲に収まるかを検査するオプションを追加した。リビジョンの追加、操作と対象の追加、ホスト要件の緩和をそれぞれ報告する。": "Editing Profile 预检新增选项，以检查运行时描述是否仅收窄启动前声明，并报告新增修订版本、新增操作和目标组合以及放宽的宿主要求。",
+  "The optional Editing Profile preflight subset check evaluates a proposed narrowing rule. It detects added revisions, added operation-target pairs, relaxed host requirements and duplicate pairs without starting the Tool.": "Editing Profile 的可选预检用于评估拟议的收窄规则，无需启动工具即可检测新增修订版本、新增操作和目标组合、放宽的宿主要求及重复组合。",
+  "Use --check-runtime-subset with --runtime-description to evaluate the proposed narrowing rule. The report lists added revisions, added operation-target pairs and removed host requirements. Duplicate pairs are rejected. The requestEligible value requires a compatible subset and a live agreement for the selected operation. A Tool can legitimately withdraw revision 1, which leaves a compatible subset but prevents an Editing Profile request.": "同时使用 --check-runtime-subset 与 --runtime-description 可评估拟议的能力收窄规则。报告列出新增的修订版本、操作和目标组合，以及被移除的宿主要求。重复组合会被拒绝。只有能力子集兼容且所选操作达成运行时协商时，requestEligible 才为真。撤回修订版本 1 符合收窄规则，但会阻止 Editing Profile 请求。",
   "事前に対応していた操作を実行時に拒否するケースを検証する": "验证运行时撤回启动前支持的操作",
   "事前の能力JSONが編集に対応していても、実行時のToolが共通リビジョンを提供しない場合を試す。両方の記述子を保持し、編集要求が送られずプロジェクトが保たれることを照合する。": "用例从符合条件的启动前能力声明开始，运行时工具不提供共同修订版本。验证保留两份描述符，并检查宿主不发送编辑请求且保留项目。",
   "The Editing Profile standard-I/O harness records a prelaunch offer that supports revision 1 and a live description that withdraws it. Both reference hosts withhold the request and preserve Core and OSTFP projects and Undo.": "Editing Profile 标准输入输出测试保留支持修订版本 1 的启动前声明，以及撤回该版本的运行时描述。两个参考宿主都必须停止发送请求并保留 Core、OSTFP 和撤销状态。",

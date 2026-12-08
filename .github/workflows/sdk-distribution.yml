@@ -134,10 +134,31 @@ jobs:
             "$evidence/editing-profile-stdio-ubuntu-24.04" "$evidence/editing-profile-stdio-python-tool" \
             --source-commit "$GITHUB_SHA" --right-tool-script examples/sdk/tools-editing/tool.py \
             > "$evidence/tool-comparison.json"
+      - name: Check the proposed runtime subset rule against a live capture
+        run: |
+          evidence="$RUNNER_TEMP/editing-profile-replay"
+          capture="$evidence/editing-profile-stdio-ubuntu-24.04/exports/js.ostf-edit-note-velocity-unsupported-revision"
+          python examples/sdk/tools-editing/preflight_editing_profile.py \
+            examples/sdk/tools-editing/preflight-host.json "$capture/advertised-description.json" \
+            --runtime-description "$capture/description.json" --check-runtime-subset \
+            --operation edit-note-velocity --target note-selection --host-feature edit-transaction \
+            > "$evidence/tool-preflight.json"
+          python - "$evidence/tool-preflight.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_bytes())
+          if (report["prelaunch"]["status"] != "eligible" or not report["runtimeSubset"]["compatible"]
+                  or report["runtime"]["status"] != "revision-unavailable" or report["requestEligible"]):
+              raise SystemExit("Expected a valid narrowed runtime offer and no common Editing Profile revision.")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: editing-profile-tool-comparison
-          path: ${{ runner.temp }}/editing-profile-replay/tool-comparison.json
+          path: |
+            ${{ runner.temp }}/editing-profile-replay/tool-comparison.json
+            ${{ runner.temp }}/editing-profile-replay/tool-preflight.json
           if-no-files-found: error
 
   tools-au-reference:

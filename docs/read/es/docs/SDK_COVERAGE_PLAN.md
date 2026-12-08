@@ -435,6 +435,8 @@ Los casos opcionales de vista previa y aplicación del perfil de edición regist
 
 La CI de distribución del SDK incluye las pruebas del perfil de edición por entrada y salida estándar en Linux, Windows y macOS, con ambas comprobaciones de vista previa. Otro trabajo de Linux comprueba sin conexión los tres informes y sus exportaciones.
 
+La comprobación opcional del perfil de edición evalúa una regla propuesta de restricción. Detecta revisiones y pares añadidos, requisitos relajados y pares duplicados sin iniciar la herramienta.
+
 La prueba del perfil de edición por entrada y salida estándar guarda una oferta previa con revisión 1 y una descripción en ejecución que la retira. Ambos anfitriones omiten la solicitud y conservan Core, OSTFP y Deshacer.
 
 La comprobación previa del perfil de edición lee el JSON de capacidades de ambos componentes sin iniciarlos. Evalúa la operación en la revisión 1 y puede compararla con una descripción de ejecución capturada.

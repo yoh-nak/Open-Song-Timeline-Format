@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2682
+[All entries](PROGRESS.md) · 2601–2683
+
+<a id="事前の能力宣言を実行時に広げていないか照合する"></a>
+## Check that runtime capabilities stay within the prelaunch offer
+
+The Editing Profile preflight example can now check whether the runtime description only narrows the prelaunch offer. It reports added revisions, new operation-target pairs and relaxed host requirements.
 
 <a id="事前に対応していた操作を実行時に拒否するケースを検証する"></a>
 ## Verify when the live Tool withdraws a prelaunch offer

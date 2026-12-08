@@ -1198,6 +1198,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 使用 --require-advertised-recheck 可保留无共同修订版本用例的启动前声明与运行时 describe 响应。启动前声明支持在修订版本 1 中编辑力度，运行时工具仅提供修订版本 2。两个宿主均须停止发送编辑请求并保留文件和撤销状态。证据中保存 advertised-description.json 与 description.json。
 
+同时使用 --check-runtime-subset 与 --runtime-description 可评估拟议的能力收窄规则。报告列出新增的修订版本、操作和目标组合，以及被移除的宿主要求。重复组合会被拒绝。只有能力子集兼容且所选操作达成运行时协商时，requestEligible 才为真。撤回修订版本 1 符合收窄规则，但会阻止 Editing Profile 请求。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

@@ -1198,6 +1198,8 @@ python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tool
 
 Usa --require-advertised-recheck para conservar una oferta previa compatible y la respuesta describe en los casos sin revisión común. La oferta anuncia la edición de velocidad en la revisión 1 y la herramienta en ejecución solo admite la revisión 2. Ambos anfitriones deben abstenerse de pedir una edición y preservar el archivo y Deshacer. La evidencia guarda advertised-description.json y description.json.
 
+Usa --check-runtime-subset con --runtime-description para comprobar la regla propuesta de restricción. El informe muestra revisiones añadidas, pares de operación y destino nuevos y requisitos retirados. Se rechazan los pares duplicados. requestEligible requiere que el subconjunto sea compatible y que haya un acuerdo vigente para la operación. Retirar la revisión 1 es una restricción válida, pero impide una solicitud del perfil de edición.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 
