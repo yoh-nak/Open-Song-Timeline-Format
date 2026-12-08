@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2647
+[Todos los registros](PROGRESS.md) · 2601–2648
+
+<a id="測定レポートの入力wavをレンダーにも引き継ぐ"></a>
+## Pasar al motor las identidades WAV de una medición
+
+El cliente de medición de cadena lateral ahora pasa al motor las sumas de los WAV de programa y detección. Una prueba MCP en Windows sustituyó el detector antes de renderizar. Tanto el modo fijo como el modo con curva rechazaron el cambio sin publicar un WAV.
 
 <a id="固定サイドチェインの入力をレンダー前に検査する"></a>
 ## Comprobar las entradas de cadena lateral fija antes de renderizar

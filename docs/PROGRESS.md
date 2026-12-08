@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 測定レポートの入力WAVをレンダーにも引き継ぐ
+
+サイドチェイン測定クライアントが、処理対象と検出WAVのチェックサムをレンダーへ渡すようにした。固定設定と曲線付きの両方で、レンダー前に検出WAVを差し替えると出力を作らずに拒否することをWindowsのMCP接続で確認した。
+
 ## 固定サイドチェインの入力をレンダー前に検査する
 
 固定サイドチェイン用のCLIとMCPに読み取り専用の検査を追加した。PCM、サンプルレートとフレーム数の一致を検査し、2つのWAVのチェックサムを返す。WindowsでCLIとMCPの検査結果が一致し、サンプルレートが違う検出WAVを拒否した。返された識別情報を使ったレンダーも確認した。

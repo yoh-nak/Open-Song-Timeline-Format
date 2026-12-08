@@ -1,4 +1,14 @@
 {
+  "portableDspGuardedSidechainMeasurement": {
+    "status": "guarded-measurement-handoff-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "3455e32fa5ade157cd15746ec3c15520aee7ed8c",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows live MCP measurements accepted the captured inputs for fixed and curve renders. Both refused a detector replaced after hashing and before rendering, leaving no output. The test checks request identities independently and covers integer-valued JSON curve frames.",
+    "regression": "Four-language reader checks passed. The previous preflight commit passed the complete Windows WAV/MCP suite and the hosted Linux standalone job in run 48072345304.",
+    "pending": "Hosted verification, the macOS capture and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the new commit's standalone and WAV workflow jobs, then compare retained Linux, Windows and macOS evidence when available."
+  },
   "portableDspFixedSidechainPreflight": {
     "status": "fixed-sidechain-preflight-verified-on-windows",
     "branch": "develop",

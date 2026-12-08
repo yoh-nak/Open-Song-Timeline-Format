@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2647
+[All entries](PROGRESS.md) · 2601–2648
+
+<a id="測定レポートの入力wavをレンダーにも引き継ぐ"></a>
+## Pass measurement input WAV identities to the renderer
+
+The sidechain measurement client now passes both the program and detector WAV checksums to the renderer. A Windows MCP test replaced the detector before rendering. Both fixed and curve measurements rejected the changed file without publishing a WAV.
 
 <a id="固定サイドチェインの入力をレンダー前に検査する"></a>
 ## Check fixed sidechain inputs before rendering

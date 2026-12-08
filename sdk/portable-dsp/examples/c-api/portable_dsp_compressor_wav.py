@@ -37,6 +37,17 @@ def _input_identity_schema(*, curve):
     return {"type": "object", "additionalProperties": False, "required": list(properties), "properties": properties}
 
 
+def normalize_sidechain_curve_frames(plan):
+    # JSON Schema accepts integral numbers such as 1.0 for frame indices.
+    if not isinstance(plan, dict) or not isinstance(plan.get("events"), list):
+        return plan
+    events = []
+    for event in plan["events"]:
+        frame = event.get("frame") if isinstance(event, dict) else None
+        events.append(event | {"frame": int(frame)} if type(frame) is float and frame.is_integer() else event)
+    return plan | {"events": events}
+
+
 def _curve_plan_sha256(plan):
     encoded = json.dumps(plan, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     return sha256(encoded).hexdigest()

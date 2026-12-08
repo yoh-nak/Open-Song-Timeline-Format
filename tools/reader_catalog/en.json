@@ -1,4 +1,6 @@
 {
+  "測定レポートの入力WAVをレンダーにも引き継ぐ": "Pass measurement input WAV identities to the renderer",
+  "サイドチェイン測定クライアントが、処理対象と検出WAVのチェックサムをレンダーへ渡すようにした。固定設定と曲線付きの両方で、レンダー前に検出WAVを差し替えると出力を作らずに拒否することをWindowsのMCP接続で確認した。": "The sidechain measurement client now passes both the program and detector WAV checksums to the renderer. A Windows MCP test replaced the detector before rendering. Both fixed and curve measurements rejected the changed file without publishing a WAV.",
   "固定サイドチェインの入力をレンダー前に検査する": "Check fixed sidechain inputs before rendering",
   "固定サイドチェイン用のCLIとMCPに読み取り専用の検査を追加した。PCM、サンプルレートとフレーム数の一致を検査し、2つのWAVのチェックサムを返す。WindowsでCLIとMCPの検査結果が一致し、サンプルレートが違う検出WAVを拒否した。返された識別情報を使ったレンダーも確認した。": "The fixed sidechain CLI and MCP now offer a read-only preflight. It validates PCM and checks that the sample rate and frame count match, then returns both WAV checksums. On Windows the CLI and MCP agreed, a mismatched detector sample rate was rejected, and the returned identities were accepted by the renderer.",
   "固定設定のサイドチェインでも入力WAVを照合する": "Check input WAVs for fixed sidechain compression",

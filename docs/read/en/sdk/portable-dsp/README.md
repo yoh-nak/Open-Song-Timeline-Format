@@ -1155,7 +1155,7 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
   --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3 --frames-per-window 2
 ```
 
-The sidechain report also includes `fileIdentities` for the program, detector and output. Each entry records the WAV name, byte length and SHA-256 digest of the complete file. The client checks the input files around rendering and rechecks all three files after measurement. A detected change prevents the report from being returned.
+The sidechain report also includes `fileIdentities` for the program, detector and output. Each entry records the WAV name, byte length and SHA-256 digest of the complete file. The client passes the input identities to the renderer and rechecks all three files after measuring. The renderer checks the input digests before processing and checks for file changes again before publishing the WAV. A detected change prevents the report from being returned.
 
 Verify a saved report and the three WAVs using only Python's standard library. Pass the directory holding the WAVs as the second argument. The check confirms their byte identities. The result does not attest to the measured amplitudes or the report's authorship.
 

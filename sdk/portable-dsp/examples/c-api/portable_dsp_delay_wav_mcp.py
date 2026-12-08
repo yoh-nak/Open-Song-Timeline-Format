@@ -18,6 +18,7 @@ from portable_dsp_band_pass_wav import describe_band_pass_wav, process_band_pass
 from portable_dsp_compressor_wav import (
     check_sidechain_curve_wav, describe_compressor_wav, describe_sidechain_curve_check, process_compressor_wav,
     check_sidechain_wav, describe_sidechain_check,
+    normalize_sidechain_curve_frames,
 )
 from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
@@ -234,7 +235,7 @@ async def serve(library, directory):
                 if schema["type"] == "integer":
                     value = int(value)
                 elif field == "curvePlan":
-                    value = {"events": [event | {"frame": int(event["frame"])} for event in value["events"]]}
+                    value = normalize_sidechain_curve_frames(value)
                 options[key] = value
             positional = [paths[key] for key in ("source", "destination") if key in paths]
             result = await asyncio.to_thread(processor, library, *positional, **options)

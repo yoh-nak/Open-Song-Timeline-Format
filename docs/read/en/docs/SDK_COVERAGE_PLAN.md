@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+The sidechain measurement client passes the original WAV identities to the renderer for both fixed and curve measurements. In a Windows MCP test, replacing the detector before rendering prevented output publication.
+
 The fixed sidechain preflight validates both PCM streams, requires matching sample rates and frame counts, and returns input WAV identities without rendering. The Windows CLI and MCP agreed, and the render accepted the returned identities.
 
 Fixed and automated sidechain renders can both check recorded input WAV identities. Fixed rendering accepts the program and detector records. Curves additionally require the plan digest. Windows CLI and MCP agreed, and all 58 retained Linux and Windows renders replayed successfully.

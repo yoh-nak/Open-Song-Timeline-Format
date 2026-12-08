@@ -480,7 +480,8 @@ async def check_planar_summary_discovery():
 
 async def check_sidechain_measurement_file_changes(directory):
     filenames = {role: directory / f"stamp-{role}.wav" for role in ("program", "detector", "output")}
-    for changed, phase in (("detector", "render"), ("program", "measure"), ("output", "measure")):
+    for changed, phase, curve in (("detector", "render", False), ("detector", "render", True),
+                                  ("program", "measure", False), ("output", "measure", False)):
         try:
             filenames["program"].write_bytes(b"before")
             filenames["detector"].write_bytes(b"key___")
@@ -490,7 +491,17 @@ async def check_sidechain_measurement_file_changes(directory):
                 yield None, None
 
             async def render(_, name, arguments):
-                assert name == "portable_dsp_wav_sidechain_compressor"
+                expected = {
+                    role: {"name": filenames[role].name, "byteLength": len(data), "sha256": sha256(data).hexdigest()}
+                    for role, data in (("program", b"before"), ("detector", b"key___"))
+                }
+                if curve:
+                    assert name == "portable_dsp_wav_sidechain_curve"
+                    assert arguments["curvePlan"] == {"events": [{"frame": 1, "ratio": 4}]}
+                    expected["curvePlanSha256"] = sha256(b'{"events":[{"frame":1,"ratio":4}]}').hexdigest()
+                else:
+                    assert name == "portable_dsp_wav_sidechain_compressor"
+                assert arguments["expectedInputIdentities"] == expected
                 filenames["output"].write_bytes(b"render")
                 if phase == "render":
                     # Windows can give rapid same-size writes the same timestamps.
@@ -514,6 +525,7 @@ async def check_sidechain_measurement_file_changes(directory):
                         None, None, None, directory, source=filenames["program"].name,
                         destination=filenames["output"].name, sidechain=filenames["detector"].name,
                         settings={}, frames_per_window=1,
+                        curve_plan={"events": [{"frame": 1.0, "ratio": 4}]} if curve else None,
                     )
                 except RuntimeError as error:
                     assert filenames[changed].name in str(error), error

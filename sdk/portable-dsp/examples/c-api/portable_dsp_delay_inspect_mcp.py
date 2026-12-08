@@ -11,6 +11,7 @@ import sys
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from portable_dsp_compressor_wav import _curve_plan_sha256, normalize_sidechain_curve_frames
 from portable_dsp_fir_wav import parse_coefficient_array
 from portable_dsp_planar_chain import DEFAULT_LOOKAHEAD_FRAMES
 from portable_dsp_sine_voice_wav import read_sine_voice_program
@@ -207,12 +208,17 @@ async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *,
     tool = "portable_dsp_wav_sidechain_compressor"
     sidechain_info = {"detector": sidechain}
     if curve_plan is not None:
+        curve_plan = normalize_sidechain_curve_frames(curve_plan)
         tool = "portable_dsp_wav_sidechain_curve"
         request["curvePlan"] = curve_plan
         sidechain_info["curvePlan"] = curve_plan
 
     async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
         snapshots = {role: await asyncio.to_thread(wav_snapshot, paths[role]) for role in ("program", "detector")}
+        expected_inputs = {role: identity for role, (_, identity) in snapshots.items()}
+        if curve_plan is not None:
+            expected_inputs["curvePlanSha256"] = _curve_plan_sha256(curve_plan)
+        request["expectedInputIdentities"] = expected_inputs
         rendered = await call(processor, tool, request)
         if rendered["artifact"]["name"] != destination:
             raise RuntimeError("The sidechain processor reported a different output WAV.")

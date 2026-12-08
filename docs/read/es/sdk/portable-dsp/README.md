@@ -1211,7 +1211,7 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
   --threshold-db=-12.041199826559248 --ratio 2 --release-frames 3 --frames-per-window 2
 ```
 
-El informe de cadena lateral también incluye `fileIdentities` para la entrada, el detector y la salida. Cada entrada contiene el nombre del WAV, la longitud en bytes y el SHA-256 del archivo completo. El cliente comprueba las entradas durante el procesamiento y vuelve a comprobar los tres archivos después de medir. Si detecta un cambio, no devuelve el informe.
+El informe de cadena lateral incluye `fileIdentities` para la entrada, el detector y la salida. Cada entrada contiene el nombre del WAV, el tamaño en bytes y el SHA-256 de todo el archivo. El cliente pasa las identidades de entrada al motor y vuelve a comprobar los tres archivos después de medir. El motor comprueba las sumas antes de procesar y comprueba los cambios antes de publicar el WAV. Si detecta un cambio, no se devuelve el informe.
 
 Verifica un informe guardado y los tres WAV con la biblioteca estándar de Python. Pasa el directorio de los WAV como segundo argumento. La comprobación evalúa la identidad de los archivos byte por byte.
 
