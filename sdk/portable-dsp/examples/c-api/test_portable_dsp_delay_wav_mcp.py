@@ -97,6 +97,16 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             expected_tools.add("portable_dsp_wav_fir")
         if not without_compressor:
             expected_tools.add("portable_dsp_wav_compressor")
+        backend = load_library(library)
+        sidechain_name = "portable_dsp_wav_sidechain_compressor"
+        curve_name = "portable_dsp_wav_sidechain_curve"
+        sidechain = not without_compressor and hasattr(backend, "portable_dsp_c_compressor_process_sidechain")
+        curve = sidechain and all(hasattr(backend, f"portable_dsp_c_compressor_{suffix}")
+                                  for suffix in ("create_with_curve", "process_sidechain_curve_planar"))
+        if sidechain:
+            expected_tools.add(sidechain_name)
+        if curve:
+            expected_tools.add(curve_name)
         if not without_limiter:
             expected_tools.add("portable_dsp_wav_sample_peak_limiter")
         lookahead_name = "portable_dsp_wav_sample_peak_limiter_lookahead"
@@ -318,6 +328,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         else:
             expected_files.update(await check_compression(call, tools["portable_dsp_wav_compressor"], library, directory, source))
+        if sidechain:
+            expected_files.update(await check_sidechain_compression(
+                call, tools[sidechain_name], tools.get(curve_name), library, directory, source))
         if without_limiter:
             reply = await call("tools/call", {"name": "portable_dsp_wav_sample_peak_limiter", "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
@@ -593,6 +606,75 @@ async def check_compression(call, tool, library, directory, source):
         )
     print("Packed PCM24 compressor: CLI and MCP matched across the release transition.")
     return {output.name, cli_output.name, pcm24.name, compressed.name, direct.name}
+
+
+async def check_sidechain_compression(call, tool, curve_tool, library, directory, source):
+    key = directory / "compressor-key.wav"
+    with wave.open(str(key), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<3h", *([-32768] * 3)))
+    before = source.read_bytes(), key.read_bytes()
+    threshold = 20 * math.log10(0.25)
+    common = {"source": source.name, "sidechain": key.name, "thresholdDb": threshold, "ratio": 2}
+    command = "portable_dsp_compressor_wav.py"
+    flags = (f"--threshold-db={threshold}", "--ratio", "2", "--sidechain", key)
+    fixed = common | {"destination": "sidechain.wav", "blockFrames": 1}
+    result = await call("tools/call", {"name": tool["name"], "arguments": fixed})
+    assert not result.get("isError"), result
+    Draft202012Validator(tool["outputSchema"]).validate(result["structuredContent"])
+    raw = directory / "sidechain-cli.wav"
+    expected = await render_cli(command, library, source, raw, *flags, "--block-frames", "3")
+    assert result["structuredContent"]["audioResult"] == expected
+    assert (directory / fixed["destination"]).read_bytes() == raw.read_bytes()
+    filenames = {key.name, raw.name, fixed["destination"]}
+
+    if curve_tool is not None:
+        plan = {"events": [{"frame": 1, "thresholdDb": 20 * math.log10(0.0625), "ratio": 4}]}
+        path = directory / "sidechain-curve.json"
+        path.write_text(json.dumps(plan), encoding="utf-8")
+        # JSON Schema accepts 1.0 for integer positions, while the CLI plan uses integers.
+        supplied_plan = {"events": [plan["events"][0] | {"frame": 1.0}]}
+        arguments = common | {"destination": "sidechain-curve.wav", "blockFrames": 1, "curvePlan": supplied_plan}
+        Draft202012Validator(curve_tool["inputSchema"]).validate(arguments)
+        result = await call("tools/call", {"name": curve_tool["name"], "arguments": arguments})
+        assert not result.get("isError"), result
+        Draft202012Validator(curve_tool["outputSchema"]).validate(result["structuredContent"])
+        direct = directory / "sidechain-curve-cli.wav"
+        expected = await render_cli(command, library, source, direct, *flags, "--curve-plan", path, "--block-frames", "2")
+        assert result["structuredContent"]["audioResult"] == expected and expected["eventCount"] == 1
+        rendered = directory / arguments["destination"]
+        encoded = rendered.read_bytes()
+        assert encoded == direct.read_bytes()
+        with wave.open(str(rendered), "rb") as audio:
+            assert struct.unpack("<6h", audio.readframes(3))[:4] == (-16384, 16384, 2048, -150)
+        for overrides, code in (
+            ({"sidechain": "../key.wav"}, "invalid_audio_name"),
+            ({"sidechain": "C:\\key.wav"}, "invalid_audio_name"),
+            ({"sidechain": "missing-key.wav"}, "input_open"),
+            ({"curvePlan": {"events": [{"frame": 3, "thresholdDb": -18, "ratio": 2}]}}, "invalid_input"),
+            ({"curvePlan": {"events": [plan["events"][0] | {"frame": False}]}}, "invalid_request"),
+        ):
+            reply = await call("tools/call", {"name": curve_tool["name"], "arguments":
+                               arguments | {"destination": "sidechain-rejected.wav"} | overrides})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == code, reply
+        link = directory / "sidechain-link.wav"
+        try:
+            link.symlink_to(key)
+        except OSError:
+            pass
+        else:
+            try:
+                reply = await call("tools/call", {"name": curve_tool["name"], "arguments":
+                                   arguments | {"destination": "sidechain-rejected.wav", "sidechain": link.name}})
+                assert reply.get("isError") and reply["structuredContent"]["code"] == "invalid_audio_name", reply
+            finally:
+                link.unlink()
+        assert not (directory / "sidechain-rejected.wav").exists()
+        assert rendered.read_bytes() == encoded
+        filenames.update((path.name, direct.name, rendered.name))
+    assert (source.read_bytes(), key.read_bytes()) == before
+    print("Sidechain compressor: CLI and MCP matched and preserved their inputs.")
+    return filenames
 
 
 async def check_limiter(call, tool, library, directory, source):

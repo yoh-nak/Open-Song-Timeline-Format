@@ -1,12 +1,21 @@
 {
+  "portableDspMcpSidechainCurve": {
+    "status": "local-mcp-sidechain-and-frame-curve-verified-with-current-and-legacy-windows-libraries",
+    "branch": "develop",
+    "baseCommit": "31f19cb0aca8d76ee9b7544fa722156a8342bb68",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
+    "verification": "The full JSON-RPC stdio probe passed on Windows with both the current C ABI library and an older library with fixed sidechain support. Tool discovery correctly hid the curve on the older library. Fixed and automated renders matched the existing CLI with different block sizes, accepted an integral JSON number for a frame, preserved both input WAVs, and rejected out-of-directory names, missing detector files and an event past the last frame.",
+    "pending": "Hosted package checks of the new MCP operations and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the isolated MCP package jobs, then inspect examples/sdk/test_render_phrase_excerpt_mcp.py and the local comparison client for representing a detector WAV and curve in an independently repeatable audio measurement workflow."
+  },
   "portableDspWavSidechainCurve": {
     "status": "frame-addressed-sidechain-wav-curve-verified-on-windows",
     "branch": "develop",
     "baseCommit": "c7d58bdc8a248446abedcb1202f1a17e79c60167",
     "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor_wav.py", "sdk/portable-dsp/README.md"],
     "verification": "The installed Windows C ABI passed all 13 compressor WAV tests and all 14 compressor binding tests. The new PCM16 fixture matched exact sample values and complete WAV bytes at block sizes 1, 2, 3 and 9, including changes exactly on block boundaries. A PCM24 fixture preserved values below PCM16 resolution. A curve event beyond the input prevented publication after staged writing, and an older DLL rejected the operation without producing output.",
-    "pending": "Hosted package checks of the WAV curve remain pending. Formal release held.",
-    "next": "Confirm hosted package checks for the new WAV curve, then review whether the existing local MCP WAV server should expose the same descriptor and validate program and detector paths before dispatch."
+    "hostedVerification": "Run 48028166340 Linux standalone job 147346023647 passed the installed 13-case compressor WAV suite.",
+    "pending": "The Windows and macOS hosted package jobs remain pending. Formal release held."
   },
   "portableDspPythonCompressorCurve": {
     "status": "python-compressor-sidechain-curve-verified-with-current-and-legacy-windows-libraries",

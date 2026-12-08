@@ -95,11 +95,19 @@ def available_operations(library):
         operations.append((describe_fir_wav(), process_fir_wav, {
             "coefficients": "coefficients", "block_frames": "blockFrames", "include_tail": "includeTail",
         }))
-    if all(hasattr(backend, f"portable_dsp_c_compressor_{name}") for name in ("create", "process", "reset", "destroy")):
-        operations.append((describe_compressor_wav(), process_compressor_wav, {
+    compressor_symbols = ("create", "process", "reset", "destroy")
+    if all(hasattr(backend, f"portable_dsp_c_compressor_{name}") for name in compressor_symbols):
+        compressor_fields = {
             "threshold_db": "thresholdDb", "ratio": "ratio", "knee_db": "kneeDb", "attack_frames": "attackFrames",
             "release_frames": "releaseFrames", "makeup_db": "makeupDb", "block_frames": "blockFrames",
-        }))
+        }
+        operations.append((describe_compressor_wav(), process_compressor_wav, compressor_fields))
+        if hasattr(backend, "portable_dsp_c_compressor_process_sidechain"):
+            operations.append((describe_compressor_wav(sidechain=True), process_compressor_wav, compressor_fields))
+            curve_symbols = ("create_with_curve", "process_sidechain_curve_planar")
+            if all(hasattr(backend, f"portable_dsp_c_compressor_{name}") for name in curve_symbols):
+                operations.append((describe_compressor_wav(sidechain=True, curve=True), process_compressor_wav,
+                                   compressor_fields | {"curve_plan": "curvePlan"}))
     if all(hasattr(backend, f"portable_dsp_c_sample_peak_limiter_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_sample_peak_limiter_wav(), process_sample_peak_limiter_wav, {
             "ceiling_db": "ceilingDb", "release_frames": "releaseFrames", "block_frames": "blockFrames",
@@ -146,6 +154,10 @@ def describe_tool(descriptor):
     for key in ("source", "destination"):
         if key in schema["properties"]:
             schema["properties"][key]["description"] = "WAV file name in the configured audio directory."
+    if "sidechain" in schema["properties"]:
+        schema["properties"]["sidechain"]["description"] = (
+            "Detector WAV file name in the configured audio directory with the program's sample rate and frame count."
+        )
     artifact = {
         "type": "object", "required": ["name", "mediaType"], "additionalProperties": False,
         "properties": {"name": {"type": "string", "minLength": 1}, "mediaType": {"const": "audio/wav"}},
@@ -194,27 +206,34 @@ async def serve(library, directory):
         tool, processor, parameters, validation = tools[name]
         if not validation.is_valid(arguments):
             return error_result("invalid_request")
-        file_fields = [key for key in ("source", "destination") if key in arguments]
+        file_fields = [key for key in ("source", "sidechain", "destination") if key in arguments]
         if not all(audio_name(arguments[key]) for key in file_fields):
             return error_result("invalid_audio_name")
-        paths = [directory / arguments[key] for key in file_fields]
-        destination = paths[-1] if "destination" in arguments else None
+        paths = {key: directory / arguments[key] for key in file_fields}
+        destination = paths.get("destination")
         try:
-            if "source" in arguments:
-                source = paths[0]
-                if source.is_symlink():
+            for key in ("source", "sidechain"):
+                if key not in paths:
+                    continue
+                source = paths[key]
+                if source.is_symlink() or source.resolve().parent != directory:
                     return error_result("invalid_audio_name")
                 if not source.is_file():
                     return error_result("input_open")
             if destination is not None and os.path.lexists(destination):
                 return error_result("output_open")
-            options = {}
+            options = {"sidechain": paths["sidechain"]} if "sidechain" in paths else {}
             for key, field in parameters.items():
                 schema = tool.inputSchema["properties"][field]
                 value = arguments[field] if field in arguments else schema["default"]
                 # JSON Schema counts 1.0 as an integer. Native frame parameters require an int.
-                options[key] = int(value) if schema["type"] == "integer" else value
-            result = await asyncio.to_thread(processor, library, *paths, **options)
+                if schema["type"] == "integer":
+                    value = int(value)
+                elif field == "curvePlan":
+                    value = {"events": [event | {"frame": int(event["frame"])} for event in value["events"]]}
+                options[key] = value
+            positional = [paths[key] for key in ("source", "destination") if key in paths]
+            result = await asyncio.to_thread(processor, library, *positional, **options)
         except FileExistsError:
             return error_result("output_open")
         except (EOFError, wave.Error):

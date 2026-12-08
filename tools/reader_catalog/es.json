@@ -1,4 +1,6 @@
 {
+  "ローカルMCPでWAVのサイドチェインを使う": "Usar compresión WAV de cadena lateral mediante MCP local",
+  "対応ライブラリで固定設定とオートメーションを公開する。入力WAVと検出用WAVのファイル名を検証し、CLIと同じ音声を書き出す。": "Publicar los ajustes fijos y la automatización con bibliotecas compatibles. Validar los nombres de los WAV de entrada y detección y producir el mismo audio que la CLI.",
   "サイドチェインの設定変更をWAVに適用する": "Aplicar una curva de cadena lateral a un archivo WAV",
   "入力WAVのフレーム番号で指定した変更点を適用し、ブロック長を変えても同じ音声になることを確認した。入力の範囲外に変更点がある場合は出力を確定しない。": "El procesamiento aplica cambios en los fotogramas indicados del WAV de entrada y produce el mismo audio con distintos tamaños de bloque. Si un evento queda fuera de la entrada, no publica el destino.",
   "Pythonでサイドチェインの設定を変更する": "Cambiar la curva de cadena lateral desde Python",

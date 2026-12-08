@@ -1157,6 +1157,22 @@ python -B examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libpo
 
 `artifact.name` が出力ファイル名です。`audioResult` から適用した設定、サンプルレート、チャンネル数、フレーム数を読めます。下の試験は異なるブロックサイズでMCPとCLIを実行し、WAV全体を照合します。出力名が使用済みなら `output_open` を返します。拒否された呼び出しは既存ファイルを保持します。 [MCP試験](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py)
 
+外部検出に対応するライブラリでは、`tools/list` に `portable_dsp_wav_sidechain_compressor` が表示されます。オートメーション対応版には `portable_dsp_wav_sidechain_curve` も表示されます。処理対象と検出用のWAVは、設定した音声フォルダー内のファイル名で指定します。変更点は `curvePlan` に直接渡し、フレーム番号は入力WAVの先頭から数えます。
+
+```json
+{
+  "name": "portable_dsp_wav_sidechain_curve",
+  "arguments": {
+    "source": "dry.wav",
+    "sidechain": "key.wav",
+    "destination": "ducked.wav",
+    "thresholdDb": -18,
+    "ratio": 4,
+    "curvePlan": {"events": [{"frame": 2, "thresholdDb": -24, "ratio": 6}]}
+  }
+}
+```
+
 <a name="measure-wav-compression"></a>
 
 <a id="measure-compression-with-a-second-mcp-connection"></a>

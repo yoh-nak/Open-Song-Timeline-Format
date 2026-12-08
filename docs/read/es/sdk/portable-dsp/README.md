@@ -1157,6 +1157,22 @@ Llama a `tools/list` para consultar unidades, límites y valores predeterminados
 
 `artifact.name` indica el nombre de salida. `audioResult` devuelve los ajustes aplicados, la frecuencia, los canales y la cantidad de fotogramas. La prueba compara todo el WAV con el resultado directo del CLI usando bloques de otro tamaño. Un nombre ocupado devuelve `output_open`. Una solicitud rechazada conserva los archivos existentes. [Prueba MCP](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py)
 
+Si la biblioteca admite detección externa, `tools/list` incluye `portable_dsp_wav_sidechain_compressor`. Con automatización también incluye `portable_dsp_wav_sidechain_curve`. Indica los nombres de los WAV de entrada y detección en la carpeta de audio configurada. Pasa los cambios directamente en `curvePlan` con fotogramas contados desde el inicio del WAV de entrada.
+
+```json
+{
+  "name": "portable_dsp_wav_sidechain_curve",
+  "arguments": {
+    "source": "dry.wav",
+    "sidechain": "key.wav",
+    "destination": "ducked.wav",
+    "thresholdDb": -18,
+    "ratio": 4,
+    "curvePlan": {"events": [{"frame": 2, "thresholdDb": -24, "ratio": 6}]}
+  }
+}
+```
+
 <a name="measure-wav-compression"></a>
 
 <a id="measure-compression-with-a-second-mcp-connection"></a>

@@ -1157,6 +1157,22 @@ python -B examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libpo
 
 `artifact.name` 是输出文件名。`audioResult` 返回实际设置、采样率、声道数及帧数。以下测试分别通过 MCP 和命令行以不同分块大小处理，并比较整个 WAV 文件。输出名已被占用时返回 `output_open`。拒绝请求时会保留现有文件。 [MCP 测试](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py)
 
+库支持外部检测时，`tools/list` 会列出 `portable_dsp_wav_sidechain_compressor`，支持曲线时还会列出 `portable_dsp_wav_sidechain_curve`。处理用 WAV 和检测用 WAV 均使用已配置音频目录内的文件名。通过 `curvePlan` 直接传入变更，帧号从输入 WAV 的起点开始计算。
+
+```json
+{
+  "name": "portable_dsp_wav_sidechain_curve",
+  "arguments": {
+    "source": "dry.wav",
+    "sidechain": "key.wav",
+    "destination": "ducked.wav",
+    "thresholdDb": -18,
+    "ratio": 4,
+    "curvePlan": {"events": [{"frame": 2, "thresholdDb": -24, "ratio": 6}]}
+  }
+}
+```
+
 <a name="measure-wav-compression"></a>
 
 <a id="measure-compression-with-a-second-mcp-connection"></a>

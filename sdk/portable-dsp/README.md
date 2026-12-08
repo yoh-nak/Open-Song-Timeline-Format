@@ -1103,6 +1103,22 @@ Call `tools/list` to see the units, limits and defaults. With `dry.wav` in the a
 
 `artifact.name` gives the new file name. `audioResult` reports the applied settings, rate, channels and frame counts. The test below compares the whole WAV with the direct CLI using different block sizes. An occupied name returns `output_open`. A rejected request leaves the existing files intact. [MCP test](examples/c-api/test_portable_dsp_delay_wav_mcp.py)
 
+When the library supports external detection, `tools/list` includes `portable_dsp_wav_sidechain_compressor`. With the curve extension it also lists `portable_dsp_wav_sidechain_curve`. Supply the program and detector WAV names from the configured audio directory. Send the curve inline as `curvePlan`. Its frame numbers count from the start of the input WAV.
+
+```json
+{
+  "name": "portable_dsp_wav_sidechain_curve",
+  "arguments": {
+    "source": "dry.wav",
+    "sidechain": "key.wav",
+    "destination": "ducked.wav",
+    "thresholdDb": -18,
+    "ratio": 4,
+    "curvePlan": {"events": [{"frame": 2, "thresholdDb": -24, "ratio": 6}]}
+  }
+}
+```
+
 <a name="measure-wav-compression"></a>
 
 #### Measure compression with a second MCP connection

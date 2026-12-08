@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2607
+[All entries](PROGRESS.md) · 2601–2608
+
+<a id="ローカルmcpでwavのサイドチェインを使う"></a>
+## Use WAV sidechain compression over local MCP
+
+Expose fixed settings and automation with compatible libraries. Validate the program and detector WAV names and render the same audio as the CLI.
 
 <a id="サイドチェインの設定変更をwavに適用する"></a>
 ## Apply a sidechain curve to a WAV file

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2607
+[Todos los registros](PROGRESS.md) · 2601–2608
+
+<a id="ローカルmcpでwavのサイドチェインを使う"></a>
+## Usar compresión WAV de cadena lateral mediante MCP local
+
+Publicar los ajustes fijos y la automatización con bibliotecas compatibles. Validar los nombres de los WAV de entrada y detección y producir el mismo audio que la CLI.
 
 <a id="サイドチェインの設定変更をwavに適用する"></a>
 ## Aplicar una curva de cadena lateral a un archivo WAV

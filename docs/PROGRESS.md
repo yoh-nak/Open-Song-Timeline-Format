@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPでWAVのサイドチェインを使う
+
+対応ライブラリで固定設定とオートメーションを公開する。入力WAVと検出用WAVのファイル名を検証し、CLIと同じ音声を書き出す。
+
 ## サイドチェインの設定変更をWAVに適用する
 
 入力WAVのフレーム番号で指定した変更点を適用し、ブロック長を変えても同じ音声になることを確認した。入力の範囲外に変更点がある場合は出力を確定しない。

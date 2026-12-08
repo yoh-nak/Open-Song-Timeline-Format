@@ -1,4 +1,6 @@
 {
+  "ローカルMCPでWAVのサイドチェインを使う": "Use WAV sidechain compression over local MCP",
+  "対応ライブラリで固定設定とオートメーションを公開する。入力WAVと検出用WAVのファイル名を検証し、CLIと同じ音声を書き出す。": "Expose fixed settings and automation with compatible libraries. Validate the program and detector WAV names and render the same audio as the CLI.",
   "サイドチェインの設定変更をWAVに適用する": "Apply a sidechain curve to a WAV file",
   "入力WAVのフレーム番号で指定した変更点を適用し、ブロック長を変えても同じ音声になることを確認した。入力の範囲外に変更点がある場合は出力を確定しない。": "The renderer applies changes at the specified input WAV frames and produces identical audio with different block sizes. It leaves the destination unpublished if an event lies outside the input.",
   "Pythonでサイドチェインの設定を変更する": "Change a sidechain curve from Python",
