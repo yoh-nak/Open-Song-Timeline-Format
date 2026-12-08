@@ -1,4 +1,14 @@
 {
+  "portableDspCurveInputIdentities": {
+    "status": "wav-and-curve-identities-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "e4365ef63a4562dcc968b6e87ac8835c7bed10f0",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows CLI and real MCP stdio matched independent SHA-256 calculations for both WAVs and the curve. Reformatting JSON preserved the digest, changing an event changed the curve digest only, and changing PCM changed the relevant WAV digest. A WAV changed during inspection was rejected. The standalone suite passed with the optional legacy-library case skipped.",
+    "regression": "The earlier Linux and Windows captures from run 48064056252 still matched all 58 fresh replays. Four-language reader checks passed.",
+    "pending": "Hosted checksum coverage and independent DAW testing remain pending. Formal release held.",
+    "next": "Check hosted CLI/MCP checksum tests and use the input identities in the standalone render verification workflow."
+  },
   "portableDspMergedSidechainCurvePreview": {
     "status": "read-only-merged-curve-round-trip-verified-on-windows",
     "branch": "develop",
@@ -16,7 +26,8 @@
     "source": ["sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
     "verification": "Windows CLI checked WAVs and a curve without a native DLL or destination. Two same-frame events produced one distinct change frame. The CLI rejected invalid bounds and unmatched rates. Real MCP stdio reported the same counts, rejected duplicate controls and invalid paths, and left the directory unchanged. A renderer request with an invalid event frame failed before it attempted to load a missing DLL.",
     "regression": "The complete Windows WAV/MCP suite and four-language reader checks passed. Standalone compressor WAV tests passed with the optional legacy-library case skipped.",
-    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "hostedVerification": "Linux standalone job 147473935510 and Windows WAV job 147473935413 in run 48065372277 both passed, including the read-only preflight in the WAV/MCP suite.",
+    "pending": "macOS and independent DAW testing remain pending. Formal release held.",
     "next": "Verify the hosted read-only CLI and MCP checks and continue external replay of the split detector curve captures in run 48064056252."
   },
   "portableDspSplitDetectorCurveArtifacts": {

@@ -1138,6 +1138,8 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 在 CLI 中加上 `--include-merged-events`，或在 MCP 中设置 `includeMergedEvents: true`，即可返回 `mergedCurvePlan`。每个变化帧只有一条事件，原有 dB 值和省略的参数保持原样。可直接传给 `curvePlan`，也可保存为 `--curve-plan` 读取的 JSON。
 
+在 CLI 中加上 `--include-input-identities`，或在 MCP 中设置 `includeInputIdentities: true`，将返回各输入 WAV 的名称、字节数及 SHA-256。`curvePlanSha256` 根据原始事件列表计算，编码为对象键排序的紧凑 UTF-8 JSON。仅修改格式时哈希不变，修改 WAV 或事件值会改变相应的哈希。
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

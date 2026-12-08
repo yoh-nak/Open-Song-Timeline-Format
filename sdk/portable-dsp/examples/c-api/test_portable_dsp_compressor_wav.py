@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import struct
@@ -7,9 +8,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import wave
 
-from portable_dsp_compressor_wav import process_compressor_wav
+from portable_dsp_compressor_wav import check_sidechain_curve_wav, inspect_pcm16_or_pcm24_wav, process_compressor_wav
 
 
 THRESHOLD = -12.041199826559248
@@ -312,14 +314,33 @@ class CompressorWavTests(unittest.TestCase):
         plan = self.root / "plan.json"
         self.write_source(INPUT)
         self.write_source((-32768,) * 4, 1, path=key)
-        plan.write_text(json.dumps({"events": [{"frame": 3, "ratio": 4}, {"frame": 3, "detectorGainDb": -6}]}),
-                        encoding="utf-8")
+        curve = {"events": [{"frame": 3, "ratio": 4}, {"frame": 3, "detectorGainDb": -6}]}
+        plan.write_text(json.dumps(curve), encoding="utf-8")
         command = [sys.executable, "-B", self.script, "--check-sidechain-curve", self.source, key, plan]
         report = json.loads(subprocess.check_output(command))
         self.assertEqual(report, {"sampleRateHz": 48000, "sourceFrames": 4, "eventCount": 2,
                                   "changeFrameCount": 1, "firstChangeFrame": 3, "lastChangeFrame": 3})
         preview = json.loads(subprocess.check_output([*command, "--include-merged-events"]))
         self.assertEqual(preview, report | {"mergedCurvePlan": {"events": [{"frame": 3, "ratio": 4, "detectorGainDb": -6}]}})
+        with_identities = [*command, "--include-input-identities"]
+        checked = json.loads(subprocess.check_output(with_identities))
+        expected = {}
+        for role, path in (("program", self.source), ("detector", key)):
+            data = path.read_bytes()
+            expected[role] = {"name": path.name, "byteLength": len(data), "sha256": sha256(data).hexdigest()}
+        expected["curvePlanSha256"] = sha256(json.dumps(curve, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        self.assertEqual(checked, report | {"inputIdentities": expected})
+        plan.write_text(json.dumps(curve, sort_keys=True, indent=2), encoding="utf-8")
+        self.assertEqual(json.loads(subprocess.check_output(with_identities)), checked)
+        curve["events"][1]["detectorGainDb"] = 0
+        plan.write_text(json.dumps(curve), encoding="utf-8")
+        changed = json.loads(subprocess.check_output(with_identities))["inputIdentities"]
+        self.assertNotEqual(changed["curvePlanSha256"], expected["curvePlanSha256"])
+        self.assertEqual(changed["detector"], expected["detector"])
+        self.write_source((-16384,) * 4, 1, path=key)
+        changed_wav = json.loads(subprocess.check_output(with_identities))["inputIdentities"]
+        self.assertNotEqual(changed_wav["detector"]["sha256"], changed["detector"]["sha256"])
+        self.assertEqual(changed_wav["curvePlanSha256"], changed["curvePlanSha256"])
         plan.write_text(json.dumps({"events": [{"frame": 4, "ratio": 4}]}), encoding="utf-8")
         rejected = subprocess.run(command, capture_output=True, check=False)
         self.assertEqual(rejected.returncode, 1)
@@ -333,6 +354,24 @@ class CompressorWavTests(unittest.TestCase):
         self.assertEqual(mismatch.returncode, 1)
         self.assertIn(b"same sample rate and frame count", mismatch.stderr)
         self.assertEqual(set(self.root.iterdir()), {self.source, key, plan})
+
+    def test_curve_check_rejects_an_input_changed_during_inspection(self):
+        key = self.root / "key.wav"
+        self.write_source(INPUT)
+        self.write_source((-32768,) * 4, 1, path=key)
+
+        def inspect_then_change(path):
+            inspected = inspect_pcm16_or_pcm24_wav(path)
+            if path == self.source:
+                with path.open("ab") as stream:
+                    stream.write(b"changed")
+            return inspected
+
+        with patch("portable_dsp_compressor_wav.inspect_pcm16_or_pcm24_wav", side_effect=inspect_then_change):
+            with self.assertRaisesRegex(RuntimeError, "changed during the sidechain measurement"):
+                check_sidechain_curve_wav(self.source, sidechain=key,
+                                          curve_plan={"events": [{"frame": 1, "ratio": 2}]},
+                                          include_input_identities=True)
 
     def test_detector_gain_keeps_pcm24_input_and_does_not_clip_before_detection(self):
         key = self.root / "key.wav"

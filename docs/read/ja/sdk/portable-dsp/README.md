@@ -1138,6 +1138,8 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 CLIで `--include-merged-events`、MCPで `includeMergedEvents: true` を指定すると、変更フレームごとに1件にまとめた `mergedCurvePlan` が返ります。元のdB値を保ち、省略した項目は埋めません。そのまま `curvePlan` に渡すか、`--curve-plan` で読むJSONとして保存できます。
 
+CLIで `--include-input-identities`、MCPで `includeInputIdentities: true` を指定すると、入力WAVごとの名前・バイト数・SHA-256が返ります。`curvePlanSha256` は元のイベント列を、キー順をそろえた空白なしのUTF-8 JSONとして計算します。整形だけなら同じ値になり、WAVやイベントの値が変わると対応するハッシュが変わります。
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

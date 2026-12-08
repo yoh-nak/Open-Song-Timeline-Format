@@ -13,9 +13,6 @@ from tempfile import TemporaryDirectory
 import wave
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks, _read_pcm_frame_bytes
-from portable_dsp_compressor_wav import (
-    _read_curve_events, describe_compressor_wav, detector_gain_linear, process_compressor_wav,
-)
 
 
 def audio_name(name):
@@ -165,6 +162,8 @@ def _check_level_field(row, field, expected, *, tolerance=0.0):
 
 
 def _verify_curve_plan(sidechain, audio, frames):
+    from portable_dsp_compressor_wav import _read_curve_events
+
     if "curvePlan" not in sidechain:
         if "eventCount" in audio:
             raise ValueError("A fixed sidechain report must not declare curve events.")
@@ -223,6 +222,8 @@ def verify_sidechain_levels(report, directory, identities):
             ):
                 raise ValueError(f"audioResult {field} does not match the saved WAVs.")
         if "detectorGainDb" in audio:
+            from portable_dsp_compressor_wav import detector_gain_linear
+
             detector_gain_linear(audio["detectorGainDb"])
         _verify_curve_plan(report["sidechain"], audio, frames)
         for _ in _read_pcm_frame_bytes(detector, frames, key_width, key_channels, DEFAULT_BLOCK_FRAMES):
@@ -257,6 +258,8 @@ def verify_sidechain_levels(report, directory, identities):
 
 def replay_sidechain_output(report, directory, identities, library, *, block_frames=DEFAULT_BLOCK_FRAMES):
     """Render from the saved settings and compare the output file bytes."""
+    from portable_dsp_compressor_wav import describe_compressor_wav, process_compressor_wav
+
     audio = report["audioResult"]
     controls = describe_compressor_wav()["outputSchema"]["properties"]
     settings = {}

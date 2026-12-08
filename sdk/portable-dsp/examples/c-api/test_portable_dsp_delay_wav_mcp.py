@@ -733,6 +733,17 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
             Draft202012Validator(curve_check["outputSchema"]).validate(preview["structuredContent"])
             merged_plan = {"events": [plan["events"][0] | plan["events"][1]]}
             assert preview["structuredContent"] == measurement | {"mergedCurvePlan": merged_plan}
+            identified = await call("tools/call", {"name": curve_check["name"], "arguments":
+                                    check_args | {"includeInputIdentities": True}})
+            assert not identified.get("isError"), identified
+            result = identified["structuredContent"]
+            Draft202012Validator(curve_check["outputSchema"]).validate(result)
+            file_identities = {}
+            for role, wav in (("program", source), ("detector", key)):
+                data = wav.read_bytes()
+                file_identities[role] = {"name": wav.name, "byteLength": len(data), "sha256": sha256(data).hexdigest()}
+            file_identities["curvePlanSha256"] = sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            assert result == measurement | {"inputIdentities": file_identities}
             for changes, code in (
                 ({"sidechain": "../detector.wav"}, "invalid_audio_name"),
                 ({"curvePlan": {"events": [{"frame": 3, "ratio": 2}]}}, "invalid_input"),

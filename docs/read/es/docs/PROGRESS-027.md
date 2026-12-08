@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2642
+[Todos los registros](PROGRESS.md) · 2601–2643
+
+<a id="事前検査で入力wavと曲線のsha-256を取得する"></a>
+## Obtener el SHA-256 de los WAV y la curva en la comprobación previa
+
+La CLI y MCP devuelven nombres, tamaños y SHA-256 de los WAV, más la huella de los eventos originales. En Windows los resultados coincidieron con cálculos independientes. El formato del JSON conserva la huella y los cambios en eventos o WAV modifican la huella correspondiente. Se rechaza un WAV que cambie durante la comprobación.
 
 <a id="レンダー前に統合後のサイドチェイン曲線を取得する"></a>
 ## Obtener la curva de cadena lateral agrupada antes de renderizar

@@ -1084,6 +1084,8 @@ Check the inputs and plan before rendering with `python portable_dsp_compressor_
 
 Use CLI `--include-merged-events` or MCP `includeMergedEvents: true` to return `mergedCurvePlan`. It contains one event per changed frame and preserves the supplied dB values and omitted controls. Pass it directly to `curvePlan` or save it as the JSON for `--curve-plan`.
 
+Use CLI `--include-input-identities` or MCP `includeInputIdentities: true` to return each input WAV's name, byte length and SHA-256. The result also gives `curvePlanSha256` for the original event list encoded as compact UTF-8 JSON with sorted object keys. Formatting differences produce the same digest. Changing an input WAV or the event values changes the corresponding digest.
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```

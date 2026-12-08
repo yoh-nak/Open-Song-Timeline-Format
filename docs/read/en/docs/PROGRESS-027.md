@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2642
+[All entries](PROGRESS.md) · 2601–2643
+
+<a id="事前検査で入力wavと曲線のsha-256を取得する"></a>
+## Report input WAV and curve SHA-256 during preflight
+
+CLI and MCP curve checks can return WAV names, byte counts and SHA-256 digests, plus a digest of the original events. On Windows the digests matched independent calculation in CLI and MCP. JSON formatting kept the digest unchanged and event or WAV changes affected the corresponding digest. Inspection rejects a WAV changed during the check.
 
 <a id="レンダー前に統合後のサイドチェイン曲線を取得する"></a>
 ## Read the merged sidechain curve before rendering

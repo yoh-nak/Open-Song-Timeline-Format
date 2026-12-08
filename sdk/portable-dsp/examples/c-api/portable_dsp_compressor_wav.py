@@ -5,6 +5,7 @@ import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import partial
+from hashlib import sha256
 import json
 import operator
 from pathlib import Path
@@ -15,6 +16,7 @@ from pcm16_wav import (DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, inspec
                        process_pcm16_or_pcm24_wav_with_sidechain, scale_pcm_range)
 from portable_dsp_compressor import Compressor, CompressorCurveEvent
 from portable_dsp_native import ABI_VERSION, native_size
+from portable_dsp_wav_identity import check_measurement_stamp, wav_snapshot
 
 
 _DB = {"type": "number", "minimum": -120, "maximum": 24}
@@ -147,19 +149,29 @@ def describe_sidechain_curve_check():
         "eventCount": integer | {"minimum": 1}, "changeFrameCount": integer | {"minimum": 1},
         "firstChangeFrame": integer | {"minimum": 0}, "lastChangeFrame": integer | {"minimum": 0},
     }
+    digest = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    identity = {"type": "object", "additionalProperties": False, "required": ["name", "byteLength", "sha256"],
+                "properties": {"name": {"type": "string", "minLength": 1},
+                               "byteLength": integer | {"minimum": 1}, "sha256": digest}}
+    input_identities = {"type": "object", "additionalProperties": False,
+                        "required": ["program", "detector", "curvePlanSha256"],
+                        "properties": {"program": identity, "detector": identity, "curvePlanSha256": digest}}
     return {"name": "portable_dsp_wav_check_sidechain_curve", "readOnly": True, "audio": compressor["audio"],
             "description": "Validate synchronized WAV inputs and a sidechain curve without rendering audio.",
             "inputSchema": {"type": "object", "additionalProperties": False, "required": list(fields),
                             "properties": {field: inputs[field] for field in fields} | {
                                 "includeMergedEvents": {"type": "boolean", "default": False},
+                                "includeInputIdentities": {"type": "boolean", "default": False},
                             }},
             "outputSchema": {"type": "object", "additionalProperties": False, "required": list(result),
-                             "properties": result | {"mergedCurvePlan": inputs["curvePlan"]}}}
+                             "properties": result | {"mergedCurvePlan": inputs["curvePlan"], "inputIdentities": input_identities}}}
 
 
-def check_sidechain_curve_wav(source, *, sidechain, curve_plan, include_merged_events=False):
+def check_sidechain_curve_wav(source, *, sidechain, curve_plan, include_merged_events=False, include_input_identities=False):
     """Check the schedule and both PCM streams without opening a DSP library."""
     events = _read_curve_events(curve_plan)
+    paths = {"program": Path(source), "detector": Path(sidechain)}
+    snapshots = {role: wav_snapshot(path) for role, path in paths.items()} if include_input_identities else {}
     program = inspect_pcm16_or_pcm24_wav(source)
     detector = inspect_pcm16_or_pcm24_wav(sidechain)
     rate, frames = program["sampleRateHz"], program["sourceFrames"]
@@ -172,6 +184,13 @@ def check_sidechain_curve_wav(source, *, sidechain, curve_plan, include_merged_e
               "lastChangeFrame": events[-1].frame_offset}
     if include_merged_events:
         result["mergedCurvePlan"] = {"events": [event.as_json() for event in events]}
+    if snapshots:
+        for role, (stamp, _) in snapshots.items():
+            check_measurement_stamp(paths[role], stamp)
+        encoded = json.dumps(curve_plan, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        result["inputIdentities"] = {role: identity for role, (_, identity) in snapshots.items()} | {
+            "curvePlanSha256": sha256(encoded).hexdigest(),
+        }
     return result
 
 
@@ -287,13 +306,15 @@ def main(argv=None):
         checker.add_argument("sidechain", type=Path)
         checker.add_argument("curve_plan", type=Path)
         checker.add_argument("--include-merged-events", action="store_true", help="Return the merged curve JSON.")
+        checker.add_argument("--include-input-identities", action="store_true", help="Return SHA-256 identities for both WAVs and the curve.")
         options = checker.parse_args(argv[1:])
         try:
             plan = json.loads(options.curve_plan.read_text(encoding="utf-8"))
             result = check_sidechain_curve_wav(options.source, sidechain=options.sidechain, curve_plan=plan,
-                                               include_merged_events=options.include_merged_events)
+                                               include_merged_events=options.include_merged_events,
+                                               include_input_identities=options.include_input_identities)
             print(json.dumps(result))
-        except (OSError, ArithmeticError, ValueError, MemoryError, EOFError, wave.Error) as error:
+        except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
             checker.exit(1, f"{error}\n")
         return
     parser = argparse.ArgumentParser(description=__doc__)

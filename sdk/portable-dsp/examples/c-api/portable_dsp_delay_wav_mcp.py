@@ -103,7 +103,8 @@ def available_operations(library):
                                    compressor_fields | {"curve_plan": "curvePlan"}))
                 operations.append((describe_sidechain_curve_check(),
                                    lambda _library, source, **options: check_sidechain_curve_wav(source, **options),
-                                   {"curve_plan": "curvePlan", "include_merged_events": "includeMergedEvents"}))
+                                   {"curve_plan": "curvePlan", "include_merged_events": "includeMergedEvents",
+                                    "include_input_identities": "includeInputIdentities"}))
     if all(hasattr(backend, f"portable_dsp_c_sample_peak_limiter_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_sample_peak_limiter_wav(), process_sample_peak_limiter_wav, {
             "ceiling_db": "ceilingDb", "release_frames": "releaseFrames", "block_frames": "blockFrames",

@@ -1138,6 +1138,8 @@ Antes de renderizar, comprueba las entradas y la curva con `python portable_dsp_
 
 Usa `--include-merged-events` en la CLI o `includeMergedEvents: true` en MCP para obtener `mergedCurvePlan`. Contiene un evento por trama modificada, conserva los valores en dB y deja sin rellenar los controles omitidos. Pásalo a `curvePlan` o guárdalo como JSON para `--curve-plan`.
 
+Usa `--include-input-identities` en la CLI o `includeInputIdentities: true` en MCP para obtener el nombre, tamaño en bytes y SHA-256 de cada WAV. `curvePlanSha256` se calcula sobre los eventos originales en JSON UTF-8 compacto con claves ordenadas. El formato visual conserva el hash. Cambiar un WAV o el valor de un evento cambia el hash correspondiente.
+
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}
 ```
