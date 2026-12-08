@@ -1271,6 +1271,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 --require-discovery を追加すると、選択済み候補の代わりに、順序付きの検索先と保存済みTool参照をアダプターに渡します。選択したTool ID、版、検索先の順位、候補数を discoverySelection に記録します。検証ツールは、最初に適合した検索先で最大の互換版が選ばれ、その後に起動・編集・保存・再読込・Undoが行われることを確認します。
 
+--require-discovery-refusals を追加すると、Toolが見つからない場合と、同じ優先度の互換ビルドが2つある場合を試験します。アダプター自身が検索し、診断は unavailable または conflict を返します。保存済みのインスタンスID、結果、候補数を discoveryResolution に記録します。検証ツールは保存済み参照とプロジェクトが保持され、Toolの起動、出力、Undoの追加がないことを確認します。
+
 第三者DAWで検証する場合は、DAW自身の記述子スキャン・起動許可・プロセス起動を行い、実行時に能力を合意できるか確認します。その上でDAW自身のプレビュー・保存・再読込・Undoを使い、DAWのビルド情報とトランザクション記録を報告書と一緒に残します。コマンド試験では報告された選択と書き出し結果を照合します。OS用インストーラーと配布元の本人性は、それぞれ別の検証が必要です。
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>

@@ -1,4 +1,6 @@
 {
+  "Toolが未導入または候補が競合する場合は起動を見送る": "Withhold launch when the Tool is missing or its candidates conflict",
+  "外部アダプターの発見試験に、候補がない場合と、優先度が同じ互換版が競合する場合を追加した。単体CoreとOSTFPで、診断を区別し、起動やUndoの追加を行わず、保存済み参照とプロジェクトを保持することを確認した。": "The external adapter discovery test now covers a missing Tool and conflicting compatible builds with equal precedence. For standalone Core and OSTFP, it distinguishes the diagnostics and checks that the project and saved reference are preserved without a launch or new Undo entry.",
   "DAWアダプター側でToolを発見して編集を確定": "Discover a Tool in the DAW adapter and apply an edit",
   "外部アダプター試験に、検索先と保存済み参照を渡してアダプター側で候補を選ぶケースを追加した。単体CoreとOSTFPで、優先する検索先の互換版を選んでから、起動・編集・再読込・Undoを照合する。": "The external adapter test now supplies search roots and a saved reference so the adapter selects the candidate. For standalone Core and OSTFP, it selects a compatible version in the preferred root, then checks launch, edit, reopen and Undo.",
   "DAWアダプターの検証記録をソースの版に結び付ける": "Link DAW adapter evidence to its source revision",

@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftAdapterDiscoveryRefusals": {
+    "status": "draft-adapter-reports-missing-and-conflicting-tools-on-windows",
+    "branch": "develop",
+    "baseCommit": "4f2a6a862d8b6c626c880abc8cfdbfa1dbdfbee4",
+    "source": ["examples/sdk/tools-editing/check_draft_startup_adapter.py", "examples/sdk/tools-editing/host-framed-adapter.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Eighteen paired cases and four adapter-only discovery refusals passed locally on Windows and passed offline verification. Missing Tool and equal-precedence compatible builds were distinguished. Both formats retained the saved reference and exact project bytes with no launch, edit output or Undo entry.",
+    "pending": "Hosted checks and third-party DAW discovery remain pending. Formal release held.",
+    "next": "Verify that an adapter can explicitly select a reviewed build after reporting an equal-precedence conflict."
+  },
   "toolsDiscoveryDraftExternalAdapterRootSelection": {
     "status": "draft-adapter-discovers-and-selects-compatible-local-tool-on-windows",
     "branch": "develop",

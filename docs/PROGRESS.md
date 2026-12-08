@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Toolが未導入または候補が競合する場合は起動を見送る
+
+外部アダプターの発見試験に、候補がない場合と、優先度が同じ互換版が競合する場合を追加した。単体CoreとOSTFPで、診断を区別し、起動やUndoの追加を行わず、保存済み参照とプロジェクトを保持することを確認した。
+
 ## DAWアダプター側でToolを発見して編集を確定
 
 外部アダプター試験に、検索先と保存済み参照を渡してアダプター側で候補を選ぶケースを追加した。単体CoreとOSTFPで、優先する検索先の互換版を選んでから、起動・編集・再読込・Undoを照合する。

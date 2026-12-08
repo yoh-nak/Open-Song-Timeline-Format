@@ -1219,6 +1219,8 @@ Pass the full checkout commit with --source-commit when recording and verifying 
 
 Add --require-discovery to pass ordered search roots and a saved Tool reference without a preselected candidate to the adapter. Report the selected Tool ID, version, root rank and candidate count in discoverySelection. The checker expects the highest compatible version in the first eligible root and checks the subsequent launch, edit, Save, reopen and Undo.
 
+Add --require-discovery-refusals to check a missing Tool and two compatible builds with equal precedence. These cases exercise the adapter's own scan. Return unavailable or conflict in the diagnostic and report the saved instance ID, outcome and candidate count in discoveryResolution. The checker verifies that the saved reference and project remain intact and that the adapter records no Tool launch, output or Undo entry.
+
 For an independent DAW run, exercise the DAW's actual descriptor scan, approval and process launch, verify its live capability agreement, then use the DAW's own preview, Save, reopen and Undo. Retain the DAW's build identity and transaction log with the report. The command fixture checks the reported selection and exported results. Platform installers and publisher identity require separate evidence.
 
 ### Stage and publish a Tool in a discovery root

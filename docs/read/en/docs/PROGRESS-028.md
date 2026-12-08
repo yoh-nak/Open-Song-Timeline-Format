@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2722
+[All entries](PROGRESS.md) · 2701–2723
+
+<a id="toolが未導入または候補が競合する場合は起動を見送る"></a>
+## Withhold launch when the Tool is missing or its candidates conflict
+
+The external adapter discovery test now covers a missing Tool and conflicting compatible builds with equal precedence. For standalone Core and OSTFP, it distinguishes the diagnostics and checks that the project and saved reference are preserved without a launch or new Undo entry.
 
 <a id="dawアダプター側でtoolを発見して編集を確定"></a>
 ## Discover a Tool in the DAW adapter and apply an edit

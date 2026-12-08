@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2722
+[Todos los registros](PROGRESS.md) · 2701–2723
+
+<a id="toolが未導入または候補が競合する場合は起動を見送る"></a>
+## Omitir el inicio cuando falta la herramienta o hay candidatos en conflicto
+
+La prueba de búsqueda del adaptador externo cubre una herramienta ausente y compilaciones compatibles de igual prioridad en conflicto. Para Core independiente y OSTFP, distingue los diagnósticos y verifica que se conservan el proyecto y la referencia guardada sin iniciar el proceso ni añadir una entrada de deshacer.
 
 <a id="dawアダプター側でtoolを発見して編集を確定"></a>
 ## Buscar una herramienta desde el adaptador de la DAW y aplicar una edición

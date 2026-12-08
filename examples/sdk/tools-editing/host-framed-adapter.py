@@ -23,6 +23,10 @@ async def run_adapter(project, selection, output, observation, *, sqlite=False):
         inventory = scan_roots(roots, target=tuple(discovery["target"]))
         selected = select_tool(inventory["candidates"], reference, HOST, features)
         if selected["status"] != "selected":
+            observation["discoveryResolution"] = {
+                "instanceId": selected["instanceId"], "status": selected["status"],
+                "candidateCount": len(inventory["candidates"]),
+            }
             raise ToolStartupError(selected["status"], "saved Tool reference could not be resolved")
         candidate = selected["candidate"]
         observation["discoverySelection"] = {

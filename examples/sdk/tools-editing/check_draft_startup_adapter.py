@@ -34,6 +34,7 @@ FIXTURE = b"from pathlib import Path\nimport sys\nPath(sys.argv[1]).touch()\n"
 OPERATION = "edit-note-velocity"
 APPLY = "preview-apply"
 DISCOVER = "discover-and-apply"
+DISCOVERY_REFUSALS = {"discover-unavailable": ("unavailable", 0), "discover-conflict": ("conflict", 2)}
 SCENARIOS = (*DIAGNOSTICS, APPLY)
 CONFLICTS = {"stale": "stale", "undo-conflict": "undo-stale"}
 CONFLICT_REVISIONS = {"stale": 2, "undo-conflict": 3}
@@ -50,6 +51,8 @@ def source_fingerprints():
 
 def observe_case(command, root, project_name, project_bytes, scenario, host, retained=None, *,
                  sqlite=False, competitor=None, restart=False):
+    if scenario in DISCOVERY_REFUSALS:
+        return observe_discovery_refusal(command, root, project_name, project_bytes, scenario, retained)
     diagnostic = scenario if scenario in DIAGNOSTICS else None
     accepted = diagnostic is None
     root.mkdir()
@@ -105,8 +108,39 @@ def observe_case(command, root, project_name, project_bytes, scenario, host, ret
 
 def run_host(command, project, case, output):
     result = json.loads(subprocess.check_output([*command, project, case, output], timeout=35))
-    fields = ("status", "diagnostic", "undoDepth", "previewUndoDepth", "discoverySelection")
+    fields = ("status", "diagnostic", "undoDepth", "previewUndoDepth", "discoverySelection", "discoveryResolution")
     return {key: result[key] for key in fields if key in result}
+
+
+def observe_discovery_refusal(command, root, project_name, project_bytes, scenario, retained):
+    root.mkdir()
+    discovery = root / "installed"
+    discovery.mkdir()
+    if scenario == "discover-conflict":
+        for version in ("1.2.0+one", "1.2.0+two"):
+            manifest = install(discovery, version, target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
+            (manifest.parent / "bin" / "tool.py").write_bytes(FIXTURE)
+    marker = root / "tool-started"
+    saved = reference()
+    selection = fixture_selection(OPERATION, APPLY, False) | {
+        "framedTool": {"reference": saved, "interpreter": sys.executable, "fixtureArgs": [str(marker)]},
+        "toolDiscovery": {"roots": [str(discovery)], "target": TARGET},
+    }
+    case = root / "case.json"
+    case_bytes = json_bytes(selection)
+    case.write_bytes(case_bytes)
+    project = root / project_name
+    project.write_bytes(project_bytes)
+    output = root / "output"
+    output.mkdir()
+    result = run_host(command, project, case, output)
+    if read_artifact(case) != case_bytes:
+        raise ValueError("discovery changed the case or saved Tool reference")
+    observed = check_case(project, project_bytes, output, marker, result, scenario, "adapter")
+    if retained is not None:
+        retain_case(retained, project, output, marker, result)
+        (retained / "tool-reference.json").write_bytes(json_bytes(saved))
+    return observed
 
 
 def observe_restart(command, root, project, prior_case, host, conflict, *, sqlite=False, retained=None):
@@ -147,17 +181,23 @@ def check_case(project, project_bytes, output, marker, result, scenario, host, *
                 raise ValueError(f"{project.name}: unexpected Tool discovery selection {selection!r}")
             observed["discoverySelection"] = selection
         return observed
-    if scenario not in DIAGNOSTICS:
+    if scenario not in DIAGNOSTICS and scenario not in DISCOVERY_REFUSALS:
         return check_accepted_case(project, project_bytes, output, marker, result, scenario, host,
                                    sqlite=sqlite, competitor=competitor, prior_revision=prior_revision)
-    diagnostic = scenario
+    diagnostic, count = DISCOVERY_REFUSALS.get(scenario, (scenario, None))
     if (result.get("status") != "connection-failed" or result.get("diagnostic") != diagnostic
             or result.get("undoDepth") != [0, 0, 0]):
         raise ValueError(f"{project.name} / {diagnostic}: unexpected host observation {result!r}")
     if read_artifact(project) != project_bytes or marker.exists() or any(output.iterdir()):
         raise ValueError(f"{project.name} / {diagnostic}: startup changed the project, launched the Tool or wrote output")
-    return {"diagnostic": result["diagnostic"], "status": result["status"], "undoDepth": result["undoDepth"],
-            "workingSha256": sha256(project_bytes), "toolLaunchMarker": False, "outputFiles": []}
+    observed = {"diagnostic": result["diagnostic"], "status": result["status"], "undoDepth": result["undoDepth"],
+                "workingSha256": sha256(project_bytes), "toolLaunchMarker": False, "outputFiles": []}
+    if count is not None:
+        expected = {"instanceId": reference()["instanceId"], "status": diagnostic, "candidateCount": count}
+        if result.get("discoveryResolution") != expected:
+            raise ValueError(f"{project.name}: unexpected unresolved Tool details {result!r}")
+        observed["discoveryResolution"] = result["discoveryResolution"]
+    return observed
 
 
 def check_accepted_case(project, source, output, marker, result, mode, host, *,
@@ -212,15 +252,21 @@ def fixture_projects(conflicts):
     return {"ostf": json_bytes(core), "ostfp": ostfp}, competitors
 
 
-def case_scenarios(*, conflicts, discovery):
-    return SCENARIOS + (tuple(CONFLICTS) if conflicts else ()) + ((DISCOVER,) if discovery else ())
+def case_scenarios(*, conflicts, discovery, discovery_refusals):
+    return (SCENARIOS + (tuple(CONFLICTS) if conflicts else ()) + ((DISCOVER,) if discovery else ())
+            + (tuple(DISCOVERY_REFUSALS) if discovery_refusals else ()))
+
+
+def case_sides(scenario):
+    return {"adapter": SIDES["adapter"]} if scenario in DISCOVERY_REFUSALS else SIDES
 
 
 def verify_retained(report, root, *, sqlite=False, restart=False):
     if report.get("reportVersion") != 1 or report.get("suite") != "draft-tools-startup":
         raise ValueError("unsupported startup report")
     projects, competitors = fixture_projects(report.get("conflictCases") is True)
-    scenarios = case_scenarios(conflicts=bool(competitors), discovery=report.get("discoveryCases") is True)
+    scenarios = case_scenarios(conflicts=bool(competitors), discovery=report.get("discoveryCases") is True,
+                               discovery_refusals=report.get("discoveryRefusals") is True)
     matrix = [(extension, scenario) for extension in projects for scenario in scenarios]
     for row, (extension, scenario) in zip(report["cases"], matrix, strict=True):
         if (row["format"], row["case"]) != (extension, scenario):
@@ -233,9 +279,11 @@ def verify_retained(report, root, *, sqlite=False, restart=False):
             competitor = read_artifact(root / f"competitor.{extension}")
             if competitor != competitors[extension]:
                 raise ValueError(f"retained {extension} competing input differs from the fixture")
-        for side, host in SIDES.items():
+        for side, host in case_sides(scenario).items():
             directory = root / f"{extension}-{scenario}-{side}"
             result = json.loads(read_artifact(directory / "observation.json"))
+            if scenario in DISCOVERY_REFUSALS and read_artifact(directory / "tool-reference.json") != json_bytes(reference()):
+                raise ValueError("retained unresolved Tool reference differs from the fixture")
             observed = check_case(directory / f"working.{extension}", original, directory / "output",
                                   directory / "tool-started", result, scenario, host,
                                   sqlite=sqlite and side == "adapter", competitor=competitor)
@@ -270,6 +318,7 @@ def main():
     parser.add_argument("--require-conflicts", action="store_true")
     parser.add_argument("--require-restart", action="store_true")
     parser.add_argument("--require-discovery", action="store_true")
+    parser.add_argument("--require-discovery-refusals", action="store_true")
     parser.add_argument("--source-commit", help="Record or require the full source commit for the reference test")
     args = parser.parse_args()
     if args.source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
@@ -291,19 +340,22 @@ def main():
             parser.error("the report does not cover restarting after conflicting saves")
         if args.require_discovery and report.get("discoveryCases") is not True:
             parser.error("the report does not cover discovery by the adapter")
+        if args.require_discovery_refusals and report.get("discoveryRefusals") is not True:
+            parser.error("the report does not cover unresolved discovery by the adapter")
         restart = report.get("restartAfterConflict") is True
         if restart and report.get("conflictCases") is not True:
             parser.error("restart evidence requires conflict cases in the report")
         count = verify_retained(report, args.artifacts.resolve(strict=True),
                                 sqlite=report.get("adapterStorage") == "sqlite", restart=restart)
-        print(f"Verified retained artifacts for {count} paired startup and editing cases")
+        print(f"Verified retained artifacts for {count} startup and editing cases")
         return
     if not args.host_adapter or not args.host_build:
         parser.error("--evidence requires --host-adapter and --host-build")
     if args.require_restart and not args.require_conflicts:
         parser.error("--require-restart requires --require-conflicts when generating evidence")
     projects, competitors = fixture_projects(args.require_conflicts)
-    scenarios = case_scenarios(conflicts=bool(competitors), discovery=args.require_discovery)
+    scenarios = case_scenarios(conflicts=bool(competitors), discovery=args.require_discovery,
+                               discovery_refusals=args.require_discovery_refusals)
     if args.artifacts:
         args.artifacts.mkdir()
         args.artifacts = args.artifacts.resolve(strict=True)
@@ -321,7 +373,7 @@ def main():
                 prefix = f"{extension}-{scenario}"
                 project = f"working.{extension}"
                 row = {"format": extension, "case": scenario}
-                for side, host in SIDES.items():
+                for side, host in case_sides(scenario).items():
                     folder_name = f"{prefix}-{side}"
                     command = HOSTS["js"] if side == "reference" else adapter
                     retained = args.artifacts / folder_name if args.artifacts else None
@@ -342,6 +394,8 @@ def main():
         report["conflictCases"] = True
     if args.require_discovery:
         report["discoveryCases"] = True
+    if args.require_discovery_refusals:
+        report["discoveryRefusals"] = True
     if args.require_restart:
         report["restartAfterConflict"] = True
         if args.require_sqlite_checkpoint:
@@ -349,7 +403,7 @@ def main():
     with args.evidence.open("x", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2)
         stream.write("\n")
-    print(f"{len(results)} paired startup and editing cases")
+    print(f"{len(results)} startup and editing cases")
 
 
 if __name__ == "__main__":

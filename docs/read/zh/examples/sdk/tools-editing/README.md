@@ -1271,6 +1271,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 添加 --require-discovery 时，将有序搜索根目录和已保存的工具引用交给适配器，不提供预选候选项。通过 discoverySelection 报告选中的工具 ID、版本、根目录优先顺序和候选项数量。检查器要求选中首个符合条件的根目录中的最高兼容版本，然后验证启动、编辑、保存、重新打开和撤销。
 
+添加 --require-discovery-refusals 可测试工具缺失以及两个相同优先级的兼容构建冲突。这些用例使用适配器自己的扫描流程。诊断返回 unavailable 或 conflict，并在 discoveryResolution 中记录保存的实例 ID、结果和候选项数量。检查器确认保存的引用与项目保持原样，未记录工具启动、输出或撤销条目。
+
 在独立 DAW 中测试时，请使用 DAW 实际的描述符扫描、授权与进程启动流程，验证运行时能力协商，再使用 DAW 自身的预览、保存、重新打开和撤销。将 DAW 构建信息与事务日志随报告保留。命令测试检查报告的选择及导出结果。平台安装程序与发布者身份需要另行验证。
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>

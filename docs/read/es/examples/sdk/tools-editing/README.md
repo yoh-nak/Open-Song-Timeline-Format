@@ -1271,6 +1271,8 @@ Indique el commit completo de la copia de trabajo con --source-commit al registr
 
 Añada --require-discovery para pasar al adaptador raíces de búsqueda ordenadas y una referencia guardada, sin candidato preseleccionado. Informe en discoverySelection del ID, la versión, la prioridad de la raíz y el número de candidatos. El comprobador espera la versión compatible más alta de la primera raíz apta y valida el inicio, la edición, el guardado, la reapertura y deshacer.
 
+Añada --require-discovery-refusals para comprobar una herramienta ausente y dos compilaciones compatibles de igual prioridad. Estos casos prueban la búsqueda del propio adaptador. Devuelva unavailable o conflict en el diagnóstico e indique el ID de instancia guardado, el resultado y el número de candidatos en discoveryResolution. El comprobador verifica que la referencia guardada y el proyecto se conservan y que el adaptador no registra inicio, resultados ni entradas de deshacer.
+
 Para una prueba en una DAW independiente, ejecute su búsqueda real de descriptores, la autorización y el inicio del proceso. Compruebe el acuerdo de capacidades en ejecución y use las funciones de vista previa, guardado, reapertura y deshacer de la DAW. Conserve la versión exacta y el registro de transacciones de la DAW con el informe. El comando de prueba comprueba la selección declarada y los resultados exportados. Los instaladores del sistema y la identidad del editor requieren pruebas propias.
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
