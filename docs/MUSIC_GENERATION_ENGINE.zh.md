@@ -605,6 +605,7 @@ flowchart LR
     a --> direct["已保存的直接输出 · 推子后"] --> mix
     mix --> device["已保存的总线增益设备"] --> fader["总线电平 · 平衡 · 静音"] --> output["推子后的 PCM24 WAV"]
     mix -.-> fader
+    fader --> master["主控增益 · 平衡 · 静音"] --> masterWav["主控贡献 WAV"]
 ```
 
 ```sh
@@ -616,6 +617,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-sourc
 使用带总线设备的示例，并在同一命令中加入 `--bus-gain-lane cue-envelope`。发送信号先合计，再由一个 Portable DSP 增益设备处理，WAV 导出设备处理后的信号。加入 `--post-fader` 可继续应用总线推子、平衡和静音。所选总线只包含这一个设备，设备的采样率和声道数须与发送信号一致。 [总线设备示例](../examples/sdk/portable-gain-bus-device.ostfp)
 
 要纳入已保存的直接输出，可改用直接路由示例并加入 `--bus-direct-source recording-track lead-gain-envelope`。它在音频轨推子、平衡和静音之后取出信号，并检查已保存的输出是否指向选定总线。为同一轨道指定两种选项时，轨道增益设备只处理一次，然后合计直接输出与发送信号。 [直接输出与发送示例](../examples/sdk/portable-gain-bus-direct.ostfp)
+
+如需在主控输出试听所选总线的贡献，请使用主控示例和上面的发送、直接输出及总线增益选项，并以 `--master-output` 替换 `--post-fader`。命令沿已保存的总线直接输出连接到主控，并在同一乐曲时间轴上应用主控的增益、立体声平衡和静音。WAV 仅包含所选总线的信号。主控声道数须与总线匹配，且设备链须为空。 [总线至主控示例](../examples/sdk/portable-gain-bus-master.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --bus-direct-source recording-track lead-gain-envelope --bus-gain-lane cue-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav selected-bus-master.wav
+```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2567
+[Todos los registros](PROGRESS.md) · 2501–2568
+
+<a id="選んだバスをマスター出力で試聴する"></a>
+## Escuchar el bus seleccionado en la salida máster
+
+La escucha sigue la salida directa del bus y exporta un WAV aplicando el nivel, balance estéreo y silencio del máster. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="バスで直接出力とセンドを合算する"></a>
 ## Sumar las salidas directas y los envíos en el bus

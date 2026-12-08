@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 選んだバスをマスター出力で試聴する
+
+バスの保存済み直接出力先をたどり、マスターの音量、左右バランス、ミュートを適用した信号をWAVへ書き出せる。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## バスで直接出力とセンドを合算する
 
 保存された直接出力先を照合し、トラックのフェーダー後の信号をセンドと同じバス入力で試聴できる。同じトラックが両経路を使う場合は、一回のゲイン処理から両方の信号を取り出す。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

@@ -1,4 +1,8 @@
 {
+  "Master output example": "主控输出示例",
+  "to follow the selected Bus's direct route to a device-free master of matching width. The preview applies both sets of saved channel controls and exports the selected Bus contribution at the master output.": "可沿所选总线的直接路由连接到声道数相同且无设备的主控。试听应用两级通道控制，并从主控输出导出所选总线的信号。",
+  "バスの保存済み直接出力先をたどり、マスターの音量、左右バランス、ミュートを適用した信号をWAVへ書き出せる。": "试听沿总线保存的直接输出路由，应用主控的增益、立体声平衡和静音后导出 WAV。",
+  "選んだバスをマスター出力で試聴する": "在主控输出试听所选总线",
   "Direct route example": "直接路由示例",
   "to include a saved post-fader Audio Track output routed to the selected Bus. When one track is selected for both output and Sends, both paths share its gain processor.": "以纳入已保存的、直接路由到所选总线的音频轨推子后信号。同一轨道同时选择直接输出和发送时，两条路径共用一个增益处理器。",
   "バスで直接出力とセンドを合算する": "在总线合计直接输出与发送",

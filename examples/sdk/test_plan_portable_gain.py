@@ -30,7 +30,7 @@ def encode(value):
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
                  automate_track=False, send_preview=False, multi_source=False, automate_bus=False, bus_device=False,
-                 direct_bus=False):
+                 direct_bus=False, automate_master=False, nested_bus=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -203,6 +203,22 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         manifest.update(projectId="portable-gain-bus-direct", title="Mix saved direct output and Sends into a Bus")
         channel = next(row for row in production["channels"] if row["id"] == "recording-track")
         channel["outputChannelId"] = "cue-bus"
+    if automate_master:
+        manifest.update(projectId="portable-gain-bus-master", title="Preview a saved Bus through its master output")
+        master = next(row for row in production["channels"] if row["kind"] == "master")
+        master.update(gainDb=-6.020599913279624, pan=0.5)
+        for parameter, mode, kind, points in (
+            ("gainDb", "linear", "number", ((2, master["gainDb"]), (6, 0))),
+            ("pan", "linear", "number", ((2, 0.5), (6, -0.5))),
+            ("mute", "step", "boolean", ((5, True), (99, False))),
+        ):
+            production["automation"].append({"id": "master-" + parameter, "valueType": kind, "interpolation": mode,
+                                             "target": {"kind": "channel", "channelId": master["id"],
+                                                        "parameter": parameter},
+                                             "points": [{"atTick": tick, "value": value} for tick, value in points]})
+    if nested_bus:
+        production["channels"].append(bus | {"id": "outer-bus", "deviceIds": [], "outputChannelId": "master"})
+        bus["outputChannelId"] = "outer-bus"
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
@@ -980,6 +996,39 @@ def check_multi_source_bus(library, directory, lane):
         assert result.returncode and message in result.stderr and not device_output.exists(), result
     assert bus_project.read_bytes() == original
     print("The saved Bus device matched 4275 frames before and after the fader, with two gain steps on the Score clock.")
+
+    master_project = HERE / "portable-gain-bus-master.ostfp"
+    original = master_project.read_bytes()
+    fixture_settings = dict(region_start=1, region_ticks=8, tempo_change=True, interpolation="linear",
+                            automate_track=True, send_preview=True, multi_source=True, automate_bus=True,
+                            bus_device=True, direct_bus=True, automate_master=True)
+    assert original == make_fixture(**fixture_settings)
+    command = [master_project if argument == bus_project else argument for argument in command]
+    command.extend(["--bus-direct-source", "recording-track", lane, "--bus-gain-lane", "cue-envelope"])
+    bus_wav, master_wav = directory / "bus-before-master.wav", directory / "saved-master.wav"
+    subprocess.check_output([*command, "--post-fader", "--source-ticks", "1", "100", "--output-wav", bus_wav], timeout=40)
+    options = ["--master-output", "--source-ticks", "1", "100", "--output-wav", master_wav]
+    report = json.loads(subprocess.check_output([*command, *options], timeout=40))
+    assert report["tapPoint"] == "masterOutput" and report["masterChannelId"] == "master"
+    assert set(report["masterMixer"]["channelAutomationLaneIds"]) == {"master-gainDb", "master-pan", "master-mute"}
+    bus_samples, master_samples = pcm(bus_wav, 4275), pcm(master_wav, 4275)
+    for frame in range(54, 4329):
+        tick = Fraction(frame * 7, 375) if frame < 215 else 4 + Fraction(frame * 7 - 1500, 300)
+        progress = float(min(1, max(0, (tick - 2) / 4)))
+        gain = 0 if 5 <= tick < 99 else 2 ** (progress - 1)
+        pan = 0.5 - progress
+        i = 2 * (frame - 54)
+        assert abs(master_samples[i] - bus_samples[i] * gain * (1 - max(0, pan))) <= 1.5, frame
+        assert abs(master_samples[i + 1] - bus_samples[i + 1] * gain * (1 + min(0, pan))) <= 1.5, frame
+    assert any(master_samples[:400]) and any(bus_samples[-140:-90]) and not any(master_samples[-140:-90])
+    assert any(master_samples[-60:]) and master_project.read_bytes() == original
+    nested = directory / "nested-bus.ostfp"
+    nested.write_bytes(make_fixture(**fixture_settings, nested_bus=True))
+    nested_command = [nested if argument == master_project else argument for argument in command]
+    master_wav.unlink()
+    result = subprocess.run([*nested_command, *options], capture_output=True, timeout=40)
+    assert result.returncode and b"must route directly to the master channel" in result.stderr and not master_wav.exists(), result
+    print("The selected Bus matched 4275 master frames with independently evaluated master controls and rejected an intervening Bus.")
 
 
 def check(library, inspector):

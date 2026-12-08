@@ -1,4 +1,8 @@
 {
+  "Master output example": "Ejemplo de salida máster",
+  "to follow the selected Bus's direct route to a device-free master of matching width. The preview applies both sets of saved channel controls and exports the selected Bus contribution at the master output.": "para seguir la ruta directa del bus seleccionado a un máster sin dispositivos y con el mismo número de canales. La escucha aplica los controles de ambos canales y exporta la contribución del bus en la salida máster.",
+  "バスの保存済み直接出力先をたどり、マスターの音量、左右バランス、ミュートを適用した信号をWAVへ書き出せる。": "La escucha sigue la salida directa del bus y exporta un WAV aplicando el nivel, balance estéreo y silencio del máster.",
+  "選んだバスをマスター出力で試聴する": "Escuchar el bus seleccionado en la salida máster",
   "Direct route example": "Ejemplo de ruta directa",
   "to include a saved post-fader Audio Track output routed to the selected Bus. When one track is selected for both output and Sends, both paths share its gain processor.": "para incluir la salida posfader guardada de una pista de audio hacia el bus seleccionado. Si la pista se selecciona por salida y por envíos, ambas rutas comparten un procesador de ganancia.",
   "バスで直接出力とセンドを合算する": "Sumar las salidas directas y los envíos en el bus",

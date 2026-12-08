@@ -628,6 +628,7 @@ flowchart LR
     a --> direct["Saved direct output · post-fader"] --> mix
     mix --> device["Saved Bus gain device"] --> fader["Bus gain · balance · mute"] --> output["Post-fader PCM24 WAV"]
     mix -.-> fader
+    fader --> master["Master gain · balance · mute"] --> masterWav["Master contribution WAV"]
 ```
 
 ```sh
@@ -639,6 +640,12 @@ Add `--post-fader` and use `portable-gain-bus-output.ostfp` to hear the same sel
 Use the Bus device example and add `--bus-gain-lane cue-envelope` to the same command. The selected Sends are summed before one Portable DSP gain device processes them. The WAV captures the signal after that device. Add `--post-fader` to include the saved Bus fader, balance and mute. The saved device must be the only device on the selected Bus and use the same sample rate and channel width as the Sends. [Bus device example](../examples/sdk/portable-gain-bus-device.ostfp)
 
 To include a saved direct output, use the direct-route example and add `--bus-direct-source recording-track lead-gain-envelope`. It takes the Audio Track signal after the fader, balance and mute and checks that the saved output points to this Bus. Select both source options to hear both saved routes from the same track with one gain processor. [Direct and Send routing example](../examples/sdk/portable-gain-bus-direct.ostfp)
+
+To hear the selected contribution at the master, use the master example with the Send, direct-source and Bus gain options above and add `--master-output` in place of `--post-fader`. The command follows the Bus’s saved direct output to the master and applies the master’s saved gain, stereo balance and mute on the same Score clock. The WAV contains only the selected Bus contribution. The master must have matching channel width and an empty device chain. [Bus-to-master example](../examples/sdk/portable-gain-bus-master.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --bus-direct-source recording-track lead-gain-envelope --bus-gain-lane cue-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav selected-bus-master.wav
+```
 
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 

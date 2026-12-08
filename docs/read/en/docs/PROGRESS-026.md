@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2567
+[All entries](PROGRESS.md) · 2501–2568
+
+<a id="選んだバスをマスター出力で試聴する"></a>
+## Preview the selected Bus at the master output
+
+The preview follows the Bus’s saved direct output and writes a WAV with the master gain, stereo balance and mute applied. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="バスで直接出力とセンドを合算する"></a>
 ## Sum direct outputs and Sends at the Bus

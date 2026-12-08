@@ -1,4 +1,14 @@
 {
+  "savedPortableGainBusMaster": {
+    "status": "selected-bus-through-saved-master-mixer-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "87a6e191dfc9d0b2513987f17b339b566d072e73",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-bus-master.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The full Windows gain-plan regression including MCP audition passed. It compared 4275 stereo PCM24 frames against independently evaluated master gain, stereo balance and mute, including a muted master with audible Bus output. The fixture uses both direct and Send routes plus the saved Bus gain device. An intervening Bus was rejected without a WAV. The JavaScript candidate package validator reported zero diagnostics and reader editions regenerated with zero missing progress and coverage translations.",
+    "priorCI": "Run 47989296769 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. This preview covers selected contributors through one direct Bus-to-master route with a matching width and no master devices. Formal release held.",
+    "next": "Verify two independently processed Buses feeding the same master, applying master controls after aligning and summing both Bus outputs."
+  },
   "savedPortableGainBusDirectOutput": {
     "status": "direct-audio-track-output-and-send-sum-verified-on-windows",
     "branch": "develop",

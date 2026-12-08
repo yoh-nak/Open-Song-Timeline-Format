@@ -605,6 +605,7 @@ flowchart LR
     a --> direct["Salida directa guardada · posfader"] --> mix
     mix --> device["Dispositivo de ganancia guardado"] --> fader["Nivel · balance · silencio del bus"] --> output["WAV PCM24 posfader"]
     mix -.-> fader
+    fader --> master["Nivel · balance · silencio del máster"] --> masterWav["WAV de la contribución al máster"]
 ```
 
 ```sh
@@ -616,6 +617,12 @@ Añade `--post-fader` y usa `portable-gain-bus-output.ostfp` para escuchar los m
 Usa el ejemplo con dispositivo de bus y añade `--bus-gain-lane cue-envelope` al mismo comando. Los envíos se suman antes de pasar por un dispositivo de ganancia Portable DSP. El WAV se toma a la salida del dispositivo. Añade `--post-fader` para incluir el fader, balance y silencio del bus. El bus debe tener un solo dispositivo, con la misma frecuencia de muestreo y el mismo número de canales que los envíos. [Ejemplo con dispositivo de bus](../examples/sdk/portable-gain-bus-device.ostfp)
 
 Para incluir una salida directa guardada, usa el ejemplo de ruta directa y añade `--bus-direct-source recording-track lead-gain-envelope`. La señal sale después del fader, balance y silencio de la pista. El ejemplo comprueba que la salida guardada apunta a este bus. Selecciona ambas opciones para oír las dos rutas de la misma pista con un solo procesador de ganancia. [Ejemplo con salida directa y envíos](../examples/sdk/portable-gain-bus-direct.ostfp)
+
+Para oír la contribución seleccionada en el máster, usa el ejemplo de máster con las opciones de envíos, salida directa y ganancia del bus indicadas arriba, y sustituye `--post-fader` por `--master-output`. El comando sigue la salida directa guardada del bus y aplica el nivel, balance y silencio del máster en el mismo reloj de la partitura. El WAV solo contiene la contribución del bus seleccionado. El máster debe tener el mismo número de canales y una cadena de dispositivos vacía. [Ejemplo del bus al máster](../examples/sdk/portable-gain-bus-master.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.ostfp --bus-mix-id cue-bus --bus-source recording-track lead-gain-envelope --bus-source other-track secondary-envelope --bus-direct-source recording-track lead-gain-envelope --bus-gain-lane cue-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav selected-bus-master.wav
+```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

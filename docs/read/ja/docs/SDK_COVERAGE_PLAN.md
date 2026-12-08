@@ -685,6 +685,8 @@ Audio Trackの試聴では、通常のネイティブクリップをそれぞれ
 
 用途 `--bus-direct-source` を使うと、選択したバスへ直接出力されるオーディオトラックのフェーダー後の信号が加わる。同じトラックを直接出力とセンドの両方で選ぶと、両経路は一回のゲイン処理を共有する。 [直接出力のサンプル](../../../../examples/sdk/portable-gain-bus-direct.ostfp)
 
+用途 `--master-output` で選んだバスの直接出力先をたどる。マスターは同じチャンネル数で、デバイスチェーンが空のものを使う。両方のチャンネルの設定を適用し、選んだバスからマスターに届いた信号を書き出す。 [マスター出力のサンプル](../../../../examples/sdk/portable-gain-bus-master.ostfp)
+
 Phraseの試聴では、Coreの先頭を1小節目とするSource Barを指定できます。アプリは有理数のテンポ計算をその小節の先頭からやり直してからサンプルフレームに丸め、指定区間をまたぐノートを拒否します。Windowsでは、テンポ変更を含む6/8の小節を、1ブロック257フレームと4096フレームで処理し、同じ90000フレームのステレオWAVが得られました。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
 アプリは同じ小節のノートイベントを、ローカルPortable DSP MCPの正弦波ボイスプールへ送れます。WindowsではMCPと直接レンダラーのWAVが完全に一致し、元のScoreと既存WAVを保持しました。選択区間が空の場合は出力を作りませんでした。 [MCPで試聴する例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

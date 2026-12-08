@@ -1,4 +1,6 @@
 {
+  "バスの保存済み直接出力先をたどり、マスターの音量、左右バランス、ミュートを適用した信号をWAVへ書き出せる。": "The preview follows the Bus’s saved direct output and writes a WAV with the master gain, stereo balance and mute applied.",
+  "選んだバスをマスター出力で試聴する": "Preview the selected Bus at the master output",
   "バスで直接出力とセンドを合算する": "Sum direct outputs and Sends at the Bus",
   "保存された直接出力先を照合し、トラックのフェーダー後の信号をセンドと同じバス入力で試聴できる。同じトラックが両経路を使う場合は、一回のゲイン処理から両方の信号を取り出す。": "The preview checks the saved direct output destination and combines the post-fader track signal with Sends at the same Bus input. Both routes from one track use one gain processor.",
   "センドの合算に保存済みバスデバイスを適用する": "Apply the saved Bus device to the summed Sends",

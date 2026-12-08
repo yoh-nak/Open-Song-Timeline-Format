@@ -1,4 +1,6 @@
 {
+  "Master output example": "マスター出力のサンプル",
+  "to follow the selected Bus's direct route to a device-free master of matching width. The preview applies both sets of saved channel controls and exports the selected Bus contribution at the master output.": "で選んだバスの直接出力先をたどる。マスターは同じチャンネル数で、デバイスチェーンが空のものを使う。両方のチャンネルの設定を適用し、選んだバスからマスターに届いた信号を書き出す。",
   "Direct route example": "直接出力のサンプル",
   "to include a saved post-fader Audio Track output routed to the selected Bus. When one track is selected for both output and Sends, both paths share its gain processor.": "を使うと、選択したバスへ直接出力されるオーディオトラックのフェーダー後の信号が加わる。同じトラックを直接出力とセンドの両方で選ぶと、両経路は一回のゲイン処理を共有する。",
   ". It applies saved Bus automation to the sum on the common Source Tick clock. The preview stops before the destination channel.": "。共通のSource Tickに沿って、合算信号にバスのオートメーションを適用する。送り先のチャンネルに入る前の信号を書き出す。",
