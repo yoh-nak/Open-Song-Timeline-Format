@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPの固定ローパスで範囲出力を追加し、2種類のPCM24を照合
+
+固定カットオフのローパスでも、Python、CLI、ローカルMCPから指定フレームを書き出せるようにした。Windowsでローパスとハイパスの両方を、3バイト格納のPCM24と32ビット容器のPCM24で試し、CLIとMCPの出力が全体処理の同じ3フレームと一致することを確認した。
+
 ## Portable DSPのハイパスでWAVの指定範囲を書き出し
 
 単体のCLI、Python、ローカルMCPから、ハイパス処理したWAVの指定フレームだけを書き出せるようにした。指定位置までの音声も処理するため、全体を処理してから同じ区間を切り出した結果と一致する。

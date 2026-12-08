@@ -1,4 +1,6 @@
 {
+  "Portable DSPの固定ローパスで範囲出力を追加し、2種類のPCM24を照合": "Add fixed low-pass range output and compare both PCM24 encodings",
+  "固定カットオフのローパスでも、Python、CLI、ローカルMCPから指定フレームを書き出せるようにした。Windowsでローパスとハイパスの両方を、3バイト格納のPCM24と32ビット容器のPCM24で試し、CLIとMCPの出力が全体処理の同じ3フレームと一致することを確認した。": "Fixed-cutoff low-pass can now export selected frames through Python, the CLI and local MCP. Windows tests ran low-pass and high-pass on packed PCM24 and PCM24 in a 32-bit container. The CLI and MCP outputs matched the same three frames of a full render.",
   "Portable DSPのハイパスでWAVの指定範囲を書き出し": "Export a WAV frame range with Portable DSP high-pass",
   "単体のCLI、Python、ローカルMCPから、ハイパス処理したWAVの指定フレームだけを書き出せるようにした。指定位置までの音声も処理するため、全体を処理してから同じ区間を切り出した結果と一致する。": "The standalone CLI, Python and local MCP can export selected frames from a high-pass filtered WAV. Processing the preceding frames makes the output match the same selection taken from a full render.",
   "Project SyncのOSTFP出力を上限内で読み取って照合": "Read and compare Project Sync OSTFP exports within the limits",

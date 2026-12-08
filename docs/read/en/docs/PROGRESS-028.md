@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2740
+[All entries](PROGRESS.md) · 2701–2741
+
+<a id="portable-dspの固定ローパスで範囲出力を追加し2種類のpcm24を照合"></a>
+## Add fixed low-pass range output and compare both PCM24 encodings
+
+Fixed-cutoff low-pass can now export selected frames through Python, the CLI and local MCP. Windows tests ran low-pass and high-pass on packed PCM24 and PCM24 in a 32-bit container. The CLI and MCP outputs matched the same three frames of a full render.
 
 <a id="portable-dspのハイパスでwavの指定範囲を書き出し"></a>
 ## Export a WAV frame range with Portable DSP high-pass

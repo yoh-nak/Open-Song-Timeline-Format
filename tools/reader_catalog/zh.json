@@ -1,4 +1,7 @@
 {
+  "Fixed-cutoff low-pass now accepts the same range. Windows checks compare both filters across block sizes and across packed PCM24 and 24 valid bits in a 32-bit WAV container. The output is packed PCM24 and matches the selected frames of a full render.": "固定截止频率的低通滤波现在也支持相同的帧范围。Windows 测试使用不同块大小，比较了打包 PCM24 和 32 位 WAV 容器中具有 24 个有效位的两种输入。两个滤波器都输出打包 PCM24，并与完整渲染中的对应帧一致。",
+  "Portable DSPの固定ローパスで範囲出力を追加し、2種類のPCM24を照合": "为固定低通滤波添加范围输出并比较两种 PCM24 编码",
+  "固定カットオフのローパスでも、Python、CLI、ローカルMCPから指定フレームを書き出せるようにした。Windowsでローパスとハイパスの両方を、3バイト格納のPCM24と32ビット容器のPCM24で試し、CLIとMCPの出力が全体処理の同じ3フレームと一致することを確認した。": "固定截止频率的低通滤波现在可以通过 Python、CLI 和本地 MCP 导出指定帧。Windows 测试用打包 PCM24 和 32 位容器中的 PCM24 运行了低通及高通滤波。CLI 和 MCP 的输出均与完整渲染中的对应三帧一致。",
   "The standalone high-pass WAV example accepts a source-frame range through Python, CLI and local MCP. The filter runs through the preceding samples to preserve history. Windows matched the selected PCM with the same frame from a full render.": "独立的高通 WAV 示例允许通过 Python、CLI 和本地 MCP 指定源帧范围。滤波器会处理选区之前的采样以保留状态。Windows 验证了选区的 PCM 与完整渲染中的同一帧一致。",
   "WAV filters": "WAV 滤波器",
   "Portable DSPのハイパスでWAVの指定範囲を書き出し": "使用 Portable DSP 高通滤波导出 WAV 帧范围",

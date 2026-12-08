@@ -14,10 +14,18 @@ from portable_dsp_native import ABI_VERSION
 
 def describe_cutoff_wav(name, description, native_feature):
     cutoff = {"type": "number", "exclusiveMinimum": 0}
-    return _describe_filter_wav(
+    descriptor = _describe_filter_wav(
         name, description, native_feature,
         {"cutoffHz": cutoff | {"description": "Cutoff in hertz, below half the input sample rate."}},
     )
+    frames = {"type": "integer", "minimum": 0}
+    descriptor["inputSchema"]["properties"].update(
+        startFrame=frames | {"description": "First source frame to write. Defaults to zero."},
+        frameCount=frames | {"description": "Number of frames to write. Defaults to the remaining frames."},
+    )
+    descriptor["outputSchema"]["properties"].update(startFrame=frames, frameCount=frames)
+    descriptor["outputSchema"]["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
+    return descriptor
 
 
 def describe_centered_biquad_wav(name, description, native_feature, *, q_description, extra):
@@ -72,8 +80,7 @@ def run_centered_wav_cli(description, describe, process, argv=None):
     print(json.dumps(result))
 
 
-def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None, plan=None, preview=None,
-                       fixed_range=False):
+def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None, plan=None, preview=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor without loading a library.")
@@ -95,9 +102,8 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         if argv == ["--describe-plan"]:
             print(json.dumps(plan[0]()))
             return
-    if plan is not None or fixed_range:
-        parser.add_argument("--start-frame", type=int, help="First source frame to write.")
-        parser.add_argument("--frame-count", type=int, help="Number of source frames to write.")
+    parser.add_argument("--start-frame", type=int, help="First source frame to write.")
+    parser.add_argument("--frame-count", type=int, help="Number of source frames to write.")
     if argv == ["--describe"]:
         print(json.dumps(describe()))
         return
@@ -130,24 +136,23 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
             parser.error("measurement options require --preview")
         if options.expected_input_identities and (measure or options.cutoff_plan is None):
             parser.error("--expected-input-identities requires rendering with --cutoff-plan")
-    if (plan is not None and not fixed_range and options.cutoff_plan is None
-            and (options.start_frame is not None or options.frame_count is not None)):
-        parser.error("--start-frame and --frame-count require --cutoff-plan")
     settings = {}
+    selection = {"start_frame": options.start_frame, "frame_count": options.frame_count}
     if retune is not None and (options.change_frame is not None or options.target_cutoff_hz is not None):
         if options.change_frame is None or options.target_cutoff_hz is None:
             parser.error("--change-frame and --target-cutoff-hz must be supplied together")
         process = retune[1]
         settings = {"change_frame": options.change_frame, "target_cutoff_hz": options.target_cutoff_hz}
+        if any(value is not None for value in selection.values()):
+            parser.error("Use --cutoff-plan to combine a cutoff change with frame selection.")
     try:
-        if fixed_range:
-            settings.update(start_frame=options.start_frame, frame_count=options.frame_count)
         if plan is not None and options.cutoff_plan is not None:
             if settings:
                 parser.error("--cutoff-plan cannot be combined with a single cutoff change")
             process = plan[1]
-            settings = {"changes": json.loads(options.cutoff_plan.read_text(encoding="utf-8")),
-                        "start_frame": options.start_frame, "frame_count": options.frame_count}
+            settings = {"changes": json.loads(options.cutoff_plan.read_text(encoding="utf-8")), **selection}
+        elif not settings:
+            settings = selection
         if measure:
             result = preview[1](options.library, options.source, cutoff_hz=options.cutoff_hz,
                                 block_frames=options.block_frames, frames_per_window=options.frames_per_window,

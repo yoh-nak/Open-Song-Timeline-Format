@@ -43,11 +43,12 @@ def describe_low_pass_wav():
     )
 
 
-def process_low_pass_wav(library_path, source, destination, *, cutoff_hz, block_frames=DEFAULT_BLOCK_FRAMES):
+def process_low_pass_wav(library_path, source, destination, *, cutoff_hz, block_frames=DEFAULT_BLOCK_FRAMES,
+                         start_frame=None, frame_count=None):
     cutoff_hz = float(cutoff_hz)
     result = process_pcm16_or_pcm24_wav(
         source, destination, prepare=partial(OnePoleLowPass, library_path, cutoff_hz=cutoff_hz),
-        block_frames=block_frames,
+        block_frames=block_frames, start_frame=start_frame, frame_count=frame_count,
     )
     return result | {"cutoffHz": cutoff_hz}
 

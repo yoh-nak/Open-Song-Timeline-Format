@@ -729,6 +729,8 @@ La herramienta WAV independiente aplica pasos y rampas por trama con la bibliote
 
 El ejemplo de filtro pasaaltos para WAV permite seleccionar un intervalo de fotogramas de origen desde Python, la CLI y MCP local. El filtro procesa las muestras anteriores para conservar su estado. En Windows, el PCM seleccionado coincidió con el mismo fotograma de un renderizado completo. [Filtros WAV](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
 
+El filtro pasabajos de frecuencia de corte fija acepta el mismo intervalo. Las pruebas en Windows comparan ambos filtros con varios tamaños de bloque, PCM24 empaquetado y 24 bits válidos en un contenedor WAV de 32 bits. La salida es PCM24 empaquetado y coincide con los fotogramas seleccionados del renderizado completo. [Filtros WAV](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
 La vista previa del plan de ganancia mide el pico y el RMS antes y después del procesamiento y marca las tramas exactas de los pasos y de las rampas completadas. En Windows se verificó el SVG medido con distintos tamaños de bloque. [Audio y mediciones del plan de ganancia](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 El ejemplo de escucha aplica la curva de ganancia de Portable DSP guardada a una sola pista seleccionada. Comprueba a qué canal de Production Session pertenece el dispositivo y permite renderizar el audio seco. [Escuchar una pista con su curva de ganancia guardada](../../../MUSIC_GENERATION_ENGINE.es.md#audition-a-track-with-its-saved-gain-lane)

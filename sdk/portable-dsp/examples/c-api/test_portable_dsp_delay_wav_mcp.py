@@ -1542,7 +1542,49 @@ async def check_pcm24_cutoff_filters(call, tools, library, directory, *, without
         print("Packed PCM24 FIR: CLI and MCP matched, including the last tap of the response.")
     if "portable_dsp_wav_preview_low_pass_plan" in tools:
         files.update(await check_pcm24_cutoff_plan_preview(call, tools, library, directory))
+    files.update(await check_pcm24_fixed_filter_excerpts(call, tools, library, directory, functions))
     print("Packed PCM24 cutoff filters: CLI and MCP matched, with low-pass DC retained and high-pass DC removed when available.")
+    return files
+
+
+async def check_pcm24_fixed_filter_excerpts(call, tools, library, directory, functions):
+    samples = [170, -119, 17, -77, 89, -23, 63, -146]
+    sources = {"packed": make_mono_pcm_wave(samples, width=3, encoding=1)}
+    if sys.version_info >= (3, 12):
+        sources["24-in-32"] = make_mono_pcm_wave([sample << 8 for sample in samples])
+    files = set()
+    for encoding, content in sources.items():
+        source = directory / f"fixed-filter-{encoding}.wav"
+        source.write_bytes(content)
+        files.add(source.name)
+        for effect in functions:
+            tool = tools[f"portable_dsp_wav_{effect}"]
+            filename = f"portable_dsp_{effect}_wav.py"
+            full = directory / f"{effect}-{encoding}-full.wav"
+            direct = directory / f"{effect}-{encoding}-excerpt-cli.wav"
+            excerpt = directory / f"{effect}-{encoding}-excerpt-mcp.wav"
+            await render_cli(filename, library, source, full, "--cutoff-hz", "12000", "--block-frames", "8")
+            receipt = await render_cli(filename, library, source, direct, "--cutoff-hz", "12000", "--block-frames", "2",
+                                       "--start-frame", "2", "--frame-count", "3")
+            arguments = {"source": source.name, "destination": excerpt.name, "cutoffHz": 12000,
+                         "startFrame": 2, "frameCount": 3, "blockFrames": 4}
+            Draft202012Validator(tool["inputSchema"]).validate(arguments)
+            reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+            assert not reply.get("isError"), reply
+            payload = reply["structuredContent"]
+            Draft202012Validator(tool["outputSchema"]).validate(payload)
+            assert receipt == payload["audioResult"] and receipt["sampleBits"] == 24
+            assert (receipt["startFrame"], receipt["frameCount"], receipt["outputFrames"]) == (2, 3, 3)
+            assert receipt.get("sourceContainerBits") == (32 if encoding == "24-in-32" else None)
+            assert direct.read_bytes() == excerpt.read_bytes()
+            if encoding == "24-in-32":
+                assert excerpt.read_bytes() == (directory / f"{effect}-packed-excerpt-mcp.wav").read_bytes()
+            with wave.open(str(full), "rb") as complete, wave.open(str(excerpt), "rb") as selected:
+                complete.setpos(2)
+                assert selected.getparams()[:4] == (1, 3, 48000, 3)
+                assert selected.readframes(3) == complete.readframes(3)
+            files.update((full.name, direct.name, excerpt.name))
+    print("Fixed PCM24 cutoff excerpts: CLI and MCP matched the selected frames of full renders.")
     return files
 
 

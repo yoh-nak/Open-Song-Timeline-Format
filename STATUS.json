@@ -1,4 +1,13 @@
 {
+  "portableDspFixedCutoffPcm24Excerpts": {
+    "status": "fixed-cutoff-wav-excerpts-verified-on-windows-for-both-pcm24-encodings",
+    "branch": "develop",
+    "baseCommit": "4d2f9f72d17ca2c435a99e555ab257cf454fcaa4",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_low_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows Python 3.12 and the installed Portable DSP C library passed the stdio MCP WAV suite, four high-pass tests and fifteen low-pass tests, with one pre-existing runtime-specific skip. Fixed low-pass and high-pass excerpts from packed PCM24 and 24-in-32 matched CLI and MCP WAV bytes and the same three frames of a full render across block sizes 2, 4 and 8. The fixed low-pass Python excerpt also matched a full render with an older ABI 1 DLL without cutoff retuning.",
+    "pending": "The preceding GitHub Actions run 48154295961 was queued when checked. Linux and macOS for this milestone remain unverified. Formal release held.",
+    "next": "Check the hosted WAV and distribution jobs and evaluate a reusable fixed-filter preview for external apps."
+  },
   "portableDspHighPassExcerpt": {
     "status": "standalone-high-pass-range-verified-on-windows",
     "branch": "develop",

@@ -84,11 +84,12 @@ def available_operations(library):
                 "drive": "drive", "ceiling": "ceiling", "mix": "mix", "block_frames": "blockFrames",
             }))
     cutoff_fields = {"cutoff_hz": "cutoffHz"}
+    range_fields = {"start_frame": "startFrame", "frame_count": "frameCount"}
     center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"}
     for processor, extra_symbols, describe, process, fields in (
-        ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, cutoff_fields),
+        ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, cutoff_fields | range_fields),
         ("biquad", ("portable_dsp_c_design_first_order_high_pass",), describe_high_pass_wav, process_high_pass_wav,
-         cutoff_fields | {"start_frame": "startFrame", "frame_count": "frameCount"}),
+         cutoff_fields | range_fields),
         ("biquad", ("portable_dsp_c_design_peaking_eq",), describe_peaking_eq_wav, process_peaking_eq_wav,
          center_fields | {"gain_db": "gainDb"}),
         ("biquad", ("portable_dsp_c_design_notch",), describe_notch_wav, process_notch_wav, center_fields),

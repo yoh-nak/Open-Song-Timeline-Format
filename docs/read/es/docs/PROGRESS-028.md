@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2740
+[Todos los registros](PROGRESS.md) · 2701–2741
+
+<a id="portable-dspの固定ローパスで範囲出力を追加し2種類のpcm24を照合"></a>
+## Añadir la salida por intervalo del filtro pasabajos fijo y comparar las dos codificaciones PCM24
+
+El filtro pasabajos de frecuencia de corte fija ya puede exportar los fotogramas seleccionados mediante Python, la CLI y MCP local. Las pruebas en Windows ejecutaron ambos filtros con PCM24 empaquetado y PCM24 en un contenedor de 32 bits. Las salidas de la CLI y MCP coincidieron con los mismos tres fotogramas de un renderizado completo.
 
 <a id="portable-dspのハイパスでwavの指定範囲を書き出し"></a>
 ## Exportar un intervalo de WAV con el filtro pasaaltos de Portable DSP
