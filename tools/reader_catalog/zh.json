@@ -1,4 +1,7 @@
 {
+  "Add --require-renewed-approval with --require-explicit-choice to change the selected executable after approval. The old approval must yield approval-required without launching the Tool or changing the project. The next attempt uses approval for the changed package and must complete the edit and Undo with the same saved reference.": "将 --require-renewed-approval 与 --require-explicit-choice 一起使用，可测试授权后所选可执行文件发生变更的情况。旧授权必须返回 approval-required，保留项目且不启动工具。下一次尝试使用针对变更后软件包的授权，并使用相同的已保存引用完成编辑和撤销。",
+  "競合後に明示選択したToolの実行ファイルを変更すると、元の許可では起動を見送ることを確認した。変更後の配布物を確認して許可し直すと、同じ保存済み参照で編集・保存・再読込・Undoを再開できる。": "选中的工具发生变更时要求重新授权",
+  "選択したToolが変わったら再許可を求める": "明确选择工具后若其可执行文件发生变更，原有授权会阻止启动。重新审查并授权变更后的软件包后，宿主可使用同一个已保存引用继续编辑、保存、重新打开和撤销。",
   "Add --require-explicit-choice with --require-discovery-refusals to resolve a conflict by selecting a reviewed package in the host. The local preferredDescriptor must identify a currently eligible candidate. The host checks local approval before launching it. An incompatible or missing preferred candidate returns selection-unavailable. The project keeps its original saved Tool reference.": "将 --require-explicit-choice 与 --require-discovery-refusals 一起使用，可以通过在宿主中选择已审查的软件包来处理冲突。本地 preferredDescriptor 必须指向当前符合条件的候选项。宿主在启动前核对本地授权。首选候选项不兼容或缺失时返回 selection-unavailable。项目保留原先保存的工具引用。",
   "Tool候補の競合をホストで明示的に解消": "在宿主中明确选择以解决工具候选项冲突",
   "同じTool IDと版の配布物が競合した場合に、ホストのローカル選択で適合する候補を指定できるようにした。保存済みの版条件と参照は保持し、選択した配布物の内容を起動許可と照合してから編集を行う。": "具有相同工具 ID 和版本的软件包发生冲突时，宿主可以选择兼容的候选项。保存的版本约束与引用保持原样，宿主在编辑前核对所选软件包与本地授权。",

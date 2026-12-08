@@ -1,4 +1,6 @@
 {
+  "競合後に明示選択したToolの実行ファイルを変更すると、元の許可では起動を見送ることを確認した。変更後の配布物を確認して許可し直すと、同じ保存済み参照で編集・保存・再読込・Undoを再開できる。": "Changing a selected Tool requires renewed approval",
+  "選択したToolが変わったら再許可を求める": "Changing the executable after an explicit choice blocks launch under the original approval. After reviewing and approving the changed package, the host resumes edit, Save, reopen and Undo with the same saved reference.",
   "Tool候補の競合をホストで明示的に解消": "Resolve conflicting Tool candidates with an explicit host choice",
   "同じTool IDと版の配布物が競合した場合に、ホストのローカル選択で適合する候補を指定できるようにした。保存済みの版条件と参照は保持し、選択した配布物の内容を起動許可と照合してから編集を行う。": "The host can now choose a compatible candidate when packages with the same Tool ID and version conflict. The saved version constraint and reference are preserved, and the host checks the chosen package against local approval before editing.",
   "Toolが未導入または候補が競合する場合は起動を見送る": "Withhold launch when the Tool is missing or its candidates conflict",

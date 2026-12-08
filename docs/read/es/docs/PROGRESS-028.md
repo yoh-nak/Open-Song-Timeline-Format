@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2724
+[Todos los registros](PROGRESS.md) · 2701–2725
+
+<a id="選択したtoolが変わったら再許可を求める"></a>
+## Si el ejecutable cambia después de una elección explícita, la autorización anterior bloquea el inicio. Tras revisar y autorizar el paquete modificado, el anfitrión reanuda la edición, el guardado, la reapertura y la opción de deshacer con la misma referencia guardada.
+
+Los cambios en una herramienta seleccionada requieren una nueva autorización
 
 <a id="tool候補の競合をホストで明示的に解消"></a>
 ## Resolver candidatos de herramienta en conflicto con una elección explícita del anfitrión

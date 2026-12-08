@@ -1275,6 +1275,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 --require-discovery-refusals と --require-explicit-choice を指定すると、競合時にホストで確認済み配布物を選ぶ経路を検証できます。ローカルの preferredDescriptor は現在適合する候補を指定します。ホストは起動前にローカル許可を照合します。指定した候補が非互換または見つからない場合は selection-unavailable を返します。プロジェクトは元の保存済みTool参照を保持します。
 
+--require-explicit-choice と --require-renewed-approval を指定し、許可後に選択済みの実行ファイルを変更するケースを検証します。元の許可では approval-required を返し、起動を見送ってプロジェクトを保持します。次の試行では変更後の配布物に対する許可を使い、同じ保存済み参照で編集とUndoを完了できることを確認します。
+
 第三者DAWで検証する場合は、DAW自身の記述子スキャン・起動許可・プロセス起動を行い、実行時に能力を合意できるか確認します。その上でDAW自身のプレビュー・保存・再読込・Undoを使い、DAWのビルド情報とトランザクション記録を報告書と一緒に残します。コマンド試験では報告された選択と書き出し結果を照合します。OS用インストーラーと配布元の本人性は、それぞれ別の検証が必要です。
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>

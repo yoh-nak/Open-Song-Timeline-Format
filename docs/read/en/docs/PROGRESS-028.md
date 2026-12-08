@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2724
+[All entries](PROGRESS.md) · 2701–2725
+
+<a id="選択したtoolが変わったら再許可を求める"></a>
+## Changing the executable after an explicit choice blocks launch under the original approval. After reviewing and approving the changed package, the host resumes edit, Save, reopen and Undo with the same saved reference.
+
+Changing a selected Tool requires renewed approval
 
 <a id="tool候補の競合をホストで明示的に解消"></a>
 ## Resolve conflicting Tool candidates with an explicit host choice

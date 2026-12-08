@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 選択したToolが変わったら再許可を求める
+
+競合後に明示選択したToolの実行ファイルを変更すると、元の許可では起動を見送ることを確認した。変更後の配布物を確認して許可し直すと、同じ保存済み参照で編集・保存・再読込・Undoを再開できる。
+
 ## Tool候補の競合をホストで明示的に解消
 
 同じTool IDと版の配布物が競合した場合に、ホストのローカル選択で適合する候補を指定できるようにした。保存済みの版条件と参照は保持し、選択した配布物の内容を起動許可と照合してから編集を行う。

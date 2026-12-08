@@ -1275,6 +1275,8 @@ Añada --require-discovery-refusals para comprobar una herramienta ausente y dos
 
 Añada --require-explicit-choice junto con --require-discovery-refusals para resolver un conflicto eligiendo un paquete revisado en el anfitrión. preferredDescriptor es un ajuste local y debe identificar un candidato que siga siendo apto. El anfitrión verifica la autorización local antes de iniciarlo. Un candidato preferido incompatible o ausente devuelve selection-unavailable. El proyecto conserva su referencia guardada original.
 
+Añada --require-renewed-approval junto con --require-explicit-choice para modificar el ejecutable seleccionado después de autorizarlo. La autorización anterior debe devolver approval-required, conservar el proyecto y dejar la herramienta sin iniciar. El siguiente intento usa una autorización para el paquete modificado y debe completar la edición y la acción de deshacer con la misma referencia guardada.
+
 Para una prueba en una DAW independiente, ejecute su búsqueda real de descriptores, la autorización y el inicio del proceso. Compruebe el acuerdo de capacidades en ejecución y use las funciones de vista previa, guardado, reapertura y deshacer de la DAW. Conserve la versión exacta y el registro de transacciones de la DAW con el informe. El comando de prueba comprueba la selección declarada y los resultados exportados. Los instaladores del sistema y la identidad del editor requieren pruebas propias.
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>

@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftRenewedExplicitApproval": {
+    "status": "draft-explicit-tool-selection-requires-renewed-approval-after-byte-change",
+    "branch": "develop",
+    "baseCommit": "597ec0f5e453653e35a459c009857f1c2596c0f5",
+    "source": ["examples/sdk/tools-editing/check_draft_startup_adapter.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Twenty-two cases passed on Windows and replayed offline. Two formats each exercised the explicitly chosen Tool with a changed executable, a refused launch under the earlier approval, and a successful edit and Undo under renewed approval with the same saved reference.",
+    "pending": "Hosted checks, real DAW user approval and publisher authentication remain pending. Formal release held.",
+    "next": "Review hosted evidence and publish a consolidated conformance handoff for independent host implementers as a draft."
+  },
   "toolsDiscoveryDraftExplicitConflictChoice": {
     "status": "draft-adapter-resolves-tool-conflict-with-explicit-local-choice-on-windows",
     "branch": "develop",

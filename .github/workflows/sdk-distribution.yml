@@ -91,12 +91,12 @@ jobs:
           & $python examples/sdk/tools-editing/check_draft_startup_adapter.py --host-adapter $python `
             --adapter-script examples/sdk/tools-editing/host-framed-adapter.py --host-build 'Python SQLite SDK reference adapter (fixture)' `
             --adapter-arg=--sqlite --require-sqlite-checkpoint --require-conflicts --require-restart --require-discovery `
-            --require-discovery-refusals --require-explicit-choice --source-commit $env:GITHUB_SHA `
+            --require-discovery-refusals --require-explicit-choice --require-renewed-approval --source-commit $env:GITHUB_SHA `
             --evidence $report --artifacts $retained
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $python examples/sdk/tools-editing/check_draft_startup_adapter.py --verify-evidence $report --artifacts $retained `
             --require-sqlite-checkpoint --require-conflicts --require-restart --require-discovery `
-            --require-discovery-refusals --require-explicit-choice --source-commit $env:GITHUB_SHA
+            --require-discovery-refusals --require-explicit-choice --require-renewed-approval --source-commit $env:GITHUB_SHA
       - uses: actions/upload-artifact@v4
         with:
           name: editing-profile-stdio-${{ matrix.os }}

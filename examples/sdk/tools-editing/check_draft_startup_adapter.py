@@ -50,10 +50,10 @@ def source_fingerprints():
 
 
 def observe_case(command, root, project_name, project_bytes, scenario, host, retained=None, *,
-                 sqlite=False, competitor=None, restart=False, explicit_choice=False):
+                 sqlite=False, competitor=None, restart=False, explicit_choice=False, renew_choice=False):
     if scenario in DISCOVERY_REFUSALS:
         return observe_discovery_refusal(command, root, project_name, project_bytes, scenario, retained,
-                                         sqlite=sqlite, explicit_choice=explicit_choice)
+                                         sqlite=sqlite, explicit_choice=explicit_choice, renew_choice=renew_choice)
     diagnostic = scenario if scenario in DIAGNOSTICS else None
     accepted = diagnostic is None
     root.mkdir()
@@ -114,7 +114,7 @@ def run_host(command, project, case, output):
 
 
 def observe_discovery_refusal(command, root, project_name, project_bytes, scenario, retained, *,
-                              sqlite=False, explicit_choice=False):
+                              sqlite=False, explicit_choice=False, renew_choice=False):
     root.mkdir()
     discovery = root / "installed"
     discovery.mkdir()
@@ -153,21 +153,43 @@ def observe_discovery_refusal(command, root, project_name, project_bytes, scenar
         (retained / "tool-reference.json").write_bytes(json_bytes(saved))
     if chosen is not None:
         observed["afterChoice"] = observe_explicit_choice(
-            command, root / "choice", project, project_bytes, selection, chosen, roots, retained, sqlite=sqlite,
+            command, root, project, project_bytes, selection, chosen, roots, retained,
+            sqlite=sqlite, renew_choice=renew_choice,
         )
     return observed
 
 
-def observe_explicit_choice(command, root, project, source, selection, chosen, roots, retained, *, sqlite=False):
-    root.mkdir()
-    previous = selection["framedTool"]
+def observe_explicit_choice(command, root, project, source, selection, chosen, roots, retained, *,
+                            sqlite=False, renew_choice=False):
     candidates = scan_roots(roots, target=TARGET)["candidates"]
     candidate = next(item for item in candidates if item["descriptor"] == chosen)
     approval = identify_selected_tool(candidate, **APPROVAL_BOUNDS)
+    preferred = selection | {"toolDiscovery": selection["toolDiscovery"] | {"preferredDescriptor": chosen}}
+    def attempt(label, approved, *, rejected=False):
+        destination = retained / label if retained is not None else None
+        return observe_choice_attempt(
+            command, root / label, project, source, preferred, approved, destination,
+            sqlite=sqlite, rejected=rejected,
+        )
+
+    observed = attempt("choice", approval)
+    if renew_choice:
+        executable = Path(chosen).parent / candidate["entryPoint"]
+        executable.write_bytes(executable.read_bytes() + b"\n")
+        observed["outdatedApproval"] = attempt("outdated-approval", approval, rejected=True)
+        renewed = identify_selected_tool(candidate, **APPROVAL_BOUNDS)
+        if renewed == approval:
+            raise ValueError("expected the changed package to need new approval")
+        observed["renewedApproval"] = attempt("renewed-approval", renewed)
+    return observed
+
+
+def observe_choice_attempt(command, root, project, source, selection, approval, retained, *, sqlite=False, rejected=False):
+    root.mkdir()
+    previous = selection["framedTool"]
     marker = root / "tool-started"
     case_bytes = json_bytes(selection | {
         "framedTool": previous | {"approval": approval, "fixtureArgs": ["propose", str(marker)]},
-        "toolDiscovery": selection["toolDiscovery"] | {"preferredDescriptor": chosen},
     })
     case = root / "case.json"
     case.write_bytes(case_bytes)
@@ -176,20 +198,20 @@ def observe_explicit_choice(command, root, project, source, selection, chosen, r
     result = run_host(command, project, case, output)
     if read_artifact(case) != case_bytes:
         raise ValueError("explicit selection changed the saved Tool reference")
-    observed = check_explicit_choice(project, source, output, marker, result, sqlite=sqlite)
+    observed = check_explicit_choice(project, source, output, marker, result, sqlite=sqlite, rejected=rejected)
     if retained is not None:
-        chosen_output = retained / "choice"
-        retain_case(chosen_output, project, output, marker, result)
-        (chosen_output / "tool-reference.json").write_bytes(json_bytes(previous["reference"]))
+        retain_case(retained, project, output, marker, result)
+        (retained / "tool-reference.json").write_bytes(json_bytes(previous["reference"]))
     return observed
 
 
-def check_explicit_choice(project, source, output, marker, result, *, sqlite=False):
+def check_explicit_choice(project, source, output, marker, result, *, sqlite=False, rejected=False):
     selection = result.get("discoverySelection")
     expected = {"toolId": reference()["toolId"], "version": "1.2.0", "rootRank": 1, "candidateCount": 2}
     if selection != expected:
         raise ValueError(f"{project.name}: unexpected explicit Tool choice {selection!r}")
-    return check_case(project, source, output, marker, result, APPLY, "adapter", sqlite=sqlite) | {
+    scenario = "approval-required" if rejected else APPLY
+    return check_case(project, source, output, marker, result, scenario, "adapter", sqlite=sqlite) | {
         "discoverySelection": selection,
     }
 
@@ -339,13 +361,12 @@ def verify_retained(report, root, *, sqlite=False, restart=False):
                                   directory / "tool-started", result, scenario, host,
                                   sqlite=sqlite and side == "adapter", competitor=competitor)
             if scenario == "discover-conflict" and report.get("explicitDiscoveryChoice") is True:
-                choice = directory / "choice"
-                if read_artifact(choice / "tool-reference.json") != json_bytes(reference()):
-                    raise ValueError("retained Tool reference after explicit choice differs from the fixture")
-                observed["afterChoice"] = check_explicit_choice(
-                    choice / f"working.{extension}", original, choice / "output", choice / "tool-started",
-                    json.loads(read_artifact(choice / "observation.json")), sqlite=sqlite,
-                )
+                observed["afterChoice"] = verify_explicit_choice(directory / "choice", extension, original, sqlite=sqlite)
+                if report.get("renewedDiscoveryApproval") is True:
+                    for label, field in (("outdated-approval", "outdatedApproval"), ("renewed-approval", "renewedApproval")):
+                        observed["afterChoice"][field] = verify_explicit_choice(
+                            directory / label, extension, original, sqlite=sqlite, rejected=label == "outdated-approval",
+                        )
             if restart and scenario in CONFLICTS:
                 reopened = directory / "restart"
                 saved = read_artifact(directory / "tool-reference.json")
@@ -361,6 +382,15 @@ def verify_retained(report, root, *, sqlite=False, restart=False):
             if observed != row[side]:
                 raise ValueError(f"{extension} / {scenario} / {side}: retained evidence differs from the report")
     return len(matrix)
+
+
+def verify_explicit_choice(directory, extension, source, *, sqlite=False, rejected=False):
+    if read_artifact(directory / "tool-reference.json") != json_bytes(reference()):
+        raise ValueError("retained Tool reference after explicit choice differs from the fixture")
+    return check_explicit_choice(
+        directory / f"working.{extension}", source, directory / "output", directory / "tool-started",
+        json.loads(read_artifact(directory / "observation.json")), sqlite=sqlite, rejected=rejected,
+    )
 
 
 def main():
@@ -379,6 +409,7 @@ def main():
     parser.add_argument("--require-discovery", action="store_true")
     parser.add_argument("--require-discovery-refusals", action="store_true")
     parser.add_argument("--require-explicit-choice", action="store_true")
+    parser.add_argument("--require-renewed-approval", action="store_true")
     parser.add_argument("--source-commit", help="Record or require the full source commit for the reference test")
     args = parser.parse_args()
     if args.source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
@@ -404,6 +435,12 @@ def main():
             parser.error("the report does not cover unresolved discovery by the adapter")
         if args.require_explicit_choice and report.get("explicitDiscoveryChoice") is not True:
             parser.error("the report does not cover an explicit choice after a discovery conflict")
+        if args.require_renewed_approval and report.get("renewedDiscoveryApproval") is not True:
+            parser.error("the report does not cover renewed approval after an explicit choice")
+        if report.get("renewedDiscoveryApproval") is True and report.get("explicitDiscoveryChoice") is not True:
+            parser.error("renewed approval evidence requires explicit choice in the report")
+        if report.get("explicitDiscoveryChoice") is True and report.get("discoveryRefusals") is not True:
+            parser.error("explicit choice evidence requires discovery refusals in the report")
         restart = report.get("restartAfterConflict") is True
         if restart and report.get("conflictCases") is not True:
             parser.error("restart evidence requires conflict cases in the report")
@@ -417,6 +454,8 @@ def main():
         parser.error("--require-restart requires --require-conflicts when generating evidence")
     if args.require_explicit_choice and not args.require_discovery_refusals:
         parser.error("--require-explicit-choice requires --require-discovery-refusals")
+    if args.require_renewed_approval and not args.require_explicit_choice:
+        parser.error("--require-renewed-approval requires --require-explicit-choice")
     projects, competitors = fixture_projects(args.require_conflicts)
     scenarios = case_scenarios(conflicts=bool(competitors), discovery=args.require_discovery,
                                discovery_refusals=args.require_discovery_refusals)
@@ -444,7 +483,8 @@ def main():
                     row[side] = observe_case(command, root / folder_name, project, data, scenario, host, retained,
                                              sqlite=args.require_sqlite_checkpoint and side == "adapter",
                                              competitor=competitors.get(extension), restart=args.require_restart,
-                                             explicit_choice=args.require_explicit_choice)
+                                             explicit_choice=args.require_explicit_choice,
+                                             renew_choice=args.require_renewed_approval)
                 results.append(row)
     report = {"reportVersion": 1, "suite": "draft-tools-startup", "hostBuild": args.host_build,
               "adapterSha256": sha256(adapter[0].read_bytes()), "cases": results}
@@ -463,6 +503,8 @@ def main():
         report["discoveryRefusals"] = True
     if args.require_explicit_choice:
         report["explicitDiscoveryChoice"] = True
+    if args.require_renewed_approval:
+        report["renewedDiscoveryApproval"] = True
     if args.require_restart:
         report["restartAfterConflict"] = True
         if args.require_sqlite_checkpoint:

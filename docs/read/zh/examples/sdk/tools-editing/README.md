@@ -1275,6 +1275,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 将 --require-explicit-choice 与 --require-discovery-refusals 一起使用，可以通过在宿主中选择已审查的软件包来处理冲突。本地 preferredDescriptor 必须指向当前符合条件的候选项。宿主在启动前核对本地授权。首选候选项不兼容或缺失时返回 selection-unavailable。项目保留原先保存的工具引用。
 
+将 --require-renewed-approval 与 --require-explicit-choice 一起使用，可测试授权后所选可执行文件发生变更的情况。旧授权必须返回 approval-required，保留项目且不启动工具。下一次尝试使用针对变更后软件包的授权，并使用相同的已保存引用完成编辑和撤销。
+
 在独立 DAW 中测试时，请使用 DAW 实际的描述符扫描、授权与进程启动流程，验证运行时能力协商，再使用 DAW 自身的预览、保存、重新打开和撤销。将 DAW 构建信息与事务日志随报告保留。命令测试检查报告的选择及导出结果。平台安装程序与发布者身份需要另行验证。
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
