@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftAdapterRestartAfterConflict": {
+    "status": "draft-tool-reference-reused-after-host-restart-on-windows",
+    "branch": "develop",
+    "baseCommit": "4e32760960fc5b8fe3534d0aac9964069cf5b56a",
+    "source": ["examples/sdk/tools-editing/check_draft_startup_adapter.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Sixteen paired cases and eight additional restart transactions passed on Windows. Both reference hosts started a new process from the newer export after stale Apply and stale Undo, reused the same saved reference and local approval, and restored the newer bytes after a fresh edit and Undo. The retained references and transactions passed offline verification.",
+    "pending": "The SQLite restart fixture opens a new store from the export. Reopening the same persistent host store, hosted results and independent DAW validation remain pending. Formal release held.",
+    "next": "Check reopening the same host-local persistent store after a competing save, without rebuilding it from an export."
+  },
   "toolsDiscoveryDraftAdapterSaveConflicts": {
     "status": "draft-framed-adapter-save-and-undo-conflicts-verified-on-windows",
     "branch": "develop",

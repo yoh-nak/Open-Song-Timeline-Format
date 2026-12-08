@@ -1,4 +1,6 @@
 {
+  "競合で残った新しい改訂を別のホストプロセスで開き直す試験を追加した。同じTool参照とローカル許可で新たな編集を行い、そのUndoが競合後の改訂を復元することを単体CoreとOSTFPで照合する。": "A new test opens the newer revision left by a conflict in a separate host process. For standalone Core and OSTFP, it uses the same Tool reference and local approval for a fresh edit and checks that Undo restores the revision that survived the conflict.",
+  "競合後にホストを再起動し、保存済みTool参照で編集を再開": "Restart the host and resume editing with the saved Tool reference",
   "Toolの編集確定とUndoが別の保存と競合する場合を照合": "Compare competing saves before Tool Apply and Undo",
   "外部アダプター試験に、Toolの編集確定前とUndo前に別の保存が入るケースを追加した。単体CoreとOSTFPで、ファイル保存の参考ホストとSQLiteの参考アダプターが、どちらも新しい改訂を保持することを照合する。": "The external adapter test now covers saves made before applying a Tool edit and before Undo. For standalone Core and OSTFP, both the file-based reference host and the SQLite reference adapter must preserve the newer revision.",
   "Python参考アダプターがOSTF Toolの編集をホスト内のSQLiteへ保存し、再読込とUndoを同じデータベースで行う。単体CoreとOSTFPの両方で、Undo後のプロジェクト、改訂番号、同じデータベースにある別プロジェクトを確認する。": "Check Save and Undo for projects stored in SQLite",

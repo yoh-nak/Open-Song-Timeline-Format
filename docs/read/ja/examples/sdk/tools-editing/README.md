@@ -1262,6 +1262,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 --require-conflicts を追加すると、確定前とUndo前に別の保存が入るケースを検証します。試験ケースのJSONは concurrent または concurrentUndo で別の保存のプロジェクトを指定します。確定時に競合した場合は stale、Undo時に競合した場合は undo-stale を返します。最終書き出しは別の保存と一致し、Undoに失敗した場合は既存のUndo項目を保持します。オフライン検証でも保存しておいた競合入力と最終書き出しを照合します。
 
+--require-conflicts と --require-restart を指定すると、各競合の後に新しいホストプロセスを起動します。新しいプロセスは保持された新しいプロジェクトを開き、同じ保存済みTool参照とローカル許可を使います。検証ツールは新たなプレビューと編集を照合し、Undoで新しい改訂が復元されることを確認します。保存する報告書には両方の実行が入ります。SQLiteの参考実装は、新しいプロジェクトの書き出しから新たなストアを作ります。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 検索先でToolを準備して公開する
 

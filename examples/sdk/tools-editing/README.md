@@ -1207,6 +1207,8 @@ To exercise the Python reference adapter with a host-local SQLite project store,
 
 Add --require-conflicts to test a competing save before Apply and before Undo. The case JSON supplies the competing project at concurrent or concurrentUndo. Return stale when Apply conflicts and undo-stale when Undo conflicts. The final project export must match the competing project and the failed Undo keeps the existing Undo entry. The offline checker also checks the retained competing input and final export.
 
+Add --require-restart with --require-conflicts to start a new host process after each conflict. The new process opens the retained newer project and uses the same saved Tool reference and local approval. The checker validates a fresh preview and edit, then verifies that Undo restores the newer revision. The retained report pairs both runs. The SQLite fixture starts a fresh local store from the newer project export.
+
 ### Stage and publish a Tool in a discovery root
 
 Run python examples/sdk/tools-editing/test_publish_staged_tool.py -v. The draft installer validates a package in a staging directory and checks its reviewed identity again before renaming it to the version directory in the same Tool folder. Scans skip staged packages. Cooperating installers use a publication lock. The tests cover changed content, an occupied version path, a busy lock and stages from another root. Native installer integration, recovery after an interrupted installer and durability after power loss remain open.

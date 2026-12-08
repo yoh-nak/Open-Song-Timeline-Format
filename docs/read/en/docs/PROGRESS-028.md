@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2718
+[All entries](PROGRESS.md) · 2701–2719
+
+<a id="競合後にホストを再起動し保存済みtool参照で編集を再開"></a>
+## Restart the host and resume editing with the saved Tool reference
+
+A new test opens the newer revision left by a conflict in a separate host process. For standalone Core and OSTFP, it uses the same Tool reference and local approval for a fresh edit and checks that Undo restores the revision that survived the conflict.
 
 <a id="toolの編集確定とundoが別の保存と競合する場合を照合"></a>
 ## Compare competing saves before Tool Apply and Undo

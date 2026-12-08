@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 競合後にホストを再起動し、保存済みTool参照で編集を再開
+
+競合で残った新しい改訂を別のホストプロセスで開き直す試験を追加した。同じTool参照とローカル許可で新たな編集を行い、そのUndoが競合後の改訂を復元することを単体CoreとOSTFPで照合する。
+
 ## Toolの編集確定とUndoが別の保存と競合する場合を照合
 
 外部アダプター試験に、Toolの編集確定前とUndo前に別の保存が入るケースを追加した。単体CoreとOSTFPで、ファイル保存の参考ホストとSQLiteの参考アダプターが、どちらも新しい改訂を保持することを照合する。

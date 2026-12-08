@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2718
+[Todos los registros](PROGRESS.md) · 2701–2719
+
+<a id="競合後にホストを再起動し保存済みtool参照で編集を再開"></a>
+## Reiniciar el anfitrión y reanudar la edición con la referencia guardada
+
+Una nueva prueba abre en otro proceso anfitrión la revisión más reciente conservada tras un conflicto. Para Core independiente y OSTFP, usa la misma referencia de la herramienta y autorización local para una nueva edición y verifica que deshacer restaura la revisión que sobrevivió al conflicto.
 
 <a id="toolの編集確定とundoが別の保存と競合する場合を照合"></a>
 ## Comparar guardados concurrentes antes de aplicar la edición y antes de deshacer

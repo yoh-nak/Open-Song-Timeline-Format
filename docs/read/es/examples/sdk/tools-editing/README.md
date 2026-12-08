@@ -1262,6 +1262,8 @@ Para probar el adaptador de referencia de Python con un almacén SQLite local de
 
 Añada --require-conflicts para probar un guardado concurrente antes de aplicar y antes de deshacer. El JSON del caso indica el proyecto concurrente en concurrent o concurrentUndo. Devuelva stale si el conflicto ocurre al aplicar y undo-stale si ocurre al deshacer. La exportación final debe coincidir con el proyecto concurrente y el intento fallido de deshacer conserva su entrada. La verificación sin conexión también comprueba la entrada concurrente conservada y la exportación final.
 
+Añada --require-restart junto con --require-conflicts para iniciar un nuevo proceso anfitrión después de cada conflicto. El nuevo proceso abre el proyecto más reciente que se conservó y utiliza la misma referencia guardada de la herramienta y la misma autorización local. El comprobador valida una nueva vista previa y edición, y comprueba que deshacer restaura la revisión más reciente. El informe conservado enlaza las dos ejecuciones. El ejemplo SQLite inicia un almacén nuevo con la exportación más reciente del proyecto.
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### Preparar y publicar una herramienta en una raíz de búsqueda
 

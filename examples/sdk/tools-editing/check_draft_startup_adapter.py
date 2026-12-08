@@ -38,7 +38,7 @@ SIDES = {"reference": "js", "adapter": "adapter"}
 
 
 def observe_case(command, root, project_name, project_bytes, scenario, host, retained=None, *,
-                 sqlite=False, competitor=None):
+                 sqlite=False, competitor=None, restart=False):
     diagnostic = scenario if scenario in DIAGNOSTICS else None
     accepted = diagnostic is None
     root.mkdir()
@@ -74,12 +74,39 @@ def observe_case(command, root, project_name, project_bytes, scenario, host, ret
     project.write_bytes(project_bytes)
     output = root / "output"
     output.mkdir()
-    result = json.loads(subprocess.check_output([*command, project, case, output], timeout=35))
-    result = {key: result[key] for key in ("status", "diagnostic", "undoDepth", "previewUndoDepth") if key in result}
+    result = run_host(command, project, case, output)
     observed = check_case(project, project_bytes, output, marker, result, scenario, host,
                           sqlite=sqlite, competitor=competitor)
     if retained is not None:
         retain_case(retained, project, output, marker, result)
+    if restart and scenario in CONFLICTS:
+        if retained is not None:
+            (retained / "tool-reference.json").write_bytes(json_bytes(saved))
+        observed["afterRestart"] = observe_restart(command, root / "restart", project, case, host, sqlite, retained)
+    return observed
+
+
+def run_host(command, project, case, output):
+    result = json.loads(subprocess.check_output([*command, project, case, output], timeout=35))
+    return {key: result[key] for key in ("status", "diagnostic", "undoDepth", "previewUndoDepth") if key in result}
+
+
+def observe_restart(command, root, project, prior_case, host, sqlite, retained):
+    root.mkdir()
+    reopened_source = read_artifact(project)
+    saved_case = json.loads(read_artifact(prior_case))
+    marker = root / "tool-started"
+    framed = saved_case["framedTool"] | {"fixtureArgs": ["propose", str(marker)]}
+    case = root / "case.json"
+    case.write_bytes(json_bytes(fixture_selection(OPERATION, APPLY, False) | {"framedTool": framed}))
+    output = root / "output"
+    output.mkdir()
+    result = run_host(command, project, case, output)
+    observed = check_case(project, reopened_source, output, marker, result, APPLY, host, sqlite=sqlite)
+    if retained is not None:
+        restarted = retained / "restart"
+        retain_case(restarted, project, output, marker, result)
+        (restarted / "tool-reference.json").write_bytes(json_bytes(framed["reference"]))
     return observed
 
 
@@ -147,7 +174,7 @@ def fixture_projects(conflicts):
     return {"ostf": json_bytes(core), "ostfp": ostfp}, competitors
 
 
-def verify_retained(report, root, *, sqlite=False):
+def verify_retained(report, root, *, sqlite=False, restart=False):
     if report.get("reportVersion") != 1 or report.get("suite") != "draft-tools-startup":
         raise ValueError("unsupported startup report")
     projects, competitors = fixture_projects(report.get("conflictCases") is True)
@@ -170,6 +197,16 @@ def verify_retained(report, root, *, sqlite=False):
             observed = check_case(directory / f"working.{extension}", original, directory / "output",
                                   directory / "tool-started", result, scenario, host,
                                   sqlite=sqlite and side == "adapter", competitor=competitor)
+            if restart and scenario in CONFLICTS:
+                reopened = directory / "restart"
+                saved = read_artifact(directory / "tool-reference.json")
+                if saved != json_bytes(reference()) or saved != read_artifact(reopened / "tool-reference.json"):
+                    raise ValueError(f"{extension} / {scenario} / {side}: saved Tool reference differs after restart")
+                followup = json.loads(read_artifact(reopened / "observation.json"))
+                observed["afterRestart"] = check_case(
+                    reopened / f"working.{extension}", competitor, reopened / "output",
+                    reopened / "tool-started", followup, APPLY, host, sqlite=sqlite and side == "adapter",
+                )
             if observed != row[side]:
                 raise ValueError(f"{extension} / {scenario} / {side}: retained evidence differs from the report")
     return len(matrix)
@@ -187,6 +224,7 @@ def main():
     parser.add_argument("--artifacts", type=Path)
     parser.add_argument("--require-sqlite-checkpoint", action="store_true")
     parser.add_argument("--require-conflicts", action="store_true")
+    parser.add_argument("--require-restart", action="store_true")
     args = parser.parse_args()
     if args.verify_evidence:
         if not args.artifacts or args.host_adapter or args.adapter_script or args.adapter_arg or args.host_build:
@@ -196,12 +234,19 @@ def main():
             parser.error("the report does not cover a SQLite adapter")
         if args.require_conflicts and report.get("conflictCases") is not True:
             parser.error("the report does not cover conflicting saves")
+        if args.require_restart and report.get("restartAfterConflict") is not True:
+            parser.error("the report does not cover restarting after conflicting saves")
+        restart = report.get("restartAfterConflict") is True
+        if restart and report.get("conflictCases") is not True:
+            parser.error("restart evidence requires conflict cases in the report")
         count = verify_retained(report, args.artifacts.resolve(strict=True),
-                                sqlite=report.get("adapterStorage") == "sqlite")
+                                sqlite=report.get("adapterStorage") == "sqlite", restart=restart)
         print(f"Verified retained artifacts for {count} paired startup and editing cases")
         return
     if not args.host_adapter or not args.host_build:
         parser.error("--evidence requires --host-adapter and --host-build")
+    if args.require_restart and not args.require_conflicts:
+        parser.error("--require-restart requires --require-conflicts when generating evidence")
     projects, competitors = fixture_projects(args.require_conflicts)
     scenarios = (*SCENARIOS, *CONFLICTS) if competitors else SCENARIOS
     if args.artifacts:
@@ -227,7 +272,7 @@ def main():
                     retained = args.artifacts / folder_name if args.artifacts else None
                     row[side] = observe_case(command, root / folder_name, project, data, scenario, host, retained,
                                              sqlite=args.require_sqlite_checkpoint and side == "adapter",
-                                             competitor=competitors.get(extension))
+                                             competitor=competitors.get(extension), restart=args.require_restart)
                 results.append(row)
     report = {"reportVersion": 1, "suite": "draft-tools-startup", "hostBuild": args.host_build,
               "adapterSha256": sha256(adapter[0].read_bytes()), "cases": results}
@@ -237,6 +282,8 @@ def main():
         report["adapterStorage"] = "sqlite"
     if args.require_conflicts:
         report["conflictCases"] = True
+    if args.require_restart:
+        report["restartAfterConflict"] = True
     with args.evidence.open("x", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2)
         stream.write("\n")
