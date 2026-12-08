@@ -365,6 +365,13 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 node examples/sdk/compose-offline.mjs examples/sdk/composition-mixed-meter.ostf --start-tick 1920 --seed 4 --ending plagal --output mixed-meter.ostf
 ```
 
+试听保存的 `mixed-meter.ostf` 时，选择第 2 至第 5 小节。指定 Source Tick 1920 至 7680 也会选中相同的 96 个事件。在 Windows 上，直接渲染 Core 与通过本地 MCP 渲染包含同一 Core 的 OSTFP，得到完全相同的 308,571 帧、48 kHz 立体声 PCM24。波形标记数据将 6/8 放在第 0 帧。下一处 3/4 拍号始于试听区间不包含的终点。
+
+```sh
+python examples/sdk/preview-generated-phrase.py mixed-meter.ostf mixed-meter.json --start-bar 2 --bars 4 --drum-cues --include-score-clock
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY mixed-meter.json mixed-meter.wav --block-frames 4096 --voice-pool 4 65536 --sample-bits 24
+```
+
 示例默认使用 `lead`、`bass` 和 `drums` 轨道。若 `lead-1` 等首选片段已启用、为空且覆盖整个目标小节，则选用该片段。首选片段不可用时，只在同一轨道恰有一个合格片段时选用它。若存在多个候选，需先明确目标。如果所选轨道在目标小节内已有音符，则停止生成。若片段比小节提前 120 个 tick 开始，首个生成音符保存在片段内第 120 个 tick。
 
 如果有多个准备好的片段，可用 `--clip-map clips.json` 选择。键为 `lead`、`bass`、`drums`，每个指定声部按小节顺序提供四个片段 ID。某小节由程序自动选择时填 `null`。显式指定的片段仍须已启用、为空并覆盖整小节。

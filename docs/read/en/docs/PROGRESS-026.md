@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2529
+[All entries](PROGRESS.md) · 2501–2530
+
+<a id="拍子変更後に作曲した4小節をportable-dspで試聴する"></a>
+## Direct Core rendering and local MCP rendering from OSTFP produced identical stereo 48 kHz PCM24 WAVs of 308,571 frames. The 6/8 bar starts at the frame-zero marker.
+
+Audition four composed bars after a meter change with Portable DSP
 
 <a id="44のイントロに続く68の4小節を作曲する"></a>
 ## Compose four 6/8 bars after a 4/4 intro

@@ -1,4 +1,6 @@
 {
+  "単体Coreを直接処理したWAVと、OSTFPをローカルMCP経由で処理したWAVが、48 kHz・24-bit PCMのステレオ308,571フレームで一致した。選んだ6/8の小節頭はフレーム0のマーカーに対応する。": "Audition four composed bars after a meter change with Portable DSP",
+  "拍子変更後に作曲した4小節をPortable DSPで試聴する": "Direct Core rendering and local MCP rendering from OSTFP produced identical stereo 48 kHz PCM24 WAVs of 308,571 frames. The 6/8 bar starts at the frame-zero marker.",
   "4/4のイントロに続く6/8の4小節を作曲する": "Compose four 6/8 bars after a 4/4 intro",
   "両SDKの作曲サンプルで、Source Tick 1920から6/8の4小節にコードとメロディー・ベース・ドラムを生成した。CoreとOSTFPの保存結果が一致し、前後の拍子、イントロのノート、OSTFPのミキサー経路と添付ファイルを保持することを確認した。": "Both SDK examples generated chords, lead, bass and drums for four 6/8 bars from Source Tick 1920. The Core and OSTFP results matched and preserved the surrounding meters, intro note, OSTFP mixer routes and attachment.",
   "拍子が変わる曲の同じ小節に3パートを生成する": "Generate three parts in one bar of a song with meter changes",

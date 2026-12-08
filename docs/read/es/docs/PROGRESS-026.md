@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2529
+[Todos los registros](PROGRESS.md) · 2501–2530
+
+<a id="拍子変更後に作曲した4小節をportable-dspで試聴する"></a>
+## El renderizado directo del Core y el renderizado local por MCP desde OSTFP produjeron el mismo WAV estéreo PCM24 de 308 571 tramas a 48 kHz. El compás de 6/8 empieza en el marcador de la trama 0.
+
+Escuchar con Portable DSP cuatro compases generados tras un cambio de compás
 
 <a id="44のイントロに続く68の4小節を作曲する"></a>
 ## Componer cuatro compases de 6/8 tras una introducción en 4/4

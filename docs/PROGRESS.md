@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 拍子変更後に作曲した4小節をPortable DSPで試聴する
+
+単体Coreを直接処理したWAVと、OSTFPをローカルMCP経由で処理したWAVが、48 kHz・24-bit PCMのステレオ308,571フレームで一致した。選んだ6/8の小節頭はフレーム0のマーカーに対応する。
+
 ## 4/4のイントロに続く6/8の4小節を作曲する
 
 両SDKの作曲サンプルで、Source Tick 1920から6/8の4小節にコードとメロディー・ベース・ドラムを生成した。CoreとOSTFPの保存結果が一致し、前後の拍子、イントロのノート、OSTFPのミキサー経路と添付ファイルを保持することを確認した。

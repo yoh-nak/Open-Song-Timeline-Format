@@ -398,6 +398,13 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 node examples/sdk/compose-offline.mjs examples/sdk/composition-mixed-meter.ostf --start-tick 1920 --seed 4 --ending plagal --output mixed-meter.ostf
 ```
 
+保存した `mixed-meter.ostf` の第2〜5小節を試聴します。Source Tick 1920から7680を指定しても、同じ96イベントが選ばれます。Windowsでは単体Coreの直接レンダーと、同じCoreを含むOSTFPのローカルMCP経由のレンダーで、48 kHz・24-bit PCMのステレオ308,571フレームが一致しました。波形用のマーカーデータでは6/8がフレーム0にあり、次の3/4は範囲に含まれない終端から始まります。
+
+```sh
+python examples/sdk/preview-generated-phrase.py mixed-meter.ostf mixed-meter.json --start-bar 2 --bars 4 --drum-cues --include-score-clock
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY mixed-meter.json mixed-meter.wav --block-frames 4096 --voice-pool 4 65536 --sample-bits 24
+```
+
 既定では `lead`、`bass`、`drums` のトラックを使います。`lead-1` などの既定クリップが有効で空かつ対象小節全体を覆う場合は、そのクリップを選びます。既定クリップを使えない場合は、同じトラックで条件を満たす候補が1つの場合に選びます。候補が複数なら、選択先を一意にしてから実行します。対象小節の同じトラックに既存ノートがあると生成は停止します。選んだクリップが小節の120ティック前から始まる場合、最初の生成ノートはクリップ内の120ティック目に入ります。
 
 準備済みクリップが複数ある場合は `--clip-map clips.json` で選択できます。キーは `lead`、`bass`、`drums` です。指定したパートごとに4小節分のクリップIDを小節順に並べ、自動で選ぶ小節には `null` を指定します。明示したクリップにも、有効・空・小節全体を覆う条件が適用されます。

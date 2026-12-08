@@ -1,4 +1,7 @@
 {
+  "For the mixed-meter composition, Source Bars 2–5 of the standalone Core and Source Ticks 1920–7680 of the OSTFP yield the same 96 events. Windows compared direct and MCP output at block sizes 4096 and 257, with identical 308571-frame stereo PCM24 WAV bytes. The plot marker input places 6/8 at frame 0 and omits the meter at the exclusive end.": "在含拍号变化的作曲示例中，独立 Core 的第 2 至第 5 小节和 OSTFP 的 Source Tick 1920 至 7680 都产生相同的 96 个事件。在 Windows 上，4096 帧分块的直接渲染与 257 帧分块的 MCP 渲染产生字节完全一致的 308,571 帧立体声 PCM24 WAV。波形标记数据将 6/8 放在第 0 帧，并省略从区间终点开始的拍号。",
+  "単体Coreを直接処理したWAVと、OSTFPをローカルMCP経由で処理したWAVが、48 kHz・24-bit PCMのステレオ308,571フレームで一致した。選んだ6/8の小節頭はフレーム0のマーカーに対応する。": "用 Portable DSP 试听拍号变化后生成的四个小节",
+  "拍子変更後に作曲した4小節をPortable DSPで試聴する": "直接渲染 Core 与通过本地 MCP 渲染 OSTFP 得到相同的 308,571 帧、48 kHz 立体声 PCM24 WAV。6/8 小节的起点对应第 0 帧标记。",
   "Mixed-meter example": "拍号变化示例",
   "With a 4/4 intro and a following 3/4 section, the composer writes four complete 6/8 bars between Source Ticks 1920 and 7680. The Windows comparison reopened identical Core bytes from both OSTFP outputs and matched their preserved Production routing, attachment and updated digests.": "在 4/4 前奏和后续 3/4 段落之间，作曲示例在 Source Tick 1920 到 7680 之间写入四个完整的 6/8 小节。Windows 测试重新打开两份 OSTFP，读出的 Core 字节完全一致，保留的 Production 路由与附件以及更新的摘要也通过比对。",
   "4/4のイントロに続く6/8の4小節を作曲する": "在 4/4 前奏后创作四个 6/8 小节",

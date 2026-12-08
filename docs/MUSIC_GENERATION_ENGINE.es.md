@@ -365,6 +365,13 @@ A 480 PPQ, la introducción en 4/4 termina en el Source Tick 1920. Siguen cuatro
 node examples/sdk/compose-offline.mjs examples/sdk/composition-mixed-meter.ostf --start-tick 1920 --seed 4 --ending plagal --output mixed-meter.ostf
 ```
 
+Para escuchar el archivo `mixed-meter.ostf`, selecciona los compases 2–5. El intervalo de Source Ticks 1920 a 7680 selecciona los mismos 96 eventos. En Windows, el renderizado directo del Core y el renderizado local por MCP desde un OSTFP con el mismo Core coincidieron en las 308 571 tramas estéreo PCM24 a 48 kHz. Los datos de marcadores sitúan el 6/8 en la trama cero. El 3/4 empieza en el límite final excluido.
+
+```sh
+python examples/sdk/preview-generated-phrase.py mixed-meter.ostf mixed-meter.json --start-bar 2 --bars 4 --drum-cues --include-score-clock
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY mixed-meter.json mixed-meter.wav --block-frames 4096 --voice-pool 4 65536 --sample-bits 24
+```
+
 De forma predeterminada se usan las pistas `lead`, `bass` y `drums`. Se elige un clip preferido como `lead-1` si está activo, vacío y abarca todo el compás. Si no está disponible, se elige el único clip elegible de la misma pista. Con varios candidatos hay que desambiguar. Una nota ya presente en esa pista durante el compás impide generar. Si el clip empieza 120 ticks antes del compás, la primera nota generada se guarda en el tick local 120.
 
 Para elegir entre varios clips preparados, usa `--clip-map clips.json`. Las claves son `lead`, `bass` y `drums`. Cada parte incluida toma cuatro identificadores de clip en orden de compás. Usa `null` para elegir automáticamente en ese compás. Un clip explícito debe estar activo, vacío y abarcar su compás.

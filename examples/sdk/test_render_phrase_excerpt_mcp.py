@@ -267,6 +267,58 @@ def check_composed_routing_audition(library, directory):
     print("Standalone Core, routing-only OSTFP and reserved-Clip OSTFP produced identical audition programs and PCM24 WAVs.")
 
 
+def check_mixed_meter_composition_audition(library, directory):
+    template = HERE / "composition-mixed-meter.ostf"
+    package = directory / "mixed-composition-template.ostfp"
+    prepare_composition_project(HERE / "phrase-routing-waltz.ostfp", package, template.read_bytes())
+    core = directory / "mixed-composition.ostf"
+    project = directory / "mixed-composition.ostfp"
+    for source, output in ((template, core), (package, project)):
+        subprocess.run([sys.executable, HERE / "compose-offline.py", source,
+                        "--start-tick", "1920", "--seed", "4", "--ending", "plagal", "--output", output],
+                       check=True, capture_output=True, timeout=40)
+
+    client = runpy.run_path(str(HERE / "render-phrase-excerpt-mcp.py"))
+    standalone_program = directory / "mixed-standalone.json"
+    archive_program = directory / "mixed-package.json"
+    options = {"display_bar": None, "drum_cues": True, "note_velocity": False, "parts": None,
+               "routing": {}, "include_score_clock": True}
+    standalone, summary = client["prepare"](core, standalone_program, start_bar=2, bars=4, **options)
+    packaged, tick_summary = client["prepare"](
+        project, archive_program, start_bar=None, bars=None, source_ticks=(1920, 7680), **options)
+    assert standalone == packaged
+    assert summary["tracks"] == tick_summary["tracks"] == {"lead": 8, "bass": 8, "drums": 32}
+    assert summary["eventCount"] == tick_summary["eventCount"] == 96
+    assert (tick_summary["startTick"], tick_summary["endTick"]) == (1920, 7680)
+
+    plot_markers = directory / "mixed-composition-markers.json"
+    assert client["plot_marker_args"](summary["scoreClock"], plot_markers, "--markers") == ("--markers", plot_markers)
+    assert json.loads(plot_markers.read_bytes()) == [
+        {"frame": 0, "label": "Tick 1,920 (6/8)"},
+        {"frame": 308571, "label": "Tick 7,680"},
+    ]
+
+    wav = directory / "mixed-composition.wav"
+    command = [sys.executable, RENDERER, library, standalone_program, wav,
+               "--block-frames", "4096", "--voice-pool", "4", "65536", "--sample-bits", "24"]
+    direct = json.loads(subprocess.check_output(command, timeout=40))
+    reference = wav.read_bytes()
+    wav.unlink()
+    observed, = asyncio.run(client["render_auditions"](library, [(wav, packaged)], block_frames=257, max_voices=4,
+                                                      max_storage_bytes=65536, sample_bits=24))
+    assert direct == observed["audioResult"] == {
+        "sampleRateHz": 48000, "channels": 2, "outputFrames": 308571, "eventCount": 96,
+        "maxVoices": 4, "maxStorageBytes": 65536, "sampleBits": 24,
+    }
+    assert wav.read_bytes() == reference
+    with wave.open(str(wav), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 3, 48000, 308571)
+        assert any(audio.readframes(120))
+    wav.unlink()
+    print(f"Mixed-meter composition: direct Core and MCP OSTFP matched 308571 PCM24 frames; "
+          f"SHA-256 {sha256(reference).hexdigest()}.")
+
+
 def check(library, directory, inspector=None):
     score = directory / "composed.ostf"
     program = directory / "second-bar.json"
@@ -661,3 +713,4 @@ if __name__ == "__main__":
         inspector = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
         check(Path(sys.argv[1]).resolve(strict=True), Path(temporary), inspector)
         check_composed_routing_audition(Path(sys.argv[1]).resolve(strict=True), Path(temporary))
+        check_mixed_meter_composition_audition(Path(sys.argv[1]).resolve(strict=True), Path(temporary))

@@ -388,6 +388,13 @@ At 480 PPQ, the template has a 4/4 intro ending at Source Tick 1920, four 6/8 ba
 node examples/sdk/compose-offline.mjs examples/sdk/composition-mixed-meter.ostf --start-tick 1920 --seed 4 --ending plagal --output mixed-meter.ostf
 ```
 
+With the saved `mixed-meter.ostf`, request bars 2–5. The Source Tick interval 1920 to 7680 selects the same 96 events. On Windows the direct Core render and the local MCP render from an OSTFP containing that Core matched all 308,571 stereo PCM24 frames at 48 kHz. The waveform marker data starts with 6/8 at frame zero. The next 3/4 begins at the exclusive end of the excerpt.
+
+```sh
+python examples/sdk/preview-generated-phrase.py mixed-meter.ostf mixed-meter.json --start-bar 2 --bars 4 --drum-cues --include-score-clock
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY mixed-meter.json mixed-meter.wav --block-frames 4096 --voice-pool 4 65536 --sample-bits 24
+```
+
 By default the example uses Tracks with IDs `lead`, `bass` and `drums`. It selects a preferred Clip such as `lead-1` when the Clip is enabled, empty and spans the complete requested bar. If that Clip is unavailable, the example selects the sole eligible Clip on the same Track. Multiple eligible alternatives require disambiguation. A Note already present on the selected Track within the requested bar blocks generation. If a selected Clip begins 120 ticks before the bar, the first generated Note is stored at Clip-local Tick 120.
 
 To choose among several prepared Clips, pass `--clip-map clips.json`. Use `lead`, `bass` or `drums` as keys. Each supplied part takes four Clip IDs in bar order. Use `null` to select a Clip automatically for that bar. The explicit Clip must still be enabled, empty and cover its bar.
