@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2501–2588
+[全部记录](PROGRESS.md) · 2501–2589
+
+<a id="単体zipからportable-dspを組み込む手順を検証する"></a>
+## 从独立源码 ZIP 验证 Portable DSP 集成
+
+解压该提交的源码 ZIP，运行附带的 C++ 测试，并检查使用已安装库的示例和可选的 CLAP 参考宿主。 [独立构建与测试](../sdk/portable-dsp/README.md#build-and-run)
 
 <a id="準備済みportable-dsp処理のヒープ使用を実測する"></a>
 ## 测量 Portable DSP 准备后处理的堆使用情况

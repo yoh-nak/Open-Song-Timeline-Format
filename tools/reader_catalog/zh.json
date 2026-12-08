@@ -1,4 +1,6 @@
 {
+  "単体ZIPからPortable DSPを組み込む手順を検証する": "从独立源码 ZIP 验证 Portable DSP 集成",
+  "コミットから作った単体ZIPを展開し、同梱のC++試験、インストール済みライブラリを使うサンプル、任意のCLAP参照ホストを順に確認する。": "解压该提交的源码 ZIP，运行附带的 C++ 测试，并检查使用已安装库的示例和可选的 CLAP 参考宿主。",
   "Standalone build and tests": "独立构建与测试",
   "単体ビルドと試験": "独立构建与测试",
   "The standalone C++ heap test observes allocation and deallocation during Delay preparation, then checks prepared gain, Delay, biquad, FIR, compressor, lookahead limiter and sine voice pool calls on the processing thread.": "独立 C++ 堆测试先观察延迟准备阶段的分配和释放，再检查处理线程中已准备好的增益、延迟、biquad、FIR、压缩器、前瞻限幅器和正弦波复音池。",

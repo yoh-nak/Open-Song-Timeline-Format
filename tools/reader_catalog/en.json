@@ -1,4 +1,6 @@
 {
+  "単体ZIPからPortable DSPを組み込む手順を検証する": "Verify Portable DSP integration from the standalone source ZIP",
+  "コミットから作った単体ZIPを展開し、同梱のC++試験、インストール済みライブラリを使うサンプル、任意のCLAP参照ホストを順に確認する。": "Extract the committed source ZIP, run its C++ tests, and check both the installed-library examples and the optional CLAP reference host.",
   "単体ビルドと試験": "Standalone build and tests",
   "準備済みPortable DSP処理のヒープ使用を実測する": "Measure heap use during prepared Portable DSP processing",
   "単体C++試験で、準備後の信号処理に割り当てや解放が発生するかを計測する。": "Measure C++ allocations and releases inside prepared processing calls in the standalone core test.",

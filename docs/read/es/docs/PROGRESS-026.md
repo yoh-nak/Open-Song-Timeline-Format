@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2588
+[Todos los registros](PROGRESS.md) · 2501–2589
+
+<a id="単体zipからportable-dspを組み込む手順を検証する"></a>
+## Verificar la integración de Portable DSP desde el ZIP de código independiente
+
+Extrae el ZIP de código, ejecuta sus pruebas de C++ y comprueba los ejemplos con la biblioteca instalada y el host CLAP de referencia opcional. [Compilación y pruebas independientes](../sdk/portable-dsp/README.md#build-and-run)
 
 <a id="準備済みportable-dsp処理のヒープ使用を実測する"></a>
 ## Medir el uso de memoria dinámica durante el procesamiento preparado de Portable DSP

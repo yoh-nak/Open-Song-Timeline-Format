@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2588
+[All entries](PROGRESS.md) · 2501–2589
+
+<a id="単体zipからportable-dspを組み込む手順を検証する"></a>
+## Verify Portable DSP integration from the standalone source ZIP
+
+Extract the committed source ZIP, run its C++ tests, and check both the installed-library examples and the optional CLAP reference host. [Standalone build and tests](../sdk/portable-dsp/README.md#build-and-run)
 
 <a id="準備済みportable-dsp処理のヒープ使用を実測する"></a>
 ## Measure heap use during prepared Portable DSP processing

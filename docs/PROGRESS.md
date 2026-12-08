@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 単体ZIPからPortable DSPを組み込む手順を検証する
+
+コミットから作った単体ZIPを展開し、同梱のC++試験、インストール済みライブラリを使うサンプル、任意のCLAP参照ホストを順に確認する。 [単体ビルドと試験](../sdk/portable-dsp/README.md#build-and-run)
+
 ## 準備済みPortable DSP処理のヒープ使用を実測する
 
 単体C++試験で、準備後の信号処理に割り当てや解放が発生するかを計測する。 [単体ビルドと試験](../sdk/portable-dsp/README.md#build-and-run)

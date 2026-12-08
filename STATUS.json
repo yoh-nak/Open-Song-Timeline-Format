@@ -1,4 +1,15 @@
 {
+  "portableDspPreparedProcessingSourcePackage": {
+    "status": "standalone-source-zip-built-and-checked-on-windows",
+    "branch": "develop",
+    "baseCommit": "c192779d1a964d5e98506806af13b87aff073d3f",
+    "source": ["tools/package_source.py", "sdk/portable-dsp/README.md", "sdk/portable-dsp/tests/prepared_heap.cpp", "sdk/portable-dsp/examples/standalone/CMakeLists.txt", "sdk/portable-dsp/examples/clap/CMakeLists.txt"],
+    "verification": "The 168-member Portable DSP source ZIP (SHA-256 43ef29f41cb004b29a2dbad50f70a8af12363e12d35887ac4640636ce848a404) identified the committed source in SOURCE.json. Windows built the extract and passed 14 core tests. A separate installed-package build passed its 22 compiled consumer tests and the optional chord WAV test. The CLAP limiter and sidechain reference-host tests passed from the same install. A separate two-frame PCM16 unity-gain WAV run preserved all bytes.",
+    "priorCI": "Run 48005568487 was in progress when checked.",
+    "pending": "The optional full WAV gain matrix did not finish within the 240-second local rerun. Hosted platform and actual DAW verification remain pending. Formal release held.",
+    "next": "In sdk/portable-dsp/examples/clap/host_test.cpp, reuse measure_blocks for one prepared effect callback and its direct C++ reference. Report absolute times and counts beyond the block period as observations.",
+    "archive": "Portable-DSP-source-c192779d1a96.zip"
+  },
   "portableDspPreparedProcessingHeapProbe": {
     "status": "prepared-static-cpp-processing-heap-test-verified-on-windows",
     "branch": "develop",
