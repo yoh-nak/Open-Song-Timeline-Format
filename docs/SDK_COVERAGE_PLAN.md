@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+A low-pass cutoff plan render can verify the WAV, normalized cutoff plan and effective frame range from a preview. Windows verified matching CLI and local MCP exports and cleanup when the WAV changed during a checked render.
+
 Low-pass cutoff plan preview measures per-channel peak and RMS over an optional source-frame range and windows without writing a WAV. On Windows the CLI and local MCP results matched the source and rendered PCM16.
 
 A WAV low-pass cutoff plan can render an absolute source-frame selection. The filter history and cutoff changes preserve the original source timeline. Windows verified matching PCM against a slice of the full render.

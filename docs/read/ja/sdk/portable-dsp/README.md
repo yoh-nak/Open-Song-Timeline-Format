@@ -1625,6 +1625,8 @@ CLIでは出力先を指定せずに実行します。`--describe-preview` で�
 python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --preview --cutoff-hz 12000 --cutoff-plan changes.json --start-frame 2400 --frame-count 2400 --frames-per-window 1200
 ```
 
+プレビューと同じ条件で書き出すには、MCPの `includeInputIdentities` またはCLIの `--include-input-identities` を指定します。返された `inputIdentities` をMCPでは `expectedInputIdentities` に渡し、CLIではJSONに保存して `--expected-input-identities` にそのパスを渡します。WAVのファイル名と内容、初期カットオフと変更計画、実際に選んだ入力フレーム範囲を照合します。一致しなければ出力ファイルは作成されません。
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### カットオフ変更前後の音量を図にする

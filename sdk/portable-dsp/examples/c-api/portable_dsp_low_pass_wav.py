@@ -3,13 +3,37 @@
 
 from contextlib import contextmanager
 from functools import partial
+from hashlib import sha256
+import json
 import operator
+from pathlib import Path
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
+from pcm16_wav import (
+    DEFAULT_BLOCK_FRAMES, _open_pcm_wav, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav,
+    resolve_pcm_frame_range,
+)
 from portable_dsp_filter_wav import describe_cutoff_wav, run_cutoff_wav_cli
 from portable_dsp_low_pass import OnePoleLowPass
 from portable_dsp_native import ABI_VERSION
 from portable_dsp_pcm_preview import describe_pcm_plan_preview, measure_pcm_plan
+from portable_dsp_wav_identity import check_measurement_stamp, wav_snapshot
+
+
+def _input_identity_schema():
+    digest = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    frames = {"type": "integer", "minimum": 0}
+    source = {"name": {"type": "string", "minLength": 1}, "byteLength": {"type": "integer", "minimum": 1},
+              "sha256": digest}
+    fields = {"source": {"type": "object", "properties": source, "required": list(source), "additionalProperties": False},
+              "cutoffPlanSha256": digest, "startFrame": frames, "frameCount": frames}
+    return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+
+
+def _input_identities(source, cutoff_hz, changes, first, count):
+    plan = {"cutoffHz": cutoff_hz, "changes": changes}
+    canonical = json.dumps(plan, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return {"source": source, "cutoffPlanSha256": sha256(canonical.encode("utf-8")).hexdigest(),
+            "startFrame": first, "frameCount": count}
 
 
 def describe_low_pass_wav():
@@ -61,6 +85,9 @@ def describe_low_pass_plan_wav():
         required=settings, optional={
             "startFrame": frames | {"description": "First source frame to write. Defaults to frame zero."},
             "frameCount": frames | {"description": "Frames to write. Defaults to the remaining source frames."},
+            "expectedInputIdentities": _input_identity_schema() | {
+                "description": "Require the same WAV, cutoff plan and range that were previewed.",
+            },
         }, output=settings,
     )
     descriptor["outputSchema"]["properties"].update(startFrame=frames, frameCount=frames)
@@ -69,11 +96,14 @@ def describe_low_pass_plan_wav():
 
 
 def describe_low_pass_plan_preview():
-    return describe_pcm_plan_preview(
+    descriptor = describe_pcm_plan_preview(
         describe_low_pass_plan_wav(), name="portable_dsp_wav_preview_low_pass_plan",
         description="Measure quantized PCM before and after cutoff changes without writing a WAV.",
         plan_fields=("cutoffHz", "changes"),
     )
+    descriptor["inputSchema"]["properties"]["includeInputIdentities"] = {"type": "boolean", "default": False}
+    descriptor["outputSchema"]["properties"]["inputIdentities"] = _input_identity_schema()
+    return descriptor
 
 
 class _CutoffChanges:
@@ -131,10 +161,10 @@ def _prepare_changes(library_path, cutoff_hz, changes):
 
 
 def _process_changes(library_path, source, destination, *, cutoff_hz, changes, block_frames,
-                     start_frame=None, frame_count=None):
+                     start_frame=None, frame_count=None, inspect_staged=None):
     prepare = _prepare_changes(library_path, cutoff_hz, changes)
     return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
-                                     start_frame=start_frame, frame_count=frame_count)
+                                     start_frame=start_frame, frame_count=frame_count, inspect_staged=inspect_staged)
 
 
 def process_low_pass_retune_wav(library_path, source, destination, *, cutoff_hz, change_frame, target_cutoff_hz,
@@ -169,26 +199,50 @@ def _normalize_cutoff_changes(changes):
 
 
 def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, changes,
-                              block_frames=DEFAULT_BLOCK_FRAMES, start_frame=None, frame_count=None):
+                              block_frames=DEFAULT_BLOCK_FRAMES, start_frame=None, frame_count=None,
+                              expected_input_identities=None):
     """Apply a sequence of zero-based cutoff changes without resetting the filter."""
     normalized = _normalize_cutoff_changes(changes)
     cutoff_hz = float(cutoff_hz)
+    inspect_staged = None
+    if expected_input_identities is not None:
+        source = Path(source)
+        stamp, identity = wav_snapshot(source)
+        with _open_pcm_wav(source, (2, 3, 4)) as (wav, _, _, _):
+            first, count = resolve_pcm_frame_range(wav.getnframes(), start_frame, frame_count)
+        if expected_input_identities != _input_identities(identity, cutoff_hz, normalized, first, count):
+            raise ValueError("The WAV, cutoff plan or frame range does not match the preview input identities.")
+
+        def inspect_staged(_output):
+            check_measurement_stamp(source, stamp, operation="low-pass render")
+
     result = _process_changes(library_path, source, destination, cutoff_hz=cutoff_hz,
                               changes=normalized, block_frames=block_frames, start_frame=start_frame,
-                              frame_count=frame_count)
+                              frame_count=frame_count, inspect_staged=inspect_staged)
     return result | {"cutoffHz": cutoff_hz,
                      "changes": [{"frame": frame, "cutoffHz": target} for frame, target in normalized]}
 
 
 def preview_low_pass_plan_wav(library_path, source, *, cutoff_hz, changes, block_frames=DEFAULT_BLOCK_FRAMES,
-                              start_frame=None, frame_count=None, frames_per_window=None, include_clipping=False):
+                              start_frame=None, frame_count=None, frames_per_window=None, include_clipping=False,
+                              include_input_identities=False):
     """Measure the source and quantized low-pass output while retaining filter history."""
     normalized = _normalize_cutoff_changes(changes)
-    return measure_pcm_plan(
-        source, prepare=_prepare_changes(library_path, float(cutoff_hz), normalized),
+    cutoff_hz = float(cutoff_hz)
+    source = Path(source)
+    snapshot = wav_snapshot(source) if include_input_identities else None
+    result = measure_pcm_plan(
+        source, prepare=_prepare_changes(library_path, cutoff_hz, normalized),
         block_frames=operator.index(block_frames), frames_per_window=frames_per_window,
         include_clipping=include_clipping, start_frame=start_frame, frame_count=frame_count,
     )
+    if snapshot is not None:
+        stamp, identity = snapshot
+        check_measurement_stamp(source, stamp, operation="low-pass preview")
+        result["inputIdentities"] = _input_identities(
+            identity, cutoff_hz, normalized, result.get("startFrame", 0), result.get("frameCount", result["sourceFrames"]),
+        )
+    return result
 
 
 def main(argv=None):

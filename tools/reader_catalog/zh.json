@@ -1,4 +1,7 @@
 {
+  "ローパスの書き出しをプレビューの入力に結び付ける": "将低通导出与预览输入绑定",
+  "CLIとMCPで、プレビュー時のWAV・カットオフ計画・入力フレーム範囲を、書き出し時に照合できるようにした。Windowsで両者の書き出し結果が一致し、計画や選択の変更、書き出し確定前のWAV変更で出力が作られないことを確認した。": "CLI 和 MCP 可在导出时核对预览使用的 WAV、截止频率计划及源帧区间。Windows 上两者导出一致。变更计划或区间，或在输出发布前修改 WAV，均不会生成输出文件。",
+  "A low-pass cutoff plan render can verify the WAV, normalized cutoff plan and effective frame range from a preview. Windows verified matching CLI and local MCP exports and cleanup when the WAV changed during a checked render.": "低通截止频率计划在导出时可核对预览使用的 WAV、归一化后的计划和实际帧区间。Windows 上已验证 CLI 和本地 MCP 导出一致，且检查期间修改 WAV 会丢弃输出。",
   "書き出す前にローパスのピークとRMSを測る": "导出前测量低通滤波的峰值和均方根",
   "カットオフ計画の読み取り専用プレビューをCLIとMCPに追加した。Windowsで両者の結果が同じになり、前後のピーク・RMSが入力と出力のPCM16に一致した。選択範囲より後にある不正な変更も拒否した。": "CLI 和 MCP 新增了只读的截止频率计划预览。在 Windows 上，两者的结果一致，峰值和均方根与输入及输出 PCM16 一致。所选区间之后的无效变更也会被拒绝。",
   "Low-pass cutoff plan preview measures per-channel peak and RMS over an optional source-frame range and windows without writing a WAV. On Windows the CLI and local MCP results matched the source and rendered PCM16.": "低通截止频率计划的预览可以按声道在选定源帧区间及窗口内测量峰值和均方根，无需写出 WAV。在 Windows 上，CLI 和本地 MCP 的结果与输入及输出 PCM16 一致。",

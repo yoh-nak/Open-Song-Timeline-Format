@@ -1625,6 +1625,8 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --preview --cutoff-hz 12000 --cutoff-plan changes.json --start-frame 2400 --frame-count 2400 --frames-per-window 1200
 ```
 
+若要在导出时核对预览条件，请在 MCP 中指定 `includeInputIdentities`，或在 CLI 中使用 `--include-input-identities`。将返回的 `inputIdentities` 对象传给 MCP 的 `expectedInputIdentities`，或将对象保存为 JSON 并把路径传给 CLI 的 `--expected-input-identities`。核对内容包括 WAV 文件名及字节、归一化后的初始截止频率和变更计划，以及实际选定的源帧区间。若不匹配，则不会创建目标文件。
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### 测量并绘制截止频率计划的效果

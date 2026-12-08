@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2665
+[Todos los registros](PROGRESS.md) · 2601–2666
+
+<a id="ローパスの書き出しをプレビューの入力に結び付ける"></a>
+## Vincular la exportación de paso bajo a los datos de la vista previa
+
+La CLI y MCP pueden comprobar el WAV, el plan de corte y el rango de origen de la vista previa al exportar. En Windows las exportaciones coincidieron y no se creó ningún archivo al cambiar el plan, el rango o el WAV antes de publicar el resultado.
 
 <a id="書き出す前にローパスのピークとrmsを測る"></a>
 ## Medir el pico y el RMS del filtro de paso bajo antes de exportar

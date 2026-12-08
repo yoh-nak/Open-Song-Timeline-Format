@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 from argparse import ArgumentParser
+from contextlib import contextmanager
 import math
 import json
 from pathlib import Path
@@ -8,10 +9,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import wave
 import xml.etree.ElementTree as ET
 
-from portable_dsp_low_pass_wav import process_low_pass_plan_wav, process_low_pass_retune_wav, process_low_pass_wav
+from pcm16_wav import _new_pcm_wav
+from portable_dsp_low_pass_wav import (
+    preview_low_pass_plan_wav, process_low_pass_plan_wav, process_low_pass_retune_wav, process_low_pass_wav,
+)
 from preview_low_pass_plan import preview_low_pass_plan
 
 
@@ -48,6 +53,26 @@ class LowPassWavTests(unittest.TestCase):
         self.write_source((1, -1))
         with self.assertRaisesRegex(ValueError, "low-pass configuration"):
             process_low_pass_wav(library_path, self.source, self.destination, cutoff_hz=24000)
+        self.assertEqual(set(self.root.iterdir()), {self.source})
+
+    def test_checked_cutoff_plan_rejects_a_source_changed_before_publication(self):
+        self.write_source((32767, -16384, 0, 0, 0, 0))
+        options = {"cutoff_hz": 12000, "changes": [{"frame": 1, "cutoffHz": 6000}],
+                   "start_frame": 1, "frame_count": 1}
+        expected = preview_low_pass_plan_wav(library_path, self.source, include_input_identities=True,
+                                            **options)["inputIdentities"]
+
+        @contextmanager
+        def change_source(*args, **kwargs):
+            with _new_pcm_wav(*args, **kwargs) as staged:
+                yield staged
+                with self.source.open("ab") as stream:
+                    stream.write(b"changed")
+
+        with patch("pcm16_wav._new_pcm_wav", change_source):
+            with self.assertRaisesRegex(RuntimeError, "changed during the low-pass render"):
+                process_low_pass_plan_wav(library_path, self.source, self.destination, **options,
+                                          expected_input_identities=expected)
         self.assertEqual(set(self.root.iterdir()), {self.source})
 
     def test_retune_at_source_frame_preserves_history_across_block_sizes(self):

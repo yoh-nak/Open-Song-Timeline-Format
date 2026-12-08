@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2665
+[All entries](PROGRESS.md) · 2601–2666
+
+<a id="ローパスの書き出しをプレビューの入力に結び付ける"></a>
+## Bind low-pass exports to the preview inputs
+
+CLI and MCP can verify the WAV, cutoff plan and source-frame range against the preview. Windows confirmed identical exports and no output when the plan or selection changed, or when the WAV changed before publication.
 
 <a id="書き出す前にローパスのピークとrmsを測る"></a>
 ## Measure low-pass peak and RMS before exporting

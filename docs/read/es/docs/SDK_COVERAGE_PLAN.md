@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+Una exportación de paso bajo puede comprobar el WAV, el plan de corte normalizado y el rango efectivo de la vista previa. En Windows, las exportaciones de la CLI y MCP local coincidieron y se descartó la salida cuando el WAV cambió durante una exportación comprobada.
+
 La vista previa del plan de corte del filtro de paso bajo mide el pico y el RMS de cada canal por rango y ventana sin guardar un WAV. En Windows, los resultados de la CLI y de MCP local coincidieron con la entrada y la salida PCM16.
 
 Un plan de paso bajo WAV puede renderizar un intervalo absoluto de fotogramas. El historial del filtro y los cambios siguen la línea de tiempo original. En Windows el PCM coincidió con el extracto del renderizado completo.

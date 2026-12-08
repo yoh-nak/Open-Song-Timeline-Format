@@ -1,4 +1,6 @@
 {
+  "ローパスの書き出しをプレビューの入力に結び付ける": "Bind low-pass exports to the preview inputs",
+  "CLIとMCPで、プレビュー時のWAV・カットオフ計画・入力フレーム範囲を、書き出し時に照合できるようにした。Windowsで両者の書き出し結果が一致し、計画や選択の変更、書き出し確定前のWAV変更で出力が作られないことを確認した。": "CLI and MCP can verify the WAV, cutoff plan and source-frame range against the preview. Windows confirmed identical exports and no output when the plan or selection changed, or when the WAV changed before publication.",
   "書き出す前にローパスのピークとRMSを測る": "Measure low-pass peak and RMS before exporting",
   "カットオフ計画の読み取り専用プレビューをCLIとMCPに追加した。Windowsで両者の結果が同じになり、前後のピーク・RMSが入力と出力のPCM16に一致した。選択範囲より後にある不正な変更も拒否した。": "The CLI and MCP now offer a read-only cutoff plan preview. On Windows they returned the same results, and their peaks and RMS matched the source and rendered PCM16. A bad change after the selected frames was rejected.",
   "カットオフ変更を保ってローパスの区間を書き出す": "Export a low-pass excerpt with its scheduled cutoff changes",

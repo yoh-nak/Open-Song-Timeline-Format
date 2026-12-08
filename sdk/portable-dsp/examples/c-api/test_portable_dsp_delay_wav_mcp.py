@@ -305,7 +305,8 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             preview = tools[low_pass_preview]
             assert preview["annotations"]["readOnlyHint"] and "destination" not in preview["inputSchema"]["properties"]
             measure_args = {k: v for k, v in params.items() if k != "destination"}
-            measure_args.update(startFrame=1, frameCount=2, framesPerWindow=1, includeClipping=True)
+            measure_args.update(startFrame=1, frameCount=2, framesPerWindow=1, includeClipping=True,
+                                includeInputIdentities=True)
             reply = await call("tools/call", {"name": low_pass_preview, "arguments": measure_args})
             assert not reply.get("isError"), reply
             levels = reply["structuredContent"]
@@ -313,10 +314,35 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             cli_levels = subprocess.check_output([
                 sys.executable, "-B", command, library, source, "--preview", "--cutoff-hz", "12000",
                 "--cutoff-plan", plan, "--start-frame", "1", "--frame-count", "2", "--frames-per-window", "1",
-                "--include-clipping", "--block-frames", "1",
+                "--include-clipping", "--include-input-identities", "--block-frames", "1",
             ])
             assert levels == json.loads(cli_levels)
             assert (levels["startFrame"], levels["frameCount"], levels["clippedSamples"]) == (1, 2, [0, 0])
+            identities = levels["inputIdentities"]
+            assert identities["source"]["sha256"] == sha256(source.read_bytes()).hexdigest()
+            bound_args = params | {"destination": "low-pass-bound.wav", "startFrame": 1, "frameCount": 2,
+                                   "expectedInputIdentities": identities}
+            bound = await call("tools/call", {"name": low_pass_plan, "arguments": bound_args})
+            assert not bound.get("isError"), bound
+            identity_file = directory / "low-pass-identities.json"
+            identity_file.write_text(json.dumps(identities), encoding="utf-8")
+            cli_bound = directory / "cli-low-pass-bound.wav"
+            subprocess.check_output([
+                sys.executable, "-B", command, library, source, cli_bound, "--cutoff-hz", "12000",
+                "--cutoff-plan", plan, "--start-frame", "1", "--frame-count", "2",
+                "--expected-input-identities", identity_file,
+            ])
+            assert cli_bound.read_bytes() == (directory / bound_args["destination"]).read_bytes()
+            expected_files.update((identity_file.name, cli_bound.name, bound_args["destination"]))
+            for altered in ({"frameCount": 1}, {"cutoffHz": 6000},
+                            {"changes": [{"frame": 1, "cutoffHz": 9000}, changes[1]]},
+                            {"expectedInputIdentities": identities | {
+                                "source": identities["source"] | {"sha256": "0" * 64},
+                            }}):
+                mismatch = await call("tools/call", {"name": low_pass_plan, "arguments": bound_args | altered | {
+                    "destination": "low-pass-mismatch.wav",
+                }})
+                assert mismatch.get("isError") and mismatch["structuredContent"]["code"] == "invalid_input", mismatch
             for prefix, path in (("before", source), ("after", rendered)):
                 with wave.open(str(path), "rb") as pcm:
                     pcm.setpos(1)

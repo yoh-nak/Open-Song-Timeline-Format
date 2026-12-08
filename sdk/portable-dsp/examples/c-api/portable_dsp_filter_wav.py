@@ -104,6 +104,10 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         parser.add_argument("--preview", action="store_true", help="Measure a cutoff plan without writing a WAV.")
         parser.add_argument("--frames-per-window", type=int)
         parser.add_argument("--include-clipping", action="store_true")
+        parser.add_argument("--include-input-identities", action="store_true",
+                            help="Return the identities of the WAV, cutoff plan and selection.")
+        parser.add_argument("--expected-input-identities", type=Path,
+                            help="Require the inputIdentities JSON object returned by a preview.")
     options = parser.parse_args(argv)
     if options.describe:
         parser.error("--describe must be used on its own")
@@ -116,8 +120,12 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         parser.error("--preview requires --cutoff-plan and takes no destination")
     if not measure and options.destination is None:
         parser.error("a destination is required for rendering")
-    if preview is not None and not measure and (options.frames_per_window is not None or options.include_clipping):
-        parser.error("--frames-per-window and --include-clipping require --preview")
+    if preview is not None:
+        if not measure and (options.frames_per_window is not None or options.include_clipping
+                            or options.include_input_identities):
+            parser.error("measurement options require --preview")
+        if options.expected_input_identities and (measure or options.cutoff_plan is None):
+            parser.error("--expected-input-identities requires rendering with --cutoff-plan")
     if (plan is not None and options.cutoff_plan is None
             and (options.start_frame is not None or options.frame_count is not None)):
         parser.error("--start-frame and --frame-count require --cutoff-plan")
@@ -137,8 +145,14 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         if measure:
             result = preview[1](options.library, options.source, cutoff_hz=options.cutoff_hz,
                                 block_frames=options.block_frames, frames_per_window=options.frames_per_window,
-                                include_clipping=options.include_clipping, **settings)
+                                include_clipping=options.include_clipping,
+                                include_input_identities=options.include_input_identities, **settings)
         else:
+            if preview is not None and options.expected_input_identities:
+                expected = json.loads(options.expected_input_identities.read_text(encoding="utf-8"))
+                if not isinstance(expected, dict):
+                    raise ValueError("Expected an inputIdentities JSON object.")
+                settings["expected_input_identities"] = expected
             result = process(options.library, options.source, options.destination,
                              cutoff_hz=options.cutoff_hz, block_frames=options.block_frames, **settings)
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:

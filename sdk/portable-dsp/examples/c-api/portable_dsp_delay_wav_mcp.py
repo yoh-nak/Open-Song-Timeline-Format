@@ -104,9 +104,12 @@ def available_operations(library):
         plan_fields = cutoff_fields | {
             "changes": "changes", "block_frames": "blockFrames", "start_frame": "startFrame", "frame_count": "frameCount",
         }
-        operations.append((describe_low_pass_plan_wav(), process_low_pass_plan_wav, plan_fields))
+        operations.append((describe_low_pass_plan_wav(), process_low_pass_plan_wav, plan_fields | {
+            "expected_input_identities": "expectedInputIdentities",
+        }))
         operations.append((describe_low_pass_plan_preview(), preview_low_pass_plan_wav, plan_fields | {
             "frames_per_window": "framesPerWindow", "include_clipping": "includeClipping",
+            "include_input_identities": "includeInputIdentities",
         }))
     if all(hasattr(backend, f"portable_dsp_c_fir_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_fir_wav(), process_fir_wav, {

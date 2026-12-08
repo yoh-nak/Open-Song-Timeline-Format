@@ -1548,6 +1548,8 @@ Use the CLI with no destination, or run it with `--describe-preview` to print th
 python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --preview --cutoff-hz 12000 --cutoff-plan changes.json --start-frame 2400 --frame-count 2400 --frames-per-window 1200
 ```
 
+For a checked export, request `includeInputIdentities` in MCP or `--include-input-identities` on the CLI. Pass the returned `inputIdentities` object as `expectedInputIdentities` in MCP, or save the object as JSON and pass its path to `--expected-input-identities`. The check covers the WAV name and bytes, the normalized initial cutoff and schedule, and the effective source frame range. A mismatch leaves the destination absent.
+
 <a name="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### Measure a cutoff plan and plot the result

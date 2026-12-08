@@ -1625,6 +1625,8 @@ Ejecuta la CLI sin destino. Usa `--describe-preview` para consultar el esquema.
 python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav --preview --cutoff-hz 12000 --cutoff-plan changes.json --start-frame 2400 --frame-count 2400 --frames-per-window 1200
 ```
 
+Para comprobar una exportación, solicita `includeInputIdentities` en MCP o `--include-input-identities` en la CLI. Pasa el objeto `inputIdentities` a `expectedInputIdentities` en MCP, o guarda el objeto en JSON y pasa su ruta a `--expected-input-identities`. Se comparan el nombre y los bytes del WAV, el corte inicial y los cambios normalizados, y el rango efectivo de origen. Si hay diferencias, no se crea el archivo de destino.
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### Medir y dibujar el efecto del plan de cortes
