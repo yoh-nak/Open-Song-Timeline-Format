@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2707
+[All entries](PROGRESS.md) · 2701–2708
+
+<a id="toolを別の検索先へ入れ直して編集を再開"></a>
+## Resume editing after reinstalling the Tool in another discovery root
+
+Removing the original installation left the saved reference unresolved. Reinstalling the same package in a different root restored editing with the saved settings and original local approval. Both reference hosts compared Apply, reopen and Undo for standalone Core and OSTFP.
 
 <a id="インストールしたtoolで編集保存undoを照合"></a>
 ## Compare edit, save and Undo with an installed Tool

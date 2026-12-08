@@ -1262,6 +1262,8 @@ La prueba copia primero la distribución en un directorio temporal y comprueba q
 
 La prueba entrega la misma herramienta localizada y la misma referencia guardada a los hosts de Python y JavaScript. Cada host procesa las tramas de manera independiente e inicia su propio proceso de prueba. Se contrastan los mismos bytes de solicitud y propuesta del SDK, la partitura resultante y los miembros del paquete conservados, así como el proyecto y el historial de deshacer en ambos formatos.
 
+La prueba elimina la instalación temporal original y confirma que la referencia guardada queda sin resolver. Instala el mismo paquete en otra raíz y reanuda la edición con los ajustes guardados y la autorización local anterior. Los dos anfitriones comparan la aplicación, la reapertura y la opción de deshacer para Core independiente y OSTFP.
+
 <a id="preserve-an-unresolved-tool-reference-during-a-project-save"></a>
 ### Conservar una referencia de herramienta sin resolver al guardar un proyecto
 

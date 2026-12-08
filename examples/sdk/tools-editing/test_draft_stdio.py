@@ -18,6 +18,7 @@ from publish_staged_tool import begin_stage, publish_stage, review_stage
 from scan_discovery_layout import STDIO_TRANSPORT, scan_roots
 from select_discovered_tool import select_tool
 from test_scan_discovery_layout import VELOCITY, entry
+from test_saved_reference_persistence import fixture_reference
 from test_select_discovered_tool import FEATURES, HOST, install, reference
 
 
@@ -61,6 +62,11 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
             for mode in ("decline", "wrong-proposal-id"):
                 with self.subTest(extension=extension, mode=mode):
                     await self.initialize_fixture(mode, edit=(extension, "preview-apply"))
+
+    async def test_saved_reference_restores_editing_after_reinstallation(self):
+        for extension in (".ostf", ".ostfp"):
+            with self.subTest(extension=extension):
+                await self.initialize_fixture("propose", edit=(extension, "preview-apply"), reinstall=True)
 
     async def test_common_request_keeps_its_original_bytes_in_the_frame(self):
         class Writer(BytesIO):
@@ -170,7 +176,37 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, "frame size out of bounds"):
             encode_frame({"value": "x" * FRAME_LIMIT})
 
-    async def initialize_fixture(self, mode, *, message=None, timeout=None, edit=None):
+    def publish_fixture(self, discovery, saved, version, source):
+        tool_id = saved["toolId"]
+        stage = begin_stage(discovery, tool_id)
+        copytree(source.parent, stage, dirs_exist_ok=True)
+        self.assertEqual(scan_roots([discovery], target=TARGET)["candidates"], [])
+        approval = review_stage(discovery, tool_id, version, stage, TARGET, **APPROVAL_BOUNDS)
+        package = publish_stage(discovery, tool_id, version, stage, TARGET, approval, **APPROVAL_BOUNDS)
+        return package, approval
+
+    def select_fixture(self, roots, saved):
+        return select_tool(scan_roots(roots, target=TARGET)["candidates"], saved, HOST, FEATURES)
+
+    def reinstall_fixture(self, root, discovery, saved, version, source):
+        reference_file = root / "saved-tool-reference.json"
+        payload = fixture_reference()
+        reference_file.write_bytes(payload)
+        with TemporaryDirectory(dir=root) as old_root:
+            old_discovery = Path(old_root)
+            old_package, old_approval = self.publish_fixture(old_discovery, saved, version, source)
+            old_selection = self.select_fixture([old_discovery], saved)
+            self.assertEqual(Path(old_selection["candidate"]["descriptor"]), old_package / source.name)
+        self.assertFalse(old_discovery.exists())
+        reopened = json.loads(reference_file.read_bytes())
+        self.assertEqual(self.select_fixture([old_discovery, discovery], reopened),
+                         {"status": "unavailable", "instanceId": saved["instanceId"]})
+        package, approval = self.publish_fixture(discovery, reopened, version, source)
+        self.assertEqual(approval, old_approval)
+        self.assertEqual(reference_file.read_bytes(), payload)
+        return reopened, package, old_approval
+
+    async def initialize_fixture(self, mode, *, message=None, timeout=None, edit=None, reinstall=False):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             saved = reference()
@@ -181,13 +217,11 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
             (source.parent / "bin" / "tool.py").write_bytes(FIXTURE.read_bytes())
             discovery = root / "installed"
             discovery.mkdir()
-            tool_id = saved["toolId"]
-            stage = begin_stage(discovery, tool_id)
-            copytree(source.parent, stage, dirs_exist_ok=True)
-            self.assertEqual(scan_roots([discovery], target=TARGET)["candidates"], [])
-            approval = review_stage(discovery, tool_id, version, stage, TARGET, **APPROVAL_BOUNDS)
-            package = publish_stage(discovery, tool_id, version, stage, TARGET, approval, **APPROVAL_BOUNDS)
-            selection = select_tool(scan_roots([discovery], target=TARGET)["candidates"], saved, HOST, FEATURES)
+            if reinstall:
+                saved, package, approval = self.reinstall_fixture(root, discovery, saved, version, source)
+            else:
+                package, approval = self.publish_fixture(discovery, saved, version, source)
+            selection = self.select_fixture([discovery], saved)
             candidate = selection["candidate"]
             self.assertEqual(Path(candidate["descriptor"]), package / source.name)
             executable = package / candidate["entryPoint"]

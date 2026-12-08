@@ -1262,6 +1262,8 @@ python examples/sdk/tools-editing/test_draft_stdio.py -v を実行する。試�
 
 試験は同じToolと保存参照をPythonとJavaScriptの参考ホストに渡す。それぞれが独立したフレーム処理で試験用プロセスを起動する。両形式でSDK要求と提案のバイト列、編集後のスコアと保持されるパッケージ内ファイル、プロジェクトとUndoの結果を照合する。
 
+再インストールの試験では、元の一時インストールを外し、保存済み参照が未解決になることを確認します。同じ配布物を別の検索先に入れ直し、保存済み設定と元のローカル許可を使って編集を再開します。両ホストで単体CoreとOSTFPの確定・再読込・Undoを照合します。
+
 <a id="preserve-an-unresolved-tool-reference-during-a-project-save"></a>
 ### プロジェクトを保存しても未解決のTool参照を保持する
 

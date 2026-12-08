@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Toolを別の検索先へ入れ直して編集を再開
+
+元のインストールを外すと保存済み参照が未解決になり、同じ配布物を別の検索先に入れ直すと、保存済み設定と元のローカル許可を使って編集を再開できた。単体CoreとOSTFPで両参考ホストの確定・再読込・Undoを照合した。
+
 ## インストールしたToolで編集・保存・Undoを照合
 
 一時フォルダで検査した配布物を公開し、保存済みのTool参照から選択した。PythonとJavaScriptの参考ホストはそれぞれ同じ配布物を起動し、単体CoreとOSTFPでプレビュー・確定・再読込・Undoの結果を照合した。

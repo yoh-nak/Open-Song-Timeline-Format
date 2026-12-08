@@ -1,4 +1,6 @@
 {
+  "Toolを別の検索先へ入れ直して編集を再開": "Resume editing after reinstalling the Tool in another discovery root",
+  "元のインストールを外すと保存済み参照が未解決になり、同じ配布物を別の検索先に入れ直すと、保存済み設定と元のローカル許可を使って編集を再開できた。単体CoreとOSTFPで両参考ホストの確定・再読込・Undoを照合した。": "Removing the original installation left the saved reference unresolved. Reinstalling the same package in a different root restored editing with the saved settings and original local approval. Both reference hosts compared Apply, reopen and Undo for standalone Core and OSTFP.",
   "インストールしたToolで編集・保存・Undoを照合": "Compare edit, save and Undo with an installed Tool",
   "一時フォルダで検査した配布物を公開し、保存済みのTool参照から選択した。PythonとJavaScriptの参考ホストはそれぞれ同じ配布物を起動し、単体CoreとOSTFPでプレビュー・確定・再読込・Undoの結果を照合した。": "The test publishes a package reviewed in a staging directory and selects it using a saved Tool reference. The Python and JavaScript reference hosts each start the same package and compare preview, Apply, reopen and Undo for standalone Core and OSTFP.",
   "参考インストーラーは選択した検索先の一時フォルダで配布物を検証し、版フォルダに一括で移す。準備中の版は検索に出ず、検査後に内容が変わった配布物の公開を拒否し、公開済みの同じ版を上書きしないことを確認した。": "The reference installer validates the package in a temporary folder within the selected search root and moves it to the version directory in a single step. Tests confirmed that scans skip staged versions, publication rejects packages changed after review, and an existing version is preserved.",

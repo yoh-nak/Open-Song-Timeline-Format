@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2707
+[Todos los registros](PROGRESS.md) · 2701–2708
+
+<a id="toolを別の検索先へ入れ直して編集を再開"></a>
+## Reanudar la edición tras reinstalar la herramienta en otra raíz de búsqueda
+
+Al retirar la instalación original, la referencia guardada quedó sin resolver. Tras reinstalar el mismo paquete en otra raíz, se pudo reanudar la edición con los ajustes guardados y la autorización local original. Ambos anfitriones de referencia compararon la aplicación, la reapertura y la opción de deshacer para Core independiente y OSTFP.
 
 <a id="インストールしたtoolで編集保存undoを照合"></a>
 ## Comparar edición, guardado y deshacer con una herramienta instalada

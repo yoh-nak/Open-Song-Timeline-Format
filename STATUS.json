@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftReinstalledTransactions": {
+    "status": "draft-saved-reference-restoration-after-reinstall-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "efc90379ca816389e124908ff69ea85905a98ef1",
+    "source": ["examples/sdk/tools-editing/test_draft_stdio.py", "examples/sdk/tools-editing/README.md"],
+    "verification": "Eight framed stdio tests passed locally on Windows. The saved reference became unresolved after removal and selected the identical bytes with the original local approval after installation in another discovery root. Both reference hosts used the saved settings and compared apply, reopen and Undo for standalone Core and OSTFP.",
+    "pending": "Hosted platform results, OS installer integration and validation in a third-party DAW remain pending. Formal release held.",
+    "next": "Run the project and Tool through independent host capability configurations, including a host that can discover but cannot commit the selected operation."
+  },
   "toolsDiscoveryDraftInstalledTransactions": {
     "status": "draft-staged-install-through-two-host-transactions-verified-on-windows",
     "branch": "develop",

@@ -1209,6 +1209,8 @@ The fixture first copies the distribution into a staging directory and checks th
 
 The test sends the same resolved Tool and saved reference to the Python and JavaScript reference hosts. Each host implements framing independently and starts its own fixture process. The comparison checks identical SDK request and proposal bytes, the resulting score and retained package members, and the same project and Undo outcomes for both formats.
 
+A reinstall test removes the original temporary installation and confirms that the saved reference is unresolved. It installs the same package in a different root and resumes the edit with the saved settings and previous local approval. Both hosts compare Apply, reopen and Undo for standalone Core and OSTFP.
+
 ### Preserve an unresolved Tool reference during a project save
 
 Run python examples/sdk/tools-editing/test_saved_reference_persistence.py -v after building the TypeScript SDK. The fixture saves a title edit in standalone Core and OSTFP and reopens the result in another directory with a fixture reference file. Both SDKs preserve the reference bytes, including settings and unknown fields, when the Tool is absent or incompatible.

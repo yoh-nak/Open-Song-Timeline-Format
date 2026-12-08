@@ -1262,6 +1262,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 测试将同一工具和已保存引用交给 Python 与 JavaScript 参考宿主。每个宿主独立处理帧并启动自己的测试进程。测试在两种格式中核对 SDK 请求和提案的字节、编辑后的乐曲数据与保留的包成员，以及项目和撤销结果。
 
+重新安装测试先移除原先的临时安装，确认保存的引用无法解析。随后将相同的软件包安装到另一个搜索根目录，并使用原有的保存设置和本地授权恢复编辑。两个宿主比对独立 Core 和 OSTFP 的应用、重新打开及撤销结果。
+
 <a id="preserve-an-unresolved-tool-reference-during-a-project-save"></a>
 ### 保存项目时保留未解析的工具引用
 
