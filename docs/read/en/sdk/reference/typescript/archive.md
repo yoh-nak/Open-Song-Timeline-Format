@@ -3406,7 +3406,7 @@ writeOstfpNoteSplits(source: Uint8Array, expected: Readonly<ArtifactIdentity>, l
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L5758) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L169)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5758) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L216)
 
 ## writeOstfpNoteVelocities
 
@@ -3432,7 +3432,7 @@ writeOstfpNoteVelocities(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L5664) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L162)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5664) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L209)
 
 ## writeOstfpScaleAdditions
 
@@ -3454,7 +3454,7 @@ writeOstfpScaleAdditions(source: Uint8Array, expected: Readonly<ArtifactIdentity
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/package.ts#L5706) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L173)
+[Declaration](../../../../../../sdk/typescript/src/package.ts#L5706) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L220)
 
 ## writeOstfpVelocityBatch
 

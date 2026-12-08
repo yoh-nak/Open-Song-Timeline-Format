@@ -5,6 +5,7 @@ import { readFile, rename, writeFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as sdk from "../../../sdk/typescript/dist/index.js";
+import { DraftConnectionError, withFramedTool } from "./draft-stdio.mjs";
 
 const [workingFile, caseFile, outputDir] = process.argv.slice(2);
 const selection = JSON.parse(await readFile(caseFile));
@@ -76,7 +77,53 @@ function supportsEdit(description) {
     sdk.negotiateDraftTool(host, description, targetKind, features)?.operations.includes(operation);
 }
 
-async function run() {
+async function initializeFramedTool(exchange) {
+  const { candidate, reference } = selection.framedTool;
+  const request = { id: "r1", method: "initialize", params: {
+    transportVersion: 1,
+    hostRevisions: host.revisions,
+    hostOperations: host.operations.map(({ operation, target }) => ({ operation, target })),
+    hostFeatures: [...features].sort(),
+  } };
+  const response = await exchange(Buffer.from(JSON.stringify(request)), "r1", 5000);
+  const live = response.result;
+  if (response.status !== "ok" || live?.transportVersion !== 1 ||
+      live.toolId !== candidate.toolId || live.version !== candidate.version) {
+    throw new DraftConnectionError("initialization identity or transport mismatch");
+  }
+  const bytes = Buffer.from(JSON.stringify(live.capabilities ?? null));
+  const descriptor = sdk.parseDraftToolDescription(bytes);
+  const settings = live.settingsSchemas;
+  if (!Array.isArray(settings) || settings.some(schema => !candidate.settingsSchemas.includes(schema)) ||
+      (reference.settings && !settings.includes(reference.settings.schema))) {
+    throw new DraftConnectionError("runtime settings do not match the saved reference");
+  }
+  if (!allowsRuntimeDescription(candidate.capabilities, descriptor) || reference.profileRevision !== 1 ||
+      !descriptor.revisions.includes(1) || !reference.requiredOperations.every(({ operation, target }) =>
+        sdk.negotiateDraftTool(host, descriptor, target, features)?.operations.includes(operation))) {
+    throw new DraftConnectionError("runtime capabilities do not match the saved reference");
+  }
+  return bytes;
+}
+
+async function framedProposal(exchange, request) {
+  const { settings } = selection.framedTool.reference;
+  const body = Buffer.concat([
+    Buffer.from('{"id":"r2","method":"propose","params":{"request":'),
+    Buffer.from(request),
+    Buffer.from((settings === undefined ? "" : ',"settings":' + JSON.stringify(settings)) + "}}"),
+  ]);
+  const response = await exchange(body, "r2", 30000);
+  if (response.status === "declined") return Buffer.alloc(0);
+  if (response.status !== "proposal" || !Array.isArray(response.result)) {
+    throw new DraftConnectionError("invalid proposal response");
+  }
+  const bytes = Buffer.from(JSON.stringify(response.result));
+  if (bytes.length > 65536) throw new DraftConnectionError("proposal exceeds the Editing Profile byte limit");
+  return bytes;
+}
+
+async function run(exchange) {
   let declared;
   if (selection.advertisedDescription) {
     const chunks = [];
@@ -89,7 +136,7 @@ async function run() {
     await writeFile(join(outputDir, "advertised-description.json"), advertised, { flag: "wx" });
     if (!supportsEdit(declared)) return "prelaunch-unavailable";
   }
-  const description = call("describe");
+  const description = exchange ? await initializeFramedTool(exchange) : call("describe");
   if (selection.recordDescription) {
     await writeFile(join(outputDir, "description.json"), description, { flag: "wx" });
   }
@@ -107,7 +154,7 @@ async function run() {
       : { noteId: note.id, startTick: clip.start + note.start, endTick: clip.start + note.start + note.duration })));
   const request = sdk.encodeDraftToolProposalRequest(host, descriptor, targetKind, features, operation, requestInput);
   await writeFile(requestPath, request);
-  const reply = call(mode, request);
+  const reply = exchange ? await framedProposal(exchange, request) : call(mode, request);
   if (!reply.length) return "declined";
   await writeFile(join(outputDir, "proposal.json"), reply);
   const saved = await edit(reply, notes.map(({ note }) => note.id), requestInput);
@@ -177,9 +224,14 @@ async function edit(reply, ids, requestInput) {
 }
 
 try {
-  const status = await run();
+  const status = selection.framedTool ? await withFramedTool(selection.framedTool.command, run) : await run();
   console.log(JSON.stringify({ status, undoDepth: [...undoDepth, undo.length], previewUndoDepth }));
 } catch (error) {
-  if (!(error instanceof sdk.SdkError)) throw error;
-  console.log(JSON.stringify({ status: "rejected", diagnostic: error.diagnostic.code, undoDepth: [...undoDepth, undo.length] }));
+  if (error instanceof DraftConnectionError) {
+    console.log(JSON.stringify({ status: "connection-failed", reason: error.message, undoDepth: [...undoDepth, undo.length] }));
+  } else if (error instanceof sdk.SdkError) {
+    console.log(JSON.stringify({ status: "rejected", diagnostic: error.diagnostic.code, undoDepth: [...undoDepth, undo.length] }));
+  } else {
+    throw error;
+  }
 }

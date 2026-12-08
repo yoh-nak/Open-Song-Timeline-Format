@@ -1,4 +1,17 @@
 {
+  "toolsDiscoveryDraftTwoFramedHosts": {
+    "status": "draft-cross-host-framed-note-velocity-results-match-on-windows",
+    "branch": "develop",
+    "baseCommit": "754a052da093dd7cb50806fb961a9a266bb36a6f",
+    "source": [
+      "examples/sdk/tools-editing/draft-stdio.mjs", "examples/sdk/tools-editing/host.mjs",
+      "examples/sdk/tools-editing/test_draft_stdio.py", ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Seven Windows test methods passed, including eight Python and JavaScript paired cases over their independent framed connections to the same temporary Tool. The cases compared exact SDK request and proposal bytes, preview cancellation, applied scores, untouched OSTFP members, reload and byte-identical Undo, decline and wrong response ID. The existing 66 paired cases and retained evidence replay, API index and 616 reader pages passed.",
+    "documentation": "Four-language reference example and API links describe the two-host comparison.",
+    "pending": "Hosted results, platform-native installer and local launch authorization, and saving the Tool reference with a project remain pending. Draft only. Formal release held.",
+    "next": "Verify preservation of the saved Tool reference and settings through a project save and reopen when no compatible package is available."
+  },
   "toolsDiscoveryDraftStdioEditing": {
     "status": "draft-framed-note-velocity-transaction-verified-on-windows",
     "branch": "develop",
@@ -10,7 +23,7 @@
     ],
     "verification": "Seven Windows test methods passed. The Python reference host received a framed proposal from the independent Tool and verified preview cancellation and Apply, reopen and Undo on standalone Core and OSTFP, including exact original bytes after Undo. Declined and wrong-ID responses preserved the project and Undo. A wire test confirmed exact embedding of the SDK request with whitespace intact. The existing 66 paired reference cases and saved evidence replay, API index and 616 reader pages passed.",
     "documentation": "Four-language reference example covers framed velocity proposals and the preview and Undo checks.",
-    "pending": "Hosted results, another independent framed host and project reference persistence remain pending. Draft only. Formal release held.",
+    "pending": "Run 48118166202 passed the framed Python transaction step on Windows and Ubuntu. macOS was queued. Project reference persistence remains pending. Draft only. Formal release held.",
     "next": "Run the same installed Tool and saved reference through a second host's independent framing implementation and compare both hosts' transaction results."
   },
   "toolsDiscoveryDraftStdioInitialization": {

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じToolの標準入出力を2つの参考ホストで照合
+
+PythonとJavaScriptの参考ホストが、同じ一時パッケージのToolにそれぞれ接続する。単体CoreとOSTFPで、要求と提案の内容、プレビュー、保存とUndo、辞退と応答ID不一致の結果を照合した。
+
 ## 標準入出力で編集案を受け取り、プレビューとUndoを確認
 
 初期化済みの接続でベロシティの編集案を受け取り、既存のEditing Profile参考ホストで適用する。単体CoreとOSTFPでプレビューの取消、適用・再読込・Undo、提案の辞退と応答ID不一致を検証した。

@@ -1244,6 +1244,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 初始化后，宿主把 SDK 请求的原始字节和已保存设置放入力度提案请求。现有 Editing Profile 宿主验证独立 Core 与 OSTFP 的取消预览、应用、重新打开和撤销。工具拒绝提案或返回错误的响应 ID 时，项目及撤销历史保持原样。
 
+测试将同一工具和已保存引用交给 Python 与 JavaScript 参考宿主。每个宿主独立处理帧并启动自己的测试进程。测试在两种格式中核对 SDK 请求和提案的字节、编辑后的乐曲数据与保留的包成员，以及项目和撤销结果。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

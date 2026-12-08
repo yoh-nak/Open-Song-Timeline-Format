@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2695
+[Todos los registros](PROGRESS.md) · 2601–2696
+
+<a id="同じtoolの標準入出力を2つの参考ホストで照合"></a>
+## Comparar una herramienta por entrada y salida estándar en dos hosts de referencia
+
+Los hosts de Python y JavaScript se conectan por separado a la herramienta del mismo paquete temporal. La prueba compara en Core independiente y OSTFP la solicitud, la propuesta, la vista previa, el guardado, deshacer, el rechazo y el ID de respuesta incorrecto.
 
 <a id="標準入出力で編集案を受け取りプレビューとundoを確認"></a>
 ## Recibir una propuesta por entrada y salida estándar y comprobar la vista previa y deshacer

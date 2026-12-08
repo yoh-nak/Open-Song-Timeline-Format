@@ -37,7 +37,7 @@ jobs:
         run: python examples/sdk/tools-editing/test_scan_discovery_layout.py -v
       - name: Resolve saved Tool references with the draft rules
         run: python examples/sdk/tools-editing/test_select_discovered_tool.py -v
-      - name: Initialize an independent Tool and exercise Editing Profile over draft framed stdio
+      - name: Compare Python and JavaScript Editing Profile transactions over draft framed stdio
         run: python examples/sdk/tools-editing/test_draft_stdio.py -v
       - name: Build the TypeScript host dependency
         run: |

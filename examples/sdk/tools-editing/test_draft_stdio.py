@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from check import check_project_outputs, fixture_selection, load_fixture_inputs
+from check import HOSTS, check_project_outputs, fixture_selection, load_fixture_inputs
 from draft_stdio import FRAME_LIMIT, encode_frame, initialize_tool, json_bytes, propose_edit, read_frame
 from host import open_score, run
 from scan_discovery_layout import STDIO_TRANSPORT, scan_roots
@@ -95,6 +95,7 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
         if mode == "wrong-proposal-id":
             with self.assertRaisesRegex(ValueError, "unexpected response ID"):
                 await asyncio.to_thread(run, project, selection, output, observation, exchange=exchange)
+            status = "connection-failed"
         else:
             status = await asyncio.to_thread(run, project, selection, output, observation, exchange=exchange)
             expected = {"preview": "previewed", "preview-apply": "committed-and-undone"}
@@ -106,6 +107,44 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
         else:
             self.assertEqual(set(files), {"request.json"})
             self.assertEqual(observation["undoDepth"], [0, 0, 0])
+        return source, core, observation | {"status": status}, files
+
+    async def compare_js_transaction(self, candidate, saved, executable, root, mode, edit, previous):
+        extension, apply_mode = edit
+        source, core, python_result, python_files = previous
+        operation = "edit-note-velocity"
+        project = root / ("js-working" + extension)
+        project.write_bytes(source)
+        output = root / "js-transaction"
+        output.mkdir()
+        case = root / "js-case.json"
+        local = {"candidate": candidate, "reference": saved, "command": [sys.executable, str(executable), mode]}
+        case.write_bytes(json_bytes(fixture_selection(operation, apply_mode, False) | {"framedTool": local}))
+        child = await asyncio.create_subprocess_exec(
+            *HOSTS["js"], str(project), str(case), str(output),
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(child.communicate(), timeout=40)
+        finally:
+            if child.returncode is None:
+                child.kill()
+                await child.wait()
+        self.assertEqual(child.returncode, 0, stderr.decode("utf-8", errors="replace"))
+        result = json.loads(stdout)
+        self.assertEqual(result["status"], python_result["status"])
+        self.assertEqual(result["undoDepth"], python_result["undoDepth"])
+        if mode == "propose" and apply_mode == "preview-apply":
+            self.assertEqual(result["previewUndoDepth"], python_result["previewUndoDepth"])
+        self.assertEqual(project.read_bytes(), source)
+        files = {item.name: item.read_bytes() for item in output.iterdir()}
+        self.assertEqual(files.keys(), python_files.keys())
+        self.assertEqual(files["request.json"], python_files["request.json"])
+        if mode == "propose":
+            self.assertEqual(files["proposal.json"], python_files["proposal.json"])
+            check_project_outputs(files, source, result, core, source, extension, operation, "js", apply_mode)
+        elif mode == "wrong-proposal-id":
+            self.assertIn("unexpected response ID", result["reason"])
 
     async def test_invalid_frames_are_rejected(self):
         for payload, message in (
@@ -152,10 +191,11 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
                     result = None
                 else:
                     result = await initialize_tool(*args)
-                    if edit is not None:
-                        await self.check_transaction(child, result, saved, root, mode, edit)
+                    previous = await self.check_transaction(child, result, saved, root, mode, edit) if edit else None
                 child.stdin.close()
                 self.assertEqual(await asyncio.wait_for(child.wait(), timeout=2), 0)
+                if edit:
+                    await self.compare_js_transaction(candidate, saved, executable, root, mode, edit, previous)
                 return result
             finally:
                 if child.returncode is None:

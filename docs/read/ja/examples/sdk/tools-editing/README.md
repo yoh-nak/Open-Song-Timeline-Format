@@ -1244,6 +1244,8 @@ python examples/sdk/tools-editing/test_draft_stdio.py -v を実行する。試�
 
 初期化後、ホストはSDKの要求バイト列と保存設定をベロシティの提案要求に埋め込む。既存のEditing Profileホストで、単体CoreとOSTFPのプレビュー取消、適用、再読込、Undoを確認する。提案辞退や誤った応答IDでは、プロジェクトとUndo履歴が保持される。
 
+試験は同じToolと保存参照をPythonとJavaScriptの参考ホストに渡す。それぞれが独立したフレーム処理で試験用プロセスを起動する。両形式でSDK要求と提案のバイト列、編集後のスコアと保持されるパッケージ内ファイル、プロジェクトとUndoの結果を照合する。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2695
+[All entries](PROGRESS.md) · 2601–2696
+
+<a id="同じtoolの標準入出力を2つの参考ホストで照合"></a>
+## Compare a Tool over standard input and output in two reference hosts
+
+The Python and JavaScript reference hosts each connect to the Tool installed in the same temporary package. For standalone Core and OSTFP the tests compare request and proposal contents, preview, save and Undo, refusal and response ID mismatch.
 
 <a id="標準入出力で編集案を受け取りプレビューとundoを確認"></a>
 ## Receive an edit proposal over stdio and verify preview and Undo

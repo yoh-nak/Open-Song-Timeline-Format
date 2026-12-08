@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2601–2695](PROGRESS-027.md) | — | Recibir una propuesta por entrada y salida estándar y comprobar la vista previa y deshacer |
+| [2601–2696](PROGRESS-027.md) | — | Comparar una herramienta por entrada y salida estándar en dos hosts de referencia |
 | [2501–2600](PROGRESS-026.md) | — | Reproducir en Linux proyectos de cadena lateral de otros sistemas |
 | [2401–2500](PROGRESS-025.md) | — | Conservar una pista mono conectada a un bus estéreo al editar una Visit |
 | [2301–2400](PROGRESS-024.md) | — | Guardar la ganancia de la conexión de cadena lateral desde el SDK |
