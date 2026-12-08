@@ -630,6 +630,7 @@ flowchart LR
     mix -.-> fader
     fader --> master["Master gain · balance · mute"] --> masterWav["Master contribution WAV"]
     second["Second Bus output"] --> master
+    second -.->|Saved route to parent| mix
 ```
 
 ```sh
@@ -652,6 +653,12 @@ For two Buses, use `--master-bus-source` or `--master-bus-direct-source` to iden
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-two-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav two-buses-master.wav
+```
+
+In the nested example, the return Bus feeds the cue Bus through its saved output. The grouped master preview follows that route, adds the cue Bus’s selected local input, then applies the cue device and fader to the sum before it reaches the master. [Nested Bus example](../examples/sdk/portable-gain-nested-buses.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-nested-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav nested-buses-master.wav
 ```
 
 <a name="compare-a-filter-scheduled-in-score-time"></a>

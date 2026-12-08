@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2569
+[All entries](PROGRESS.md) · 2501–2570
+
+<a id="子バスの出力を親バスで受けて試聴する"></a>
+## Preview a child Bus through its parent
+
+The preview follows saved output routes and sums the child Bus output with the parent’s local signal. The parent device and fader process the sum before it reaches the master. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="複数のバスを一つのマスターで試聴する"></a>
 ## Preview multiple Buses at one master

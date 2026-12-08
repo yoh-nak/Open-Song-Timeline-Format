@@ -1,4 +1,14 @@
 {
+  "savedPortableGainNestedBuses": {
+    "status": "nested-buses-processed-in-saved-route-order-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "7aa67d0b444694b548f92f46a18be90145e86299",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-nested-buses.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The full Windows gain-plan regression including MCP audition passed. It compared 4275 stereo PCM24 frames for each of two nested-Bus previews, with and without explicitly selected parent-local routes. The comparison used separate child and parent-local WAVs and independently evaluated the parent gain device, fader and master controls. Package validation returned zero diagnostics, project bytes stayed intact, and the guide command rendered successfully.",
+    "priorCI": "Run 47990352336 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. The grouped preview follows saved direct Bus outputs with a shared frame grid and width and applies supported gain devices. Formal release held.",
+    "next": "Add a supported saved master gain device and test it after summing the selected direct and nested Bus outputs, before the master fader."
+  },
   "savedPortableGainMasterTwoBuses": {
     "status": "independent-buses-summed-before-master-controls-verified-on-windows",
     "branch": "develop",

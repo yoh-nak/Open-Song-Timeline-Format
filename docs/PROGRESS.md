@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 子バスの出力を親バスで受けて試聴する
+
+保存済みの出力経路をたどり、子バスの出力と親バスに直接入る信号を合算する。親バスのデバイスとフェーダーを合算信号に適用してからマスターへ送る。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## 複数のバスを一つのマスターで試聴する
 
 各バスの保存済みデバイスとフェーダーを個別に処理し、フレーム位置をそろえて合算してからマスター設定を適用する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

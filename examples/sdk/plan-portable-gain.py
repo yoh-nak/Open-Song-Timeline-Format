@@ -6,6 +6,7 @@ from array import array
 from bisect import bisect_right
 from contextlib import ExitStack, closing
 from fractions import Fraction
+from graphlib import CycleError, TopologicalSorter
 from io import BytesIO
 import json
 from math import ceil, fsum
@@ -547,10 +548,10 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
 
 
 def prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, remaining_bytes, *,
-                    post_fader=False, bus_gain_lane=None):
+                    post_fader=False, bus_gain_lane=None, upstream_grid=None):
     sends = dict(sources)
     direct = dict(direct_sources)
-    if not (sends or direct) or len(sends) != len(sources) or len(direct) != len(direct_sources):
+    if (not (sends or direct) and upstream_grid is None) or len(sends) != len(sources) or len(direct) != len(direct_sources):
         raise ValueError("Select each Audio Track once per route with its saved gain lane.")
     if any(sends[channel_id] != direct[channel_id] for channel_id in sends.keys() & direct.keys()):
         raise ValueError("Select the same saved gain lane for both routes from one Audio Track.")
@@ -560,13 +561,15 @@ def prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, rema
             project, lane_id, channel_id, source_ticks, send_bus_id=bus_id if channel_id in sends else None,
             direct_bus_id=bus_id if channel_id in direct else None, max_input_bytes=remaining_bytes)
         tracks.append((report, contributions, levels))
-    first = tracks[0][0]
-    plan, start = first["gainPlan"], first["timelineStartFrame"]
-    grid = (plan["sampleRateHz"], plan["channels"], start, first["timelineEndFrame"])
-    if any((report["gainPlan"]["sampleRateHz"], report["gainPlan"]["channels"], report["timelineStartFrame"],
-            report["timelineEndFrame"]) != grid for report, _, _ in tracks[1:]):
-        raise ValueError("All Audio Track routes must share the same Score frame grid and channel width.")
-    rate, channels, _, end = grid
+    grid = upstream_grid
+    for report, _, _ in tracks:
+        track_plan = report["gainPlan"]
+        track_grid = (track_plan["sampleRateHz"], track_plan["channels"], report["timelineStartFrame"],
+                      report["timelineEndFrame"])
+        if grid is not None and track_grid != grid:
+            raise ValueError("All Audio Track and upstream Bus routes must share the same Score frame grid and channel width.")
+        grid = track_grid
+    rate, channels, start, end = grid
     tap = {"tapPoint": "busInput", "targetChannelId": bus_id}
     bus_levels = None
     bus_plan = None
@@ -574,6 +577,8 @@ def prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, rema
         production = read_gain_document(project, "productionSession")
         bus = only([row for row in production["channels"] if row["id"] == bus_id and row["kind"] == "bus"],
                    "selected Bus")
+        if bus["audioChannels"] != channels:
+            raise ValueError("Bus preview requires the same channel width as its input routes.")
         if bus_gain_lane is not None:
             bus_plan = compile_gain_plan(project, bus_gain_lane, *source_ticks, bus_id=bus_id)
             if bus["deviceIds"] != [bus_plan["deviceId"]]:
@@ -585,32 +590,29 @@ def prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, rema
             raise ValueError("Select the saved Bus device gain lane with --bus-gain-lane or --master-bus-gain-lane.")
     if post_fader:
         score = project.score.original.copy_bytes()
-        bus_levels, mixer = prepare_channel_levels(production, bus_id, score, plan, source_ticks)
+        bus_levels, mixer = prepare_channel_levels(production, bus_id, score,
+                                                   {"sampleRateHz": rate, "channels": channels}, source_ticks)
         tap |= mixer | {"tapPoint": "busOutput", "outputChannelId": bus.get("outputChannelId")}
     tap["sources"] = [report for report, _, _ in tracks]
     return (tap, grid, bus_levels, tracks), remaining_bytes
 
 
-def bus_audio_blocks(library, prepared, block_frames):
+def open_bus_streams(stack, library, prepared, block_frames):
     from portable_dsp_gain_plan_wav import prepare_gain_plan_stream
 
-    tap, (rate, channels, start, _), bus_levels, tracks = prepared
-    with ExitStack() as stack:
-        processor = None
-        if "busGainPlan" in tap:
-            prepare = prepare_gain_plan_stream(library, tap["busGainPlan"])
-            processor = stack.enter_context(prepare(sample_rate_hz=rate, max_block_frames=block_frames,
-                                                    channels=channels))
-        streams = [stack.enter_context(closing(gain_audio_blocks(
-            library, report["gainPlan"], start, contributions, levels))) for report, contributions, levels in tracks]
-        for index, aligned in enumerate(zip(*streams, strict=True)):
-            mixed = [fsum(values) for values in zip(*aligned, strict=True)]
-            if processor is not None:
-                mixed = array("f", mixed)
-                processor.process(mixed)
-            if bus_levels is not None:
-                mixed = apply_channel_levels(mixed, channels, start + index * block_frames, bus_levels)
-            yield mixed
+    tap, (rate, channels, start, _), _, tracks = prepared
+    processor = None
+    if "busGainPlan" in tap:
+        prepare = prepare_gain_plan_stream(library, tap["busGainPlan"])
+        processor = stack.enter_context(prepare(sample_rate_hz=rate, max_block_frames=block_frames,
+                                                channels=channels))
+    streams = [stack.enter_context(closing(gain_audio_blocks(
+        library, report["gainPlan"], start, contributions, levels))) for report, contributions, levels in tracks]
+    return streams, processor
+
+
+def mix_aligned_blocks(blocks):
+    return blocks[0] if len(blocks) == 1 else [fsum(values) for values in zip(*blocks, strict=True)]
 
 
 def prepare_master_levels(project, buses, source_ticks):
@@ -634,11 +636,22 @@ def write_bus_outputs(library, destination, buses, master_levels=None):
     rate, channels, start, end = buses[0][1]
     with new_pcm24_wav(destination, channels=channels, rate=rate, frames=end - start) as output:
         with ExitStack() as stack:
-            streams = [stack.enter_context(closing(bus_audio_blocks(library, bus, DEFAULT_BLOCK_FRAMES))) for bus in buses]
-            for index, aligned in enumerate(zip(*streams, strict=True)):
-                mixed = aligned[0] if len(aligned) == 1 else [fsum(values) for values in zip(*aligned, strict=True)]
+            sessions = [open_bus_streams(stack, library, bus, DEFAULT_BLOCK_FRAMES) for bus in buses]
+            for frame in range(start, end, DEFAULT_BLOCK_FRAMES):
+                outputs = {}
+                for (tap, _, bus_levels, _), (streams, processor) in zip(buses, sessions, strict=True):
+                    blocks = [next(stream) for stream in streams]
+                    blocks.extend(outputs.pop(child) for child in tap.get("upstreamBusIds", []))
+                    mixed = mix_aligned_blocks(blocks)
+                    if processor is not None:
+                        mixed = array("f", mixed)
+                        processor.process(mixed)
+                    if bus_levels is not None:
+                        mixed = apply_channel_levels(mixed, channels, frame, bus_levels)
+                    outputs[tap["targetChannelId"]] = mixed
+                mixed = mix_aligned_blocks(list(outputs.values()))
                 if master_levels is not None:
-                    mixed = apply_channel_levels(mixed, channels, start + index * DEFAULT_BLOCK_FRAMES, master_levels)
+                    mixed = apply_channel_levels(mixed, channels, frame, master_levels)
                 write_pcm24_samples(output, mixed)
     return {"timelineStartFrame": start, "timelineEndFrame": end,
             "audioResult": {"sampleRateHz": rate, "channels": channels, "sampleBits": 24, "outputFrames": end - start}}
@@ -659,21 +672,52 @@ def render_master_mix(archive, sources, direct_sources, gain_lanes, library, des
         for bus_id, channel_id, lane_id in selections:
             group = source_buses.setdefault(bus_id, {"sources": [], "direct_sources": []})
             group[route].append((channel_id, lane_id))
-    bus_gains = dict(gain_lanes)
-    if len(bus_gains) != len(gain_lanes) or bus_gains.keys() - source_buses.keys():
-        raise ValueError("Select at most one gain lane for each included Bus.")
     project = open_gain_project(archive)
+    production = read_gain_document(project, "productionSession")
+    master = only([row for row in production["channels"] if row["kind"] == "master"], "saved master channel")
+    channels = {channel["id"]: channel for channel in production["channels"] if channel["kind"] == "bus"}
+    children = {}
+    roots = set()
+    for source in source_buses:
+        bus_id = source
+        while bus_id not in children:
+            if bus_id not in channels:
+                raise ValueError("Every selected Bus must reach the master through saved Bus outputs.")
+            children[bus_id] = []
+            output_id = channels[bus_id].get("outputChannelId")
+            if output_id == master["id"]:
+                roots.add(bus_id)
+                break
+            bus_id = output_id
+    for child in children:
+        if child not in roots:
+            children[channels[child]["outputChannelId"]].append(child)
+    try:
+        order = tuple(TopologicalSorter(children).static_order())
+    except CycleError as error:
+        raise ValueError("Selected Bus outputs contain a cycle.") from error
+    bus_gains = dict(gain_lanes)
+    if len(bus_gains) != len(gain_lanes) or bus_gains.keys() - children.keys():
+        raise ValueError("Select at most one gain lane for each included Bus.")
     remaining_bytes = LIMITS.max_expanded_bytes
-    buses = []
-    for bus_id, group in source_buses.items():
+    buses = {}
+    grid = None
+    for bus_id in order:
+        group = source_buses.get(bus_id, {"sources": (), "direct_sources": ()})
         bus, remaining_bytes = prepare_bus_mix(project, bus_id, **group, source_ticks=source_ticks,
                                                remaining_bytes=remaining_bytes, post_fader=True,
+                                               upstream_grid=grid if children[bus_id] else None,
                                                bus_gain_lane=bus_gains.get(bus_id))
-        if buses and bus[1] != buses[0][1]:
+        if grid is not None and bus[1] != grid:
             raise ValueError("All Buses must share the same Score frame grid and channel width.")
-        buses.append(bus)
-    master_levels, master_report = prepare_master_levels(project, buses, source_ticks)
-    return master_report | {"buses": [bus[0] for bus in buses]} | write_bus_outputs(library, destination, buses, master_levels)
+        grid = bus[1]
+        if children[bus_id]:
+            bus[0]["upstreamBusIds"] = children[bus_id]
+        buses[bus_id] = bus
+    master_levels, master_report = prepare_master_levels(project, [buses[bus_id] for bus_id in order if bus_id in roots],
+                                                         source_ticks)
+    prepared = list(buses.values())
+    return master_report | {"buses": [bus[0] for bus in prepared]} | write_bus_outputs(library, destination, prepared, master_levels)
 
 
 def main():

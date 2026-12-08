@@ -1,4 +1,8 @@
 {
+  "Nested Bus example": "Ejemplo con buses anidados",
+  "The grouped master preview can follow saved Bus-to-Bus outputs. The parent sums the child output with any selected local routes, then processes the sum through its own device and mixer. Only explicitly selected Audio Track routes contribute.": "La escucha agrupada del máster puede seguir las salidas guardadas entre buses. El bus padre suma la salida del hijo con las entradas locales seleccionadas y procesa la suma con su dispositivo y mezclador. Solo contribuyen las rutas de pista seleccionadas explícitamente.",
+  "保存済みの出力経路をたどり、子バスの出力と親バスに直接入る信号を合算する。親バスのデバイスとフェーダーを合算信号に適用してからマスターへ送る。": "La escucha sigue las salidas guardadas y suma la salida del bus hijo con la entrada local del padre. El dispositivo y fader del padre procesan la suma antes del máster.",
+  "子バスの出力を親バスで受けて試聴する": "Escuchar un bus hijo a través del padre",
   "The master preview can also combine multiple selected Buses that route directly to the same master. Each Bus keeps its own device and fader processing. The aligned Bus outputs are summed before the shared master controls and PCM conversion.": "La escucha puede combinar varios buses seleccionados que desembocan directamente en el mismo máster. Cada bus conserva su dispositivo y fader. Sus salidas se alinean y suman antes de aplicar los controles de máster y convertir a PCM.",
   "Two-Bus example": "Ejemplo con dos buses",
   "各バスの保存済みデバイスとフェーダーを個別に処理し、フレーム位置をそろえて合算してからマスター設定を適用する。": "Cada bus aplica su dispositivo y fader guardados. Las señales se alinean y suman antes de aplicar los controles de máster.",

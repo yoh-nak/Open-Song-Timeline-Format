@@ -689,6 +689,8 @@ Audio Region 示例先应用已保存的片段增益，再处理设备的增益�
 
 试听可合计直接连接到同一主控的多条选定总线。各总线分别应用自己的设备及推子，再将对齐的总线输出相加，最后应用主控设置并转换为 PCM。 [双总线示例](../../../../examples/sdk/portable-gain-master-two-buses.ostfp)
 
+分组主控试听可沿已保存的总线间输出路由。父总线将子总线输出与选定的本地路由相加，再经过自身设备和混音控制。只有明确选定的音频轨路由会参与。 [嵌套总线示例](../../../../examples/sdk/portable-gain-nested-buses.ostfp)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

@@ -640,6 +640,7 @@ flowchart LR
     mix -.-> fader
     fader --> master["マスターの音量 · 左右バランス · ミュート"] --> masterWav["マスター出力のWAV"]
     second["2つ目のバスの出力"] --> master
+    second -.->|親バスへの保存済み経路| mix
 ```
 
 ```sh
@@ -662,6 +663,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-two-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav two-buses-master.wav
+```
+
+入れ子のサンプルでは、returnバスの保存済み出力先がcueバスです。マスター試聴はその経路をたどり、cueバスに直接入る選択済みの信号と合算してから、cueバスのデバイスとフェーダーを適用します。 [親子バスのサンプル](../examples/sdk/portable-gain-nested-buses.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-nested-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav nested-buses-master.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

@@ -607,6 +607,7 @@ flowchart LR
     mix -.-> fader
     fader --> master["Nivel · balance · silencio del máster"] --> masterWav["WAV de la contribución al máster"]
     second["Salida del segundo bus"] --> master
+    second -.->|Ruta guardada al bus padre| mix
 ```
 
 ```sh
@@ -629,6 +630,12 @@ Para sumar dos buses, usa `--master-bus-source` o `--master-bus-direct-source` p
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-two-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav two-buses-master.wav
+```
+
+En el ejemplo anidado, la salida guardada del bus return alimenta el bus cue. La escucha sigue esa ruta, suma la entrada local seleccionada del bus cue y aplica su dispositivo y fader antes de llegar al máster. [Ejemplo con buses anidados](../examples/sdk/portable-gain-nested-buses.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-nested-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav nested-buses-master.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

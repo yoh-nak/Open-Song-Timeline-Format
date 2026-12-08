@@ -1,4 +1,6 @@
 {
+  "Nested Bus example": "親子バスのサンプル",
+  "The grouped master preview can follow saved Bus-to-Bus outputs. The parent sums the child output with any selected local routes, then processes the sum through its own device and mixer. Only explicitly selected Audio Track routes contribute.": "複数バスを選ぶマスター試聴では、バス間の保存済み出力先をたどれる。親バスは子バスの出力と選択済みのローカル入力を合算し、自身のデバイスとミキサーで処理する。オーディオトラックからの入力は明示的に選択した経路に限る。",
   "The master preview can also combine multiple selected Buses that route directly to the same master. Each Bus keeps its own device and fader processing. The aligned Bus outputs are summed before the shared master controls and PCM conversion.": "同じマスターに直接接続する複数のバスを選んで試聴できる。バスごとにデバイスとフェーダーを適用し、出力のフレーム位置をそろえて合算してからマスター設定とPCM変換を適用する。",
   "Two-Bus example": "2つのバスのサンプル",
   "Master output example": "マスター出力のサンプル",

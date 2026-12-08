@@ -607,6 +607,7 @@ flowchart LR
     mix -.-> fader
     fader --> master["主控增益 · 平衡 · 静音"] --> masterWav["主控贡献 WAV"]
     second["第二条总线的输出"] --> master
+    second -.->|已保存的父总线路由| mix
 ```
 
 ```sh
@@ -629,6 +630,12 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-bus-master.
 
 ```sh
 python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-master-two-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav two-buses-master.wav
+```
+
+在嵌套示例中，return 总线通过已保存的输出送入 cue 总线。主控试听沿这条路由，把子总线的输出与 cue 总线选定的本地输入相加，再应用 cue 总线设备和推子，最后送入主控。 [嵌套总线示例](../examples/sdk/portable-gain-nested-buses.ostfp)
+
+```sh
+python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-nested-buses.ostfp --master-bus-direct-source cue-bus recording-track lead-gain-envelope --master-bus-source return-bus other-track secondary-envelope --master-bus-gain-lane cue-bus cue-envelope --master-bus-gain-lane return-bus return-envelope --master-output --source-ticks 1 100 --library SHARED_LIBRARY --output-wav nested-buses-master.wav
 ```
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>

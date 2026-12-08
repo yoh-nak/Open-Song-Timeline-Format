@@ -1,4 +1,8 @@
 {
+  "Nested Bus example": "嵌套总线示例",
+  "The grouped master preview can follow saved Bus-to-Bus outputs. The parent sums the child output with any selected local routes, then processes the sum through its own device and mixer. Only explicitly selected Audio Track routes contribute.": "分组主控试听可沿已保存的总线间输出路由。父总线将子总线输出与选定的本地路由相加，再经过自身设备和混音控制。只有明确选定的音频轨路由会参与。",
+  "保存済みの出力経路をたどり、子バスの出力と親バスに直接入る信号を合算する。親バスのデバイスとフェーダーを合算信号に適用してからマスターへ送る。": "试听沿已保存的输出路由，将子总线输出与父总线的本地信号相加。父总线设备和推子处理合计信号后再送入主控。",
+  "子バスの出力を親バスで受けて試聴する": "通过父总线试听子总线",
   "The master preview can also combine multiple selected Buses that route directly to the same master. Each Bus keeps its own device and fader processing. The aligned Bus outputs are summed before the shared master controls and PCM conversion.": "试听可合计直接连接到同一主控的多条选定总线。各总线分别应用自己的设备及推子，再将对齐的总线输出相加，最后应用主控设置并转换为 PCM。",
   "Two-Bus example": "双总线示例",
   "各バスの保存済みデバイスとフェーダーを個別に処理し、フレーム位置をそろえて合算してからマスター設定を適用する。": "各总线先应用已保存的设备和推子，再对齐帧位置并相加，最后应用主控设置。",

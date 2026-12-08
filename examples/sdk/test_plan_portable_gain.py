@@ -30,7 +30,8 @@ def encode(value):
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
                  automate_track=False, send_preview=False, multi_source=False, automate_bus=False, bus_device=False,
-                 direct_bus=False, automate_master=False, nested_bus=False, second_master_bus=False):
+                 direct_bus=False, automate_master=False, nested_bus=False, second_master_bus=False,
+                 return_to_cue=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -223,6 +224,9 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
         manifest.update(projectId="portable-gain-master-two-buses", title="Sum two processed Buses at a shared master")
         production["channels"].append(bus | {"id": "return-bus", "deviceIds": ["return-gain"],
                                              "gainDb": -6.020599913279624, "pan": -0.25, "mute": False})
+        if return_to_cue:
+            manifest.update(projectId="portable-gain-nested-buses", title="Route a processed return Bus through a parent Bus")
+            production["channels"][-1]["outputChannelId"] = "cue-bus"
         secondary["sends"].append({"id": "secondary-return", "targetChannelId": "return-bus", "gainDb": 0,
                                    "preFader": True, "enabled": True})
         production["devices"].append(production["devices"][0] | {"id": "return-gain", "portableDspGraphId": "return-stage"})
@@ -1077,6 +1081,40 @@ def check_multi_source_bus(library, directory, lane):
                              "--output-wav", rejected], capture_output=True, timeout=40)
     assert result.returncode and b"one gain lane for each included Bus" in result.stderr and not rejected.exists(), result
     print("Two processed Buses matched 4275 master frames and produced identical WAVs in either selection order.")
+
+    nested_buses = HERE / "portable-gain-nested-buses.ostfp"
+    original = nested_buses.read_bytes()
+    assert original == make_fixture(**fixture_settings, second_master_bus=True, return_to_cue=True)
+    base = [nested_buses if argument == two_buses else argument for argument in base]
+    cue_local_wav = directory / "cue-local.wav"
+    subprocess.check_output([*base, "--bus-mix-id", "cue-bus", "--bus-source", "recording-track", lane,
+                             "--bus-direct-source", "recording-track", lane, "--bus-gain-lane", "cue-envelope",
+                             "--post-fader", "--output-wav", cue_local_wav], timeout=40)
+    local = pcm(cue_local_wav, 4275)
+    parent_options = ["--master-bus-gain-lane", "cue-bus", "cue-envelope"]
+    local_routes = ["--master-bus-source", "cue-bus", "recording-track", lane,
+                    "--master-bus-direct-source", "cue-bus", "recording-track", lane]
+    for include_local in (True, False):
+        nested_mix = directory / f"nested-master-{include_local}.wav"
+        report = json.loads(subprocess.check_output([*base, *(local_routes if include_local else []), *return_routes,
+                                                     *parent_options, "--master-output", "--output-wav", nested_mix], timeout=40))
+        child, parent = report["buses"]
+        assert (child["targetChannelId"], child["outputChannelId"]) == ("return-bus", "cue-bus")
+        assert parent["upstreamBusIds"] == ["return-bus"] and bool(parent["sources"]) == include_local
+        mixed = pcm(nested_mix, 4275)
+        for frame in range(54, 4329):
+            tick = Fraction(frame * 7, 375) if frame < 215 else 4 + Fraction(frame * 7 - 1500, 300)
+            progress = float(min(1, max(0, (tick - 2) / 4)))
+            master_gain = 0 if 5 <= tick < 99 else 2 ** (progress - 1)
+            parent_gain = (0.75 if frame < 215 else 0.25 if frame < 4158 else 1)
+            parent_gain *= 4 ** (progress - 1) if 2 <= tick < 7 or tick >= 96 else 0
+            pan = 0.5 - progress
+            i = 2 * (frame - 54)
+            for j, balance in enumerate((1 - max(0, pan), 1 + min(0, pan)), i):
+                parent_sample = return_samples[j] * parent_gain * balance + (local[j] if include_local else 0)
+                assert abs(mixed[j] - parent_sample * master_gain * balance) <= 2, frame
+    assert nested_buses.read_bytes() == original
+    print("The child Bus reached the master through its parent with and without explicitly selected parent inputs.")
 
 
 def check(library, inspector):

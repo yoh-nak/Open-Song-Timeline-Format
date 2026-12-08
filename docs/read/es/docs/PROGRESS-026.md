@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2569
+[Todos los registros](PROGRESS.md) · 2501–2570
+
+<a id="子バスの出力を親バスで受けて試聴する"></a>
+## Escuchar un bus hijo a través del padre
+
+La escucha sigue las salidas guardadas y suma la salida del bus hijo con la entrada local del padre. El dispositivo y fader del padre procesan la suma antes del máster. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="複数のバスを一つのマスターで試聴する"></a>
 ## Escuchar varios buses en un máster
