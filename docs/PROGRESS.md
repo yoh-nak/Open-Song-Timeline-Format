@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出用WAVと書き出し情報もオフラインで照合する
+
+サイドチェインのレポートをオフラインで照合する際、検出用WAVのサンプルレート・フレーム数・PCM形式と、書き出し結果の音声情報も確認するようにした。Windowsの実測で24-in-32 PCMの検出音を確認し、ハッシュを合わせた検出音でもサンプルレート、長さ、パディングの異常を拒否した。正式リリースは保留。
+
 ## 2種類のPCM24で複数区間の測定を配布試験に加える
 
 パックされたPCM24と24-in-32 PCMで同じ8,201フレームを処理し、4,100フレームの2区間と最後の1フレームをオフラインで照合する試験を追加した。Windowsの実測で出力WAVはバイト単位で一致し、RMSの改変と最後のフレームの欠落は拒否された。正式リリースは保留。

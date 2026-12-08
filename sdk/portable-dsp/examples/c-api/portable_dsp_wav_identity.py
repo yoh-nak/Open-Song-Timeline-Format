@@ -11,7 +11,7 @@ import re
 import stat
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks, _read_pcm_frame_bytes
 
 
 def audio_name(name):
@@ -132,7 +132,7 @@ def _check_level_field(row, field, expected, *, tolerance=0.0):
 
 
 def verify_sidechain_levels(report, directory, identities):
-    """Recompute the saved peak and RMS windows for the program and rendered WAV."""
+    """Verify stream accounting and recompute the saved peak and RMS windows."""
     comparison = report.get("comparison")
     if not isinstance(comparison, dict) or comparison.get("operation") != "comparePeaks" or (
         _comparison_integer(comparison, "resultVersion", 1) != 1
@@ -148,12 +148,36 @@ def verify_sidechain_levels(report, directory, identities):
         raise ValueError("The comparison windows do not cover the reported frame range.")
     before = directory / identities["program"]["name"]
     after = directory / identities["output"]["name"]
+    key = directory / identities["detector"]["name"]
     with (_open_pcm_wav(before, (2, 3, 4)) as (dry, dry_width, dry_channels, dry_rate),
-          _open_pcm_wav(after, (2, 3, 4)) as (wet, wet_width, wet_channels, wet_rate)):
+          _open_pcm_wav(after, (2, 3)) as (wet, wet_width, wet_channels, wet_rate),
+          _open_pcm_wav(key, (2, 3, 4)) as (detector, key_width, key_channels, key_rate)):
         if (channels, rate) != (dry_channels, dry_rate) or (channels, rate) != (wet_channels, wet_rate):
             raise ValueError("WAV channel count or rate does not match the comparison.")
         if start != 0 or frames != dry.getnframes() or frames != wet.getnframes():
             raise ValueError("The comparison must cover both saved WAVs in full.")
+        if detector.getnframes() != frames or key_rate != rate:
+            raise ValueError("The detector WAV must match the program's frame count and sample rate.")
+        if wet_width != min(dry_width, 3):
+            raise ValueError("The rendered WAV does not use the expected packed PCM width.")
+        audio = report.get("audioResult")
+        if not isinstance(audio, dict):
+            raise ValueError("Missing audioResult metadata.")
+        expected_audio = {
+            "sampleRateHz": rate, "channels": channels, "sourceFrames": frames, "outputFrames": frames,
+            "tailFrames": 0, "detectorChannels": key_channels, "detectorSampleBits": min(key_width, 3) * 8,
+            "sampleBits": 24 if wet_width == 3 else None,
+            "sourceContainerBits": 32 if dry_width == 4 else None,
+            "detectorContainerBits": 32 if key_width == 4 else None,
+        }
+        for field, value in expected_audio.items():
+            actual = audio.get(field)
+            if (value is None and field in audio) or (
+                value is not None and (type(actual) is not int or actual != value)
+            ):
+                raise ValueError(f"audioResult {field} does not match the saved WAVs.")
+        for _ in _read_pcm_frame_bytes(detector, frames, key_width, key_channels, DEFAULT_BLOCK_FRAMES):
+            pass
         for prefix, width in (("before", dry_width), ("after", wet_width)):
             # The inspector omits bit-depth metadata for a pair of PCM16 files.
             sample_bits = min(width, 3) * 8 if max(dry_width, wet_width) >= 3 else None

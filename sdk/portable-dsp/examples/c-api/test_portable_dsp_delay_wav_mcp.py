@@ -1725,6 +1725,11 @@ def check_saved_sidechain_report(report, directory, *, expected_levels=None):
     mismatched.write_text(json.dumps(report | {"comparison": partial}), encoding="utf-8")
     rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
     assert rejected.returncode == 1 and not rejected.stdout and b"cover both saved WAVs in full" in rejected.stderr
+    for field in ("outputFrames", "detectorSampleBits"):
+        wrong_audio = report["audioResult"] | {field: report["audioResult"][field] + 1}
+        mismatched.write_text(json.dumps(report | {"audioResult": wrong_audio}), encoding="utf-8")
+        rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
+        assert rejected.returncode == 1 and not rejected.stdout and f"audioResult {field}".encode() in rejected.stderr
 
 
 def check_compression_chain(command, directory):

@@ -1,4 +1,6 @@
 {
+  "検出用WAVと書き出し情報もオフラインで照合する": "Verificar sin conexión el WAV detector y los metadatos de salida",
+  "サイドチェインのレポートをオフラインで照合する際、検出用WAVのサンプルレート・フレーム数・PCM形式と、書き出し結果の音声情報も確認するようにした。Windowsの実測で24-in-32 PCMの検出音を確認し、ハッシュを合わせた検出音でもサンプルレート、長さ、パディングの異常を拒否した。正式リリースは保留。": "La comparación de cadena lateral sin conexión verifica la frecuencia de muestreo, el número de tramas y el formato PCM del WAV detector y comprueba los metadatos de salida. Una ejecución en Windows verificó un detector PCM de 24 bits en 32 y rechazó una frecuencia, longitud o relleno incorrectos aun cuando el hash coincidía con el informe. La publicación formal sigue en pausa.",
   "2種類のPCM24で複数区間の測定を配布試験に加える": "Probar varias ventanas de medición en los dos formatos PCM24",
   "パックされたPCM24と24-in-32 PCMで同じ8,201フレームを処理し、4,100フレームの2区間と最後の1フレームをオフラインで照合する試験を追加した。Windowsの実測で出力WAVはバイト単位で一致し、RMSの改変と最後のフレームの欠落は拒否された。正式リリースは保留。": "Se añadió una prueba de distribución que procesa las mismas 8.201 tramas de PCM24 empaquetado y PCM de 24 bits en 32, y verifica sin conexión dos ventanas de 4.100 tramas y la trama final. En Windows coincidieron todos los bytes de los WAV de salida. Se rechazaron el RMS modificado y la ausencia de la última trama. La publicación formal sigue en pausa.",
   "保存済みレポートのピークとRMSをオフラインで照合する": "Verificar sin conexión el pico y RMS de un informe guardado",

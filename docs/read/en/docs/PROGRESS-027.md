@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2618
+[All entries](PROGRESS.md) · 2601–2619
+
+<a id="検出用wavと書き出し情報もオフラインで照合する"></a>
+## Verify the detector WAV and render metadata offline
+
+Offline sidechain comparison now verifies the detector WAV's sample rate, frame count and PCM format and checks the render stream metadata. A Windows run verified a 24-in-32 PCM detector and rejected an incorrect rate, length or padding even when the detector hash matched the report. Formal release held.
 
 <a id="2種類のpcm24で複数区間の測定を配布試験に加える"></a>
 ## Test multiple measurement windows in both PCM24 layouts

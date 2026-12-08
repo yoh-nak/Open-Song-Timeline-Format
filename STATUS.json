@@ -1,4 +1,13 @@
 {
+  "portableDspOfflineSidechainStreamAccounting": {
+    "status": "detector-alignment-and-stream-metadata-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "aa0478bf6c4c0406dfffbf16bff9a244cb9ca98d",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
+    "verification": "The Windows installed MSVC compressor and independent inspector recorded a packed PCM24 program and a 24-in-32 PCM detector at 44.1 kHz. Offline replay verified the detector format and full frame accounting. It rejected a changed reported output frame count or detector precision. It also rejected a replacement detector with a wrong rate, truncated frame count or nonzero padding even after all detector fingerprints were updated. The previously downloaded Linux and Windows captures still matched.",
+    "pending": "Hosted checks for stream accounting and independent DAW testing are pending. Formal release held.",
+    "next": "Check hosted replay for the new detector-accounting checks and independently compare the macOS capture when the queued job completes."
+  },
   "portableDspPcm24SidechainReplayConformance": {
     "status": "multi-window-packed-and-extensible-pcm24-replay-tested-on-windows",
     "branch": "develop",
@@ -14,6 +23,7 @@
     "baseCommit": "64e4de5f93850aa0b027375ee3d2d720944a24f8",
     "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
     "verification": "The Windows native processor and inspector produced 44.1 kHz PCM16, packed PCM24 and 24-in-32 source comparisons over two full windows and a partial final window. The packed PCM24 case read 8201 frames, crossing the verifier's block size. Offline Python -S verified all windows and rejected an altered RMS delta for each format. The retained GitHub Linux and Windows captures still replay and agree. The saved-report test also rejected a shortened comparison that omitted the last frame.",
+    "hostedVerification": "Run 48041390185 completed the Windows WAV job 147391318651 and Linux standalone job 147391318705 successfully. Both reverified the saved measurements and uploaded the fixed and automated PCM16 captures.",
     "pending": "The macOS measurement in run 48038623847 was queued at this observation. Hosted coverage for the generalized replay and independent DAW testing remain pending. Formal release held.",
     "next": "Inspect the distribution workflow and run the level verifier against the macOS capture when available. Compare the hosted summaries across all three systems."
   },

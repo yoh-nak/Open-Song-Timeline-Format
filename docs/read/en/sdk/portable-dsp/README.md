@@ -1141,6 +1141,8 @@ python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
 
 Add `--verify-levels` to recompute the saved peak and RMS windows and their differences directly from the program and output WAVs. This works with PCM16, packed PCM24, and 24-in-32 PCM where the Python WAV reader supports it.
 
+The same check confirms that the detector matches the program's sample rate and frame count, that the output uses the expected packed PCM width, and that the reported stream metadata matches the files.
+
 The WAV distribution test replays 8,201 mono frames from both PCM24 source containers in two 4,100-frame windows and a one-frame tail. The rendered packed PCM24 must match byte for byte, and the verifier must reject a modified RMS or an omitted final frame.
 
 To reproduce the one-frame change with a known input, create a new fixture directory and measure its three-frame program against the mono detector. Frame 1 is the second frame. At that frame the left peak and RMS fall from 0.5 to 0.0625.

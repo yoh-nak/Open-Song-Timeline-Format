@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2618
+[Todos los registros](PROGRESS.md) · 2601–2619
+
+<a id="検出用wavと書き出し情報もオフラインで照合する"></a>
+## Verificar sin conexión el WAV detector y los metadatos de salida
+
+La comparación de cadena lateral sin conexión verifica la frecuencia de muestreo, el número de tramas y el formato PCM del WAV detector y comprueba los metadatos de salida. Una ejecución en Windows verificó un detector PCM de 24 bits en 32 y rechazó una frecuencia, longitud o relleno incorrectos aun cuando el hash coincidía con el informe. La publicación formal sigue en pausa.
 
 <a id="2種類のpcm24で複数区間の測定を配布試験に加える"></a>
 ## Probar varias ventanas de medición en los dos formatos PCM24
