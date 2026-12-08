@@ -676,6 +676,8 @@ Cada pista seleccionada incluye `clipSpans`. Para un clip incluido, `timelineFra
 
 El informe muestra `mutedTimelineFrameRanges` para los intervalos en que actúa el silencio de un canal, incluido el canal de origen de un envío prefader. `disabledTimelineFrameRanges` indica cuándo el propio envío está desactivado. Los intervalos empiezan en cero y excluyen el final, en la misma cuadrícula que `clipSpans`. Una ruta activa puede llevar silencio por huecos de clips, nivel cero o silencio en una etapa anterior.
 
+`possibleSources` cruza la cobertura de clips con los controles de silencio y activación en cada ruta. Cada fila muestra `channelPath` y, para un envío, `sendId`. Los intervalos semiabiertos de `timelineFrameRanges` indican cuándo puede llegar un clip al punto de escucha. Una lista vacía indica que esa ruta carece de fotogramas elegibles. Las muestras y la ganancia pueden producir silencio dentro de un intervalo elegible.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

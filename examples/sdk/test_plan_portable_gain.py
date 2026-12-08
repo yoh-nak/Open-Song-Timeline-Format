@@ -1336,6 +1336,11 @@ def check_multi_source_bus(library, directory, lane):
     assert [preflight[key] for key in ("timelineStartFrame", "timelineEndFrame")] == [54, 4329]
     assert preflight["masterMixer"]["mutedTimelineFrameRanges"] == [[258, 4286]]
     assert preflight["directSources"][0]["mutedTimelineFrameRanges"] == []
+    assert preflight["possibleSources"] == [
+        {"channelPath": ["other-track", "parallel-bus", "master"], "sendId": "parallel-send",
+         "timelineFrameRanges": [[54, 258], [4286, 4329]]},
+        {"channelPath": ["other-track", "master"], "timelineFrameRanges": [[54, 258], [4286, 4329]]},
+    ]
     direct_plan = json.loads(subprocess.check_output([*production_base, "-", "--audio-track-id", "other-track",
                                                       "--post-fader", "--check-mix"], timeout=40))
     assert direct_plan["plannedAudio"] == preflight["plannedAudio"] and direct_plan["tapPoint"] == "postFader"
@@ -1344,6 +1349,7 @@ def check_multi_source_bus(library, directory, lane):
     assert bus_plan["plannedAudio"] == preflight["plannedAudio"] and bus_plan["tapPoint"] == "busOutput"
     assert preflight["directSources"][0]["clipSpans"] == bus_plan["sources"][0]["clipSpans"] == direct_plan["clipSpans"]
     assert direct_plan["uncoveredTimelineFrameRanges"] == [[429, 3986]]
+    assert direct_plan["possibleSources"] == [{"channelPath": ["other-track"], "timelineFrameRanges": [[54, 429], [3986, 4329]]}]
     assert direct_plan["clipSpans"] == [
         {"audioRegionId": "other-track-clip", "sourceAssetId": "recording", "state": "included",
          "timelineFrameRange": [54, 429], "wavFrameRange": [3, 378], "firstWavFramePosition": "24/7", "sourceSampleBits": 16},
@@ -1373,10 +1379,22 @@ def check_multi_source_bus(library, directory, lane):
         ("cue-post", [[54, 108], [343, 386]], []),
         ("cue-off", [[54, 108], [343, 386]], [[54, 4329]]),
     ]
+    assert [(row["channelPath"], row.get("sendId"), row["timelineFrameRanges"]) for row in plan["possibleSources"]] == [
+        (["recording-track", "cue-bus", "master"], "cue-pre", [[161, 258]]),
+        (["recording-track", "cue-bus", "master"], "cue-post", [[108, 258]]),
+        (["recording-track", "cue-bus", "master"], "cue-off", []),
+        (["recording-track", "cue-bus", "master"], None, [[108, 258]]),
+    ]
+    nested_plan = json.loads(subprocess.check_output([sys.executable, script, nested_buses, "--source-ticks", "1", "100",
+                                                       *return_routes, *parent_options, "--master-output", "--library", library,
+                                                       "--check-mix"], timeout=40))
+    assert nested_plan["possibleSources"] == [{"channelPath": ["other-track", "return-bus", "cue-bus", "master"],
+                                                "sendId": "secondary-return", "timelineFrameRanges": [[108, 258], [4286, 4329]]}]
     short = json.loads(subprocess.check_output([*processed_project[:-2], "3", "8", *processed_route, *sends,
                                                 "--library", library, "--check-mix"], timeout=40))
     assert short["masterMixer"]["mutedTimelineFrameRanges"] == [[258, 386]]
     assert short["sources"][0]["sends"][0]["disabledTimelineFrameRanges"] == [[258, 300]]
+    assert short["possibleSources"][0]["timelineFrameRanges"] == [[161, 258]]
     for arguments, message in (
         ([*processed_project, *processed_route, "--check-mix"], b"--library is required"),
         ([*processed_project, *processed_route, "--check-mix", "--library", str(directory / "missing.dll")], b"missing.dll"),
@@ -1389,7 +1407,7 @@ def check_multi_source_bus(library, directory, lane):
         result = subprocess.run(arguments, capture_output=True, timeout=40)
         assert result.returncode and message in result.stderr and not rejected.exists(), result
     assert production_only.read_bytes() == original
-    print("Mixer preflight matched clip ranges and saved Track, Send, Bus and Master mute windows without writing audio.")
+    print("Mixer preflight matched possible source ranges through direct, Send and nested Bus paths without writing audio.")
 
 
 def check(library, inspector):

@@ -535,6 +535,47 @@ def uncovered_frame_ranges(start, end, spans):
     return gaps
 
 
+def possible_track_sources(track, mixer_path):
+    branches = list(track.get("sends", []))
+    if "directOutput" in track:
+        branches.append(track["directOutput"])
+    if not branches:
+        branches.append(track)
+    downstream_mutes = [span for stage in mixer_path for span in stage.get("mutedTimelineFrameRanges", [])]
+    rows = []
+    for branch in branches:
+        path = [track["channelId"], *(stage["channelId"] for stage in mixer_path)]
+        if not mixer_path and "targetChannelId" in track:
+            path.append(track["targetChannelId"])
+        blocked = [*track["uncoveredTimelineFrameRanges"], *downstream_mutes,
+                   *branch.get("mutedTimelineFrameRanges", []), *branch.get("disabledTimelineFrameRanges", [])]
+        row = {"channelPath": path, "timelineFrameRanges": uncovered_frame_ranges(
+            track["timelineStartFrame"], track["timelineEndFrame"], blocked)}
+        if "sendId" in branch:
+            row["sendId"] = branch["sendId"]
+        rows.append(row)
+    return rows
+
+
+def possible_mixer_sources(report):
+    if "clipSpans" in report:
+        return possible_track_sources(report, [])
+    mixer_paths = {}
+    master_path = []
+    if "masterChannelId" in report:
+        master_id = report["masterChannelId"]
+        master_path = [report["masterMixer"] | {"channelId": master_id}]
+        mixer_paths[master_id] = master_path
+    buses = report.get("buses", [report] if "sources" in report else [])
+    for bus in reversed(buses):
+        bus_id = bus["targetChannelId"]
+        mixer_paths[bus_id] = [bus | {"channelId": bus_id}, *mixer_paths.get(bus.get("outputChannelId"), [])]
+    sources = [row for bus in buses for track in bus["sources"]
+               for row in possible_track_sources(track, mixer_paths[bus["targetChannelId"]])]
+    sources.extend(row for track in report.get("directSources", []) for row in possible_track_sources(track, master_path))
+    return sources
+
+
 def prepare_audio_track_gain(project, lane_id, channel_id, source_ticks, *, post_fader=False, send_id=None,
                              send_bus_id=None, direct_bus_id=None, max_input_bytes=LIMITS.max_expanded_bytes,
                              native_rate=None, report_spans=False):
@@ -1094,6 +1135,7 @@ def main():
             result = prepare_gain_plan(archive, args.lane_id, *args.source_ticks, track_id=args.track_id)
         if args.check_mix:
             result["preflight"]["sourceTicks"] = args.source_ticks
+            result["possibleSources"] = possible_mixer_sources(result)
     except (OSError, ValueError, SdkError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, allow_nan=False))

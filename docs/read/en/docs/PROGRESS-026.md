@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2578
+[All entries](PROGRESS.md) · 2501–2579
+
+<a id="経路ごとにクリップの信号が届き得る区間を確認する"></a>
+## Inspect possible clip contribution ranges by route
+
+The preview combines clip placement, mutes along the route and Send enable state to report where the signal can reach the selected tap. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="試聴前にミュートとセンド無効の区間を確認する"></a>
 ## Inspect mute and disabled Send intervals before previewing

@@ -707,6 +707,8 @@ La comprobación previa informa por clip de los intervalos de la línea de tiemp
 
 Para las etapas seleccionadas, la comprobación informa cuándo actúa el silencio de canal y cuándo un envío está desactivado. Ambos informes usan la automatización escalonada del render y la misma cuadrícula que los clips. [Guía de escucha del mezclador](../../../MUSIC_GENERATION_ENGINE.es.md#mix-sends-from-multiple-audio-tracks)
 
+La comprobación cruza los clips y controles de ruta para mostrar posibles intervalos de contribución en la pista, bus o máster seleccionado. Cada fila conserva la ruta y el ID del envío si corresponde. El nivel depende del PCM y de la ganancia. [Guía de escucha del mezclador](../../../MUSIC_GENERATION_ENGINE.es.md#mix-sends-from-multiple-audio-tracks)
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

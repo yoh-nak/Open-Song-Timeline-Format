@@ -707,6 +707,8 @@ Audio Region 示例先应用已保存的片段增益，再处理设备的增益�
 
 同一事前检查还报告选定混音级的通道静音区间与发送关闭区间。两者使用与渲染相同的阶跃自动化，并与片段范围共用时间线帧网格。 [混音试听指南](../../../MUSIC_GENERATION_ENGINE.zh.md#mix-sends-from-multiple-audio-tracks)
 
+事前检查将片段覆盖区间与路由控制合并，返回所选轨道、总线或主控试听点的可能输入区间。每行保留通道路径和相关发送 ID。实际电平仍取决于 PCM 与增益。 [混音试听指南](../../../MUSIC_GENERATION_ENGINE.zh.md#mix-sends-from-multiple-audio-tracks)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

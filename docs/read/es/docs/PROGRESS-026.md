@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2578
+[Todos los registros](PROGRESS.md) · 2501–2579
+
+<a id="経路ごとにクリップの信号が届き得る区間を確認する"></a>
+## Consultar los intervalos de contribución por ruta
+
+La escucha combina la colocación de clips, el silencio a lo largo de la ruta y la activación de envíos para mostrar cuándo puede llegar la señal al punto seleccionado. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="試聴前にミュートとセンド無効の区間を確認する"></a>
 ## Consultar silencio y envíos desactivados antes de escuchar

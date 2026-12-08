@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewPossibleSources": {
+    "status": "preflight-source-eligibility-along-selected-routes-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "c602bd8a13e9f1733c8ffb1e071690ae07ccf3a0",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "Windows preflight combined clip coverage, Track and Bus mute, Master mute, and Send enable gates. The saved pre-fader Send reached the selected master tap during frames [161, 258), the post-fader Send and direct route during [108, 258), and the disabled Send had no eligible frames. Tests cover a direct master route, a nested Bus, and a truncated selection. Reader editions regenerated with zero missing translations.",
+    "priorCI": "Run 47996983771 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. Possible source ranges describe route eligibility; signal level and waveform content are not evaluated in preflight. Formal release held.",
+    "next": "Add a streaming output measurement to the mixer example so users can compare possible source ranges with observed PCM peaks and silence without rescanning the saved WAV."
+  },
   "savedMixerPreviewMuteSpans": {
     "status": "preflight-route-mute-and-send-enable-spans-verified-on-windows",
     "branch": "develop",

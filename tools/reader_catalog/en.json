@@ -1,4 +1,6 @@
 {
+  "クリップの配置と経路全体のミュート、センド有効状態を合わせ、選択した出力点まで信号を通せるフレーム区間を返す。": "The preview combines clip placement, mutes along the route and Send enable state to report where the signal can reach the selected tap.",
+  "経路ごとにクリップの信号が届き得る区間を確認する": "Inspect possible clip contribution ranges by route",
   "トラック、バス、マスターのミュートと、センド自体が無効な区間を、クリップ配置と同じフレーム位置で別々に確認できる。": "Track, Bus and Master mute ranges and disabled Send ranges can be inspected separately on the same frame grid as clip placement.",
   "試聴前にミュートとセンド無効の区間を確認する": "Inspect mute and disabled Send intervals before previewing",
   "事前検証でクリップの配置とWAVの読み取り範囲を確認する": "Inspect clip placement and source WAV reads in preflight",

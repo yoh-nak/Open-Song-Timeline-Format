@@ -699,6 +699,8 @@ Each selected track reports `clipSpans`. For an included clip, `timelineFrameRan
 
 The report also shows `mutedTimelineFrameRanges` where a selected channel mute applies, including the source channel of a pre-fader Send. A Send’s `disabledTimelineFrameRanges` shows when its own enable control is off. These are separate zero-based, half-open ranges on the same frame grid as `clipSpans`. An open route can still carry silence from a clip gap, zero level or an upstream stage.
 
+`possibleSources` combines each track’s clip coverage with the mute and Send enable controls along its selected path. Each row identifies the route with `channelPath` and, for Sends, `sendId`. Its half-open `timelineFrameRanges` show where those controls allow a prepared clip to reach the selected tap. An empty range list means the route has no eligible frames. The intervals express routing eligibility. Audio samples and gain can still yield silence within an eligible interval.
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

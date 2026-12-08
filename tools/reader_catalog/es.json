@@ -1,4 +1,7 @@
 {
+  "Mix preflight combines clip coverage and route controls into possible source ranges at the selected Track, Bus or Master tap. Each row retains the selected channel path and any Send ID. Signal level still depends on the PCM and gain.": "La comprobación cruza los clips y controles de ruta para mostrar posibles intervalos de contribución en la pista, bus o máster seleccionado. Cada fila conserva la ruta y el ID del envío si corresponde. El nivel depende del PCM y de la ganancia.",
+  "クリップの配置と経路全体のミュート、センド有効状態を合わせ、選択した出力点まで信号を通せるフレーム区間を返す。": "La escucha combina la colocación de clips, el silencio a lo largo de la ruta y la activación de envíos para mostrar cuándo puede llegar la señal al punto seleccionado.",
+  "経路ごとにクリップの信号が届き得る区間を確認する": "Consultar los intervalos de contribución por ruta",
   "For selected mixer stages the same preflight reports frame ranges where channel mute applies and where a Send is disabled. Both reports use the render's step automation and share the timeline frame grid with the clip spans.": "Para las etapas seleccionadas, la comprobación informa cuándo actúa el silencio de canal y cuándo un envío está desactivado. Ambos informes usan la automatización escalonada del render y la misma cuadrícula que los clips.",
   "トラック、バス、マスターのミュートと、センド自体が無効な区間を、クリップ配置と同じフレーム位置で別々に確認できる。": "Los intervalos de silencio de pista, bus y máster y los de envíos desactivados pueden consultarse por separado en la misma cuadrícula que los clips.",
   "試聴前にミュートとセンド無効の区間を確認する": "Consultar silencio y envíos desactivados antes de escuchar",

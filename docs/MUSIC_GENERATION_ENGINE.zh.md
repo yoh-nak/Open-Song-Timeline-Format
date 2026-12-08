@@ -676,6 +676,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 `mutedTimelineFrameRanges` 标记所选路由受到通道静音影响的区间，包括推子前发送的源通道。`disabledTimelineFrameRanges` 标记发送本身关闭的区间。两者与 `clipSpans` 使用同一帧网格，从零计数且不含结束帧。已开启的路由仍可能因片段空隙、电平为零或上游静音而没有声音。
 
+`possibleSources` 将片段覆盖区间与所选路径上的静音和发送开关合并。`channelPath` 标识路由，发送还带有 `sendId`。`timelineFrameRanges` 给出片段可能到达所选试听点的半开区间。空列表表示此路由没有符合条件的帧。符合条件的区间仍可能因采样内容或增益而无声。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

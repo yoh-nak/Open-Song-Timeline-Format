@@ -1,4 +1,7 @@
 {
+  "Mix preflight combines clip coverage and route controls into possible source ranges at the selected Track, Bus or Master tap. Each row retains the selected channel path and any Send ID. Signal level still depends on the PCM and gain.": "事前检查将片段覆盖区间与路由控制合并，返回所选轨道、总线或主控试听点的可能输入区间。每行保留通道路径和相关发送 ID。实际电平仍取决于 PCM 与增益。",
+  "クリップの配置と経路全体のミュート、センド有効状態を合わせ、選択した出力点まで信号を通せるフレーム区間を返す。": "试听结合片段位置、沿途静音和发送启用状态，报告信号可能到达所选试听点的帧区间。",
+  "経路ごとにクリップの信号が届き得る区間を確認する": "按路由检查片段可能到达的区间",
   "For selected mixer stages the same preflight reports frame ranges where channel mute applies and where a Send is disabled. Both reports use the render's step automation and share the timeline frame grid with the clip spans.": "同一事前检查还报告选定混音级的通道静音区间与发送关闭区间。两者使用与渲染相同的阶跃自动化，并与片段范围共用时间线帧网格。",
   "トラック、バス、マスターのミュートと、センド自体が無効な区間を、クリップ配置と同じフレーム位置で別々に確認できる。": "可在片段使用的同一帧网格上分别查看轨道、总线、主控静音区间和发送关闭区间。",
   "試聴前にミュートとセンド無効の区間を確認する": "试听前检查静音和发送关闭区间",

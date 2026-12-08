@@ -709,6 +709,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 選択した経路にチャンネルのミュートが効く区間は `mutedTimelineFrameRanges` に載ります。プリフェーダーのセンドにも送信元トラックのミュートが反映されます。センド自体が無効な区間は `disabledTimelineFrameRanges` で確認できます。いずれも `clipSpans` と同じ0始まりで、終端を含みません。有効な経路でも、クリップの空白、音量ゼロ、上流のミュートによって無音になる場合があります。
 
+`possibleSources` は、クリップが入っている区間に、選択した経路のミュートとセンド有効状態を重ねた結果です。`channelPath` で経路を、センドの場合は `sendId` で識別します。`timelineFrameRanges` は、その経路で選択した出力点までクリップが届き得る範囲で、終端を含みません。空の配列は有効な区間がない経路を示します。区間内の実際の音量は素材やゲインにも依存します。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する
