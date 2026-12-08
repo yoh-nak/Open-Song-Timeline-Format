@@ -429,6 +429,16 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf
 
 ![スコア上の位置を指定してフィルターの効果を比較する](images/phrase-mixed-meter-cutoffs.svg)
 
+<a id="save-the-filtered-audition-as-a-wav"></a>
+
+#### ローパス処理後の試聴をWAVに保存する
+
+同じ `cutoffs.json` を使い、新しいWAVのパスを指定します。指定したビット深度で処理後のPCMを保存し、既存ファイルは上書きしません。JSONには保存したWAVのファイル名と、フレームに変換した `lowPassPlan` が入ります。レンダー前に選択範囲、WAV形式、フレームを確認する場合は `--describe-output` を付けます。
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf mixed-meter-filtered.wav --source-ticks 0 7680 --drum-cues --sample-bits 24 --low-pass-plan cutoffs.json
+```
+
 参考試験では、Tick 1440からの6/8の抜粋でテンポを120 BPMから90 BPMに変えます。48 kHzでは、Tick 1799、1800、1801が、それぞれフレーム17950、18000、18067に対応します。このフレーム番号を直接指定した処理と、実測レベルおよびピーク位置が一致します。3回の変更を1フレームずつ遅らせると、テンポ境界付近のRMSに差が出ます。
 
 既定では `lead`、`bass`、`drums` のトラックを使います。`lead-1` などの既定クリップが有効で空かつ対象小節全体を覆う場合は、そのクリップを選びます。既定クリップを使えない場合は、同じトラックで条件を満たす候補が1つの場合に選びます。候補が複数なら、選択先を一意にしてから実行します。対象小節の同じトラックに既存ノートがあると生成は停止します。選んだクリップが小節の120ティック前から始まる場合、最初の生成ノートはクリップ内の120ティック目に入ります。

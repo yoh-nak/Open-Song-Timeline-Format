@@ -1,4 +1,6 @@
 {
+  "スコアで指定したローパス処理をWAVに保存する": "Save a low-pass audition scheduled on the Score as WAV",
+  "計測に使った変更予定をそのまま使い、処理後の試聴を新しいPCM16またはPCM24のWAVに保存できる。保存前に計画を確認でき、同名のWAVを保護する。": "The measurement plan can also save the filtered audition to a new PCM16 or PCM24 WAV. The client can describe the plan before rendering and protects an existing WAV at the destination.",
   "120 BPMから90 BPMへ切り替わる前後の3か所でローパスを変更した。スコア上のTickで指定した結果と、音声フレームを直接指定した結果の実測値が90窓で一致した。各変更を1フレーム遅らせると、テンポ境界付近のRMSに差が出ることも確認した。": "Compare cutoff timing on both sides of a tempo change",
   "テンポ変更を挟むカットオフの適用位置を照合する": "The audition changes the low-pass cutoff at three positions around a switch from 120 to 90 BPM. Measurements for the Score-tick plan match the explicit audio-frame plan across 90 windows. Delaying each change by one frame changes the RMS near the tempo boundary.",
   "スコア上のカットオフ変更を試聴の計測図に重ねる": "Show Score-scheduled cutoff changes on the audition plot",

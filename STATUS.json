@@ -1,4 +1,14 @@
 {
+  "scoreCutoffPlanWavExport": {
+    "status": "score-tick-filtered-pcm16-and-pcm24-export-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "579ca3ce057aab6dd0a5f576cab39a2bb9f573d9",
+    "source": ["examples/sdk/render-phrase-excerpt-mcp.py", "examples/sdk/test_render_phrase_excerpt_mcp.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows exported the 90000-frame PCM16 tempo-change audition and matched its explicit frame-plan WAV byte for byte. Describe reported the resolved plan without writing audio. An existing WAV and a JSON plan sharing its basename were preserved, and an exclusive-end change produced no output. The focused mixed-meter run exported 411429 PCM24 frames from an OSTFP and matched measured RMS and peak frames from the equivalent Core audition. The full reader link audit and scoped four-language generation checks passed, excluding the untracked discovery review draft. Prior GitHub run 47961512431 passed standalone, Windows WAV, and full Ubuntu and Windows distribution jobs.",
+    "regressionVerification": "The full Windows Phrase audition reference suite passed. The current OSTFP export assertion was also exercised in a focused rerun.",
+    "pending": "Hosted checks for this WAV export and the previous macOS jobs are pending. Formal release held.",
+    "next": "Check the hosted WAV matrix. Then verify the Score-tick export on a legacy C ABI lacking cutoff retuning and assess explicit capability reporting for the save and describe paths."
+  },
   "scoreCutoffPlanTempoBoundaryEvidence": {
     "status": "score-tick-time-and-one-frame-counterexample-verified-on-windows",
     "branch": "develop",

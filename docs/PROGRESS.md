@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## スコアで指定したローパス処理をWAVに保存する
+
+計測に使った変更予定をそのまま使い、処理後の試聴を新しいPCM16またはPCM24のWAVに保存できる。保存前に計画を確認でき、同名のWAVを保護する。
+
 ## テンポ変更を挟むカットオフの適用位置を照合する
 
 120 BPMから90 BPMへ切り替わる前後の3か所でローパスを変更した。スコア上のTickで指定した結果と、音声フレームを直接指定した結果の実測値が90窓で一致した。各変更を1フレーム遅らせると、テンポ境界付近のRMSに差が出ることも確認した。

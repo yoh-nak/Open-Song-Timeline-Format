@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2539
+[Todos los registros](PROGRESS.md) · 2501–2540
+
+<a id="スコアで指定したローパス処理をwavに保存する"></a>
+## Guardar en WAV una audición con el paso bajo programado en la partitura
+
+El mismo plan de medición permite guardar la audición filtrada en un WAV PCM16 o PCM24 nuevo. El cliente puede describir el plan antes de renderizar y protege cualquier WAV que exista en el destino.
 
 <a id="テンポ変更を挟むカットオフの適用位置を照合する"></a>
 ## La audición ajusta el corte del paso bajo en tres posiciones en torno a un cambio de 120 a 90 BPM. Las mediciones del plan en ticks coinciden con las del plan en tramas de audio en 90 ventanas. Retrasar cada ajuste una trama cambia el RMS cerca del cambio de tempo.

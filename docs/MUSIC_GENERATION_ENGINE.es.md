@@ -396,6 +396,16 @@ La entrada en 6/8 en el Tick 1920 coincide con el primer corte en la trama 10285
 
 ![Comparar un filtro programado en el tiempo de la partitura](images/phrase-mixed-meter-cutoffs.svg)
 
+<a id="save-the-filtered-audition-as-a-wav"></a>
+
+#### Guardar la audición filtrada en un WAV
+
+Usa el mismo `cutoffs.json` e indica una ruta nueva para el WAV. El comando guarda el PCM filtrado con la profundidad de bits elegida y protege los archivos existentes. El JSON devuelve el nombre del WAV guardado y el `lowPassPlan` resuelto. Añade `--describe-output` para consultar el fragmento, el formato WAV y las tramas antes de renderizar.
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf mixed-meter-filtered.wav --source-ticks 0 7680 --drum-cues --sample-bits 24 --low-pass-plan cutoffs.json
+```
+
 La prueba de referencia también cambia de 120 a 90 BPM en un fragmento en 6/8 que comienza en el Tick 1440. A 48 kHz, los Ticks 1799, 1800 y 1801 se corresponden con las tramas 17950, 18000 y 18067. Los niveles medidos y las posiciones de pico coinciden con los del filtro ejecutado con esos números de trama. Retrasar cada cambio una trama afecta el RMS cerca del cambio de tempo.
 
 De forma predeterminada se usan las pistas `lead`, `bass` y `drums`. Se elige un clip preferido como `lead-1` si está activo, vacío y abarca todo el compás. Si no está disponible, se elige el único clip elegible de la misma pista. Con varios candidatos hay que desambiguar. Una nota ya presente en esa pista durante el compás impide generar. Si el clip empieza 120 ticks antes del compás, la primera nota generada se guarda en el tick local 120.

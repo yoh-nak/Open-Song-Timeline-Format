@@ -1,4 +1,8 @@
 {
+  "Save the filtered audition": "保存滤波后的试听",
+  "The same Score-tick plan can save a filtered PCM16 or PCM24 WAV to a new path. The saved PCM16 matches the explicit frame plan byte for byte. A saved PCM24 excerpt matches the filtered measurement.": "同一个按乐曲 Tick 设置的计划可以把经过滤波的 PCM16 或 PCM24 WAV 保存到新路径。保存的 PCM16 与直接按帧指定的方案逐字节一致。保存的 PCM24 试听片段也与滤波后的测量结果一致。",
+  "スコアで指定したローパス処理をWAVに保存する": "将按乐曲位置设置低通的试听保存为 WAV",
+  "計測に使った変更予定をそのまま使い、処理後の試聴を新しいPCM16またはPCM24のWAVに保存できる。保存前に計画を確認でき、同名のWAVを保護する。": "使用同一份测量计划即可将滤波后的试听另存为新的 PCM16 或 PCM24 WAV。客户端可在渲染前显示计划，并保护目标位置已有的 WAV。",
   "A 120 to 90 BPM audition test compares all 90 windows against the same cutoffs addressed by sample frame. A deliberately one-frame-late plan changes the measured RMS at the tempo boundary.": "在一段速度由 120 BPM 切换到 90 BPM 的试听中，将全部 90 个测量窗口与按采样帧指定相同截止频率的结果对比。故意延迟一帧会改变速度边界附近的实测 RMS。",
   "120 BPMから90 BPMへ切り替わる前後の3か所でローパスを変更した。スコア上のTickで指定した結果と、音声フレームを直接指定した結果の実測値が90窓で一致した。各変更を1フレーム遅らせると、テンポ境界付近のRMSに差が出ることも確認した。": "对照速度变化前后的截止频率切换位置",
   "テンポ変更を挟むカットオフの適用位置を照合する": "试听在从 120 BPM 变为 90 BPM 的前后进行三次低通切换。按乐曲 Tick 指定的方案与直接按音频帧指定的方案在 90 个窗口内的测量结果一致。每次切换延迟一帧会改变速度边界附近的 RMS。",

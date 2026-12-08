@@ -374,6 +374,21 @@ def check_mixed_meter_composition_audition(library, directory, inspector=None):
         assert any(line.findtext("s:title", namespaces=ns) == "Tick 1,920 (6/8) · frame 102,857"
                    for line in before_lines)
         assert [line.attrib["data-frame"] for line in after_lines] == ["0", "102857", "180054"]
+        saved_wav = directory / "mixed-cutoff.wav"
+        saved = json.loads(subprocess.check_output([
+            *command[:3], project, saved_wav, "--source-ticks", "0", "7680", "--drum-cues", "--sample-bits", "24",
+            "--low-pass-plan", plan,
+        ], timeout=40))
+        assert saved["lowPassPlan"] == measured["lowPassPlan"]
+        assert saved["audioResult"] == measured["audioResult"]
+        inspected = json.loads(subprocess.check_output([
+            inspector, "--inspect", saved_wav, "--frames-per-window", "24000",
+            "--include-window-rms", "--include-window-peak-frames",
+        ], timeout=30))
+        assert inspected["sampleBits"] == 24 and inspected["frames"] == 411429
+        for window, saved_window in zip(measured["comparison"]["windows"], inspected["windows"], strict=True):
+            assert window["afterRmsLinear"] == saved_window["rmsLinear"]
+            assert window["afterPeakFrames"] == saved_window["peakFrames"]
         saved_plot = cutoff_plot.read_bytes()
         settings["changes"][-1]["sourceTick"] = 7680
         plan.write_text(json.dumps(settings), encoding="utf-8")
@@ -432,8 +447,36 @@ def check_cutoffs_across_tempo_change(library, inspector, score, original_wav, d
             assert compared[f"after{label}"] == after[key]
     assert any(aligned["windows"][index]["rmsLinear"] != shifted["windows"][index]["rmsLinear"]
                for index in (17, 18))
+
+    output = directory / "tempo-cutoffs-by-tick.wav"
+    plan_bytes = plan.read_bytes()
+    save = [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, output,
+            "--source-ticks", "1440", "2880", "--drum-cues", "--block-frames", "257", "--low-pass-plan", plan]
+    description = json.loads(subprocess.check_output([*save, "--describe-output"], timeout=40))
+    assert not output.exists()
+    assert description["outputAudio"]["encoding"] == "pcm-s16le"
+    assert description["lowPassPlan"] == measured["lowPassPlan"]
+    saved = json.loads(subprocess.check_output(save, timeout=40))
+    assert saved == {key: measured[key] for key in ("excerpt", "audioResult", "lowPassPlan")} | {
+        "artifact": {"name": output.name, "mediaType": "audio/wav"},
+    }
+    final_bytes = output.read_bytes()
+    assert final_bytes == (directory / "tempo-cutoffs-by-frame.wav").read_bytes()
+    assert plan.read_bytes() == plan_bytes  # The plan shares the destination's basename.
+    repeat = subprocess.run(save, capture_output=True, timeout=40)
+    assert repeat.returncode == 1 and b"Destination already exists" in repeat.stderr
+    assert output.read_bytes() == final_bytes
+    invalid_plan = directory / "invalid-tempo-cutoffs.json"
+    invalid_plan.write_text(json.dumps({"cutoffHz": initial_cutoff, "changes": [
+        {"sourceTick": 2880, "cutoffHz": 300},
+    ]}), encoding="utf-8")
+    invalid_output = directory / "invalid-tempo-cutoffs.wav"
+    invalid = subprocess.run([*save[:4], invalid_output, *save[5:-1], invalid_plan], capture_output=True, timeout=40)
+    assert invalid.returncode == 1 and b"Source Ticks inside the excerpt" in invalid.stderr
+    assert not invalid_output.exists()
     assert score.read_bytes() == original_score and original_wav.read_bytes() == original_audio
     print("Tempo-change cutoff plan: 90 measured windows matched the fixed frame plan, including frames 17950, 18000 and 18067.")
+    print("Score-tick filtered WAV matched the fixed-frame reference bytes and preserved its neighboring JSON plan.")
 
 
 def check(library, directory, inspector=None):

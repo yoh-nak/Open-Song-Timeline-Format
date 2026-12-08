@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2501–2539](PROGRESS-026.md) | — | The audition changes the low-pass cutoff at three positions around a switch from 120 to 90 BPM. Measurements for the Score-tick plan match the explicit audio-frame plan across 90 windows. Delaying each change by one frame changes the RMS near the tempo boundary. |
+| [2501–2540](PROGRESS-026.md) | — | Save a low-pass audition scheduled on the Score as WAV |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |
 | [2301–2400](PROGRESS-024.md) | — | Save a sidechain connection gain through the SDK |
 | [2201–2300](PROGRESS-023.md) | — | Render Portable DSP C instruments directly into separate channel buffers |

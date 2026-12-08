@@ -8,6 +8,7 @@ from contextlib import AsyncExitStack
 from fractions import Fraction
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -269,8 +270,7 @@ def prepare_cutoff_plan(plan_path, clock, render_frames):
     return {"cutoffHz": initial, "changes": changes}
 
 
-def measure_low_pass(library, inspector, source, destination, plan, block_frames, audio, window_args):
-    changes = destination.with_suffix(".json")
+def apply_low_pass(library, source, destination, plan, changes, block_frames):
     changes.write_text(json.dumps([{"frame": row["frame"], "cutoffHz": row["cutoffHz"]} for row in plan["changes"]]),
                        encoding="utf-8")
     completed = subprocess.run([sys.executable, LOW_PASS, library, source, destination, "--cutoff-plan", changes,
@@ -278,7 +278,6 @@ def measure_low_pass(library, inspector, source, destination, plan, block_frames
                                capture_output=True, text=True, encoding="utf-8", timeout=30)
     if completed.returncode:
         raise RuntimeError(completed.stderr.strip() or "Portable DSP could not render the cutoff plan.")
-    return inspect_render(inspector, destination, audio, window_args)["inspection"]
 
 
 def plot_marker_args(clock, path, flag):
@@ -362,7 +361,7 @@ def main():
     parser.add_argument("--compare-score", type=Path, metavar="SCORE",
                         help="Measure the same excerpt in a second Core or OSTFP and compare the results.")
     parser.add_argument("--low-pass-plan", type=Path, metavar="JSON",
-                        help="Measure a low-pass plan with changes addressed by Source Tick.")
+                        help="Apply a low-pass plan with changes addressed by Source Tick when saving or measuring.")
     parser.add_argument("--compare-summary-only", action="store_true",
                         help="Compare range-level peak and RMS without windows or an SVG.")
     options = parser.parse_args()
@@ -378,8 +377,11 @@ def main():
         parser.error("--compare-summary-only and --measure-window-frames are mutually exclusive")
     if options.compare_score is not None and options.measure_window_frames is None and not options.compare_summary_only:
         parser.error("--compare-score requires --measure-window-frames or --compare-summary-only")
-    if options.low_pass_plan is not None and (options.measure_window_frames is None or options.compare_score is not None):
-        parser.error("--low-pass-plan requires --measure-with and --measure-window-frames, and excludes --compare-score")
+    if options.low_pass_plan is not None:
+        if options.compare_score is not None:
+            parser.error("--low-pass-plan excludes --compare-score")
+        if options.measure_with is not None and options.measure_window_frames is None:
+            parser.error("measuring --low-pass-plan requires --measure-window-frames")
     if options.destination is None and options.measure_with is None:
         parser.error("supply a destination unless using --measure-with")
     excerpt_defaults = {} if options.source_ticks is not None else {
@@ -391,10 +393,15 @@ def main():
         inspector = options.measure_with.resolve(strict=True) if options.measure_with is not None else None
         with TemporaryDirectory(prefix="ostf-phrase-excerpt-") as folder:
             directory = Path(folder)
-            if inspector is None:
-                destination = options.destination.parent.resolve(strict=True) / options.destination.name
-            else:
+            output_path = None if inspector is not None else (
+                options.destination.parent.resolve(strict=True) / options.destination.name
+            )
+            destination = output_path
+            if inspector is not None or options.low_pass_plan is not None:
                 destination = directory / "audition.wav"
+            if (output_path is not None and options.low_pass_plan is not None and
+                    not options.describe_output and os.path.lexists(output_path)):
+                raise FileExistsError(f"Destination already exists: {output_path}")
             selection_options = {
                 "start_bar": options.start_bar, "display_bar": options.display_bar, "bars": options.bars,
                 "source_ticks": options.source_ticks,
@@ -429,11 +436,19 @@ def main():
             compared_inspection = None
             compared_score_clock = None
             if cutoff_plan is not None:
-                compared_inspection = measure_low_pass(library, inspector, destination, compared_wav, cutoff_plan,
-                                                       options.block_frames, result["audioResult"], window_args)
                 result["lowPassPlan"] = cutoff_plan
-                if options.include_score_clock:
-                    result["comparedPeakScorePositions"] = peak_score_positions(compared_inspection, excerpt["scoreClock"])
+                if not options.describe_output:
+                    filtered = compared_wav if inspector is not None else output_path
+                    apply_low_pass(library, destination, filtered, cutoff_plan,
+                                   directory / "cutoff-plan.json", options.block_frames)
+                    if inspector is None:
+                        result["artifact"] = {"name": output_path.name, "mediaType": "audio/wav"}
+                    else:
+                        compared_inspection = inspect_render(inspector, filtered, result["audioResult"],
+                                                             window_args)["inspection"]
+                        if options.include_score_clock:
+                            result["comparedPeakScorePositions"] = peak_score_positions(compared_inspection,
+                                                                                        excerpt["scoreClock"])
             if compared_program is not None:
                 compared_result, = compared_results
                 if options.compare_summary_only:

@@ -396,6 +396,16 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf
 
 ![按乐曲位置设置滤波并比较效果](images/phrase-mixed-meter-cutoffs.svg)
 
+<a id="save-the-filtered-audition-as-a-wav"></a>
+
+#### 将滤波后的试听保存为 WAV
+
+使用同一个 `cutoffs.json`，为 WAV 指定一个新路径。命令按所选位深保存滤波后的 PCM，并保护已有文件。JSON 会返回已保存的 WAV 文件名和已换算帧位置的 `lowPassPlan`。添加 `--describe-output` 可在渲染前查看所选片段、WAV 格式和帧位置。
+
+```sh
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf mixed-meter-filtered.wav --source-ticks 0 7680 --drum-cues --sample-bits 24 --low-pass-plan cutoffs.json
+```
+
 参考测试还使用从第 1440 Tick 开始的 6/8 拍片段，速度从 120 BPM 变为 90 BPM。以 48 kHz 处理时，第 1799、1800 和 1801 Tick 分别对应第 17950、18000 和 18067 帧。测得的电平与峰值位置同直接指定这些帧号的结果一致。将三次切换各延迟一帧会改变速度边界附近的 RMS。
 
 示例默认使用 `lead`、`bass` 和 `drums` 轨道。若 `lead-1` 等首选片段已启用、为空且覆盖整个目标小节，则选用该片段。首选片段不可用时，只在同一轨道恰有一个合格片段时选用它。若存在多个候选，需先明确目标。如果所选轨道在目标小节内已有音符，则停止生成。若片段比小节提前 120 个 tick 开始，首个生成音符保存在片段内第 120 个 tick。

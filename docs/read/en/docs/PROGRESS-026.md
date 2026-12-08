@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2539
+[All entries](PROGRESS.md) · 2501–2540
+
+<a id="スコアで指定したローパス処理をwavに保存する"></a>
+## Save a low-pass audition scheduled on the Score as WAV
+
+The measurement plan can also save the filtered audition to a new PCM16 or PCM24 WAV. The client can describe the plan before rendering and protects an existing WAV at the destination.
 
 <a id="テンポ変更を挟むカットオフの適用位置を照合する"></a>
 ## The audition changes the low-pass cutoff at three positions around a switch from 120 to 90 BPM. Measurements for the Score-tick plan match the explicit audio-frame plan across 90 windows. Delaying each change by one frame changes the RMS near the tempo boundary.
