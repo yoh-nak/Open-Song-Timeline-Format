@@ -1199,6 +1199,12 @@ Run python examples/sdk/tools-editing/test_saved_reference_persistence.py -v aft
 
 An optional opaque metadata document inside an OSTFP can also hold the reference in a test fixture. Both edition readers return the original document. Both candidate title writers refuse that package and preserve the original bytes. The draft still needs an adopted package document role and write contract.
 
+### Check a standalone Score and its companion
+
+Run python examples/sdk/tools-editing/check_reference_binding.py SCORE REFERENCE with explicit paths. The draft fixture uses scoreSha256 to associate the references with the exact standalone Score bytes. Moving or renaming the pair preserves the match. Replacing or editing the Score produces score-mismatch and withholds the references.
+
+A standalone writer would need to publish the new Score and updated pin together or recover an interrupted save before attaching settings. For OSTFP, the proposal is to use a recognized optional Manifest document with its own content digest and keep reference bytes stable across unrelated Score edits. The existing opaque metadata fixture demonstrates the write limitation addressed by that proposal. The filename and document role remain draft decisions.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

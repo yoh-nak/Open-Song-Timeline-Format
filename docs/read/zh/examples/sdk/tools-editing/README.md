@@ -1255,6 +1255,13 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 测试 OSTFP 可用可选的不透明元数据文档保存引用。两个正式版读取器都会返回原始文档。两个候选版标题写入器都拒绝保存该包，并保留原始字节。草案仍须确定包文档的角色和写入契约。
 
+<a id="check-a-standalone-score-and-its-companion"></a>
+### 检查独立 Score 与附属文档的绑定
+
+运行 python examples/sdk/tools-editing/check_reference_binding.py SCORE REFERENCE，显式指定两个路径。测试文档使用 scoreSha256 将引用与独立 Score 的确切字节绑定。成对移动或重命名仍能匹配。替换或编辑 Score 时会报告 score-mismatch 并暂缓使用引用。
+
+独立 Score 写入器需一并提交新 Score 和更新后的哈希，或在关联设置前恢复中断的保存。OSTFP 草案拟使用带自身内容摘要的已识别可选 Manifest 文档，使无关的 Score 编辑保持引用字节稳定。现有不透明元数据测试展示了该提案要处理的写入限制。文件名与文档角色仍待草案决定。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

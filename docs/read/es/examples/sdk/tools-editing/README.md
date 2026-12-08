@@ -1255,6 +1255,13 @@ Ejecute python examples/sdk/tools-editing/test_saved_reference_persistence.py -v
 
 Un documento de metadatos opaco y opcional dentro de un OSTFP también puede contener la referencia de prueba. Los dos lectores de la edición devuelven el documento original. Ambos escritores de títulos de la versión candidata rechazan ese paquete y conservan los bytes originales. El borrador aún requiere adoptar un rol de documento y un contrato de escritura.
 
+<a id="check-a-standalone-score-and-its-companion"></a>
+### Comprobar un Score independiente y su documento complementario
+
+Ejecute python examples/sdk/tools-editing/check_reference_binding.py SCORE REFERENCE con rutas explícitas. La prueba usa scoreSha256 para vincular las referencias con los bytes exactos del Score independiente. Tras mover o renombrar el par, se mantiene la coincidencia. Si el Score se sustituye o edita, la prueba devuelve score-mismatch y retiene las referencias.
+
+Un escritor de Core independiente tendría que publicar juntos el nuevo Score y la huella actualizada o recuperar el guardado interrumpido antes de adjuntar los ajustes. Para OSTFP se propone un documento opcional reconocido en el Manifest, con su propia suma de contenido y con referencias que se mantengan intactas tras cambios ajenos en el Score. La prueba de metadatos opacos muestra la limitación de escritura que aborda la propuesta. El nombre de archivo y el rol del documento siguen en discusión.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

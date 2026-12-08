@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftReferenceBinding": {
+    "status": "draft-standalone-score-companion-byte-pin-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a63dde0968b47b352f1538c85d5db1255810feee",
+    "source": [
+      "examples/sdk/tools-editing/check_reference_binding.py",
+      "examples/sdk/tools-editing/test_reference_binding.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Three Windows test methods passed. They covered explicit paths after a move and rename, separate instance settings, mismatch after an SDK title edit or formatting-only change, and refusal of duplicate instance IDs and duplicate JSON keys. The CLI returned instance IDs for the matching pair and preserved both files.",
+    "documentation": "Four-language reference example describes the draft standalone byte pin, interrupted-save requirement and optional known OSTFP companion proposal.",
+    "pending": "Hosted results, filename selection, an atomic or recoverable paired write, and an adopted OSTFP document role remain pending. Formal release held.",
+    "next": "Inspect the hosted companion tests and exercise a prototype recovery check for interrupted Score and companion saves before considering an authoring API."
+  },
   "toolsDiscoveryDraftReferencePersistence": {
     "status": "adjacent-reference-preservation-and-opaque-write-boundary-verified-on-windows",
     "branch": "develop",
@@ -10,7 +24,7 @@
     ],
     "verification": "After building the TypeScript SDK, seven framed transport test methods and two persistence methods passed on Windows. Four title-save cases covered Python and TypeScript SDKs with standalone Core and OSTFP, reopening in another directory, absent and incompatible Tools, and exact adjacent reference bytes including unknown settings. Both edition readers read an opaque embedded metadata fixture exactly. Both candidate writers returned SDK.UNSUPPORTED_FORMAT and kept the opaque package byte-identical.",
     "documentation": "Four-language guide describes the adjacent reference test and the embedded write limitation.",
-    "pending": "Hosted results for the corrected job order and an adopted OSTFP Tool reference role and write contract remain pending. Draft only. Formal release held.",
+    "pending": "Run 48120208712 passed both the two-host framed step and reference persistence step on Windows and Ubuntu after the SDK build. macOS was queued. An adopted OSTFP Tool reference role and write contract remain pending. Draft only. Formal release held.",
     "next": "Verify the hosted save and two-host framed checks after the SDK build, then use the opaque-write evidence to evaluate a dedicated draft companion contract."
   },
   "toolsDiscoveryDraftTwoFramedHosts": {

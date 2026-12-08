@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2697
+[All entries](PROGRESS.md) · 2601–2698
+
+<a id="隣接するtool参照と単体coreの結び付けを検証"></a>
+## The experimental companion records the SHA-256 of the standalone Core bytes. Moving or renaming the pair preserves the match. Replacing the Core under the same name reports a mismatch before any reference is used. The official OSTFP companion role and save update contract remain draft decisions.
+
+Test the link between an adjacent Tool reference and standalone Core
 
 <a id="toolが未導入の状態で別の編集を保存"></a>
 ## Save a separate project edit while the Tool is unavailable

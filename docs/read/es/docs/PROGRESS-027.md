@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2697
+[Todos los registros](PROGRESS.md) · 2601–2698
+
+<a id="隣接するtool参照と単体coreの結び付けを検証"></a>
+## El documento experimental registra el SHA-256 de los bytes de Core independiente. Es válido tras mover o renombrar ambos archivos. Si se sustituye el Core con el mismo nombre, se informa de la discrepancia antes de usar las referencias. El rol oficial del documento de OSTFP y el contrato de actualización al guardar siguen en discusión.
+
+Probar el vínculo entre la referencia de herramienta adyacente y Core independiente
 
 <a id="toolが未導入の状態で別の編集を保存"></a>
 ## Guardar otra edición del proyecto mientras la herramienta no está disponible
