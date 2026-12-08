@@ -29,11 +29,14 @@ TIMED_FIELDS = {
     "read-timed-audio-result": {"instanceId", "blockId"},
 }
 BYTE_RANGE_FIELDS = {"byteOffset", "byteLength"}
+GLOBAL_INVENTORY_METHOD = "read-global-plugin-inventory"
 
 
-def describe_parameter_pipe(*, timed_discovery=False):
+def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False):
     methods = []
     fields_by_method = {**FIELDS, **TIMED_FIELDS} if timed_discovery else FIELDS
+    if global_inventory:
+        fields_by_method = {**fields_by_method, GLOBAL_INVENTORY_METHOD: set()}
     output_schemas = parameter_output_schemas()
     if timed_discovery:
         output_schemas.update(timed_output_schemas())
@@ -84,13 +87,15 @@ def decode_parameter_json(frame):
     return json.loads(frame.decode("utf-8"), object_pairs_hook=_object, parse_constant=_reject_constant)
 
 
-def _decode(frame, *, timed_discovery):
+def _decode(frame, *, timed_discovery, global_inventory):
     request = decode_parameter_json(frame)
     if not isinstance(request, dict) or not isinstance(request.get("method"), str):
         raise ValueError("Invalid request")
     fields = FIELDS.get(request["method"])
     if fields is None and timed_discovery:
         fields = TIMED_FIELDS.get(request["method"])
+    if global_inventory and request["method"] == GLOBAL_INVENTORY_METHOD:
+        fields = set()
     if request["method"] == "undo-change" and request.keys() & UNDO_RECEIPT_FIELDS:
         revision = request.get("projectRevision")
         if type(revision) is not int or not 0 < revision <= MAX_SAFE_INTEGER:
@@ -112,10 +117,12 @@ def _decode(frame, *, timed_discovery):
     return request
 
 
-def _dispatch(client, request, before_write, *, timed_discovery):
+def _dispatch(client, request, before_write, *, timed_discovery, global_inventory):
     method = request["method"]
     if method == "describe":
-        return describe_parameter_pipe(timed_discovery=timed_discovery)
+        return describe_parameter_pipe(timed_discovery=timed_discovery, global_inventory=global_inventory)
+    if method == GLOBAL_INVENTORY_METHOD:
+        return client.read_global_inventory()
     if method == "list-instances":
         return {"instances": client.list_instances()}
     instance = request["instanceId"]
@@ -151,12 +158,13 @@ def dispatch_parameter_frame(client, frame, before_write=None):
     if len(frame) > MAX_FRAME_BYTES or not frame.endswith(b"\n"):
         return {"status": "invalid-frame"}
     timed_discovery = getattr(client, "supports_timed_discovery", False)
+    global_inventory = getattr(client, "supports_global_inventory", False)
     try:
-        request = _decode(frame, timed_discovery=timed_discovery)
+        request = _decode(frame, timed_discovery=timed_discovery, global_inventory=global_inventory)
     except (ValueError, RecursionError):
         return {"status": "invalid-request"}
     try:
-        return _dispatch(client, request, before_write, timed_discovery=timed_discovery)
+        return _dispatch(client, request, before_write, timed_discovery=timed_discovery, global_inventory=global_inventory)
     except SdkError as error:
         return {"status": "sdk-error", "code": error.diagnostic.code}
 

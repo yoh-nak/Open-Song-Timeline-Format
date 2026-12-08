@@ -1540,3 +1540,5 @@ El verificador interrumpe la lectura de un OSTFP en cuanto supera el límite de 
 ### Inspeccionar un inventario con varios formatos
 
 Ejecuta python examples/sdk/tools-editing/test_global_mix_inventory.py -v. La referencia Python reúne pistas, posiciones de plug-ins, rutas y catálogos autorizados en una captura. La prueba contiene pistas de instrumento, audio, retorno, bus y máster, identidades VST3, CLAP y AU, rutas paralelas y un ciclo. La vista restringida oculta pistas, dispositivos y rutas sin permiso. Un catálogo incoherente impide devolver la vista. La prueba proporciona datos de anfitrión sin cargar plug-ins nativos.
+
+El método opcional read-global-plugin-inventory no recibe argumentos. El anfitrión lo anuncia al ofrecer la captura del diseño y autorizar el inventario para la conexión. Devuelve el inventario autorizado de una revisión o un estado de denegación o captura no disponible. La prueba con subproceso lee el inventario antes y después de aplicar un cambio y tras Deshacer. Coteja el catálogo con la lectura directa y verifica que el otro dispositivo conserva su valor.

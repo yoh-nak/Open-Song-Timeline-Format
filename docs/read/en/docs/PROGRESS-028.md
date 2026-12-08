@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2758
+[All entries](PROGRESS.md) · 2701–2759
+
+<a id="global-mix-controlの一覧を動作中の参考ホストから取得"></a>
+## Read Global Mix Control inventory from a running reference host
+
+The reference host provides an optional read method. A subprocess client checked consistent revisions and parameter values before and after an existing parameter edit and Undo. The host applies both plug-in and track grants.
 
 <a id="global-mix-controlのトラック横断一覧を試作"></a>
 ## Prototype the project-wide Global Mix Control inventory

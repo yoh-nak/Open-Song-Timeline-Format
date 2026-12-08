@@ -3,6 +3,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 
@@ -10,6 +11,10 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sdk" / "python" / "src"))
 
 from global_mix_inventory import build_global_plugin_inventory
+from immediate_parameter_replay import make_typed_request
+from parameter_pipe import GLOBAL_INVENTORY_METHOD, dispatch_parameter_frame, serve_parameter_pipe
+from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
+from test_plugin_parameter import SimulatedReverb
 
 
 def sample_snapshot():
@@ -54,7 +59,88 @@ def view(snapshot):
     )
 
 
+def reference_session(*, capture=True):
+    layout = sample_snapshot()
+    backends = {}
+    for row in layout["instances"]:
+        backend = SimulatedReverb()
+        backend.format, backend.plugin_id = row["format"], row["pluginId"]
+        backends[row["instanceId"]] = backend
+    return ReferencePluginSession("song-session", backends, lambda _: True, lambda *_: True,
+                                  capture_inventory_layout=(lambda: layout) if capture else None)
+
+
+def reference_client(session, *, enabled=True):
+    return ReferenceParameterClient(
+        session, lambda instance: instance != "limiter", lambda _instance, _access, parameter: parameter == "wet",
+        lambda *_: True, allows_inventory_track=(lambda track: track != "hidden") if enabled else None,
+    )
+
+
+def wire_request(method, **fields):
+    return json.dumps({"method": method, **fields}).encode() + b"\n"
+
+
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_pipe_client_reads_live_catalogs_before_and_after_edit(self):
+        opening_catalog = {"projectId": "song-session", "projectRevision": 1, "instanceId": "keys-eq",
+                           "catalogRevision": 1, "parameters": [{"id": "wet", "value": 35, "unit": "percent"}]}
+        proposal = make_typed_request(opening_catalog, 60).decode()
+        request = b"".join((wire_request("describe"), wire_request(GLOBAL_INVENTORY_METHOD),
+                            wire_request("apply-change", instanceId="keys-eq", proposal=proposal, requestId="mix-edit"),
+                            wire_request(GLOBAL_INVENTORY_METHOD), wire_request("read-catalog", instanceId="keys-eq"),
+                            wire_request("undo-change", instanceId="keys-eq"), wire_request(GLOBAL_INVENTORY_METHOD)))
+        completed = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--serve"], input=request,
+                                   capture_output=True, timeout=15)
+        self.assertEqual(completed.returncode, 0, completed.stderr.decode(errors="replace"))
+        descriptor, before, applied, after, direct, undone, final = map(json.loads, completed.stdout.splitlines())
+        method, = [method for method in descriptor["methods"] if method["name"] == GLOBAL_INVENTORY_METHOD]
+        self.assertFalse(method["hostConfirmation"])
+        self.assertEqual(applied["status"], "applied")
+        self.assertEqual(undone["status"], "applied")
+
+        def catalogs(reply, revision):
+            self.assertEqual(reply["status"], "ok")
+            self.assertEqual(reply["inventory"]["projectRevision"], revision)
+            result = {plugin["instanceId"]: plugin["catalog"] for track in reply["inventory"]["tracks"]
+                      for plugin in track["plugins"]}
+            self.assertEqual(result.keys(), {"keys-eq", "piano", "vocal-reverb", "bus-eq"})
+            self.assertTrue(all(catalog["projectRevision"] == revision and
+                                [p["id"] for p in catalog["parameters"]] == ["wet"] for catalog in result.values()))
+            return result
+
+        opening, changed, restored = [catalogs(reply, revision) for revision, reply in enumerate((before, after, final), 1)]
+        self.assertEqual([row["keys-eq"]["parameters"][0]["value"] for row in (opening, changed, restored)], [35, 60, 35])
+        self.assertEqual(changed["keys-eq"], direct["catalog"])
+        self.assertEqual(changed["bus-eq"]["parameters"][0]["value"], 35)
+
+    def test_inventory_requires_both_host_opt_in_and_a_live_track_grant(self):
+        request = wire_request(GLOBAL_INVENTORY_METHOD)
+        for capture, enabled in ((False, True), (True, False)):
+            with self.subTest(capture=capture, enabled=enabled):
+                client = reference_client(reference_session(capture=capture), enabled=enabled)
+                descriptor = dispatch_parameter_frame(client, wire_request("describe"))
+                self.assertNotIn(GLOBAL_INVENTORY_METHOD, {method["name"] for method in descriptor["methods"]})
+                self.assertEqual(dispatch_parameter_frame(client, request), {"status": "invalid-request"})
+                client.close()
+        client = reference_client(reference_session())
+        client.close()
+        self.assertEqual(dispatch_parameter_frame(client, request), {"status": "denied"})
+
+    def test_close_during_layout_capture_withholds_inventory(self):
+        active = True
+
+        def capture():
+            nonlocal active
+            active = False
+            return {"tracks": [], "instances": [], "connections": []}
+
+        session = ReferencePluginSession("song-session", {}, lambda _: True, lambda *_: True,
+                                         capture_inventory_layout=capture)
+        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True,
+                                          active=lambda: active, allows_inventory_track=lambda _: True)
+        self.assertEqual(dispatch_parameter_frame(client, wire_request(GLOBAL_INVENTORY_METHOD)), {"status": "denied"})
+
     def test_project_view_preserves_instance_and_signal_path_identity(self):
         snapshot = sample_snapshot()
         original = deepcopy(snapshot)
@@ -99,4 +185,7 @@ class GlobalMixInventoryTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv[1:] == ["--serve"]:
+        serve_parameter_pipe(reference_client(reference_session()), sys.stdin.buffer, sys.stdout.buffer)
+    else:
+        unittest.main()

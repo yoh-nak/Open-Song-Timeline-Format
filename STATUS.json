@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixInventoryPipe": {
+    "status": "scoped-reference-inventory-rpc-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "93e409fa3eee26e0c9de0258618bb79279dd1589",
+    "source": ["examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/parameter_pipe.py", "examples/sdk/tools-editing/test_global_mix_inventory.py"],
+    "verification": "Windows passed 26 tests across inventory, parameter operations, timed offers and checkpoint scope. A subprocess read live in-memory device catalogs at revisions 1, 2 and 3 before Apply, after Apply and after Undo, observing 35, 60 and 35 for the edited instance. Unchanged peer values, direct catalog parity, opt-in discovery and denial after revocation were checked.",
+    "pending": "Reference transport only. Native DAW layout capture, reply schema, MCP and TypeScript/native clients remain pending. Formal release held.",
+    "next": "Add a machine-readable reply schema and connect inventory to native reference device observations without changing the existing parameter methods."
+  },
   "toolsGlobalMixInventoryPhase1": {
     "status": "scoped-python-reference-projection-verified",
     "branch": "develop",

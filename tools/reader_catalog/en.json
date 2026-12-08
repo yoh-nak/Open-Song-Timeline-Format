@@ -1,4 +1,6 @@
 {
+  "Global Mix Controlの一覧を動作中の参考ホストから取得": "Read Global Mix Control inventory from a running reference host",
+  "任意の読み取りメソッドを参考ホストに接続した。別プロセスのクライアントで一覧を読み、既存のパラメーター操作とUndoの前後で改訂と値が一致することを確認した。プラグインとトラックの権限を両方適用する。": "The reference host provides an optional read method. A subprocess client checked consistent revisions and parameter values before and after an existing parameter edit and Undo. The host applies both plug-in and track grants.",
   "Global Mix Controlのトラック横断一覧を試作": "Prototype the project-wide Global Mix Control inventory",
   "単一のプロジェクト改訂から、トラック、機器の挿入順、接続、既存Parameter CatalogをまとめるPython参考実装を追加した。複数形式の機器、Return・Bus・Master、並列経路と循環、接続ごとの閲覧範囲をフィクスチャで確認した。": "The Python reference joins tracks, plug-in chain order, connections and existing Parameter Catalogs at one project revision. The fixture checks multiple formats, return, bus and master tracks, parallel paths, a routing cycle and per-connection visibility.",
   "インストーラー終了時にOSTF Toolの配置ロックを解放": "Release the OSTF Tool installation lock when the installer exits",

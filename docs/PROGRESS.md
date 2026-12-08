@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mix Controlの一覧を動作中の参考ホストから取得
+
+任意の読み取りメソッドを参考ホストに接続した。別プロセスのクライアントで一覧を読み、既存のパラメーター操作とUndoの前後で改訂と値が一致することを確認した。プラグインとトラックの権限を両方適用する。
+
 ## Global Mix Controlのトラック横断一覧を試作
 
 単一のプロジェクト改訂から、トラック、機器の挿入順、接続、既存Parameter CatalogをまとめるPython参考実装を追加した。複数形式の機器、Return・Bus・Master、並列経路と循環、接続ごとの閲覧範囲をフィクスチャで確認した。

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2758
+[Todos los registros](PROGRESS.md) · 2701–2759
+
+<a id="global-mix-controlの一覧を動作中の参考ホストから取得"></a>
+## Leer el inventario de Global Mix Control de un anfitrión en ejecución
+
+El anfitrión de referencia ofrece un método de lectura opcional. Un cliente en otro proceso comprobó las revisiones y los valores antes y después de editar un parámetro y de deshacer el cambio. El anfitrión aplica permisos de pistas y plug-ins.
 
 <a id="global-mix-controlのトラック横断一覧を試作"></a>
 ## Prototipo del inventario de pistas de Global Mix Control

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2758
+[全部记录](PROGRESS.md) · 2701–2759
+
+<a id="global-mix-controlの一覧を動作中の参考ホストから取得"></a>
+## 从运行中的参考宿主获取 Global Mix Control 清单
+
+参考宿主提供可选读取方法。独立进程中的客户端验证了现有参数编辑前后及撤销后的修订和数值。宿主同时应用插件和轨道授权。
 
 <a id="global-mix-controlのトラック横断一覧を試作"></a>
 ## 试作 Global Mix Control 的跨轨道清单

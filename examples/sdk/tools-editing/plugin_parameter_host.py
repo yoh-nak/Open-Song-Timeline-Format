@@ -7,6 +7,7 @@ from threading import RLock
 from ostf_sdk import (
     MAX_SAFE_INTEGER, ProjectSyncHost, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request,
 )
+from global_mix_inventory import build_global_plugin_inventory
 from timed_audio_result import AUDIO_RESULT_BYTES, TimedAudioResult
 
 OPERATION = "set-plugin-parameter"
@@ -342,11 +343,13 @@ class ReferenceParameterHost:
 class ReferencePluginSession:
     """Route authorized clients across the loaded instances of an open project."""
 
-    def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None):
+    def __init__(self, project_id, backends, allows_instance, allows_parameter, *, reconcile_checkpoint=None,
+                 capture_inventory_layout=None):
         self._project_id = project_id
         self._state = _ProjectState()
         self._allows_instance = allows_instance
         self._reconcile_checkpoint = reconcile_checkpoint
+        self._capture_inventory_layout = capture_inventory_layout
         self._closed = False
         self._sync = None
         self._published_revision = 1
@@ -485,6 +488,51 @@ class ReferencePluginSession:
             host, scope = self._route(instance_id, caller_scope)
             return host.typed_catalog(caller_scope=scope) if host else None
 
+    @property
+    def supports_global_inventory(self):
+        return self._capture_inventory_layout is not None
+
+    def read_global_inventory(self, allows_track, *, caller_scope):
+        """Capture layout and the connection's parameter grants under the project lock."""
+        if not self.supports_global_inventory or allows_track is None:
+            return {"status": "unsupported"}
+        with self._state.lock:
+            grant = self._client(caller_scope)
+            if caller_scope is None or grant is None:
+                return {"status": "denied"}
+            if self._state.reopen_required:
+                return {"status": "inventory-unavailable"}
+            revision = self._state.revision
+            try:
+                layout = self._capture_inventory_layout()
+            except OSError:
+                return {"status": "inventory-unavailable"}
+            if self._client(caller_scope) is not grant:
+                return {"status": "denied"}
+            visible_tracks = {track["trackId"] for track in layout["tracks"] if allows_track(track["trackId"])}
+            placements = layout["instances"]
+            if {row["instanceId"] for row in placements} != self._instances.keys():
+                return {"status": "inventory-unavailable"}
+            instances = [{**row, **self._instances[row["instanceId"]][0]} for row in placements]
+            visible_instances = {
+                row["instanceId"] for row in instances if row["trackId"] in visible_tracks and grant[0](row["instanceId"])
+            }
+            catalogs = [self.catalog(instance_id, caller_scope=caller_scope) for instance_id in visible_instances]
+            if self._client(caller_scope) is not grant:
+                return {"status": "denied"}
+            if (self._state.revision != revision or self._state.reopen_required
+                    or any(catalog is None for catalog in catalogs)):
+                return {"status": "inventory-unavailable"}
+            try:
+                inventory = build_global_plugin_inventory({
+                    "projectId": self._project_id, "projectRevision": revision,
+                    "tracks": layout["tracks"], "connections": layout["connections"],
+                    "instances": instances, "catalogs": catalogs,
+                }, visible_tracks=visible_tracks, visible_instances=visible_instances)
+            except ValueError:
+                return {"status": "inventory-unavailable"}
+            return {"status": "ok", "inventory": inventory}
+
     def describe_timed_offer(self, instance_id, find_offer, *, caller_scope):
         with self._state.lock:
             host, scope = self._route(instance_id, caller_scope)
@@ -606,11 +654,13 @@ class ReferencePluginSession:
 class ReferenceParameterClient:
     """Bind a local caller to one host grant and a host-owned confirmation prompt."""
 
-    def __init__(self, session, allows_instance, allows_parameter, confirm, *, active=None, find_timed_offer=None):
+    def __init__(self, session, allows_instance, allows_parameter, confirm, *, active=None, find_timed_offer=None,
+                 allows_inventory_track=None):
         self._session = session
         self._confirm = confirm
         self._scope = session.open_client(allows_instance, allows_parameter, active=active)
         self._find_timed_offer = find_timed_offer
+        self._allows_inventory_track = allows_inventory_track
         self._timed_audio = TimedAudioResult()
 
     @property
@@ -673,6 +723,13 @@ class ReferenceParameterClient:
 
     def read_catalog(self, instance_id):
         return self._session.catalog(instance_id, caller_scope=self._scope)
+
+    @property
+    def supports_global_inventory(self):
+        return self._allows_inventory_track is not None and self._session.supports_global_inventory
+
+    def read_global_inventory(self):
+        return self._session.read_global_inventory(self._allows_inventory_track, caller_scope=self._scope)
 
     def preview_change(self, instance_id, source):
         return self._session.propose(instance_id, source, caller_scope=self._scope)
