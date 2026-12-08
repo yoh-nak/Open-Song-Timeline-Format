@@ -12,14 +12,53 @@ import wave
 from portable_dsp_wav_identity import read_measurement_json, read_sidechain_producer, verify_sidechain_levels, verify_sidechain_wavs
 
 
-def _read_pcm16(path, channels):
+def _read_pcm16(path, channels, frames=3):
     with wave.open(str(path), "rb") as audio:
-        if (audio.getnchannels(), audio.getsampwidth(), audio.getframerate(), audio.getnframes()) != (channels, 2, 48000, 3):
-            raise ValueError(f"{path.name}: expected {channels} channels of three-frame 48 kHz PCM16.")
-        payload = audio.readframes(3)
-        if len(payload) != channels * 2 * 3:
+        if audio.getparams()[:4] != (channels, 2, 48000, frames):
+            raise ValueError(f"{path.name}: expected {channels} channels and {frames} frames of 48 kHz PCM16.")
+        payload = audio.readframes(frames)
+        if len(payload) != channels * 2 * frames:
             raise ValueError(f"{path.name}: truncated PCM16 payload.")
         return tuple(struct.iter_unpack("<" + "h" * channels, payload))
+
+
+def _read_detector_handoff(directory):
+    plan = read_measurement_json(directory / "handoff-curve.json")
+    if plan != {"events": [{"frame": 2, "thresholdDb": -24.082399653118497, "ratio": 4}]}:
+        raise ValueError("Unexpected detector handoff automation plan.")
+    if (_read_pcm16(directory / "program.wav", 2, frames=4) != ((16384, -8192),) * 4
+            or _read_pcm16(directory / "mono-key.wav", 1, frames=4) != ((0,), (-32768,), (-32768,), (0,))):
+        raise ValueError("Unexpected detector handoff program or mono detector.")
+    with wave.open(str(directory / "stereo-key.wav"), "rb") as audio:
+        expected_key = b"".join(sample.to_bytes(3, "little", signed=True)
+                                for sample in (0, 0, 1, -8388608, -8388608, 1, 0, 0))
+        if audio.getparams()[:4] != (2, 3, 48000, 4) or audio.readframes(4) != expected_key:
+            raise ValueError("The packed PCM24 detector must switch from right to left.")
+    observations = {}
+    for mode, handoff in (("fixed", (8192, -4096)), ("automated", (2048, -1024))):
+        for layout, channels, bits in (("stereo", 2, 24), ("mono", 1, 16)):
+            name = f"{mode}-{layout}"
+            report = read_measurement_json(directory / f"{name}-detector.json")
+            identities = verify_sidechain_wavs(report, directory)
+            levels = verify_sidechain_levels(report, directory, identities)
+            if (levels != {"sampleRateHz": 48000, "channels": 2, "startFrame": 0, "frames": 4, "windows": 4}
+                    or [identities[role]["name"] for role in ("program", "detector", "output")]
+                    != ["program.wav", f"{layout}-key.wav", f"{name}.wav"]
+                    or (report["audioResult"]["detectorChannels"], report["audioResult"]["detectorSampleBits"])
+                    != (channels, bits) or report["sidechain"].get("curvePlan") != (plan if mode == "automated" else None)):
+                raise ValueError(f"Unexpected detector handoff measurement for {name}.")
+            if _read_pcm16(directory / f"{name}.wav", 2, frames=4) != (
+                (16384, -8192), (8192, -4096), handoff, (16384, -8192),
+            ):
+                raise ValueError(f"Unexpected detector handoff output for {name}.")
+            observations[name] = {"verifiedFileIdentities": identities, "verifiedLevels": levels,
+                                  "replayBlockFrames": [1, 2, 3], "replayedOutput": identities["output"]}
+        if (directory / f"{mode}-mono.wav").read_bytes() != (directory / f"{mode}-stereo.wav").read_bytes():
+            raise ValueError(f"Mono and stereo detector WAVs differ in {mode} mode.")
+        replay = read_measurement_json(directory / f"{mode}-replay.json")
+        if replay != observations[f"{mode}-stereo"]:
+            raise ValueError(f"The {mode} replay does not match the saved detector handoff WAVs.")
+    return observations
 
 
 def _read_pcm24_automation(directory):
@@ -73,7 +112,8 @@ def _read_library_replays(directory, producer, expected):
     return replays
 
 
-def read_capture(directory, *, require_pcm24_automation=False, require_library_replays=False):
+def read_capture(directory, *, require_pcm24_automation=False, require_library_replays=False,
+                 require_detector_handoff=False):
     plan_path = directory / "curve.json"
     plan = read_measurement_json(plan_path)
     source = _read_pcm16(directory / "program.wav", 2)
@@ -112,6 +152,11 @@ def read_capture(directory, *, require_pcm24_automation=False, require_library_r
         automation = _read_pcm24_automation(pcm24)
         summary["pcm24Automation"] = automation
         expected_replays["pcm24-automation"] = {field: value for field, value in automation.items() if field != "curveSha256"}
+    handoff = directory / "linked-stereo-detector"
+    if require_detector_handoff or handoff.exists():
+        summary["detectorHandoff"] = _read_detector_handoff(handoff)
+        for mode in ("fixed", "automated"):
+            expected_replays[f"handoff-{mode}"] = summary["detectorHandoff"][f"{mode}-stereo"]
     producer = directory / "producer.json"
     if producer.exists():
         summary["producer"] = read_sidechain_producer(producer)
@@ -126,6 +171,7 @@ def main():
     parser.add_argument("captures", type=Path, nargs="+", help="Directories containing retained CI measurements")
     parser.add_argument("--require-pcm24-automation", action="store_true", help="Require the block-boundary capture")
     parser.add_argument("--require-library-replays", action="store_true", help="Require replay receipts using the producer library")
+    parser.add_argument("--require-detector-handoff", action="store_true", help="Require the linked stereo detector capture")
     parser.add_argument("--require-source-commit", help="Require this Git commit in every producer record")
     parser.add_argument("--require-platform", action="append", default=[],
                         help="Require one capture for this platform; repeat to check a complete platform set")
@@ -133,7 +179,7 @@ def main():
     if options.require_source_commit is not None and not re.fullmatch("[0-9a-f]{40}", options.require_source_commit):
         parser.error("--require-source-commit requires a full Git commit SHA.")
     captures = {}
-    expected = expected_pcm24 = None
+    expected = expected_pcm24 = expected_handoff = None
     observed_platforms = []
     source_commit = options.require_source_commit
     for directory in options.captures:
@@ -141,7 +187,8 @@ def main():
             if directory.name in captures:
                 raise ValueError("Use distinct capture directory names.")
             observed = read_capture(directory, require_pcm24_automation=options.require_pcm24_automation,
-                                    require_library_replays=options.require_library_replays)
+                                    require_library_replays=options.require_library_replays,
+                                    require_detector_handoff=options.require_detector_handoff)
             producer = observed.get("producer")
             if producer is None and (options.require_source_commit or options.require_platform):
                 raise ValueError("Missing required sidechain producer metadata.")
@@ -164,6 +211,11 @@ def main():
                     expected_pcm24 = observed["pcm24Automation"]
                 if expected_pcm24 != observed["pcm24Automation"]:
                     raise ValueError("PCM24 automation evidence differs between captures.")
+            if "detectorHandoff" in observed:
+                if expected_handoff is None:
+                    expected_handoff = observed["detectorHandoff"]
+                if expected_handoff != observed["detectorHandoff"]:
+                    raise ValueError("Detector handoff evidence differs between captures.")
         except (KeyError, TypeError, ValueError, OSError, RuntimeError, wave.Error, EOFError, struct.error) as error:
             parser.exit(1, f"{directory.name}: {error}\n")
         captures[directory.name] = observed

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2628
+[All entries](PROGRESS.md) · 2601–2629
+
+<a id="検出チャンネル切り替えのwavを成果物から照合する"></a>
+## Verify the detector handoff WAVs from distribution artifacts
+
+Distribution tests now retain stereo and mono detector WAVs, fixed and automated output and measurements, and library replay receipts. On Windows, the checker matched four saved outputs and five replay receipts and detected a change to the mono-detector output WAV. The existing handoff test also passed in Linux CI. The three-platform comparison of the new artifacts and formal release are pending.
 
 <a id="検出チャンネルの切り替えと同じフレームで設定を変える"></a>
 ## Change compressor settings on the detector channel handoff frame

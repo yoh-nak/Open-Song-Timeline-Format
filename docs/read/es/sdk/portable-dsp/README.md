@@ -1110,6 +1110,8 @@ En un detector estéreo, cada trama usa la muestra de mayor valor absoluto entre
 
 La prueba automatizada cambia el umbral y la relación en la misma trama en que cambia el canal del pico. Ambos detectores producen las mismas cuatro tramas y coinciden al repetir con bloques de una, dos y tres tramas.
 
+La captura de distribución conserva los WAV de ambos detectores, los informes con ajustes fijos y automatizados, y los registros de repetición nativa. Usa `portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURA` para verificar las cuatro tramas y los archivos guardados.
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

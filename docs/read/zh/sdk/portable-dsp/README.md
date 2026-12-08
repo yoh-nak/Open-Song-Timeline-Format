@@ -1110,6 +1110,8 @@ CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE
 
 自动化用例在峰值切换声道的同一帧改变阈值与压缩比。两种检测信号生成相同的四帧输出，以一帧、两帧和三帧为块重放时结果也一致。
 
+分发测试保留两种检测信号的 WAV、固定设置与自动化报告，以及原生库的重放记录。使用 `portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURE` 可核对四帧样本及保存的文件。
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

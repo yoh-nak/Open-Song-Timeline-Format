@@ -1,11 +1,21 @@
 {
+  "portableDspDetectorHandoffArtifacts": {
+    "status": "detector-handoff-artifacts-and-native-replays-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "f20a7f1c9d42be030c6ee911235990d7e47bf52e",
+    "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
+    "verification": "The Windows MSVC-backed WAV and MCP suite passed. The offline checker verified the packed PCM24 right-to-left detector, the equivalent mono detector, four fixed and automated outputs and five library replay receipts. It rejected a one-byte change to automated-mono.wav. The receipts were checked against the local library binary; hosted distribution will verify the CI-built binary and commit.",
+    "pending": "Hosted capture and comparison of the new handoff artifacts on Linux, Windows and macOS remain pending. Independent DAW testing and formal release are held separately.",
+    "next": "Inspect the portable-dsp-standalone and portable-dsp-wav artifacts, then verify all three captures with portable_dsp_compare_sidechain_measurements.py --require-detector-handoff --require-library-replays."
+  },
   "portableDspLinkedStereoDetectorCurveReplay": {
     "status": "detector-channel-handoff-automation-verified-on-windows",
     "branch": "develop",
     "baseCommit": "4454551ab68dd069156a6370229783646acf2d15",
     "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
     "verification": "The Windows MSVC-backed MCP processor rendered a four-frame PCM16 stereo program against equivalent packed PCM24 stereo and PCM16 mono detectors. When the full-scale detector peak moved right-to-left at frame 2, a threshold and ratio event reduced the output from [8192,-4096] to [2048,-1024]. The output files matched byte-for-byte for both detector layouts, and native replay matched at block lengths 1, 2 and 3.",
-    "pending": "Hosted channel-handoff automation and macOS results remain pending. Independent DAW testing remains pending. Formal release held.",
+    "hostedVerification": "Linux standalone job 147426937273 in run 48051745834 logged fixed and automated linked stereo and mono detector equality through MCP and replay.",
+    "pending": "Windows hosted automation was in progress and macOS was queued when checked. Independent DAW testing remains pending. Formal release held.",
     "next": "Check the distribution logs for both fixed and automated linked-detector WAV probes and continue monitoring the three-platform evidence job."
   },
   "portableDspLinkedStereoDetectorWavReplay": {

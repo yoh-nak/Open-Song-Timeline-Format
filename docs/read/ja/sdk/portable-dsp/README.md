@@ -1110,6 +1110,8 @@ CLIとMCPはパック形式のPCM24にも対応します。Python 3.12以降で�
 
 自動化の試験では、ピークが左右を移るフレームでしきい値と圧縮比も変えます。両方の検出信号で出力の4フレームが一致し、処理ブロック長を1・2・3フレームに変えても同じ結果になります。
 
+配布試験では、両方の検出WAV、固定設定と自動化のレポート、ネイティブライブラリでの再レンダー記録を残します。`portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURE` で、4フレームのサンプル値と保存ファイルを照合できます。
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

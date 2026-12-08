@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2628
+[Todos los registros](PROGRESS.md) · 2601–2629
+
+<a id="検出チャンネル切り替えのwavを成果物から照合する"></a>
+## Verificar los WAV de cambio de detector en los artefactos de distribución
+
+Las pruebas de distribución conservan los WAV de los detectores estéreo y mono, las salidas y mediciones con ajustes fijos y automatizados, y los registros de reproducción de la biblioteca. En Windows se verificaron cuatro salidas guardadas y cinco registros, y se detectó un cambio en el WAV de salida del detector mono. La prueba de cambio existente también pasó en la CI de Linux. Quedan pendientes la comparación de los nuevos artefactos en tres plataformas y la publicación formal.
 
 <a id="検出チャンネルの切り替えと同じフレームで設定を変える"></a>
 ## Cambiar los ajustes en la trama en que cambia el canal del detector

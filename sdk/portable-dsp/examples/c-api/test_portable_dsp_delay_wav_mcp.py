@@ -1463,7 +1463,7 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
                 for suffix in ("create_with_curve", "process_sidechain_curve_planar")
             )
             check_sidechain_compression_chain(command, directory, curve=curve, evidence=sidechain_evidence)
-            check_linked_stereo_detector(command, directory, library, curve=curve)
+            check_linked_stereo_detector(command, directory, library, curve=curve, evidence=sidechain_evidence)
             check_sidechain_pcm24_levels(command, directory, curve=curve, library=library, evidence=sidechain_evidence)
     if not without_planar_chain:
         check_planar_inspection_chain(command, directory)
@@ -1676,7 +1676,7 @@ def check_sidechain_compression_chain(command, directory, *, curve, evidence=Non
     print("Measured fixed and available automated sidechain renders through separate MCP processes.")
 
 
-def check_linked_stereo_detector(command, directory, library, *, curve):
+def check_linked_stereo_detector(command, directory, library, *, curve, evidence=None):
     directory = directory / "linked-stereo-detector"
     directory.mkdir()
     command = [*command[:-1], directory]
@@ -1727,8 +1727,16 @@ def check_linked_stereo_detector(command, directory, library, *, curve):
         assert replay["verifiedLevels"] == {
             "sampleRateHz": 48000, "channels": 2, "startFrame": 0, "frames": 4, "windows": 4,
         }
+        if evidence is not None:
+            (directory / f"{mode}-mono-detector.json").write_text(json.dumps(reports["mono"]), encoding="utf-8")
+            (directory / f"{mode}-replay.json").write_text(json.dumps(replay), encoding="utf-8")
         print(f"{mode.title()} linked stereo and mono detectors produced identical output through MCP and replay.")
     assert {name: (directory / name).read_bytes() for name in inputs} == originals
+    if evidence is not None:
+        capture = evidence / directory.name
+        capture.mkdir()
+        for path in directory.iterdir():
+            copyfile(path, capture / path.name)
 
 
 def check_sidechain_pcm24_levels(command, directory, *, curve, library, evidence=None):

@@ -1057,6 +1057,8 @@ With a stereo detector, each frame uses the larger absolute sample of its two ch
 
 The automated case changes the threshold and ratio on the same frame as the handoff. Both detector layouts produce the same four output frames and replay identically with block lengths of one, two and three frames.
 
+The distribution capture keeps both detector WAVs, the fixed and automated reports, and native replay receipts. Run `portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURE` to check the four-frame samples and verify the saved evidence.
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

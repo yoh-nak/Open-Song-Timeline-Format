@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出チャンネル切り替えのWAVを成果物から照合する
+
+ステレオとモノの検出WAV、固定設定と自動化の出力・測定レポート、ライブラリの再レンダー記録を配布試験の成果物に残すようにした。Windowsで保存した出力4件と再レンダー記録5件を照合し、モノ検出時の出力WAVの改変を検出した。既存の切り替え試験はLinux CIでも通過した。新しい成果物の3 OS比較と正式リリースは保留。
+
 ## 検出チャンネルの切り替えと同じフレームで設定を変える
 
 検出ピークが右から左へ移るフレームで、しきい値と圧縮比を変えるWAV試験を追加した。Windowsで、同じピークを持つステレオとモノの検出WAVが同じ出力になり、設定変更のフレームで左チャンネルのピークが0.25から0.0625に下がった。1・2・3フレームの処理ブロックでも一致した。正式リリースは保留。
