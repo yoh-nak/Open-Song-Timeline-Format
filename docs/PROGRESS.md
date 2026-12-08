@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出ゲインの減衰と増幅を配布成果物に残す
+
+自動化と組み合わせたPCM16検出の減衰と、右チャンネルが最大振幅のパックPCM24検出の増幅を、配布試験で保存する。Windowsで、元のPCM16プログラムの同じフレームの左サンプルがそれぞれ3444と5793になり、別にビルドしたライブラリでも1・3フレームの分割で同じWAVになった。
+
 ## WAVを保ったままサイドチェイン検出ゲインを指定する
 
 Portable DSPのスタンドアロンCLIとMCPで、外部検出信号のゲインを指定できるようにした。Windowsで振幅を半分にすると、固定設定の出力の対象サンプルが8192から11585になり、CLIとMCPで一致した。PCM24検出の増幅ではクリップせず、しきい値と圧縮比の自動化を含む測定レポートでも再レンダーが一致した。両入力WAVを保持した。

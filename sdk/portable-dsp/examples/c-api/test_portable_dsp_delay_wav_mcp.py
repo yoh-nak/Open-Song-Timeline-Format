@@ -1674,24 +1674,6 @@ def check_sidechain_compression_chain(command, directory, library, *, curve, evi
         ], capture_output=True, check=False, timeout=30)
         assert refused.returncode != 0 and b"Use --curve-plan with --sidechain." in refused.stderr
         assert not (directory / "curve-without-key.wav").exists()
-    gain_db = 20 * math.log10(0.5)
-    gain_report = directory / "detector-gain.json"
-    curve_flags = ["--curve-plan", path] if curve else []
-    gain_report.write_bytes(subprocess.check_output([
-        *command, source.name, "detector-gain.wav", *settings, "--sidechain", key.name,
-        f"--detector-gain-db={gain_db}", *curve_flags,
-    ], timeout=60))
-    attenuated = json.loads(gain_report.read_bytes())
-    assert attenuated["audioResult"]["detectorGainDb"] == gain_db
-    verifier = Path(__file__).with_name("portable_dsp_wav_identity.py")
-    replay = json.loads(subprocess.check_output([
-        sys.executable, "-S", verifier, gain_report, directory, "--replay-library", library,
-        "--replay-block-frames", "1", "--replay-block-frames", "3",
-    ], timeout=30))
-    assert replay["replayedOutput"] == attenuated["fileIdentities"]["output"]
-    with wave.open(str(directory / "detector-gain.wav"), "rb") as audio:
-        expected_gain = (0.0625 / 0.5) ** 0.75 if curve else (0.25 / 0.5) ** 0.5
-        assert struct.unpack("<6h", audio.readframes(3))[2] == round(16384 * expected_gain)
     for report in reports:
         for role, name in (("program", source.name), ("detector", key.name), ("output", report["artifact"]["name"])):
             data = (directory / name).read_bytes()
@@ -1710,7 +1692,50 @@ def check_sidechain_compression_chain(command, directory, library, *, curve, evi
             name = report["artifact"]["name"]
             copyfile(directory / name, evidence / name)
             (evidence / f"{kind}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    check_detector_gain_measurements(command, directory, library, settings, curve=curve, evidence=evidence)
     print("Measured fixed and available automated sidechain renders through separate MCP processes.")
+
+
+def check_detector_gain_measurements(command, fixture, library, settings, *, curve, evidence):
+    directory = fixture / "detector-gain"
+    directory.mkdir()
+    for name in ("program.wav", "detector.wav", "curve.json"):
+        copyfile(fixture / name, directory / name)
+    key = directory / "detector-pcm24.wav"
+    with wave.open(str(key), "wb") as audio:
+        audio.setparams((2, 3, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes((b"\0\0\0" + (-8388608).to_bytes(3, "little", signed=True)) * 3)
+    inputs = {path: path.read_bytes() for path in directory.iterdir()}
+    verifier = Path(__file__).with_name("portable_dsp_wav_identity.py")
+    cases = (
+        ("attenuated", "detector.wav", -6.020599913279624, ["--curve-plan", directory / "curve.json"] if curve else [],
+         (0.0625 / 0.5) ** 0.75 if curve else (0.25 / 0.5) ** 0.5),
+        ("boosted", key.name, 6.020599913279624, [], (0.25 / 2) ** 0.5),
+    )
+    for name, detector, gain_db, curve_flags, expected_gain in cases:
+        report_path = directory / f"{name}.json"
+        output_name = f"{name}.wav"
+        report_path.write_bytes(subprocess.check_output([
+            *command[:-1], directory, "program.wav", output_name, *settings, "--sidechain", detector,
+            f"--detector-gain-db={gain_db}", *curve_flags,
+        ], timeout=60))
+        report = json.loads(report_path.read_bytes())
+        assert report["audioResult"]["detectorGainDb"] == gain_db
+        replay = json.loads(subprocess.check_output([
+            sys.executable, "-S", verifier, report_path, directory, "--replay-library", library,
+            "--replay-block-frames", "1", "--replay-block-frames", "3",
+        ], timeout=30))
+        assert replay["replayedOutput"] == report["fileIdentities"]["output"]
+        with wave.open(str(directory / output_name), "rb") as audio:
+            pcm = struct.unpack("<6h", audio.readframes(3))
+            assert pcm[2:4] == (round(16384 * expected_gain), round(-1200 * expected_gain))
+    assert all(path.read_bytes() == data for path, data in inputs.items())
+    if evidence is not None:
+        capture = evidence / directory.name
+        capture.mkdir()
+        for path in directory.iterdir():
+            copyfile(path, capture / path.name)
+    print("Measured and replayed detector attenuation and unclipped PCM24 boost.")
 
 
 def check_linked_stereo_detector(command, directory, library, *, curve, evidence=None):

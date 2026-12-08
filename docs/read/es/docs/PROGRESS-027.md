@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2633
+[Todos los registros](PROGRESS.md) · 2601–2634
+
+<a id="検出ゲインの減衰と増幅を配布成果物に残す"></a>
+## Conservar la atenuación y amplificación del detector en los artefactos
+
+La prueba de distribución guarda la detección PCM16 atenuada con automatización y la detección PCM24 empaquetada amplificada con el canal derecho a escala completa. En Windows, el mismo fotograma PCM16 del programa produjo muestras izquierdas de 3444 y 5793, respectivamente. Una biblioteca compilada por separado reprodujo ambos WAV con bloques de una y tres tramas.
 
 <a id="wavを保ったままサイドチェイン検出ゲインを指定する"></a>
 ## Ajustar la ganancia del detector de cadena lateral y conservar los WAV

@@ -106,6 +106,34 @@ def _read_pcm24_automation(directory, replay_library):
     return {"curveSha256": sha256(plan_path.read_bytes()).hexdigest(), **replay}
 
 
+def _read_detector_gain(directory, plan, replay_library):
+    for name in ("program.wav", "detector.wav", "curve.json"):
+        if (directory / name).read_bytes() != (directory.parent / name).read_bytes():
+            raise ValueError(f"Detector gain capture uses a different {name}.")
+    with wave.open(str(directory / "detector-pcm24.wav"), "rb") as audio:
+        if audio.getparams()[:4] != (2, 3, 48000, 3) or audio.readframes(3) != b"\0\0\0\0\0\x80" * 3:
+            raise ValueError("Expected a full-scale right-channel PCM24 detector.")
+    observations = {}
+    cases = (
+        ("attenuated", "detector.wav", -6.020599913279624, {"curvePlan": plan}, (3444, -252)),
+        ("boosted", "detector-pcm24.wav", 6.020599913279624, {}, (5793, -424)),
+    )
+    for name, detector, gain_db, curve, expected_sample in cases:
+        report = read_measurement_json(directory / f"{name}.json")
+        identities = verify_sidechain_wavs(report, directory)
+        levels = verify_sidechain_levels(report, directory, identities)
+        if ([identities[role]["name"] for role in ("program", "detector", "output")]
+                != ["program.wav", detector, f"{name}.wav"] or report["sidechain"] != {"detector": detector, **curve}
+                or report["audioResult"].get("detectorGainDb") != gain_db):
+            raise ValueError(f"Unexpected detector gain settings in the {name} report.")
+        if _read_pcm16(directory / f"{name}.wav", 2)[1] != expected_sample:
+            raise ValueError(f"Unexpected detector gain output for {name}.")
+        observations[f"gain-{name}"] = {"verifiedFileIdentities": identities, "verifiedLevels": levels,
+                                       "replayBlockFrames": [1, 3], "replayedOutput": identities["output"]}
+        _replay_report(f"gain-{name}", report, directory, observations[f"gain-{name}"], replay_library)
+    return observations
+
+
 def _read_library_replays(directory, producer, expected):
     if producer is None:
         raise ValueError("Library replay evidence requires sidechain producer metadata.")
@@ -129,7 +157,8 @@ def _read_library_replays(directory, producer, expected):
 
 
 def read_capture(directory, *, require_pcm24_automation=False, require_library_replays=False,
-                 require_detector_handoff=False, replay_handoff_library=None, replay_library=None):
+                 require_detector_handoff=False, require_detector_gain=False, replay_handoff_library=None,
+                 replay_library=None):
     plan_path = directory / "curve.json"
     plan = read_measurement_json(plan_path)
     source = _read_pcm16(directory / "program.wav", 2)
@@ -174,6 +203,12 @@ def read_capture(directory, *, require_pcm24_automation=False, require_library_r
         summary["detectorHandoff"] = _read_detector_handoff(handoff, replay_handoff_library or replay_library)
         for mode in ("fixed", "automated"):
             expected_replays[f"handoff-{mode}"] = summary["detectorHandoff"][f"{mode}-stereo"]
+    gain_directory = directory / "detector-gain"
+    if require_detector_gain and not gain_directory.is_dir():
+        raise ValueError("Missing required detector-gain capture.")
+    if gain_directory.exists():
+        summary["detectorGain"] = _read_detector_gain(gain_directory, plan, replay_library)
+        expected_replays.update(summary["detectorGain"])
     producer = directory / "producer.json"
     if producer.exists():
         summary["producer"] = read_sidechain_producer(producer)
@@ -189,6 +224,9 @@ def read_capture(directory, *, require_pcm24_automation=False, require_library_r
         summary["freshReplayBlocks"].update({
             f"handoff-{kind}": report["replayBlockFrames"] for kind, report in summary.get("detectorHandoff", {}).items()
         })
+        summary["freshReplayBlocks"].update({
+            name: report["replayBlockFrames"] for name, report in summary.get("detectorGain", {}).items()
+        })
     return summary
 
 
@@ -198,6 +236,7 @@ def main():
     parser.add_argument("--require-pcm24-automation", action="store_true", help="Require the block-boundary capture")
     parser.add_argument("--require-library-replays", action="store_true", help="Require replay receipts using the producer library")
     parser.add_argument("--require-detector-handoff", action="store_true", help="Require the linked stereo detector capture")
+    parser.add_argument("--require-detector-gain", action="store_true", help="Require the attenuation and boost capture")
     replay_options = parser.add_mutually_exclusive_group()
     replay_options.add_argument("--replay-handoff-library", type=Path,
                                 help="Re-render every handoff report with this local Portable DSP C ABI library")
@@ -210,7 +249,8 @@ def main():
     if options.require_source_commit is not None and not re.fullmatch("[0-9a-f]{40}", options.require_source_commit):
         parser.error("--require-source-commit requires a full Git commit SHA.")
     captures = {}
-    expected = expected_pcm24 = expected_handoff = None
+    expected = None
+    expected_groups = {}
     observed_platforms = []
     source_commit = options.require_source_commit
     try:
@@ -226,6 +266,7 @@ def main():
             observed = read_capture(directory, require_pcm24_automation=options.require_pcm24_automation,
                                     require_library_replays=options.require_library_replays,
                                     require_detector_handoff=options.require_detector_handoff,
+                                    require_detector_gain=options.require_detector_gain,
                                     replay_handoff_library=replay_library if options.replay_handoff_library else None,
                                     replay_library=replay_library if options.replay_library else None)
             producer = observed.get("producer")
@@ -245,16 +286,10 @@ def main():
                 expected = measurement
             if expected != measurement:
                 raise ValueError("Inputs, plan or rendered PCM16 differ from the first capture.")
-            if "pcm24Automation" in observed:
-                if expected_pcm24 is None:
-                    expected_pcm24 = observed["pcm24Automation"]
-                if expected_pcm24 != observed["pcm24Automation"]:
-                    raise ValueError("PCM24 automation evidence differs between captures.")
-            if "detectorHandoff" in observed:
-                if expected_handoff is None:
-                    expected_handoff = observed["detectorHandoff"]
-                if expected_handoff != observed["detectorHandoff"]:
-                    raise ValueError("Detector handoff evidence differs between captures.")
+            for key, label in (("pcm24Automation", "PCM24 automation"), ("detectorHandoff", "Detector handoff"),
+                               ("detectorGain", "Detector gain")):
+                if key in observed and expected_groups.setdefault(key, observed[key]) != observed[key]:
+                    raise ValueError(f"{label} evidence differs between captures.")
         except (KeyError, TypeError, ValueError, OSError, RuntimeError, wave.Error, EOFError, struct.error) as error:
             parser.exit(1, f"{directory.name}: {error}\n")
         captures[directory.name] = observed

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2633
+[All entries](PROGRESS.md) · 2601–2634
+
+<a id="検出ゲインの減衰と増幅を配布成果物に残す"></a>
+## Retain detector attenuation and boost in distribution artifacts
+
+The distribution test saves attenuated PCM16 detection with automation and boosted packed PCM24 detection with a full-scale right channel. On Windows, the same PCM16 program frame produced left samples of 3444 and 5793 respectively. A separately built library matched both WAVs at block lengths of one and three frames.
 
 <a id="wavを保ったままサイドチェイン検出ゲインを指定する"></a>
 ## Set sidechain detector gain while preserving the WAVs

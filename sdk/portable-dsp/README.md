@@ -1064,7 +1064,7 @@ The distribution capture keeps both detector WAVs, the fixed and automated repor
 
 Add `--replay-handoff-library LIBRARY` to render all four combinations from their saved settings at block lengths 1, 2 and 3. The summary records the binary used for this replay separately from the binary that originally produced each capture.
 
-Use `--replay-library LIBRARY` to also render the short PCM16 captures at block lengths 1 and 2 and the 8,201-frame PCM24 capture at 257 and 4,096. A complete capture has 18 fresh renders. The summary lists the block lengths used for each report in `freshReplayBlocks`.
+Use `--replay-library LIBRARY` to also render the short PCM16 captures at block lengths 1 and 2 and the 8,201-frame PCM24 capture at 257 and 4,096. Add `--require-detector-gain` to require both the attenuated automated PCM16 detector and the boosted packed PCM24 detector. Each is replayed at block lengths 1 and 3, bringing a complete capture to 22 fresh renders. The summary lists the block lengths in `freshReplayBlocks`.
 
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
