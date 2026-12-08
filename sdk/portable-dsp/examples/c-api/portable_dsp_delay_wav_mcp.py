@@ -5,7 +5,7 @@ import argparse
 import asyncio
 import json
 import os
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 import sys
 import wave
 
@@ -36,17 +36,7 @@ from portable_dsp_sine_voice_wav import (describe_sine_delay_send_wav, describe_
                                          describe_sine_voice_wav, render_sine_delay_send_wav,
                                          render_sine_voice_pool_wav, render_sine_voice_wav)
 from portable_dsp_native import load_library
-
-
-def audio_name(name):
-    windows_name = PureWindowsPath(name)
-    return (
-        name.lower().endswith(".wav")
-        and len(name) > 4
-        and not any(mark in name for mark in '/\\:<>\"|?*')
-        and not any(ord(character) < 32 or 0xD800 <= ord(character) <= 0xDFFF for character in name)
-        and not windows_name.is_reserved()
-    )
+from portable_dsp_wav_identity import audio_name
 
 
 def error_result(code):

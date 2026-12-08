@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サイドチェイン測定のWAVを保存後に照合する
+
+保存済みの測定JSONと3つのWAVを、Pythonの標準ライブラリだけで照合する例を追加した。Windowsで別のフォルダにコピーした3ファイルを照合でき、同じサイズの検出用WAVの変更、不正なパス、出力名の不一致、重複キーを拒否した。次はSDK配布CIで同じ照合を確認する。正式リリースは保留。
+
 ## サイドチェイン測定で使ったWAVを後から確認する
 
 処理対象・検出用・出力WAVのSHA-256とバイト数をレポートに記録する。Windowsで3ファイルを別の手段で照合し、測定中にいずれかが変わる3件の試験ではレポートの返却を拒否した。広範なローカル試験はタイムアウトした。次はCIを確認し、保存済みレポートのオフライン照合例を追加する。正式リリースは保留。

@@ -1,4 +1,6 @@
 {
+  "サイドチェイン測定のWAVを保存後に照合する": "Verify the WAVs from a saved sidechain measurement",
+  "保存済みの測定JSONと3つのWAVを、Pythonの標準ライブラリだけで照合する例を追加した。Windowsで別のフォルダにコピーした3ファイルを照合でき、同じサイズの検出用WAVの変更、不正なパス、出力名の不一致、重複キーを拒否した。次はSDK配布CIで同じ照合を確認する。正式リリースは保留。": "Added a Python standard-library example that checks a saved measurement JSON against three WAVs. On Windows the check passed for files copied to another directory and rejected a same-size detector change, an invalid path, a mismatched output name and a duplicate JSON key. Next, check the SDK distribution CI for the same verification. Formal release held.",
   "サイドチェイン測定で使ったWAVを後から確認する": "Identify the WAV files used in a sidechain measurement",
   "処理対象・検出用・出力WAVのSHA-256とバイト数をレポートに記録する。Windowsで3ファイルを別の手段で照合し、測定中にいずれかが変わる3件の試験ではレポートの返却を拒否した。広範なローカル試験はタイムアウトした。次はCIを確認し、保存済みレポートのオフライン照合例を追加する。正式リリースは保留。": "Record the SHA-256 and byte count of the program, detector and output WAVs. On Windows all three files matched an independent check. Three tests withheld the report when a file changed during measurement. The broader local run timed out. Next, check CI and add an offline example that verifies a saved report. Formal release held.",
   "サイドチェイン処理の前後を別のMCP接続で測る": "Measure sidechain processing over a second MCP connection",

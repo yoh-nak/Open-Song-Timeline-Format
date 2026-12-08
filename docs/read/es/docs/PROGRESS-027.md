@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2610
+[Todos los registros](PROGRESS.md) · 2601–2611
+
+<a id="サイドチェイン測定のwavを保存後に照合する"></a>
+## Verificar los WAV de una medición de cadena lateral guardada
+
+Se añadió un ejemplo con la biblioteca estándar de Python para verificar tres WAV contra el JSON de una medición guardada. En Windows aceptó las copias en otro directorio y rechazó una modificación del detector sin cambio de tamaño, una ruta inválida, un nombre de salida distinto y una clave JSON duplicada. Queda comprobar la verificación en el CI de distribución del SDK. La publicación formal sigue en pausa.
 
 <a id="サイドチェイン測定で使ったwavを後から確認する"></a>
 ## Identificar los WAV de una medición de cadena lateral

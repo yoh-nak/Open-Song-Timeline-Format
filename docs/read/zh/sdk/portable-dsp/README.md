@@ -1189,6 +1189,12 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 侧链报告的 `fileIdentities` 记录处理用、检测用和输出 WAV 的名称、字节数与整个文件的 SHA-256。客户端在渲染前后检查输入，并在测量后重新比对三个文件。检测到文件变更时，客户端不会返回报告。
 
+仅使用 Python 标准库即可核对保存的报告和三个 WAV。第二个参数指定 WAV 所在目录。该检查验证 WAV 的字节标识。
+
+```sh
+python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
+```
+
 测量侧链处理时添加 `--sidechain key.wav`。如需测量按帧指定的曲线，再添加 `--curve-plan plan.json`。使用 `--frames-per-window 1` 可以查看阈值和压缩比改变的确切样本。报告包含检测文件名、提交的曲线以及处理前后的峰值和 RMS。
 
 比较两个文件中的同一帧范围。WAV 在测量前已写出。如果测量失败，仍可按指定的输出文件名打开 WAV。

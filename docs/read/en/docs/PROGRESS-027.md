@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2610
+[All entries](PROGRESS.md) · 2601–2611
+
+<a id="サイドチェイン測定のwavを保存後に照合する"></a>
+## Verify the WAVs from a saved sidechain measurement
+
+Added a Python standard-library example that checks a saved measurement JSON against three WAVs. On Windows the check passed for files copied to another directory and rejected a same-size detector change, an invalid path, a mismatched output name and a duplicate JSON key. Next, check the SDK distribution CI for the same verification. Formal release held.
 
 <a id="サイドチェイン測定で使ったwavを後から確認する"></a>
 ## Identify the WAV files used in a sidechain measurement

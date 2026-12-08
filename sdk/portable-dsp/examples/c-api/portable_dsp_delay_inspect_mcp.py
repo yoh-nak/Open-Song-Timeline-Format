@@ -4,20 +4,17 @@
 import argparse
 import asyncio
 from contextlib import AsyncExitStack, asynccontextmanager
-from hashlib import sha256
 import json
-import os
 from pathlib import Path
-import stat
 import sys
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from portable_dsp_delay_wav_mcp import audio_name
 from portable_dsp_fir_wav import parse_coefficient_array
 from portable_dsp_planar_chain import DEFAULT_LOOKAHEAD_FRAMES
 from portable_dsp_sine_voice_wav import read_sine_voice_program
+from portable_dsp_wav_identity import audio_name, check_measurement_stamp, source_stamp, wav_snapshot
 
 
 async def connect(stack, script, *arguments):
@@ -215,61 +212,24 @@ async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *,
         sidechain_info["curvePlan"] = curve_plan
 
     async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
-        snapshots = {role: await asyncio.to_thread(_wav_snapshot, paths[role]) for role in ("program", "detector")}
+        snapshots = {role: await asyncio.to_thread(wav_snapshot, paths[role]) for role in ("program", "detector")}
         rendered = await call(processor, tool, request)
         if rendered["artifact"]["name"] != destination:
             raise RuntimeError("The sidechain processor reported a different output WAV.")
         for role, (stamp, _) in snapshots.items():
-            _check_measurement_stamp(paths[role], stamp)
-        snapshots["output"] = await asyncio.to_thread(_wav_snapshot, paths["output"])
+            check_measurement_stamp(paths[role], stamp)
+        snapshots["output"] = await asyncio.to_thread(wav_snapshot, paths["output"])
         result = await _compare_rendered(inspection, source, rendered, frames_per_window)
         for role, snapshot in snapshots.items():
-            if await asyncio.to_thread(_wav_snapshot, paths[role]) != snapshot:
+            if await asyncio.to_thread(wav_snapshot, paths[role]) != snapshot:
                 raise RuntimeError(f"The WAV changed during the sidechain measurement: {paths[role].name}")
     return result | {"sidechain": sidechain_info, "fileIdentities": {
         role: identity for role, (_, identity) in snapshots.items()
     }}
 
 
-def _source_stamp(path):
-    try:
-        info = path.stat(follow_symlinks=False)
-    except FileNotFoundError:
-        return None
-    return _regular_file_stamp(info)
-
-
-def _regular_file_stamp(info):
-    if not stat.S_ISREG(info.st_mode):
-        return None
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
-
-
-def _check_measurement_stamp(path, expected):
-    if _source_stamp(path) != expected:
-        raise RuntimeError(f"The WAV changed during the sidechain measurement: {path.name}")
-
-
-def _wav_snapshot(path):
-    stamp = _source_stamp(path)
-    if stamp is None:
-        raise ValueError(f"Expected a regular WAV in the configured audio directory: {path.name}")
-    digest = sha256()
-    with path.open("rb") as wav:
-        # Some Windows runtimes report different device IDs for stat and fstat.
-        opened = _regular_file_stamp(os.fstat(wav.fileno()))
-        if opened is None or opened[2] != stamp[2]:
-            raise RuntimeError(f"The WAV changed before hashing: {path.name}")
-        for chunk in iter(lambda: wav.read(1024 * 1024), b""):
-            digest.update(chunk)
-        if _regular_file_stamp(os.fstat(wav.fileno())) != opened:
-            raise RuntimeError(f"The WAV changed while hashing: {path.name}")
-    _check_measurement_stamp(path, stamp)
-    return stamp, {"name": path.name, "byteLength": stamp[2], "sha256": digest.hexdigest()}
-
-
 def _check_source_stamp(path, expected):
-    if _source_stamp(path) != expected:
+    if source_stamp(path) != expected:
         raise RuntimeError("The source WAV changed during the planar comparison.")
 
 
@@ -284,8 +244,8 @@ async def planar_chain_and_compare(library, inspect_adapter, wav_tool, directory
     if not audio_name(source):
         raise ValueError("Expected a WAV file name in the configured audio directory.")
     source_path = Path(directory) / source
-    source_stamp = _source_stamp(source_path)
-    if source_stamp is None:
+    original_stamp = source_stamp(source_path)
+    if original_stamp is None:
         raise ValueError("Expected an existing regular source WAV in the configured audio directory.")
     async with AsyncExitStack() as stack:
         processor = await connect_processor(stack, library, directory)
@@ -299,16 +259,16 @@ async def planar_chain_and_compare(library, inspect_adapter, wav_tool, directory
             if maximum is not None and requested > maximum:
                 raise RuntimeError(f"The history budget allows at most {maximum} lookahead frames for this WAV.")
         inspection = await connect(stack, inspect_adapter, wav_tool, directory)
-        _check_source_stamp(source_path, source_stamp)
+        _check_source_stamp(source_path, original_stamp)
         rendered = await call(processor, "portable_dsp_wav_planar_chain", {
             "source": source, "destination": destination, **settings,
         })
-        _check_source_stamp(source_path, source_stamp)
+        _check_source_stamp(source_path, original_stamp)
         if summary_only:
             result = await _summarize_rendered(inspection, source, rendered)
         else:
             result = await _compare_rendered(inspection, source, rendered, frames_per_window)
-        _check_source_stamp(source_path, source_stamp)
+        _check_source_stamp(source_path, original_stamp)
     audio = result["audioResult"]
     if lookahead_frames is not None and audio.get("latencyFrames", DEFAULT_LOOKAHEAD_FRAMES) != lookahead_frames:
         raise RuntimeError("The planar chain reported a different lookahead from the requested value.")

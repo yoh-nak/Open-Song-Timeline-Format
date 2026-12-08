@@ -1,4 +1,13 @@
 {
+  "portableDspOfflineSidechainVerification": {
+    "status": "offline-sidechain-wav-byte-verification-tested-on-windows",
+    "branch": "develop",
+    "baseCommit": "6fa8a796c19686415f6447749ea22b34c4dac68c",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
+    "verification": "A standalone Python -S run read the saved three-frame measurement report and verified the exact program, detector and output bytes. A copied set also matched. The CLI rejected a same-size detector edit, path traversal, an output name mismatch and a duplicate report key. A fresh Windows MSVC-backed MCP render produced a second report that passed the persisted CLI check. The mismatched digest and three in-flight file mutations were rejected.",
+    "pending": "Hosted SDK distribution run 48035589095 for the preceding commit was queued at the time of observation. Hosted verification of this commit and independent DAW testing remain pending. Formal release held.",
+    "next": "Check SDK distribution WAV jobs for the offline verification; then review how to retain a reproducible sidechain comparison fixture with the saved report."
+  },
   "portableDspMcpSidechainFileIdentities": {
     "status": "sidechain-wav-byte-identities-verified-on-windows",
     "branch": "develop",

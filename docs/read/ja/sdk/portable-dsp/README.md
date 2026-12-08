@@ -1189,6 +1189,12 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 サイドチェインのレポートの `fileIdentities` には、処理対象・検出用・出力WAVのファイル名、バイト数、ファイル全体のSHA-256が入ります。書き出しの前後で入力を確認し、測定後に3ファイルを再照合します。変更を検出した場合はレポートを返しません。
 
+保存したレポートと3つのWAVをPythonの標準ライブラリだけで照合できます。第2引数にはWAVを置いたディレクトリを指定します。照合の対象はWAVのバイト列です。
+
+```sh
+python examples/c-api/portable_dsp_wav_identity.py report.json ./audio
+```
+
 サイドチェインを測る場合は `--sidechain key.wav` を追加します。フレーム位置を指定した設定変更も測るには `--curve-plan plan.json` を加えます。`--frames-per-window 1` を指定すると、しきい値とレシオが変わるサンプルを確認できます。レポートには検出用WAV名、渡した設定変更、処理対象の前後のピークとRMSが入ります。
 
 元と出力の同じフレーム範囲を比較します。出力WAVは測定の前に完成します。測定に失敗した場合も、指定した名前で出力WAVを開けます。

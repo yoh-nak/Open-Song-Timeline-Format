@@ -1643,8 +1643,24 @@ def check_sidechain_compression_chain(command, directory, *, curve):
             assert report["fileIdentities"][role] == {
                 "name": name, "byteLength": len(data), "sha256": sha256(data).hexdigest(),
             }
+        check_saved_sidechain_report(report, directory)
     assert (source.read_bytes(), key.read_bytes()) == original
     print("Measured fixed and available automated sidechain renders through separate MCP processes.")
+
+
+def check_saved_sidechain_report(report, directory):
+    saved = directory / "saved-sidechain-report.json"
+    verifier = Path(__file__).with_name("portable_dsp_wav_identity.py")
+    command = [sys.executable, "-S", verifier]
+    saved.write_text(json.dumps(report), encoding="utf-8")
+    checked = json.loads(subprocess.check_output([*command, saved, directory], timeout=15))
+    assert checked["verifiedFileIdentities"] == report["fileIdentities"]
+    detector = report["fileIdentities"]["detector"]
+    invalid = report | {"fileIdentities": report["fileIdentities"] | {"detector": detector | {"sha256": "0" * 64}}}
+    mismatched = directory / "mismatched-sidechain-report.json"
+    mismatched.write_text(json.dumps(invalid), encoding="utf-8")
+    rejected = subprocess.run([*command, mismatched, directory], capture_output=True, check=False, timeout=15)
+    assert rejected.returncode == 1 and not rejected.stdout and b"does not match for detector" in rejected.stderr
 
 
 def check_compression_chain(command, directory):
