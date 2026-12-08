@@ -458,6 +458,12 @@ MCPでは、出力したJSONを `gainPlan` として `portable_dsp_wav_preview_g
 python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY capture/source.wav replay.wav --gain-plan capture/gain-plan.json --start-frame 48 --frame-count 12 --expected-input-identities capture/input-identities.json --reject-clipping
 ```
 
+`verify_gain_excerpt.py` でアーカイブ内のファイルを照合し、保存した音声からプレビューの値を再計算できます。`--library` を指定すると、プレビューとWAVの書き出しを再現し、WAVをバイト単位で照合します。
+
+```sh
+python -S sdk/portable-dsp/examples/c-api/verify_gain_excerpt.py capture --library SHARED_LIBRARY
+```
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### 保存済みのゲインレーンでトラックを試聴する

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2662
+[Todos los registros](PROGRESS.md) · 2601–2663
+
+<a id="保存したゲイン抜粋を配布ジョブで再現検証する"></a>
+## Verificar los extractos de ganancia en la distribución
+
+Un comando verifica los archivos, compara el PCM del extracto con el renderizado completo y recalcula el pico y RMS por ventana. En Windows pasó la repetición con una biblioteca independiente y se rechazaron un WAV y un RMS alterados con sumas actualizadas. El flujo repite las capturas de las tres plataformas con una compilación Linux independiente.
 
 <a id="ostfpゲイン抜粋の再現用ファイルを配布試験に残す"></a>
 ## Conservar el extracto de ganancia como evidencia de distribución

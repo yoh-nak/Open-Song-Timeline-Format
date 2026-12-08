@@ -448,6 +448,12 @@ The distribution jobs retain this example as `portable-dsp-gain-excerpt-*`. The 
 python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY capture/source.wav replay.wav --gain-plan capture/gain-plan.json --start-frame 48 --frame-count 12 --expected-input-identities capture/input-identities.json --reject-clipping
 ```
 
+Use `verify_gain_excerpt.py` to check the archive's file identities and recalculate the preview levels from the saved audio. Supplying `--library` also replays the preview and checks the WAV byte for byte.
+
+```sh
+python -S sdk/portable-dsp/examples/c-api/verify_gain_excerpt.py capture --library SHARED_LIBRARY
+```
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### Audition a track with its saved gain lane

@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+The gain excerpt verifier checks manifest hashes, PCM slices and measured levels. It can independently replay the saved gain plan. The distribution comparison runs it on Linux, macOS and Windows captures using an independent Linux build.
+
 Distribution jobs retain the saved OSTFP gain excerpt as a standalone replay archive with the exported plan, WAVs, measured preview, render result and per-file SHA-256 identities.
 
 Gain preview can bind a subsequent render to the same WAV, gain plan and effective frame range. The renderer checks the identities and checks the file again before publishing. Windows verified stale-input rejection and staged-output cleanup.

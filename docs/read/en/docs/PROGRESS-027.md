@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2662
+[All entries](PROGRESS.md) · 2601–2663
+
+<a id="保存したゲイン抜粋を配布ジョブで再現検証する"></a>
+## Verify the saved gain excerpts in the distribution workflow
+
+A single command can check archive files, compare the excerpt PCM with the full render and recompute window peaks and RMS. Windows replay passed with an independent library. Altered WAV or RMS data were rejected even with updated hashes. The distribution workflow replays all three platforms' captures with an independent Linux build.
 
 <a id="ostfpゲイン抜粋の再現用ファイルを配布試験に残す"></a>
 ## Retain the saved gain excerpt as distribution replay evidence

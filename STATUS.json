@@ -1,4 +1,14 @@
 {
+  "portableDspVerifyGainExcerptEvidence": {
+    "status": "gain-excerpt-offline-verifier-and-native-replay-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "f9c5f378593808313a91ca5ccf11c98dce84ac18",
+    "source": ["sdk/portable-dsp/examples/c-api/verify_gain_excerpt.py", ".github/workflows/sdk-distribution.yml", "docs/MUSIC_GENERATION_ENGINE.md"],
+    "verification": "A captured Windows gain excerpt passed offline verification and replay with an independent C ABI build. Altered excerpt PCM and forged RMS values were rejected after their manifest digests were recalculated.",
+    "documentation": "Four-language reader checks passed.",
+    "pending": "The new hosted cross-platform gain replay job and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the gain-excerpt-verification artifact from the new workflow alongside the Linux, Windows and macOS producer captures."
+  },
   "portableDspExportedGainExcerptEvidence": {
     "status": "saved-gain-excerpt-archive-replayed-on-windows",
     "branch": "develop",

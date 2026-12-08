@@ -425,6 +425,12 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBR
 python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY capture/source.wav replay.wav --gain-plan capture/gain-plan.json --start-frame 48 --frame-count 12 --expected-input-identities capture/input-identities.json --reject-clipping
 ```
 
+使用 `verify_gain_excerpt.py` 核对归档文件，并从保存的音频重新计算预览电平。指定 `--library` 时还会复现预览并逐字节比较 WAV。
+
+```sh
+python -S sdk/portable-dsp/examples/c-api/verify_gain_excerpt.py capture --library SHARED_LIBRARY
+```
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### 试听应用已保存增益曲线的轨道

@@ -1327,12 +1327,35 @@ jobs:
         with:
           pattern: portable-dsp-sidechain-measurement-*
           path: ${{ runner.temp }}/sidechain-measurements
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: portable-dsp-gain-excerpt-*
+          path: ${{ runner.temp }}/gain-excerpts
       - name: Build an independent C ABI library for replay
         shell: bash
         run: |
           cmake -S sdk/portable-dsp -B "$RUNNER_TEMP/sidechain-replay-build" \
             -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON
           cmake --build "$RUNNER_TEMP/sidechain-replay-build" --target portable_dsp_c --parallel 2
+      - name: Verify and re-render the gain excerpts from three platforms
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/gain-excerpts"
+          reports="$RUNNER_TEMP/gain-excerpt-verification"
+          library="$RUNNER_TEMP/sidechain-replay-build/libportable_dsp_c.so"
+          mkdir "$reports"
+          for platform in linux windows-2022 macos-15; do
+            capture="$work/portable-dsp-gain-excerpt-$platform"
+            python -S sdk/portable-dsp/examples/c-api/verify_gain_excerpt.py "$capture" \
+              --library "$library" > "$reports/$platform.json"
+            cmp "$work/portable-dsp-gain-excerpt-linux/gain-excerpt.wav" "$capture/gain-excerpt.wav"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-gain-excerpt-verification
+          path: ${{ runner.temp }}/gain-excerpt-verification
+          if-no-files-found: error
+          overwrite: true
       - name: Compare and re-render all retained sidechain measurements
         shell: bash
         run: |

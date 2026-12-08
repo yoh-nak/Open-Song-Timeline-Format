@@ -1,4 +1,6 @@
 {
+  "保存したゲイン抜粋を配布ジョブで再現検証する": "Verify the saved gain excerpts in the distribution workflow",
+  "ゲイン抜粋アーカイブのファイル照合、全体レンダーから切り出したPCMとの比較、区間ごとのピークとRMSの再計算を1コマンドにまとめた。Windowsで独立ライブラリによる再現を確認し、改変後にチェックサムを更新したWAVやRMSも拒否した。配布ジョブは3環境の記録を独立したLinuxライブラリで再処理する。": "A single command can check archive files, compare the excerpt PCM with the full render and recompute window peaks and RMS. Windows replay passed with an independent library. Altered WAV or RMS data were rejected even with updated hashes. The distribution workflow replays all three platforms' captures with an independent Linux build.",
   "OSTFPゲイン抜粋の再現用ファイルを配布試験に残す": "Retain the saved gain excerpt as distribution replay evidence",
   "外部MCPで検証したゲイン抜粋について、WAV、計画、プレビューと書き出しの結果、照合に使った入力情報を配布試験のアーカイブに含めるようにした。アーカイブの各ファイルにはSHA-256を記録する。": "The distribution tests now retain the WAVs, plan, preview, render result and checked input identities from the external MCP gain excerpt. The archive records the SHA-256 of each file.",
   "確認済みのゲインプレビューから書き出す": "Render from a checked gain preview",

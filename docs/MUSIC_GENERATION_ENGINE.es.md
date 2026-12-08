@@ -425,6 +425,12 @@ Las pruebas de distribución guardan el ejemplo como `portable-dsp-gain-excerpt-
 python sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY capture/source.wav replay.wav --gain-plan capture/gain-plan.json --start-frame 48 --frame-count 12 --expected-input-identities capture/input-identities.json --reject-clipping
 ```
 
+Usa `verify_gain_excerpt.py` para comprobar los archivos del paquete y recalcular los niveles desde el audio guardado. Con `--library` también se reproduce la vista previa y se compara el WAV byte a byte.
+
+```sh
+python -S sdk/portable-dsp/examples/c-api/verify_gain_excerpt.py capture --library SHARED_LIBRARY
+```
+
 <a id="audition-a-track-with-its-saved-gain-lane"></a>
 
 ### Escuchar una pista con su curva de ganancia guardada

@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+El verificador comprueba las sumas del manifiesto, los extractos PCM y los niveles medidos. También puede repetir el plan guardado. La comparación de distribución lo ejecuta para las capturas de Linux, macOS y Windows con una compilación Linux independiente.
+
 Las pruebas de distribución conservan el extracto de ganancia del OSTFP como archivo reproducible con el plan exportado, los WAV, la vista previa medida, el resultado y el SHA-256 de cada archivo.
 
 La vista previa de ganancia puede vincular un renderizado a un WAV, plan e intervalo concretos. El renderizado comprueba las identidades y vuelve a comprobar el archivo antes de publicar. Windows verificó el rechazo de cambios y la limpieza del archivo temporal.
