@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2625
+[Todos los registros](PROGRESS.md) · 2601–2626
+
+<a id="ステレオ検出信号の左右を切り替えて同じゲインを確認する"></a>
+## Verificar el detector estéreo enlazado al cambiar los pulsos de canal
+
+Se añadió una prueba de distribución que mueve un pulso a escala completa del canal derecho al izquierdo de un detector estéreo PCM24 empaquetado. En Windows el WAV completo coincidió con el de un detector mono con los mismos picos y se reprodujo con distintos tamaños de bloque. La publicación formal sigue en pausa.
 
 <a id="ライブラリ照合を含む再レンダー結果をci成果物に残す"></a>
 ## Conservar resultados de repetición con la biblioteca comprobada

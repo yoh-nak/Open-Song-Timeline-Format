@@ -1,4 +1,13 @@
 {
+  "portableDspLinkedStereoDetectorWavReplay": {
+    "status": "linked-stereo-detector-mcp-and-offline-replay-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a82896a2134a3227c7bb6a5480bbddf5f4f6d563",
+    "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
+    "verification": "The installed Windows MSVC library rendered a stereo PCM16 program through MCP with a packed PCM24 stereo detector whose peak moved from the right channel to the left. The full WAV matched the output from a mono detector with the same linked peaks; both program channels received the same gain. The saved report identified both detector channels and 24-bit precision. Independent replay matched at block lengths 1 and 3, and the inputs remained unchanged.",
+    "pending": "The new hosted linked-detector check and macOS job remain pending. Independent DAW testing remains pending. Formal release held.",
+    "next": "Inspect the distribution logs for linked stereo detector replay and independently verify the queued PCM24 library-receipt artifacts."
+  },
   "portableDspSidechainLibraryReplayReceipts": {
     "status": "saved-native-library-replay-receipts-verified-on-windows",
     "branch": "develop",
@@ -14,8 +23,8 @@
     "baseCommit": "3901653a399989dc49cc83805048ecf97c28f180",
     "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/portable_dsp_compare_sidechain_measurements.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", ".github/workflows/sdk-distribution.yml", "sdk/portable-dsp/README.md"],
     "verification": "A renamed Windows MSVC DLL reproduced the retained fixed and automated PCM16 outputs and the 8201-frame PCM24 output using the recorded library hash and byte length. A same-size copy with one altered byte was rejected before native loading. The Windows DLL reproduced the Linux fixed output in ordinary replay but was rejected when compared with the Linux producer's library identity. CI now requests the recorded library for its retained short and long replays.",
-    "hostedVerification": "Linux standalone job 147414929640 in run 48048252037 logged verifiedProducerLibrary for the fixed and automated PCM16 replays at block lengths 1 and 2 and the 8201-frame PCM24 replay at 257 and 4096.",
-    "pending": "The hosted Windows recorded-library check was still in progress and macOS was queued. Independent DAW testing remains pending. Formal release held.",
+    "hostedVerification": "Linux standalone job 147414929640 and Windows WAV job 147414929917 in run 48048252037 passed and logged verifiedProducerLibrary for the fixed and automated PCM16 replays at block lengths 1 and 2 and the 8201-frame PCM24 replay at 257 and 4096.",
+    "pending": "macOS was queued. Independent DAW testing remains pending. Formal release held.",
     "next": "Read the WAV jobs for verifiedProducerLibrary and independently compare the next producer-bearing Linux and Windows artifacts. Check the macOS job before claiming the three-platform result."
   },
   "portableDspSidechainProducerProvenance": {

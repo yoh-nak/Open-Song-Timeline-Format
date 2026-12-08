@@ -1053,6 +1053,8 @@ The CLI and MCP also accept packed PCM24. With Python 3.12 or later, they can re
 
 Pass an aligned mono or stereo detector WAV with `--sidechain`. Both files need the same sample rate and number of frames. The compressor reads them in matching blocks and uses the detector's linked peak. The result contains the processed program audio.
 
+With a stereo detector, each frame uses the larger absolute sample of its two channels. The resulting gain applies to both program channels. The WAV test switches a full-scale pulse from the right detector channel to the left and verifies the same result as a mono detector with those peaks.
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

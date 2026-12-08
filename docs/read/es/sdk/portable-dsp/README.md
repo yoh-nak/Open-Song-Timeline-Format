@@ -1106,6 +1106,8 @@ La CLI y MCP aceptan también PCM24 empaquetado. Con Python 3.12 o posterior lee
 
 Pasa un WAV detector mono o estéreo alineado con `--sidechain`. Los dos archivos deben tener la misma frecuencia de muestreo y el mismo número de cuadros. El compresor lee ambos por bloques coincidentes y usa el pico enlazado del detector. Se escribe el audio procesado del programa.
 
+En un detector estéreo, cada trama usa la muestra de mayor valor absoluto entre los dos canales. La misma ganancia se aplica a ambos canales del programa. La prueba WAV cambia un pulso a escala completa del canal derecho al izquierdo y comprueba que la salida coincide con la de un detector mono con esos picos.
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

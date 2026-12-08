@@ -1,4 +1,6 @@
 {
+  "ステレオ検出信号の左右を切り替えて同じゲインを確認する": "Verificar el detector estéreo enlazado al cambiar los pulsos de canal",
+  "パックされたPCM24のステレオ検出信号で、最大振幅のパルスを右から左へ切り替える配布試験を追加した。Windowsで、同じピークを持つモノ検出信号とWAV全体が一致し、ブロック長を変えた再レンダーでも一致した。正式リリースは保留。": "Se añadió una prueba de distribución que mueve un pulso a escala completa del canal derecho al izquierdo de un detector estéreo PCM24 empaquetado. En Windows el WAV completo coincidió con el de un detector mono con los mismos picos y se reprodujo con distintos tamaños de bloque. La publicación formal sigue en pausa.",
   "ライブラリ照合を含む再レンダー結果をCI成果物に残す": "Conservar resultados de repetición con la biblioteca comprobada",
   "CIのサイドチェイン成果物に3件の再レンダー結果を残し、ライブラリの記録、ブロック長、出力WAVを後から照合できるようにした。Windowsで実際に作成した3件の記録は一致し、記録の改変と欠落は拒否された。正式リリースは保留。": "Los artefactos de cadena lateral de CI conservan tres resultados de repetición para comprobar después la biblioteca, los bloques y el WAV de salida. Se verificaron tres resultados reales de Windows y se rechazaron registros alterados o ausentes. La publicación formal sigue en pausa.",
   "再レンダーに使うライブラリを測定時の記録と照合する": "Cotejar la biblioteca de repetición con su huella registrada",

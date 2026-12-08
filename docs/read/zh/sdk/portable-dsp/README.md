@@ -1106,6 +1106,8 @@ CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE
 
 通过 `--sidechain` 传入对齐的单声道或立体声检测 WAV。两个文件的采样率及帧数必须一致。压缩器按对齐的块读取两者，使用检测信号的联动峰值计算增益，并输出处理后的主信号。
 
+检测信号为立体声时，每帧取左右声道中绝对值较大的采样，并将所得增益应用到主信号的两个声道。WAV 测试将满幅脉冲从检测信号右声道移到左声道，并核对输出是否与具有相同峰值的单声道检测信号一致。
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

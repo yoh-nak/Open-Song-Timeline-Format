@@ -1,4 +1,6 @@
 {
+  "ステレオ検出信号の左右を切り替えて同じゲインを確認する": "Verify linked stereo detector peaks when pulses switch channels",
+  "パックされたPCM24のステレオ検出信号で、最大振幅のパルスを右から左へ切り替える配布試験を追加した。Windowsで、同じピークを持つモノ検出信号とWAV全体が一致し、ブロック長を変えた再レンダーでも一致した。正式リリースは保留。": "Added a distribution test that moves a full-scale pulse from right to left in a packed PCM24 stereo detector. On Windows the complete output WAV matched a mono detector with the same peaks and replays at different block lengths. Formal release held.",
   "ライブラリ照合を含む再レンダー結果をCI成果物に残す": "Retain producer-matched replay results in CI artifacts",
   "CIのサイドチェイン成果物に3件の再レンダー結果を残し、ライブラリの記録、ブロック長、出力WAVを後から照合できるようにした。Windowsで実際に作成した3件の記録は一致し、記録の改変と欠落は拒否された。正式リリースは保留。": "CI sidechain artifacts retain three replay results so the library identity, block lengths and output WAV can be checked later. Three actual Windows receipts passed verification, and altered or missing receipts were rejected. Formal release held.",
   "再レンダーに使うライブラリを測定時の記録と照合する": "Check the replay library against its recorded fingerprint",

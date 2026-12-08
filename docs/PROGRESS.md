@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ステレオ検出信号の左右を切り替えて同じゲインを確認する
+
+パックされたPCM24のステレオ検出信号で、最大振幅のパルスを右から左へ切り替える配布試験を追加した。Windowsで、同じピークを持つモノ検出信号とWAV全体が一致し、ブロック長を変えた再レンダーでも一致した。正式リリースは保留。
+
 ## ライブラリ照合を含む再レンダー結果をCI成果物に残す
 
 CIのサイドチェイン成果物に3件の再レンダー結果を残し、ライブラリの記録、ブロック長、出力WAVを後から照合できるようにした。Windowsで実際に作成した3件の記録は一致し、記録の改変と欠落は拒否された。正式リリースは保留。

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2625
+[All entries](PROGRESS.md) · 2601–2626
+
+<a id="ステレオ検出信号の左右を切り替えて同じゲインを確認する"></a>
+## Verify linked stereo detector peaks when pulses switch channels
+
+Added a distribution test that moves a full-scale pulse from right to left in a packed PCM24 stereo detector. On Windows the complete output WAV matched a mono detector with the same peaks and replays at different block lengths. Formal release held.
 
 <a id="ライブラリ照合を含む再レンダー結果をci成果物に残す"></a>
 ## Retain producer-matched replay results in CI artifacts
