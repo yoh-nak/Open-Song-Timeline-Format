@@ -10,7 +10,7 @@
     },
     {
       "type": "object",
-      "properties": {"status": {"enum": ["denied", "inventory-unavailable", "response-too-large"]}},
+      "properties": {"status": {"enum": ["denied", "invalid-request", "inventory-unavailable", "response-too-large"]}},
       "required": ["status"],
       "additionalProperties": false
     },

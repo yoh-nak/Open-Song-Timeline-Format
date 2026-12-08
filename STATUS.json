@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixInventoryMcp": {
+    "status": "authorized-mcp-inventory-verified-with-live-vst3-and-clap",
+    "branch": "develop",
+    "baseCommit": "aa2c3735c41158ddfac407e5cd99c4e08a13ea4c",
+    "source": ["examples/sdk/tools-editing/parameter_mcp.py", "examples/sdk/tools-editing/check_parameter_mcp.py", "examples/sdk/tools-editing/global-mix-inventory-reply.schema.json"],
+    "verification": "Windows native MCP stdio replay passed all five grant and approval modes and six existing scheduled lifecycle cases using MCP 1.30.0. The inventory tool was advertised only for authorized connections, reused the pipe output schema, rejected extra input, and matched direct live catalogs before Apply, after Apply and after Undo. Restricted views omitted unauthorized tracks and routes.",
+    "pending": "Routing and placement are fixture facts. Live independent DAW and AU inventory, detailed routing endpoints, track role metadata and typed client integration remain pending. Formal release held.",
+    "next": "Extend the shared inventory with source-tagged declared track roles and channel/routing endpoint details, preserving compatibility for clients that omit them."
+  },
   "toolsGlobalMixInventoryWireSchema": {
     "status": "advertised-inventory-schema-and-live-native-parameters-verified-on-windows",
     "branch": "develop",

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2760
+[全部记录](PROGRESS.md) · 2701–2761
+
+<a id="global-mix-controlの一覧をmcpから読み取る"></a>
+## 通过 MCP 读取 Global Mix Control 清单
+
+可选 MCP 工具返回与参数管道相同的模式和授权清单。Windows 上的 VST3 和 CLAP 测试在应用和撤销前后验证了结果，并排除了未授权的轨道和路由。
 
 <a id="global-mix-controlの応答スキーマを実機器で検証"></a>
 ## 用实时设备验证 Global Mix Control 响应模式

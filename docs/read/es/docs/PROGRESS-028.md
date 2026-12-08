@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2760
+[Todos los registros](PROGRESS.md) · 2701–2761
+
+<a id="global-mix-controlの一覧をmcpから読み取る"></a>
+## Leer el inventario de Global Mix Control a través de MCP
+
+La herramienta MCP opcional devuelve el mismo esquema y el mismo inventario autorizado que el canal de parámetros. Las pruebas VST3 y CLAP en Windows comprobaron los resultados antes y después de aplicar y deshacer, y excluyeron pistas y rutas sin permiso.
 
 <a id="global-mix-controlの応答スキーマを実機器で検証"></a>
 ## Verificar el esquema de respuesta de Global Mix Control con dispositivos activos

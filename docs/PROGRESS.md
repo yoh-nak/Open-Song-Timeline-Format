@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Global Mix Controlの一覧をMCPから読み取る
+
+任意のMCPツールで、パラメーターパイプと同じ応答スキーマと認可済み一覧を取得できるようにした。WindowsのVST3とCLAPで、ApplyとUndoの前後の照合、アクセス範囲外のトラックと経路の除外を確認した。
+
 ## Global Mix Controlの応答スキーマを実機器で検証
 
 一覧の応答スキーマに既存のParameter Catalogを組み込んだ。WindowsのVST3とCLAPの試験機器で、編集とUndoの前後に一覧を読み、個別カタログの値、権限、改訂と照合した。トラック配置と信号経路は参考ホストのフィクスチャを使った。

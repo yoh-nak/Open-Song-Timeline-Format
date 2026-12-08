@@ -8,18 +8,23 @@ import sys
 from jsonschema import Draft202012Validator
 
 from check_native_parameter import make_typed_request, open_native
-from check_parameter_pipe import check_descriptor
+from check_parameter_pipe import check_descriptor, native_inventory_layout
 from immediate_parameter_replay import check_catalog_binding
 from parameter_mcp import serve_parameter_mcp
+from parameter_pipe import GLOBAL_INVENTORY_METHOD
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 MODES = ("editor", "restricted", "mixed-grants", "manual-during-approval", "revoke-during-approval")
+INVENTORY_MODES = {"restricted", "mixed-grants"}
+INVENTORY_CALL = GLOBAL_INVENTORY_METHOD.replace("-", "_")
 
 
 async def serve_fixture(mode, paths):
     with open_native(paths[:2], clap=False) as vst, open_native(paths[2:], clap=True) as clap:
         backends = {"vocal": vst, "bass": clap}
-        session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True)
+        session = ReferencePluginSession(
+            "mix", backends, lambda _: True, lambda *_: True, capture_inventory_layout=native_inventory_layout,
+        )
         original = {key: backend.capture_state() for key, backend in backends.items()}
         start = {key: session.catalog(key)["parameters"][0]["value"] for key in backends}
         prompts = []
@@ -48,8 +53,14 @@ async def serve_fixture(mode, paths):
         def writable(key):
             return key not in revoked and mode != "restricted" and (mode != "mixed-grants" or key == "vocal")
 
-        client = ReferenceParameterClient(session, lambda key: mode != "restricted" or key == "vocal",
-                                          lambda key, access, _: access == "read" or writable(key), confirm)
+        def visible_inventory_track(track):
+            return mode != "restricted" or track not in {"bass", "room"}
+
+        client = ReferenceParameterClient(
+            session, lambda key: mode != "restricted" or key == "vocal",
+            lambda key, access, _: access == "read" or writable(key), confirm,
+            allows_inventory_track=visible_inventory_track if mode in INVENTORY_MODES else None,
+        )
         await serve_parameter_mcp(client)
         expected = [(action, key) for key in backends if writable(key) for action in ("apply", "apply", "undo")]
         if mode == "manual-during-approval":
@@ -103,8 +114,11 @@ async def check_client(process, mode):
     await exchange(process, "notifications/initialized", {})
     listed = await exchange(process, "tools/list", {}, 2)
     tools = {tool["name"]: tool for tool in listed["tools"]}
-    assert set(tools) == {"ostf_describe", "ostf_list_instances", "ostf_read_catalog", "ostf_preview_change",
-                          "ostf_apply_change", "ostf_read_change_receipt", "ostf_undo_change"}
+    expected_tools = {"ostf_describe", "ostf_list_instances", "ostf_read_catalog", "ostf_preview_change",
+                      "ostf_apply_change", "ostf_read_change_receipt", "ostf_undo_change"}
+    if mode in INVENTORY_MODES:
+        expected_tools.add("ostf_" + INVENTORY_CALL)
+    assert set(tools) == expected_tools
     apply = tools["ostf_apply_change"]
     assert not apply["annotations"]["readOnlyHint"]
     assert apply["inputSchema"]["required"] == ["instanceId", "proposal", "requestId"]
@@ -131,7 +145,21 @@ async def check_client(process, mode):
             reply_schemas[name].validate(result["structuredContent"])
         return result["structuredContent"]
 
-    check_descriptor(await call("describe"))
+    descriptor = await call("describe")
+    check_descriptor(descriptor)
+    pipe_methods = {entry["name"]: entry for entry in descriptor["methods"]}
+    if mode in INVENTORY_MODES:
+        inventory_tool = tools["ostf_" + INVENTORY_CALL]
+        assert inventory_tool["annotations"]["readOnlyHint"] and not inventory_tool["annotations"]["destructiveHint"]
+        assert inventory_tool["inputSchema"]["properties"] == {} and not inventory_tool["inputSchema"]["additionalProperties"]
+        schema = inventory_tool["outputSchema"]
+        assert schema == pipe_methods[GLOBAL_INVENTORY_METHOD]["outputSchema"]
+        Draft202012Validator.check_schema(schema)
+        reply_schemas[INVENTORY_CALL] = Draft202012Validator(schema)
+        assert await call(INVENTORY_CALL, error=True, instanceId="vocal") == {"status": "invalid-request"}
+    else:
+        assert GLOBAL_INVENTORY_METHOD not in pipe_methods
+        assert await call(INVENTORY_CALL, error=True) == {"status": "unknown-tool"}
     instances = (await call("list_instances"))["instances"]
     assert [row["instanceId"] for row in instances] == (["vocal"] if mode == "restricted" else ["vocal", "bass"])
     opening_catalogs = {}
@@ -141,6 +169,8 @@ async def check_client(process, mode):
         check_catalog_binding(instance, catalog)
         opening_catalogs[key] = catalog
     assert len({(catalog["projectId"], catalog["projectRevision"]) for catalog in opening_catalogs.values()}) == 1
+    if mode in INVENTORY_MODES:
+        await check_inventory(call, opening_catalogs, restricted=mode == "restricted")
     if mode == "revoke-during-approval":
         await check_revoked_writes(call)
         return
@@ -188,6 +218,9 @@ async def check_client(process, mode):
         if mode == "mixed-grants":
             peer = (await call("read_catalog", instanceId="bass"))["catalog"]
             assert peer == {**bass, "projectRevision": receipt["revision"]}
+            edited = (await call("read_catalog", instanceId=key))["catalog"]
+            assert edited["parameters"][0]["value"] == receipt["value"]
+            await check_inventory(call, {"bass": peer, key: edited})
         assert (await call("apply_change", **request)) == receipt
         assert (await call("apply_change", error=True, **route, proposal=make_typed_request(catalog, 50).decode())) == {
             "status": "request-id-conflict",
@@ -207,6 +240,24 @@ async def check_client(process, mode):
     if mode == "mixed-grants":
         restored_peer = (await call("read_catalog", instanceId="bass"))["catalog"]
         assert restored_peer == {**bass, "projectRevision": undone["revision"]}
+        await check_inventory(call, {key: {**catalog, "projectRevision": undone["revision"]},
+                                     "bass": restored_peer})
+
+
+async def check_inventory(call, catalogs, *, restricted=False):
+    result = await call(INVENTORY_CALL)
+    assert result["status"] == "ok"
+    inventory = result["inventory"]
+    assert {(row["projectId"], row["projectRevision"]) for row in catalogs.values()} == {
+        (inventory["projectId"], inventory["projectRevision"]),
+    }
+    tracks = {track["trackId"]: track for track in inventory["tracks"]}
+    assert tracks.keys() == ({"vocal", "sum", "main"} if restricted else {"vocal", "bass", "room", "sum", "main"})
+    devices = {plugin["instanceId"]: plugin["catalog"] for track in tracks.values() for plugin in track["plugins"]}
+    assert devices == catalogs
+    edges = {row["connectionId"] for row in inventory["routingGraph"]["connections"]}
+    assert edges == ({"vocal-sum", "sum-main"} if restricted else
+                     {"vocal-sum", "bass-sum", "vocal-room", "room-sum", "sum-main"})
 
 
 async def check_revoked_writes(call):
@@ -262,6 +313,7 @@ async def check(paths):
                 await process.wait()
     print("MCP stdio verified VST3 and CLAP discovery, host confirmation, receipts, Undo and read-only grants.")
     print("MCP mixed grants: VST3 edit and Undo passed with CLAP visible and read-only on the same connection.")
+    print("MCP inventory shares the pipe schema and live catalogs, hiding tracks and routes outside the grant.")
     print("MCP returned structured stale errors and preserved both native changes made during approval.")
     print("MCP refused Apply and Undo when write access was revoked during approval; read access remained.")
 

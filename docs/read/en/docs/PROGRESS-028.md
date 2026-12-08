@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2760
+[All entries](PROGRESS.md) · 2701–2761
+
+<a id="global-mix-controlの一覧をmcpから読み取る"></a>
+## Read Global Mix Control inventory through MCP
+
+The optional MCP tool returns the same schema and authorized inventory as the parameter pipe. Windows VST3 and CLAP tests verified results before and after Apply and Undo and omitted tracks and routes outside the grant.
 
 <a id="global-mix-controlの応答スキーマを実機器で検証"></a>
 ## Verify the Global Mix Control reply schema with live devices

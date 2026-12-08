@@ -10,13 +10,14 @@ from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from parameter_pipe import describe_parameter_pipe, dispatch_parameter_frame, encode_parameter_reply
+from parameter_pipe import GLOBAL_INVENTORY_METHOD, describe_parameter_pipe, dispatch_parameter_frame, encode_parameter_reply
 
 
 DESCRIPTIONS = {
     "describe": "Describe the local OSTF Tools protocol and proposal contract.",
     "list-instances": "List the plug-in instances visible to this connection.",
     "read-catalog": "Read the current authorized parameter catalog for an instance.",
+    GLOBAL_INVENTORY_METHOD: "Read the authorized mix inventory at one project revision.",
     "read-timed-offer": "Read the current host-issued offline automation offer for an instance.",
     "preview-timed-render": "Check a timed proposal against the current host-issued block.",
     "render-timed": "Request an offline render of a host-issued block, subject to host confirmation.",
@@ -34,12 +35,12 @@ def _call_result(result):
     value = json.loads(text)
     return types.CallToolResult(
         content=[types.TextContent(type="text", text=text)], structuredContent=value,
-        isError=value.get("status") not in {None, "checked", "applied", "unchanged", "rendered", "read"},
+        isError=value.get("status") not in {None, "ok", "checked", "applied", "unchanged", "rendered", "read"},
     )
 
 
-def _tools(*, timed_discovery=False):
-    for entry in describe_parameter_pipe(timed_discovery=timed_discovery)["methods"]:
+def _tools(*, timed_discovery=False, global_inventory=False):
+    for entry in describe_parameter_pipe(timed_discovery=timed_discovery, global_inventory=global_inventory)["methods"]:
         method = entry["name"]
         schema = entry["inputSchema"]
         schema["properties"].pop("method")
@@ -85,8 +86,10 @@ async def _dispatch_on_host(run_on_host, client, frame):
 
 async def serve_parameter_mcp(client, *, run_on_host=None):
     """Serve one MCP session. A host runner accepts (operation, is_cancelled) and waits for completion."""
-    entries = {tool.name: (method, tool)
-               for method, tool in _tools(timed_discovery=getattr(client, "supports_timed_discovery", False))}
+    entries = {tool.name: (method, tool) for method, tool in _tools(
+        timed_discovery=getattr(client, "supports_timed_discovery", False),
+        global_inventory=getattr(client, "supports_global_inventory", False),
+    )}
     server = Server("ostf-tools-parameter-reference")
     gate = asyncio.Lock()
 
