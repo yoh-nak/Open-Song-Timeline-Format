@@ -1,4 +1,6 @@
 {
+  "Linuxで他のOSのサイドチェインを再生する": "Reproducir en Linux proyectos de cadena lateral de otros sistemas",
+  "macOSとWindowsが保存したOSTFPを、配布検証のLinux版CLAPホストで開き直す。両サンプルレートの照合結果をレポートに添付する。": "Volver a abrir en el anfitrión CLAP de Linux los OSTFP guardados en macOS y Windows. Adjuntar al informe el registro de verificación de ambas frecuencias.",
   "Linux・macOS・Windowsで両レートの出力PCMがバイト単位で一致した。LinuxとmacOSが保存したOSTFPをWindowsで開き直し、変更点とPCMの一致も確認した。": "El PCM coincidió byte por byte a ambas frecuencias en Linux, macOS y Windows. Al volver a abrir en Windows los OSTFP guardados en Linux y macOS, también coincidieron los cambios de parámetros y el PCM.",
   "GitHub Actionsの比較結果": "Comparación en GitHub Actions",
   "サイドチェイン曲線を3つのOSで照合する": "Comparar curvas de cadena lateral en tres sistemas operativos",

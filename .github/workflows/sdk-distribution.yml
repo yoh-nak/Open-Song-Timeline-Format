@@ -376,6 +376,13 @@ jobs:
           name: portable-dsp-clap-sidechain-automation
           path: ${{ runner.temp }}/portable-dsp-clap/sidechain-evidence/sidechain-automation/
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-clap-sidechain-linux-host
+          path: |
+            ${{ runner.temp }}/portable-dsp-clap/adapter/portable_dsp_clap_test
+            ${{ runner.temp }}/portable-dsp-clap/adapter/portable_dsp_sidechain_clap.clap
+          if-no-files-found: error
 
   portable-dsp-clap-validator:
     runs-on: windows-2022
@@ -640,6 +647,10 @@ jobs:
           path: ${{ runner.temp }}/sidechain-platforms/linux/sidechain-automation
       - uses: actions/download-artifact@v4
         with:
+          name: portable-dsp-clap-sidechain-linux-host
+          path: ${{ runner.temp }}/sidechain-platforms/linux-host
+      - uses: actions/download-artifact@v4
+        with:
           name: macos-clap-sidechain-evidence
           path: ${{ runner.temp }}/sidechain-platforms/macos
       - uses: actions/download-artifact@v4
@@ -653,10 +664,30 @@ jobs:
             --require-native-regions --require-tempo-change --require-fractional --require-native-reopen --require-native-44100 \
             --require-saved-automation \
             --platform linux "$work/linux" --platform macos "$work/macos" --platform windows "$work/windows"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - name: Replay macOS and Windows saved OSTFPs through native CLAP on Linux
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/sidechain-platforms"
+          host="$work/linux-host/portable_dsp_clap_test"
+          module="$work/linux-host/portable_dsp_sidechain_clap.clap"
+          chmod u+x "$host"
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          npm --prefix sdk/typescript run build
+          sha256sum "$host" "$module" | tee "$work/foreign-replay.txt"
+          for platform in macos windows; do
+            echo "Reopening ${platform} automation on Linux" | tee -a "$work/foreign-replay.txt"
+            python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py "$host" "$module" \
+              --verify-automation "$work/$platform/sidechain-automation" | tee -a "$work/foreign-replay.txt"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: clap-sidechain-cross-platform-comparison
-          path: ${{ runner.temp }}/sidechain-platforms/comparison.json
+          path: |
+            ${{ runner.temp }}/sidechain-platforms/comparison.json
+            ${{ runner.temp }}/sidechain-platforms/foreign-replay.txt
           if-no-files-found: error
 
   tools-checkpoint-evidence:

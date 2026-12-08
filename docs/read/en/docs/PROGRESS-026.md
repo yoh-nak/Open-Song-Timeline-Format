@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2599
+[All entries](PROGRESS.md) · 2501–2600
+
+<a id="linuxで他のosのサイドチェインを再生する"></a>
+## Replay sidechain projects from other operating systems on Linux
+
+Reopen the OSTFP files saved by macOS and Windows in the distribution check's Linux CLAP host. Attach the verification log for both sample rates to the report.
 
 <a id="サイドチェイン曲線を3つのosで照合する"></a>
 ## Compare sidechain curves across three operating systems

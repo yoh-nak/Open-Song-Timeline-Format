@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2599
+[Todos los registros](PROGRESS.md) · 2501–2600
+
+<a id="linuxで他のosのサイドチェインを再生する"></a>
+## Reproducir en Linux proyectos de cadena lateral de otros sistemas
+
+Volver a abrir en el anfitrión CLAP de Linux los OSTFP guardados en macOS y Windows. Adjuntar al informe el registro de verificación de ambas frecuencias.
 
 <a id="サイドチェイン曲線を3つのosで照合する"></a>
 ## Comparar curvas de cadena lateral en tres sistemas operativos

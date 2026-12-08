@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Linuxで他のOSのサイドチェインを再生する
+
+macOSとWindowsが保存したOSTFPを、配布検証のLinux版CLAPホストで開き直す。両サンプルレートの照合結果をレポートに添付する。
+
 ## サイドチェイン曲線を3つのOSで照合する
 
 配布時の比較で、48 kHzと44.1 kHzの保存済み変更点と出力PCMを照合する。

@@ -1,4 +1,6 @@
 {
+  "Linuxで他のOSのサイドチェインを再生する": "Replay sidechain projects from other operating systems on Linux",
+  "macOSとWindowsが保存したOSTFPを、配布検証のLinux版CLAPホストで開き直す。両サンプルレートの照合結果をレポートに添付する。": "Reopen the OSTFP files saved by macOS and Windows in the distribution check's Linux CLAP host. Attach the verification log for both sample rates to the report.",
   "Linux・macOS・Windowsで両レートの出力PCMがバイト単位で一致した。LinuxとmacOSが保存したOSTFPをWindowsで開き直し、変更点とPCMの一致も確認した。": "PCM matched byte for byte at both rates on Linux, macOS and Windows. Reopening the Linux and macOS OSTFP files on Windows also reproduced the parameter changes and PCM.",
   "GitHub Actionsの比較結果": "GitHub Actions comparison",
   "サイドチェイン曲線を3つのOSで照合する": "Compare sidechain curves across three operating systems",

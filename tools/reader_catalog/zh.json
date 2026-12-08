@@ -1,4 +1,6 @@
 {
+  "Linuxで他のOSのサイドチェインを再生する": "在 Linux 上重放其他操作系统保存的侧链工程",
+  "macOSとWindowsが保存したOSTFPを、配布検証のLinux版CLAPホストで開き直す。両サンプルレートの照合結果をレポートに添付する。": "在发行验证的 Linux CLAP 宿主中重新打开 macOS 和 Windows 保存的 OSTFP，并将两种采样率的验证日志附在报告中。",
   "Linux・macOS・Windowsで両レートの出力PCMがバイト単位で一致した。LinuxとmacOSが保存したOSTFPをWindowsで開き直し、変更点とPCMの一致も確認した。": "Linux、macOS 和 Windows 在两种采样率下输出的 PCM 逐字节一致。在 Windows 上重新打开 Linux 和 macOS 保存的 OSTFP，也复现了参数变更和 PCM。",
   "GitHub Actionsの比較結果": "GitHub Actions 比对结果",
   "サイドチェイン曲線を3つのOSで照合する": "在三个操作系统之间比对侧链曲线",
