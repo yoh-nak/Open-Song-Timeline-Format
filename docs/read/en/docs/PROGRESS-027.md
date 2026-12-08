@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2646
+[All entries](PROGRESS.md) · 2601–2647
+
+<a id="固定サイドチェインの入力をレンダー前に検査する"></a>
+## Check fixed sidechain inputs before rendering
+
+The fixed sidechain CLI and MCP now offer a read-only preflight. It validates PCM and checks that the sample rate and frame count match, then returns both WAV checksums. On Windows the CLI and MCP agreed, a mismatched detector sample rate was rejected, and the returned identities were accepted by the renderer.
 
 <a id="固定設定のサイドチェインでも入力wavを照合する"></a>
 ## Check input WAVs for fixed sidechain compression

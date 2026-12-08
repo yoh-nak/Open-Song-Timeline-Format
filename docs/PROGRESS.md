@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定サイドチェインの入力をレンダー前に検査する
+
+固定サイドチェイン用のCLIとMCPに読み取り専用の検査を追加した。PCM、サンプルレートとフレーム数の一致を検査し、2つのWAVのチェックサムを返す。WindowsでCLIとMCPの検査結果が一致し、サンプルレートが違う検出WAVを拒否した。返された識別情報を使ったレンダーも確認した。
+
 ## 固定設定のサイドチェインでも入力WAVを照合する
 
 固定設定のサイドチェイン圧縮でも、検査済みの入力WAVをCLIとMCPに指定できるようにした。WindowsでCLIとMCPの出力が一致し、検出WAVの識別情報が違う要求を拒否した。固定設定と曲線付きの両方で保存済み出力を保護し、LinuxとWindowsで採取済みの58件を再現した。

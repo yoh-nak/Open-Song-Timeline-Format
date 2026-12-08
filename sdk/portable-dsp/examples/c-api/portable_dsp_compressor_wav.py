@@ -159,6 +159,22 @@ def detector_gain_linear(gain_db):
     return 10 ** (_validate_detector_gain_db(gain_db) / 20)
 
 
+def describe_sidechain_check():
+    compressor = describe_compressor_wav(sidechain=True)
+    inputs = compressor["inputSchema"]["properties"]
+    result = {
+        "sampleRateHz": {"type": "integer", "minimum": 1},
+        "sourceFrames": {"type": "integer", "minimum": 0},
+        "inputIdentities": _input_identity_schema(curve=False),
+    }
+    return {"name": "portable_dsp_wav_check_sidechain", "readOnly": True, "audio": compressor["audio"],
+            "description": "Validate and identify synchronized program and detector WAVs without rendering audio.",
+            "inputSchema": {"type": "object", "additionalProperties": False, "required": ["source", "sidechain"],
+                            "properties": {field: inputs[field] for field in ("source", "sidechain")}},
+            "outputSchema": {"type": "object", "additionalProperties": False,
+                             "required": list(result), "properties": result}}
+
+
 def describe_sidechain_curve_check():
     compressor = describe_compressor_wav(sidechain=True, curve=True)
     inputs = compressor["inputSchema"]["properties"]
@@ -181,9 +197,7 @@ def describe_sidechain_curve_check():
                                                      "inputIdentities": _input_identity_schema(curve=True)}}}
 
 
-def check_sidechain_curve_wav(source, *, sidechain, curve_plan, include_merged_events=False, include_input_identities=False):
-    """Check the schedule and both PCM streams without opening a DSP library."""
-    events = _read_curve_events(curve_plan)
+def _check_sidechain_wav_inputs(source, sidechain, *, include_input_identities):
     paths = {"program": Path(source), "detector": Path(sidechain)}
     snapshots = {role: wav_snapshot(path) for role, path in paths.items()} if include_input_identities else {}
     program = inspect_pcm16_or_pcm24_wav(source)
@@ -191,19 +205,31 @@ def check_sidechain_curve_wav(source, *, sidechain, curve_plan, include_merged_e
     rate, frames = program["sampleRateHz"], program["sourceFrames"]
     if (rate, frames) != (detector["sampleRateHz"], detector["sourceFrames"]):
         raise ValueError("The program and sidechain WAVs must have the same sample rate and frame count.")
-    if events[-1].frame_offset >= frames:
-        raise ValueError("Every sidechain curve event must be inside the input WAV.")
-    result = {"sampleRateHz": rate, "sourceFrames": frames, "eventCount": len(curve_plan["events"]),
-              "changeFrameCount": len(events), "firstChangeFrame": events[0].frame_offset,
-              "lastChangeFrame": events[-1].frame_offset}
-    if include_merged_events:
-        result["mergedCurvePlan"] = {"events": [event.as_json() for event in events]}
+    result = {"sampleRateHz": rate, "sourceFrames": frames}
     if snapshots:
         for role, (stamp, _) in snapshots.items():
             check_measurement_stamp(paths[role], stamp)
-        result["inputIdentities"] = {role: identity for role, (_, identity) in snapshots.items()} | {
-            "curvePlanSha256": _curve_plan_sha256(curve_plan),
-        }
+        result["inputIdentities"] = {role: identity for role, (_, identity) in snapshots.items()}
+    return result
+
+
+def check_sidechain_wav(source, *, sidechain):
+    """Return synchronized WAV identities without opening a DSP library."""
+    return _check_sidechain_wav_inputs(source, sidechain, include_input_identities=True)
+
+
+def check_sidechain_curve_wav(source, *, sidechain, curve_plan, include_merged_events=False, include_input_identities=False):
+    """Check the schedule and both PCM streams without opening a DSP library."""
+    events = _read_curve_events(curve_plan)
+    result = _check_sidechain_wav_inputs(source, sidechain, include_input_identities=include_input_identities)
+    if events[-1].frame_offset >= result["sourceFrames"]:
+        raise ValueError("Every sidechain curve event must be inside the input WAV.")
+    result.update(eventCount=len(curve_plan["events"]), changeFrameCount=len(events),
+                  firstChangeFrame=events[0].frame_offset, lastChangeFrame=events[-1].frame_offset)
+    if include_merged_events:
+        result["mergedCurvePlan"] = {"events": [event.as_json() for event in events]}
+    if include_input_identities:
+        result["inputIdentities"]["curvePlanSha256"] = _curve_plan_sha256(curve_plan)
     return result
 
 
@@ -342,20 +368,25 @@ def main(argv=None):
     if argv == ["--describe-sidechain-curve"]:
         print(json.dumps(describe_compressor_wav(sidechain=True, curve=True)))
         return
-    if argv and argv[0] == "--check-sidechain-curve":
-        checker = argparse.ArgumentParser(prog=f"{Path(sys.argv[0]).name} --check-sidechain-curve",
-                                          description="Validate synchronized WAV inputs and a curve without rendering audio.")
+    if argv and argv[0] in ("--check-sidechain", "--check-sidechain-curve"):
+        curve_check = argv[0] == "--check-sidechain-curve"
+        checker = argparse.ArgumentParser(prog=f"{Path(sys.argv[0]).name} {argv[0]}",
+                                          description="Validate synchronized WAV inputs without rendering audio.")
         checker.add_argument("source", type=Path)
         checker.add_argument("sidechain", type=Path)
-        checker.add_argument("curve_plan", type=Path)
-        checker.add_argument("--include-merged-events", action="store_true", help="Return the merged curve JSON.")
-        checker.add_argument("--include-input-identities", action="store_true", help="Return SHA-256 identities for both WAVs and the curve.")
+        if curve_check:
+            checker.add_argument("curve_plan", type=Path)
+            checker.add_argument("--include-merged-events", action="store_true", help="Return the merged curve JSON.")
+            checker.add_argument("--include-input-identities", action="store_true", help="Return SHA-256 identities for both WAVs and the curve.")
         options = checker.parse_args(argv[1:])
         try:
-            plan = json.loads(options.curve_plan.read_text(encoding="utf-8"))
-            result = check_sidechain_curve_wav(options.source, sidechain=options.sidechain, curve_plan=plan,
-                                               include_merged_events=options.include_merged_events,
-                                               include_input_identities=options.include_input_identities)
+            if curve_check:
+                plan = json.loads(options.curve_plan.read_text(encoding="utf-8"))
+                result = check_sidechain_curve_wav(options.source, sidechain=options.sidechain, curve_plan=plan,
+                                                   include_merged_events=options.include_merged_events,
+                                                   include_input_identities=options.include_input_identities)
+            else:
+                result = check_sidechain_wav(options.source, sidechain=options.sidechain)
             print(json.dumps(result))
         except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
             checker.exit(1, f"{error}\n")
@@ -364,6 +395,7 @@ def main(argv=None):
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor alone.")
     parser.add_argument("--describe-sidechain", action="store_true", help="Print only the sidechain JSON descriptor.")
     parser.add_argument("--describe-sidechain-curve", action="store_true", help="Print the sidechain curve JSON descriptor.")
+    parser.add_argument("--check-sidechain", action="store_true", help="Use with PROGRAM.wav DETECTOR.wav to check and identify both files.")
     parser.add_argument("--check-sidechain-curve", action="store_true", help="Use on its own with PROGRAM.wav DETECTOR.wav PLAN.json.")
     parser.add_argument("library")
     parser.add_argument("source")
@@ -386,6 +418,8 @@ def main(argv=None):
         parser.error("--describe-sidechain must be used on its own")
     if options.describe_sidechain_curve:
         parser.error("--describe-sidechain-curve must be used on its own")
+    if options.check_sidechain:
+        parser.error("--check-sidechain must precede PROGRAM.wav DETECTOR.wav")
     if options.check_sidechain_curve:
         parser.error("--check-sidechain-curve must precede PROGRAM.wav DETECTOR.wav PLAN.json")
     try:

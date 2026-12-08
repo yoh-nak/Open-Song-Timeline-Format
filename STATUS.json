@@ -1,4 +1,14 @@
 {
+  "portableDspFixedSidechainPreflight": {
+    "status": "fixed-sidechain-preflight-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "58e6454f79ff6930e71671eb5d70f98aac7935ee",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows CLI and real MCP agreed on the preflight summary and both independently computed WAV checksums. MCP rejected a detector with a different sample rate and used preflight identities for the fixed render. The compressor suite passed 21 tests with one optional legacy case skipped.",
+    "documentation": "The four reader editions passed the localized link and API index checks.",
+    "pending": "Hosted verification, the macOS capture and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the new commit's standalone and WAV workflow jobs. Compare the macOS capture with Linux and Windows when available."
+  },
   "portableDspGuardedFixedSidechain": {
     "status": "guarded-fixed-and-automated-replay-verified-on-windows",
     "branch": "develop",

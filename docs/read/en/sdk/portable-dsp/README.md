@@ -1088,7 +1088,7 @@ Use CLI `--include-input-identities` or MCP `includeInputIdentities: true` to re
 
 To render the checked inputs, save the returned `inputIdentities` object to a JSON file and pass it with `--expected-input-identities`. For MCP, pass that object as `expectedInputIdentities` to `portable_dsp_wav_sidechain_curve`. A different curve or WAV is rejected before rendering. The writer checks again before publishing the output. If you substitute `mergedCurvePlan`, check that plan to obtain its own identity first.
 
-For fixed sidechain compression, pass only `program` and `detector` from a prior check or measurement report. Use the same CLI flag or the `expectedInputIdentities` field of `portable_dsp_wav_sidechain_compressor`.
+For fixed sidechain compression, run `portable_dsp_compressor_wav.py --check-sidechain PROGRAM.wav DETECTOR.wav` with Python or call the MCP tool `portable_dsp_wav_check_sidechain` with `source` and `sidechain`. Both check PCM, sample rate and frame count without producing a WAV. Save the returned `inputIdentities` object for `--expected-input-identities`, or pass it as `expectedInputIdentities` to `portable_dsp_wav_sidechain_compressor`. It contains only `program` and `detector`, which can also come from a measurement report.
 
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}

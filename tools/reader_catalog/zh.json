@@ -1,4 +1,7 @@
 {
+  "固定サイドチェインの入力をレンダー前に検査する": "渲染前检查固定侧链输入",
+  "固定サイドチェイン用のCLIとMCPに読み取り専用の検査を追加した。PCM、サンプルレートとフレーム数の一致を検査し、2つのWAVのチェックサムを返す。WindowsでCLIとMCPの検査結果が一致し、サンプルレートが違う検出WAVを拒否した。返された識別情報を使ったレンダーも確認した。": "固定侧链的 CLI 和 MCP 新增只读预检。它检查 PCM、采样率和帧数是否匹配，并返回两个 WAV 的校验值。在 Windows 上，CLI 和 MCP 的检查结果一致，拒绝了不同采样率的检测 WAV，也确认了渲染器可以使用返回的标识。",
+  "The fixed sidechain preflight validates both PCM streams, requires matching sample rates and frame counts, and returns input WAV identities without rendering. The Windows CLI and MCP agreed, and the render accepted the returned identities.": "固定侧链预检会检查两路 PCM，要求采样率和帧数一致，并在不渲染的情况下返回输入 WAV 标识。Windows 上的 CLI 和 MCP 结果一致，渲染器接受了返回的标识。",
   "固定設定のサイドチェインでも入力WAVを照合する": "固定侧链压缩也会核对输入 WAV",
   "固定設定のサイドチェイン圧縮でも、検査済みの入力WAVをCLIとMCPに指定できるようにした。WindowsでCLIとMCPの出力が一致し、検出WAVの識別情報が違う要求を拒否した。固定設定と曲線付きの両方で保存済み出力を保護し、LinuxとWindowsで採取済みの58件を再現した。": "固定侧链压缩现在可通过 CLI 和 MCP 接收已检查的 WAV 标识。在 Windows 上，两者的输出一致，并拒绝了检测 WAV 标识不符的请求。固定和曲线重放均保留了已保存的输出，并复现了 Linux 和 Windows 的全部 58 个记录。",
   "Fixed and automated sidechain renders can both check recorded input WAV identities. Fixed rendering accepts the program and detector records. Curves additionally require the plan digest. Windows CLI and MCP agreed, and all 58 retained Linux and Windows renders replayed successfully.": "固定和自动化侧链渲染均可核对已记录的输入 WAV 标识。固定渲染接受主输入和检测 WAV 记录，曲线渲染还要求计划校验值。Windows 上的 CLI 与 MCP 输出一致，并成功复现 Linux 和 Windows 的 58 个渲染记录。",

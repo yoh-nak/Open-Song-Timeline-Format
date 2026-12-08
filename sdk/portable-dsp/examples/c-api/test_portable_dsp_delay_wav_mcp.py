@@ -68,6 +68,7 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
     server = await asyncio.create_subprocess_exec(
         sys.executable, Path(__file__).with_name("portable_dsp_delay_wav_mcp.py"), library, directory,
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        limit=256 * 1024,  # The JSON-RPC tools/list line includes the full WAV catalog.
     )
     request_id = 0
 
@@ -115,13 +116,14 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             expected_tools.add("portable_dsp_wav_compressor")
         backend = load_library(library)
         sidechain_name = "portable_dsp_wav_sidechain_compressor"
+        sidechain_check_name = "portable_dsp_wav_check_sidechain"
         curve_name = "portable_dsp_wav_sidechain_curve"
         curve_check_name = "portable_dsp_wav_check_sidechain_curve"
         sidechain = not without_compressor and hasattr(backend, "portable_dsp_c_compressor_process_sidechain")
         curve = sidechain and all(hasattr(backend, f"portable_dsp_c_compressor_{suffix}")
                                   for suffix in ("create_with_curve", "process_sidechain_curve_planar"))
         if sidechain:
-            expected_tools.add(sidechain_name)
+            expected_tools.update((sidechain_name, sidechain_check_name))
         if curve:
             expected_tools.update((curve_name, curve_check_name))
         if not without_limiter:
@@ -348,7 +350,7 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         if sidechain:
             expected_files.update(await check_sidechain_compression(
                 call, tools[sidechain_name], tools.get(curve_name), library, directory, source,
-                curve_check=tools.get(curve_check_name)))
+                fixed_check=tools[sidechain_check_name], curve_check=tools.get(curve_check_name)))
         if without_limiter:
             reply = await call("tools/call", {"name": "portable_dsp_wav_sample_peak_limiter", "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
@@ -672,7 +674,7 @@ async def check_compression(call, tool, library, directory, source):
     return {output.name, cli_output.name, pcm24.name, compressed.name, direct.name}
 
 
-async def check_sidechain_compression(call, tool, curve_tool, library, directory, source, *, curve_check=None):
+async def check_sidechain_compression(call, tool, curve_tool, library, directory, source, *, fixed_check=None, curve_check=None):
     key = directory / "compressor-key.wav"
     with wave.open(str(key), "wb") as audio:
         audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
@@ -684,6 +686,26 @@ async def check_sidechain_compression(call, tool, curve_tool, library, directory
     flags = (f"--threshold-db={threshold}", "--ratio", "2", "--sidechain", key)
     identities = {role: {"name": path.name, "byteLength": len(data), "sha256": sha256(data).hexdigest()}
                   for role, path, data in zip(("program", "detector"), (source, key), before, strict=True)}
+    checked = json.loads(await asyncio.to_thread(subprocess.check_output, [
+        sys.executable, Path(__file__).with_name(command), "--check-sidechain", source, key,
+    ], timeout=30))
+    assert checked == {"sampleRateHz": 48000, "sourceFrames": 3, "inputIdentities": identities}
+    if fixed_check is not None:
+        inputs = {"source": source.name, "sidechain": key.name}
+        assert "destination" not in fixed_check["inputSchema"]["properties"]
+        reply = await call("tools/call", {"name": fixed_check["name"], "arguments": inputs})
+        assert not reply.get("isError"), reply
+        Draft202012Validator(fixed_check["outputSchema"]).validate(reply["structuredContent"])
+        assert reply["structuredContent"] == checked
+        with wave.open(str(key), "wb") as audio:
+            audio.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+            audio.writeframes(struct.pack("<3h", *([-32768] * 3)))
+        try:
+            reply = await call("tools/call", {"name": fixed_check["name"], "arguments": inputs})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "invalid_input", reply
+        finally:
+            key.write_bytes(before[1])
+    identities = checked["inputIdentities"]
     fixed = common | {"destination": "sidechain.wav", "blockFrames": 1, "expectedInputIdentities": identities}
     result = await call("tools/call", {"name": tool["name"], "arguments": fixed})
     assert not result.get("isError"), result

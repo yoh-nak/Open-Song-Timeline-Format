@@ -1,4 +1,6 @@
 {
+  "固定サイドチェインの入力をレンダー前に検査する": "Check fixed sidechain inputs before rendering",
+  "固定サイドチェイン用のCLIとMCPに読み取り専用の検査を追加した。PCM、サンプルレートとフレーム数の一致を検査し、2つのWAVのチェックサムを返す。WindowsでCLIとMCPの検査結果が一致し、サンプルレートが違う検出WAVを拒否した。返された識別情報を使ったレンダーも確認した。": "The fixed sidechain CLI and MCP now offer a read-only preflight. It validates PCM and checks that the sample rate and frame count match, then returns both WAV checksums. On Windows the CLI and MCP agreed, a mismatched detector sample rate was rejected, and the returned identities were accepted by the renderer.",
   "固定設定のサイドチェインでも入力WAVを照合する": "Check input WAVs for fixed sidechain compression",
   "固定設定のサイドチェイン圧縮でも、検査済みの入力WAVをCLIとMCPに指定できるようにした。WindowsでCLIとMCPの出力が一致し、検出WAVの識別情報が違う要求を拒否した。固定設定と曲線付きの両方で保存済み出力を保護し、LinuxとWindowsで採取済みの58件を再現した。": "Fixed sidechain compression now accepts checked WAV identities through CLI and MCP. On Windows the two outputs matched, and a request with a mismatched detector identity was rejected. Fixed and automated replay both preserved saved output and reproduced all 58 Linux and Windows captures.",
   "保存済みの検出WAVを再レンダー時にも照合する": "Recheck the saved detector WAV during replay",

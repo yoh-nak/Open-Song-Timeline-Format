@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+The fixed sidechain preflight validates both PCM streams, requires matching sample rates and frame counts, and returns input WAV identities without rendering. The Windows CLI and MCP agreed, and the render accepted the returned identities.
+
 Fixed and automated sidechain renders can both check recorded input WAV identities. Fixed rendering accepts the program and detector records. Curves additionally require the plan digest. Windows CLI and MCP agreed, and all 58 retained Linux and Windows renders replayed successfully.
 
 The sidechain curve replay passes the recorded program and detector WAV identities to the renderer and derives the curve identity from the saved report. It rejects an input changed after verification. All 58 re-renders of the retained Linux and Windows captures matched on Windows using an independent build.

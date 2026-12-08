@@ -1142,7 +1142,7 @@ python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
 
 要渲染已检查的输入，请将返回的 `inputIdentities` 对象保存为 JSON，并用 `--expected-input-identities` 传入。MCP 中则将该对象作为 `expectedInputIdentities` 传给 `portable_dsp_wav_sidechain_curve`。曲线或 WAV 不同时，会在渲染前拒绝。输出写入完成后、发布前还会再次检查。若改用 `mergedCurvePlan`，须先检查该计划以取得其校验值。
 
-对固定设置的侧链压缩，只从先前的检查结果或测量报告中提取 `program` 和 `detector`。通过同一 CLI 选项或 `portable_dsp_wav_sidechain_compressor` 的 `expectedInputIdentities` 字段传入。
+对固定设置的侧链压缩，用 Python 运行 `portable_dsp_compressor_wav.py --check-sidechain PROGRAM.wav DETECTOR.wav`，或在 MCP 中用 `source` 和 `sidechain` 调用 `portable_dsp_wav_check_sidechain`。两者都会检查 PCM、采样率和帧数，无需生成 WAV。将返回的 `inputIdentities` 保存后通过 `--expected-input-identities` 传入，也可以作为 `expectedInputIdentities` 传给 `portable_dsp_wav_sidechain_compressor`。它只包含 `program` 和 `detector`，也可以从测量报告获取这两项。
 
 ```json
 {"events":[{"frame":2,"thresholdDb":-24,"ratio":6}]}

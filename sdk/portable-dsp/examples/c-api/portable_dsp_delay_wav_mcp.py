@@ -17,6 +17,7 @@ from mcp.server.stdio import stdio_server
 from portable_dsp_band_pass_wav import describe_band_pass_wav, process_band_pass_wav
 from portable_dsp_compressor_wav import (
     check_sidechain_curve_wav, describe_compressor_wav, describe_sidechain_curve_check, process_compressor_wav,
+    check_sidechain_wav, describe_sidechain_check,
 )
 from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
@@ -99,6 +100,8 @@ def available_operations(library):
                 "detector_gain_db": "detectorGainDb", "expected_input_identities": "expectedInputIdentities",
             }
             operations.append((describe_compressor_wav(sidechain=True), process_compressor_wav, compressor_fields))
+            operations.append((describe_sidechain_check(),
+                               lambda _library, source, **options: check_sidechain_wav(source, **options), {}))
             curve_symbols = ("create_with_curve", "process_sidechain_curve_planar")
             if all(hasattr(backend, f"portable_dsp_c_compressor_{name}") for name in curve_symbols):
                 operations.append((describe_compressor_wav(sidechain=True, curve=True), process_compressor_wav,

@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+La comprobación previa de la cadena lateral fija valida ambos flujos PCM, exige que coincidan las frecuencias y el número de fotogramas, y devuelve las identidades WAV sin renderizar. En Windows coincidieron la CLI y MCP, y el renderizado aceptó las identidades devueltas.
+
 Los renderizados de cadena lateral con ajustes fijos o automatizados pueden comprobar las identidades WAV registradas. El modo fijo acepta los registros de programa y detección. El modo con curva también exige su suma de comprobación. Las salidas de CLI y MCP coincidieron en Windows y se reprodujeron los 58 renderizados de Linux y Windows.
 
 Al repetir el renderizado de una curva de cadena lateral, se pasan al motor las identidades registradas de los WAV de programa y detección. La identidad de la curva se calcula a partir del informe guardado. El motor rechaza una entrada que haya cambiado tras la verificación. Los 58 renderizados de las capturas de Linux y Windows coincidieron en Windows con una compilación independiente.

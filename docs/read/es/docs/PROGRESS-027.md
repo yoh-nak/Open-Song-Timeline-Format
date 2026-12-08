@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2646
+[Todos los registros](PROGRESS.md) · 2601–2647
+
+<a id="固定サイドチェインの入力をレンダー前に検査する"></a>
+## Comprobar las entradas de cadena lateral fija antes de renderizar
+
+La CLI y MCP ofrecen una comprobación de solo lectura para la cadena lateral fija. Comprueba el PCM y que coincidan la frecuencia de muestreo y el número de fotogramas, y devuelve las sumas de ambos WAV. En Windows los resultados coincidieron, se rechazó un detector con otra frecuencia y se aceptaron las identidades devueltas al renderizar.
 
 <a id="固定設定のサイドチェインでも入力wavを照合する"></a>
 ## Comprobar los WAV de entrada en la compresión de cadena lateral fija
