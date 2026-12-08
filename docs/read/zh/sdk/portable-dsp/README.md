@@ -1665,6 +1665,8 @@ python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY inp
 
 要保存选中的音频，请把同一帧范围传给渲染命令或 `portable_dsp_wav_gain_plan`。结果中的 `sourceFrames` 是整个输入的长度，`outputFrames` 是导出片段的长度。`rejectClipping` 只检查写入输出 WAV 的帧。
 
+在预览中添加 `--include-input-identities`，或在 MCP 中设置 `includeInputIdentities`。保存返回的 `inputIdentities` 对象，并在渲染时通过 `--expected-input-identities` 或 `expectedInputIdentities` 传入。处理前会核对 WAV 和计划的 SHA-256、实际起始帧及帧数，发布前还会再次检查输入文件。
+
 添加 `--include-clipping`，或在 MCP 中设置 `includeClipping: true`，即可获取每个输出声道的 `clippedSamples`，包括整个文件和各个请求区间。仅当舍入后的样本超出有符号 PCM 范围并被限制到上下限时计数。原本就在边界上的样本无需计数。
 
 要在保存时拒绝削波，请在 CLI 渲染命令中添加 `--reject-clipping`，或在 `portable_dsp_wav_gain_plan` 中将 `rejectClipping` 设为 `true`。出现需要限制到 PCM 上下限的样本时，渲染会在发布输出前终止。MCP 会返回 `clipping_detected`。

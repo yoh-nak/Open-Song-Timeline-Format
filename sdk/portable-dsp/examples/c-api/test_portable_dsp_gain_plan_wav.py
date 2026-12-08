@@ -2,6 +2,7 @@
 """Verify that frame gain plans render independently of OSTF."""
 
 from argparse import ArgumentParser
+from contextlib import contextmanager
 import json
 import math
 from pathlib import Path
@@ -9,11 +10,12 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 import wave
 import xml.etree.ElementTree as ET
 
 from portable_dsp_gain_plan_wav import preview_gain_plan_wav, process_gain_plan_wav
-from pcm16_wav import PcmClippingError
+from pcm16_wav import PcmClippingError, _new_pcm_wav
 from preview_gain_plan import gain_markers, preview_gain_plan
 
 
@@ -190,6 +192,24 @@ class GainPlanWavTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ends before its declared frame count"):
             process_gain_plan_wav(library_path, self.source, invalid, plan=self.plan, start_frame=4, frame_count=3)
         self.assertFalse(invalid.exists())
+
+    def test_checked_render_rejects_input_changed_before_publication(self):
+        self.write_wav(2)
+        checked = preview_gain_plan_wav(library_path, self.source, plan=self.plan, include_input_identities=True,
+                                        start_frame=4, frame_count=3)["inputIdentities"]
+
+        @contextmanager
+        def change_source(*args, **kwargs):
+            with _new_pcm_wav(*args, **kwargs) as staged:
+                yield staged
+                with self.source.open("ab") as stream:
+                    stream.write(b"changed")
+
+        with patch("pcm16_wav._new_pcm_wav", change_source):
+            with self.assertRaisesRegex(RuntimeError, "changed during the gain render"):
+                process_gain_plan_wav(library_path, self.source, self.output, plan=self.plan, start_frame=4,
+                                      frame_count=3, expected_input_identities=checked)
+        self.assertEqual(set(self.root.iterdir()), {self.source})
 
     def test_measured_preview_matches_the_gain_steps_and_ramp(self):
         if inspector_path is None:

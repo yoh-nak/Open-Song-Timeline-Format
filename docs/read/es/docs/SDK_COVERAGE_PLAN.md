@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+La vista previa de ganancia puede vincular un renderizado a un WAV, plan e intervalo concretos. El renderizado comprueba las identidades y vuelve a comprobar el archivo antes de publicar. Windows verificó el rechazo de cambios y la limpieza del archivo temporal.
+
 La prueba exporta el plan de ganancia de 268 fotogramas del OSTFP y lo envía a un adaptador MCP de WAV independiente. En Windows, el extracto y tres ventanas de pico y RMS alrededor del cambio de tempo coincidieron con el renderizado PCM24 completo.
 
 El renderizado del plan de ganancia puede guardar un intervalo de fotogramas de origen conservando el estado anterior de la ganancia. Se comprueba el recorte de las muestras escritas. En Windows, los extractos PCM24 coincidieron con el renderizado completo y se rechazó una entrada truncada tras la selección.

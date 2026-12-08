@@ -716,7 +716,7 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
         assert [row["clippedSamples"] for row in clipped["windows"]] == [[1, 1], [0, 0]]
         assert "clippedSamples" not in levels
         selected = await call("tools/call", {"name": preview["name"], "arguments": preview_args | {
-            "startFrame": 2, "frameCount": 1, "framesPerWindow": 1,
+            "startFrame": 2, "frameCount": 1, "framesPerWindow": 1, "includeInputIdentities": True,
         }})
         assert not selected.get("isError"), selected
         selection = selected["structuredContent"]
@@ -729,22 +729,38 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
         assert selection["afterPeakLinear"] == [abs(value) / 32768 for value in final_samples]
         assert selection == json.loads(subprocess.check_output([
             sys.executable, "-S", script, "--preview", library, source, "--gain-plan", cli_plan,
-            "--frames-per-window", "1", "--start-frame", "2", "--frame-count", "1",
+            "--frames-per-window", "1", "--start-frame", "2", "--frame-count", "1", "--include-input-identities",
         ], timeout=30))
-        excerpt = await call("tools/call", {"name": tool["name"], "arguments": arguments | {
-            "destination": "gain-excerpt.wav", "startFrame": 2, "frameCount": 1,
-        }})
+        identity = selection["inputIdentities"]
+        assert identity == {
+            "source": {"name": source.name, "byteLength": len(original), "sha256": sha256(original).hexdigest()},
+            "gainPlanSha256": sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
+            "startFrame": 2, "frameCount": 1,
+        }
+        excerpt_args = arguments | {"destination": "gain-excerpt.wav", "startFrame": 2, "frameCount": 1,
+                                    "expectedInputIdentities": identity}
+        excerpt = await call("tools/call", {"name": tool["name"], "arguments": excerpt_args})
         assert not excerpt.get("isError"), excerpt
         Draft202012Validator(tool["outputSchema"]).validate(excerpt["structuredContent"])
         name = excerpt["structuredContent"]["artifact"]["name"]
         with wave.open(str(directory / name), "rb") as audio:
             assert audio.getnframes() == 1 and struct.unpack("<2h", audio.readframes(1)) == final_samples
         cli_excerpt = directory / "gain-excerpt-cli.wav"
+        identity_file = directory / "gain-checked-inputs.json"
+        identity_file.write_text(json.dumps(identity), encoding="utf-8")
         expected = await render_cli("portable_dsp_gain_plan_wav.py", library, source, cli_excerpt, "--gain-plan", cli_plan,
-                                    "--start-frame", "2", "--frame-count", "1", "--block-frames", "3")
+                                    "--start-frame", "2", "--frame-count", "1", "--block-frames", "3",
+                                    "--expected-input-identities", identity_file)
         assert excerpt["structuredContent"]["audioResult"] == expected
         assert cli_excerpt.read_bytes() == (directory / name).read_bytes()
-        files.update((name, cli_excerpt.name))
+        files.update((name, cli_excerpt.name, identity_file.name))
+        for mismatch in ({"startFrame": 1}, {"gainPlan": plan | {"initialGain": 0.5}}, {
+            "expectedInputIdentities": identity | {"source": identity["source"] | {"sha256": "0" * 64}},
+        }):
+            rejected = await call("tools/call", {"name": tool["name"], "arguments": excerpt_args | mismatch | {
+                "destination": "gain-stale.wav",
+            }})
+            assert rejected.get("isError") and rejected["structuredContent"]["code"] == "invalid_input", rejected
         cli_plan.write_text(json.dumps(plan | {"initialGain": 2}), encoding="utf-8")
         assert clipped == json.loads(subprocess.check_output([
             sys.executable, "-S", script, "--preview", library, source, "--gain-plan", cli_plan,
@@ -759,7 +775,7 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
             "--gain-plan", cli_plan, "--reject-clipping",
         ], capture_output=True, timeout=30)
         assert rejected.returncode == 1 and b"PCM sample range" in rejected.stderr, rejected.stderr
-        assert set(directory.iterdir()) == before | {directory / name, cli_excerpt}
+        assert set(directory.iterdir()) == before | {directory / name, cli_excerpt, identity_file}
     for overrides, code in (({"frames": 4}, "invalid_input"),
                             ({"events": [plan["events"][0] | {"rampFrames": 3}]}, "invalid_input"),
                             ({"events": [plan["events"][0] | {"frame": 1.5}]}, "invalid_request")):

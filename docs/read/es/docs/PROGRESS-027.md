@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2660
+[Todos los registros](PROGRESS.md) · 2601–2661
+
+<a id="確認済みのゲインプレビューから書き出す"></a>
+## Renderizar desde una vista previa de ganancia comprobada
+
+La vista previa puede devolver el SHA-256 del WAV y del plan, junto con el intervalo de fotogramas. El renderizado puede exigir las mismas entradas. En Windows se rechazaron archivos, planes e intervalos distintos y se descartó la salida temporal cuando el WAV cambió justo antes de publicarla.
 
 <a id="保存したostfpのゲイン計画を外部ツールで区間再現する"></a>
 ## Reproducir un extracto de ganancia OSTFP en una herramienta externa

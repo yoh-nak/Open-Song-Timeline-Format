@@ -65,12 +65,14 @@ def available_operations(library):
     if supports_gain_smoother(library):
         operations.append((describe_gain_plan_wav(), process_gain_plan_wav,
                            {"plan": "gainPlan", "block_frames": "blockFrames", "reject_clipping": "rejectClipping",
-                            "start_frame": "startFrame", "frame_count": "frameCount"}))
+                            "start_frame": "startFrame", "frame_count": "frameCount",
+                            "expected_input_identities": "expectedInputIdentities"}))
         operations.append((describe_gain_plan_check(), lambda _library, source, **options: check_gain_plan_wav(source, **options),
                            {"plan": "gainPlan"}))
         operations.append((describe_gain_plan_preview(), preview_gain_plan_wav,
                            {"plan": "gainPlan", "block_frames": "blockFrames", "frames_per_window": "framesPerWindow",
-                            "include_clipping": "includeClipping", "start_frame": "startFrame", "frame_count": "frameCount"}))
+                            "include_clipping": "includeClipping", "start_frame": "startFrame", "frame_count": "frameCount",
+                            "include_input_identities": "includeInputIdentities"}))
     for symbol, describe, processor in (
         ("portable_dsp_c_process_hard_clip", describe_hard_clip_wav, process_hard_clip_wav),
         ("portable_dsp_c_process_tanh_saturation", describe_tanh_wav, process_tanh_wav),

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 確認済みのゲインプレビューから書き出す
+
+ゲインプレビューの結果に、WAVと計画のSHA-256および選択フレーム範囲を返せるようにした。レンダーで同じ情報を渡すと入力を照合する。Windowsでファイル、計画、範囲の違いを拒否し、確定直前にWAVを変更した試験でも一時出力を破棄した。
+
 ## 保存したOSTFPのゲイン計画を外部ツールで区間再現する
 
 テンポ変更を含むOSTFPからゲイン計画を出力し、切り離したPCM24 WAVとともに外部MCPアダプターへ渡した。Windowsで、テンポ変更をまたぐ12フレームの書き出しと3区間の測定値が、全体のレンダーから切り出した音声と一致した。

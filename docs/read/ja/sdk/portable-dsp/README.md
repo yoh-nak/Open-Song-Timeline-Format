@@ -1665,6 +1665,8 @@ WAVの一部だけを測るには、`--start-frame 48000 --frame-count 24000` �
 
 選んだ音声を書き出すには、レンダーのコマンドや `portable_dsp_wav_gain_plan` に同じ範囲を指定します。結果の `sourceFrames` は入力全体、`outputFrames` は書き出した区間のフレーム数です。`rejectClipping` は出力WAVに入るフレームに適用します。
 
+プレビューで `--include-input-identities` を追加するか、MCPの `includeInputIdentities` を指定すると、`inputIdentities` が返ります。このオブジェクトを保存し、レンダーに `--expected-input-identities` または `expectedInputIdentities` で渡します。処理前にWAVと計画のSHA-256、実際の開始フレームとフレーム数を照合し、出力確定前にも入力ファイルを確認します。
+
 `--include-clipping` を追加するか、MCPで `includeClipping` を `true` にすると、出力のクリップ数 `clippedSamples` をチャンネル別に返します。ファイル全体と指定した各区間で確認できます。丸めた値が符号付きPCMの範囲外にあり、書き出し時に上下限へ収められたサンプルだけを数えます。
 
 書き出し時にクリップを拒否するには、CLIのレンダーに `--reject-clipping` を追加するか、MCPの `portable_dsp_wav_gain_plan` で `rejectClipping` を `true` にします。上下限に収める必要のあるサンプルがあれば、出力を確定する前に処理を中止します。MCPは `clipping_detected` を返します。

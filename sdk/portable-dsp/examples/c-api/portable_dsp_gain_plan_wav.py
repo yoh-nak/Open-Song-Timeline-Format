@@ -3,6 +3,7 @@
 
 from argparse import ArgumentParser
 from contextlib import contextmanager
+from hashlib import sha256
 import json
 import math
 import operator
@@ -16,10 +17,26 @@ from pcm16_wav import (
 )
 from portable_dsp_gain_smoother import GainEvent, GainSmoother
 from portable_dsp_native import ABI_VERSION, native_size
+from portable_dsp_wav_identity import check_measurement_stamp, wav_snapshot
 
 
 MAX_FLOAT32 = float.fromhex("0x1.fffffep+127")
 MAX_PREVIEW_WINDOWS = 256
+
+
+def _gain_input_identity_schema():
+    digest = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    frames = {"type": "integer", "minimum": 0}
+    wav = {"type": "object", "additionalProperties": False, "required": ["name", "byteLength", "sha256"],
+           "properties": {"name": {"type": "string", "minLength": 1},
+                          "byteLength": {"type": "integer", "minimum": 1}, "sha256": digest}}
+    fields = {"source": wav, "gainPlanSha256": digest, "startFrame": frames, "frameCount": frames}
+    return {"type": "object", "additionalProperties": False, "required": list(fields), "properties": fields}
+
+
+def _gain_input_identities(identity, plan, start, count):
+    encoded = json.dumps(plan, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return {"source": identity, "gainPlanSha256": sha256(encoded).hexdigest(), "startFrame": start, "frameCount": count}
 
 
 def describe_gain_plan_wav():
@@ -43,6 +60,9 @@ def describe_gain_plan_wav():
         required={"gainPlan": plan}, optional={
             "rejectClipping": {"type": "boolean", "default": False,
                                "description": "Reject output that would be clipped to the signed PCM range."},
+            "expectedInputIdentities": _gain_input_identity_schema() | {
+                "description": "The preview identities for this WAV, gain plan and frame range.",
+            },
             "startFrame": frames | {"description": "First source frame to write. Defaults to frame zero."},
             "frameCount": frames | {"description": "Frames to write. Defaults to the remaining source frames."},
         },
@@ -88,6 +108,7 @@ def describe_gain_plan_preview():
             "inputSchema": {"type": "object", "additionalProperties": False, "required": ["source", "gainPlan"],
                             "properties": {field: inputs[field] for field in fields} | {
                                 "includeClipping": {"type": "boolean", "default": False},
+                                "includeInputIdentities": {"type": "boolean", "default": False},
                                 "startFrame": frames | {"description": "First source frame to measure. Defaults to frame zero."},
                                 "frameCount": frames | {"description": "Frames to measure. Defaults to the remaining source frames."},
                                 "framesPerWindow": positive | {
@@ -101,6 +122,7 @@ def describe_gain_plan_preview():
                              "properties": result | {
                                  "framesPerWindow": positive,
                                  "clippedSamples": clipped,
+                                 "inputIdentities": _gain_input_identity_schema(),
                                  "startFrame": frames, "frameCount": frames,
                                  "windows": {"type": "array", "maxItems": MAX_PREVIEW_WINDOWS,
                                              "items": {"type": "object", "additionalProperties": False,
@@ -206,11 +228,24 @@ def prepare_gain_plan_stream(library_path, plan, *, initialize_only=False):
 
 
 def process_gain_plan_wav(library_path, source, destination, *, plan, block_frames=DEFAULT_BLOCK_FRAMES,
-                          reject_clipping=False, start_frame=None, frame_count=None):
+                          reject_clipping=False, start_frame=None, frame_count=None, expected_input_identities=None):
     """Apply gain steps and ramps without interpreting the plan's project metadata."""
     prepare = prepare_gain_plan_stream(library_path, plan)
+    inspect_staged = None
+    if expected_input_identities is not None:
+        source = Path(source)
+        stamp, identity = wav_snapshot(source)
+        with _open_pcm_wav(source, (2, 3, 4)) as (wav, _, _, _):
+            first, count = resolve_pcm_frame_range(wav.getnframes(), start_frame, frame_count)
+        if expected_input_identities != _gain_input_identities(identity, plan, first, count):
+            raise ValueError("The WAV, gain plan or frame range does not match the preview input identities.")
+
+        def inspect_staged(_output):
+            check_measurement_stamp(source, stamp, operation="gain render")
+
     result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
-                                       reject_clipping=reject_clipping, start_frame=start_frame, frame_count=frame_count)
+                                       reject_clipping=reject_clipping, start_frame=start_frame, frame_count=frame_count,
+                                       inspect_staged=inspect_staged)
     return result | {"initialGain": float(plan["initialGain"]), "eventCount": len(plan["events"])}
 
 
@@ -244,7 +279,8 @@ class _PcmLevels:
 
 
 def preview_gain_plan_wav(library_path, source, *, plan, block_frames=DEFAULT_BLOCK_FRAMES,
-                          frames_per_window=None, include_clipping=False, start_frame=None, frame_count=None):
+                          frames_per_window=None, include_clipping=False, start_frame=None, frame_count=None,
+                          include_input_identities=False):
     """Measure the source and the PCM the gain-plan writer would produce."""
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
@@ -255,6 +291,8 @@ def preview_gain_plan_wav(library_path, source, *, plan, block_frames=DEFAULT_BL
             raise ValueError("Window length must be a positive frame count.")
     prepare = prepare_gain_plan_stream(library_path, plan)
     ranged = start_frame is not None or frame_count is not None
+    source = Path(source)
+    snapshot = wav_snapshot(source) if include_input_identities else None
     with _open_pcm_wav(source, (2, 3, 4)) as (wav, width, channels, rate):
         frames = wav.getnframes()
         first, measured_frames = resolve_pcm_frame_range(frames, start_frame, frame_count)
@@ -291,6 +329,10 @@ def preview_gain_plan_wav(library_path, source, *, plan, block_frames=DEFAULT_BL
         result.update(startFrame=first, frameCount=measured_frames)
     if frames_per_window is not None:
         result.update(framesPerWindow=frames_per_window, windows=windows)
+    if snapshot is not None:
+        stamp, identity = snapshot
+        check_measurement_stamp(source, stamp, operation="gain preview")
+        result["inputIdentities"] = _gain_input_identities(identity, plan, first, measured_frames)
     return result
 
 
@@ -307,6 +349,7 @@ def main():
     if not inspect_only and not preview_only:
         parser.add_argument("destination", type=Path)
         parser.add_argument("--reject-clipping", action="store_true", help="Reject output that would clip.")
+        parser.add_argument("--expected-input-identities", type=Path, help="JSON inputIdentities from preview.")
     if not inspect_only:
         parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
         parser.add_argument("--start-frame", type=int, help="First source frame to measure or write.")
@@ -314,6 +357,7 @@ def main():
     if preview_only:
         parser.add_argument("--frames-per-window", type=int, help="Measure optional fixed source-frame windows.")
         parser.add_argument("--include-clipping", action="store_true", help="Count samples clamped to PCM bounds.")
+        parser.add_argument("--include-input-identities", action="store_true", help="Return identities of the WAV, plan and range.")
     parser.add_argument("--gain-plan", type=Path, required=True, help="JSON gain plan in zero-based source frames.")
     parser.add_argument("--check", action="store_true", help="Use before SOURCE.wav to check the plan without rendering.")
     parser.add_argument("--preview", action="store_true", help="Use before LIBRARY SOURCE.wav to measure without writing WAVs.")
@@ -329,11 +373,17 @@ def main():
         elif preview_only:
             result = preview_gain_plan_wav(args.library, args.source, plan=plan, block_frames=args.block_frames,
                                            frames_per_window=args.frames_per_window, include_clipping=args.include_clipping,
-                                           start_frame=args.start_frame, frame_count=args.frame_count)
+                                           start_frame=args.start_frame, frame_count=args.frame_count,
+                                           include_input_identities=args.include_input_identities)
         else:
+            identity_path = args.expected_input_identities
+            expected = json.loads(identity_path.read_text(encoding="utf-8")) if identity_path else None
+            if identity_path and not isinstance(expected, dict):
+                raise ValueError("Expected an inputIdentities JSON object.")
             result = process_gain_plan_wav(args.library, args.source, args.destination, plan=plan,
                                            block_frames=args.block_frames, reject_clipping=args.reject_clipping,
-                                           start_frame=args.start_frame, frame_count=args.frame_count)
+                                           start_frame=args.start_frame, frame_count=args.frame_count,
+                                           expected_input_identities=expected)
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, allow_nan=False))

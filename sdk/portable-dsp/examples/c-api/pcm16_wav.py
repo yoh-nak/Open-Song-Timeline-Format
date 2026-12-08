@@ -81,13 +81,14 @@ def describe_pcm16_or_pcm24_wav(name, description, backend, *, required, optiona
 
 def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0,
                               sample_limit_pcm16=32768, sample_limit_pcm24=8388608, compensate_latency=False,
-                              measure_output_peaks=False, reject_clipping=False, start_frame=None, frame_count=None):
+                              measure_output_peaks=False, reject_clipping=False, start_frame=None, frame_count=None,
+                              inspect_staged=None):
     """Process PCM16 or PCM24, writing 24-bit samples in three bytes."""
     return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2, 3, 4),
                             requested_tail_frames=requested_tail_frames, sample_limit=sample_limit_pcm16,
                             sample_limit_pcm24=sample_limit_pcm24, compensate_latency=compensate_latency,
                             measure_output_peaks=measure_output_peaks, reject_clipping=reject_clipping,
-                            start_frame=start_frame, frame_count=frame_count)
+                            start_frame=start_frame, frame_count=frame_count, inspect_staged=inspect_staged)
 
 
 def scale_pcm_range(samples, gain, start, end):
@@ -164,7 +165,7 @@ def resolve_pcm_frame_range(source_frames, start_frame, frame_count):
 
 def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requested_tail_frames, sample_limit,
                      sample_limit_pcm24, compensate_latency, measure_output_peaks=False, reject_clipping=False,
-                     start_frame=None, frame_count=None):
+                     start_frame=None, frame_count=None, inspect_staged=None):
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
         raise ValueError("Block length must be a positive frame count.")
@@ -192,7 +193,8 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
         writer = (partial(write_pcm16_samples, sample_limit=sample_limit, peaks=peaks, reject_clipping=reject_clipping)
                   if width == 2 else
                   partial(write_pcm24_samples, sample_limit=sample_limit_pcm24, peaks=peaks, reject_clipping=reject_clipping))
-        with _new_pcm_wav(destination, channels=channels, rate=rate, frames=output_frames, width=min(3, width)) as output:
+        with _new_pcm_wav(destination, channels=channels, rate=rate, frames=output_frames, width=min(3, width),
+                          inspect_staged=inspect_staged) as output:
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
                 blocks = _read_pcm_blocks(original, source_frames, width, channels, block_frames)
                 if ranged:

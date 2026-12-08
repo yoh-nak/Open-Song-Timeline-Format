@@ -1,4 +1,14 @@
 {
+  "portableDspCheckedGainPreviewRender": {
+    "status": "gain-preview-input-identities-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "fc8a8a5d92a7b7113576b72e8d965d8a3f26d23c",
+    "source": ["sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Eight Windows native gain-plan tests passed, including a changed input immediately before output publication. The staged WAV was discarded.",
+    "regression": "The Windows WAV/MCP suite passed. CLI and real MCP matched checked excerpts and rejected changed source identities, plans and frame ranges. Four-language reader checks passed.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check the hosted gain preview and verified render paths in the distribution workflow."
+  },
   "portableDspExportedGainMcpExcerpt": {
     "status": "saved-gain-plan-external-mcp-excerpt-verified-on-windows",
     "branch": "develop",

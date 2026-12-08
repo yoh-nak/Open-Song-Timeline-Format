@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2660
+[All entries](PROGRESS.md) · 2601–2661
+
+<a id="確認済みのゲインプレビューから書き出す"></a>
+## Render from a checked gain preview
+
+Gain preview can return SHA-256 for the WAV and plan together with the selected frame range. Rendering can require the same inputs. Windows rejected changed files, plans and ranges and discarded a staged output when the WAV changed just before publication.
 
 <a id="保存したostfpのゲイン計画を外部ツールで区間再現する"></a>
 ## Replay an excerpt from saved OSTFP gain automation in an external tool

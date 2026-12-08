@@ -39,9 +39,9 @@ def source_stamp(path):
         return None
 
 
-def check_measurement_stamp(path, expected):
+def check_measurement_stamp(path, expected, *, operation="sidechain measurement"):
     if source_stamp(path) != expected:
-        raise RuntimeError(f"The WAV changed during the sidechain measurement: {path.name}")
+        raise RuntimeError(f"The WAV changed during the {operation}: {path.name}")
 
 
 def _file_snapshot(path, kind):
