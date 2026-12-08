@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2581
+[Todos los registros](PROGRESS.md) · 2501–2582
+
+<a id="pcmの計測結果をwavのバイト列に紐付ける"></a>
+## Vincular la medición de PCM con los bytes del WAV
+
+Registra el SHA-256 y el tamaño antes de publicar el WAV terminado para poder cotejar una copia con el informe de medición. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="経路の到達可能区間と実際のpcmを照合する"></a>
 ## Comparar el PCM medido con los intervalos en los que puede llegar señal

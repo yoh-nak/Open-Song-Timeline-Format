@@ -715,6 +715,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 `--measure-output` の `sourceRangeComparison` では、選んだ経路の到達可能区間を重複なしでまとめ、実際に書いたPCMと照合します。区間内と区間外の非ゼロフレーム数、および区間内で全チャンネルがゼロのフレーム数を返します。区間はクリップと経路の設定から求め、フレーム数は量子化済みのサンプルから測定します。
 
+`audioResult.wavIdentity` に、RIFFヘッダーと必要なパディングを含むWAV全体のSHA-256とバイト数が入ります。WAVを別の場所にコピーした場合も、両方の値を照合すると、そのファイルに計測結果が対応するか確認できます。書き出し先に配置する前に、完成したWAVを一定サイズずつ読み取ってハッシュを計算します。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

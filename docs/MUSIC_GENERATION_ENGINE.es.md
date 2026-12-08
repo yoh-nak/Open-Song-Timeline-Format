@@ -682,6 +682,8 @@ Al exportar un WAV de pista, bus o máster, añade `--measure-output` para medir
 
 Con `--measure-output`, `sourceRangeComparison` reúne los intervalos posibles de las rutas seleccionadas y los compara con el PCM escrito. Cuenta los fotogramas no nulos dentro y fuera de esos intervalos, así como los fotogramas nulos dentro. Los intervalos proceden de los clips y el enrutamiento. Los recuentos se miden en las muestras cuantizadas.
 
+`audioResult.wavIdentity` registra el SHA-256 y el tamaño en bytes del WAV completo, incluidos la cabecera RIFF y el relleno. Compara ambos valores con una copia para comprobar si el informe le corresponde. La exportación calcula el hash del WAV terminado en bloques de tamaño limitado antes de colocarlo en el destino solicitado.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

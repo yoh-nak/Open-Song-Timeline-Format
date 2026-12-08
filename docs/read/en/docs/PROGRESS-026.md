@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2581
+[All entries](PROGRESS.md) · 2501–2582
+
+<a id="pcmの計測結果をwavのバイト列に紐付ける"></a>
+## Bind the PCM measurement to the WAV bytes
+
+Record the SHA-256 and byte count before publishing the finished WAV so that a copy can be checked against the measurement report. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="経路の到達可能区間と実際のpcmを照合する"></a>
 ## Compare measured PCM with possible signal ranges

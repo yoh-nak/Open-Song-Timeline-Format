@@ -1302,7 +1302,12 @@ def check_multi_source_bus(library, directory, lane):
     for index, (arguments, reference) in enumerate(measured_options):
         measured_wav = directory / f"measured-output-{index}.wav"
         measurement_report = json.loads(subprocess.check_output([*arguments, "--output-wav", measured_wav, "--measure-output"], timeout=40))
-        assert measured_wav.read_bytes() == reference.read_bytes()
+        exported = measured_wav.read_bytes()
+        assert exported == reference.read_bytes()
+        identity = measurement_report["audioResult"]["wavIdentity"]
+        assert identity == {"sha256": sha256(exported).hexdigest(), "bytes": len(exported)}
+        changed = exported[:-1] + bytes([exported[-1] ^ 1])
+        assert len(changed) == identity["bytes"] and sha256(changed).hexdigest() != identity["sha256"]
         samples = pcm(measured_wav, 4275)
         signal_frames = [54 + index // 2 for index in range(0, len(samples), 2) if any(samples[index:index + 2])]
         assert measurement_report["audioResult"]["pcmMeasurement"] == {
@@ -1336,6 +1341,12 @@ def check_multi_source_bus(library, directory, lane):
     }
     with wave.open(str(saturated_wav), "rb") as wav:
         assert wav.readframes(3) == bytes.fromhex("000000000000ffff7f000080000000000000")
+    padded_wav = directory / "measured-padded.wav"
+    with new_pcm24_wav(padded_wav, channels=1, rate=48000, frames=1, inspect_staged=measure.inspect_wav) as wav:
+        write_pcm24_samples(wav, [0.125])
+    padded = padded_wav.read_bytes()
+    assert len(padded) == 48 and padded[-1] == 0
+    assert measure.output_report()["wavIdentity"] == {"sha256": sha256(padded).hexdigest(), "bytes": len(padded)}
     invalid = subprocess.run([*mix_options, "--check-mix", "--measure-output"], capture_output=True, timeout=40)
     assert invalid.returncode and b"--measure-output requires" in invalid.stderr, invalid
     print("Render measurements matched direct WAV scans inside and outside the possible source windows.")

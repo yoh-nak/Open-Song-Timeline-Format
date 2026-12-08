@@ -1,4 +1,7 @@
 {
+  "Measured exports record the SHA-256 and byte count of the finalized WAV, including the header and padding, so a copied file can be compared with its report.": "La exportación medida registra el SHA-256 y el tamaño en bytes del WAV terminado, incluidos la cabecera y el relleno, para poder cotejar una copia con su informe.",
+  "PCMの計測結果をWAVのバイト列に紐付ける": "Vincular la medición de PCM con los bytes del WAV",
+  "完成したWAVを配置する前にSHA-256とバイト数を記録し、コピーしたファイルと計測結果を照合できるようにする。": "Registra el SHA-256 y el tamaño antes de publicar el WAV terminado para poder cotejar una copia con el informe de medición.",
   "The measured output also compares nonzero PCM frames with the union of possible source ranges at the same tap. The comparison identifies observed nonzero frames inside and outside the derived ranges, plus zero frames inside.": "La medición también compara las muestras PCM no nulas por fotograma con la unión de los intervalos en los que puede llegar señal al mismo punto. Cuenta los fotogramas no nulos dentro y fuera de esos intervalos y los fotogramas nulos dentro.",
   "経路の到達可能区間と実際のPCMを照合する": "Comparar el PCM medido con los intervalos en los que puede llegar señal",
   "選んだ経路の到達可能区間を重複なしでまとめ、書き出したPCMの非ゼロフレームを区間内外で集計する。": "Une los intervalos solapados de la ruta seleccionada y cuenta los fotogramas PCM exportados que contienen señal dentro y fuera de esos intervalos.",

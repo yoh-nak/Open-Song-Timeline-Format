@@ -8,6 +8,7 @@ from contextlib import ExitStack, closing
 from fractions import Fraction
 from functools import partial
 from graphlib import TopologicalSorter
+from hashlib import sha256
 from io import BytesIO
 import json
 from math import ceil, fsum
@@ -320,6 +321,17 @@ class PcmOutputMeasurement:
         self.range_starts = [start for start, _ in (possible_ranges or ())]
         self.nonzero_inside = 0
         self.nonzero_outside = 0
+        self.wav_identity = None
+
+    def inspect_wav(self, path):
+        """Fingerprint the finalized RIFF bytes before the destination is published."""
+        digest = sha256()
+        size = 0
+        with path.open("rb") as source:
+            for block in iter(lambda: source.read(1024 * 1024), b""):
+                digest.update(block)
+                size += len(block)
+        self.wav_identity = {"sha256": digest.hexdigest(), "bytes": size}
 
     def observe(self, samples):
         has_signal = False
@@ -350,6 +362,8 @@ class PcmOutputMeasurement:
 
     def output_report(self):
         result = {"pcmMeasurement": self.report()}
+        if self.wav_identity is not None:
+            result["wavIdentity"] = self.wav_identity
         if self.possible_ranges is not None:
             possible_frames = sum(end - start for start, end in self.possible_ranges)
             result["sourceRangeComparison"] = {
@@ -375,7 +389,8 @@ def write_gain_audio(library, destination, plan, timeline_start, width, contribu
     measurement = PcmOutputMeasurement(channels, timeline_start, possible_ranges) if possible_ranges is not None else None
     if measurement is not None:
         write_samples = partial(write_samples, observe=measurement.observe)
-    with create_wav(destination, channels=channels, rate=rate, frames=frames) as output:
+    inspect_staged = measurement.inspect_wav if measurement is not None else None
+    with create_wav(destination, channels=channels, rate=rate, frames=frames, inspect_staged=inspect_staged) as output:
         with closing(gain_audio_blocks(library, plan, timeline_start, contributions, channel_levels)) as blocks:
             for block in blocks:
                 write_samples(output, block)
@@ -870,7 +885,9 @@ def write_mixer_outputs(library, destination, buses, grid, master_levels=None, m
                                                           "directSources": [report for report, _, _ in master_tracks]}
         measurement = PcmOutputMeasurement(channels, start, possible_source_union(source_report))
     observe = measurement.observe if measurement is not None else None
-    with new_pcm24_wav(destination, channels=channels, rate=rate, frames=end - start) as output:
+    inspect_staged = measurement.inspect_wav if measurement is not None else None
+    with new_pcm24_wav(destination, channels=channels, rate=rate, frames=end - start,
+                       inspect_staged=inspect_staged) as output:
         with ExitStack() as stack:
             sessions = [open_bus_streams(stack, library, bus, DEFAULT_BLOCK_FRAMES) for bus in buses]
             direct_streams = open_track_streams(stack, library, master_tracks, start)

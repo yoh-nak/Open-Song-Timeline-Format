@@ -682,6 +682,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 启用 `--measure-output` 后，`sourceRangeComparison` 会合并所选路径的可能输入区间，并与实际写出的 PCM 对照。它统计区间内外的非零帧，以及区间内所有声道为零的帧数。区间由片段和路由设置推导，帧数则来自量化样本。
 
+`audioResult.wavIdentity` 记录完整 WAV 的 SHA-256 和字节数，涵盖 RIFF 头及填充字节。复制文件后可比对这两个值，确认测量报告仍与文件对应。导出程序在将已完成的 WAV 放到指定位置前，分块读取并计算哈希。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

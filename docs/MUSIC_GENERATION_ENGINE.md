@@ -705,6 +705,8 @@ When writing a Track, Bus or Master WAV, add `--measure-output` to report the PC
 
 With `--measure-output`, `sourceRangeComparison` also merges the selected paths’ possible source ranges and compares them with the PCM actually written. It counts nonzero frames inside and outside the merged ranges, and zero frames inside. The merged ranges come from clip and routing controls. The counts come from quantized samples.
 
+`audioResult.wavIdentity` records the SHA-256 and byte count of the complete WAV, including the RIFF header and any padding. Compare both values with a copied WAV to check whether the measurement report still matches it. The exporter hashes the finalized WAV in bounded chunks before placing it at the requested destination.
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

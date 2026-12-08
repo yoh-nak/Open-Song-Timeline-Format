@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCMの計測結果をWAVのバイト列に紐付ける
+
+完成したWAVを配置する前にSHA-256とバイト数を記録し、コピーしたファイルと計測結果を照合できるようにする。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## 経路の到達可能区間と実際のPCMを照合する
 
 選んだ経路の到達可能区間を重複なしでまとめ、書き出したPCMの非ゼロフレームを区間内外で集計する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

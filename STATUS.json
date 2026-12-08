@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewWavIdentity": {
+    "status": "finalized-wav-identity-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "25c4956bfaecb55f1d1ad02eea5a0bb8d8822454",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "sdk/portable-dsp/examples/c-api/pcm16_wav.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The measurement tests matched external SHA-256 and byte counts for Track, Bus and Master, rejected a modified byte at the same length, and checked final RIFF alignment padding. The guide Master was 25694 bytes with SHA-256 741ed78f8ffd0230abb5757cccd2b819ce093533e2d2860886437f4fc9108747, confirmed independently with Get-FileHash. All five standalone gain-plan WAV tests passed. Four reader editions regenerated and passed structural validation.",
+    "priorCI": "Run 47999852028 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. Formal release held.",
+    "next": "Add a reference verification path that takes a saved mixer measurement JSON and an existing WAV and checks artifact identity and measured PCM against the report without opening the source project."
+  },
   "savedMixerPreviewSourceComparison": {
     "status": "exported-pcm-compared-with-preflight-source-ranges-on-windows",
     "branch": "develop",

@@ -1,4 +1,7 @@
 {
+  "Measured exports record the SHA-256 and byte count of the finalized WAV, including the header and padding, so a copied file can be compared with its report.": "启用测量时，导出会记录完整 WAV 的 SHA-256 和字节数，包含文件头和填充字节，便于将副本与报告进行比对。",
+  "PCMの計測結果をWAVのバイト列に紐付ける": "将 PCM 测量结果与 WAV 字节关联",
+  "完成したWAVを配置する前にSHA-256とバイト数を記録し、コピーしたファイルと計測結果を照合できるようにする。": "在发布完整 WAV 前记录其 SHA-256 和字节数，以便将文件副本与测量报告对照。",
   "The measured output also compares nonzero PCM frames with the union of possible source ranges at the same tap. The comparison identifies observed nonzero frames inside and outside the derived ranges, plus zero frames inside.": "测量还会合并信号可能到达同一输出点的区间，并统计区间内外的非零 PCM 帧，以及区间内的零值帧。",
   "経路の到達可能区間と実際のPCMを照合する": "将实测 PCM 与信号可能到达的区间对照",
   "選んだ経路の到達可能区間を重複なしでまとめ、書き出したPCMの非ゼロフレームを区間内外で集計する。": "合并所选路径的重叠区间，统计导出的非零 PCM 帧在区间内外的数量。",

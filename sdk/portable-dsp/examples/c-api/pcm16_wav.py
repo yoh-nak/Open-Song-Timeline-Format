@@ -203,16 +203,18 @@ def write_pcm16_block(processor, output, block, sample_limit):
     write_pcm16_samples(output, block, sample_limit)
 
 
-def new_pcm16_wav(destination, *, channels, rate, frames):
-    return _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=2)
+def new_pcm16_wav(destination, *, channels, rate, frames, inspect_staged=None):
+    return _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=2,
+                        inspect_staged=inspect_staged)
 
 
-def new_pcm24_wav(destination, *, channels, rate, frames):
-    return _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=3)
+def new_pcm24_wav(destination, *, channels, rate, frames, inspect_staged=None):
+    return _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=3,
+                        inspect_staged=inspect_staged)
 
 
 @contextmanager
-def _new_pcm_wav(destination, *, channels, rate, frames, width):
+def _new_pcm_wav(destination, *, channels, rate, frames, width, inspect_staged=None):
     """Publish a WAV only after the writer completes, without replacing a path."""
     destination = Path(destination)
     if os.path.lexists(destination):
@@ -233,6 +235,8 @@ def _new_pcm_wav(destination, *, channels, rate, frames, width):
                 container.write(struct.pack("<I", 36 + data_bytes + pad))
                 container.seek(0, os.SEEK_END)
                 container.write(b"\x00")
+        if inspect_staged is not None:
+            inspect_staged(candidate)
         if os.name == "nt":
             candidate.rename(destination)
         else:
