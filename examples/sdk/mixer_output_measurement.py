@@ -8,12 +8,19 @@ from hashlib import sha256
 import json
 from os import fstat
 from pathlib import Path
+import re
 import sys
 import wave
 
 
 MAX_REPORT_BYTES = 16 * 1024 * 1024
 READ_BYTES = 1024 * 1024
+
+
+class MeasurementError(ValueError):
+    def __init__(self, reason, message):
+        super().__init__(message)
+        self.reason = reason
 
 
 def describe_verifier():
@@ -122,12 +129,12 @@ class PcmOutputMeasurement:
 
 def check_ranges(ranges, start, end):
     if not isinstance(ranges, list):
-        raise ValueError("Expected a list of possible source ranges.")
+        raise MeasurementError("report_invalid", "Expected a list of possible source ranges.")
     previous_end = start
     for span in ranges:
         if (not isinstance(span, list) or len(span) != 2 or any(type(frame) is not int for frame in span)
                 or not previous_end <= span[0] < span[1] <= end):
-            raise ValueError("Expected ordered, nonoverlapping source ranges within the exported WAV.")
+            raise MeasurementError("report_invalid", "Expected ordered, nonoverlapping source ranges within the exported WAV.")
         previous_end = span[1]
 
 
@@ -135,27 +142,33 @@ def verify_measurement(report, source):
     audio = report["audioResult"]
     start, end = report["timelineStartFrame"], report["timelineEndFrame"]
     if type(start) is not int or type(end) is not int or not 0 <= start <= end:
-        raise ValueError("Expected a valid exported timeline frame interval.")
+        raise MeasurementError("report_invalid", "Expected a valid exported timeline frame interval.")
     ranges = audio["sourceRangeComparison"]["possibleTimelineFrameRanges"]
     check_ranges(ranges, start, end)
+    expected_identity = audio["wavIdentity"]
+    if (not isinstance(expected_identity, dict) or set(expected_identity) != {"sha256", "bytes"}
+            or not isinstance(expected_identity["sha256"], str)
+            or re.fullmatch(r"[a-f0-9]{64}", expected_identity["sha256"]) is None
+            or type(expected_identity["bytes"]) is not int or expected_identity["bytes"] < 0):
+        raise MeasurementError("report_invalid", "Expected a WAV identity with a SHA-256 and byte count.")
 
     source.seek(0)
     before = fstat(source.fileno())
     identity = wav_identity(source)
-    if identity != audio["wavIdentity"]:
-        raise ValueError("WAV identity does not match the measurement report.")
+    if identity != expected_identity:
+        raise MeasurementError("wav_identity_mismatch", "WAV identity does not match the measurement report.")
     source.seek(0)
     with wave.open(source, "rb") as wav:
         channels = wav.getnchannels()
         width = wav.getsampwidth()
         frames = wav.getnframes()
         if width not in (2, 3) or channels < 1 or wav.getcomptype() != "NONE":
-            raise ValueError("Expected an uncompressed PCM16 or PCM24 WAV.")
+            raise MeasurementError("wav_invalid", "Expected an uncompressed PCM16 or PCM24 WAV.")
         metadata = {"channels": channels, "sampleBits": 8 * width, "sampleRateHz": wav.getframerate(),
                     "outputFrames": frames}
         if frames != end - start or any(type(audio[key]) is not int or audio[key] != value
                                        for key, value in metadata.items()):
-            raise ValueError("WAV metadata does not match the measurement report.")
+            raise MeasurementError("wav_metadata_mismatch", "WAV metadata does not match the measurement report.")
         measurement = PcmOutputMeasurement(channels, start, ranges)
         frame_bytes = channels * width
         block_frames = max(1, READ_BYTES // frame_bytes)
@@ -163,18 +176,19 @@ def verify_measurement(report, source):
             count = min(block_frames, frames - first_frame)
             raw = wav.readframes(count)
             if len(raw) != count * frame_bytes:
-                raise ValueError("WAV audio ended before the reported frame count.")
+                raise MeasurementError("wav_invalid", "WAV audio ended before the reported frame count.")
             samples = (int.from_bytes(raw[index:index + width], "little", signed=True)
                        for index in range(0, len(raw), width))
             deque(measurement.observe(samples), maxlen=0)
     after = fstat(source.fileno())
     if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
-        raise ValueError("WAV changed during verification.")
+        raise MeasurementError("wav_changed", "WAV changed during verification.")
 
     observed = measurement.output_report()
-    for key, result in observed.items():
-        if json.dumps(audio[key], sort_keys=True) != json.dumps(result, sort_keys=True):
-            raise ValueError(f"WAV samples do not match {key} in the measurement report.")
+    for key, reason in (("pcmMeasurement", "pcm_measurement_mismatch"),
+                        ("sourceRangeComparison", "source_range_comparison_mismatch")):
+        if json.dumps(audio[key], sort_keys=True) != json.dumps(observed[key], sort_keys=True):
+            raise MeasurementError(reason, f"WAV samples do not match {key} in the measurement report.")
     return {"wavIdentity": identity, **observed}
 
 
@@ -182,8 +196,17 @@ def verify_inputs(report_source, wav_source):
     report_source.seek(0)
     content = report_source.read(MAX_REPORT_BYTES + 1)
     if len(content) > MAX_REPORT_BYTES:
-        raise ValueError("Measurement report exceeds 16 MiB.")
-    return verify_measurement(json.loads(content), wav_source)
+        raise MeasurementError("report_invalid", "Measurement report exceeds 16 MiB.")
+    try:
+        report = json.loads(content)
+    except (ValueError, RecursionError) as error:
+        raise MeasurementError("report_invalid", "Expected a valid mixer measurement JSON report.") from error
+    try:
+        return verify_measurement(report, wav_source)
+    except (KeyError, TypeError, RecursionError) as error:
+        raise MeasurementError("report_invalid", "Expected a valid mixer measurement JSON report.") from error
+    except (EOFError, wave.Error) as error:
+        raise MeasurementError("wav_invalid", "Expected a readable PCM16 or PCM24 WAV.") from error
 
 
 def main(argv=None):

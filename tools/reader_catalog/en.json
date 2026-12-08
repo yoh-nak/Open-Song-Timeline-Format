@@ -1,4 +1,6 @@
 {
+  "MCPのWAV照合失敗の原因を識別する": "Identify WAV verification failure reasons over MCP",
+  "ファイルやレポートの不一致を外部アプリから判別できるよう、失敗応答に理由を加える。": "Give external applications a machine-readable reason when a WAV or report fails verification.",
   "MCPで複数の書き出し結果を選んで照合する": "Select and verify multiple mixer exports over MCP",
   "起動時に登録したWAVと計測レポートの組を、外部クライアントがIDで選んで照合できるようにする。": "Let the client select a WAV and report pair by an identifier configured at startup.",
   "MCPから指定済みのWAVと計測レポートを照合する": "Verify a selected WAV and measurement report over MCP",

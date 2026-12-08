@@ -1,4 +1,14 @@
 {
+  "savedMixerPreviewVerificationMcpDiagnostics": {
+    "status": "structured-mcp-verification-reasons-checked-on-windows",
+    "branch": "develop",
+    "baseCommit": "01d20884f3f537d709e6eab9d58de54915355723",
+    "source": ["examples/sdk/mixer_output_measurement.py", "examples/sdk/mixer_output_measurement_mcp.py", "examples/sdk/test_mixer_output_measurement_mcp.py", "docs/MUSIC_GENERATION_ENGINE.md"],
+    "verification": "Windows MCP stdio tests distinguished SHA-256 mismatch, malformed JSON and digest values, WAV metadata mismatch, invalid WAV, and changed PCM and source-range counts. Failure results preserved the verification_failed code, included a typed reason and omitted local paths. Repeated success for the single and named pair routes still matched the CLI.",
+    "priorCI": "Run 48003792659 was queued when this milestone started.",
+    "pending": "Hosted and independent DAW verification pending. The live-file-change diagnostic was not forced in the stdio test. Formal release held.",
+    "next": "Measure C++ heap allocation during prepared Portable DSP processing in the standalone core test target to strengthen the runtime contract for independent plugin developers."
+  },
   "savedMixerPreviewVerificationMcpSelection": {
     "status": "named-mixer-wav-pair-selection-verified-over-mcp-on-windows",
     "branch": "develop",

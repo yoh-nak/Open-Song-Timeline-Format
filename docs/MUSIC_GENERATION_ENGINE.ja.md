@@ -725,6 +725,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 一つのMCP接続に複数の書き出し結果を登録するには、起動コマンドで `--pair ID REPORT WAV` を繰り返します。例は `--pair track track.json track.wav --pair master master.json master.wav` です。ツール照会では `pairId` の候補が分かり、`{"pairId":"master"}` を渡すと対応するレポートとWAVを照合します。ファイルパスはローカルの起動設定で管理します。
 
+`verification_failed` の応答には `reason` が入ります。`report_invalid` は不正なレポート、`wav_identity_mismatch` はファイルの同一性の不一致、`wav_metadata_mismatch` はサンプルレート・チャンネル数・ビット深度・フレーム数の不一致です。`pcm_measurement_mismatch` と `source_range_comparison_mismatch` は、どの集計が一致しないかを示します。`wav_invalid` は読み取れないか未対応の音声、`wav_changed` は読み取り中に変更を検出したことを示します。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

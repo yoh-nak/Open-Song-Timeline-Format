@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2586
+[All entries](PROGRESS.md) · 2501–2587
+
+<a id="mcpのwav照合失敗の原因を識別する"></a>
+## Identify WAV verification failure reasons over MCP
+
+Give external applications a machine-readable reason when a WAV or report fails verification. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="mcpで複数の書き出し結果を選んで照合する"></a>
 ## Select and verify multiple mixer exports over MCP

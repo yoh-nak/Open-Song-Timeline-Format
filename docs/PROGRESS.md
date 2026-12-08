@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPのWAV照合失敗の原因を識別する
+
+ファイルやレポートの不一致を外部アプリから判別できるよう、失敗応答に理由を加える。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## MCPで複数の書き出し結果を選んで照合する
 
 起動時に登録したWAVと計測レポートの組を、外部クライアントがIDで選んで照合できるようにする。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

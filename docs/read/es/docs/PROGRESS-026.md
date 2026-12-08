@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2586
+[Todos los registros](PROGRESS.md) · 2501–2587
+
+<a id="mcpのwav照合失敗の原因を識別する"></a>
+## Identificar los motivos de fallo de la verificación WAV por MCP
+
+Devuelve a las aplicaciones externas un motivo legible por máquinas cuando el WAV o el informe no supera la verificación. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="mcpで複数の書き出し結果を選んで照合する"></a>
 ## Seleccionar y verificar varias exportaciones mediante MCP

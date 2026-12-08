@@ -10,18 +10,19 @@ from pathlib import Path
 import re
 import stat
 import sys
-import wave
 
 from anyio import Lock, to_thread
 from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from mixer_output_measurement import describe_verifier, verify_inputs
+from mixer_output_measurement import MeasurementError, describe_verifier, verify_inputs
 
 
-def error_result(code):
+def error_result(code, reason=None):
     payload = {"errorVersion": 1, "code": code}
+    if reason is not None:
+        payload["reason"] = reason
     return types.CallToolResult(content=[types.TextContent(type="text", text=json.dumps(payload))],
                                 structuredContent=payload, isError=True)
 
@@ -65,8 +66,8 @@ async def serve(pairs):
         try:
             async with lock:
                 return await to_thread.run_sync(verify_inputs, *pair)
-        except (KeyError, TypeError, ValueError, EOFError, wave.Error):
-            return error_result("verification_failed")
+        except MeasurementError as error:
+            return error_result("verification_failed", error.reason)
         except OSError:
             return error_result("local_io_error")
 

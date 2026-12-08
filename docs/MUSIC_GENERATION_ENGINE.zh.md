@@ -692,6 +692,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 如需在同一个 MCP 连接中使用多组导出结果，可在启动命令中重复指定 `--pair ID REPORT WAV`，例如 `--pair track track.json track.wav --pair master master.json master.wav`。工具查询会列出 `pairId` 的可选值。传入 `{"pairId":"master"}` 即可校验对应的报告和 WAV。文件路径由本地启动配置管理。
 
+`verification_failed` 结果包含 `reason`。`report_invalid` 表示报告无效，`wav_identity_mismatch` 表示文件身份不符，`wav_metadata_mismatch` 表示采样率、声道数、位深或帧数不符。`pcm_measurement_mismatch` 与 `source_range_comparison_mismatch` 分别标识不一致的统计项。`wav_invalid` 表示音频不可读取或不受支持，`wav_changed` 表示读取过程中检测到变化。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

@@ -42,7 +42,7 @@ def make_pair(directory, multiplier=1):
     return report, wav
 
 
-async def check_call(report, wav, descriptor, expected):
+async def check_call(report, wav, descriptor, expected=None, *, reason=None):
     parameters = StdioServerParameters(command=sys.executable, args=[str(ADAPTER), str(report), str(wav)])
     async with stdio_client(parameters) as streams, ClientSession(*streams) as client:
         await client.initialize()
@@ -52,9 +52,12 @@ async def check_call(report, wav, descriptor, expected):
         assert tool.name == descriptor["name"] and tool.annotations.readOnlyHint
         assert tool.inputSchema == {"type": "object", "properties": {}, "additionalProperties": False}
         assert tool.outputSchema == descriptor["outputSchema"]
-        if expected is None:
+        if reason is not None:
             response = await client.call_tool(tool.name, {})
-            assert response.isError and response.structuredContent == {"errorVersion": 1, "code": "verification_failed"}
+            assert response.isError and response.structuredContent == {
+                "errorVersion": 1, "code": "verification_failed", "reason": reason,
+            }
+            assert str(report) not in response.content[0].text and str(wav) not in response.content[0].text
             return
         invalid = await client.call_tool(tool.name, {"wav": "another.wav"})
         assert invalid.isError and invalid.structuredContent == {"errorVersion": 1, "code": "invalid_request"}
@@ -105,11 +108,37 @@ async def check():
         modified[-1] ^= 1
         wav.write_bytes(modified)
         with anyio.fail_after(30):
-            await check_call(report, wav, descriptor, None)
+            await check_call(report, wav, descriptor, reason="wav_identity_mismatch")
         assert wav.read_bytes() == modified
+        wav.write_bytes(before[1])
+        for diagnostic, key, field, value in (
+            ("pcm_measurement_mismatch", "pcmMeasurement", "silentFrames", 2),
+            ("source_range_comparison_mismatch", "sourceRangeComparison", "nonzeroFramesInside", 0),
+            ("report_invalid", "wavIdentity", "sha256", "not-a-sha256"),
+        ):
+            changed_report = json.loads(before[0])
+            changed_report["audioResult"][key][field] = value
+            report.write_text(json.dumps(changed_report), encoding="utf-8")
+            with anyio.fail_after(30):
+                await check_call(report, wav, descriptor, reason=diagnostic)
+        report.write_text("{", encoding="utf-8")
+        with anyio.fail_after(30):
+            await check_call(report, wav, descriptor, reason="report_invalid")
+        wrong_metadata = json.loads(before[0])
+        wrong_metadata["audioResult"]["sampleRateHz"] = 44100
+        report.write_text(json.dumps(wrong_metadata), encoding="utf-8")
+        with anyio.fail_after(30):
+            await check_call(report, wav, descriptor, reason="wav_metadata_mismatch")
+        corrupt = b"not a WAV"
+        wav.write_bytes(corrupt)
+        corrupt_report = json.loads(before[0])
+        corrupt_report["audioResult"]["wavIdentity"] = {"sha256": sha256(corrupt).hexdigest(), "bytes": len(corrupt)}
+        report.write_text(json.dumps(corrupt_report), encoding="utf-8")
+        with anyio.fail_after(30):
+            await check_call(report, wav, descriptor, reason="wav_invalid")
         with anyio.fail_after(30):
             await check_pair_selection(Path(temporary), descriptor)
-    print("MCP verified single and named WAV pairs, rejected replacement arguments, and detected modified PCM.")
+    print("MCP verified single and named WAV pairs and reported distinct reasons for invalid reports and mismatches.")
 
 
 if __name__ == "__main__":

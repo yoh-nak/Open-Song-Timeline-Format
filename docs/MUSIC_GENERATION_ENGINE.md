@@ -715,6 +715,8 @@ An optional MCP stdio adapter exposes the verifier as `ostf_verify_mixer_wav_mea
 
 To offer several exports in one MCP connection, repeat `--pair ID REPORT WAV` in the startup command. For example, use `--pair track track.json track.wav --pair master master.json master.wav`. Discovery lists the registered IDs in `pairId`, and a call such as `{"pairId":"master"}` selects the matching report and WAV. The filenames stay in the local startup configuration.
 
+A `verification_failed` result includes a `reason`. `report_invalid` identifies a malformed report, `wav_identity_mismatch` a different file, and `wav_metadata_mismatch` a difference in sample rate, channels, sample width or frame count. `pcm_measurement_mismatch` and `source_range_comparison_mismatch` identify which measurements disagree. `wav_invalid` indicates unreadable or unsupported WAV audio, and `wav_changed` indicates a change detected during the read.
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

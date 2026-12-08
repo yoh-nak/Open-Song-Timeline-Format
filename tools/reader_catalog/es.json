@@ -1,4 +1,7 @@
 {
+  "The MCP verifier includes a machine-readable reason with verification failures, distinguishing invalid reports, file or WAV metadata mismatches, and separate PCM and source-range measurement mismatches.": "El verificador MCP devuelve un motivo legible por máquinas e identifica informes inválidos, discrepancias del archivo o sus metadatos y discrepancias de PCM o de los intervalos.",
+  "MCPのWAV照合失敗の原因を識別する": "Identificar los motivos de fallo de la verificación WAV por MCP",
+  "ファイルやレポートの不一致を外部アプリから判別できるよう、失敗応答に理由を加える。": "Devuelve a las aplicaciones externas un motivo legible por máquinas cuando el WAV o el informe no supera la verificación.",
   "With multiple mixer export pairs registered at startup, MCP discovery lists the approved pair identifiers and a tool call selects one by ID.": "Al registrar varios pares al inicio, la consulta MCP enumera los identificadores aprobados y la llamada selecciona uno por su identificador.",
   "MCPで複数の書き出し結果を選んで照合する": "Seleccionar y verificar varias exportaciones mediante MCP",
   "起動時に登録したWAVと計測レポートの組を、外部クライアントがIDで選んで照合できるようにする。": "Permite que el cliente elija por un identificador uno de los pares de WAV e informe registrados al inicio.",

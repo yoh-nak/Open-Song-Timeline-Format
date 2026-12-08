@@ -1,4 +1,7 @@
 {
+  "The MCP verifier includes a machine-readable reason with verification failures, distinguishing invalid reports, file or WAV metadata mismatches, and separate PCM and source-range measurement mismatches.": "MCP 校验失败时会返回可供程序读取的原因，用于区分无效报告、文件或 WAV 元数据不符、PCM 统计或来源区间统计不符。",
+  "MCPのWAV照合失敗の原因を識別する": "通过 MCP 识别 WAV 核验失败原因",
+  "ファイルやレポートの不一致を外部アプリから判別できるよう、失敗応答に理由を加える。": "当 WAV 或报告未通过核验时，向外部应用返回可供程序读取的原因。",
   "With multiple mixer export pairs registered at startup, MCP discovery lists the approved pair identifiers and a tool call selects one by ID.": "启动时注册多组混音导出后，MCP 查询会列出已批准的组合标识，调用工具时可按标识选择。",
   "MCPで複数の書き出し結果を選んで照合する": "通过 MCP 选择并核验多组混音导出",
   "起動時に登録したWAVと計測レポートの組を、外部クライアントがIDで選んで照合できるようにする。": "客户端可按启动时配置的标识选择 WAV 和报告的组合。",

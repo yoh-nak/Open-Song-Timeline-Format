@@ -692,6 +692,8 @@ Un adaptador MCP stdio opcional expone la comprobación como `ostf_verify_mixer_
 
 Para ver varias exportaciones en una conexión MCP, repite `--pair ID REPORT WAV` al iniciar. Por ejemplo, usa `--pair track track.json track.wav --pair master master.json master.wav`. La consulta enumera los identificadores registrados en `pairId`. La llamada `{"pairId":"master"}` selecciona el informe y el WAV correspondientes. Las rutas se guardan en la configuración local de inicio.
 
+La respuesta `verification_failed` incluye `reason`. `report_invalid` indica un informe defectuoso, `wav_identity_mismatch` un archivo distinto y `wav_metadata_mismatch` una discrepancia de frecuencia, canales, profundidad o fotogramas. `pcm_measurement_mismatch` y `source_range_comparison_mismatch` identifican la medición que difiere. `wav_invalid` indica audio ilegible o incompatible y `wav_changed` un cambio detectado durante la lectura.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura
