@@ -1,4 +1,7 @@
 {
+  "Both exports must also open in the SDK edition reader. It checks OSTFP ZIP layout and document bindings on live capture and offline replay. The supplied fixture uses a one-megabyte archive and expanded size limit and a 64-entry limit for each export.": "两份导出文件还必须能通过当前 SDK 的版本读取器打开。无论直接采集还是离线复核，读取器都会检查 OSTFP 的 ZIP 布局和文档绑定。此测试将每份导出的归档大小和解包大小分别限制为 100 万字节，条目数限制为 64。",
+  "Project Syncの保存結果をOSTFPリーダーでも検証": "使用 OSTFP 读取器验证 Project Sync 导出",
+  "保存時と再オープン時の出力を、メンバー内容の照合に加えて現行SDKのOSTFPリーダーでも検証する。メンバー内容が同一でもZIP内の配置規則に違反する出力は失敗する。WindowsのVST3参照ホストで9段階と2つの出力を確認し、保存した証跡をオフラインで再検証した。": "比较成员内容后，还会使用当前 SDK 的 OSTFP 读取器验证保存和重新打开时的导出文件。即使成员内容相同，违反 ZIP 布局规则的导出也会被拒绝。Windows VST3 参考宿主通过了九个阶段和两份导出的检查，留存的证据也通过了离线复核。",
   "The title plan and witness require the Tool companion to be the only Manifest document. A project with a Production Session or another recognized companion returns": "曲名编辑计划和核验要求 Tool 附属文档是 Manifest 中唯一的文档。含有 Production Session 或其他已识别附属文档的项目在计划中返回",
   "diagnosis. The reference tests also check that both current SDK title writers refuse the draft Tool companion fixture with": "诊断。参考测试还确认，两个现行 SDK 曲名写入器都会拒绝含有 Tool 附属文档草案的测试项目，错误代码为",
   "in the plan and is outside the title witness. Other opaque documents retain the separate": "，并且超出曲名编辑核验的范围。其他不透明文档仍使用单独的",

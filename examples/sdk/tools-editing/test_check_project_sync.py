@@ -1,6 +1,7 @@
 """Regression cases for the external DAW Project Sync evidence checker."""
 
 import copy
+from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
@@ -99,6 +100,17 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             export_edit(output, original, {"production.json": original.read("production.json")})
             with self.assertRaisesRegex(ValueError, "Production changed"):
                 checker.check_package(output.name, output.read_bytes(), score, original)
+
+    def test_rejects_exports_with_valid_members_but_invalid_ostfp_layout(self):
+        valid = BytesIO()
+        with ZipFile(checker.FIXTURE) as original:
+            score = export_edit(valid, original)
+            reordered = BytesIO()
+            with ZipFile(valid) as expected, ZipFile(reordered, "w") as invalid:
+                for name in reversed(expected.namelist()):
+                    invalid.writestr(name, expected.read(name))
+            with self.assertRaisesRegex(ValueError, "reopened.ostfp: export cannot be reopened as OSTFP"):
+                checker.check_package("reopened.ostfp", reordered.getvalue(), score, original)
 
     def test_cli_writes_report_only_for_checked_outputs(self):
         with TemporaryDirectory() as directory, ZipFile(checker.FIXTURE) as original:

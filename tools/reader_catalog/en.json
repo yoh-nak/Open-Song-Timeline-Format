@@ -1,4 +1,6 @@
 {
+  "Project Syncの保存結果をOSTFPリーダーでも検証": "Validate Project Sync exports with the OSTFP reader",
+  "保存時と再オープン時の出力を、メンバー内容の照合に加えて現行SDKのOSTFPリーダーでも検証する。メンバー内容が同一でもZIP内の配置規則に違反する出力は失敗する。WindowsのVST3参照ホストで9段階と2つの出力を確認し、保存した証跡をオフラインで再検証した。": "The current SDK OSTFP reader also verifies the saved and reopened exports after their member contents have been compared. An export fails if it violates the ZIP layout even when its member contents match. The Windows VST3 reference host passed all nine stages and both exports, and the retained evidence passed offline verification.",
   "Tool付随文書以外にProduction SessionなどがあるOSTFPを、曲名とスコアのダイジェストだけを変更する照合の対象から外した。公開済みの制作サンプルで対象外になることと、現行のTypeScriptとPythonのライターが草案のTool付随文書を含む入力を拒否することを確認した。": "Packages containing Production Session or another document alongside the Tool companion are outside the witness that checks changes to the title and Score digest alone. The published production example verifies this exclusion. The current TypeScript and Python writers also reject input containing the draft Tool companion.",
   "曲名編集の照合対象をTool付随文書だけのOSTFPに限定": "Limit the OSTFP title witness to packages with only a Tool companion",
   "Tool参照を保持したOSTFPの曲名編集を照合": "Verify an OSTFP title edit that preserves the Tool reference",

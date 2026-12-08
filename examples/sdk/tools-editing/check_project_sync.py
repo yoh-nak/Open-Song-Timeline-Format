@@ -7,10 +7,15 @@ import json
 from pathlib import Path
 from re import fullmatch
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
+from ostf_sdk import OstfpLimits, SdkError, inspect_edition_ostfp
+
 FIXTURE = Path(__file__).resolve().parent.parent / "mixer-sends" / "two-sends.ostfp"
+SYNC_EXPORT_LIMITS = OstfpLimits(1_000_000, 64, 1_000_000)
 EVIDENCE_KIND = "OSTF-Tools-Project-Sync-Adapter-Trace"
 PACKAGES = ("saved.ostfp", "reopened.ostfp")
 EXPORTS = (*PACKAGES, "project-sync.json")
@@ -121,6 +126,10 @@ def check_package(name, content, expected_score, original):
         require(json.loads(production_bytes) == expected_production, f"{name}: Production changed")
         production["sha256"] = sha256(production_bytes)
         require(json.loads(saved.read("manifest.json")) == manifest, f"{name}: Manifest changed or invalid digests")
+    try:
+        inspect_edition_ostfp(content, SYNC_EXPORT_LIMITS)
+    except SdkError as error:
+        raise ValueError(f"{name}: export cannot be reopened as OSTFP ({error.diagnostic.code})") from error
 
 
 def run_adapter(command, native, directory, fixture):

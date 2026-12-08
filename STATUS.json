@@ -1,4 +1,13 @@
 {
+  "toolsProjectSyncEditionExportValidation": {
+    "status": "reference-host-exports-checked-by-edition-reader-on-windows",
+    "branch": "develop",
+    "baseCommit": "2d7d325b7afd3625cd1202deebc7219544410f20",
+    "source": ["examples/sdk/tools-editing/check_project_sync.py", "examples/sdk/tools-editing/test_check_project_sync.py"],
+    "verification": "Five regression tests passed on Windows. Reordering identical ZIP members failed the edition-reader check. All nine synchronization stages and both OSTFP exports passed with the native Windows VST3 fixture and SQLite-backed reference host, then passed offline replay.",
+    "pending": "The native reference run uses the SDK host. Third-party DAW evidence needs a host adapter and actual DAW exports. Formal release held.",
+    "next": "Run examples/sdk/tools-editing/check_project_sync.py with an independent DAW adapter when available."
+  },
   "toolsDiscoveryDraftCompanionTitleScope": {
     "status": "production-companion-outside-draft-title-witness-verified-on-windows",
     "branch": "develop",

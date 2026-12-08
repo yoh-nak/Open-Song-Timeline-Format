@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2737
+[Todos los registros](PROGRESS.md) · 2701–2738
+
+<a id="project-syncの保存結果をostfpリーダーでも検証"></a>
+## Validar las exportaciones de Project Sync con el lector de OSTFP
+
+El lector de OSTFP del SDK actual también verifica las exportaciones guardadas y reabiertas tras comparar el contenido de sus miembros. Una exportación falla si incumple la disposición del ZIP, aunque el contenido coincida. El host de referencia VST3 de Windows superó las nueve etapas y las dos exportaciones, y las pruebas guardadas se verificaron sin conexión.
 
 <a id="曲名編集の照合対象をtool付随文書だけのostfpに限定"></a>
 ## Limitar la verificación del título de OSTFP a paquetes con solo un complemento de Tool

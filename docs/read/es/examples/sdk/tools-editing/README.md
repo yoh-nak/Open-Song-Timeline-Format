@@ -1518,4 +1518,6 @@ Inicia la traza con `{"traceVersion":1,"stages":[...]}`. Registra en cada etapa 
 
 El verificador conserva la traza y las huellas de las exportaciones, el módulo de prueba, el verificador, el adaptador, el cargador y el Tool. Para demostrar el funcionamiento en un DAW externo, ejecuta la prueba en el DAW y conserva sus registros originales junto con el informe del perfil de edición.
 
+Las dos exportaciones también deben abrirse con el lector de la edición del SDK. El lector comprueba la disposición ZIP de OSTFP y las vinculaciones entre documentos tanto durante la captura como en la verificación sin conexión. La prueba limita cada exportación a un millón de bytes, tanto comprimida como expandida, y a 64 entradas.
+
 [OSTF herramientas para editar perfiles](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

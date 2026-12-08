@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Project Syncの保存結果をOSTFPリーダーでも検証
+
+保存時と再オープン時の出力を、メンバー内容の照合に加えて現行SDKのOSTFPリーダーでも検証する。メンバー内容が同一でもZIP内の配置規則に違反する出力は失敗する。WindowsのVST3参照ホストで9段階と2つの出力を確認し、保存した証跡をオフラインで再検証した。
+
 ## 曲名編集の照合対象をTool付随文書だけのOSTFPに限定
 
 Tool付随文書以外にProduction SessionなどがあるOSTFPを、曲名とスコアのダイジェストだけを変更する照合の対象から外した。公開済みの制作サンプルで対象外になることと、現行のTypeScriptとPythonのライターが草案のTool付随文書を含む入力を拒否することを確認した。
