@@ -1,4 +1,6 @@
 {
+  "サイドチェイン測定のレポートとWAVをCIに保存する": "Guardar en CI los informes de medición y los WAV de cadena lateral",
+  "固定設定とオートメーションの測定レポート、2つの入力WAV、2つの出力WAV、変更計画を保存するようSDK配布CIを更新した。Windowsで実際の処理からこの7ファイルを作り、保存先で両方のレポートを再照合した。変更後のGitHub Actionsでの配布物は確認待ち。正式リリースは保留。": "El CI de distribución del SDK guarda los informes de medición fija y automatizada, dos WAV de entrada, dos de salida y el plan de cambios. Una ejecución real en Windows produjo los siete archivos y volvió a verificar ambos informes en su destino. Quedan por comprobar los artefactos de GitHub Actions de este cambio. La publicación formal sigue en pausa.",
   "同じ3フレームでサイドチェイン測定を再現する": "Reproducir una medición de cadena lateral con las mismas tres tramas",
   "3フレームのステレオWAV、モノラル検出用WAV、フレーム1で設定を変えるJSONを作るサンプルを追加した。Windowsで固定設定とフレーム指定の処理を別々のMCP接続で測定し、保存後に3つのWAVをオフラインで照合した。作り直した入力と計画はバイト単位で一致した。正式リリースは保留。": "Se añadió un ejemplo que crea un WAV estéreo de tres tramas, un WAV detector mono y un plan JSON que cambia los ajustes en la trama 1. En Windows, conexiones MCP separadas midieron el procesamiento fijo y automatizado. La comprobación sin conexión verificó los tres WAV guardados. Las entradas y el plan regenerados coincidieron byte por byte. La publicación formal sigue en pausa.",
   "Windowsのファイル変更試験を再現可能にする": "Hacer reproducible la prueba de cambios de WAV en Windows",

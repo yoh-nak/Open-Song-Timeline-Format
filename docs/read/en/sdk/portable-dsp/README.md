@@ -1151,6 +1151,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 python -S examples/c-api/portable_dsp_wav_identity.py ./sidechain-fixture/report.json ./sidechain-fixture
 ```
 
+The SDK distribution workflow verifies the retained WAVs again and uploads them with `curve.json`, `fixed.json` and `automated.json` in the `portable-dsp-sidechain-measurement-*` artifacts for Linux, Windows and macOS.
+
 For a sidechain measurement, add `--sidechain key.wav`. Add `--curve-plan plan.json` to measure a frame-addressed curve. Use `--frames-per-window 1` to see the exact sample where the threshold and ratio change. The report records the detector name and the submitted curve plan alongside the program's before-and-after peaks and RMS.
 
 The comparison uses the same source frame range on the two files. Export completes before measurement. If measurement fails, the exported WAV is available by its requested output name.

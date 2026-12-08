@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## サイドチェイン測定のレポートとWAVをCIに保存する
+
+固定設定とオートメーションの測定レポート、2つの入力WAV、2つの出力WAV、変更計画を保存するようSDK配布CIを更新した。Windowsで実際の処理からこの7ファイルを作り、保存先で両方のレポートを再照合した。変更後のGitHub Actionsでの配布物は確認待ち。正式リリースは保留。
+
 ## 同じ3フレームでサイドチェイン測定を再現する
 
 3フレームのステレオWAV、モノラル検出用WAV、フレーム1で設定を変えるJSONを作るサンプルを追加した。Windowsで固定設定とフレーム指定の処理を別々のMCP接続で測定し、保存後に3つのWAVをオフラインで照合した。作り直した入力と計画はバイト単位で一致した。正式リリースは保留。

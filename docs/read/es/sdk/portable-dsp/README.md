@@ -1207,6 +1207,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 python -S examples/c-api/portable_dsp_wav_identity.py ./sidechain-fixture/report.json ./sidechain-fixture
 ```
 
+El CI de distribución del SDK vuelve a verificar los WAV y los guarda junto a `curve.json`, `fixed.json` y `automated.json` en los artefactos `portable-dsp-sidechain-measurement-*` de Linux, Windows y macOS.
+
 Para medir la cadena lateral, añade `--sidechain key.wav`. Añade `--curve-plan plan.json` para medir una curva definida por fotogramas. Usa `--frames-per-window 1` para ver la muestra exacta donde cambian el umbral y la relación. El informe incluye el nombre del detector, el plan enviado y los picos y el RMS antes y después del procesamiento.
 
 La comparación cubre el mismo intervalo de fotogramas en ambos archivos. La exportación termina antes de la medición. Si falla la medición, el WAV exportado sigue disponible con el nombre indicado.

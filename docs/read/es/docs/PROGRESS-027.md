@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2613
+[Todos los registros](PROGRESS.md) · 2601–2614
+
+<a id="サイドチェイン測定のレポートとwavをciに保存する"></a>
+## Guardar en CI los informes de medición y los WAV de cadena lateral
+
+El CI de distribución del SDK guarda los informes de medición fija y automatizada, dos WAV de entrada, dos de salida y el plan de cambios. Una ejecución real en Windows produjo los siete archivos y volvió a verificar ambos informes en su destino. Quedan por comprobar los artefactos de GitHub Actions de este cambio. La publicación formal sigue en pausa.
 
 <a id="同じ3フレームでサイドチェイン測定を再現する"></a>
 ## Reproducir una medición de cadena lateral con las mismas tres tramas

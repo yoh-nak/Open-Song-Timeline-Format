@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2613
+[All entries](PROGRESS.md) · 2601–2614
+
+<a id="サイドチェイン測定のレポートとwavをciに保存する"></a>
+## Retain sidechain measurement reports and WAVs in CI
+
+The SDK distribution workflow now retains fixed and automated measurement reports, two input WAVs, two output WAVs and the curve plan. A real run on Windows produced the seven files and reverified both reports from their retained location. Hosted GitHub Actions artifacts from this change are pending. Formal release held.
 
 <a id="同じ3フレームでサイドチェイン測定を再現する"></a>
 ## Reproduce a sidechain measurement with the same three frames

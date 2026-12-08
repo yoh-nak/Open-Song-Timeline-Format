@@ -988,7 +988,8 @@ jobs:
           "$work/mcp/bin/python" -B "$work/consumer/test_wav_gain_mcp.py" "$work/consumer-build/portable_dsp_wav_gain"
           "$work/mcp/bin/python" -B examples/sdk/test_mixer_output_measurement_mcp.py
           "$work/mcp/bin/python" -B "$work/c-consumer/test_portable_dsp_delay_wav_mcp.py" \
-            "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/consumer/wav_gain_mcp.py" "$work/consumer-build/portable_dsp_wav_gain"
+            "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/consumer/wav_gain_mcp.py" "$work/consumer-build/portable_dsp_wav_gain" \
+            --sidechain-evidence "$work/sidechain-evidence"
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/test_render_phrase_excerpt_mcp.py \
             "$work/c-abi-install/lib/libportable_dsp_c.so" "$work/consumer-build/portable_dsp_wav_gain"
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/test_plan_portable_gain.py \
@@ -1003,6 +1004,18 @@ jobs:
             --portable-ramp-cabi "$work/c-abi-install/lib/libportable_dsp_c.so" --dsp-block-frames 511 --dsp-vary-input
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/tools-editing/check_timed_audio_mcp.py \
             --portable-ramp-cabi "$work/c-abi-install/lib/libportable_dsp_c.so" --dsp-block-frames 512 --dsp-planar --dsp-vary-input
+      - name: Verify retained sidechain measurement files
+        run: |
+          work="$RUNNER_TEMP/portable-dsp"
+          for report in fixed automated; do
+            python -S "$work/c-consumer/portable_dsp_wav_identity.py" \
+              "$work/sidechain-evidence/$report.json" "$work/sidechain-evidence"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-sidechain-measurement-linux
+          path: ${{ runner.temp }}/portable-dsp/sidechain-evidence
+          if-no-files-found: error
 
   portable-dsp-wav:
     strategy:
@@ -1179,7 +1192,8 @@ jobs:
           $gainPlanTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_gain_plan_wav.py'
           & $mcpPython -B $gainPlanTest (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) --inspector $wavTool.FullName
           & $mcpPython -B $previewTest (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) --inspector $wavTool.FullName
-          & $mcpPython -B $test (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) $inspector $wavTool.FullName
+          & $mcpPython -B $test (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) $inspector $wavTool.FullName `
+            --sidechain-evidence (Join-Path $work 'sidechain-evidence')
           & $mcpPython -B $test (Join-Path "$work/before-choke/install" $env:PORTABLE_DSP_LIBRARY) `
             --without-note-choke --without-high-pass --without-hard-clip --without-tanh --without-planar-chain
           & $mcpPython -B $test (Join-Path "$work/before-note-gain/install" $env:PORTABLE_DSP_LIBRARY) `
@@ -1195,6 +1209,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $mcpPython -B examples/sdk/test_plan_portable_gain.py `
             (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY) $wavTool.FullName
+      - name: Verify retained sidechain measurement files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $directory = Join-Path $env:RUNNER_TEMP 'portable-dsp-wav/sidechain-evidence'
+          foreach ($report in @('fixed', 'automated')) {
+            python -S sdk/portable-dsp/examples/c-api/portable_dsp_wav_identity.py (Join-Path $directory "$report.json") $directory
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-sidechain-measurement-${{ matrix.os }}
+          path: ${{ runner.temp }}/portable-dsp-wav/sidechain-evidence
+          if-no-files-found: error
 
   distribution:
     strategy:

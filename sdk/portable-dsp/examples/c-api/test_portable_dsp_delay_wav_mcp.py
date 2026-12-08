@@ -9,6 +9,7 @@ import json
 import math
 import os
 from pathlib import Path
+from shutil import copyfile
 import struct
 import subprocess
 import sys
@@ -1372,7 +1373,7 @@ async def check_sine_pool(call, tool, library, directory):
 
 
 def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir, without_compressor,
-                without_hard_clip, without_tanh, without_high_pass, without_planar_chain):
+                without_hard_clip, without_tanh, without_high_pass, without_planar_chain, sidechain_evidence=None):
     script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
     command = [sys.executable, script, library, inspect_adapter, wav_tool, directory]
     report = json.loads(subprocess.check_output([*command, "source.wav", "連携.wav", "--delay-frames", "2"], timeout=30))
@@ -1447,7 +1448,7 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
             check_sidechain_compression_chain(command, directory, curve=all(
                 hasattr(backend, f"portable_dsp_c_compressor_{suffix}")
                 for suffix in ("create_with_curve", "process_sidechain_curve_planar")
-            ))
+            ), evidence=sidechain_evidence)
     if not without_planar_chain:
         check_planar_inspection_chain(command, directory)
     if not without_hard_clip:
@@ -1603,7 +1604,7 @@ def check_saturation_chain(command, directory, option, expected_pcm):
     assert source.read_bytes() == original
 
 
-def check_sidechain_compression_chain(command, directory, *, curve):
+def check_sidechain_compression_chain(command, directory, *, curve, evidence=None):
     directory = directory / "sidechain-measurement"
     write_sidechain_fixture(directory)
     command = [*command[:-1], directory]
@@ -1617,8 +1618,8 @@ def check_sidechain_compression_chain(command, directory, *, curve):
     assert fixed["sidechain"] == {"detector": key.name}
     assert fixed["comparison"]["windows"][1]["afterPeakLinear"][0] == 0.25
     reports = [fixed]
+    path = directory / "curve.json"
     if curve:
-        path = directory / "curve.json"
         plan = json.loads(path.read_bytes())
         result = json.loads(subprocess.check_output([
             *command, source.name, "sidechain-curve-measured.wav", *settings,
@@ -1646,6 +1647,16 @@ def check_sidechain_compression_chain(command, directory, *, curve):
             }
         check_saved_sidechain_report(report, directory)
     assert (source.read_bytes(), key.read_bytes()) == original
+    if evidence is not None:
+        if not curve:
+            raise RuntimeError("Sidechain evidence requires both fixed and automated rendering.")
+        evidence.mkdir()
+        for name in (source.name, key.name, path.name):
+            copyfile(directory / name, evidence / name)
+        for kind, report in zip(("fixed", "automated"), reports, strict=True):
+            name = report["artifact"]["name"]
+            copyfile(directory / name, evidence / name)
+            (evidence / f"{kind}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("Measured fixed and available automated sidechain renders through separate MCP processes.")
 
 
@@ -1783,9 +1794,15 @@ if __name__ == "__main__":
     parser.add_argument("--without-notch", action="store_true")
     parser.add_argument("--without-band-pass", action="store_true")
     parser.add_argument("--without-planar-chain", action="store_true")
+    parser.add_argument("--sidechain-evidence", type=Path, help="Retain the verified sidechain reports and WAVs in a new directory")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
+    if options.sidechain_evidence is not None:
+        if options.inspect_adapter is None or options.delay_only or options.without_compressor:
+            parser.error("--sidechain-evidence requires the inspector and current compressor.")
+        if options.sidechain_evidence.exists():
+            parser.error("--sidechain-evidence requires a new directory.")
     with tempfile.TemporaryDirectory() as folder:
         library = options.library.resolve(strict=True)
         directory = Path(folder)
@@ -1822,7 +1839,10 @@ if __name__ == "__main__":
                         without_compressor=options.without_compressor or options.delay_only,
                         without_hard_clip=options.without_hard_clip or options.delay_only,
                         without_tanh=options.without_tanh or options.delay_only,
-                        without_high_pass=without_high_pass, without_planar_chain=without_planar_chain)
+                        without_high_pass=without_high_pass, without_planar_chain=without_planar_chain,
+                        sidechain_evidence=options.sidechain_evidence)
+            if options.sidechain_evidence is not None and not options.sidechain_evidence.is_dir():
+                raise RuntimeError("Sidechain evidence did not run with this library.")
             if not without_sine:
                 check_sine_chain(library, options.inspect_adapter.resolve(strict=True),
                                  options.wav_tool.resolve(strict=True), directory)

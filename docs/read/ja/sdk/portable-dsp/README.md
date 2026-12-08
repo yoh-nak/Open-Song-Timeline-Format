@@ -1207,6 +1207,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 python -S examples/c-api/portable_dsp_wav_identity.py ./sidechain-fixture/report.json ./sidechain-fixture
 ```
 
+SDK配布CIは保存したWAVを再照合し、`curve.json`、`fixed.json`、`automated.json` と一緒に、Linux・Windows・macOSごとの `portable-dsp-sidechain-measurement-*` アーティファクトに保存します。
+
 サイドチェインを測る場合は `--sidechain key.wav` を追加します。フレーム位置を指定した設定変更も測るには `--curve-plan plan.json` を加えます。`--frames-per-window 1` を指定すると、しきい値とレシオが変わるサンプルを確認できます。レポートには検出用WAV名、渡した設定変更、処理対象の前後のピークとRMSが入ります。
 
 元と出力の同じフレーム範囲を比較します。出力WAVは測定の前に完成します。測定に失敗した場合も、指定した名前で出力WAVを開けます。
