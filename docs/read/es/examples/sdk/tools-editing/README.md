@@ -1171,6 +1171,8 @@ Para un anfitrión basado en un script, indica el archivo de entrada con --adapt
 
 Añade --require-capability-refusal a los comandos de ejecución y verificación por entrada y salida estándar. Una herramienta carece de revisión común y otra anuncia la operación para un destino distinto. Ambos anfitriones deben detenerse antes de pedir una edición y conservar los bytes originales y la profundidad de Deshacer, tanto para Core como para OSTFP.
 
+Añade --stdio-tool python para ejecutar los mismos casos con la herramienta Python. En esta prueba, stdioToolCommand contiene el intérprete y el script configurados localmente por el verificador. Los anfitriones añaden describe o el modo del caso y usan el mismo contrato de solicitudes y propuestas. Los casos JavaScript anteriores siguen usando stdioTool. La verificación sin conexión puede exigir el tipo Python y cotejar su hash.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

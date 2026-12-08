@@ -1124,6 +1124,8 @@ For a scripted host, pass its entry file with --adapter-script and the interpret
 
 Add --require-capability-refusal to the live and offline standard-I/O commands to check two incompatible Tools. One lacks a shared revision. The other declares the requested operation for the wrong target. Both hosts must stop before sending an edit request and preserve the original project bytes and Undo depth for standalone Core and OSTFP.
 
+Run the same standard-I/O cases with the Python Tool by adding --stdio-tool python. In this fixture, stdioToolCommand is the locally configured interpreter and script supplied by the checker. Hosts append describe or the case mode and use the same JSON request and proposal contracts. Existing JavaScript cases continue to use stdioTool. Offline replay can require the Python Tool kind and check its digest.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

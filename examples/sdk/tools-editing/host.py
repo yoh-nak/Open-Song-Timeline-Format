@@ -27,13 +27,17 @@ HOST = {"revisions": [1], "operations": [
 
 
 def tool(mode, selection, output, request=None):
+    executable = "node"
     if "native" in selection:
         args = [Path(__file__).with_name("vst3-transport.mjs"), *selection["native"]]
         if request is not None:
             args.append(output / "request.json")
+    elif "stdioToolCommand" in selection:
+        executable, *prefix = selection["stdioToolCommand"]
+        args = [*prefix, mode]
     else:
         args = [selection.get("stdioTool", Path(__file__).with_name("tool.mjs")), mode]
-    result = subprocess.run(["node", *args], input=request, stdout=subprocess.PIPE,
+    result = subprocess.run([executable, *args], input=request, stdout=subprocess.PIPE,
                             check=True, timeout=15)
     if len(result.stdout) > 65536:
         raise ValueError("Fixture reply exceeds the proposal byte limit.")

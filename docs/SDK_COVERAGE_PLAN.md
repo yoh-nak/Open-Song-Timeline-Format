@@ -430,6 +430,8 @@ The opt-in Editing Profile preview-to-Apply cases record the candidate and worki
 
 SDK distribution CI includes Linux, Windows and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks all three reports and exports offline.
 
+The Editing Profile checker can run a Python Tool as well as the JavaScript Tool. The same JavaScript and Python reference hosts verify negotiation, preview, Apply, save and Undo for both Tool implementations.
+
 The standard-I/O Editing Profile check tests a Tool with no shared revision and a Tool with a mismatched operation target. Both reference hosts must retain project bytes and Undo and send no proposal request on Core and OSTFP.
 
 Editing Profile standard-I/O evidence can identify the launched adapter script as well as the interpreter executable. Distribution replay checks the Python reference adapter script against the captured digest.

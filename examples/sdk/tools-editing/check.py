@@ -30,6 +30,7 @@ CASES = (
 )
 TARGET = {"trackId": "lite.melody", "clipId": "lite.clip.2"}
 FORMATS = (".ostf", ".ostfp")
+STDIO_TOOLS = {"javascript": HERE / "tool.mjs", "python": HERE / "tool.py"}
 CAPABILITY_TOOLS = {
     "unsupported-revision": HERE / "tool-without-shared-revision.mjs",
     "wrong-target": HERE / "tool-without-matching-target.mjs",
@@ -284,7 +285,7 @@ def check_sqlite_checkpoint(content, mode, source, competitor, exported):
 
 
 def run_pair(root, source, competitor, core, extension, operation, mode, expected_status, native=None, adapter=None,
-             sqlite_checkpoint=False):
+             sqlite_checkpoint=False, stdio_tool="javascript"):
     expected_messages = expected_wire(core, operation, mode, native)
     evidence = []
     hosts = {"js": HOSTS["js"], "adapter": adapter} if adapter else HOSTS
@@ -296,8 +297,10 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         configuration = fixture_selection(operation, mode, native)
         if native:
             configuration["native"] = [str(path) for path in native]
+        elif stdio_tool == "python" and mode not in CAPABILITY_TOOLS:
+            configuration["stdioToolCommand"] = [sys.executable, str(STDIO_TOOLS[stdio_tool])]
         else:
-            configuration["stdioTool"] = str(CAPABILITY_TOOLS.get(mode, HERE / "tool.mjs"))
+            configuration["stdioTool"] = str(CAPABILITY_TOOLS.get(mode, STDIO_TOOLS["javascript"]))
         if mode in {"stale", "undo-conflict"}:
             competing = directory / "concurrent"
             competing.write_bytes(competitor)
@@ -388,7 +391,7 @@ def retain_artifacts(root, target, inputs, rows):
 
 def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False,
                     require_undo_conflict=False, require_sqlite_checkpoint=False, *, source_commit=None,
-                    adapter_script=None, require_capability_refusal=False):
+                    adapter_script=None, require_capability_refusal=False, stdio_tool=None):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
@@ -402,6 +405,10 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     transport = report["transport"]
     assert transport in {"stdio", "vst3"}
     native = transport == "vst3"
+    recorded_tool = report.get("stdioToolKind", "javascript")
+    assert recorded_tool in STDIO_TOOLS, "Unknown standard-I/O Tool fixture"
+    if stdio_tool is not None:
+        assert not native and recorded_tool == stdio_tool, "Recorded standard-I/O Tool kind differs"
     capability_refusal = report.get("capabilityRefusalEvidence", False)
     assert type(capability_refusal) is bool and (capability_refusal or not require_capability_refusal), (
         "The report needs capability refusal evidence"
@@ -410,7 +417,7 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
         assert not native, "Capability refusal fixtures use standard I/O"
         assert report.get("capabilityToolSha256") == capability_tool_hashes(), "Capability fixture digest mismatch"
     if source_commit is not None and not native:
-        assert report.get("toolSha256") == sha256((HERE / "tool.mjs").read_bytes()), "Recorded Tool differs from this checkout"
+        assert report.get("toolSha256") == sha256(STDIO_TOOLS[recorded_tool].read_bytes()), "Recorded Tool differs from this checkout"
     undo_conflict = report.get("undoConflictEvidence", False)
     assert type(undo_conflict) is bool and (native or undo_conflict or not require_undo_conflict), "The report needs stale Undo evidence"
     adapter = report["adapterExecutableSha256"] is not None
@@ -476,6 +483,8 @@ def capability_tool_hashes():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vst3", nargs=2, type=Path, metavar=("LOADER", "MODULE"))
+    parser.add_argument("--stdio-tool", choices=STDIO_TOOLS,
+                        help="Choose the Tool fixture for a live run or require its kind during evidence replay")
     parser.add_argument("--host-adapter", type=Path, metavar="EXECUTABLE")
     parser.add_argument("--adapter-script", type=Path, metavar="SCRIPT",
                         help="Run this script as the adapter's first argument and record its SHA-256, or check it on replay")
@@ -509,8 +518,8 @@ def main():
         parser.error("--adapter-script requires --host-adapter or --verify-evidence.")
     if args.require_sqlite_checkpoint and not args.verify_evidence and (not args.host_adapter or args.vst3 or not args.artifacts):
         parser.error("Live --require-sqlite-checkpoint needs a standard-I/O host adapter and --artifacts.")
-    if args.require_capability_refusal and args.vst3:
-        parser.error("--require-capability-refusal uses standard I/O.")
+    if args.vst3 and (args.require_capability_refusal or args.stdio_tool is not None):
+        parser.error("--require-capability-refusal and --stdio-tool use standard I/O.")
     if not args.host_adapter and (args.adapter_arg or args.host_build):
         parser.error("--adapter-arg and --host-build require --host-adapter.")
     if args.evidence and args.evidence.exists():
@@ -532,7 +541,7 @@ def main():
         count = verify_evidence(args.verify_evidence, args.artifacts, core, edited, demo,
                                 args.require_preview, args.require_preview_apply, args.require_undo_conflict,
                                 args.require_sqlite_checkpoint, source_commit=args.source_commit, adapter_script=script,
-                                require_capability_refusal=args.require_capability_refusal)
+                                require_capability_refusal=args.require_capability_refusal, stdio_tool=args.stdio_tool)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -540,6 +549,7 @@ def main():
     inputs = {}
     adapter_digest = sha256(adapter[0].read_bytes()) if adapter else None
     script_digest = sha256(script.read_bytes()) if script is not None else None
+    stdio_tool = args.stdio_tool or "javascript"
     with TemporaryDirectory(prefix="ostf-tools-editing-") as directory:
         # The OS temporary path can have an alias, such as /var on macOS.
         root = Path(directory).resolve(strict=True)
@@ -554,14 +564,14 @@ def main():
         for extension, operation, mode, status in matrix:
             base, concurrent = inputs[extension]
             rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
-                                 args.require_sqlite_checkpoint))
+                                 args.require_sqlite_checkpoint, stdio_tool))
         if adapter is not None and sha256(adapter[0].read_bytes()) != adapter_digest:
             raise ValueError("The adapter executable changed during the run.")
         if script is not None and sha256(script.read_bytes()) != script_digest:
             raise ValueError("The adapter script changed during the run.")
         if args.artifacts:
             retain_artifacts(root, args.artifacts, inputs, rows)
-    tool_sha256 = sha256((native[1] if native else HERE / "tool.mjs").read_bytes())
+    tool_sha256 = sha256((native[1] if native else STDIO_TOOLS[stdio_tool]).read_bytes())
     if args.evidence:
         with args.evidence.open("x", encoding="utf-8") as output:
             json.dump({
@@ -575,6 +585,7 @@ def main():
                    if args.require_capability_refusal else {}),
                 "transport": "vst3" if native else "stdio",
                 "toolSha256": tool_sha256,
+                **({"stdioToolKind": stdio_tool} if not native and args.stdio_tool is not None else {}),
                 "loaderSha256": sha256(native[0].read_bytes()) if native else None,
                 "checkerSha256": sha256(Path(__file__).read_bytes()),
                 "adapterBuild": args.host_build,

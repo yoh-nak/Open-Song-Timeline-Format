@@ -1171,6 +1171,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 標準入出力の実行と再検証に --require-capability-refusal を付けると、2種類の非対応Toolを試せます。一方は共通リビジョンがなく、もう一方は要求した操作を異なる対象に対して宣言します。単体CoreとOSTFPの両方で、編集要求を送る前に止まり、元のプロジェクトのバイト列とUndo件数を保持できるかを照合します。
 
+標準入出力の検証に --stdio-tool python を追加すると、Python製Toolで同じケースを実行できます。この参照試験では、stdioToolCommand に検証側がローカルのインタープリターとスクリプトを指定します。ホストは describe またはケース名を末尾に付け、同じ契約で要求と編集案をやり取りします。JavaScriptの既存ケースは引き続き stdioTool を使います。オフライン検証ではToolがPython版かどうかとハッシュを照合できます。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

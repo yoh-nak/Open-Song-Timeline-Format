@@ -1171,6 +1171,8 @@ python3 examples/sdk/tools-editing/check.py --require-preview --require-preview-
 
 实测和离线验证命令都可加上 --require-capability-refusal 以检查两类不兼容工具。一类没有共同修订版本，另一类为不同目标声明所请求的操作。在独立 Core 和 OSTFP 中，两个宿主都必须在发送编辑请求前停止，并保留原始项目字节和撤销深度。
 
+添加 --stdio-tool python 可使用 Python 工具运行相同的标准输入输出用例。在本参考测试中，stdioToolCommand 由验证器指定本地解释器和脚本。宿主追加 describe 或用例模式，然后按相同的合同交换请求与提案。原有 JavaScript 用例仍使用 stdioTool。离线验证可要求工具类型为 Python 并核对其哈希。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

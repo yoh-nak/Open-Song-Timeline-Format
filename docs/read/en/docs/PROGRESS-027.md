@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2675
+[All entries](PROGRESS.md) · 2601–2676
+
+<a id="python製の参照toolを2つのホストで動かす"></a>
+## Run the Python Tool against both reference hosts
+
+A Python reference Tool now runs over standard I/O. JavaScript and Python hosts use the same editing contract for note velocity, note splits and scale additions.
 
 <a id="接続先の対応リビジョンや対象が合わないときに編集を止める"></a>
 ## Refuse a Tool without a shared revision or matching target

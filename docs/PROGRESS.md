@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Python製の参照Toolを2つのホストで動かす
+
+標準入出力で動くPython製の参照Toolを追加した。JavaScriptとPythonの参照ホストは同じ編集契約で、ノートの強さ、分割、スケール追加を処理する。
+
 ## 接続先の対応リビジョンや対象が合わないときに編集を止める
 
 標準入出力のEditing Profile検証に、共通リビジョンがないToolと、選択した対象向けの操作を提供しないToolを追加した。両ホストで編集要求を送らず、プロジェクトとUndoを保持できるか確認する。

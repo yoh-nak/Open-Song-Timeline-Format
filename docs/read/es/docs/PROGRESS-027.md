@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2675
+[Todos los registros](PROGRESS.md) · 2601–2676
+
+<a id="python製の参照toolを2つのホストで動かす"></a>
+## Ejecutar la herramienta de Python con ambos anfitriones de referencia
+
+Se añadió una herramienta de referencia en Python por entrada y salida estándar. Los anfitriones JavaScript y Python usan el mismo contrato para editar la velocidad, dividir notas y añadir escalas.
 
 <a id="接続先の対応リビジョンや対象が合わないときに編集を止める"></a>
 ## Rechazar herramientas sin revisión común o con un destino distinto

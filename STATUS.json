@@ -1,4 +1,20 @@
 {
+  "toolsEditingPythonReferenceTool": {
+    "status": "python-editing-profile-reference-tool-verified-with-two-hosts-on-windows",
+    "branch": "develop",
+    "baseCommit": "ec4345e72b749a552a47368b7675a1dae93bd395",
+    "source": [
+      "examples/sdk/tools-editing/tool.py",
+      "examples/sdk/tools-editing/host.py",
+      "examples/sdk/tools-editing/host.mjs",
+      "examples/sdk/tools-editing/check.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Windows live capture and offline replay passed all 62 paired cases (124 host outcomes). Python evidence was identified by exact Tool SHA-256 and refused verification as JavaScript. The default JavaScript fixture also continued to commit and undo all three edit operations on both hosts.",
+    "documentation": "The four-language Editing Profile guide describes the Python Tool and standard-I/O case configuration.",
+    "pending": "Hosted Python Tool capture and replay are pending. The previous standard-I/O capability run passed capture/replay on Windows and Ubuntu. Hosted macOS is still queued. Formal release held.",
+    "next": "Verify the Python Tool CI exports and continue with an external-host exercise using the same editing contracts."
+  },
   "toolsEditingStdioCapabilityRefusal": {
     "status": "editing-profile-stdio-capability-refusal-verified-on-windows",
     "branch": "develop",

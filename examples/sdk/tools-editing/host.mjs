@@ -21,10 +21,12 @@ const toolPath = selection.stdioTool ?? fileURLToPath(new URL("./tool.mjs", impo
 const requestPath = join(outputDir, "request.json");
 const adapter = fileURLToPath(new URL("./vst3-transport.mjs", import.meta.url));
 function call(command, input) {
-  const args = selection.native
-    ? [adapter, ...selection.native, ...(command === "describe" ? [] : [requestPath])]
-    : [toolPath, command];
-  return execFileSync(process.execPath, args, { input, maxBuffer: 65536, timeout: 15000 });
+  if (selection.native) {
+    const args = [adapter, ...selection.native, ...(command === "describe" ? [] : [requestPath])];
+    return execFileSync(process.execPath, args, { input, maxBuffer: 65536, timeout: 15000 });
+  }
+  const [executable, ...prefix] = selection.stdioToolCommand ?? [process.execPath, toolPath];
+  return execFileSync(executable, [...prefix, command], { input, maxBuffer: 65536, timeout: 15000 });
 }
 const descriptor = sdk.parseDraftToolDescription(call("describe"));
 const host = { revisions: [1], operations: [

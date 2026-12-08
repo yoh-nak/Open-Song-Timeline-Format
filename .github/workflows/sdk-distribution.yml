@@ -61,6 +61,22 @@ jobs:
           name: editing-profile-stdio-${{ matrix.os }}
           path: ${{ runner.temp }}/editing-profile-stdio
           if-no-files-found: error
+      - name: Exercise the Python Tool against both reference hosts
+        if: runner.os == 'Linux'
+        run: |
+          evidence="$RUNNER_TEMP/editing-profile-stdio-python"
+          mkdir "$evidence"
+          python examples/sdk/tools-editing/check.py --stdio-tool python --require-preview --require-preview-apply \
+            --require-undo-conflict --require-capability-refusal --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
+            --host-adapter "$(command -v python)" --adapter-script examples/sdk/tools-editing/host.py \
+            --adapter-arg=--sqlite --host-build 'Python SQLite SDK reference adapter (fixture)' \
+            --evidence "$evidence/report.json" --artifacts "$evidence/exports"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: editing-profile-stdio-python-tool
+          path: ${{ runner.temp }}/editing-profile-stdio-python
+          if-no-files-found: error
 
   tools-editing-stdio-evidence:
     needs: tools-editing-stdio
@@ -99,6 +115,13 @@ jobs:
               --adapter-script examples/sdk/tools-editing/host.py \
               --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
           done
+      - name: Recheck the Python Tool evidence
+        run: |
+          evidence="$RUNNER_TEMP/editing-profile-replay/editing-profile-stdio-python-tool"
+          python examples/sdk/tools-editing/check.py --stdio-tool python --require-preview --require-preview-apply \
+            --require-undo-conflict --require-capability-refusal --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
+            --adapter-script examples/sdk/tools-editing/host.py \
+            --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
 
   tools-au-reference:
     runs-on: macos-15
