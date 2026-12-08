@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVのカットオフ変更をJSONでまとめて指定する
+
+複数の変更を入力フレーム順に指定できる。3回の変更が同じ処理ブロックに入っても履歴が続き、CLIとローカルMCPのWAV出力が一致する。
+
 ## WAVの指定フレームでローパスのカットオフを変更する
 
 WAV処理の途中でカットオフを切り替え、異なるブロック長とCLI・ローカルMCPで同じ出力を確認した。入力の終端以降を指定した場合は出力を作成しない。

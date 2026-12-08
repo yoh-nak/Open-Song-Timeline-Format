@@ -40,57 +40,120 @@ def describe_low_pass_retune_wav():
     )
 
 
-class _CutoffChange:
-    def __init__(self, processor, channels, frame, cutoff_hz):
+def describe_low_pass_plan_wav():
+    cutoff = {"type": "number", "exclusiveMinimum": 0, "description": "Cutoff in hertz, below input Nyquist."}
+    settings = {
+        "cutoffHz": cutoff,
+        "changes": {
+            "type": "array", "minItems": 1,
+            "description": "Cutoff changes in strictly increasing source frame order.",
+            "items": {
+                "type": "object", "required": ["frame", "cutoffHz"], "additionalProperties": False,
+                "properties": {"frame": {"type": "integer", "minimum": 0}, "cutoffHz": cutoff},
+            },
+        },
+    }
+    return describe_pcm16_or_pcm24_wav(
+        "portable_dsp_wav_low_pass_plan", "Apply ordered low-pass cutoff changes while retaining filter history.",
+        {"abiVersion": ABI_VERSION, "requires": "low-pass-retune"},
+        required=settings, optional={}, output=settings,
+    )
+
+
+class _CutoffChanges:
+    def __init__(self, processor, channels, changes):
         self.processor = processor
         self.channels = channels
-        self.frame = frame
-        self.cutoff_hz = cutoff_hz
+        self.changes = changes
         self.position = 0
-        self.applied = False
+        self.next_change = 0
 
     def process(self, block):
         end = self.position + len(block) // self.channels
-        if not self.applied and self.frame < end:
-            offset = (self.frame - self.position) * self.channels
-            samples = memoryview(block)
-            if offset:
-                self.processor.process(samples[:offset])
-            self.processor.set_cutoff(self.cutoff_hz)
-            self.processor.process(samples[offset:])
-            self.applied = True
-        else:
-            self.processor.process(block)
+        samples = memoryview(block)
+        written = 0
+        while self.next_change < len(self.changes):
+            frame, cutoff_hz = self.changes[self.next_change]
+            if frame >= end:
+                break
+            offset = (frame - self.position) * self.channels
+            if offset > written:
+                self.processor.process(samples[written:offset])
+            self.processor.set_cutoff(cutoff_hz)
+            self.next_change += 1
+            written = offset
+        self.processor.process(samples[written:])
         self.position = end
+
+
+def _change_frame(value):
+    if isinstance(value, bool):
+        raise ValueError("The change frame must be an integer.")
+    try:
+        frame = operator.index(value)
+    except TypeError:
+        raise ValueError("The change frame must be an integer.") from None
+    if frame < 0:
+        raise ValueError("The change frame must be nonnegative.")
+    return frame
+
+
+def _process_changes(library_path, source, destination, *, cutoff_hz, changes, block_frames):
+    @contextmanager
+    def prepare(**settings):
+        with OnePoleLowPass(library_path, cutoff_hz=cutoff_hz, **settings) as low_pass:
+            # Validate every cutoff against the actual source rate before processing.
+            for _, target in changes:
+                low_pass.set_cutoff(target)
+            low_pass.set_cutoff(cutoff_hz)
+            processor = _CutoffChanges(low_pass, settings["channels"], changes)
+            yield processor
+            if processor.next_change != len(changes):
+                raise ValueError("The change frame must be inside the input WAV.")
+
+    return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
 
 
 def process_low_pass_retune_wav(library_path, source, destination, *, cutoff_hz, change_frame, target_cutoff_hz,
                                 block_frames=DEFAULT_BLOCK_FRAMES):
-    if isinstance(change_frame, bool):
-        raise ValueError("The change frame must be an integer.")
-    change_frame = operator.index(change_frame)
-    if change_frame < 0:
-        raise ValueError("The change frame must be nonnegative.")
+    change_frame = _change_frame(change_frame)
     cutoff_hz, target_cutoff_hz = float(cutoff_hz), float(target_cutoff_hz)
-
-    @contextmanager
-    def prepare(**settings):
-        with OnePoleLowPass(library_path, cutoff_hz=cutoff_hz, **settings) as low_pass:
-            # Validate the target against the actual source rate before processing the first frame.
-            low_pass.set_cutoff(target_cutoff_hz)
-            low_pass.set_cutoff(cutoff_hz)
-            processor = _CutoffChange(low_pass, settings["channels"], change_frame, target_cutoff_hz)
-            yield processor
-            if not processor.applied:
-                raise ValueError("The change frame must be inside the input WAV.")
-
-    result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
+    result = _process_changes(library_path, source, destination, cutoff_hz=cutoff_hz,
+                              changes=((change_frame, target_cutoff_hz),), block_frames=block_frames)
     return result | {"cutoffHz": cutoff_hz, "changeFrame": change_frame, "targetCutoffHz": target_cutoff_hz}
+
+
+def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, changes, block_frames=DEFAULT_BLOCK_FRAMES):
+    """Apply a sequence of zero-based cutoff changes without resetting the filter."""
+    if not isinstance(changes, (list, tuple)) or not changes:
+        raise ValueError("Expected at least one cutoff change.")
+    normalized = []
+    for change in changes:
+        if not isinstance(change, dict) or set(change) != {"frame", "cutoffHz"}:
+            raise ValueError("Each cutoff change requires frame and cutoffHz.")
+        position = change["frame"]
+        # JSON Schema accepts an integral JSON number such as 1.0 for an integer.
+        frame = _change_frame(int(position) if type(position) is float and position.is_integer() else position)
+        if normalized and frame <= normalized[-1][0]:
+            raise ValueError("Cutoff change frames must be strictly increasing.")
+        target = change["cutoffHz"]
+        if type(target) not in (int, float):
+            raise ValueError("The target cutoff must be numeric.")
+        try:
+            normalized.append((frame, float(target)))
+        except OverflowError:
+            raise ValueError("The target cutoff must be finite.") from None
+    cutoff_hz = float(cutoff_hz)
+    result = _process_changes(library_path, source, destination, cutoff_hz=cutoff_hz,
+                              changes=normalized, block_frames=block_frames)
+    return result | {"cutoffHz": cutoff_hz,
+                     "changes": [{"frame": frame, "cutoffHz": target} for frame, target in normalized]}
 
 
 def main(argv=None):
     run_cutoff_wav_cli(__doc__, describe_low_pass_wav, process_low_pass_wav, argv,
-                       retune=(describe_low_pass_retune_wav, process_low_pass_retune_wav))
+                       retune=(describe_low_pass_retune_wav, process_low_pass_retune_wav),
+                       plan=(describe_low_pass_plan_wav, process_low_pass_plan_wav))
 
 
 if __name__ == "__main__":

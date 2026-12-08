@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2535
+[All entries](PROGRESS.md) · 2501–2536
+
+<a id="wavのカットオフ変更をjsonでまとめて指定する"></a>
+## Schedule WAV cutoff changes in JSON
+
+Changes follow input frame order. Filter history continues even with three changes in one processing block, and the CLI and local MCP WAV results match.
 
 <a id="wavの指定フレームでローパスのカットオフを変更する"></a>
 ## Change low-pass cutoff at a selected WAV frame

@@ -1026,6 +1026,8 @@ Portable DSP C ABI 的低通、双二阶与 FIR 滤波器支持分离的 Float32
 
 改变 WAV 的截止频率 [独立 WAV 工具在指定输入帧改变截止频率并保留边界前的滤波历史。Windows 测试比较不同块长及 CLI、MCP 的 PCM16，并核对在第零帧切换的紧凑 PCM24。只有原生入口存在时，本地 MCP 才公开此功能。](../sdk/portable-dsp/README.md#change-the-low-pass-cutoff-at-a-wav-frame)
 
+JSON 计划可按严格递增的输入帧顺序携带多次变更。Windows 验证了三次变更都处于同一输入块时仍保留滤波历史，并且 CLI 和 MCP 使用相同计划时输出字节完全一致。帧号重复或超出范围时不发布输出。 [安排 WAV 截止频率变更](../sdk/portable-dsp/README.md#schedule-cutoff-changes-in-a-wav)
+
 已安装库的 C++ 示例也能串联分声道低通和前瞻限幅。它使用宿主缓冲区并排出剩余输出，多种块长度下的结果均与帧对齐的交错参考匹配。
 
 独立 C++ API 提供低通截止频率及采样峰值限幅上限、释放与前瞻的类型化描述。准备代码采用这些数值边界，并检查音频流配置和内存限额。

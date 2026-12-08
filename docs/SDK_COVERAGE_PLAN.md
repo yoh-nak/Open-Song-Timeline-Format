@@ -1021,6 +1021,8 @@ C and Python consumers can retune the same prepared low-pass stream when ABI 1 a
 
 The standalone WAV tool changes the cutoff at an exact input frame and keeps filter history through the boundary. The Windows comparison checks PCM16 across block sizes and CLI/MCP, plus packed PCM24 at frame zero. The local MCP server advertises retuning only when the native entry point is present. [WAV cutoff change](../sdk/portable-dsp/README.md#change-the-low-pass-cutoff-at-a-wav-frame)
 
+A JSON cutoff plan can carry multiple changes in strictly increasing source frame order. Windows verified history across three changes even when they share one input block, and byte-identical CLI and MCP output from the same plan. Duplicate or out-of-range frames prevent publication. [Schedule WAV cutoff changes](../sdk/portable-dsp/README.md#schedule-cutoff-changes-in-a-wav)
+
 The installed C++ example also composes planar low-pass and lookahead limiting. It uses host-owned buffers, drains the limiter’s pending output, and matches the frame-aligned interleaved reference across block sizes.
 
 The standalone C++ API exposes typed preparation descriptors for low-pass cutoff and sample-peak limiter ceiling, release and lookahead. The preparation code uses those numeric bounds and also checks the stream configuration and memory limits.

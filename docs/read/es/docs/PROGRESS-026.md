@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2535
+[Todos los registros](PROGRESS.md) · 2501–2536
+
+<a id="wavのカットオフ変更をjsonでまとめて指定する"></a>
+## Programar cambios de corte de WAV en JSON
+
+Los cambios siguen el orden de las tramas de entrada. El historial del filtro continúa con tres cambios en un bloque y la CLI y MCP local producen el mismo WAV.
 
 <a id="wavの指定フレームでローパスのカットオフを変更する"></a>
 ## Cambiar el corte del filtro paso bajo en una trama WAV

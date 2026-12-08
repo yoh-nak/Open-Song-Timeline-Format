@@ -9,7 +9,7 @@ import tempfile
 import unittest
 import wave
 
-from portable_dsp_low_pass_wav import process_low_pass_retune_wav, process_low_pass_wav
+from portable_dsp_low_pass_wav import process_low_pass_plan_wav, process_low_pass_retune_wav, process_low_pass_wav
 
 
 class LowPassWavTests(unittest.TestCase):
@@ -89,6 +89,38 @@ class LowPassWavTests(unittest.TestCase):
                                              change_frame=0, target_cutoff_hz=6000, block_frames=3)
         self.assertEqual(report["sampleBits"], 24)
         self.assertEqual(self.destination.read_bytes(), fixed.read_bytes())
+
+    def test_plan_keeps_history_across_multiple_changes_in_a_block(self):
+        self.write_source((32767, -16384, *([0] * 8)))
+        changes = [{"frame": frame, "cutoffHz": cutoff} for frame, cutoff in ((1, 6000), (2, 3000), (4, 12000))]
+        gain = math.sqrt(3) - 1
+        expected = []
+        for frame, cutoff in enumerate((12000, 6000, 3000, 3000, 12000)):
+            if frame:
+                cosine = math.cos(math.tau * cutoff / 48000)
+                gain *= 2 - cosine - math.sqrt((1 - cosine) * (3 - cosine))
+            expected.extend(round(sample * gain) for sample in (32767, -16384))
+        outputs = []
+        for width in (1, 2, 5):
+            destination = self.root / f"plan-{width}.wav"
+            report = process_low_pass_plan_wav(library_path, self.source, destination, cutoff_hz=12000,
+                                               changes=changes, block_frames=width)
+            self.assertEqual(report["changes"], changes)
+            with wave.open(str(destination), "rb") as audio:
+                self.assertEqual(audio.getparams()[:4], (2, 2, 48000, 5))
+                self.assertEqual(struct.unpack("<10h", audio.readframes(5)), tuple(expected))
+            outputs.append(destination.read_bytes())
+        self.assertEqual(outputs, [outputs[0]] * 3)
+
+    def test_plan_refuses_duplicate_and_unapplied_events(self):
+        self.write_source((32767, 0, 0, 0))
+        for frames, message in (((1, 1), "strictly increasing"), ((1, 0), "strictly increasing"),
+                                ((0, 2), "inside the input")):
+            changes = [{"frame": frame, "cutoffHz": 6000} for frame in frames]
+            with self.subTest(frames=frames), self.assertRaisesRegex(ValueError, message):
+                process_low_pass_plan_wav(library_path, self.source, self.destination,
+                                          cutoff_hz=12000, changes=changes)
+            self.assertEqual(set(self.root.iterdir()), {self.source})
 
     def test_rejects_partial_frame_after_complete_frames(self):
         self.write_source((32767, 0))

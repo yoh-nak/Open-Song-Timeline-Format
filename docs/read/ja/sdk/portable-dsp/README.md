@@ -1464,6 +1464,25 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 `--describe-retune` で要求と結果のスキーマを確認できます。ローカルMCPは、ライブラリが `low-pass-retune` を公開しているときに `portable_dsp_wav_low_pass_retune` を提示します。指定項目は `cutoffHz`、`changeFrame`、`targetCutoffHz` です。結果には実際に使った値とWAVの情報が入ります。
 
+<a id="schedule-cutoff-changes-in-a-wav"></a>
+
+#### WAVに複数のカットオフ変更を指定する
+
+`--cutoff-plan` に変更予定をJSON配列で渡します。各項目には0から数えた入力フレームとHz単位のカットオフを指定します。フレームは入力範囲内とし、小さい順に重複なく並べます。指定フレームから新しいカットオフを使い、前のフィルター履歴を保持します。この例では48 kHzのWAVが48,001フレーム以上必要です。
+
+```json
+[
+  {"frame": 24000, "cutoffHz": 6000},
+  {"frame": 48000, "cutoffHz": 3000}
+]
+```
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav output.wav --cutoff-hz 12000 --cutoff-plan changes.json
+```
+
+ローカルMCPの `portable_dsp_wav_low_pass_plan` でも、同じ配列を `changes` に渡せます。CLIの `--describe-plan` でスキーマを確認できます。どちらの結果にも実際に適用した変更とWAVの情報が入ります。
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### PCM16やPCM24のWAVにローパスをかける

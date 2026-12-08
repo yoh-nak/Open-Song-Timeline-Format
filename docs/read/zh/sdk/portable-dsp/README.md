@@ -1464,6 +1464,25 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 使用 `--describe-retune` 查看请求与结果的架构。库提供 `low-pass-retune` 时，本地 MCP 服务器公布 `portable_dsp_wav_low_pass_retune`。工具接受 `cutoffHz`、`changeFrame` 和 `targetCutoffHz`，并随 WAV 元数据返回实际使用的值。
 
+<a id="schedule-cutoff-changes-in-a-wav"></a>
+
+#### 在 WAV 中安排多次截止频率变更
+
+通过 `--cutoff-plan` 传入变更的 JSON 数组。每项包括从零开始的输入帧号和以 Hz 为单位的截止频率。帧号须严格递增且位于输入范围内。每个截止频率从指定帧生效，并保留滤波历史。本例需要至少 48,001 帧的 48 kHz WAV。
+
+```json
+[
+  {"frame": 24000, "cutoffHz": 6000},
+  {"frame": 48000, "cutoffHz": 3000}
+]
+```
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav output.wav --cutoff-hz 12000 --cutoff-plan changes.json
+```
+
+本地 MCP 工具 `portable_dsp_wav_low_pass_plan` 可在 `changes` 中接收同一数组。使用 CLI 的 `--describe-plan` 查看架构。两个接口都将实际应用的变更与 WAV 元数据一同返回。
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### 为 PCM16 或 PCM24 WAV 应用低通

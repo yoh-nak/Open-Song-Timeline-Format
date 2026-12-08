@@ -3,6 +3,7 @@
 
 import argparse
 import json
+from pathlib import Path
 import sys
 import wave
 
@@ -69,7 +70,7 @@ def run_centered_wav_cli(description, describe, process, argv=None):
     print(json.dumps(result))
 
 
-def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None):
+def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None, plan=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor without loading a library.")
@@ -85,6 +86,12 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         if argv == ["--describe-retune"]:
             print(json.dumps(retune[0]()))
             return
+    if plan is not None:
+        parser.add_argument("--describe-plan", action="store_true", help="Print the cutoff plan descriptor.")
+        parser.add_argument("--cutoff-plan", type=Path, help="JSON array of cutoff changes by source frame.")
+        if argv == ["--describe-plan"]:
+            print(json.dumps(plan[0]()))
+            return
     if argv == ["--describe"]:
         print(json.dumps(describe()))
         return
@@ -93,6 +100,8 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         parser.error("--describe must be used on its own")
     if retune is not None and options.describe_retune:
         parser.error("--describe-retune must be used on its own")
+    if plan is not None and options.describe_plan:
+        parser.error("--describe-plan must be used on its own")
     settings = {}
     if retune is not None and (options.change_frame is not None or options.target_cutoff_hz is not None):
         if options.change_frame is None or options.target_cutoff_hz is None:
@@ -100,6 +109,11 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         process = retune[1]
         settings = {"change_frame": options.change_frame, "target_cutoff_hz": options.target_cutoff_hz}
     try:
+        if plan is not None and options.cutoff_plan is not None:
+            if settings:
+                parser.error("--cutoff-plan cannot be combined with a single cutoff change")
+            process = plan[1]
+            settings = {"changes": json.loads(options.cutoff_plan.read_text(encoding="utf-8"))}
         result = process(options.library, options.source, options.destination,
                          cutoff_hz=options.cutoff_hz, block_frames=options.block_frames, **settings)
     except (OSError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:

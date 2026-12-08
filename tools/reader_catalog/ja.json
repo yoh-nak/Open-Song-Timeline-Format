@@ -1,4 +1,6 @@
 {
+  "A JSON cutoff plan can carry multiple changes in strictly increasing source frame order. Windows verified history across three changes even when they share one input block, and byte-identical CLI and MCP output from the same plan. Duplicate or out-of-range frames prevent publication.": "JSONで複数のカットオフ変更を入力フレームの昇順で指定できる。Windowsでは3回の変更が同じ入力ブロックにある場合も履歴が続き、同じ計画でCLIとMCPの出力バイト列が一致した。フレームに重複がある場合や範囲外の場合は出力しない。",
+  "Schedule WAV cutoff changes": "WAVのカットオフ変更を予定する",
   "The standalone WAV tool changes the cutoff at an exact input frame and keeps filter history through the boundary. The Windows comparison checks PCM16 across block sizes and CLI/MCP, plus packed PCM24 at frame zero. The local MCP server advertises retuning only when the native entry point is present.": "WAVのカットオフ変更",
   "WAV cutoff change": "単体WAVツールは入力の指定フレームでカットオフを変更し、境界をまたいでフィルターの履歴を保持する。WindowsではPCM16を異なるブロック長、CLIとMCPで照合し、フレーム0でのpacked PCM24処理も確認した。ローカルMCPはネイティブ関数が存在するときに変更機能を公開する。",
   "C and Python consumers can retune the same prepared low-pass stream when ABI 1 advertises the optional capability. The Python test also exercises an older library that retains fixed-cutoff filtering.": "C ABI 1がオプション機能を公開している場合、CとPythonのアプリから準備済みの同じローパスのカットオフを変更できる。Python試験では旧ライブラリの固定カットオフ処理も確認する。",

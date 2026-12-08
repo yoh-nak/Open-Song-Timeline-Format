@@ -1,4 +1,8 @@
 {
+  "A JSON cutoff plan can carry multiple changes in strictly increasing source frame order. Windows verified history across three changes even when they share one input block, and byte-identical CLI and MCP output from the same plan. Duplicate or out-of-range frames prevent publication.": "Un plan JSON admite varios cambios en tramas de origen estrictamente crecientes. En Windows se verificó la continuidad del historial con tres cambios en el mismo bloque y que la CLI y MCP produjeron bytes idénticos a partir del mismo plan. Las tramas duplicadas o fuera del rango impiden publicar el resultado.",
+  "Schedule WAV cutoff changes": "Programar cambios de corte en WAV",
+  "WAVのカットオフ変更をJSONでまとめて指定する": "Programar cambios de corte de WAV en JSON",
+  "複数の変更を入力フレーム順に指定できる。3回の変更が同じ処理ブロックに入っても履歴が続き、CLIとローカルMCPのWAV出力が一致する。": "Los cambios siguen el orden de las tramas de entrada. El historial del filtro continúa con tres cambios en un bloque y la CLI y MCP local producen el mismo WAV.",
   "The standalone WAV tool changes the cutoff at an exact input frame and keeps filter history through the boundary. The Windows comparison checks PCM16 across block sizes and CLI/MCP, plus packed PCM24 at frame zero. The local MCP server advertises retuning only when the native entry point is present.": "Cambio de corte en WAV",
   "WAV cutoff change": "La herramienta WAV independiente cambia el corte en una trama exacta de entrada y conserva el historial del filtro. En Windows se cotejaron PCM16 con distintos bloques, CLI y MCP, y PCM24 empaquetado con cambio en la trama cero. El servidor MCP local anuncia la función cuando existe el punto de entrada nativo.",
   "WAVの指定フレームでローパスのカットオフを変更する": "Cambiar el corte del filtro paso bajo en una trama WAV",

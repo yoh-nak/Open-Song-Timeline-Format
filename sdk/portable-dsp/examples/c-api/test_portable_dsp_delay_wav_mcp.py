@@ -78,8 +78,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         if not delay_only:
             expected_tools.add("portable_dsp_wav_low_pass")
         low_pass_retune = "portable_dsp_wav_low_pass_retune"
+        low_pass_plan = "portable_dsp_wav_low_pass_plan"
         if hasattr(load_library(library), "portable_dsp_c_low_pass_set_cutoff"):
-            expected_tools.add(low_pass_retune)
+            expected_tools.update((low_pass_retune, low_pass_plan))
         high_pass = "portable_dsp_wav_high_pass"
         if not without_high_pass:
             expected_tools.add(high_pass)
@@ -230,9 +231,28 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
                                  args | {"destination": "invalid-retune.wav", "changeFrame": 3}})
             assert invalid.get("isError") and invalid["structuredContent"]["code"] == "invalid_input"
             expected_files.update((retuned.name, direct.name))
+            plan = directory / "low-pass-plan.json"
+            rendered = directory / "low-pass-plan.wav"
+            direct_plan = directory / "direct-low-pass-plan.wav"
+            changes = [{"frame": 1, "cutoffHz": 6000}, {"frame": 2, "cutoffHz": 3000}]
+            plan.write_text(json.dumps(changes), encoding="utf-8")
+            planned = tools[low_pass_plan]
+            params = {"source": source.name, "destination": rendered.name, "cutoffHz": 12000,
+                      "changes": [changes[0] | {"frame": 1.0}, changes[1]], "blockFrames": 3}
+            Draft202012Validator(planned["inputSchema"]).validate(params)
+            reply = await call("tools/call", {"name": low_pass_plan, "arguments": params})
+            assert not reply.get("isError"), reply
+            result = reply["structuredContent"]
+            Draft202012Validator(planned["outputSchema"]).validate(result)
+            assert result["audioResult"]["changes"] == changes
+            subprocess.check_output([sys.executable, "-B", command, library, source, direct_plan,
+                                     "--cutoff-hz", "12000", "--cutoff-plan", plan, "--block-frames", "1"])
+            assert direct_plan.read_bytes() == rendered.read_bytes()
+            expected_files.update((plan.name, rendered.name, direct_plan.name))
         else:
-            reply = await call("tools/call", {"name": low_pass_retune, "arguments": {}})
-            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+            for absent in (low_pass_retune, low_pass_plan):
+                reply = await call("tools/call", {"name": absent, "arguments": {}})
+                assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         if not delay_only:
             expected_files.update(await check_pcm24_cutoff_filters(call, tools, library, directory,
                                                                    without_high_pass=without_high_pass))

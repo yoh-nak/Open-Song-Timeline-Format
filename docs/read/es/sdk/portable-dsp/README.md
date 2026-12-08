@@ -1464,6 +1464,25 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 Usa `--describe-retune` para consultar los esquemas de solicitud y de resultado. El servidor MCP local anuncia `portable_dsp_wav_low_pass_retune` si la biblioteca ofrece `low-pass-retune`. La herramienta recibe `cutoffHz`, `changeFrame` y `targetCutoffHz`, y devuelve los valores utilizados junto a los metadatos WAV.
 
+<a id="schedule-cutoff-changes-in-a-wav"></a>
+
+#### Programar cambios de corte en un WAV
+
+Pasa una matriz JSON de cambios con `--cutoff-plan`. Cada entrada indica una trama de origen numerada desde cero y un corte en hercios. Las tramas deben estar dentro de la entrada y en orden estrictamente creciente. El corte se aplica en su trama y conserva el historial del filtro. El ejemplo necesita un WAV de 48 kHz con al menos 48 001 tramas.
+
+```json
+[
+  {"frame": 24000, "cutoffHz": 6000},
+  {"frame": 48000, "cutoffHz": 3000}
+]
+```
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav output.wav --cutoff-hz 12000 --cutoff-plan changes.json
+```
+
+La herramienta MCP local `portable_dsp_wav_low_pass_plan` acepta la misma matriz en `changes`. Consulta el esquema con `--describe-plan`. Ambas interfaces devuelven los cambios aplicados con los metadatos del WAV.
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### Aplicar un paso bajo a un WAV PCM16 o PCM24

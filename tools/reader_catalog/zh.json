@@ -1,4 +1,8 @@
 {
+  "A JSON cutoff plan can carry multiple changes in strictly increasing source frame order. Windows verified history across three changes even when they share one input block, and byte-identical CLI and MCP output from the same plan. Duplicate or out-of-range frames prevent publication.": "JSON 计划可按严格递增的输入帧顺序携带多次变更。Windows 验证了三次变更都处于同一输入块时仍保留滤波历史，并且 CLI 和 MCP 使用相同计划时输出字节完全一致。帧号重复或超出范围时不发布输出。",
+  "Schedule WAV cutoff changes": "安排 WAV 截止频率变更",
+  "WAVのカットオフ変更をJSONでまとめて指定する": "用 JSON 安排多次 WAV 截止频率变更",
+  "複数の変更を入力フレーム順に指定できる。3回の変更が同じ処理ブロックに入っても履歴が続き、CLIとローカルMCPのWAV出力が一致する。": "变更按输入帧排序。即使三次变更都在同一个处理块中，滤波历史仍连续，CLI 与本地 MCP 的 WAV 输出一致。",
   "The standalone WAV tool changes the cutoff at an exact input frame and keeps filter history through the boundary. The Windows comparison checks PCM16 across block sizes and CLI/MCP, plus packed PCM24 at frame zero. The local MCP server advertises retuning only when the native entry point is present.": "改变 WAV 的截止频率",
   "WAV cutoff change": "独立 WAV 工具在指定输入帧改变截止频率并保留边界前的滤波历史。Windows 测试比较不同块长及 CLI、MCP 的 PCM16，并核对在第零帧切换的紧凑 PCM24。只有原生入口存在时，本地 MCP 才公开此功能。",
   "WAVの指定フレームでローパスのカットオフを変更する": "在指定 WAV 帧改变低通截止频率",

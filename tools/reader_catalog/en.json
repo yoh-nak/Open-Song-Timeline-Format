@@ -1,4 +1,6 @@
 {
+  "WAVのカットオフ変更をJSONでまとめて指定する": "Schedule WAV cutoff changes in JSON",
+  "複数の変更を入力フレーム順に指定できる。3回の変更が同じ処理ブロックに入っても履歴が続き、CLIとローカルMCPのWAV出力が一致する。": "Changes follow input frame order. Filter history continues even with three changes in one processing block, and the CLI and local MCP WAV results match.",
   "WAVの指定フレームでローパスのカットオフを変更する": "Change low-pass cutoff at a selected WAV frame",
   "WAV処理の途中でカットオフを切り替え、異なるブロック長とCLI・ローカルMCPで同じ出力を確認した。入力の終端以降を指定した場合は出力を作成しない。": "The CLI and local MCP produced the same WAV across different block sizes when changing cutoff. A change at or beyond the input end produces no destination.",
   "C ABI 1のオプション機能として追加した。変更位置の前後で同じフィルターの履歴が続き、旧ライブラリでも固定カットオフの処理が利用できる。": "The optional C ABI 1 function preserves filter history across the cutoff change. Older libraries still support filtering at a fixed cutoff.",

@@ -1390,6 +1390,23 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 Use `--describe-retune` to read the request and result schema. The local MCP server discovers `portable_dsp_wav_low_pass_retune` when the library exposes `low-pass-retune`. The tool uses `cutoffHz`, `changeFrame` and `targetCutoffHz`, and returns the effective values with the usual WAV metadata.
 
+#### Schedule cutoff changes in a WAV
+
+Supply a JSON array of changes through `--cutoff-plan`. Each entry gives a zero-based source frame and a cutoff in hertz. Frames must be strictly increasing and inside the input. Each cutoff takes effect at its frame while the filter keeps its history. In this example a 48 kHz file must have at least 48,001 frames.
+
+```json
+[
+  {"frame": 24000, "cutoffHz": 6000},
+  {"frame": 48000, "cutoffHz": 3000}
+]
+```
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav output.wav --cutoff-hz 12000 --cutoff-plan changes.json
+```
+
+The local MCP tool `portable_dsp_wav_low_pass_plan` accepts the same array in `changes`. Run the CLI with `--describe-plan` to read its schema. Both interfaces return the applied changes with the WAV metadata.
+
 <a name="apply-a-low-pass-to-a-pcm16-wav"></a>
 
 #### Apply a low-pass to a PCM16 or PCM24 WAV
