@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Tool参照を保持したOSTFPの曲名編集を照合
+
+元のOSTFP、指定した曲名、編集後のOSTFPを読み取り専用で照合する。スコアは既存SDKが単体Coreで生成する曲名だけの変更と一致し、ManifestはスコアのSHA-256だけが変わる。Tool付随文書と他のメンバーの内容が保持されることも検査する。
+
 ## OSTFPへのTool付随文書の追加を読み取り専用で照合
 
 元のパッケージ、付随文書の提案、追加後のパッケージを照合する手順を追加した。Manifestには提案した宣言だけが追加され、付随文書のバイトが提案と一致し、既存メンバーが保持されることを検査する。

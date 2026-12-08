@@ -13,7 +13,7 @@ from zipfile import ZipFile
 from check import load_fixture_inputs, verify_saved
 from check_ostfp_reference import (
     PROPOSED_FAMILY, PROPOSED_PATH, SdkError, inspect_package_reference, plan_reference_title_write,
-    prepare_reference_member, verify_prepared_companion,
+    prepare_reference_member, verify_prepared_companion, verify_reference_title_edit,
 )
 from check_reference_binding import inspect_reference_binding
 from test_reference_binding import companion_bytes
@@ -31,6 +31,38 @@ def fixture_payload(package):
 
 
 class PackageReferenceTests(unittest.TestCase):
+    def test_verify_exact_title_edit_preserving_the_prepared_companion(self):
+        _, _, package = load_fixture_inputs()
+        _, instances = fixture_payload(package)
+        prepared = prepare_reference_member(package, instances)
+        companion = prepared["memberUtf8"].encode("utf-8")
+        declaration = prepared["declaration"]
+        source = package_with_fixture_document(package, companion, descriptor_updates=declaration)
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            clean = root / "clean.ostfp"
+            clean.write_bytes(package)
+            title_package = python_title_bytes(clean)
+            edited = package_with_fixture_document(title_package, companion, descriptor_updates=declaration)
+            verified = verify_reference_title_edit(source, EDITED_TITLE, edited)
+            self.assertEqual(verified["status"], "draft-title-edit-verified")
+            self.assertEqual(verified["preserve"], {"path": declaration["path"], "sha256": declaration["sha256"]})
+            with self.assertRaisesRegex(ValueError, "expected Score digest"):
+                verify_reference_title_edit(source, "A different title", edited)
+            with self.assertRaisesRegex(ValueError, "expected Score digest"):
+                changed = package_with_fixture_document(title_package, companion + b"\n",
+                                                        descriptor_updates=declaration | {"sha256": sha256(companion + b"\n").hexdigest()})
+                verify_reference_title_edit(source, EDITED_TITLE, changed)
+            original_path, edited_path = root / "source.ostfp", root / "edited.ostfp"
+            original_path.write_bytes(source)
+            edited_path.write_bytes(edited)
+            report = subprocess.check_output(
+                [sys.executable, Path(__file__).with_name("check_ostfp_reference.py"), original_path,
+                 "--verify-title-edit", EDITED_TITLE, edited_path], timeout=20,
+            )
+            self.assertEqual(json.loads(report), verified)
+            self.assertEqual((original_path.read_bytes(), edited_path.read_bytes()), (source, edited))
+
     def test_verify_composition_preserves_unrelated_members_and_manifest(self):
         _, _, package = load_fixture_inputs()
         _, instances = fixture_payload(package)

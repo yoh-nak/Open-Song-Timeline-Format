@@ -1343,6 +1343,8 @@ Run python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare
 
 Run python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-companion PROPOSAL_JSON COMPOSED_OSTFP to compare a prepared member with a separately composed package. The check requires the exact input package, the proposed declaration and member bytes, and unchanged existing member contents outside Manifest. The Manifest must differ only by appending that declaration. Both packages are read only.
 
+Run `python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-title-edit TITLE EDITED_OSTFP` to compare a staged package edit with the exact title change produced by the standalone Core SDK writer. The check requires changes only to the Score title token and its Manifest digest and verifies preservation of the Tool companion and all other members. Both packages are read only.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

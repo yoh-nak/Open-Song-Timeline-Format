@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "sdk/python/src"))
-from ostf_sdk import OstfpInspection, OstfpLimits, SdkError, open_project
+from ostf_sdk import OstfpInspection, OstfpLimits, SdkError, open_project, replace_candidate_core_title
 
 from check_reference_binding import validated_instances
 from scan_discovery_layout import reject_constant, unique_object
@@ -63,6 +63,10 @@ def inspect_reference_member(project, manifest, family):
 def plan_reference_title_write(source):
     """Evaluate the proposed companion boundary without producing a modified package."""
     project, manifest = open_reference_package(source)
+    return inspect_title_companion(project, manifest)
+
+
+def inspect_title_companion(project, manifest):
     reference = inspect_reference_member(project, manifest, PROPOSED_FAMILY)
     if reference["status"] != "matched":
         return reference
@@ -126,15 +130,47 @@ def verify_prepared_companion(source, proposed, composed):
         raise ValueError("composed package has unexpected member paths")
     if result.read_member(path).copy_bytes() != member.encode("utf-8"):
         raise ValueError("composed companion bytes differ from the proposal")
-    for name in original.member_paths:
-        if name != "manifest.json" and original.read_member(name).copy_bytes() != result.read_member(name).copy_bytes():
-            raise ValueError(f"existing member changed: {name}")
+    require_unchanged_members(original, result, {"manifest.json"})
     return {
         "status": "draft-companion-composition-verified",
         "sourceSha256": proposed["sourceSha256"],
         "composedSha256": sha256(composed).hexdigest(),
         "path": path,
         "sha256": declaration["sha256"],
+    }
+
+
+def require_unchanged_members(original, result, changed):
+    for name in original.member_paths:
+        if name not in changed and original.read_member(name).copy_bytes() != result.read_member(name).copy_bytes():
+            raise ValueError(f"existing member changed: {name}")
+
+
+def verify_reference_title_edit(source, title, edited):
+    """Check a staged title edit against the standalone SDK's exact Score edit."""
+    original, manifest = open_reference_package(source)
+    plan = inspect_title_companion(original, manifest)
+    if plan["status"] != "draft-companion-eligible":
+        raise ValueError(f"source is outside the draft companion scope: {plan['status']}")
+    score = original.score.original
+    expected = replace_candidate_core_title(
+        score.copy_bytes(), score.identify(), title, LIMITS.max_expanded_bytes,
+    ).copy_bytes()
+    result, edited_manifest = open_reference_package(edited)
+    digest = sha256(expected).hexdigest()
+    if set(result.member_paths) != set(original.member_paths):
+        raise ValueError("edited package has unexpected member paths")
+    if edited_manifest != manifest | {"score": manifest["score"] | {"sha256": digest}}:
+        raise ValueError("edited Manifest differs from the expected Score digest update")
+    if result.score.original.copy_bytes() != expected:
+        raise ValueError("edited Score differs from the exact requested title edit")
+    require_unchanged_members(original, result, {"manifest.json", original.score_path})
+    return {
+        "status": "draft-title-edit-verified",
+        "sourceSha256": sha256(source).hexdigest(),
+        "editedSha256": sha256(edited).hexdigest(),
+        "scoreSha256": digest,
+        "preserve": plan["preserve"],
     }
 
 
@@ -147,6 +183,8 @@ def main():
                       help="Prepare one draft member from a JSON array of saved Tool references")
     mode.add_argument("--verify-companion", type=Path, nargs=2, metavar=("PROPOSAL_JSON", "COMPOSED_OSTFP"),
                       help="Check a composed test package against this source and a prepared member")
+    mode.add_argument("--verify-title-edit", nargs=2, metavar=("TITLE", "EDITED_OSTFP"),
+                      help="Check a staged title-only edit that preserves an eligible draft companion")
     args = parser.parse_args()
     try:
         source = args.project.read_bytes()
@@ -159,6 +197,9 @@ def main():
             proposed = json.loads(proposal.read_text(encoding="utf-8"),
                                   object_pairs_hook=unique_object, parse_constant=reject_constant)
             result = verify_prepared_companion(source, proposed, composed.read_bytes())
+        elif args.verify_title_edit:
+            title, edited = args.verify_title_edit
+            result = verify_reference_title_edit(source, title, Path(edited).read_bytes())
         else:
             inspect = plan_reference_title_write if args.plan_title_write else inspect_package_reference
             result = inspect(source)

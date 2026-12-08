@@ -1405,6 +1405,8 @@ JavaScript 参考宿主在启动已选中的工具候选项之前重新检查 ed
 
 运行 python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-companion PROPOSAL_JSON COMPOSED_OSTFP，将准备好的成员与单独组装的软件包对比。检查要求输入包精确匹配、声明与成员字节符合提案，并且 Manifest 以外的原有成员内容不变。Manifest 唯一的变更是追加该声明。两个软件包均以只读方式检查。
 
+Run `python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-title-edit TITLE EDITED_OSTFP` 将编辑后的包与独立 Core SDK 写入器生成的确切标题修改进行比较。检查要求仅修改 Score 的标题值及其在 Manifest 中的摘要，并验证 Tool 附属文档和其他成员均保持原样。两个包均以只读方式打开。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

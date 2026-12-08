@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2735
+[全部记录](PROGRESS.md) · 2701–2736
+
+<a id="tool参照を保持したostfpの曲名編集を照合"></a>
+## 核验保留 Tool 引用的 OSTFP 曲名编辑
+
+只读检查比较原始 OSTFP、指定的曲名及编辑后的 OSTFP。Score 必须与现有独立 Core SDK 写入器生成的仅改曲名的结果一致，Manifest 只允许修改 Score 的 SHA-256。检查还验证 Tool 附属文档和其他成员的内容保持原样。
 
 <a id="ostfpへのtool付随文書の追加を読み取り専用で照合"></a>
 ## 以只读方式验证 OSTFP 工具配套文档的添加

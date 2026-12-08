@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2735
+[Todos los registros](PROGRESS.md) · 2701–2736
+
+<a id="tool参照を保持したostfpの曲名編集を照合"></a>
+## Verificar una edición del título de OSTFP que conserva la referencia de Tool
+
+La verificación de solo lectura compara el OSTFP original, el título solicitado y el OSTFP editado. El Score debe coincidir con la edición del título que genera el SDK para un Core independiente, y el manifiesto solo puede cambiar el SHA-256 del Score. También se comprueba que el documento complementario y los demás miembros conserven su contenido.
 
 <a id="ostfpへのtool付随文書の追加を読み取り専用で照合"></a>
 ## Verificar la adición de un documento complementario de OSTFP sin modificarlo

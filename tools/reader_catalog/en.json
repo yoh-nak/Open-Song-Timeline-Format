@@ -1,4 +1,6 @@
 {
+  "Tool参照を保持したOSTFPの曲名編集を照合": "Verify an OSTFP title edit that preserves the Tool reference",
+  "元のOSTFP、指定した曲名、編集後のOSTFPを読み取り専用で照合する。スコアは既存SDKが単体Coreで生成する曲名だけの変更と一致し、ManifestはスコアのSHA-256だけが変わる。Tool付随文書と他のメンバーの内容が保持されることも検査する。": "The read-only check compares the original OSTFP, the requested title and the edited OSTFP. The Score must match the title-only edit produced by the existing standalone Core SDK writer, and the Manifest must differ only in the Score SHA-256. The check also verifies that the Tool companion and all other members retain their contents.",
   "OSTFPへのTool付随文書の追加を読み取り専用で照合": "Verify an OSTFP Tool companion addition without modifying it",
   "元のパッケージ、付随文書の提案、追加後のパッケージを照合する手順を追加した。Manifestには提案した宣言だけが追加され、付随文書のバイトが提案と一致し、既存メンバーが保持されることを検査する。": "The new check compares the source package, prepared companion proposal and composed package. It verifies that the Manifest only appends the proposed declaration, the companion bytes match the proposal and existing members are preserved.",
   "OSTFPの草案Tool付随文書とManifest宣言を生成": "Prepare a draft OSTFP Tool companion and Manifest declaration",

@@ -1405,6 +1405,8 @@ Ejecute python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --pre
 
 Ejecute python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-companion PROPOSAL_JSON COMPOSED_OSTFP para comparar el miembro preparado con un paquete compuesto por separado. La comprobación requiere el paquete de entrada exacto, la declaración y los bytes propuestos, y el contenido intacto de los miembros existentes fuera de Manifest. El único cambio en Manifest debe ser añadir esa declaración al final. Ambos paquetes se abren solo para lectura.
 
+Run `python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-title-edit TITLE EDITED_OSTFP` para comparar la edición del paquete con el cambio exacto de título que genera el SDK para un Core independiente. La comprobación exige que solo cambien el valor del título y su resumen en el manifiesto, y verifica que se conserven el documento complementario de Tool y los demás miembros. Ambos paquetes se abren en modo de solo lectura.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

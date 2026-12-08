@@ -1405,6 +1405,8 @@ python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-com
 
 python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-companion PROPOSAL_JSON COMPOSED_OSTFP を実行すると、準備したメンバーと別に組み立てたパッケージを照合できます。元のパッケージと提案した宣言・メンバーのバイトが一致し、Manifest以外の既存メンバーの内容が保持されることを確認します。Manifestの差分は宣言を末尾に追加した分だけです。両パッケージは読み取り専用で開きます。
 
+Run `python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-title-edit TITLE EDITED_OSTFP` を実行し、編集後のパッケージと、SDKが単体Coreに対して生成する曲名変更を照合します。スコアの曲名の値とManifest内のスコアのダイジェストだけが変わり、Tool付随文書と他のメンバーが保持されることを確認します。両方のOSTFPは読み取り専用です。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2735
+[All entries](PROGRESS.md) · 2701–2736
+
+<a id="tool参照を保持したostfpの曲名編集を照合"></a>
+## Verify an OSTFP title edit that preserves the Tool reference
+
+The read-only check compares the original OSTFP, the requested title and the edited OSTFP. The Score must match the title-only edit produced by the existing standalone Core SDK writer, and the Manifest must differ only in the Score SHA-256. The check also verifies that the Tool companion and all other members retain their contents.
 
 <a id="ostfpへのtool付随文書の追加を読み取り専用で照合"></a>
 ## Verify an OSTFP Tool companion addition without modifying it
