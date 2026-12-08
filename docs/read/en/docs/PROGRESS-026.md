@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2565
+[All entries](PROGRESS.md) · 2501–2566
+
+<a id="センドの合算に保存済みバスデバイスを適用する"></a>
+## Apply the saved Bus device to the summed Sends
+
+The preview sums Sends into the same Bus in floating point and applies the saved Portable DSP gain. The WAV can capture the signal before or after the Bus fader. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="合算したセンドをバスのフェーダー後で試聴する"></a>
 ## Preview summed Sends after the Bus fader

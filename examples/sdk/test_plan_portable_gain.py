@@ -29,7 +29,7 @@ def encode(value):
 
 def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audition=False, region_start=None,
                  region_ticks=14, region_width=2, region_gain_db=0, fades=None, track_mix=False, track_controls=None,
-                 automate_track=False, send_preview=False, multi_source=False, automate_bus=False):
+                 automate_track=False, send_preview=False, multi_source=False, automate_bus=False, bus_device=False):
     with ZipFile(HERE / "phrase-routing-waltz.ostfp") as base:
         members = {name: base.read(name) for name in base.namelist()}
     manifest = json.loads(members["manifest.json"])
@@ -191,6 +191,13 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
             production["automation"].append({"id": "bus-" + parameter, "valueType": kind, "interpolation": mode,
                                              "target": {"kind": "channel", "channelId": "cue-bus", "parameter": parameter},
                                              "points": [{"atTick": tick, "value": value} for tick, value in points]})
+    if bus_device:
+        manifest.update(projectId="portable-gain-bus-device", title="Apply a Portable DSP gain device to summed Sends")
+        bus["deviceIds"] = ["cue-gain"]
+        production["devices"].append(production["devices"][0] | {"id": "cue-gain", "portableDspGraphId": "cue-stage"})
+        production["automation"].append({"id": "cue-envelope", "valueType": "number", "interpolation": "step",
+                                         "target": {"kind": "device", "deviceId": "cue-gain", "parameterId": "level"},
+                                         "points": [{"atTick": 4, "value": 0}, {"atTick": 96, "value": 1}]})
     members["production.json"] = encode(production)
     production_digest = sha256(members["production.json"]).hexdigest()
     manifest["documents"][0]["sha256"] = production_digest
@@ -213,6 +220,8 @@ def make_fixture(*, interpolation="step", bypass=False, tempo_change=False, audi
     }
     if multi_source:
         dsp["graphs"].append(dsp["graphs"][0] | {"id": "secondary-stage", "name": "Secondary track gain"})
+    if bus_device:
+        dsp["graphs"].append(dsp["graphs"][0] | {"id": "cue-stage", "name": "Bus gain"})
     members["dsp.json"] = encode(dsp)
     manifest["documents"].append({"id": "portable", "role": "dsp", "path": "dsp.json", "family": dsp["profile"],
                                   "version": dsp["profileVersion"], "sha256": sha256(members["dsp.json"]).hexdigest()})
@@ -912,6 +921,30 @@ def check_multi_source_bus(library, directory, lane):
     assert not any(processed[:first_unmuted]) and any(processed[first_unmuted:600]) and any(processed[-100:])
     assert automated.read_bytes() == original
     print("Bus output matched saved fader, pan and mute across the tempo change. Muting the Bus left its input audible.")
+
+    bus_project = HERE / "portable-gain-bus-device.ostfp"
+    original = bus_project.read_bytes()
+    assert original == make_fixture(region_start=1, region_ticks=8, tempo_change=True, interpolation="linear",
+                                    automate_track=True, send_preview=True, multi_source=True, automate_bus=True,
+                                    bus_device=True)
+    command = [bus_project if argument == automated else argument for argument in command]
+    device_output = directory / "bus-device-output.wav"
+    options = ["--source-ticks", "1", "100", "--output-wav", device_output]
+    for flags, tap_name, expected in (([], "busPreFader", actual), (["--post-fader"], "busOutput", processed)):
+        report = json.loads(subprocess.check_output([*command, *flags, "--bus-gain-lane", "cue-envelope", *options], timeout=40))
+        assert report["tapPoint"] == tap_name and report["busGainPlan"]["deviceId"] == "cue-gain"
+        measured = pcm(device_output, 4275)
+        for frame in range(54, 4329):
+            gain = 0.75 if frame < 215 else 0.25 if frame < 4158 else 1
+            i = 2 * (frame - 54)
+            assert all(abs(measured[j] - expected[j] * gain) <= 1.5 for j in (i, i + 1)), frame
+        device_output.unlink()
+    for flags, message in ((["--post-fader"], b"--bus-gain-lane"),
+                           (["--bus-gain-lane", lane], b"must belong to the selected Bus")):
+        result = subprocess.run([*command, *flags, *options], capture_output=True, timeout=40)
+        assert result.returncode and message in result.stderr and not device_output.exists(), result
+    assert bus_project.read_bytes() == original
+    print("The saved Bus device matched 4275 frames before and after the fader, with two gain steps on the Score clock.")
 
 
 def check(library, inspector):

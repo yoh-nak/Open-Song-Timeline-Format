@@ -602,7 +602,8 @@ flowchart LR
     a["录音轨道 · 第一个增益设备"] --> mix["已保存的发送 · 共用 Score 帧网格"]
     b["另一条轨道 · 第二个增益设备"] --> mix
     mix --> wav["一个 PCM24 WAV"]
-    mix --> fader["总线电平 · 平衡 · 静音"] --> output["推子后的 PCM24 WAV"]
+    mix --> device["已保存的总线增益设备"] --> fader["总线电平 · 平衡 · 静音"] --> output["推子后的 PCM24 WAV"]
+    mix -.-> fader
 ```
 
 ```sh
@@ -610,6 +611,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-sourc
 ```
 
 换用 `portable-gain-bus-output.ostfp` 并添加 `--post-fader`，即可试听同一组发送信号经过总线推子、立体声平衡和静音自动化后的效果。总线控制作用于转换成 WAV 前的浮点合计信号。导出位置为总线输出，适用于设备链为空的总线。前一个示例的总线处于静音状态，因此总线输入可听，输出为静音。 [带自动化的总线输出示例](../examples/sdk/portable-gain-bus-output.ostfp)
+
+使用带总线设备的示例，并在同一命令中加入 `--bus-gain-lane cue-envelope`。发送信号先合计，再由一个 Portable DSP 增益设备处理，WAV 导出设备处理后的信号。加入 `--post-fader` 可继续应用总线推子、平衡和静音。所选总线只包含这一个设备，设备的采样率和声道数须与发送信号一致。 [总线设备示例](../examples/sdk/portable-gain-bus-device.ostfp)
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

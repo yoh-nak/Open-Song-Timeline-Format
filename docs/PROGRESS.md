@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## センドの合算に保存済みバスデバイスを適用する
+
+同じバスへ入るセンドを浮動小数点で合算し、保存済みのPortable DSPゲインを適用する。バスのフェーダー前と後を選んでWAVに書き出せる。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## 合算したセンドをバスのフェーダー後で試聴する
 
 バス入力へ合算したセンドに、保存された音量、左右バランス、ミュートのオートメーションを適用できる。Windowsで4,275フレームを照合し、テンポ変更後も設定が反映されることと、バスがミュートされてもその入力を試聴できることを確認した。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md)

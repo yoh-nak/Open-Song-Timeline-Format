@@ -1,4 +1,9 @@
 {
+  ". It applies saved Bus automation to the sum on the common Source Tick clock. The preview stops before the destination channel.": "。总线自动化在共同的 Source Tick 时钟上作用于合计信号。试听止于目标通道之前。",
+  "Bus device fixture": "总线设备示例",
+  "to process the sum with a single saved Portable DSP gain device before the Bus fader. The project must bind the selected lane to the only device on that Bus, with the same frame grid and channel width as the selected Sends.": "在总线推子之前用一个已保存的 Portable DSP 增益设备处理合计信号。所选自动化轨道必须绑定到该总线唯一的设备，帧网格和声道数与选定发送一致。",
+  "センドの合算に保存済みバスデバイスを適用する": "对发送合计应用已保存的总线设备",
+  "同じバスへ入るセンドを浮動小数点で合算し、保存済みのPortable DSPゲインを適用する。バスのフェーダー前と後を選んでWAVに書き出せる。": "先以浮点数合计进入同一总线的发送信号，再应用已保存的 Portable DSP 增益。WAV 可导出总线推子处理前或处理后的信号。",
   ". It applies saved Bus automation to the sum on the common Source Tick clock. This tap requires an empty Bus device chain and stops before the destination channel.": "。总线自动化在共同的 Source Tick 时钟上作用于合计信号。此导出点要求总线的设备链为空，导出位置在目标通道之前。",
   "The same example can export the selected Sends after the Bus gain, stereo balance and mute with": "同一示例可在应用总线增益、立体声平衡和静音后导出选定的发送信号，使用",
   "バス入力へ合算したセンドに、保存された音量、左右バランス、ミュートのオートメーションを適用できる。Windowsで4,275フレームを照合し、テンポ変更後も設定が反映されることと、バスがミュートされてもその入力を試聴できることを確認した。": "可将已保存的电平、立体声平衡和静音自动化应用于发送信号的合计。Windows 上核对了跨速度变化的 4,275 帧，并确认总线静音时仍可试听输入。",

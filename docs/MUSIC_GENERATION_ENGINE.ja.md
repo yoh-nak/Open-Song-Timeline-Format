@@ -635,7 +635,8 @@ flowchart LR
     a["録音トラック · 1つ目のゲインデバイス"] --> mix["保存済みセンド · 曲のフレームで同期"]
     b["別のトラック · 2つ目のゲインデバイス"] --> mix
     mix --> wav["1つのPCM24 WAV"]
-    mix --> fader["バスの音量 · 左右バランス · ミュート"] --> output["フェーダー後のPCM24 WAV"]
+    mix --> device["保存済みのバスゲインデバイス"] --> fader["バスの音量 · 左右バランス · ミュート"] --> output["フェーダー後のPCM24 WAV"]
+    mix -.-> fader
 ```
 
 ```sh
@@ -643,6 +644,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-multi-sourc
 ```
 
 同じセンドをバスのフェーダー、左右バランス、ミュートのオートメーションを通して聴くには、`portable-gain-bus-output.ostfp` に替えて `--post-fader` を追加します。WAVへ変換する前の合算信号にバス設定を適用し、バス出力で書き出します。デバイスチェーンが空のバスが対象です。上のサンプルはバスがミュートされているため、入力は鳴り、出力は無音になります。 [バス出力のサンプル](../examples/sdk/portable-gain-bus-output.ostfp)
+
+バスのデバイスも試すには、バスデバイスのサンプルに替えて `--bus-gain-lane cue-envelope` を指定します。センドを合算してから、一つのPortable DSPゲインデバイスで処理した音をWAVに書き出します。`--post-fader` を追加するとバスのフェーダー、左右バランス、ミュートも反映されます。バスに保存されたデバイスはこの一つとし、センドとサンプルレート・チャンネル数をそろえます。 [バスデバイスのサンプル](../examples/sdk/portable-gain-bus-device.ostfp)
 
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 

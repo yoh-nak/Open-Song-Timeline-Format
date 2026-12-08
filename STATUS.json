@@ -1,4 +1,14 @@
 {
+  "savedPortableGainBusDevice": {
+    "status": "saved-bus-device-on-aligned-sends-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "03aaa71e092c345a76488b2fc7138bc46793ca24",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "examples/sdk/portable-gain-bus-device.ostfp", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The Windows gain-plan regression compared two post-sum gain changes over 4275 stereo PCM24 frames at each Bus tap. It rejected a source Track lane and a Bus output request with the device unselected, without creating WAVs. The original OSTFP bytes were preserved and the JavaScript candidate package validator reported no diagnostics. Reader editions regenerated with zero missing progress and coverage translations.",
+    "priorCI": "Run 47987884761 was in progress at the checkpoint.",
+    "pending": "Hosted and independent DAW verification pending. Selected Send contributors and a single zero-latency gain device are supported. Formal release held.",
+    "next": "Add support for an explicitly selected Audio Track direct route into the same Bus, with a test distinguishing its post-fader contribution from saved Sends."
+  },
   "savedPortableGainBusOutput": {
     "status": "selected-send-bus-fader-automation-verified-on-windows",
     "branch": "develop",

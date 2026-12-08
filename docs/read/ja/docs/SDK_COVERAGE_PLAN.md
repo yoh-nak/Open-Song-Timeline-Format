@@ -679,7 +679,9 @@ Audio Trackの試聴では、通常のネイティブクリップをそれぞれ
 
 バス入力の試聴では、明示的に選んだ複数のAudio Trackも扱える。各トラックのゲインデバイスとセンド設定を共通の曲のフレーム位置に揃え、信号を合算してからPCM24へ一度だけ変換する。 [複数トラックから同じバスへ送る音を合わせて試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#mix-sends-from-multiple-audio-tracks)
 
-同じサンプルで、選んだセンドにバスの音量・左右バランス・ミュートを反映して書き出すには、次のオプションを使う `--post-fader`。共通のSource Tickに沿って、合算信号にバスのオートメーションを適用する。デバイスチェーンが空のバスを対象とし、送り先のチャンネルに入る前の信号を書き出す。 [複数トラックから同じバスへ送る音を合わせて試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#mix-sends-from-multiple-audio-tracks)
+同じサンプルで、選んだセンドにバスの音量・左右バランス・ミュートを反映して書き出すには、次のオプションを使う `--post-fader`。共通のSource Tickに沿って、合算信号にバスのオートメーションを適用する。送り先のチャンネルに入る前の信号を書き出す。 [複数トラックから同じバスへ送る音を合わせて試聴する](../../../MUSIC_GENERATION_ENGINE.ja.md#mix-sends-from-multiple-audio-tracks)
+
+用途 `--bus-gain-lane` を使うと、合算信号を一つの保存済みPortable DSPゲインデバイスでバスのフェーダー前に処理できる。選択したレーンはそのバスにある唯一のデバイスに結び付き、フレーム位置とチャンネル数はセンドと一致する。 [バスデバイスのサンプル](../../../../examples/sdk/portable-gain-bus-device.ostfp)
 
 Phraseの試聴では、Coreの先頭を1小節目とするSource Barを指定できます。アプリは有理数のテンポ計算をその小節の先頭からやり直してからサンプルフレームに丸め、指定区間をまたぐノートを拒否します。Windowsでは、テンポ変更を含む6/8の小節を、1ブロック257フレームと4096フレームで処理し、同じ90000フレームのステレオWAVが得られました。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 

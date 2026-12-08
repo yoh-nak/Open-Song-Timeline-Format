@@ -1,4 +1,6 @@
 {
+  "センドの合算に保存済みバスデバイスを適用する": "Apply the saved Bus device to the summed Sends",
+  "同じバスへ入るセンドを浮動小数点で合算し、保存済みのPortable DSPゲインを適用する。バスのフェーダー前と後を選んでWAVに書き出せる。": "The preview sums Sends into the same Bus in floating point and applies the saved Portable DSP gain. The WAV can capture the signal before or after the Bus fader.",
   "バス入力へ合算したセンドに、保存された音量、左右バランス、ミュートのオートメーションを適用できる。Windowsで4,275フレームを照合し、テンポ変更後も設定が反映されることと、バスがミュートされてもその入力を試聴できることを確認した。": "Saved gain, stereo balance and mute automation can be applied to the summed Sends. The Windows check compared 4,275 frames through a tempo change and confirmed the muted Bus still has audible input.",
   "合算したセンドをバスのフェーダー後で試聴する": "Preview summed Sends after the Bus fader",
   "試聴手順": "Preview instructions",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2565
+[Todos los registros](PROGRESS.md) · 2501–2566
+
+<a id="センドの合算に保存済みバスデバイスを適用する"></a>
+## Aplicar el dispositivo de bus guardado a la suma de envíos
+
+La escucha suma los envíos al mismo bus en coma flotante y aplica la ganancia Portable DSP guardada. El WAV puede capturar la señal antes o después del fader del bus. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="合算したセンドをバスのフェーダー後で試聴する"></a>
 ## Escuchar los envíos sumados después del fader del bus
