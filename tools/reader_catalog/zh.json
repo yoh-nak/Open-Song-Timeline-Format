@@ -1,4 +1,7 @@
 {
+  "選択したゲインプレビュー区間をWAVに書き出す": "将增益预览选中的区间保存为 WAV",
+  "ゲインプレビューと同じ入力フレーム範囲を、CLIとMCPの書き出しに指定できるようにした。Windowsでフェード途中のPCM24区間を書き出し、全体を処理してから切り出したPCMと一致した。範囲外や、選択区間より後で入力が欠けている場合は出力を確定しなかった。": "CLI 和 MCP 可写出与增益预览相同的源帧区间。Windows 上，从渐变中途开始的 PCM24 片段与完整渲染后截取的样本一致。选择越界，或输入在选中区间之后被截断时，输出不会发布。",
+  "WAV gain-plan rendering can save an absolute source-frame range while preserving gain state from earlier frames. Clipping is checked on the emitted samples. Windows validated PCM24 excerpts against a full render and rejected an input truncated after the selected range.": "增益计划渲染可保存绝对源帧区间，同时保留之前帧的增益状态。削波检查应用于写出的样本。Windows 验证了 PCM24 片段与完整渲染一致，并拒绝选中区间之后被截断的输入。",
   "ゲインプレビューでWAVの任意区間を測る": "在增益预览中测量 WAV 的指定区间",
   "ゲインプレビューに、入力フレームの開始位置と長さを指定できる範囲測定を追加した。選択より前に始まったランプも元の時間軸で処理する。Windowsでランプの途中からのPCM24測定を実際の出力WAVと照合し、入力範囲外の指定を拒否した。": "增益预览可指定输入起始帧和帧数。处理沿用原时间轴，保留区间开始前已启动的渐变。Windows 测试将从渐变中途开始的 PCM24 预览与实际渲染 WAV 比对，并拒绝超出输入范围的请求。",
   "Gain-plan preview supports an optional absolute source-frame range. It preserves ramp state from before the range. Windows compared a PCM24 preview beginning inside a ramp against the rendered WAV and rejected an out-of-range selection.": "增益预览支持可选的绝对源帧范围，并沿用范围开始之前的渐变状态。Windows 将从渐变中途开始的 PCM24 预览与渲染 WAV 比较，并拒绝越界的选择。",

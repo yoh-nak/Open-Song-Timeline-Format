@@ -1587,6 +1587,8 @@ For a time breakdown, add `--frames-per-window 2400` or set `framesPerWindow` to
 
 For just part of the WAV, pass `--start-frame 48000 --frame-count 24000` or MCP `startFrame: 48000` and `frameCount: 24000`. The report covers that source range while processing the original timeline, so a ramp started earlier continues inside the range. Window positions are absolute source frames. Omit the count to measure to the end.
 
+To save the selected audio, pass the same range to the render command or to `portable_dsp_wav_gain_plan`. The result reports the full input length as `sourceFrames` and the excerpt length as `outputFrames`. `rejectClipping` applies to the frames written to the output WAV.
+
 Add `--include-clipping` or set MCP `includeClipping` to `true` to get `clippedSamples` per output channel, both for the whole file and each requested window. A sample counts only if the rounded value must be clamped to the signed PCM range. A sample already at an endpoint of that range does not count.
 
 To enforce this when saving, add `--reject-clipping` to the CLI render or set `rejectClipping` to `true` in `portable_dsp_wav_gain_plan`. A sample that requires clamping aborts the render before publishing the output. MCP returns `clipping_detected`.

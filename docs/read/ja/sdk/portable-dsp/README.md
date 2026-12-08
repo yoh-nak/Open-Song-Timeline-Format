@@ -1663,6 +1663,8 @@ python examples/c-api/portable_dsp_gain_plan_wav.py --preview SHARED_LIBRARY inp
 
 WAVの一部だけを測るには、`--start-frame 48000 --frame-count 24000` を渡すか、MCPに `startFrame: 48000` と `frameCount: 24000` を指定します。元の時間軸で処理するので、開始位置より前のランプも続きから反映されます。各区間の位置は入力WAVの絶対フレームです。フレーム数を省略すると末尾まで測定します。
 
+選んだ音声を書き出すには、レンダーのコマンドや `portable_dsp_wav_gain_plan` に同じ範囲を指定します。結果の `sourceFrames` は入力全体、`outputFrames` は書き出した区間のフレーム数です。`rejectClipping` は出力WAVに入るフレームに適用します。
+
 `--include-clipping` を追加するか、MCPで `includeClipping` を `true` にすると、出力のクリップ数 `clippedSamples` をチャンネル別に返します。ファイル全体と指定した各区間で確認できます。丸めた値が符号付きPCMの範囲外にあり、書き出し時に上下限へ収められたサンプルだけを数えます。
 
 書き出し時にクリップを拒否するには、CLIのレンダーに `--reject-clipping` を追加するか、MCPの `portable_dsp_wav_gain_plan` で `rejectClipping` を `true` にします。上下限に収める必要のあるサンプルがあれば、出力を確定する前に処理を中止します。MCPは `clipping_detected` を返します。

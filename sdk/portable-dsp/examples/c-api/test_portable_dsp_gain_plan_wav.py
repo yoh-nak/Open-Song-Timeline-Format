@@ -167,8 +167,29 @@ class GainPlanWavTests(unittest.TestCase):
                     self.assertEqual(measured["afterPeakLinear"][channel], max(map(abs, samples)) / 2**23)
                     self.assertEqual(measured["afterRmsLinear"][channel],
                                      math.sqrt(sum(value ** 2 for value in samples) / 3) / 2**23)
+                excerpt = self.root / f"excerpt-{block_frames}.wav"
+                rendered = process_gain_plan_wav(library_path, self.source, excerpt, plan=self.plan,
+                                                  start_frame=4, frame_count=3, block_frames=block_frames)
+                self.assertEqual((rendered["sourceFrames"], rendered["outputFrames"], rendered["startFrame"],
+                                  rendered["frameCount"]), (10, 3, 4, 3))
+                with wave.open(str(excerpt), "rb") as wav:
+                    self.assertEqual(wav.getnframes(), 3)
+                    self.assertEqual(wav.readframes(4), raw)
         with self.assertRaisesRegex(ValueError, "range must be inside"):
             preview_gain_plan_wav(library_path, self.source, plan=self.plan, start_frame=9, frame_count=2)
+        invalid = self.root / "invalid.wav"
+        with self.assertRaisesRegex(ValueError, "range must be inside"):
+            process_gain_plan_wav(library_path, self.source, invalid, plan=self.plan, start_frame=9, frame_count=2)
+        self.assertFalse(invalid.exists())
+        original = self.source.read_bytes()
+        clipped_prefix = {"initialGain": 6, "events": [{"frame": 2, "linearGain": 1, "rampFrames": 0}]}
+        process_gain_plan_wav(library_path, self.source, self.root / "clean-selection.wav", plan=clipped_prefix,
+                              start_frame=2, frame_count=1, reject_clipping=True)
+        self.assertEqual(self.source.read_bytes(), original)
+        self.source.write_bytes(original[:-3])
+        with self.assertRaisesRegex(ValueError, "ends before its declared frame count"):
+            process_gain_plan_wav(library_path, self.source, invalid, plan=self.plan, start_frame=4, frame_count=3)
+        self.assertFalse(invalid.exists())
 
     def test_measured_preview_matches_the_gain_steps_and_ramp(self):
         if inspector_path is None:

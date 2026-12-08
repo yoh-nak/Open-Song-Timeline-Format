@@ -675,6 +675,7 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
     assert output.read_bytes() == cli_output.read_bytes()
     with wave.open(str(output), "rb") as audio:
         assert struct.unpack("<6h", audio.readframes(3)) == (-8192, 8192, 8192, -600, 1, -1)
+    files = {output.name, cli_output.name, cli_plan.name}
     if preview is not None:
         assert preview["annotations"]["readOnlyHint"] and "destination" not in preview["inputSchema"]["properties"]
         before = set(directory.iterdir())
@@ -730,6 +731,20 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
             sys.executable, "-S", script, "--preview", library, source, "--gain-plan", cli_plan,
             "--frames-per-window", "1", "--start-frame", "2", "--frame-count", "1",
         ], timeout=30))
+        excerpt = await call("tools/call", {"name": tool["name"], "arguments": arguments | {
+            "destination": "gain-excerpt.wav", "startFrame": 2, "frameCount": 1,
+        }})
+        assert not excerpt.get("isError"), excerpt
+        Draft202012Validator(tool["outputSchema"]).validate(excerpt["structuredContent"])
+        name = excerpt["structuredContent"]["artifact"]["name"]
+        with wave.open(str(directory / name), "rb") as audio:
+            assert audio.getnframes() == 1 and struct.unpack("<2h", audio.readframes(1)) == final_samples
+        cli_excerpt = directory / "gain-excerpt-cli.wav"
+        expected = await render_cli("portable_dsp_gain_plan_wav.py", library, source, cli_excerpt, "--gain-plan", cli_plan,
+                                    "--start-frame", "2", "--frame-count", "1", "--block-frames", "3")
+        assert excerpt["structuredContent"]["audioResult"] == expected
+        assert cli_excerpt.read_bytes() == (directory / name).read_bytes()
+        files.update((name, cli_excerpt.name))
         cli_plan.write_text(json.dumps(plan | {"initialGain": 2}), encoding="utf-8")
         assert clipped == json.loads(subprocess.check_output([
             sys.executable, "-S", script, "--preview", library, source, "--gain-plan", cli_plan,
@@ -744,7 +759,7 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
             "--gain-plan", cli_plan, "--reject-clipping",
         ], capture_output=True, timeout=30)
         assert rejected.returncode == 1 and b"PCM sample range" in rejected.stderr, rejected.stderr
-        assert set(directory.iterdir()) == before
+        assert set(directory.iterdir()) == before | {directory / name, cli_excerpt}
     for overrides, code in (({"frames": 4}, "invalid_input"),
                             ({"events": [plan["events"][0] | {"rampFrames": 3}]}, "invalid_input"),
                             ({"events": [plan["events"][0] | {"frame": 1.5}]}, "invalid_request")):
@@ -753,7 +768,7 @@ async def check_gain_plan(call, tool, library, directory, source, *, preflight=N
         assert rejected.get("isError") and rejected["structuredContent"]["code"] == code, rejected
     assert not (directory / "gain-invalid.wav").exists()
     assert source.read_bytes() == original
-    return {output.name, cli_output.name, cli_plan.name}
+    return files
 
 
 async def check_compression(call, tool, library, directory, source):

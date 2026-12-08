@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 選択したゲインプレビュー区間をWAVに書き出す
+
+ゲインプレビューと同じ入力フレーム範囲を、CLIとMCPの書き出しに指定できるようにした。Windowsでフェード途中のPCM24区間を書き出し、全体を処理してから切り出したPCMと一致した。範囲外や、選択区間より後で入力が欠けている場合は出力を確定しなかった。
+
 ## ゲインプレビューでWAVの任意区間を測る
 
 ゲインプレビューに、入力フレームの開始位置と長さを指定できる範囲測定を追加した。選択より前に始まったランプも元の時間軸で処理する。Windowsでランプの途中からのPCM24測定を実際の出力WAVと照合し、入力範囲外の指定を拒否した。

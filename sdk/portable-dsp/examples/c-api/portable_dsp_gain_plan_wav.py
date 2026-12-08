@@ -12,7 +12,7 @@ import wave
 
 from pcm16_wav import (
     DEFAULT_BLOCK_FRAMES, _open_pcm_wav, _read_pcm_blocks, describe_pcm16_or_pcm24_wav, inspect_pcm16_or_pcm24_wav,
-    process_pcm16_or_pcm24_wav, quantize_pcm_samples,
+    process_pcm16_or_pcm24_wav, quantize_pcm_samples, resolve_pcm_frame_range,
 )
 from portable_dsp_gain_smoother import GainEvent, GainSmoother
 from portable_dsp_native import ABI_VERSION, native_size
@@ -37,14 +37,20 @@ def describe_gain_plan_wav():
             "sampleRateHz": {"type": "integer", "minimum": 1}, "channels": {"type": "integer", "enum": [1, 2]},
         },
     }
-    return describe_pcm16_or_pcm24_wav(
+    descriptor = describe_pcm16_or_pcm24_wav(
         "portable_dsp_wav_gain_plan", "Apply frame-addressed gain steps and ramps to a WAV.",
         {"abiVersion": ABI_VERSION, "requires": "gain-ramp"},
-        required={"gainPlan": plan}, optional={"rejectClipping": {
-            "type": "boolean", "default": False, "description": "Reject output that would be clipped to the signed PCM range.",
-        }},
+        required={"gainPlan": plan}, optional={
+            "rejectClipping": {"type": "boolean", "default": False,
+                               "description": "Reject output that would be clipped to the signed PCM range."},
+            "startFrame": frames | {"description": "First source frame to write. Defaults to frame zero."},
+            "frameCount": frames | {"description": "Frames to write. Defaults to the remaining source frames."},
+        },
         output={"initialGain": gain, "eventCount": frames, "tailFrames": {"const": 0}},
     )
+    descriptor["outputSchema"]["properties"].update(startFrame=frames, frameCount=frames)
+    descriptor["outputSchema"]["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
+    return descriptor
 
 
 def describe_gain_plan_check():
@@ -200,11 +206,11 @@ def prepare_gain_plan_stream(library_path, plan, *, initialize_only=False):
 
 
 def process_gain_plan_wav(library_path, source, destination, *, plan, block_frames=DEFAULT_BLOCK_FRAMES,
-                          reject_clipping=False):
+                          reject_clipping=False, start_frame=None, frame_count=None):
     """Apply gain steps and ramps without interpreting the plan's project metadata."""
     prepare = prepare_gain_plan_stream(library_path, plan)
     result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
-                                       reject_clipping=reject_clipping)
+                                       reject_clipping=reject_clipping, start_frame=start_frame, frame_count=frame_count)
     return result | {"initialGain": float(plan["initialGain"]), "eventCount": len(plan["events"])}
 
 
@@ -249,13 +255,10 @@ def preview_gain_plan_wav(library_path, source, *, plan, block_frames=DEFAULT_BL
             raise ValueError("Window length must be a positive frame count.")
     prepare = prepare_gain_plan_stream(library_path, plan)
     ranged = start_frame is not None or frame_count is not None
-    first = _frame_count(start_frame) if start_frame is not None else 0
     with _open_pcm_wav(source, (2, 3, 4)) as (wav, width, channels, rate):
         frames = wav.getnframes()
-        measured_frames = _frame_count(frame_count) if frame_count is not None else frames - first
+        first, measured_frames = resolve_pcm_frame_range(frames, start_frame, frame_count)
         stop = first + measured_frames
-        if first > frames or stop > frames:
-            raise ValueError("The preview range must be inside the input WAV.")
         window_frames = frames_per_window or max(1, measured_frames)
         if (measured_frames + window_frames - 1) // window_frames > MAX_PREVIEW_WINDOWS:
             raise ValueError(f"Gain plan preview supports at most {MAX_PREVIEW_WINDOWS} windows.")
@@ -306,11 +309,11 @@ def main():
         parser.add_argument("--reject-clipping", action="store_true", help="Reject output that would clip.")
     if not inspect_only:
         parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
+        parser.add_argument("--start-frame", type=int, help="First source frame to measure or write.")
+        parser.add_argument("--frame-count", type=int, help="Number of source frames to measure or write.")
     if preview_only:
         parser.add_argument("--frames-per-window", type=int, help="Measure optional fixed source-frame windows.")
         parser.add_argument("--include-clipping", action="store_true", help="Count samples clamped to PCM bounds.")
-        parser.add_argument("--start-frame", type=int, help="First source frame to measure.")
-        parser.add_argument("--frame-count", type=int, help="Number of source frames to measure.")
     parser.add_argument("--gain-plan", type=Path, required=True, help="JSON gain plan in zero-based source frames.")
     parser.add_argument("--check", action="store_true", help="Use before SOURCE.wav to check the plan without rendering.")
     parser.add_argument("--preview", action="store_true", help="Use before LIBRARY SOURCE.wav to measure without writing WAVs.")
@@ -329,7 +332,8 @@ def main():
                                            start_frame=args.start_frame, frame_count=args.frame_count)
         else:
             result = process_gain_plan_wav(args.library, args.source, args.destination, plan=plan,
-                                           block_frames=args.block_frames, reject_clipping=args.reject_clipping)
+                                           block_frames=args.block_frames, reject_clipping=args.reject_clipping,
+                                           start_frame=args.start_frame, frame_count=args.frame_count)
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, allow_nan=False))

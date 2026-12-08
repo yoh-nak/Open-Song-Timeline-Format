@@ -81,12 +81,13 @@ def describe_pcm16_or_pcm24_wav(name, description, backend, *, required, optiona
 
 def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0,
                               sample_limit_pcm16=32768, sample_limit_pcm24=8388608, compensate_latency=False,
-                              measure_output_peaks=False, reject_clipping=False):
+                              measure_output_peaks=False, reject_clipping=False, start_frame=None, frame_count=None):
     """Process PCM16 or PCM24, writing 24-bit samples in three bytes."""
     return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2, 3, 4),
                             requested_tail_frames=requested_tail_frames, sample_limit=sample_limit_pcm16,
                             sample_limit_pcm24=sample_limit_pcm24, compensate_latency=compensate_latency,
-                            measure_output_peaks=measure_output_peaks, reject_clipping=reject_clipping)
+                            measure_output_peaks=measure_output_peaks, reject_clipping=reject_clipping,
+                            start_frame=start_frame, frame_count=frame_count)
 
 
 def scale_pcm_range(samples, gain, start, end):
@@ -151,8 +152,19 @@ def inspect_pcm16_or_pcm24_wav(source):
             "sampleBits": min(width, 3) * 8, "sourceContainerBits": width * 8}
 
 
+def resolve_pcm_frame_range(source_frames, start_frame, frame_count):
+    if type(start_frame) not in (int, type(None)) or type(frame_count) not in (int, type(None)):
+        raise ValueError("Frame range positions and counts must be integers.")
+    start = 0 if start_frame is None else start_frame
+    count = source_frames - start if frame_count is None else frame_count
+    if start < 0 or count < 0 or start + count > source_frames:
+        raise ValueError("The frame range must be inside the input WAV.")
+    return start, count
+
+
 def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requested_tail_frames, sample_limit,
-                     sample_limit_pcm24, compensate_latency, measure_output_peaks=False, reject_clipping=False):
+                     sample_limit_pcm24, compensate_latency, measure_output_peaks=False, reject_clipping=False,
+                     start_frame=None, frame_count=None):
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
         raise ValueError("Block length must be a positive frame count.")
@@ -164,14 +176,18 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
         raise ValueError("PCM24 amplitude limit must be between 0 and 8388608.")
     if compensate_latency and requested_tail_frames:
         raise ValueError("Latency compensation retains the source duration.")
+    ranged = start_frame is not None or frame_count is not None
+    if ranged and (compensate_latency or requested_tail_frames):
+        raise ValueError("Frame selection requires a processor without delay compensation or a render tail.")
     destination = Path(destination)
     if os.path.lexists(destination):
         raise FileExistsError(f"Destination already exists: {destination}")
 
     with _open_pcm_wav(source, widths) as (original, width, channels, rate):
         source_frames = original.getnframes()
+        first, count = resolve_pcm_frame_range(source_frames, start_frame, frame_count)
         tail_frames = requested_tail_frames if source_frames else 0
-        output_frames = source_frames + tail_frames
+        output_frames = count + tail_frames
         peaks = [0] * channels if measure_output_peaks else None
         writer = (partial(write_pcm16_samples, sample_limit=sample_limit, peaks=peaks, reject_clipping=reject_clipping)
                   if width == 2 else
@@ -179,7 +195,15 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
         with _new_pcm_wav(destination, channels=channels, rate=rate, frames=output_frames, width=min(3, width)) as output:
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
                 blocks = _read_pcm_blocks(original, source_frames, width, channels, block_frames)
-                if compensate_latency:
+                if ranged:
+                    for block in _read_pcm_blocks(original, first, width, channels, block_frames):
+                        processor.process(block)
+                    for block in _read_pcm_blocks(original, count, width, channels, block_frames):
+                        processor.process(block)
+                        writer(output, block)
+                    for block in _read_pcm_blocks(original, source_frames - first - count, width, channels, block_frames):
+                        processor.process(block)
+                elif compensate_latency:
                     _write_aligned_pcm(processor, output, blocks, source_frames, channels, block_frames, writer)
                 elif width != 2 or measure_output_peaks or reject_clipping:
                     for block in blocks:
@@ -198,6 +222,8 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
                         write_pcm16_block(processor, output, array("f", [0]) * (frames * channels), sample_limit)
 
     result = _wav_result(width, channels, rate, source_frames, output_frames, tail_frames)
+    if ranged:
+        result.update(startFrame=first, frameCount=count)
     if peaks is not None:
         full_scale = 32768 if width == 2 else 8388608
         result["outputPeakLinear"] = [peak / full_scale for peak in peaks]

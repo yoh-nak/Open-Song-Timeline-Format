@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2658
+[All entries](PROGRESS.md) · 2601–2659
+
+<a id="選択したゲインプレビュー区間をwavに書き出す"></a>
+## Save a selected gain-preview range as a WAV
+
+The CLI and MCP can render the same source-frame range selected in the gain preview. On Windows a PCM24 excerpt starting during a ramp matched a slice of the full render. An out-of-range excerpt and an input truncated after the selection both prevented publication.
 
 <a id="ゲインプレビューでwavの任意区間を測る"></a>
 ## Measure a selected WAV range in gain preview

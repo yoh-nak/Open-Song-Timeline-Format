@@ -64,7 +64,8 @@ def available_operations(library):
     backend = load_library(library)
     if supports_gain_smoother(library):
         operations.append((describe_gain_plan_wav(), process_gain_plan_wav,
-                           {"plan": "gainPlan", "block_frames": "blockFrames", "reject_clipping": "rejectClipping"}))
+                           {"plan": "gainPlan", "block_frames": "blockFrames", "reject_clipping": "rejectClipping",
+                            "start_frame": "startFrame", "frame_count": "frameCount"}))
         operations.append((describe_gain_plan_check(), lambda _library, source, **options: check_gain_plan_wav(source, **options),
                            {"plan": "gainPlan"}))
         operations.append((describe_gain_plan_preview(), preview_gain_plan_wav,

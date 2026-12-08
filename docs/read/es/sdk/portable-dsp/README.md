@@ -1663,6 +1663,8 @@ Para un desglose temporal, añade `--frames-per-window 2400` o configura `frames
 
 Para medir parte del WAV, pasa `--start-frame 48000 --frame-count 24000` o usa `startFrame: 48000` y `frameCount: 24000` en MCP. El informe abarca este intervalo y conserva la línea de tiempo original, de modo que una rampa anterior continúa dentro del intervalo. Las posiciones son fotogramas absolutos del WAV. Omite el recuento para medir hasta el final.
 
+Para guardar el audio seleccionado, pasa el mismo intervalo al comando de renderizado o a `portable_dsp_wav_gain_plan`. El resultado indica la longitud completa de entrada en `sourceFrames` y la del extracto en `outputFrames`. `rejectClipping` se aplica a los fotogramas escritos en el WAV.
+
 Añade `--include-clipping` o establece `includeClipping` en `true` en MCP para obtener `clippedSamples` por canal de salida, tanto para el archivo entero como para cada ventana. Se cuenta cada muestra cuyo valor redondeado se limita al intervalo PCM con signo. Una muestra cuyo valor ya está en uno de los extremos queda fuera del recuento.
 
 Para exigirlo al guardar, añade `--reject-clipping` al renderizado de la CLI o establece `rejectClipping` en `true` en `portable_dsp_wav_gain_plan`. Una muestra que deba limitarse interrumpe el renderizado antes de publicar la salida. MCP devuelve `clipping_detected`.

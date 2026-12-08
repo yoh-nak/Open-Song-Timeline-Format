@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+El renderizado del plan de ganancia puede guardar un intervalo de fotogramas de origen conservando el estado anterior de la ganancia. Se comprueba el recorte de las muestras escritas. En Windows, los extractos PCM24 coincidieron con el renderizado completo y se rechazó una entrada truncada tras la selección.
+
 La vista previa admite un intervalo absoluto de fotogramas de origen y conserva el estado de las rampas anteriores. En Windows se comparó una vista previa PCM24 que empezaba dentro de una rampa con el WAV renderizado y se rechazó una selección fuera de la entrada.
 
 La comparación estricta de cadena lateral pasó en Linux, macOS y Windows en la ejecución 48075718493. Una compilación independiente del ABI de C para Windows reprodujo los 87 renderizados de las capturas descargadas y coincidió con la comparación alojada. [Comparación de GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)

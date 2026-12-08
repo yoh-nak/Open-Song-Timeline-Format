@@ -1,4 +1,6 @@
 {
+  "選択したゲインプレビュー区間をWAVに書き出す": "Save a selected gain-preview range as a WAV",
+  "ゲインプレビューと同じ入力フレーム範囲を、CLIとMCPの書き出しに指定できるようにした。Windowsでフェード途中のPCM24区間を書き出し、全体を処理してから切り出したPCMと一致した。範囲外や、選択区間より後で入力が欠けている場合は出力を確定しなかった。": "The CLI and MCP can render the same source-frame range selected in the gain preview. On Windows a PCM24 excerpt starting during a ramp matched a slice of the full render. An out-of-range excerpt and an input truncated after the selection both prevented publication.",
   "ゲインプレビューでWAVの任意区間を測る": "Measure a selected WAV range in gain preview",
   "ゲインプレビューに、入力フレームの開始位置と長さを指定できる範囲測定を追加した。選択より前に始まったランプも元の時間軸で処理する。Windowsでランプの途中からのPCM24測定を実際の出力WAVと照合し、入力範囲外の指定を拒否した。": "Gain preview can now measure a range defined by a starting input frame and frame count. It follows the original timeline, including ramps that started before the range. Windows verified a PCM24 preview starting inside a ramp against the rendered WAV and rejected a range extending beyond the input.",
   "Linux・macOS・Windowsのサイドチェイン記録を再現する": "Replay retained sidechain captures from Linux, macOS and Windows",

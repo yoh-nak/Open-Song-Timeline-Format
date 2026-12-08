@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2658
+[Todos los registros](PROGRESS.md) · 2601–2659
+
+<a id="選択したゲインプレビュー区間をwavに書き出す"></a>
+## Guardar como WAV el intervalo seleccionado en la vista previa
+
+La CLI y MCP pueden guardar el mismo intervalo seleccionado en la vista previa. En Windows, un extracto PCM24 iniciado dentro de una rampa coincidió con el recorte del renderizado completo. Se impidió la publicación si el intervalo estaba fuera del archivo o la entrada estaba truncada tras él.
 
 <a id="ゲインプレビューでwavの任意区間を測る"></a>
 ## Medir un intervalo del WAV en la vista previa de ganancia

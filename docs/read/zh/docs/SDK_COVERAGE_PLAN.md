@@ -6,6 +6,8 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 
+增益计划渲染可保存绝对源帧区间，同时保留之前帧的增益状态。削波检查应用于写出的样本。Windows 验证了 PCM24 片段与完整渲染一致，并拒绝选中区间之后被截断的输入。
+
 增益预览支持可选的绝对源帧范围，并沿用范围开始之前的渐变状态。Windows 将从渐变中途开始的 PCM24 预览与渲染 WAV 比较，并拒绝越界的选择。
 
 GitHub Actions 运行 48075718493 的严格侧链比较在 Linux、macOS 和 Windows 上均通过。使用独立构建的 Windows C ABI 库对下载的记录进行重放，87 个渲染结果全部与托管比较一致。 [GitHub Actions 比较结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/48075718493/job/147527494471)

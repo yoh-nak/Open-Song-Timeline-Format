@@ -1,4 +1,14 @@
 {
+  "portableDspGainRenderRange": {
+    "status": "absolute-gain-render-range-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "1d60afff8126c1f1e6b5400a9b895c1fa482c86d",
+    "source": ["sdk/portable-dsp/examples/c-api/pcm16_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Seven Windows native gain-plan tests passed. PCM24 excerpts beginning inside a ramp matched the full output at three block sizes. A clipped prefix did not prevent writing an in-range excerpt. An out-of-range selection and a missing PCM suffix left no output.",
+    "regression": "The Windows WAV/MCP adapter suite passed. CLI and MCP produced identical excerpt WAVs and metadata. Four-language reader checks passed.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check hosted WAV jobs for source-range rendering and the latest portable DSP comparisons."
+  },
   "portableDspGainPreviewRange": {
     "status": "gain-preview-range-verified-on-windows",
     "branch": "develop",
