@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2629
+[All entries](PROGRESS.md) · 2601–2630
+
+<a id="別にビルドしたライブラリで検出チャンネル切り替えを再レンダーする"></a>
+## Re-render detector handoffs with a separately built library
+
+All four saved detector cases can now be re-rendered with a Portable DSP library distinct from the producer. A separate Windows build matched all 12 saved-WAV comparisons using block lengths of one, two and three frames. Replay rejected a threshold change in the report even though the WAV was unchanged. The GitHub replay of artifacts from all three platforms is pending.
 
 <a id="検出チャンネル切り替えのwavを成果物から照合する"></a>
 ## Verify the detector handoff WAVs from distribution artifacts

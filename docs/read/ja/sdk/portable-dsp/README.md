@@ -1112,6 +1112,8 @@ CLIとMCPはパック形式のPCM24にも対応します。Python 3.12以降で�
 
 配布試験では、両方の検出WAV、固定設定と自動化のレポート、ネイティブライブラリでの再レンダー記録を残します。`portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURE` で、4フレームのサンプル値と保存ファイルを照合できます。
 
+`--replay-handoff-library LIBRARY` を加えると、保存済み設定から4通りを1・2・3フレームのブロックで再レンダーします。再レンダーに使ったライブラリの識別情報は、各成果物を生成したライブラリと別に記録されます。
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

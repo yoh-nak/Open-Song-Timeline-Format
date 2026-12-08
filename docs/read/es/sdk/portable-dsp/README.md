@@ -1112,6 +1112,8 @@ La prueba automatizada cambia el umbral y la relación en la misma trama en que 
 
 La captura de distribución conserva los WAV de ambos detectores, los informes con ajustes fijos y automatizados, y los registros de repetición nativa. Usa `portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURA` para verificar las cuatro tramas y los archivos guardados.
 
+Añade `--replay-handoff-library BIBLIOTECA` para volver a renderizar las cuatro combinaciones con los ajustes guardados en bloques de 1, 2 y 3 tramas. El resumen identifica por separado la biblioteca usada para repetir la prueba y la que generó cada captura.
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

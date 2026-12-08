@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2629
+[Todos los registros](PROGRESS.md) · 2601–2630
+
+<a id="別にビルドしたライブラリで検出チャンネル切り替えを再レンダーする"></a>
+## Volver a renderizar el cambio de detector con una compilación independiente
+
+Los cuatro casos guardados se pueden volver a renderizar con una biblioteca de Portable DSP distinta de la que los generó. Una compilación independiente de Windows coincidió en las 12 comparaciones con los WAV guardados, con bloques de una, dos y tres tramas. La repetición rechazó un umbral alterado en el informe aunque el WAV no había cambiado. Queda pendiente la verificación en GitHub de los artefactos de las tres plataformas.
 
 <a id="検出チャンネル切り替えのwavを成果物から照合する"></a>
 ## Verificar los WAV de cambio de detector en los artefactos de distribución

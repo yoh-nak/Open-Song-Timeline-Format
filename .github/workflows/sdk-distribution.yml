@@ -1267,7 +1267,7 @@ jobs:
   portable-dsp-sidechain-comparison:
     needs: [portable-dsp-standalone, portable-dsp-wav]
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1279,7 +1279,13 @@ jobs:
         with:
           pattern: portable-dsp-sidechain-measurement-*
           path: ${{ runner.temp }}/sidechain-measurements
-      - name: Replay all three sidechain measurements
+      - name: Build an independent C ABI library for replay
+        shell: bash
+        run: |
+          cmake -S sdk/portable-dsp -B "$RUNNER_TEMP/sidechain-replay-build" \
+            -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON
+          cmake --build "$RUNNER_TEMP/sidechain-replay-build" --target portable_dsp_c --parallel 2
+      - name: Compare all three captures and re-render the detector handoff
         shell: bash
         run: |
           work="$RUNNER_TEMP/sidechain-measurements"
@@ -1287,6 +1293,7 @@ jobs:
             --require-pcm24-automation \
             --require-detector-handoff \
             --require-library-replays \
+            --replay-handoff-library "$RUNNER_TEMP/sidechain-replay-build/libportable_dsp_c.so" \
             --require-source-commit "$GITHUB_SHA" \
             --require-platform Linux --require-platform Windows --require-platform Darwin \
             "$work/portable-dsp-sidechain-measurement-linux" \

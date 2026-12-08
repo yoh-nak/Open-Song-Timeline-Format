@@ -1112,6 +1112,8 @@ CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE
 
 分发测试保留两种检测信号的 WAV、固定设置与自动化报告，以及原生库的重放记录。使用 `portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURE` 可核对四帧样本及保存的文件。
 
+加入 `--replay-handoff-library LIBRARY`，从保存的设置按 1、2、3 帧分块重新渲染四种组合。摘要分别记录用于此次重放的库和最初生成各份产物的库。
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

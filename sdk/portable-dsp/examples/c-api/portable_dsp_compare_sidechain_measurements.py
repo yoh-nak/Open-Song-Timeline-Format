@@ -9,7 +9,10 @@ import re
 import struct
 import wave
 
-from portable_dsp_wav_identity import read_measurement_json, read_sidechain_producer, verify_sidechain_levels, verify_sidechain_wavs
+from portable_dsp_wav_identity import (
+    native_binary_identity, read_measurement_json, read_sidechain_producer, replay_sidechain_output,
+    verify_sidechain_levels, verify_sidechain_wavs,
+)
 
 
 def _read_pcm16(path, channels, frames=3):
@@ -22,7 +25,7 @@ def _read_pcm16(path, channels, frames=3):
         return tuple(struct.iter_unpack("<" + "h" * channels, payload))
 
 
-def _read_detector_handoff(directory):
+def _read_detector_handoff(directory, replay_library):
     plan = read_measurement_json(directory / "handoff-curve.json")
     if plan != {"events": [{"frame": 2, "thresholdDb": -24.082399653118497, "ratio": 4}]}:
         raise ValueError("Unexpected detector handoff automation plan.")
@@ -53,6 +56,12 @@ def _read_detector_handoff(directory):
                 raise ValueError(f"Unexpected detector handoff output for {name}.")
             observations[name] = {"verifiedFileIdentities": identities, "verifiedLevels": levels,
                                   "replayBlockFrames": [1, 2, 3], "replayedOutput": identities["output"]}
+            if replay_library is not None:
+                for block_frames in observations[name]["replayBlockFrames"]:
+                    try:
+                        replay_sidechain_output(report, directory, identities, replay_library, block_frames=block_frames)
+                    except (ValueError, RuntimeError) as error:
+                        raise ValueError(f"{name}: {error}") from error
         if (directory / f"{mode}-mono.wav").read_bytes() != (directory / f"{mode}-stereo.wav").read_bytes():
             raise ValueError(f"Mono and stereo detector WAVs differ in {mode} mode.")
         replay = read_measurement_json(directory / f"{mode}-replay.json")
@@ -113,7 +122,7 @@ def _read_library_replays(directory, producer, expected):
 
 
 def read_capture(directory, *, require_pcm24_automation=False, require_library_replays=False,
-                 require_detector_handoff=False):
+                 require_detector_handoff=False, replay_handoff_library=None):
     plan_path = directory / "curve.json"
     plan = read_measurement_json(plan_path)
     source = _read_pcm16(directory / "program.wav", 2)
@@ -153,8 +162,8 @@ def read_capture(directory, *, require_pcm24_automation=False, require_library_r
         summary["pcm24Automation"] = automation
         expected_replays["pcm24-automation"] = {field: value for field, value in automation.items() if field != "curveSha256"}
     handoff = directory / "linked-stereo-detector"
-    if require_detector_handoff or handoff.exists():
-        summary["detectorHandoff"] = _read_detector_handoff(handoff)
+    if require_detector_handoff or replay_handoff_library is not None or handoff.exists():
+        summary["detectorHandoff"] = _read_detector_handoff(handoff, replay_handoff_library)
         for mode in ("fixed", "automated"):
             expected_replays[f"handoff-{mode}"] = summary["detectorHandoff"][f"{mode}-stereo"]
     producer = directory / "producer.json"
@@ -172,6 +181,8 @@ def main():
     parser.add_argument("--require-pcm24-automation", action="store_true", help="Require the block-boundary capture")
     parser.add_argument("--require-library-replays", action="store_true", help="Require replay receipts using the producer library")
     parser.add_argument("--require-detector-handoff", action="store_true", help="Require the linked stereo detector capture")
+    parser.add_argument("--replay-handoff-library", type=Path,
+                        help="Re-render every handoff report with this local Portable DSP C ABI library")
     parser.add_argument("--require-source-commit", help="Require this Git commit in every producer record")
     parser.add_argument("--require-platform", action="append", default=[],
                         help="Require one capture for this platform; repeat to check a complete platform set")
@@ -182,13 +193,20 @@ def main():
     expected = expected_pcm24 = expected_handoff = None
     observed_platforms = []
     source_commit = options.require_source_commit
+    try:
+        library = options.replay_handoff_library
+        replay_library = library.resolve(strict=True) if library is not None else None
+        replay_identity = native_binary_identity(replay_library) if replay_library is not None else None
+    except (ValueError, OSError) as error:
+        parser.exit(1, f"Handoff replay library: {error}\n")
     for directory in options.captures:
         try:
             if directory.name in captures:
                 raise ValueError("Use distinct capture directory names.")
             observed = read_capture(directory, require_pcm24_automation=options.require_pcm24_automation,
                                     require_library_replays=options.require_library_replays,
-                                    require_detector_handoff=options.require_detector_handoff)
+                                    require_detector_handoff=options.require_detector_handoff,
+                                    replay_handoff_library=replay_library)
             producer = observed.get("producer")
             if producer is None and (options.require_source_commit or options.require_platform):
                 raise ValueError("Missing required sidechain producer metadata.")
@@ -221,7 +239,17 @@ def main():
         captures[directory.name] = observed
     if options.require_platform and sorted(observed_platforms) != sorted(options.require_platform):
         parser.exit(1, "Sidechain captures do not match the required platform set.\n")
-    print(json.dumps({"captures": captures}, indent=2))
+    result = {"captures": captures}
+    if replay_identity is not None:
+        try:
+            if native_binary_identity(replay_library) != replay_identity:
+                raise ValueError("The native library changed during replay.")
+        except (ValueError, OSError) as error:
+            parser.exit(1, f"Handoff replay library: {error}\n")
+        render_count = sum(len(report["replayBlockFrames"]) for capture in captures.values()
+                           for report in capture["detectorHandoff"].values())
+        result["handoffReplay"] = {"library": replay_identity, "renderCount": render_count}
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

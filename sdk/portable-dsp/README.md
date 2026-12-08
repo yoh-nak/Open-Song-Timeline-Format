@@ -1060,6 +1060,8 @@ The automated case changes the threshold and ratio on the same frame as the hand
 
 The distribution capture keeps both detector WAVs, the fixed and automated reports, and native replay receipts. Run `portable_dsp_compare_sidechain_measurements.py --require-detector-handoff CAPTURE` to check the four-frame samples and verify the saved evidence.
 
+Add `--replay-handoff-library LIBRARY` to render all four combinations from their saved settings at block lengths 1, 2 and 3. The summary records the binary used for this replay separately from the binary that originally produced each capture.
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
