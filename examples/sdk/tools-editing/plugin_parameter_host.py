@@ -915,6 +915,10 @@ class ReferenceParameterClient:
     def supports_global_inventory(self):
         return self._allows_inventory_track is not None and self._session.supports_global_inventory
 
+    @property
+    def supports_global_mix_transactions(self):
+        return self.supports_global_inventory and self._session.supports_global_mix_transactions
+
     def read_global_inventory(self):
         return self._session.read_global_inventory(self._allows_inventory_track, caller_scope=self._scope,
                                                    allows_endpoint=self._allows_inventory_endpoint)
@@ -927,7 +931,7 @@ class ReferenceParameterClient:
         return self._session.read_global_mix_batch_receipt(request_id, self._allows_inventory_track, caller_scope=self._scope)
 
     def apply_global_mix_batch(self, source, *, before_write=None, request_id=None):
-        if not self._session.supports_global_mix_transactions or not self.supports_global_inventory:
+        if not self.supports_global_mix_transactions:
             return {"status": "unsupported"}
         if not isinstance(source, (bytes, bytearray)):
             return {"status": "invalid-proposal"}

@@ -1563,6 +1563,14 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 
 运行 python examples/sdk/tools-editing/test_global_mix_transaction.py -v。参考宿主通过能精确捕获与恢复状态的同步设备适配器启用批量事务。确认后，宿主重新检查提案、应用变更、验证回读，并发布一个项目修订。只要项目修订和编辑后的状态一致，发起操作的客户端即可确认一次撤销。
 
-写入或回读失败时，宿主恢复尝试修改过的设备。恢复不完整时会列出相关实例并关闭会话。Windows 原生测试验证 VST3 和 CLAP 的批量应用和一次撤销，并核对原始状态字节。本示例通过进程内宿主调用执行批量写入。参数管道和 MCP 提供只读预览。参考测试不涵盖文件持久化与实时音频调度。
+写入或回读验证失败时，主机会恢复所有尝试修改的设备。若无法完全恢复，主机会报告受影响的实例并关闭会话。Windows 原生测试确认了 VST3 和 CLAP 的批量 Apply，以及一次 Undo 将两个设备恢复到原始状态字节。文件保存和实时音频调度另行验证。
 
 参考客户端在应用和撤销时接受请求 ID，并可在同一开放连接中读取已提交的回执。重试应用时须发送相同的提案字节，重试撤销时须指定相同的预期修订。使用同一 ID 提交不同内容或操作会报告冲突。宿主在返回回执前重新核对当前权限。Project Sync 待发布时也可取回已提交的回执。已回滚的尝试没有提交回执，可以重试。
+
+参考主机启用批量事务并授予清单读取权限后，管道和 MCP 会公布 Apply、Undo 和已提交结果查询及其 JSON 架构。Apply 接收提案字符串和 requestId。Undo 接收已提交 Apply 的 projectRevision 和自己的 requestId。查询结果只需要 requestId，无需确认。主机在提交前确认两种修改操作并重新检查权限。安装可选 MCP 依赖后，运行 python examples/sdk/tools-editing/check_global_mix_batch_transport.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，可从独立进程复现这些调用。
+
+| Operation | 参数管道 | MCP |
+| --- | --- | --- |
+| Apply | apply-global-mix-batch | ostf_apply_global_mix_batch |
+| Undo | undo-global-mix-batch | ostf_undo_global_mix_batch |
+| Receipt | read-global-mix-batch-receipt | ostf_read_global_mix_batch_receipt |

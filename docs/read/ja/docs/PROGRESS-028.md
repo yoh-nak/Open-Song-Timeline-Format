@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2701–2771
+[記録一覧](PROGRESS.md) · 2701–2772
+
+## パラメーターパイプとMCPでGlobal Mixを一括操作
+
+書き込みを有効にした参考ホストで、別プロセスからVST3とCLAPをまとめて変更し、同じ要求の再送と確定結果の照会で追加の書き込みが発生しないことを確認した。1回のUndoで両機器の状態が元のバイト列に戻った。次はOSTFPの保存と再読込を検証する。 [参考ホストの再現手順](../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)
 
 ## Global Mixの一括ApplyとUndoの再送で確定結果を返す
 

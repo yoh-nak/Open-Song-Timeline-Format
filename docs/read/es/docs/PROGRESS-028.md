@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2771
+[Todos los registros](PROGRESS.md) · 2701–2772
+
+<a id="パラメーターパイプとmcpでglobal-mixを一括操作"></a>
+## Aplicar un lote de Global Mix mediante el canal de parámetros y MCP
+
+En un host de referencia con escritura habilitada, un proceso independiente modificó VST3 y CLAP conjuntamente. Los reintentos y las consultas no causaron escrituras adicionales. Un único Undo restauró los bytes originales de ambos dispositivos. El próximo paso es verificar el guardado y la reapertura de OSTFP. [Prueba reproducible del host de referencia](../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)
 
 <a id="global-mixの一括applyとundoの再送で確定結果を返す"></a>
 ## Devolver el resultado confirmado al repetir Apply y Deshacer de Global Mix

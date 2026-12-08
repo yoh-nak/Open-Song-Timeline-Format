@@ -5,7 +5,10 @@ import json
 from ostf_sdk import MAX_SAFE_INTEGER, SdkError
 from ostf_sdk._tool_global_batch import _BATCH_OPERATION, _BATCH_TARGET
 
-from parameter_reply_schema import global_batch_preview_output_schema, global_inventory_output_schema, parameter_output_schemas
+from parameter_reply_schema import (
+    global_batch_preview_output_schema, global_batch_transaction_output_schema,
+    global_inventory_output_schema, parameter_output_schemas,
+)
 from plugin_parameter_host import TARGET, TYPED_OPERATION
 from timed_audio_result import AUDIO_CHUNK_BYTES
 from timed_parameter_schema import timed_output_schemas
@@ -32,10 +35,19 @@ TIMED_FIELDS = {
 BYTE_RANGE_FIELDS = {"byteOffset", "byteLength"}
 GLOBAL_INVENTORY_METHOD = "read-global-plugin-inventory"
 GLOBAL_BATCH_PREVIEW_METHOD = "preview-global-mix-batch"
+GLOBAL_BATCH_APPLY_METHOD = "apply-global-mix-batch"
+GLOBAL_BATCH_UNDO_METHOD = "undo-global-mix-batch"
+GLOBAL_BATCH_RECEIPT_METHOD = "read-global-mix-batch-receipt"
 GLOBAL_FIELDS = {GLOBAL_INVENTORY_METHOD: set(), GLOBAL_BATCH_PREVIEW_METHOD: {"proposal"}}
+GLOBAL_TRANSACTION_FIELDS = {
+    GLOBAL_BATCH_APPLY_METHOD: {"proposal", "requestId"},
+    GLOBAL_BATCH_UNDO_METHOD: {"requestId", "projectRevision"},
+    GLOBAL_BATCH_RECEIPT_METHOD: {"requestId"},
+}
+REVISION_SCHEMA = {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER}
 
 
-def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False):
+def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False, global_mix_transactions=False):
     methods = []
     fields_by_method = {**FIELDS, **TIMED_FIELDS} if timed_discovery else FIELDS
     operations = [{"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []}]
@@ -46,12 +58,19 @@ def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False):
     if global_inventory:
         output_schemas[GLOBAL_INVENTORY_METHOD] = global_inventory_output_schema()
         output_schemas[GLOBAL_BATCH_PREVIEW_METHOD] = global_batch_preview_output_schema()
+        if global_mix_transactions:
+            fields_by_method.update(GLOBAL_TRANSACTION_FIELDS)
+            output_schemas.update(
+                (method, global_batch_transaction_output_schema()) for method in GLOBAL_TRANSACTION_FIELDS
+            )
     if timed_discovery:
         output_schemas.update(timed_output_schemas())
     for method, fields in fields_by_method.items():
         properties = {"method": {"const": method}}
         for field in sorted(fields):
             properties[field] = {"type": "string", "minLength": 1}
+        if method == GLOBAL_BATCH_UNDO_METHOD:
+            properties["projectRevision"] = dict(REVISION_SCHEMA)
         if method == "read-timed-audio":
             properties["byteOffset"] = {"type": "integer", "minimum": 0, "maximum": MAX_SAFE_INTEGER}
             properties["byteLength"] = {"type": "integer", "minimum": 1, "maximum": AUDIO_CHUNK_BYTES}
@@ -60,11 +79,13 @@ def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False):
         schema = {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
         if method == "undo-change":
             properties["requestId"] = {"type": "string", "minLength": 1}
-            properties["projectRevision"] = {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER}
+            properties["projectRevision"] = dict(REVISION_SCHEMA)
             schema["dependentRequired"] = {"requestId": ["projectRevision"], "projectRevision": ["requestId"]}
         entry = {
             "name": method,
-            "hostConfirmation": method in {"apply-change", "undo-change", "render-timed"},
+            "hostConfirmation": method in {
+                "apply-change", "undo-change", "render-timed", GLOBAL_BATCH_APPLY_METHOD, GLOBAL_BATCH_UNDO_METHOD,
+            },
             "inputSchema": schema,
         }
         if method in output_schemas:
@@ -95,7 +116,7 @@ def decode_parameter_json(frame):
     return json.loads(frame.decode("utf-8"), object_pairs_hook=_object, parse_constant=_reject_constant)
 
 
-def _decode(frame, *, timed_discovery, global_inventory):
+def _decode(frame, *, timed_discovery, global_inventory, global_mix_transactions):
     request = decode_parameter_json(frame)
     if not isinstance(request, dict) or not isinstance(request.get("method"), str):
         raise ValueError("Invalid request")
@@ -104,6 +125,8 @@ def _decode(frame, *, timed_discovery, global_inventory):
         fields = TIMED_FIELDS.get(request["method"])
     if fields is None and global_inventory:
         fields = GLOBAL_FIELDS.get(request["method"])
+        if fields is None and global_mix_transactions:
+            fields = GLOBAL_TRANSACTION_FIELDS.get(request["method"])
     if request["method"] == "undo-change" and request.keys() & UNDO_RECEIPT_FIELDS:
         revision = request.get("projectRevision")
         if type(revision) is not int or not 0 < revision <= MAX_SAFE_INTEGER:
@@ -113,6 +136,11 @@ def _decode(frame, *, timed_discovery, global_inventory):
             raise ValueError("Invalid Undo fields")
     elif fields is None or request.keys() != fields | {"method"}:
         raise ValueError("Invalid request fields")
+    if request["method"] == GLOBAL_BATCH_UNDO_METHOD:
+        revision = request["projectRevision"]
+        if type(revision) is not int or not 0 < revision <= MAX_SAFE_INTEGER:
+            raise ValueError("Invalid Undo revision")
+        fields = fields - {"projectRevision"}
     if request["method"] == "read-timed-audio":
         offset, length = request["byteOffset"], request["byteLength"]
         if type(offset) is not int or not 0 <= offset <= MAX_SAFE_INTEGER or type(length) is not int:
@@ -125,14 +153,24 @@ def _decode(frame, *, timed_discovery, global_inventory):
     return request
 
 
-def _dispatch(client, request, before_write, *, timed_discovery, global_inventory):
+def _dispatch(client, request, before_write, **capabilities):
     method = request["method"]
     if method == "describe":
-        return describe_parameter_pipe(timed_discovery=timed_discovery, global_inventory=global_inventory)
+        return describe_parameter_pipe(**capabilities)
     if method == GLOBAL_INVENTORY_METHOD:
         return client.read_global_inventory()
     if method == GLOBAL_BATCH_PREVIEW_METHOD:
         return client.preview_global_mix_batch(request["proposal"].encode("utf-8"))
+    if method == GLOBAL_BATCH_APPLY_METHOD:
+        return client.apply_global_mix_batch(
+            request["proposal"].encode("utf-8"), request_id=request["requestId"], before_write=before_write,
+        )
+    if method == GLOBAL_BATCH_UNDO_METHOD:
+        return client.undo_global_mix_batch(
+            request["projectRevision"], request_id=request["requestId"], before_write=before_write,
+        )
+    if method == GLOBAL_BATCH_RECEIPT_METHOD:
+        return client.read_global_mix_batch_receipt(request["requestId"])
     if method == "list-instances":
         return {"instances": client.list_instances()}
     instance = request["instanceId"]
@@ -167,14 +205,17 @@ def _dispatch(client, request, before_write, *, timed_discovery, global_inventor
 def dispatch_parameter_frame(client, frame, before_write=None):
     if len(frame) > MAX_FRAME_BYTES or not frame.endswith(b"\n"):
         return {"status": "invalid-frame"}
-    timed_discovery = getattr(client, "supports_timed_discovery", False)
-    global_inventory = getattr(client, "supports_global_inventory", False)
+    capabilities = {
+        "timed_discovery": getattr(client, "supports_timed_discovery", False),
+        "global_inventory": getattr(client, "supports_global_inventory", False),
+        "global_mix_transactions": getattr(client, "supports_global_mix_transactions", False),
+    }
     try:
-        request = _decode(frame, timed_discovery=timed_discovery, global_inventory=global_inventory)
+        request = _decode(frame, **capabilities)
     except (ValueError, RecursionError):
         return {"status": "invalid-request"}
     try:
-        return _dispatch(client, request, before_write, timed_discovery=timed_discovery, global_inventory=global_inventory)
+        return _dispatch(client, request, before_write, **capabilities)
     except SdkError as error:
         return {"status": "sdk-error", "code": error.diagnostic.code}
 

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2771
+[All entries](PROGRESS.md) · 2701–2772
+
+<a id="パラメーターパイプとmcpでglobal-mixを一括操作"></a>
+## Apply a Global Mix batch over the parameter pipe and MCP
+
+A separate process changed VST3 and CLAP together on a reference host with writes enabled. Retries and receipt lookups caused no extra writes. One Undo restored the original state bytes of both devices. The next check covers saving and reopening OSTFP. [Reference host replay instructions](../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)
 
 <a id="global-mixの一括applyとundoの再送で確定結果を返す"></a>
 ## Return committed Global Mix results on Apply and Undo retries

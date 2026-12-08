@@ -1,4 +1,7 @@
 {
+  "パラメーターパイプとMCPでGlobal Mixを一括操作": "Apply a Global Mix batch over the parameter pipe and MCP",
+  "参考ホストの再現手順": "Reference host replay instructions",
+  "書き込みを有効にした参考ホストで、別プロセスからVST3とCLAPをまとめて変更し、同じ要求の再送と確定結果の照会で追加の書き込みが発生しないことを確認した。1回のUndoで両機器の状態が元のバイト列に戻った。次はOSTFPの保存と再読込を検証する。": "A separate process changed VST3 and CLAP together on a reference host with writes enabled. Retries and receipt lookups caused no extra writes. One Undo restored the original state bytes of both devices. The next check covers saving and reopening OSTFP.",
   "Global Mixの一括ApplyとUndoの再送で確定結果を返す": "Return committed Global Mix results on Apply and Undo retries",
   "参考ホストでは、同じ接続が同一要求を再送すると確定済みの結果を返す。要求IDが同じでも内容が違えば競合を返す。権限を失った接続や別の接続には確定結果を返さない。": "The same connection can resend an identical request and recover its committed result. Different content under an existing request ID reports a conflict. The host withholds results from other connections or connections that lost access.",
   "参考ホストでGlobal Mixの一括ApplyとUndoを検証": "Verify Global Mix Apply and Undo in the reference host",

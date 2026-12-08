@@ -1563,6 +1563,14 @@ Envía una propuesta como texto a preview-global-mix-batch por el canal de pará
 
 Ejecuta python examples/sdk/tools-editing/test_global_mix_transaction.py -v. El anfitrión de referencia habilita los lotes con adaptadores síncronos capaces de capturar y restaurar el estado exacto. Tras la confirmación vuelve a validar la propuesta, aplica las modificaciones, verifica la lectura y publica una sola revisión. El cliente que inició la operación puede confirmar un único Deshacer mientras la revisión y el estado posterior coincidan.
 
-Si falla una escritura o su lectura de verificación, el anfitrión restaura los dispositivos que intentó modificar. Si la restauración es incompleta, identifica las instancias afectadas y cierra la sesión. La prueba nativa de Windows valida VST3 y CLAP al aplicar y deshacer una vez, cotejando los bytes originales. En este ejemplo las escrituras se hacen mediante llamadas locales al anfitrión. El canal y MCP ofrecen la vista previa de solo lectura. La persistencia en archivos y la programación de audio en tiempo real quedan fuera de esta prueba.
+Un fallo de escritura o de verificación posterior restaura el estado de los dispositivos que se intentaron modificar. Si la restauración es incompleta, se identifican las instancias afectadas y se cierra la sesión. Las pruebas nativas de Windows verifican Apply y un único Undo en VST3 y CLAP comparando los bytes con el estado original. La persistencia en disco y el procesamiento en tiempo real quedan pendientes.
 
 El cliente de referencia acepta un ID en Aplicar y Deshacer y permite recuperar el resultado confirmado en la misma conexión abierta. Un reintento de Aplicar debe usar los mismos bytes de la propuesta. Un reintento de Deshacer debe indicar la misma revisión esperada. Reutilizar el ID con otro contenido u operación produce un conflicto. El anfitrión revalida los permisos antes de mostrar un resultado. Se puede consultar el resultado confirmado mientras Project Sync está pendiente. Una operación revertida carece de resultado confirmado y puede reintentarse.
+
+Cuando el host de referencia habilita las transacciones por lotes y concede acceso al inventario, el canal y MCP anuncian Apply, Undo y la consulta de resultados con esquemas JSON. Apply recibe la propuesta como texto y requestId. Undo recibe projectRevision del Apply confirmado y su propio requestId. La consulta solo recibe requestId y no requiere confirmación. El host confirma cada cambio y vuelve a comprobar los permisos antes de aplicarlo. Con las dependencias opcionales de MCP, ejecuta python examples/sdk/tools-editing/check_global_mix_batch_transport.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE para reproducir el intercambio desde otro proceso.
+
+| Operation | Canal de parámetros | MCP |
+| --- | --- | --- |
+| Apply | apply-global-mix-batch | ostf_apply_global_mix_batch |
+| Undo | undo-global-mix-batch | ostf_undo_global_mix_batch |
+| Receipt | read-global-mix-batch-receipt | ostf_read_global_mix_batch_receipt |

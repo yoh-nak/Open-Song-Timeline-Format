@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2701–2771](PROGRESS-028.md) | — | Return committed Global Mix results on Apply and Undo retries |
+| [2701–2772](PROGRESS-028.md) | — | Apply a Global Mix batch over the parameter pipe and MCP |
 | [2601–2700](PROGRESS-027.md) | — | Save Core and its Tool reference in the same host revision |
 | [2501–2600](PROGRESS-026.md) | — | Replay sidechain projects from other operating systems on Linux |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |

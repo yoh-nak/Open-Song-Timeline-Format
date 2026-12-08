@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2771
+[全部记录](PROGRESS.md) · 2701–2772
+
+<a id="パラメーターパイプとmcpでglobal-mixを一括操作"></a>
+## 通过参数管道和 MCP 批量操作 Global Mix
+
+参考主机启用写入后，独立进程批量修改了 VST3 和 CLAP。重试及查询已提交结果都没有引起额外写入。一次 Undo 即恢复两个设备的原始状态字节。接下来验证 OSTFP 的保存与重新打开。 [参考主机复现步骤](../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)
 
 <a id="global-mixの一括applyとundoの再送で確定結果を返す"></a>
 ## Global Mix 批量应用和撤销重试时返回已提交结果

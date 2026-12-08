@@ -1493,6 +1493,14 @@ Use preview-global-mix-batch on the parameter pipe or ostf_preview_global_mix_ba
 
 Run python examples/sdk/tools-editing/test_global_mix_transaction.py -v. The opt-in reference host uses synchronous device adapters that can capture and restore exact state. After confirmation it rechecks the proposal, applies the changes, verifies readback and publishes one project revision. The originating client can confirm a single Undo while that revision and the captured post-edit state still match.
 
-A failed write or failed readback triggers restoration of the attempted devices. Incomplete restoration identifies the affected instances and closes the session. The Windows native fixture verifies the VST3 and CLAP Apply and one Undo against exact original state bytes. Batch mutations in this example are in-process host calls. The pipe and MCP expose the read-only preview. File persistence and realtime audio scheduling are outside this reference test.
+A failed write or failed readback triggers restoration of the attempted devices. Incomplete restoration identifies the affected instances and closes the session. The Windows native fixture verifies the VST3 and CLAP Apply and one Undo against exact original state bytes. File persistence and realtime audio scheduling are outside this reference test.
 
 The reference client accepts a request ID for Apply and Undo and can read the committed receipt on the same open connection. An Apply retry must carry identical proposal bytes. An Undo retry must carry the same expected revision. Reusing the ID for different content or a different operation reports a conflict. The host rechecks current grants before disclosing a receipt. A committed receipt is available even while Project Sync publication is pending. A rolled-back attempt has no committed receipt and can be retried.
+
+When the reference host enables batch transactions and grants inventory access, the pipe and MCP advertise Apply, Undo and receipt lookup with JSON schemas. Apply takes a proposal string and requestId. Undo takes projectRevision from the committed Apply and its own requestId. Receipt lookup takes only requestId and never asks for confirmation. The host confirms both mutations and validates the current grants again before committing. Run python examples/sdk/tools-editing/check_global_mix_batch_transport.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE with the optional MCP dependencies to replay these calls from a separate process.
+
+| Operation | Parameter pipe | MCP |
+| --- | --- | --- |
+| Apply | apply-global-mix-batch | ostf_apply_global_mix_batch |
+| Undo | undo-global-mix-batch | ostf_undo_global_mix_batch |
+| Receipt | read-global-mix-batch-receipt | ostf_read_global_mix_batch_receipt |

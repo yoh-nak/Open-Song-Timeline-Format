@@ -11,7 +11,8 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 from parameter_pipe import (
-    GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD, describe_parameter_pipe, dispatch_parameter_frame,
+    GLOBAL_BATCH_APPLY_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_BATCH_RECEIPT_METHOD,
+    GLOBAL_BATCH_UNDO_METHOD, GLOBAL_INVENTORY_METHOD, describe_parameter_pipe, dispatch_parameter_frame,
     encode_parameter_reply,
 )
 
@@ -22,6 +23,9 @@ DESCRIPTIONS = {
     "read-catalog": "Read the current authorized parameter catalog for an instance.",
     GLOBAL_INVENTORY_METHOD: "Read the authorized mix inventory at one project revision.",
     GLOBAL_BATCH_PREVIEW_METHOD: "Preview explicit parameter changes against the authorized mix snapshot.",
+    GLOBAL_BATCH_APPLY_METHOD: "Request a batch change subject to host confirmation.",
+    GLOBAL_BATCH_UNDO_METHOD: "Request Undo of the latest eligible batch subject to host confirmation.",
+    GLOBAL_BATCH_RECEIPT_METHOD: "Read a committed batch result within this connection without making an edit.",
     "read-timed-offer": "Read the current host-issued offline automation offer for an instance.",
     "preview-timed-render": "Check a timed proposal against the current host-issued block.",
     "render-timed": "Request an offline render of a host-issued block, subject to host confirmation.",
@@ -43,8 +47,8 @@ def _call_result(result):
     )
 
 
-def _tools(*, timed_discovery=False, global_inventory=False):
-    for entry in describe_parameter_pipe(timed_discovery=timed_discovery, global_inventory=global_inventory)["methods"]:
+def _tools(**capabilities):
+    for entry in describe_parameter_pipe(**capabilities)["methods"]:
         method = entry["name"]
         schema = entry["inputSchema"]
         schema["properties"].pop("method")
@@ -93,6 +97,7 @@ async def serve_parameter_mcp(client, *, run_on_host=None):
     entries = {tool.name: (method, tool) for method, tool in _tools(
         timed_discovery=getattr(client, "supports_timed_discovery", False),
         global_inventory=getattr(client, "supports_global_inventory", False),
+        global_mix_transactions=getattr(client, "supports_global_mix_transactions", False),
     )}
     server = Server("ostf-tools-parameter-reference")
     gate = asyncio.Lock()

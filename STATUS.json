@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchTransport": {
+    "status": "batch-apply-undo-and-receipt-verified-over-pipe-and-mcp-on-windows",
+    "branch": "develop",
+    "baseCommit": "68f6ea50ce45cc4a598621bc58aa52baf6aec832",
+    "source": ["examples/sdk/tools-editing/parameter_pipe.py", "examples/sdk/tools-editing/parameter_mcp.py", "examples/sdk/tools-editing/parameter_reply_schema.py", "examples/sdk/tools-editing/check_global_mix_batch_transport.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Separate JSON pipe and MCP stdio clients validated advertised reply schemas. With live Windows VST3 and CLAP, a refused Apply produced no receipt, the approved batch wrote both devices at one revision, retries caused no extra writes, and one Undo restored both original byte sequences. The replays also rejected caller-supplied confirmation, stale revisions and request ID conflicts. Twenty-one transaction and inventory unit tests and four parameter tests passed.",
+    "pending": "Batch writes remain opt-in on the reference host. OSTFP persistence, realtime scheduling, AU batch replay and independent DAW integration remain open. Formal release held.",
+    "next": "Inspect native_state_checkpoint.py and check_parameter_mcp_saved.py for a reusable atomic OSTFP checkpoint boundary. Exercise saved batch Apply, reload and exact archive Undo with both native devices."
+  },
   "toolsGlobalMixBatchReceipts": {
     "status": "connection-scoped-batch-receipts-verified-on-windows",
     "branch": "develop",

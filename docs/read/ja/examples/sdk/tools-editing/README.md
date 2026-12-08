@@ -1563,6 +1563,14 @@ python examples/sdk/tools-editing/test_global_mix_inventory.py -v を実行す�
 
 python examples/sdk/tools-editing/test_global_mix_transaction.py -v を実行します。参考ホストは、状態を正確に取得・復元できる同期型の機器アダプターで一括操作を有効にします。確認後に提案を再検証して適用し、読み戻しを照合して一つのプロジェクト改訂を公開します。その改訂と編集後の状態が一致している間は、操作した接続から1回のUndoを承認できます。
 
-書き込みまたは読み戻しが失敗した場合は、書き込みを試みた機器の状態を復元します。復元できない機器はIDを示し、セッションを閉じます。Windowsのネイティブ試験でVST3とCLAPのApplyと1回のUndoを行い、元の状態バイト列と照合します。この例で一括変更を行うのはプロセス内のホスト操作です。パイプとMCPは読み取り専用プレビューを提供します。ファイル保存とリアルタイム音声のスケジューリングは、この参考試験の対象外です。
+書き込みや読み戻しの検証に失敗した場合は、変更を試みた機器の状態を復元します。復元できない場合は、該当するインスタンスを報告してセッションを閉じます。Windowsの試験用VST3・CLAPでは、一括Applyの後に1回のUndoで元の状態バイト列に戻ることを確認しました。保存とリアルタイム音声処理は別工程です。
 
 参考クライアントはApplyとUndoで要求IDを受け付け、同じ接続で確定結果を読み取れます。Applyの再送は元の提案と同じバイト列を、Undoの再送は同じ期待改訂を指定します。同じIDで内容や操作を変えると競合になります。結果を返す前にホストが現在の権限を再確認します。Project Syncへの公開待ちでも確定結果は取得できます。ロールバックした操作には確定結果が残らず、再試行できます。
+
+参考ホストで一括操作を有効にし、一覧の参照を許可すると、パイプとMCPがApply、Undo、確定結果の照会をJSONスキーマ付きで公開します。Applyには提案の文字列とrequestIdを渡します。UndoにはApplyが確定したprojectRevisionと、Undo用のrequestIdを渡します。確定結果の照会にはrequestIdだけを使い、承認は不要です。ホストは各変更を承認し、確定前に権限を再確認します。別プロセスから再現するには、任意のMCP依存関係を入れ、python examples/sdk/tools-editing/check_global_mix_batch_transport.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。
+
+| Operation | パラメーターパイプ | MCP |
+| --- | --- | --- |
+| Apply | apply-global-mix-batch | ostf_apply_global_mix_batch |
+| Undo | undo-global-mix-batch | ostf_undo_global_mix_batch |
+| Receipt | read-global-mix-batch-receipt | ostf_read_global_mix_batch_receipt |
