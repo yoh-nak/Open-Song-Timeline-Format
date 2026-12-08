@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2701–2727](PROGRESS-028.md) | — | Tratar las copias idénticas de una herramienta como una sola al seleccionar automáticamente |
+| [2701–2728](PROGRESS-028.md) | — | Comparar copias idénticas y modificadas en la prueba del adaptador de la DAW |
 | [2601–2700](PROGRESS-027.md) | — | Guardar Core y su referencia en la misma revisión del host |
 | [2501–2600](PROGRESS-026.md) | — | Reproducir en Linux proyectos de cadena lateral de otros sistemas |
 | [2401–2500](PROGRESS-025.md) | — | Conservar una pista mono conectada a un bus estéreo al editar una Visit |

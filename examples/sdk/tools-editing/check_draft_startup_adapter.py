@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 import json
 from pathlib import Path
 import re
+from shutil import copytree
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -34,7 +35,14 @@ FIXTURE = b"from pathlib import Path\nimport sys\nPath(sys.argv[-1]).touch()\n"
 OPERATION = "edit-note-velocity"
 APPLY = "preview-apply"
 DISCOVER = "discover-and-apply"
-DISCOVERY_REFUSALS = {"discover-unavailable": ("unavailable", 0), "discover-conflict": ("conflict", 2)}
+IDENTICAL_COPIES = "discover-identical-copies"
+CHANGED_COPY = "discover-changed-copy"
+DISCOVERY_REFUSALS = {
+    "discover-unavailable": ("unavailable", 0),
+    "discover-conflict": ("conflict", 2),
+    CHANGED_COPY: ("conflict", 2),
+}
+DISCOVERY_SELECTIONS = {DISCOVER: 4, IDENTICAL_COPIES: 2}
 SCENARIOS = (*DIAGNOSTICS, APPLY)
 CONFLICTS = {"stale": "stale", "undo-conflict": "undo-stale"}
 CONFLICT_REVISIONS = {"stale": 2, "undo-conflict": 3}
@@ -74,14 +82,17 @@ def observe_case(command, root, project_name, project_bytes, scenario, host, ret
     elif diagnostic == "package-unavailable":
         executable.unlink()
     has_transaction = diagnostic != "host-feature-unavailable"
-    mode = (APPLY if scenario == DISCOVER else scenario) if accepted else APPLY if has_transaction else "unavailable"
+    mode = (APPLY if scenario in DISCOVERY_SELECTIONS else scenario) if accepted else APPLY if has_transaction else "unavailable"
     marker = root / "tool-started"
     framed = {"candidate": candidate, "reference": saved, "approval": approval,
               "interpreter": sys.executable, "fixtureArgs": ["propose", str(marker)] if accepted else [str(marker)]}
     selection = fixture_selection(OPERATION, mode, False) | {"framedTool": framed}
-    if scenario == DISCOVER and host == "adapter":
-        for location, version in (("installed", "1.1.0"), ("installed", "2.0.0"), ("shared", "1.3.0")):
-            install(root / location, version, target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
+    if scenario in DISCOVERY_SELECTIONS and host == "adapter":
+        if scenario == IDENTICAL_COPIES:
+            copytree(root / "installed", root / "shared")
+        else:
+            for location, version in (("installed", "1.1.0"), ("installed", "2.0.0"), ("shared", "1.3.0")):
+                install(root / location, version, target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
         selection["toolDiscovery"] = {"roots": [str(root / "installed"), str(root / "shared")], "target": TARGET}
         del framed["candidate"]
     if scenario in CONFLICTS:
@@ -120,7 +131,14 @@ def observe_discovery_refusal(command, root, project_name, project_bytes, scenar
     discovery.mkdir()
     roots = [discovery]
     chosen = None
-    if scenario == "discover-conflict" and explicit_choice:
+    if scenario == CHANGED_COPY:
+        manifest = install(discovery, "1.2.0", target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
+        (manifest.parent / "bin" / "tool.py").write_bytes(FIXTURE)
+        shared = root / "shared"
+        copytree(discovery, shared)
+        (shared / manifest.relative_to(discovery).parent / "settings.json").write_bytes(b'{"gain":2}')
+        roots.append(shared)
+    elif scenario == "discover-conflict" and explicit_choice:
         for location, payload in (("installed", FIXTURE), ("shared", FRAMED_FIXTURE.read_bytes())):
             manifest = install(root / location, "1.2.0",
                                target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
@@ -245,11 +263,12 @@ def check_case(project, project_bytes, output, marker, result, scenario, host, *
                sqlite=False, competitor=None, prior_revision=None):
     if output.resolve(strict=True) != output.absolute() or not output.is_dir():
         raise ValueError("expected a local case output directory")
-    if scenario == DISCOVER:
+    if scenario in DISCOVERY_SELECTIONS:
         observed = check_accepted_case(project, project_bytes, output, marker, result, APPLY, host, sqlite=sqlite)
         if host == "adapter":
             selection = result.get("discoverySelection")
-            expected = {"toolId": reference()["toolId"], "version": "1.2.0", "rootRank": 0, "candidateCount": 4}
+            expected = {"toolId": reference()["toolId"], "version": "1.2.0", "rootRank": 0,
+                        "candidateCount": DISCOVERY_SELECTIONS[scenario]}
             if selection != expected:
                 raise ValueError(f"{project.name}: unexpected Tool discovery selection {selection!r}")
             observed["discoverySelection"] = selection
@@ -325,9 +344,10 @@ def fixture_projects(conflicts):
     return {"ostf": json_bytes(core), "ostfp": ostfp}, competitors
 
 
-def case_scenarios(*, conflicts, discovery, discovery_refusals):
+def case_scenarios(*, conflicts, discovery, discovery_refusals, copies):
     return (SCENARIOS + (tuple(CONFLICTS) if conflicts else ()) + ((DISCOVER,) if discovery else ())
-            + (tuple(DISCOVERY_REFUSALS) if discovery_refusals else ()))
+            + (("discover-unavailable", "discover-conflict") if discovery_refusals else ())
+            + ((IDENTICAL_COPIES, CHANGED_COPY) if copies else ()))
 
 
 def case_sides(scenario):
@@ -339,7 +359,8 @@ def verify_retained(report, root, *, sqlite=False, restart=False):
         raise ValueError("unsupported startup report")
     projects, competitors = fixture_projects(report.get("conflictCases") is True)
     scenarios = case_scenarios(conflicts=bool(competitors), discovery=report.get("discoveryCases") is True,
-                               discovery_refusals=report.get("discoveryRefusals") is True)
+                               discovery_refusals=report.get("discoveryRefusals") is True,
+                               copies=report.get("identicalCopyCases") is True)
     matrix = [(extension, scenario) for extension in projects for scenario in scenarios]
     for row, (extension, scenario) in zip(report["cases"], matrix, strict=True):
         if (row["format"], row["case"]) != (extension, scenario):
@@ -410,6 +431,7 @@ def main():
     parser.add_argument("--require-discovery-refusals", action="store_true")
     parser.add_argument("--require-explicit-choice", action="store_true")
     parser.add_argument("--require-renewed-approval", action="store_true")
+    parser.add_argument("--require-identical-copies", action="store_true")
     parser.add_argument("--source-commit", help="Record or require the full source commit for the reference test")
     args = parser.parse_args()
     if args.source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
@@ -437,6 +459,8 @@ def main():
             parser.error("the report does not cover an explicit choice after a discovery conflict")
         if args.require_renewed_approval and report.get("renewedDiscoveryApproval") is not True:
             parser.error("the report does not cover renewed approval after an explicit choice")
+        if args.require_identical_copies and report.get("identicalCopyCases") is not True:
+            parser.error("the report does not cover identical and changed copies")
         if report.get("renewedDiscoveryApproval") is True and report.get("explicitDiscoveryChoice") is not True:
             parser.error("renewed approval evidence requires explicit choice in the report")
         if report.get("explicitDiscoveryChoice") is True and report.get("discoveryRefusals") is not True:
@@ -458,7 +482,7 @@ def main():
         parser.error("--require-renewed-approval requires --require-explicit-choice")
     projects, competitors = fixture_projects(args.require_conflicts)
     scenarios = case_scenarios(conflicts=bool(competitors), discovery=args.require_discovery,
-                               discovery_refusals=args.require_discovery_refusals)
+                               discovery_refusals=args.require_discovery_refusals, copies=args.require_identical_copies)
     if args.artifacts:
         args.artifacts.mkdir()
         args.artifacts = args.artifacts.resolve(strict=True)
@@ -505,6 +529,8 @@ def main():
         report["explicitDiscoveryChoice"] = True
     if args.require_renewed_approval:
         report["renewedDiscoveryApproval"] = True
+    if args.require_identical_copies:
+        report["identicalCopyCases"] = True
     if args.require_restart:
         report["restartAfterConflict"] = True
         if args.require_sqlite_checkpoint:

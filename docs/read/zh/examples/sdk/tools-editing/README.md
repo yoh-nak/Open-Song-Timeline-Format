@@ -1303,7 +1303,7 @@ $exports = Join-Path $run 'exports'
 $harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
 $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
   '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
-  '--require-renewed-approval')
+  '--require-renewed-approval', '--require-identical-copies')
 & $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
@@ -1325,6 +1325,8 @@ if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 将 --require-renewed-approval 与 --require-explicit-choice 一起使用，可测试授权后所选可执行文件发生变更的情况。旧授权必须返回 approval-required，保留项目且不启动工具。下一次尝试使用针对变更后软件包的授权，并使用相同的已保存引用完成编辑和撤销。
 
 在独立 DAW 中测试时，请使用 DAW 实际的描述符扫描、授权与进程启动流程，验证运行时能力协商，再使用 DAW 自身的预览、保存、重新打开和撤销。将 DAW 构建信息与事务日志随报告保留。命令测试检查报告的选择及导出结果。平台安装程序与发布者身份需要另行验证。
+
+添加 --require-identical-copies 可比较两个相同的安装包与仅低优先级软件包发生变化的一对安装包。相同软件包应选择优先根目录并完成编辑。内容存在差异的一对应报告 conflict，并保留项目、保存的引用和撤销记录。
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 在搜索根目录中暂存并发布工具

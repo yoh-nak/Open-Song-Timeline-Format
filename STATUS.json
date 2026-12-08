@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftAdapterCopyEvidence": {
+    "status": "draft-adapter-identical-copy-and-changed-copy-evidence-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "589beb2cde88d72af5a888914d35d425023ec381",
+    "source": ["examples/sdk/tools-editing/check_draft_startup_adapter.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Twenty-six cases passed on Windows and replayed offline. For standalone Core and OSTFP, the adapter started the preferred copy and completed the edit and Undo when two packages were identical. Adding a settings file only to the lower-ranked copy caused a conflict, with no launch or project change.",
+    "pending": "Hosted results and third-party DAW execution remain pending. Formal release held.",
+    "next": "Evaluate the remaining installation and host conformance evidence against the current discovery draft."
+  },
   "toolsDiscoveryDraftDuplicateCopies": {
     "status": "draft-identical-tool-copies-collapse-during-selection-on-windows",
     "branch": "develop",

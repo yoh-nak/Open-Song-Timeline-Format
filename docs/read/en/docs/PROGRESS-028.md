@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2727
+[All entries](PROGRESS.md) · 2701–2728
+
+<a id="外部dawアダプター試験で同一コピーと変更コピーを比較"></a>
+## Compare identical and changed Tool copies in the DAW adapter test
+
+When two locations have the same package, the test launches from the preferred search root and checks edit, reopen and Undo. If only the package in the lower-ranked root changes, the test checks that discovery reports a conflict and withholds launch.
 
 <a id="内容が同じtoolの複製を自動選択で一つとして扱う"></a>
 ## Treat identical Tool copies as one for automatic selection

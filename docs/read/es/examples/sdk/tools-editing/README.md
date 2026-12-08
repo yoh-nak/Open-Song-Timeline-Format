@@ -1303,7 +1303,7 @@ $exports = Join-Path $run 'exports'
 $harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
 $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
   '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
-  '--require-renewed-approval')
+  '--require-renewed-approval', '--require-identical-copies')
 & $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
@@ -1325,6 +1325,8 @@ Añada --require-explicit-choice junto con --require-discovery-refusals para res
 Añada --require-renewed-approval junto con --require-explicit-choice para modificar el ejecutable seleccionado después de autorizarlo. La autorización anterior debe devolver approval-required, conservar el proyecto y dejar la herramienta sin iniciar. El siguiente intento usa una autorización para el paquete modificado y debe completar la edición y la acción de deshacer con la misma referencia guardada.
 
 Para una prueba en una DAW independiente, ejecute su búsqueda real de descriptores, la autorización y el inicio del proceso. Compruebe el acuerdo de capacidades en ejecución y use las funciones de vista previa, guardado, reapertura y deshacer de la DAW. Conserve la versión exacta y el registro de transacciones de la DAW con el informe. El comando de prueba comprueba la selección declarada y los resultados exportados. Los instaladores del sistema y la identidad del editor requieren pruebas propias.
+
+Añada --require-identical-copies para comparar dos instalaciones idénticas con un par en el que solo cambió el paquete de menor prioridad. El par idéntico debe elegir la raíz prioritaria y completar la edición. El par modificado debe devolver conflict y conservar el proyecto, la referencia guardada y la pila de deshacer.
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### Preparar y publicar una herramienta en una raíz de búsqueda

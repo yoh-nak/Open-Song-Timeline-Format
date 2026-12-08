@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2727
+[Todos los registros](PROGRESS.md) · 2701–2728
+
+<a id="外部dawアダプター試験で同一コピーと変更コピーを比較"></a>
+## Comparar copias idénticas y modificadas en la prueba del adaptador de la DAW
+
+Cuando dos ubicaciones contienen el mismo paquete, la prueba inicia el proceso desde la raíz prioritaria y comprueba la edición, la reapertura y deshacer. Si solo cambia el paquete de menor prioridad, la prueba comprueba que la búsqueda informa de un conflicto y no inicia la herramienta.
 
 <a id="内容が同じtoolの複製を自動選択で一つとして扱う"></a>
 ## Tratar las copias idénticas de una herramienta como una sola al seleccionar automáticamente

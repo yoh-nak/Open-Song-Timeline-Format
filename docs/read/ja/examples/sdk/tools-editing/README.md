@@ -1303,7 +1303,7 @@ $exports = Join-Path $run 'exports'
 $harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
 $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
   '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
-  '--require-renewed-approval')
+  '--require-renewed-approval', '--require-identical-copies')
 & $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
@@ -1325,6 +1325,8 @@ if ($LASTEXITCODE) { throw 'Reference evidence verification failed' }
 --require-explicit-choice と --require-renewed-approval を指定し、許可後に選択済みの実行ファイルを変更するケースを検証します。元の許可では approval-required を返し、起動を見送ってプロジェクトを保持します。次の試行では変更後の配布物に対する許可を使い、同じ保存済み参照で編集とUndoを完了できることを確認します。
 
 第三者DAWで検証する場合は、DAW自身の記述子スキャン・起動許可・プロセス起動を行い、実行時に能力を合意できるか確認します。その上でDAW自身のプレビュー・保存・再読込・Undoを使い、DAWのビルド情報とトランザクション記録を報告書と一緒に残します。コマンド試験では報告された選択と書き出し結果を照合します。OS用インストーラーと配布元の本人性は、それぞれ別の検証が必要です。
+
+--require-identical-copies を追加すると、2か所の同一配布物と、優先順位の低い方だけを変更した場合を比較できます。同一なら優先する検索先を選び、編集を完了します。内容が異なる場合は conflict を返し、プロジェクト、保存済み参照、Undoを保持します。
 
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 検索先でToolを準備して公開する

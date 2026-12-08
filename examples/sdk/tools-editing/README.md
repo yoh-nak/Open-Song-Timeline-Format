@@ -1246,7 +1246,7 @@ $exports = Join-Path $run 'exports'
 $harness = 'examples/sdk/tools-editing/check_draft_startup_adapter.py'
 $checks = @('--require-sqlite-checkpoint', '--require-conflicts', '--require-restart',
   '--require-discovery', '--require-discovery-refusals', '--require-explicit-choice',
-  '--require-renewed-approval')
+  '--require-renewed-approval', '--require-identical-copies')
 & $python $harness --host-adapter $python --adapter-script examples/sdk/tools-editing/host-framed-adapter.py `
   --host-build 'Python SQLite reference adapter (fixture)' --adapter-arg=--sqlite `
   --source-commit $repoCommit --evidence $report --artifacts $exports @checks
@@ -1268,6 +1268,8 @@ Add --require-explicit-choice with --require-discovery-refusals to resolve a con
 Add --require-renewed-approval with --require-explicit-choice to change the selected executable after approval. The old approval must yield approval-required without launching the Tool or changing the project. The next attempt uses approval for the changed package and must complete the edit and Undo with the same saved reference.
 
 For an independent DAW run, exercise the DAW's actual descriptor scan, approval and process launch, verify its live capability agreement, then use the DAW's own preview, Save, reopen and Undo. Retain the DAW's build identity and transaction log with the report. The command fixture checks the reported selection and exported results. Platform installers and publisher identity require separate evidence.
+
+Add --require-identical-copies to compare two identical installations against a pair where only the lower-ranked package has changed. The identical pair must select the preferred root and complete the edit. The changed pair must report conflict and leave the project, saved reference and Undo untouched.
 
 ### Stage and publish a Tool in a discovery root
 
