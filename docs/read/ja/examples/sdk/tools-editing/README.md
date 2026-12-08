@@ -1240,11 +1240,20 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### フレーム付き標準入出力でToolを初期化する
 
+2つの参考ホストの試験を実行する前にTypeScript SDKをビルドする。
+
 python examples/sdk/tools-editing/test_draft_stdio.py -v を実行する。試験ホストは保存参照を解決したあと、一時パッケージの独立したPython Toolを明示的に起動する。初期化の応答ID、接続版、選択したToolの識別情報、実行時の能力、設定スキーマを照合する。試験用Toolはヘッダーと本体を複数回に分けて送り、不正フレームと応答期限も検証する。
 
 初期化後、ホストはSDKの要求バイト列と保存設定をベロシティの提案要求に埋め込む。既存のEditing Profileホストで、単体CoreとOSTFPのプレビュー取消、適用、再読込、Undoを確認する。提案辞退や誤った応答IDでは、プロジェクトとUndo履歴が保持される。
 
 試験は同じToolと保存参照をPythonとJavaScriptの参考ホストに渡す。それぞれが独立したフレーム処理で試験用プロセスを起動する。両形式でSDK要求と提案のバイト列、編集後のスコアと保持されるパッケージ内ファイル、プロジェクトとUndoの結果を照合する。
+
+<a id="preserve-an-unresolved-tool-reference-during-a-project-save"></a>
+### プロジェクトを保存しても未解決のTool参照を保持する
+
+TypeScript SDKをビルドしたあと、python examples/sdk/tools-editing/test_saved_reference_persistence.py -v を実行する。単体CoreとOSTFPのタイトル編集を保存し、試験用の参照ファイルとともに別フォルダで再読込する。Toolが未導入または非互換でも、両SDKの編集で設定や未知の項目を含む参照のバイト列が保持される。
+
+試験用OSTFPでは任意の不透明なメタデータ文書にも参照を保持できる。両方の刊行版リーダーは文書原本を返す。両方の候補版タイトルライターはそのパッケージの保存を拒否し、原本のバイト列を保持する。パッケージ文書の役割と書き込み契約は草案の採択時に決める。
 
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する

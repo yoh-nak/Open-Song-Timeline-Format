@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2696
+[Todos los registros](PROGRESS.md) · 2601–2697
+
+<a id="toolが未導入の状態で別の編集を保存"></a>
+## Guardar otra edición del proyecto mientras la herramienta no está disponible
+
+Ambos SDK editaron el título de Core independiente y OSTFP, abrieron el resultado en otro directorio y comprobaron que el JSON adjunto de prueba conservaba exactamente los bytes de la referencia y los ajustes. Cuando la referencia de prueba se incluyó dentro de un OSTFP, ambos SDK pudieron leerla, pero sus rutas de escritura existentes rechazaron el guardado y conservaron el original.
 
 <a id="同じtoolの標準入出力を2つの参考ホストで照合"></a>
 ## Comparar una herramienta por entrada y salida estándar en dos hosts de referencia

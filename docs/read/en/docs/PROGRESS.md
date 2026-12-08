@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2601–2696](PROGRESS-027.md) | — | Compare a Tool over standard input and output in two reference hosts |
+| [2601–2697](PROGRESS-027.md) | — | Save a separate project edit while the Tool is unavailable |
 | [2501–2600](PROGRESS-026.md) | — | Replay sidechain projects from other operating systems on Linux |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |
 | [2301–2400](PROGRESS-024.md) | — | Save a sidechain connection gain through the SDK |

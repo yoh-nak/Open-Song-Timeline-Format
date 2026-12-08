@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftReferencePersistence": {
+    "status": "adjacent-reference-preservation-and-opaque-write-boundary-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "d9c0b39c45471276f5e65c47d9ad43f28cf160b3",
+    "source": [
+      "examples/sdk/tools-editing/test_saved_reference_persistence.py",
+      "examples/sdk/tools-editing/reference-project-writer.mjs",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "After building the TypeScript SDK, seven framed transport test methods and two persistence methods passed on Windows. Four title-save cases covered Python and TypeScript SDKs with standalone Core and OSTFP, reopening in another directory, absent and incompatible Tools, and exact adjacent reference bytes including unknown settings. Both edition readers read an opaque embedded metadata fixture exactly. Both candidate writers returned SDK.UNSUPPORTED_FORMAT and kept the opaque package byte-identical.",
+    "documentation": "Four-language guide describes the adjacent reference test and the embedded write limitation.",
+    "pending": "Hosted results for the corrected job order and an adopted OSTFP Tool reference role and write contract remain pending. Draft only. Formal release held.",
+    "next": "Verify the hosted save and two-host framed checks after the SDK build, then use the opaque-write evidence to evaluate a dedicated draft companion contract."
+  },
   "toolsDiscoveryDraftTwoFramedHosts": {
     "status": "draft-cross-host-framed-note-velocity-results-match-on-windows",
     "branch": "develop",
@@ -9,7 +23,7 @@
     ],
     "verification": "Seven Windows test methods passed, including eight Python and JavaScript paired cases over their independent framed connections to the same temporary Tool. The cases compared exact SDK request and proposal bytes, preview cancellation, applied scores, untouched OSTFP members, reload and byte-identical Undo, decline and wrong response ID. The existing 66 paired cases and retained evidence replay, API index and 616 reader pages passed.",
     "documentation": "Four-language reference example and API links describe the two-host comparison.",
-    "pending": "Hosted results, platform-native installer and local launch authorization, and saving the Tool reference with a project remain pending. Draft only. Formal release held.",
+    "pending": "Run 48119174405 failed its Windows and Ubuntu framed step because it ran before the TypeScript SDK build. The job order was corrected and the sequence passed locally. macOS was queued. Platform-native installation and local launch authorization remain pending. Draft only. Formal release held.",
     "next": "Verify preservation of the saved Tool reference and settings through a project save and reopen when no compatible package is available."
   },
   "toolsDiscoveryDraftStdioEditing": {

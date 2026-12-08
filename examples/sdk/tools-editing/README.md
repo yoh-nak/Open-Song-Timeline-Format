@@ -1185,11 +1185,19 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 ### Initialize a Tool over draft framed stdio
 
+Build the TypeScript SDK before running the two-host test.
+
 Run python examples/sdk/tools-editing/test_draft_stdio.py -v. The host test resolves a saved reference, then explicitly starts an independent Python Tool fixture from a temporary package. It checks the initialization response ID, transport version, selected identity, runtime capabilities and settings schemas. The fixture sends its header and body in multiple writes. The test also covers invalid frames and a time limit.
 
 After initialization, the host embeds the exact SDK request bytes and the saved settings in a velocity proposal request. The existing Editing Profile host verifies preview cancellation, Apply, reopen and Undo for standalone Core and OSTFP. A decline or a response with the wrong ID preserves the project and Undo history.
 
 The test sends the same resolved Tool and saved reference to the Python and JavaScript reference hosts. Each host implements framing independently and starts its own fixture process. The comparison checks identical SDK request and proposal bytes, the resulting score and retained package members, and the same project and Undo outcomes for both formats.
+
+### Preserve an unresolved Tool reference during a project save
+
+Run python examples/sdk/tools-editing/test_saved_reference_persistence.py -v after building the TypeScript SDK. The fixture saves a title edit in standalone Core and OSTFP and reopens the result in another directory with a fixture reference file. Both SDKs preserve the reference bytes, including settings and unknown fields, when the Tool is absent or incompatible.
+
+An optional opaque metadata document inside an OSTFP can also hold the reference in a test fixture. Both edition readers return the original document. Both candidate title writers refuse that package and preserve the original bytes. The draft still needs an adopted package document role and write contract.
 
 ### Check the adapter command with the reference host
 

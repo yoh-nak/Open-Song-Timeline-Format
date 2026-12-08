@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2696
+[All entries](PROGRESS.md) · 2601–2697
+
+<a id="toolが未導入の状態で別の編集を保存"></a>
+## Save a separate project edit while the Tool is unavailable
+
+Both SDKs edited the title in standalone Core and OSTFP, reopened the result in another directory and verified that the adjacent test JSON retained the Tool reference and settings byte for byte. When the test placed the reference inside an OSTFP, both SDKs could read it, but their existing write paths refused the save and preserved the original.
 
 <a id="同じtoolの標準入出力を2つの参考ホストで照合"></a>
 ## Compare a Tool over standard input and output in two reference hosts

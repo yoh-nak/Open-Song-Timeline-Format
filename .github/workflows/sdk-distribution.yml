@@ -37,12 +37,14 @@ jobs:
         run: python examples/sdk/tools-editing/test_scan_discovery_layout.py -v
       - name: Resolve saved Tool references with the draft rules
         run: python examples/sdk/tools-editing/test_select_discovered_tool.py -v
-      - name: Compare Python and JavaScript Editing Profile transactions over draft framed stdio
-        run: python examples/sdk/tools-editing/test_draft_stdio.py -v
       - name: Build the TypeScript host dependency
         run: |
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm run build --prefix sdk/typescript
+      - name: Compare Python and JavaScript Editing Profile transactions over draft framed stdio
+        run: python examples/sdk/tools-editing/test_draft_stdio.py -v
+      - name: Check preservation of unresolved draft Tool references during project save
+        run: python examples/sdk/tools-editing/test_saved_reference_persistence.py -v
       - name: Verify prelaunch refusals, live capability changes and compatible narrowing
         run: python examples/sdk/tools-editing/test_advertised_host_gate.py
       - name: Capture Editing Profile previews, Apply and Undo

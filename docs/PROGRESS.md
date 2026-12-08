@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Toolが未導入の状態で別の編集を保存
+
+単体CoreとOSTFPのタイトルを編集して別フォルダで再読込し、試験用の隣接JSONにあるTool参照と設定がバイト単位で残ることを両SDKで照合した。OSTFPに参考文書を埋め込む試験では、両SDKのリーダーで読み取れたが、既存の書き込み経路は保存を拒否し、原本を保持した。
+
 ## 同じToolの標準入出力を2つの参考ホストで照合
 
 PythonとJavaScriptの参考ホストが、同じ一時パッケージのToolにそれぞれ接続する。単体CoreとOSTFPで、要求と提案の内容、プレビュー、保存とUndo、辞退と応答ID不一致の結果を照合した。

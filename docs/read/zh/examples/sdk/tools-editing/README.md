@@ -1240,11 +1240,20 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### 通过草案的带帧标准输入输出初始化工具
 
+运行双宿主测试前，请先构建 TypeScript SDK。
+
 运行 python examples/sdk/tools-editing/test_draft_stdio.py -v。测试宿主解析已保存的引用，再从临时包显式启动独立 Python 工具。它核对初始化响应 ID、传输版本、所选工具标识、运行时能力和设置模式。测试工具分多次写入帧头和正文，测试也覆盖无效帧和超时。
 
 初始化后，宿主把 SDK 请求的原始字节和已保存设置放入力度提案请求。现有 Editing Profile 宿主验证独立 Core 与 OSTFP 的取消预览、应用、重新打开和撤销。工具拒绝提案或返回错误的响应 ID 时，项目及撤销历史保持原样。
 
 测试将同一工具和已保存引用交给 Python 与 JavaScript 参考宿主。每个宿主独立处理帧并启动自己的测试进程。测试在两种格式中核对 SDK 请求和提案的字节、编辑后的乐曲数据与保留的包成员，以及项目和撤销结果。
+
+<a id="preserve-an-unresolved-tool-reference-during-a-project-save"></a>
+### 保存项目时保留未解析的工具引用
+
+构建 TypeScript SDK 后，运行 python examples/sdk/tools-editing/test_saved_reference_persistence.py -v。测试保存独立 Core 和 OSTFP 的标题编辑，再使用测试引用文件在另一个目录重新打开结果。工具缺失或不兼容时，两个 SDK 的编辑都保留引用的原始字节，包括设置及未知字段。
+
+测试 OSTFP 可用可选的不透明元数据文档保存引用。两个正式版读取器都会返回原始文档。两个候选版标题写入器都拒绝保存该包，并保留原始字节。草案仍须确定包文档的角色和写入契约。
 
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
