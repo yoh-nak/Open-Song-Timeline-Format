@@ -4072,6 +4072,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 Ejecuta `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark -V` para ver los tiempos. El host de referencia compara el Float32 estéreo con la llamada directa a C++ con una señal de control mono, a 48 kHz y 256 fotogramas por bloque. Tras el calentamiento mide 20 000 bloques por ruta y muestra la mediana, p95, p99, el máximo y el número que supera el periodo de 5,33 ms. Los resultados corresponden al host de referencia en la máquina de prueba.
 
+Para 44,1 kHz y 64 fotogramas, ejecuta `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark_44100 -V`. Para elegir otra configuración, pasa `--sidechain-benchmark RATE_HZ BLOCK_FRAMES` al host de referencia después de la ruta del módulo. Ambas rutas usan la misma frecuencia y tamaño de bloque.
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

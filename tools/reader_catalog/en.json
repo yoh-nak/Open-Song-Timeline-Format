@@ -1,4 +1,6 @@
 {
+  "短いブロックでもサイドチェインを比較する": "Compare sidechain processing with shorter blocks",
+  "サンプルレートとブロックサイズを指定できるようにし、44.1 kHz・64フレームでCLAPとC++の出力を照合する。": "Allow the sample rate and block size to be set and compare the CLAP and C++ output at 44.1 kHz with 64-frame blocks.",
   "CLAP経由とC++直接呼び出しのサイドチェインを測る": "Measure CLAP and direct C++ sidechain processing",
   "同じ音声と検出信号を使い、サイドチェイン出力を照合してから1ブロックの処理時間を比較する。": "Check both outputs with the same audio and key signal, then compare per-block processing times.",
   "Python APIのサンプルリンクを再生成する": "Regenerate the Python API example link",

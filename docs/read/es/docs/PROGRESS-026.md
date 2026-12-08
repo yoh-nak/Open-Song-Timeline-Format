@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2591
+[Todos los registros](PROGRESS.md) · 2501–2592
+
+<a id="短いブロックでもサイドチェインを比較する"></a>
+## Comparar el procesamiento de la cadena lateral con bloques cortos
+
+Permite elegir la frecuencia y el tamaño de bloque y compara los resultados de CLAP y C++ a 44,1 kHz con bloques de 64 fotogramas.
 
 <a id="clap経由とc直接呼び出しのサイドチェインを測る"></a>
 ## Medir el procesamiento de la cadena lateral en CLAP y C++ directo

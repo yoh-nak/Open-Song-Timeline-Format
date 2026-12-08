@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 短いブロックでもサイドチェインを比較する
+
+サンプルレートとブロックサイズを指定できるようにし、44.1 kHz・64フレームでCLAPとC++の出力を照合する。
+
 ## CLAP経由とC++直接呼び出しのサイドチェインを測る
 
 同じ音声と検出信号を使い、サイドチェイン出力を照合してから1ブロックの処理時間を比較する。

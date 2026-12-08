@@ -3925,6 +3925,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 Use `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark -V` to print the callback measurements. The reference host compares stereo Float32 output against direct C++ with a mono key at 48 kHz and 256 frames per block. After warm-up it takes 20,000 readings per path and prints median, p95, p99, maximum and the number above the 5.33 ms block period. These are observations from the reference host on the machine that ran the test.
 
+For 44.1 kHz and 64 frames, run `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark_44100 -V`. To choose another block configuration, pass `--sidechain-benchmark RATE_HZ BLOCK_FRAMES` to the reference host after the module path. The output compares the same configured sample rate and block size on both paths.
+
 <a id="clap-sidechain-controls"></a>
 
 ### Automate and save the sidechain settings

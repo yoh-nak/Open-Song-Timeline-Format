@@ -4072,6 +4072,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark -V` でコールバックの計測結果を表示できます。参照ホストは48 kHz・256フレームのステレオFloat32を使い、モノの検出信号で処理した出力をC++直接呼び出しと比較します。ウォームアップ後に各経路を20,000回測り、中央値、p95、p99、最大値と、1ブロックの約5.33 msを超えた回数を表示します。値は試験機上の参照ホストでの実測です。
 
+44.1 kHz・64フレームは `ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain_benchmark_44100 -V` で確認できます。別の条件では、参照ホストにモジュールのパスと `--sidechain-benchmark RATE_HZ BLOCK_FRAMES` を渡します。両経路で同じサンプルレートとブロックサイズを使います。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

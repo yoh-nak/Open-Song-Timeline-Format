@@ -89,6 +89,9 @@ if(BUILD_TESTING)
     add_test(NAME portable_dsp_clap_sidechain_benchmark
         COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_sidechain_clap> --sidechain-benchmark)
     set_tests_properties(portable_dsp_clap_sidechain_benchmark PROPERTIES TIMEOUT 30)
+    add_test(NAME portable_dsp_clap_sidechain_benchmark_44100
+        COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_sidechain_clap> --sidechain-benchmark 44100 64)
+    set_tests_properties(portable_dsp_clap_sidechain_benchmark_44100 PROPERTIES TIMEOUT 30)
     add_test(NAME portable_dsp_clap_sine_host COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_sine_clap> --sine)
     set_tests_properties(portable_dsp_clap_sine_host PROPERTIES TIMEOUT 30)
     add_test(NAME portable_dsp_clap_sine_poly_host

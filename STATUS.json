@@ -1,4 +1,14 @@
 {
+  "portableDspClapSidechainSmallBlockTiming": {
+    "status": "sidechain-callback-timing-at-two-rates-and-block-sizes-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a41869cf9a6d0d76c08ac4c12cdfcf11db3856a7",
+    "source": ["sdk/portable-dsp/examples/clap/host_test.cpp", "sdk/portable-dsp/examples/clap/CMakeLists.txt", "sdk/portable-dsp/README.md"],
+    "verification": "The Windows Release host matched direct stereo Float32 output at 48 kHz and 256 frames, and at 44.1 kHz and 64 frames. At 44.1 kHz the direct and CLAP medians were 3.8 and 3.9 microseconds, and each exceeded the approximately 1.45 ms block period 7 times in 20000 measurements. At 48 kHz both medians were 15.2 microseconds. Four focused CTest cases passed. Invalid frame count and sample rate text failed before module loading.",
+    "priorCI": "Run 48008392567 completed successfully, including all three SDK distribution jobs. Run 48010112067 was in progress when checked.",
+    "pending": "Hosted checks for this change and production DAW pacing and deadline measurements remain pending. Formal release held.",
+    "next": "Measure the sidechain callback with scheduled threshold and ratio automation and compare the applied per-frame curve with the equivalent direct C++ event sequence."
+  },
   "portableDspClapSidechainTiming": {
     "status": "clap-and-direct-sidechain-callback-timing-observed-on-windows",
     "branch": "develop",

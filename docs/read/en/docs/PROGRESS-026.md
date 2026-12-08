@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2591
+[All entries](PROGRESS.md) · 2501–2592
+
+<a id="短いブロックでもサイドチェインを比較する"></a>
+## Compare sidechain processing with shorter blocks
+
+Allow the sample rate and block size to be set and compare the CLAP and C++ output at 44.1 kHz with 64-frame blocks.
 
 <a id="clap経由とc直接呼び出しのサイドチェインを測る"></a>
 ## Measure CLAP and direct C++ sidechain processing
