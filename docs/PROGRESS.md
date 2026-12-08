@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部接続からエフェクトチェーンを照会
+
+パイプとMCPから、指定した改訂で参照権限のあるエフェクトを順番に取得できる。別の改訂を指定すると古い要求として拒否される。参考ホストはチェーンの変更操作を公開していない。
+
 ## 再読込の途中で新しいOSTFPが保存された場合を検証
 
 VST3とCLAPの復元中に別の接続が新しい改訂を保存すると、参考ホストは処理中の復元を両機器で取り消した。途中の改訂はProject Syncに通知せず、新しい保存済みOSTFPを維持した。

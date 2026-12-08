@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixEffectChainRead": {
+    "status": "scoped-effect-chain-reply-and-read-only-discovery-verified",
+    "branch": "develop",
+    "baseCommit": "20c63c88438b4b6363393906cb2f9342739679a0",
+    "source": ["examples/sdk/tools-editing/effect-chain-reply.schema.json", "examples/sdk/tools-editing/plugin_parameter_host.py", "examples/sdk/tools-editing/parameter_pipe.py", "examples/sdk/tools-editing/parameter_mcp.py", "examples/sdk/tools-editing/check_global_mix_batch_transport.py", "examples/sdk/tools-editing/test_global_mix_inventory.py"],
+    "verification": "The Windows fixture advertised one revision-bound effect-chain read to pipe and MCP clients with the same reply schema. It exposed only authorized effects, kept order and bypass, rejected stale revisions, and advertised zero topology writes. The 26 unit tests included instrument filtering, ordering two effects, empty visible chains, hidden or absent tracks, invalid revisions and session closure. The saved and in-memory native VST3 and CLAP wire replays passed.",
+    "pending": "No Effect Chain Management writes or plug-in-factory discovery are implemented. AU, independent DAW integration and formal release remain open.",
+    "next": "Define and validate a revision-bound reorder proposal as the first topology operation. Use the complete host-side chain and stable IDs, with explicit authorization and a host adapter before advertising writes."
+  },
   "toolsGlobalMixBatchReloadRace": {
     "status": "superseded-native-reload-rolled-back-without-project-sync-publication",
     "branch": "develop",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2779
+[Todos los registros](PROGRESS.md) · 2701–2780
+
+<a id="外部接続からエフェクトチェーンを照会"></a>
+## Leer la cadena de efectos desde una conexión externa
+
+El canal y MCP devuelven en orden los efectos autorizados para la revisión indicada. Se rechaza una revisión distinta como obsoleta. El host de referencia no ofrece operaciones de edición de la cadena.
 
 <a id="再読込の途中で新しいostfpが保存された場合を検証"></a>
 ## Verificar un guardado OSTFP más reciente durante la recarga

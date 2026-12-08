@@ -12,7 +12,7 @@ from check_parameter_pipe import check_descriptor, prepare_native_inventory_capt
 from immediate_parameter_replay import check_catalog_binding
 from ostf_sdk import parse_draft_global_mix_inventory
 from parameter_mcp import serve_parameter_mcp
-from parameter_pipe import GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD
+from parameter_pipe import EFFECT_CHAIN_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 MODES = ("editor", "restricted", "mixed-grants", "manual-during-approval", "revoke-during-approval")
@@ -125,6 +125,7 @@ async def check_client(process, mode):
     if mode in INVENTORY_MODES:
         expected_tools.add("ostf_" + INVENTORY_CALL)
         expected_tools.add("ostf_" + GLOBAL_BATCH_PREVIEW_METHOD.replace("-", "_"))
+        expected_tools.add("ostf_" + EFFECT_CHAIN_METHOD.replace("-", "_"))
     assert set(tools) == expected_tools
     apply = tools["ostf_apply_change"]
     assert not apply["annotations"]["readOnlyHint"]

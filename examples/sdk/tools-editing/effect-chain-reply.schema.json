@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Draft scoped effect-chain reply",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "chain"],
+      "properties": {
+        "status": {"const": "ok"},
+        "chain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["projectId", "projectRevision", "trackId", "visibility", "effects", "supportedOperations"],
+          "properties": {
+            "projectId": {"$ref": "#/$defs/id"},
+            "projectRevision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+            "trackId": {"$ref": "#/$defs/id"},
+            "visibility": {"const": "authorized"},
+            "effects": {"type": "array", "items": {"$ref": "#/$defs/effect"}},
+            "supportedOperations": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"enum": ["insert", "remove", "reorder", "set-bypass", "apply-preset", "restore-state"]}
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["denied", "stale", "unsupported", "inventory-unavailable", "invalid-request", "response-too-large"]}
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "code"],
+      "properties": {
+        "status": {"const": "sdk-error"},
+        "code": {"$ref": "#/$defs/id"}
+      }
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["instanceId", "format", "pluginId", "bypass"],
+      "properties": {
+        "instanceId": {"$ref": "#/$defs/id"},
+        "format": {"$ref": "#/$defs/id"},
+        "pluginId": {"$ref": "#/$defs/id"},
+        "bypass": {"type": "boolean"}
+      }
+    }
+  }
+}

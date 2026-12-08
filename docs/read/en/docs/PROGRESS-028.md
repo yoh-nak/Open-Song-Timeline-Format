@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2779
+[All entries](PROGRESS.md) · 2701–2780
+
+<a id="外部接続からエフェクトチェーンを照会"></a>
+## Read the effect chain from an external connection
+
+The pipe and MCP return authorized effects in order at the requested revision. A request for a different revision is rejected as stale. The reference host offers no chain editing operations.
 
 <a id="再読込の途中で新しいostfpが保存された場合を検証"></a>
 ## Verify a newer OSTFP save during reload

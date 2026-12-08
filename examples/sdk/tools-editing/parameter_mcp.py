@@ -11,7 +11,7 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 from parameter_pipe import (
-    GLOBAL_BATCH_APPLY_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_BATCH_RECEIPT_METHOD,
+    EFFECT_CHAIN_METHOD, GLOBAL_BATCH_APPLY_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_BATCH_RECEIPT_METHOD,
     GLOBAL_BATCH_UNDO_METHOD, GLOBAL_INVENTORY_METHOD, describe_parameter_pipe, dispatch_parameter_frame,
     encode_parameter_reply,
 )
@@ -22,6 +22,7 @@ DESCRIPTIONS = {
     "list-instances": "List the plug-in instances visible to this connection.",
     "read-catalog": "Read the current authorized parameter catalog for an instance.",
     GLOBAL_INVENTORY_METHOD: "Read the authorized mix inventory at one project revision.",
+    EFFECT_CHAIN_METHOD: "Read the authorized effects on a track and its supported chain operations.",
     GLOBAL_BATCH_PREVIEW_METHOD: "Preview explicit parameter changes against the authorized mix snapshot.",
     GLOBAL_BATCH_APPLY_METHOD: "Request a batch change subject to host confirmation.",
     GLOBAL_BATCH_UNDO_METHOD: "Request Undo of the latest eligible batch subject to host confirmation.",

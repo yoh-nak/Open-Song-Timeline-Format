@@ -6,7 +6,7 @@ from ostf_sdk import MAX_SAFE_INTEGER, SdkError
 from ostf_sdk._tool_global_batch import _BATCH_OPERATION, _BATCH_TARGET
 
 from parameter_reply_schema import (
-    global_batch_preview_output_schema, global_batch_transaction_output_schema,
+    effect_chain_output_schema, global_batch_preview_output_schema, global_batch_transaction_output_schema,
     global_inventory_output_schema, parameter_output_schemas,
 )
 from plugin_parameter_host import TARGET, TYPED_OPERATION
@@ -34,11 +34,15 @@ TIMED_FIELDS = {
 }
 BYTE_RANGE_FIELDS = {"byteOffset", "byteLength"}
 GLOBAL_INVENTORY_METHOD = "read-global-plugin-inventory"
+EFFECT_CHAIN_METHOD = "read-effect-chain"
 GLOBAL_BATCH_PREVIEW_METHOD = "preview-global-mix-batch"
 GLOBAL_BATCH_APPLY_METHOD = "apply-global-mix-batch"
 GLOBAL_BATCH_UNDO_METHOD = "undo-global-mix-batch"
 GLOBAL_BATCH_RECEIPT_METHOD = "read-global-mix-batch-receipt"
-GLOBAL_FIELDS = {GLOBAL_INVENTORY_METHOD: set(), GLOBAL_BATCH_PREVIEW_METHOD: {"proposal"}}
+GLOBAL_FIELDS = {
+    GLOBAL_INVENTORY_METHOD: set(), GLOBAL_BATCH_PREVIEW_METHOD: {"proposal"},
+    EFFECT_CHAIN_METHOD: {"trackId", "projectRevision"},
+}
 GLOBAL_TRANSACTION_FIELDS = {
     GLOBAL_BATCH_APPLY_METHOD: {"proposal", "requestId"},
     GLOBAL_BATCH_UNDO_METHOD: {"requestId", "projectRevision"},
@@ -57,6 +61,7 @@ def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False, gl
     output_schemas = parameter_output_schemas()
     if global_inventory:
         output_schemas[GLOBAL_INVENTORY_METHOD] = global_inventory_output_schema()
+        output_schemas[EFFECT_CHAIN_METHOD] = effect_chain_output_schema()
         output_schemas[GLOBAL_BATCH_PREVIEW_METHOD] = global_batch_preview_output_schema()
         if global_mix_transactions:
             fields_by_method.update(GLOBAL_TRANSACTION_FIELDS)
@@ -69,7 +74,7 @@ def describe_parameter_pipe(*, timed_discovery=False, global_inventory=False, gl
         properties = {"method": {"const": method}}
         for field in sorted(fields):
             properties[field] = {"type": "string", "minLength": 1}
-        if method == GLOBAL_BATCH_UNDO_METHOD:
+        if method in {GLOBAL_BATCH_UNDO_METHOD, EFFECT_CHAIN_METHOD}:
             properties["projectRevision"] = dict(REVISION_SCHEMA)
         if method == "read-timed-audio":
             properties["byteOffset"] = {"type": "integer", "minimum": 0, "maximum": MAX_SAFE_INTEGER}
@@ -136,10 +141,10 @@ def _decode(frame, *, timed_discovery, global_inventory, global_mix_transactions
             raise ValueError("Invalid Undo fields")
     elif fields is None or request.keys() != fields | {"method"}:
         raise ValueError("Invalid request fields")
-    if request["method"] == GLOBAL_BATCH_UNDO_METHOD:
+    if request["method"] in {GLOBAL_BATCH_UNDO_METHOD, EFFECT_CHAIN_METHOD}:
         revision = request["projectRevision"]
         if type(revision) is not int or not 0 < revision <= MAX_SAFE_INTEGER:
-            raise ValueError("Invalid Undo revision")
+            raise ValueError("Invalid project revision")
         fields = fields - {"projectRevision"}
     if request["method"] == "read-timed-audio":
         offset, length = request["byteOffset"], request["byteLength"]
@@ -159,6 +164,8 @@ def _dispatch(client, request, before_write, **capabilities):
         return describe_parameter_pipe(**capabilities)
     if method == GLOBAL_INVENTORY_METHOD:
         return client.read_global_inventory()
+    if method == EFFECT_CHAIN_METHOD:
+        return client.read_effect_chain(request["trackId"], request["projectRevision"])
     if method == GLOBAL_BATCH_PREVIEW_METHOD:
         return client.preview_global_mix_batch(request["proposal"].encode("utf-8"))
     if method == GLOBAL_BATCH_APPLY_METHOD:

@@ -12,7 +12,9 @@ sys.path.insert(0, str(ROOT / "sdk" / "python" / "src"))
 
 from global_mix_inventory import build_global_plugin_inventory
 from immediate_parameter_replay import make_typed_request
-from parameter_pipe import GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD, dispatch_parameter_frame, serve_parameter_pipe
+from parameter_pipe import (
+    EFFECT_CHAIN_METHOD, GLOBAL_BATCH_PREVIEW_METHOD, GLOBAL_INVENTORY_METHOD, dispatch_parameter_frame, serve_parameter_pipe,
+)
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 from test_plugin_parameter import SimulatedReverb
 
@@ -59,8 +61,8 @@ def view(snapshot):
     )
 
 
-def reference_session(*, capture=True):
-    layout = sample_snapshot()
+def reference_session(*, capture=True, layout=None):
+    layout = sample_snapshot() if layout is None else layout
     backends = {}
     for row in layout["instances"]:
         backend = SimulatedReverb()
@@ -82,6 +84,31 @@ def wire_request(method, **fields):
 
 
 class GlobalMixInventoryTests(unittest.TestCase):
+    def test_effect_chain_order_hidden_effects_and_revision(self):
+        layout = sample_snapshot()
+        next(row for row in layout["instances"] if row["instanceId"] == "bus-eq").update(trackId="keys", position=1)
+        client = reference_client(reference_session(layout=layout))
+
+        def call(track, revision):
+            return dispatch_parameter_frame(client, wire_request(EFFECT_CHAIN_METHOD, trackId=track,
+                                                                  projectRevision=revision))
+
+        self.assertEqual(call("keys", 1), {"status": "ok", "chain": {
+            "projectId": "song-session", "projectRevision": 1, "trackId": "keys", "visibility": "authorized",
+            "effects": [
+                {"instanceId": "bus-eq", "format": "vst3", "pluginId": "eq", "bypass": True},
+                {"instanceId": "keys-eq", "format": "vst3", "pluginId": "eq", "bypass": False},
+            ],
+            "supportedOperations": [],
+        }})
+        self.assertEqual(call("mix", 1)["chain"]["effects"], [])
+        self.assertEqual(call("hidden", 2), {"status": "denied"})
+        self.assertEqual(call("missing", 2), {"status": "denied"})
+        self.assertEqual(call("keys", 2), {"status": "stale"})
+        self.assertEqual(call("keys", True), {"status": "invalid-request"})
+        client.close()
+        self.assertEqual(call("keys", 1), {"status": "denied"})
+
     def test_pipe_batch_preview_does_not_write_or_create_undo(self):
         proposal = {"revision": 1, "operation": "set-global-mix-parameters", "target": "global-mix",
                     "input": {"projectId": "song-session", "projectRevision": 1, "reason": "Test both equalizers",
@@ -256,6 +283,7 @@ class GlobalMixInventoryTests(unittest.TestCase):
                 client = reference_client(reference_session(capture=capture), enabled=enabled)
                 descriptor = dispatch_parameter_frame(client, wire_request("describe"))
                 self.assertNotIn(GLOBAL_INVENTORY_METHOD, {method["name"] for method in descriptor["methods"]})
+                self.assertNotIn(EFFECT_CHAIN_METHOD, {method["name"] for method in descriptor["methods"]})
                 self.assertEqual(dispatch_parameter_frame(client, request), {"status": "invalid-request"})
                 client.close()
         client = reference_client(reference_session())

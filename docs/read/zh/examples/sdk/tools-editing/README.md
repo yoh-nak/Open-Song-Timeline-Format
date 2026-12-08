@@ -1584,3 +1584,8 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 运行 python examples/sdk/tools-editing/check_global_mix_mcp_cancellation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，通过独立的 MCP 客户端取消带保存的 Apply 和 Undo。在 SQLite 提交前取消会恢复两台设备的实时状态，保留上一归档，且不产生回执。提交后取消时，新归档仍然有效，原连接可查询回执或重试，而不会再次写入。
 
 在公布目录或订阅 Project Sync 前调用 SavedGlobalMix.reopen。为新建的 ReferencePluginSession 使用新的项目实例 ID，并保留原有的 SQLite 命名空间。打开会话前，两台原生设备必须从同一个已保存检查点恢复。运行 python examples/sdk/tools-editing/check_global_mix_batch_reopen.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE 可验证全新 MCP 主机恢复状态、创建新订阅，并拒绝旧会话的提案。批量回执与 Undo 属于当前会话。重新打开后的 Apply 和 Undo 以已保存的包为基准。
+
+<a id="read-an-effect-chain"></a>
+### 读取效果链
+
+使用清单返回的 trackId 和 projectRevision，在管道调用 read-effect-chain 或在 MCP 调用 ostf_read_effect_chain。响应按顺序返回授权可见的效果及其实例 ID、插件 ID 和旁通状态。effects 为空表示当前连接看不到任何效果。隐藏轨道和不存在的轨道均返回 denied。可见轨道的修订号不匹配时返回 stale。supportedOperations 列出当前连接可用的效果链编辑操作，当前参考主机返回空列表。

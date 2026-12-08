@@ -19,6 +19,8 @@ La referencia de fase 2 para Windows verifica Apply y Undo por lotes con VST3 y 
 
 La fase 3 negocia la inserción, eliminación, reordenación, bypass, presets y restauración como capacidades independientes de la escritura de parámetros. Portable DSP puede ofrecer un procesador mediante un adaptador compatible. La fase 4 utiliza evidencia de Score, MIDI, audio y rutas para sugerir roles y mezclas. Studio y los DAW independientes controlan la enumeración, las rutas, el procesamiento, la aprobación, la reproducción y Deshacer. El SDK comparte los contratos de intercambio y validación. Las identidades VST3, CLAP y AU de la prueba no acreditan capacidades nativas. AAX queda fuera de este alcance.
 
+La referencia de fase 3 permite leer los efectos visibles en una pista para una revisión concreta. El canal y MCP comparten el esquema de respuesta, que devuelve los ID de efecto y su estado de bypass en orden. La lista supportedOperations está vacía mientras la edición de cadenas siga sin implementarse.
+
 El cliente de audición puede devolver mediciones de MCP sin guardar un WAV ni llamar al inspector separado. El filtro de paso bajo y la ganancia guardada admiten ventanas opcionales.
 
 La audición con una curva de ganancia guardada verifica la vista previa MCP y la exportación WAV igual que los planes de corte. El cliente devuelve el pico y el RMS junto al plan guardado.

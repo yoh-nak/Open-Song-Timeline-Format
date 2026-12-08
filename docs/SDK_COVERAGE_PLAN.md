@@ -12,6 +12,8 @@ The Windows Phase 2 reference verifies native VST3 and CLAP batch Apply and Undo
 
 Phase 3 negotiates chain insertion, removal, ordering, bypass, preset and state restoration as capabilities separate from parameter writes. Portable DSP can supply a processor through a host adapter when the corresponding capability exists. Phase 4 adds evidence from Score, MIDI, audio and routing for role suggestions and mix proposals. Studio and independent DAWs own enumeration, routing, processing, approvals, playback and Undo. The common SDK holds the interchange and validation contracts. VST3, CLAP and AU identity in the fixture establishes no native host capabilities. AAX stays outside this adapter scope.
 
+The Phase 3 reference offers a revision-bound read of the visible effects on a track. The pipe and MCP share its reply schema. The read returns ordered effect IDs and bypass flags. Its supportedOperations list is empty while chain editing is unimplemented.
+
 The Phrase audition client can return MCP effect measurements without saving an audition WAV or invoking the separate inspector. Both low-pass and saved gain previews support optional frame windows.
 
 Saved gain-lane auditions use the same checked MCP preview and WAV export flow as cutoff auditions. The client returns the measured peak and RMS alongside the saved gain plan.

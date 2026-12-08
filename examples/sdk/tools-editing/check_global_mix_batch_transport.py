@@ -17,6 +17,7 @@ from native_state_checkpoint import _store
 from ostf_sdk import ByteSequence
 from parameter_mcp import serve_parameter_mcp
 from parameter_pipe import (
+    EFFECT_CHAIN_METHOD as CHAIN,
     GLOBAL_BATCH_APPLY_METHOD as APPLY, GLOBAL_BATCH_PREVIEW_METHOD as PREVIEW,
     GLOBAL_BATCH_RECEIPT_METHOD as RECEIPT, GLOBAL_BATCH_UNDO_METHOD as UNDO,
     GLOBAL_INVENTORY_METHOD as INVENTORY, MAX_FRAME_BYTES, serve_parameter_pipe,
@@ -120,7 +121,7 @@ async def check_client(process, transport, store):
 
     descriptor = await call("describe")
     entries = {entry["name"]: entry for entry in descriptor["methods"]}
-    for method in (INVENTORY, PREVIEW, APPLY, UNDO, RECEIPT):
+    for method in (INVENTORY, CHAIN, PREVIEW, APPLY, UNDO, RECEIPT):
         entry = entries[method]
         assert entry["hostConfirmation"] == (method in {APPLY, UNDO})
         Draft202012Validator.check_schema(entry["outputSchema"])
@@ -132,6 +133,14 @@ async def check_client(process, transport, store):
     assert entries[UNDO]["inputSchema"]["properties"]["projectRevision"]["type"] == "integer"
 
     initial = (await call(INVENTORY))["inventory"]
+    for track in initial["tracks"]:
+        chain = (await call(CHAIN, trackId=track["trackId"], projectRevision=1))["chain"]
+        assert chain["effects"] == [
+            {key: plugin[key] for key in ("instanceId", "format", "pluginId", "bypass")}
+            for plugin in track["plugins"] if plugin["kind"] == "effect"
+        ]
+        assert chain["supportedOperations"] == [] and chain["visibility"] == "authorized"
+    assert await call(CHAIN, trackId="missing", projectRevision=1) == {"status": "denied"}
     original = store.read(PROJECT) if store is not None else None
     proposal = make_proposal(initial)
     assert (await call(PREVIEW, proposal=proposal))["status"] == "checked"
@@ -144,6 +153,7 @@ async def check_client(process, transport, store):
 
     applied = {"status": "applied", "revision": 2, "changed": 2}
     assert await call(APPLY, proposal=proposal, requestId="apply") == applied
+    assert await call(CHAIN, trackId="vocal", projectRevision=1) == {"status": "stale"}
     assert await call(APPLY, proposal=proposal, requestId="apply") == applied
     assert await call(RECEIPT, requestId="apply") == applied
     assert await call(APPLY, proposal=proposal + " ", requestId="apply") == {"status": "request-id-conflict"}

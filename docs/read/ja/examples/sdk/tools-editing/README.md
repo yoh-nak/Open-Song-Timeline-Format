@@ -1584,3 +1584,8 @@ check_global_mix_batch_transport.py に --saved を付けると、パイプとMC
 別のMCPクライアントから保存付きApplyとUndoをキャンセルするには、python examples/sdk/tools-editing/check_global_mix_mcp_cancellation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行します。SQLiteの確定前にキャンセルすると、両機器のライブ状態と直前のアーカイブが維持され、確定結果は残りません。確定後のキャンセルでは新しいアーカイブが有効なままです。元の接続から確定結果の照会や追加書き込みを伴わない再送ができます。
 
 カタログの公開やProject Syncの購読前に SavedGlobalMix.reopen を使います。新しい ReferencePluginSession には新しいプロジェクトインスタンスIDを渡し、SQLiteの保存名前空間は引き継ぎます。セッションを開く前に、同じ保存済み改訂から両機器を復元します。python examples/sdk/tools-editing/check_global_mix_batch_reopen.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE を実行すると、新しいMCPホストでの状態復元、新規購読、以前のセッションの編集案の拒否を確認できます。一括操作の確定結果とUndoは現在のセッション内で使えます。再読込後のApplyとUndoは保存済みアーカイブを基準に動作します。
+
+<a id="read-an-effect-chain"></a>
+### エフェクトチェーンを照会
+
+一覧が返したtrackIdとprojectRevisionを使い、パイプの read-effect-chain またはMCPの ostf_read_effect_chain を呼びます。参照権限のあるエフェクトが、インスタンスID、プラグインID、バイパス状態とともに順番どおり返ります。effectsが空の場合、この接続から参照できるエフェクトはありません。非表示や存在しないトラックの応答はいずれもdeniedです。参照可能なトラックに異なる改訂を指定するとstaleが返ります。supportedOperationsは、この接続で利用できるチェーン編集操作の一覧です。現在の参考ホストでは空です。

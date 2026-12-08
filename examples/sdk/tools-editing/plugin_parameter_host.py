@@ -566,6 +566,26 @@ class ReferencePluginSession:
                 return {"status": "inventory-unavailable"}
             return {"status": "ok", "inventory": inventory}
 
+    def read_effect_chain(self, track_id, revision, allows_track, *, caller_scope):
+        """Read ordered, visible effects at the requested project revision."""
+        captured = self.read_global_inventory(allows_track, caller_scope=caller_scope)
+        if captured["status"] != "ok":
+            return captured
+        inventory = captured["inventory"]
+        track = next((track for track in inventory["tracks"] if track["trackId"] == track_id), None)
+        if track is None:
+            return {"status": "denied"}
+        if type(revision) is not int or inventory["projectRevision"] != revision:
+            return {"status": "stale"}
+        effects = [
+            {key: plugin[key] for key in ("instanceId", "format", "pluginId", "bypass")}
+            for plugin in track["plugins"] if plugin["kind"] == "effect"
+        ]
+        return {"status": "ok", "chain": {
+            "projectId": inventory["projectId"], "projectRevision": revision, "trackId": track_id,
+            "visibility": "authorized", "effects": effects, "supportedOperations": [],
+        }}
+
     def preview_global_mix_batch(self, source, allows_track, *, caller_scope, allows_endpoint=None):
         request = parse_draft_tool_proposal_request(source)
         return self._preview_global_mix_request(request, allows_track, caller_scope=caller_scope, allows_endpoint=allows_endpoint)
@@ -941,6 +961,9 @@ class ReferenceParameterClient:
     def read_global_inventory(self):
         return self._session.read_global_inventory(self._allows_inventory_track, caller_scope=self._scope,
                                                    allows_endpoint=self._allows_inventory_endpoint)
+
+    def read_effect_chain(self, track_id, revision):
+        return self._session.read_effect_chain(track_id, revision, self._allows_inventory_track, caller_scope=self._scope)
 
     def preview_global_mix_batch(self, source):
         return self._session.preview_global_mix_batch(source, self._allows_inventory_track, caller_scope=self._scope,
