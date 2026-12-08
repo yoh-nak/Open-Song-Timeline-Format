@@ -435,6 +435,8 @@ The opt-in Editing Profile preview-to-Apply cases record the candidate and worki
 
 SDK distribution CI includes Linux, Windows and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks all three reports and exports offline.
 
+The optional Editing Profile preflight example reads saved host and Tool capability JSON without launching either process. It evaluates the selected operation at revision 1 and can compare the result with a captured runtime description.
+
 Editing Profile standard-I/O evidence can retain each actual describe reply. Offline replay checks the preserved bytes and recomputes whether the requested operation was eligible.
 
 Standard-I/O Editing Profile checks reject a structurally invalid Tool descriptor before editing standalone Core or OSTFP. Both reference hosts return the same structured diagnostic and preserve project bytes and Undo.

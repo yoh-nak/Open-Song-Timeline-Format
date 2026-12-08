@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Toolを起動する前に既存のEditing Profile能力を照合する
+
+ホストとToolの能力JSONを読み、指定した操作と対象をリビジョン1で合意できるか表示する例を追加した。記録済みのdescribe応答があれば、事前の判定と実行時の判定を比較できる。
+
 ## Toolが実際に返した能力記述子を保存する
 
 標準入出力の検証で、両参照ホストが受け取った記述子のバイト列を保存できるようにした。オフラインでも、リビジョン、操作、対象とホスト機能から編集の可否を照合する。

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2680
+[Todos los registros](PROGRESS.md) · 2601–2681
+
+<a id="toolを起動する前に既存のediting-profile能力を照合する"></a>
+## Comprobar las capacidades del perfil de edición antes de iniciar la herramienta
+
+Un ejemplo sin conexión lee el JSON de capacidades del anfitrión y la herramienta para verificar el acuerdo de la operación y el destino en la revisión 1. Una respuesta describe guardada permite comparar el resultado previo.
 
 <a id="toolが実際に返した能力記述子を保存する"></a>
 ## Conservar los descriptores que devolvieron las herramientas

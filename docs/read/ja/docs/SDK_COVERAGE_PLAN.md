@@ -435,6 +435,8 @@ Editing Profileの任意試験では、プレビュー候補と保存状態を�
 
 SDK配布のCIではLinux、Windows、macOSでEditing Profileの標準入出力と両方のプレビューを検証する。別のLinuxジョブが3環境すべてのレポートと出力をオフラインで照合する。
 
+Editing Profileの事前照合例は、ホストもToolも起動せずに保存した能力JSONを読み取る。選択した操作をリビジョン1で評価し、記録済みの実行時記述子と比較できる。
+
 Editing Profileの標準入出力の証跡は実際のdescribe応答を保存できる。オフライン再検証は応答のバイト列を照合し、要求した編集が成立する条件だったかを判定する。
 
 標準入出力のEditing Profile試験は、構造が不正なTool記述子を単体CoreとOSTFPの編集前に拒否する。両参照ホストが同じ構造化診断を返し、プロジェクトのバイト列とUndoを保持する。

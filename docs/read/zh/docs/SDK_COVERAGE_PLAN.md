@@ -435,6 +435,8 @@ AUv3 参考适配器公开相同的直接文件和恢复操作。macOS CI 通过
 
 SDK 分发 CI 在 Linux、Windows 和 macOS 上运行 Editing Profile 的标准输入输出测试，并启用两项预览检查。独立的 Linux 作业离线复查三个系统的报告和导出结果。
 
+Editing Profile 的预检示例读取保存的宿主和工具能力 JSON，无需启动进程。它按修订版本 1 评估所选操作，并可与运行时描述符比较。
+
 Editing Profile 标准输入输出证据可保留每条实际 describe 响应。离线重放核对存档字节并判断请求的操作是否满足条件。
 
 Editing Profile 标准输入输出检查会在编辑独立 Core 或 OSTFP 前拒绝结构无效的描述符。两个参考宿主返回相同的结构化诊断，并保留项目字节和撤销状态。

@@ -1139,6 +1139,12 @@ Add --require-descriptor-rejection to verify that both hosts reject an invalid c
 
 Use --require-description-evidence with --artifacts to retain the exact describe reply from each host run in description.json. Replay checks the file digest and decides whether the recorded revision, operation target and required host features allow the edit. Rejected cases also retain the reply, including the structurally invalid descriptor.
 
+The offline preflight example reads existing host and Tool capability JSON. It evaluates the selected operation at Editing Profile revision 1, even if both descriptions also advertise revision 2. Pass a captured describe reply with --runtime-description to compare advertised and runtime eligibility. The command opens only the specified JSON files. The prelaunch result is advisory and the runtime agreement determines whether the host may request the operation.
+
+```sh
+python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tools-editing/preflight-host.json examples/sdk/tools-editing/preflight-tool.json --operation edit-note-velocity --target note-selection --host-feature edit-transaction
+```
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

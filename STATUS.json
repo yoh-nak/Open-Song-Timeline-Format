@@ -1,4 +1,20 @@
 {
+  "toolsEditingOfflineCapabilityPreflight": {
+    "status": "offline-editing-profile-preflight-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "06a591cd4996c2b6f6df13687c2f20f1c884b120",
+    "source": [
+      "examples/sdk/tools-editing/preflight_editing_profile.py",
+      "examples/sdk/tools-editing/preflight-host.json",
+      "examples/sdk/tools-editing/preflight-tool.json",
+      "examples/sdk/tools-editing/test_preflight_editing_profile.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Four Windows preflight tests passed. Both descriptions advertising revisions 1 and 2 negotiated revision 1. Missing host feature, wrong target, withdrawn runtime revision and malformed runtime data were distinguished. A retained real describe reply differed from the saved offer but preserved the selected agreement.",
+    "documentation": "Four-language Editing Profile guide includes the offline preflight command and the distinction between an advisory prelaunch result and runtime agreement.",
+    "pending": "Hosted tests are queued for this change. Prior raw descriptions were captured and replayed on Windows and Ubuntu; macOS remains pending. No installation descriptor format is adopted by this exercise. Formal release held.",
+    "next": "Confirm hosted preflight and use captured descriptions to evaluate independently supplied capability projections."
+  },
   "toolsEditingDescriptionEvidence": {
     "status": "editing-profile-raw-tool-description-evidence-verified-on-windows",
     "branch": "develop",

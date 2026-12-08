@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check offline Editing Profile capability preflight
+        run: python examples/sdk/tools-editing/test_preflight_editing_profile.py
       - name: Build the TypeScript host dependency
         run: |
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund

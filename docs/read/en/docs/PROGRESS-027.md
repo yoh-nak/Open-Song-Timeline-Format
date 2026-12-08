@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2680
+[All entries](PROGRESS.md) · 2601–2681
+
+<a id="toolを起動する前に既存のediting-profile能力を照合する"></a>
+## Check existing Editing Profile capabilities before launching a Tool
+
+An offline example reads host and Tool capability JSON and reports whether the selected operation and target agree at revision 1. A saved describe reply can be compared with the prelaunch result.
 
 <a id="toolが実際に返した能力記述子を保存する"></a>
 ## Retain the capability descriptors actually returned by Tools

@@ -1190,6 +1190,12 @@ python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND
 
 --require-description-evidence と --artifacts を指定すると、各ホストが受け取ったdescribe応答をそのまま description.json に保存できます。再検証ではハッシュを照合し、記録されたリビジョン・操作対象・必須のホスト機能から編集できる条件だったかを判定します。拒否したケースも、構造が不正な記述子を含めて応答を保持します。
 
+事前照合の実行例は、ホストとToolの既存の能力JSONを読みます。双方がリビジョン2に対応していても、指定した操作をEditing Profileのリビジョン1で評価します。記録済みのdescribe応答を --runtime-description で渡すと、事前と実行時の判定を比較できます。コマンドが開くのは指定したJSONだけです。事前判定は目安で、編集の提案を要求できるかは接続時の合意で決まります。
+
+```sh
+python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tools-editing/preflight-host.json examples/sdk/tools-editing/preflight-tool.json --operation edit-note-velocity --target note-selection --host-feature edit-transaction
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

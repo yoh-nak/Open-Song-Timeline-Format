@@ -1,0 +1,6 @@
+{
+  "revisions": [1, 2],
+  "operations": [
+    { "operation": "edit-note-velocity", "target": "note-selection", "requiredHostFeatures": ["edit-transaction"] }
+  ]
+}

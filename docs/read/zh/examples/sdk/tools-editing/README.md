@@ -1190,6 +1190,12 @@ python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND
 
 同时使用 --require-description-evidence 和 --artifacts 可将各宿主收到的 describe 原始响应保存在 description.json。重放会核对文件哈希，再用修订版本、操作目标及必需宿主功能判断能否编辑。被拒绝的用例也保留响应，包括结构无效的描述符。
 
+离线预检示例读取现有宿主和工具能力 JSON。即使双方均声明支持修订版本 2，也按 Editing Profile 修订版本 1 评估操作。传入 --runtime-description 可用保存的 describe 响应比较启动前及运行时的可用性。命令只打开指定 JSON。启动前结果用于参考，宿主能否发出操作请求由运行时协商决定。
+
+```sh
+python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tools-editing/preflight-host.json examples/sdk/tools-editing/preflight-tool.json --operation edit-note-velocity --target note-selection --host-feature edit-transaction
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

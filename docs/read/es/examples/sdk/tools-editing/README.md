@@ -1190,6 +1190,12 @@ Añade --require-descriptor-rejection para verificar que ambos anfitriones recha
 
 Usa --require-description-evidence con --artifacts para conservar la respuesta exacta a describe de cada anfitrión en description.json. En la verificación se coteja el hash y se comprueba si la revisión, el destino y las funciones requeridas permiten la edición. Los casos rechazados también conservan la respuesta, incluido el descriptor con estructura inválida.
 
+La comprobación previa lee el JSON de capacidades del anfitrión y la herramienta. Evalúa la operación en la revisión 1 del perfil de edición, aunque ambos anuncien la revisión 2. Usa --runtime-description para comparar con la respuesta describe capturada. El comando abre solo los JSON indicados. El resultado previo es orientativo y el acuerdo al conectar determina si el anfitrión puede pedir la operación.
+
+```sh
+python examples/sdk/tools-editing/preflight_editing_profile.py examples/sdk/tools-editing/preflight-host.json examples/sdk/tools-editing/preflight-tool.json --operation edit-note-velocity --target note-selection --host-feature edit-transaction
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

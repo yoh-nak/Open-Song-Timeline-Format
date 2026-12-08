@@ -1,4 +1,8 @@
 {
+  "Toolを起動する前に既存のEditing Profile能力を照合する": "启动工具前核对现有 Editing Profile 能力",
+  "ホストとToolの能力JSONを読み、指定した操作と対象をリビジョン1で合意できるか表示する例を追加した。記録済みのdescribe応答があれば、事前の判定と実行時の判定を比較できる。": "新增离线示例，读取宿主和工具的能力 JSON，并判断所选操作和目标能否在修订版本 1 下达成一致。可将保存的 describe 响应与启动前结果比较。",
+  "The optional Editing Profile preflight example reads saved host and Tool capability JSON without launching either process. It evaluates the selected operation at revision 1 and can compare the result with a captured runtime description.": "Editing Profile 的预检示例读取保存的宿主和工具能力 JSON，无需启动进程。它按修订版本 1 评估所选操作，并可与运行时描述符比较。",
+  "The offline preflight example reads existing host and Tool capability JSON. It evaluates the selected operation at Editing Profile revision 1, even if both descriptions also advertise revision 2. Pass a captured describe reply with --runtime-description to compare advertised and runtime eligibility. The command opens only the specified JSON files. The prelaunch result is advisory and the runtime agreement determines whether the host may request the operation.": "离线预检示例读取现有宿主和工具能力 JSON。即使双方均声明支持修订版本 2，也按 Editing Profile 修订版本 1 评估操作。传入 --runtime-description 可用保存的 describe 响应比较启动前及运行时的可用性。命令只打开指定 JSON。启动前结果用于参考，宿主能否发出操作请求由运行时协商决定。",
   "Toolが実際に返した能力記述子を保存する": "保留工具实际返回的能力描述符",
   "標準入出力の検証で、両参照ホストが受け取った記述子のバイト列を保存できるようにした。オフラインでも、リビジョン、操作、対象とホスト機能から編集の可否を照合する。": "标准输入输出验证可保留两个参考宿主收到的描述符字节。离线重放根据修订版本、操作、目标和宿主功能重新核对编辑资格。",
   "Editing Profile standard-I/O evidence can retain each actual describe reply. Offline replay checks the preserved bytes and recomputes whether the requested operation was eligible.": "Editing Profile 标准输入输出证据可保留每条实际 describe 响应。离线重放核对存档字节并判断请求的操作是否满足条件。",
