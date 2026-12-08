@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2714
+[Todos los registros](PROGRESS.md) · 2701–2715
+
+<a id="pythonとjavascriptの参考ホストを外部コマンドで比較"></a>
+## Comparar los anfitriones de referencia de Python y JavaScript mediante un comando externo
+
+El anfitrión de referencia de Python usa ahora el contrato de comando del adaptador externo. Las dos implementaciones se compararon en Core independiente y OSTFP, con cinco rechazos de inicio y con vista previa, aplicación, reapertura y deshacer tras un inicio exitoso.
 
 <a id="dawアダプター試験でtool起動からundoまでを照合"></a>
 ## Comparar desde el inicio de la herramienta hasta deshacer en la prueba del adaptador de la DAW

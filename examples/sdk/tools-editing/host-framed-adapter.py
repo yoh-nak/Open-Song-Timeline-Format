@@ -1,0 +1,63 @@
+"""Python reference command for the draft framed Editing Profile connection."""
+
+from argparse import ArgumentParser
+import asyncio
+import json
+from pathlib import Path
+
+from draft_stdio import initialize_tool, json_bytes, propose_edit
+from host import FEATURE, HOST, run, sdk
+from resolve_approved_tool_startup import ToolStartupError, resolve_approved_entry_point
+
+
+async def run_adapter(project, selection, output, observation):
+    framed = selection["framedTool"]
+    candidate, reference = framed["candidate"], framed["reference"]
+    features = set() if selection["mode"] == "unavailable" else {FEATURE}
+    entry = resolve_approved_entry_point(candidate, reference, HOST, features, framed.get("approval"))
+    child = await asyncio.create_subprocess_exec(
+        framed["interpreter"], str(entry), *framed.get("fixtureArgs", []),
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+    )
+    try:
+        live = await initialize_tool(child.stdout, child.stdin, candidate, reference, HOST, features)
+        loop = asyncio.get_running_loop()
+
+        def exchange(method, _selection, _output, request=None):
+            if method == "describe":
+                return json_bytes(live["capabilities"])
+            proposal = propose_edit(child.stdout, child.stdin, request, reference.get("settings"))
+            return asyncio.run_coroutine_threadsafe(proposal, loop).result()
+
+        status = await asyncio.to_thread(run, project, selection, output, observation, exchange=exchange)
+        child.stdin.close()
+        if await asyncio.wait_for(child.wait(), timeout=2) != 0:
+            raise ValueError("Tool process returned an error")
+        return status
+    finally:
+        if child.returncode is None:
+            child.kill()
+            await child.wait()
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("working_file", type=Path)
+    parser.add_argument("case_file", type=Path)
+    parser.add_argument("output_dir", type=Path)
+    args = parser.parse_args()
+    selection = json.loads(args.case_file.read_bytes())
+    observation = {"undoDepth": [0, 0, 0]}
+    try:
+        observation["status"] = asyncio.run(run_adapter(args.working_file, selection, args.output_dir, observation))
+    except ToolStartupError as error:
+        observation.update(status="connection-failed", reason=str(error), diagnostic=error.diagnostic)
+    except sdk.SdkError as error:
+        observation.update(status="rejected", diagnostic=error.diagnostic.code)
+    except (OSError, TimeoutError, ValueError) as error:
+        observation.update(status="connection-failed", reason=str(error))
+    print(json.dumps(observation))
+
+
+if __name__ == "__main__":
+    main()

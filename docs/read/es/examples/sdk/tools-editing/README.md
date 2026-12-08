@@ -1254,6 +1254,8 @@ Ejecute python examples/sdk/tools-editing/check_draft_startup_adapter.py con --h
 
 La misma prueba del adaptador ejecuta un caso preview-apply exitoso por formato. La herramienta usa la configuración de velocidad guardada para proponer la edición. Devuelva committed-and-undone e incluya la profundidad de deshacer durante la vista previa. Escriba la solicitud, la propuesta, la vista previa, el proyecto sin cambios durante la vista previa, el proyecto guardado y la partitura reabierta en el directorio de salida. El comprobador valida los resultados y verifica que deshacer restauró los bytes originales del proyecto.
 
+Para reproducir la comparación entre lenguajes, especifique su ejecutable de Python en --host-adapter y examples/sdk/tools-editing/host-framed-adapter.py en --adapter-script. El adaptador de Python ejecuta la conexión por tramas de Python y el anfitrión existente del perfil de edición. El comprobador compara sus resultados con los del anfitrión de referencia de JavaScript.
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### Preparar y publicar una herramienta en una raíz de búsqueda
 

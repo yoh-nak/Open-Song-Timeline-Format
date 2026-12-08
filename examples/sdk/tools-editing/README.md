@@ -1199,6 +1199,8 @@ Run python examples/sdk/tools-editing/check_draft_startup_adapter.py with --host
 
 The same adapter check runs a successful preview-apply case for each file format. The Tool uses the saved velocity setting to propose the edit. Return committed-and-undone and include the Undo depth during preview. Write the request, proposal, preview, unchanged project during preview, saved project and reopened Score to the case output directory. The checker validates these outputs and verifies that Undo restored the original project bytes.
 
+To reproduce the two-language comparison, supply your Python executable as --host-adapter and examples/sdk/tools-editing/host-framed-adapter.py as --adapter-script. The Python adapter runs the Python framed connection and the existing Python Editing Profile host. The checker compares its results with the JavaScript reference host.
+
 ### Stage and publish a Tool in a discovery root
 
 Run python examples/sdk/tools-editing/test_publish_staged_tool.py -v. The draft installer validates a package in a staging directory and checks its reviewed identity again before renaming it to the version directory in the same Tool folder. Scans skip staged packages. Cooperating installers use a publication lock. The tests cover changed content, an occupied version path, a busy lock and stages from another root. Native installer integration, recovery after an interrupted installer and durability after power loss remain open.

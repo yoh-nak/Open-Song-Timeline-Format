@@ -1254,6 +1254,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 同一适配器检查针对每种文件格式运行一个成功的 preview-apply 用例。工具使用保存的力度设置提出编辑。返回 committed-and-undone，并记录预览期间的撤销深度。请将请求、提案、预览、预览期间保持原样的项目、保存的项目和重新打开的乐曲写入用例输出目录。检查器验证这些结果，并确认撤销使项目恢复为原始字节。
 
+要复现两种语言的对比，将 Python 可执行文件作为 --host-adapter，并将 examples/sdk/tools-editing/host-framed-adapter.py 作为 --adapter-script。Python 适配器使用 Python 帧连接和已有的 Python Editing Profile 宿主。检查器将其结果与 JavaScript 参考宿主进行比较。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 在搜索根目录中暂存并发布工具
 

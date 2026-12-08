@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PythonとJavaScriptの参考ホストを外部コマンドで比較
+
+Python参考ホストを外部アダプターの呼び出し形式に接続した。両実装で、単体CoreとOSTFPを使い、起動を見送る5条件と、起動後のプレビュー・確定・再読込・Undoをそれぞれ照合した。
+
 ## DAWアダプター試験でTool起動からUndoまでを照合
 
 許可済みToolを起動し、保存済み設定で選択ノートのベロシティを変更する試験を追加した。単体CoreとOSTFPで、プレビュー中の原本、確定後に再読込したスコア、Undo後の原本を照合し、要求・提案と各ファイルのハッシュを記録する。

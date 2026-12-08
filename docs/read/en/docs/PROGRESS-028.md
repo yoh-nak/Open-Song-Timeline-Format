@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2714
+[All entries](PROGRESS.md) · 2701–2715
+
+<a id="pythonとjavascriptの参考ホストを外部コマンドで比較"></a>
+## Compare the Python and JavaScript reference hosts through an external command
+
+The Python reference host now uses the external adapter command contract. Both implementations were compared on standalone Core and OSTFP for five startup refusals and for preview, Apply, reopen and Undo after a successful launch.
 
 <a id="dawアダプター試験でtool起動からundoまでを照合"></a>
 ## Compare Tool startup through Undo in the DAW adapter test

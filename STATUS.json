@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftPythonCommandAdapter": {
+    "status": "draft-external-command-two-language-comparison-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "5a286937eec3f202b25e5d5de6a0d337c71efd24",
+    "source": ["examples/sdk/tools-editing/host-framed-adapter.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Twelve paired cases passed locally on Windows through the external command checker using the Python adapter and JavaScript reference host. Both formats covered all five startup refusals and a successful preview, Apply, reopen and exact Undo.",
+    "pending": "Hosted results and an adapter connected to an independent DAW remain pending. Formal release held.",
+    "next": "Retain input and output artifacts for offline verification of the separate host-command report."
+  },
   "toolsDiscoveryDraftAdapterApplyEvidence": {
     "status": "draft-external-command-startup-and-edit-evidence-verified-with-reference-fixture-on-windows",
     "branch": "develop",

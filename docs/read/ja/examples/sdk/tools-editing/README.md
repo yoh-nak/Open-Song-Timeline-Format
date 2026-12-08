@@ -1254,6 +1254,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 同じアダプター試験で、各ファイル形式について成功する preview-apply ケースも実行します。Toolは保存済みのベロシティ設定を使って編集を提案します。committed-and-undone とプレビュー時のUndo件数を返し、要求、提案、プレビュー、プレビュー中の未変更プロジェクト、保存済みプロジェクト、再読込したスコアを出力フォルダに書き出します。検査器は各結果を検証し、Undoでプロジェクトが元のバイト列に戻ったことを確認します。
 
+2言語の比較を再現するには、--host-adapter にPython実行ファイルを、--adapter-script に examples/sdk/tools-editing/host-framed-adapter.py を指定します。PythonアダプターはPythonのフレーム接続と既存のPython Editing Profileホストを使います。検証ツールはその結果をJavaScript参考ホストと比較します。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 検索先でToolを準備して公開する
 

@@ -85,10 +85,10 @@ jobs:
       - name: Capture draft Tool startup and editing through the host adapter command
         shell: pwsh
         run: |
-          $node = (Get-Command node).Source
+          $python = (Get-Command python).Source
           $report = Join-Path $env:RUNNER_TEMP 'editing-profile-stdio/startup-diagnostics.json'
-          python examples/sdk/tools-editing/check_draft_startup_adapter.py --host-adapter $node `
-            --adapter-script examples/sdk/tools-editing/host.mjs --host-build 'JavaScript SDK reference adapter (fixture)' --evidence $report
+          & $python examples/sdk/tools-editing/check_draft_startup_adapter.py --host-adapter $python `
+            --adapter-script examples/sdk/tools-editing/host-framed-adapter.py --host-build 'Python SDK reference adapter (fixture)' --evidence $report
       - uses: actions/upload-artifact@v4
         with:
           name: editing-profile-stdio-${{ matrix.os }}

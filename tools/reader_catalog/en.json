@@ -1,4 +1,6 @@
 {
+  "PythonとJavaScriptの参考ホストを外部コマンドで比較": "Compare the Python and JavaScript reference hosts through an external command",
+  "Python参考ホストを外部アダプターの呼び出し形式に接続した。両実装で、単体CoreとOSTFPを使い、起動を見送る5条件と、起動後のプレビュー・確定・再読込・Undoをそれぞれ照合した。": "The Python reference host now uses the external adapter command contract. Both implementations were compared on standalone Core and OSTFP for five startup refusals and for preview, Apply, reopen and Undo after a successful launch.",
   "DAWアダプター試験でTool起動からUndoまでを照合": "Compare Tool startup through Undo in the DAW adapter test",
   "許可済みToolを起動し、保存済み設定で選択ノートのベロシティを変更する試験を追加した。単体CoreとOSTFPで、プレビュー中の原本、確定後に再読込したスコア、Undo後の原本を照合し、要求・提案と各ファイルのハッシュを記録する。": "The new case launches an approved Tool and changes the selected note velocity using saved settings. For standalone Core and OSTFP, it checks the original project during preview, the Score after Apply and reopen, and the original bytes after Undo. It records hashes of the requests, proposals and project outputs.",
   "DAWアダプター試験でTool起動時の診断を記録": "Record Tool startup diagnostics in the DAW adapter test",
