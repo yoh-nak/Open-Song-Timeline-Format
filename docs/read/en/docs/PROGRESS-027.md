@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2663
+[All entries](PROGRESS.md) · 2601–2664
+
+<a id="カットオフ変更を保ってローパスの区間を書き出す"></a>
+## Export a low-pass excerpt with its scheduled cutoff changes
+
+A low-pass cutoff plan now accepts a source-frame range. Windows confirmed that the excerpt used the preceding audio and cutoff changes and matched the same PCM slice from the full render.
 
 <a id="保存したゲイン抜粋を配布ジョブで再現検証する"></a>
 ## Verify the saved gain excerpts in the distribution workflow

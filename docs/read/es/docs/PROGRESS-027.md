@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2663
+[Todos los registros](PROGRESS.md) · 2601–2664
+
+<a id="カットオフ変更を保ってローパスの区間を書き出す"></a>
+## Exportar un extracto de paso bajo con los cambios de corte programados
+
+Los planes de corte del paso bajo aceptan un intervalo de fotogramas de origen. En Windows se comprobó que el extracto conservaba el audio anterior y los cambios de corte y coincidía con el PCM del renderizado completo.
 
 <a id="保存したゲイン抜粋を配布ジョブで再現検証する"></a>
 ## Verificar los extractos de ganancia en la distribución

@@ -89,6 +89,8 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
     if plan is not None:
         parser.add_argument("--describe-plan", action="store_true", help="Print the cutoff plan descriptor.")
         parser.add_argument("--cutoff-plan", type=Path, help="JSON array of cutoff changes by source frame.")
+        parser.add_argument("--start-frame", type=int, help="First source frame to write with --cutoff-plan.")
+        parser.add_argument("--frame-count", type=int, help="Number of source frames to write with --cutoff-plan.")
         if argv == ["--describe-plan"]:
             print(json.dumps(plan[0]()))
             return
@@ -102,6 +104,9 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
         parser.error("--describe-retune must be used on its own")
     if plan is not None and options.describe_plan:
         parser.error("--describe-plan must be used on its own")
+    if (plan is not None and options.cutoff_plan is None
+            and (options.start_frame is not None or options.frame_count is not None)):
+        parser.error("--start-frame and --frame-count require --cutoff-plan")
     settings = {}
     if retune is not None and (options.change_frame is not None or options.target_cutoff_hz is not None):
         if options.change_frame is None or options.target_cutoff_hz is None:
@@ -113,7 +118,8 @@ def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None
             if settings:
                 parser.error("--cutoff-plan cannot be combined with a single cutoff change")
             process = plan[1]
-            settings = {"changes": json.loads(options.cutoff_plan.read_text(encoding="utf-8"))}
+            settings = {"changes": json.loads(options.cutoff_plan.read_text(encoding="utf-8")),
+                        "start_frame": options.start_frame, "frame_count": options.frame_count}
         result = process(options.library, options.source, options.destination,
                          cutoff_hz=options.cutoff_hz, block_frames=options.block_frames, **settings)
     except (OSError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:

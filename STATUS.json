@@ -1,4 +1,14 @@
 {
+  "portableDspLowPassRenderRange": {
+    "status": "low-pass-cutoff-plan-range-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "9d876e35e578fbddf8968ae88ee6e4324763a993",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_low_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_low_pass_wav.py", "sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py"],
+    "verification": "Fourteen Windows low-pass WAV tests passed. A selected interval spanning a cutoff change matched independently calculated PCM16 samples at three block lengths.",
+    "regression": "The Windows WAV/MCP adapter suite passed. CLI and MCP produced identical excerpts including the full-render filter history, and changes after the last source frame were rejected. Four-language reader checks passed.",
+    "pending": "Hosted verification and independent DAW testing remain pending. Formal release held.",
+    "next": "Check hosted WAV jobs for low-pass excerpt parity and the gain excerpt distribution evidence."
+  },
   "portableDspVerifyGainExcerptEvidence": {
     "status": "gain-excerpt-offline-verifier-and-native-replay-verified-on-windows",
     "branch": "develop",

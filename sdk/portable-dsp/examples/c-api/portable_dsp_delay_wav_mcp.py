@@ -100,7 +100,7 @@ def available_operations(library):
             "change_frame": "changeFrame", "target_cutoff_hz": "targetCutoffHz", "block_frames": "blockFrames",
         }))
         operations.append((describe_low_pass_plan_wav(), process_low_pass_plan_wav, cutoff_fields | {
-            "changes": "changes", "block_frames": "blockFrames",
+            "changes": "changes", "block_frames": "blockFrames", "start_frame": "startFrame", "frame_count": "frameCount",
         }))
     if all(hasattr(backend, f"portable_dsp_c_fir_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_fir_wav(), process_fir_wav, {

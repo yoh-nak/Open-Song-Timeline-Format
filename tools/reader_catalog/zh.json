@@ -1,4 +1,7 @@
 {
+  "カットオフ変更を保ってローパスの区間を書き出す": "保留截止频率自动化并导出低通片段",
+  "低域通過フィルターのカットオフ計画に入力フレームの範囲指定を追加した。Windowsで、区間の手前の音と周波数変更を反映した書き出しが、全体を処理してから切り出したPCMと一致した。": "低通滤波计划现在可指定源帧范围。Windows 测试确认导出片段反映了区间之前的音频及截止频率变化，并与完整渲染中截取的 PCM 一致。",
+  "A WAV low-pass cutoff plan can render an absolute source-frame selection. The filter history and cutoff changes preserve the original source timeline. Windows verified matching PCM against a slice of the full render.": "WAV 低通截止频率计划可导出绝对源帧范围。滤波状态和截止频率变化沿用原时间轴。Windows 上的 PCM 与完整渲染的片段一致。",
   "保存したゲイン抜粋を配布ジョブで再現検証する": "在发行流程中验证已保存的增益片段",
   "ゲイン抜粋アーカイブのファイル照合、全体レンダーから切り出したPCMとの比較、区間ごとのピークとRMSの再計算を1コマンドにまとめた。Windowsで独立ライブラリによる再現を確認し、改変後にチェックサムを更新したWAVやRMSも拒否した。配布ジョブは3環境の記録を独立したLinuxライブラリで再処理する。": "一个命令可核对归档文件、比较片段 PCM 与完整渲染，并重新计算各区间的峰值和 RMS。Windows 上使用独立库复现成功；修改 WAV 或 RMS 后即使更新校验值也会被拒绝。发行流程使用独立构建的 Linux 库重放三个平台的记录。",
   "The gain excerpt verifier checks manifest hashes, PCM slices and measured levels. It can independently replay the saved gain plan. The distribution comparison runs it on Linux, macOS and Windows captures using an independent Linux build.": "增益片段验证工具核对清单校验值、PCM 片段和测量电平，也能独立重放计划。发行比较使用独立构建的 Linux 库检查 Linux、macOS 和 Windows 的记录。",

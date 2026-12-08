@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+Un plan de paso bajo WAV puede renderizar un intervalo absoluto de fotogramas. El historial del filtro y los cambios siguen la línea de tiempo original. En Windows el PCM coincidió con el extracto del renderizado completo.
+
 El verificador comprueba las sumas del manifiesto, los extractos PCM y los niveles medidos. También puede repetir el plan guardado. La comparación de distribución lo ejecuta para las capturas de Linux, macOS y Windows con una compilación Linux independiente.
 
 Las pruebas de distribución conservan el extracto de ganancia del OSTFP como archivo reproducible con el plan exportado, los WAV, la vista previa medida, el resultado y el SHA-256 de cada archivo.

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## カットオフ変更を保ってローパスの区間を書き出す
+
+低域通過フィルターのカットオフ計画に入力フレームの範囲指定を追加した。Windowsで、区間の手前の音と周波数変更を反映した書き出しが、全体を処理してから切り出したPCMと一致した。
+
 ## 保存したゲイン抜粋を配布ジョブで再現検証する
 
 ゲイン抜粋アーカイブのファイル照合、全体レンダーから切り出したPCMとの比較、区間ごとのピークとRMSの再計算を1コマンドにまとめた。Windowsで独立ライブラリによる再現を確認し、改変後にチェックサムを更新したWAVやRMSも拒否した。配布ジョブは3環境の記録を独立したLinuxライブラリで再処理する。

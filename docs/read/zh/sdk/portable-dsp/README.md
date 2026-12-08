@@ -1615,6 +1615,8 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 本地 MCP 工具 `portable_dsp_wav_low_pass_plan` 可在 `changes` 中接收同一数组。使用 CLI 的 `--describe-plan` 查看架构。两个接口都将实际应用的变更与 WAV 元数据一同返回。
 
+要保存选中区间，请向 `--cutoff-plan` 命令添加 `--start-frame` 和 `--frame-count`，或向 MCP 工具传入 `startFrame` 和 `frameCount`。截止频率变更沿用源帧位置。滤波器会处理区间之前的音频，因此导出的片段与完整渲染的对应帧一致。`sourceFrames` 表示完整输入长度，`outputFrames` 表示片段长度。
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### 测量并绘制截止频率计划的效果

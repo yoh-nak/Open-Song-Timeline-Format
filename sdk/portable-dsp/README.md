@@ -1539,6 +1539,8 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 The local MCP tool `portable_dsp_wav_low_pass_plan` accepts the same array in `changes`. Run the CLI with `--describe-plan` to read its schema. Both interfaces return the applied changes with the WAV metadata.
 
+To save a selection, add `--start-frame` and `--frame-count` to the `--cutoff-plan` command, or pass `startFrame` and `frameCount` to the MCP tool. Cutoff changes remain at their original source frames. The filter processes the preceding audio so the excerpt matches those frames of a full render. The result reports the whole input as `sourceFrames` and the excerpt length as `outputFrames`.
+
 <a name="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### Measure a cutoff plan and plot the result

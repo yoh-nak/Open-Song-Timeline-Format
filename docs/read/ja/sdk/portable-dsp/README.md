@@ -1615,6 +1615,8 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 ローカルMCPの `portable_dsp_wav_low_pass_plan` でも、同じ配列を `changes` に渡せます。CLIの `--describe-plan` でスキーマを確認できます。どちらの結果にも実際に適用した変更とWAVの情報が入ります。
 
+選択区間を書き出すには、`--cutoff-plan` のコマンドに `--start-frame` と `--frame-count` を追加するか、MCPに `startFrame` と `frameCount` を渡します。周波数の変更は入力WAVの元のフレーム位置で適用します。選択区間の手前も処理するので、全体をレンダーしてから切り出した場合と同じ音になります。`sourceFrames` は入力全体、`outputFrames` は書き出した区間のフレーム数です。
+
 <a id="measure-a-cutoff-plan-and-plot-the-result"></a>
 
 ### カットオフ変更前後の音量を図にする

@@ -284,7 +284,30 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             subprocess.check_output([sys.executable, "-B", command, library, source, direct_plan,
                                      "--cutoff-hz", "12000", "--cutoff-plan", plan, "--block-frames", "1"])
             assert direct_plan.read_bytes() == rendered.read_bytes()
-            expected_files.update((plan.name, rendered.name, direct_plan.name))
+            excerpt = directory / "low-pass-excerpt.wav"
+            cli_excerpt = directory / "direct-low-pass-excerpt.wav"
+            excerpt_args = params | {"destination": excerpt.name, "startFrame": 1, "frameCount": 1}
+            reply = await call("tools/call", {"name": low_pass_plan, "arguments": excerpt_args})
+            assert not reply.get("isError"), reply
+            payload = reply["structuredContent"]
+            Draft202012Validator(planned["outputSchema"]).validate(payload)
+            expected = await render_cli("portable_dsp_low_pass_wav.py", library, source, cli_excerpt, "--cutoff-hz", "12000",
+                                        "--cutoff-plan", plan, "--start-frame", "1", "--frame-count", "1", "--block-frames", "1")
+            assert payload["audioResult"] == expected == {
+                "sampleRateHz": 48000, "channels": 2, "sourceFrames": 3, "outputFrames": 1, "tailFrames": 0,
+                "cutoffHz": 12000, "changes": changes, "startFrame": 1, "frameCount": 1,
+            }
+            with wave.open(str(rendered), "rb") as whole, wave.open(str(excerpt), "rb") as selected:
+                whole.setpos(1)
+                assert selected.getnframes() == 1 and selected.readframes(1) == whole.readframes(1)
+            assert excerpt.read_bytes() == cli_excerpt.read_bytes()
+            for invalid in ({"startFrame": 3}, {"changes": [*changes, {"frame": 3, "cutoffHz": 1000}]}):
+                refused = await call("tools/call", {"name": low_pass_plan, "arguments": excerpt_args | invalid | {
+                    "destination": "low-pass-rejected.wav",
+                }})
+                assert refused.get("isError") and refused["structuredContent"]["code"] == "invalid_input", refused
+            assert not (directory / "low-pass-rejected.wav").exists()
+            expected_files.update((plan.name, rendered.name, direct_plan.name, excerpt.name, cli_excerpt.name))
         else:
             for absent in (low_pass_retune, low_pass_plan):
                 reply = await call("tools/call", {"name": absent, "arguments": {}})

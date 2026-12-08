@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+A WAV low-pass cutoff plan can render an absolute source-frame selection. The filter history and cutoff changes preserve the original source timeline. Windows verified matching PCM against a slice of the full render.
+
 The gain excerpt verifier checks manifest hashes, PCM slices and measured levels. It can independently replay the saved gain plan. The distribution comparison runs it on Linux, macOS and Windows captures using an independent Linux build.
 
 Distribution jobs retain the saved OSTFP gain excerpt as a standalone replay archive with the exported plan, WAVs, measured preview, render result and per-file SHA-256 identities.

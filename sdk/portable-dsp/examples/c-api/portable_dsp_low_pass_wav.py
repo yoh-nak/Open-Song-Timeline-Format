@@ -53,11 +53,18 @@ def describe_low_pass_plan_wav():
             },
         },
     }
-    return describe_pcm16_or_pcm24_wav(
+    frames = {"type": "integer", "minimum": 0}
+    descriptor = describe_pcm16_or_pcm24_wav(
         "portable_dsp_wav_low_pass_plan", "Apply ordered low-pass cutoff changes while retaining filter history.",
         {"abiVersion": ABI_VERSION, "requires": "low-pass-retune"},
-        required=settings, optional={}, output=settings,
+        required=settings, optional={
+            "startFrame": frames | {"description": "First source frame to write. Defaults to frame zero."},
+            "frameCount": frames | {"description": "Frames to write. Defaults to the remaining source frames."},
+        }, output=settings,
     )
+    descriptor["outputSchema"]["properties"].update(startFrame=frames, frameCount=frames)
+    descriptor["outputSchema"]["dependentRequired"] = {"startFrame": ["frameCount"], "frameCount": ["startFrame"]}
+    return descriptor
 
 
 class _CutoffChanges:
@@ -98,7 +105,8 @@ def _change_frame(value):
     return frame
 
 
-def _process_changes(library_path, source, destination, *, cutoff_hz, changes, block_frames):
+def _process_changes(library_path, source, destination, *, cutoff_hz, changes, block_frames,
+                     start_frame=None, frame_count=None):
     @contextmanager
     def prepare(**settings):
         with OnePoleLowPass(library_path, cutoff_hz=cutoff_hz, **settings) as low_pass:
@@ -111,7 +119,8 @@ def _process_changes(library_path, source, destination, *, cutoff_hz, changes, b
             if processor.next_change != len(changes):
                 raise ValueError("The change frame must be inside the input WAV.")
 
-    return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
+    return process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames,
+                                     start_frame=start_frame, frame_count=frame_count)
 
 
 def process_low_pass_retune_wav(library_path, source, destination, *, cutoff_hz, change_frame, target_cutoff_hz,
@@ -123,7 +132,8 @@ def process_low_pass_retune_wav(library_path, source, destination, *, cutoff_hz,
     return result | {"cutoffHz": cutoff_hz, "changeFrame": change_frame, "targetCutoffHz": target_cutoff_hz}
 
 
-def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, changes, block_frames=DEFAULT_BLOCK_FRAMES):
+def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, changes,
+                              block_frames=DEFAULT_BLOCK_FRAMES, start_frame=None, frame_count=None):
     """Apply a sequence of zero-based cutoff changes without resetting the filter."""
     if not isinstance(changes, (list, tuple)) or not changes:
         raise ValueError("Expected at least one cutoff change.")
@@ -145,7 +155,8 @@ def process_low_pass_plan_wav(library_path, source, destination, *, cutoff_hz, c
             raise ValueError("The target cutoff must be finite.") from None
     cutoff_hz = float(cutoff_hz)
     result = _process_changes(library_path, source, destination, cutoff_hz=cutoff_hz,
-                              changes=normalized, block_frames=block_frames)
+                              changes=normalized, block_frames=block_frames, start_frame=start_frame,
+                              frame_count=frame_count)
     return result | {"cutoffHz": cutoff_hz,
                      "changes": [{"frame": frame, "cutoffHz": target} for frame, target in normalized]}
 

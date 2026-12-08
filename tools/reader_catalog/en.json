@@ -1,4 +1,6 @@
 {
+  "カットオフ変更を保ってローパスの区間を書き出す": "Export a low-pass excerpt with its scheduled cutoff changes",
+  "低域通過フィルターのカットオフ計画に入力フレームの範囲指定を追加した。Windowsで、区間の手前の音と周波数変更を反映した書き出しが、全体を処理してから切り出したPCMと一致した。": "A low-pass cutoff plan now accepts a source-frame range. Windows confirmed that the excerpt used the preceding audio and cutoff changes and matched the same PCM slice from the full render.",
   "保存したゲイン抜粋を配布ジョブで再現検証する": "Verify the saved gain excerpts in the distribution workflow",
   "ゲイン抜粋アーカイブのファイル照合、全体レンダーから切り出したPCMとの比較、区間ごとのピークとRMSの再計算を1コマンドにまとめた。Windowsで独立ライブラリによる再現を確認し、改変後にチェックサムを更新したWAVやRMSも拒否した。配布ジョブは3環境の記録を独立したLinuxライブラリで再処理する。": "A single command can check archive files, compare the excerpt PCM with the full render and recompute window peaks and RMS. Windows replay passed with an independent library. Altered WAV or RMS data were rejected even with updated hashes. The distribution workflow replays all three platforms' captures with an independent Linux build.",
   "OSTFPゲイン抜粋の再現用ファイルを配布試験に残す": "Retain the saved gain excerpt as distribution replay evidence",

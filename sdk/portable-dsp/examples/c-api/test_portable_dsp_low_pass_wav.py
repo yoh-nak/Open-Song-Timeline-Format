@@ -113,6 +113,13 @@ class LowPassWavTests(unittest.TestCase):
                 self.assertEqual(audio.getparams()[:4], (2, 2, 48000, 5))
                 self.assertEqual(struct.unpack("<10h", audio.readframes(5)), tuple(expected))
             outputs.append(destination.read_bytes())
+            excerpt = self.root / f"excerpt-{width}.wav"
+            selected = process_low_pass_plan_wav(library_path, self.source, excerpt, cutoff_hz=12000,
+                                                 changes=changes, block_frames=width, start_frame=2, frame_count=2)
+            self.assertEqual((selected["sourceFrames"], selected["outputFrames"], selected["startFrame"]), (5, 2, 2))
+            with wave.open(str(excerpt), "rb") as audio:
+                self.assertEqual(audio.getnframes(), 2)
+                self.assertEqual(struct.unpack("<4h", audio.readframes(2)), tuple(expected[4:8]))
         self.assertEqual(outputs, [outputs[0]] * 3)
 
     def test_plan_refuses_duplicate_and_unapplied_events(self):
