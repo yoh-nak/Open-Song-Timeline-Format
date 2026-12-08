@@ -474,3 +474,7 @@ from ._track_freeze import (DraftTrackUnfreezeAllStaging, DraftTrackUnfreezeStag
 
 __all__ += ["DraftTrackUnfreezeStaging", "stage_draft_track_unfreeze",
             "DraftTrackUnfreezeAllStaging", "stage_draft_track_unfreeze_all"]
+
+from ._tool_global_inventory import DraftGlobalMixInventory, parse_draft_global_mix_inventory
+
+__all__ += ["DraftGlobalMixInventory", "parse_draft_global_mix_inventory"]

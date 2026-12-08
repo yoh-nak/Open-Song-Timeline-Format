@@ -45,7 +45,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 
 | 分野 / Topic | API |
 |---|---|
-| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 47 |
+| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 49 |
 | [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) | 54 |
 | [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) | 15 |
 | [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 129 |
@@ -854,6 +854,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 |---|---|---|
 | [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
+| [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
@@ -866,6 +867,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [encode_draft_scale_context](tools.md#encode_draft_scale_context) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
 | [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [negotiate_draft_tool](tools.md#negotiate_draft_tool) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [parse_draft_note_splits](tools.md#parse_draft_note_splits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parse_draft_tool_description](tools.md#parse_draft_tool_description) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
@@ -1072,6 +1074,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
 | [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
 | [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | プロジェクト履歴に入っている5.4資料を開きたい | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 |
 | [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | 編集直前の草案プロジェクトを履歴から開きたい | 対象のスナップショットを指定して、内容を検査できる。 |
 | [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | 5.4に戻す前に、一緒に移せる付随文書を確認したい | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 |
@@ -1350,6 +1353,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) | 同じ小節を再演したときのトラックごとの発音条件を知りたい | Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。 |
 | [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) | 同じ小節を再演したときのトラックごとの発音条件を知りたい | Visitでの実現方法、ソロ、マスターへの経路などを照合し、その通過での扱いを判断できる。 |
 | [package_score](archive.md#package_score) | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 |
+| [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [parse_draft_note_splits](tools.md#parse_draft_note_splits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parse_draft_tool_description](tools.md#parse_draft_tool_description) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |

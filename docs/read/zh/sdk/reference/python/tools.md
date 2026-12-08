@@ -18,6 +18,7 @@
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | 分割音符后，在保存前对比编辑前后的独立乐谱。 | 查看分割前原件、分割后输出及重新读取的检查结果。 |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | 保存独立乐谱前复核力度编辑结果。 | 可查看原件与更新字节，以及重新读取新乐谱的检查结果。 |
+| [DraftGlobalMixInventory](#draftglobalmixinventory) | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
 | [DraftOstfpScaleSelection](#draftostfpscaleselection) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
@@ -31,6 +32,7 @@
 | [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
 | [inspect_draft_core_comp_note_links](#inspect_draft_core_comp_note_links) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
 | [negotiate_draft_tool](#negotiate_draft_tool) | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 |
+| [parse_draft_global_mix_inventory](#parse_draft_global_mix_inventory) | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 |
 | [parse_draft_note_splits](#parse_draft_note_splits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
 | [parse_draft_scale_additions](#parse_draft_scale_additions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
 | [parse_draft_tool_description](#parse_draft_tool_description) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
@@ -177,6 +179,36 @@ DraftCoreVelocityOutput
 **使用的** [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50)
+
+## DraftGlobalMixInventory
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftglobalmixinventory) · [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixinventory) · [ES](../../../../es/sdk/reference/python/tools.md#draftglobalmixinventory)
+
+**使用场景**　查看宿主清单中的轨道与设备连接。
+
+**可以获得什么**　检查 ID、路由与设备目录是否在同一项目修订中保持一致。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+宿主授权的单一项目修订的混音快照。
+
+~~~python
+DraftGlobalMixInventory
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `revision: Literal[1]` | — |
+| `projectId: str` | — |
+| `projectRevision: int` | — |
+| `tracks: list[_Track]` | — |
+| `routingGraph: _RoutingGraph` | — |
+
+**使用的** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory)
 
 ## DraftOstfpScaleHost
 
@@ -494,6 +526,28 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 **返回值** `ToolAgreement | None`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L72)
+
+## parse_draft_global_mix_inventory
+
+[EN](../../../../en/sdk/reference/python/tools.md#parse_draft_global_mix_inventory) · [JA](../../../../ja/sdk/reference/python/tools.md#parse_draft_global_mix_inventory) · [ES](../../../../es/sdk/reference/python/tools.md#parse_draft_global_mix_inventory)
+
+**使用场景**　查看宿主清单中的轨道与设备连接。
+
+**可以获得什么**　检查 ID、路由与设备目录是否在同一项目修订中保持一致。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+选择轨道或设备前，验证来自本地管道或 MCP 的混音清单。
+
+~~~python
+parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory
+~~~
+
+**调用方式** `parse_draft_global_mix_inventory(source)`
+
+**返回值** `DraftGlobalMixInventory`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory) · [调用示例](../../../../../../examples/sdk/tools-editing/check_parameter_mcp.py#L256)
 
 ## parse_draft_note_splits
 

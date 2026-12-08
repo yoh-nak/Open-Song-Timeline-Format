@@ -1832,7 +1832,9 @@ Pasa el objeto inventory de una respuesta correcta del canal o de MCP como JSON 
 
 El analizador admite hasta 131.072 bytes. Comprueba los ID únicos de pistas e instancias, la identidad y los valores de los catálogos y las referencias a pistas y extremos externos. Un inventario incoherente produce SDK.INVALID_STRUCTURE con un puntero JSON. El analizador JSON compartido informa de claves duplicadas y números inválidos. Se admiten vistas parciales autorizadas. El anfitrión comprueba el acceso y la vigencia de la revisión en el momento de editar.
 
-[Caso de prueba compartido](../../../../sdk/fixtures/tool-global-inventory.json) · [Ejemplo de TypeScript](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs)
+`parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory` es la API correspondiente en Python. Ambos SDK validan los catálogos incorporados dentro del límite de 131.072 bytes del inventario. Los analizadores de catálogos independientes conservan su límite de 65.536 bytes.
+
+[Caso de prueba compartido](../../../../sdk/fixtures/tool-global-inventory.json) · [Ejemplo de TypeScript](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs) · [El ejemplo de Python](../../../../sdk/python/tests/test_tool_global_inventory.py)
 
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## Comprobar una propuesta tipada de parámetros

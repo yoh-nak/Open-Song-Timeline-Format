@@ -13,6 +13,7 @@
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | ノート分割を保存する前に、元の単体譜面と編集後の譜面を比較したい | 分割前の原本、分割後の出力、読み直した検査結果を参照できる。 |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | 強弱を変えた単体譜面を保存する前に変更結果を確認したい | 原本と更新後のバイト、および更新後の譜面の検査結果を参照できる。 |
+| [DraftGlobalMixInventory](#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSelection](#draftostfpscaleselection) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
@@ -26,6 +27,7 @@
 | [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [inspect_draft_core_comp_note_links](#inspect_draft_core_comp_note_links) | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。 |
 | [negotiate_draft_tool](#negotiate_draft_tool) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
+| [parse_draft_global_mix_inventory](#parse_draft_global_mix_inventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [parse_draft_note_splits](#parse_draft_note_splits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parse_draft_scale_additions](#parse_draft_scale_additions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parse_draft_tool_description](#parse_draft_tool_description) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
@@ -162,6 +164,34 @@ DraftCoreVelocityOutput
 **この型を使う操作 / Used by** [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50)
+
+## DraftGlobalMixInventory
+
+**使う場面 / When to use**　ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい。
+
+**得られるもの / Outcome**　一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+One host-authorized mix snapshot at a single project revision.
+
+~~~python
+DraftGlobalMixInventory
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `revision: Literal[1]` | — |
+| `projectId: str` | — |
+| `projectRevision: int` | — |
+| `tracks: list[_Track]` | — |
+| `routingGraph: _RoutingGraph` | — |
+
+**この型を使う操作 / Used by** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory)
 
 ## DraftOstfpScaleHost
 
@@ -453,6 +483,26 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 **戻り値 / Returns** `ToolAgreement | None`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_parameter_pipe.py#L72)
+
+## parse_draft_global_mix_inventory
+
+**使う場面 / When to use**　ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい。
+
+**得られるもの / Outcome**　一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Validate an inventory payload from the local pipe or MCP before selecting tracks or devices.
+
+~~~python
+parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory
+~~~
+
+**呼び出し方 / Call** `parse_draft_global_mix_inventory(source)`
+
+**戻り値 / Returns** `DraftGlobalMixInventory`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_parameter_mcp.py#L256)
 
 ## parse_draft_note_splits
 

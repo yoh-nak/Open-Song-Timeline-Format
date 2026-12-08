@@ -1,6 +1,6 @@
 import { SdkError } from "./errors.js";
 import { parseJson } from "./json.js";
-import { type DraftToolParameterCatalog, parseDraftToolParameterCatalog } from "./tool-parameter-catalog.js";
+import { type DraftToolParameterCatalog, validateDraftToolParameterCatalog } from "./tool-parameter-catalog.js";
 
 const trackTypes = ["instrument", "midi", "audio", "return", "bus", "submix", "master", "auxiliary", "host-defined"] as const;
 const connectionKinds = ["input", "output", "send", "receive", "sidechain"] as const;
@@ -115,9 +115,9 @@ function validatePlugin(value: unknown, inventory: Row, ids: Set<string>, positi
   if (row.catalog !== null) {
     let catalog;
     try {
-      catalog = parseDraftToolParameterCatalog(new TextEncoder().encode(JSON.stringify(row.catalog)));
+      catalog = validateDraftToolParameterCatalog(row.catalog);
     } catch (error) {
-      if (error instanceof SdkError && error.diagnostic.code !== "SDK.RESOURCE_LIMIT") {
+      if (error instanceof SdkError) {
         invalid(path + "/catalog", "Invalid embedded Parameter Catalog.");
       }
       throw error;

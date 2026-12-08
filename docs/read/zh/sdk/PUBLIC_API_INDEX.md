@@ -582,6 +582,7 @@
 | `DraftGenerationCandidate` | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L355) |
 | `DraftGenerationOutcomeVerification` | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L161) |
 | `DraftGenerationRequestVerification` | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98) |
+| `DraftGlobalMixInventory` | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) |
 | `DraftHistoryProjectInspection` | 打开项目历史中保存的 5.4 资料。 | 可为历史 ZIP 另设大小上限并检查内容。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L410) |
 | `DraftHistorySnapshotInspection` | 从历史中重新打开编辑前的草案项目。 | 指定所需快照并检查其中内容。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L461) |
 | `DraftOstfpBaselineCompanionBlocker` | 降到 5.4 前检查哪些附属文档可随之迁移。 | 识别阻碍投影的文档及原因。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1380) |
@@ -934,6 +935,7 @@
 | `negotiate_draft_tool` | 在宿主中只显示能编辑当前选区的工具。 | 核对宿主与工具共同支持的版本、操作和目标，选出可用组合。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) |
 | `open_project` | 打开乐谱或工程并保留其原始字节。 | 从字节判定版本和格式。独立文件可访问乐谱；包句柄可访问内嵌乐谱与素材。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3399) |
 | `package_score` | 把手头的独立乐谱以项目形式交付。 | 得到保留乐谱原件并已创建 Manifest、重新读取核对的 OSTFP。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3375) |
+| `parse_draft_global_mix_inventory` | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) |
 | `parse_draft_note_splits` | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) |
 | `parse_draft_scale_additions` | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L138) |
 | `parse_draft_tool_description` | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) |

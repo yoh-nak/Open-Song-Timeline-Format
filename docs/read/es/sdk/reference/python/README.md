@@ -53,7 +53,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 
 | Tema | API |
 |---|---|
-| [Descubrir herramientas y proponer ediciones](tools.md) | 47 |
+| [Descubrir herramientas y proponer ediciones](tools.md) | 49 |
 | [Intercambiar cambios y guardar transacciones](exchange.md) | 54 |
 | [Inspeccionar y reanudar sesiones](sessions.md) | 15 |
 | [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 129 |
@@ -867,6 +867,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 |---|---|---|
 | [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) | Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo. | Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host. |
 | [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
@@ -879,6 +880,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [encode_draft_scale_context](tools.md#encode_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
 | [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
 | [negotiate_draft_tool](tools.md#negotiate_draft_tool) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [parse_draft_note_splits](tools.md#parse_draft_note_splits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [parse_draft_tool_description](tools.md#parse_draft_tool_description) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
@@ -1089,6 +1091,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
 | [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
 | [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
+| [DraftGlobalMixInventory](tools.md#draftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [DraftHistoryProjectInspection](migrate.md#drafthistoryprojectinspection) | Examina un paquete 5.4 guardado en el historial del proyecto. | Lee el ZIP histórico con un límite de tamaño independiente. |
 | [DraftHistorySnapshotInspection](migrate.md#drafthistorysnapshotinspection) | Abre desde el historial un proyecto de borrador justo antes de una edición. | Selecciona y examina la instantánea deseada. |
 | [DraftOstfpBaselineCompanionBlocker](migrate.md#draftostfpbaselinecompanionblocker) | Comprueba qué documentos auxiliares se pueden proyectar a 5.4. | Identifica los documentos que impiden la proyección y sus motivos. |
@@ -1367,6 +1370,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [OstfpVisitPlaybackInspection](archive.md#ostfpvisitplaybackinspection) | Determina si cada pista suena al repetirse un compás. | Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada. |
 | [OstfpVisitScoreTrackInspection](archive.md#ostfpvisitscoretrackinspection) | Determina si cada pista suena al repetirse un compás. | Examina la realización de la Visit, el estado de solo y la ruta a la salida principal en esa pasada. |
 | [package_score](archive.md#package_score) | Entrega una partitura suelta en formato de proyecto. | Obtén un OSTFP releído que conserva la partitura original e incorpora un Manifest. |
+| [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [parse_draft_note_splits](tools.md#parse_draft_note_splits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [parse_draft_tool_description](tools.md#parse_draft_tool_description) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |

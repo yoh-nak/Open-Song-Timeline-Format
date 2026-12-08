@@ -583,6 +583,7 @@
 | `DraftGenerationCandidate` | AIが出した編曲案を、比較や採用のための候補として渡したい。 | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L355) |
 | `DraftGenerationOutcomeVerification` | 生成依頼の結果としてどの候補が返ったか記録したい。 | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L161) |
 | `DraftGenerationRequestVerification` | ある曲への生成依頼を作り、受信側で元の曲を照合したい。 | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 | [_native_generation.py](../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98) |
+| `DraftGlobalMixInventory` | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) |
 | `DraftHistoryProjectInspection` | プロジェクト履歴に入っている5.4資料を開きたい。 | 履歴のZIPについて独立したサイズ上限を指定し、内容を調べられる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L410) |
 | `DraftHistorySnapshotInspection` | 編集直前の草案プロジェクトを履歴から開きたい。 | 対象のスナップショットを指定して、内容を検査できる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L461) |
 | `DraftOstfpBaselineCompanionBlocker` | 5.4に戻す前に、一緒に移せる付随文書を確認したい。 | 互換性を点検し、投影を妨げる文書とその理由を確認できる。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1380) |
@@ -935,6 +936,7 @@
 | `negotiate_draft_tool` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい。 | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) |
 | `open_project` | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3399) |
 | `package_score` | 手元の単体譜面をプロジェクト形式で渡したい。 | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L3375) |
+| `parse_draft_global_mix_inventory` | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 | [_tool_global_inventory.py](../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) |
 | `parse_draft_note_splits` | 長い1音を複数の打点に変える提案を受け取りたい。 | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [_tool_note_split.py](../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) |
 | `parse_draft_scale_additions` | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい。 | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 | [_tool_scale.py](../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L138) |
 | `parse_draft_tool_description` | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。 | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 | [_tool_negotiation.py](../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) |

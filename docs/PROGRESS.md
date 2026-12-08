@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Python SDKでGlobal Mix Controlの一覧を検証
+
+PythonとTypeScriptの両SDKで、同じ一覧と不正例を読み、IDや経路、カタログに不整合がある場合は同じJSON Pointerを返すようにした。埋め込まれたカタログは一覧全体のサイズ上限で検証する。
+
 ## TypeScript SDKでGlobal Mix Controlの一覧を検証
 
 パイプやMCPから受け取った一覧について、IDの重複、プロジェクト改訂とカタログの対応、トラックと外部入出力の参照をクライアント側で検証できるようにした。

@@ -7,7 +7,7 @@
 
 | 记录编号（最早为 1） | 日期 | 本页首个标题 |
 |---|---|---|
-| [2701–2765](PROGRESS-028.md) | — | 使用 TypeScript SDK 验证 Global Mix Control 清单 |
+| [2701–2766](PROGRESS-028.md) | — | 使用 Python SDK 验证 Global Mix Control 清单 |
 | [2601–2700](PROGRESS-027.md) | — | 在宿主内将 Core 与工具引用保存为同一修订 |
 | [2501–2600](PROGRESS-026.md) | — | 在 Linux 上重放其他操作系统保存的侧链工程 |
 | [2401–2500](PROGRESS-025.md) | — | 在 Visit 编辑中保留单声道音轨到立体声总线的路由 |

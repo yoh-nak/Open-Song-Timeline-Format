@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2765
+[Todos los registros](PROGRESS.md) · 2701–2766
+
+<a id="python-sdkでglobal-mix-controlの一覧を検証"></a>
+## Validar el inventario de Global Mix Control con el SDK de Python
+
+Python y TypeScript leen los mismos casos y devuelven los mismos punteros JSON para ID, rutas y catálogos incoherentes. Los catálogos incorporados se rigen por el límite de tamaño del inventario completo.
 
 <a id="typescript-sdkでglobal-mix-controlの一覧を検証"></a>
 ## Validar el inventario de Global Mix Control con el SDK de TypeScript

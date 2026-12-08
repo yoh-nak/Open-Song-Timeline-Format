@@ -18,6 +18,7 @@ Descubrir herramientas y proponer ediciones
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | Compara una partitura suelta antes y después de dividir una nota. | Examina el original, el resultado dividido y los datos de su relectura. |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | Revisa una edición de velocidad MIDI antes de guardar una partitura suelta. | Compara los bytes originales y actualizados y examina la partitura releída. |
+| [DraftGlobalMixInventory](#draftglobalmixinventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOstfpScaleSelection](#draftostfpscaleselection) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
@@ -31,6 +32,7 @@ Descubrir herramientas y proponer ediciones
 | [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
 | [inspect_draft_core_comp_note_links](#inspect_draft_core_comp_note_links) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
 | [negotiate_draft_tool](#negotiate_draft_tool) | Muestra solo las herramientas que pueden editar la selección actual. | Busca las coincidencias entre versiones, operaciones y destinos del anfitrión y de la herramienta. |
+| [parse_draft_global_mix_inventory](#parse_draft_global_mix_inventory) | Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión | Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión. |
 | [parse_draft_note_splits](#parse_draft_note_splits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [parse_draft_scale_additions](#parse_draft_scale_additions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [parse_draft_tool_description](#parse_draft_tool_description) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
@@ -177,6 +179,36 @@ DraftCoreVelocityOutput
 **Usado por** [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50)
+
+## DraftGlobalMixInventory
+
+[EN](../../../../en/sdk/reference/python/tools.md#draftglobalmixinventory) · [JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixinventory) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftglobalmixinventory)
+
+**Cuándo usarla**　Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión.
+
+**Qué se obtiene**　Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Una captura de mezcla autorizada por el anfitrión en una única revisión.
+
+~~~python
+DraftGlobalMixInventory
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `revision: Literal[1]` | — |
+| `projectId: str` | — |
+| `projectRevision: int` | — |
+| `tracks: list[_Track]` | — |
+| `routingGraph: _RoutingGraph` | — |
+
+**Usado por** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [Contrato de la operación](../../API_REFERENCE.md#read-a-global-mix-inventory)
 
 ## DraftOstfpScaleHost
 
@@ -494,6 +526,28 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 **Devuelve** `ToolAgreement | None`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L72)
+
+## parse_draft_global_mix_inventory
+
+[EN](../../../../en/sdk/reference/python/tools.md#parse_draft_global_mix_inventory) · [JA](../../../../ja/sdk/reference/python/tools.md#parse_draft_global_mix_inventory) · [ZH](../../../../zh/sdk/reference/python/tools.md#parse_draft_global_mix_inventory)
+
+**Cuándo usarla**　Consultar las conexiones de pistas y dispositivos en el inventario del anfitrión.
+
+**Qué se obtiene**　Comprueba que los ID, las rutas y los catálogos coincidan en una única revisión.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Verifica el inventario del canal local o MCP antes de seleccionar pistas o dispositivos.
+
+~~~python
+parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory
+~~~
+
+**Llamada** `parse_draft_global_mix_inventory(source)`
+
+**Devuelve** `DraftGlobalMixInventory`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [Contrato de la operación](../../API_REFERENCE.md#read-a-global-mix-inventory) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check_parameter_mcp.py#L256)
 
 ## parse_draft_note_splits
 

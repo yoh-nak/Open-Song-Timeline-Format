@@ -173,7 +173,11 @@ def parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatal
     """Read a bounded draft parameter catalog and validate values against declared domains."""
     if len(source) > 65536:
         raise SdkError("SDK.RESOURCE_LIMIT", "OSTF Tools parameter catalog exceeds 65536 bytes.")
-    value = _object(parse_json(source, require_number_round_trip=True), "")
+    return _validate_draft_tool_parameter_catalog(parse_json(source, require_number_round_trip=True))
+
+
+def _validate_draft_tool_parameter_catalog(decoded: object) -> DraftToolParameterCatalog:
+    value = _object(decoded, "")
     _fields(value, {"revision", "projectId", "instanceId", "projectRevision", "catalogRevision", "plugin", "parameters"},
             set(), "")
     if (not _revision(value["revision"]) or value["revision"] != 1 or not _text(value["projectId"])

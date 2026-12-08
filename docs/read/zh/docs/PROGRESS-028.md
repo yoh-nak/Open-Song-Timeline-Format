@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2765
+[全部记录](PROGRESS.md) · 2701–2766
+
+<a id="python-sdkでglobal-mix-controlの一覧を検証"></a>
+## 使用 Python SDK 验证 Global Mix Control 清单
+
+Python 与 TypeScript 读取同一清单及无效示例，并在 ID、路由或目录不一致时报告相同的 JSON Pointer。嵌入目录受清单的整体大小限制。
 
 <a id="typescript-sdkでglobal-mix-controlの一覧を検証"></a>
 ## 使用 TypeScript SDK 验证 Global Mix Control 清单

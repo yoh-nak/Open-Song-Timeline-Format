@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parseDraftGlobalMixInventory } from "../dist/index.js";
+import { parseDraftGlobalMixInventory, parseDraftToolParameterCatalog } from "../dist/index.js";
 
 const fixture = JSON.parse(readFileSync(new URL("../../fixtures/tool-global-inventory.json", import.meta.url)));
 const parse = value => parseDraftGlobalMixInventory(Buffer.from(JSON.stringify(value)));
@@ -26,4 +26,13 @@ test("rejects over-budget and duplicate-key JSON", () => {
     error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
   assert.throws(() => parseDraftGlobalMixInventory(Buffer.from('{"revision":1,"revision":1}')),
     error => error.diagnostic?.code === "SDK.DUPLICATE_KEY");
+});
+
+test("applies the inventory budget to embedded catalogs without re-encoding them", () => {
+  const value = structuredClone(fixture.inventory);
+  const catalog = value.tracks[0].plugins[0].catalog;
+  catalog.parameters[0].description = "a".repeat(66_000);
+  assert.deepEqual(parse(value), value);
+  assert.throws(() => parseDraftToolParameterCatalog(Buffer.from(JSON.stringify(catalog))),
+    error => error.diagnostic?.code === "SDK.RESOURCE_LIMIT");
 });

@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixPythonClient": {
+    "status": "python-and-typescript-inventory-client-parity-verified",
+    "branch": "develop",
+    "baseCommit": "c554bf9e48accd842ca0c7014a288e7759d9fa09",
+    "source": ["sdk/python/src/ostf_sdk/_tool_global_inventory.py", "sdk/python/tests/test_tool_global_inventory.py", "sdk/typescript/src/tool-global-inventory.ts", "sdk/fixtures/tool-global-inventory.json", "examples/sdk/tools-editing/check_parameter_mcp.py"],
+    "verification": "Nineteen Python tool tests and 31 focused TypeScript catalog/inventory tests passed on Windows. Both SDKs accepted the same shared inventory and returned matching diagnostic pointers for all nine malformed cases. The 128 KiB outer inventory budget and 64 KiB standalone catalog limit were checked separately. Windows VST3/CLAP MCP replay validated inventories with the Python SDK across live Apply and Undo. Public API index regeneration and consistency check passed.",
+    "pending": "C++ inventory parity and real DAW capture remain pending. Phase 2 filtering and batch transactions have not yet been implemented. Formal release held.",
+    "next": "Add read-only track and device selection by explicit track type, declared role and parameter semantics, then use the selected IDs to build a scoped batch preview."
+  },
   "toolsGlobalMixTypeScriptClient": {
     "status": "typescript-client-inventory-validator-verified",
     "branch": "develop",

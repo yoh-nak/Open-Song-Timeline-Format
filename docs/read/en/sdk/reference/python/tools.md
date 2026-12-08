@@ -17,6 +17,7 @@ Discover tools and propose edits
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | Compare a standalone score before and after a note split. | Inspect the original, split output and results of reading it back. |
 | [DraftCoreVelocityOutput](#draftcorevelocityoutput) | Review a velocity edit before saving a standalone score. | Compare original and updated bytes and inspect the reread score. |
+| [DraftGlobalMixInventory](#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSelection](#draftostfpscaleselection) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
@@ -30,6 +31,7 @@ Discover tools and propose edits
 | [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [inspect_draft_core_comp_note_links](#inspect_draft_core_comp_note_links) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
 | [negotiate_draft_tool](#negotiate_draft_tool) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
+| [parse_draft_global_mix_inventory](#parse_draft_global_mix_inventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [parse_draft_note_splits](#parse_draft_note_splits) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
 | [parse_draft_scale_additions](#parse_draft_scale_additions) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
 | [parse_draft_tool_description](#parse_draft_tool_description) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
@@ -176,6 +178,36 @@ DraftCoreVelocityOutput
 **Used by** [write_draft_core_comp_output_velocities](tools.md#write_draft_core_comp_output_velocities) · [write_draft_core_note_velocities](tools.md#write_draft_core_note_velocities) · [write_draft_core_velocity_batch](tools.md#write_draft_core_velocity_batch)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L50)
+
+## DraftGlobalMixInventory
+
+[JA](../../../../ja/sdk/reference/python/tools.md#draftglobalmixinventory) · [ES](../../../../es/sdk/reference/python/tools.md#draftglobalmixinventory) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftglobalmixinventory)
+
+**When to use**　Inspect track and device connections in a mix inventory from the host.
+
+**What you get**　Check that IDs, routes and individual catalogs agree at one project revision.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+One host-authorized mix snapshot at a single project revision.
+
+~~~python
+DraftGlobalMixInventory
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `revision: Literal[1]` | — |
+| `projectId: str` | — |
+| `projectRevision: int` | — |
+| `tracks: list[_Track]` | — |
+| `routingGraph: _RoutingGraph` | — |
+
+**Used by** [parse_draft_global_mix_inventory](tools.md#parse_draft_global_mix_inventory)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L86) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory)
 
 ## DraftOstfpScaleHost
 
@@ -493,6 +525,28 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 **Returns** `ToolAgreement | None`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L72)
+
+## parse_draft_global_mix_inventory
+
+[JA](../../../../ja/sdk/reference/python/tools.md#parse_draft_global_mix_inventory) · [ES](../../../../es/sdk/reference/python/tools.md#parse_draft_global_mix_inventory) · [ZH](../../../../zh/sdk/reference/python/tools.md#parse_draft_global_mix_inventory)
+
+**When to use**　Inspect track and device connections in a mix inventory from the host.
+
+**What you get**　Check that IDs, routes and individual catalogs agree at one project revision.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Validate an inventory payload from the local pipe or MCP before selecting tracks or devices.
+
+~~~python
+parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory
+~~~
+
+**Call** `parse_draft_global_mix_inventory(source)`
+
+**Returns** `DraftGlobalMixInventory`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L247) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory) · [Usage example](../../../../../../examples/sdk/tools-editing/check_parameter_mcp.py#L256)
 
 ## parse_draft_note_splits
 

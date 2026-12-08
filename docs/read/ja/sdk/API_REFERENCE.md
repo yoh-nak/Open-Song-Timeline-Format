@@ -1820,7 +1820,9 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp sile
 
 入力の上限は131,072バイトです。トラックとインスタンスのIDの一意性、カタログの同一性と値、トラックおよび外部入出力の参照を検証します。不整合にはJSON Pointer付きのSDK.INVALID_STRUCTUREを返します。JSONキーの重複や不正な数値は共通のJSONパーサーが報告します。ホストが許可した部分ビューを受け付けます。編集時のアクセス権と改訂の鮮度はホストが確認します。
 
-[共通フィクスチャ](../../../../sdk/fixtures/tool-global-inventory.json) · [TypeScriptの使用例](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs)
+`parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory` が対応するPython APIです。両SDKで埋め込みカタログを一覧全体の131,072バイトの上限内で検証します。単体カタログを読むAPIの上限は65,536バイトです。
+
+[共通フィクスチャ](../../../../sdk/fixtures/tool-global-inventory.json) · [TypeScriptの使用例](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs) · [Python 例](../../../../sdk/python/tests/test_tool_global_inventory.py)
 
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## 型付きプラグインパラメーターの提案を検証する

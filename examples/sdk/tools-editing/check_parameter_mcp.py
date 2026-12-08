@@ -10,6 +10,7 @@ from jsonschema import Draft202012Validator
 from check_native_parameter import make_typed_request, open_native
 from check_parameter_pipe import check_descriptor, prepare_native_inventory_capture
 from immediate_parameter_replay import check_catalog_binding
+from ostf_sdk import parse_draft_global_mix_inventory
 from parameter_mcp import serve_parameter_mcp
 from parameter_pipe import GLOBAL_INVENTORY_METHOD
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
@@ -252,7 +253,7 @@ async def check_client(process, mode):
 async def check_inventory(call, catalogs, *, restricted=False):
     result = await call(INVENTORY_CALL)
     assert result["status"] == "ok"
-    inventory = result["inventory"]
+    inventory = parse_draft_global_mix_inventory(json.dumps(result["inventory"], separators=(",", ":")).encode())
     assert {(row["projectId"], row["projectRevision"]) for row in catalogs.values()} == {
         (inventory["projectId"], inventory["projectRevision"]),
     }

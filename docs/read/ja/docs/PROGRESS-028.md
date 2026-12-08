@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2701–2765
+[記録一覧](PROGRESS.md) · 2701–2766
+
+## Python SDKでGlobal Mix Controlの一覧を検証
+
+PythonとTypeScriptの両SDKで、同じ一覧と不正例を読み、IDや経路、カタログに不整合がある場合は同じJSON Pointerを返すようにした。埋め込まれたカタログは一覧全体のサイズ上限で検証する。
 
 ## TypeScript SDKでGlobal Mix Controlの一覧を検証
 

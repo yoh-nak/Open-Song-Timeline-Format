@@ -1,4 +1,7 @@
 {
+  "is the corresponding Python API. Both SDKs validate embedded catalogs within the inventory's 131,072-byte budget. The separate parsers for standalone catalogs retain their 65,536-byte limit.": "是对应的 Python API。两个 SDK 都在清单整体的 131,072 字节限制内验证嵌入目录。独立目录解析器继续使用 65,536 字节的上限。",
+  "Python SDKでGlobal Mix Controlの一覧を検証": "使用 Python SDK 验证 Global Mix Control 清单",
+  "PythonとTypeScriptの両SDKで、同じ一覧と不正例を読み、IDや経路、カタログに不整合がある場合は同じJSON Pointerを返すようにした。埋め込まれたカタログは一覧全体のサイズ上限で検証する。": "Python 与 TypeScript 读取同一清单及无效示例，并在 ID、路由或目录不一致时报告相同的 JSON Pointer。嵌入目录受清单的整体大小限制。",
   ". For example, a mix inspector can show a vocal track, its loaded EQ and the route to the master at the same project revision.": "。例如，混音检查器可以在同一项目修订下展示人声轨、已加载的均衡器和通往主轨的路由。",
   "One host-authorized mix snapshot at a single project revision.": "宿主授权的单一项目修订的混音快照。",
   "Pass the inventory object from a successful pipe or MCP reply as UTF-8 JSON to": "将管道或 MCP 成功响应中的 inventory 对象编码为 UTF-8 JSON，并传给",

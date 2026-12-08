@@ -121,7 +121,12 @@ function validateParameter(row: Fields, pointer: string) {
 /** Read a bounded draft parameter catalog and validate values against the declared domains. */
 export function parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog {
   if (source.byteLength > 65536) throw new SdkError("SDK.RESOURCE_LIMIT", "OSTF Tools parameter catalog exceeds 65536 bytes.");
-  const value = object(parseJson(source, "round-trip"), "");
+  return validateDraftToolParameterCatalog(parseJson(source, "round-trip"));
+}
+
+/** Validate a catalog inside an already bounded and decoded snapshot. */
+export function validateDraftToolParameterCatalog(input: unknown): DraftToolParameterCatalog {
+  const value = object(input, "");
   fields(value, ["revision", "projectId", "instanceId", "projectRevision", "catalogRevision", "plugin", "parameters"], [], "");
   if (value.revision !== 1 || !text(value.projectId) || !text(value.instanceId) ||
       !revision(value.projectRevision) || !revision(value.catalogRevision) || !Array.isArray(value.parameters)) {

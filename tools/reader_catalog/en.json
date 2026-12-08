@@ -1,4 +1,6 @@
 {
+  "Python SDKでGlobal Mix Controlの一覧を検証": "Validate Global Mix Control inventory with the Python SDK",
+  "PythonとTypeScriptの両SDKで、同じ一覧と不正例を読み、IDや経路、カタログに不整合がある場合は同じJSON Pointerを返すようにした。埋め込まれたカタログは一覧全体のサイズ上限で検証する。": "Python and TypeScript read the same inventory fixtures and return the same JSON Pointers for inconsistent IDs, routes and catalogs. Embedded catalogs are covered by the overall inventory size limit.",
   "TypeScript SDKでGlobal Mix Controlの一覧を検証": "Validate Global Mix Control inventory with the TypeScript SDK",
   "パイプやMCPから受け取った一覧について、IDの重複、プロジェクト改訂とカタログの対応、トラックと外部入出力の参照をクライアント側で検証できるようにした。": "Clients can validate pipe or MCP snapshots for duplicate IDs, project and catalog revision binding, and track and external routing references.",
   "ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい": "Inspect track and device connections in a mix inventory from the host",

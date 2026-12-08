@@ -1,4 +1,5 @@
 {
+  "is the corresponding Python API. Both SDKs validate embedded catalogs within the inventory's 131,072-byte budget. The separate parsers for standalone catalogs retain their 65,536-byte limit.": "が対応するPython APIです。両SDKで埋め込みカタログを一覧全体の131,072バイトの上限内で検証します。単体カタログを読むAPIの上限は65,536バイトです。",
   ". For example, a mix inspector can show a vocal track, its loaded EQ and the route to the master at the same project revision.": "に渡します。たとえばボーカルトラック、ロード済みのEQ、マスターまでの経路を、同じプロジェクト改訂の画面に表示できます。",
   "One host-authorized mix snapshot at a single project revision.": "ホストが許可した単一のプロジェクト改訂のミックス一覧。",
   "Pass the inventory object from a successful pipe or MCP reply as UTF-8 JSON to": "パイプまたはMCPの成功応答に含まれるinventoryオブジェクトを、UTF-8のJSONとして",

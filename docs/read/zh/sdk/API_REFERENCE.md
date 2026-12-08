@@ -1832,7 +1832,9 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --clear-visit-comp sile
 
 解析器接受最多 131,072 字节，检查轨道和实例 ID 的唯一性、目录标识和值，以及轨道与外部路由引用。快照不一致时返回带 JSON Pointer 的 SDK.INVALID_STRUCTURE。共享 JSON 解析器报告键重复与无效数字。解析器接受宿主授权的部分视图，编辑时由宿主检查访问权限及修订是否仍有效。
 
-[共享测试数据](../../../../sdk/fixtures/tool-global-inventory.json) · [TypeScript 示例](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs)
+`parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory` 是对应的 Python API。两个 SDK 都在清单整体的 131,072 字节限制内验证嵌入目录。独立目录解析器继续使用 65,536 字节的上限。
+
+[共享测试数据](../../../../sdk/fixtures/tool-global-inventory.json) · [TypeScript 示例](../../../../sdk/typescript/tests/tool-global-inventory.test.mjs) · [Python 例子](../../../../sdk/python/tests/test_tool_global_inventory.py)
 
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## 检查带类型的插件参数提案

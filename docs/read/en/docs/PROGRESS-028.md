@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2765
+[All entries](PROGRESS.md) · 2701–2766
+
+<a id="python-sdkでglobal-mix-controlの一覧を検証"></a>
+## Validate Global Mix Control inventory with the Python SDK
+
+Python and TypeScript read the same inventory fixtures and return the same JSON Pointers for inconsistent IDs, routes and catalogs. Embedded catalogs are covered by the overall inventory size limit.
 
 <a id="typescript-sdkでglobal-mix-controlの一覧を検証"></a>
 ## Validate Global Mix Control inventory with the TypeScript SDK

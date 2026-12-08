@@ -1,4 +1,7 @@
 {
+  "is the corresponding Python API. Both SDKs validate embedded catalogs within the inventory's 131,072-byte budget. The separate parsers for standalone catalogs retain their 65,536-byte limit.": "es la API correspondiente en Python. Ambos SDK validan los catálogos incorporados dentro del límite de 131.072 bytes del inventario. Los analizadores de catálogos independientes conservan su límite de 65.536 bytes.",
+  "Python SDKでGlobal Mix Controlの一覧を検証": "Validar el inventario de Global Mix Control con el SDK de Python",
+  "PythonとTypeScriptの両SDKで、同じ一覧と不正例を読み、IDや経路、カタログに不整合がある場合は同じJSON Pointerを返すようにした。埋め込まれたカタログは一覧全体のサイズ上限で検証する。": "Python y TypeScript leen los mismos casos y devuelven los mismos punteros JSON para ID, rutas y catálogos incoherentes. Los catálogos incorporados se rigen por el límite de tamaño del inventario completo.",
   ". For example, a mix inspector can show a vocal track, its loaded EQ and the route to the master at the same project revision.": ". Un inspector de mezcla puede mostrar una pista vocal, su ecualizador y la ruta al máster en la misma revisión del proyecto.",
   "One host-authorized mix snapshot at a single project revision.": "Una captura de mezcla autorizada por el anfitrión en una única revisión.",
   "Pass the inventory object from a successful pipe or MCP reply as UTF-8 JSON to": "Pasa el objeto inventory de una respuesta correcta del canal o de MCP como JSON UTF-8 a",

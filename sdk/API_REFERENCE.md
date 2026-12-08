@@ -1730,7 +1730,9 @@ Pass the inventory object from a successful pipe or MCP reply as UTF-8 JSON to `
 
 The parser accepts up to 131,072 bytes. It checks unique track and instance IDs, catalog identity and values, and track and external routing references. An inconsistent snapshot raises SDK.INVALID_STRUCTURE with a JSON Pointer. The shared JSON parser reports duplicate keys and invalid numbers. The parser accepts partial host-authorized views and relies on the host for access checks and freshness at the time of an edit.
 
-[Shared fixture](fixtures/tool-global-inventory.json) · [TypeScript example](typescript/tests/tool-global-inventory.test.mjs)
+`parse_draft_global_mix_inventory(source: bytes) -> DraftGlobalMixInventory` is the corresponding Python API. Both SDKs validate embedded catalogs within the inventory's 131,072-byte budget. The separate parsers for standalone catalogs retain their 65,536-byte limit.
+
+[Shared fixture](fixtures/tool-global-inventory.json) · [TypeScript example](typescript/tests/tool-global-inventory.test.mjs) · [Python example](python/tests/test_tool_global_inventory.py)
 
 ## Check a typed plug-in parameter proposal
 
