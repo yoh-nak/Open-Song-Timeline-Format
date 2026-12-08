@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みTool参照の草案スキーマと記入例を追加
+
+プロジェクトと一緒に持ち運ぶTool ID、版条件、操作と対象、設定のJSON構造を示した。記入例で互換版を選べることと、Toolが未導入でも単体CoreとOSTFPの保存・再読込で未知の設定と参照が保持されることを照合した。
+
 ## 起動前記述子の草案スキーマと記入例を追加
 
 第三者のインストーラーとDAWが同じ記述子を作成・検査できるよう、JSON SchemaとToolの記入例を追加した。スキャンでは、記述子の構造に加え、フォルダとのID・版の一致、操作・起動先の重複、実行ファイルの配置を検査する。

@@ -1,4 +1,9 @@
 {
+  "Draft reference schema": "引用草案架构",
+  "Sample reference": "引用示例",
+  "The saved reference schema covers the Tool and instance IDs, Editing Profile revision, required operations and optional settings. Choose an exact version or an inclusive minimum with an exclusive maximum. The host checks that the range is ordered and that an installed package satisfies it. Store the selected local path and launch approval in the host's settings.": "已保存引用的架构涵盖工具 ID、实例 ID、Editing Profile 修订、所需操作和可选设置。可以指定精确版本，也可以指定包含下限且不包含上限的范围。宿主检查范围顺序和已安装软件包是否符合条件。选定的本地路径与启动授权应保存在宿主设置中。",
+  "プロジェクトと一緒に持ち運ぶTool ID、版条件、操作と対象、設定のJSON構造を示した。記入例で互換版を選べることと、Toolが未導入でも単体CoreとOSTFPの保存・再読込で未知の設定と参照が保持されることを照合した。": "JSON 结构包含可移植的工具 ID、版本约束、操作及其目标和设置。示例可选择兼容版本。独立 Core 和 OSTFP 的保存与重新打开测试确认，工具未安装时仍保留未知设置及工具引用。",
+  "保存済みTool参照の草案スキーマと記入例を追加": "为已保存的工具引用添加草案架构和示例",
   "Draft descriptor schema": "描述符草案架构",
   "Sample descriptor": "描述符示例",
   "The schema describes the ostf-tool.json structure for a targeted scan. A host also checks the original JSON bytes, the Tool ID and version against the directory names, uniqueness of operation and entry point keys, and the location of the selected executable. The sample lists package-relative paths for Windows and Linux.": "该架构描述指定目标环境进行扫描时的 ostf-tool.json 结构。宿主还要检查原始 JSON 字节、工具 ID 和版本是否匹配目录名、操作和入口键是否唯一，以及选中的可执行文件的位置。示例列出 Windows 和 Linux 的软件包相对路径。",

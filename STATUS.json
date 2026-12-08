@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftPortableReferenceSchema": {
+    "status": "draft-saved-tool-reference-schema-and-example-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "39b9bd453295b13b5c7dd8938ed732e73db13a9e",
+    "source": ["examples/sdk/tools-editing/ostf-tool-reference.schema.json", "examples/sdk/tools-editing/ostf-tool-reference.example.json", "examples/sdk/tools-editing/test_select_discovered_tool.py", "examples/sdk/tools-editing/test_saved_reference_persistence.py"],
+    "verification": "Thirteen Ajv structural cases, eight selector tests and two persistence tests passed on Windows. The documented reference selected version 1.2.0 and excluded 2.0.0. The persistence fixtures reused the example and verified exact reference bytes with unknown settings and fields.",
+    "pending": "This is a development schema. Binding the reference to a new normative OSTFP document family and validation in an independent DAW remain pending. Formal release held.",
+    "next": "Compare the standalone reference companion and OSTFP metadata binding schemas with their existing fixtures."
+  },
   "toolsDiscoveryDraftDescriptorSchema": {
     "status": "draft-targeted-descriptor-schema-and-example-verified-on-windows",
     "branch": "develop",

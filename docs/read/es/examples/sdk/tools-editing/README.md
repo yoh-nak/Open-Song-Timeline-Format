@@ -1233,6 +1233,8 @@ Añada --platform windows --arch x86_64 para inspeccionar las capacidades y el p
 <a id="resolve-a-saved-tool-reference"></a>
 ### Resolver una referencia de herramienta guardada
 
+El esquema de referencia guardada incluye el ID de herramienta y de instancia, la revisión del perfil de edición, las operaciones requeridas y los ajustes opcionales. Elija una versión exacta o un límite inferior inclusivo y superior exclusivo. El anfitrión comprueba el orden del intervalo y la compatibilidad del paquete instalado. Guarde la ruta local seleccionada y la autorización de inicio en la configuración del anfitrión. [Esquema provisional de referencia](../../../../../../examples/sdk/tools-editing/ostf-tool-reference.schema.json) · [Ejemplo de referencia](../../../../../../examples/sdk/tools-editing/ostf-tool-reference.example.json)
+
 El ejemplo del borrador compara la ID, la restricción de versión, el esquema de ajustes y las operaciones requeridas con el inventario estático. Entre los paquetes compatibles, prioriza el primer directorio de búsqueda y luego su versión compatible más alta. Si los paquetes tienen la misma precedencia que la versión seleccionada y su identidad no se ha verificado, informa de un conflicto. El archivo de referencia y sus ajustes se conservan incluso si falta el paquete.
 
 ```sh

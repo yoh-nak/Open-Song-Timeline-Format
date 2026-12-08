@@ -15,6 +15,7 @@ from test_scan_discovery_layout import TARGET, TOOL, VELOCITY, entry, make_descr
 HOST = read_description(Path(__file__).with_name("preflight-host.json"))
 FEATURES = {"edit-transaction"}
 SCHEMA = "velocity-style/1"
+REFERENCE_EXAMPLE = Path(__file__).with_name("ostf-tool-reference.example.json")
 
 
 def reference(version_range=None):
@@ -40,6 +41,16 @@ def install(root, version, *, tool_id=TOOL, offered=None, schemas=(SCHEMA,), tar
 
 
 class SelectionTests(unittest.TestCase):
+    def test_documented_saved_reference_selects_compatible_package(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            compatible = install(root, "1.2.0")
+            install(root, "2.0.0")
+            saved = json.loads(REFERENCE_EXAMPLE.read_bytes())
+            self.assertEqual(saved, reference())
+            inventory = scan_roots([root], target=TARGET)["candidates"]
+            self.assertEqual(select_tool(inventory, saved, HOST, FEATURES)["candidate"]["descriptor"], str(compatible))
+
     def test_identical_full_versions_use_the_preferred_root_until_bytes_differ(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

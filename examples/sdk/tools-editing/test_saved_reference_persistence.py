@@ -15,7 +15,7 @@ from host import LIMIT, LIMITS, open_score, replace, sdk
 from scan_discovery_layout import scan_roots
 from select_discovered_tool import select_tool
 from test_scan_discovery_layout import TARGET
-from test_select_discovered_tool import FEATURES, HOST, install, reference
+from test_select_discovered_tool import FEATURES, HOST, REFERENCE_EXAMPLE, install
 
 
 JS_WRITER = Path(__file__).with_name("reference-project-writer.mjs")
@@ -24,7 +24,7 @@ EDITED_TITLE = "Edit while the Tool is unavailable"
 
 
 def fixture_reference():
-    document = reference()
+    document = json.loads(REFERENCE_EXAMPLE.read_bytes())
     document["settings"]["value"]["future"] = {"text": "保存とUndo", "choice": [0, False, None]}
     document["futureReferenceField"] = ["opaque", {"enabled": True}]
     return (json.dumps(document, ensure_ascii=False, indent=3) + "\n").encode("utf-8")

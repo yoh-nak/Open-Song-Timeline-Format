@@ -1233,6 +1233,8 @@ python examples/sdk/tools-editing/test_scan_discovery_layout.py -v で一時フ�
 <a id="resolve-a-saved-tool-reference"></a>
 ### 保存済みTool参照を解決する
 
+保存済み参照のスキーマには、Tool IDとインスタンスID、Editing Profileの改訂、必要な操作、任意の設定が含まれます。版は完全一致で指定するか、下限を含み上限を含まない範囲で指定します。ホストは範囲の順序と、インストール済みの配布物が条件を満たすかを確認します。選択したローカルパスと起動許可はホストのローカル設定に保存します。 [保存済み参照の草案スキーマ](../../../../../../examples/sdk/tools-editing/ostf-tool-reference.schema.json) · [保存済み参照の記入例](../../../../../../examples/sdk/tools-editing/ostf-tool-reference.example.json)
+
 草案の参考例は、保存したTool ID、版の条件、設定スキーマ、必要な操作を一覧と照合する。互換候補がある最上位の検索先を優先し、その検索先の最大の互換版を選ぶ。選んだ版と同順位の候補の同一性を確認できない場合は競合を返す。配布物が見つからない場合も参照と設定のファイルはそのまま保持される。
 
 ```sh

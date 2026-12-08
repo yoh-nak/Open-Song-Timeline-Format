@@ -1233,6 +1233,8 @@ python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/dem
 <a id="resolve-a-saved-tool-reference"></a>
 ### 解析已保存的工具引用
 
+已保存引用的架构涵盖工具 ID、实例 ID、Editing Profile 修订、所需操作和可选设置。可以指定精确版本，也可以指定包含下限且不包含上限的范围。宿主检查范围顺序和已安装软件包是否符合条件。选定的本地路径与启动授权应保存在宿主设置中。 [引用草案架构](../../../../../../examples/sdk/tools-editing/ostf-tool-reference.schema.json) · [引用示例](../../../../../../examples/sdk/tools-editing/ostf-tool-reference.example.json)
+
 草案示例将保存的工具 ID、版本约束、设置模式和所需操作与静态清单进行匹配。在符合条件的安装包中优先选择最靠前的搜索目录，再取其中符合条件的最高版本。若多个包与所选版本优先级相同且尚未确认内容相同，则报告冲突。即使找不到安装包，引用及设置文件仍保持原样。
 
 ```sh

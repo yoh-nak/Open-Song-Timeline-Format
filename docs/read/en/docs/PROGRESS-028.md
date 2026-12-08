@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2729
+[All entries](PROGRESS.md) · 2701–2730
+
+<a id="保存済みtool参照の草案スキーマと記入例を追加"></a>
+## Add a draft schema and example for saved Tool references
+
+The JSON structure covers portable Tool IDs, version constraints, operations and targets, and settings. The example selects a compatible version. Save and reopen tests for standalone Core and OSTFP preserve unknown settings and the reference when the Tool is missing.
 
 <a id="起動前記述子の草案スキーマと記入例を追加"></a>
 ## Add a draft schema and example for the prelaunch descriptor

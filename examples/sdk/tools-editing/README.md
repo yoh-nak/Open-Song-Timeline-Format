@@ -1179,6 +1179,8 @@ Add --platform windows --arch x86_64 to inspect a descriptor's capabilities and 
 
 ### Resolve a saved Tool reference
 
+The saved reference schema covers the Tool and instance IDs, Editing Profile revision, required operations and optional settings. Choose an exact version or an inclusive minimum with an exclusive maximum. The host checks that the range is ordered and that an installed package satisfies it. Store the selected local path and launch approval in the host's settings. [Draft reference schema](ostf-tool-reference.schema.json) · [Sample reference](ostf-tool-reference.example.json)
+
 The draft example compares the saved Tool ID, version constraint, settings schema and required operations with the static inventory. Among eligible packages it prefers the first search root, then the highest eligible version there. It reports a conflict when packages have the selected version precedence and their identity has not been established. The check leaves the reference and settings file untouched even when a package is unavailable.
 
 ```sh

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2729
+[Todos los registros](PROGRESS.md) · 2701–2730
+
+<a id="保存済みtool参照の草案スキーマと記入例を追加"></a>
+## Añadir un esquema provisional y un ejemplo de referencia guardada
+
+La estructura JSON incluye el ID portátil de la herramienta, la restricción de versión, las operaciones, sus destinos y los ajustes. El ejemplo selecciona una versión compatible. Las pruebas de guardado y reapertura para Core independiente y OSTFP conservan los ajustes desconocidos y la referencia si falta la herramienta.
 
 <a id="起動前記述子の草案スキーマと記入例を追加"></a>
 ## Añadir un esquema provisional y un ejemplo para el descriptor previo al inicio

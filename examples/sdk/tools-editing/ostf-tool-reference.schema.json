@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSTF Tools saved project reference (draft)",
+  "description": "Portable Tool identity, compatibility and settings. Hosts check version range order, match an installed Tool and manage local launch approval separately.",
+  "type": "object",
+  "required": ["instanceId", "toolId", "profileRevision", "versionRange", "requiredOperations"],
+  "properties": {
+    "instanceId": {"$ref": "ostf-tool.schema.json#/$defs/nonemptyString"},
+    "toolId": {"$ref": "ostf-tool.schema.json#/properties/toolId"},
+    "profileRevision": {"type": "integer", "minimum": 1},
+    "versionRange": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"exact": {"$ref": "ostf-tool.schema.json#/properties/version"}},
+          "required": ["exact"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "minInclusive": {"$ref": "ostf-tool.schema.json#/properties/version"},
+            "maxExclusive": {"$ref": "ostf-tool.schema.json#/properties/version"}
+          },
+          "required": ["minInclusive", "maxExclusive"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "requiredOperations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["operation", "target"],
+        "properties": {
+          "operation": {"$ref": "ostf-tool.schema.json#/$defs/nonemptyString"},
+          "target": {"$ref": "ostf-tool.schema.json#/$defs/nonemptyString"}
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "required": ["schema", "value"],
+      "properties": {
+        "schema": {"$ref": "ostf-tool.schema.json#/$defs/nonemptyString"},
+        "value": true
+      }
+    }
+  }
+}

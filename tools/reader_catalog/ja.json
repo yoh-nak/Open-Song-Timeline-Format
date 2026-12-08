@@ -1,4 +1,7 @@
 {
+  "Draft reference schema": "保存済み参照の草案スキーマ",
+  "Sample reference": "保存済み参照の記入例",
+  "The saved reference schema covers the Tool and instance IDs, Editing Profile revision, required operations and optional settings. Choose an exact version or an inclusive minimum with an exclusive maximum. The host checks that the range is ordered and that an installed package satisfies it. Store the selected local path and launch approval in the host's settings.": "保存済み参照のスキーマには、Tool IDとインスタンスID、Editing Profileの改訂、必要な操作、任意の設定が含まれます。版は完全一致で指定するか、下限を含み上限を含まない範囲で指定します。ホストは範囲の順序と、インストール済みの配布物が条件を満たすかを確認します。選択したローカルパスと起動許可はホストのローカル設定に保存します。",
   "Draft descriptor schema": "起動前記述子の草案スキーマ",
   "Sample descriptor": "記述子の記入例",
   "The schema describes the ostf-tool.json structure for a targeted scan. A host also checks the original JSON bytes, the Tool ID and version against the directory names, uniqueness of operation and entry point keys, and the location of the selected executable. The sample lists package-relative paths for Windows and Linux.": "このスキーマは、対象環境を指定して検索するときの ostf-tool.json の構造を示します。ホストは、元のJSONバイト、フォルダ名とTool ID・版の一致、操作と起動先のキーの重複、選択した実行ファイルの配置も確認します。例にはWindowsとLinuxのパッケージ内相対パスを載せています。",
