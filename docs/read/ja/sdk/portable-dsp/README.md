@@ -1452,6 +1452,18 @@ python examples/c-api/portable_dsp_low_pass.py SHARED_LIBRARY --retune
 
 [`portable_dsp_low_pass.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_low_pass.py)
 
+<a id="change-the-low-pass-cutoff-at-a-wav-frame"></a>
+
+#### WAVの指定フレームでローパスのカットオフを変更する
+
+WAVの例では、`--change-frame` の直前まで初期カットオフで処理します。0から数えた指定フレームから `--target-cutoff-hz` を使い、フィルターの履歴を保持します。変更フレームは入力WAVの範囲内に指定します。無効な入力の場合は出力ファイルを作成しません。
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav output.wav --cutoff-hz 12000 --change-frame 24000 --target-cutoff-hz 6000
+```
+
+`--describe-retune` で要求と結果のスキーマを確認できます。ローカルMCPは、ライブラリが `low-pass-retune` を公開しているときに `portable_dsp_wav_low_pass_retune` を提示します。指定項目は `cutoffHz`、`changeFrame`、`targetCutoffHz` です。結果には実際に使った値とWAVの情報が入ります。
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### PCM16やPCM24のWAVにローパスをかける

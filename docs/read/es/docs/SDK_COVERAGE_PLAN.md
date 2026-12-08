@@ -1024,6 +1024,8 @@ El filtro paso bajo de C++ cambia el corte entre llamadas de procesamiento sin r
 
 Las aplicaciones en C y Python pueden cambiar el corte del mismo filtro preparado cuando la ABI 1 anuncia la capacidad opcional. La prueba de Python también usa una biblioteca anterior que conserva el filtrado con corte fijo. [Cambio de corte en C y Python](../sdk/portable-dsp/README.md#change-the-cutoff-through-c-and-python)
 
+Cambio de corte en WAV [La herramienta WAV independiente cambia el corte en una trama exacta de entrada y conserva el historial del filtro. En Windows se cotejaron PCM16 con distintos bloques, CLI y MCP, y PCM24 empaquetado con cambio en la trama cero. El servidor MCP local anuncia la función cuando existe el punto de entrada nativo.](../sdk/portable-dsp/README.md#change-the-low-pass-cutoff-at-a-wav-frame)
+
 El ejemplo con la biblioteca C++ instalada también encadena un paso bajo por canales y un limitador anticipado. Usa los búferes del anfitrión, vacía la salida pendiente y coincide con la referencia intercalada alineada en varios tamaños de bloque.
 
 La API C++ independiente ofrece descriptores tipados para el corte del paso bajo y el techo, la recuperación y la anticipación del limitador. La preparación usa esos límites numéricos y comprueba la configuración del flujo y los límites de memoria.

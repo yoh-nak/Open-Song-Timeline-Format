@@ -1452,6 +1452,18 @@ python examples/c-api/portable_dsp_low_pass.py SHARED_LIBRARY --retune
 
 [`portable_dsp_low_pass.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_low_pass.py)
 
+<a id="change-the-low-pass-cutoff-at-a-wav-frame"></a>
+
+#### Cambiar el corte del filtro paso bajo en una trama WAV
+
+El ejemplo usa el corte inicial hasta la trama anterior a `--change-frame`. Desde la trama indicada, contada a partir de cero, usa `--target-cutoff-hz` y mantiene el historial del filtro. La trama del cambio debe estar dentro del WAV de origen. Si la entrada no es válida, no se publica el archivo de destino.
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav output.wav --cutoff-hz 12000 --change-frame 24000 --target-cutoff-hz 6000
+```
+
+Usa `--describe-retune` para consultar los esquemas de solicitud y de resultado. El servidor MCP local anuncia `portable_dsp_wav_low_pass_retune` si la biblioteca ofrece `low-pass-retune`. La herramienta recibe `cutoffHz`, `changeFrame` y `targetCutoffHz`, y devuelve los valores utilizados junto a los metadatos WAV.
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### Aplicar un paso bajo a un WAV PCM16 o PCM24

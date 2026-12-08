@@ -18,6 +18,7 @@ import wave
 from jsonschema import Draft202012Validator
 
 import portable_dsp_delay_inspect_mcp as comparison_client
+from portable_dsp_native import load_library
 
 
 def check_wav_effect_profiles(tools):
@@ -76,6 +77,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         expected_tools = {"portable_dsp_wav_delay"}
         if not delay_only:
             expected_tools.add("portable_dsp_wav_low_pass")
+        low_pass_retune = "portable_dsp_wav_low_pass_retune"
+        if hasattr(load_library(library), "portable_dsp_c_low_pass_set_cutoff"):
+            expected_tools.add(low_pass_retune)
         high_pass = "portable_dsp_wav_high_pass"
         if not without_high_pass:
             expected_tools.add(high_pass)
@@ -203,6 +207,32 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             })
             assert bad.get("isError") and bad["structuredContent"]["code"] == "invalid_input"
             expected_files.add(filtered.name)
+        if low_pass_retune in expected_tools:
+            retuned = directory / "low-pass-retune.wav"
+            direct = directory / "direct-low-pass-retune.wav"
+            tool = tools[low_pass_retune]
+            args = {"source": source.name, "destination": retuned.name, "cutoffHz": 12000,
+                    "targetCutoffHz": 6000, "changeFrame": 1, "blockFrames": 2}
+            Draft202012Validator(tool["inputSchema"]).validate(args)
+            reply = await call("tools/call", {"name": low_pass_retune, "arguments": args})
+            assert not reply.get("isError"), reply
+            result = reply["structuredContent"]
+            Draft202012Validator(tool["outputSchema"]).validate(result)
+            assert result["audioResult"] == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": 3,
+                                             "outputFrames": 3, "tailFrames": 0, "cutoffHz": 12000,
+                                             "targetCutoffHz": 6000, "changeFrame": 1}
+            command = Path(__file__).with_name("portable_dsp_low_pass_wav.py")
+            subprocess.check_output([sys.executable, "-B", command, library, source, direct,
+                                     "--cutoff-hz", "12000", "--target-cutoff-hz", "6000",
+                                     "--change-frame", "1", "--block-frames", "1"])
+            assert direct.read_bytes() == retuned.read_bytes()
+            invalid = await call("tools/call", {"name": low_pass_retune, "arguments":
+                                 args | {"destination": "invalid-retune.wav", "changeFrame": 3}})
+            assert invalid.get("isError") and invalid["structuredContent"]["code"] == "invalid_input"
+            expected_files.update((retuned.name, direct.name))
+        else:
+            reply = await call("tools/call", {"name": low_pass_retune, "arguments": {}})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         if not delay_only:
             expected_files.update(await check_pcm24_cutoff_filters(call, tools, library, directory,
                                                                    without_high_pass=without_high_pass))

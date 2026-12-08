@@ -1,4 +1,6 @@
 {
+  "WAVの指定フレームでローパスのカットオフを変更する": "Change low-pass cutoff at a selected WAV frame",
+  "WAV処理の途中でカットオフを切り替え、異なるブロック長とCLI・ローカルMCPで同じ出力を確認した。入力の終端以降を指定した場合は出力を作成しない。": "The CLI and local MCP produced the same WAV across different block sizes when changing cutoff. A change at or beyond the input end produces no destination.",
   "C ABI 1のオプション機能として追加した。変更位置の前後で同じフィルターの履歴が続き、旧ライブラリでも固定カットオフの処理が利用できる。": "The optional C ABI 1 function preserves filter history across the cutoff change. Older libraries still support filtering at a fixed cutoff.",
   "CとPythonの単体アプリからローパスのカットオフを変更する": "Change low-pass cutoff from standalone C and Python apps",
   "リージョンのゲイン変換を含むサイドチェーン試験を照合する": "Compare sidechain samples with interpolated Region gain",

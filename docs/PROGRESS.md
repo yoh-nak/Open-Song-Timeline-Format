@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVの指定フレームでローパスのカットオフを変更する
+
+WAV処理の途中でカットオフを切り替え、異なるブロック長とCLI・ローカルMCPで同じ出力を確認した。入力の終端以降を指定した場合は出力を作成しない。
+
 ## CとPythonの単体アプリからローパスのカットオフを変更する
 
 C ABI 1のオプション機能として追加した。変更位置の前後で同じフィルターの履歴が続き、旧ライブラリでも固定カットオフの処理が利用できる。

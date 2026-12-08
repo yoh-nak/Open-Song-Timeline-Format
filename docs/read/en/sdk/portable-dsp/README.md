@@ -1380,6 +1380,16 @@ python examples/c-api/portable_dsp_low_pass.py SHARED_LIBRARY --retune
 
 [`portable_dsp_low_pass.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_low_pass.py)
 
+#### Change the low-pass cutoff at a WAV frame
+
+The WAV example uses the initial cutoff through the frame before `--change-frame`. The zero-based change frame and later samples use `--target-cutoff-hz` while keeping the filter history. The change frame must be inside the source WAV. Invalid input leaves the destination unpublished.
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav output.wav --cutoff-hz 12000 --change-frame 24000 --target-cutoff-hz 6000
+```
+
+Use `--describe-retune` to read the request and result schema. The local MCP server discovers `portable_dsp_wav_low_pass_retune` when the library exposes `low-pass-retune`. The tool uses `cutoffHz`, `changeFrame` and `targetCutoffHz`, and returns the effective values with the usual WAV metadata.
+
 <a name="apply-a-low-pass-to-a-pcm16-wav"></a>
 
 #### Apply a low-pass to a PCM16 or PCM24 WAV

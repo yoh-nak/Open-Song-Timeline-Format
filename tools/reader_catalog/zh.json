@@ -1,4 +1,8 @@
 {
+  "The standalone WAV tool changes the cutoff at an exact input frame and keeps filter history through the boundary. The Windows comparison checks PCM16 across block sizes and CLI/MCP, plus packed PCM24 at frame zero. The local MCP server advertises retuning only when the native entry point is present.": "改变 WAV 的截止频率",
+  "WAV cutoff change": "独立 WAV 工具在指定输入帧改变截止频率并保留边界前的滤波历史。Windows 测试比较不同块长及 CLI、MCP 的 PCM16，并核对在第零帧切换的紧凑 PCM24。只有原生入口存在时，本地 MCP 才公开此功能。",
+  "WAVの指定フレームでローパスのカットオフを変更する": "在指定 WAV 帧改变低通截止频率",
+  "WAV処理の途中でカットオフを切り替え、異なるブロック長とCLI・ローカルMCPで同じ出力を確認した。入力の終端以降を指定した場合は出力を作成しない。": "改变截止频率时，CLI 与本地 MCP 在不同块长下生成相同的 WAV。指定输入终点或之后的帧时不发布输出。",
   "C and Python consumers can retune the same prepared low-pass stream when ABI 1 advertises the optional capability. The Python test also exercises an older library that retains fixed-cutoff filtering.": "当 C ABI 1 提供可选能力时，C 和 Python 应用可改变同一个已准备的低通滤波流的截止频率。Python 测试还检查旧库保留的固定截止频率处理。",
   "C and Python cutoff change": "从 C 和 Python 改变截止频率",
   "C ABI 1のオプション機能として追加した。変更位置の前後で同じフィルターの履歴が続き、旧ライブラリでも固定カットオフの処理が利用できる。": "C ABI 1 的可选函数在截止频率改变时保留滤波历史。旧库仍然支持固定截止频率的滤波。",

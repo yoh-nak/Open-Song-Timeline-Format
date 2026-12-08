@@ -9,7 +9,7 @@ import tempfile
 import unittest
 import wave
 
-from portable_dsp_low_pass_wav import process_low_pass_wav
+from portable_dsp_low_pass_wav import process_low_pass_retune_wav, process_low_pass_wav
 
 
 class LowPassWavTests(unittest.TestCase):
@@ -46,6 +46,49 @@ class LowPassWavTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "low-pass configuration"):
             process_low_pass_wav(library_path, self.source, self.destination, cutoff_hz=24000)
         self.assertEqual(set(self.root.iterdir()), {self.source})
+
+    def test_retune_at_source_frame_preserves_history_across_block_sizes(self):
+        self.write_source((32767, -16384, 0, 0, 0, 0, 0, 0))
+        original = self.source.read_bytes()
+        outputs = []
+        cosine = math.sqrt(0.5)
+        pole = 2 - cosine - math.sqrt((1 - cosine) * (3 - cosine))
+        for block_frames in (1, 2, 4):
+            destination = self.root / f"retune-{block_frames}.wav"
+            report = process_low_pass_retune_wav(library_path, self.source, destination, cutoff_hz=12000,
+                                                 change_frame=1, target_cutoff_hz=6000, block_frames=block_frames)
+            self.assertEqual(report, {"sampleRateHz": 48000, "channels": 2, "sourceFrames": 4,
+                                      "outputFrames": 4, "tailFrames": 0, "cutoffHz": 12000,
+                                      "changeFrame": 1, "targetCutoffHz": 6000})
+            with wave.open(str(destination), "rb") as audio:
+                self.assertEqual(audio.getparams()[:4], (2, 2, 48000, 4))
+                expected = tuple(round(sample * (math.sqrt(3) - 1) * pole**frame)
+                                 for frame in range(4) for sample in (32767, -16384))
+                self.assertEqual(struct.unpack("<8h", audio.readframes(4)), expected)
+            outputs.append(destination.read_bytes())
+        self.assertEqual(outputs, [outputs[0]] * 3)
+        self.assertEqual(self.source.read_bytes(), original)
+
+    def test_retune_refuses_an_out_of_range_frame_or_cutoff_without_publishing(self):
+        self.write_source((32767, 0, 0, 0))
+        for frame, cutoff, message in ((False, 6000, "integer"), (-1, 6000, "nonnegative"), (2, 6000, "inside the input"),
+                                       (1, 24000, "below half"), (1, float("nan"), "below half")):
+            with self.subTest(frame=frame, cutoff=cutoff), self.assertRaisesRegex(ValueError, message):
+                process_low_pass_retune_wav(library_path, self.source, self.destination, cutoff_hz=12000,
+                                             change_frame=frame, target_cutoff_hz=cutoff)
+            self.assertEqual(set(self.root.iterdir()), {self.source})
+
+    def test_packed_pcm24_retune_at_frame_zero_uses_new_cutoff(self):
+        samples = (1234567, -1234567, 0, 0, 23, -23)
+        with wave.open(str(self.source), "wb") as audio:
+            audio.setparams((2, 3, 48000, 0, "NONE", "not compressed"))
+            audio.writeframes(b"".join(value.to_bytes(3, "little", signed=True) for value in samples))
+        fixed = self.root / "fixed-24.wav"
+        process_low_pass_wav(library_path, self.source, fixed, cutoff_hz=6000, block_frames=1)
+        report = process_low_pass_retune_wav(library_path, self.source, self.destination, cutoff_hz=12000,
+                                             change_frame=0, target_cutoff_hz=6000, block_frames=3)
+        self.assertEqual(report["sampleBits"], 24)
+        self.assertEqual(self.destination.read_bytes(), fixed.read_bytes())
 
     def test_rejects_partial_frame_after_complete_frames(self):
         self.write_source((32767, 0))

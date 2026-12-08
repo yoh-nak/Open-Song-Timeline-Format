@@ -22,7 +22,8 @@ from portable_dsp_fir_wav import describe_fir_wav, process_fir_wav
 from portable_dsp_hard_clip_wav import describe_hard_clip_wav, process_hard_clip_wav
 from portable_dsp_high_pass_wav import describe_high_pass_wav, process_high_pass_wav
 from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
-from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
+from portable_dsp_low_pass_wav import (describe_low_pass_retune_wav, describe_low_pass_wav, process_low_pass_retune_wav,
+                                       process_low_pass_wav)
 from portable_dsp_notch_wav import describe_notch_wav, process_notch_wav
 from portable_dsp_peaking_eq_wav import describe_peaking_eq_wav, process_peaking_eq_wav
 from portable_dsp_planar_chain_wav import (
@@ -82,6 +83,11 @@ def available_operations(library):
         symbols = tuple(f"portable_dsp_c_{processor}_{name}" for name in ("create", "process", "reset", "destroy"))
         if all(hasattr(backend, symbol) for symbol in (*symbols, *extra_symbols)):
             operations.append((describe(), process, fields | {"block_frames": "blockFrames"}))
+    if all(hasattr(backend, f"portable_dsp_c_low_pass_{name}") for name in
+           ("create", "process", "reset", "destroy", "set_cutoff")):
+        operations.append((describe_low_pass_retune_wav(), process_low_pass_retune_wav, cutoff_fields | {
+            "change_frame": "changeFrame", "target_cutoff_hz": "targetCutoffHz", "block_frames": "blockFrames",
+        }))
     if all(hasattr(backend, f"portable_dsp_c_fir_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_fir_wav(), process_fir_wav, {
             "coefficients": "coefficients", "block_frames": "blockFrames", "include_tail": "includeTail",

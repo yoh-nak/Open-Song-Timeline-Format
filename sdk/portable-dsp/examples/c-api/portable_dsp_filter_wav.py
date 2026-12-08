@@ -69,7 +69,7 @@ def run_centered_wav_cli(description, describe, process, argv=None):
     print(json.dumps(result))
 
 
-def run_cutoff_wav_cli(description, describe, process, argv=None):
+def run_cutoff_wav_cli(description, describe, process, argv=None, *, retune=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor without loading a library.")
@@ -78,15 +78,30 @@ def run_cutoff_wav_cli(description, describe, process, argv=None):
     parser.add_argument("destination")
     parser.add_argument("--cutoff-hz", type=float, required=True)
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
+    if retune is not None:
+        parser.add_argument("--describe-retune", action="store_true", help="Print the retune descriptor.")
+        parser.add_argument("--change-frame", type=int)
+        parser.add_argument("--target-cutoff-hz", type=float)
+        if argv == ["--describe-retune"]:
+            print(json.dumps(retune[0]()))
+            return
     if argv == ["--describe"]:
         print(json.dumps(describe()))
         return
     options = parser.parse_args(argv)
     if options.describe:
         parser.error("--describe must be used on its own")
+    if retune is not None and options.describe_retune:
+        parser.error("--describe-retune must be used on its own")
+    settings = {}
+    if retune is not None and (options.change_frame is not None or options.target_cutoff_hz is not None):
+        if options.change_frame is None or options.target_cutoff_hz is None:
+            parser.error("--change-frame and --target-cutoff-hz must be supplied together")
+        process = retune[1]
+        settings = {"change_frame": options.change_frame, "target_cutoff_hz": options.target_cutoff_hz}
     try:
         result = process(options.library, options.source, options.destination,
-                         cutoff_hz=options.cutoff_hz, block_frames=options.block_frames)
+                         cutoff_hz=options.cutoff_hz, block_frames=options.block_frames, **settings)
     except (OSError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result))

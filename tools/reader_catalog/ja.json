@@ -1,4 +1,6 @@
 {
+  "The standalone WAV tool changes the cutoff at an exact input frame and keeps filter history through the boundary. The Windows comparison checks PCM16 across block sizes and CLI/MCP, plus packed PCM24 at frame zero. The local MCP server advertises retuning only when the native entry point is present.": "WAVのカットオフ変更",
+  "WAV cutoff change": "単体WAVツールは入力の指定フレームでカットオフを変更し、境界をまたいでフィルターの履歴を保持する。WindowsではPCM16を異なるブロック長、CLIとMCPで照合し、フレーム0でのpacked PCM24処理も確認した。ローカルMCPはネイティブ関数が存在するときに変更機能を公開する。",
   "C and Python consumers can retune the same prepared low-pass stream when ABI 1 advertises the optional capability. The Python test also exercises an older library that retains fixed-cutoff filtering.": "C ABI 1がオプション機能を公開している場合、CとPythonのアプリから準備済みの同じローパスのカットオフを変更できる。Python試験では旧ライブラリの固定カットオフ処理も確認する。",
   "C and Python cutoff change": "CとPythonでのカットオフ変更",
   "Map Source Ticks to the native crop, with None for positions without a source frame.": "Source Tickをネイティブ素材のクロップ範囲に対応付ける。素材フレームがない位置にはNoneを返す。",

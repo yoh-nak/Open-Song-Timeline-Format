@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2534
+[All entries](PROGRESS.md) · 2501–2535
+
+<a id="wavの指定フレームでローパスのカットオフを変更する"></a>
+## Change low-pass cutoff at a selected WAV frame
+
+The CLI and local MCP produced the same WAV across different block sizes when changing cutoff. A change at or beyond the input end produces no destination.
 
 <a id="cとpythonの単体アプリからローパスのカットオフを変更する"></a>
 ## Change low-pass cutoff from standalone C and Python apps

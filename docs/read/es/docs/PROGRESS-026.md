@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2534
+[Todos los registros](PROGRESS.md) · 2501–2535
+
+<a id="wavの指定フレームでローパスのカットオフを変更する"></a>
+## Cambiar el corte del filtro paso bajo en una trama WAV
+
+La CLI y MCP local produjeron el mismo WAV con distintos tamaños de bloque al cambiar el corte. Un cambio en el límite final o después de la entrada no publica el destino.
 
 <a id="cとpythonの単体アプリからローパスのカットオフを変更する"></a>
 ## Cambiar el corte del filtro paso bajo desde aplicaciones C y Python

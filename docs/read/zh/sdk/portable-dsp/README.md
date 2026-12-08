@@ -1452,6 +1452,18 @@ python examples/c-api/portable_dsp_low_pass.py SHARED_LIBRARY --retune
 
 [`portable_dsp_low_pass.py`](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_low_pass.py)
 
+<a id="change-the-low-pass-cutoff-at-a-wav-frame"></a>
+
+#### 在指定 WAV 帧改变低通截止频率
+
+WAV 示例在 `--change-frame` 指定的帧之前使用初始截止频率。从该帧开始使用 `--target-cutoff-hz`，并保留滤波历史。帧编号从零开始，变更位置必须位于输入 WAV 内。输入无效时不会发布输出文件。
+
+```sh
+python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav output.wav --cutoff-hz 12000 --change-frame 24000 --target-cutoff-hz 6000
+```
+
+使用 `--describe-retune` 查看请求与结果的架构。库提供 `low-pass-retune` 时，本地 MCP 服务器公布 `portable_dsp_wav_low_pass_retune`。工具接受 `cutoffHz`、`changeFrame` 和 `targetCutoffHz`，并随 WAV 元数据返回实际使用的值。
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### 为 PCM16 或 PCM24 WAV 应用低通
