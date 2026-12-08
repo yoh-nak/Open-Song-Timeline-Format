@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2627
+[Todos los registros](PROGRESS.md) · 2601–2628
+
+<a id="検出チャンネルの切り替えと同じフレームで設定を変える"></a>
+## Cambiar los ajustes en la trama en que cambia el canal del detector
+
+Se añadió una prueba WAV que cambia el umbral y la relación en la trama en que el pico del detector pasa de derecha a izquierda. En Windows, los detectores estéreo y mono equivalentes dieron la misma salida. El pico izquierdo bajó de 0,25 a 0,0625 en el evento. Coincidieron los bloques de una, dos y tres tramas. La publicación formal sigue en pausa.
 
 <a id="linuxとwindowsの再レンダー記録6件を照合する"></a>
 ## Verificar seis registros de repetición de Linux y Windows

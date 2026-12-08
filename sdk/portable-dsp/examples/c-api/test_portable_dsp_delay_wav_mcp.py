@@ -1463,7 +1463,7 @@ def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, wi
                 for suffix in ("create_with_curve", "process_sidechain_curve_planar")
             )
             check_sidechain_compression_chain(command, directory, curve=curve, evidence=sidechain_evidence)
-            check_linked_stereo_detector(command, directory, library)
+            check_linked_stereo_detector(command, directory, library, curve=curve)
             check_sidechain_pcm24_levels(command, directory, curve=curve, library=library, evidence=sidechain_evidence)
     if not without_planar_chain:
         check_planar_inspection_chain(command, directory)
@@ -1676,7 +1676,7 @@ def check_sidechain_compression_chain(command, directory, *, curve, evidence=Non
     print("Measured fixed and available automated sidechain renders through separate MCP processes.")
 
 
-def check_linked_stereo_detector(command, directory, library):
+def check_linked_stereo_detector(command, directory, library, *, curve):
     directory = directory / "linked-stereo-detector"
     directory.mkdir()
     command = [*command[:-1], directory]
@@ -1691,29 +1691,44 @@ def check_linked_stereo_detector(command, directory, library):
             audio.writeframes(b"".join(sample.to_bytes(width, "little", signed=True) for sample in samples))
     originals = {name: (directory / name).read_bytes() for name in inputs}
     settings = ["--threshold-db=-12.041199826559248", "--ratio", "2", "--frames-per-window", "1"]
-    reports = {}
-    for kind, channels, bits in (("stereo", 2, 24), ("mono", 1, 16)):
-        reports[kind] = json.loads(subprocess.check_output([
-            *command, "program.wav", f"{kind}-detected.wav", *settings, "--sidechain", f"{kind}-key.wav",
-        ], timeout=60))
-        metadata = reports[kind]["audioResult"]
-        assert (metadata["detectorChannels"], metadata["detectorSampleBits"]) == (channels, bits)
-    stereo = directory / "stereo-detected.wav"
-    assert stereo.read_bytes() == (directory / "mono-detected.wav").read_bytes()
-    with wave.open(str(stereo), "rb") as audio:
-        assert audio.getparams()[:4] == (2, 2, 48000, 4)
-        assert struct.unpack("<8h", audio.readframes(4)) == (16384, -8192, 8192, -4096, 8192, -4096, 16384, -8192)
-    receipt = directory / "stereo-detector-report.json"
-    receipt.write_text(json.dumps(reports["stereo"]), encoding="utf-8")
+    modes = [("fixed", [], (8192, -4096))]
+    if curve:
+        plan = directory / "handoff-curve.json"
+        expected_plan = {"events": [{"frame": 2, "thresholdDb": -24.082399653118497, "ratio": 4}]}
+        plan.write_text(json.dumps(expected_plan), encoding="utf-8")
+        modes.append(("automated", ["--curve-plan", plan], (2048, -1024)))
     verifier = Path(__file__).with_name("portable_dsp_wav_identity.py")
-    replay = json.loads(subprocess.check_output([
-        sys.executable, "-S", verifier, receipt, directory, "--replay-library", library,
-        "--replay-block-frames", "1", "--replay-block-frames", "3",
-    ], timeout=30))
-    assert replay["replayedOutput"] == reports["stereo"]["fileIdentities"]["output"]
-    assert replay["verifiedLevels"] == {"sampleRateHz": 48000, "channels": 2, "startFrame": 0, "frames": 4, "windows": 4}
+    for mode, automation, handoff_samples in modes:
+        reports = {}
+        for kind, channels, bits in (("stereo", 2, 24), ("mono", 1, 16)):
+            reports[kind] = json.loads(subprocess.check_output([
+                *command, "program.wav", f"{mode}-{kind}.wav", *settings,
+                "--sidechain", f"{kind}-key.wav", *automation,
+            ], timeout=60))
+            metadata = reports[kind]["audioResult"]
+            assert (metadata["detectorChannels"], metadata["detectorSampleBits"]) == (channels, bits)
+            if automation:
+                assert metadata["eventCount"] == 1
+                assert reports[kind]["sidechain"]["curvePlan"] == expected_plan
+        stereo = directory / f"{mode}-stereo.wav"
+        assert stereo.read_bytes() == (directory / f"{mode}-mono.wav").read_bytes()
+        with wave.open(str(stereo), "rb") as audio:
+            assert audio.getparams()[:4] == (2, 2, 48000, 4)
+            assert struct.unpack("<8h", audio.readframes(4)) == (
+                16384, -8192, 8192, -4096, *handoff_samples, 16384, -8192,
+            )
+        receipt = directory / f"{mode}-stereo-detector.json"
+        receipt.write_text(json.dumps(reports["stereo"]), encoding="utf-8")
+        replay = json.loads(subprocess.check_output([
+            sys.executable, "-S", verifier, receipt, directory, "--replay-library", library,
+            "--replay-block-frames", "1", "--replay-block-frames", "2", "--replay-block-frames", "3",
+        ], timeout=30))
+        assert replay["replayedOutput"] == reports["stereo"]["fileIdentities"]["output"]
+        assert replay["verifiedLevels"] == {
+            "sampleRateHz": 48000, "channels": 2, "startFrame": 0, "frames": 4, "windows": 4,
+        }
+        print(f"{mode.title()} linked stereo and mono detectors produced identical output through MCP and replay.")
     assert {name: (directory / name).read_bytes() for name in inputs} == originals
-    print("Linked packed PCM24 stereo and mono detector peaks produced identical stereo output through MCP and replay.")
 
 
 def check_sidechain_pcm24_levels(command, directory, *, curve, library, evidence=None):

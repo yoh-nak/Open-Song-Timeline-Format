@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2627
+[All entries](PROGRESS.md) · 2601–2628
+
+<a id="検出チャンネルの切り替えと同じフレームで設定を変える"></a>
+## Change compressor settings on the detector channel handoff frame
+
+Added a WAV test that changes the threshold and ratio on the frame where the detector peak moves from right to left. On Windows, equivalent stereo and mono detectors produced identical output, and the left peak fell from 0.25 to 0.0625 at the event. Processing blocks of one, two and three frames matched. Formal release held.
 
 <a id="linuxとwindowsの再レンダー記録6件を照合する"></a>
 ## Verify six Linux and Windows replay receipts

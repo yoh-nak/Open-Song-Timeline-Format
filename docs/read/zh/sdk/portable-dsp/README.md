@@ -1108,6 +1108,8 @@ CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE
 
 检测信号为立体声时，每帧取左右声道中绝对值较大的采样，并将所得增益应用到主信号的两个声道。WAV 测试将满幅脉冲从检测信号右声道移到左声道，并核对输出是否与具有相同峰值的单声道检测信号一致。
 
+自动化用例在峰值切换声道的同一帧改变阈值与压缩比。两种检测信号生成相同的四帧输出，以一帧、两帧和三帧为块重放时结果也一致。
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

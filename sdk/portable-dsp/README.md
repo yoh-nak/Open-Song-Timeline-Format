@@ -1056,6 +1056,8 @@ Pass an aligned mono or stereo detector WAV with `--sidechain`. Both files need 
 
 With a stereo detector, each frame uses the larger absolute sample of its two channels. The resulting gain applies to both program channels. The WAV test switches a full-scale pulse from the right detector channel to the left and verifies the same result as a mono detector with those peaks.
 
+The automated case changes the threshold and ratio on the same frame as the handoff. Both detector layouts produce the same four output frames and replay identically with block lengths of one, two and three frames.
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

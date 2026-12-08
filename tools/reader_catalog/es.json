@@ -1,4 +1,6 @@
 {
+  "検出チャンネルの切り替えと同じフレームで設定を変える": "Cambiar los ajustes en la trama en que cambia el canal del detector",
+  "検出ピークが右から左へ移るフレームで、しきい値と圧縮比を変えるWAV試験を追加した。Windowsで、同じピークを持つステレオとモノの検出WAVが同じ出力になり、設定変更のフレームで左チャンネルのピークが0.25から0.0625に下がった。1・2・3フレームの処理ブロックでも一致した。正式リリースは保留。": "Se añadió una prueba WAV que cambia el umbral y la relación en la trama en que el pico del detector pasa de derecha a izquierda. En Windows, los detectores estéreo y mono equivalentes dieron la misma salida. El pico izquierdo bajó de 0,25 a 0,0625 en el evento. Coincidieron los bloques de una, dos y tres tramas. La publicación formal sigue en pausa.",
   "LinuxとWindowsの再レンダー記録6件を照合する": "Verificar seis registros de repetición de Linux y Windows",
   "GitHub ActionsからLinuxとWindowsの成果物を取得し、各3件の再レンダー記録を実ファイルと照合した。同じGitコミットで各環境のライブラリ情報が一致し、固定PCM16、自動化PCM16、自動化PCM24の出力WAVは環境間でバイト単位で一致した。macOSの結果は確認待ち。正式リリースは保留。": "Se descargaron de GitHub Actions los artefactos de Linux y Windows y se comprobaron los tres registros de cada uno con los archivos guardados. Ambos usaron el mismo commit y cada biblioteca coincidió con su identidad. Los WAV PCM16 fijos, PCM16 automatizados y PCM24 automatizados fueron idénticos byte por byte. Queda por comprobar macOS. La publicación formal sigue en pausa.",
   "ステレオ検出信号の左右を切り替えて同じゲインを確認する": "Verificar el detector estéreo enlazado al cambiar los pulsos de canal",

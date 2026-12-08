@@ -1,11 +1,21 @@
 {
+  "portableDspLinkedStereoDetectorCurveReplay": {
+    "status": "detector-channel-handoff-automation-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "4454551ab68dd069156a6370229783646acf2d15",
+    "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
+    "verification": "The Windows MSVC-backed MCP processor rendered a four-frame PCM16 stereo program against equivalent packed PCM24 stereo and PCM16 mono detectors. When the full-scale detector peak moved right-to-left at frame 2, a threshold and ratio event reduced the output from [8192,-4096] to [2048,-1024]. The output files matched byte-for-byte for both detector layouts, and native replay matched at block lengths 1, 2 and 3.",
+    "pending": "Hosted channel-handoff automation and macOS results remain pending. Independent DAW testing remains pending. Formal release held.",
+    "next": "Check the distribution logs for both fixed and automated linked-detector WAV probes and continue monitoring the three-platform evidence job."
+  },
   "portableDspLinkedStereoDetectorWavReplay": {
     "status": "linked-stereo-detector-mcp-and-offline-replay-verified-on-windows",
     "branch": "develop",
     "baseCommit": "a82896a2134a3227c7bb6a5480bbddf5f4f6d563",
     "source": ["sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py", "sdk/portable-dsp/README.md", "docs/PROGRESS.md"],
     "verification": "The installed Windows MSVC library rendered a stereo PCM16 program through MCP with a packed PCM24 stereo detector whose peak moved from the right channel to the left. The full WAV matched the output from a mono detector with the same linked peaks; both program channels received the same gain. The saved report identified both detector channels and 24-bit precision. Independent replay matched at block lengths 1 and 3, and the inputs remained unchanged.",
-    "pending": "The new hosted linked-detector check and macOS job remain pending. Independent DAW testing remains pending. Formal release held.",
+    "hostedVerification": "Linux standalone job 147420528758 in run 48049872927 logged the linked packed PCM24 stereo and mono detector equality through MCP and replay.",
+    "pending": "The Windows hosted job was still in progress and macOS was queued. Independent DAW testing remains pending. Formal release held.",
     "next": "Inspect the distribution logs for linked stereo detector replay and independently verify the queued PCM24 library-receipt artifacts."
   },
   "portableDspSidechainLibraryReplayReceipts": {

@@ -1,4 +1,6 @@
 {
+  "検出チャンネルの切り替えと同じフレームで設定を変える": "Change compressor settings on the detector channel handoff frame",
+  "検出ピークが右から左へ移るフレームで、しきい値と圧縮比を変えるWAV試験を追加した。Windowsで、同じピークを持つステレオとモノの検出WAVが同じ出力になり、設定変更のフレームで左チャンネルのピークが0.25から0.0625に下がった。1・2・3フレームの処理ブロックでも一致した。正式リリースは保留。": "Added a WAV test that changes the threshold and ratio on the frame where the detector peak moves from right to left. On Windows, equivalent stereo and mono detectors produced identical output, and the left peak fell from 0.25 to 0.0625 at the event. Processing blocks of one, two and three frames matched. Formal release held.",
   "LinuxとWindowsの再レンダー記録6件を照合する": "Verify six Linux and Windows replay receipts",
   "GitHub ActionsからLinuxとWindowsの成果物を取得し、各3件の再レンダー記録を実ファイルと照合した。同じGitコミットで各環境のライブラリ情報が一致し、固定PCM16、自動化PCM16、自動化PCM24の出力WAVは環境間でバイト単位で一致した。macOSの結果は確認待ち。正式リリースは保留。": "Downloaded Linux and Windows artifacts from GitHub Actions and checked each of their three replay receipts against the saved files. Both used the same Git commit and matched their own library identities. Fixed PCM16, automated PCM16 and automated PCM24 WAVs were byte-identical across the two platforms. macOS results are pending. Formal release held.",
   "ステレオ検出信号の左右を切り替えて同じゲインを確認する": "Verify linked stereo detector peaks when pulses switch channels",

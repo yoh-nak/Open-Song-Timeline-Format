@@ -1108,6 +1108,8 @@ CLIとMCPはパック形式のPCM24にも対応します。Python 3.12以降で�
 
 ステレオの検出信号では、各フレームの左右のうち絶対値が大きいサンプルでゲインを決め、処理対象の両チャンネルに同じゲインを適用します。WAV試験では最大振幅のパルスを検出信号の右から左へ切り替え、同じピークを持つモノ検出信号と出力を照合します。
 
+自動化の試験では、ピークが左右を移るフレームでしきい値と圧縮比も変えます。両方の検出信号で出力の4フレームが一致し、処理ブロック長を1・2・3フレームに変えても同じ結果になります。
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain

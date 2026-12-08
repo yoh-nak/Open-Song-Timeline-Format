@@ -1108,6 +1108,8 @@ Pasa un WAV detector mono o estéreo alineado con `--sidechain`. Los dos archivo
 
 En un detector estéreo, cada trama usa la muestra de mayor valor absoluto entre los dos canales. La misma ganancia se aplica a ambos canales del programa. La prueba WAV cambia un pulso a escala completa del canal derecho al izquierdo y comprueba que la salida coincide con la de un detector mono con esos picos.
 
+La prueba automatizada cambia el umbral y la relación en la misma trama en que cambia el canal del pico. Ambos detectores producen las mismas cuatro tramas y coinciden al repetir con bloques de una, dos y tres tramas.
+
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400
 python examples/c-api/portable_dsp_compressor_wav.py --describe-sidechain
