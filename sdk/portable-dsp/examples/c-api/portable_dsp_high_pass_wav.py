@@ -4,8 +4,8 @@
 from pcm16_wav import DEFAULT_BLOCK_FRAMES
 from portable_dsp_biquad import design_first_order_high_pass
 from portable_dsp_filter_wav import (
-    describe_cutoff_wav, describe_fixed_cutoff_preview, prepare_designed_biquad, preview_fixed_cutoff,
-    render_fixed_cutoff, run_cutoff_wav_cli,
+    describe_cutoff_wav, describe_fixed_cutoff_preview, prepare_designed_biquad, preview_fixed_filter,
+    render_fixed_filter, run_cutoff_wav_cli,
 )
 
 
@@ -21,8 +21,8 @@ def process_high_pass_wav(library_path, source, destination, *, cutoff_hz, block
                           include_clipping=False):
     cutoff_hz = float(cutoff_hz)
     prepare = prepare_designed_biquad(library_path, design=design_first_order_high_pass, settings={"cutoff_hz": cutoff_hz})
-    return render_fixed_cutoff(source, destination, prepare=prepare, filter_name="first-order-high-pass",
-                               cutoff_hz=cutoff_hz, block_frames=block_frames, start_frame=start_frame,
+    return render_fixed_filter(source, destination, prepare=prepare, filter_name="first-order-high-pass",
+                               parameters={"cutoffHz": cutoff_hz}, block_frames=block_frames, start_frame=start_frame,
                                frame_count=frame_count, expected_input_identities=expected_input_identities,
                                reject_clipping=reject_clipping, include_clipping=include_clipping)
 
@@ -38,7 +38,7 @@ def preview_high_pass_wav(library_path, source, *, cutoff_hz, block_frames=DEFAU
     cutoff_hz = float(cutoff_hz)
     prepare = prepare_designed_biquad(library_path, design=design_first_order_high_pass,
                                       settings={"cutoff_hz": cutoff_hz})
-    return preview_fixed_cutoff(source, prepare=prepare, filter_name="first-order-high-pass", cutoff_hz=cutoff_hz,
+    return preview_fixed_filter(source, prepare=prepare, filter_name="first-order-high-pass", parameters={"cutoffHz": cutoff_hz},
                                 block_frames=block_frames, frames_per_window=frames_per_window,
                                 include_clipping=include_clipping, start_frame=start_frame, frame_count=frame_count,
                                 include_input_identities=include_input_identities)

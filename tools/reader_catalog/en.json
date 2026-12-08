@@ -1,4 +1,6 @@
 {
+  "ノッチ・バンドパス・ピーキングEQの設定を出力前に照合": "Match notch, band-pass and peaking EQ settings before export",
+  "プレビュー時のWAVとフィルター設定を記録し、書き出し時に同じ条件か確認できるようにした。中心周波数、Q、ピーキングEQのゲイン、フレーム範囲、WAVのSHA-256を照合し、公開直前にも入力WAVの変更を確認する。": "Previews can record the WAV and filter settings for comparison at export. The renderer checks the center frequency, Q, peaking EQ gain, frame range and WAV SHA-256. It also checks whether the source changed before publishing the output.",
   "3種類のフィルターのピークとRMSを、WAVを作成せずに測定できるようにした。CLI、Python、ローカルMCPで、フレーム範囲や測定窓、クリップ数の報告を指定できる。": "Measure peak and RMS for the three filters without creating a WAV. The CLI, Python and local MCP accept a frame range, measurement windows and optional clipping counts.",
   "ノッチ・バンドパス・ピーキングEQで書き出し前に測定": "Preview notch, band-pass and peaking EQ before export",
   "3種類のフィルターで、CLI、Python、ローカルMCPから書き出し範囲を指定できるようにした。区間より前の音声も処理して状態を引き継ぐ。書き出し区間について、クリップ数の報告とクリップ時の書き出し拒否にも対応する。": "Three filters now accept output ranges through the CLI, Python and local MCP. They process the preceding source frames to retain filter history. They can also report or refuse clipping in the selected output.",

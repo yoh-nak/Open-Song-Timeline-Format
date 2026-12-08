@@ -14,7 +14,7 @@ from pcm16_wav import (
 )
 from portable_dsp_filter_wav import (
     CLIPPED_SAMPLES, INCLUDE_CLIPPING_OPTION, REJECT_CLIPPING_OPTION, describe_cutoff_wav,
-    describe_fixed_cutoff_preview, preview_fixed_cutoff, render_fixed_cutoff, run_cutoff_wav_cli,
+    describe_fixed_cutoff_preview, preview_fixed_filter, render_fixed_filter, run_cutoff_wav_cli,
 )
 from portable_dsp_low_pass import OnePoleLowPass
 from portable_dsp_native import ABI_VERSION
@@ -50,9 +50,9 @@ def process_low_pass_wav(library_path, source, destination, *, cutoff_hz, block_
                          start_frame=None, frame_count=None, expected_input_identities=None, reject_clipping=False,
                          include_clipping=False):
     cutoff_hz = float(cutoff_hz)
-    return render_fixed_cutoff(
+    return render_fixed_filter(
         source, destination, prepare=partial(OnePoleLowPass, library_path, cutoff_hz=cutoff_hz),
-        filter_name="one-pole-low-pass", cutoff_hz=cutoff_hz, block_frames=block_frames,
+        filter_name="one-pole-low-pass", parameters={"cutoffHz": cutoff_hz}, block_frames=block_frames,
         start_frame=start_frame, frame_count=frame_count, expected_input_identities=expected_input_identities,
         reject_clipping=reject_clipping, include_clipping=include_clipping,
     )
@@ -67,9 +67,9 @@ def preview_low_pass_wav(library_path, source, *, cutoff_hz, block_frames=DEFAUL
                          frames_per_window=None, include_clipping=False, start_frame=None, frame_count=None,
                          include_input_identities=False):
     cutoff_hz = float(cutoff_hz)
-    return preview_fixed_cutoff(
+    return preview_fixed_filter(
         source, prepare=partial(OnePoleLowPass, library_path, cutoff_hz=cutoff_hz),
-        filter_name="one-pole-low-pass", cutoff_hz=cutoff_hz, block_frames=block_frames,
+        filter_name="one-pole-low-pass", parameters={"cutoffHz": cutoff_hz}, block_frames=block_frames,
         frames_per_window=frames_per_window, include_clipping=include_clipping,
         start_frame=start_frame, frame_count=frame_count, include_input_identities=include_input_identities,
     )

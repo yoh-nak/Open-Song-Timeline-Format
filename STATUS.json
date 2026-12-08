@@ -1,4 +1,13 @@
 {
+  "portableDspCenteredFilterPreviewBinding": {
+    "status": "centered-filter-preview-binding-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "79f91157387df5d7d911104ce31b680fee764e1e",
+    "source": ["sdk/portable-dsp/examples/c-api/portable_dsp_filter_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_band_pass_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_notch_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_peaking_eq_wav.py", "sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py"],
+    "verification": "Windows passed the stdio MCP WAV suite, eight high-pass tests and fifteen low-pass tests with one runtime-specific skip. Checked CLI and MCP outputs matched ordinary PCM24 exports for all three centered filters. Changes to center, Q, selection or peaking EQ gain refused the output. The existing cutoff filter identities and checked renders passed regressions.",
+    "pending": "GitHub distribution run 48163220162 for the preceding milestone was queued. Linux and macOS results remain unverified. Formal release held.",
+    "next": "Check hosted WAV artifacts and identify the next interoperability milestone in the development plan."
+  },
   "portableDspCenteredFilterWavPreviews": {
     "status": "notch-band-pass-and-peaking-eq-previews-verified-on-windows",
     "branch": "develop",

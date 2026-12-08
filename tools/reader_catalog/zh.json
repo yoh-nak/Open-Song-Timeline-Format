@@ -1,4 +1,7 @@
 {
+  "The three previews can also return input identities for a checked export. The export verifies the WAV, filter, center frequency, Q, applicable gain and source-frame range before processing. It rechecks the WAV before publishing the output.": "三种预览均可返回输入标识，用于受校验的导出。导出会在处理前核对 WAV、滤波器、中心频率、Q 值、适用的增益及源帧区间，并在发布输出之前再次检查 WAV。",
+  "ノッチ・バンドパス・ピーキングEQの設定を出力前に照合": "导出前核对陷波、带通和峰值均衡的设置",
+  "プレビュー時のWAVとフィルター設定を記録し、書き出し時に同じ条件か確認できるようにした。中心周波数、Q、ピーキングEQのゲイン、フレーム範囲、WAVのSHA-256を照合し、公開直前にも入力WAVの変更を確認する。": "预览可记录 WAV 和滤波设置，以便导出时核对。渲染器会核对中心频率、Q 值、峰值均衡增益、帧范围以及 WAV 的 SHA-256，并在发布输出之前检查源文件是否变化。",
   "Read-only previews for these three filters measure quantized peak and RMS over a selected range or its windows. Optional clipping counts predict how many samples the corresponding export would clamp.": "三种滤波器的只读预览可测量选区及各窗口内量化后的峰值和 RMS。可选削波计数可预估导出时会被限制到 PCM 范围的采样数。",
   "3種類のフィルターのピークとRMSを、WAVを作成せずに測定できるようにした。CLI、Python、ローカルMCPで、フレーム範囲や測定窓、クリップ数の報告を指定できる。": "三种滤波器无需创建 WAV 即可测量峰值和 RMS。CLI、Python 和本地 MCP 支持指定帧范围、测量窗口和可选削波计数。",
   "ノッチ・バンドパス・ピーキングEQで書き出し前に測定": "在导出前预览陷波、带通和峰值均衡",

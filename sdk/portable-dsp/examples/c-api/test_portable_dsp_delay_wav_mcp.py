@@ -1414,7 +1414,7 @@ async def check_pcm24_filters(call, tools, library, directory):
         preview = tools[f"portable_dsp_wav_preview_{effect}"]
         assert preview["annotations"]["readOnlyHint"] and "destination" not in preview["inputSchema"]["properties"]
         measure = {key: value for key, value in request.items() if key not in {"destination", "rejectClipping"}}
-        measure["framesPerWindow"] = 20
+        measure.update(framesPerWindow=20, includeInputIdentities=True)
         Draft202012Validator(preview["inputSchema"]).validate(measure)
         before = set(directory.iterdir())
         result = await call("tools/call", {"name": preview["name"], "arguments": measure})
@@ -1425,9 +1425,37 @@ async def check_pcm24_filters(call, tools, library, directory):
         cli_measurement = subprocess.check_output([
             sys.executable, "-B", command, library, source, *flags, "--preview", "--start-frame", "118",
             "--frame-count", "37", "--block-frames", "7", "--frames-per-window", "20", "--include-clipping",
+            "--include-input-identities",
         ])
         assert levels == json.loads(cli_measurement) and before == set(directory.iterdir())
         assert (levels["startFrame"], levels["frameCount"], levels["clippedSamples"]) == (118, 37, [0])
+        input_identity = levels["inputIdentities"]
+        assert input_identity["source"]["sha256"] == sha256(original).hexdigest()
+        assert {key: input_identity[key] for key in ("centerHz", "qualityFactor", "startFrame", "frameCount")} == {
+            "centerHz": 1200, "qualityFactor": 5, "startFrame": 118, "frameCount": 37,
+        }
+        assert input_identity.get("gainDb") == gain_mcp.get("gainDb")
+        identity_file = directory / f"{effect}-centered-identities.json"
+        identity_file.write_text(json.dumps(input_identity), encoding="utf-8")
+        verified_cli = directory / f"{effect}-centered-checked-cli.wav"
+        await render_cli(program, library, source, verified_cli, *flags, "--block-frames", "9", "--start-frame", "118",
+                         "--frame-count", "37", "--expected-input-identities", identity_file)
+        verified_mcp = directory / f"{effect}-centered-checked-mcp.wav"
+        checked = request | {"destination": verified_mcp.name, "expectedInputIdentities": input_identity}
+        Draft202012Validator(tool["inputSchema"]).validate(checked)
+        acceptance = await call("tools/call", {"name": tool["name"], "arguments": checked})
+        assert not acceptance.get("isError"), acceptance
+        assert verified_cli.read_bytes() == verified_mcp.read_bytes() == cli.read_bytes()
+        mismatch_file = directory / "mismatched-centered-input.wav"
+        changes = [{"centerHz": 600}, {"qualityFactor": 3}, {"startFrame": 117}]
+        if effect == "peaking_eq":
+            changes.append({"gainDb": 3})
+        for change in changes:
+            refusal = await call("tools/call", {"name": tool["name"], "arguments": checked | change | {
+                "destination": mismatch_file.name,
+            }})
+            assert refusal.get("isError") and refusal["structuredContent"]["code"] == "invalid_input", refusal
+            assert not mismatch_file.exists()
         assert [(window["startFrame"], window["frames"]) for window in levels["windows"]] == [(118, 20), (138, 17)]
         output_samples = [int.from_bytes(pcm[i:i + 3], "little", signed=True) for i in range(0, len(pcm), 3)]
         for row, values in ((levels, output_samples), (levels["windows"][0], output_samples[:20]),
@@ -1435,7 +1463,7 @@ async def check_pcm24_filters(call, tools, library, directory):
             assert row["afterPeakLinear"] == [max(map(abs, values)) / 8388608]
             rms = math.sqrt(sum(sample * sample for sample in values) / len(values)) / 8388608
             assert math.isclose(row["afterRmsLinear"][0], rms, rel_tol=1e-15)
-        files.update((full.name, cli.name, mcp.name))
+        files.update((full.name, cli.name, mcp.name, identity_file.name, verified_cli.name, verified_mcp.name))
     files.update(await check_centered_eq_clipping(call, peaking_eq, tools["portable_dsp_wav_preview_peaking_eq"], directory))
     print("Centered WAV filters: range outputs matched whole renders, and EQ clipping was reported and refused.")
     print("Packed PCM24: CLI and MCP matched, retaining sub-PCM16 samples and odd data-chunk alignment.")

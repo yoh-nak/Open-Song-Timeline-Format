@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2749
+[All entries](PROGRESS.md) · 2701–2750
+
+<a id="ノッチバンドパスピーキングeqの設定を出力前に照合"></a>
+## Match notch, band-pass and peaking EQ settings before export
+
+Previews can record the WAV and filter settings for comparison at export. The renderer checks the center frequency, Q, peaking EQ gain, frame range and WAV SHA-256. It also checks whether the source changed before publishing the output.
 
 <a id="ノッチバンドパスピーキングeqで書き出し前に測定"></a>
 ## Preview notch, band-pass and peaking EQ before export

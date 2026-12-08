@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2749
+[Todos los registros](PROGRESS.md) · 2701–2750
+
+<a id="ノッチバンドパスピーキングeqの設定を出力前に照合"></a>
+## Comprobar los ajustes del rechazo de banda, pasabanda y ecualizador de campana antes de exportar
+
+La vista previa puede registrar el WAV y los ajustes para compararlos al exportar. Se comprueban la frecuencia central, Q, la ganancia del ecualizador de campana, el intervalo y el SHA-256 del WAV. También se comprueba si el origen cambió antes de publicar la salida.
 
 <a id="ノッチバンドパスピーキングeqで書き出し前に測定"></a>
 ## Previsualizar el rechazo de banda, pasabanda y ecualizador de campana antes de exportar

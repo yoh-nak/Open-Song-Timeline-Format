@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ノッチ・バンドパス・ピーキングEQの設定を出力前に照合
+
+プレビュー時のWAVとフィルター設定を記録し、書き出し時に同じ条件か確認できるようにした。中心周波数、Q、ピーキングEQのゲイン、フレーム範囲、WAVのSHA-256を照合し、公開直前にも入力WAVの変更を確認する。
+
 ## ノッチ・バンドパス・ピーキングEQで書き出し前に測定
 
 3種類のフィルターのピークとRMSを、WAVを作成せずに測定できるようにした。CLI、Python、ローカルMCPで、フレーム範囲や測定窓、クリップ数の報告を指定できる。

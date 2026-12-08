@@ -747,6 +747,8 @@ Los filtros de rechazo de banda, pasabanda y ecualizador de campana admiten inte
 
 Las vistas previas de solo lectura de los tres filtros miden el pico y RMS cuantizados en el intervalo seleccionado o en sus ventanas. Los recuentos opcionales indican cuántas muestras se limitarían al exportar.
 
+Las tres vistas previas pueden devolver identificadores de entrada para una exportación verificada. Antes de procesar, la exportación comprueba el WAV, el filtro, la frecuencia central, Q, la ganancia cuando corresponda y el intervalo de origen. Vuelve a comprobar el WAV antes de publicar la salida.
+
 La vista previa del plan de ganancia mide el pico y el RMS antes y después del procesamiento y marca las tramas exactas de los pasos y de las rampas completadas. En Windows se verificó el SVG medido con distintos tamaños de bloque. [Audio y mediciones del plan de ganancia](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
 
 El ejemplo de escucha aplica la curva de ganancia de Portable DSP guardada a una sola pista seleccionada. Comprueba a qué canal de Production Session pertenece el dispositivo y permite renderizar el audio seco. [Escuchar una pista con su curva de ganancia guardada](../../../MUSIC_GENERATION_ENGINE.es.md#audition-a-track-with-its-saved-gain-lane)

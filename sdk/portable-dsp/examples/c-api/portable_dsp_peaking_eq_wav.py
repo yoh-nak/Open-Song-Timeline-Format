@@ -19,15 +19,15 @@ def describe_peaking_eq_wav():
 
 def process_peaking_eq_wav(library_path, source, destination, *, center_hz, quality_factor, gain_db,
                            block_frames=DEFAULT_BLOCK_FRAMES, start_frame=None, frame_count=None,
-                           reject_clipping=False, include_clipping=False):
+                           reject_clipping=False, include_clipping=False, expected_input_identities=None):
     """Write a filtered WAV or selected range at the source sample rate."""
     center_hz, quality_factor, gain_db = map(float, (center_hz, quality_factor, gain_db))
 
-    result = process_designed_biquad_wav(library_path, source, destination, design=design_peaking_eq,
+    return process_designed_biquad_wav(library_path, source, destination, design=design_peaking_eq, filter_name="peaking-eq",
                                         settings={"center_hz": center_hz, "quality_factor": quality_factor, "gain_db": gain_db},
                                         block_frames=block_frames, start_frame=start_frame, frame_count=frame_count,
-                                        reject_clipping=reject_clipping, include_clipping=include_clipping)
-    return result | {"centerHz": center_hz, "qualityFactor": quality_factor, "gainDb": gain_db}
+                                        reject_clipping=reject_clipping, include_clipping=include_clipping,
+                                        expected_input_identities=expected_input_identities)
 
 
 def describe_peaking_eq_preview():
@@ -36,11 +36,13 @@ def describe_peaking_eq_preview():
 
 
 def preview_peaking_eq_wav(library_path, source, *, center_hz, quality_factor, gain_db, block_frames=DEFAULT_BLOCK_FRAMES,
-                       start_frame=None, frame_count=None, frames_per_window=None, include_clipping=False):
+                       start_frame=None, frame_count=None, frames_per_window=None, include_clipping=False,
+                       include_input_identities=False):
     settings = {"center_hz": float(center_hz), "quality_factor": float(quality_factor), "gain_db": float(gain_db)}
-    return preview_designed_biquad_wav(library_path, source, design=design_peaking_eq, settings=settings,
+    return preview_designed_biquad_wav(library_path, source, design=design_peaking_eq, filter_name="peaking-eq", settings=settings,
                                        block_frames=block_frames, start_frame=start_frame, frame_count=frame_count,
-                                       frames_per_window=frames_per_window, include_clipping=include_clipping)
+                                       frames_per_window=frames_per_window, include_clipping=include_clipping,
+                                       include_input_identities=include_input_identities)
 
 
 def main(argv=None):

@@ -98,8 +98,8 @@ def available_operations(library):
     measurement_fields = {"frames_per_window": "framesPerWindow", "include_clipping": "includeClipping"}
     preview_fields = fixed_cutoff_fields | measurement_fields | {"include_input_identities": "includeInputIdentities"}
     center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"} | range_fields
-    center_render_fields = center_fields | render_clipping_fields
-    center_preview_fields = center_fields | measurement_fields
+    center_render_fields = center_fields | render_clipping_fields | {"expected_input_identities": "expectedInputIdentities"}
+    center_preview_fields = center_fields | measurement_fields | {"include_input_identities": "includeInputIdentities"}
     for processor, extra_symbols, describe, process, fields in (
         ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, fixed_render_fields),
         ("low_pass", (), describe_low_pass_preview, preview_low_pass_wav, preview_fields),

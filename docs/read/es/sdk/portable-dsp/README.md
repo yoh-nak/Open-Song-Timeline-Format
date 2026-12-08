@@ -290,6 +290,8 @@ El filtro pasabanda, el de rechazo de banda y el ecualizador de campana también
 
 Para medir sin escribir un archivo, usa `--preview` en lugar del destino. `--frames-per-window` define las ventanas y `--describe-preview` muestra el contrato JSON. En Python usa `preview_band_pass_wav`, `preview_notch_wav` y `preview_peaking_eq_wav`. En MCP local usa `portable_dsp_wav_preview_band_pass`, `portable_dsp_wav_preview_notch` y `portable_dsp_wav_preview_peaking_eq`. Devuelven el pico y RMS de la entrada y salida, y opcionalmente el número de muestras que se recortarían al exportar.
 
+Añade `--include-input-identities` a la vista previa para incluir el resumen del WAV, el filtro, la frecuencia central, Q, la ganancia cuando corresponda y el intervalo. Guarda `inputIdentities` como JSON y pásalo con `--expected-input-identities` al exportar. En Python se usan `include_input_identities` y `expected_input_identities`. En MCP local se usan `includeInputIdentities` y `expectedInputIdentities`. La exportación rechaza las discrepancias y vuelve a comprobar que no haya cambiado el archivo de entrada antes de publicar la salida.
+
 <a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
 #### Filtrar grabaciones de 24 bits en un WAV de 32 bits
 

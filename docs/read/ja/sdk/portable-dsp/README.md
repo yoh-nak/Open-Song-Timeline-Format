@@ -290,6 +290,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 測定だけ行う場合は、出力先の代わりに `--preview` を指定します。`--frames-per-window` で測定窓を分け、`--describe-preview` でJSON契約を確認できます。Pythonでは `preview_band_pass_wav`、`preview_notch_wav`、`preview_peaking_eq_wav` を使います。ローカルMCPでは `portable_dsp_wav_preview_band_pass`、`portable_dsp_wav_preview_notch`、`portable_dsp_wav_preview_peaking_eq` を使います。入出力のピークとRMSに加え、書き出し時にクリップするサンプル数も任意で取得できます。
 
+プレビューに `--include-input-identities` を追加すると、WAVのダイジェスト、フィルター種別、中心周波数、Q、該当するゲイン、区間が返ります。`inputIdentities` をJSONとして保存し、書き出し時に `--expected-input-identities` で指定します。Pythonでは `include_input_identities` と `expected_input_identities`、ローカルMCPでは `includeInputIdentities` と `expectedInputIdentities` を使います。条件が不一致の場合は書き出さず、出力の公開直前にも入力が変わっていないか確認します。
+
 <a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
 #### 32ビット枠に格納された24ビットWAVを処理する
 
