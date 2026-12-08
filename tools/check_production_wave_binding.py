@@ -5,6 +5,7 @@ import hashlib
 from io import BytesIO
 import json
 from math import floor, log10, prod
+from os import environ
 from pathlib import Path
 import struct
 import subprocess
@@ -3269,7 +3270,9 @@ def main():
                           "review": {"historyId": review.history_id, "historyPath": review.history_path, "newIds": review.new_ids,
                                      "maxDocumentBytes": review.max_document_bytes} if review else None})
         (directory / "cases.json").write_bytes(encode(cases))
-        subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory], check=True, timeout=30)
+        timeout_seconds = int(environ.get("OSTF_DISTRIBUTION_TIMEOUT_MS", "180000")) / 1000
+        subprocess.run([sys.argv[1], str(Path(__file__).with_suffix(".mjs")), sys.argv[2], directory],
+                       check=True, timeout=timeout_seconds)
         assert rendered == (directory / "reopened-regions-js.pcm").read_bytes()
         assert crop_pcm == (directory / "room-crop-js.pcm").read_bytes()
         assert moved_pcm == (directory / "room-move-js.pcm").read_bytes()

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2532
+[All entries](PROGRESS.md) · 2501–2533
+
+<a id="リージョンのゲイン変換を含むサイドチェーン試験を照合する"></a>
+## Compare sidechain samples with interpolated Region gain
+
+The Node.js and Python versions used by distribution CI reproduce the difference when gain is applied before the FIR to a fitted Region. The test uses the existing numeric tolerance for the dB-to-amplitude step and keeps exact input digests, saved bytes and Undo comparisons.
 
 <a id="cのローパスで履歴を保ったままカットオフを変更する"></a>
 ## Change a C++ low-pass cutoff while preserving history

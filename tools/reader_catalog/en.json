@@ -1,4 +1,6 @@
 {
+  "リージョンのゲイン変換を含むサイドチェーン試験を照合する": "Compare sidechain samples with interpolated Region gain",
+  "配布CIと同じNode.jsとPythonで、ストレッチ付きリージョンのゲインをFIR前に適用するケースの差を再現した。dBから振幅へ変換する比較には既存の数値許容差を適用し、各ホストの入力ダイジェストと保存・Undoのバイト照合を維持する。": "The Node.js and Python versions used by distribution CI reproduce the difference when gain is applied before the FIR to a fitted Region. The test uses the existing numeric tolerance for the dB-to-amplitude step and keeps exact input digests, saved bytes and Undo comparisons.",
   "C++のローパスで履歴を保ったままカットオフを変更する": "Change a C++ low-pass cutoff while preserving history",
   "フィルターの同じインスタンスを使い、サンプル境界で12 kHzから6 kHzに変更した。変更後も前のサンプルの応答が続き、インターリーブとチャンネル別バッファーで出力が一致した。": "The same filter instance switched from 12 kHz to 6 kHz at a sample boundary. The previous sample's response continued after the change, with matching interleaved and planar output.",
   "拍子変更後の試聴を波形SVGで表示する": "Plot the mixed-meter audition as an SVG waveform",

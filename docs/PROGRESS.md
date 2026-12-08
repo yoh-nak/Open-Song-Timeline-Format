@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## リージョンのゲイン変換を含むサイドチェーン試験を照合する
+
+配布CIと同じNode.jsとPythonで、ストレッチ付きリージョンのゲインをFIR前に適用するケースの差を再現した。dBから振幅へ変換する比較には既存の数値許容差を適用し、各ホストの入力ダイジェストと保存・Undoのバイト照合を維持する。
+
 ## C++のローパスで履歴を保ったままカットオフを変更する
 
 フィルターの同じインスタンスを使い、サンプル境界で12 kHzから6 kHzに変更した。変更後も前のサンプルの応答が続き、インターリーブとチャンネル別バッファーで出力が一致した。

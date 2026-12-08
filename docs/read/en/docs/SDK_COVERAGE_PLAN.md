@@ -874,6 +874,8 @@ For a direct detector feed with a source FIR effect, the Windows references also
 
 The same Visit edit supports bound ordinary Regions in fit mode with followRate pitch policy. The Windows references map fractional Source Ticks to a 63-frame crop at a nonzero offset, compare linear Region gain on a direct detector feed over 110 stereo frames, and verify that clearing the Visit override preserves the crop and policy. Pitch-preserving fit and a crop exceeding the source are rejected within this edit subset.
 
+The cross-language detector check compares samples within an absolute tolerance of 1e-14 when the two hosts independently convert interpolated Region gain from dB to amplitude. Each host verifies its own exact sidechain input digest. The other detector fixtures retain their existing comparison rules, and the saved project, bound WAVs and Undo bytes are still compared exactly.
+
 The Windows references also mix an overlapping native Region and a fit Region on a single detector source Track before a shared FIR. Muting the fit Region stops its new input to the FIR while retaining the previous frame in the filter state. The native Region remains active. The comparison covers the repeated Visit, a cleared override, Save and Undo.
 
 The TypeScript and Python package readers expose a fit Audio Region frame query for bound media. It returns an exact rational source position and the authored pitch policy at an in-range integer Source Tick. The Windows fixture checks a nonzero crop and Region offset, the exclusive end, both pitch policies, and lookup refusals.

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2532
+[Todos los registros](PROGRESS.md) · 2501–2533
+
+<a id="リージョンのゲイン変換を含むサイドチェーン試験を照合する"></a>
+## Comparar muestras de sidechain con ganancia interpolada de región
+
+Las versiones de Node.js y Python de la CI de distribución reproducen la diferencia al aplicar la ganancia de una región ajustada antes del FIR. La prueba aplica la tolerancia existente a la conversión de dB a amplitud y conserva la comparación exacta de los resúmenes, los bytes guardados y deshacer.
 
 <a id="cのローパスで履歴を保ったままカットオフを変更する"></a>
 ## Cambiar el corte de un filtro paso bajo en C++ conservando el historial

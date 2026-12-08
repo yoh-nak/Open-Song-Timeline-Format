@@ -1476,10 +1476,16 @@ async function checkVisitSidechainDetector(limits) {
     });
     assert.equal(mixed.mixed.length, 110);
     const peerDetector = await readFile(join(directory, `visit-sidechain-${label}.f64`));
-    if (linear || sendLinear || powerPan || powerDownmix) {
+    // Each host converts the interpolated region dB values to amplitude before the source FIR.
+    // Python and V8 can round that exponentiation differently at the last bit.
+    if (linear || sendLinear || powerPan || powerDownmix || regionFirLinear) {
       assert.equal(peerDetector.byteLength, output.byteLength);
-      assert.ok(samples.every((sample, index) => Math.abs(sample - peerDetector.readDoubleLE(index * 8)) <= 1e-14));
-    } else assert.deepEqual(output, peerDetector);
+      for (const [index, sample] of samples.entries()) {
+        const expected = peerDetector.readDoubleLE(index * 8);
+        assert.ok(Math.abs(sample - expected) <= 1e-14,
+          `${label}: detector frame ${Math.floor(index / channels)}, channel ${index % channels}: ${sample} vs ${expected}`);
+      }
+    } else assert.deepEqual(output, peerDetector, `Detector bytes differ for ${label}`);
     results.set(label, samples);
     const result = await renderPortableDspSerial(view, "key-comp", main,
       { ...renderOptions, sidechain: { portId: "detector", inputF64le: output } });
