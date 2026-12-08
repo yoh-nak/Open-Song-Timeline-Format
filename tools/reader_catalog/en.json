@@ -1,4 +1,6 @@
 {
+  "PythonとTypeScriptで保存済みのサイドチェイン曲線を照合する": "Verify saved sidechain curves with Python and TypeScript",
+  "同じOSTFPを両SDKで読み直し、ネイティブのパラメーター値、サンプル位置、別プロセスでのCLAP出力を比較する。": "Reopen the same OSTFP with both SDKs and compare native parameter values, sample-frame positions, and output from separate CLAP processes.",
   "保存済みのサイドチェイン曲線をCLAPで再生する": "Replay saved sidechain curves through CLAP",
   "OSTFPのしきい値とレシオをSource Tickからサンプル位置へ換算し、CLAPで再生した音をC++直接呼び出しと照合する。": "Map OSTFP threshold and ratio Source Ticks to sample frames and compare the CLAP audio against direct C++.",
   "全フレームのサイドチェイン変更を分割して照合する": "Verify full-block sidechain automation across partitions",

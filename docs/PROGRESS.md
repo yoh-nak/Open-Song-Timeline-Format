@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PythonとTypeScriptで保存済みのサイドチェイン曲線を照合する
+
+同じOSTFPを両SDKで読み直し、ネイティブのパラメーター値、サンプル位置、別プロセスでのCLAP出力を比較する。
+
 ## 保存済みのサイドチェイン曲線をCLAPで再生する
 
 OSTFPのしきい値とレシオをSource Tickからサンプル位置へ換算し、CLAPで再生した音をC++直接呼び出しと照合する。

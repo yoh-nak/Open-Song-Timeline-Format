@@ -4,9 +4,12 @@ import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { readFile, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import { inspectEditionOstfp } from "../../../sdk/typescript/dist/index.js";
+import { inspectEditionOstfp, readCoreSourceFramePositions } from "../../../sdk/typescript/dist/index.js";
 
-const [archive, probe, modulePath, channelId, deviceId, observationPath, nativeFrameCount, nativeSampleRate] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const savedAutomation = args.at(-1) === "--saved-automation";
+if (savedAutomation) args.pop();
+const [archive, probe, modulePath, channelId, deviceId, observationPath, nativeFrameCount, nativeSampleRate] = args;
 const sampleRate = nativeSampleRate === undefined ? 48_000 : Number(nativeSampleRate);
 assert.ok([44_100, 48_000].includes(sampleRate) && (sampleRate === 48_000 || nativeFrameCount !== undefined));
 const productionPath = "production.json";
@@ -109,6 +112,35 @@ function readNativeInput(channel, frames, channels) {
   return { samples, receipt: { frames, channels, ...pcmLayout(channels), encoding: "float32le", mixed: identity(mixed), crops } };
 }
 
+function readSavedCurve(parameters) {
+  const lanes = parameters.map(({ id }) => {
+    const matches = production.automation.filter(({ target }) => target.kind === "device" &&
+      target.deviceId === deviceId && target.parameterId === id);
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].interpolation, "step");
+    return matches[0];
+  });
+  const ticks = [...new Set(lanes.flatMap(lane => lane.points.map(point => point.atTick)))].sort((a, b) => a - b);
+  const score = project.readMember(project.scorePath).copyBytes();
+  const positions = readCoreSourceFramePositions(score, ticks, sampleRate, limits.maxExpandedBytes, 100);
+  const curve = positions.map(({ sourceTick, sampleFrame }, index) => {
+    assert.ok(index === 0 || sampleFrame > positions[index - 1].sampleFrame,
+      "Sidechain automation ticks overlap after sample-frame rounding");
+    const evaluated = new Map(project.inspectProductionAutomation(sourceTick).map(row => [row.laneId, row.value]));
+    const values = parameters.map(({ minimum, maximum, steps }, parameter) => {
+      const normalized = evaluated.get(lanes[parameter].id);
+      assert.equal(typeof normalized, "number");
+      const value = minimum + normalized * (maximum - minimum);
+      const exact = Math.round(value * steps) / steps;
+      assert.ok(Math.abs(value - exact) <= 1e-9, "Curve value is not representable by the reference CLAP parameter");
+      return exact;
+    });
+    return [sampleFrame, ...values];
+  });
+  assert.equal(curve[0]?.[0], 0, "Saved sidechain automation requires an initial curve at frame zero");
+  return curve;
+}
+
 const rateArgs = sampleRate === 48_000 ? [] : [String(sampleRate)];
 const host = spawn(probe, [modulePath, "--sidechain-parameter-session", ...rateArgs], { stdio: ["pipe", "pipe", "inherit"] });
 const exited = once(host, "exit");
@@ -121,8 +153,13 @@ async function nextLine() {
 try {
   const ready = await nextLine();
   assert.equal(ready, `ready ${device.plugin.pluginId}`);
-  assert.match(await nextLine(), /^info 0 /);
-  assert.match(await nextLine(), /^info 1 /);
+  const parameters = [];
+  for (const [index, steps] of [256, 64].entries()) {
+    const [tag, id, minimum, maximum] = (await nextLine()).split(" ");
+    assert.equal(tag, "info");
+    assert.equal(id, String(index));
+    parameters.push({ id, minimum: Number(minimum), maximum: Number(maximum), steps });
+  }
   const [, portId, channels] = (await nextLine()).match(/^detector (\d+) (\d+)$/);
   assert.equal(channels, "1");
   const status = project.inspectNativeSidechainBinding(connection.id, {
@@ -166,7 +203,11 @@ try {
     input.push(sampleAt(program, frame * 2), sampleAt(program, frame * 2 + 1), muted ? 0 : sampleAt(detector, frame) * scale);
   }
   const state = Buffer.from(device.stateBytes.copyBytes());
-  host.stdin.end(`restore ${state.toString("hex")}\nreset\nrender-block ${frames} ${input.join(" ")}\nquit\n`);
+  const curve = savedAutomation ? readSavedCurve(parameters) : null;
+  const renderCommand = curve
+    ? `render-curve ${frames} ${input.join(" ")} ${curve.length} ${curve.flat().join(" ")}`
+    : `render-block ${frames} ${input.join(" ")}`;
+  host.stdin.end(`restore ${state.toString("hex")}\nreset\n${renderCommand}\nquit\n`);
   assert.equal(await nextLine(), "restored");
   assert.equal(await nextLine(), "reset");
   const [kind, ...output] = (await nextLine()).split(" ");
@@ -195,10 +236,11 @@ try {
       program: inputObservation(program), detector: { ...(native ? detector.receipt : inputObservation(detector)), sourceChannelId: connection.sourceChannelId,
         routeId: connection.id, livePortId: `clap-port.${portId}` },
     };
+    if (curve) observation.curve = curve;
     await writeFile(observationPath, JSON.stringify(observation, null, 2) + "\n", { flag: "wx" });
   }
   console.log(JSON.stringify({ channelId, deviceId, link, program: program.receipt, detector: detector.receipt,
-    pcm: pcm.toString("base64") }));
+    ...(curve ? { curve } : {}), pcm: pcm.toString("base64") }));
 } finally {
   if (host.exitCode === null && host.signalCode === null) host.kill();
   await lines.return();

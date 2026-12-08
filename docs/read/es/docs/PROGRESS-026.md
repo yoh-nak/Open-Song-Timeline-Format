@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2595
+[Todos los registros](PROGRESS.md) · 2501–2596
+
+<a id="pythonとtypescriptで保存済みのサイドチェイン曲線を照合する"></a>
+## Cotejar curvas de cadena lateral guardadas con Python y TypeScript
+
+Vuelve a abrir el mismo OSTFP con ambos SDK y compara valores nativos, posiciones de fotograma y resultados de procesos CLAP separados.
 
 <a id="保存済みのサイドチェイン曲線をclapで再生する"></a>
 ## Reproducir curvas de cadena lateral guardadas mediante CLAP

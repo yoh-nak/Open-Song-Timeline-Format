@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2595
+[All entries](PROGRESS.md) · 2501–2596
+
+<a id="pythonとtypescriptで保存済みのサイドチェイン曲線を照合する"></a>
+## Verify saved sidechain curves with Python and TypeScript
+
+Reopen the same OSTFP with both SDKs and compare native parameter values, sample-frame positions, and output from separate CLAP processes.
 
 <a id="保存済みのサイドチェイン曲線をclapで再生する"></a>
 ## Replay saved sidechain curves through CLAP

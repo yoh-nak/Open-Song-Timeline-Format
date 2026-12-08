@@ -4080,6 +4080,8 @@ ctest --test-dir CLAP_BUILD -C Release -R portable_dsp_clap_sidechain --output-o
 
 运行 `python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --saved-automation` 可回放保存的阈值与压缩比阶跃曲线。48 kHz 样例重新打开两个 WAV，并根据变速后的时间轴换算 Source Tick。Tick 5 的精确位置为 3.5 帧，舍入到第 4 帧。完整 8 帧块以及 3、1、4 帧的分块输出均匹配直接 C++ 的 Float32 输出。回放后也核对 OSTFP 字节。
 
+用 `npm --prefix sdk/typescript run build` 构建 TypeScript SDK，再向已保存自动化的测试命令添加 `--compare-js`。Python 和 TypeScript 会核对采样帧位置及原生参数值。两者分别打开 CLAP 进程，并逐字节对照立体声 Float32 PCM。
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>

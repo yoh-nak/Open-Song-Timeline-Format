@@ -3922,6 +3922,8 @@ The functional host test also sends both parameters on all eight frames of a pre
 
 Run `python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --saved-automation` to replay saved Threshold and Ratio step lanes. The 48 kHz fixture reopens both WAV inputs and converts Source Ticks through a tempo change. Tick 5 falls at exact frame 3.5 and rounds to frame 4. Both the eight-frame block and the 3/1/4 split match direct C++ Float32 output. The saved OSTFP bytes are verified after replay.
 
+Build the TypeScript SDK with `npm --prefix sdk/typescript run build`, then add `--compare-js` to the saved automation command. Python and TypeScript resolve the same sample-frame offsets and native parameter values. Each opens a separate CLAP process, and the check compares the Float32 stereo PCM byte for byte.
+
 <a id="clap-sidechain-controls"></a>
 
 ### Automate and save the sidechain settings

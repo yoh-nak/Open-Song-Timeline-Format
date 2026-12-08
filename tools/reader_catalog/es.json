@@ -1,4 +1,6 @@
 {
+  "PythonとTypeScriptで保存済みのサイドチェイン曲線を照合する": "Cotejar curvas de cadena lateral guardadas con Python y TypeScript",
+  "同じOSTFPを両SDKで読み直し、ネイティブのパラメーター値、サンプル位置、別プロセスでのCLAP出力を比較する。": "Vuelve a abrir el mismo OSTFP con ambos SDK y compara valores nativos, posiciones de fotograma y resultados de procesos CLAP separados.",
   "保存済みのサイドチェイン曲線をCLAPで再生する": "Reproducir curvas de cadena lateral guardadas mediante CLAP",
   "OSTFPのしきい値とレシオをSource Tickからサンプル位置へ換算し、CLAPで再生した音をC++直接呼び出しと照合する。": "Convierte los Source Ticks de umbral y relación del OSTFP en fotogramas y compara el audio CLAP con C++ directo.",
   "全フレームのサイドチェイン変更を分割して照合する": "Verificar la automatización de todos los fotogramas al dividir el bloque",

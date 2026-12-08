@@ -282,7 +282,7 @@ def read_saved_sidechain_curve(package, production, binding, backend):
     return curve
 
 
-def check_saved_sidechain_curve(command, directory):
+def check_saved_sidechain_curve(command, directory, compare_js):
     binding = DeviceBinding("mix", "vocal-ducking", "Sidechain compressor")
     with ZipFile(TEMPLATE) as source:
         manifest = json.loads(source.read("manifest.json"))
@@ -339,6 +339,16 @@ def check_saved_sidechain_curve(command, directory):
         ])
         assert whole == split and whole != program
         assert {row["id"]: row["value"] for row in player.snapshot()["parameters"]} == {"threshold": -15, "ratio": 3}
+    if compare_js:
+        result = subprocess.run(["node", str(HERE / "replay-clap-sidechain.mjs"), saved, *command[:2],
+                                 binding.channel_id, binding.device_id, "--saved-automation"],
+                                stdout=subprocess.PIPE, check=True, timeout=30)
+        observed = json.loads(result.stdout)
+        assert (observed["channelId"], observed["deviceId"], observed["link"]) == (
+            binding.channel_id, binding.device_id, route,
+        )
+        assert observed["curve"] == [list(point) for point in curve]
+        assert b64decode(observed["pcm"], validate=True) == pack_stereo(whole)
     assert saved.read_bytes() == data
 
 
@@ -1179,8 +1189,8 @@ def main():
     parser.add_argument("--compare-js", action="store_true", help="compare the checkpoint replay with the built JavaScript SDK")
     parser.add_argument("--export-replay", type=Path, help="write the verified replay to a new directory")
     args = parser.parse_args()
-    if args.compare_js and not args.checkpoint:
-        parser.error("--compare-js requires --checkpoint")
+    if args.compare_js and not (args.checkpoint or args.saved_automation):
+        parser.error("--compare-js requires --checkpoint or --saved-automation")
     if args.export_replay is not None and (not args.checkpoint or args.export_replay.exists()):
         parser.error("--export-replay requires --checkpoint and a new directory")
     command = [args.probe.resolve(strict=True), args.module.resolve(strict=True), "--sidechain-parameter-session"]
@@ -1189,8 +1199,10 @@ def main():
     print("CLAP threshold and ratio matched the OSTF Tools catalog, Apply, Undo and both detector PCM cases.")
     if args.saved_automation:
         with TemporaryDirectory() as directory:
-            check_saved_sidechain_curve(command, Path(directory))
+            check_saved_sidechain_curve(command, Path(directory), args.compare_js)
         print("Saved paired sidechain automation matched direct C++ in an eight-frame block and a 3/1/4 split.")
+        if args.compare_js:
+            print("The TypeScript SDK resolved the same saved automation and reproduced the same CLAP PCM.")
     if args.checkpoint:
         with TemporaryDirectory() as directory:
             check_checkpoint(command, Path(directory), args.compare_js, args.export_replay)

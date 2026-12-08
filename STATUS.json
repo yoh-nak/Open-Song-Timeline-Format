@@ -1,4 +1,14 @@
 {
+  "savedClapSidechainAutomationTypeScriptReplay": {
+    "status": "saved-sidechain-automation-plan-and-pcm-matched-across-python-and-typescript-on-windows",
+    "branch": "develop",
+    "baseCommit": "12618a8c6ede03d1a8db346ac858ef376de12fd3",
+    "source": ["examples/sdk/tools-editing/replay-clap-sidechain.mjs", "examples/sdk/tools-editing/check_clap_sidechain_parameter.py", "sdk/portable-dsp/README.md"],
+    "verification": "The TypeScript SDK independently reopened the same 48 kHz OSTFP fixture, mapped the saved threshold and ratio to the same eight sample positions and values, and produced byte-identical stereo Float32 PCM through a separate CLAP process. The Python whole block, 3/1/4 split and direct C++ comparator agreed. The existing checkpoint, Undo, and JavaScript detector and program crop tests also passed.",
+    "priorCI": "Run 48012068131 passed the Portable DSP CLAP job and SDK distribution on macOS, Ubuntu and Windows.",
+    "pending": "Hosted verification for the new TypeScript automation replay, combined native placement with saved device automation, and external DAW testing remain pending. Formal release held.",
+    "next": "Combine native audio placement at 44.1 kHz with device-only sidechain automation in the reference replay, preserving the input reader's responsibility for channel-level automation."
+  },
   "savedClapSidechainAutomationReplay": {
     "status": "saved-production-step-lanes-replayed-by-python-and-verified-over-clap-on-windows",
     "branch": "develop",

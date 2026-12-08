@@ -4080,6 +4080,8 @@ La prueba funcional del host envía ambos parámetros en cada uno de los ocho fo
 
 Ejecuta `python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py CLAP_HOST SIDECHAIN_MODULE --saved-automation` para reproducir las curvas de umbral y relación guardadas. La prueba a 48 kHz vuelve a abrir los dos WAV y convierte los Source Ticks teniendo en cuenta un cambio de tempo. El tick 5 corresponde al fotograma exacto 3,5 y se redondea al 4. El bloque de ocho fotogramas y la división en 3, 1 y 4 coinciden con el Float32 de C++ directo. Tras la reproducción se cotejan los bytes del OSTFP.
 
+Compila el SDK de TypeScript con `npm --prefix sdk/typescript run build` y añade `--compare-js` al comando de automatización guardada. Python y TypeScript resuelven los mismos desplazamientos de fotograma y valores nativos. Cada uno abre un proceso CLAP distinto y la prueba coteja byte por byte el PCM Float32 estéreo.
+
 <a id="clap-sidechain-controls"></a>
 
 <a id="automate-and-save-the-sidechain-settings"></a>
