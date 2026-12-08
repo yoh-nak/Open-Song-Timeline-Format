@@ -1408,6 +1408,18 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 The local MCP tool `portable_dsp_wav_low_pass_plan` accepts the same array in `changes`. Run the CLI with `--describe-plan` to read its schema. Both interfaces return the applied changes with the WAV metadata.
 
+<a name="measure-a-cutoff-plan-and-plot-the-result"></a>
+
+### Measure a cutoff plan and plot the result
+
+Use a WAV, the same JSON plan, the installed shared library and the built `portable_dsp_wav_gain` inspector. The bars show measured peaks and the horizontal lines show measured RMS for each window. Orange markers show the cutoffs on the processed panel. The example can use PCM16 input and leaves the source WAV intact.
+
+[Measured stereo example](examples/c-api/low-pass-plan-preview.svg). At 48 kHz the 200 Hz tone in channel 1 stays near its original level. The 8 kHz tone in channel 2 drops as the cutoff changes from 16 kHz to 3 kHz and then to 1 kHz.
+
+```sh
+python examples/c-api/preview_low_pass_plan.py SHARED_LIBRARY WAV_INSPECTOR input.wav changes.json levels.svg --cutoff-hz 12000 --window-frames 1200
+```
+
 <a name="apply-a-low-pass-to-a-pcm16-wav"></a>
 
 #### Apply a low-pass to a PCM16 or PCM24 WAV

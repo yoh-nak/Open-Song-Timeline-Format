@@ -1028,6 +1028,8 @@ The standalone WAV tool changes the cutoff at an exact input frame and keeps fil
 
 A JSON cutoff plan can carry multiple changes in strictly increasing source frame order. Windows verified history across three changes even when they share one input block, and byte-identical CLI and MCP output from the same plan. Duplicate or out-of-range frames prevent publication. [Schedule WAV cutoff changes](../sdk/portable-dsp/README.md#schedule-cutoff-changes-in-a-wav)
 
+The standalone cutoff plan example plots measured peak and RMS levels on both sides of the processing step and marks the exact change frames. On Windows, different rendering block lengths produced the same SVG. [Measure a cutoff plan](../sdk/portable-dsp/README.md#measure-a-cutoff-plan-and-plot-the-result)
+
 The installed C++ example also composes planar low-pass and lookahead limiting. It uses host-owned buffers, drains the limiter’s pending output, and matches the frame-aligned interleaved reference across block sizes.
 
 The standalone C++ API exposes typed preparation descriptors for low-pass cutoff and sample-peak limiter ceiling, release and lookahead. The preparation code uses those numeric bounds and also checks the stream configuration and memory limits.

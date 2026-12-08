@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVのカットオフ変更前後を実測して図にする
+
+Windowsで同じステレオWAVを257フレームと4,096フレームのブロックで処理し、ピークとRMSの比較図が一致した。図では200 Hzの音が維持され、8 kHzの音がカットオフを下げるにつれて弱まる。
+
 ## WAVのカットオフ変更をJSONでまとめて指定する
 
 複数の変更を入力フレーム順に指定できる。3回の変更が同じ処理ブロックに入っても履歴が続き、CLIとローカルMCPのWAV出力が一致する。

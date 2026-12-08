@@ -1483,6 +1483,18 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 La herramienta MCP local `portable_dsp_wav_low_pass_plan` acepta la misma matriz en `changes`. Consulta el esquema con `--describe-plan`. Ambas interfaces devuelven los cambios aplicados con los metadatos del WAV.
 
+<a id="measure-a-cutoff-plan-and-plot-the-result"></a>
+
+### Medir y dibujar el efecto del plan de cortes
+
+Usa un WAV, el mismo plan JSON, la biblioteca compartida instalada y el ejecutable `portable_dsp_wav_gain` compilado. Las barras muestran el pico medido y las líneas horizontales el valor RMS de cada ventana. Los marcadores naranjas muestran los cortes en el panel procesado. El ejemplo admite WAV PCM16 y conserva el archivo de entrada.
+
+[Ejemplo estéreo medido](../../../../../sdk/portable-dsp/examples/c-api/low-pass-plan-preview.svg). A 48 kHz, el tono de 200 Hz del canal 1 se mantiene cerca del nivel original. El tono de 8 kHz del canal 2 baja al cambiar el corte de 16 kHz a 3 kHz y luego a 1 kHz.
+
+```sh
+python examples/c-api/preview_low_pass_plan.py SHARED_LIBRARY WAV_INSPECTOR input.wav changes.json levels.svg --cutoff-hz 12000 --window-frames 1200
+```
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### Aplicar un paso bajo a un WAV PCM16 o PCM24

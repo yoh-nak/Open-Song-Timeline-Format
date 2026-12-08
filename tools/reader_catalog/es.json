@@ -1,4 +1,8 @@
 {
+  "Measure a cutoff plan": "Medir un plan de cortes",
+  "The standalone cutoff plan example plots measured peak and RMS levels on both sides of the processing step and marks the exact change frames. On Windows, different rendering block lengths produced the same SVG.": "El ejemplo independiente dibuja los niveles de pico y RMS medidos antes y después del proceso y marca las tramas exactas de cada cambio. En Windows, distintos tamaños de bloque produjeron el mismo SVG.",
+  "WAVのカットオフ変更前後を実測して図にする": "Dibujar el efecto medido de los cambios de corte de un WAV",
+  "Windowsで同じステレオWAVを257フレームと4,096フレームのブロックで処理し、ピークとRMSの比較図が一致した。図では200 Hzの音が維持され、8 kHzの音がカットオフを下げるにつれて弱まる。": "En Windows, bloques de 257 y 4096 tramas para el mismo WAV estéreo produjeron el mismo gráfico de pico y RMS. El tono de 200 Hz conserva casi su nivel inicial, mientras que el de 8 kHz se atenúa al bajar el corte.",
   "A JSON cutoff plan can carry multiple changes in strictly increasing source frame order. Windows verified history across three changes even when they share one input block, and byte-identical CLI and MCP output from the same plan. Duplicate or out-of-range frames prevent publication.": "Un plan JSON admite varios cambios en tramas de origen estrictamente crecientes. En Windows se verificó la continuidad del historial con tres cambios en el mismo bloque y que la CLI y MCP produjeron bytes idénticos a partir del mismo plan. Las tramas duplicadas o fuera del rango impiden publicar el resultado.",
   "Schedule WAV cutoff changes": "Programar cambios de corte en WAV",
   "WAVのカットオフ変更をJSONでまとめて指定する": "Programar cambios de corte de WAV en JSON",

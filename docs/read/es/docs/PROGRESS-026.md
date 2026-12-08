@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2536
+[Todos los registros](PROGRESS.md) · 2501–2537
+
+<a id="wavのカットオフ変更前後を実測して図にする"></a>
+## Dibujar el efecto medido de los cambios de corte de un WAV
+
+En Windows, bloques de 257 y 4096 tramas para el mismo WAV estéreo produjeron el mismo gráfico de pico y RMS. El tono de 200 Hz conserva casi su nivel inicial, mientras que el de 8 kHz se atenúa al bajar el corte.
 
 <a id="wavのカットオフ変更をjsonでまとめて指定する"></a>
 ## Programar cambios de corte de WAV en JSON

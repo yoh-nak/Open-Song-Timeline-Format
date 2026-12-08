@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+from argparse import ArgumentParser
 import math
 import json
 from pathlib import Path
@@ -8,8 +9,10 @@ import sys
 import tempfile
 import unittest
 import wave
+import xml.etree.ElementTree as ET
 
 from portable_dsp_low_pass_wav import process_low_pass_plan_wav, process_low_pass_retune_wav, process_low_pass_wav
+from preview_low_pass_plan import preview_low_pass_plan
 
 
 class LowPassWavTests(unittest.TestCase):
@@ -214,9 +217,48 @@ class LowPassWavTests(unittest.TestCase):
         self.assertEqual(descriptor["outputAudio"]["encodingByInputEncoding"], output_by_input)
         self.assertEqual(descriptor["outputAudio"]["waveFormatTag"], 1)
 
+    def test_cutoff_preview_marks_and_measures_the_render(self):
+        if inspector_path is None:
+            self.skipTest("The optional native WAV inspector is required.")
+        self.write_source([
+            round(12288 * math.sin(math.tau * (frame * frequency % 48000) / 48000))
+            for frame in range(14400) for frequency in (200, 8000)
+        ])
+        changes = [{"frame": 4800, "cutoffHz": 3000}, {"frame": 9600, "cutoffHz": 1000}]
+        first = self.root / "preview.svg"
+        second = self.root / "preview-wide.svg"
+        for destination, block_frames in ((first, 257), (second, 4096)):
+            preview_low_pass_plan(library_path, inspector_path, self.source, destination,
+                                  cutoff_hz=16000, changes=changes, block_frames=block_frames, window_frames=1200)
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        plot = ET.parse(first)
+        markers = plot.findall(".//s:g[@data-markers='after']/s:line", ns)
+        self.assertEqual([int(line.attrib["data-frame"]) for line in markers], [0, 4800, 9600])
+        self.assertEqual([line.findtext("s:title", namespaces=ns) for line in markers],
+                         ["16000 Hz · frame 0", "3000 Hz · frame 4,800", "1000 Hz · frame 9,600"])
+        for marker, expected in zip(markers, (72, 72 + 500 / 3, 72 + 1000 / 3), strict=True):
+            self.assertAlmostEqual(float(marker.attrib["x1"]), expected, places=2)
+
+        def measured_height(series, channel):
+            group = plot.find(f".//s:g[@data-series='{series}'][@data-channel='{channel}']", ns)
+            peak = group.find("s:rect[@data-start-frame='12000']", ns)
+            rms = group.find("s:line[@data-measure='rms'][@data-start-frame='12000']", ns)
+            return float(peak.attrib["y"]) + float(peak.attrib["height"]) - float(rms.attrib["y1"])
+
+        self.assertGreater(measured_height("after", 1), measured_height("before", 1) * 0.9)
+        self.assertLess(measured_height("after", 2), measured_height("before", 2) * 0.2)
+        with self.assertRaises(FileExistsError):
+            preview_low_pass_plan(library_path, inspector_path, self.source, first, cutoff_hz=16000,
+                                  changes=changes, block_frames=257, window_frames=1200)
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY")
-    library_path = sys.argv.pop()
-    unittest.main()
+    parser = ArgumentParser()
+    parser.add_argument("library")
+    parser.add_argument("--inspector", type=Path)
+    args = parser.parse_args()
+    library_path = args.library
+    inspector_path = args.inspector.resolve(strict=True) if args.inspector else None
+    unittest.main(argv=[sys.argv[0]])

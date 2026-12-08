@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2536
+[All entries](PROGRESS.md) · 2501–2537
+
+<a id="wavのカットオフ変更前後を実測して図にする"></a>
+## Plot the measured effect of WAV cutoff changes
+
+On Windows, rendering the same stereo WAV with 257-frame and 4,096-frame blocks produced the same peak and RMS plot. The 200 Hz tone stays near its initial level, while the 8 kHz tone drops as the cutoff falls.
 
 <a id="wavのカットオフ変更をjsonでまとめて指定する"></a>
 ## Schedule WAV cutoff changes in JSON

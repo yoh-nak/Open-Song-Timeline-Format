@@ -1483,6 +1483,18 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 ローカルMCPの `portable_dsp_wav_low_pass_plan` でも、同じ配列を `changes` に渡せます。CLIの `--describe-plan` でスキーマを確認できます。どちらの結果にも実際に適用した変更とWAVの情報が入ります。
 
+<a id="measure-a-cutoff-plan-and-plot-the-result"></a>
+
+### カットオフ変更前後の音量を図にする
+
+入力WAV、同じJSONの変更予定、インストールした共有ライブラリ、ビルド済みの `portable_dsp_wav_gain` を使います。各測定窓のピーク値が棒、RMS値が横線です。処理後のオレンジ色の線はカットオフの適用位置を示します。PCM16 WAVを使用でき、入力ファイルはそのまま保持します。
+
+[ステレオ音声の実測例](../../../../../sdk/portable-dsp/examples/c-api/low-pass-plan-preview.svg)。48 kHzで測定すると、第1チャンネルの200 Hzは元の音量に近いままです。第2チャンネルの8 kHzは、カットオフを16 kHzから3 kHz、さらに1 kHzへ下げるにつれて小さくなります。
+
+```sh
+python examples/c-api/preview_low_pass_plan.py SHARED_LIBRARY WAV_INSPECTOR input.wav changes.json levels.svg --cutoff-hz 12000 --window-frames 1200
+```
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### PCM16やPCM24のWAVにローパスをかける

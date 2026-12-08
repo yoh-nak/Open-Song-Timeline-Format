@@ -1,4 +1,8 @@
 {
+  "Measure a cutoff plan": "测量截止频率计划",
+  "The standalone cutoff plan example plots measured peak and RMS levels on both sides of the processing step and marks the exact change frames. On Windows, different rendering block lengths produced the same SVG.": "独立示例绘制处理前后的实测峰值和 RMS，并标出切换的确切帧。Windows 上使用不同处理块长度生成的 SVG 完全一致。",
+  "WAVのカットオフ変更前後を実測して図にする": "绘制 WAV 截止频率切换的实测效果",
+  "Windowsで同じステレオWAVを257フレームと4,096フレームのブロックで処理し、ピークとRMSの比較図が一致した。図では200 Hzの音が維持され、8 kHzの音がカットオフを下げるにつれて弱まる。": "在 Windows 上以 257 帧和 4096 帧为块处理同一立体声 WAV，得到相同的峰值和 RMS 图。200 Hz 音调保持接近原电平，8 kHz 音调随截止频率下降而衰减。",
   "A JSON cutoff plan can carry multiple changes in strictly increasing source frame order. Windows verified history across three changes even when they share one input block, and byte-identical CLI and MCP output from the same plan. Duplicate or out-of-range frames prevent publication.": "JSON 计划可按严格递增的输入帧顺序携带多次变更。Windows 验证了三次变更都处于同一输入块时仍保留滤波历史，并且 CLI 和 MCP 使用相同计划时输出字节完全一致。帧号重复或超出范围时不发布输出。",
   "Schedule WAV cutoff changes": "安排 WAV 截止频率变更",
   "WAVのカットオフ変更をJSONでまとめて指定する": "用 JSON 安排多次 WAV 截止频率变更",

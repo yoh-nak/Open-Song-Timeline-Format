@@ -1028,6 +1028,8 @@ Cambio de corte en WAV [La herramienta WAV independiente cambia el corte en una 
 
 Un plan JSON admite varios cambios en tramas de origen estrictamente crecientes. En Windows se verificó la continuidad del historial con tres cambios en el mismo bloque y que la CLI y MCP produjeron bytes idénticos a partir del mismo plan. Las tramas duplicadas o fuera del rango impiden publicar el resultado. [Programar cambios de corte en WAV](../sdk/portable-dsp/README.md#schedule-cutoff-changes-in-a-wav)
 
+El ejemplo independiente dibuja los niveles de pico y RMS medidos antes y después del proceso y marca las tramas exactas de cada cambio. En Windows, distintos tamaños de bloque produjeron el mismo SVG. [Medir un plan de cortes](../sdk/portable-dsp/README.md#measure-a-cutoff-plan-and-plot-the-result)
+
 El ejemplo con la biblioteca C++ instalada también encadena un paso bajo por canales y un limitador anticipado. Usa los búferes del anfitrión, vacía la salida pendiente y coincide con la referencia intercalada alineada en varios tamaños de bloque.
 
 La API C++ independiente ofrece descriptores tipados para el corte del paso bajo y el techo, la recuperación y la anticipación del limitador. La preparación usa esos límites numéricos y comprueba la configuración del flujo y los límites de memoria.

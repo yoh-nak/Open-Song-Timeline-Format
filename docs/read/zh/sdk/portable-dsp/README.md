@@ -1483,6 +1483,18 @@ python examples/c-api/portable_dsp_low_pass_wav.py SHARED_LIBRARY input.wav outp
 
 本地 MCP 工具 `portable_dsp_wav_low_pass_plan` 可在 `changes` 中接收同一数组。使用 CLI 的 `--describe-plan` 查看架构。两个接口都将实际应用的变更与 WAV 元数据一同返回。
 
+<a id="measure-a-cutoff-plan-and-plot-the-result"></a>
+
+### 测量并绘制截止频率计划的效果
+
+使用 WAV、同一份 JSON 计划、已安装的共享库和已构建的 `portable_dsp_wav_gain`。条形显示每个窗口的实测峰值，水平线显示实测 RMS。橙色标记显示处理后面板中的截止频率切换点。示例支持 PCM16 WAV，并保留原始文件。
+
+[立体声实测示例](../../../../../sdk/portable-dsp/examples/c-api/low-pass-plan-preview.svg)。在 48 kHz 下，第 1 声道的 200 Hz 音调接近原电平。截止频率从 16 kHz 降至 3 kHz 和 1 kHz 时，第 2 声道的 8 kHz 音调逐步减弱。
+
+```sh
+python examples/c-api/preview_low_pass_plan.py SHARED_LIBRARY WAV_INSPECTOR input.wav changes.json levels.svg --cutoff-hz 12000 --window-frames 1200
+```
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### 为 PCM16 或 PCM24 WAV 应用低通

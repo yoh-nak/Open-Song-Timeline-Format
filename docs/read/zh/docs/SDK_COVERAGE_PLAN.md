@@ -1028,6 +1028,8 @@ Portable DSP C ABI 的低通、双二阶与 FIR 滤波器支持分离的 Float32
 
 JSON 计划可按严格递增的输入帧顺序携带多次变更。Windows 验证了三次变更都处于同一输入块时仍保留滤波历史，并且 CLI 和 MCP 使用相同计划时输出字节完全一致。帧号重复或超出范围时不发布输出。 [安排 WAV 截止频率变更](../sdk/portable-dsp/README.md#schedule-cutoff-changes-in-a-wav)
 
+独立示例绘制处理前后的实测峰值和 RMS，并标出切换的确切帧。Windows 上使用不同处理块长度生成的 SVG 完全一致。 [测量截止频率计划](../sdk/portable-dsp/README.md#measure-a-cutoff-plan-and-plot-the-result)
+
 已安装库的 C++ 示例也能串联分声道低通和前瞻限幅。它使用宿主缓冲区并排出剩余输出，多种块长度下的结果均与帧对齐的交错参考匹配。
 
 独立 C++ API 提供低通截止频率及采样峰值限幅上限、释放与前瞻的类型化描述。准备代码采用这些数值边界，并检查音频流配置和内存限额。

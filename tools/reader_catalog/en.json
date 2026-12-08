@@ -1,4 +1,6 @@
 {
+  "WAVのカットオフ変更前後を実測して図にする": "Plot the measured effect of WAV cutoff changes",
+  "Windowsで同じステレオWAVを257フレームと4,096フレームのブロックで処理し、ピークとRMSの比較図が一致した。図では200 Hzの音が維持され、8 kHzの音がカットオフを下げるにつれて弱まる。": "On Windows, rendering the same stereo WAV with 257-frame and 4,096-frame blocks produced the same peak and RMS plot. The 200 Hz tone stays near its initial level, while the 8 kHz tone drops as the cutoff falls.",
   "WAVのカットオフ変更をJSONでまとめて指定する": "Schedule WAV cutoff changes in JSON",
   "複数の変更を入力フレーム順に指定できる。3回の変更が同じ処理ブロックに入っても履歴が続き、CLIとローカルMCPのWAV出力が一致する。": "Changes follow input frame order. Filter history continues even with three changes in one processing block, and the CLI and local MCP WAV results match.",
   "WAVの指定フレームでローパスのカットオフを変更する": "Change low-pass cutoff at a selected WAV frame",
