@@ -1118,7 +1118,7 @@ CLIとMCPはパック形式のPCM24にも対応します。Python 3.12以降で�
 
 `--replay-handoff-library LIBRARY` を加えると、保存済み設定から4通りを1・2・3フレームのブロックで再レンダーします。再レンダーに使ったライブラリの識別情報は、各成果物を生成したライブラリと別に記録されます。
 
-`--replay-library LIBRARY` ですべての保存済みレポートを再レンダーします。短いPCM16の試験は1・2フレーム、8,201フレームのPCM24の試験は257・4,096フレームで処理します。`--require-detector-gain` は減衰・増幅の2例を必須にし、それぞれ1・3フレームで照合します。`--require-detector-gain-curve` は切り替え・保持・等倍復帰を含む5フレームの例を必須にし、1・2・5フレームで照合します。すべてを含む成果物では計25回です。レポート別のブロック長は `freshReplayBlocks` に記録します。
+`--replay-library LIBRARY` ですべての保存済みレポートを再レンダーします。短いPCM16の試験は1・2フレーム、8,201フレームのPCM24の試験は257・4,096フレームで処理します。`--require-detector-gain` は減衰・増幅の2例を必須にし、それぞれ1・3フレームで照合します。`--require-detector-gain-curve` は切り替え・保持・等倍復帰を含む5フレームの例を必須にし、1・2・5フレームで照合します。`--require-sparse-detector-curve` は変更項目だけを書いた曲線と全項目を明示した曲線のWAVを照合し、省略形式のレポートを1・5フレームで再レンダーします。 すべてを含む成果物では計27回です。レポート別のブロック長は `freshReplayBlocks` に記録します。
 
 ```sh
 python examples/c-api/portable_dsp_compressor_wav.py SHARED_LIBRARY music.wav ducked.wav --sidechain key.wav --threshold-db=-18 --ratio 4 --release-frames 2400

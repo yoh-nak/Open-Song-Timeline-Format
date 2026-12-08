@@ -1,4 +1,6 @@
 {
+  "省略形式と全項目を明示した曲線のWAVを配布試験で照合する": "Compare sparse and explicit automation WAVs in distribution tests",
+  "変更項目だけを書いた曲線と測定レポートを、全項目を明示した例と一緒に保存する。Windowsで両形式のWAVが一致し、別ビルドのライブラリで省略形式も1・5フレームの分割で再現できた。先行するLinuxとWindowsの検出ゲイン曲線の成果物も取得し、計50回の再レンダーで一致した。": "The capture keeps the sparse curve and its measurement report alongside the explicit example. Both WAVs matched on Windows, and a separately built library reproduced the sparse form in blocks of one and five frames. The earlier Linux and Windows detector gain curve artifacts also matched in all 50 fresh renders.",
   "サイドチェイン自動化で変更する項目だけを指定する": "Specify only the changed controls in sidechain automation",
   "WAV用サイドチェイン自動化では、しきい値・圧縮比・検出ゲインのうち変更する項目だけを書けるようにした。省略した項目は直前の値を保持する。Windowsで各項目を個別に変更する5フレームの例を用い、従来の書き方と同じWAVになることを1・2・5フレーム分割で確認した。CLI、MCP、保存済み測定からの再レンダーも一致した。": "WAV sidechain automation can now specify just the changed threshold, ratio or detector gain. Omitted controls retain their previous values. On Windows, a five-frame sequence that changes the controls individually matched the explicit form at block lengths of one, two and five frames. CLI, MCP and saved-measurement replay also matched.",
   "検出ゲイン曲線の5フレームを配布成果物に残す": "Retain the five-frame detector gain curve in distribution artifacts",

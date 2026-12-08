@@ -1,4 +1,6 @@
 {
+  "省略形式と全項目を明示した曲線のWAVを配布試験で照合する": "在分发测试中比较部分参数曲线与完整曲线的 WAV",
+  "変更項目だけを書いた曲線と測定レポートを、全項目を明示した例と一緒に保存する。Windowsで両形式のWAVが一致し、別ビルドのライブラリで省略形式も1・5フレームの分割で再現できた。先行するLinuxとWindowsの検出ゲイン曲線の成果物も取得し、計50回の再レンダーで一致した。": "产物同时保存只填写变动参数的曲线、测量报告以及完整参数示例。Windows 上两个 WAV 一致；另行构建的库按一帧和五帧分块也重现了部分参数曲线的输出。此前 Linux 和 Windows 的检测增益曲线产物在 50 次重新渲染中全部一致。",
   "サイドチェイン自動化で変更する項目だけを指定する": "侧链自动化只需指定变动的参数",
   "WAV用サイドチェイン自動化では、しきい値・圧縮比・検出ゲインのうち変更する項目だけを書けるようにした。省略した項目は直前の値を保持する。Windowsで各項目を個別に変更する5フレームの例を用い、従来の書き方と同じWAVになることを1・2・5フレーム分割で確認した。CLI、MCP、保存済み測定からの再レンダーも一致した。": "WAV 侧链自动化现在只需填写发生变化的阈值、压缩比或检测增益，省略的项目保持原值。在 Windows 上逐项改变参数的五帧用例，在 1、2、5 帧分块下与完整事件生成相同 WAV。CLI、MCP 和保存测量的重放也一致。",
   "Standalone WAV sidechain automation accepts events that update only the controls that change. Each absolute frame requires at least one of threshold, ratio or detector gain. Existing explicit events and sparse events produce identical WAVs when the effective values are the same.": "独立 WAV 侧链自动化允许事件只更新发生变化的参数。每个绝对帧至少要指定阈值、压缩比或检测增益之一。有效值一致时，完整事件与部分事件生成相同 WAV。",

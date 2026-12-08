@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2637
+[Todos los registros](PROGRESS.md) · 2601–2638
+
+<a id="省略形式と全項目を明示した曲線のwavを配布試験で照合する"></a>
+## Comparar los WAV de curvas parciales y explícitas en la distribución
+
+La captura conserva la curva parcial y su informe junto al ejemplo explícito. Los dos WAV coincidieron en Windows y una biblioteca compilada por separado reprodujo la forma parcial en bloques de una y cinco tramas. Los artefactos previos de curvas de ganancia de Linux y Windows también coincidieron en las 50 renderizaciones.
 
 <a id="サイドチェイン自動化で変更する項目だけを指定する"></a>
 ## Especificar solo los controles que cambian en la automatización de cadena lateral

@@ -1736,12 +1736,6 @@ def check_curve_gain_replay(command, fixture, library, settings, *, evidence):
         "--replay-block-frames", "1", "--replay-block-frames", "2", "--replay-block-frames", "5",
     ], timeout=30))
     assert replay["replayedOutput"] == report["fileIdentities"]["output"]
-    assert all(path.read_bytes() == data for path, data in inputs.items())
-    if evidence is not None:
-        capture = evidence / directory.name
-        capture.mkdir()
-        for path in directory.iterdir():
-            copyfile(path, capture / path.name)
     sparse = {"events": [
         {"frame": 0, "detectorGainDb": -6.020599913279624},
         {"frame": 1, "thresholdDb": -18.06179973983887},
@@ -1763,6 +1757,12 @@ def check_curve_gain_replay(command, fixture, library, settings, *, evidence):
         "--replay-block-frames", "1", "--replay-block-frames", "5",
     ], timeout=30))
     assert sparse_replay["replayedOutput"] == sparse_report["fileIdentities"]["output"]
+    assert all(path.read_bytes() == data for path, data in inputs.items())
+    if evidence is not None:
+        capture = evidence / directory.name
+        capture.mkdir()
+        for path in directory.iterdir():
+            copyfile(path, capture / path.name)
     print("Replayed detector gain changes from the saved sidechain curve.")
 
 

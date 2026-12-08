@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2637
+[All entries](PROGRESS.md) · 2601–2638
+
+<a id="省略形式と全項目を明示した曲線のwavを配布試験で照合する"></a>
+## Compare sparse and explicit automation WAVs in distribution tests
+
+The capture keeps the sparse curve and its measurement report alongside the explicit example. Both WAVs matched on Windows, and a separately built library reproduced the sparse form in blocks of one and five frames. The earlier Linux and Windows detector gain curve artifacts also matched in all 50 fresh renders.
 
 <a id="サイドチェイン自動化で変更する項目だけを指定する"></a>
 ## Specify only the changed controls in sidechain automation
