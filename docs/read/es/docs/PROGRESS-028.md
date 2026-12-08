@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2712
+[Todos los registros](PROGRESS.md) · 2701–2713
+
+<a id="dawアダプター試験でtool起動時の診断を記録"></a>
+## Registrar los diagnósticos de inicio de la herramienta en la prueba del adaptador de la DAW
+
+La nueva prueba compara los diagnósticos y los recuentos de deshacer de un comando anfitrión externo con los del anfitrión de referencia. Ejecuta cinco rechazos de inicio tanto en Core independiente como en OSTFP y comprueba los bytes del archivo de trabajo, el marcador de inicio de la herramienta y la presencia de archivos de salida.
 
 <a id="toolの起動見送り理由を診断コードで返す"></a>
 ## Indicar con códigos de diagnóstico por qué se bloqueó el inicio de una herramienta

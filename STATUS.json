@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftStartupAdapterEvidence": {
+    "status": "draft-external-command-startup-evidence-verified-with-reference-fixture-on-windows",
+    "branch": "develop",
+    "baseCommit": "9bc0a3b23f857efb29a6f385904f329cc5ccad2c",
+    "source": ["examples/sdk/tools-editing/check_draft_startup_adapter.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Ten paired cases through the JavaScript reference host and adapter command passed locally on Windows. The report captures matching startup diagnostics and Undo observations, unchanged working hashes, and absence of the launch marker and output files.",
+    "pending": "Hosted results and an independent DAW adapter remain pending. Formal release held.",
+    "next": "Add a positive external-command startup-to-Undo case using the same portable Tool reference."
+  },
   "toolsDiscoveryDraftStartupDiagnostic": {
     "status": "draft-startup-diagnostics-verified-on-windows",
     "branch": "develop",

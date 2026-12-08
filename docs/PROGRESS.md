@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## DAWアダプター試験でTool起動時の診断を記録
+
+外部ホストコマンドの診断とUndo件数を参考ホストと照合する試験を追加した。単体CoreとOSTFPについて、起動を見送る5ケースを実行し、作業ファイルのバイト、Toolの起動を示すマーカー、出力の有無を確認する。
+
 ## Toolの起動見送り理由を診断コードで返す
 
 参考ホストは起動前に、版条件の不一致、記述子の変更、配布物の再許可が必要な状態、配布物を検査できない状態を区別する。DAWはこのコードを使って、再スキャンと再許可を別の操作として案内できる。

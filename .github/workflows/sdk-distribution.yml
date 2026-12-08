@@ -82,6 +82,13 @@ jobs:
             --require-advertised-expansion --require-descriptor-rejection --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
             --adapter-script examples/sdk/tools-editing/host.py `
             --verify-evidence (Join-Path $evidence 'report.json') --artifacts (Join-Path $evidence 'exports')
+      - name: Capture draft startup diagnostics through the host adapter command
+        shell: pwsh
+        run: |
+          $node = (Get-Command node).Source
+          $report = Join-Path $env:RUNNER_TEMP 'editing-profile-stdio/startup-diagnostics.json'
+          python examples/sdk/tools-editing/check_draft_startup_adapter.py --host-adapter $node `
+            --adapter-script examples/sdk/tools-editing/host.mjs --host-build 'JavaScript SDK reference adapter (fixture)' --evidence $report
       - uses: actions/upload-artifact@v4
         with:
           name: editing-profile-stdio-${{ matrix.os }}

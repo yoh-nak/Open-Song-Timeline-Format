@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2712
+[All entries](PROGRESS.md) · 2701–2713
+
+<a id="dawアダプター試験でtool起動時の診断を記録"></a>
+## Record Tool startup diagnostics in the DAW adapter test
+
+The new test compares the diagnostics and Undo counts of an external host command with the reference host. It runs five startup refusals on standalone Core and OSTFP and checks the working file bytes, the Tool launch marker and the presence of output.
 
 <a id="toolの起動見送り理由を診断コードで返す"></a>
 ## Report why Tool startup was withheld with diagnostic codes

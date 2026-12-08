@@ -1250,6 +1250,8 @@ python examples/sdk/tools-editing/test_discovered_tool_approval.py -v を実行�
 
 参考実装の起動診断を使って、ホストの案内を決めます。host-feature-unavailable は編集確定機能がないこと、reference-incompatible は候補が保存済み参照に適合しないことを示します。rescan-required は記述子の変更、approval-required はローカル許可が必要な状態、package-unavailable は現在の配布物を検証できない状態です。ローカル許可は検査した配布物の内容を記録します。配布元の本人性の確認と、検査から起動までの間の差し替えをOSで防ぐ方式は、個別に検討します。
 
+外部コマンドを参考ホストと比較するには、python examples/sdk/tools-editing/check_draft_startup_adapter.py に --host-adapter、--host-build、--evidence を指定します。アダプターの最後の3引数は作業中のプロジェクト、試験ケースのJSON、出力フォルダです。試験ケースには選択済みTool、保存済み参照、ローカル許可が入ります。各拒否は connection-failed と起動診断、undoDepth を返します。単体CoreとOSTFPで5種類の拒否を照合し、全ケースが通ったら報告書を出力します。参考アダプターでの実行では、試験用実装を明記し、検証手順を確認します。実際のDAW内部の動作を示すには、そのDAW自身の記録を使います。
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### 検索先でToolを準備して公開する
 

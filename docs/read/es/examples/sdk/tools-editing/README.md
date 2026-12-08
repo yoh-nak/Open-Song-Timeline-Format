@@ -1250,6 +1250,8 @@ Los dos anfitriones de referencia usan el mismo comprobador antes de iniciar la 
 
 Use el diagnóstico de inicio del borrador para elegir la acción del anfitrión. host-feature-unavailable indica que el anfitrión no puede confirmar ediciones. reference-incompatible indica que el candidato ya no satisface la referencia guardada. rescan-required indica que el descriptor cambió. approval-required indica que el candidato requiere autorización local. package-unavailable indica que el paquete actual no pudo verificarse. La autorización local registra los bytes inspeccionados. La identidad del editor y la protección del sistema operativo frente a cambios entre la verificación y el inicio son decisiones independientes.
 
+Ejecute python examples/sdk/tools-editing/check_draft_startup_adapter.py con --host-adapter, --host-build y --evidence para comparar un comando externo con el anfitrión de referencia. El adaptador recibe como últimos tres argumentos el proyecto de trabajo, el JSON del caso y el directorio de salida. El caso proporciona una herramienta seleccionada, una referencia guardada y una autorización local. Cada rechazo devuelve connection-failed, un diagnóstico de inicio y undoDepth. El comprobador compara cinco rechazos tanto en Core independiente como en OSTFP y escribe el informe al superarse todos los casos. La ejecución con el adaptador de referencia identifica el ejemplo de prueba y comprueba el verificador. Use los registros de la DAW como evidencia de su comportamiento interno.
+
 <a id="stage-and-publish-a-tool-in-a-discovery-root"></a>
 ### Preparar y publicar una herramienta en una raíz de búsqueda
 
