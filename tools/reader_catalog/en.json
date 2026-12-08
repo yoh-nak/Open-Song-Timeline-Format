@@ -1,4 +1,6 @@
 {
+  "ローパス処理後、出力確定の直前に同名のWAVが保存される状況を再現した。先に保存されたWAVはバイト単位で保持され、試聴の書き出しは失敗として報告される。一時ファイルも残らないことを確認した。": "Preserve the WAV published first when an audition export conflicts",
+  "試聴WAVの保存先が処理中に競合しても先着ファイルを保持する": "The test creates another WAV at the destination after filtering and just before publication. The export reports a failure, the first WAV is preserved byte for byte, and the temporary files are removed.",
   "ローパスのカットオフ変更への対応を試聴前に確認する": "Check cutoff-plan support before rendering an audition",
   "旧版のPortable DSPでは、カットオフ変更を伴う保存と出力形式の確認をレンダー前に拒否する。同じ旧版で、ローパスをかけない通常の試聴WAVは保存できることを確認した。": "An older Portable DSP library refuses filtered export and description before rendering when cutoff changes are requested. The same library can save a normal audition WAV without low-pass filtering.",
   "スコアで指定したローパス処理をWAVに保存する": "Save a low-pass audition scheduled on the Score as WAV",

@@ -633,6 +633,8 @@ El mismo plan en ticks de la partitura permite guardar un WAV PCM16 o PCM24 filt
 
 Durante la consulta de capacidades, el cliente comprueba si la biblioteca instalada admite planes de cortes. En Windows, la biblioteca anterior rechazó la exportación filtrada y su descripción, pero guardó 102857 tramas PCM16 en una audición normal.
 
+Una prueba de regresión de exportación por Source Tick crea un WAV competidor después del filtrado y antes de publicar la salida. El cliente informa del fallo, conserva el WAV competidor byte por byte y elimina los archivos temporales.
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

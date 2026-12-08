@@ -519,6 +519,79 @@ def check_legacy_cutoff_refusal(library, directory):
     print("The older C library refused cutoff-plan describe and export while saving 102857 unfiltered PCM16 frames.")
 
 
+def check_concurrent_score_audition_export(library, directory):
+    client = runpy.run_path(str(HERE / "render-phrase-excerpt-mcp.py"))
+    score = HERE / "composition-mixed-meter.ostf"
+    score_bytes = score.read_bytes()
+    plan = directory / "competing-cutoffs.json"
+    plan_bytes = b'{"cutoffHz":12000,"changes":[{"sourceTick":240,"cutoffHz":100}]}'
+    plan.write_bytes(plan_bytes)
+    destination = directory / "competing.wav"
+    baseline = directory / "competing-reference.wav"
+    command = [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score]
+    selection = ["--source-ticks", "0", "1920", "--part", "lead"]
+    with wave.open(str(baseline), "wb") as audio:
+        audio.setparams((2, 2, 48000, 1, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<2h", 3456, -7890))
+    competitor = baseline.read_bytes()
+
+    # Publish a valid competing WAV after the native processor yields its last block,
+    # before the normal writer tries to move the completed candidate into place.
+    shim = directory / "filter-with-competing-writer.py"
+    low_pass = client["LOW_PASS"]
+    shim.write_text(f"""
+from contextlib import contextmanager
+from pathlib import Path
+import runpy
+from shutil import copyfileobj
+import sys
+from unittest.mock import patch
+
+sys.path.insert(0, {str(low_pass.parent)!r})
+import pcm16_wav
+
+new_pcm_wav = pcm16_wav._new_pcm_wav
+
+@contextmanager
+def competing_writer(destination, **settings):
+    try:
+        with new_pcm_wav(destination, **settings) as output:
+            yield output
+            with Path({str(baseline)!r}).open("rb") as source, destination.open("xb") as other:
+                copyfileobj(source, other)
+    except FileExistsError:
+        print("WAV publication detected the competing destination.", file=sys.stderr)
+        raise
+
+with patch.object(pcm16_wav, "_new_pcm_wav", competing_writer):
+    runpy.run_path({str(low_pass)!r}, run_name="__main__")
+""", encoding="utf-8")
+    invoke = f"""
+from functools import partial
+from pathlib import Path
+import runpy
+import sys
+from tempfile import TemporaryDirectory
+
+sys.argv[0] = sys.argv.pop(1)
+main = runpy.run_path(sys.argv[0])["main"]
+main.__globals__.update(
+    LOW_PASS=Path({str(shim)!r}),
+    TemporaryDirectory=partial(TemporaryDirectory, dir={str(directory)!r}),
+)
+main()
+"""
+    refused = subprocess.run([sys.executable, "-B", "-c", invoke, *command[1:], destination,
+                              *selection, "--low-pass-plan", plan], capture_output=True, timeout=90)
+    assert refused.returncode == 1 and not refused.stdout, refused
+    assert b"WAV publication detected the competing destination." in refused.stderr, refused.stderr
+    assert destination.name.encode("utf-8") in refused.stderr
+    assert destination.read_bytes() == competitor
+    assert score.read_bytes() == score_bytes and plan.read_bytes() == plan_bytes
+    assert set(directory.iterdir()) == {baseline, destination, plan, shim}
+    print("Score-tick WAV export preserved another writer's complete WAV and left no staged output.")
+
+
 def check(library, directory, inspector=None):
     score = directory / "composed.ostf"
     program = directory / "second-bar.json"
@@ -924,6 +997,8 @@ if __name__ == "__main__":
             check_fractional_peak_positions()
             check_shared_render_connection(directory)
             check_meter_plot_markers(directory)
+            with TemporaryDirectory(dir=directory) as race_directory:
+                check_concurrent_score_audition_export(library, Path(race_directory))
             inspector = args.inspector.resolve(strict=True) if args.inspector is not None else None
             check(library, directory, inspector)
             check_composed_routing_audition(library, directory)

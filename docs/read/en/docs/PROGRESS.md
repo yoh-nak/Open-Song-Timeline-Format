@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2501–2541](PROGRESS-026.md) | — | Check cutoff-plan support before rendering an audition |
+| [2501–2542](PROGRESS-026.md) | — | The test creates another WAV at the destination after filtering and just before publication. The export reports a failure, the first WAV is preserved byte for byte, and the temporary files are removed. |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |
 | [2301–2400](PROGRESS-024.md) | — | Save a sidechain connection gain through the SDK |
 | [2201–2300](PROGRESS-023.md) | — | Render Portable DSP C instruments directly into separate channel buffers |

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2541
+[Todos los registros](PROGRESS.md) · 2501–2542
+
+<a id="試聴wavの保存先が処理中に競合しても先着ファイルを保持する"></a>
+## La prueba crea otro WAV en el destino después del filtrado y justo antes de publicar la salida. La exportación informa del fallo, conserva el primer WAV byte por byte y elimina los archivos temporales.
+
+Conservar el primer WAV publicado si hay un conflicto al exportar una audición
 
 <a id="ローパスのカットオフ変更への対応を試聴前に確認する"></a>
 ## Consultar el soporte de planes de cortes antes de renderizar la audición

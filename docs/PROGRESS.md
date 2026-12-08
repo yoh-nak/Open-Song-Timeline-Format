@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴WAVの保存先が処理中に競合しても先着ファイルを保持する
+
+ローパス処理後、出力確定の直前に同名のWAVが保存される状況を再現した。先に保存されたWAVはバイト単位で保持され、試聴の書き出しは失敗として報告される。一時ファイルも残らないことを確認した。
+
 ## ローパスのカットオフ変更への対応を試聴前に確認する
 
 旧版のPortable DSPでは、カットオフ変更を伴う保存と出力形式の確認をレンダー前に拒否する。同じ旧版で、ローパスをかけない通常の試聴WAVは保存できることを確認した。

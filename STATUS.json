@@ -1,4 +1,14 @@
 {
+  "scoreCutoffPlanWavRace": {
+    "status": "late-wav-publication-conflict-verified-on-japanese-windows",
+    "branch": "develop",
+    "baseCommit": "28d16aca2fa2951bb54dcb067c024892b583c7bf",
+    "source": ["examples/sdk/render-phrase-excerpt-mcp.py", "examples/sdk/test_render_phrase_excerpt_mcp.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "The Windows end-to-end test let a competing writer publish a valid WAV after native filtering and before the normal atomic publication. The command returned failure with the destination diagnostic, preserved the competing WAV byte for byte, retained the Score and plan, and cleaned the staged candidate and work directory. The first run exposed a Japanese Windows code-page mismatch in the subprocess diagnostic; explicit UTF-8 and replacement for unexpected bytes retain the failure reason. The full reader link audit and scoped four-language coverage and progress checks passed, excluding the untracked discovery review draft.",
+    "successfulExport": "A separate 411429-frame PCM24 export retained SHA-256 04c7bb61f91d5a23a0013f3a6b64d6633a5be90182d6809d273df509cb904b78 after the diagnostic change.",
+    "pending": "Hosted checks of the new race probe and macOS verification remain pending. Formal release held.",
+    "next": "Check hosted results for the WAV race and historical-library tests. Then review score-to-audio Source Tick planning for an independently reproducible test at a frame-rounding tie and with multiple ticks mapping to the same frame."
+  },
   "scoreCutoffPlanCapabilityDiscovery": {
     "status": "legacy-cutoff-plan-refusal-and-unfiltered-wav-verified-on-windows",
     "branch": "develop",
@@ -6,6 +16,7 @@
     "source": ["examples/sdk/render-phrase-excerpt-mcp.py", "examples/sdk/test_render_phrase_excerpt_mcp.py", ".github/workflows/sdk-distribution.yml", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
     "verification": "Windows ran the historical C ABI 1 DLL from a5b853c18280463297e4b57bdd5edc69, with a sine voice pool and no cutoff setter. Describe and export with a cutoff plan failed without creating a WAV; normal audition wrote 102857 PCM16 frames while preserving the Score and JSON plan. A fake independent MCP session confirmed the refusal stops after capability discovery before any render call. The distribution matrix runs the new probe with its pre-choke C library on Windows and macOS.",
     "readerVerification": "The full reader link audit and scoped four-language coverage and progress checks passed, excluding the untracked discovery review draft. Previous CI run 47962373868 passed the standalone and Windows WAV jobs and the full Ubuntu distribution job.",
+    "currentLibraryRegression": "The full Windows Phrase audition suite passed after the C-drive space error was isolated with a fresh temporary directory on E. Hosted run 47963281570 passed the Windows native WAV and historical-library checks, standalone and full Ubuntu and Windows distribution. Its macOS jobs were queued.",
     "pending": "Hosted runs for the new legacy-library test and macOS coverage are pending. Formal release held.",
     "next": "Verify the hosted legacy-library probe. Review shared Portable DSP WAV publishing tests for a simulated concurrent destination and add a race witness for the Score-scheduled export without changing its public CLI."
   },

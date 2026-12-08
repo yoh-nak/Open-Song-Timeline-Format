@@ -276,11 +276,12 @@ def prepare_cutoff_plan(plan_path, clock, render_frames):
 def apply_low_pass(library, source, destination, plan, changes, block_frames):
     changes.write_text(json.dumps([{"frame": row["frame"], "cutoffHz": row["cutoffHz"]} for row in plan["changes"]]),
                        encoding="utf-8")
-    completed = subprocess.run([sys.executable, LOW_PASS, library, source, destination, "--cutoff-plan", changes,
+    completed = subprocess.run([sys.executable, "-X", "utf8", LOW_PASS, library, source, destination,
+                                "--cutoff-plan", changes,
                                 "--cutoff-hz", str(plan["cutoffHz"]), "--block-frames", str(block_frames)],
-                               capture_output=True, text=True, encoding="utf-8", timeout=30)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     if completed.returncode:
-        raise RuntimeError(completed.stderr.strip() or "Portable DSP could not render the cutoff plan.")
+        raise RuntimeError((completed.stderr or "").strip() or "Portable DSP could not render the cutoff plan.")
 
 
 def plot_marker_args(clock, path, flag):

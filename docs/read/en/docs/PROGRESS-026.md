@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2541
+[All entries](PROGRESS.md) · 2501–2542
+
+<a id="試聴wavの保存先が処理中に競合しても先着ファイルを保持する"></a>
+## The test creates another WAV at the destination after filtering and just before publication. The export reports a failure, the first WAV is preserved byte for byte, and the temporary files are removed.
+
+Preserve the WAV published first when an audition export conflicts
 
 <a id="ローパスのカットオフ変更への対応を試聴前に確認する"></a>
 ## Check cutoff-plan support before rendering an audition

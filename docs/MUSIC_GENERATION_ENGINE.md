@@ -431,6 +431,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY mixed-meter.ostf
 
 Both rendering and `--describe-output` check that the installed Portable DSP library advertises cutoff-plan support. An older library can still save the unfiltered audition.
 
+If another process creates the destination during rendering, the export reports a conflict and preserves that process's WAV.
+
 The reference test also switches from 120 to 90 BPM during a 6/8 excerpt starting at Tick 1440. Changes at Ticks 1799, 1800 and 1801 map to frames 17950, 18000 and 18067 at 48 kHz. The measured levels and peak positions match the same filter run with those explicit frame numbers. Moving all three changes one frame later affects the RMS around the tempo boundary.
 
 By default the example uses Tracks with IDs `lead`, `bass` and `drums`. It selects a preferred Clip such as `lead-1` when the Clip is enabled, empty and spans the complete requested bar. If that Clip is unavailable, the example selects the sole eligible Clip on the same Track. Multiple eligible alternatives require disambiguation. A Note already present on the selected Track within the requested bar blocks generation. If a selected Clip begins 120 ticks before the bar, the first generated Note is stored at Clip-local Tick 120.
