@@ -1,4 +1,7 @@
 {
+  "The measured output also compares nonzero PCM frames with the union of possible source ranges at the same tap. The comparison identifies observed nonzero frames inside and outside the derived ranges, plus zero frames inside.": "测量还会合并信号可能到达同一输出点的区间，并统计区间内外的非零 PCM 帧，以及区间内的零值帧。",
+  "経路の到達可能区間と実際のPCMを照合する": "将实测 PCM 与信号可能到达的区间对照",
+  "選んだ経路の到達可能区間を重複なしでまとめ、書き出したPCMの非ゼロフレームを区間内外で集計する。": "合并所选路径的重叠区间，统计导出的非零 PCM 帧在区间内外的数量。",
   "while exporting a Track, Bus or Master WAV to count all-channel zero frames and report per-channel absolute PCM peaks and the first-to-last nonzero frame extent. Measurements use the quantized samples written to the WAV.": "在导出轨道、总线或主控 WAV 时统计所有声道为零的帧数、各声道 PCM 绝对峰值及非零帧的首尾范围。测量使用写入 WAV 的量化采样。",
   "WAVを書きながらPCMピークと無音フレームを測る": "写出 WAV 时测量 PCM 峰值和静音帧",
   "量子化して書き出すPCMから、チャンネルごとのピーク、全チャンネルがゼロのフレーム数、非ゼロ信号の開始と終了を集計する。": "从导出的量化 PCM 统计各声道峰值、所有声道为零的帧数及非零信号的首尾位置。",

@@ -680,6 +680,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 导出轨道、总线或主控 WAV 时加入 `--measure-output`，即可在 `pcmMeasurement` 中查看实际写入的 PCM。报告各声道的绝对整数峰值、所有声道均为零的帧数，以及从首个到末个非零帧的半开范围。范围内部可以有静音间隔。全段静音时，范围为 `null`。
 
+启用 `--measure-output` 后，`sourceRangeComparison` 会合并所选路径的可能输入区间，并与实际写出的 PCM 对照。它统计区间内外的非零帧，以及区间内所有声道为零的帧数。区间由片段和路由设置推导，帧数则来自量化样本。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### 按乐曲位置设置滤波并比较效果

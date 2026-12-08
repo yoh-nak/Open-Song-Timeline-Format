@@ -310,12 +310,16 @@ def preflight_audio(library, plans, block_frames, audio):
 
 
 class PcmOutputMeasurement:
-    def __init__(self, channels, start_frame):
+    def __init__(self, channels, start_frame, possible_ranges=None):
         self.peaks = [0] * channels
         self.frame = start_frame
         self.silent = 0
         self.first_nonzero = None
         self.end_nonzero = None
+        self.possible_ranges = possible_ranges
+        self.range_starts = [start for start, _ in (possible_ranges or ())]
+        self.nonzero_inside = 0
+        self.nonzero_outside = 0
 
     def observe(self, samples):
         has_signal = False
@@ -328,6 +332,12 @@ class PcmOutputMeasurement:
                     if self.first_nonzero is None:
                         self.first_nonzero = self.frame
                     self.end_nonzero = self.frame + 1
+                    if self.possible_ranges is not None:
+                        index = bisect_right(self.range_starts, self.frame) - 1
+                        if index >= 0 and self.frame < self.possible_ranges[index][1]:
+                            self.nonzero_inside += 1
+                        else:
+                            self.nonzero_outside += 1
                 else:
                     self.silent += 1
                 self.frame += 1
@@ -338,9 +348,20 @@ class PcmOutputMeasurement:
         return {"peakPcmByChannel": self.peaks, "silentFrames": self.silent,
                 "nonzeroTimelineFrameRange": None if self.first_nonzero is None else [self.first_nonzero, self.end_nonzero]}
 
+    def output_report(self):
+        result = {"pcmMeasurement": self.report()}
+        if self.possible_ranges is not None:
+            possible_frames = sum(end - start for start, end in self.possible_ranges)
+            result["sourceRangeComparison"] = {
+                "possibleTimelineFrameRanges": self.possible_ranges,
+                "nonzeroFramesInside": self.nonzero_inside, "nonzeroFramesOutside": self.nonzero_outside,
+                "zeroFramesInside": possible_frames - self.nonzero_inside,
+            }
+        return result
+
 
 def write_gain_audio(library, destination, plan, timeline_start, width, contributions, *, channel_levels=None,
-                     measure_output=False):
+                     possible_ranges=None):
     require_gain_library(library, "deviceId" in plan)
     helpers = Path(__file__).resolve().parents[2] / "sdk" / "portable-dsp" / "examples" / "c-api"
     sys.path.insert(0, str(helpers))
@@ -351,7 +372,7 @@ def write_gain_audio(library, destination, plan, timeline_start, width, contribu
         return preflight_audio(library, [plan] if "deviceId" in plan else [], DEFAULT_BLOCK_FRAMES,
                                {"sampleRateHz": rate, "channels": channels, "sampleBits": width * 8, "outputFrames": frames})
     create_wav, write_samples = (new_pcm16_wav, write_pcm16_samples) if width == 2 else (new_pcm24_wav, write_pcm24_samples)
-    measurement = PcmOutputMeasurement(channels, timeline_start) if measure_output else None
+    measurement = PcmOutputMeasurement(channels, timeline_start, possible_ranges) if possible_ranges is not None else None
     if measurement is not None:
         write_samples = partial(write_samples, observe=measurement.observe)
     with create_wav(destination, channels=channels, rate=rate, frames=frames) as output:
@@ -362,7 +383,7 @@ def write_gain_audio(library, destination, plan, timeline_start, width, contribu
     if "deviceId" in plan:
         result |= {"initialGain": plan["initialGain"], "eventCount": len(plan["events"])}
     if measurement is not None:
-        result["pcmMeasurement"] = measurement.report()
+        result |= measurement.output_report()
     return result if width == 2 else result | {"sampleBits": 24}
 
 
@@ -613,6 +634,12 @@ def possible_mixer_sources(report):
     return sources
 
 
+def possible_source_union(report):
+    start, end = report["timelineStartFrame"], report["timelineEndFrame"]
+    spans = [span for source in possible_mixer_sources(report) for span in source["timelineFrameRanges"]]
+    return uncovered_frame_ranges(start, end, uncovered_frame_ranges(start, end, spans))
+
+
 def prepare_audio_track_gain(project, lane_id, channel_id, source_ticks, *, post_fader=False, send_id=None,
                              send_bus_id=None, direct_bus_id=None, max_input_bytes=LIMITS.max_expanded_bytes,
                              native_rate=None, report_spans=False):
@@ -705,9 +732,10 @@ def render_audio_track_gain(archive, lane_id, channel_id, library, destination, 
     project = open_preview_project(archive)
     report, contributions, levels, _ = prepare_audio_track_gain(
         project, lane_id, channel_id, source_ticks, post_fader=post_fader, send_id=send_id,
-        send_bus_id=send_bus_id, native_rate=native_rate, report_spans=destination is None)
+        send_bus_id=send_bus_id, native_rate=native_rate, report_spans=destination is None or measure_output)
     result = write_gain_audio(library, destination, track_render_plan(report), report["timelineStartFrame"], 3,
-                              contributions, channel_levels=levels, measure_output=measure_output)
+                              contributions, channel_levels=levels,
+                              possible_ranges=possible_source_union(report) if measure_output else None)
     return report | (result if destination is None else {"audioResult": result})
 
 
@@ -818,8 +846,9 @@ def prepare_master_levels(project, buses, grid, source_ticks, master_gain_lane, 
     return levels, report
 
 
-def write_mixer_outputs(library, destination, buses, grid, master_levels=None, master_gain_plan=None, *, master_tracks=(),
+def write_mixer_outputs(library, destination, buses, grid, master_levels=None, master_report=None, *, master_tracks=(),
                         measure_output=False):
+    master_gain_plan = master_report.get("masterGainPlan") if master_report is not None else None
     plans = [report["gainPlan"] for _, _, _, tracks in buses for report, _, _ in tracks if "gainPlan" in report]
     plans.extend(tap["busGainPlan"] for tap, _, _, _ in buses if "busGainPlan" in tap)
     plans.extend(report["gainPlan"] for report, _, _ in master_tracks if "gainPlan" in report)
@@ -835,7 +864,11 @@ def write_mixer_outputs(library, destination, buses, grid, master_levels=None, m
     audio = {"sampleRateHz": rate, "channels": channels, "sampleBits": 24, "outputFrames": end - start}
     if destination is None:
         return interval | preflight_audio(library, plans, DEFAULT_BLOCK_FRAMES, audio)
-    measurement = PcmOutputMeasurement(channels, start) if measure_output else None
+    measurement = None
+    if measure_output:
+        source_report = interval | (master_report or {}) | {"buses": [bus[0] for bus in buses],
+                                                          "directSources": [report for report, _, _ in master_tracks]}
+        measurement = PcmOutputMeasurement(channels, start, possible_source_union(source_report))
     observe = measurement.observe if measurement is not None else None
     with new_pcm24_wav(destination, channels=channels, rate=rate, frames=end - start) as output:
         with ExitStack() as stack:
@@ -864,7 +897,7 @@ def write_mixer_outputs(library, destination, buses, grid, master_levels=None, m
                     mixed = apply_channel_levels(mixed, channels, frame, master_levels)
                 write_pcm24_samples(output, mixed, observe=observe)
     if measurement is not None:
-        audio["pcmMeasurement"] = measurement.report()
+        audio |= measurement.output_report()
     return interval | {"audioResult": audio}
 
 
@@ -874,12 +907,12 @@ def render_multi_source_bus(archive, bus_id, sources, library, destination, sour
     project = open_preview_project(archive)
     bus, _ = prepare_bus_mix(project, bus_id, sources, direct_sources, source_ticks, LIMITS.max_expanded_bytes,
                              post_fader=post_fader or master_output, bus_gain_lane=bus_gain_lane, native_rate=native_rate,
-                             report_spans=destination is None)
+                             report_spans=destination is None or measure_output)
     master_levels, master_report = (prepare_master_levels(project, [bus], bus[1], source_ticks, master_gain_lane,
-                                                          report_spans=destination is None)
+                                                          report_spans=destination is None or measure_output)
                                     if master_output else (None, {}))
     return bus[0] | master_report | write_mixer_outputs(
-        library, destination, [bus], bus[1], master_levels, master_report.get("masterGainPlan"), measure_output=measure_output)
+        library, destination, [bus], bus[1], master_levels, master_report, measure_output=measure_output)
 
 
 def bus_path_to_master(bus_id, buses, master_id):
@@ -933,7 +966,7 @@ def render_master_mix(archive, sources, direct_sources, gain_lanes, library, des
                                                remaining_bytes=remaining_bytes, post_fader=True,
                                                upstream_grid=grid if children[bus_id] else None,
                                                bus_gain_lane=bus_gains.get(bus_id), native_rate=native_rate,
-                                               report_spans=destination is None)
+                                               report_spans=destination is None or measure_output)
         if grid is not None and bus[1] != grid:
             raise ValueError("All Buses must share the same Score frame grid and channel width.")
         grid = bus[1]
@@ -953,19 +986,19 @@ def render_master_mix(archive, sources, direct_sources, gain_lanes, library, des
             raise ValueError("The selected Audio Track must route directly to the master channel.")
         report, contributions, levels, remaining_bytes = prepare_audio_track_gain(
             project, lane_id, channel_id, source_ticks, post_fader=True, max_input_bytes=remaining_bytes,
-            native_rate=native_rate, report_spans=destination is None)
+            native_rate=native_rate, report_spans=destination is None or measure_output)
         track_grid = audio_track_grid(report)
         if grid is not None and track_grid != grid:
             raise ValueError("All Master routes must share the same Score frame grid and channel width.")
         grid = track_grid
         master_tracks.append((report | {"outputChannelId": master["id"]}, contributions, levels))
     master_levels, master_report = prepare_master_levels(project, [buses[bus_id] for bus_id in order if bus_id in roots],
-                                                         grid, source_ticks, master_gain_lane, report_spans=destination is None)
+                                                         grid, source_ticks, master_gain_lane, report_spans=destination is None or measure_output)
     prepared = list(buses.values())
     if master_tracks:
         master_report["directSources"] = [report for report, _, _ in master_tracks]
     return master_report | {"buses": [bus[0] for bus in prepared]} | write_mixer_outputs(
-        library, destination, prepared, grid, master_levels, master_report.get("masterGainPlan"),
+        library, destination, prepared, grid, master_levels, master_report,
         master_tracks=master_tracks, measure_output=measure_output)
 
 

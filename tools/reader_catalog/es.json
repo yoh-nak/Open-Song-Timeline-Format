@@ -1,4 +1,7 @@
 {
+  "The measured output also compares nonzero PCM frames with the union of possible source ranges at the same tap. The comparison identifies observed nonzero frames inside and outside the derived ranges, plus zero frames inside.": "La medición también compara las muestras PCM no nulas por fotograma con la unión de los intervalos en los que puede llegar señal al mismo punto. Cuenta los fotogramas no nulos dentro y fuera de esos intervalos y los fotogramas nulos dentro.",
+  "経路の到達可能区間と実際のPCMを照合する": "Comparar el PCM medido con los intervalos en los que puede llegar señal",
+  "選んだ経路の到達可能区間を重複なしでまとめ、書き出したPCMの非ゼロフレームを区間内外で集計する。": "Une los intervalos solapados de la ruta seleccionada y cuenta los fotogramas PCM exportados que contienen señal dentro y fuera de esos intervalos.",
   "while exporting a Track, Bus or Master WAV to count all-channel zero frames and report per-channel absolute PCM peaks and the first-to-last nonzero frame extent. Measurements use the quantized samples written to the WAV.": "al exportar el WAV de pista, bus o máster para contar fotogramas nulos en todos los canales y obtener el pico absoluto PCM por canal y la extensión de fotogramas no nulos. Se miden las muestras cuantizadas que se escriben en el WAV.",
   "WAVを書きながらPCMピークと無音フレームを測る": "Medir picos PCM y fotogramas silenciosos al exportar el WAV",
   "量子化して書き出すPCMから、チャンネルごとのピーク、全チャンネルがゼロのフレーム数、非ゼロ信号の開始と終了を集計する。": "El PCM cuantizado exportado proporciona los picos por canal, el recuento de fotogramas con todos los canales en cero y los límites de señal no nula.",

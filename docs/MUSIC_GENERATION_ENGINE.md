@@ -703,6 +703,8 @@ The report also shows `mutedTimelineFrameRanges` where a selected channel mute a
 
 When writing a Track, Bus or Master WAV, add `--measure-output` to report the PCM that was actually written. `pcmMeasurement` contains the absolute sample peak in each channel, the number of frames where every channel is zero, and the half-open extent from the first to the last nonzero frame. That extent can contain quiet gaps. It is `null` for an entirely silent export.
 
+With `--measure-output`, `sourceRangeComparison` also merges the selected paths’ possible source ranges and compares them with the PCM actually written. It counts nonzero frames inside and outside the merged ranges, and zero frames inside. The merged ranges come from clip and routing controls. The counts come from quantized samples.
+
 <a name="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Compare the effect of a filter scheduled in Score time

@@ -713,6 +713,8 @@ python examples/sdk/plan-portable-gain.py examples/sdk/portable-gain-production-
 
 トラック、バス、マスターをWAVに書き出すときに `--measure-output` を加えると、実際に書き出したPCMの集計を `pcmMeasurement` で確認できます。チャンネルごとのPCM整数の絶対ピーク、全チャンネルがゼロのフレーム数、最初から最後の非ゼロフレームまでの範囲を返します。この範囲は終端を含まず、途中に無音を含む場合があります。全区間が無音なら範囲は `null` です。
 
+`--measure-output` の `sourceRangeComparison` では、選んだ経路の到達可能区間を重複なしでまとめ、実際に書いたPCMと照合します。区間内と区間外の非ゼロフレーム数、および区間内で全チャンネルがゼロのフレーム数を返します。区間はクリップと経路の設定から求め、フレーム数は量子化済みのサンプルから測定します。
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### スコア上の位置を指定してフィルターの効果を比較する

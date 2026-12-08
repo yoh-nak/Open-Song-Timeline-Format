@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2580
+[Todos los registros](PROGRESS.md) · 2501–2581
+
+<a id="経路の到達可能区間と実際のpcmを照合する"></a>
+## Comparar el PCM medido con los intervalos en los que puede llegar señal
+
+Une los intervalos solapados de la ruta seleccionada y cuenta los fotogramas PCM exportados que contienen señal dentro y fuera de esos intervalos. [Instrucciones de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
 
 <a id="wavを書きながらpcmピークと無音フレームを測る"></a>
 ## Medir picos PCM y fotogramas silenciosos al exportar el WAV

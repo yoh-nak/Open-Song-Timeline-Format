@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2580
+[All entries](PROGRESS.md) · 2501–2581
+
+<a id="経路の到達可能区間と実際のpcmを照合する"></a>
+## Compare measured PCM with possible signal ranges
+
+Merge overlapping ranges for the selected route and count exported nonzero PCM frames inside and outside those ranges. [Preview instructions](../../../MUSIC_GENERATION_ENGINE.md)
 
 <a id="wavを書きながらpcmピークと無音フレームを測る"></a>
 ## Measure PCM peaks and silent frames during WAV export

@@ -1,4 +1,6 @@
 {
+  "経路の到達可能区間と実際のPCMを照合する": "Compare measured PCM with possible signal ranges",
+  "選んだ経路の到達可能区間を重複なしでまとめ、書き出したPCMの非ゼロフレームを区間内外で集計する。": "Merge overlapping ranges for the selected route and count exported nonzero PCM frames inside and outside those ranges.",
   "WAVを書きながらPCMピークと無音フレームを測る": "Measure PCM peaks and silent frames during WAV export",
   "量子化して書き出すPCMから、チャンネルごとのピーク、全チャンネルがゼロのフレーム数、非ゼロ信号の開始と終了を集計する。": "The exported quantized PCM provides per-channel peaks, the number of frames with all channels zero and the start and end of nonzero signal.",
   "クリップの配置と経路全体のミュート、センド有効状態を合わせ、選択した出力点まで信号を通せるフレーム区間を返す。": "The preview combines clip placement, mutes along the route and Send enable state to report where the signal can reach the selected tap.",

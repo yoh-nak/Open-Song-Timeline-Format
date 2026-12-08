@@ -680,6 +680,8 @@ El informe muestra `mutedTimelineFrameRanges` para los intervalos en que actúa 
 
 Al exportar un WAV de pista, bus o máster, añade `--measure-output` para medir el PCM escrito. `pcmMeasurement` devuelve el pico absoluto de cada canal, el número de fotogramas donde todos los canales son cero y el intervalo semiabierto entre el primer y último fotograma no nulos. El intervalo puede contener huecos silenciosos. Si todo el archivo es silencioso, vale `null`.
 
+Con `--measure-output`, `sourceRangeComparison` reúne los intervalos posibles de las rutas seleccionadas y los compara con el PCM escrito. Cuenta los fotogramas no nulos dentro y fuera de esos intervalos, así como los fotogramas nulos dentro. Los intervalos proceden de los clips y el enrutamiento. Los recuentos se miden en las muestras cuantizadas.
+
 <a id="compare-a-filter-scheduled-in-score-time"></a>
 
 ### Comparar un filtro programado en el tiempo de la partitura

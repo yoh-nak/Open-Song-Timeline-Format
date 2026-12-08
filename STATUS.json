@@ -1,4 +1,13 @@
 {
+  "savedMixerPreviewSourceComparison": {
+    "status": "exported-pcm-compared-with-preflight-source-ranges-on-windows",
+    "branch": "develop",
+    "baseCommit": "0f519ad26cf8e9ee739955817304d9ee38c14636",
+    "source": ["examples/sdk/plan-portable-gain.py", "examples/sdk/test_plan_portable_gain.py", "docs/MUSIC_GENERATION_ENGINE.md", "docs/SDK_COVERAGE_PLAN.md"],
+    "verification": "The Windows saved-mixer example suite passed. Independent WAV scans verified Track, Bus and Master counters and measured/unmeasured byte equality. The guide Master export produced 247 nonzero frames inside [54, 258) and [4286, 4329), zero outside, and no zero frames inside. The fixture also tested a silent export and synthetic signal outside the possible range.",
+    "pending": "Hosted and independent DAW verification pending. Formal release held.",
+    "next": "Bind the measurement JSON to the exact exported WAV using a streaming byte digest and verify detection of an externally modified copy."
+  },
   "savedMixerPreviewPcmMeasurement": {
     "status": "streaming-quantized-pcm-measurement-verified-on-windows",
     "branch": "develop",
