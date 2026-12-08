@@ -33,13 +33,60 @@ def inspect_reference_binding(score, companion):
     return {"status": "matched", "instances": references}
 
 
+def plan_reference_recovery(current, previous, intended):
+    """Compare trusted save snapshots and report a plan without modifying files.
+
+    Each pair contains (Score bytes, companion bytes). The caller owns any lock
+    and must recheck both current files before applying a recovery plan.
+    """
+    for label, pair in (("previous", previous), ("intended", intended)):
+        try:
+            binding = inspect_reference_binding(*pair)
+        except (ValueError, RecursionError) as error:
+            return {"status": "invalid-snapshot", "snapshot": label, "reason": str(error)}
+        if binding["status"] != "matched":
+            return {"status": "invalid-snapshot", "snapshot": label, "reason": "score-mismatch"}
+    if current == intended:
+        return {"status": "unchanged" if previous == intended else "completed"}
+    if current == previous:
+        return {"status": "previous-intact"}
+
+    names = ("score", "companion")
+    changes = []
+    conflicts = []
+    for name, observed, old, new in zip(names, current, previous, intended, strict=True):
+        if observed == new:
+            continue
+        if observed == old:
+            changes.append(name)
+        else:
+            conflicts.append(name)
+    if conflicts:
+        return {"status": "conflict", "files": conflicts}
+    return {"status": "can-complete", "replaceFromIntended": changes}
+
+
+def read_pair(score, companion):
+    return score.read_bytes(), companion.read_bytes()
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("score", type=Path, help="Standalone Core path")
     parser.add_argument("companion", type=Path, help="Explicitly chosen test reference companion")
+    parser.add_argument("--previous", type=Path, nargs=2, metavar=("SCORE", "COMPANION"),
+                        help="Previously verified pair for a read-only recovery check")
+    parser.add_argument("--intended", type=Path, nargs=2, metavar=("SCORE", "COMPANION"),
+                        help="Intended pair for the same interrupted save")
     args = parser.parse_args()
+    if bool(args.previous) != bool(args.intended):
+        parser.error("--previous and --intended must be supplied together")
     try:
-        result = inspect_reference_binding(args.score.read_bytes(), args.companion.read_bytes())
+        current = read_pair(args.score, args.companion)
+        if args.previous:
+            result = plan_reference_recovery(current, read_pair(*args.previous), read_pair(*args.intended))
+        else:
+            result = inspect_reference_binding(*current)
     except (OSError, ValueError, RecursionError) as error:
         parser.error(str(error))
     if result["status"] == "matched":

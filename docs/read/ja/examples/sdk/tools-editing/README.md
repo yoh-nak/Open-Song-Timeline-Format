@@ -1262,6 +1262,8 @@ python examples/sdk/tools-editing/check_reference_binding.py SCORE REFERENCE に
 
 単体Coreのライターでは、新しいScoreと更新したハッシュを一緒に確定するか、保存が中断された場合に復旧してから設定を紐付ける必要がある。OSTFPでは、内容のハッシュを持つ既知の任意Manifest文書とし、無関係なScore編集で参照のバイト列が変わらない案とする。現在の不透明メタデータの試験が、この案で扱う書き込み制約を示している。ファイル名と文書の役割は草案の判断事項。
 
+読み取り専用の復旧診断には --previous OLD_SCORE OLD_REFERENCE と --intended NEW_SCORE NEW_REFERENCE を追加する。保存しておいた2組はいずれもハッシュ照合を通る必要がある。片方だけが新しく、もう片方が保存前のままなら、差し替えが必要なファイルを表示する。想定外のバイト列は競合として扱う。実際に復旧を適用するライターでは、両方の現在ファイルをロックして再確認する必要がある。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

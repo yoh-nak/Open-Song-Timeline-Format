@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CoreとTool参照の保存が途中で止まった場合を検証
+
+現在の2ファイルを保存前と保存予定の版に照合する。片方だけが更新され、もう片方が保存前と一致する場合は不足する更新を示す。両方の版に一致しない内容があれば競合として扱う。試験では候補の判定だけを行い、元のファイルを保持した。
+
 ## 隣接するTool参照と単体Coreの結び付けを検証
 
 単体Coreのバイト列のSHA-256を試験用の参照文書に記録する。ファイルの組を移動・改名しても一致し、同名のCoreを差し替えると参照を使う前に不一致を報告する。OSTFPの正式な付随文書の役割と、保存時の更新契約は草案の判断事項とする。

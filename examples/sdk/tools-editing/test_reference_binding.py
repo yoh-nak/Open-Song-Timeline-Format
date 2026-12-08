@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from check import load_fixture_inputs
-from check_reference_binding import inspect_reference_binding
+from check_reference_binding import inspect_reference_binding, plan_reference_recovery
 from test_saved_reference_persistence import fixture_reference, python_title_bytes
 
 
@@ -20,6 +20,60 @@ def companion_bytes(score, instances):
 
 
 class ReferenceBindingTests(unittest.TestCase):
+    @staticmethod
+    def save_snapshots():
+        standalone, _, _ = load_fixture_inputs()
+        source = json.dumps(standalone).encode("utf-8")
+        instances = [json.loads(fixture_reference())]
+        with TemporaryDirectory() as temporary:
+            project = Path(temporary) / "snapshot.ostf"
+            project.write_bytes(source)
+            edited = python_title_bytes(project)
+        return (source, companion_bytes(source, instances)), (edited, companion_bytes(edited, instances))
+
+    def test_recovery_decisions_for_complete_and_interrupted_saves(self):
+        old, new = self.save_snapshots()
+        for current, expected in (
+            (old, {"status": "previous-intact"}),
+            (new, {"status": "completed"}),
+            ((new[0], old[1]), {"status": "can-complete", "replaceFromIntended": ["companion"]}),
+            ((old[0], new[1]), {"status": "can-complete", "replaceFromIntended": ["score"]}),
+        ):
+            with self.subTest(expected=expected):
+                self.assertEqual(plan_reference_recovery(current, old, new), expected)
+        self.assertEqual(plan_reference_recovery(old, old, old), {"status": "unchanged"})
+        settings_only = old[0], companion_bytes(old[0], [])
+        self.assertEqual(plan_reference_recovery(old, old, settings_only), {"status": "previous-intact"})
+        self.assertEqual(plan_reference_recovery(settings_only, old, settings_only), {"status": "completed"})
+
+    def test_unexpected_current_content_or_bad_snapshots_suspend_recovery(self):
+        old, new = self.save_snapshots()
+        for pair, names in (
+            ((old[0] + b"\n", new[1]), ["score"]),
+            ((new[0], old[1] + b"\n"), ["companion"]),
+            ((old[0] + b"\n", old[1] + b"\n"), ["score", "companion"]),
+        ):
+            self.assertEqual(plan_reference_recovery(pair, old, new), {"status": "conflict", "files": names})
+        self.assertEqual(plan_reference_recovery(old, old, (new[0], old[1])),
+                         {"status": "invalid-snapshot", "snapshot": "intended", "reason": "score-mismatch"})
+        result = plan_reference_recovery(new, (old[0], b"{}"), new)
+        self.assertEqual((result["status"], result["snapshot"]), ("invalid-snapshot", "previous"))
+
+    def test_recovery_cli_leaves_every_file_intact(self):
+        old, new = self.save_snapshots()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            files = [root / str(index) for index in range(6)]
+            inputs = (new[0], old[1], *old, *new)
+            for path, body in zip(files, inputs, strict=True):
+                path.write_bytes(body)
+            result = subprocess.check_output([
+                sys.executable, Path(__file__).with_name("check_reference_binding.py"), *files[:2],
+                "--previous", *files[2:4], "--intended", *files[4:],
+            ], timeout=20)
+            self.assertEqual(json.loads(result), {"status": "can-complete", "replaceFromIntended": ["companion"]})
+            self.assertEqual(tuple(path.read_bytes() for path in files), inputs)
+
     def test_moved_pair_matches_and_preserves_settings_without_paths(self):
         core, _, _ = load_fixture_inputs()
         source = json.dumps(core).encode("utf-8")

@@ -1,4 +1,18 @@
 {
+  "toolsDiscoveryDraftReferenceRecovery": {
+    "status": "read-only-interrupted-companion-save-planning-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "9ad86d782d5311dc9a5d640869698ae5a99ed752",
+    "source": [
+      "examples/sdk/tools-editing/check_reference_binding.py",
+      "examples/sdk/tools-editing/test_reference_binding.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Six Windows companion tests passed. The new cases used previous and intended pairs with valid score pins, observed both publication orders, a settings-only update, content outside both pairs and invalid saved snapshots. The CLI reported the remaining replacement without modifying any of the six input files.",
+    "documentation": "Four-language reference example describes read-only recovery classification and the lock and recheck requirement for an actual writer.",
+    "pending": "Hosted results for the new recovery check, a persisted journal, actual recovery writes and an adopted OSTFP role remain pending. Formal release held.",
+    "next": "Check the new hosted recovery cases and review a host-owned checkpoint design that can commit both standalone bytes together without permitting stale writes."
+  },
   "toolsDiscoveryDraftReferenceBinding": {
     "status": "draft-standalone-score-companion-byte-pin-verified-on-windows",
     "branch": "develop",
@@ -10,7 +24,7 @@
     ],
     "verification": "Three Windows test methods passed. They covered explicit paths after a move and rename, separate instance settings, mismatch after an SDK title edit or formatting-only change, and refusal of duplicate instance IDs and duplicate JSON keys. The CLI returned instance IDs for the matching pair and preserved both files.",
     "documentation": "Four-language reference example describes the draft standalone byte pin, interrupted-save requirement and optional known OSTFP companion proposal.",
-    "pending": "Hosted results, filename selection, an atomic or recoverable paired write, and an adopted OSTFP document role remain pending. Formal release held.",
+    "pending": "Run 48120855272 passed the companion binding step on Windows and Ubuntu. macOS was queued. Filename selection, atomic publication and an adopted OSTFP document role remain pending. Formal release held.",
     "next": "Inspect the hosted companion tests and exercise a prototype recovery check for interrupted Score and companion saves before considering an authoring API."
   },
   "toolsDiscoveryDraftReferencePersistence": {

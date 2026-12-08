@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2698
+[All entries](PROGRESS.md) · 2601–2699
+
+<a id="coreとtool参照の保存が途中で止まった場合を検証"></a>
+## Compare the current files with the previous and intended pairs. If only one file was changed and the other still matches the previous pair, report the pending replacement. Bytes outside both versions produce a conflict. This check classifies the candidates and preserves the input files.
+
+Check an interrupted save of Core and its Tool reference
 
 <a id="隣接するtool参照と単体coreの結び付けを検証"></a>
 ## The experimental companion records the SHA-256 of the standalone Core bytes. Moving or renaming the pair preserves the match. Replacing the Core under the same name reports a mismatch before any reference is used. The official OSTFP companion role and save update contract remain draft decisions.

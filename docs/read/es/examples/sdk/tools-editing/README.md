@@ -1262,6 +1262,8 @@ Ejecute python examples/sdk/tools-editing/check_reference_binding.py SCORE REFER
 
 Un escritor de Core independiente tendría que publicar juntos el nuevo Score y la huella actualizada o recuperar el guardado interrumpido antes de adjuntar los ajustes. Para OSTFP se propone un documento opcional reconocido en el Manifest, con su propia suma de contenido y con referencias que se mantengan intactas tras cambios ajenos en el Score. La prueba de metadatos opacos muestra la limitación de escritura que aborda la propuesta. El nombre de archivo y el rol del documento siguen en discusión.
 
+Para comprobar la recuperación en modo de solo lectura, añada --previous OLD_SCORE OLD_REFERENCE y --intended NEW_SCORE NEW_REFERENCE. Ambos pares conservados deben superar la comprobación del hash. Cuando un archivo actual es nuevo y el otro sigue siendo el anterior, el comando indica cuál falta reemplazar. Los bytes inesperados generan un conflicto. Un escritor debe bloquear y volver a comprobar ambos archivos actuales antes de aplicar el plan.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

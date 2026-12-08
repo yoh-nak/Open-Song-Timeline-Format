@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2601–2698](PROGRESS-027.md) | — | The experimental companion records the SHA-256 of the standalone Core bytes. Moving or renaming the pair preserves the match. Replacing the Core under the same name reports a mismatch before any reference is used. The official OSTFP companion role and save update contract remain draft decisions. |
+| [2601–2699](PROGRESS-027.md) | — | Compare the current files with the previous and intended pairs. If only one file was changed and the other still matches the previous pair, report the pending replacement. Bytes outside both versions produce a conflict. This check classifies the candidates and preserves the input files. |
 | [2501–2600](PROGRESS-026.md) | — | Replay sidechain projects from other operating systems on Linux |
 | [2401–2500](PROGRESS-025.md) | — | Preserve a mono track routed to a stereo Bus in Visit edits |
 | [2301–2400](PROGRESS-024.md) | — | Save a sidechain connection gain through the SDK |

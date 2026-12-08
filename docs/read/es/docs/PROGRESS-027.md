@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2698
+[Todos los registros](PROGRESS.md) · 2601–2699
+
+<a id="coreとtool参照の保存が途中で止まった場合を検証"></a>
+## Comprobar un guardado interrumpido de Core y su referencia de herramienta
+
+Se comparan los archivos actuales con los pares anterior y previsto. Si solo cambió un archivo y el otro coincide con el par anterior, se informa del reemplazo pendiente. Si algún archivo difiere de ambas versiones, se marca un conflicto. Esta prueba clasifica los candidatos y conserva los archivos de entrada.
 
 <a id="隣接するtool参照と単体coreの結び付けを検証"></a>
 ## El documento experimental registra el SHA-256 de los bytes de Core independiente. Es válido tras mover o renombrar ambos archivos. Si se sustituye el Core con el mismo nombre, se informa de la discrepancia antes de usar las referencias. El rol oficial del documento de OSTFP y el contrato de actualización al guardar siguen en discusión.

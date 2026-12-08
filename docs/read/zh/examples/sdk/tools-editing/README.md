@@ -1262,6 +1262,8 @@ python examples/sdk/tools-editing/select_discovered_tool.py REFERENCE_JSON examp
 
 独立 Score 写入器需一并提交新 Score 和更新后的哈希，或在关联设置前恢复中断的保存。OSTFP 草案拟使用带自身内容摘要的已识别可选 Manifest 文档，使无关的 Score 编辑保持引用字节稳定。现有不透明元数据测试展示了该提案要处理的写入限制。文件名与文档角色仍待草案决定。
 
+如需进行只读恢复检查，请添加 --previous OLD_SCORE OLD_REFERENCE 和 --intended NEW_SCORE NEW_REFERENCE。保留的两对文件均须通过哈希校验。若当前一份文件已更新而另一份仍为旧版，命令会指出余下需要替换的文件。出现意外字节时会报告冲突。实际应用恢复计划前，写入器需要锁定并重新核对两个当前文件。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

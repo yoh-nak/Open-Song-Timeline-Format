@@ -1209,6 +1209,8 @@ Run python examples/sdk/tools-editing/check_reference_binding.py SCORE REFERENCE
 
 A standalone writer would need to publish the new Score and updated pin together or recover an interrupted save before attaching settings. For OSTFP, the proposal is to use a recognized optional Manifest document with its own content digest and keep reference bytes stable across unrelated Score edits. The existing opaque metadata fixture demonstrates the write limitation addressed by that proposal. The filename and document role remain draft decisions.
 
+For a read-only recovery check, add --previous OLD_SCORE OLD_REFERENCE and --intended NEW_SCORE NEW_REFERENCE. Both retained pairs must pass the byte-pin check. If one current file is already new and the other is still old, the command names the remaining replacement. Unexpected bytes produce a conflict. A writer would need to lock and recheck both current files before applying a plan.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.
