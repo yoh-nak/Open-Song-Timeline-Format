@@ -1284,6 +1284,8 @@ Run python examples/sdk/tools-editing/test_publish_staged_tool.py -v. The draft 
 
 The same fixture tests retirement of a reviewed, installed version. The installer uses the publication lock, checks the package identity again, and moves it under a hidden retirement directory in the same Tool folder. Discovery stops offering that version while its files remain available for later cleanup. An exact reference becomes unavailable, and a compatible range can select a remaining version. If the move fails, the installed version stays visible and the reference remains available for a later retry.
 
+The reference installer can restore a retained version to its original discovery root when its package identity still matches the reviewed bytes. It uses the publication lock and requires the version path to be free. An exact saved reference resolves again, and the same local approval matches the restored package. The test also checks modified package contents, a busy lock, an occupied version path and a restore attempt from another root. The framed stdio tests use the restored Tool to apply and undo an edit in both standalone Core and OSTFP.
+
 ### Initialize a Tool over draft framed stdio
 
 Build the TypeScript SDK before running the two-host test.

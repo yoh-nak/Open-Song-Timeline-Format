@@ -6,8 +6,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from check_discovered_tool_approval import identify_selected_tool
-from publish_staged_tool import begin_stage, publish_stage, retire_version, review_stage
+from check_discovered_tool_approval import check_local_approval, identify_selected_tool
+from publish_staged_tool import begin_stage, publish_stage, restore_retired_version, retire_version, review_stage
 from scan_discovery_layout import MANIFEST, scan_roots
 from test_discovered_tool_approval import BOUNDS
 from test_scan_discovery_layout import TARGET, TOOL, VELOCITY, entry
@@ -28,7 +28,7 @@ def populate_stage(root, version):
 
 
 class PublishStagedToolTests(unittest.TestCase):
-    def test_retire_hides_the_version_and_keeps_an_exact_saved_reference(self):
+    def test_retirement_and_restore_keep_the_exact_saved_reference(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
             install(root, "1.0.0")
@@ -52,6 +52,45 @@ class PublishStagedToolTests(unittest.TestCase):
             self.assertEqual(select_tool(remaining["candidates"], exact, HOST, FEATURES)["status"], "unavailable")
             self.assertEqual(select_tool(remaining["candidates"], reference(), HOST, FEATURES)["candidate"]["version"], "1.0.0")
             self.assertEqual(portable.read_bytes(), saved)
+            restored = restore_retired_version(root, TOOL, "1.2.0", retired, TARGET, approved, **BOUNDS)
+            self.assertEqual(restored, installed)
+            self.assertFalse(retired.exists())
+            restored_candidates = scan_roots([root], target=TARGET)["candidates"]
+            selection = select_tool(restored_candidates, exact, HOST, FEATURES)
+            self.assertEqual(selection["candidate"]["version"], "1.2.0")
+            self.assertEqual(check_local_approval(selection["candidate"], approved, **BOUNDS)["status"], "matched")
+            self.assertEqual((restored / MANIFEST).read_bytes(), descriptor)
+            self.assertEqual(portable.read_bytes(), saved)
+
+    def test_restore_refuses_changed_package_occupied_path_and_another_tool_root(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            stage, approved = populate_stage(root, "1.2.0")
+            installed = publish_stage(root, TOOL, "1.2.0", stage, TARGET, approved, **BOUNDS)
+            retired = retire_version(root, TOOL, "1.2.0", TARGET, approved, **BOUNDS)
+            payload = retired / "bin/velocity-editor"
+            original = payload.read_bytes()
+            payload.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "retained Tool differs"):
+                restore_retired_version(root, TOOL, "1.2.0", retired, TARGET, approved, **BOUNDS)
+            self.assertFalse(installed.exists())
+            payload.write_bytes(original)
+            lock = installed.parent / ".publish-lock"
+            lock.touch()
+            with self.assertRaises(FileExistsError):
+                restore_retired_version(root, TOOL, "1.2.0", retired, TARGET, approved, **BOUNDS)
+            self.assertTrue(lock.exists())
+            lock.unlink()
+            replacement = install(root, "1.2.0")
+            replacement_bytes = replacement.read_bytes()
+            with self.assertRaisesRegex(FileExistsError, "already present"):
+                restore_retired_version(root, TOOL, "1.2.0", retired, TARGET, approved, **BOUNDS)
+            self.assertEqual(replacement.read_bytes(), replacement_bytes)
+            other_root = root / "other"
+            (other_root / TOOL).mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, "under the same Tool directory"):
+                restore_retired_version(other_root, TOOL, "1.2.0", retired, TARGET, approved, **BOUNDS)
+            self.assertEqual(payload.read_bytes(), original)
 
     def test_retire_refuses_changed_or_in_use_package_without_hiding_it(self):
         with TemporaryDirectory() as temporary:

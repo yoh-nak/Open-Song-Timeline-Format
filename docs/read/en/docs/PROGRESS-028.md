@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2753
+[All entries](PROGRESS.md) · 2701–2754
+
+<a id="検出対象から外したostf-toolの版を復元"></a>
+## A retained package can be restored to the same discovery root when it matches the original review. Exact project references and local approvals work again. Restoration refuses packages from another root, changes to the reviewed content and attempts to overwrite an installed version.
+
+Restore a Tool version retired from discovery
 
 <a id="確認済みのostf-toolを検出対象から外す参考実装"></a>
 ## Reference installer removes a reviewed OSTF Tool from discovery

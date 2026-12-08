@@ -15,7 +15,7 @@ from check import HOSTS, check_project_outputs, fixture_selection, load_fixture_
 from check_discovered_tool_approval import identify_selected_tool
 from draft_stdio import FRAME_LIMIT, encode_frame, initialize_tool, json_bytes, propose_edit, read_frame
 from host import open_score, run
-from publish_staged_tool import begin_stage, publish_stage, review_stage
+from publish_staged_tool import begin_stage, publish_stage, restore_retired_version, retire_version, review_stage
 from resolve_approved_tool_startup import APPROVAL_BOUNDS, ToolStartupError, resolve_approved_entry_point
 from scan_discovery_layout import STDIO_TRANSPORT, scan_roots
 from select_discovered_tool import select_tool
@@ -153,6 +153,11 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
         for extension in (".ostf", ".ostfp"):
             with self.subTest(extension=extension):
                 await self.initialize_fixture("propose", edit=(extension, "preview-apply"), reinstall=True)
+
+    async def test_exact_reference_edits_after_retirement_and_restore(self):
+        for extension in (".ostf", ".ostfp"):
+            with self.subTest(extension=extension):
+                await self.initialize_fixture("propose", edit=(extension, "preview-apply"), restore=True)
 
     async def test_common_request_keeps_its_original_bytes_in_the_frame(self):
         class Writer(BytesIO):
@@ -292,11 +297,11 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reference_file.read_bytes(), payload)
         return reopened, package, old_approval
 
-    async def initialize_fixture(self, mode, *, message=None, timeout=None, edit=None, reinstall=False):
+    async def initialize_fixture(self, mode, *, message=None, timeout=None, edit=None, reinstall=False, restore=False):
         with TemporaryDirectory() as folder:
             root = Path(folder)
-            saved = reference()
             version = "1.2.0"
+            saved = reference({"exact": version}) if restore else reference()
             source = install(root / "distribution", version, schemas=["velocity-style/1", "velocity-style/legacy"],
                              offered={"revisions": [1, 2], "operations": [VELOCITY]},
                              target=entry("bin/tool.py", platform=TARGET_PLATFORM, arch=TARGET_ARCH))
@@ -307,6 +312,18 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
                 saved, package, approval = self.reinstall_fixture(root, discovery, saved, version, source)
             else:
                 package, approval = self.publish_fixture(discovery, saved, version, source)
+            if restore:
+                reference_file = root / "saved-tool-reference.json"
+                reference_payload = json_bytes(saved)
+                reference_file.write_bytes(reference_payload)
+                tool_id = saved["toolId"]
+                retired = retire_version(discovery, tool_id, version, TARGET, approval, **APPROVAL_BOUNDS)
+                self.assertEqual(self.select_fixture([discovery], saved),
+                                 {"status": "unavailable", "instanceId": saved["instanceId"]})
+                restored = restore_retired_version(discovery, tool_id, version, retired, TARGET, approval,
+                                                   **APPROVAL_BOUNDS)
+                self.assertEqual(restored, package)
+                saved = json.loads(reference_file.read_bytes())
             selection = self.select_fixture([discovery], saved)
             candidate = selection["candidate"]
             self.assertEqual(Path(candidate["descriptor"]), package / source.name)
@@ -331,6 +348,8 @@ class DraftStdioTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(await asyncio.wait_for(child.wait(), timeout=2), 0)
                 if edit:
                     await self.compare_js_transaction(candidate, saved, approval, root, mode, edit, previous)
+                if restore:
+                    self.assertEqual(reference_file.read_bytes(), reference_payload)
                 return result
             finally:
                 if child.returncode is None:

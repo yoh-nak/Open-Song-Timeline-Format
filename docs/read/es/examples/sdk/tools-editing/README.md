@@ -1342,6 +1342,8 @@ Ejecute python examples/sdk/tools-editing/test_publish_staged_tool.py -v. El ins
 
 La misma prueba retira una versión instalada y revisada. El instalador usa el bloqueo de publicación, vuelve a comprobar la identidad y mueve el paquete a un directorio oculto dentro de la carpeta de la herramienta. La versión deja de aparecer en la búsqueda y los archivos quedan disponibles para limpiarlos después. Una referencia exacta queda sin resolver y un intervalo compatible puede elegir otra versión. Si falla el traslado, la versión sigue visible y se puede reintentar con la referencia existente.
 
+El instalador de referencia puede restaurar una versión retenida en su raíz original si coincide con el paquete revisado. Utiliza el mismo bloqueo de publicación y exige que la ruta de la versión esté libre. La referencia exacta vuelve a resolverse y la aprobación local coincide con el paquete restaurado. La prueba también cubre contenido modificado, un bloqueo ocupado, una ruta de versión ocupada y otro origen de búsqueda. Las pruebas de entrada y salida estándar usan la herramienta restaurada para aplicar y deshacer una edición en Core y OSTFP.
+
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### Inicializar una herramienta con el protocolo stdio en borrador
 

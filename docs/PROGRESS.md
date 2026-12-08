@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検出対象から外したOSTF Toolの版を復元
+
+保持していたパッケージの内容が元の確認記録と一致する場合、同じ検索ルートに復元できるようにした。固定版のプロジェクト参照とローカル承認はそのまま使える。別ルートからの復元、内容が変わったパッケージ、同じ版の配置がある場合の上書きは拒否する。
+
 ## 確認済みのOSTF Toolを検出対象から外す参考実装
 
 指定した版の内容を照合し、ファイルを保持したまま検出対象から外す。固定版を参照するプロジェクトでは利用不可として扱い、互換範囲を指定した場合は範囲内の別の版を解決できる。既存のプロジェクト参照や設定は保持する。

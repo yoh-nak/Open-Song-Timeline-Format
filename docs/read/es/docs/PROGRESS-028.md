@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2753
+[Todos los registros](PROGRESS.md) · 2701–2754
+
+<a id="検出対象から外したostf-toolの版を復元"></a>
+## Restaurar una versión de Tool retirada de la búsqueda
+
+Un paquete retenido puede restaurarse en la misma raíz de descubrimiento si coincide con la revisión original. Las referencias exactas de proyecto y las aprobaciones locales vuelven a funcionar. Se rechazan paquetes de otra raíz, cambios en el contenido revisado e intentos de reemplazar una versión instalada.
 
 <a id="確認済みのostf-toolを検出対象から外す参考実装"></a>
 ## El instalador de referencia retira una herramienta OSTF revisada de la búsqueda

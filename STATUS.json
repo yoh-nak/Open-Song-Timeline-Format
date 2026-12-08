@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftInstalledVersionRestore": {
+    "status": "reviewed-tool-restoration-and-editing-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "39a70b998ff16742fb5701850ef2225a9c6bdd5f",
+    "source": ["examples/sdk/tools-editing/publish_staged_tool.py", "examples/sdk/tools-editing/test_publish_staged_tool.py", "examples/sdk/tools-editing/test_draft_stdio.py"],
+    "verification": "Windows passed 31 installer and discovery tests with one symbolic-link case skipped, plus 11 draft stdio tests. Restoring a reviewed version preserved its package identity and resolved the exact saved reference. Python and JavaScript reference hosts applied, reopened and undid the edit for standalone Core and OSTFP. Restoration refused changed content, an occupied version, a busy lock and another discovery root.",
+    "pending": "Native installer integration and independent DAW evidence are unverified. The prior hosted run 48167294269 was queued. Formal release held.",
+    "next": "Check hosted installer and standard-I/O tests and evaluate the draft treatment of interrupted publication."
+  },
   "toolsDiscoveryDraftInstalledVersionRetirement": {
     "status": "draft-tool-version-retirement-verified-in-windows-fixtures",
     "branch": "develop",

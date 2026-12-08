@@ -32,9 +32,13 @@ def package_root(root, tool_id):
 def begin_stage(root, tool_id):
     package = package_root(root, tool_id)
     package.mkdir(exist_ok=True)
+    _require_local_package(package, tool_id)
+    return Path(mkdtemp(prefix=".stage-", dir=package))
+
+
+def _require_local_package(package, tool_id):
     if not regular_entry(package, stat.S_ISDIR) or package.resolve(strict=True).name != tool_id:
         raise ValueError("expected a local Tool directory")
-    return Path(mkdtemp(prefix=".stage-", dir=package))
 
 
 def checked_stage(root, tool_id, stage):
@@ -102,8 +106,7 @@ def retire_version(root, tool_id, version, target, reviewed, *, max_members, max
     if not VERSION.fullmatch(version):
         raise ValueError("expected a SemVer package version")
     package = package_root(root, tool_id)
-    if not regular_entry(package, stat.S_ISDIR) or package.resolve(strict=True).name != tool_id:
-        raise ValueError("expected a local Tool directory")
+    _require_local_package(package, tool_id)
     with _publication_lock(package):
         # Match the scanner's case-sensitive version name even on case-insensitive filesystems.
         version_path = next((child for child in package.iterdir() if child.name == version), None)
@@ -122,4 +125,30 @@ def retire_version(root, tool_id, version, target, reviewed, *, max_members, max
         except OSError:
             retired.rmdir()
             raise
+        return destination
+
+
+def restore_retired_version(root, tool_id, version, retired, target, reviewed, *, max_members, max_bytes):
+    """Publish the retained copy again once its original reviewed identity matches."""
+    if not VERSION.fullmatch(version):
+        raise ValueError("expected a SemVer package version")
+    package = package_root(root, tool_id)
+    _require_local_package(package, tool_id)
+    retired = Path(retired)
+    container = retired.parent
+    if container.parent != package or not container.name.startswith(".retired-") or retired.name != version:
+        raise ValueError("expected a retained version under the same Tool directory")
+    destination = package / version
+    with _publication_lock(package):
+        if os.path.lexists(destination):
+            raise FileExistsError("Tool version is already present")
+        if not regular_entry(container, stat.S_ISDIR) or not regular_entry(retired, stat.S_ISDIR):
+            raise ValueError("expected a local retained Tool directory")
+        resolved = retired.resolve(strict=True)
+        if resolved.parent != container or resolved.name != version:
+            raise ValueError("expected a local retained Tool directory")
+        observed = _review_package(retired, tool_id, version, target, max_members=max_members, max_bytes=max_bytes)
+        if observed != reviewed:
+            raise ValueError("retained Tool differs from the reviewed package")
+        retired.rename(destination)
         return destination
