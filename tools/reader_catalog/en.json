@@ -1,4 +1,6 @@
 {
+  "単体C++でサイドチェインの設定を変更する": "Change a sidechain curve in standalone C++",
+  "最初のブロックの2サンプル目でしきい値とレシオを変え、次のブロックでも変更後の設定が使われる例を追加した。": "The new example changes threshold and ratio at the second sample of the first block and shows that the next block keeps those values.",
   "macOSで他のOSのサイドチェインを再生する": "Replay sidechain projects from other operating systems on macOS",
   "LinuxとWindowsが保存したOSTFPを、配布検証のmacOS版CLAPホストで開き直す。3つのOSをそれぞれ再生先にして両サンプルレートを照合する。": "Reopen the OSTFP files saved by Linux and Windows in the distribution check's macOS CLAP host. Verify both sample rates with each of the three operating systems as a playback destination.",
   "Windowsで他のOSのサイドチェインを再生する": "Replay sidechain projects from other operating systems on Windows",

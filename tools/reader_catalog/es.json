@@ -1,4 +1,6 @@
 {
+  "単体C++でサイドチェインの設定を変更する": "Cambiar la curva de cadena lateral en C++ independiente",
+  "最初のブロックの2サンプル目でしきい値とレシオを変え、次のブロックでも変更後の設定が使われる例を追加した。": "El nuevo ejemplo cambia el umbral y la relación en la segunda muestra del primer bloque y muestra que el siguiente conserva esos valores.",
   "macOSで他のOSのサイドチェインを再生する": "Reproducir en macOS proyectos de cadena lateral de otros sistemas",
   "LinuxとWindowsが保存したOSTFPを、配布検証のmacOS版CLAPホストで開き直す。3つのOSをそれぞれ再生先にして両サンプルレートを照合する。": "Volver a abrir en el anfitrión CLAP de macOS los OSTFP guardados en Linux y Windows. Verificar ambas frecuencias con cada uno de los tres sistemas como destino de reproducción.",
   "Windowsで他のOSのサイドチェインを再生する": "Reproducir en Windows proyectos de cadena lateral de otros sistemas",

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2603
+[All entries](PROGRESS.md) · 2601–2604
+
+<a id="単体cでサイドチェインの設定を変更する"></a>
+## Change a sidechain curve in standalone C++
+
+The new example changes threshold and ratio at the second sample of the first block and shows that the next block keeps those values.
 
 <a id="macosで他のosのサイドチェインを再生する"></a>
 ## Replay sidechain projects from other operating systems on macOS

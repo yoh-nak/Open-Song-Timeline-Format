@@ -4150,6 +4150,8 @@ OS 間の比較ジョブは、各成果物を再検査し、変更前・保存�
 
 独立C++では、チャンネル別のサイドチェーン処理に時刻順の `CompressorCurveEvent` を渡せます。最後に適用した設定は次の呼び出しまで引き継ぎます。リセットでは検出エンベロープを消去し、設定を保持します。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+`portable_dsp_sidechain --curve` を実行すると、2つのブロックのサンプル値を確認できます。モノラルの検出信号を1.0に保ち、最初のブロックの2サンプル目の直前にしきい値とレシオを変更すると、左出力は0.25から0.0625に下がります。次のブロックではイベントを渡さず、0.0625を維持します。 [単体C++サンプル](../../../../../sdk/portable-dsp/examples/standalone/duck_stereo.cpp)
+
 <a name="clap-sine-instrument"></a>
 
 <a id="build-a-standalone-clap-sine-instrument"></a>

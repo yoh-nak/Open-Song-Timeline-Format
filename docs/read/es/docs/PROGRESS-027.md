@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2603
+[Todos los registros](PROGRESS.md) · 2601–2604
+
+<a id="単体cでサイドチェインの設定を変更する"></a>
+## Cambiar la curva de cadena lateral en C++ independiente
+
+El nuevo ejemplo cambia el umbral y la relación en la segunda muestra del primer bloque y muestra que el siguiente conserva esos valores.
 
 <a id="macosで他のosのサイドチェインを再生する"></a>
 ## Reproducir en macOS proyectos de cadena lateral de otros sistemas

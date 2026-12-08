@@ -54,6 +54,7 @@ add_test(NAME portable_dsp_standalone_gain_timeline COMMAND portable_dsp_gain_ti
 add_test(NAME portable_dsp_stereo_compressor COMMAND portable_dsp_stereo_compressor)
 add_test(NAME portable_dsp_sidechain COMMAND portable_dsp_sidechain)
 add_test(NAME portable_dsp_sidechain_planar COMMAND portable_dsp_sidechain --planar)
+add_test(NAME portable_dsp_sidechain_curve COMMAND portable_dsp_sidechain --curve)
 add_test(NAME portable_dsp_stereo_limiter COMMAND portable_dsp_stereo_limiter)
 add_test(NAME portable_dsp_stereo_lookahead COMMAND portable_dsp_stereo_limiter --lookahead)
 add_test(NAME portable_dsp_planar_effect_chain COMMAND portable_dsp_planar_effect_chain)

@@ -4150,6 +4150,8 @@ La prueba también guarda una edición de Production que reduce unos 6,02 dB la 
 
 Desde C++ independiente se puede pasar una secuencia ordenada de `CompressorCurveEvent` a la sobrecarga planar. La última curva se conserva para la siguiente llamada válida. El reinicio limpia la envolvente y conserva la curva. [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+Ejecuta `portable_dsp_sidechain --curve` para comparar las muestras de dos bloques. La señal de detección mono se mantiene en 1,0. Un evento cambia el umbral y la relación justo antes de la segunda muestra del primer bloque. La salida izquierda baja de 0,25 a 0,0625 y conserva ese valor en el bloque siguiente sin otro evento. [Ejemplo de C++ independiente](../../../../../sdk/portable-dsp/examples/standalone/duck_stereo.cpp)
+
 <a name="clap-sine-instrument"></a>
 
 <a id="build-a-standalone-clap-sine-instrument"></a>

@@ -4150,6 +4150,8 @@ Linux、macOS 和 Windows 的 CI 使用同一个检查程序进行保存、重�
 
 独立 C++ 可以在分声道侧链重载中传入排序后的 `CompressorCurveEvent`。最后一条曲线在下一次成功调用时延续。重置清空检测包络并保留曲线。 [C++](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+运行 `portable_dsp_sidechain --curve` 可以查看两个处理块的样本值。单声道检测信号保持为 1.0。在第一个块的第二个样本之前改变阈值和压缩比，左声道输出从 0.25 降至 0.0625。第二个块没有新事件，左声道输出仍为 0.0625。 [独立 C++ 示例](../../../../../sdk/portable-dsp/examples/standalone/duck_stereo.cpp)
+
 <a name="clap-sine-instrument"></a>
 
 <a id="build-a-standalone-clap-sine-instrument"></a>

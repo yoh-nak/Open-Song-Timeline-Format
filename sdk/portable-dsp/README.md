@@ -4010,6 +4010,8 @@ The reference exercise also saves a separate Production edit that reduces the de
 
 Standalone C++ callers can pass an ordered array of `CompressorCurveEvent` to the planar sidechain overload. Its last curve is carried into the next successful call. Reset clears the detector envelope and keeps the curve. [C++](include/portable_dsp/compressor.hpp)
 
+Run `portable_dsp_sidechain --curve` to compare the samples across two blocks. The mono key holds at 1.0. An event changes the threshold and ratio before frame 1, the second sample of the first block. The left output falls from 0.25 to 0.0625 and stays there in the next block without a new event. [Standalone C++ example](examples/standalone/duck_stereo.cpp)
+
 <a name="clap-sine-instrument"></a>
 
 ## Build a standalone CLAP sine instrument
