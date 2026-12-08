@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2691
+[Todos los registros](PROGRESS.md) · 2601–2692
+
+<a id="記述子から環境に合う起動候補を確認"></a>
+## Encontrar en el descriptor la entrada para un entorno de destino
+
+El prototipo usa el SDK existente para leer las capacidades de Editing Profile y filtra entradas por sistema operativo, CPU y transporte. Comprueba que la entrada apunte a un archivo regular dentro del paquete.
 
 <a id="一時フォルダからostf-toolsの記述子を探索"></a>
 ## Detectar descriptores de OSTF Tools en directorios temporales

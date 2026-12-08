@@ -5,10 +5,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from scan_discovery_layout import MANIFEST, MANIFEST_LIMIT, scan_roots
+from scan_discovery_layout import MANIFEST, MANIFEST_LIMIT, STDIO_TRANSPORT, scan_roots
 
 
 TOOL = "org.example.velocity"
+TARGET = ("windows", "x86_64", STDIO_TRANSPORT)
+VELOCITY = {"operation": "edit-note-velocity", "target": "note-selection", "requiredHostFeatures": ["edit-transaction"]}
 
 
 def make_descriptor(root, version, *, tool=TOOL, source=None, name=MANIFEST):
@@ -20,7 +22,59 @@ def make_descriptor(root, version, *, tool=TOOL, source=None, name=MANIFEST):
     return path
 
 
+def make_target_descriptor(root, version, *, entries, operations=(VELOCITY,)):
+    data = {
+        "manifestVersion": 1, "toolId": TOOL, "version": version,
+        "capabilities": {"revisions": [1], "operations": operations},
+        "entryPoints": entries,
+    }
+    return make_descriptor(root, version, source=json.dumps(data).encode("utf-8"))
+
+
+def entry(path="bin/velocity-editor", *, platform="windows", arch="x86_64", transport=STDIO_TRANSPORT):
+    return {"os": platform, "arch": arch, "transport": transport, "executable": path}
+
+
 class DiscoveryLayoutTests(unittest.TestCase):
+    def test_matches_target_without_running_the_executable(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifest = make_target_descriptor(root, "1.0.0", entries=[
+                entry("bin/other", arch="arm64"), entry(), entry("bin/macos", platform="macos"),
+            ])
+            executable = manifest.parent / "bin" / "velocity-editor"
+            executable.parent.mkdir()
+            executable.write_bytes(b"test data, not an executable program")
+            for version, candidate in (
+                ("1.1.0", entry(platform="linux")),
+                ("1.2.0", entry(arch="arm64")),
+                ("1.3.0", entry(transport="other-local-transport")),
+            ):
+                make_target_descriptor(root, version, entries=[candidate])
+            results = scan_roots([root], target=TARGET)
+            self.assertEqual([row["entryPoint"] for row in results["candidates"]],
+                             ["bin/velocity-editor", None, None, None])
+            first = results["candidates"][0]
+            self.assertEqual(first["capabilities"]["operations"][0]["operation"], VELOCITY["operation"])
+            self.assertEqual(results["diagnostics"], [])
+
+    def test_target_rejects_invalid_paths_and_ambiguous_offers(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            entries = [
+                [entry("../outside")], [entry("bin/.. /outside")], [entry("/absolute")],
+                [entry("C:relative")], [entry(r"bin\tool")], [entry(), entry("bin/another")],
+                [entry("bin/missing")],
+            ]
+            bad = [make_target_descriptor(root, f"1.{i}.0", entries=rows)
+                   for i, rows in enumerate(entries)]
+            bad.append(make_target_descriptor(root, "2.0.0", entries=[entry()], operations=[VELOCITY, VELOCITY]))
+            bad.append(make_target_descriptor(root, "2.1.0", entries=[entry()], operations=[{"operation": "unknown"}]))
+            results = scan_roots([root], target=TARGET)
+            self.assertEqual(results["candidates"], [])
+            self.assertEqual([row["path"] for row in results["diagnostics"]], [str(path.resolve()) for path in bad])
+            self.assertTrue(all(row["reason"] == "invalid-descriptor" for row in results["diagnostics"]))
+
     def test_lists_exact_layout_in_root_order(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -90,6 +144,14 @@ class DiscoveryLayoutTests(unittest.TestCase):
             results = scan_roots([root / "alias", actual])
             self.assertEqual([row["rootRank"] for row in results["candidates"]], [0])
             self.assertEqual([row["reason"] for row in results["diagnostics"]], ["linked-entry"])
+
+            manifest = make_target_descriptor(root / "target", "3.0.0", entries=[entry()])
+            executable = manifest.parent / "bin" / "velocity-editor"
+            executable.parent.mkdir()
+            executable.symlink_to(good)
+            results = scan_roots([root / "target"], target=TARGET)
+            self.assertEqual(results["candidates"], [])
+            self.assertEqual([row["reason"] for row in results["diagnostics"]], ["linked-entry", "invalid-descriptor"])
 
 
 if __name__ == "__main__":

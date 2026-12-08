@@ -1173,6 +1173,8 @@ Run python examples/sdk/tools-editing/scan_discovery_layout.py ROOT with one or 
 
 Run python examples/sdk/tools-editing/test_scan_discovery_layout.py -v to exercise discovery with temporary folders. The symbolic-link case requires the OS to permit creating test links.
 
+Add --platform windows --arch x86_64 to inspect a descriptor's capabilities and entry point for framed-json-stdio-v1. A descriptor with no matching entry stays in the inventory with a null entry point. A matching entry must name a local regular file inside its package. The scan reads descriptor data and file metadata, so it can verify the path without opening the executable.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

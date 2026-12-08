@@ -1,4 +1,6 @@
 {
+  "OSTF Toolsの試作スキャンでEditing Profileの能力宣言を既存SDKで読み、OS・CPU・接続方式で起動候補を絞る。起動パスがパッケージ内の通常ファイルを指すことを確認する。": "The discovery prototype uses the existing SDK to read Editing Profile capabilities and filters entry points by OS, CPU and transport. It verifies that the entry names a regular file inside the package.",
+  "記述子から環境に合う起動候補を確認": "Find the entry point for a target environment in the descriptor",
   "一時フォルダからOSTF Toolsの記述子を探索": "Discover OSTF Tools descriptors in temporary folders",
   "指定した検索先を優先順に走査し、決められた階層の記述子と、その配置に一致するID・版を確認する。不正な記述子を個別に報告し、他の候補の探索を続ける。実行ファイルは読み込まない。": "The example scans the specified roots in priority order and checks the descriptor at the expected depth and the ID and version against its placement. It reports bad descriptors individually and continues to the other candidates. Executables are left unopened.",
   "OSTF Toolsの検索先案を3つのOSの入力で確認": "Check proposed OSTF Tools search roots with inputs for three platforms",

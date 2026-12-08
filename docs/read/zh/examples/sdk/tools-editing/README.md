@@ -1226,6 +1226,8 @@ python examples/sdk/tools-editing/plan_discovery_roots.py linux --home /home/dem
 
 运行 python examples/sdk/tools-editing/test_scan_discovery_layout.py -v，使用临时目录验证发现流程。符号链接用例需要操作系统允许创建测试链接。
 
+添加 --platform windows --arch x86_64，即可检查描述文件的能力及 framed-json-stdio-v1 入口。没有匹配入口的描述文件仍保留在清单中，入口值为 null。匹配入口必须指向包内的本地普通文件。扫描只读取描述数据与文件元数据，无需打开可执行文件。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

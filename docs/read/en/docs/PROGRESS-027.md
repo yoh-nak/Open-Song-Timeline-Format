@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2691
+[All entries](PROGRESS.md) · 2601–2692
+
+<a id="記述子から環境に合う起動候補を確認"></a>
+## Find the entry point for a target environment in the descriptor
+
+The discovery prototype uses the existing SDK to read Editing Profile capabilities and filters entry points by OS, CPU and transport. It verifies that the entry names a regular file inside the package.
 
 <a id="一時フォルダからostf-toolsの記述子を探索"></a>
 ## Discover OSTF Tools descriptors in temporary folders

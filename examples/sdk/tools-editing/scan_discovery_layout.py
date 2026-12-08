@@ -6,9 +6,14 @@ from pathlib import Path
 import re
 import stat
 
+from preflight_editing_profile import SdkError, index_description_operations, parse_draft_tool_description
+
 
 MANIFEST = "ostf-tool.json"
 MANIFEST_LIMIT = 65536
+PLATFORMS = ("windows", "macos", "linux")
+ARCHITECTURES = ("x86_64", "arm64")
+STDIO_TRANSPORT = "framed-json-stdio-v1"
 LABEL = r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
 TOOL_ID = re.compile(rf"{LABEL}(?:\.{LABEL}){{2,}}", re.ASCII)
 NUMBER = r"(?:0|[1-9][0-9]*)"
@@ -28,7 +33,7 @@ def reject_constant(value):
     raise ValueError(f"invalid JSON value {value}")
 
 
-def validate_metadata(path, tool_id, version):
+def read_metadata(path, tool_id, version):
     with path.open("rb") as stream:
         source = stream.read(MANIFEST_LIMIT + 1)
     if len(source) > MANIFEST_LIMIT:
@@ -38,6 +43,53 @@ def validate_metadata(path, tool_id, version):
         raise ValueError("expected descriptor version 1")
     if (data.get("toolId"), data.get("version")) != (tool_id, version):
         raise ValueError("descriptor identity differs from its directory")
+    return data
+
+
+def executable_parts(path):
+    if not isinstance(path, str) or "\\" in path or ":" in path or "\x00" in path:
+        raise ValueError("expected a package-relative executable path with / separators")
+    parts = path.split("/")
+    if any(not part or part.endswith((".", " ")) for part in parts):
+        raise ValueError("expected a package-relative executable path with / separators")
+    return parts
+
+
+def inspect_target(data, target, package, local_entry):
+    capabilities = parse_draft_tool_description(
+        json.dumps(data.get("capabilities"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+    )
+    index_description_operations(capabilities, "prelaunch")
+    entries = data.get("entryPoints")
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("expected one or more entry points")
+
+    indexed = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("expected an entry point object")
+        platform, architecture, transport = (entry.get(field) for field in ("os", "arch", "transport"))
+        if (platform not in PLATFORMS or architecture not in ARCHITECTURES
+                or not isinstance(transport, str) or not transport):
+            raise ValueError("invalid entry point platform, architecture or transport")
+        key = platform, architecture, transport
+        if key in indexed:
+            raise ValueError("duplicate entry point platform, architecture and transport")
+        indexed[key] = executable_parts(entry.get("executable"))
+
+    parts = indexed.get(target)
+    executable = None
+    if parts is not None:
+        current = package
+        for part in parts[:-1]:
+            current /= part
+            if not local_entry(current, stat.S_ISDIR):
+                raise ValueError("entry point directory is missing or linked")
+        current /= parts[-1]
+        if not local_entry(current, stat.S_ISREG):
+            raise ValueError("entry point executable is missing, linked or not a regular file")
+        executable = "/".join(parts)
+    return {"capabilities": capabilities, "entryPoint": executable}
 
 
 def is_link(entry):
@@ -46,7 +98,7 @@ def is_link(entry):
     )
 
 
-def scan_roots(roots):
+def scan_roots(roots, *, target=None):
     candidates = []
     diagnostics = []
     seen = set()
@@ -98,21 +150,27 @@ def scan_roots(roots):
                 if descriptor is None or not local_entry(descriptor, stat.S_ISREG):
                     continue
                 try:
-                    validate_metadata(descriptor, tool.name, version.name)
-                except (OSError, ValueError, RecursionError) as error:
+                    data = read_metadata(descriptor, tool.name, version.name)
+                    inspected = inspect_target(data, target, version, local_entry) if target is not None else {}
+                except (OSError, ValueError, RecursionError, SdkError) as error:
                     report(descriptor, "invalid-descriptor", error)
                     continue
                 candidates.append({"toolId": tool.name, "version": version.name,
-                                   "rootRank": rank, "descriptor": str(descriptor)})
+                                   "rootRank": rank, "descriptor": str(descriptor), **inspected})
     return {"candidates": candidates, "diagnostics": diagnostics}
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=Path, help="Absolute search roots in priority order")
+    parser.add_argument("--platform", choices=PLATFORMS, help="Inspect the entry point for this OS")
+    parser.add_argument("--arch", choices=ARCHITECTURES, help="Inspect the entry point for this architecture")
     args = parser.parse_args()
+    if bool(args.platform) != bool(args.arch):
+        parser.error("--platform and --arch must be supplied together")
+    target = (args.platform, args.arch, STDIO_TRANSPORT) if args.platform else None
     try:
-        print(json.dumps(scan_roots(args.roots), indent=2))
+        print(json.dumps(scan_roots(args.roots, target=target), indent=2))
     except ValueError as error:
         parser.error(str(error))
 

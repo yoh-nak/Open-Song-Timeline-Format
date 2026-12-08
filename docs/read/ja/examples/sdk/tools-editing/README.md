@@ -1226,6 +1226,8 @@ python examples/sdk/tools-editing/scan_discovery_layout.py ROOT に検索先の�
 
 python examples/sdk/tools-editing/test_scan_discovery_layout.py -v で一時フォルダを使った探索を検証できる。シンボリックリンクの試験にはOSがリンクの作成を許可していることが必要。
 
+--platform windows --arch x86_64 を追加すると、能力宣言と framed-json-stdio-v1 の起動候補を確認できる。対応する候補がない記述子も、起動候補を null として一覧に残る。候補のパスはパッケージ内の通常ファイルを指す必要がある。記述子とファイルの属性だけを読み、実行ファイル自体は開かない。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

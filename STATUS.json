@@ -1,4 +1,17 @@
 {
+  "toolsDiscoveryDraftTargetInspection": {
+    "status": "draft-static-capability-and-entry-point-inspection-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "075d87ae233a07ea7f85251016b9c091c7b526eb",
+    "source": [
+      "examples/sdk/tools-editing/scan_discovery_layout.py",
+      "examples/sdk/tools-editing/test_scan_discovery_layout.py"
+    ],
+    "verification": "Six Windows layout and target tests, seven preflight checks and a CLI target smoke test passed. The tests covered OS, architecture and transport matches independently, duplicate capabilities and entry points, missing files, incompatible path forms and descriptor validation. The combined symbolic-link case was skipped locally because the Windows account could not create test links.",
+    "documentation": "Four-language reference example documents optional target inspection and the distinction between a catalogued descriptor and a matched entry point.",
+    "pending": "Hosted link verification, selected operation and setting compatibility, comparison across installed versions and actual framed transport remain pending. Draft only. Formal release held.",
+    "next": "Exercise compatibility filtering for a saved tool reference and the selected Editing Profile operation using the static scan result."
+  },
   "toolsDiscoveryDraftLayoutScan": {
     "status": "draft-descriptor-layout-scan-verified-on-windows",
     "branch": "develop",
@@ -10,7 +23,7 @@
     ],
     "verification": "Four Windows layout tests and a separate CLI smoke test passed. They covered exact descriptor depth and file name, root order, identity and version mismatch, duplicate JSON keys, invalid UTF-8, the 64 KiB boundary, continuation past invalid inputs, and relative root rejection. The symbolic-link test was skipped because the local Windows account could not create test links.",
     "documentation": "Four-language reference example documents the inventory command and test.",
-    "pending": "Hosted link and layout checks, full manifest validation, compatibility filtering, candidate selection and connection remain pending. This is a draft example. Formal release held.",
+    "pending": "Run 48114837550 passed the descriptor inventory step on Windows and Ubuntu. macOS was queued. Compatibility filtering, candidate selection and connection remain pending. Draft only. Formal release held.",
     "next": "Check hosted layout tests and extend the inventory to validate static capabilities and select a compatible entry point without starting the Tool."
   },
   "toolsDiscoveryDraftSearchRoots": {

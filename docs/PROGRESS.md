@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 記述子から環境に合う起動候補を確認
+
+OSTF Toolsの試作スキャンでEditing Profileの能力宣言を既存SDKで読み、OS・CPU・接続方式で起動候補を絞る。起動パスがパッケージ内の通常ファイルを指すことを確認する。
+
 ## 一時フォルダからOSTF Toolsの記述子を探索
 
 指定した検索先を優先順に走査し、決められた階層の記述子と、その配置に一致するID・版を確認する。不正な記述子を個別に報告し、他の候補の探索を続ける。実行ファイルは読み込まない。

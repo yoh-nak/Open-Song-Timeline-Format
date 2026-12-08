@@ -1226,6 +1226,8 @@ Ejecute python examples/sdk/tools-editing/scan_discovery_layout.py ROOT con una 
 
 Ejecute python examples/sdk/tools-editing/test_scan_discovery_layout.py -v para probar la detección con directorios temporales. El caso de enlaces simbólicos requiere que el sistema permita crearlos.
 
+Añada --platform windows --arch x86_64 para inspeccionar las capacidades y el punto de entrada para framed-json-stdio-v1. Si no hay coincidencia, el descriptor permanece en el inventario con un punto de entrada nulo. Una entrada válida debe indicar un archivo regular local dentro del paquete. El escaneo comprueba la ruta con el descriptor y los metadatos del archivo, sin abrir el ejecutable.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 
