@@ -1,4 +1,20 @@
 {
+  "toolsEditingInvalidDescriptor": {
+    "status": "stdio-malformed-tool-descriptor-rejection-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "8fc2c90718a8ca257bd17074d0bdc22cc9ee2653",
+    "source": [
+      "examples/sdk/tools-editing/tool-with-invalid-descriptor.mjs",
+      "examples/sdk/tools-editing/host.mjs",
+      "examples/sdk/tools-editing/check.py",
+      "examples/sdk/tools-editing/compare_stdio_evidence.py",
+      ".github/workflows/sdk-distribution.yml"
+    ],
+    "verification": "Windows passed live capture and offline replay of 64 paired cases (128 host outcomes). Both reference hosts reported SDK.INVALID_STRUCTURE for invalid descriptors on Core and OSTFP without a request or mutation. A changed diagnostic was refused and older 62-case evidence still verified.",
+    "documentation": "The four-language Editing Profile guide describes the invalid descriptor case and how to replay it.",
+    "pending": "The previous hosted external Python Tool capture passed on Ubuntu and Windows completed its embedded standard-I/O replay. Hosted malformed-descriptor checks and macOS are pending. Formal release held.",
+    "next": "Check hosted descriptor rejection and compare the diagnostic evidence from both Tool runs."
+  },
   "toolsEditingStdioComparison": {
     "status": "stdio-editing-outcomes-compared-across-javascript-and-python-tools",
     "branch": "develop",

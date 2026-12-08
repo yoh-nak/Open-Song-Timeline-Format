@@ -1135,6 +1135,8 @@ To compare two retained standard-I/O captures, put each report.json and its expo
 python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND_CAPTURE
 ```
 
+Add --require-descriptor-rejection to verify that both hosts reject an invalid capability descriptor before sending an edit request. The fixture supplies a string where the revisions array belongs. A passing case reports SDK.INVALID_STRUCTURE, preserves the project bytes and Undo depth, and produces no request, proposal, preview or saved project.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

@@ -1186,6 +1186,8 @@ python examples/sdk/tools-editing/check.py --tool-script TOOL --source-commit SO
 python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND_CAPTURE
 ```
 
+添加 --require-descriptor-rejection 可验证两个宿主都在发送编辑请求之前拒绝无效描述符。测试工具在本应返回修订版本数组的位置返回字符串。通过的用例返回 SDK.INVALID_STRUCTURE，保留项目字节和撤销深度，且不生成请求、提案、预览或保存的项目。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

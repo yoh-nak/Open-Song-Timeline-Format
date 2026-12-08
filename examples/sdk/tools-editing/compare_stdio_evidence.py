@@ -53,7 +53,7 @@ def compare_captures(left, right, *, source_commit=None, left_script=None, right
         right_source = read_artifact(right_root / source_name)
         wire_files, project_outputs = case_files(extension, mode)
         for a, b in zip(first["outcomes"], second["outcomes"], strict=True):
-            fields = ("host", "status", "undoDepth", "previewUndoDepth")
+            fields = ("host", "status", "diagnostic", "undoDepth", "previewUndoDepth")
             detail = f"{extension} {operation} {mode} {a['host']}"
             if any(not same_wire_value(a.get(field), b.get(field)) for field in fields):
                 raise ValueError(f"{detail}: host outcome or Undo differs.")

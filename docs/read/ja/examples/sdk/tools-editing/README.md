@@ -1186,6 +1186,8 @@ python examples/sdk/tools-editing/check.py --tool-script TOOL --source-commit SO
 python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND_CAPTURE
 ```
 
+--require-descriptor-rejection を指定すると、両ホストが不正な記述子を編集要求の送信前に拒否することを検証できます。試験用Toolはリビジョン配列の位置に文字列を返します。成功時は SDK.INVALID_STRUCTURE を返し、プロジェクトのバイト列とUndo件数が維持され、要求・提案・プレビュー・保存ファイルが生成されません。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

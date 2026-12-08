@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2678
+[Todos los registros](PROGRESS.md) · 2601–2679
+
+<a id="不正なtool記述子は編集を始める前に拒否する"></a>
+## Rechazar un descriptor de herramienta no válido antes de editar
+
+Los anfitriones JavaScript y Python verifican el rechazo de un descriptor con un campo de revisiones no válido. Devuelven un diagnóstico sin enviar una solicitud ni cambiar el almacenamiento o Deshacer.
 
 <a id="異なるtoolの編集結果を保存済み記録で比較する"></a>
 ## Comparar los resultados de edición guardados de herramientas distintas

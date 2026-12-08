@@ -1,4 +1,6 @@
 {
+  "不正なTool記述子は編集を始める前に拒否する": "Reject an invalid Tool descriptor before editing",
+  "JavaScriptとPythonの参照ホストで、リビジョン配列が不正なTool記述子を拒否するケースを追加した。編集要求を送らず、保存やUndoを変更せずに診断コードを返す。": "The JavaScript and Python reference hosts now exercise rejection of a Tool descriptor with an invalid revisions field. They return a diagnostic without sending a proposal request or changing storage or Undo.",
   "異なるToolの編集結果を保存済み記録で比較する": "Compare retained editing results from different Tools",
   "2つの標準入出力試験の保存済み記録を検証し、編集要求、提案、プレビュー、保存、再読込、Undoの結果を比較できるようにした。": "The comparison validates two standard-I/O captures before comparing editing requests, proposals, preview, saving, reopening and Undo outcomes.",
   "外部Toolを同じEditing Profileの試験に接続する": "Connect an external Tool to the same Editing Profile test",

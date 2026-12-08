@@ -28,7 +28,6 @@ function call(command, input) {
   const [executable, ...prefix] = selection.stdioToolCommand ?? [process.execPath, toolPath];
   return execFileSync(executable, [...prefix, command], { input, maxBuffer: 65536, timeout: 15000 });
 }
-const descriptor = sdk.parseDraftToolDescription(call("describe"));
 const host = { revisions: [1], operations: [
   { operation: "edit-note-velocity", target: "note-selection", requiredHostFeatures: [] },
   { operation: "split-notes", target: "note-selection", requiredHostFeatures: [] },
@@ -51,6 +50,7 @@ async function commit(bytes) {
 }
 
 async function run() {
+  const descriptor = sdk.parseDraftToolDescription(call("describe"));
   const agreement = sdk.negotiateDraftTool(host, descriptor, targetKind, features);
   if (!agreement?.operations.includes(operation)) return "unavailable";
   const input = JSON.parse(score);

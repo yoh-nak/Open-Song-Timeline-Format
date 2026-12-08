@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2678
+[All entries](PROGRESS.md) · 2601–2679
+
+<a id="不正なtool記述子は編集を始める前に拒否する"></a>
+## Reject an invalid Tool descriptor before editing
+
+The JavaScript and Python reference hosts now exercise rejection of a Tool descriptor with an invalid revisions field. They return a diagnostic without sending a proposal request or changing storage or Undo.
 
 <a id="異なるtoolの編集結果を保存済み記録で比較する"></a>
 ## Compare retained editing results from different Tools

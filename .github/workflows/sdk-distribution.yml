@@ -42,7 +42,7 @@ jobs:
           $python = (Get-Command python).Source
           $adapter = (Resolve-Path 'examples/sdk/tools-editing/host.py').Path
           & $python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict `
-            --require-capability-refusal --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
+            --require-capability-refusal --require-descriptor-rejection --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
             --host-adapter $python --adapter-script $adapter `
             --adapter-arg=--sqlite --host-build 'Python SQLite SDK reference adapter (fixture)' `
             --evidence (Join-Path $evidence.FullName 'report.json') --artifacts (Join-Path $evidence.FullName 'exports')
@@ -53,7 +53,7 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           $evidence = Join-Path $env:RUNNER_TEMP 'editing-profile-stdio'
           python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply --require-undo-conflict `
-            --require-capability-refusal --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
+            --require-capability-refusal --require-descriptor-rejection --require-sqlite-checkpoint --source-commit $env:GITHUB_SHA `
             --adapter-script examples/sdk/tools-editing/host.py `
             --verify-evidence (Join-Path $evidence 'report.json') --artifacts (Join-Path $evidence 'exports')
       - uses: actions/upload-artifact@v4
@@ -67,7 +67,7 @@ jobs:
           evidence="$RUNNER_TEMP/editing-profile-stdio-python"
           mkdir "$evidence"
           python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply \
-            --require-undo-conflict --require-capability-refusal --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
+            --require-undo-conflict --require-capability-refusal --require-descriptor-rejection --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
             --tool-interpreter "$(command -v python)" --tool-script examples/sdk/tools-editing/tool.py \
             --host-adapter "$(command -v python)" --adapter-script examples/sdk/tools-editing/host.py \
             --adapter-arg=--sqlite --host-build 'Python SQLite SDK reference adapter (fixture)' \
@@ -112,7 +112,7 @@ jobs:
               raise SystemExit("Expected the independently launched Python SQLite SDK adapter.")
           PY
             python "$checker" --require-preview --require-preview-apply --require-undo-conflict \
-              --require-capability-refusal --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
+              --require-capability-refusal --require-descriptor-rejection --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
               --adapter-script examples/sdk/tools-editing/host.py \
               --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
           done
@@ -120,7 +120,7 @@ jobs:
         run: |
           evidence="$RUNNER_TEMP/editing-profile-replay/editing-profile-stdio-python-tool"
           python examples/sdk/tools-editing/check.py --require-preview --require-preview-apply \
-            --require-undo-conflict --require-capability-refusal --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
+            --require-undo-conflict --require-capability-refusal --require-descriptor-rejection --require-sqlite-checkpoint --source-commit "$GITHUB_SHA" \
             --tool-script examples/sdk/tools-editing/tool.py \
             --adapter-script examples/sdk/tools-editing/host.py \
             --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"

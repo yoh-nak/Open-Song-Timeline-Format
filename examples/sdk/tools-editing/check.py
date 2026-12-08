@@ -36,7 +36,10 @@ CAPABILITY_TOOLS = {
     "unsupported-revision": HERE / "tool-without-shared-revision.mjs",
     "wrong-target": HERE / "tool-without-matching-target.mjs",
 }
-NO_REQUEST_CASES = {"unavailable", *CAPABILITY_TOOLS}
+INVALID_DESCRIPTOR = "invalid-descriptor"
+DISCOVERY_TOOLS = CAPABILITY_TOOLS | {INVALID_DESCRIPTOR: HERE / "tool-with-invalid-descriptor.mjs"}
+NO_REQUEST_CASES = {"unavailable", *DISCOVERY_TOOLS}
+INVALID_DESCRIPTOR_CODE = "SDK.INVALID_STRUCTURE"
 ARTIFACT_LIMIT = 4 * 1024 * 1024
 COMMIT_CASES = {"commit", "undo-conflict", "preview-apply"}
 PREVIEW_CASES = {"preview", "preview-apply"}
@@ -115,7 +118,8 @@ def verify_undo_depth(observation, mode):
     return depth
 
 
-def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False, capability_refusal=False):
+def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False, capability_refusal=False,
+                descriptor_rejection=False):
     for extension in FORMATS:
         for operation in OPERATIONS:
             cases = list(CASES)
@@ -132,6 +136,8 @@ def case_matrix(native, preview=False, preview_apply=False, undo_conflict=False,
                 cases.append(("preview-apply", "committed-and-undone"))
             if capability_refusal and operation == "edit-note-velocity":
                 cases.extend((mode, "unavailable") for mode in CAPABILITY_TOOLS)
+            if descriptor_rejection and operation == "edit-note-velocity":
+                cases.append((INVALID_DESCRIPTOR, "rejected"))
             for mode, status in cases:
                 yield extension, operation, mode, status
 
@@ -298,10 +304,10 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         configuration = fixture_selection(operation, mode, native)
         if native:
             configuration["native"] = [str(path) for path in native]
-        elif stdio_command is not None and mode not in CAPABILITY_TOOLS:
+        elif stdio_command is not None and mode not in DISCOVERY_TOOLS:
             configuration["stdioToolCommand"] = [str(path) for path in stdio_command]
         else:
-            configuration["stdioTool"] = str(CAPABILITY_TOOLS.get(mode, STDIO_TOOLS["javascript"]))
+            configuration["stdioTool"] = str(DISCOVERY_TOOLS.get(mode, STDIO_TOOLS["javascript"]))
         if mode in {"stale", "undo-conflict"}:
             competing = directory / "concurrent"
             competing.write_bytes(competitor)
@@ -324,7 +330,7 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
             assert state == source
         else:
             assert state == (competitor if mode in {"stale", "undo-conflict"} else source)
-        if mode in CAPABILITY_TOOLS:
+        if mode in DISCOVERY_TOOLS:
             assert state == source, "An unnegotiated operation changed the project bytes"
             undo_depth = verify_undo_depth(result, mode)
 
@@ -352,6 +358,9 @@ def run_pair(root, source, competitor, core, extension, operation, mode, expecte
         }
         if undo_depth is not None:
             observed["undoDepth"] = undo_depth
+        if mode == INVALID_DESCRIPTOR:
+            assert result.get("diagnostic") == INVALID_DESCRIPTOR_CODE, "Expected invalid descriptor diagnostic"
+            observed["diagnostic"] = result["diagnostic"]
         if mode == "preview-apply":
             observed["previewUndoDepth"] = result["previewUndoDepth"]
         evidence.append(observed)
@@ -393,7 +402,7 @@ def retain_artifacts(root, target, inputs, rows):
 def verify_evidence(report_path, root, core, edited, demo, require_preview=False, require_preview_apply=False,
                     require_undo_conflict=False, require_sqlite_checkpoint=False, *, source_commit=None,
                     adapter_script=None, require_capability_refusal=False, stdio_tool=None,
-                    tool_script=None, tool_interpreter=None):
+                    tool_script=None, tool_interpreter=None, require_descriptor_rejection=False):
     report = json.loads(read_artifact(report_path.resolve(strict=True)))
     root = root.resolve(strict=True)
     assert report["kind"] == "OSTF-Tools-Editing-Host-Evidence" and report["testRevision"] == 1
@@ -418,6 +427,13 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
     if capability_refusal:
         assert not native, "Capability refusal fixtures use standard I/O"
         assert report.get("capabilityToolSha256") == capability_tool_hashes(), "Capability fixture digest mismatch"
+    descriptor_rejection = report.get("descriptorRejectionEvidence", False)
+    assert type(descriptor_rejection) is bool and (descriptor_rejection or not require_descriptor_rejection), (
+        "The report needs invalid descriptor evidence"
+    )
+    if descriptor_rejection:
+        assert not native, "Invalid descriptor fixtures use standard I/O"
+        assert report.get("invalidDescriptorToolSha256") == invalid_descriptor_tool_hash(), "Invalid descriptor Tool digest mismatch"
     if tool_script is not None:
         assert not native and recorded_tool == EXTERNAL_TOOL, "The report does not use an external standard-I/O Tool"
         assert report.get("toolSha256") == sha256(tool_script.read_bytes()), "Recorded Tool differs from the supplied script"
@@ -453,7 +469,7 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
         assert json.loads(verify_saved(source, demo, extension, bounded=True)) == core
         assert json.loads(verify_saved(competitor, demo, extension, bounded=True)) == edited
         inputs[extension] = (source, competitor)
-    matrix = case_matrix(native, preview, preview_apply, undo_conflict, capability_refusal)
+    matrix = case_matrix(native, preview, preview_apply, undo_conflict, capability_refusal, descriptor_rejection)
     for row, (extension, operation, mode, status) in zip(report["cases"], matrix, strict=True):
         assert (row["format"], row["operation"], row["case"]) == (extension, operation, mode)
         wire, outputs = case_files(extension, mode)
@@ -466,12 +482,14 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
             files = {name: read_artifact(directory / name) for name in (*wire, *outputs)}
             if sqlite_checkpoint and host == "adapter":
                 files[CHECKPOINT_FILE] = read_artifact(directory / CHECKPOINT_FILE)
-            if mode in CAPABILITY_TOOLS:
+            if mode in DISCOVERY_TOOLS:
                 assert {path.name for path in directory.iterdir()} == {"work" + extension, *files}, (
                     "An unnegotiated operation retained an unexpected file"
                 )
                 assert state == source, "An unnegotiated operation changed the project bytes"
                 verify_undo_depth(observation, mode)
+            if mode == INVALID_DESCRIPTOR:
+                assert observation.get("diagnostic") == INVALID_DESCRIPTOR_CODE, "Expected invalid descriptor diagnostic"
             assert observation["workingSha256"] == sha256(state)
             assert observation["files"] == {name: sha256(content) for name, content in files.items()}
             if CHECKPOINT_FILE in files:
@@ -492,6 +510,10 @@ def verify_evidence(report_path, root, core, edited, demo, require_preview=False
 
 def capability_tool_hashes():
     return {path.name: sha256(path.read_bytes()) for path in CAPABILITY_TOOLS.values()}
+
+
+def invalid_descriptor_tool_hash():
+    return sha256(DISCOVERY_TOOLS[INVALID_DESCRIPTOR].read_bytes())
 
 
 def load_fixture_inputs():
@@ -526,6 +548,8 @@ def main():
     parser.add_argument("--require-sqlite-checkpoint", action="store_true", help="Verify the portable reference adapter's saved SQLite rows")
     parser.add_argument("--require-capability-refusal", action="store_true",
                         help="Exercise standard-I/O Tools with no shared revision or no matching operation target")
+    parser.add_argument("--require-descriptor-rejection", action="store_true",
+                        help="Require rejection of an invalid Tool capability descriptor over standard I/O")
     parser.add_argument("--source-commit", help="Record a full Git SHA, or require the recorded commit and checker on replay")
     args = parser.parse_args()
     if not __debug__:
@@ -545,7 +569,8 @@ def main():
         parser.error("--adapter-script requires --host-adapter or --verify-evidence.")
     if args.require_sqlite_checkpoint and not args.verify_evidence and (not args.host_adapter or args.vst3 or not args.artifacts):
         parser.error("Live --require-sqlite-checkpoint needs a standard-I/O host adapter and --artifacts.")
-    if args.vst3 and (args.require_capability_refusal or args.stdio_tool is not None or args.tool_script):
+    if args.vst3 and (args.require_capability_refusal or args.require_descriptor_rejection
+                      or args.stdio_tool is not None or args.tool_script):
         parser.error("Standard-I/O Tool options cannot be used with --vst3.")
     if args.tool_script and args.stdio_tool is not None:
         parser.error("--tool-script and --stdio-tool are mutually exclusive.")
@@ -571,7 +596,8 @@ def main():
                                 args.require_preview, args.require_preview_apply, args.require_undo_conflict,
                                 args.require_sqlite_checkpoint, source_commit=args.source_commit, adapter_script=script,
                                 require_capability_refusal=args.require_capability_refusal, stdio_tool=args.stdio_tool,
-                                tool_script=tool_script, tool_interpreter=tool_interpreter)
+                                tool_script=tool_script, tool_interpreter=tool_interpreter,
+                                require_descriptor_rejection=args.require_descriptor_rejection)
         print(f"Verified retained artifacts for {count} paired cases")
         return
     rows = []
@@ -599,7 +625,7 @@ def main():
             input_identities[extension] = {"originalSha256": sha256(base), "competitorSha256": sha256(concurrent)}
             inputs[extension] = (base, concurrent)
         matrix = case_matrix(native, args.require_preview, args.require_preview_apply, args.require_undo_conflict,
-                             args.require_capability_refusal)
+                             args.require_capability_refusal, args.require_descriptor_rejection)
         for extension, operation, mode, status in matrix:
             base, concurrent = inputs[extension]
             rows.append(run_pair(root, base, concurrent, core, extension, operation, mode, status, native, adapter,
@@ -625,6 +651,8 @@ def main():
                 "sqliteCheckpointEvidence": args.require_sqlite_checkpoint,
                 **({"capabilityRefusalEvidence": True, "capabilityToolSha256": capability_tool_hashes()}
                    if args.require_capability_refusal else {}),
+                **({"descriptorRejectionEvidence": True, "invalidDescriptorToolSha256": invalid_descriptor_tool_hash()}
+                   if args.require_descriptor_rejection else {}),
                 "transport": "vst3" if native else "stdio",
                 "toolSha256": tool_sha256,
                 **({"stdioToolKind": stdio_tool} if args.stdio_tool is not None or tool_script is not None else {}),

@@ -1,4 +1,8 @@
 {
+  "不正なTool記述子は編集を始める前に拒否する": "在编辑前拒绝结构无效的工具描述符",
+  "JavaScriptとPythonの参照ホストで、リビジョン配列が不正なTool記述子を拒否するケースを追加した。編集要求を送らず、保存やUndoを変更せずに診断コードを返す。": "JavaScript 和 Python 参考宿主新增对修订版本字段无效的工具描述符的拒绝测试。宿主返回诊断，不发送编辑请求，也不更改存储或撤销状态。",
+  "Standard-I/O Editing Profile checks reject a structurally invalid Tool descriptor before editing standalone Core or OSTFP. Both reference hosts return the same structured diagnostic and preserve project bytes and Undo.": "Editing Profile 标准输入输出检查会在编辑独立 Core 或 OSTFP 前拒绝结构无效的描述符。两个参考宿主返回相同的结构化诊断，并保留项目字节和撤销状态。",
+  "Add --require-descriptor-rejection to verify that both hosts reject an invalid capability descriptor before sending an edit request. The fixture supplies a string where the revisions array belongs. A passing case reports SDK.INVALID_STRUCTURE, preserves the project bytes and Undo depth, and produces no request, proposal, preview or saved project.": "添加 --require-descriptor-rejection 可验证两个宿主都在发送编辑请求之前拒绝无效描述符。测试工具在本应返回修订版本数组的位置返回字符串。通过的用例返回 SDK.INVALID_STRUCTURE，保留项目字节和撤销深度，且不生成请求、提案、预览或保存的项目。",
   "異なるToolの編集結果を保存済み記録で比較する": "比较不同工具保存的编辑结果",
   "2つの標準入出力試験の保存済み記録を検証し、編集要求、提案、プレビュー、保存、再読込、Undoの結果を比較できるようにした。": "比较命令先验证两份标准输入输出记录，再比较请求、提案、预览、保存、重新打开和撤销结果。",
   "The Editing Profile comparer verifies two retained standard-I/O captures and compares their JSON requests, proposals, saved musical content and Undo observations across both reference hosts.": "Editing Profile 比较工具验证两份保留的标准输入输出记录，并比较两个参考宿主的 JSON 请求、提案、保存的音乐内容和撤销结果。",

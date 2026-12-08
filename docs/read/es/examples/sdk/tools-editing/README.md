@@ -1186,6 +1186,8 @@ Para comparar dos capturas de entrada y salida estándar, coloca cada report.jso
 python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND_CAPTURE
 ```
 
+Añade --require-descriptor-rejection para verificar que ambos anfitriones rechazan un descriptor inválido antes de pedir una edición. La herramienta de prueba devuelve una cadena en lugar de la lista de revisiones. El caso debe devolver SDK.INVALID_STRUCTURE, conservar los bytes del proyecto y Deshacer, y no generar solicitud, propuesta, vista previa ni proyecto guardado.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

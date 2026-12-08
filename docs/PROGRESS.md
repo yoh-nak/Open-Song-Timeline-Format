@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 不正なTool記述子は編集を始める前に拒否する
+
+JavaScriptとPythonの参照ホストで、リビジョン配列が不正なTool記述子を拒否するケースを追加した。編集要求を送らず、保存やUndoを変更せずに診断コードを返す。
+
 ## 異なるToolの編集結果を保存済み記録で比較する
 
 2つの標準入出力試験の保存済み記録を検証し、編集要求、提案、プレビュー、保存、再読込、Undoの結果を比較できるようにした。
