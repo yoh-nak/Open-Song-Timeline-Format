@@ -1,5 +1,6 @@
-"""Draft installer publication for an explicitly chosen local Tool root."""
+"""Draft installer publication and retirement for a chosen local Tool root."""
 
+from contextlib import contextmanager
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -51,15 +52,30 @@ def review_stage(root, tool_id, version, stage, target, *, max_members, max_byte
     if not VERSION.fullmatch(version):
         raise ValueError("expected a SemVer package version")
     folder = checked_stage(root, tool_id, stage)
+    return _review_package(folder, tool_id, version, target, max_members=max_members, max_bytes=max_bytes)
+
+
+def _review_package(folder, tool_id, version, target, *, max_members, max_bytes):
     descriptor = folder / MANIFEST
     if not regular_entry(descriptor, stat.S_ISREG):
-        raise ValueError("expected a regular staged Tool descriptor")
+        raise ValueError("expected a regular Tool descriptor")
     data, source = read_metadata(descriptor, tool_id, version)
     candidate = {
         "toolId": tool_id, "version": version, "descriptor": str(descriptor),
         "descriptorSha256": sha256(source).hexdigest(), **inspect_target(data, target, folder, regular_entry),
     }
     return identify_selected_tool(candidate, max_members=max_members, max_bytes=max_bytes)
+
+
+@contextmanager
+def _publication_lock(package):
+    lock = package / ".publish-lock"
+    with lock.open("xb"):
+        pass
+    try:
+        yield
+    finally:
+        lock.unlink()
 
 
 def publish_stage(root, tool_id, version, stage, target, reviewed, *, max_members, max_bytes):
@@ -70,10 +86,7 @@ def publish_stage(root, tool_id, version, stage, target, reviewed, *, max_member
     destination = folder.parent / version
     if destination.resolve().parent != folder.parent:
         raise ValueError("destination is outside the Tool directory")
-    lock = folder.parent / ".publish-lock"
-    with lock.open("xb"):
-        pass
-    try:
+    with _publication_lock(folder.parent):
         if os.path.lexists(destination):
             raise FileExistsError("Tool version is already present")
         observed = review_stage(root, tool_id, version, folder, target,
@@ -82,5 +95,31 @@ def publish_stage(root, tool_id, version, stage, target, reviewed, *, max_member
             raise ValueError("staged Tool differs from the reviewed package")
         folder.rename(destination)
         return destination
-    finally:
-        lock.unlink()
+
+
+def retire_version(root, tool_id, version, target, reviewed, *, max_members, max_bytes):
+    """Hide one reviewed version from discovery while retaining its package files."""
+    if not VERSION.fullmatch(version):
+        raise ValueError("expected a SemVer package version")
+    package = package_root(root, tool_id)
+    if not regular_entry(package, stat.S_ISDIR) or package.resolve(strict=True).name != tool_id:
+        raise ValueError("expected a local Tool directory")
+    with _publication_lock(package):
+        # Match the scanner's case-sensitive version name even on case-insensitive filesystems.
+        version_path = next((child for child in package.iterdir() if child.name == version), None)
+        if version_path is None:
+            raise FileNotFoundError("Tool version is not installed")
+        if not regular_entry(version_path, stat.S_ISDIR):
+            raise ValueError("expected an installed local Tool directory")
+        observed = _review_package(version_path, tool_id, version, target, max_members=max_members, max_bytes=max_bytes)
+        if observed != reviewed:
+            raise ValueError("installed Tool differs from the reviewed package")
+
+        retired = Path(mkdtemp(prefix=".retired-", dir=package))
+        destination = retired / version
+        try:
+            version_path.rename(destination)
+        except OSError:
+            retired.rmdir()
+            raise
+        return destination

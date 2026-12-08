@@ -1,4 +1,7 @@
 {
+  "The same fixture tests retirement of a reviewed, installed version. The installer uses the publication lock, checks the package identity again, and moves it under a hidden retirement directory in the same Tool folder. Discovery stops offering that version while its files remain available for later cleanup. An exact reference becomes unavailable, and a compatible range can select a remaining version. If the move fails, the installed version stays visible and the reference remains available for a later retry.": "同一测试也检查如何停用已经审核的安装版本。安装程序使用发布锁，再次核对包标识，并将包移动到同一工具目录下的隐藏停用目录。发现程序不再列出该版本，文件保留以供日后清理。固定版本引用变为不可用，兼容区间可选择其余版本。如果移动失败，原安装版本仍可发现，并可用现有引用稍后重试。",
+  "指定した版の内容を照合し、ファイルを保持したまま検出対象から外す。固定版を参照するプロジェクトでは利用不可として扱い、互換範囲を指定した場合は範囲内の別の版を解決できる。既存のプロジェクト参照や設定は保持する。": "核对指定版本的内容并保留文件，同时将其移出发现范围。固定引用将该版本视为不可用，兼容区间可解析为另外一个版本。项目引用和设置保持原样。",
+  "確認済みのOSTF Toolを検出対象から外す参考実装": "参考安装程序将已审核的 OSTF 工具移出发现范围",
   "compare local files with their recorded hashes without executing them. The live run checks the same files again before publishing the report. Archived reports still replay with these options omitted.": "将本地文件与登记的哈希进行比对，无需执行这些文件。实际运行在发布报告前也会再次检查同一批文件。省略这些参数时，仍可核验以前保存的报告。",
   "when an interpreter runs the adapter. The report records the script separately from the executable. On offline replay,": "用于由解释器运行适配器的情况。报告分别记录脚本和可执行文件。离线复核时，",
   "Project Syncの記録をアダプターとVST3の実ファイルに照合": "将 Project Sync 记录与适配器和 VST3 文件关联",

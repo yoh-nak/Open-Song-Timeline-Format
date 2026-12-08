@@ -1282,6 +1282,8 @@ Add --require-identical-copies to compare two identical installations against a 
 
 Run python examples/sdk/tools-editing/test_publish_staged_tool.py -v. The draft installer validates a package in a staging directory and checks its reviewed identity again before renaming it to the version directory in the same Tool folder. Scans skip staged packages. Cooperating installers use a publication lock. The tests cover changed content, an occupied version path, a busy lock and stages from another root. Native installer integration, recovery after an interrupted installer and durability after power loss remain open.
 
+The same fixture tests retirement of a reviewed, installed version. The installer uses the publication lock, checks the package identity again, and moves it under a hidden retirement directory in the same Tool folder. Discovery stops offering that version while its files remain available for later cleanup. An exact reference becomes unavailable, and a compatible range can select a remaining version. If the move fails, the installed version stays visible and the reference remains available for a later retry.
+
 ### Initialize a Tool over draft framed stdio
 
 Build the TypeScript SDK before running the two-host test.

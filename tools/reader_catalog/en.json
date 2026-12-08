@@ -1,4 +1,6 @@
 {
+  "指定した版の内容を照合し、ファイルを保持したまま検出対象から外す。固定版を参照するプロジェクトでは利用不可として扱い、互換範囲を指定した場合は範囲内の別の版を解決できる。既存のプロジェクト参照や設定は保持する。": "Check the selected version's content and remove it from discovery while retaining its files. A project pinned to the exact version treats it as unavailable, while a version range can resolve another compatible version. Existing project references and settings are preserved.",
+  "確認済みのOSTF Toolを検出対象から外す参考実装": "Reference installer removes a reviewed OSTF Tool from discovery",
   "Project Syncの記録をアダプターとVST3の実ファイルに照合": "Match Project Sync records to the adapter and VST3 files",
   "同期試験ではDAWアダプターの実行ファイルとスクリプト、VST3ローダーとToolのSHA-256を実行前後で比較する。保存済みの報告とOSTFPを再検証するときも、同じファイルを指定してハッシュを照合できる。": "The sync test compares SHA-256 fingerprints before and after running the DAW adapter executable, script, VST3 loader and Tool. When verifying the retained report and OSTFP files, the same files can be supplied to check their hashes again.",
   "OSTF Toolsの起動・編集記録をアダプターの実体と照合": "Match OSTF Tools startup and editing evidence to the actual adapter files",

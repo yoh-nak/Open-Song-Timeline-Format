@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2752
+[All entries](PROGRESS.md) · 2701–2753
+
+<a id="確認済みのostf-toolを検出対象から外す参考実装"></a>
+## Reference installer removes a reviewed OSTF Tool from discovery
+
+Check the selected version's content and remove it from discovery while retaining its files. A project pinned to the exact version treats it as unavailable, while a version range can resolve another compatible version. Existing project references and settings are preserved.
 
 <a id="project-syncの記録をアダプターとvst3の実ファイルに照合"></a>
 ## Match Project Sync records to the adapter and VST3 files

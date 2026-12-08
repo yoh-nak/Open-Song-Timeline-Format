@@ -1,4 +1,13 @@
 {
+  "toolsDiscoveryDraftInstalledVersionRetirement": {
+    "status": "draft-tool-version-retirement-verified-in-windows-fixtures",
+    "branch": "develop",
+    "baseCommit": "d9e94d1c5c5c032cd554888e75dc73d06030027e",
+    "source": ["examples/sdk/tools-editing/publish_staged_tool.py", "examples/sdk/tools-editing/test_publish_staged_tool.py"],
+    "verification": "Thirty Windows tests passed across installation, scan, selection, approval and root planning. One symbolic-link case skipped because of Windows account permissions. A reviewed version moved out of discovery with its bytes intact, its exact saved reference became unavailable and a range selected the remaining version. The test preserved the saved settings and refused changed package bytes. A simulated sharing error preserved the installed candidate.",
+    "pending": "Native installer integration and actual locked-file behavior in a third-party DAW remain unverified. The prior hosted run 48166426151 was queued. Formal release held.",
+    "next": "Check hosted installer tests and compare the retirement outcome with an independent DAW adapter when available."
+  },
   "toolsProjectSyncAdapterFingerprints": {
     "status": "project-sync-adapter-and-native-file-fingerprints-verified-on-windows",
     "branch": "develop",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2752
+[Todos los registros](PROGRESS.md) · 2701–2753
+
+<a id="確認済みのostf-toolを検出対象から外す参考実装"></a>
+## El instalador de referencia retira una herramienta OSTF revisada de la búsqueda
+
+Se comprueba el contenido de la versión seleccionada y se retira de la búsqueda conservando sus archivos. Si un proyecto exige la versión exacta, queda indisponible. Un intervalo puede resolver otra versión compatible. Se conservan las referencias y los ajustes del proyecto.
 
 <a id="project-syncの記録をアダプターとvst3の実ファイルに照合"></a>
 ## Vincular los registros de Project Sync con el adaptador y los archivos VST3

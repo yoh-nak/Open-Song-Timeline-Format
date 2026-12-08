@@ -1340,6 +1340,8 @@ Añada --require-identical-copies para comparar dos instalaciones idénticas con
 
 Ejecute python examples/sdk/tools-editing/test_publish_staged_tool.py -v. El instalador experimental valida el paquete en un directorio temporal y vuelve a comprobar su identidad antes de moverlo al directorio de versión de la misma carpeta de la herramienta. La búsqueda omite los paquetes en preparación. Los instaladores cooperantes usan un bloqueo de publicación. Las pruebas cubren cambios de contenido, una ruta de versión ocupada, un bloqueo activo y directorios temporales de otra raíz. Quedan pendientes la integración con instaladores nativos, la recuperación tras una interrupción y la persistencia tras un corte de energía.
 
+La misma prueba retira una versión instalada y revisada. El instalador usa el bloqueo de publicación, vuelve a comprobar la identidad y mueve el paquete a un directorio oculto dentro de la carpeta de la herramienta. La versión deja de aparecer en la búsqueda y los archivos quedan disponibles para limpiarlos después. Una referencia exacta queda sin resolver y un intervalo compatible puede elegir otra versión. Si falla el traslado, la versión sigue visible y se puede reintentar con la referencia existente.
+
 <a id="initialize-a-tool-over-draft-framed-stdio"></a>
 ### Inicializar una herramienta con el protocolo stdio en borrador
 

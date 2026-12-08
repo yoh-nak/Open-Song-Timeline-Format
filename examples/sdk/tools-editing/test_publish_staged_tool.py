@@ -4,13 +4,15 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from check_discovered_tool_approval import identify_selected_tool
-from publish_staged_tool import begin_stage, publish_stage, review_stage
+from publish_staged_tool import begin_stage, publish_stage, retire_version, review_stage
 from scan_discovery_layout import MANIFEST, scan_roots
 from test_discovered_tool_approval import BOUNDS
 from test_scan_discovery_layout import TARGET, TOOL, VELOCITY, entry
-from test_select_discovered_tool import install
+from select_discovered_tool import select_tool
+from test_select_discovered_tool import FEATURES, HOST, install, reference
 
 
 def populate_stage(root, version):
@@ -26,6 +28,49 @@ def populate_stage(root, version):
 
 
 class PublishStagedToolTests(unittest.TestCase):
+    def test_retire_hides_the_version_and_keeps_an_exact_saved_reference(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            install(root, "1.0.0")
+            stage, approved = populate_stage(root, "1.2.0")
+            installed = publish_stage(root, TOOL, "1.2.0", stage, TARGET, approved, **BOUNDS)
+            exact = reference({"exact": "1.2.0"})
+            before = scan_roots([root], target=TARGET)["candidates"]
+            self.assertEqual(select_tool(before, reference(), HOST, FEATURES)["candidate"]["version"], "1.2.0")
+            portable = root / "project-tool-reference.json"
+            portable.write_text(json.dumps(exact), encoding="utf-8")
+            saved = portable.read_bytes()
+            descriptor = (installed / MANIFEST).read_bytes()
+            retired = retire_version(root, TOOL, "1.2.0", TARGET, approved, **BOUNDS)
+            self.assertFalse(installed.exists())
+            self.assertTrue(retired.parent.name.startswith(".retired-"))
+            self.assertEqual((retired / MANIFEST).read_bytes(), descriptor)
+            self.assertEqual((retired / "bin/velocity-editor").read_bytes(), b"placeholder from reviewed distribution")
+            remaining = scan_roots([root], target=TARGET)
+            self.assertEqual([candidate["version"] for candidate in remaining["candidates"]], ["1.0.0"])
+            self.assertEqual(remaining["diagnostics"], [])
+            self.assertEqual(select_tool(remaining["candidates"], exact, HOST, FEATURES)["status"], "unavailable")
+            self.assertEqual(select_tool(remaining["candidates"], reference(), HOST, FEATURES)["candidate"]["version"], "1.0.0")
+            self.assertEqual(portable.read_bytes(), saved)
+
+    def test_retire_refuses_changed_or_in_use_package_without_hiding_it(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            stage, approved = populate_stage(root, "1.2.0")
+            installed = publish_stage(root, TOOL, "1.2.0", stage, TARGET, approved, **BOUNDS)
+            payload = installed / "bin/velocity-editor"
+            original = payload.read_bytes()
+            payload.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "differs from the reviewed package"):
+                retire_version(root, TOOL, "1.2.0", TARGET, approved, **BOUNDS)
+            payload.write_bytes(original)
+            with patch.object(Path, "rename", side_effect=PermissionError("Tool is in use")):
+                with self.assertRaisesRegex(PermissionError, "in use"):
+                    retire_version(root, TOOL, "1.2.0", TARGET, approved, **BOUNDS)
+            self.assertTrue(installed.exists())
+            self.assertEqual(list(installed.parent.glob(".retired-*")), [])
+            self.assertFalse((installed.parent / ".publish-lock").exists())
+
     def test_only_published_versions_are_visible_and_identity_is_unchanged(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()

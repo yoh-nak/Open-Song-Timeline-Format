@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 確認済みのOSTF Toolを検出対象から外す参考実装
+
+指定した版の内容を照合し、ファイルを保持したまま検出対象から外す。固定版を参照するプロジェクトでは利用不可として扱い、互換範囲を指定した場合は範囲内の別の版を解決できる。既存のプロジェクト参照や設定は保持する。
+
 ## Project Syncの記録をアダプターとVST3の実ファイルに照合
 
 同期試験ではDAWアダプターの実行ファイルとスクリプト、VST3ローダーとToolのSHA-256を実行前後で比較する。保存済みの報告とOSTFPを再検証するときも、同じファイルを指定してハッシュを照合できる。
