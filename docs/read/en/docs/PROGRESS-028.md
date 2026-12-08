@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2734
+[All entries](PROGRESS.md) · 2701–2735
+
+<a id="ostfpへのtool付随文書の追加を読み取り専用で照合"></a>
+## Verify an OSTFP Tool companion addition without modifying it
+
+The new check compares the source package, prepared companion proposal and composed package. It verifies that the Manifest only appends the proposed declaration, the companion bytes match the proposal and existing members are preserved.
 
 <a id="ostfpの草案tool付随文書とmanifest宣言を生成"></a>
 ## Prepare a draft OSTFP Tool companion and Manifest declaration

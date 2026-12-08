@@ -13,7 +13,7 @@ from zipfile import ZipFile
 from check import load_fixture_inputs, verify_saved
 from check_ostfp_reference import (
     PROPOSED_FAMILY, PROPOSED_PATH, SdkError, inspect_package_reference, plan_reference_title_write,
-    prepare_reference_member,
+    prepare_reference_member, verify_prepared_companion,
 )
 from check_reference_binding import inspect_reference_binding
 from test_reference_binding import companion_bytes
@@ -31,6 +31,42 @@ def fixture_payload(package):
 
 
 class PackageReferenceTests(unittest.TestCase):
+    def test_verify_composition_preserves_unrelated_members_and_manifest(self):
+        _, _, package = load_fixture_inputs()
+        _, instances = fixture_payload(package)
+        unrelated = {"id": "session-metadata", "path": "fixtures/session.json", "family": "org.example.session"}
+        source = package_with_fixture_document(package, b'{"session":1}', descriptor_updates=unrelated)
+        prepared = prepare_reference_member(source, instances)
+        member = prepared["memberUtf8"].encode("utf-8")
+        declaration = prepared["declaration"]
+        staged = package_with_fixture_document(source, member, descriptor_updates=declaration)
+        expected = {"status": "draft-companion-composition-verified", "sourceSha256": sha256(source).hexdigest(),
+                    "composedSha256": sha256(staged).hexdigest(), "path": declaration["path"],
+                    "sha256": declaration["sha256"]}
+        self.assertEqual(verify_prepared_companion(source, prepared, staged), expected)
+        with self.assertRaisesRegex(ValueError, "does not match the source"):
+            verify_prepared_companion(package, prepared, staged)
+        with self.assertRaisesRegex(ValueError, "does not match its declaration"):
+            verify_prepared_companion(source, prepared | {"memberUtf8": prepared["memberUtf8"] + "\n"}, staged)
+        with self.assertRaisesRegex(ValueError, "Manifest differs"):
+            changed = package_with_fixture_document(package, b'{"session":2}', descriptor_updates=unrelated)
+            verify_prepared_companion(source, prepared, package_with_fixture_document(
+                changed, member, descriptor_updates=declaration,
+            ))
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            original, proposal, composed = (root / name for name in ("source.ostfp", "proposal.json", "composed.ostfp"))
+            original.write_bytes(source)
+            proposal.write_text(json.dumps(prepared), encoding="utf-8")
+            composed.write_bytes(staged)
+            report = subprocess.check_output(
+                [sys.executable, Path(__file__).with_name("check_ostfp_reference.py"),
+                 original, "--verify-companion", proposal, composed],
+                timeout=20,
+            )
+            self.assertEqual(json.loads(report), expected)
+            self.assertEqual((original.read_bytes(), composed.read_bytes()), (source, staged))
+
     def test_prepare_companion_pins_the_project_and_exact_member_bytes(self):
         _, _, package = load_fixture_inputs()
         _, instances = fixture_payload(package)

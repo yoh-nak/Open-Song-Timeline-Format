@@ -1403,6 +1403,8 @@ JavaScript 参考宿主在启动已选中的工具候选项之前重新检查 ed
 
 运行 python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-companion INSTANCES_JSON，可从已保存工具引用数组准备包成员及其可选 metadata 声明。命令返回精确的 memberUtf8 字符串、声明和输入包的 sourceSha256。校验摘要时将成员字符串按 UTF-8 编码，并将提案绑定到该输入包。已存在的引用文档、被占用的路径和重复实例 ID 都会被拒绝。命令保留原 OSTFP。
 
+运行 python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-companion PROPOSAL_JSON COMPOSED_OSTFP，将准备好的成员与单独组装的软件包对比。检查要求输入包精确匹配、声明与成员字节符合提案，并且 Manifest 以外的原有成员内容不变。Manifest 唯一的变更是追加该声明。两个软件包均以只读方式检查。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

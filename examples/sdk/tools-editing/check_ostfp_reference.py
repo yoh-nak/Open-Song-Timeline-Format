@@ -105,6 +105,39 @@ def prepare_reference_member(source, instances):
     }
 
 
+def verify_prepared_companion(source, proposed, composed):
+    """Check that the composed project adds only the prepared draft companion."""
+    if not isinstance(proposed, dict) or proposed.get("sourceSha256") != sha256(source).hexdigest():
+        raise ValueError("draft companion proposal does not match the source package")
+    member = proposed.get("memberUtf8")
+    if not isinstance(member, str):
+        raise ValueError("expected exact UTF-8 companion text in the proposal")
+    body = json.loads(member, object_pairs_hook=unique_object, parse_constant=reject_constant)
+    if not isinstance(body, dict) or proposed != prepare_reference_member(source, body.get("instances")):
+        raise ValueError("draft companion proposal does not match its declaration and member")
+    original, manifest = open_reference_package(source)
+    result, proposed_manifest = open_reference_package(composed)
+    declaration = proposed["declaration"]
+    path = declaration["path"]
+    expected = manifest | {"documents": [*manifest["documents"], declaration]}
+    if proposed_manifest != expected:
+        raise ValueError("composed Manifest differs from the proposed addition")
+    if set(result.member_paths) != set(original.member_paths) | {path}:
+        raise ValueError("composed package has unexpected member paths")
+    if result.read_member(path).copy_bytes() != member.encode("utf-8"):
+        raise ValueError("composed companion bytes differ from the proposal")
+    for name in original.member_paths:
+        if name != "manifest.json" and original.read_member(name).copy_bytes() != result.read_member(name).copy_bytes():
+            raise ValueError(f"existing member changed: {name}")
+    return {
+        "status": "draft-companion-composition-verified",
+        "sourceSha256": proposed["sourceSha256"],
+        "composedSha256": sha256(composed).hexdigest(),
+        "path": path,
+        "sha256": declaration["sha256"],
+    }
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
@@ -112,6 +145,8 @@ def main():
     mode.add_argument("--plan-title-write", action="store_true", help="Check the proposed companion preconditions only")
     mode.add_argument("--prepare-companion", type=Path, metavar="INSTANCES_JSON",
                       help="Prepare one draft member from a JSON array of saved Tool references")
+    mode.add_argument("--verify-companion", type=Path, nargs=2, metavar=("PROPOSAL_JSON", "COMPOSED_OSTFP"),
+                      help="Check a composed test package against this source and a prepared member")
     args = parser.parse_args()
     try:
         source = args.project.read_bytes()
@@ -119,6 +154,11 @@ def main():
             instances = json.loads(args.prepare_companion.read_text(encoding="utf-8"),
                                    object_pairs_hook=unique_object, parse_constant=reject_constant)
             result = prepare_reference_member(source, instances)
+        elif args.verify_companion:
+            proposal, composed = args.verify_companion
+            proposed = json.loads(proposal.read_text(encoding="utf-8"),
+                                  object_pairs_hook=unique_object, parse_constant=reject_constant)
+            result = verify_prepared_companion(source, proposed, composed.read_bytes())
         else:
             inspect = plan_reference_title_write if args.plan_title_write else inspect_package_reference
             result = inspect(source)

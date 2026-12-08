@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPへのTool付随文書の追加を読み取り専用で照合
+
+元のパッケージ、付随文書の提案、追加後のパッケージを照合する手順を追加した。Manifestには提案した宣言だけが追加され、付随文書のバイトが提案と一致し、既存メンバーが保持されることを検査する。
+
 ## OSTFPの草案Tool付随文書とManifest宣言を生成
 
 既存パッケージと保存済み参照の一覧から、プロジェクトIDを付けた付随文書と任意のmetadata宣言を生成できるようにした。宣言のダイジェストは生成したJSONのUTF-8バイトと一致し、元のパッケージのSHA-256も記録する。

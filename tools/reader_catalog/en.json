@@ -1,4 +1,6 @@
 {
+  "OSTFPへのTool付随文書の追加を読み取り専用で照合": "Verify an OSTFP Tool companion addition without modifying it",
+  "元のパッケージ、付随文書の提案、追加後のパッケージを照合する手順を追加した。Manifestには提案した宣言だけが追加され、付随文書のバイトが提案と一致し、既存メンバーが保持されることを検査する。": "The new check compares the source package, prepared companion proposal and composed package. It verifies that the Manifest only appends the proposed declaration, the companion bytes match the proposal and existing members are preserved.",
   "OSTFPの草案Tool付随文書とManifest宣言を生成": "Prepare a draft OSTFP Tool companion and Manifest declaration",
   "既存パッケージと保存済み参照の一覧から、プロジェクトIDを付けた付随文書と任意のmetadata宣言を生成できるようにした。宣言のダイジェストは生成したJSONのUTF-8バイトと一致し、元のパッケージのSHA-256も記録する。": "An existing package and a list of saved references can now produce a companion with the project ID and an optional metadata declaration. The declaration digest matches the generated UTF-8 JSON bytes, and the preview records the source package SHA-256.",
   "OSTFPのTool参照を保持した曲名編集の条件を比較": "Compare title-edit conditions for preserving an OSTFP Tool reference",

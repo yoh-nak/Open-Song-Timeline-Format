@@ -1403,6 +1403,8 @@ python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-title-
 
 python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-companion INSTANCES_JSON を実行すると、保存済みTool参照の配列からメンバーと任意のmetadata宣言を準備できます。出力はメンバーの文字列 memberUtf8、その宣言、入力パッケージの sourceSha256 です。ダイジェストはメンバー文字列をUTF-8として検証し、提案はその入力パッケージに結び付けます。既存の参照文書、使用中のパス、重複するインスタンスIDは拒否します。OSTFPの内容はそのままです。
 
+python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-companion PROPOSAL_JSON COMPOSED_OSTFP を実行すると、準備したメンバーと別に組み立てたパッケージを照合できます。元のパッケージと提案した宣言・メンバーのバイトが一致し、Manifest以外の既存メンバーの内容が保持されることを確認します。Manifestの差分は宣言を末尾に追加した分だけです。両パッケージは読み取り専用で開きます。
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

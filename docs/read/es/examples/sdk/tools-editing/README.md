@@ -1403,6 +1403,8 @@ Ejecute python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --pla
 
 Ejecute python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-companion INSTANCES_JSON para preparar un miembro y su declaración de metadatos opcional a partir de una matriz de referencias guardadas. El comando devuelve la cadena exacta memberUtf8, su declaración y sourceSha256 del paquete de entrada. Codifique la cadena del miembro en UTF-8 para comprobar el resumen y mantenga la propuesta vinculada a ese paquete de entrada. Se rechazan documentos de referencia ya declarados, rutas ocupadas e IDs de instancia duplicados. El comando deja intacto el OSTFP.
 
+Ejecute python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-companion PROPOSAL_JSON COMPOSED_OSTFP para comparar el miembro preparado con un paquete compuesto por separado. La comprobación requiere el paquete de entrada exacto, la declaración y los bytes propuestos, y el contenido intacto de los miembros existentes fuera de Manifest. El único cambio en Manifest debe ser añadir esa declaración al final. Ambos paquetes se abren solo para lectura.
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2734
+[Todos los registros](PROGRESS.md) · 2701–2735
+
+<a id="ostfpへのtool付随文書の追加を読み取り専用で照合"></a>
+## Verificar la adición de un documento complementario de OSTFP sin modificarlo
+
+La nueva comprobación compara el paquete de origen, la propuesta del documento complementario y el paquete compuesto. Verifica que Manifest solo añada la declaración propuesta, que los bytes del documento coincidan con la propuesta y que se conserven los miembros existentes.
 
 <a id="ostfpの草案tool付随文書とmanifest宣言を生成"></a>
 ## Preparar el documento complementario provisional de Tool y la declaración de Manifest para OSTFP

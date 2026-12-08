@@ -1341,6 +1341,8 @@ Run python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --plan-ti
 
 Run python examples/sdk/tools-editing/check_ostfp_reference.py PROJECT --prepare-companion INSTANCES_JSON to prepare a member and its optional metadata declaration from an array of saved Tool references. The command returns the exact memberUtf8 string, its declaration and the input package's sourceSha256. Use the member string as UTF-8 when checking the digest. Keep the proposal bound to that input package. Existing reference documents, occupied paths and duplicate instance IDs are rejected. The command leaves the OSTFP untouched.
 
+Run python examples/sdk/tools-editing/check_ostfp_reference.py SOURCE_OSTFP --verify-companion PROPOSAL_JSON COMPOSED_OSTFP to compare a prepared member with a separately composed package. The check requires the exact input package, the proposed declaration and member bytes, and unchanged existing member contents outside Manifest. The Manifest must differ only by appending that declaration. Both packages are read only.
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.
