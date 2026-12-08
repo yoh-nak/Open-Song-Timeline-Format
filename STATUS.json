@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchReopen": {
+    "status": "saved-native-mix-reopened-in-fresh-mcp-host-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "a60fec3a28b5ea9123b3693b20c7a7183de02f89",
+    "source": ["examples/sdk/tools-editing/saved_global_mix.py", "examples/sdk/tools-editing/check_global_mix_batch_reopen.py", ".github/workflows/sdk-distribution.yml"],
+    "verification": "Two fresh MCP subprocess hosts shared one SQLite checkpoint. The second restored VST3 and CLAP before subscribing to Project Sync, started at live revision 1 with new subscriptions, refused the old project proposal and retained no prior receipt or Undo. A simulated second-device startup failure rolled back both and prevented the session from opening. A new Apply advanced durable storage from revision 2 to 3; Undo restored the reopened archive exactly at revision 4. The native save/reload checks and 25 existing unit tests passed.",
+    "pending": "The saved reference does not persist batch Undo or external receipts across host sessions. Supersession during multi-device reload, AU, independent DAW integration and formal release remain open.",
+    "next": "Exercise a competing SQLite writer during multi-device reload and verify native and Project Sync rollback. Then start the effect-chain capability and operation discovery milestone from the Global Mix coverage plan."
+  },
   "toolsGlobalMixBatchSavedMcpCancellation": {
     "status": "saved-batch-mcp-cancellation-before-and-after-commit-verified-on-windows",
     "branch": "develop",

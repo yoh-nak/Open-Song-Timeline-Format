@@ -1582,3 +1582,5 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 在受信任的主机控制路径上，reconcile_saved_checkpoint 重新载入刚保存的下一版本并清除上一次批量 Undo。主机验证两台设备恢复后的状态，并重新核对检查点标识，随后推进实时修订。设备恢复失败时，撤销已尝试的修改。如果回滚不完整，主机将关闭会话。重新载入成功时发布一个 Project Sync 修订号。若发布仍待处理，主机在接受下一次编辑前用 flush_project_sync 重试。已保存批次的测试使用两个权限范围独立的 Project Sync 读取端验证此流程。
 
 运行 python examples/sdk/tools-editing/check_global_mix_mcp_cancellation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE，通过独立的 MCP 客户端取消带保存的 Apply 和 Undo。在 SQLite 提交前取消会恢复两台设备的实时状态，保留上一归档，且不产生回执。提交后取消时，新归档仍然有效，原连接可查询回执或重试，而不会再次写入。
+
+在公布目录或订阅 Project Sync 前调用 SavedGlobalMix.reopen。为新建的 ReferencePluginSession 使用新的项目实例 ID，并保留原有的 SQLite 命名空间。打开会话前，两台原生设备必须从同一个已保存检查点恢复。运行 python examples/sdk/tools-editing/check_global_mix_batch_reopen.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE 可验证全新 MCP 主机恢复状态、创建新订阅，并拒绝旧会话的提案。批量回执与 Undo 属于当前会话。重新打开后的 Apply 和 Undo 以已保存的包为基准。

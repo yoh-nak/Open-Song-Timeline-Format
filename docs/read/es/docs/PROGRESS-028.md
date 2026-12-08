@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2777
+[Todos los registros](PROGRESS.md) · 2701–2778
+
+<a id="再起動したmcpホストで保存済みの一括変更を復元"></a>
+## Restaurar cambios por lotes en un host MCP reiniciado
+
+Otro proceso MCP restauró VST3 y CLAP desde OSTFP antes de iniciar nuevas suscripciones de Project Sync. Rechazó la propuesta anterior y no conservó los recibos ni Undo de esa sesión. El nuevo lote y su Undo se reflejaron en el archivo guardado.
 
 <a id="保存前後のmcpキャンセルを一括applyとundoで検証"></a>
 ## Verificar la cancelación por MCP antes y después de guardar Apply y Undo por lotes

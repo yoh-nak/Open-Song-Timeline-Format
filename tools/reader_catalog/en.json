@@ -1,4 +1,6 @@
 {
+  "再起動したMCPホストで保存済みの一括変更を復元": "Restore saved batch changes in a restarted MCP host",
+  "別プロセスのMCPホストがOSTFPからVST3とCLAPを復元してから、新しいProject Sync接続を開始した。以前のセッションの編集案、確定結果、Undoは引き継がず、再起動後の一括編集とUndoが保存先に正しく反映されることを確認した。": "A separate MCP host process restored VST3 and CLAP from OSTFP before starting new Project Sync subscriptions. It rejected the previous session's proposal and retained no prior receipt or Undo. A fresh batch and its Undo were reflected in the saved archive.",
   "保存前のキャンセルではVST3とCLAPを直前の状態に戻し、OSTFPと改訂を維持した。保存後のキャンセルでは、元の接続から確定結果を照会できた。ApplyもUndoも再送による二重書き込みは発生しなかった。": "Cancellation before commit restored VST3 and CLAP to their prior states and preserved the OSTFP and revision. After commit, the originating connection could look up the receipt. Neither Apply nor Undo repeated a write on retry.",
   "保存前後のMCPキャンセルを一括ApplyとUndoで検証": "Verify MCP cancellation before and after saving batch Apply and Undo",
   "保存済みの次の改訂を両機器へ再読込": "Reload both devices from the next saved revision",

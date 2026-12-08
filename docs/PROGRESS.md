@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再起動したMCPホストで保存済みの一括変更を復元
+
+別プロセスのMCPホストがOSTFPからVST3とCLAPを復元してから、新しいProject Sync接続を開始した。以前のセッションの編集案、確定結果、Undoは引き継がず、再起動後の一括編集とUndoが保存先に正しく反映されることを確認した。
+
 ## 保存前後のMCPキャンセルを一括ApplyとUndoで検証
 
 保存前のキャンセルではVST3とCLAPを直前の状態に戻し、OSTFPと改訂を維持した。保存後のキャンセルでは、元の接続から確定結果を照会できた。ApplyもUndoも再送による二重書き込みは発生しなかった。

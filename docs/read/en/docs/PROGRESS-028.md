@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2777
+[All entries](PROGRESS.md) · 2701–2778
+
+<a id="再起動したmcpホストで保存済みの一括変更を復元"></a>
+## Restore saved batch changes in a restarted MCP host
+
+A separate MCP host process restored VST3 and CLAP from OSTFP before starting new Project Sync subscriptions. It rejected the previous session's proposal and retained no prior receipt or Undo. A fresh batch and its Undo were reflected in the saved archive.
 
 <a id="保存前後のmcpキャンセルを一括applyとundoで検証"></a>
 ## Verify MCP cancellation before and after saving batch Apply and Undo

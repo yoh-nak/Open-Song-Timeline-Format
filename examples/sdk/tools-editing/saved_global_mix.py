@@ -24,6 +24,15 @@ class SavedGlobalMix:
         self._revision = 1
         self._before_apply = None
 
+    @classmethod
+    def reopen(cls, store, project, devices, bindings):
+        """Restore the latest checkpoint before exposing a new reference session."""
+        mix = cls(store, project, devices, bindings)
+        result = mix._restore_checkpoint(mix._checkpoint)
+        if result["status"] != "reconciled":
+            raise RuntimeError(f"Cannot open saved Global Mix: {result}")
+        return mix
+
     def _read_bound_states(self, source):
         try:
             return read_bound_states(source.copy_bytes(), self._bindings)
@@ -80,13 +89,8 @@ class SavedGlobalMix:
                 return {"status": "unchanged", "revision": revision}
             if checkpoint.revision != str(int(current.revision) + 1):
                 return {"status": "reopen-required", "sessionClosed": True}
-            states = self._read_bound_states(checkpoint.bytes)
-            if any((states[key].format, states[key].plugin_id) != (device.format, device.plugin_id)
-                   for key, device in self._devices.items()):
-                return {"status": "unsupported"}
-            result = restore_mix_checkpoint(self._devices, {key: state.data for key, state in states.items()},
-                                            lambda: self._checkpoint_is_current(checkpoint))
-        except (OSError, SqliteError, MixBatchSaveFailure, SdkError):
+            result = self._restore_checkpoint(checkpoint)
+        except (OSError, SqliteError, SdkError):
             return {"status": "reload-failed"}
         if result["status"] == "rollback-incomplete":
             return {**result, "sessionClosed": True}
@@ -96,6 +100,17 @@ class SavedGlobalMix:
         self._before_apply = None
         self._revision += 1
         return {"status": "reconciled", "revision": self._revision}
+
+    def _restore_checkpoint(self, checkpoint):
+        try:
+            states = self._read_bound_states(checkpoint.bytes)
+            if any((states[key].format, states[key].plugin_id) != (device.format, device.plugin_id)
+                   for key, device in self._devices.items()):
+                return {"status": "unsupported"}
+            return restore_mix_checkpoint(self._devices, {key: state.data for key, state in states.items()},
+                                          lambda: self._checkpoint_is_current(checkpoint))
+        except (OSError, SqliteError, MixBatchSaveFailure, SdkError):
+            return {"status": "reload-failed"}
 
     def _checkpoint_is_current(self, checkpoint):
         current = self._store.read(self._project)
