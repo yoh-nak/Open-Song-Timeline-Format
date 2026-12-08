@@ -44,7 +44,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 
 | 分野 / Topic | API |
 |---|---|
-| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 34 |
+| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 35 |
 | [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) | 30 |
 | [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) | 13 |
 | [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 60 |
@@ -515,6 +515,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [parseDraftToolParameterCatalog](tools.md#parsedrafttoolparametercatalog) | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 |
 | [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
+| [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 |
 | [ProjectSyncClient](tools.md#projectsyncclient) | Toolの裏側のビューを更新しながら遅延した応答を破棄したい | 最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。 |
 | [ProjectSyncHost](tools.md#projectsynchost) | 同じ曲を開いている複数のToolへ確定済みの編集を知らせたい | 購読ごとに許可されたビューを提供し、最新の改訂を知らせる。編集やUndoが確定したときにホストから発行する。 |
 | [readDraftScaleContext](tools.md#readdraftscalecontext) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
@@ -756,6 +757,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
+| [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |

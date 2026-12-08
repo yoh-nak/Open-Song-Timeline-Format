@@ -1,4 +1,13 @@
 {
+  "toolsGlobalMixBatchTypeScript": {
+    "status": "typescript-and-python-batch-preview-parity-verified",
+    "branch": "develop",
+    "baseCommit": "9bb9e7596a16e99df64e1ec489b5c767ec54bcfb",
+    "source": ["sdk/typescript/src/tool-global-batch.ts", "sdk/typescript/tests/tool-global-batch.test.mjs", "sdk/python/src/ostf_sdk/_tool_global_batch.py", "sdk/python/tests/test_tool_global_batch.py", "sdk/fixtures/tool-global-batch-preview.json"],
+    "verification": "Windows passed TypeScript build, 51 focused TypeScript tests, 22 Python tool tests and ten inventory/pipe tests. Both SDKs evaluated the same 19 cases, covering a valid batch, no-ops, unit and range errors, stale project or catalogs, missing grants, invalid envelopes, duplicate targets and size bounds. The TypeScript SDK and running Python reference pipe host produced identical two-target preview replies and an unchanged inventory. Public API index regeneration and consistency check passed.",
+    "pending": "Batch Apply, Undo, rollback and independent DAW transaction verification remain pending. Formal release held.",
+    "next": "Implement a staged reference host batch Apply transaction with exact per-device pre-state restoration, one published revision and one confirmed Undo."
+  },
   "toolsGlobalMixBatchPreview": {
     "status": "python-and-reference-transports-read-only-batch-preview-verified",
     "branch": "develop",

@@ -52,7 +52,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 
 | Tema | API |
 |---|---|
-| [Descubrir herramientas y proponer ediciones](tools.md) | 34 |
+| [Descubrir herramientas y proponer ediciones](tools.md) | 35 |
 | [Intercambiar cambios y guardar transacciones](exchange.md) | 30 |
 | [Inspeccionar y reanudar sesiones](sessions.md) | 13 |
 | [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 60 |
@@ -528,6 +528,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [parseDraftToolParameterCatalog](tools.md#parsedrafttoolparametercatalog) | Muestra los ajustes autorizados del plug-in con sus tipos y unidades. | Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición. |
 | [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
 | [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) | Revisar los cambios de varios dispositivos antes de confirmarlos | Coteja las revisiones y los valores y muestra la decisión por destino y por lote. |
 | [ProjectSyncClient](tools.md#projectsyncclient) | Para actualizar la vista de la parte trasera de la herramienta, desea eliminar las respuestas retrasadas. | Sólo se puede utilizar una vista completa que coincide con las últimas notificaciones y suscripciones, para desactivar la vista en el momento del corte. |
 | [ProjectSyncHost](tools.md#projectsynchost) | Quiero informarle de la edición confirmada a varias herramientas que abren la misma canción. | Ofrece una vista permitida para cada suscripción y le informa de las últimas modificaciones. La edición y el lanzamiento de los huéspedes cuando se confirme que Undo. |
 | [readDraftScaleContext](tools.md#readdraftscalecontext) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
@@ -773,6 +774,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | Revisa un cambio de título antes de confirmarlo. | Compara los identificadores antes y después del cambio. En un paquete, comprueba también el efecto sobre los documentos relacionados. |
+| [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) | Revisar los cambios de varios dispositivos antes de confirmarlos | Coteja las revisiones y los valores y muestra la decisión por destino y por lote. |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |

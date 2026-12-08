@@ -10,6 +10,7 @@
 |---|---|---|
 | [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+| [DraftGlobalMixBatchPreview](#draftglobalmixbatchpreview) | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 |
 | [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
 | [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 |
@@ -44,6 +45,7 @@
 | [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [parseDraftVelocityChanges](#parsedraftvelocitychanges) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
 | [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+| [previewDraftGlobalMixBatch](#previewdraftglobalmixbatch) | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 |
 | [ProjectSyncClient](#projectsyncclient) | Toolの裏側のビューを更新しながら遅延した応答を破棄したい | 最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。 |
 | [ProjectSyncHost](#projectsynchost) | 同じ曲を開いている複数のToolへ確定済みの編集を知らせたい | 購読ごとに許可されたビューを提供し、最新の改訂を知らせる。編集やUndoが確定したときにホストから発行する。 |
 | [ProjectSyncSnapshot](#projectsyncsnapshot) | 表示範囲外の和声などを同じ改訂で読み直したい | 購読IDと改訂に結び付いた読み取り専用のビューを得る。 |
@@ -112,6 +114,24 @@ DraftClipVelocityEdit
 
 [宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L25)
 
+## DraftGlobalMixBatchPreview
+
+**使う場面 / When to use**　複数機器に対する変更案を確定前に確かめたい。
+
+**得られるもの / Outcome**　改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Read-only decision for one mix batch plus the individual target results.
+
+~~~typescript
+type DraftGlobalMixBatchPreview = { readonly status: "checked" | "unchanged" | "rejected"; readonly projectRevision: number; readonly targets: readonly TargetPreview[] } | { readonly status: "invalid-proposal" | "wrong-target" | "stale" }
+~~~
+
+**この型を使う操作 / Used by** [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch)
+
+[宣言 / Source](../../../sdk/typescript/src/tool-global-batch.ts#L19)
+
 ## DraftGlobalMixInventory
 
 **使う場面 / When to use**　ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい。
@@ -136,7 +156,7 @@ DraftGlobalMixInventory
 | `tracks: readonly Track[]` | — |
 | `routingGraph: { readonly connections: readonly Connection[]; readonly externalEndpoints?: readonly ExternalEndpoint[] }` | — |
 
-**この型を使う操作 / Used by** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) · [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+**この型を使う操作 / Used by** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) · [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) · [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
 
 [宣言 / Source](../../../sdk/typescript/src/tool-global-inventory.ts#L46) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory)
 
@@ -742,7 +762,7 @@ parseDraftGlobalMixInventory(source: Uint8Array): DraftGlobalMixInventory
 
 **戻り値 / Returns** `DraftGlobalMixInventory`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L7)
+[宣言 / Source](../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-global-mix-inventory) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-global-batch.test.mjs#L9)
 
 ## parseDraftNoteSplits
 
@@ -883,6 +903,26 @@ planDraftVelocityClipEdits(candidates: ReturnType<typeof resolveDraftVelocityOwn
 **戻り値 / Returns** `readonly DraftClipVelocityEdit[]`
 
 [宣言 / Source](../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
+
+## previewDraftGlobalMixBatch
+
+**使う場面 / When to use**　複数機器に対する変更案を確定前に確かめたい。
+
+**得られるもの / Outcome**　改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Check all named parameters against current catalog values and grants before batch review.
+
+~~~typescript
+previewDraftGlobalMixBatch(inventory: DraftGlobalMixInventory, request: ToolProposalRequest): DraftGlobalMixBatchPreview
+~~~
+
+**呼び出し方 / Call** `previewDraftGlobalMixBatch(inventory, request)`
+
+**戻り値 / Returns** `DraftGlobalMixBatchPreview`
+
+[宣言 / Source](../../../sdk/typescript/src/tool-global-batch.ts#L65) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#preview-global-mix-batch-changes) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-global-batch.test.mjs#L31)
 
 ## ProjectSyncClient
 
@@ -1141,7 +1181,7 @@ selectDraftGlobalMixParameters(inventory: DraftGlobalMixInventory, query: DraftG
 
 **戻り値 / Returns** `DraftGlobalMixParameterSelection`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
+[宣言 / Source](../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し / Example](../../../sdk/typescript/tests/tool-global-batch.test.mjs#L12)
 
 ## stageDraftNoteSplits
 
@@ -1249,7 +1289,7 @@ ToolProposalRequest
 | `target: string` | — |
 | `input: unknown` | — |
 
-**この型を使う操作 / Used by** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
+**この型を使う操作 / Used by** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) · [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch)
 
 [宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L17)
 

@@ -1845,11 +1845,11 @@ const selection = selectDraftGlobalMixParameters(inventory, {
 <a id="preview-global-mix-batch-changes"></a>
 ## Global Mixの一括変更をプレビューする
 
-Python APIのpreview_draft_global_mix_batchは、revision 1、operationがset-global-mix-parameters、targetがglobal-mixの復号済み提案を検証します。プロジェクトIDと改訂、理由、任意の根拠文字列、1〜256件の変更を渡します。各変更は対象のトラック、インスタンス、形式、プラグイン、パラメーターとカタログ改訂を明示し、変更前後の値を含みます。数値にはパラメーターが公開する単位を使います。同一インスタンス・パラメーターの重複は拒否します。
+TypeScriptではpreviewDraftGlobalMixBatch、Pythonではpreview_draft_global_mix_batchを使い、revision 1、operationがset-global-mix-parameters、targetがglobal-mixの復号済み提案を検証します。プロジェクトIDと改訂、理由、任意の根拠文字列、1〜256件の変更を渡します。各変更はトラック、インスタンス、形式、プラグイン、パラメーター、カタログ改訂、変更前後の値を指定します。数値にはパラメーターの公開単位を使います。同じインスタンスとパラメーターの組を重複して指定すると拒否します。
 
 全体の判定と対象別の判定を要求順に返します。全体が拒否された場合も、検証を通過した対象に加えて、権限不足、改訂の不一致、値や単位の不適合があった対象を確認できます。失敗した対象の変更前後の値は省略します。ホストは現在の許可済み一覧を使い、プレビューでは値やUndo履歴を書き換えません。検証を通った応答は今後のApplyに先立つ確認に使えます。
 
-[Pythonでの一括処理の例](../../../../sdk/python/tests/test_tool_global_batch.py) · [参考実装の接続方法](../examples/sdk/tools-editing/README.md#preview-a-global-mix-batch)
+[TypeScriptでの一括処理の例](../../../../sdk/typescript/tests/tool-global-batch.test.mjs) · [Pythonでの一括処理の例](../../../../sdk/python/tests/test_tool_global_batch.py) · [参考実装の接続方法](../examples/sdk/tools-editing/README.md#preview-a-global-mix-batch)
 
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## 型付きプラグインパラメーターの提案を検証する

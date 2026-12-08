@@ -48,6 +48,7 @@
 | `DraftEvidenceInput` | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 | [native-evidence.ts](typescript/src/native-evidence.ts#L7) |
 | `DraftGenerationArtifacts` | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 | [native-generation.ts](typescript/src/native-generation.ts#L109) |
 | `DraftGenerationInput` | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 | [native-generation.ts](typescript/src/native-generation.ts#L11) |
+| `DraftGlobalMixBatchPreview` | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 | [tool-global-batch.ts](typescript/src/tool-global-batch.ts#L19) |
 | `DraftGlobalMixInventory` | ホストから受け取ったミックス一覧で、トラックと機器のつながりを確認したい | 一覧のID、経路、個別カタログが同じプロジェクト改訂で整合するか検証できる。 | [tool-global-inventory.ts](typescript/src/tool-global-inventory.ts#L46) |
 | `DraftGlobalMixParameterQuery` | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 | [tool-global-inventory.ts](typescript/src/tool-global-inventory.ts#L211) |
 | `DraftGlobalMixParameterSelection` | ミックス一覧からトラックやパラメーターの条件で編集候補を絞り込みたい | 条件に一致する対象のIDとプロジェクト・カタログの改訂を取得できる。 | [tool-global-inventory.ts](typescript/src/tool-global-inventory.ts#L230) |
@@ -351,6 +352,7 @@
 | `previewCoreSubtitleEdit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [core.ts](typescript/src/core.ts#L221) |
 | `previewCoreSubtitleRemoval` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [core.ts](typescript/src/core.ts#L236) |
 | `previewCoreTitleEdit` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [core.ts](typescript/src/core.ts#L157) |
+| `previewDraftGlobalMixBatch` | 複数機器に対する変更案を確定前に確かめたい | 改訂と値を照合し、各対象の可否と一括プレビューの結果を確認できる。 | [tool-global-batch.ts](typescript/src/tool-global-batch.ts#L65) |
 | `previewOstfpScoreSubtitleAddition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [package.ts](typescript/src/package.ts#L5558) |
 | `previewOstfpScoreSubtitleEdit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [package.ts](typescript/src/package.ts#L5549) |
 | `previewOstfpScoreSubtitleRemoval` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [package.ts](typescript/src/package.ts#L5567) |

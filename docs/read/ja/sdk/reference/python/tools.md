@@ -1107,7 +1107,7 @@ select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: Dr
 
 **戻り値** `DraftGlobalMixParameterSelection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作の契約](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_global_batch.py#L17)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作の契約](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [実際の呼び出し](../../../../../../sdk/python/tests/test_tool_global_batch.py#L18)
 
 ## stage_draft_note_splits
 

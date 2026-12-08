@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2701–2768
+[Todos los registros](PROGRESS.md) · 2701–2769
+
+<a id="typescriptでもglobal-mixの一括編集案をプレビュー"></a>
+## Previsualizar lotes de Global Mix en TypeScript
+
+TypeScript y Python usan los mismos casos de prueba para comparar el resultado de cada destino y del lote. Se comprueban destinos, unidades, revisiones y permisos incompatibles.
 
 <a id="global-mixの一括編集案をプレビュー"></a>
 ## Previsualizar una edición Global Mix por lotes

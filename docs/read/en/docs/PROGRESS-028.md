@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2701–2768
+[All entries](PROGRESS.md) · 2701–2769
+
+<a id="typescriptでもglobal-mixの一括編集案をプレビュー"></a>
+## Preview Global Mix batches with TypeScript
+
+TypeScript and Python use shared fixtures to compare each target decision and the batch result. The cases include mismatched targets, units, revisions and grants.
 
 <a id="global-mixの一括編集案をプレビュー"></a>
 ## Preview a Global Mix batch edit

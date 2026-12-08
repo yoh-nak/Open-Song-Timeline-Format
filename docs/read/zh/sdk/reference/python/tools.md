@@ -1107,7 +1107,7 @@ select_draft_global_mix_parameters(inventory: DraftGlobalMixInventory, query: Dr
 
 **返回值** `DraftGlobalMixParameterSelection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/python/tests/test_tool_global_batch.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_global_inventory.py#L316) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/python/tests/test_tool_global_batch.py#L18)
 
 ## stage_draft_note_splits
 

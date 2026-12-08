@@ -52,6 +52,8 @@ def preview_draft_global_mix_batch(
     inventory: DraftGlobalMixInventory, request: ToolProposalRequest,
 ) -> DraftGlobalMixBatchPreview:
     """Check all named parameters against current catalog values and grants before batch review."""
+    if not isinstance(request, dict):
+        return {"status": "invalid-proposal"}
     fields = request.get("input")
     if (not _integer(request.get("revision"), 1) or request["revision"] != 1
             or request.get("operation") != _BATCH_OPERATION or request.get("target") != _BATCH_TARGET

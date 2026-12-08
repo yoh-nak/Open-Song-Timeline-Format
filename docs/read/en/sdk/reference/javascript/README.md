@@ -51,7 +51,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 
 | Topic | API |
 |---|---|
-| [Discover tools and propose edits](tools.md) | 34 |
+| [Discover tools and propose edits](tools.md) | 35 |
 | [Exchange changes and persist transactions](exchange.md) | 30 |
 | [Inspect and resume sessions](sessions.md) | 13 |
 | [Track generation inputs, candidates and adoption](generation.md) | 60 |
@@ -522,6 +522,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [parseDraftToolParameterCatalog](tools.md#parsedrafttoolparametercatalog) | Display authorized plug-in settings with their types and units. | Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit. |
 | [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
+| [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [ProjectSyncClient](tools.md#projectsyncclient) | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. |
 | [ProjectSyncHost](tools.md#projectsynchost) | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. |
 | [readDraftScaleContext](tools.md#readdraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
@@ -764,6 +765,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [previewCoreSubtitleEdit](score.md#previewcoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [previewCoreSubtitleRemoval](score.md#previewcoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [previewCoreTitleEdit](score.md#previewcoretitleedit) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
+| [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [previewOstfpScoreSubtitleAddition](archive.md#previewostfpscoresubtitleaddition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [previewOstfpScoreSubtitleEdit](archive.md#previewostfpscoresubtitleedit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [previewOstfpScoreSubtitleRemoval](archive.md#previewostfpscoresubtitleremoval) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |

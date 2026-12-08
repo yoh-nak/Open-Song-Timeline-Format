@@ -28,6 +28,7 @@ Discover tools and propose edits
 | [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [parseDraftVelocityChanges](#parsedraftvelocitychanges) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
 | [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [previewDraftGlobalMixBatch](#previewdraftglobalmixbatch) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [ProjectSyncClient](#projectsyncclient) | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. |
 | [ProjectSyncHost](#projectsynchost) | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. |
 | [readDraftScaleContext](#readdraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
@@ -241,7 +242,7 @@ parseDraftGlobalMixInventory(source)
 
 **Returns** `DraftGlobalMixInventory`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L7)
+[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L9)
 
 ## parseDraftNoteSplits
 
@@ -382,6 +383,26 @@ planDraftVelocityClipEdits(candidates, targets, proposals)
 **Returns** `readonly DraftClipVelocityEdit[]`
 
 [Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
+
+## previewDraftGlobalMixBatch
+
+[JA](../../../../ja/sdk/reference/javascript/tools.md#previewdraftglobalmixbatch) · [ES](../../../../es/sdk/reference/javascript/tools.md#previewdraftglobalmixbatch) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#previewdraftglobalmixbatch)
+
+**When to use**　Review proposed changes to several devices before committing.
+
+**What you get**　Check revisions and values and see the decision for each target and for the batch.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Check all named parameters against current catalog values and grants before batch review.
+
+~~~js
+previewDraftGlobalMixBatch(inventory, request)
+~~~
+
+**Returns** `DraftGlobalMixBatchPreview`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-global-batch.ts#L65) · [Operation contract](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L31)
 
 ## ProjectSyncClient
 
@@ -622,7 +643,7 @@ selectDraftGlobalMixParameters(inventory, query)
 
 **Returns** `DraftGlobalMixParameterSelection`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [Operation contract](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
+[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [Operation contract](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L12)
 
 ## stageDraftNoteSplits
 

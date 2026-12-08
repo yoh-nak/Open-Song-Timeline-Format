@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2701–2768
+[全部记录](PROGRESS.md) · 2701–2769
+
+<a id="typescriptでもglobal-mixの一括編集案をプレビュー"></a>
+## 在 TypeScript 中预览 Global Mix 批量提案
+
+TypeScript 和 Python 使用共享用例比较各目标和整个批次的判定，覆盖目标、单位、修订或权限不匹配的情况。
 
 <a id="global-mixの一括編集案をプレビュー"></a>
 ## 预览 Global Mix 批量编辑提案

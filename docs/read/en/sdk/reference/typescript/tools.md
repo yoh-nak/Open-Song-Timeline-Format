@@ -14,6 +14,7 @@ Discover tools and propose edits
 |---|---|---|
 | [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [DraftGlobalMixBatchPreview](#draftglobalmixbatchpreview) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | Inspect track and device connections in a mix inventory from the host | Check that IDs, routes and individual catalogs agree at one project revision. |
 | [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
 | [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
@@ -48,6 +49,7 @@ Discover tools and propose edits
 | [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [parseDraftVelocityChanges](#parsedraftvelocitychanges) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
 | [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [previewDraftGlobalMixBatch](#previewdraftglobalmixbatch) | Review proposed changes to several devices before committing | Check revisions and values and see the decision for each target and for the batch. |
 | [ProjectSyncClient](#projectsyncclient) | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. |
 | [ProjectSyncHost](#projectsynchost) | I want to inform you of the confirmed editing to multiple tools that open the same song. | Provide permitted views for each subscription and inform you about the latest modifications. Published by the host when the editing or undeo is confirmed. |
 | [ProjectSyncSnapshot](#projectsyncsnapshot) | I would like to read the harmony outside the display range and so on with the same modification. | Get a subscription ID and modified reading-specific view. |
@@ -120,6 +122,26 @@ DraftClipVelocityEdit
 
 [Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L25)
 
+## DraftGlobalMixBatchPreview
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#draftglobalmixbatchpreview) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftglobalmixbatchpreview) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftglobalmixbatchpreview)
+
+**When to use**　Review proposed changes to several devices before committing.
+
+**What you get**　Check revisions and values and see the decision for each target and for the batch.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Read-only decision for one mix batch plus the individual target results.
+
+~~~typescript
+type DraftGlobalMixBatchPreview = { readonly status: "checked" | "unchanged" | "rejected"; readonly projectRevision: number; readonly targets: readonly TargetPreview[] } | { readonly status: "invalid-proposal" | "wrong-target" | "stale" }
+~~~
+
+**Used by** [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch)
+
+[Declaration](../../../../../../sdk/typescript/src/tool-global-batch.ts#L19)
+
 ## DraftGlobalMixInventory
 
 [JA](../../../../ja/sdk/reference/typescript/tools.md#draftglobalmixinventory) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftglobalmixinventory) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#draftglobalmixinventory)
@@ -146,7 +168,7 @@ DraftGlobalMixInventory
 | `tracks: readonly Track[]` | — |
 | `routingGraph: { readonly connections: readonly Connection[]; readonly externalEndpoints?: readonly ExternalEndpoint[] }` | — |
 
-**Used by** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) · [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+**Used by** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) · [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) · [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
 
 [Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L46) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory)
 
@@ -804,7 +826,7 @@ parseDraftGlobalMixInventory(source: Uint8Array): DraftGlobalMixInventory
 
 **Returns** `DraftGlobalMixInventory`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L7)
+[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [Operation contract](../../API_REFERENCE.md#read-a-global-mix-inventory) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L9)
 
 ## parseDraftNoteSplits
 
@@ -959,6 +981,28 @@ planDraftVelocityClipEdits(candidates: ReturnType<typeof resolveDraftVelocityOwn
 **Returns** `readonly DraftClipVelocityEdit[]`
 
 [Declaration](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
+
+## previewDraftGlobalMixBatch
+
+[JA](../../../../ja/sdk/reference/typescript/tools.md#previewdraftglobalmixbatch) · [ES](../../../../es/sdk/reference/typescript/tools.md#previewdraftglobalmixbatch) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#previewdraftglobalmixbatch)
+
+**When to use**　Review proposed changes to several devices before committing.
+
+**What you get**　Check revisions and values and see the decision for each target and for the batch.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Check all named parameters against current catalog values and grants before batch review.
+
+~~~typescript
+previewDraftGlobalMixBatch(inventory: DraftGlobalMixInventory, request: ToolProposalRequest): DraftGlobalMixBatchPreview
+~~~
+
+**Call** `previewDraftGlobalMixBatch(inventory, request)`
+
+**Returns** `DraftGlobalMixBatchPreview`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-global-batch.ts#L65) · [Operation contract](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L31)
 
 ## ProjectSyncClient
 
@@ -1241,7 +1285,7 @@ selectDraftGlobalMixParameters(inventory: DraftGlobalMixInventory, query: DraftG
 
 **Returns** `DraftGlobalMixParameterSelection`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [Operation contract](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
+[Declaration](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [Operation contract](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [Usage example](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L12)
 
 ## stageDraftNoteSplits
 
@@ -1359,7 +1403,7 @@ ToolProposalRequest
 | `target: string` | — |
 | `input: unknown` | — |
 
-**Used by** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
+**Used by** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) · [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch)
 
 [Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L17)
 

@@ -15,6 +15,7 @@
 |---|---|---|
 | [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [DraftGlobalMixBatchPreview](#draftglobalmixbatchpreview) | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 |
 | [DraftGlobalMixInventory](#draftglobalmixinventory) | 查看宿主清单中的轨道与设备连接 | 检查 ID、路由与设备目录是否在同一项目修订中保持一致。 |
 | [DraftGlobalMixParameterQuery](#draftglobalmixparameterquery) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
 | [DraftGlobalMixParameterSelection](#draftglobalmixparameterselection) | 提出编辑方案前按轨道及参数条件筛选混音清单 | 获取匹配的目标 ID、项目修订与目录修订。 |
@@ -49,6 +50,7 @@
 | [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
 | [parseDraftVelocityChanges](#parsedraftvelocitychanges) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
 | [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [previewDraftGlobalMixBatch](#previewdraftglobalmixbatch) | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 |
 | [ProjectSyncClient](#projectsyncclient) | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 |
 | [ProjectSyncHost](#projectsynchost) | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 |
 | [ProjectSyncSnapshot](#projectsyncsnapshot) | 希望在外界的 Harmony 等,以相同的修改重新阅读。 | 接收订阅ID和修改相关的阅读专用视图。 |
@@ -121,6 +123,26 @@ DraftClipVelocityEdit
 
 [声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L25)
 
+## DraftGlobalMixBatchPreview
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#draftglobalmixbatchpreview) · [JA](../../../../ja/sdk/reference/typescript/tools.md#draftglobalmixbatchpreview) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftglobalmixbatchpreview)
+
+**使用场景**　在提交之前审查多个设备的变更提案。
+
+**可以获得什么**　对照修订和值，查看各目标及整批的判定。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+对混音批次的只读判定及各目标的结果。
+
+~~~typescript
+type DraftGlobalMixBatchPreview = { readonly status: "checked" | "unchanged" | "rejected"; readonly projectRevision: number; readonly targets: readonly TargetPreview[] } | { readonly status: "invalid-proposal" | "wrong-target" | "stale" }
+~~~
+
+**使用的** [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch)
+
+[声明](../../../../../../sdk/typescript/src/tool-global-batch.ts#L19)
+
 ## DraftGlobalMixInventory
 
 [EN](../../../../en/sdk/reference/typescript/tools.md#draftglobalmixinventory) · [JA](../../../../ja/sdk/reference/typescript/tools.md#draftglobalmixinventory) · [ES](../../../../es/sdk/reference/typescript/tools.md#draftglobalmixinventory)
@@ -147,7 +169,7 @@ DraftGlobalMixInventory
 | `tracks: readonly Track[]` | — |
 | `routingGraph: { readonly connections: readonly Connection[]; readonly externalEndpoints?: readonly ExternalEndpoint[] }` | — |
 
-**使用的** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) · [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
+**使用的** [parseDraftGlobalMixInventory](tools.md#parsedraftglobalmixinventory) · [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch) · [selectDraftGlobalMixParameters](tools.md#selectdraftglobalmixparameters)
 
 [声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L46) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory)
 
@@ -805,7 +827,7 @@ parseDraftGlobalMixInventory(source: Uint8Array): DraftGlobalMixInventory
 
 **返回值** `DraftGlobalMixInventory`
 
-[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L7)
+[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L9)
 
 ## parseDraftNoteSplits
 
@@ -960,6 +982,28 @@ planDraftVelocityClipEdits(candidates: ReturnType<typeof resolveDraftVelocityOwn
 **返回值** `readonly DraftClipVelocityEdit[]`
 
 [声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
+
+## previewDraftGlobalMixBatch
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#previewdraftglobalmixbatch) · [JA](../../../../ja/sdk/reference/typescript/tools.md#previewdraftglobalmixbatch) · [ES](../../../../es/sdk/reference/typescript/tools.md#previewdraftglobalmixbatch)
+
+**使用场景**　在提交之前审查多个设备的变更提案。
+
+**可以获得什么**　对照修订和值，查看各目标及整批的判定。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+批量审核前，将指定参数与当前目录值和权限进行核对。
+
+~~~typescript
+previewDraftGlobalMixBatch(inventory: DraftGlobalMixInventory, request: ToolProposalRequest): DraftGlobalMixBatchPreview
+~~~
+
+**调用方式** `previewDraftGlobalMixBatch(inventory, request)`
+
+**返回值** `DraftGlobalMixBatchPreview`
+
+[声明](../../../../../../sdk/typescript/src/tool-global-batch.ts#L65) · [操作约定](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L31)
 
 ## ProjectSyncClient
 
@@ -1242,7 +1286,7 @@ selectDraftGlobalMixParameters(inventory: DraftGlobalMixInventory, query: DraftG
 
 **返回值** `DraftGlobalMixParameterSelection`
 
-[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
+[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L12)
 
 ## stageDraftNoteSplits
 
@@ -1360,7 +1404,7 @@ ToolProposalRequest
 | `target: string` | — |
 | `input: unknown` | — |
 
-**使用的** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
+**使用的** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) · [previewDraftGlobalMixBatch](tools.md#previewdraftglobalmixbatch)
 
 [声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L17)
 

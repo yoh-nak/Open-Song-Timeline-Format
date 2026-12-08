@@ -1857,11 +1857,11 @@ Las declaraciones ausentes no cumplen un filtro. Una ruta coincide mediante una 
 <a id="preview-global-mix-batch-changes"></a>
 ## Previsualizar cambios por lotes de Global Mix
 
-La API de Python preview_draft_global_mix_batch comprueba una propuesta decodificada de revisión 1 con la operación set-global-mix-parameters y el destino global-mix. Indica el ID y la revisión del proyecto, un motivo, textos de evidencia opcionales y de uno a 256 cambios. Cada cambio especifica pista, instancia, formato, plug-in, parámetro, revisión del catálogo y valores anterior y posterior. Los números usan la unidad indicada por el parámetro. Se rechazan los pares repetidos de instancia y parámetro.
+Usa previewDraftGlobalMixBatch en TypeScript o preview_draft_global_mix_batch en Python para verificar una propuesta decodificada de revisión 1 con la operación set-global-mix-parameters y el destino global-mix. Indica el ID y la revisión del proyecto, un motivo, textos de evidencia opcionales y de uno a 256 cambios. Cada cambio identifica pista, instancia, formato, plug-in, parámetro, revisión del catálogo y valores anterior y posterior. Los números usan la unidad del parámetro. Los pares repetidos de instancia y parámetro se rechazan.
 
 El resultado incluye una decisión del lote y otra por destino, en el orden de la solicitud. Un lote rechazado puede contener destinos válidos junto a destinos denegados, obsoletos o incompatibles. Se omiten los valores anterior y posterior de los destinos fallidos. El anfitrión consulta una captura autorizada y actual sin modificar valores ni Deshacer. Una respuesta válida está disponible para revisión antes de una futura aplicación.
 
-[Ejemplo de lote en Python](../../../../sdk/python/tests/test_tool_global_batch.py) · [Transporte de referencia](../examples/sdk/tools-editing/README.md#preview-a-global-mix-batch)
+[Ejemplo de lote en TypeScript](../../../../sdk/typescript/tests/tool-global-batch.test.mjs) · [Ejemplo de lote en Python](../../../../sdk/python/tests/test_tool_global_batch.py) · [Transporte de referencia](../examples/sdk/tools-editing/README.md#preview-a-global-mix-batch)
 
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## Comprobar una propuesta tipada de parámetros

@@ -212,6 +212,8 @@ export { parseDraftGlobalMixInventory } from "./tool-global-inventory.js";
 export type { DraftGlobalMixInventory } from "./tool-global-inventory.js";
 export { selectDraftGlobalMixParameters } from "./tool-global-inventory.js";
 export type { DraftGlobalMixParameterQuery, DraftGlobalMixParameterSelection } from "./tool-global-inventory.js";
+export { previewDraftGlobalMixBatch } from "./tool-global-batch.js";
+export type { DraftGlobalMixBatchPreview } from "./tool-global-batch.js";
 export { checkDraftToolParameterProposal } from "./tool-parameter-proposal.js";
 export type { DraftToolParameterBlock, DraftToolParameterDecision } from "./tool-parameter-proposal.js";
 export type { DraftToolParameter, DraftToolParameterCatalog } from "./tool-parameter-catalog.js";

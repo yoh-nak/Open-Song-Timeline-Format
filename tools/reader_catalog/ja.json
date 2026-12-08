@@ -1,4 +1,6 @@
 {
+  "TypeScript batch example": "TypeScriptでの一括処理の例",
+  "Use previewDraftGlobalMixBatch in TypeScript or preview_draft_global_mix_batch in Python to check a decoded proposal of revision 1 with operation set-global-mix-parameters and target global-mix. Supply the project ID and revision, a reason, optional evidence strings and from one to 256 changes. Each change identifies the exact track, instance, format, plug-in, parameter and catalog revision and gives its before and after values. Numeric values use the parameter's reported unit. Repeated instance and parameter pairs are refused.": "TypeScriptではpreviewDraftGlobalMixBatch、Pythonではpreview_draft_global_mix_batchを使い、revision 1、operationがset-global-mix-parameters、targetがglobal-mixの復号済み提案を検証します。プロジェクトIDと改訂、理由、任意の根拠文字列、1〜256件の変更を渡します。各変更はトラック、インスタンス、形式、プラグイン、パラメーター、カタログ改訂、変更前後の値を指定します。数値にはパラメーターの公開単位を使います。同じインスタンスとパラメーターの組を重複して指定すると拒否します。",
   "Check all named parameters against current catalog values and grants before batch review.": "一括案を確認する前に、指定したパラメーターを現在のカタログ値と権限に照らします。",
   "Preview Global Mix batch changes": "Global Mixの一括変更をプレビューする",
   "Preview a Global Mix batch": "Global Mixの一括案をプレビューする",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## TypeScriptでもGlobal Mixの一括編集案をプレビュー
+
+TypeScriptとPythonで共通の試験データを使い、対象別と一括案全体の判定が一致することを確認した。変更先、単位、改訂、権限が合わない案についても比較できる。
+
 ## Global Mixの一括編集案をプレビュー
 
 一つの提案で複数の対象を指定し、変更前後の値、単位、権限と改訂を対象ごとに照合できるようにした。パラメーターパイプとMCPからプレビューでき、プロジェクトの値、改訂、Undo履歴は変わらない。

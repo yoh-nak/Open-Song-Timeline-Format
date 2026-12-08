@@ -29,6 +29,7 @@
 | [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
 | [parseDraftVelocityChanges](#parsedraftvelocitychanges) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
 | [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+| [previewDraftGlobalMixBatch](#previewdraftglobalmixbatch) | 在提交之前审查多个设备的变更提案 | 对照修订和值，查看各目标及整批的判定。 |
 | [ProjectSyncClient](#projectsyncclient) | 更新工具的背面视图时,想破坏迟到的回复。 | 只使用与最新通知和订阅相匹配的完整视图,在切断时可以禁用视图。 |
 | [ProjectSyncHost](#projectsynchost) | 我想告诉你确定的编辑到多个工具打开相同的歌曲。 | 提供每份订阅允许的视图,并通知最新修改。编辑和Undo确认时由主机发行。 |
 | [readDraftScaleContext](#readdraftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
@@ -242,7 +243,7 @@ parseDraftGlobalMixInventory(source)
 
 **返回值** `DraftGlobalMixInventory`
 
-[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L7)
+[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L157) · [操作约定](../../API_REFERENCE.md#read-a-global-mix-inventory) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L9)
 
 ## parseDraftNoteSplits
 
@@ -383,6 +384,26 @@ planDraftVelocityClipEdits(candidates, targets, proposals)
 **返回值** `readonly DraftClipVelocityEdit[]`
 
 [声明](../../../../../../sdk/typescript/src/tool-velocity-host.ts#L197) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L244)
+
+## previewDraftGlobalMixBatch
+
+[EN](../../../../en/sdk/reference/javascript/tools.md#previewdraftglobalmixbatch) · [JA](../../../../ja/sdk/reference/javascript/tools.md#previewdraftglobalmixbatch) · [ES](../../../../es/sdk/reference/javascript/tools.md#previewdraftglobalmixbatch)
+
+**使用场景**　在提交之前审查多个设备的变更提案。
+
+**可以获得什么**　对照修订和值，查看各目标及整批的判定。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+批量审核前，将指定参数与当前目录值和权限进行核对。
+
+~~~js
+previewDraftGlobalMixBatch(inventory, request)
+~~~
+
+**返回值** `DraftGlobalMixBatchPreview`
+
+[声明](../../../../../../sdk/typescript/src/tool-global-batch.ts#L65) · [操作约定](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L31)
 
 ## ProjectSyncClient
 
@@ -623,7 +644,7 @@ selectDraftGlobalMixParameters(inventory, query)
 
 **返回值** `DraftGlobalMixParameterSelection`
 
-[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-inventory.test.mjs#L45)
+[声明](../../../../../../sdk/typescript/src/tool-global-inventory.ts#L261) · [操作约定](../../API_REFERENCE.md#select-global-mix-parameter-targets) · [调用示例](../../../../../../sdk/typescript/tests/tool-global-batch.test.mjs#L12)
 
 ## stageDraftNoteSplits
 

@@ -1,4 +1,8 @@
 {
+  "TypeScript batch example": "TypeScript 批量示例",
+  "Use previewDraftGlobalMixBatch in TypeScript or preview_draft_global_mix_batch in Python to check a decoded proposal of revision 1 with operation set-global-mix-parameters and target global-mix. Supply the project ID and revision, a reason, optional evidence strings and from one to 256 changes. Each change identifies the exact track, instance, format, plug-in, parameter and catalog revision and gives its before and after values. Numeric values use the parameter's reported unit. Repeated instance and parameter pairs are refused.": "在 TypeScript 中调用 previewDraftGlobalMixBatch，或在 Python 中调用 preview_draft_global_mix_batch，检查已解码的修订 1 提案，其操作为 set-global-mix-parameters，目标为 global-mix。提供项目 ID 和修订、理由、可选证据字符串及 1 至 256 项变更。每项指定轨道、实例、格式、插件、参数、目录修订和变更前后的值。数值使用参数公布的单位。重复的实例与参数组合会被拒绝。",
+  "TypeScriptでもGlobal Mixの一括編集案をプレビュー": "在 TypeScript 中预览 Global Mix 批量提案",
+  "TypeScriptとPythonで共通の試験データを使い、対象別と一括案全体の判定が一致することを確認した。変更先、単位、改訂、権限が合わない案についても比較できる。": "TypeScript 和 Python 使用共享用例比较各目标和整个批次的判定，覆盖目标、单位、修订或权限不匹配的情况。",
   "Check all named parameters against current catalog values and grants before batch review.": "批量审核前，将指定参数与当前目录值和权限进行核对。",
   "Preview Global Mix batch changes": "预览 Global Mix 批量变更",
   "Preview a Global Mix batch": "预览一个 Global Mix 批次",

@@ -1,0 +1,28 @@
+{
+  "reason": "Balance the two EQs",
+  "evidence": ["Compare current parameter values"],
+  "values": [{"before": 0, "after": 3, "unit": "dB"}, {"before": 40, "after": 65, "unit": "percent"}],
+  "targetCases": [
+    {"name": "both targets checked", "patches": [], "status": "checked", "targets": ["checked", "checked"]},
+    {"name": "no effective change", "patches": [{"after": 0}, {"after": 40}], "status": "unchanged", "targets": ["unchanged", "unchanged"]},
+    {"name": "one change and one no-op", "patches": [{"after": 0}], "status": "checked", "targets": ["unchanged", "checked"]},
+    {"name": "outdated catalog", "patches": [{}, {"catalogRevision": 8}], "status": "rejected", "targets": ["checked", "catalog-changed"]},
+    {"name": "outdated before value", "patches": [{}, {"before": 41}], "status": "rejected", "targets": ["checked", "stale"]},
+    {"name": "wrong unit", "patches": [{}, {"unit": "dB"}], "status": "rejected", "targets": ["checked", "invalid-value"]},
+    {"name": "wrong track binding", "patches": [{}, {"trackId": "vocal"}], "status": "rejected", "targets": ["checked", "wrong-target"]},
+    {"name": "unlisted instance", "patches": [{}, {"instanceId": "missing"}], "status": "rejected", "targets": ["checked", "denied"]},
+    {"name": "write without read grant", "patches": [{}, {"parameterId": "amount-hidden"}], "status": "rejected", "targets": ["checked", "denied"]},
+    {"name": "out of range", "patches": [{}, {"after": 101}], "status": "rejected", "targets": ["checked", "invalid-value"]}
+  ],
+  "envelopeCases": [
+    {"name": "wrong project", "input": {"projectId": "other"}, "status": "wrong-target"},
+    {"name": "old project revision", "input": {"projectRevision": 1}, "status": "stale"},
+    {"name": "blank reason", "input": {"reason": " \u0085\u001c"}, "status": "invalid-proposal"},
+    {"name": "invalid evidence", "input": {"evidence": ["ok", {}]}, "status": "invalid-proposal"},
+    {"name": "empty batch", "input": {"changes": []}, "status": "invalid-proposal"},
+    {"name": "wrong operation", "request": {"operation": "set-typed-plugin-parameter"}, "status": "invalid-proposal"},
+    {"name": "boolean revision", "request": {"revision": true}, "status": "invalid-proposal"},
+    {"name": "duplicate target", "repeatFirst": 2, "status": "invalid-proposal"},
+    {"name": "too many changes", "repeatFirst": 257, "status": "invalid-proposal"}
+  ]
+}
