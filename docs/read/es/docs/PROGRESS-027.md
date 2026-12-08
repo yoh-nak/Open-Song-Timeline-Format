@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2601
+[Todos los registros](PROGRESS.md) · 2601–2602
+
+<a id="windowsで他のosのサイドチェインを再生する"></a>
+## Reproducir en Windows proyectos de cadena lateral de otros sistemas
+
+Volver a abrir en el anfitrión CLAP de Windows los OSTFP guardados en Linux y macOS. Guardar el registro de verificación de ambas frecuencias.
 
 <a id="サイドチェインの再生証跡で変更位置を厳密に確認する"></a>
 ## Validar las posiciones en la evidencia de cadena lateral

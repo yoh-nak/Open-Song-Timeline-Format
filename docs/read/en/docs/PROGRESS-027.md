@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2601
+[All entries](PROGRESS.md) · 2601–2602
+
+<a id="windowsで他のosのサイドチェインを再生する"></a>
+## Replay sidechain projects from other operating systems on Windows
+
+Reopen the OSTFP files saved by Linux and macOS in the distribution check’s Windows CLAP host. Retain the verification log for both sample rates.
 
 <a id="サイドチェインの再生証跡で変更位置を厳密に確認する"></a>
 ## Validate event positions in sidechain replay evidence

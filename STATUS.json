@@ -1,4 +1,13 @@
 {
+  "savedClapSidechainAutomationWindowsForeignReplay": {
+    "status": "windows-native-replay-of-foreign-ostfp-artifacts-wired-in-ci",
+    "branch": "develop",
+    "baseCommit": "fd37d9502671fdd20e8c497e3c8a20e8aed15192",
+    "source": [".github/workflows/sdk-distribution.yml", "examples/sdk/tools-editing/check_clap_sidechain_parameter.py", "docs/PROGRESS.md"],
+    "verification": "The exact PowerShell replay step ran locally with the Windows MSVC host and module copied to the expected download paths. It rebuilt TypeScript from the existing local dependencies and reopened run 48018063449's actual Linux and macOS archives, matching all eight events and stereo PCM frames at 44100 and 48000 Hz for each source. The log recorded fingerprints of both native binaries.",
+    "pending": "Verify the new hosted Windows replay job and its foreign-replay.txt artifact. Independent DAW replay remains pending. Formal release held.",
+    "next": "Confirm portable-dsp-clap-windows-foreign-replay verifies both sources at both rates, then decide whether to add native macOS replay to cover the remaining directions."
+  },
   "savedClapSidechainAutomationReceiptValidation": {
     "status": "invalid-saved-sidechain-events-rejected-on-windows",
     "branch": "develop",

@@ -1,4 +1,6 @@
 {
+  "Windowsで他のOSのサイドチェインを再生する": "在 Windows 上重放其他操作系统保存的侧链工程",
+  "LinuxとmacOSが保存したOSTFPを、配布検証のWindows版CLAPホストで開き直す。両サンプルレートの照合結果を保存する。": "在发行验证的 Windows CLAP 宿主中重新打开 Linux 和 macOS 保存的 OSTFP，并保留两种采样率的验证日志。",
   "GitHub Actions上で、macOSとWindowsのOSTFPを44.1 kHzと48 kHzで再生し、各8件の変更点とPCMの一致を確認した。": "GitHub Actions 以 44.1 kHz 和 48 kHz 重放 macOS 和 Windows 保存的 OSTFP。每次重放的 8 个变更与输出 PCM 均一致。",
   "Linuxの再生ログ": "Linux 重放日志",
   "サイドチェインの再生証跡で変更位置を厳密に確認する": "严格检查侧链重放证据中的事件位置",

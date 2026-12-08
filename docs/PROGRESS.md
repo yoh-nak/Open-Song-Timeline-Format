@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Windowsで他のOSのサイドチェインを再生する
+
+LinuxとmacOSが保存したOSTFPを、配布検証のWindows版CLAPホストで開き直す。両サンプルレートの照合結果を保存する。
+
 ## サイドチェインの再生証跡で変更位置を厳密に確認する
 
 変更フレームの型・順序・範囲を確認し、真偽値が数値として扱われる証跡を拒否する。

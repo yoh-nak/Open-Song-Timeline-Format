@@ -462,6 +462,13 @@ jobs:
           name: windows-clap-sidechain-evidence
           path: ${{ runner.temp }}/portable-dsp-validator/sidechain-evidence/
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-dsp-clap-sidechain-windows-host
+          path: |
+            ${{ runner.temp }}/portable-dsp-validator/adapter/Release/portable_dsp_clap_test.exe
+            ${{ runner.temp }}/portable-dsp-validator/adapter/Release/portable_dsp_sidechain_clap.clap
+          if-no-files-found: error
       - name: Verify native VST3 and CLAP checkpoint evidence
         shell: pwsh
         run: |
@@ -688,6 +695,58 @@ jobs:
           path: |
             ${{ runner.temp }}/sidechain-platforms/comparison.json
             ${{ runner.temp }}/sidechain-platforms/foreign-replay.txt
+          if-no-files-found: error
+
+  portable-dsp-clap-windows-foreign-replay:
+    needs: [portable-dsp-clap, tools-au-clap-reference, portable-dsp-clap-validator]
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-dsp-clap-sidechain-automation
+          path: ${{ runner.temp }}/sidechain-foreign-replay/linux/sidechain-automation
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-clap-sidechain-evidence
+          path: ${{ runner.temp }}/sidechain-foreign-replay/macos
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-dsp-clap-sidechain-windows-host
+          path: ${{ runner.temp }}/sidechain-foreign-replay/windows-host
+      - name: Replay Linux and macOS saved OSTFPs through native CLAP on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'sidechain-foreign-replay'
+          $probe = Join-Path $work 'windows-host/portable_dsp_clap_test.exe'
+          $module = Join-Path $work 'windows-host/portable_dsp_sidechain_clap.clap'
+          $log = Join-Path $work 'foreign-replay.txt'
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          npm --prefix sdk/typescript run build
+          Get-FileHash -LiteralPath $probe, $module | ForEach-Object {
+            '{0}  {1}' -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf)
+          } | Tee-Object -FilePath $log
+          foreach ($platform in 'linux', 'macos') {
+            "Reopening $platform automation on Windows" | Tee-Object -FilePath $log -Append
+            $automation = Join-Path $work "$platform/sidechain-automation"
+            python -B examples/sdk/tools-editing/check_clap_sidechain_parameter.py $probe $module `
+              --verify-automation $automation | Tee-Object -FilePath $log -Append
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clap-sidechain-windows-foreign-replay
+          path: ${{ runner.temp }}/sidechain-foreign-replay/foreign-replay.txt
           if-no-files-found: error
 
   tools-checkpoint-evidence:
