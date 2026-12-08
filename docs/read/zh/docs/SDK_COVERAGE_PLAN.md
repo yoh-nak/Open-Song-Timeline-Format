@@ -647,6 +647,8 @@ Core 和 OSTFP 的直接试听与 MCP 试听均接受 Source Tick 半开区间�
 
 独立 WAV 工具通过已安装的 Portable DSP C 库应用按帧设置的阶跃和斜坡。Windows 在不同块大小下验证了 PCM16 和 PCM24，并将已保存乐曲的 268 帧计划渲染为 PCM24。 [应用按帧设置的增益计划](../sdk/portable-dsp/README.md#apply-a-frame-gain-plan-to-a-wav)
 
+增益计划预览测量处理前后的峰值和 RMS，并标出阶跃以及已完成斜坡的精确帧位置。Windows 验证了不同渲染块长度下实测 SVG 一致。 [增益计划的音频和实测图](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
+
 Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标小节重新设定有理数速度时钟，再舍入到采样帧，并拒绝跨越所选区间的音符。Windows 验证含速度变化的 6/8 小节，以每块 257 和 4096 帧处理均得到相同的 90000 帧立体声 WAV。 [试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 应用可将所选小节的相同音符事件提交给本地 Portable DSP MCP 正弦波声部池。Windows 验证 MCP 和直接渲染的 WAV 完全一致、原 Score 与已有 WAV 不变，并且空选择不生成输出。 [MCP 试听示例](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Verify that frame gain plans render independently of OSTF."""
 
+from argparse import ArgumentParser
 import json
 from pathlib import Path
 import subprocess
@@ -8,8 +9,10 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 import wave
+import xml.etree.ElementTree as ET
 
 from portable_dsp_gain_plan_wav import process_gain_plan_wav
+from preview_gain_plan import gain_markers, preview_gain_plan
 
 
 class GainPlanWavTests(unittest.TestCase):
@@ -82,9 +85,45 @@ class GainPlanWavTests(unittest.TestCase):
         self.assertIn(b"Destination already exists", refused.stderr)
         self.assertEqual(self.output.read_bytes(), self.source.read_bytes())
 
+    def test_measured_preview_matches_the_gain_steps_and_ramp(self):
+        if inspector_path is None:
+            self.skipTest("The optional native WAV inspector is required.")
+        self.write_wav(2)
+        original = self.source.read_bytes()
+        first, second = self.root / "first.svg", self.root / "second.svg"
+        for destination, block_frames in ((first, 1), (second, 3)):
+            preview_gain_plan(library_path, inspector_path, self.source, destination,
+                              plan=self.plan, block_frames=block_frames, window_frames=1)
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+        self.assertEqual(self.source.read_bytes(), original)
+        plot = ET.parse(first)
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        marked = plot.findall(".//s:g[@data-markers='after']/s:line", ns)
+        self.assertEqual([int(line.attrib["data-frame"]) for line in marked], [0, 2, 3, 6, 7])
+        self.assertEqual([line.findtext("s:title", namespaces=ns) for line in marked],
+                         ["Gain 0.25 · frame 0", "Gain 0.5 · frame 2", "Ramp toward 1 · frame 3",
+                          "Gain 1 reached · frame 6", "Gain 0.25 · frame 7"])
+        for side, gains in (("before", [1] * 10), ("after", [0.25, 0.25, 0.5, 0.625, 0.75, 0.875, 1, 0.25, 0.25, 0.25])):
+            for channel, input_level in ((1, 0.5), (2, 0.25)):
+                group = plot.find(f".//s:g[@data-series='{side}'][@data-channel='{channel}']", ns)
+                for peak, rms, gain in zip(group.findall("s:rect", ns), group.findall("s:line", ns), gains, strict=True):
+                    height = float(peak.attrib["height"])
+                    baseline = float(peak.attrib["y"]) + height
+                    self.assertAlmostEqual(height, input_level * gain * 56)
+                    self.assertAlmostEqual(baseline - float(rms.attrib["y1"]), height)
+
+    def test_interrupted_ramp_does_not_mark_an_unreached_target(self):
+        self.assertEqual(gain_markers({"initialGain": 0.25, "events": [
+            {"frame": 0, "linearGain": 1, "rampFrames": 8},
+            {"frame": 4, "linearGain": 0.5, "rampFrames": 1},
+        ]}, 10), [{"frame": 0, "label": "Ramp toward 1"}, {"frame": 4, "label": "Gain 0.5"}])
+
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: python test_portable_dsp_gain_plan_wav.py SHARED_LIBRARY")
-    library_path = Path(sys.argv.pop()).resolve(strict=True)
-    unittest.main()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("library", type=Path)
+    parser.add_argument("--inspector", type=Path)
+    args = parser.parse_args()
+    library_path = args.library.resolve(strict=True)
+    inspector_path = args.inspector.resolve(strict=True) if args.inspector else None
+    unittest.main(argv=[sys.argv[0]])

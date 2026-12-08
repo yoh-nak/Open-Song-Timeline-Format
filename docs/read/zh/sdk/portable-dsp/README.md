@@ -1511,6 +1511,22 @@ python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav out
 
 独立工具保留 WAV 长度及 PCM16 或 PCM24 位深。如果计划包含 `sampleRateHz`、`channels` 或 `frames`，这些值须与输入匹配。事件或最后一段斜坡超出输入时，工具不会创建 WAV。从乐曲生成的计划可以附带来源信息。
 
+<a id="listen-to-and-measure-a-gain-plan"></a>
+
+#### 试听并测量增益计划
+
+这个一秒钟的立体声和弦从增益 0.25 开始，在第 7200 帧跳到 0.75，第 19200 帧开始斜坡，在第 33599 帧达到 0.125，之后在第 34200 帧跳到 0.5。两个 WAV 均为 48 kHz、48,000 帧。柱形和水平线分别显示每 2400 帧的实测峰值和 RMS。
+
+[试听处理前](../../../../../sdk/portable-dsp/examples/c-api/gain-before.wav) · [试听处理后](../../../../../sdk/portable-dsp/examples/c-api/gain-after.wav) · [打开增益计划](../../../../../sdk/portable-dsp/examples/c-api/gain_preview_plan.json)
+
+![应用增益计划前后的实测峰值和 RMS](../../../../../sdk/portable-dsp/examples/c-api/gain-plan-preview.svg)
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY examples/c-api/sine_chord_program.json gain-before.wav --voice-pool 3 4096
+python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY gain-before.wav gain-after.wav --gain-plan examples/c-api/gain_preview_plan.json
+python examples/c-api/preview_gain_plan.py SHARED_LIBRARY WAV_INSPECTOR gain-before.wav examples/c-api/gain_preview_plan.json gain-levels.svg --window-frames 2400
+```
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### 为 PCM16 或 PCM24 WAV 应用低通

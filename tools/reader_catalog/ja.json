@@ -1,4 +1,6 @@
 {
+  "Gain plan audio and measurements": "ゲイン計画の音声と実測図",
+  "The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes.": "ゲイン計画のプレビューは処理前後のピークとRMSを測定し、ステップと完了したランプの正確なフレーム位置を示す。Windowsでは処理ブロック長が異なっても計測SVGが一致することを確認した。",
   "Apply a frame gain plan": "フレーム単位のゲイン計画を適用する",
   "The standalone WAV gain-plan tool applies frame steps and ramps with the installed Portable DSP C library. Windows verified PCM16 and PCM24 across block sizes and rendered the 268-frame plan from the saved Score to PCM24.": "単体WAVツールはインストール済みのPortable DSP Cライブラリでフレーム単位のステップとランプを適用する。Windowsでは異なるブロック長でPCM16とPCM24を照合し、保存済みのスコアから生成した268フレームの計画をPCM24に書き出した。",
   "Starting inside that ramp at Source Tick 3 preserves its gain and sample phase at the fractional origin. Windows matched 268 frames to an independent calculation and detected the change when the comparison rounded the origin first.": "Source Tick 3からランプの途中を抜粋しても、分数の開始位置でのゲインとサンプル位置が保たれる。Windowsでは268フレームを独立計算と照合し、開始位置を先に丸めた場合との差も確認した。",

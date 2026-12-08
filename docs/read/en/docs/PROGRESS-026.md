@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2501–2548
+[All entries](PROGRESS.md) · 2501–2549
+
+<a id="ゲイン計画の処理前後を音声と実測図で比較する"></a>
+## The one-second stereo chord shows gain steps and ramps in two WAVs and a measured peak and RMS comparison. Different processing block lengths produce an identical comparison. Interrupted ramps do not display a target-reached marker.
+
+Compare before and after a gain plan with playable audio and measured levels
 
 <a id="保存済みゲイン計画を単体ツールでwavに適用する"></a>
 ## Apply a saved gain plan to a WAV with the standalone tool

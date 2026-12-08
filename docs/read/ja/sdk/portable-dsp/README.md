@@ -1511,6 +1511,22 @@ python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav out
 
 単体ツールはWAVの長さとPCM16・PCM24のビット深度を維持します。計画に `sampleRateHz`、`channels`、`frames` がある場合は入力と一致する必要があります。イベントや最後のランプが入力範囲を超える場合、WAVは生成されません。スコア由来の参照情報はDSP設定と一緒に計画に含められます。
 
+<a id="listen-to-and-measure-a-gain-plan"></a>
+
+#### ゲイン変更を聴き比べ、フレームごとの効果を確認する
+
+1秒のステレオコードにゲインを適用します。初期値0.25からフレーム7200で0.75に切り替え、フレーム19200からランプを開始して、33599で0.125に達します。フレーム34200では0.5に切り替えます。両WAVとも48 kHzで48,000フレームです。棒はピーク、横線は2,400フレームごとのRMSの実測値です。
+
+[処理前の音を聴く](../../../../../sdk/portable-dsp/examples/c-api/gain-before.wav) · [処理後の音を聴く](../../../../../sdk/portable-dsp/examples/c-api/gain-after.wav) · [ゲイン計画を開く](../../../../../sdk/portable-dsp/examples/c-api/gain_preview_plan.json)
+
+![ゲイン計画の処理前後のピークとRMS実測図](../../../../../sdk/portable-dsp/examples/c-api/gain-plan-preview.svg)
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY examples/c-api/sine_chord_program.json gain-before.wav --voice-pool 3 4096
+python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY gain-before.wav gain-after.wav --gain-plan examples/c-api/gain_preview_plan.json
+python examples/c-api/preview_gain_plan.py SHARED_LIBRARY WAV_INSPECTOR gain-before.wav examples/c-api/gain_preview_plan.json gain-levels.svg --window-frames 2400
+```
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### PCM16やPCM24のWAVにローパスをかける

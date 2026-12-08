@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2501–2548
+[Todos los registros](PROGRESS.md) · 2501–2549
+
+<a id="ゲイン計画の処理前後を音声と実測図で比較する"></a>
+## El acorde estéreo de un segundo muestra los pasos y las rampas en dos WAV y una comparación de picos y RMS medidos. Distintos tamaños de bloque producen la misma comparación. Las rampas interrumpidas no muestran la marca de objetivo alcanzado.
+
+Comparar el antes y el después de un plan de ganancia con audio y mediciones
 
 <a id="保存済みゲイン計画を単体ツールでwavに適用する"></a>
 ## Aplicar un plan de ganancia guardado a un WAV con la herramienta independiente

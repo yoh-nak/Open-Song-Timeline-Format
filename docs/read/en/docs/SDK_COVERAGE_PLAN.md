@@ -647,6 +647,8 @@ Starting inside that ramp at Source Tick 3 preserves its gain and sample phase a
 
 The standalone WAV gain-plan tool applies frame steps and ramps with the installed Portable DSP C library. Windows verified PCM16 and PCM24 across block sizes and rendered the 268-frame plan from the saved Score to PCM24. [Apply a frame gain plan](../sdk/portable-dsp/README.md#apply-a-frame-gain-plan-to-a-wav)
 
+The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes. [Gain plan audio and measurements](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
+
 Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 The application can submit the same selected-bar program to the local Portable DSP MCP sine voice pool. Windows verified exact WAV equality between MCP and the direct renderer, original Score and existing WAV preservation, and absence of output for an empty selection. [MCP audition example](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

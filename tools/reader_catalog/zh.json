@@ -1,4 +1,8 @@
 {
+  "Gain plan audio and measurements": "增益计划的音频和实测图",
+  "The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes.": "增益计划预览测量处理前后的峰值和 RMS，并标出阶跃以及已完成斜坡的精确帧位置。Windows 验证了不同渲染块长度下实测 SVG 一致。",
+  "1秒のステレオコードにゲインのステップとランプを適用し、前後のWAVとピーク・RMS比較図を追加した。処理ブロックを変えても同じ比較図になり、途中で中断されたランプは目標値に到達した印を付けないことを確認した。": "用音频和实测图比较增益处理前后",
+  "ゲイン計画の処理前後を音声と実測図で比較する": "一秒钟的立体声和弦使用两个 WAV 和峰值与 RMS 实测图展示阶跃和斜坡。不同处理块长度生成相同的比较图。中断的斜坡不显示达到目标的标记。",
   "Apply a frame gain plan": "应用按帧设置的增益计划",
   "The standalone WAV gain-plan tool applies frame steps and ramps with the installed Portable DSP C library. Windows verified PCM16 and PCM24 across block sizes and rendered the 268-frame plan from the saved Score to PCM24.": "独立 WAV 工具通过已安装的 Portable DSP C 库应用按帧设置的阶跃和斜坡。Windows 在不同块大小下验证了 PCM16 和 PCM24，并将已保存乐曲的 268 帧计划渲染为 PCM24。",
   "保存済みゲイン計画を単体ツールでWAVに適用する": "使用独立工具将已保存的增益计划应用于 WAV",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ゲイン計画の処理前後を音声と実測図で比較する
+
+1秒のステレオコードにゲインのステップとランプを適用し、前後のWAVとピーク・RMS比較図を追加した。処理ブロックを変えても同じ比較図になり、途中で中断されたランプは目標値に到達した印を付けないことを確認した。
+
 ## 保存済みゲイン計画を単体ツールでWAVに適用する
 
 入力フレームで指定したステップとランプをPCM16・PCM24のWAVに適用した。OSTFPから生成した268フレームの計画も、元のOSTFPを読み込まずに単体ツールで書き出せた。

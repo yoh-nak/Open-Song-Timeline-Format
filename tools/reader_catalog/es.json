@@ -1,4 +1,8 @@
 {
+  "Gain plan audio and measurements": "Audio y mediciones del plan de ganancia",
+  "The gain-plan preview measures peak and RMS before and after processing and marks steps and completed ramps at their exact frame positions. Windows verified the measured SVG across different render block sizes.": "La vista previa del plan de ganancia mide el pico y el RMS antes y después del procesamiento y marca las tramas exactas de los pasos y de las rampas completadas. En Windows se verificó el SVG medido con distintos tamaños de bloque.",
+  "1秒のステレオコードにゲインのステップとランプを適用し、前後のWAVとピーク・RMS比較図を追加した。処理ブロックを変えても同じ比較図になり、途中で中断されたランプは目標値に到達した印を付けないことを確認した。": "Comparar el antes y el después de un plan de ganancia con audio y mediciones",
+  "ゲイン計画の処理前後を音声と実測図で比較する": "El acorde estéreo de un segundo muestra los pasos y las rampas en dos WAV y una comparación de picos y RMS medidos. Distintos tamaños de bloque producen la misma comparación. Las rampas interrumpidas no muestran la marca de objetivo alcanzado.",
   "Apply a frame gain plan": "Aplicar un plan de ganancia por tramas",
   "The standalone WAV gain-plan tool applies frame steps and ramps with the installed Portable DSP C library. Windows verified PCM16 and PCM24 across block sizes and rendered the 268-frame plan from the saved Score to PCM24.": "La herramienta WAV independiente aplica pasos y rampas por trama con la biblioteca Portable DSP en C instalada. Windows verificó PCM16 y PCM24 con varios tamaños de bloque y renderizó a PCM24 el plan de 268 tramas de la partitura guardada.",
   "保存済みゲイン計画を単体ツールでWAVに適用する": "Aplicar un plan de ganancia guardado a un WAV con la herramienta independiente",

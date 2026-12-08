@@ -1,4 +1,15 @@
 {
+  "portableDspGainPlanMeasuredPreview": {
+    "status": "playable-gain-plan-example-and-native-peak-rms-verified-on-windows",
+    "branch": "develop",
+    "baseCommit": "9878eef6119fde4cf55536a2916bd0b3bf90b980",
+    "source": ["sdk/portable-dsp/examples/c-api/preview_gain_plan.py", "sdk/portable-dsp/examples/c-api/plot_wav_pair.py", "sdk/portable-dsp/examples/c-api/gain_preview_plan.json", "sdk/portable-dsp/examples/c-api/gain-before.wav", "sdk/portable-dsp/examples/c-api/gain-after.wav", "sdk/portable-dsp/examples/c-api/gain-plan-preview.svg", "sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_plan_wav.py", "sdk/portable-dsp/README.md", ".github/workflows/sdk-distribution.yml", "docs/SDK_COVERAGE_PLAN.md", "docs/PROGRESS.md"],
+    "verification": "Windows passed five gain-plan and 14 low-pass WAV cases with an installed C ABI library and native inspector. The 48000-frame stereo example shows a step at 7200, a ramp beginning at 19200 and reaching its target at 33599, and a step at 34200. The native inspector measured full-range peak about 0.60 before and 0.45 after and RMS about 0.20 before and 0.11 after. Rendering with 257 versus the default block size reproduced both published WAVs and the SVG byte for byte. Tests verified single-frame peak and RMS against the expected step and ramp amplitudes and no completion marker for an interrupted ramp.",
+    "priorCI": "Run 47970792652 passed standalone, macOS WAV and full Ubuntu distribution as last checked; Windows WAV and the remaining distribution jobs were in progress.",
+    "readerVerification": "The public API index, reader link audit and scoped four-language coverage and progress checks passed, with the untracked discovery review draft excluded from the link audit.",
+    "pending": "Hosted results for the gain preview are pending. Formal release held.",
+    "next": "Check hosted WAV preview runs. Then connect an excerpt's saved gain lane to a supported track audition, checking that the device only processes the audio belonging to its owning track and that dry audition remains independently available."
+  },
   "portableDspGainPlanWavWriter": {
     "status": "standalone-frame-gain-plan-pcm16-and-pcm24-verified-on-windows",
     "branch": "develop",

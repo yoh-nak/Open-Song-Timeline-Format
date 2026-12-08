@@ -1,0 +1,11 @@
+{
+  "sampleRateHz": 48000,
+  "channels": 2,
+  "frames": 48000,
+  "initialGain": 0.25,
+  "events": [
+    {"frame": 7200, "linearGain": 0.75, "rampFrames": 0},
+    {"frame": 19200, "linearGain": 0.125, "rampFrames": 14400},
+    {"frame": 34200, "linearGain": 0.5, "rampFrames": 0}
+  ]
+}

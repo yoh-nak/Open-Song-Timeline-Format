@@ -1511,6 +1511,22 @@ python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY input.wav out
 
 La herramienta independiente conserva la longitud y la profundidad PCM16 o PCM24. Si el plan incluye `sampleRateHz`, `channels` o `frames`, deben coincidir con la entrada. Un evento o una rampa final que salgan del intervalo impiden crear el WAV. Los datos de procedencia de un plan derivado de la partitura pueden acompañar los ajustes de DSP.
 
+<a id="listen-to-and-measure-a-gain-plan"></a>
+
+#### Escuchar y medir un plan de ganancia
+
+En este acorde estéreo de un segundo la ganancia empieza en 0,25, cambia a 0,75 en la trama 7200 y desciende desde la trama 19200 hasta alcanzar 0,125 en la 33599. En la trama 34200 cambia a 0,5. Los dos WAV contienen 48 000 tramas a 48 kHz. Las barras muestran el pico medido y las líneas horizontales el valor RMS de cada ventana de 2400 tramas.
+
+[Escuchar antes](../../../../../sdk/portable-dsp/examples/c-api/gain-before.wav) · [Escuchar después](../../../../../sdk/portable-dsp/examples/c-api/gain-after.wav) · [Abrir el plan de ganancia](../../../../../sdk/portable-dsp/examples/c-api/gain_preview_plan.json)
+
+![Mediciones de pico y RMS antes y después del plan de ganancia](../../../../../sdk/portable-dsp/examples/c-api/gain-plan-preview.svg)
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY examples/c-api/sine_chord_program.json gain-before.wav --voice-pool 3 4096
+python examples/c-api/portable_dsp_gain_plan_wav.py SHARED_LIBRARY gain-before.wav gain-after.wav --gain-plan examples/c-api/gain_preview_plan.json
+python examples/c-api/preview_gain_plan.py SHARED_LIBRARY WAV_INSPECTOR gain-before.wav examples/c-api/gain_preview_plan.json gain-levels.svg --window-frames 2400
+```
+
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
 <a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
 #### Aplicar un paso bajo a un WAV PCM16 o PCM24

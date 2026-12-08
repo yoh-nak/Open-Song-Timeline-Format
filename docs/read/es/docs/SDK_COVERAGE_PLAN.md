@@ -647,6 +647,8 @@ Al comenzar dentro de la rampa en el Source Tick 3, se conserva la ganancia y la
 
 La herramienta WAV independiente aplica pasos y rampas por trama con la biblioteca Portable DSP en C instalada. Windows verificó PCM16 y PCM24 con varios tamaños de bloque y renderizó a PCM24 el plan de 268 tramas de la partitura guardada. [Aplicar un plan de ganancia por tramas](../sdk/portable-dsp/README.md#apply-a-frame-gain-plan-to-a-wav)
 
+La vista previa del plan de ganancia mide el pico y el RMS antes y después del procesamiento y marca las tramas exactas de los pasos y de las rampas completadas. En Windows se verificó el SVG medido con distintos tamaños de bloque. [Audio y mediciones del plan de ganancia](../sdk/portable-dsp/README.md#listen-to-and-measure-a-gain-plan)
+
 La preescucha de Phrase admite Source Bar numerado desde uno al comienzo del Core. La aplicación vuelve a anclar el reloj racional de tempo en ese compás antes de redondear a fotogramas y rechaza notas que cruzan el intervalo. Windows verificó un compás de 6/8 con cambio de tempo, con el mismo WAV estéreo de 90000 fotogramas a 257 y 4096 por bloque. [Instrucciones de preescucha](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 La aplicación puede enviar los mismos eventos del compás seleccionado al conjunto local de voces sinusoidales Portable DSP por MCP. Windows verificó igualdad exacta de WAV entre MCP y el renderizador directo, conservación de la Score y el WAV existentes y ausencia de salida para una selección vacía. [Ejemplo de preescucha por MCP](../../../../examples/sdk/render-phrase-excerpt-mcp.py)

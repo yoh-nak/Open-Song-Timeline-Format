@@ -1,4 +1,6 @@
 {
+  "1秒のステレオコードにゲインのステップとランプを適用し、前後のWAVとピーク・RMS比較図を追加した。処理ブロックを変えても同じ比較図になり、途中で中断されたランプは目標値に到達した印を付けないことを確認した。": "Compare before and after a gain plan with playable audio and measured levels",
+  "ゲイン計画の処理前後を音声と実測図で比較する": "The one-second stereo chord shows gain steps and ramps in two WAVs and a measured peak and RMS comparison. Different processing block lengths produce an identical comparison. Interrupted ramps do not display a target-reached marker.",
   "保存済みゲイン計画を単体ツールでWAVに適用する": "Apply a saved gain plan to a WAV with the standalone tool",
   "入力フレームで指定したステップとランプをPCM16・PCM24のWAVに適用した。OSTFPから生成した268フレームの計画も、元のOSTFPを読み込まずに単体ツールで書き出せた。": "The standalone tool applied input-frame steps and ramps to PCM16 and PCM24 WAVs. It also saved the 268-frame plan from an OSTFP as a WAV without reading the original OSTFP.",
   "Source Tick 3から9の抜粋は1125/7フレームの位置から始まる。開始ゲインとテンポ変更後の値を、分数の開始位置から独立に計算した268フレームと照合した。開始位置を先に丸めると異なる結果になった。": "Compare an audition that starts in the middle of a gain ramp",

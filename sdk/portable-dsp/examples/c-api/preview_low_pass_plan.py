@@ -7,11 +7,11 @@ import os
 from pathlib import Path
 from shutil import copyfile
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 import wave
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES
+from plot_wav_pair import plot_wav_pair
 from portable_dsp_low_pass_wav import process_low_pass_plan_wav
 
 
@@ -22,7 +22,6 @@ def preview_low_pass_plan(library, inspector, source, destination, *, cutoff_hz,
         raise FileExistsError(f"Destination already exists: {destination}")
     if window_frames < 1:
         raise ValueError("The measurement window must contain at least one frame.")
-    plot = Path(__file__).resolve().parents[1] / "standalone" / "wav_preview.py"
     with TemporaryDirectory(prefix="portable-dsp-cutoff-preview-") as folder:
         workspace = Path(folder)
         original = workspace / "source.wav"
@@ -30,23 +29,11 @@ def preview_low_pass_plan(library, inspector, source, destination, *, cutoff_hz,
         copyfile(source, original)
         result = process_low_pass_plan_wav(library, original, rendered, cutoff_hz=cutoff_hz,
                                            changes=changes, block_frames=block_frames)
-        reports = []
-        for audio in (original, rendered):
-            report = audio.with_suffix(".json")
-            measured = subprocess.check_output(
-                [inspector, "--json-errors", "--inspect", audio, "--frames-per-window", str(window_frames),
-                 "--include-window-rms"], timeout=30)
-            report.write_bytes(measured)
-            reports.append(report)
-
         settings = result["changes"]
         if settings[0]["frame"] != 0:
             settings = [{"frame": 0, "cutoffHz": result["cutoffHz"]}, *settings]
         markers = [{"frame": event["frame"], "label": f'{event["cutoffHz"]:g} Hz'} for event in settings]
-        marker_file = workspace / "cutoffs.json"
-        marker_file.write_text(json.dumps(markers), encoding="utf-8")
-        subprocess.run([sys.executable, "-B", plot, reports[0], destination, "--compare", reports[1],
-                        "--plot-rms", "--compare-markers", marker_file], check=True, timeout=30)
+        plot_wav_pair(inspector, original, rendered, destination, workspace, window_frames=window_frames, markers=markers)
     return result
 
 
