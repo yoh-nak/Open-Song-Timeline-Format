@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 異なるToolの編集結果を保存済み記録で比較する
+
+2つの標準入出力試験の保存済み記録を検証し、編集要求、提案、プレビュー、保存、再読込、Undoの結果を比較できるようにした。
+
 ## 外部Toolを同じEditing Profileの試験に接続する
 
 標準入出力の検証に、呼び出すインタープリターと外部Toolのスクリプトを指定できるようにした。両方のハッシュを記録し、同じ編集契約で確認した結果をオフラインで照合できる。

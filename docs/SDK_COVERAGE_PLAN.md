@@ -430,6 +430,8 @@ The opt-in Editing Profile preview-to-Apply cases record the candidate and worki
 
 SDK distribution CI includes Linux, Windows and macOS standard-I/O Editing Profile runs with both preview checks enabled. A separate Linux job rechecks all three reports and exports offline.
 
+The Editing Profile comparer verifies two retained standard-I/O captures and compares their JSON requests, proposals, saved musical content and Undo observations across both reference hosts.
+
 The Editing Profile checker can run a caller-provided local Tool script against both reference hosts. Evidence identifies the script and interpreter independently of the reference hosts and supports offline replay.
 
 The Editing Profile checker can run a Python Tool as well as the JavaScript Tool. The same JavaScript and Python reference hosts verify negotiation, preview, Apply, save and Undo for both Tool implementations.

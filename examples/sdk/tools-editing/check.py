@@ -494,6 +494,16 @@ def capability_tool_hashes():
     return {path.name: sha256(path.read_bytes()) for path in CAPABILITY_TOOLS.values()}
 
 
+def load_fixture_inputs():
+    core = json.loads((DEMO / "a-path-into-the-chorus.ostf").read_bytes())
+    # Use the demo's exact notes and chords, with lyric editing dependencies excluded.
+    del core["song"]["primaryLyricDocumentId"]
+    core["lyrics"] = {key: [] for key in core["lyrics"]}
+    edited = copy.deepcopy(core)
+    edited["song"]["title"] += " (concurrent edit)"
+    return core, edited, (DEMO / "a-path-into-the-chorus.ostfp").read_bytes()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vst3", nargs=2, type=Path, metavar=("LOADER", "MODULE"))
@@ -553,15 +563,9 @@ def main():
     native = tuple(path.resolve(strict=True) for path in args.vst3) if args.vst3 else None
     tool_script = args.tool_script.resolve(strict=True) if args.tool_script is not None else None
     tool_interpreter = args.tool_interpreter.resolve(strict=True) if args.tool_interpreter is not None else None
-    core = json.loads((DEMO / "a-path-into-the-chorus.ostf").read_bytes())
-    # Use the demo's exact notes and chords, with lyric editing dependencies excluded.
-    del core["song"]["primaryLyricDocumentId"]
-    core["lyrics"] = {key: [] for key in core["lyrics"]}
+    core, edited, demo = load_fixture_inputs()
     original = json.dumps(core, ensure_ascii=False).encode("utf-8")
-    edited = copy.deepcopy(core)
-    edited["song"]["title"] += " (concurrent edit)"
     competitor = json.dumps(edited, ensure_ascii=False).encode("utf-8")
-    demo = (DEMO / "a-path-into-the-chorus.ostfp").read_bytes()
     if args.verify_evidence:
         count = verify_evidence(args.verify_evidence, args.artifacts, core, edited, demo,
                                 args.require_preview, args.require_preview_apply, args.require_undo_conflict,

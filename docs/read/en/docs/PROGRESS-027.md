@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2601–2677
+[All entries](PROGRESS.md) · 2601–2678
+
+<a id="異なるtoolの編集結果を保存済み記録で比較する"></a>
+## Compare retained editing results from different Tools
+
+The comparison validates two standard-I/O captures before comparing editing requests, proposals, preview, saving, reopening and Undo outcomes.
 
 <a id="外部toolを同じediting-profileの試験に接続する"></a>
 ## Connect an external Tool to the same Editing Profile test

@@ -435,6 +435,8 @@ Los casos opcionales de vista previa y aplicación del perfil de edición regist
 
 La CI de distribución del SDK incluye las pruebas del perfil de edición por entrada y salida estándar en Linux, Windows y macOS, con ambas comprobaciones de vista previa. Otro trabajo de Linux comprueba sin conexión los tres informes y sus exportaciones.
 
+El comparador de Editing Profile verifica dos capturas de entrada y salida estándar y contrasta las solicitudes y propuestas JSON, el contenido musical guardado y Deshacer de ambos anfitriones de referencia.
+
 El verificador del perfil de edición puede ejecutar un script de herramienta local con ambos anfitriones de referencia. La evidencia identifica el script y el intérprete por separado y permite comprobar el resultado sin conexión.
 
 El verificador del perfil de edición admite herramientas JavaScript y Python. Los mismos anfitriones JavaScript y Python verifican negociación, vista previa, Aplicar, guardado y Deshacer en ambas herramientas.

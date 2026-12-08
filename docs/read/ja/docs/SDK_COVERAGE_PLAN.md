@@ -435,6 +435,8 @@ Editing Profileの任意試験では、プレビュー候補と保存状態を�
 
 SDK配布のCIではLinux、Windows、macOSでEditing Profileの標準入出力と両方のプレビューを検証する。別のLinuxジョブが3環境すべてのレポートと出力をオフラインで照合する。
 
+Editing Profileの比較ツールは、2つの標準入出力の保存済み記録をそれぞれ検証し、両方の参照ホストでJSON要求・提案、保存した曲データ、Undoの結果を比較する。
+
 Editing Profileの検証は、利用者が指定したローカルToolのスクリプトを2つの参照ホストで実行できる。参照ホストとは別にスクリプトとインタープリターの識別情報を記録し、オフラインで照合できる。
 
 Editing Profileの検証ではJavaScript製Toolに加え、Python製Toolを起動できる。同じJavaScriptとPythonの参照ホストで、両Toolの能力合意、プレビュー、Apply、保存、Undoを確認する。

@@ -1180,6 +1180,12 @@ python examples/sdk/tools-editing/check.py --tool-interpreter INTERPRETER --tool
 python examples/sdk/tools-editing/check.py --tool-script TOOL --source-commit SOURCE_COMMIT --verify-evidence artifacts/external-tool.json --artifacts artifacts/external-tool
 ```
 
+標準入出力の検証を比較するには、各実行の report.json と exports ディレクトリをそれぞれ同じフォルダーに置きます。比較コマンドは各記録を検証し、ホストやToolを起動せずに要求、提案、スコアの内容、Undoの結果を比較します。JSONオブジェクトのキー順と、分割時に新しく割り当てるノートIDの文字列には差があっても構いません。両方の記録は同じテストケースを対象にします。
+
+```sh
+python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND_CAPTURE
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 参照ホストでアダプターコマンドを確認する
 

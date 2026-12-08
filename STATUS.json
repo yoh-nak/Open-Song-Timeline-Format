@@ -1,4 +1,19 @@
 {
+  "toolsEditingStdioComparison": {
+    "status": "stdio-editing-outcomes-compared-across-javascript-and-python-tools",
+    "branch": "develop",
+    "baseCommit": "cffe752e9345fed9c808bcef96b4a47b181e6684",
+    "source": [
+      "examples/sdk/tools-editing/compare_stdio_evidence.py",
+      "examples/sdk/tools-editing/check.py",
+      ".github/workflows/sdk-distribution.yml",
+      "examples/sdk/tools-editing/README.md"
+    ],
+    "verification": "On Windows two retained captures from JavaScript and Python Tool runs verified and matched 62 cases, 124 host outcomes, 196 wire messages and 244 parsed scores. A capture with a smaller case matrix was rejected. The comparer treats generated split note IDs as local allocation and ignores JSON formatting.",
+    "documentation": "Four-language Editing Profile guide includes an offline two-capture comparison command.",
+    "pending": "The previous external Tool run reported Windows and Ubuntu standard-I/O success and queued macOS. The new hosted comparison and its uploaded report are pending. Formal release held.",
+    "next": "Verify availability of the hosted editing-profile-tool-comparison artifact and check all three standard-I/O platform replays."
+  },
   "toolsEditingExternalToolEvidence": {
     "status": "external-stdio-tool-script-and-interpreter-verified-on-windows",
     "branch": "develop",

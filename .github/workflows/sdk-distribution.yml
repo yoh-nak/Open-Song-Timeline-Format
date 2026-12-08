@@ -125,6 +125,19 @@ jobs:
             --adapter-script examples/sdk/tools-editing/host.py \
             --verify-evidence "$evidence/report.json" --artifacts "$evidence/exports"
 
+      - name: Compare the JavaScript and Python Tool results
+        run: |
+          evidence="$RUNNER_TEMP/editing-profile-replay"
+          python examples/sdk/tools-editing/compare_stdio_evidence.py \
+            "$evidence/editing-profile-stdio-ubuntu-24.04" "$evidence/editing-profile-stdio-python-tool" \
+            --source-commit "$GITHUB_SHA" --right-tool-script examples/sdk/tools-editing/tool.py \
+            > "$evidence/tool-comparison.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editing-profile-tool-comparison
+          path: ${{ runner.temp }}/editing-profile-replay/tool-comparison.json
+          if-no-files-found: error
+
   tools-au-reference:
     runs-on: macos-15
     timeout-minutes: 5

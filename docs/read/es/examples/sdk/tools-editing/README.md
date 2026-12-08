@@ -1180,6 +1180,12 @@ python examples/sdk/tools-editing/check.py --tool-interpreter INTERPRETER --tool
 python examples/sdk/tools-editing/check.py --tool-script TOOL --source-commit SOURCE_COMMIT --verify-evidence artifacts/external-tool.json --artifacts artifacts/external-tool
 ```
 
+Para comparar dos capturas de entrada y salida estándar, coloca cada report.json junto a su directorio exports. El comparador verifica ambas capturas y coteja solicitudes, propuestas, el contenido de la partitura y Deshacer sin iniciar un anfitrión ni una herramienta. Puede variar el orden de las claves del JSON y el identificador del nuevo evento creado al dividir una nota. Ambas capturas deben cubrir los mismos casos.
+
+```sh
+python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND_CAPTURE
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### Comprobar el comando del adaptador con el host de referencia
 

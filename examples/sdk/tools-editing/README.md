@@ -1129,6 +1129,12 @@ python examples/sdk/tools-editing/check.py --tool-interpreter INTERPRETER --tool
 python examples/sdk/tools-editing/check.py --tool-script TOOL --source-commit SOURCE_COMMIT --verify-evidence artifacts/external-tool.json --artifacts artifacts/external-tool
 ```
 
+To compare two retained standard-I/O captures, put each report.json and its exports directory in the same folder. The comparer verifies each capture and then compares requests, proposals, Score contents and Undo observations without launching a host or Tool. JSON member order and the spelling of a fresh note ID allocated by a split are allowed to differ. The captures must cover the same test cases.
+
+```sh
+python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND_CAPTURE
+```
+
 ### Check the adapter command with the reference host
 
 Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.

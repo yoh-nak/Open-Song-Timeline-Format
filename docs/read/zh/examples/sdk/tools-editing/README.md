@@ -1180,6 +1180,12 @@ python examples/sdk/tools-editing/check.py --tool-interpreter INTERPRETER --tool
 python examples/sdk/tools-editing/check.py --tool-script TOOL --source-commit SOURCE_COMMIT --verify-evidence artifacts/external-tool.json --artifacts artifacts/external-tool
 ```
 
+要比较两份标准输入输出记录，请将每份 report.json 和对应的 exports 目录置于同一文件夹。比较工具会验证各份记录，并在不启动宿主或工具的情况下核对请求、提案、乐曲内容和撤销结果。允许 JSON 对象字段顺序和拆分后新分配的音符 ID 不同。两份记录必须覆盖相同的测试用例。
+
+```sh
+python examples/sdk/tools-editing/compare_stdio_evidence.py FIRST_CAPTURE SECOND_CAPTURE
+```
+
 <a id="check-the-adapter-command-with-the-reference-host"></a>
 ### 使用参考宿主检查适配器命令
 

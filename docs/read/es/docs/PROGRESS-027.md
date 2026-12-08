@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2601–2677
+[Todos los registros](PROGRESS.md) · 2601–2678
+
+<a id="異なるtoolの編集結果を保存済み記録で比較する"></a>
+## Comparar los resultados de edición guardados de herramientas distintas
+
+La comparación valida dos capturas de entrada y salida estándar antes de cotejar solicitudes, propuestas, vistas previas, guardado, reapertura y Deshacer.
 
 <a id="外部toolを同じediting-profileの試験に接続する"></a>
 ## Conectar una herramienta externa a la misma prueba del perfil de edición

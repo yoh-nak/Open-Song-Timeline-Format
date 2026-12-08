@@ -1,4 +1,6 @@
 {
+  "異なるToolの編集結果を保存済み記録で比較する": "Compare retained editing results from different Tools",
+  "2つの標準入出力試験の保存済み記録を検証し、編集要求、提案、プレビュー、保存、再読込、Undoの結果を比較できるようにした。": "The comparison validates two standard-I/O captures before comparing editing requests, proposals, preview, saving, reopening and Undo outcomes.",
   "外部Toolを同じEditing Profileの試験に接続する": "Connect an external Tool to the same Editing Profile test",
   "標準入出力の検証に、呼び出すインタープリターと外部Toolのスクリプトを指定できるようにした。両方のハッシュを記録し、同じ編集契約で確認した結果をオフラインで照合できる。": "The standard-I/O checker now accepts a caller-provided Tool interpreter and script. It records both hashes and supports offline verification of the same editing contract.",
   "Python製の参照Toolを2つのホストで動かす": "Run the Python Tool against both reference hosts",

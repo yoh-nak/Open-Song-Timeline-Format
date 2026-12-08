@@ -1,4 +1,8 @@
 {
+  "異なるToolの編集結果を保存済み記録で比較する": "比较不同工具保存的编辑结果",
+  "2つの標準入出力試験の保存済み記録を検証し、編集要求、提案、プレビュー、保存、再読込、Undoの結果を比較できるようにした。": "比较命令先验证两份标准输入输出记录，再比较请求、提案、预览、保存、重新打开和撤销结果。",
+  "The Editing Profile comparer verifies two retained standard-I/O captures and compares their JSON requests, proposals, saved musical content and Undo observations across both reference hosts.": "Editing Profile 比较工具验证两份保留的标准输入输出记录，并比较两个参考宿主的 JSON 请求、提案、保存的音乐内容和撤销结果。",
+  "To compare two retained standard-I/O captures, put each report.json and its exports directory in the same folder. The comparer verifies each capture and then compares requests, proposals, Score contents and Undo observations without launching a host or Tool. JSON member order and the spelling of a fresh note ID allocated by a split are allowed to differ. The captures must cover the same test cases.": "要比较两份标准输入输出记录，请将每份 report.json 和对应的 exports 目录置于同一文件夹。比较工具会验证各份记录，并在不启动宿主或工具的情况下核对请求、提案、乐曲内容和撤销结果。允许 JSON 对象字段顺序和拆分后新分配的音符 ID 不同。两份记录必须覆盖相同的测试用例。",
   "外部Toolを同じEditing Profileの試験に接続する": "将第三方工具接入同一 Editing Profile 测试",
   "標準入出力の検証に、呼び出すインタープリターと外部Toolのスクリプトを指定できるようにした。両方のハッシュを記録し、同じ編集契約で確認した結果をオフラインで照合できる。": "标准输入输出验证器支持指定外部工具脚本和解释器，并记录两者的哈希。可离线核对相同编辑合同的验证结果。",
   "The Editing Profile checker can run a caller-provided local Tool script against both reference hosts. Evidence identifies the script and interpreter independently of the reference hosts and supports offline replay.": "Editing Profile 验证器可在两个参考宿主上运行调用方提供的本地工具脚本。证据独立记录脚本和解释器的标识，并支持离线核对。",
